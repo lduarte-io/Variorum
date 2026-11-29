@@ -64,12 +64,17 @@ struct LaneMoveFacesTests {
         for path in ["week", "monday", "tuesday", "thursday", "done"] {
             tags[path] = try ops.createTag(name: path).id
         }
+        // B4-S2's sweep: every lookup total (a missing key fails the test,
+        // never the host).
+        let week = try #require(tags["week"]), monday = try #require(tags["monday"])
+        let tuesday = try #require(tags["tuesday"]), thursday = try #require(tags["thursday"])
+        let done = try #require(tags["done"])
         let gathering = try ops.createReading(
-            name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(tags["week"]!)))
+            name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
         try ops.setGatheringLanes(gathering.id, lanes: [
-            .init(rule: .tag(tags["monday"]!)),
-            .init(rule: .tag(tags["tuesday"]!)),
-            .init(name: "thursday", rule: .and([.tag(tags["thursday"]!), .not(.tag(tags["done"]!))])),
+            .init(rule: .tag(monday)),
+            .init(rule: .tag(tuesday)),
+            .init(name: "thursday", rule: .and([.tag(thursday), .not(.tag(done))])),
         ])
         let structure = BookStructureModel(session: session, readingID: gathering.id)
         let observe = Task { await structure.start() }
@@ -79,7 +84,7 @@ struct LaneMoveFacesTests {
 
     private func note(_ session: AppSession, _ w: World, _ paths: [String]) throws -> String {
         let post = try session.operations.createPost(title: "a note")
-        for path in paths { try session.operations.applyTag(w.tags[path]!, toPost: post.id) }
+        for path in paths { try session.operations.applyTag(try #require(w.tags[path]), toPost: post.id) }
         return post.id
     }
 

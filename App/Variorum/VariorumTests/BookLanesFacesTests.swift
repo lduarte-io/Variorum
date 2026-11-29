@@ -23,10 +23,18 @@ struct BookLanesFacesTests {
         .enumerated()
         .map { .init(index: $0.offset, name: $0.element, lane: .init(rule: .tag("t\($0.offset)"))) }
 
+    /// A lane's name for the helper — TOTAL (B4-S2: the stray-lane case asks
+    /// for lane 9, which this list does not hold; a bare subscript there
+    /// crashed the test host): a lane the week does not carry reads "lane N".
+    private static func laneName(_ index: Int) -> String {
+        let names = ["monday", "tuesday", "wednesday", "thursday"]
+        return names.indices.contains(index) ? names[index] : "lane \(index)"
+    }
+
     private func entry(_ id: String, lane: Int?, also: [Int] = []) -> Queries.ReadingEntry {
         Queries.ReadingEntry(
             postID: id, title: id, entryDate: nil,
-            sectionPath: lane.map { ["monday", "tuesday", "wednesday", "thursday"][$0] },
+            sectionPath: lane.map(Self.laneName),
             laneIndex: lane, alsoLanes: also)
     }
 
@@ -77,14 +85,14 @@ struct BookLanesFacesTests {
         #expect(BookLanes.index(ofKey: "lane-x") == nil)
     }
 
-    @Test func theFollowerAndThePositionWordsNameALaneAsAChapter() {
+    @Test func theFollowerAndThePositionWordsNameALaneAsAChapter() throws {
         let rows = BookOutlineRows.rows(lanes: lanes, entries: page)
         // A note names the lane heading in force above it, by its key.
-        let plumber = rows.firstIndex { $0.id == "page-plumber" }!
+        let plumber = try #require(rows.firstIndex { $0.id == "page-plumber" })
         #expect(BookOutlineViewed.named(at: plumber, in: rows)
                 == .init(sectionID: "lane-1", postID: "plumber"))
         // A heading names the note it introduces; an EMPTY lane names itself.
-        let wednesday = rows.firstIndex { $0.id == "chapter-lane-2" }!
+        let wednesday = try #require(rows.firstIndex { $0.id == "chapter-lane-2" })
         #expect(BookOutlineViewed.named(at: wednesday, in: rows) == .init(sectionID: "lane-2"))
         // "note 4 of 6 · tuesday", and the unfiled note "· unfiled".
         let total = BookOutlineViewed.NoteTotal(count: 6)
@@ -105,8 +113,8 @@ struct BookLanesFacesTests {
                 "the page order is untouched")
     }
 
-    @Test func alsoNamesTheLaterLanesOnceInLaneOrder() {
-        let plumber = page[3]
+    @Test func alsoNamesTheLaterLanesOnceInLaneOrder() throws {
+        let plumber = try #require(page.first { $0.postID == "plumber" })
         #expect(BookLanes.alsoNames(plumber, lanes: lanes) == ["thursday"])
         #expect(BookLanes.alsoLine(BookLanes.alsoNames(plumber, lanes: lanes)) == "also: thursday")
         #expect(BookLanes.alsoLine(["thursday", "friday"]) == "also: thursday, friday")
