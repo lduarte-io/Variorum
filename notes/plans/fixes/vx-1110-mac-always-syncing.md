@@ -748,7 +748,28 @@ The ladder closes here: a round that finds no new BLOCKER or MAJOR earns no next
   (the diff from `LocalPurge` on is `collect`'s body only, which runs after it) and edited no
   existing test; the suite passed in five earlier whole runs on this code and in the re-run
   above. Treated as that test's latent flaw.
-- The whole Mac target (with B3's two pins) and the phone target: PENDING their stage windows.
+- **The whole Mac target (leg 1), 03:10:50 → 04:09:08 on `f714009c3`, bundle `vx1110-gate-mac`:**
+  `Test run with 6699 tests in 1172 suites failed after 3337.056 seconds with 15 issues
+  (including 14 known issues)` — main's baseline plus this run's two B3 pins, both green
+  (`BecameActiveOneRoundTests`), and **ONE real failure, a stale pin of the old shape:**
+  `Phase9cAuthWiringTests.theBecomeActiveHookRunsOneSyncRound` (`Phase9cAuthWiringTests.swift:305`)
+  source-walks `VariorumApp.swift` for the literal `services?.sync.triggerSync()`. B3 moved the
+  became-active hook out of the main window's content into the one app-scope subscription
+  (`VariorumAppDelegate.swift:113-115`), so the literal is no longer in that file. The pin's
+  intent holds (the hook runs one sync round, through the sync session directly, no bridge-era
+  wrapper); its target file is stale. Unit B could not run app tests and its search for tests
+  encoding the old shape missed this source-walk. **GATE FIX G-1 (brief for one small
+  implementer pass):** in that one test, read `VariorumAppDelegate.swift` beside
+  `VariorumApp.swift`; assert the delegate's `BecameActiveSync` closure carries
+  `services?.sync.triggerSync()`, that `VariorumApp.swift` no longer carries a
+  `didBecomeActiveNotification` subscription of its own, and keep the no-`triggerLifecycleRound`
+  check over both files; update the doc comment to say where the door lives. No production
+  line changes. Red-on-old is the gate's own failure line above; green is the suite re-run
+  alone under the held stage claim (`-only-testing:VariorumTests/Phase9cAuthWiringTests` and
+  `-only-testing:VariorumTests/BecameActiveOneRoundTests`, each confirming its own "Test run
+  with N tests" line). This is the run's ONE edit to an existing test, made because R-1110-1's
+  B3 moved the thing it scans.
+- The phone target: PENDING its stage window.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 
