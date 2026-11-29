@@ -18,8 +18,14 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 | B3 — one became-active round per click into the app | NOT-STARTED |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
 
-**Revert state: no behavioural revert is in flight** (B1's checks ran at `234ae30ad`, each undone with
-`git checkout -- Sources/VariorumCore/Sync/SyncScheduler.swift`; `git status` clean afterwards).
+**Revert state: B2's checks are ANNOUNCED and run next** at `4458097c8`, each editing one `Sync/` file
+(`SyncScheduler.swift`, `SyncEngine.swift`, `PurgeJanitor.swift`, `SyncRoundContext.swift` or
+`KeyProofChallenge.swift`), each undone with `git checkout -- <that file>` before the next; if a session dies
+mid-check, `git diff -- Sources/VariorumCore/Sync/` shows what is reverted. The checks: R-B2a every half handed no
+context and the builder's schema check removed (the B1 round shape); R-B2b `admit` always passes; M-B2-5e the
+engine's own (context-less) road skips its schema check; M-B2-5j the janitor's own road skips it; M-B2-6 the builder
+checks the schema before reading the keys; M-B2-8 the signer's stale road keeps the stale stash; and R-B1c again on
+this tree (B1-8's tooth after B2). (B1's checks ran at `234ae30ad` and were undone; `git status` was clean.)
 
 ### B1's checks (each edited only `Sync/SyncScheduler.swift` at `234ae30ad`; logs in the session scratchpad)
 
