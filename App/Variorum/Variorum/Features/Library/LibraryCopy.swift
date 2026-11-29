@@ -27,9 +27,9 @@ nonisolated enum LibraryCopy {
     /// panel says the doors are above (T-12: it named three of four).
     /// PROVISIONAL words, her copy pass.
     static func notesPicked(_ count: Int) -> String { "\(count) notes selected" }
-    static func pickedPanelLine(_ count: Int) -> String {
-        "\(count) notes selected \u{2014} the doors above the list act on all of them."
-    }
+    /// The panel's own line since VX-1105 (the panel moved to the shared
+    /// home); this name forwards to it.
+    static func pickedPanelLine(_ count: Int) -> String { LibraryPreview.pickedPanelLine(count) }
 
     /// The List mode's silence — books, notes and blocks all empty.
     static let nothingMatches = "Nothing matches."

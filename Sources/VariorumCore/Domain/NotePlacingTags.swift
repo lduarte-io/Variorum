@@ -10,14 +10,64 @@ import Foundation
 public enum BookTagsShown: String, CaseIterable, Equatable, Sendable {
     /// No pills, no "+" — the book's cards are today's (the default).
     case hidden
-    /// Every tag a note wears EXCEPT the ones that place it here
-    /// (`NotePlacingTags`) — in a plain book, everything.
+    /// **"Non-rule tags"** (VX-1103 — her ruling 2026-11-28; the Swift name
+    /// and the stored spelling "other" predate it and stay, so every value
+    /// written before reads back as this position): every tag a note wears
+    /// EXCEPT the ones that place it here by a rule (`NotePlacingTags`).
+    /// Offered wherever a rule places notes (`offered(rulePlacesNotes:)`).
     case otherTags = "other"
     /// Every tag a note wears.
     case allTags = "all"
 
     /// The default — tags hidden (T-5, "hidden by default").
     public static let initial: BookTagsShown = .hidden
+
+    /// **VX-1103, re-ruled 2026-11-28 — whether a RULE places notes in this
+    /// reading by their TAGS** (her words: *"books that colect by a rule should
+    /// not show tags that are a rule tag. I know I said it should only apply to
+    /// gatherings earlier, but I do want to change that now"*). The ONE fact
+    /// the switch's offer and a stored position's page turn on, the same for a
+    /// gathering and a book: the reading's row carries a READABLE rule
+    /// (`RuleGrammar.read` is `.rule`; NULL and empty are no rule, and a
+    /// malformed one reads as none here) that NAMES AT LEAST ONE TAG
+    /// (`RuleGrammar.tagIDs(of:)` not empty — the VX-1101 ladder's R1-8,
+    /// PROVISIONAL P-1101-L1-1; the alternative — any readable rule, batch 3's
+    /// reading). A rule of star or legacy terms alone places notes by no tag,
+    /// so its middle position would leave nothing off: every tag under another
+    /// name, the page her VX-1103 words rejected on a plain book. Whether
+    /// intake is running does not enter it: a finished, sealed or archived
+    /// book's rule still names the tags it collects by (PROVISIONAL
+    /// P-1101-B3-1; the alternative — only a LIVING book, whose intake runs).
+    /// A gathering with no readable rule (a Trash restoree — R-13ic-4)
+    /// assembles nothing, so it offers what a book with none does.
+    /// Pure over the row's one column, so the phone's twin reads the same fact.
+    /// (Batch 1's reading by KIND alone — P-1036-B2-6's — is superseded, and so
+    /// is batch 3's "a gathering always".)
+    public static func rulePlacesNotes(querySpec: String?) -> Bool {
+        guard case .rule(let term) = RuleGrammar.read(querySpec) else { return false }
+        return !RuleGrammar.tagIDs(of: term).isEmpty
+    }
+
+    /// **The positions the switch OFFERS** (VX-1103, re-ruled): where a rule
+    /// places notes, three — hidden · non-rule tags · all tags; elsewhere (no
+    /// readable rule, or one that names no tag — R1-8) two — hidden · all
+    /// tags, since there the middle position would be all tags under another
+    /// name.
+    public static func offered(rulePlacesNotes: Bool) -> [BookTagsShown] {
+        rulePlacesNotes ? allCases : [.hidden, .allTags]
+    }
+
+    /// **What this STORED position shows** (VX-1103; PROVISIONAL P-1101-B1-2,
+    /// narrowed by the re-ruling): an offered position is itself; non-rule
+    /// tags remembered where no rule places notes (a book with no rule — a
+    /// memory from before the ruling, or a book whose rule was cleared — or a
+    /// reading whose rule names no tag, R1-8) shows
+    /// ALL tags, the page it always drew there. Reading rewrites nothing: the
+    /// store keeps what it holds, so the middle position comes back the moment
+    /// a rule places notes here again.
+    public func shown(rulePlacesNotes: Bool) -> BookTagsShown {
+        Self.offered(rulePlacesNotes: rulePlacesNotes).contains(self) ? self : .allTags
+    }
 
     /// The local store's spelling, read back; an unknown spelling is the
     /// default (a way of looking never refuses).
@@ -38,10 +88,14 @@ public enum BookTagsShown: String, CaseIterable, Equatable, Sendable {
     }
 }
 
-/// **The tags that PLACE a note** (VX-1038, R-1036-34/-39 — "other tags"
-/// leaves off the tags that place a note: TODAY a gathering's rule-matched
-/// tags; VX-1085's lanes add each lane's rule beside the gathering's). Pure,
-/// over `RuleGrammar`'s tree and the note's own tags.
+/// **The tags that PLACE a note** (VX-1038, R-1036-34/-39 — the middle
+/// position leaves off the tags that place a note: a gathering's rule-matched
+/// tags, and since VX-1103's re-ruling a BOOK's, by the same walk over the
+/// book's own rule — one rule for both kinds; VX-1085's lanes add each lane's
+/// rule beside it). Pure, over `RuleGrammar`'s tree and the note's own tags.
+/// On a book, a note held BY HAND that the rule does not hold has no placing
+/// tags, so all its tags show (PROVISIONAL P-1101-B3-2; the alternative —
+/// leave off every worn tag the rule names, whether or not it holds).
 ///
 /// **Which tags place it** — the WITNESSES of the rule's truth: walk the tree
 /// for the value the note gives it, and collect the worn tags that make a

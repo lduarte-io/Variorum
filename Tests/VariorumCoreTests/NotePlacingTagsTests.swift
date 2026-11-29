@@ -122,6 +122,127 @@ struct NotePlacingTagsTests {
         }
     }
 
+    /// **VX-1103, re-ruled (her words: "books that colect by a rule should
+    /// not show tags that are a rule tag") — the one fact, the same for a
+    /// gathering and a book (the VX-1101 ladder's R1-8, PROVISIONAL
+    /// P-1101-L1-1):** a rule places notes where the reading's row carries a
+    /// READABLE rule that NAMES AT LEAST ONE TAG — never by a NULL, an empty or
+    /// a malformed one, and never by a rule of star or legacy terms alone (it
+    /// places by no tag, so its middle position would show every tag under
+    /// another name). The row's state does not enter it: a finished, sealed or
+    /// archived book's rule still names its rule tags (PROVISIONAL
+    /// P-1101-B3-1). The reading's KIND does not enter it either — the
+    /// function no longer takes one (batch 3's "a gathering always" read a
+    /// gathering with no readable rule, or a star-only one, as placing).
+    @Test func aRulePlacesNotesWhereItIsReadableAndNamesATag() throws {
+        let spec = try #require(try RuleGrammar.encode(.tag("week")))
+        let tree = try #require(try RuleGrammar.encode(.and([.tag("week"), .not(.tag("done"))])))
+        let starAndTag = try #require(try RuleGrammar.encode(.and([.star, .tag("week")])))
+        let notOnly = try #require(try RuleGrammar.encode(.not(.tag("done"))))
+        let starOnly = try #require(try RuleGrammar.encode(.star))
+        let legacyOnly = try #require(try RuleGrammar.encode(.and([
+            .legacyProfile("journal"), .legacyEntryDateFrom("2026-01-01")])))
+        let starOrLegacy = try #require(try RuleGrammar.encode(.or([.star, .not(.legacyProfile("blog"))])))
+        let deadTermOnly = try #require(try RuleGrammar.encode(.tag("")))
+        // (the stored spec, whether a rule places notes by it, why)
+        let table: [(String?, Bool, String)] = [
+            (spec, true, "a rule that collects by #week"),
+            (tree, true, "a boolean rule naming #week and #done"),
+            (starAndTag, true, "a star AND a tag: it names a tag"),
+            // R1-8 as ruled to build — the rule NAMES a tag. (Its witnesses are
+            // none — a NOT is witnessed by falsity — so the middle position
+            // leaves nothing off here: the recorded edge of P-1101-L1-1.)
+            (notOnly, true, "NOT #done names a tag"),
+            (starOnly, false, "R1-8: a star-only rule places by no tag"),
+            (legacyOnly, false, "R1-8: a legacy-only rule places by no tag"),
+            (starOrLegacy, false, "R1-8: star and legacy terms, no tag"),
+            (deadTermOnly, false, "the deliberate dead term (an empty id) names no tag (`RuleGrammar.tagIDs`)"),
+            (nil, false, "no rule"),
+            ("", false, "an empty column is no rule"),
+            ("{not json", false, "a malformed rule reads as none here"),
+            (#"{"tag":"a","star":true}"#, false, "two keys in one term is malformed"),
+        ]
+        for (querySpec, places, why) in table {
+            #expect(BookTagsShown.rulePlacesNotes(querySpec: querySpec) == places,
+                    "\(why) (\(String(describing: querySpec)))")
+        }
+    }
+
+    /// **R1-8's consistency, pinned (P-1101-L1-1):** wherever the fact says no
+    /// rule places notes, the walk agrees — a rule naming no tag has no
+    /// witnesses for any note, so the middle position's pills (were one
+    /// remembered there) are every worn tag, the very page `shown` draws
+    /// instead (`.allTags`). The face's offer and the pills cannot disagree.
+    @Test func aRuleThatNamesNoTagLeavesNothingOffAnyNote() {
+        let worn = [todo, monday, video]
+        for rule in [RuleTerm.star, .not(.star), .legacyProfile("journal"),
+                     .and([.star, .legacyEntryDateFrom("2026-01-01")]), .or([.star, .legacyProfile("blog")])] {
+            for starred in [nil, true, false] as [Bool?] {
+                let left = placing(rule, worn, starred: starred)
+                #expect(left.isEmpty, "\(rule) (starred \(String(describing: starred))) places by no tag")
+                #expect(BookTagsShown.otherTags.pills(worn: worn, placing: left, id: \.id)?.map(\.id)
+                            == BookTagsShown.allTags.pills(worn: worn, placing: left, id: \.id)?.map(\.id),
+                        "\(rule): the middle position would show every tag — all tags under another name")
+            }
+        }
+    }
+
+    /// **VX-1103, re-ruled.** Where a rule places notes the switch offers
+    /// three positions; a book with no rule two. Hidden leads either way.
+    @Test func whereARulePlacesNotesThreePositionsAreOfferedElseTwo() {
+        #expect(BookTagsShown.offered(rulePlacesNotes: true) == [.hidden, .otherTags, .allTags])
+        #expect(BookTagsShown.offered(rulePlacesNotes: false) == [.hidden, .allTags])
+        for ruled in [true, false] {
+            #expect(BookTagsShown.offered(rulePlacesNotes: ruled).first == BookTagsShown.initial,
+                    "hidden leads (\(ruled)) — the default")
+        }
+    }
+
+    /// **VX-1103 (PROVISIONAL P-1101-B1-2, narrowed by the re-ruling).** A
+    /// stored position shows itself where it is offered; the middle position
+    /// remembered on a book with NO rule shows all tags (the page it always
+    /// drew there), and on a book WITH a rule it is the middle position again.
+    /// The stored spelling is untouched — "other" written before the ruling
+    /// reads back as the same position.
+    @Test func aStoredPositionShowsWhatItsReadingOffers() {
+        for position in BookTagsShown.allCases {
+            #expect(position.shown(rulePlacesNotes: true) == position, "\(position) where a rule places notes")
+        }
+        #expect(BookTagsShown.hidden.shown(rulePlacesNotes: false) == .hidden)
+        #expect(BookTagsShown.allTags.shown(rulePlacesNotes: false) == .allTags)
+        #expect(BookTagsShown.otherTags.shown(rulePlacesNotes: false) == .allTags,
+                "the middle position on a book with no rule draws everything — its old page")
+        let stored = BookTagsShown(stored: "other")
+        #expect(stored == .otherTags, "the pre-ruling spelling reads back as the same position")
+        #expect(stored.rawValue == "other", "and the store keeps its spelling")
+        #expect(stored.shown(rulePlacesNotes: true) == .otherTags, "a book with a rule: the middle position")
+        for ruled in [true, false] {
+            for position in BookTagsShown.allCases {
+                #expect(BookTagsShown.offered(rulePlacesNotes: ruled).contains(position.shown(rulePlacesNotes: ruled)),
+                        "\(position) (\(ruled)): a reading always shows a position it offers")
+            }
+        }
+    }
+
+    /// **VX-1103, re-ruled — one walk for both kinds (PROVISIONAL
+    /// P-1101-B3-2).** On a book that collects by `#week AND NOT #done`, the
+    /// middle position leaves off the tags that PLACE a note by that rule —
+    /// the witnesses of the rule's truth, the gathering's own walk. A note the
+    /// book holds BY HAND that the rule does not hold has no placing tags, so
+    /// all its tags show (the alternative — leave off every worn tag the rule
+    /// names, whether or not it holds — is recorded, not built).
+    @Test func onABookWithARuleTheMiddlePositionLeavesOffTheTagsTheRulePlacesBy() {
+        let rule = RuleTerm.and([.tag("week"), .not(.tag("done"))])
+        let pills = { (worn: [Tag]) in
+            BookTagsShown.otherTags.pills(worn: worn, placing: placing(rule, worn), id: \.id)?.map(\.id)
+        }
+        #expect(pills([todo, monday]) == ["todo"], "the rule holds: the #week tag that placed it is left off")
+        #expect(pills([todo, video]) == ["todo", "video"],
+                "held by hand, no #week — the rule does not hold: every tag shows")
+        #expect(pills([monday, done]) == ["mon", "done"],
+                "it wears #week but also #done — the rule does not hold, so its #week places nothing")
+    }
+
     @Test func eachPositionDrawsItsPills() {
         let worn = [todo, monday, video]
         #expect(BookTagsShown.hidden.pills(worn: worn, placing: ["todo"], id: \.id) == nil,

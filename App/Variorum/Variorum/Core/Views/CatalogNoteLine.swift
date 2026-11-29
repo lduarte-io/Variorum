@@ -15,6 +15,17 @@
 //  row — its insets, separators and headers — is `LibraryListFace.swift`, here
 //  beside it for the same reason.
 //
+//  **VX-1096 (the VX-1101 run, batch 2) — the row's last reach into the
+//  Library, closed** (the VX-1036 ladder's R3-3): its trailing stamp and the
+//  stamp's value (`CatalogRowStamp`, `CatalogRowStampFace` — née
+//  `LibrarySortFace.RowStamp`, a typealias now) and the click's modifiers
+//  (`NoteRowClickModifiers`) moved here to the shared home, every name kept.
+//  One Library name is still READ here, deliberately: the catalog's DEBUG row
+//  frame probe (`libraryGeometryProbe`, behind `recordsLibraryProbe`, a no-op
+//  outside DEBUG and off for every host but the catalog). Its frames are the
+//  catalog's own, owned per catalog and named in the catalog's coordinate
+//  space, so moving it would drag the catalog's whole frame oracle here.
+//
 
 import SwiftUI
 import VariorumCore
@@ -50,7 +61,7 @@ struct CatalogNoteLine: View {
     /// own (`LibrarySortFace.rowStamp`), worded by the one brain. Defaulted
     /// to nothing so the shipped alignment pins construct the line exactly as
     /// they did and keep measuring exactly what they measured.
-    var stamp = LibrarySortFace.RowStamp(subject: .edited, stamp: nil)
+    var stamp = CatalogRowStampFace(subject: .edited, stamp: nil)
     /// "now" for the stamp's words, injected by the pin that fixes the clock.
     var now: Date = Date()
     /// The note this row is about — the DEBUG words oracle's key (17q; nil
@@ -118,7 +129,7 @@ struct CatalogNoteLine: View {
             if let date {
                 CatalogRowStamp(
                     tokens: tokens,
-                    face: LibrarySortFace.RowStamp(subject: .dated, stamp: date), now: now,
+                    face: CatalogRowStampFace(subject: .dated, stamp: date), now: now,
                     baselineProbePrefix: "note", baselineProbeSpace: Self.probeSpace,
                     baselineProbeName: "date",
                     oracleKey: oracleKey, oracleSlot: "row.date")

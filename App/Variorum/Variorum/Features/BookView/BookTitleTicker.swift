@@ -25,8 +25,18 @@ import SwiftUI
 /// the live note's for nothing).
 enum BookTitleTickerRule {
     static func mover(hovered: String?, live: String?, overflowing: Set<String>) -> String? {
-        if let hovered, overflowing.contains(hovered) { return hovered }
-        if let live, overflowing.contains(live) { return live }
+        move(hovered: hovered, live: live, overflowing: overflowing)?.postID
+    }
+
+    /// **VX-1104 — which title moves, and who asked** (the first pass's lead
+    /// is the asker's — `WingMarqueePlan.Asker`): the pointer's title on the
+    /// short hover-intent lead; the live note's on the standing rest
+    /// (PROVISIONAL P-1101-B1-4 — her words are about hovering).
+    static func move(
+        hovered: String?, live: String?, overflowing: Set<String>
+    ) -> (postID: String, asker: WingMarqueePlan.Asker)? {
+        if let hovered, overflowing.contains(hovered) { return (hovered, .pointer) }
+        if let live, overflowing.contains(live) { return (live, .standing) }
         return nil
     }
 }
@@ -68,6 +78,14 @@ final class BookTitleTickerModel {
     func isMoving(_ postID: String, live: String?) -> Bool {
         BookTitleTickerRule.mover(hovered: hovered, live: live, overflowing: overflowing) == postID
     }
+
+    /// Who asked this title to move (VX-1104 — its first pass's lead); a
+    /// title that is not the mover is `.standing` (it is still anyway).
+    func asker(_ postID: String, live: String?) -> WingMarqueePlan.Asker {
+        guard let move = BookTitleTickerRule.move(hovered: hovered, live: live, overflowing: overflowing),
+              move.postID == postID else { return .standing }
+        return move.asker
+    }
 }
 
 /// **A book note's title** — one line, "…" at rest; the radio ticker only
@@ -83,6 +101,7 @@ struct BookNoteTitle: View {
         WingMarquee(
             words: title, maxWidth: .infinity, resting: .ellipsis,
             active: ticker?.isMoving(postID, live: live) ?? false,
+            asker: ticker?.asker(postID, live: live) ?? .standing,
             onOverflow: { overflows in ticker?.title(postID, overflows: overflows) })
         .onDisappear { ticker?.forget(postID) }
     }
