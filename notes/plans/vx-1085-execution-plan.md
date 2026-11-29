@@ -515,4 +515,27 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 
 **Batch 3's wire handles (its FOR THE ORCHESTRATOR close):** the op internals built for you — `moveNoteToLaneRows` + `registerLaneMoveEntry` (wrap as ONE client-named act), `writeGatheringLanes`, `writeTagColor`, `gatheringWireMintOutcome(lane:)` (create_note into a laned gathering); `Queries.gatheringLanes` and `laneMoveOutcome` are the read authorities. The R-1036-32 set is B3-12's (worn tags under the destination's odd-parity NOTs). Lane rules on the wire use the rule road's grammar and minting exactly as `set_book_rule`/`create_gathering` do today.
 
-**LIVE STATUS (batch 6)** — *(the implementer writes from its first commit)*
+**LIVE STATUS (batch 6)** — *(the implementer's — an `opus-implementer`, spawned 2026-11-29 from tip `75dcaaf27`; flipped per piece in the same commit as the piece; every hosted claim is PENDING the stage)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `mcp__variorum__*` call of any kind (the real-store rule — the door is exercised only through its suites against test stores); no `xcodebuild test`, walk, capture, Debug launch or stage claim (the brief's fences) — **every app-target pin is PENDING-hosted**; no server act; no `Sync/`, `Persistence/`, `Domain/` or `Queries/` line; no editor seam; no canon, `notes/MCPSpec.md`, `notes/QUESTIONS.md` or ticket edit (the MCPSpec deltas are DRAFTED below for the closeout; the PROVISIONALs are queued at the close); `MCPSession.instructions` byte-unchanged; no subagent.
+
+*Required reading, done in full before any code:* `notes/MCPSpec.md` whole; this plan §2 (R-1085-6, R-1036-16, the standing rulings), §5, §6, the TWO STANDING FACTS block, batch 3's record and FOR THE ORCHESTRATOR close (the wire handles), batch 4's close (the two refusal arms); SurfaceContracts ▸ Doors (the MCP bullet); the VX-1050 shape as put to her (`notes/plans/vx-981/mcp-parity-audit.md` row 5, `notes/plans/vx-1045-nov-24-sitting.md` — "c1 - ticket this, should be allowed": the tag's act, Edit on the whole wing, the answer naming nothing hidden); the code each piece names (`MCPToolCatalog`, `MCPWriteTools` + its `+CreateGathering` / `+BookOrder` / `+TagReplace` / `+LibraryEdits` extensions, `MCPReadTools`' `list_notes` / `list_books`, `MCPBookRules`, `MCPArgumentSchema`, `MCPWriteSupport`'s refusal chain; core `Operations+Lanes`, `Operations+MCPCarriage`'s `createGatheringForClient`, `Operations+MCPBookOrder` / `+MCPStars` (the client-named wrap of an undo-less door), `Operations+Tag`'s `renameTag`, `Queries/ReadingAssembly` + `LaneQueries` + `ArchivedMemberQueries`; App `MCPPaneCopy`'s Activity and receipt switches, the field guide's lesson-3 cards, `MCPWireRefusalSweepTests`).
+
+**Readings built where the text needs one (none re-opens a ruling; each recorded so the reviewer can check it):**
+- **W-1 — the wire's write BODIES live in core `Operations+MCP*.swift`** (the house pattern since 13n-b: the client-named entry registers on the core's `UndoStack`, and batch 3's handles — `moveNoteToLaneRows`, `registerLaneMoveEntry`, `writeGatheringLanes` — are `internal`, callable only inside `VariorumCore`). So the "small additive internal" the brief allows is exactly: NEW `Operations+MCPLanes.swift` (the two lane acts' client-named wraps), `createGatheringForClient` taking the birth lanes in its one transaction, three `MCPWriteAct` cases, NEW `Operations+MCPTagRename.swift` and `renameTag`'s body extracted to a db-level function her door still calls byte-for-byte. Nothing in `Sync/`, `Persistence/`, `Domain/`, `Queries/`.
+- **W-2 — VX-1026's "order she sees" is `Queries.assembleReading`'s page, capped by `max_posts` exactly as her book view reads it** (`BookViewModel`), then — only under `include_archived` — her archived line in its own order (`Queries.bookArchivedMembers`, newest archived first: archive "hides from a book's index and outline", 13i-d U4). `list_books`' book count reads the SAME set (round 1 F2's "the count IS what `list_notes(book_id:)` would emit"). The book cursor keeps VX-859's id-resume, the note found in that ordered set.
+- **W-3 — a gathering's id rides `book_id`** on the new tools, as on every tool that takes one (`list_notes`, `set_book_order`, `set_starred`, `rename_book`…): the not-shared shape keeps its one noun.
+- **W-4 — a lane is addressed by `lane_index`** (0 first, lane order — what `list_notes` and `list_books` answer); lanes carry no id of their own (L-2's one column).
+
+| Piece | Status |
+|---|---|
+| 0 — the reading; this LIVE STATUS | DONE (this commit, record only) |
+| 1 — VX-1026: the red-on-old pin ALONE (the hand-order listing vs. the order she sees) | — |
+| 2 — VX-1026: `list_notes(book_id)` through the one order read; `list_books`' count on the same set; the description's hand-order words gone | — |
+| 3 — core: the lane acts' client-named wraps + `create_gathering`'s birth lanes + the act cases (+ their receipt words in the app) | — |
+| 4 — the wire: `create_gathering`'s `lanes`, `set_gathering_lanes`, `move_note_to_lane` (R-1085-6's `allow_removing`) | — |
+| 5 — the reads say lanes: `list_notes(gathering)` in lane order with each note's lane and its also-lanes, the lane headers counting readable rows; `list_books`' gathering entry carries its lanes | — |
+| 6 — VX-1050: `rename_tag` (core wrap + the wire) | — |
+| 7 — the catalog walks: the two-store arms (R-825), the identifier classes, the tool sets, the descriptions' pins | — |
+| 8 — the app: Activity words, the field guide's cards, the refusal sweep; the Mac target built for testing | — |
+| 9 — the close: the named suites green, this record final | — |
