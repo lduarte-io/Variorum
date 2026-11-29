@@ -42,7 +42,9 @@ struct BookTagsSwitchTests {
         #expect(BookTagsShown.offered(rulePlacesNotes: false).map(BookTagsSwitchCopy.row) == ["Hidden", "All tags"])
     }
 
-    private static let places: [(ReadingKind, Bool)] = [(.gathering, true), (.book, true), (.book, false)]
+    private static let places: [(ReadingKind, Bool)] = [
+        (.gathering, true), (.gathering, false), (.book, true), (.book, false),
+    ]
 
     @Test func everyWordIsSentenceCaseAndNamesNoPlatformDoor() {
         let words = BookTagsShown.allCases.flatMap { [BookTagsSwitchCopy.chip($0), BookTagsSwitchCopy.row($0)] }
@@ -60,14 +62,19 @@ struct BookTagsSwitchTests {
 
     /// VX-1103, re-ruled: the help line is true where it is drawn — a
     /// gathering's names the middle position; a book that collects by a rule
-    /// names it in the book's words (PROVISIONAL P-1101-B3-3); a book with no
-    /// rule never mentions a position it does not offer.
+    /// names it in the book's words (PROVISIONAL P-1101-B3-3); where no rule
+    /// places notes — a book with no rule, and since the VX-1101 ladder's R1-8
+    /// a gathering whose rule names no tag (P-1101-L1-1) — the line never
+    /// mentions a position it does not offer.
     @Test func theHelpLineSaysWhatIsTrueWhereItIsDrawn() {
         let gathering = BookTagsSwitchCopy.help(on: .gathering, rulePlacesNotes: true)
         #expect(gathering.contains("non-rule tags"))
         #expect(gathering.contains("this gathering"))
-        #expect(BookTagsSwitchCopy.help(on: .gathering, rulePlacesNotes: false) == gathering,
-                "a gathering always places by its rule")
+        let plainGathering = BookTagsSwitchCopy.help(on: .gathering, rulePlacesNotes: false)
+        #expect(plainGathering.contains("this gathering"), "R1-8: still the gathering's own words")
+        #expect(!plainGathering.contains("non-rule"),
+                "R1-8: a gathering whose rule names no tag offers no middle position, so its line names none")
+        #expect(!plainGathering.contains("rule"))
         let ruledBook = BookTagsSwitchCopy.help(on: .book, rulePlacesNotes: true)
         #expect(ruledBook.contains("non-rule tags"))
         #expect(ruledBook.contains("this book\u{2019}s rule collects by"))

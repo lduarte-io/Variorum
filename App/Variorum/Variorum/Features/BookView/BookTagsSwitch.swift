@@ -43,17 +43,20 @@ nonisolated enum BookTagsSwitchCopy {
         case .allTags: "All tags"
         }
     }
-    /// **What is true where it is drawn** (VX-1103): a gathering's names the
-    /// middle position in its words; a book that collects by a rule names it
-    /// in the book's (PROVISIONAL P-1101-B3-3 — the wording); a book with no
-    /// rule never mentions a position it does not offer. A gathering always
-    /// places by its rule (`BookTagsShown.rulePlacesNotes`), so its line reads
-    /// the same whichever way the flag is handed.
+    /// **What is true where it is drawn** (VX-1103): where a rule places notes
+    /// (`BookTagsShown.rulePlacesNotes`) a gathering's names the middle
+    /// position in its words, a book's in the book's (PROVISIONAL P-1101-B3-3
+    /// — the wording); where none does — a book with no rule, and since the
+    /// VX-1101 ladder's R1-8 a reading whose rule names no tag (a star-only
+    /// gathering) — the line never mentions a position it does not offer.
     static func help(on kind: ReadingKind, rulePlacesNotes: Bool) -> String {
         switch (kind, rulePlacesNotes) {
-        case (.gathering, _):
+        case (.gathering, true):
             "Show each note\u{2019}s tags on its card \u{2014} all of them, or the non-rule tags "
                 + "only (every tag but the ones that place the note in this gathering). "
+                + "A way of looking: remembered for this gathering on this Mac."
+        case (.gathering, false):
+            "Show each note\u{2019}s tags on its card. "
                 + "A way of looking: remembered for this gathering on this Mac."
         case (.book, true):
             "Show each note\u{2019}s tags on its card \u{2014} all of them, or the non-rule tags "
@@ -69,8 +72,8 @@ nonisolated enum BookTagsSwitchCopy {
 /// **The per-book switch** — a chip beside "expand all · collapse all" (the
 /// round-1 mockup's seat, grown to three values — R-1036-39). A menu of the
 /// positions its reading OFFERS (VX-1103, re-ruled — `BookTagsShown.offered(
-/// rulePlacesNotes:)` over the one fact `rulePlacesNotes(kind:querySpec:)`:
-/// three where a rule places notes, two on a book with no rule) with the native
+/// rulePlacesNotes:)` over the one fact `rulePlacesNotes(querySpec:)`:
+/// three where a rule places notes, two where none does) with the native
 /// checkmark (an inline picker — the Index `group ▾`'s idiom; not `VoicedMenu`,
 /// whose `.fixedSize()` the Index control declined for the same column). A way
 /// of looking: undeclared in the registry, as the Index's grouping and the
@@ -80,20 +83,22 @@ struct BookTagsSwitch: View {
     /// The book's STORED position, and the act that chooses one
     /// (`BookCardTagsModel.setPosition` — remembered per book, this Mac).
     let position: BookTagsShown
-    /// The reading's kind and its stored rule (`reading.query_spec`) — the two
-    /// columns the one fact reads (`BookTagsShown.rulePlacesNotes`). Nil kind
-    /// before the book's row lands: a book with no rule — two positions, which
-    /// is also what the page draws until a rule's tags are read
-    /// (`BookCardTagsModel.pills(for:)`).
+    /// The reading's kind (the help line's words; nil before the book's row
+    /// lands) and its stored rule (`reading.query_spec` — the one column the
+    /// fact reads, `BookTagsShown.rulePlacesNotes`). Nil kind: a book with no
+    /// rule — two positions, which is also what the page draws until a rule's
+    /// tags are read (`BookCardTagsModel.pills(for:)`).
     let kind: ReadingKind?
     let querySpec: String?
     let choose: (BookTagsShown) -> Void
 
     private var readingKind: ReadingKind { kind ?? .book }
 
-    /// The one fact, asked of the core rule — never decided here (P-1).
+    /// The one fact, asked of the core rule — never decided here (P-1). The
+    /// same for both kinds since the VX-1101 ladder's R1-8 (a readable rule
+    /// that names a tag); nil kind is the row not yet here.
     private var rulePlacesNotes: Bool {
-        kind.map { BookTagsShown.rulePlacesNotes(kind: $0, querySpec: querySpec) } ?? false
+        kind == nil ? false : BookTagsShown.rulePlacesNotes(querySpec: querySpec)
     }
 
     var body: some View {

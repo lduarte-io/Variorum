@@ -23,33 +23,36 @@ public enum BookTagsShown: String, CaseIterable, Equatable, Sendable {
     public static let initial: BookTagsShown = .hidden
 
     /// **VX-1103, re-ruled 2026-11-28 — whether a RULE places notes in this
-    /// reading** (her words: *"books that colect by a rule should not show
-    /// tags that are a rule tag. I know I said it should only apply to
+    /// reading by their TAGS** (her words: *"books that colect by a rule should
+    /// not show tags that are a rule tag. I know I said it should only apply to
     /// gatherings earlier, but I do want to change that now"*). The ONE fact
-    /// the switch's offer and a stored position's page turn on:
-    /// - a GATHERING — always: its rule is its whole assembly (one with no
-    ///   readable rule assembles nothing, so nothing it shows is placed);
-    /// - a BOOK — when its row carries a READABLE rule (`RuleGrammar.read` is
-    ///   `.rule`; NULL is no rule, and a malformed one reads as none here),
-    ///   whether or not its intake is running: a finished, sealed or archived
-    ///   book's rule still names the tags it collects by (PROVISIONAL
-    ///   P-1101-B3-1; the alternative — only a LIVING book, whose intake runs).
-    /// Pure over the row's two columns, so the phone's twin reads the same fact.
-    /// (Batch 1's reading by KIND alone — P-1036-B2-6's — is superseded.)
-    public static func rulePlacesNotes(kind: ReadingKind, querySpec: String?) -> Bool {
-        switch kind {
-        case .gathering:
-            return true
-        case .book:
-            if case .rule = RuleGrammar.read(querySpec) { return true }
-            return false
-        }
+    /// the switch's offer and a stored position's page turn on, the same for a
+    /// gathering and a book: the reading's row carries a READABLE rule
+    /// (`RuleGrammar.read` is `.rule`; NULL and empty are no rule, and a
+    /// malformed one reads as none here) that NAMES AT LEAST ONE TAG
+    /// (`RuleGrammar.tagIDs(of:)` not empty — the VX-1101 ladder's R1-8,
+    /// PROVISIONAL P-1101-L1-1; the alternative — any readable rule, batch 3's
+    /// reading). A rule of star or legacy terms alone places notes by no tag,
+    /// so its middle position would leave nothing off: every tag under another
+    /// name, the page her VX-1103 words rejected on a plain book. Whether
+    /// intake is running does not enter it: a finished, sealed or archived
+    /// book's rule still names the tags it collects by (PROVISIONAL
+    /// P-1101-B3-1; the alternative — only a LIVING book, whose intake runs).
+    /// A gathering with no readable rule (a Trash restoree — R-13ic-4)
+    /// assembles nothing, so it offers what a book with none does.
+    /// Pure over the row's one column, so the phone's twin reads the same fact.
+    /// (Batch 1's reading by KIND alone — P-1036-B2-6's — is superseded, and so
+    /// is batch 3's "a gathering always".)
+    public static func rulePlacesNotes(querySpec: String?) -> Bool {
+        guard case .rule(let term) = RuleGrammar.read(querySpec) else { return false }
+        return !RuleGrammar.tagIDs(of: term).isEmpty
     }
 
     /// **The positions the switch OFFERS** (VX-1103, re-ruled): where a rule
-    /// places notes, three — hidden · non-rule tags · all tags; elsewhere (a
-    /// book with no rule) two — hidden · all tags, since there the middle
-    /// position would be all tags under another name.
+    /// places notes, three — hidden · non-rule tags · all tags; elsewhere (no
+    /// readable rule, or one that names no tag — R1-8) two — hidden · all
+    /// tags, since there the middle position would be all tags under another
+    /// name.
     public static func offered(rulePlacesNotes: Bool) -> [BookTagsShown] {
         rulePlacesNotes ? allCases : [.hidden, .allTags]
     }
@@ -57,7 +60,8 @@ public enum BookTagsShown: String, CaseIterable, Equatable, Sendable {
     /// **What this STORED position shows** (VX-1103; PROVISIONAL P-1101-B1-2,
     /// narrowed by the re-ruling): an offered position is itself; non-rule
     /// tags remembered where no rule places notes (a book with no rule — a
-    /// memory from before the ruling, or a book whose rule was cleared) shows
+    /// memory from before the ruling, or a book whose rule was cleared — or a
+    /// reading whose rule names no tag, R1-8) shows
     /// ALL tags, the page it always drew there. Reading rewrites nothing: the
     /// store keeps what it holds, so the middle position comes back the moment
     /// a rule places notes here again.
