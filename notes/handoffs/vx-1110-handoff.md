@@ -7,6 +7,15 @@
 > checklist below are done. **What is left of the release:** this Mac's install, at your word —
 > through Sparkle from the running 1.5 (Check for Updates), or placed by a session behind a
 > safety copy. Items 3 to 6 stand as written.
+>
+> **UPDATE 2, the same morning: everything on this checklist is answered.** You installed 1.6 on
+> the Pro and the Air: "it seems like sync is a lot faster now - looks like it's working
+> appropriately." The five provisional calls: "all of the items are approved." VX-1115: "i'm not
+> really that concerned about what's leaving my library on the 6th but I will handle that this
+> week in its own proper design sitting / approach." The run's tickets are seated in umbrellas
+> (VX-1129 sync residuals, VX-1130 what a purge takes, VX-984 test hygiene & flakes); VX-1128
+> turned out to duplicate VX-978 and is closed. What is still open is the phone's own check at
+> its next install (VM-182, VM-183, VM-262) and your design sitting for VX-1130.
 
 *Written 2026-11-29, overnight, for your morning. The record is
 `notes/plans/fixes/vx-1110-mac-always-syncing.md` (FOR A LATER READER at its top). PR #40.*
