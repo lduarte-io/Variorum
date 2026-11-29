@@ -733,7 +733,23 @@ On `d50d1fe67`'s products (`DerivedData/vx1101-b2fix`), `test-without-building`,
 
 ### LADDER ROUND 1 FIX — LIVE STATUS
 
-*(the implementer's — written in its first commit)*
+*(the implementer's — flipped per piece in the same commit as the piece; every hosted claim is PENDING the stage)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test`, no walk, no Debug launch, no stage claim (the brief — every hosted pin and suite named below is PENDING the orchestrator's stage window); R1-5, R1-6 and R1-10 are not this pass's; `LandingAuthority.swift` is untouched; no canon file and no `notes/QUESTIONS.md` edit (P-1101-L1-n are for the merge).
+
+*Base: `914f7f7f9`. Spawned 2026-11-28 (~23:30). Required reading done in full before any code: `CLAUDE.md` and its auto-loaded canon; this file's §2, "THE LADDER … Round 1" whole (every finding and disposition) and the round-1 fix brief, batch 1's "Piece A — the record (VX-1102)" and batch 3's LIVE STATUS rows A and B; `notes/SessionResiliencyProtocol.md`'s implementer rules; `notes/SurfaceContracts.md` — "The Outline follows the page" and "Inside a book"; then the code the findings name (`BookView.swift`'s landing box, `landOutline`, the keep home and `relandAfterRestand`; `ReadingFlowView.swift`'s VX-1098 section; `BookPageScroll.swift`; `OutlinePlaceKeeping.swift`; `BookOutlineViewed.swift`'s rule and follower; `LandingAuthority.swift` read-only; `DebugOracleOwnership.swift`; the four oracles; `NotePlacingTags.swift` and `RuleGrammar.swift`; `BookCardTags.swift`; both switch hosts; the pins in `BookTagsSwitchPlaceTests`, `BookTagsSwitchTests`, `NotePlacingTagsTests`). Heavy commands under `nice -n 15`, one at a time, into `App/Variorum/DerivedData/vx1101-r1fix` (never the other `vx1101-*` folders).*
+
+| Piece | Status |
+|---|---|
+| R1-1 — the pin, ALONE | NOT-STARTED — the reviewer's pin in `withACardAboveTheTopEdgeTheRowSheWasReadingStaysWhereItWas` |
+| R1-1 — the fix | NOT-STARTED — a keep landing does not adopt |
+| R1-8 (b) — the core rule (P-1101-L1-1) | NOT-STARTED |
+| R1-9 — the switch waits for the book's row | NOT-STARTED |
+| R1-7 — `firstNoteOnPage()` on the switch road only | NOT-STARTED |
+| R1-4 — the four DEBUG oracles on `OwnedRegistrations` | NOT-STARTED |
+| R1-3 — one shared keep home (parity refactor; stop rule) | NOT-STARTED |
+| R1-2 — the keep arm's transient (stop rule) | NOT-STARTED |
+| P-final — the stage list, revert recipes, headless tally, phone build | NOT-STARTED |
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
