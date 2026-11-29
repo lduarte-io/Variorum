@@ -859,6 +859,10 @@ struct BookView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             BookOutlineGeometry.recordMastheadTitleLine(readingID, width, owner: oracleOwner)
         }
+        // VX-1106: and where it stands, for the mode row's height pin.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            BookMastheadProbe.recordTitleLine(readingID, frame)
+        }
         #endif
         // VX-887 (her three rulings, 2026-11-05 — "the area in books is a bit
         // crowded and lacks visual hierarchy"): the ORDER DIAL rides the mode
@@ -899,6 +903,12 @@ struct BookView: View {
                 }
                 orderControl
             }
+            #if DEBUG
+            // VX-1106: where the row stands (the height pin's oracle).
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                BookMastheadProbe.recordModeRow(readingID, frame)
+            }
+            #endif
             // VX-1040: a hand-ordered book's look keeps Save and Back in
             // plain sight, under the row (two short lines while a look is on).
             lookDoors

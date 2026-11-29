@@ -607,13 +607,42 @@ nonisolated enum BookMastheadProbe {
     /// The dial's face as drawn, keyed by the book's id.
     nonisolated(unsafe) static var dialFace: [String: String] = [:]
 
+    /// **VX-1106 — where the masthead's TITLE LINE and MODE ROW stand**, in
+    /// the window's space, keyed by the book (one masthead at a time: the
+    /// navigator's, or the Index column's) — so "the row sits at one height in
+    /// every mode" is a claim about two rectangles. `modeRowTops` keeps every
+    /// top the row reported since its last `forgetRowTops` (bounded), so a pin
+    /// can see a row that passed through another height on the way.
+    nonisolated(unsafe) static var titleLineFrames: [String: CGRect] = [:]
+    nonisolated(unsafe) static var modeRowFrames: [String: CGRect] = [:]
+    nonisolated(unsafe) static var modeRowTops: [String: [CGFloat]] = [:]
+
     static func record(_ key: String, _ placement: Placement) {
         placed[key] = placement
+    }
+
+    static func recordTitleLine(_ key: String, _ frame: CGRect) {
+        titleLineFrames[key] = frame
+    }
+
+    static func recordModeRow(_ key: String, _ frame: CGRect) {
+        modeRowFrames[key] = frame
+        var tops = modeRowTops[key] ?? []
+        tops.append(frame.minY)
+        if tops.count > 64 { tops.removeFirst(tops.count - 64) }
+        modeRowTops[key] = tops
+    }
+
+    static func forgetRowTops(_ key: String) {
+        modeRowTops[key] = nil
     }
 
     static func reset(_ key: String) {
         placed[key] = nil
         dialFace[key] = nil
+        titleLineFrames[key] = nil
+        modeRowFrames[key] = nil
+        modeRowTops[key] = nil
     }
 }
 #endif
