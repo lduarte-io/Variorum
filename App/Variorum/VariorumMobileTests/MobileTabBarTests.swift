@@ -25,9 +25,11 @@
 //    bar; the note, the Read page and Protection do not).
 //
 //  THE WALKER'S THREE PAGES (`MobileNavigationTests`' recorded fact): the
-//  harness walks raw subviews, so the two offscreen roots — each wearing its
-//  own bar, a screen away — are in every walk. A door is counted here only
-//  when its frame is ON the window.
+//  harness walks raw subviews, so the two offscreen roots are in every walk.
+//  Until VM-253 each wore its own bar, a screen away; since then the shell
+//  draws the one bar outside the band and each root keeps only its place
+//  (`MobileTabBarStaysStillTests`). A door is still counted here only when its
+//  frame is ON the window.
 //
 
 import Foundation
@@ -245,12 +247,13 @@ struct MobileTabBarTests {
     }
 
     /// **A PUSHED LIST WEARS THE BAR, AND A TAB TAP RETURNS TO THAT ROOT.**
-    /// Home → the Trash (a list, pushed on the Bookcase's stack): the bar is
-    /// on screen under it, the Bookcase chosen. Tapping the CURRENT tab goes
-    /// back to the Bookcase's root. Pushed again, a tap on Library changes
-    /// the page AND leaves the Bookcase's stack at its root (P-47-19) — the
-    /// Trash is gone from the walk entirely, and the Bookcase's root is back
-    /// under the band.
+    /// The Library → its Trash (a list, pushed on the Library's stack): the bar
+    /// is on screen under it, Library chosen. Tapping the CURRENT tab goes back
+    /// to the Library's root. Pushed again, a tap on Bookcase changes the page
+    /// AND leaves the Library's stack at its root (P-47-19) — the Trash is gone
+    /// from the walk entirely, and the Library's root is back under the band.
+    /// (MOVED at VM-255: the Trash's door is the Library's alone now — "only show
+    /// the trash icon within library" — so the list is pushed from there.)
     @Test func aPushedListWearsTheBarAndATabTapReturnsToThatRoot() async throws {
         try await withEditorWorld { session, _ in
             let router = MobileShellRouter()
@@ -259,36 +262,39 @@ struct MobileTabBarTests {
             ) { surface in
                 await surface.settle(30)
                 let trashLine = MobileTrashView.emptyTrashLine
+                let libraryRoot = MobileListingFilter.all.word
 
-                // Into the Trash, by the Bookcase's own door.
+                // To the Library, and into its Trash by its own door.
+                #expect(activateOnScreen(surface, "Library"), "labels: \(surface.visibleLabels)")
+                await surface.settle(40)
                 #expect(activateOnScreen(surface, MobileRecoveryDoors.trashLabel),
                         "labels: \(surface.visibleLabels)")
                 await surface.settle(40)
                 #expect(surface.visibleLabels.contains(trashLine), "the Trash arrived: \(surface.visibleLabels)")
-                let bookcase = try #require(onScreen(surface, "Bookcase").first,
-                                            "the bar is on the pushed list: \(surface.visibleLabels)")
-                #expect(bookcase.accessibilityTraits.contains(.selected))
-                #expect(bookcase.accessibilityFrame.height >= MobileTabBarMetrics.target - 0.5)
-                #expect(onScreen(surface, "Library").count == 1)
+                let library = try #require(onScreen(surface, "Library").first,
+                                           "the bar is on the pushed list: \(surface.visibleLabels)")
+                #expect(library.accessibilityTraits.contains(.selected))
+                #expect(library.accessibilityFrame.height >= MobileTabBarMetrics.target - 0.5)
+                #expect(onScreen(surface, "Bookcase").count == 1)
 
                 // The current tab: back to its root.
-                #expect(activateOnScreen(surface, "Bookcase"))
+                #expect(activateOnScreen(surface, "Library"))
                 await surface.settle(40)
                 #expect(!surface.visibleLabels.contains(trashLine), "the Trash is gone: \(surface.visibleLabels)")
-                #expect(surface.visibleLabels.contains("New Book"), "the Bookcase's root is back")
+                #expect(surface.visibleLabels.contains(libraryRoot), "the Library's root is back")
 
                 // Another tab, from the pushed list.
                 #expect(activateOnScreen(surface, MobileRecoveryDoors.trashLabel))
                 await surface.settle(40)
                 #expect(surface.visibleLabels.contains(trashLine))
-                #expect(activateOnScreen(surface, "Library"))
+                #expect(activateOnScreen(surface, "Bookcase"))
                 await surface.settle(40)
-                #expect(onScreen(surface, "Library").first?.accessibilityTraits.contains(.selected) == true,
+                #expect(onScreen(surface, "Bookcase").first?.accessibilityTraits.contains(.selected) == true,
                         "the page changed")
                 #expect(!surface.visibleLabels.contains(trashLine),
                         "the stack left behind is back at its root — no Trash anywhere in the walk")
-                #expect(surface.visibleLabels.contains("New Book"),
-                        "the Bookcase's root stands under the band, a screen away")
+                #expect(surface.visibleLabels.contains(libraryRoot),
+                        "the Library's root stands under the band, a screen away")
             }
         }
     }
@@ -359,7 +365,10 @@ struct MobileTabBarTests {
                 #expect(line.chromeInset >= MobileTabBarMetrics.target - 0.5,
                         "on a root the line clears the bar: \(line.chromeInset), bar \(rootBar)")
 
-                // A pushed list wears the bar — and the line still clears it.
+                // A pushed list wears the bar — and the line still clears it (the
+                // Library's Trash: VM-255 made the Trash's door the Library's alone).
+                #expect(activateOnScreen(surface, "Library"))
+                await surface.settle(40)
                 #expect(activateOnScreen(surface, MobileRecoveryDoors.trashLabel),
                         "labels: \(surface.visibleLabels)")
                 await surface.settle(40)
@@ -368,7 +377,7 @@ struct MobileTabBarTests {
                 #expect(line.chromeInset >= MobileTabBarMetrics.target - 0.5,
                         "on a pushed list the line clears the bar: \(line.chromeInset)")
 
-                // Back to the root, then into a note: no bar, no lift.
+                // Home, then into a note: no bar, no lift.
                 #expect(activateOnScreen(surface, "Bookcase"))
                 await surface.settle(40)
                 #expect(surface.activate(MobileShelfFaces.todayDoorSpoken), "labels: \(surface.visibleLabels)")
@@ -382,24 +391,30 @@ struct MobileTabBarTests {
     /// **A WING LANDING SHOWS THE BOOKCASE ITSELF** (the VM-55 re-land,
     /// meeting 4). VM-55's landing changes the page to the Shelf and touches no
     /// stack (P-55-14) — it relies on the Shelf's own stack standing at its root
-    /// while hidden. This run's tab road keeps that true (P-47-19: a tab from a
-    /// pushed list first returns the stack being left to its root), so the two
-    /// agree: the Trash pushed on the Bookcase's stack, Library by its tab, the
-    /// wing door, Work picked — the landing is Work's Bookcase ROOT, never the
-    /// Trash left behind.
+    /// while hidden. This run's tab road keeps that true (P-47-19, and since
+    /// VM-256 every page road), so the two agree: a book's contents pushed on
+    /// the Bookcase's stack, Library by its tab, the wing door, Work picked —
+    /// the landing is Work's Bookcase ROOT, never the book left behind. (MOVED
+    /// at VM-255: the list on the Bookcase's stack was its Trash, whose door is
+    /// the Library's alone now; a book's contents is the Bookcase's own list.)
     @Test func aWingLandingAfterAListWasLeftShowsTheBookcaseItself() async throws {
         try await withEditorWorld { session, _ in
             let world = try TwoWingWorld.make(session)
+            _ = try await session.runner.run { ops in try ops.createReading(name: "Poems", kind: .book) }
             let router = MobileShellRouter()
             try await withHostedSurface(
                 MobileShellView(session: session, services: nil, router: router)
             ) { surface in
-                await surface.settle(30)
-                let trashLine = MobileTrashView.emptyTrashLine
-                #expect(activateOnScreen(surface, MobileRecoveryDoors.trashLabel),
-                        "labels: \(surface.visibleLabels)")
                 await surface.settle(40)
-                #expect(surface.visibleLabels.contains(trashLine), "the Trash is on the Bookcase's stack")
+                let contents = MobileBookView.newChapterDoorTitle
+                let window = surface.window.bounds.insetBy(dx: 1, dy: 1)
+                let row = try #require(surface.visibleElements.first {
+                    ($0.accessibilityLabel ?? "").lowercased().hasPrefix("poems")
+                        && window.intersects($0.accessibilityFrame)
+                }, "the book's row on the Bookcase: \(surface.visibleLabels)")
+                #expect(row.accessibilityActivate())
+                await surface.settle(50)
+                #expect(surface.visibleLabels.contains(contents), "the book's contents are on the Bookcase's stack")
 
                 #expect(activateOnScreen(surface, "Library"))
                 await surface.settle(40)
@@ -413,8 +428,8 @@ struct MobileTabBarTests {
                 #expect(surface.host.presentedViewController == nil, "the list went")
                 #expect(onScreen(surface, "Bookcase").first?.accessibilityTraits.contains(.selected) == true,
                         "landed on the Bookcase")
-                #expect(!surface.visibleLabels.contains(trashLine),
-                        "the Bookcase's ROOT, not the Trash left on its stack — labels \(surface.visibleLabels)")
+                #expect(!surface.visibleLabels.contains(contents),
+                        "the Bookcase's ROOT, not the book left on its stack — labels \(surface.visibleLabels)")
                 #expect(!onScreen(surface, "Work").isEmpty, "the Bookcase root's wing door names Work")
             }
         }
@@ -462,9 +477,24 @@ struct MobileTabBarTests {
 
     // MARK: - The route rule (source)
 
-    /// The destination builder decides where the bar shows: each LIST route
-    /// carries it, and the note, the Read page and Protection do not (her
-    /// "Roots and lists, not notes"; P-47-18 for Protection).
+    /// **Where the one bar stands** (VM-253 MOVED the rule here from the
+    /// destination builder's per-list copies): a root and each LIST route stand
+    /// over it; Versions while its listing shows; the note, the Read page and
+    /// Protection never (her "Roots and lists, not notes"; P-47-18).
+    @Test func theOneBarStandsOverRootsAndListsOnly() {
+        #expect(MobileTabBarPlace.stands(over: nil, versionsListingShowing: false), "a root")
+        for list in [MobileRoute.book("b"), .trash, .archive] {
+            #expect(MobileTabBarPlace.stands(over: list, versionsListingShowing: false), "\(list) is a list")
+        }
+        #expect(MobileTabBarPlace.stands(over: .versions("p"), versionsListingShowing: true), "Versions' listing")
+        #expect(!MobileTabBarPlace.stands(over: .versions("p"), versionsListingShowing: false), "a moment's reader")
+        for bare in [MobileRoute.note("p", focus: false), .note("p", focus: true), .bookRead("b"), .protection] {
+            #expect(!MobileTabBarPlace.stands(over: bare, versionsListingShowing: true), "\(bare) carries no bar")
+        }
+    }
+
+    /// The destination builder keeps the bar's PLACE on each list (VM-253: the
+    /// shell draws the one bar over it), and on nothing else.
     @Test func theRouteRuleIsTheDestinationBuilders() throws {
         let shell = try MobileProtectionCompositionTests.code(
             "VariorumMobile/Features/Shell/MobileShellView.swift")
@@ -479,18 +509,20 @@ struct MobileTabBarTests {
         }
         #expect(Set(arms.keys) == ["book", "bookRead", "note", "trash", "archive", "versions", "protection"],
                 "the arms read: \(arms.keys.sorted())")
-        // MOVED at the VM-55 re-land (meeting 2): a list's bar is the same bar
-        // COUNTED while it shows (`listBar(owner)`), so the one message line
-        // knows to clear it — the rule pinned is unchanged: lists carry the
-        // bar, the note, the Read page and Protection carry none.
+        // MOVED at VM-253: a list keeps the bar's PLACE (`barSpace`) and the
+        // shell draws the one bar over it (`MobileTabBarPlace` decides where);
+        // the Versions listing's place is counted while it shows. The rule is
+        // unchanged: lists stand over the bar, the note, the Read page and
+        // Protection keep no place for one.
         for list in ["book", "trash", "archive"] {
-            #expect(arms[list]?.contains(".safeAreaInset(edge: .bottom, spacing: 0) { listBar(owner) }") == true,
-                    "\(list) is a list and carries the bar")
+            #expect(arms[list]?.contains(".safeAreaInset(edge: .bottom, spacing: 0) { barSpace }") == true,
+                    "\(list) is a list and keeps the bar's place")
         }
-        #expect(arms["versions"]?.contains("listingBar: AnyView(listBar(owner))") == true)
+        #expect(arms["versions"]?.contains("listingBar: AnyView(versionsListingSpace(owner))") == true)
         for bare in ["bookRead", "note", "protection"] {
-            #expect(arms[bare]?.contains("tabBar") == false && arms[bare]?.contains("listBar") == false,
-                    "\(bare) carries no bar")
+            #expect(arms[bare]?.contains("barSpace") == false && arms[bare]?.contains("ListingSpace") == false
+                        && arms[bare]?.contains("tabBar") == false,
+                    "\(bare) keeps no place for a bar")
         }
     }
 }

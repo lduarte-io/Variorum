@@ -429,7 +429,7 @@ struct MobileBlockSelectionTests {
                 #expect(labels.contains(MobileBlockSelectionCopy.selectLabel))
                 // ABSENT: nothing about picking.
                 #expect(!labels.contains(MobileBlockSelectionCopy.deleteVerb(picked: 1)))
-                #expect(!labels.contains(MobileBlockSelectionCopy.doneSelectingLabel))
+                #expect(!labels.contains(MobileBlockSelectionCopy.pickingExitLabel))
                 #expect(surface.presentedAlert == nil)
             }
         }
@@ -497,12 +497,12 @@ struct MobileBlockSelectionTests {
                 #expect(list.selection.count == 1, "picked, over a populated sheet")
 
                 // The sheet's own dismiss — the door labelled plain "Done",
-                // NOT the "done picking" toggle beside it. Its label is the
+                // NOT the picking toggle beside it ("Cancel picking" since C-3b-1). Its label is the
                 // VOICED chrome word (Terminal lowercases), read from the
                 // same tokens the sheet was mounted with rather than typed.
                 let dismissDoor = VoiceTokens.terminalLight.chromeLabel("Done")
                 #expect(surface.visibleLabels.contains(
-                    MobileBlockSelectionCopy.doneSelectingLabel),
+                    MobileBlockSelectionCopy.pickingExitLabel),
                         "the toggle is distinct: \(surface.visibleLabels)")
                 #expect(surface.activate(dismissDoor),
                         "labels were \(surface.visibleLabels)")
@@ -514,6 +514,100 @@ struct MobileBlockSelectionTests {
         }
     }
 
+    /// **WHILE SHE PICKS, THE HEADER NEVER DRAWS ONE WORD ON TWO DOORS**
+    /// (F-her-1 — her finding in the VM-260 run, a screenshot of the Blocks
+    /// sheet; batch 3b). PR20's picking door swapped "Select" for "Done" while
+    /// picking, beside the sheet's own Done: two doors drawing one word, one
+    /// ending picking (and dropping the picks), the other closing the sheet.
+    ///
+    /// What each door DRAWS is read from where its word comes from: the
+    /// sheet's dismiss carries no re-label (`PhoneSheetHeader`'s contract), so
+    /// its drawn word IS its name in the tree and is found there; the picking
+    /// door wears an explicit VoiceOver name, which keeps its drawn title out
+    /// of the tree, so its drawn word is read from its one declared home
+    /// (`MobileBlockSelectionCopy.pickingExitTitle`, the value the sheet
+    /// renders) — the door itself found in the tree by that name. Both voices
+    /// (Terminal lowercases chrome words, so the comparison folds case); the
+    /// VoiceOver names stay distinct as well.
+    ///
+    /// **Red on old:** both doors draw "Done" — one issue per voice.
+    @Test func whilePickingTheHeaderNeverDrawsOneWordOnTwoDoors() async throws {
+        for tokens in [VoiceTokens.terminalLight, VoiceTokens.studyLight] {
+            try await withEditorWorld { session, _ in
+                let seed = try await seedFourBlockNote(session)
+                let list = MobileBlockListModel(session: session, postID: seed.post)
+                try await withHostedSurface(
+                    MobileBlockListSheet(
+                        model: list, tokens: tokens,
+                        onDeleteBlocks: { _ in true }, onJump: { _ in })
+                ) { surface in
+                    await surface.settle(40)
+                    #expect(surface.activate(MobileBlockSelectionCopy.selectLabel))
+                    await surface.settle(40)
+                    #expect(list.isSelecting, "picking mode is on")
+
+                    // Both doors stand in the header, each found by its own name.
+                    let dismissWord = tokens.chromeLabel("Done")
+                    let labels = surface.visibleLabels
+                    #expect(labels.contains(dismissWord), "the sheet's own Done: \(labels)")
+                    #expect(labels.contains(MobileBlockSelectionCopy.pickingExitLabel),
+                            "the picking door: \(labels)")
+
+                    // THE FACT: the two doors draw two words.
+                    let pickingWord = tokens.chromeLabel(MobileBlockSelectionCopy.pickingExitTitle)
+                    #expect(pickingWord.lowercased() != dismissWord.lowercased(), """
+                        RED — while picking, the picking door draws “\(pickingWord)” beside the sheet's own \
+                        “\(dismissWord)”: two doors, one word
+                        """)
+                    // And their VoiceOver names stay distinct.
+                    #expect(MobileBlockSelectionCopy.pickingExitLabel.lowercased()
+                        != dismissWord.lowercased())
+                }
+            }
+        }
+    }
+
+    /// **THE PICKING DOOR'S SPOKEN NAME HOLDS THE WORD IT DRAWS** (C-3b-1,
+    /// ruled at A-260-15 — label in name, WCAG 2.5.3: Voice Control matches
+    /// the VISIBLE word, so a door that draws "Cancel" while it is named "Done
+    /// picking" cannot be reached by "tap Cancel"; batch 4a's rider). While she
+    /// picks, some button in the header speaks a name that CONTAINS the word the
+    /// picking door draws (`pickingExitTitle`, the value the sheet renders —
+    /// no other door there draws it), beside the sheet's own Done. Both voices
+    /// (Terminal lowercases chrome words, so the match folds case).
+    ///
+    /// **Red on old:** the door is named "Done picking", which holds no
+    /// "Cancel" — one issue per voice.
+    @Test func thePickingDoorsSpokenNameHoldsTheWordItDraws() async throws {
+        for tokens in [VoiceTokens.terminalLight, VoiceTokens.studyLight] {
+            try await withEditorWorld { session, _ in
+                let seed = try await seedFourBlockNote(session)
+                let list = MobileBlockListModel(session: session, postID: seed.post)
+                try await withHostedSurface(
+                    MobileBlockListSheet(
+                        model: list, tokens: tokens,
+                        onDeleteBlocks: { _ in true }, onJump: { _ in })
+                ) { surface in
+                    await surface.settle(40)
+                    #expect(surface.activate(MobileBlockSelectionCopy.selectLabel))
+                    await surface.settle(40)
+                    #expect(list.isSelecting, "picking mode is on")
+
+                    let drawn = MobileBlockSelectionCopy.pickingExitTitle
+                    let dismissWord = tokens.chromeLabel("Done")
+                    let buttons = surface.visibleElements
+                        .filter { $0.accessibilityTraits.contains(.button) }
+                        .compactMap(\.accessibilityLabel)
+                    #expect(buttons.contains(dismissWord), "the sheet's own Done: \(buttons)")
+                    #expect(buttons.contains { $0.localizedCaseInsensitiveContains(drawn) }, """
+                        RED — while picking, no door's spoken name holds the word the picking door draws \
+                        (“\(drawn)”): Voice Control's “tap \(drawn)” reaches nothing — buttons \(buttons)
+                        """)
+                }
+            }
+        }
+    }
+
     /// **THE MODE'S EXIT SURVIVES AN EMPTIED NOTE** (MINOR 1's rider). The
     /// Select/Done chrome used to render only over a non-empty listing, so
     /// if every row left the note WHILE she was picking — a remote delete of
@@ -521,7 +615,7 @@ struct MobileBlockSelectionTests {
     /// leave by, the banner reading "Tap blocks to pick them." over nothing.
     ///
     /// **Red on old (behavioural revert):** drop `|| model.isSelecting` from
-    /// the chrome's condition and the Done-picking door is gone from the
+    /// the chrome's condition and the picking door is gone from the
     /// tree — the presence assertion reds.
     @Test func theDonePickingDoorSurvivesTheLastRowLeaving() async throws {
         try await withEditorWorld { session, _ in
@@ -547,9 +641,9 @@ struct MobileBlockSelectionTests {
 
                 // The way out is still on screen, and it works.
                 #expect(surface.visibleLabels
-                    .contains(MobileBlockSelectionCopy.doneSelectingLabel),
+                    .contains(MobileBlockSelectionCopy.pickingExitLabel),
                         "labels were \(surface.visibleLabels)")
-                #expect(surface.activate(MobileBlockSelectionCopy.doneSelectingLabel))
+                #expect(surface.activate(MobileBlockSelectionCopy.pickingExitLabel))
                 await surface.settle(40)
                 #expect(!list.isSelecting)
             }
@@ -658,6 +752,11 @@ struct MobileBlockSelectionTests {
                 MobileWriteScreen(session: session, postID: seed.post, editor: editor)
             ) { surface in
                 await surface.settle(60)
+                // R-260-13 (the VM-260 run, batch 4b): blocks sits behind the
+                // note top's one stack door now — the door, then its Blocks row.
+                #expect(surface.activate("Blocks, Lenses and More Info"),
+                        "labels were \(surface.visibleLabels)")
+                await surface.settle(40)
                 #expect(surface.activate("Blocks"), "labels were \(surface.visibleLabels)")
                 await surface.settle(60)
 
