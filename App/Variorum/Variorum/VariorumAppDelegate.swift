@@ -70,6 +70,11 @@ final class VariorumAppDelegate: NSObject, NSApplicationDelegate {
     /// (`OneWingChord`): the app-wide monitor, installed once at launch.
     private var oneWingChord: Any?
 
+    /// VX-1110 B3: **the became-active round's ONE subscription** — at the app's scope, so one click into the app
+    /// asks for one sync round however many main windows are open (it sat on each main window's content before).
+    /// Made once at launch; its trigger reaches the services this delegate already holds for the quit door.
+    private var becameActiveSync: BecameActiveSync?
+
     // MARK: - Window sanitation (Sitting 9 batch 8 — the wedged window)
     //
     // Her main window came up TALLER THAN THE SCREEN and macOS's
@@ -104,6 +109,10 @@ final class VariorumAppDelegate: NSObject, NSApplicationDelegate {
         }
         calmAsks.start()
         oneWingChord = OneWingChord.install { [weak self] in self?.session }
+        // VX-1110 B3: one became-active round per activation (none per window).
+        becameActiveSync = BecameActiveSync { [weak self] in
+            self?.services?.sync.triggerSync()
+        }
         #if DEBUG
         // 18l U-VIS: the visual harness's oracle endpoint — registers nothing
         // unless the harness launched this process (`VARIORUM_VISUAL_WALK=1`).

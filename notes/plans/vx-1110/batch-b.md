@@ -15,7 +15,7 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the post-mortem, the purge memo §2/§4b/§6b/§6c, the resiliency protocol, the fix file whole, batch-a.md, batch-a3.md, T2 §1–§4 §12, T3, the named code and suites) | DONE |
 | B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (`f0fe33888`; pin B1-5's tooth `234ae30ad`) — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: DONE, every one red (table below) |
 | B2 — about five calls a round | DONE (`4458097c8`) — pins B2-1…B2-8 green; red on the B1 tree shown (table below); parity 728 tests in 96 suites green, zero edits to existing tests. Reverts and mutations: DONE, every one red (table below; B1-8 strengthened to keep its tooth after B2) |
-| B3 — one became-active round per click into the app | IN-PROGRESS — design next |
+| B3 — one became-active round per click into the app | DONE (the commit after `e0a809a7e`, "VX-1110 B3") — the Mac target and its tests BUILT for testing (`** TEST BUILD SUCCEEDED **`); B3-2's predicates red on the pre-fix sources, green on the fix (script); the pins' RUN PENDING the stage window |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
 
 **Revert state: no behavioural revert is in flight** (B2's checks ran at `4458097c8`/`bc324d371`, each undone with
@@ -195,6 +195,23 @@ occasion before the round). The phone's road (the scene's `.active`) is untouche
 |---|---|---|
 | B3-1 with two real main-size windows mounted beside the app-scope subscriber, one `didBecomeActive` posted on its center asks for exactly one trigger; two activations, two | behavioural | compile-red (names the new type); the per-window shape it replaces asked for one per window |
 | B3-2 the composition: no scene content in `VariorumApp.swift` subscribes to `didBecomeActiveNotification`; the delegate makes exactly one `BecameActiveSync`, whose trigger is the services' `triggerSync()`; no other app file asks for a round on activation | structural (the source-scan idiom of `MCPAsksWaitTests.noSceneHostsTheAskSheet`) | RED (the `.onReceive` sits in `mainWindowContent`) |
+
+**B3 as built.** `App/Variorum/Variorum/BecameActiveSync.swift` (one Combine subscription on the given center, the
+trigger called on the main actor); `VariorumAppDelegate` makes the one instance in `applicationDidFinishLaunching`
+(`self?.services?.sync.triggerSync()`); `mainWindowContent`'s `.onReceive` removed (a comment points at the pin).
+
+**B3's evidence (headless; the RUN is PENDING for the stage window):**
+- `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` from `App/Variorum/` on the B3 tree:
+  `** TEST BUILD SUCCEEDED **`, both new files compiled (`SwiftCompile … BecameActiveSync.swift`,
+  `… BecameActiveOneRoundTests.swift`), no warning in a touched file.
+- B3-2's four predicates evaluated by a script over the sources (the test's exact rules: comments stripped, the
+  same strings): on the pre-fix tree `e0a809a7e` — `VariorumApp.swift subscribes to didBecomeActiveNotification` ·
+  `delegate makes 0 BecameActiveSync` · `delegate has no services?.sync.triggerSync()` ·
+  `Variorum/VariorumApp.swift asks (triggerSync) on activation` (RED, four issues); on the B3 tree — none.
+- B3-1 PENDING its run (compile-red on the pre-fix tree by construction).
+- For the stage window: `xcodebuild test -scheme Variorum -destination 'platform=macOS'
+  -only-testing:VariorumTests/BecameActiveOneRoundTests`; its behavioural revert is `git revert` of the B3 commit's
+  three app files — B3-2 then reads the four issues above.
 
 ## B2 — the design (settled before building)
 
