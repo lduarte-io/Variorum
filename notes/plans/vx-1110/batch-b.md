@@ -359,3 +359,27 @@ the cadence sweeps adds `sync_horizon` and one `sync_purge_execute` per purged f
 5. `sweep(ledgerReconciled: true)` skipping the inner reconciliation: a peer's purge that lands between the pre-pass
    and the sweep is executed once more by this sweep (idempotent on the mirror) and reconciled at the next pre-pass.
 6. B1-8's tooth after B2 rests on the account binding being the pull half's first act.
+
+## G-1 — the gate fix (2026-11-29)
+
+The whole Mac target's leg 1 failed one stale source-walk pin,
+`Phase9cAuthWiringTests.theBecomeActiveHookRunsOneSyncRound`: it read `VariorumApp.swift` for the literal
+`services?.sync.triggerSync()`, which B3 moved to the app delegate. Test file only; no production line changed.
+
+- **What changed.** The test now reads `App/Variorum/Variorum/VariorumAppDelegate.swift` beside `VariorumApp.swift` and
+  guards both ways (the stage coordinator's condition): in the delegate, exactly ONE `BecameActiveSync {` construction,
+  no `BecameActiveSync(` form, exactly one `services?.sync.triggerSync()`, and that literal inside the construction's
+  brace-matched closure; in `VariorumApp.swift`, no `didBecomeActiveNotification` and no `services?.sync.triggerSync()`
+  (read first: the app file carries no `triggerSync` at all today, so the second absence is legitimate); the
+  no-`triggerLifecycleRound` check runs over both files. The doc comment names where the one door lives now.
+- **Red on old** is the gate's own failure line (record, "The gates"); on `origin/main` the app file still carries the
+  hook (`didBecomeActiveNotification` at line 376, the trigger at 381) and the delegate names no `BecameActiveSync`, so
+  four of the new expectations fail there. **Teeth (reasoned, not run):** a wrong expected literal, a second
+  `BecameActiveSync {`, or a returning per-window `didBecomeActiveNotification` subscription each turns one expectation
+  red.
+- **Green**, the two suites alone under the orchestrator's held stage claim, bundle `vx1110-gate-mac`: build-for-testing
+  04:11:09 → 04:11:55 (incremental, `** TEST BUILD SUCCEEDED **`); test-without-building 04:12:00 → 04:12:13:
+  `✔ Test run with 16 tests in 2 suites passed after 2.000 seconds.` (14 tests in `Phase9cAuthWiringTests` + 2 in
+  `BecameActiveOneRoundTests` = 16; xcodebuild prints one totals line for the two `-only-testing` suites together, and
+  each suite's own line: `✔ Suite "Auth wiring (Phase 9c, Step 5)" passed after 1.366 seconds.` ·
+  `✔ Suite "VX-1110 B3 — one became-active round per click into the app" passed after 0.633 seconds.`)
