@@ -38,10 +38,10 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 |---|---|---|
 | 1 | Ticket, branch, worktree, in-flight row, the Sync slot | DONE 2026-11-28 |
 | 2 | Production metadata read (E-1 … E-5 below) | DONE 2026-11-28 |
-| 3 | Trace T1 — the janitor's per-round cost | NOT STARTED |
-| 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | NOT STARTED |
-| 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | NOT STARTED |
-| 6 | Measure M1 — time the sweep at her library's shape, headless | NOT STARTED |
+| 3 | Trace T1 — the janitor's per-round cost | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
 | 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
@@ -93,6 +93,18 @@ behind them (rows tombstoned less than 30 days ago) joins the backlog day by day
 **E-5 — four live purge intents have waited since 2026-10-28 and 2026-11-02** (a reading and two
 containers; a block), each published far above the horizon. The purge ledger holds 12,714
 entries, the newest at seq 383,080.
+
+**E-6 — the savepoint-pruning pass has almost nothing to prune, yet reads every quiet savepoint.**
+Five takes carry more than ten quiet savepoints (106 savepoints between them); the account holds
+35,768 quiet savepoints and 61 deliberate ones. `prunableSavepoints` aggregates over all of them
+on every sweep to find those five.
+
+**The earlier trace.** `notes/plans/vx-1033/phone-sync-lag-report.md` (the Nov 22 sitting's
+read-only trace of the phone's lag) already listed the round's 13 server calls and the janitor's
+library-scaled reads, and named this very mechanism as INFERRED with "the counts are unknown" and
+"whether the purge horizon is held back … needs a production read" (its §4b item 2 and §8).
+E-2 … E-5 are that production read: the horizon is held back, and the count is 1,391. The tracers
+were pointed at that report after launch, to verify it and go past where it stopped.
 
 **The code these readings point at** (read by the orchestrator, `Sources/VariorumCore/Sync/`):
 
