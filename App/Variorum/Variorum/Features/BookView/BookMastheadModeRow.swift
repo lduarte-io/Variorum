@@ -613,49 +613,78 @@ nonisolated enum BookMastheadProbe {
     /// every mode" is a claim about two rectangles (the row's five TABS — the options she sees). `modeRowTops` keeps every
     /// top the row reported since its last `forgetRowTops` (bounded), so a pin
     /// can see a row that passed through another height on the way.
-    nonisolated(unsafe) static var titleLineFrames: [String: CGRect] = [:]
-    nonisolated(unsafe) static var modeRowFrames: [String: CGRect] = [:]
-    nonisolated(unsafe) static var modeRowTops: [String: [CGFloat]] = [:]
+    ///
+    /// **18k C4's rule, through its one type** (the VX-1101 ladder's R1-4):
+    /// each is registered under the writing book's own token (`BookView
+    /// .oracleOwner` — the masthead is `BookView`'s code in both of its hosts,
+    /// the navigator and the Index column), the most recent registrant
+    /// answers, and a book leaving releases ONLY its own (`BookOutlineGeometry
+    /// .release`) — the same book in two windows no longer shares one slot.
+    /// The row's tops are a read-modify-write on the owner's OWN list
+    /// (`OwnedRegistrations.value(for:owner:)`), never another window's.
+    /// Main-actor (the type's other slots are written by the nonisolated
+    /// layout; these by views).
+    @MainActor private static var titleLineStore = OwnedRegistrations<String, CGRect>()
+    @MainActor private static var modeRowStore = OwnedRegistrations<String, CGRect>()
+    @MainActor private static var modeRowTopStore = OwnedRegistrations<String, [CGFloat]>()
+    @MainActor static var titleLineFrames: [String: CGRect] { titleLineStore.current }
+    @MainActor static var modeRowFrames: [String: CGRect] { modeRowStore.current }
+    @MainActor static var modeRowTops: [String: [CGFloat]] { modeRowTopStore.current }
 
     static func record(_ key: String, _ placement: Placement) {
         placed[key] = placement
     }
 
-    static func recordTitleLine(_ key: String, _ frame: CGRect) {
-        titleLineFrames[key] = frame
+    @MainActor
+    static func recordTitleLine(_ key: String, _ frame: CGRect, owner: UUID) {
+        titleLineStore.publish(frame, for: key, owner: owner)
     }
 
-    static func recordModeRow(_ key: String, _ frame: CGRect) {
-        modeRowFrames[key] = frame
-        var tops = modeRowTops[key] ?? []
+    @MainActor
+    static func recordModeRow(_ key: String, _ frame: CGRect, owner: UUID) {
+        modeRowStore.publish(frame, for: key, owner: owner)
+        var tops = modeRowTopStore.value(for: key, owner: owner) ?? []
         tops.append(frame.minY)
         if tops.count > 64 { tops.removeFirst(tops.count - 64) }
-        modeRowTops[key] = tops
+        modeRowTopStore.publish(tops, for: key, owner: owner)
     }
 
+    /// A PIN's door, unconditional (a pin owns nothing).
+    @MainActor
     static func forgetRowTops(_ key: String) {
-        modeRowTops[key] = nil
+        modeRowTopStore.forget(key)
     }
 
+    /// A book leaving: its own title line, row and tops — nothing another
+    /// window's book still answers for.
+    @MainActor
+    static func release(owner: UUID) {
+        titleLineStore.release(owner: owner)
+        modeRowStore.release(owner: owner)
+        modeRowTopStore.release(owner: owner)
+    }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
+    @MainActor
     static func reset(_ key: String) {
         placed[key] = nil
         dialFace[key] = nil
-        titleLineFrames[key] = nil
-        modeRowFrames[key] = nil
-        modeRowTops[key] = nil
+        titleLineStore.forget(key)
+        modeRowStore.forget(key)
+        modeRowTopStore.forget(key)
     }
 }
 #endif
 
 extension View {
     /// **VX-1106 — records where the mode row's tabs stand** for `key`, in the
-    /// window's space (`BookMastheadProbe.recordModeRow` — a no-op outside
-    /// DEBUG).
+    /// window's space, under the writing book's token (`BookMastheadProbe
+    /// .recordModeRow` — a no-op outside DEBUG, where there is no owner).
     @ViewBuilder
-    func bookModeRowProbe(_ key: String) -> some View {
+    func bookModeRowProbe(_ key: String, owner: UUID?) -> some View {
         #if DEBUG
         onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-            BookMastheadProbe.recordModeRow(key, frame)
+            BookMastheadProbe.recordModeRow(key, frame, owner: owner ?? DebugOracleOwner.unowned)
         }
         #else
         self

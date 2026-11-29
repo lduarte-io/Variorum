@@ -141,15 +141,53 @@ enum BookListPanelSlot: Hashable {
 
 #if DEBUG
 /// **Where the List's pane and its panel stand, in window space** (`.global`;
-/// neither is inside a scroll view). A slot is cleared when its view leaves,
+/// neither is inside a scroll view). A slot is withdrawn when its view leaves,
 /// so an absent panel reads nil.
+///
+/// **18k C4's rule, through its one type** (the VX-1101 ladder's R1-4): each
+/// frame is registered under its book's token (`BookView.oracleOwner`, read by
+/// environment — `debugOracleOwner`), a probe leaving withdraws ONLY its own
+/// book's entry, and a book leaving releases its own (`BookOutlineGeometry
+/// .release`). Before, every disappear cleared the slot whoever wrote it — the
+/// cross-clear arm C4 names: a second window's List leaving took the first's
+/// panel with it.
 @MainActor
 enum BookListPanelProbe {
-    static var frames: [BookListPanelSlot: CGRect] = [:]
-    static var paneFrame: CGRect? { frames[.pane] }
-    static var panelFrame: CGRect? { frames[.panel] }
+    private static var store = OwnedRegistrations<BookListPanelSlot, CGRect>()
+    static var frames: [BookListPanelSlot: CGRect] { store.current }
+    static var paneFrame: CGRect? { store[.pane] }
+    static var panelFrame: CGRect? { store[.panel] }
 
-    static func reset() { frames = [:] }
+    static func record(_ slot: BookListPanelSlot, _ frame: CGRect, owner: UUID) {
+        store.publish(frame, for: slot, owner: owner)
+    }
+
+    static func withdraw(_ slot: BookListPanelSlot, owner: UUID) {
+        store.withdraw(slot, owner: owner)
+    }
+
+    /// A book leaving: its own entries, every one, and nothing else.
+    static func release(owner: UUID) { store.release(owner: owner) }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
+    static func reset() { store.forgetAll() }
+}
+
+/// A modifier rather than a bare `onGeometryChange`, because it must READ its
+/// owning book from the environment (`TakeCardGeometryProbe`'s own reason).
+private struct BookListPanelProbeRecorder: ViewModifier {
+    let slot: BookListPanelSlot
+    @Environment(\.debugOracleOwner) private var owner
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                BookListPanelProbe.record(slot, $0, owner: owner ?? DebugOracleOwner.unowned)
+            }
+            .onDisappear {
+                BookListPanelProbe.withdraw(slot, owner: owner ?? DebugOracleOwner.unowned)
+            }
+    }
 }
 #endif
 
@@ -159,11 +197,7 @@ extension View {
     @ViewBuilder
     func bookListPanelProbe(_ slot: BookListPanelSlot) -> some View {
         #if DEBUG
-        self
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                BookListPanelProbe.frames[slot] = $0
-            }
-            .onDisappear { BookListPanelProbe.frames[slot] = nil }
+        self.modifier(BookListPanelProbeRecorder(slot: slot))
         #else
         self
         #endif

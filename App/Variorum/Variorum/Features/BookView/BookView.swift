@@ -271,6 +271,15 @@ struct BookView: View {
     /// neither the field nor the mint.
     @State private var oracleOwner = UUID()
     #endif
+    /// The owner above for a probe whose call site compiles in every build
+    /// (`bookModeRowProbe` — a no-op outside DEBUG, where this is nil).
+    private var debugOracleOwnerToken: UUID? {
+        #if DEBUG
+        return oracleOwner
+        #else
+        return nil
+        #endif
+    }
     @State private var chapterNameField = ""
     @State private var renameChapterTarget: ReadingSection?
     @State private var settingsShown = false
@@ -890,9 +899,10 @@ struct BookView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             BookOutlineGeometry.recordMastheadTitleLine(readingID, width, owner: oracleOwner)
         }
-        // VX-1106: and where it stands, for the mode row's height pin.
+        // VX-1106: and where it stands, for the mode row's height pin — under
+        // THIS book's name (the VX-1101 ladder's R1-4).
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-            BookMastheadProbe.recordTitleLine(readingID, frame)
+            BookMastheadProbe.recordTitleLine(readingID, frame, owner: oracleOwner)
         }
         #endif
         // VX-887 (her three rulings, 2026-11-05 — "the area in books is a bit
@@ -933,8 +943,9 @@ struct BookView: View {
                     }
                 }
                 // VX-1106: where the five tabs stand (the height pin's oracle;
-                // a modifier, so the row still lays out exactly two views).
-                .bookModeRowProbe(readingID)
+                // a modifier, so the row still lays out exactly two views),
+                // under THIS book's name (the VX-1101 ladder's R1-4).
+                .bookModeRowProbe(readingID, owner: debugOracleOwnerToken)
                 orderControl
             }
             // VX-1040: a hand-ordered book's look keeps Save and Back in
@@ -3750,6 +3761,12 @@ enum BookOutlineGeometry {
         navigatorPhaseSeamStore.release(owner: owner)
         // VX-291: the Outline's fold controls' frames.
         BookFoldGeometry.release(owner: owner)
+        // The VX-1101 ladder's R1-4: the masthead's title line and mode row
+        // (VX-1106), the List's pane and panel (VX-1105) and the tags switch's
+        // last drawing (VX-1103) — each registered under this book's name.
+        BookMastheadProbe.release(owner: owner)
+        BookListPanelProbe.release(owner: owner)
+        BookTagsSwitchProbe.release(owner: owner)
     }
 
     // MARK: - A pin's doors (unconditional — a pin owns nothing)

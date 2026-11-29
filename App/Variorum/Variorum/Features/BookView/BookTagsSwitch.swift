@@ -175,16 +175,34 @@ struct BookTagsSwitch: View {
 /// can say what each host's switch offers without opening an `NSMenu`. One
 /// switch draws at a time in a book (the Outline's title row, or the List's
 /// top), so the last drawing is the host on screen. A pin's `forget` resets it.
+///
+/// **18k C4's rule, through its one type** (the VX-1101 ladder's R1-4): the
+/// last drawing is registered under its book's token (`BookView.oracleOwner`,
+/// read by environment — `debugOracleOwner`), the most recent registrant
+/// answers, and a book leaving releases ONLY its own (`BookOutlineGeometry
+/// .release`) — so a second window's book neither overwrites the first's
+/// answer for good nor takes it down on leaving. (Before: no owner, last
+/// writer wins, a departed window's drawing the answer.)
 @MainActor
 enum BookTagsSwitchProbe {
-    static var offered: [BookTagsShown]?
-    static var shown: BookTagsShown?
-
     /// One drawing of the switch: what its menu offered and its chip showed.
     nonisolated struct Drawing: Equatable, Sendable {
         var offered: [BookTagsShown]
         var shown: BookTagsShown
     }
+
+    private static var last = OwnedSlot<Drawing>()
+    static var offered: [BookTagsShown]? { last.value?.offered }
+    static var shown: BookTagsShown? { last.value?.shown }
+
+    static func record(_ drawing: Drawing, owner: UUID) {
+        last.publish(drawing, owner: owner)
+        drawings.append(drawing)
+    }
+
+    /// A book leaving: its own drawing, and nothing another window's book
+    /// still answers for. (The LOG below is not a registration — it stays.)
+    static func release(owner: UUID) { last.release(owner: owner) }
     /// **The VX-1101 ladder's R1-9 — EVERY drawing, in order** (appended on
     /// appear and on each change): an append-only LOG, not a registration
     /// (18k C4 — no owner's teardown can erase another's lines), bounded like
@@ -195,10 +213,25 @@ enum BookTagsSwitchProbe {
         didSet { DebugOracleLog.bound(&drawings) }
     }
 
+    /// A PIN's door, unconditional (a pin owns nothing).
     static func forget() {
-        offered = nil
-        shown = nil
+        last.forget()
         drawings = []
+    }
+}
+
+/// A modifier rather than bare `onAppear`/`onChange`, because it must READ its
+/// owning book from the environment (`TakeCardGeometryProbe`'s own reason).
+private struct BookTagsSwitchProbeRecorder: ViewModifier {
+    let drawing: BookTagsSwitchProbe.Drawing
+    @Environment(\.debugOracleOwner) private var owner
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { BookTagsSwitchProbe.record(drawing, owner: owner ?? DebugOracleOwner.unowned) }
+            .onChange(of: drawing) { _, now in
+                BookTagsSwitchProbe.record(now, owner: owner ?? DebugOracleOwner.unowned)
+            }
     }
 }
 #endif
@@ -208,17 +241,7 @@ private extension View {
     @ViewBuilder
     func bookTagsSwitchProbe(offered: [BookTagsShown], shown: BookTagsShown) -> some View {
         #if DEBUG
-        self
-            .onAppear {
-                BookTagsSwitchProbe.offered = offered
-                BookTagsSwitchProbe.shown = shown
-                BookTagsSwitchProbe.drawings.append(.init(offered: offered, shown: shown))
-            }
-            .onChange(of: offered) { _, now in BookTagsSwitchProbe.offered = now }
-            .onChange(of: shown) { _, now in BookTagsSwitchProbe.shown = now }
-            .onChange(of: BookTagsSwitchProbe.Drawing(offered: offered, shown: shown)) { _, now in
-                BookTagsSwitchProbe.drawings.append(now)
-            }
+        self.modifier(BookTagsSwitchProbeRecorder(drawing: .init(offered: offered, shown: shown)))
         #else
         self
         #endif

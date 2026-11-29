@@ -286,6 +286,13 @@ struct LibraryInfoPanel: View {
     @State private var book: LibraryPreview.BookPreview?
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    #if DEBUG
+    /// **This panel's own name in the DEBUG oracle** (18k C4 — the surface's
+    /// own token, minted once per panel identity; the VX-1101 ladder's R1-4):
+    /// it owns the panel's doors and its Close frame (`InfoPanelOracle`), and
+    /// a panel leaving releases only its own. DEBUG-only.
+    @State private var oracleOwner = UUID()
+    #endif
 
     /// The shared home's own init. The Library's catalog calls its own
     /// (`init(session:hit:…)`, `LibraryInfoPanel+Library.swift`), which maps
@@ -326,7 +333,7 @@ struct LibraryInfoPanel: View {
                     // VX-1105: where the door stands, in the window — a host's
                     // pin holds it on the window at every width.
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                        InfoPanelOracle.closeFrame = $0
+                        InfoPanelOracle.recordCloseFrame($0, owner: oracleOwner)
                     }
                     #endif
             }
@@ -366,7 +373,7 @@ struct LibraryInfoPanel: View {
         .background(tokens.room)
         .task(id: subject.id) { await load() }
         #if DEBUG
-        .modifier(InfoPanelProbe(subject: subject, open: onOpen, close: onClose))
+        .modifier(InfoPanelProbe(subject: subject, open: onOpen, close: onClose, owner: oracleOwner))
         #endif
     }
 
@@ -645,52 +652,62 @@ enum InfoPanelOracle {
     /// (the `CatalogStampOracle.flip` pattern: a pin presses the panel's OWN
     /// acts, never a copy of them). Registered on appear and on a subject
     /// change, released on disappear by the panel that registered them.
-    static var shownSubject: LibraryInfoPanel.Subject?
-    static var openDoor: (() -> Void)?
-    static var closeDoor: (() -> Void)?
+    ///
+    /// **18k C4's rule, through its one type** (the VX-1101 ladder's R1-4):
+    /// every registration names its owner — the panel's own token
+    /// (`LibraryInfoPanel.oracleOwner`, one per panel identity) — and a panel
+    /// leaving takes only its own (`OwnedSlot`). The hand-rolled single owner
+    /// these doors had, and the Close frame written with no owner at all, let
+    /// a second panel's teardown (a Library and a book's List in two windows)
+    /// clear the first's answer, or a departed panel's frame stand.
+    private struct Doors {
+        var subject: LibraryInfoPanel.Subject
+        var open: () -> Void
+        var close: () -> Void
+    }
+    private static var doors = OwnedSlot<Doors>()
+    private static var closeFrames = OwnedSlot<CGRect>()
+
+    static var shownSubject: LibraryInfoPanel.Subject? { doors.value?.subject }
+    static var openDoor: (() -> Void)? { doors.value?.open }
+    static var closeDoor: (() -> Void)? { doors.value?.close }
     /// The Close door's frame in window space (`.global`; the panel is never
     /// inside a scroll view on either host).
-    static var closeFrame: CGRect?
-    fileprivate static var doorsOwner: UUID?
+    static var closeFrame: CGRect? { closeFrames.value }
 
-    fileprivate static func register(
+    static func register(
         _ subject: LibraryInfoPanel.Subject, open: @escaping () -> Void,
         close: @escaping () -> Void, owner: UUID
     ) {
-        shownSubject = subject
-        openDoor = open
-        closeDoor = close
-        doorsOwner = owner
+        doors.publish(Doors(subject: subject, open: open, close: close), owner: owner)
     }
 
-    fileprivate static func release(owner: UUID) {
-        guard doorsOwner == owner else { return }
-        shownSubject = nil
-        openDoor = nil
-        closeDoor = nil
-        closeFrame = nil
-        doorsOwner = nil
+    static func recordCloseFrame(_ frame: CGRect, owner: UUID) {
+        closeFrames.publish(frame, owner: owner)
+    }
+
+    static func release(owner: UUID) {
+        doors.release(owner: owner)
+        closeFrames.release(owner: owner)
     }
 
     /// A PIN's door, unconditional (a pin owns nothing).
     static func reset() {
         shownBlockIDs = []
         shownOutlineRowIDs = []
-        shownSubject = nil
-        openDoor = nil
-        closeDoor = nil
-        closeFrame = nil
-        doorsOwner = nil
+        doors.forget()
+        closeFrames.forget()
     }
 }
 
-/// The panel's DEBUG registration — a modifier for the owner token's sake
-/// (minted once per panel identity, `CatalogStampRecorder`'s reason).
+/// The panel's DEBUG registration — a modifier, under the panel's own token
+/// (`LibraryInfoPanel.oracleOwner`, minted once per panel identity —
+/// `CatalogStampRecorder`'s reason), which its Close frame names too.
 private struct InfoPanelProbe: ViewModifier {
     let subject: LibraryInfoPanel.Subject
     let open: () -> Void
     let close: () -> Void
-    @State private var owner = UUID()
+    let owner: UUID
 
     func body(content: Content) -> some View {
         content
