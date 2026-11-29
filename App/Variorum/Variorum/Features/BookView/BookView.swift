@@ -2022,6 +2022,19 @@ struct BookView: View {
         /// Set only by `landOutline`; cleared when its landing ends (any way)
         /// and when the Outline leaves.
         var blockHome: (anchor: String, postID: String, blockID: String)?
+        /// **VX-1102 — the pending landing's HOME is a row's own place on the
+        /// page** (`OutlinePlaceKeeping`'s `keep`: a switch move that keeps the
+        /// row she was reading where it stood): the row's anchor and the top it
+        /// keeps. While set, the row's reports carry its distance from that top
+        /// and the act moves the page by that distance (`scrollPage`). Set only
+        /// by `landOutline`; cleared when its landing ends (any way) and when
+        /// the Outline leaves.
+        var rowHome: (anchor: String, top: CGFloat)?
+        /// **VX-1102 — a view inside the page's content**
+        /// (`OutlinePageScrollProbe`), whose enclosing scroll view is the
+        /// page's own (AppKit's, under the SwiftUI scroll) — what a keep home's
+        /// act moves. Weak: the page owns it.
+        weak var pageProbe: NSView?
         /// **VX-562 — the follower's ADOPT / RELEASE state** (R-562-A,
         /// R-562-C; ladder round 1 finding 6): the one value that decides,
         /// fed by the acts below — a landing's start (`adoptLandingTarget`),
@@ -2150,8 +2163,9 @@ struct BookView: View {
         // is unknown again until the returning scroll reports.
         landingBox.scrollReported = false
         // VX-680: the landing died with the page (`landing.end()`, silent),
-        // and with it any block it was homing on.
+        // and with it any block it was homing on (VX-1102: or the row's place).
         landingBox.blockHome = nil
+        landingBox.rowHome = nil
         landingBox.follower.forget()
         model.noteOutlineViewed(.nothingViewed)
     }
@@ -2210,7 +2224,8 @@ struct BookView: View {
     /// column, and the per-landing height log).
     private func landOutline(
         _ anchorID: String, _ proxy: ScrollViewProxy,
-        homingOnBlock block: (postID: String, blockID: String)? = nil
+        homingOnBlock block: (postID: String, blockID: String)? = nil,
+        keepingTop keptTop: CGFloat? = nil
     ) {
         #if DEBUG
         landingBox.rowHeights = [:]
@@ -2219,6 +2234,15 @@ struct BookView: View {
         // (every other landing) the row's top. A new landing supersedes any
         // block an earlier one was homing on.
         landingBox.blockHome = block.map { (anchor: anchorID, postID: $0.postID, blockID: $0.blockID) }
+        // VX-1102: or the row's own place on the page (a re-stand's `keep`),
+        // its seed the row's distance from that place NOW — until this landing
+        // its reports said its raw top, and the authority seeds a landing from
+        // the last report (a row that never moves reports nothing, so a raw
+        // seed would read as "away" until the watchdog).
+        landingBox.rowHome = keptTop.map { (anchor: anchorID, top: $0) }
+        if let keptTop {
+            landing.noteTop(anchorID, (landingBox.page.tops[anchorID] ?? keptTop) - keptTop)
+        }
         // VX-562: the landing's END asks the follower again — once, with the
         // authority already idle (`finish` calls this last): the adopted
         // target stands if it is on the page, else the rule (R-562-A). Weak on
@@ -2239,6 +2263,7 @@ struct BookView: View {
             }
             Self.deriveViewedPair(box: box, landing: authority, model: model, structure: structure)
             Self.finishBlockHome(box: box, landing: authority, session: session, ended: ended, outcome: outcome)
+            Self.finishRowHome(box: box, landing: authority, ended: ended)
         }
         // R-562-A: the follower adopts the TARGET at the click — before the
         // aim, so the freeze holds the target, never the page she left.
@@ -2259,6 +2284,16 @@ struct BookView: View {
             // instead of correcting into an immovable page until the watchdog.
             reach: { [box] in Self.outlineReach(box) }
         ) { [box] id in
+            // VX-1102: homing on the row's own place, the act moves the page by
+            // the row's distance from it — nothing on the first aim, which runs
+            // before the re-stand's layout has reported (the distance is 0), so
+            // a page with no reason to move never does.
+            if let home = box.rowHome, home.anchor == id {
+                if let scroll = box.pageProbe?.enclosingScrollView, let top = box.page.tops[id] {
+                    Self.scrollPage(scroll, by: top - home.top)
+                }
+                return
+            }
             // VX-680: homing on a block the live editor has laid out that would
             // NOT fit below the row at the page's top, the act is the block's
             // minimal reveal (AppKit's own scroll up the clip chain — the caret
@@ -2324,6 +2359,70 @@ struct BookView: View {
         seen.textView.scrollToVisible(seen.sighting.target)
     }
 
+    /// **VX-1102 — the keep-home landing ENDED** (settled, given up or handed
+    /// over — never at `end()`, which is the Outline leaving and clears the
+    /// home itself): the authority's seed table gets the ROW's true top back
+    /// (its reports carried the distance from the kept top while it homed — a
+    /// later landing on the row must seed from where the row is, the VX-680
+    /// block home's own duty), and the home goes.
+    private static func finishRowHome(box: OutlineLandingBox, landing: LandingAuthority, ended: String) {
+        guard let home = box.rowHome, home.anchor == ended else { return }
+        box.rowHome = nil
+        if let top = box.page.tops[ended] { landing.noteTop(ended, top) }
+    }
+
+    /// **VX-1102 — move the page by `distance`** (positive: DOWN — the
+    /// residual's sign, `LandingReach`'s convention), clamped to the document
+    /// by the clip view itself. AppKit's own scroll of the page's clip view:
+    /// the road VX-680's block reveal already moves this page by
+    /// (`scrollToVisible`) and the suites' `scrollPage`. It carries no scroll
+    /// phase, so it is never read as her hand; the page's own observer reports
+    /// where it lands, and the rows' reports feed the landing as ever.
+    private static func scrollPage(_ scroll: NSScrollView, by distance: CGFloat) {
+        guard abs(distance) > 0.5 else { return }
+        let clip = scroll.contentView
+        var bounds = clip.bounds
+        bounds.origin.y += clip.isFlipped ? distance : -distance
+        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+        scroll.reflectScrolledClipView(clip)
+    }
+
+    /// **VX-1102 — the re-land a re-stand asks for** (`OutlinePlaceKeeping`,
+    /// which carries the trace): leave the page, put the row at the top edge
+    /// (the shipped act), or keep it where it stood on the page.
+    private func relandAfterRestand(_ road: OutlinePlaceKeeping.Road, _ proxy: ScrollViewProxy) {
+        let decision = OutlinePlaceKeeping.decide(
+            road: road, offset: landingBox.page.scroll.offset, topRow: landingBox.topRow,
+            firstNote: firstNoteOnPage(), tolerance: Self.landingTolerance)
+        #if DEBUG
+        BookOutlineGeometry.trace.append("RESTAND \(road) offset=\(Int(landingBox.page.scroll.offset)) \(decision)")
+        #endif
+        switch decision {
+        case .leave:
+            return
+        case .land(let anchor):
+            landOutline(anchor, proxy)
+        case .keep(let anchor, let top):
+            // A page whose scroll view the probe cannot reach keeps the
+            // shipped act (the row at the edge) rather than none.
+            if landingBox.pageProbe?.enclosingScrollView == nil {
+                landOutline(anchor, proxy)
+            } else {
+                landOutline(anchor, proxy, keepingTop: top)
+            }
+        }
+    }
+
+    /// Where the column's first NOTE row stands (`OutlinePlaceKeeping.FirstNote`)
+    /// — read off the page's own reports. ∝ rows, once per re-stand (a click
+    /// or a width change, never a keystroke).
+    private func firstNoteOnPage() -> OutlinePlaceKeeping.FirstNote {
+        guard let first = Self.outlineRows(structure: structure, entries: model.entries)
+            .first(where: { if case .note = $0 { true } else { false } })
+        else { return .none }
+        return landingBox.page.tops[first.id].map { .at($0) } ?? .unreported
+    }
+
     /// **VX-624 — the Outline page's reach** (`LandingReach`), or nil before
     /// its scroll has reported in this appearance (never the zeros the box
     /// holds until then).
@@ -2366,6 +2465,12 @@ struct BookView: View {
             BookOutlineGeometry.trace.append("\(anchorID) top=\(top) hops=\(landing.corrections)")
         }
         #endif
+        // VX-1102: the PENDING landing homing on the row's own place hears
+        // the row's distance from it (0 = home), never its raw top.
+        if landing.anchor == anchorID, let home = landingBox.rowHome, home.anchor == anchorID {
+            landing.noteTop(anchorID, top - home.top)
+            return
+        }
         // VX-680: the PENDING landing homing on a carried block hears the
         // block's minimal-reveal residual once the live editor has laid it out
         // (the row's own report is the moment anything that moves the block on
@@ -2783,6 +2888,13 @@ struct BookView: View {
                     else { return }
                     DispatchQueue.main.async { model.reportOutlineContentWidth(width) }
                 }
+                // VX-1102: one point of the page's content that hands the book
+                // the page's scroll view (a keep home's act moves it). Draws
+                // nothing, takes no events.
+                .background(alignment: .topLeading) {
+                    OutlinePageScrollProbe { [box = landingBox] in box.pageProbe = $0 }
+                        .frame(width: 1, height: 1)
+                }
                 // The column claims its measure BEFORE the margins flex —
                 // the same device the retired gutter's row used, and the
                 // reason it is needed here: `maxWidth` only CAPS, so three
@@ -2921,9 +3033,16 @@ struct BookView: View {
             // on the row that was at the top, which is the only thing about
             // the old offset worth keeping. (The FIRST report is not a
             // change: `previous == 0` is the column arriving.)
+            //
+            // VX-1102 (her report's class sweep): FROM THE TOP of the page this
+            // road made the same move as the switch's — it put the row nearest
+            // the edge (the first chapter's heading, under the title block) AT
+            // the edge. A page at its top has nothing above its top edge, so it
+            // stays (`OutlinePlaceKeeping`); below the top, the re-land is
+            // unchanged.
             .onChange(of: model.outlineContentWidth) { previous, _ in
-                guard previous > 0, let top = landingBox.topRow?.id else { return }
-                landOutline(top, proxy)
+                guard previous > 0 else { return }
+                relandAfterRestand(.width, proxy)
             }
             // The VOICE moved: the type the heights were measured in is gone
             // (Study's 16-pt Iowan is not Terminal's 14-pt monospace), so the
@@ -2954,11 +3073,18 @@ struct BookView: View {
             // and a third: only for a MOVE while the Outline shows, never the
             // mount's `initial` call (old == new there), whose arrival is the
             // mode switch's own landing to make.
+            //
+            // VX-1102 — her report: "changing what tags are visible scrolls me
+            // down to the first chapter." The re-land put the row nearest the
+            // top edge AT the edge, which is her place only when it was already
+            // there. Now `OutlinePlaceKeeping` decides: the page at its top, or
+            // no note above its top edge (the title block and headings never
+            // change height on a move) — the page stays exactly; otherwise the
+            // row she was reading stays where it stood ON THE PAGE.
             .onChange(of: cardTags.position, initial: true) { previous, position in
                 let moved = model.outlineTagsShown(position)
-                guard moved, previous != position, !landing.isPending,
-                      let top = landingBox.topRow?.id else { return }
-                landOutline(top, proxy)
+                guard moved, previous != position, !landing.isPending else { return }
+                relandAfterRestand(.tagsSwitch, proxy)
             }
             // 13c 2A (her item A6, RULED 2026-07-24): Outline's ENTIRE
             // bottom inset is gone — the `Slider` jump control ("it makes
@@ -4056,6 +4182,26 @@ nonisolated struct OutlineScrollFacts: Equatable, Sendable {
         self.contentHeight = contentHeight
         offset = rawOffset + insetTop
         travel = max(contentHeight - containerHeight + insetTop, 0)
+    }
+}
+
+/// **VX-1102 — a view inside the Outline page's content**, handed to the book
+/// so a keep home's act can reach the page's scroll view
+/// (`NSView.enclosingScrollView`, read at each act — never a scroll view held
+/// across a re-parent). One point; draws nothing; takes no events.
+private struct OutlinePageScrollProbe: NSViewRepresentable {
+    let found: (NSView) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = ProbeView()
+        found(view)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class ProbeView: NSView {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
     }
 }
 
