@@ -4785,6 +4785,23 @@ private struct OutlinePostRow: View {
     //  pointing at, beside its words, its blocks and its two stamps. One
     //  place, more facts, and no rail reserved down the right of every card.)
 
+    /// **VX-1037 (L-5, R-1036-6) — the one quiet "also:" mark**: in a laned
+    /// gathering, the LATER lanes this note also matches (the assembly's own
+    /// `alsoLanes`, named by the headings read) — "also: thursday". Nothing
+    /// elsewhere; never drawn twice (a note files once and wears this once).
+    @ViewBuilder
+    private var alsoMark: some View {
+        if structure.lanesActive,
+           let line = BookLanes.alsoLine(BookLanes.alsoNames(entry, lanes: structure.lanes)) {
+            Text(tokens.chromeLabel(line))
+                .font(tokens.small)
+                .foregroundStyle(tokens.muted)
+                .lineLimit(1)
+                .fixedSize()
+                .help(BookLanesCopy.alsoHelp)
+        }
+    }
+
     /// 13f W11 — the row's own drag/drop contract, shared by both forms
     /// (collapsed card and expanded header) through `bookDropRow`.
     fileprivate var dragPayload: String {
@@ -4823,6 +4840,9 @@ private struct OutlinePostRow: View {
                     ticker: ticker, live: model.liveFocusedPostID)
                     .font(tokens.heading)
                     .foregroundStyle(tokens.ink)
+                // VX-1037 (L-5, R-1036-6): the one quiet "also:" mark — the
+                // later lanes this note also matches, never drawn twice.
+                alsoMark
                 if let date = entry.entryDate {
                     Text(date)
                         .font(tokens.small)
@@ -4901,6 +4921,8 @@ private struct OutlinePostRow: View {
                             ticker: ticker, live: model.liveFocusedPostID)
                             .font(tokens.body.weight(.semibold))
                             .foregroundStyle(tokens.ink)
+                        // VX-1037 (L-5): "also: thursday", on the title line.
+                        alsoMark
                         if let date = entry.entryDate {
                             Text(date)
                                 .font(tokens.small)

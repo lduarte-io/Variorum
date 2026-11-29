@@ -123,4 +123,6 @@ nonisolated enum BookLanesCopy {
     static let headingHelp = "Put this lane at the top of the page"
     /// A navigator lane row's hover.
     static let navigatorRowHelp = "Show this lane"
+    /// The "also:" mark's hover — why the note files where it does.
+    static let alsoHelp = "This note also matches these lanes \u{2014} it files under the first one in lane order"
 }

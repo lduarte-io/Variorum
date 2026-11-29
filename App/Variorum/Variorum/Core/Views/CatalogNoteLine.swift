@@ -99,6 +99,11 @@ struct CatalogNoteLine: View {
     /// so the ＋ never suggests a tag the note already wears. nil — the
     /// Library's — is the shown tags' own paths.
     var appliedPaths: Set<String>? = nil
+    /// **VX-1037 (L-5) — a quiet mark after the title**: a laned gathering's
+    /// List row says "also: thursday" here (the outline card's title-line
+    /// mark, its List twin). nil — the Library's — draws nothing.
+    var titleMark: String? = nil
+    var titleMarkHelp: String? = nil
 
     static let probeSpace = "catalog-note-line"
 
@@ -115,6 +120,14 @@ struct CatalogNoteLine: View {
                 .lineLimit(1)
                 .baselineProbe("note.title", in: Self.probeSpace)
                 .titleTap(onTitleTap)
+            if let titleMark {
+                Text(tokens.chromeLabel(titleMark))
+                    .font(tokens.small)
+                    .foregroundStyle(tokens.muted)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .help(titleMarkHelp ?? "")
+            }
             // VX-268: the ONE shared icon beside its sibling, the ask glyph
             // (the Bookcase row's order — shared, then a waiting ask).
             if !reach.isEmpty {

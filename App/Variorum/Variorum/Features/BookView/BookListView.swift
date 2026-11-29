@@ -398,7 +398,13 @@ struct BookListNoteRow: View {
                     tagUses: tags.uses,
                     // N2: what the note wears — under "other tags" more than
                     // the row shows (the placing tags), never suggested again.
-                    appliedPaths: tags.appliedPaths(entry.postID))
+                    appliedPaths: tags.appliedPaths(entry.postID),
+                    // VX-1037 (L-5): "also: thursday" after the title, as on
+                    // the outline card's title line — never drawn twice.
+                    titleMark: structure.lanesActive
+                        ? BookLanes.alsoLine(BookLanes.alsoNames(entry, lanes: structure.lanes))
+                        : nil,
+                    titleMarkHelp: BookLanesCopy.alsoHelp)
             }
         } background: {
             LibraryListRowPick(tokens: tokens, picked: false, subject: selected)
