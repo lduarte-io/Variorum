@@ -901,14 +901,11 @@ struct BookView: View {
                         modeTab(Self.tabLabel(mode), mode)
                     }
                 }
+                // VX-1106: where the five tabs stand (the height pin's oracle;
+                // a modifier, so the row still lays out exactly two views).
+                .bookModeRowProbe(readingID)
                 orderControl
             }
-            #if DEBUG
-            // VX-1106: where the row stands (the height pin's oracle).
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-                BookMastheadProbe.recordModeRow(readingID, frame)
-            }
-            #endif
             // VX-1040: a hand-ordered book's look keeps Save and Back in
             // plain sight, under the row (two short lines while a look is on).
             lookDoors

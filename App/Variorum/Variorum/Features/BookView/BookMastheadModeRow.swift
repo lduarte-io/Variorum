@@ -610,7 +610,7 @@ nonisolated enum BookMastheadProbe {
     /// **VX-1106 — where the masthead's TITLE LINE and MODE ROW stand**, in
     /// the window's space, keyed by the book (one masthead at a time: the
     /// navigator's, or the Index column's) — so "the row sits at one height in
-    /// every mode" is a claim about two rectangles. `modeRowTops` keeps every
+    /// every mode" is a claim about two rectangles (the row's five TABS — the options she sees). `modeRowTops` keeps every
     /// top the row reported since its last `forgetRowTops` (bounded), so a pin
     /// can see a row that passed through another height on the way.
     nonisolated(unsafe) static var titleLineFrames: [String: CGRect] = [:]
@@ -648,6 +648,20 @@ nonisolated enum BookMastheadProbe {
 #endif
 
 extension View {
+    /// **VX-1106 — records where the mode row's tabs stand** for `key`, in the
+    /// window's space (`BookMastheadProbe.recordModeRow` — a no-op outside
+    /// DEBUG).
+    @ViewBuilder
+    func bookModeRowProbe(_ key: String) -> some View {
+        #if DEBUG
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            BookMastheadProbe.recordModeRow(key, frame)
+        }
+        #else
+        self
+        #endif
+    }
+
     /// Records the order dial's drawn face for `key` (a no-op outside DEBUG).
     @ViewBuilder
     func bookOrderDialProbe(_ key: String, face: String) -> some View {
