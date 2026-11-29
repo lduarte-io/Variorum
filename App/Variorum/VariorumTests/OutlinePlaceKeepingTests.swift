@@ -65,6 +65,35 @@ struct OutlinePlaceKeepingTests {
                 == .keep(anchor: "page-29", top: 30), "an unreported first note may stand above")
     }
 
+    /// **The VX-1101 ladder's R1-7:** the first note's place is ASKED only
+    /// where the decision turns on it — never on the width road (the Outline's
+    /// answer walks the column's rows, and that road asks on every tick of a
+    /// resize drag), never for a page at its top or with no row at the top.
+    @Test func theFirstNoteIsAskedOnlyWhereTheDecisionTurnsOnIt() {
+        var asked = 0
+        func firstNote() -> Rule.FirstNote {
+            asked += 1
+            return .at(-60)
+        }
+        // (road, offset, top row, whether the first note is asked)
+        let table: [(Rule.Road, CGFloat, (String, CGFloat)?, Bool)] = [
+            (.width, 130, ("page-1", 36), false),
+            (.width, 9000, ("page-29", 0), false),
+            (.tagsSwitch, 0, ("chapter-1", 104), false),
+            (.tagsSwitch, 400, nil, false),
+            (.noteTitles, 0, ("flow-chapter-1", 104), false),
+            (.tagsSwitch, 70, ("page-2", 64), true),
+            (.noteTitles, 17_400, ("flow-p6", 3_028), true),
+        ]
+        for (road, offset, topRow, asks) in table {
+            asked = 0
+            _ = Rule.decide(
+                road: road, offset: offset, topRow: topRow.map { (id: $0.0, top: $0.1) },
+                firstNote: firstNote(), tolerance: tolerance)
+            #expect(asked == (asks ? 1 : 0), "\(road) at \(offset): asked \(asked) times")
+        }
+    }
+
     /// The width road below the top keeps 13u2b UNIT 1's re-land exactly.
     @Test func theWidthRoadBelowTheTopKeepsItsReland() {
         #expect(decide(.width, offset: 130, topRow: ("page-1", 36), firstNote: .at(36)) == .land(anchor: "page-1"))

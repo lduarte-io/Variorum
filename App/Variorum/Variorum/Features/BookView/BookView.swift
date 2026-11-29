@@ -2454,8 +2454,9 @@ struct BookView: View {
     }
 
     /// Where the column's first NOTE row stands (`OutlinePlaceKeeping.FirstNote`)
-    /// — read off the page's own reports. ∝ rows, once per re-stand (a click
-    /// or a width change, never a keystroke).
+    /// — read off the page's own reports. ∝ rows, and only on the switch road
+    /// (`decide` takes it as an autoclosure — the VX-1101 ladder's R1-7: the
+    /// width road asks on every tick of a resize drag and never reads it).
     private func firstNoteOnPage() -> OutlinePlaceKeeping.FirstNote {
         guard let first = Self.outlineRows(structure: structure, entries: model.entries)
             .first(where: { if case .note = $0 { true } else { false } })

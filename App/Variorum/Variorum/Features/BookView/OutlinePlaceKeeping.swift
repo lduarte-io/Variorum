@@ -90,9 +90,15 @@ nonisolated enum OutlinePlaceKeeping {
     /// The decision for one re-stand. `offset` is where the page stands in its
     /// scroll (0 at its top); `topRow` the row at the top and its top (nil
     /// while no row has reported); `tolerance` the landing policy's.
+    ///
+    /// `firstNote` is read only where the decision turns on it — the switch
+    /// roads, below the top, with a row at the top — and never on the width
+    /// road (the VX-1101 ladder's R1-7: the Outline's answer walks the
+    /// column's rows, ∝ entries, and the width road asks on every tick of a
+    /// resize drag).
     static func decide(
         road: Road, offset: CGFloat, topRow: (id: String, top: CGFloat)?,
-        firstNote: FirstNote, tolerance: CGFloat
+        firstNote: @autoclosure () -> FirstNote, tolerance: CGFloat
     ) -> Decision {
         // The page at its top: nothing stands above its top edge.
         guard offset > tolerance, let topRow else { return .leave }
@@ -100,7 +106,7 @@ nonisolated enum OutlinePlaceKeeping {
         case .width:
             return .land(anchor: topRow.id)
         case .tagsSwitch, .noteTitles:
-            switch firstNote {
+            switch firstNote() {
             case .none:
                 return .leave
             case .at(let top) where top >= -tolerance:
