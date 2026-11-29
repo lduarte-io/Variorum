@@ -1,0 +1,175 @@
+import Foundation
+import GRDB
+import Testing
+
+@testable import VariorumCore
+
+/// VX-1037 — THE LANES SOAK (P-7 "find bugs before she does"; the intake
+/// soak's shape). Seeded-random sequences over every act that touches lanes —
+/// tag / untag, star / unstar, set the lanes, move a note to a lane (with and
+/// without the R-1036-32 ask), mint in a lane, structural undo and redo — with
+/// the invariants asserted after EVERY step. Typed refusals are no-ops (the
+/// guards ARE the product); anything else escaping an operation fails.
+///
+/// The invariants:
+/// 1. THE TWO EVALUATORS AGREE: every assembled note's lane and `also` (the
+///    assembly's SQL, `ruleSQL`) equal the pure evaluator's over the same
+///    note's facts (`GatheringLanes.assignment`) — the planner's step 4 rests
+///    on this;
+/// 2. the page is grouped: lane indices never decrease, the unfiled last;
+/// 3. lanes partition and never change membership: the assembled set is
+///    exactly the notes the gathering's rule matches;
+/// 4. a move the faces' read says lands, lands in its destination; a refused
+///    move writes no application row;
+/// 5. no duplicate live application (`uq_post_tag_live`'s promise).
+@Suite("Lanes — the soak (randomized, invariants every step)")
+struct LanesSoakTests {
+    @Test(arguments: [1, 7, 42, 2026] as [UInt64])
+    func randomLaneSequencesPreserveTheInvariants(seed: UInt64) throws {
+        try withOperations(seed: seed) { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            var soak = try LaneSoak(ops: ops, stack: stack, db: db, rng: SeededGenerator(seed: seed &* 0x9E37_79B9))
+            for step in 0..<220 { try soak.step(step) }
+            #expect(soak.seen.contains("moved"), "no lane move landed (seed \(seed))")
+            #expect(soak.seen.contains("refused"), "no lane move was refused (seed \(seed))")
+            #expect(soak.seen.contains("undone"), "no undo ran (seed \(seed))")
+        }
+    }
+}
+
+private struct LaneSoak {
+    let ops: Operations
+    let stack: UndoStack
+    let db: AppDatabase
+    var rng: SeededGenerator
+    var seen: Set<String> = []
+    var tags: [String: String] = [:]
+    var notes: [String] = []
+    let gathering: String
+    var laneSets: [[GatheringLanes.Lane]] = []
+
+    init(ops: Operations, stack: UndoStack, db: AppDatabase, rng: SeededGenerator) throws {
+        self.ops = ops
+        self.stack = stack
+        self.db = db
+        self.rng = rng
+        for name in ["week", "a", "b", "c", "done"] { tags[name] = try ops.createTag(name: name).id }
+        tags["a/x"] = try ops.createTag(parent: tags["a"]!, name: "x").id
+        let t = tags
+        gathering = try ops.createReading(
+            name: "soak", kind: .gathering,
+            querySpec: try RuleGrammar.encode(.or([.tag(t["week"]!), .tag(t["a"]!)]))).id
+        laneSets = [
+            [.init(rule: .tag(t["a"]!)), .init(rule: .tag(t["b"]!)), .init(rule: .tag(t["c"]!))],
+            [.init(rule: .tag(t["a/x"]!)), .init(rule: .or([.tag(t["a"]!), .tag(t["c"]!)])),
+             .init(rule: .and([.tag(t["b"]!), .not(.tag(t["done"]!))]))],
+            [.init(name: "starred", rule: .star), .init(rule: .tag(t["b"]!)), .init(rule: .not(.tag(t["c"]!)))],
+            [.init(rule: .tag(t["c"]!)), .init(rule: .tag(t["a"]!)), .init(rule: .tag(""))],
+        ]
+        for i in 0..<10 {
+            let note = try ops.createPost(title: "n\(i)").id
+            notes.append(note)
+            try ops.applyTag(t["week"]!, toPost: note)
+        }
+        try ops.setGatheringLanes(gathering, lanes: laneSets[0])
+    }
+
+    private mutating func pick<T>(_ xs: [T]) -> T { xs[Int.random(in: 0..<xs.count, using: &rng)] }
+
+    private func applications() throws -> [String: Bool] {
+        try db.read {
+            Dictionary(uniqueKeysWithValues: try Row.fetchAll(
+                $0, sql: "SELECT id, deleted_at IS NULL AS live FROM post_tag").map { ($0["id"] as String, $0["live"] as Bool) })
+        }
+    }
+
+    mutating func step(_ index: Int) throws {
+        let roll = Int.random(in: 0..<100, using: &rng)
+        let note = pick(notes)
+        let tag = pick(Array(tags.values).sorted())
+        do {
+            switch roll {
+            case 0..<18: try ops.applyTag(tag, toPost: note)
+            case 18..<30: try ops.removeTag(tag, fromPost: note)
+            case 30..<35: try ops.setStarred(.post(note), starred: Bool.random(using: &rng))
+            case 35..<40: try ops.setGatheringLanes(gathering, lanes: pick(laneSets))
+            case 40..<75:
+                let count = try db.read { try Queries.gatheringLanes($0, readingID: gathering) }.count
+                guard count > 0 else { break }
+                let destination: GatheringLanes.Destination =
+                    Int.random(in: 0..<5, using: &rng) == 0 ? .unfiled : .lane(Int.random(in: 0..<count, using: &rng))
+                let predicted = try db.read {
+                    try Queries.laneMoveOutcome($0, readingID: gathering, postID: note, to: destination)
+                }
+                let before = try applications()
+                let allow: Set<String> = Bool.random(using: &rng) ? [tags["done"]!, tags["c"]!] : []
+                do {
+                    let move = try ops.moveNoteToLane(note, in: gathering, to: destination, allowRemoving: allow)
+                    let filed = try db.read { try Queries.assembleReading($0, readingID: gathering) }
+                        .first { $0.postID == note }?.laneIndex
+                    #expect(filed == {
+                        if case .lane(let i) = destination { return i } else { return nil }
+                    }(), "a landed move files in its destination (step \(index))")
+                    if !move.alreadyThere {
+                        seen.insert("moved")
+                        guard case .plan? = predicted else {
+                            Issue.record("the op landed where the faces' read said it could not (step \(index))")
+                            break
+                        }
+                    }
+                } catch let error as OperationError {
+                    seen.insert("refused")
+                    #expect(try applications() == before, "a refused move writes nothing (step \(index)): \(error)")
+                    if case .laneMoveRemovesTags = error {} else if case .plan? = predicted {
+                        Issue.record("the faces' read said it lands; the op refused \(error) (step \(index))")
+                    }
+                }
+            case 75..<82:
+                let count = try db.read { try Queries.gatheringLanes($0, readingID: gathering) }.count
+                guard count > 0 else { break }
+                let post = try ops.newPostInGathering(gathering, inLane: Int.random(in: 0..<count, using: &rng)).post
+                notes.append(post.id)
+                seen.insert("minted")
+            case 82..<92:
+                if try stack.undoReporting(with: ops)?.changed == true { seen.insert("undone") }
+            default:
+                _ = try stack.redoReporting(with: ops)
+            }
+        } catch is OperationError {
+            // A typed refusal is a guard working.
+        }
+        try assertInvariants(index)
+    }
+
+    private func assertInvariants(_ index: Int) throws {
+        try db.read { db in
+            guard let reading = try Reading.fetchOne(db, key: gathering) else { return }
+            let lanes = GatheringLanes.decode(reading.lanes)
+            let page = try Queries.assembleReading(db, readingID: gathering)
+            // 1. the two evaluators agree
+            let rule = try #require(RuleGrammar.decode(reading.querySpec))
+            for entry in page {
+                let post = try #require(try Container.fetchOne(db, key: entry.postID))
+                let facts = try Queries.laneNoteFacts(db, rules: [rule] + lanes.map(\.rule), post: post)
+                let pure = GatheringLanes.assignment(lanes, note: facts)
+                #expect(entry.laneIndex == pure.lane && entry.alsoLanes == pure.also,
+                        "SQL and the pure evaluator disagree on \(entry.postID) (step \(index))")
+            }
+            // 2. grouped
+            let order = page.map { $0.laneIndex ?? Int.max }
+            #expect(order == order.sorted(), "the page is not grouped lane by lane (step \(index))")
+            // 3. membership unchanged by lanes
+            var stars = Queries.StarContext()
+            let starred = try stars.ids(db, for: rule)
+            let members = try String.fetchAll(db, sql: "SELECT id FROM container WHERE kind = 'post' AND deleted_at IS NULL")
+                .filter { try Queries.postMatchesRule(db, postID: $0, term: rule, wingID: "", starredNoteIDs: starred) }
+            #expect(Set(page.map(\.postID)) == Set(members), "lanes changed who is in the gathering (step \(index))")
+            // 5. no duplicate live application
+            #expect(try Int.fetchOne(db, sql: """
+                SELECT COUNT(*) FROM (SELECT 1 FROM post_tag WHERE deleted_at IS NULL
+                GROUP BY tag_id, post_id HAVING COUNT(*) > 1)
+                """) == 0)
+        }
+    }
+}
