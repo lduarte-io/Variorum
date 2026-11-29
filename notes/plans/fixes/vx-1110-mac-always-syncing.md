@@ -6,7 +6,64 @@
 
 ## FOR A LATER READER
 
-*Written at closeout. Until then this section is a stub: read the whole file.*
+*(Written 2026-11-29 once the build and the ladder had closed; the gates, the merge and the
+release are filled in as they land — a line saying PENDING is not yet true.)*
+
+**The mechanism, as settled.** After every clean sync round, inside the flag the sidebar shows
+as "Syncing", the purge janitor's sweep collected every tombstone older than 30 days and expanded
+each one's whole family to judge it. A family not yet allowed to purge was deferred, nothing
+remembered that, and the next round did it again. Each expansion read two whole tables (a
+block's placements, because both by-block indexes are partial; and the stranded-original
+ancestor query, which walked every block). The purge horizon — the smallest cursor among
+devices seen in 60 days — had been frozen since 2026-10-07 by five device identities abandoned
+in October, so 1,391 families (growing daily) were re-expanded on every round on every device.
+A round lasted 41–55 s on her Mac (read off the mirror's push stamps; a synthetic store of her
+library's shape measured about 50 s for the sweep on the encrypted store). Every click into the
+app starts a round, and so does leaving a note whose takes have never had a savepoint, so the
+row read "Syncing" most of the time. Not a push loop, not a slow server.
+
+**The fix as built** (her rulings R-1110-1 … -5; two units, Opus built, Fable cold-reviewed):
+
+| Piece | What | Where |
+|---|---|---|
+| A1 | A tombstone root published above the horizon that no live intent names is not collected (counted as deferred, never expanded) | `Sync/PurgeJanitor.swift` `collect`, `waitsAboveHorizon` · `d1ab4ca95` |
+| A2 | The two table scans served by indexes: placements as live half `UNION ALL` dead half; the ancestor query driven from the ancestor set | `Sync/PurgeFamily.swift` `placementIDs`, `strandedOriginalCandidates` · `886422c24` |
+| A3 | A sweep purges at most 16 families, in the unchanged order, and reports `rootsLeftForNextSweep`; the ledger reconciliation takes one seq group (one family) per write, a cancel between groups throws | `Sync/PurgeJanitor.swift` · `438600ad3`, `10a17bdbd` |
+| B1 | A clean round is published as over BEFORE any sweep; the sweep runs on a cadence (never swept · an hour · the live intents changed · roots left); a cancelled pre-pass ends the round | `Sync/SyncScheduler.swift` `runOneRound`, `SweepCadence` · `f0fe33888` |
+| B2 | One round context (keys, one schema check, one signer) handed to the pre-pass, pull, push and sweep: an idle round is four calls, not thirteen | `Sync/SyncRoundContext.swift`, `SyncEngine.makeRoundContext` · `4458097c8` |
+| B3 | One became-active subscription at the app's scope, not one per main window | `App/Variorum/Variorum/BecameActiveSync.swift` · `b3961a342` |
+
+No schema change, no marker move, no server change. No existing test was edited; 50 new pins in
+six core suites and one app suite; a gated cost probe stays
+(`Tests/VariorumCoreTests/PurgeSweepCostProbe.swift`, `VX1110_PROBE=1`).
+
+**The evidence lines that matter.** A sweep with nothing eligible at her shape: about 14 s →
+0.13 s in memory (debug). A full release of 1,389 families: 88 sweeps of at most 16, the longest
+3.5 s on the encrypted store, where it had been one pass of 30 s and, on each other device, one
+write of 24 s. An idle round: `sync_schema_version · sync_challenge · sync_purge_ledger ·
+sync_pull`. The ladder: one round, 0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT. Gates: PENDING (the
+whole core suite on a quiet machine; the whole Mac target with B3's pins; the phone suites).
+
+**Her rulings.** R-1110-1 both units · R-1110-2 the five abandoned cursor rows are removed only
+at her word, after the fix (now HELD behind VX-1115) · R-1110-3 Opus builds, Fable reviews ·
+R-1110-4 VM-182, VM-183 and VM-262 are verification-only · R-1110-5 the fix ships in 1.6 and
+this session carries the release when VX-1101 merged first.
+
+**Open items.**
+
+- **VX-1115 (High, Needs Lillian)** — today's purge can remove a kept original while a
+  descendant lives, and cuts lineage; her library holds 30 blocks in the shape; the horizon
+  first moves by itself on 2026-12-06. Found by A3's premise check; not fixed here.
+- Provisionals for her, in `notes/QUESTIONS.md` at the merge: P-1110-1 the sweep's cadence ·
+  P-1110-2 the bound of 16 · P-1110-3 a receiving device drops purges family by family, keeping
+  what the purger kept · P-1110-4 a key change mid-round refuses that round · P-1110-5 a click
+  into the app with no main window open asks for one round.
+- Filed by this run: VX-1115 · VX-1117 (a comment on a kept original blocks its family's purge)
+  · VX-1118 (pruning starves) · VX-1119 (the starter-content fold's mark) · VX-1120 (two needless
+  writes) · VX-1121 (own rows echo; the second pull call) · VX-1122 (three more table walks) ·
+  VX-1123 (a device retires its old identity) · VX-1124 (test helpers; one wiring comment).
+- Her own Mac after 1.6 is the use-shaped proof: the mirror's push stamps should space by a few
+  seconds, not 45.
 
 ## Her report (2026-11-28, verbatim)
 
@@ -55,7 +112,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
-| 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | NOT STARTED |
+| 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | IN PROGRESS — FOR A LATER READER written; tickets filed and triaged 2026-11-29 (VX-1115 · VX-1117 … VX-1124); canon deltas, QUESTIONS, the master plan and the handoff wait for the merge moment |
 | 17 | The 1.6 release, carried by this session after its merge when VX-1101 merged first (R-1110-5): the notes gain this fix in plain words, shown to her first | NOT STARTED |
 | 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | DONE 2026-11-28 — the findings file's §12; adjudicated under T2's verdict (the follow-up) |
 
