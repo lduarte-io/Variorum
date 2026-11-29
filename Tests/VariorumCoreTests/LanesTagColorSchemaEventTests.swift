@@ -374,3 +374,293 @@ struct LanesTagColorMarkerTests {
         #expect(try world.a.outboxCount() == outbox && world.a.cursor() == cursor)
     }
 }
+
+// MARK: - Under sync: the lanes travel sealed and converge whole
+
+/// THE CONVERGENCE SUITE (deliverable 6 a–d), on the two-client fake-server
+/// harness over ciphertext (every scenario runs under the shared test keys).
+/// Both columns are CAS metadata: SERVER-VERSION-WINS (SyncSpec §6) — the
+/// value the mirror ACCEPTED first stands, and the other device's offline
+/// value is dropped WHOLE (L-2's deliberate choice: a lane list is never
+/// merged lane by lane). The writes are raw row writes: no door writes either
+/// column until batches 3 (lanes) and 4 (colour).
+@Suite("VX-1085 — v1_39 under sync: the lanes seal and converge whole, the colour plain")
+struct LanesTagColorSyncTests {
+    /// A gathering over two tags, with a starting lane set, synced to both.
+    private func sharedGathering(
+        _ a: SyncClient, _ b: SyncClient, server: FakeSyncServer
+    ) async throws -> (gathering: String, monday: String, tuesday: String) {
+        let ids = try a.with { ops, db -> (String, String, String) in
+            let monday = try ops.createTag(name: "monday")
+            let tuesday = try ops.createTag(name: "tuesday")
+            let gathering = try ops.createReading(
+                name: "the week", kind: .gathering,
+                querySpec: try RuleGrammar.encode(.or([.tag(monday.id), .tag(tuesday.id)])))
+            try db.write { db in
+                try db.execute(
+                    sql: "UPDATE reading SET lanes = ? WHERE id = ?",
+                    arguments: [#"[{"rule":{"tag":"\#(monday.id)"}}]"#, gathering.id])
+            }
+            return (gathering.id, monday.id, tuesday.id)
+        }
+        try await syncToQuiescence(a, b, server: server)
+        return (ids.0, ids.1, ids.2)
+    }
+
+    /// A's offline edit: three lanes, two named in her words, one an `or`.
+    private static func lanesA(_ monday: String, _ tuesday: String) -> String {
+        #"[{"name":"monday mornings","rule":{"tag":"\#(monday)"}},"#
+            + #"{"name":"tuesday","rule":{"tag":"\#(tuesday)"}},"#
+            + #"{"name":"either","rule":{"or":[{"tag":"\#(monday)"},{"tag":"\#(tuesday)"}]}}]"#
+    }
+
+    /// B's offline edit: two lanes, one with a `not`, one unnamed.
+    private static func lanesB(_ monday: String, _ tuesday: String) -> String {
+        #"[{"name":"the long weekend","rule":{"and":[{"tag":"\#(tuesday)"},{"not":{"star":true}}]}},"#
+            + #"{"rule":{"tag":"\#(monday)"}}]"#
+    }
+
+    private func setLanes(_ client: SyncClient, _ readingID: String, _ value: String?) throws {
+        try client.with { _, db in
+            try db.write { db in
+                try db.execute(sql: "UPDATE reading SET lanes = ? WHERE id = ?", arguments: [value, readingID])
+            }
+        }
+    }
+
+    private func lanes(_ client: SyncClient, _ readingID: String) throws -> String? {
+        try client.db.fetchString("SELECT lanes FROM reading WHERE id = ?", [readingID])
+    }
+
+    private func setColor(_ client: SyncClient, _ tagID: String, _ token: String?) throws {
+        try client.with { _, db in
+            try db.write { db in
+                try db.execute(sql: "UPDATE tag SET color = ? WHERE id = ?", arguments: [token, tagID])
+            }
+        }
+    }
+
+    private func color(_ client: SyncClient, _ tagID: String) throws -> String? {
+        try client.db.fetchString("SELECT color FROM tag WHERE id = ?", [tagID])
+    }
+
+    // MARK: (d) the sealed round trip
+
+    /// The mirror stores the lanes ONLY as `e1:` ciphertext — never a lane's
+    /// name, never a tag id from a rule — while the colour travels as its
+    /// bare token; the other device opens the lanes back byte-exact. The
+    /// sync seam never reads the JSON: a MALFORMED value rides sealed and
+    /// opens byte-exact too (failing closed is each consumer's, never the
+    /// wire's).
+    @Test func theLanesSealOnTheWireTheColourIsPlainAndBothRoundTripByteExact() async throws {
+        let (a, b, server) = try furniturePair()
+        let world = try await sharedGathering(a, b, server: server)
+        let value = Self.lanesA(world.monday, world.tuesday)
+        try setLanes(a, world.gathering, value)
+        try setColor(a, world.monday, "sage")
+        try await a.push()
+
+        let stored = try #require(await server.currentRow(table: "reading", rowID: world.gathering))
+        guard case .text(let sealed) = stored.columns["lanes"] else {
+            Issue.record("the mirror must store the lanes")
+            return
+        }
+        #expect(PayloadCipher.isEncrypted(sealed), "ENCRYPTED: the mirror holds ciphertext only")
+        #expect(!sealed.contains("monday") && !sealed.contains("either") && !sealed.contains(world.monday),
+                "never a lane's name, nor a rule's tag id")
+        #expect(try SyncTestKeys.open(sealed, table: "reading", rowID: world.gathering, column: "lanes") == value,
+                "the AAD-bound value opens to exactly her lanes")
+        #expect(await server.currentRow(table: "tag", rowID: world.monday)?.columns["color"] == .text("sage"),
+                "PLAIN: the colour crosses as its bare token")
+
+        try await b.pull()
+        #expect(try lanes(b, world.gathering) == value, "opened back to exactly her lanes")
+        #expect(try color(b, world.monday) == "sage")
+
+        // The wire never parses the lanes: a malformed value rides sealed and
+        // opens byte-exact.
+        let malformed = #"[{"name":"half a thought","rule":"#
+        try setLanes(a, world.gathering, malformed)
+        try await a.push()
+        try await b.pull()
+        #expect(try lanes(b, world.gathering) == malformed)
+        try await syncToQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+    }
+
+    // MARK: (a) two offline lane edits converge WHOLE
+
+    /// Both devices rewrite one gathering's lanes offline. The value the
+    /// mirror accepted first stands WHOLE on both devices — the other's is
+    /// dropped whole, never merged lane by lane — in either push order. The
+    /// loser meets the winner on the PUSH-REJECT road (the CAS rebase opens
+    /// the server's ciphertext before the merge), and lands plaintext: the
+    /// merge never sees ciphertext.
+    @Test(arguments: [true, false])
+    func twoOfflineLaneEditsConvergeWholeToTheFirstAcceptedOnThePushRejectRoad(aPushesFirst: Bool) async throws {
+        let (a, b, server) = try furniturePair()
+        let world = try await sharedGathering(a, b, server: server)
+        let valueA = Self.lanesA(world.monday, world.tuesday)
+        let valueB = Self.lanesB(world.monday, world.tuesday)
+        try setLanes(a, world.gathering, valueA)
+        try setLanes(b, world.gathering, valueB)
+        let (first, second) = aPushesFirst ? (a, b) : (b, a)
+        let winner = aPushesFirst ? valueA : valueB
+
+        try await first.push()   // accepted: the mirror now holds the winner's whole list
+        try await second.push()  // rejected: the CAS rebase lands the server's row
+        let landed = try #require(try lanes(second, world.gathering))
+        #expect(landed == winner, "the rejected device holds the first-accepted list, whole")
+        #expect(!PayloadCipher.isEncrypted(landed), "the reject merge opened the ciphertext first")
+
+        try await syncToQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try lanes(client, world.gathering) == winner, "\(client.name) converged to one whole list")
+        }
+    }
+
+    /// The same race met on the PULL road: the loser pulls the winner's row
+    /// over its own dirty one. Server-wins lands the whole value, and — the
+    /// merged row equalling the server's wholesale — the outbox entry
+    /// CLEARS, so the dropped list never echoes back (SyncSpec §5).
+    @Test func aDirtyLocalListMeetsTheWinnersOnThePullAndNeverEchoes() async throws {
+        let (a, b, server) = try furniturePair()
+        let world = try await sharedGathering(a, b, server: server)
+        let valueA = Self.lanesA(world.monday, world.tuesday)
+        try setLanes(a, world.gathering, valueA)
+        try setLanes(b, world.gathering, Self.lanesB(world.monday, world.tuesday))
+        #expect(try b.outboxContains("reading", world.gathering))
+
+        try await a.push()
+        try await b.pull()
+        let landed = try #require(try lanes(b, world.gathering))
+        #expect(landed == valueA, "server-wins: B holds A's whole list")
+        #expect(!PayloadCipher.isEncrypted(landed), "the pull opened the ciphertext before the merge")
+        #expect(try !b.outboxContains("reading", world.gathering),
+                "nothing of B's intent is left to push — no echo")
+
+        try await syncToQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+    }
+
+    /// Clearing the lanes is a whole-value edit like any other: NULL wins
+    /// whole when it is accepted first, and a NULL-vs-list race converges.
+    @Test func clearingTheLanesConvergesLikeAnyWholeValue() async throws {
+        let (a, b, server) = try furniturePair()
+        let world = try await sharedGathering(a, b, server: server)
+        try setLanes(a, world.gathering, nil)
+        try setLanes(b, world.gathering, Self.lanesB(world.monday, world.tuesday))
+        try await syncToQuiescence(a, b, server: server)  // A pushes first: NULL is accepted first
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try lanes(client, world.gathering) == nil, "\(client.name): the lanes are cleared everywhere")
+        }
+    }
+
+    // MARK: (c) the colour: server-wins, and the tag.path duplicate repair
+
+    @Test(arguments: [true, false])
+    func twoOfflineColoursConvergeToTheFirstAccepted(aPushesFirst: Bool) async throws {
+        let (a, b, server) = try furniturePair()
+        let world = try await sharedGathering(a, b, server: server)
+        try setColor(a, world.monday, "sage")
+        try setColor(b, world.monday, "rose")
+        if !aPushesFirst { try await b.push() }
+        try await syncToQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try color(client, world.monday) == (aPushesFirst ? "sage" : "rose"))
+        }
+    }
+
+    /// Two devices create the same tag path offline, each colouring its own.
+    /// SyncSpec §7's tag.path repair (untouched) keeps the lexically smaller
+    /// id — A's (AA… < BB…) — WITH ITS OWN COLOUR; B's duplicate dies on both
+    /// devices still carrying its own token on the dead row. Deterministic
+    /// on both sides, every repair write pushed.
+    @Test func theTagPathRepairKeepsTheKeepersColourAndTheDuplicatesDiesWithItsRow() async throws {
+        let (a, b, server) = try furniturePair()
+        try a.with { ops, _ in _ = try ops.createPost(title: "a note", profile: .generic) }
+        try await productionQuiescence(a, b, server: server)
+        let tagA = try a.with { ops, _ in try ops.createTag(name: "monday").id }
+        let tagB = try b.with { ops, _ in try ops.createTag(name: "monday").id }
+        try setColor(a, tagA, "sage")
+        try setColor(b, tagB, "rose")
+        #expect(tagA < tagB, "A's id is the deterministic keeper")
+
+        // Concurrent production rounds: the mirror accepts both duplicates
+        // (§2) before either device meets the other's.
+        try await runProduction([.pull(a), .pull(b), .push(a), .push(b)])
+        try await b.pull()
+        #expect(try b.db.deletedAt("tag", tagB) != nil)
+        #expect(try b.outboxContains("tag", tagB), "the repair's tombstone pushes")
+
+        try await productionQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try client.db.deletedAt("tag", tagA) == nil)
+            #expect(try color(client, tagA) == "sage", "\(client.name): the keeper keeps its own colour")
+            #expect(try client.db.deletedAt("tag", tagB) != nil)
+            #expect(try color(client, tagB) == "rose", "\(client.name): the duplicate's colour stays on its dead row")
+        }
+    }
+
+    /// RECORDED, ACCEPTED (the brief's ruling — and flagged for her: see the
+    /// batch record): when ONLY the larger-id duplicate carries a colour, the
+    /// smaller-id keeper stands with NONE — the colour is lost from view with
+    /// its row, deterministically on both devices.
+    @Test func aColourOnTheLargerIdDuplicateIsLostWithItsRowOnBothDevices() async throws {
+        let (a, b, server) = try furniturePair()
+        try a.with { ops, _ in _ = try ops.createPost(title: "a note", profile: .generic) }
+        try await productionQuiescence(a, b, server: server)
+        let tagA = try a.with { ops, _ in try ops.createTag(name: "monday").id }
+        let tagB = try b.with { ops, _ in try ops.createTag(name: "monday").id }
+        try setColor(b, tagB, "rose")
+
+        try await runProduction([.pull(a), .pull(b), .push(a), .push(b)])
+        try await productionQuiescence(a, b, server: server)
+        #expect(try a.syncedDump() == b.syncedDump())
+        for client in [a, b] {
+            #expect(try client.db.fetchString(
+                "SELECT id FROM tag WHERE path = 'monday' AND deleted_at IS NULL") == tagA)
+            #expect(try color(client, tagA) == nil, "\(client.name): the keeper stands uncoloured")
+        }
+    }
+
+    // MARK: (b) the keeper repairs: the keeper's columns ride
+
+    /// Two devices each mint THE daily Journal offline; SyncSpec §7's keeper
+    /// repair keeps the smaller id. Lanes are gatherings-only by the
+    /// operations, so lanes on a BOOK row are a peer's bug — written raw here
+    /// to pin that the keeper's own value rides unchanged and the loser's
+    /// dies with its row, deterministically on both devices.
+    @Test func theJournalKeeperKeepsItsOwnLanesValueAndTheLosersDiesWithIt() async throws {
+        let (a, b, server) = try furniturePair()
+        func mint(_ client: SyncClient, day: String) throws -> String {
+            try client.with { ops, _ in
+                let entry = try ops.createOrOpenJournalEntry(entryDate: day)
+                guard case .shelved(let readingID) = ops.shelveInDailyJournalBook(entry.container.id) else {
+                    Issue.record("the day's entry shelves")
+                    return ""
+                }
+                return readingID
+            }
+        }
+        let journalA = try mint(a, day: "2026-11-28")
+        let journalB = try mint(b, day: "2026-11-29")
+        #expect(journalA < journalB, "A's Journal is the deterministic keeper")
+        try setLanes(a, journalA, #"[{"name":"A's","rule":{"star":true}}]"#)
+        try setLanes(b, journalB, #"[{"name":"B's","rule":{"star":true}}]"#)
+
+        try await assertFurnitureConverged(a, b, server)
+        for client in [a, b] {
+            #expect(try client.db.deletedAt("reading", journalA) == nil)
+            #expect(try client.db.deletedAt("reading", journalB) != nil)
+            #expect(try lanes(client, journalA) == #"[{"name":"A's","rule":{"star":true}}]"#,
+                    "\(client.name): the keeper's value rides unchanged")
+            #expect(try lanes(client, journalB) == #"[{"name":"B's","rule":{"star":true}}]"#,
+                    "\(client.name): the loser's dies with its row")
+        }
+    }
+}
