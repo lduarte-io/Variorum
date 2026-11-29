@@ -886,7 +886,12 @@ Then `xcodebuild build-for-testing` green (scheme Variorum, `platform=macOS`, un
 
 ### FINAL FIX PASS — LIVE STATUS
 
-*(the implementer's — written in its first commit)*
+*(the implementer's — written in its first commit, flipped per change; a fresh `opus-implementer`, 2026-11-29, from tip `a52667a1e`)*
+
+- **1 · R1-2's expectation (a)** (`App/Variorum/VariorumTests/BookTagsSwitchPlaceTests.swift`, the keep test) — **DONE (this commit)**: `dropFirst().allSatisfy` replaced by the pair — the kept row comes home (`firstIndex { abs($0 - keptTop) <= 4 }` non-nil) and from that first home report on every report is within 4 pt; (b) "after 0 hops" and R1-1's viewed-pair expectation untouched; the comment rewritten to the stage's measurement (`[80, 82, 82, 62]`, one displaced frame, VX-1126) and names (b) the red-on-old confirm. Test file only. Hosted run **PENDING** the stage.
+- **2 · `staysOpen`** (`App/Variorum/Variorum/Features/BookView/BookListPanel.swift`) — **NOT-STARTED**: the host's `onChange(of: shown?.postID)` asks `BookListPanel.staysOpen(open:selected:entries:)` and closes when it answers false, in place of `now == nil`; no behavior change; the four `BookListPanel…Tests` suites unmodified.
+- **3 · The run's lines in `ReleaseNotes-1.6.md`** — **NOT-STARTED**: the brief's four bullets, exactly as given; nothing else in the file.
+- **`build-for-testing`** (`nice -n 15`, `-derivedDataPath App/Variorum/DerivedData/vx1101-r2fix`) — **PENDING**, after change 3.
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 

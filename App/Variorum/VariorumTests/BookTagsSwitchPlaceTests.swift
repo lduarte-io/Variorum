@@ -585,27 +585,41 @@ extension BookTagsSwitchPlaceTests {
                 try #require(grows ? now > before + 4 : now < before - 4,
                              "\(position): the card above the edge changed height (\(before) → \(now))")
                 await afterTheMove(rig, since: mark, anchors: anchors)
-                // **The VX-1101 ladder, round 1 — R1-2 (MINOR): the kept row
-                // never visibly jumps and snaps back.** The keep landing aims
-                // inside the switch's `onChange`, before the move's layout, so
-                // its first aim moves nothing; the grown card above then
-                // pushes the kept row down by its growth, and the row came
-                // home only at the authority's next quiet-interval look (0.25
-                // s, the policy's pace) — a correction HOP, the text she is
-                // reading shifted for a quarter second and then jumping back.
-                // Two readings of the keep landing's own story (the trace):
-                // the reviewer's — after the first report of the move, every
-                // report of the kept row stands within 4 pt of its kept top —
-                // and the load-independent one: the landing settles with NO
-                // correction hop (the row is put back within a turn of the
-                // report that moved it, never by the quiet look).
+                // **The VX-1101 ladder, round 1 — R1-2 (MINOR), restated at
+                // round 2: the kept row comes home without a correction hop
+                // and stays home.** The keep landing aims inside the switch's
+                // `onChange`, before the move's layout, so its first aim moves
+                // nothing; the grown card above then pushes the kept row down
+                // by its growth. Before the fix the row came home only at the
+                // authority's next quiet-interval look (0.25 s, the policy's
+                // pace) — a correction HOP, the text she is reading shifted
+                // for a quarter second and then jumping back. The fix queues
+                // a put-back for the next main-queue turn after the report
+                // that knocked the row off (`BookPageKeepHome`). What the
+                // stage measured on the fixed tree: ONE excursion of about
+                // 20 pt before the put-back's turn — the kept row's reports
+                // `[80, 82, 82, 62]` against a kept top of 61.75 (hidden →
+                // all), `[42, 42, 62]` (all → hidden) — then home, with no
+                // second excursion; on screen, one displaced frame, ticketed
+                // for her eye as VX-1126. So the landing's own story (the
+                // trace) is read two ways: (a) the kept row comes home (a
+                // report within 4 pt of its kept top), and from that first
+                // home report on every report stays within 4 pt — no second
+                // excursion; (b) the landing settles with NO correction hop
+                // ("after 0 hops"), never by the quiet look — (b) is the
+                // red-on-old confirm (red with the put-back reverted).
                 let story = keepLandingStory(of: second, since: mark)
                 print("R1-2 KEPT (\(position)):", "kept=\(keptTop)",
                       "reports=\(story.reportedTops.map { Int($0.rounded()) })",
                       "done=\(story.done ?? "none")")
                 #expect(story.done != nil, "\(position): the keep landing on the row ended in the trace")
-                #expect(story.reportedTops.dropFirst().allSatisfy { abs($0 - keptTop) <= 4 },
-                        "\(position): after the move's first report the kept row stays within 4 pt of \(keptTop), not \(story.reportedTops)")
+                let home = story.reportedTops.firstIndex { abs($0 - keptTop) <= 4 }
+                #expect(home != nil,
+                        "\(position): the kept row comes home within 4 pt of \(keptTop), not \(story.reportedTops)")
+                if let home {
+                    #expect(story.reportedTops[home...].allSatisfy { abs($0 - keptTop) <= 4 },
+                            "\(position): once home, every later report of the kept row stays within 4 pt of \(keptTop) (no second excursion), not \(story.reportedTops)")
+                }
                 #expect(story.done?.contains("after 0 hops") == true,
                         "\(position): the row is home without a quiet-interval correction, not \(story.done ?? "none")")
                 let top = BookOutlineGeometry.anchorTops[second]
