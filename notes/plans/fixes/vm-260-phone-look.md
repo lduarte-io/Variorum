@@ -26,9 +26,8 @@ at the first owed step RESUME HERE names."*
 ## FOR A LATER READER
 
 **State at closeout (2026-11-25).** Every member BUILT; the ladder ended at round 2 (Opus rounds at her R-260-10);
-**the phone gate GREEN** at code tip `a8c0a49ad`. **PENDING: the Mac leg — the whole Mac target — at her "done
-looking"** (the dev-store fence), then the merge. Her judgment on her phone is the umbrella's real close. Anything
-the Mac leg could still change is marked PENDING in this record and the closeout documents.
+**the phone gate GREEN** at code tip `a8c0a49ad`; **the whole Mac target GREEN on 2026-11-28 (6,652 tests in 1,158 suites, 0 failed after solo re-runs of three full-run flakes in untouched Mac code — `LibraryWhenGridKeysPopoverTests` ×2, `TakesBoardSoakTests` ×1 — with main's 14 known issues)**; PR #34. Her judgment on her phone is the
+umbrella's real close.
 
 **What it is.** Her explicit look changes to the phone, with no design session (her word): eleven members — VM-253 ·
 VM-255 · VM-256 · VM-265 · VM-275 · VM-277 · VM-273 · VM-272 · VM-247 · VM-254 · VM-259 — plus VM-281 (R-260-9) and
@@ -76,7 +75,7 @@ on the corrected old tree; R2-1 measured and ticketed (VM-284); the walk's 43 + 
 (`notes/plans/vm-260-screens/gate*/`, local). The Mac's nine-type legs green in two windows; **the whole Mac target
 PENDING**.
 
-**Open:** the Mac leg and the merge (PENDING); VM-282 (Fable over the whole diff, VM-281's line first); QUESTIONS #286
+**Open:** the merge (PR #34); VM-282 (Fable over the whole diff, VM-281's line first — RUNNING at her word, R-260-15); QUESTIONS #286
 (this run's calls) and the addenda #281 (2), #277 (2), #280 (2); her open calls R1-7, C-4b-1, R1-4, R1-2; tickets
 VM-279 · VM-280 · VM-283 · VM-284 · VM-285; her checklist `notes/handoffs/vm-260-handoff.md`.
 

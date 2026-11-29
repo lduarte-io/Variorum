@@ -18,7 +18,7 @@ the merge.** After that the umbrella's real close is yours: how it feels on your
 
 ## 1 · The build for your phone
 
-The app is pre-built and signed from **`<TIP>`**. No schema or migration rides this run, and it keeps the same bundle
+The app is pre-built and signed from **`a8c0a49ad`**. No schema or migration rides this run, and it keeps the same bundle
 id, so your phone's store carries over untouched.
 
 ```sh
@@ -116,8 +116,7 @@ If the phone refuses the developer signature, trust it once under Settings ▸ G
 - **The phone gate is green** at code tip `a8c0a49ad`: the whole phone test target, 1,335 tests in 239 suites, with
   only main's 6 known issues; the four keyboard tests green; every bug fix's test red on the old code and green on
   the new; the walk's captures read.
-- **PENDING:** the whole Mac target (at your "done looking"; main's baseline is 0 failed, 14 known), then the merge.
-  If the Mac run finds anything, this handoff and the record say so before the merge.
+- **The Mac side:** after your "done looking", the whole Mac target ran GREEN on 2026-11-28 (6,652 tests in 1,158 suites, 0 failed after solo re-runs of three full-run flakes in untouched Mac code — `LibraryWhenGridKeysPopoverTests` ×2, `TakesBoardSoakTests` ×1 — with main's 14 known issues). Nothing Mac-visible.
 - **Not done here, on purpose:** the title's frame-by-frame ride (C-4b-1); the editor's own refusal headlines
   (VM-279); renaming a note in place on its top (VM-148's); the Mac's toasts (untouched — yours to say later); a count
   for each shelf on the phone (waits for the phone's shelves, VM-113).
