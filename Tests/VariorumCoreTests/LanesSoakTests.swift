@@ -21,7 +21,16 @@ import Testing
 ///    exactly the notes the gathering's rule matches;
 /// 4. a move the faces' read says lands, lands in its destination; a refused
 ///    move writes no application row;
-/// 5. no duplicate live application (`uq_post_tag_live`'s promise).
+/// 5. no duplicate live application (`uq_post_tag_live`'s promise);
+/// 6. (ladder round 1, O-F1) a lane's mint does what its door says: a planned
+///    "+" mints and lands in that lane, a greyed one refuses with the door's
+///    words and leaves no stray note — the arm asserts, never swallows;
+/// 7. (O-F1) NO FALSE GREY: a lane that holds a note can take a new one — a
+///    note already files there, so a fresh note wearing what it needs could;
+///    a greyed lane "+" on such a lane is a door that cannot act where it can.
+///    The quick path's lane set (one lane per option of the gathering's own
+///    any-of rule, L-8) is among the sets, so the soak reaches the shape the
+///    review measured.
 @Suite("Lanes — the soak (randomized, invariants every step)")
 struct LanesSoakTests {
     @Test(arguments: [1, 7, 42, 2026] as [UInt64])
@@ -66,6 +75,8 @@ private struct LaneSoak {
              .init(rule: .and([.tag(t["b"]!), .not(.tag(t["done"]!))]))],
             [.init(name: "starred", rule: .star), .init(rule: .tag(t["b"]!)), .init(rule: .not(.tag(t["c"]!)))],
             [.init(rule: .tag(t["c"]!)), .init(rule: .tag(t["a"]!)), .init(rule: .tag(""))],
+            // O-F1: the quick path — one lane per option of the gathering's rule.
+            [.init(rule: .tag(t["week"]!)), .init(rule: .tag(t["a"]!))],
         ]
         for i in 0..<10 {
             let note = try ops.createPost(title: "n\(i)").id
@@ -76,6 +87,18 @@ private struct LaneSoak {
     }
 
     private mutating func pick<T>(_ xs: [T]) -> T { xs[Int.random(in: 0..<xs.count, using: &rng)] }
+
+    private func liveNotes() throws -> Int {
+        try db.fetchInt("SELECT COUNT(*) FROM container WHERE kind = 'post' AND deleted_at IS NULL") ?? -1
+    }
+
+    /// A lane's "+" as the door reads it (`Queries.gatheringMintOutcome(lane:)`).
+    private func mintOutcome(lane: Int) throws -> GatheringMint.Outcome {
+        try db.read { db in
+            let reading = try #require(try Reading.fetchOne(db, key: gathering))
+            return try Queries.gatheringMintOutcome(db, reading: reading, lane: lane)
+        }
+    }
 
     private func applications() throws -> [String: Bool] {
         try db.read {
@@ -128,9 +151,32 @@ private struct LaneSoak {
             case 75..<82:
                 let count = try db.read { try Queries.gatheringLanes($0, readingID: gathering) }.count
                 guard count > 0 else { break }
-                let post = try ops.newPostInGathering(gathering, inLane: Int.random(in: 0..<count, using: &rng)).post
-                notes.append(post.id)
-                seen.insert("minted")
+                let lane = Int.random(in: 0..<count, using: &rng)
+                // O-F1: the door's own read first — the arm asserts it, never
+                // swallows the op's refusal.
+                let predicted = try mintOutcome(lane: lane)
+                let before = try liveNotes()
+                do {
+                    let result = try ops.newPostInGathering(gathering, inLane: lane)
+                    notes.append(result.post.id)
+                    seen.insert("minted")
+                    guard case .plan = predicted else {
+                        Issue.record("lane \(lane)'s \"+\" greyed (\(String(describing: predicted))); the op minted (step \(index))")
+                        break
+                    }
+                    let filed = try db.read { try Queries.assembleReading($0, readingID: gathering) }
+                        .first { $0.postID == result.post.id }?.laneIndex
+                    #expect(filed == lane, "a lane's mint lands in its lane (step \(index))")
+                } catch let error as OperationError {
+                    seen.insert("mint refused")
+                    #expect(try liveNotes() == before, "a refused mint leaves no stray note (step \(index))")
+                    guard case .blocked(let blocker) = predicted else {
+                        Issue.record("lane \(lane)'s \"+\" was offered; the op refused \(error) (step \(index))")
+                        break
+                    }
+                    #expect(error == .smartFilterUnsatisfiable(readingID: gathering, reason: blocker.reason),
+                            "the op refuses with the door's words (step \(index))")
+                }
             case 82..<92:
                 if try stack.undoReporting(with: ops)?.changed == true { seen.insert("undone") }
             default:
@@ -165,6 +211,13 @@ private struct LaneSoak {
             let members = try String.fetchAll(db, sql: "SELECT id FROM container WHERE kind = 'post' AND deleted_at IS NULL")
                 .filter { try Queries.postMatchesRule(db, postID: $0, term: rule, wingID: "", starredNoteIDs: starred) }
             #expect(Set(page.map(\.postID)) == Set(members), "lanes changed who is in the gathering (step \(index))")
+            // 7. no false grey: a lane holding a note plans its "+" (O-F1)
+            for held in Set(page.compactMap(\.laneIndex)).sorted() {
+                let outcome = try Queries.gatheringMintOutcome(db, reading: reading, lane: held)
+                if case .blocked = outcome {
+                    Issue.record("lane \(held) holds a note but its \"+\" greys: \(outcome) (step \(index))")
+                }
+            }
             // 5. no duplicate live application
             #expect(try Int.fetchOne(db, sql: """
                 SELECT COUNT(*) FROM (SELECT 1 FROM post_tag WHERE deleted_at IS NULL
