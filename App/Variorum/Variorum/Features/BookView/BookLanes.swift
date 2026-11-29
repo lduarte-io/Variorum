@@ -109,6 +109,19 @@ nonisolated enum BookLanes {
         return entries.first { $0.postID == postID }?.laneIndex
     }
 
+    /// **The face a general mint door wears** (ladder round 1, O-F2 — P-2: a
+    /// door wears the face of the act its press runs). On a laned gathering the
+    /// general doors mint into the lane of the note she is on (`mintLane`), so
+    /// they wear THAT lane's face (`structure.laneMints` — greyed with its words
+    /// where that lane cannot take a note); with no lane resolved — no lanes, no
+    /// note, an unfiled note — the gathering's own face, the shipped mint's.
+    static func generalMintFace(
+        lane: Int?, laneMints: [Int: GatheringMintFace], gathering: GatheringMintFace?
+    ) -> GatheringMintFace? {
+        guard let lane, let face = laneMints[lane] else { return gathering }
+        return face
+    }
+
     // MARK: - "also:" (L-5, R-1036-6)
 
     /// The LATER lanes a note also matches, by name, in lane order — the

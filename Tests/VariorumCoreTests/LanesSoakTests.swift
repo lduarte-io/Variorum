@@ -28,6 +28,10 @@ import Testing
 /// 7. (O-F1) NO FALSE GREY: a lane that holds a note can take a new one — a
 ///    note already files there, so a fresh note wearing what it needs could;
 ///    a greyed lane "+" on such a lane is a door that cannot act where it can.
+///    True for every lane set the soak draws (tags, any-of groups of tags,
+///    NOTs, the star — the planner's reach); a lane beyond it (a nested group,
+///    a legacy term) can hold notes and grey honestly, so the invariant is the
+///    soak's, not a law of every rule.
 ///    The quick path's lane set (one lane per option of the gathering's own
 ///    any-of rule, L-8) is among the sets, so the soak reaches the shape the
 ///    review measured.

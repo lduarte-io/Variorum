@@ -1310,7 +1310,7 @@ struct BookView: View {
                         if door == .newNote {
                             GatheringNoteDoor(
                                 tokens: tokens, word: GatheringNoteDoorCopy.navigatorWord,
-                                face: structure.gatheringMint
+                                face: generalMintFace
                             ) {
                                 mint(.gathering, door: generalMintDoor)
                             }
@@ -1922,6 +1922,15 @@ struct BookView: View {
     private func generalMintLane(_ door: BookMintPlacement.Door) -> Int? {
         guard structure.lanesActive, case .general(let onNote) = door else { return nil }
         return BookLanes.mintLane(onNote: onNote, entries: model.entries)
+    }
+
+    /// The general doors' face (ladder round 1, O-F2): the face of the lane
+    /// their press mints into, else the gathering's — never the lane-less face
+    /// over a press that acts through a lane (P-2's false offer).
+    private var generalMintFace: GatheringMintFace? {
+        BookLanes.generalMintFace(
+            lane: generalMintLane(generalMintDoor), laneMints: structure.laneMints,
+            gathering: structure.gatheringMint)
     }
 
     /// N-2's general doors (the navigator foot, the page foot, ⌥⌘N): beside
@@ -3075,7 +3084,7 @@ struct BookView: View {
                     if structure.reading?.kind == .gathering {
                         GatheringNoteDoor(
                             tokens: tokens, word: GatheringNoteDoorCopy.flowWord,
-                            face: structure.gatheringMint
+                            face: generalMintFace
                         ) {
                             mint(.gathering, door: generalMintDoor)
                         }

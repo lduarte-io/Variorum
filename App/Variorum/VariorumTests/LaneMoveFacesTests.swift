@@ -306,6 +306,57 @@ struct LaneMintFacesTests {
         }
     }
 
+    /// Ladder round 1, O-F2 (P-2's false offer): the general doors mint into
+    /// the lane of the note she is on, so they wear THAT lane's face. "mixed"
+    /// files a note wearing #c (its rule `(#a AND #b) OR #c`) while its "+"
+    /// greys (a nested group is beyond the planner), and the gathering's own
+    /// face plans: on that note the general door greys with mixed's words, and
+    /// its press refuses with them; on an unfiled note it wears the
+    /// gathering's face. RED by behavioural revert (`generalMintFace` answering
+    /// `gathering` alone — the face the doors wore before).
+    @Test func theGeneralDoorsWearTheFaceOfTheLaneTheyMintInto() async throws {
+        try await withLaneWorld { session, db in
+            let ops = session.operations
+            let week = try ops.createTag(name: "week").id
+            let a = try ops.createTag(name: "a").id, b = try ops.createTag(name: "b").id
+            let c = try ops.createTag(name: "c").id, d = try ops.createTag(name: "d").id
+            let g = try ops.createReading(
+                name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
+            try ops.setGatheringLanes(g.id, lanes: [
+                .init(name: "mixed", rule: .or([.and([.tag(a), .tag(b)]), .tag(c)])),
+                .init(rule: .tag(d)),
+            ])
+            let inMixed = try ops.createPost(title: "in mixed")
+            try ops.applyTag(week, toPost: inMixed.id)
+            try ops.applyTag(c, toPost: inMixed.id)
+            let loose = try ops.createPost(title: "loose")
+            try ops.applyTag(week, toPost: loose.id)
+            let structure = BookStructureModel(session: session, readingID: g.id)
+            let observe = Task { await structure.start() }
+            defer { observe.cancel() }
+            await settle { structure.laneMints.count == 2 && structure.gatheringMint != nil }
+
+            let entries = try await db.read { try Queries.assembleReading($0, readingID: g.id) }
+            let lane = BookLanes.mintLane(onNote: inMixed.id, entries: entries)
+            #expect(lane == 0, "the note files under mixed")
+            let mixed = try #require(structure.laneMints[0]?.blocker, "mixed's + greys")
+            #expect(structure.gatheringMint?.blocker == nil, "the gathering's own + can land")
+            let face = BookLanes.generalMintFace(
+                lane: lane, laneMints: structure.laneMints, gathering: structure.gatheringMint)
+            #expect(face?.blocker == mixed, "on a note in mixed the general door wears mixed's face")
+            #expect(await structure.newPostInGathering(inLane: lane) == nil, "its press refuses")
+            #expect(structure.lastError == mixed.reason, "with the words the face wore")
+
+            let unfiled = BookLanes.generalMintFace(
+                lane: BookLanes.mintLane(onNote: loose.id, entries: entries),
+                laneMints: structure.laneMints, gathering: structure.gatheringMint)
+            #expect(unfiled == structure.gatheringMint, "an unfiled note: the gathering's face, as today")
+            #expect(BookLanes.generalMintFace(lane: 7, laneMints: structure.laneMints,
+                                              gathering: structure.gatheringMint) == structure.gatheringMint,
+                    "a lane the faces do not carry: the gathering's face")
+        }
+    }
+
     @Test func theGeneralDoorsMintIntoTheLaneOfTheNoteSheIsOn() {
         let entries = [
             Queries.ReadingEntry(postID: "a", title: "a", entryDate: nil, sectionPath: "monday", laneIndex: 0),
