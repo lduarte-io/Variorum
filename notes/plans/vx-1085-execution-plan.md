@@ -595,3 +595,25 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 - **(d) the field guide clause ("…lesson 3 naming every rung's acts this door gained through VX-809 (…)") gains:** "and through VX-1085 (a gathering's lanes set and a note moved between them, a tag renamed)".
 - **(e) the parity audit (`notes/plans/vx-981/mcp-parity-audit.md` row 5 — "Rename a tag"):** closed by `rename_tag` (VX-1050); the twelve STATED EXCEPTIONS unchanged.
 - **Proposed for AppSpec §9 / SurfaceContracts ▸ Doors (the orchestrator's call):** `renameTag`'s line gains "(the wire's `rename_tag` wraps it in one client-named undo — `notes/MCPSpec.md`)"; the lane move's ask is ONE parameter, `allowRemoving` — her confirm passes the asked tags, the wire's `allow_removing` names them (R-1085-6) — a line a session changing `moveNoteToLane` must not break; `assembleReading`'s `ignoringCap:` exists for the wire's book listing (R-825).
+
+
+## 9. THE LADDER (R-1085-8's dual round 1, 2026-11-29)
+
+**The shape:** two independent cold reviews over the whole branch diff, REVIEW_PROMPT verbatim, zero framing, sequential, neither seeing the other's findings (the Opus file was held OUT of the worktree until the Fable round closed). Findings files: `notes/plans/vx-1085-ladder-r1-opus.md` · `notes/plans/vx-1085-ladder-r1-fable.md` (both committed now, verbatim). The Fable session died once at its first step on her usage limit (a budget death, nothing lost) and resumed at the 4pm reset at her relayed word.
+
+### THE COMPARISON (her deliverable — the evidence for the Fable-reviews-Sync rule decision)
+| | Opus 5.5 (xhigh) | Fable |
+|---|---|---|
+| Count | 1 BLOCKER · 8 MINOR · 6 NIT | 0 BLOCKER · 0 MAJOR · 3 MINOR · 4 NIT |
+| **Unique catches** | **THE ONE BLOCKER** (O-F1: the quick-path lane "+" refuses every lane after the first — conjoin order satisfies the any-of gathering rule with lane 0's tag; MEASURED by scratch probe); the door-greying class (O-F2…F5); the R-825 hide-owned corner (O-F7); the PHONE already draws lane headings (O-F8); the dead-lane/delete-unused corner (O-F9) | the dangling-wing MIXED-SEMANTICS lanes read (Fa-F1 — the VX-364 class recurring one file over, raw vs effective wing inside one act); the rename_tag path-resolution race outside the transaction (Fa-F3); the saveLane index-CAS race (Fa-F7); the §12 running record's MISSING marker-15 entry (Fa-F2 — independently caught; also on the orchestrator's closeout list) |
+| Overlap | wire answers re-reading/re-assembling after commit (O-F6 ↔ Fa-F4); lane-set snapshot write races (O-F11 ↔ Fa-F7, same class, different doors) | |
+| Sync/-class depth | clean bill at headline level | line-by-line: the §12 event, classifications, the fold legs, server-wins vs the brief's wording, R-825 across every lane read, the undo halves |
+| **The honest headline** | **Opus caught the one defect that gates the merge; Fable did not.** | **Fable's unique catches are real but all MINOR; its Sync/-class verification is the deepest.** The dual round was strictly better than either alone on THIS diff. |
+
+### Dispositions — the Opus set (same-model: the orchestrator arbitrates against the spec)
+O-F1 CONFIRMED-FIX (BLOCKER; violates L-7/R-1036-8; pin as proposed — an OR-rule gathering, lanes per tag, minting in lane 1 plans exactly that lane's tag). O-F2 CONFIRMED-FIX (P-2: the general "+" reads the lane-less outcome). O-F3 DOC-FIX (behavior stands per recorded B4-2; the doc comment drifted — align it). O-F4 CONFIRMED-FIX (the false-offer rule: filter already-laned tags from "+ add lane"/family menus). O-F5 CONFIRMED-FIX (pre-fill EMPTY with the display name as placeholder — B4-6's idiom — so an unedited confirm keeps the lane following its tag). O-F6 CONFIRMED-FIX-the-cheap-arms (slice before details; answer the lane the act knows — merged with Fa-F4; the list_books count arm: fix if genuinely cheap, else record+ticket). O-F7 → QUESTIONS (hers; record now). O-F8 RECORD (the MOBILE PARITY line corrected: lanes ARE phone-visible as section headings via sectionPath; same-named adjacent lanes merge there — a VM ticket at closeout). O-F9 → QUESTIONS (dead lane terms are the standing rules-design; the empty-lane clutter nuance is hers). O-F10 DOC-FIX. O-F11 RECORD+class note (with Fa-F7; a cheap stored-value CAS belt may ride if small). O-F12 CONFIRMED-FIX (one transaction, the wire's shape). O-F13 RECORD-ONLY. O-F14 DOC-FIX (the honest length-disclosure line). O-F15 MINE at the merge moment.
+
+### The Fable set — to the implementer VERBATIM for agree/dispute; the FABLE REVIEWER makes the final call on each (the cross-model flow)
+Fa-F1 · Fa-F3 · Fa-F4 · Fa-F5 · Fa-F6 · Fa-F7 (Fa-F2 is the orchestrator's closeout item, no code).
+
+**Round 2 is EARNED (a BLOCKER).** Per the recorded R-1085-8 plan: the fixes touch Domain/Queries/MCP/faces — no `Sync/` line — so round 2 is `opus-reviewer` alone over the fixes (and her 97% budget note stands).
