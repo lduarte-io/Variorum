@@ -370,6 +370,38 @@ struct SampleLibraryDedupeRepairTests {
         }
     }
 
+    @Test func aLanedSampleBookRowIsEditedAndTheLanedCopyIsTheKeeper() async throws {
+        // VX-1085 batch 2, B2-F1's defence on the sample book (the
+        // ai_private_at precedent): lanes are gatherings-only by the
+        // operations, so a sample BOOK row carrying them is a peer's bug —
+        // never the seed's pristine shape, so the laned copy is EDITED and
+        // the keeper (the "exactly one edited" arm), never retired to an
+        // unlaned twin. RED ON OLD: the book-level read carried no `lanes`,
+        // the laned copy classified pristine and lost the smaller-id toss.
+        let (a, b, server) = try pairWithFacts()
+        let copyA = try seedCopy(a)
+        let copyB = try seedCopy(b)
+        try b.with { _, db in
+            try db.write { db in
+                try db.execute(
+                    sql: "UPDATE reading SET lanes = ? WHERE id = ?",
+                    arguments: [#"[{"name":"the long ones","rule":{"star":true}}]"#, copyB.bookID])
+            }
+        }
+
+        try await a.push()
+        try await b.push()
+        try await b.pull()
+        try await a.pull()
+        try await assertFurnitureConverged(a, b, server)
+
+        for client in [a, b] {
+            #expect(try liveCopyIDs(client) == [copyB.bookID],
+                    "the LANED copy is kept — not the seed's pristine shape")
+            #expect(try client.db.deletedAt("reading", copyA.bookID) != nil)
+        }
+    }
+
     @Test func herPrivateMarkOnAMemberNoteProtectsTheCopyToo() async throws {
         // The note-level arm of the same F1 fix: a member note's own mark
         // is engagement on the copy that holds it. RED ON OLD: the per-note
