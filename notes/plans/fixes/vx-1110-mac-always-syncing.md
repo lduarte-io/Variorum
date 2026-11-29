@@ -1,0 +1,269 @@
+# VX-1110 — the Mac shows "Syncing" most of the time
+
+**STATUS: OPEN 2026-11-28 — INVESTIGATION (no code changed yet).** /architect-phase · branch
+`vx-1110-mac-always-syncing` · worktree `~/dev/variorum-vx-1110` (Pro) · holds the one
+`Sync/`-or-custody slot (granted by the nov28 coordinator at her word).
+
+## FOR A LATER READER
+
+*Written at closeout. Until then this section is a stub: read the whole file.*
+
+## Her report (2026-11-28, verbatim)
+
+> "whenever I click onto it, it immediately starts saying "syncing" again, then when I click
+> away it keeps saying syncing. and it shows that it's syncing for literal ages - not really
+> sure why. it does eventually settle onto synced but i'm not even updating Variorum elsewhere,
+> so it shouldn't be like this. it probably spends 90%+ of the time showing the syncing symbol."
+
+Her framing of the run, verbatim: "make a ticket for this, we'll start an investigation … You can
+use multiple opus subagents to trace the cause. if you can't find it, let me know. there is a VM
+mobile sync ticket related to how slow mobile sync is - I suspect that mobile sync is not actually
+the slow part and that it's every app that's being slow to sync, so be aware of that ticket but
+mint a VX ticket for it & if we think that the VX solution will fix it on mobile, the mobile
+ticket can be closed or switch to being verification only."
+
+The mobile ticket is the umbrella VM-278 (members VM-232 · VM-262 · VM-263 · VM-264 · VM-182 ·
+VM-183 · VM-184); its phone baseline of 2026-11-24: 47 rounds, median 43.6 s, minimum 24.3 s,
+median 0 rows sent and 3 received. VX-672 is the older Mac-side note of the same smell.
+
+## Cast
+
+Fable orchestrates. Opus tracers for the investigation, several at once at her word (above).
+The `Sync/` implementer is her call once the cause is settled; Fable cold-reviews every `Sync/`
+diff. No schema change is expected; one appearing is a stop-and-report.
+
+## Ledger
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Ticket, branch, worktree, in-flight row, the Sync slot | DONE 2026-11-28 |
+| 2 | Production metadata read (E-1 … E-5 below) | DONE 2026-11-28 |
+| 3 | Trace T1 — the janitor's per-round cost | NOT STARTED |
+| 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | NOT STARTED |
+| 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | NOT STARTED |
+| 6 | Measure M1 — time the sweep at her library's shape, headless | NOT STARTED |
+| 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
+
+## Evidence so far (the orchestrator's own readings, 2026-11-28)
+
+All production readings are `Tools/prod-read.sh` SELECTs over metadata only (ids, counters,
+timestamps; no text column read). Identifiers are left out of this record.
+
+**E-1 — there is no write loop.** Her account's mirror took 39 row writes in the last hour, 101
+in six hours, 273 in a day, 4,940 in a week, across 147,451 rows. Nothing is being pushed over
+and over, so "Syncing" is not a push that never settles. The time is going to rounds that have
+little or nothing to exchange.
+
+**E-2 — the purge horizon has not moved since 2026-10-07.** The server's `sync_horizon()` is the
+smallest `device_cursor.last_seq` among devices seen in the last 60 days
+(`Server/supabase/12_phase13y_tenant_seq.sql`). Her account has eight cursor rows. Three are
+alive (seen today; cursors about 404,450 – 404,658, the account's counter at 404,662). Five have
+not been seen since October and no device will ever present their ids again:
+
+| Last seen (UTC) | Cursor |
+|---|---|
+| 2026-10-07 18:17 | 124,789 |
+| 2026-10-08 07:27 | 131,241 |
+| 2026-10-22 18:28 | 226,662 |
+| 2026-10-22 21:32 | 226,756 |
+| 2026-10-23 00:12 | 229,138 |
+
+So the horizon is 124,789 until that row ages out on 2026-12-06, then 131,241 for a day, then
+about 226,662 until 2026-12-21/22, and only then the live devices' own cursors. (The October
+22–23 rows are the 0.10 crossing's dates; the cause of each abandoned row is a question for T1.)
+
+**E-3 — nothing tombstoned since then has been purged.** The oldest tombstone left on her mirror
+is stamped 2026-10-07T19:01Z, forty-four minutes after the oldest abandoned cursor was last seen.
+Every row deleted since sits above the horizon.
+
+**E-4 — the sweep's deferred backlog is 1,391 roots and grows every day.** Running
+`PurgeJanitor.collectRoots`' four tombstone queries against the mirror (the same predicates, the
+30-day cutoff as of this reading):
+
+| Table | Tombstoned | Roots older than 30 days | Of those, above the horizon |
+|---|---|---|---|
+| container | 364 | 172 | 172 |
+| reading | 16 | 8 | 8 |
+| block | 4,619 | 1,192 | 1,192 |
+| variant | 4,949 | 19 | 19 |
+
+All 1,391 are above the horizon, so each one's family verdict can only be `.deferred`. The pool
+behind them (rows tombstoned less than 30 days ago) joins the backlog day by day.
+
+**E-5 — four live purge intents have waited since 2026-10-28 and 2026-11-02** (a reading and two
+containers; a block), each published far above the horizon. The purge ledger holds 12,714
+entries, the newest at seq 383,080.
+
+**The code these readings point at** (read by the orchestrator, `Sources/VariorumCore/Sync/`):
+
+- `SyncScheduler.runOneRound` holds `status.isSyncing` true across the whole of:
+  `janitor.reconcileLedger()` → `engine.pull` → `engine.push` → `janitor.sweep()` (after EVERY
+  clean round) → the orphan heal. The sidebar's "Syncing" is that flag.
+- `PurgeJanitor.sweep` (`PurgeJanitor.swift:132`): preflight (a schema-version call), the ledger
+  reconciliation again (its own preflight and a challenge-signed call), a challenge-signed
+  `sync_horizon`, then `collectRoots`, then **for every root, its own `database.read` running
+  `PurgeFamily.expand` and `familyVerdict`**. A `.deferred` family costs the whole expansion and
+  is collected again by the next round's sweep. Nothing remembers that a root was deferred, and
+  nothing compares a root's own seq with the horizon before expanding its family.
+- `SyncSession` (`App/Variorum/Shared/SyncSession.swift`) starts a round when the outbox settles
+  (3 s), when the network path returns, and from each platform's became-active hook.
+
+## The working hypothesis (NOT yet proven: no timing has been taken)
+
+**H1.** Every round's closing sweep expands ~1,400 tombstone families that cannot purge, because
+five abandoned device cursors hold the horizon at early October. The cost is paid on every round
+on every device (the engine is shared, so the phone's 24–44 s rounds with nothing to send are the
+same cost on a slower processor), and it has grown daily since about 2026-11-06, when the first
+post-horizon tombstones turned 30 days old.
+
+**H2.** Every click into the app starts a round by design (the became-active hook), and each round
+now takes long enough that the row reads "Syncing" most of the time. Whether leaving the app
+starts another round, and whether a round can start its own successor, is T2's question.
+
+**H3.** The pull and push legs add a fixed cost of several server calls per round (schema
+version, key-proof challenges, the pull, the ledger). T3 counts them; this may be a second, smaller
+share.
+
+What would falsify H1: M1 timing the sweep at her shape and finding it cheap (well under a few
+seconds). Then the time is elsewhere and T2/T3 lead.
+
+## The briefs (each tracer reads its own section and "Rules for every tracer")
+
+### Rules for every tracer
+
+- You are one of four Opus tracers working at the same time in ONE worktree,
+  `~/dev/variorum-vx-1110` (the spawn message gives its absolute path). Use absolute paths under it. Never work in
+  `~/dev/variorum` (the main checkout) or any other worktree.
+- READ-ONLY, with two exceptions: you write your own findings file, and M1 alone writes its one
+  scratch test file. No other file is created or edited. No `git add`, `commit`, `push`, `stash`,
+  `checkout` or `restore`: the orchestrator commits. If a file you did not write changes under
+  your reads, that is another tracer's findings file; leave it alone.
+- Only M1 runs `swift build` / `swift test`. Nobody runs `xcodebuild`, launches any Variorum app,
+  touches a simulator, the screen, a store on disk, or the network. Nobody runs
+  `Tools/prod-read.sh` or any other `Tools/` script: if a production fact would settle something,
+  write it under a heading `PROD FACT WANTED` in your findings file with the exact question, and
+  go on.
+- Never spawn subagents.
+- Write your findings file INCREMENTALLY (create it at the start, add to it as you go): the file
+  on disk is the deliverable; your final message is a short summary of it.
+- Every claim carries its `file:line`. Mark each claim TRACED (you read the code path end to end)
+  or INFERRED (you are reasoning past what you read). Say plainly what you could not determine.
+  No fix is to be written; you may list fix options with their trade-offs at the end.
+- The repo is public. Write no account id, device id, email address or credential into your file.
+- Required reading before tracing: this file down to the end of your own brief;
+  `notes/SyncSpec.md` §2–§5 and the paragraph on Phase 13j in §12; for T1 and M1 also
+  `notes/plans/phase-13j-purge-memo.md` (the purge design; read its §2, §4 and addenda headings,
+  then what your trace needs).
+
+### T1 — the janitor's per-round cost (findings: `notes/plans/vx-1110/trace-1-janitor-cost.md`)
+
+Settle, from the code, exactly what `PurgeJanitor.reconcileLedger()` and `PurgeJanitor.sweep()`
+cost on ONE round of a signed-in, unlocked library when nothing can purge. Files:
+`Sources/VariorumCore/Sync/PurgeJanitor.swift`, `PurgeFamily.swift`, `SyncTransport.swift`,
+`SupabaseTransport.swift`, `KeyProofChallenge.swift`, and the scheduler's call sites
+(`SyncScheduler.swift:239`, `:281`).
+
+1. List every server call the two functions make in one round, in order, counting the
+   challenge round trips (`SyncChallengeSigner.call`), and say which are repeated needlessly.
+2. For one root of each kind (container, reading, block, variant, and an intent root), list every
+   SQL statement `PurgeFamily.expand` and `familyVerdict` run and how each scales (rows of the
+   family, rows of a table, an index used or a scan). Read the schema's indexes
+   (`Sources/VariorumCore/Persistence/`) to say which statements scan. Give the cost of one
+   `.deferred` family as a formula, and the per-round total for E-4's backlog.
+3. Confirm or refute: a root whose verdict is `.deferred` is re-collected and fully re-expanded
+   by every later sweep, with no memory and no early exit. Could `collectRoots` (or a check before
+   `expand`) reject a root from its own `sync_row_seq` against the horizon and reach exactly the
+   same verdicts? Name every case where the root's own seq is NOT enough (stale intents, restored
+   rows, local-only families, an outbox-pending member, the block and variant arms).
+4. `prunableSavepoints` and step 5 of the sweep: what do they cost per round, and can step 5 mint
+   intents round after round?
+5. Where does a device id come from, and when does a client start presenting a NEW one (a
+   re-join, Open Library, a reinstall, the 0.10 crossing, Leave/Move account, a test account)?
+   Trace `device_cursor`'s writers on the server (`Server/supabase/`) and say whether anything
+   ever removes or retires a cursor row before the 60-day age-out. This explains E-2's five rows.
+6. What did the purge memo intend for a device that never returns, and for the sweep's cadence
+   (every round, or less often)? Quote the memo's lines.
+
+### T2 — what starts a round on the Mac, and what "Syncing" covers (findings: `notes/plans/vx-1110/trace-2-round-triggers.md`)
+
+Files: `App/Variorum/Shared/SyncSession.swift`, `AppServices.swift`, `AppSession.swift`,
+`SyncStatusViews.swift`, `App/Variorum/Variorum/VariorumApp.swift`, and whatever they call.
+
+1. Enumerate EVERY road that starts a sync round on the Mac (`triggerSync`, `roundNow`, `flush`,
+   direct `scheduler.trigger()`), with the user-visible occasion for each: launch, became-active,
+   resign-active, window focus, unlock, the outbox settle, the network path, Sync now, account
+   acts, the scheduler's own follow-ups. For each say whether it is debounced or rate-limited.
+2. Her words: "whenever I click onto it, it immediately starts saying syncing again, then when I
+   click away it keeps saying syncing". Trace what a click INTO the app does and what a click AWAY
+   does. Does leaving the app write anything (the leaving savepoint `closeAutoCommit`, a flush, a
+   setting) that lands in `sync_outbox` and so starts a round three seconds later?
+3. Can a round cause its own successor? Trace every local write a round makes OUTSIDE apply mode
+   (the janitor's, a repair's explicit outbox rows, `requestPurge`, `sync_state`, the dedupe and
+   fold passes) and whether each fires the outbox observation at `SyncSession.swift:230`. Does
+   `database.observe` drop a repeat of the same count? Does a permanently non-empty outbox (a
+   deferred or refused row) make every later outbox touch start a round?
+4. What exactly makes the sidebar row say "Syncing": which `SyncScheduler.Status` fields, held
+   from where to where, and does the face add any minimum display time or delay of its own?
+5. The `beforeRound` occasion (VX-683): what the Mac hands in, what it costs, and whether it can
+   itself write and re-trigger.
+6. State the smallest and the usual number of rounds that one activation of the app produces
+   when nothing has changed anywhere, with the reasoning.
+
+### T3 — the pull and push legs on a round with nothing to do (findings: `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`)
+
+Files: `Sources/VariorumCore/Sync/SyncEngine.swift`, `PullStage.swift`, `SupabaseTransport.swift`,
+`KeyProofChallenge.swift`, `Repairs.swift`, `SampleLibraryDedupe.swift`,
+`SeededFurnitureDedupe.swift`, `BookWingMend.swift`, `ApplyProfile.swift`.
+
+1. For `engine.pull` then `engine.push` on a round where the server has zero to three new rows
+   and the outbox is empty: list every server call in order (schema version, challenges, the
+   pull, `sync_pull_remaining`, auth refresh, anything else), and every local transaction with
+   what it reads and writes. Give a count of network round trips for the whole round when T1's
+   janitor calls are added (take T1's list from `PurgeJanitor.swift` yourself; do not wait).
+2. The post-apply passes: which repairs, dedupes, folds and mends run on an EMPTY pull window or
+   a window of a few rows, and what does each cost? Look hard at the one-shot and deferral
+   markers in `sync_state` (the sample-library dedupe's marker, the seeded-furniture fold's, the
+   book wing mend's): can any marker stay set round after round, so that a whole-library pass
+   (rendering and hashing every note of a seeded book, say) runs on every pull?
+3. Any per-round work whose cost scales with the library rather than with the window: a scan of
+   `sync_row_seq`, `sync_outbox`, a table walk, the lockstep or completeness checks, the pull
+   stage's header checks.
+4. Any wait, timeout, retry or sleep inside a round (the visibility horizon's 2 s, a backoff).
+5. End with a per-round budget table: step → network round trips → local work → scales with.
+
+### M1 — time the sweep at her library's shape (findings: `notes/plans/vx-1110/measure-1-sweep-cost.md`)
+
+Build a THROWAWAY headless probe that times one `PurgeJanitor.sweep()` (and one
+`reconcileLedger()`) over a store shaped like E-4, with a fake purge transport. One scratch file
+only: `Tests/VariorumCoreTests/VX1110SweepCostProbe.swift` (it is not part of any PR as written;
+the fix's implementer may later adopt it as a pin). Read `PurgeConvergenceTests.swift`,
+`PurgeSweepTeardownTests.swift` and `FakeSyncServerTests.swift` first for the harness.
+
+1. Seed: about 1,300 notes (containers) holding about 27,000 blocks, 39,000 takes and 36,000
+   savepoints in proportion; of those, 172 containers, 8 readings, 1,192 lone blocks and 19 takes
+   tombstoned more than 30 days ago, each with `sync_row_seq` entries ABOVE the horizon the fake
+   transport answers, plus a pool of younger tombstones (about 3,400 blocks) that must not be
+   collected. Seed through the operations layer where that is quick enough and by direct SQL
+   where it is not; say which.
+2. Time, with `ContinuousClock`: `collectRoots` alone; the whole `sweep()`; `reconcileLedger()`
+   with an empty ledger page. Report the count of roots collected, deferred and purged (it must
+   be 1,391 collected, 1,391 deferred, 0 purged, or say why not), and the time per root by kind.
+3. Run it on the on-disk database stack the app uses if the test harness can open one (the
+   encrypted store is the honest measure; an in-memory store flatters). Report both if you can,
+   and say which you ran. Debug build numbers are fine; say so, and add a release-mode run
+   (`swift test -c release --filter VX1110SweepCostProbe`) if it builds.
+4. Then halve and double the deferred backlog (about 700 and 2,800 roots) to show how the time
+   scales.
+5. Use `swift test --filter VX1110SweepCostProbe` only; never the whole suite. Wait in the
+   foreground for every build and run. Report the numbers exactly as measured, with the machine's
+   state (other builds running will slow you: say if `pgrep -fl xcodebuild` shows any).
+
+## Environment traps (carried into every brief)
+
+- A real-store or test-host instance may be running; never quit or kill anything. This phase
+  launches no app at all.
+- Headless `swift build` / `swift test` on the core package needs no stage; every `xcodebuild
+  test` does, through the nov28 coordinator (REQUEST → READY → GO → RELEASE).
+- Never add a build configuration. Never `git checkout` over uncommitted work. Push after every
+  commit; no attribution trailer on commits.
+- Production is read-only, through `Tools/prod-read.sh`, by the orchestrator alone.
