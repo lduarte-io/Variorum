@@ -15,7 +15,7 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | A1 — skip what cannot purge | DONE (d1ab4ca95) — pins green, red-on-old shown twice (pre-fix run, revert R1), teeth of (b)–(d) shown by mutation |
 | A1 parity (purge + sync suites, zero test edits) | DONE — every core suite naming `SyncClient`, `FakeSyncServer`, `PurgeJanitor`, `PurgeFamily` or `LocalPurge` (60 suites by file; the filter list is in the scratchpad log), on d1ab4ca95: `✔ Test run with 571 tests in 85 suites passed after 93.536 seconds.` (gated suites skipped). Zero edits to any existing test file (`git diff origin/main...HEAD -- Tests/` shows only the new pin file and the orchestrator's probe) |
 | Probe after A1 | DONE — numbers below |
-| A2 — the two table scans | IN-PROGRESS — the plan pin goes in first and runs on the A1 tree (no A2 code yet) |
+| A2 — the two table scans | IN-PROGRESS — fix + pins committed (this commit), pins green; remaining: the behavioural revert, the equivalence mutations |
 | A2 parity | NOT-STARTED |
 | Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | NOT-STARTED |
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
@@ -71,7 +71,25 @@ one `NoteVersionsTests.explainedPlans` already uses.
 2. The stranded-originals ancestor query drives from the ancestor set (`anc CROSS JOIN block`, SQLite's documented
    join-order control), so a family whose blocks have no `derived_from` edge reads no block row at all.
 3. The two smaller scans (`canvas_layout WHERE container_id`, `lens_choice WHERE variant_id` / `WHERE lens_id IN`):
-   PENDING the plan read; fixed only if an existing partial index serves both halves with the same rows.
+   LEFT, as the brief allows. No index serves their dead half: `canvas_layout`'s by-container index is
+   `uq_canvas_layout_live (container_id, block_id) WHERE deleted_at IS NULL` and its other index leads with
+   `block_id`; `lens_choice` has no index on `variant_id` at all, and its by-lens index is
+   `uq_lens_choice_live (lens_id, block_id) WHERE deleted_at IS NULL`. A split would still scan for the dead half,
+   and V-3 forbids a new index. Canvas is Debug-only and lenses are rare; the plan pin allows exactly these two
+   tables by name, so any other scan fails it.
+
+As built: `PurgeFamily.placementIDs(_:blockID:)` and `PurgeFamily.strandedOriginalCandidates(_:familyBlocks:)` (the
+two statements hoisted into named internal functions so the equivalence pins run the production text). The plans
+they get, printed by `theTwoRewrittenStatementsSeekTheirIndexes`:
+
+- placements: `COMPOUND QUERY | LEFT-MOST SUBQUERY | SEARCH container_block USING INDEX uq_cblock_ownership (block_id=?)
+  | UNION ALL | SEARCH container_block USING INDEX idx_cblock_dead_block (block_id=? AND deleted_at>?)`;
+- ancestors: `CO-ROUTINE anc | SETUP | SEARCH e USING INDEX idx_edge_source (source_block_id=? AND type=?) | LIST
+  SUBQUERY 1 | SCAN json_each VIRTUAL TABLE INDEX 1: | RECURSIVE STEP | SCAN a | SEARCH e USING INDEX idx_edge_source
+  (…) | SCAN anc | SEARCH b USING INDEX sqlite_autoindex_block_1 (id=?) | CORRELATED SCALAR SUBQUERY …` — the block
+  table is touched once per ancestor, by key, and never for a family with no lineage.
+
+The descendant query inside the same fixpoint (`fam JOIN block d`) was checked by the plan pin and does NOT scan.
 
 Pins: plan pins over the statements a real expansion runs (traced, then `EXPLAIN QUERY PLAN`), red on today's code;
 result-equivalence pins comparing the old SQL (kept in the test as an oracle) with the new over a seeded store with
@@ -91,7 +109,20 @@ every deletion event backdated past the window on its own stamp, `sync_row_seq` 
 | (c) `anAboveHorizonRootNamedByALiveIntentIsStillJudged`, both roads | intent-exception guard | green | green |
 | (d) `localOnlyFamiliesPurgeAsBefore`, both roads | local-only guard | green | green |
 
-(b)–(d) describe today's behaviour, so they are green on both sides by design; their teeth are shown by mutating the
+**A2** — `Tests/VariorumCoreTests/VX1110FamilyScanTests.swift` (suite "VX-1110 A2 — a family's expansion reads the
+family, never a whole table"). A lineage store built through the real ops: a divide, a merge (two stranded
+originals), a divide-W whose original is later placed again (a block with a live AND a dead placement), an ARCHIVED
+ancestor, a block deleted and put back, a move, a deleted take, a deleted note with lineage inside, a deleted book,
+a savepoint; roots of every kind including a LIVE container root (the purge-wins roads).
+
+| Pin | Kind | The A1 tree (no A2 code) | After the fix |
+|---|---|---|---|
+| `noStatementAnExpansionRunsScansTheBlockOrPlacementTable` | the plan pin (traced from real expansions, then `EXPLAIN QUERY PLAN` on the app's own SQLite) | **RED**, 30 issues: 22 × `scans ["container_block"]` (`SELECT id FROM container_block WHERE block_id = …`) and 8 × `scans ["b"]` (the `WITH RECURSIVE anc` query) — exactly the two statements T1 and M1 named | green |
+| `theTwoRewrittenStatementsSeekTheirIndexes` | positive plan pin (added with the fix; references only traced SQL) | — | green, plans above |
+| `theSplitPlacementReadAnswersExactlyTheOldOne` | equivalence (old SQL kept as a test oracle), every block + a missing id; non-vacuous: blocks with live+dead and dead-only placements | needs the hoisted function (green by construction on old) | green |
+| `theAncestorReadDrivenFromTheAncestorsAnswersExactlyTheOldOne` | equivalence over every family's block set, every block, every pair, the whole store; non-vacuous: families with candidates, an archived and a placed ancestor | as above | green |
+
+(b)–(d) of A1 describe today's behaviour, so they are green on both sides by design; their teeth are shown by mutating the
 fix, not by a revert. Each check edited only `waitsAboveHorizon` at the committed d1ab4ca95 and was undone with
 `git checkout --` (logs in the session scratchpad):
 
