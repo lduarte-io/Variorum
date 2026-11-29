@@ -245,3 +245,70 @@ struct LaneMoveFacesTests {
         #expect(CapabilityRegistry.all.filter { $0.id == .moveNoteToLane }.count == 1)
     }
 }
+
+// MARK: - A new note in a lane (L-7, N-1)
+
+@MainActor
+@Suite("Lanes — a new note in a lane (VX-1037, L-7)", .serialized)
+struct LaneMintFacesTests {
+    private func settle(_ until: () -> Bool) async {
+        for _ in 0..<300 where !until() { try? await Task.sleep(for: .milliseconds(10)) }
+    }
+
+    /// A lane's "+" mints wearing the gathering's tag AND the lane's, and the
+    /// note files in that lane; a lane an EARLIER lane would catch greys with
+    /// the planner's words, and its door refuses before minting.
+    @Test func aLanesPlusMintsIntoItsLaneAndAnUnreachableLaneGreys() async throws {
+        try await withLaneWorld { session, db in
+            let ops = session.operations
+            let week = try ops.createTag(name: "week").id
+            let monday = try ops.createTag(name: "monday").id
+            let errand = try ops.createTag(name: "errand").id
+            let g = try ops.createReading(
+                name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
+            // lane 0 #week (catches every note), lane 1 #monday, lane 2 #errand
+            try ops.setGatheringLanes(g.id, lanes: [
+                .init(name: "monday", rule: .tag(monday)),
+                .init(name: "everything", rule: .tag(week)),
+                .init(name: "errands", rule: .tag(errand)),
+            ])
+            let structure = BookStructureModel(session: session, readingID: g.id)
+            let observe = Task { await structure.start() }
+            defer { observe.cancel() }
+            await settle { structure.laneMints.count == 3 }
+
+            #expect(structure.laneMints[0]?.blocker == nil, "monday's + can land")
+            let caught = try #require(structure.laneMints[2]?.blocker)
+            #expect(caught.reason.contains("everything"), "errands' + greys: an earlier lane would catch the note")
+            #expect(BookLanesCopy.mintHelp(structure.laneMints[2], lane: "errands") == caught.reason)
+
+            let id = try #require(await structure.newPostInGathering(inLane: 0))
+            let entries = try await db.read { try Queries.assembleReading($0, readingID: g.id) }
+            #expect(entries.first { $0.postID == id }?.laneIndex == 0, "the note files in monday")
+            let worn = Set(try await db.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT t.path FROM post_tag pt JOIN tag t ON t.id = pt.tag_id
+                    WHERE pt.post_id = ? AND pt.deleted_at IS NULL
+                    """, arguments: [id])
+            })
+            #expect(worn == ["week", "monday"])
+
+            let count = entries.count
+            #expect(await structure.newPostInGathering(inLane: 2) == nil, "refused before the mint")
+            #expect(structure.lastError == caught.reason)
+            #expect(try await db.read { try Queries.assembleReading($0, readingID: g.id) }.count == count,
+                    "no stray note")
+        }
+    }
+
+    @Test func theGeneralDoorsMintIntoTheLaneOfTheNoteSheIsOn() {
+        let entries = [
+            Queries.ReadingEntry(postID: "a", title: "a", entryDate: nil, sectionPath: "monday", laneIndex: 0),
+            Queries.ReadingEntry(postID: "b", title: "b", entryDate: nil, sectionPath: nil, laneIndex: nil),
+        ]
+        #expect(BookLanes.mintLane(onNote: "a", entries: entries) == 0)
+        #expect(BookLanes.mintLane(onNote: "b", entries: entries) == nil, "an unfiled note — as today")
+        #expect(BookLanes.mintLane(onNote: nil, entries: entries) == nil, "no note — as today")
+        #expect(BookLanes.mintLane(onNote: "gone", entries: entries) == nil)
+    }
+}

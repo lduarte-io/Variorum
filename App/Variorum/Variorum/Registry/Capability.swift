@@ -973,6 +973,14 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // chapter heading (and, at VX-1084, the List mode's chapter heading: a
     // second renderer of the same act).
     case newNoteInChapter
+    // VX-1037 (the VX-1085 run, batch 4 — L-7, N-1, her R-1036-8: "a lane's
+    // or chapter's own "+" makes the note there"): A NEW NOTE IN THIS LANE —
+    // born wearing what the gathering's rule AND the lane's need
+    // (`Operations.newPostInGathering(_:inLane:)`), landed live in that lane.
+    // Its own act beside `.newNoteInGathering` / `.newNoteInChapter` on their
+    // grounds: different words, a different place. `.surface` — the lane's
+    // page heading, its navigator row and its List heading.
+    case newNoteInLane
     // VX-1040 (the VX-1036 run, batch 1 — D-1, her R-1036-33): SAVE AS THIS
     // BOOK'S ORDER — `setReadingSort` from the book's order dial. It stood
     // undeclared as part of the dial's "way of looking" (A31); since D-1 a

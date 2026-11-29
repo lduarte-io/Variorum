@@ -97,6 +97,18 @@ nonisolated enum BookLanes {
             position: key(lane.index), createdAt: .distantPast, updatedAt: .distantPast)
     }
 
+    // MARK: - The general doors' lane (L-7)
+
+    /// **The lane a general mint door fills on a laned gathering** (L-7: "the
+    /// gathering's general '+ new note' makes the note in the lane of the note
+    /// she is on; with none, as today"): that note's lane as the assembly filed
+    /// it; nil — no note, a note not on the page, an UNFILED note — is the
+    /// shipped mint.
+    static func mintLane(onNote postID: String?, entries: [Queries.ReadingEntry]) -> Int? {
+        guard let postID else { return nil }
+        return entries.first { $0.postID == postID }?.laneIndex
+    }
+
     // MARK: - "also:" (L-5, R-1036-6)
 
     /// The LATER lanes a note also matches, by name, in lane order — the
@@ -130,6 +142,25 @@ nonisolated enum BookLanesCopy {
         "Move to Lane moves a note between a gathering's lanes \u{2014} right-click a note in a gathering that has lanes."
     /// The Move to Lane ▸ menu's row for the trailing group.
     static let unfiledRow = "unfiled"
+    /// `.newNoteInLane`'s verb and note; the heading door's word (the
+    /// chapter's own).
+    static let mintVerb = "New Note in This Lane"
+    static let mintUnavailableNote =
+        "A note is made in a lane from that lane\u{2019}s \u{201C}+\u{201D} \u{2014} its heading, its navigator row or its list heading."
+    static let mintWord = "+ new note"
+    /// The lane "+"'s hover — what the note will wear and where it lands, or
+    /// why there can't be one (the planner's own words).
+    static func mintHelp(_ face: GatheringMintFace?, lane: String) -> String {
+        guard let face else { return "A new note made in \(lane)" }
+        if let blocker = face.blocker { return blocker.reason }
+        let tags = face.tagPaths.map { "#\($0)" }.joined(separator: " ")
+        switch (face.tagPaths.isEmpty, face.star) {
+        case (false, false): return "A new note tagged \(tags), in \(lane)"
+        case (false, true): return "A new note tagged \(tags) and starred, in \(lane)"
+        case (true, true): return "A new note, starred, in \(lane)"
+        case (true, false): return "A new note in \(lane)"
+        }
+    }
     /// The "also:" mark's hover — why the note files where it does.
     static let alsoHelp = "This note also matches these lanes \u{2014} it files under the first one in lane order"
 }
@@ -334,5 +365,41 @@ extension View {
             }
             Button(LaneMoveCopy.askNo, role: .cancel) { door.ask = nil }
         }
+    }
+}
+
+// MARK: - A new note in a lane (L-7, N-1)
+
+/// **A lane's own "+"** — the page heading's "+ new note", the List heading's,
+/// and the navigator row's faint "+" (`compact`): a new note born wearing what
+/// the gathering's rule AND the lane's need, landed in that lane live with the
+/// caret in it (the book's one mint act — `.newNoteInLane`). ALWAYS drawn
+/// (the gathering mint door's idiom, R-VX214-3): where the two rules cannot
+/// both hold — an earlier lane would catch the note, a lane NOT the gathering
+/// contradicts — it greys, and its hover says why in the planner's own words
+/// (`GatheringMint.Blocker.reason`, the op's refusal too).
+struct LaneMintDoor: View {
+    let tokens: VoiceTokens
+    let word: String
+    let lane: Queries.LaneHeading
+    let face: GatheringMintFace?
+    var compact = false
+    let act: () -> Void
+
+    var body: some View {
+        let ready = face != nil && face?.blocker == nil
+        Button(action: act) {
+            Text(compact ? word : tokens.chromeLabel(word))
+                .font(tokens.small)
+                .foregroundStyle(ready ? (compact ? tokens.faint : tokens.muted) : tokens.faint)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(width: compact ? BookNavigatorLayout.chapterDoorRoom : nil, alignment: .center)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!ready)
+        .opacity(ready ? 1 : 0.6)
+        .help(BookLanesCopy.mintHelp(face, lane: lane.name))
     }
 }

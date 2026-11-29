@@ -1072,11 +1072,18 @@ final class BookStructureModel {
     /// the receipt says what it wore (PROVISIONAL #VX217-b). A refusal is
     /// the op's own words — the same reason the greyed door's hover says —
     /// on this model's refusal line, the book door's sibling.
-    func newPostInGathering() async -> String? {
+    ///
+    /// VX-1037 (L-7): `lane` — a mint IN that lane (a lane's own "+", or the
+    /// general doors on a laned gathering, which mint into the lane of the
+    /// note she is on): the note is born wearing what the gathering's rule AND
+    /// the lane's need, the op refusing before the mint where the two cannot
+    /// both hold (the greyed door's words). nil is the shipped mint, byte for
+    /// byte.
+    func newPostInGathering(inLane lane: Int? = nil) async -> String? {
         do {
             let readingID = readingID
             let result = try await session.runner.run { ops in
-                try ops.newPostInGathering(readingID)
+                try ops.newPostInGathering(readingID, inLane: lane)
             }
             lastError = nil
             session.status.receipt(BookcaseCopy.shownByMint(

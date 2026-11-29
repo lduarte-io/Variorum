@@ -2464,6 +2464,17 @@ nonisolated enum CapabilityRegistry {
             doors: [.surface],
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: ChapterMintDoorCopy.unavailableNote, availability: always),
+        // VX-1037 (L-7) — a lane's own "+" (`.surface` — `LaneMintDoor` on the
+        // lane's page heading, navigator row and List heading). `always` for
+        // `.newNoteInGathering`'s reason: each renderer carries its gathering
+        // and its lane, is drawn ALWAYS and greys with the planner's reason
+        // where the mint can't land (R-VX214-3); the op refuses in the same
+        // words before minting.
+        Capability(
+            id: .newNoteInLane, verb: BookLanesCopy.mintVerb, scope: .book,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.mintUnavailableNote, availability: always),
         // VX-1040 (D-1) — the book's order saved (`setReadingSort`): the dial's
         // saving picks (a gathering, a non-manual book), its Save row and the
         // hand-ordered look's masthead door (`.surface` — `BookView`'s

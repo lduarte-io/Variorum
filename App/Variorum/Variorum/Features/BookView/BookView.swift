@@ -46,6 +46,9 @@ struct BookView: View {
         + [.newNoteInBook]
         // VX-1039 — a chapter's own "+" on the outline page's chapter heading.
         + [.newNoteInChapter]
+        // VX-1037 (L-7) — a lane's own "+" (its page heading, its navigator
+        // row, its List heading — `LaneMintDoor`).
+        + [.newNoteInLane]
         // VX-1040 — the order dial's save (a saving pick, the Save row, the
         // hand-ordered look's masthead door).
         + [.saveBookOrder]
@@ -452,7 +455,14 @@ struct BookView: View {
                             noteDoors: noteDoors, noteRoads: noteRoads,
                             badge: { ownershipBadge($0) },
                             onOpen: { openInWrite($0) },
-                            chapterDoor: { chapterMintDoor($0) })
+                            chapterDoor: { chapterMintDoor($0) },
+                            // VX-1037 (L-7): a lane heading's own "+ new note".
+                            laneDoor: { lane in
+                                AnyView(LaneMintDoor(
+                                    tokens: tokens, word: BookLanesCopy.mintWord, lane: lane,
+                                    face: structure.laneMints[lane.index]
+                                ) { mint(.gathering, door: .general(onNote: nil), lane: lane.index) })
+                            })
                             .overlay(alignment: .bottomTrailing) { pageFootReceipt }
                     }
                     OutlineBottomBar(
@@ -460,7 +470,13 @@ struct BookView: View {
                         archivedCount: archived.door.count, tokens: tokens,
                         pair: model.navigatorViewedPair(
                             mode: .list, readForm: structure.readForm,
-                            chapterOf: { structure.chapterID(of: $0) }),
+                            // VX-1037: the List's selected note names its lane.
+                            chapterOf: { postID in
+                                structure.chapterID(of: postID) ?? (structure.lanesActive
+                                    ? model.entries.first { $0.postID == postID }?.laneIndex
+                                        .map(BookLanes.key)
+                                    : nil)
+                            }),
                         records: false)
                 }
                 .overlay { contentOverlay }
@@ -1404,12 +1420,21 @@ struct BookView: View {
                             rowKey: key, name: lane.name,
                             collapsedNote: nil, tokens: tokens,
                             follow: navigatorFollow,
+                            trailingRoom: BookNavigatorLayout.chapterDoorRoom,
                             showsGrip: false, count: group.entries.count)
                             .contentShape(Rectangle())
                             .navigatorRowFrame(key, chapter: true)
                     }
                     .buttonStyle(.plain)
                     .help(BookLanesCopy.navigatorRowHelp)
+                    // L-7 (mockup-1 frame 4): the lane's own "+" over the row's
+                    // trailing end — its own button, never the row's act.
+                    .overlay(alignment: .trailing) {
+                        LaneMintDoor(
+                            tokens: tokens, word: ChapterMintDoorCopy.plus, lane: lane,
+                            face: structure.laneMints[lane.index], compact: true
+                        ) { mint(.gathering, door: .general(onNote: nil), lane: lane.index) }
+                    }
                     // VX-646: the row's scroll identity (the follow's reveal).
                     .id(BookNavigatorFollow.chapterRowID(key))
                     // L-6: the navigator takes the same drop as the page.
@@ -1820,9 +1845,13 @@ struct BookView: View {
     /// §3a): the note was minted and focused, and the page never went to it —
     /// her "you can't actually see the new note ready to be edited". The
     /// switch is gone (pinned at the source: `BookMintDoorsLandSourceTests`).
-    private func mint(_ kind: FootMint, door: BookMintPlacement.Door) {
+    private func mint(_ kind: FootMint, door: BookMintPlacement.Door, lane: Int? = nil) {
         // Read at the press — the page as she sees it — never after the write.
         let placement = mintPlacement(door)
+        // VX-1037 (L-7): a lane's own "+" names its lane; the general doors on
+        // a laned gathering mint into the lane of the note she is on (none —
+        // or an unfiled note — the shipped mint).
+        let gatheringLane = lane ?? generalMintLane(door)
         // VX-1036 P7 (ledger row 15 — P-1036-B1-2's alternative, ruled in): a
         // door pressed in READ turns the book to the Outline at the press, so
         // the note arrives LIVE with the caret in it (N-1's letter; P-2's
@@ -1840,7 +1869,7 @@ struct BookView: View {
             case .entry: id = await structure.newEntry(placedAt: placement)
             // A gathering has no hand order and no chapters: the place is
             // the order's (its planner mints the note; N-2's stamp-order arm).
-            case .gathering: id = await structure.newPostInGathering()
+            case .gathering: id = await structure.newPostInGathering(inLane: gatheringLane)
             }
             guard let id else { return }
             await model.arrive(at: id)
@@ -1858,6 +1887,15 @@ struct BookView: View {
                 BookMintPlacement.Shown(postID: $0.postID, sectionID: $0.sectionID, pinned: $0.pinned)
             },
             manualOrder: field == .manual)
+    }
+
+    /// **VX-1037 (L-7) — the lane a general door mints into** on a laned
+    /// gathering: the lane of the note she is on (`noteSheIsOn`'s one rule), as
+    /// the assembly filed it; nil — no lanes, no note, an unfiled note — the
+    /// shipped mint ("with none, as today").
+    private func generalMintLane(_ door: BookMintPlacement.Door) -> Int? {
+        guard structure.lanesActive, case .general(let onNote) = door else { return nil }
+        return BookLanes.mintLane(onNote: onNote, entries: model.entries)
     }
 
     /// N-2's general doors (the navigator foot, the page foot, ⌥⌘N): beside
@@ -3442,6 +3480,12 @@ struct BookView: View {
             .buttonStyle(.plain)
             .help(BookLanesCopy.headingHelp)
             Spacer(minLength: 12)
+            // L-7 (mockup-1 frame 4): the lane's own "+ new note" at the end of
+            // its heading line, on the title's baseline (the chapter's door's seat).
+            LaneMintDoor(
+                tokens: tokens, word: BookLanesCopy.mintWord, lane: lane,
+                face: structure.laneMints[lane.index]
+            ) { mint(.gathering, door: .general(onNote: nil), lane: lane.index) }
         }
         .padding(.top, 28)
         // The target is the full-width row INCLUDING the air above it (the
