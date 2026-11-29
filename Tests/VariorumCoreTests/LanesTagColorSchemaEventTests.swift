@@ -157,3 +157,121 @@ struct LanesTagColorMigrationTests {
         #expect(tagShape.last == "color:TEXT:0:nil")
     }
 }
+
+// MARK: - The mirror artifact, written never run
+
+/// `Server/supabase/19_vx1085_lanes.sql` — WRITTEN by this run, NEVER executed
+/// by a session (her R-1085-2: the deploy is hers). These pins hold its shape
+/// to 18's (the re-run guard, one transaction, the marker last) and its
+/// content to EXACTLY what the client migration added, so the file she runs
+/// alone cannot drift from the client that will speak to it.
+@Suite("VX-1085 — artifact 19: 18's shape, the client migration's columns exactly")
+struct LanesTagColorArtifactTests {
+    static func artifact() throws -> String {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()  // Tests/VariorumCoreTests
+            .deletingLastPathComponent()  // Tests
+            .deletingLastPathComponent()  // repo root
+            .appendingPathComponent("Server/supabase/19_vx1085_lanes.sql")
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    /// Comment lines removed, so pins read executable text only.
+    static func stripped(_ sql: String) -> String {
+        sql.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("--") }
+            .joined(separator: "\n")
+    }
+
+    /// The executable statements between `begin;` and the closing `commit;`,
+    /// whitespace-collapsed, in order.
+    static func transactionStatements(_ sql: String) throws -> [String] {
+        let begin = try #require(sql.range(of: "\nbegin;"), "one transaction opens")
+        let commit = try #require(sql.range(of: "commit;", options: .backwards), "and commits")
+        return sql[begin.upperBound..<commit.lowerBound]
+            .split(separator: ";")
+            .map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+            .filter { !$0.isEmpty }
+    }
+
+    @Test func theGuardRefusesARerunAndAMissingPrerequisiteBeforeTheTransaction() throws {
+        let sql = Self.stripped(try Self.artifact())
+        // 18's exact guard, one marker on: the marker at 16+ or either column
+        // present (both true only after 19 ran), the override spelled in the
+        // file the operator reads, and the prerequisite (18 = marker 15).
+        #expect(sql.contains("current_setting('variorum.allow_19_rerun', true)"))
+        #expect(sql.contains("override = 'yes-rerun-the-lanes-event'"))
+        #expect(sql.contains("if deployed_marker >= 16 or lanes_here or color_here then"))
+        #expect(sql.contains("VARIORUM_19_ALREADY_DEPLOYED"))
+        #expect(sql.contains("if deployed_marker < 15 then"))
+        #expect(sql.contains("VARIORUM_19_PREREQUISITE_MISSING"))
+        #expect(sql.contains("hint    ="), "the refusal carries the operator's next step")
+        #expect(sql.contains("table_name = 'reading'") && sql.contains("column_name = 'lanes'"))
+        #expect(sql.contains("table_name = 'tag'") && sql.contains("column_name = 'color'"))
+        // The guard runs BEFORE the transaction opens (18's order).
+        let guardStart = try #require(sql.range(of: "do $rerun_guard$"))
+        let begin = try #require(sql.range(of: "\nbegin;"))
+        #expect(guardStart.lowerBound < begin.lowerBound, "the guard precedes the transaction")
+    }
+
+    @Test func theTransactionIsTheTwoColumnsThenTheMarkerAndNothingElse() throws {
+        let sql = Self.stripped(try Self.artifact())
+        #expect(try Self.transactionStatements(sql) == [
+            "alter table reading add column lanes text",
+            "alter table tag add column color text",
+            "insert into sync_meta (key, value) values ('lockstep_version', '16') on conflict (key) do update set value = excluded.value",
+        ], "two additive nullable constraint-free columns, then the marker LAST inside the transaction")
+        // Nothing server-side beyond them: the file's executable text is the
+        // guard, then the transaction — nothing before, between or after —
+        // and the guard itself only reads and raises. So no table, function
+        // or grant moves: the allowlists, registries and the grant sweep stay
+        // as they are.
+        let text = sql.trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(text.hasPrefix("do $rerun_guard$"), "nothing executes before the guard")
+        #expect(text.hasSuffix("commit;"), "nothing executes after the transaction")
+        let guardEnd = try #require(text.range(of: "$rerun_guard$;"))
+        let begin = try #require(text.range(of: "\nbegin;"))
+        #expect(text[guardEnd.upperBound..<begin.lowerBound]
+                    .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                "nothing executes between the guard and the transaction")
+        let guardBody = text[..<guardEnd.lowerBound].lowercased()
+        for write in ["alter ", "update ", "insert ", "delete ", "drop ", "create ", "grant ", "revoke ", "truncate"] {
+            #expect(!guardBody.contains(write), "the guard only reads and raises — no `\(write)`")
+        }
+        let lowered = text.lowercased()
+        for forbidden in ["create table", "create or replace", "create function", "drop ", "grant ",
+                          "revoke ", "alter function", "truncate", "delete from"] {
+            #expect(!lowered.contains(forbidden), "19 carries no `\(forbidden)`")
+        }
+    }
+
+    /// The binding: the columns 19 gives the mirror are EXACTLY the columns
+    /// the client's v1_39 added — computed from the migrator itself (a store
+    /// at v1_38 against a fresh one), never listed by hand.
+    @Test func theArtifactAddsExactlyTheColumnsTheClientMigrationAdded() throws {
+        let older = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(older, upTo: "v1_38_owner_adoption_index")
+        let fresh = try AppDatabase.inMemory()
+        var added: Set<String> = []
+        for table in SyncSchema.tables.map(\.name) {
+            let before = try older.read { db in
+                Set(try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))").map { $0["name"] as String })
+            }
+            let after = try fresh.read { db in
+                Set(try Row.fetchAll(db, sql: "PRAGMA table_info(\(table))").map { $0["name"] as String })
+            }
+            added.formUnion(after.subtracting(before).map { "\(table).\($0)" })
+        }
+        #expect(added == ["reading.lanes", "tag.color"])
+
+        let statements = try Self.transactionStatements(Self.stripped(try Self.artifact()))
+        let alters = Set(statements.compactMap { statement -> String? in
+            let words = statement.split(separator: " ").map(String.init)
+            guard words.count == 7, words[0] == "alter", words[1] == "table",
+                  words[3] == "add", words[4] == "column", words[6] == "text"
+            else { return nil }
+            return "\(words[2]).\(words[5])"
+        })
+        #expect(alters == added, "the mirror gains exactly the client's new synced columns: \(alters.sorted())")
+    }
+}
