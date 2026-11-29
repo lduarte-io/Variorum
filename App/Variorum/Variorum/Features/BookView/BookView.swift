@@ -2071,19 +2071,17 @@ struct BookView: View {
         /// Set only by `landOutline`; cleared when its landing ends (any way)
         /// and when the Outline leaves.
         var blockHome: (anchor: String, postID: String, blockID: String)?
-        /// **VX-1102 — the pending landing's HOME is a row's own place on the
-        /// page** (`OutlinePlaceKeeping`'s `keep`: a switch move that keeps the
-        /// row she was reading where it stood): the row's anchor and the top it
-        /// keeps. While set, the row's reports carry its distance from that top
-        /// and the act moves the page by that distance (`BookPageScroll.move`). Set only
-        /// by `landOutline`; cleared when its landing ends (any way) and when
-        /// the Outline leaves.
-        var rowHome: (anchor: String, top: CGFloat)?
-        /// **VX-1102 — a view inside the page's content**
-        /// (`BookPageScrollProbe`), whose enclosing scroll view is the
-        /// page's own (AppKit's, under the SwiftUI scroll) — what a keep home's
-        /// act moves. Weak: the page owns it.
-        weak var pageProbe: NSView?
+        /// **VX-1102 — the pending landing's HOME may be a row's own place on
+        /// the page** (`OutlinePlaceKeeping`'s `keep`: a switch move that keeps
+        /// the row she was reading where it stood) — the ONE keep home both
+        /// book pages share since the VX-1101 ladder's R1-3
+        /// (`BookPageKeepHome`, `BookPageScroll.swift`): its home, its seed,
+        /// its report-as-distance, its act, its finish and its supersede, and
+        /// the page probe its act reaches the page's scroll view through.
+        /// Begun by every `landOutline`; let go when its landing ends (any
+        /// way), when another landing supersedes it, and when the Outline
+        /// leaves.
+        let keep = BookPageKeepHome()
         /// **VX-562 — the follower's ADOPT / RELEASE state** (R-562-A,
         /// R-562-C; ladder round 1 finding 6): the one value that decides,
         /// fed by the acts below — a landing's start (`adoptLandingTarget`),
@@ -2216,7 +2214,7 @@ struct BookView: View {
         // VX-680: the landing died with the page (`landing.end()`, silent),
         // and with it any block it was homing on (VX-1102: or the row's place).
         landingBox.blockHome = nil
-        landingBox.rowHome = nil
+        landingBox.keep.forget()
         landingBox.follower.forget()
         model.noteOutlineViewed(.nothingViewed)
     }
@@ -2286,14 +2284,12 @@ struct BookView: View {
         // block an earlier one was homing on.
         landingBox.blockHome = block.map { (anchor: anchorID, postID: $0.postID, blockID: $0.blockID) }
         // VX-1102: or the row's own place on the page (a re-stand's `keep`),
-        // its seed the row's distance from that place NOW — until this landing
-        // its reports said its raw top, and the authority seeds a landing from
-        // the last report (a row that never moves reports nothing, so a raw
-        // seed would read as "away" until the watchdog).
-        landingBox.rowHome = keptTop.map { (anchor: anchorID, top: $0) }
-        if let keptTop {
-            landing.noteTop(anchorID, (landingBox.page.tops[anchorID] ?? keptTop) - keptTop)
-        }
+        // seeded with the row's distance from that place NOW — the shared keep
+        // home (`BookPageKeepHome.begin`, the VX-1101 ladder's R1-3), which
+        // first lets go of a home an earlier landing was still keeping, its
+        // row's true top back to the seed table (the flow's supersede; this
+        // page used to drop it without).
+        landingBox.keep.begin(anchorID, keepingTop: keptTop, tops: landingBox.page.tops, authority: landing)
         // VX-562: the landing's END asks the follower again — once, with the
         // authority already idle (`finish` calls this last): the adopted
         // target stands if it is on the page, else the rule (R-562-A). Weak on
@@ -2314,7 +2310,9 @@ struct BookView: View {
             }
             Self.deriveViewedPair(box: box, landing: authority, model: model, structure: structure)
             Self.finishBlockHome(box: box, landing: authority, session: session, ended: ended, outcome: outcome)
-            Self.finishRowHome(box: box, landing: authority, ended: ended)
+            // VX-1102: a keep home's landing ended — the row's true top back
+            // to the seed table, and the home goes (the shared keep home).
+            box.keep.finish(ended, tops: box.page.tops, authority: authority)
         }
         // R-562-A: the follower adopts the TARGET at the click — before the
         // aim, so the freeze holds the target, never the page she left.
@@ -2350,13 +2348,8 @@ struct BookView: View {
             // VX-1102: homing on the row's own place, the act moves the page by
             // the row's distance from it — nothing on the first aim, which runs
             // before the re-stand's layout has reported (the distance is 0), so
-            // a page with no reason to move never does.
-            if let home = box.rowHome, home.anchor == id {
-                if let scroll = box.pageProbe?.enclosingScrollView, let top = box.page.tops[id] {
-                    BookPageScroll.move(scroll, by: top - home.top)
-                }
-                return
-            }
+            // a page with no reason to move never does (the shared keep home).
+            if box.keep.act(id, tops: box.page.tops) { return }
             // VX-680: homing on a block the live editor has laid out that would
             // NOT fit below the row at the page's top, the act is the block's
             // minimal reveal (AppKit's own scroll up the clip chain — the caret
@@ -2422,21 +2415,10 @@ struct BookView: View {
         seen.textView.scrollToVisible(seen.sighting.target)
     }
 
-    /// **VX-1102 — the keep-home landing ENDED** (settled, given up or handed
-    /// over — never at `end()`, which is the Outline leaving and clears the
-    /// home itself): the authority's seed table gets the ROW's true top back
-    /// (its reports carried the distance from the kept top while it homed — a
-    /// later landing on the row must seed from where the row is, the VX-680
-    /// block home's own duty), and the home goes.
-    private static func finishRowHome(box: OutlineLandingBox, landing: LandingAuthority, ended: String) {
-        guard let home = box.rowHome, home.anchor == ended else { return }
-        box.rowHome = nil
-        if let top = box.page.tops[ended] { landing.noteTop(ended, top) }
-    }
-
-    // (VX-1102's "move the page by a distance" — `BookPageScroll.move`, in
-    // `BookPageScroll.swift` beside the probe, shared with Read ▸ Scroll's flow
-    // since VX-1098.)
+    // (VX-1102's keep home — its seed, report-as-distance, act, finish and
+    // supersede, and the page probe — is `BookPageKeepHome` in
+    // `BookPageScroll.swift`, ONE for this page and Read ▸ Scroll's flow since
+    // the VX-1101 ladder's R1-3.)
 
     /// **VX-1102 — the re-land a re-stand asks for** (`OutlinePlaceKeeping`,
     /// which carries the trace): leave the page, put the row at the top edge
@@ -2448,20 +2430,11 @@ struct BookView: View {
         #if DEBUG
         BookOutlineGeometry.trace.append("RESTAND \(road) offset=\(Int(landingBox.page.scroll.offset)) \(decision)")
         #endif
-        switch decision {
-        case .leave:
-            return
-        case .land(let anchor):
-            landOutline(anchor, proxy)
-        case .keep(let anchor, let top):
-            // A page whose scroll view the probe cannot reach keeps the
-            // shipped act (the row at the edge) rather than none.
-            if landingBox.pageProbe?.enclosingScrollView == nil {
-                landOutline(anchor, proxy)
-            } else {
-                landOutline(anchor, proxy, keepingTop: top)
-            }
-        }
+        // The shared keep home's reading of the decision: nothing, the row at
+        // the edge, or the row kept where it stood — a page whose scroll view
+        // the probe cannot reach keeping the shipped act rather than none.
+        guard let asked = landingBox.keep.landing(for: decision) else { return }
+        landOutline(asked.anchor, proxy, keepingTop: asked.keptTop)
     }
 
     /// Where the column's first NOTE row stands (`OutlinePlaceKeeping.FirstNote`)
@@ -2518,11 +2491,9 @@ struct BookView: View {
         }
         #endif
         // VX-1102: the PENDING landing homing on the row's own place hears
-        // the row's distance from it (0 = home), never its raw top.
-        if landing.anchor == anchorID, let home = landingBox.rowHome, home.anchor == anchorID {
-            landing.noteTop(anchorID, top - home.top)
-            return
-        }
+        // the row's distance from it (0 = home), never its raw top (the shared
+        // keep home).
+        if landingBox.keep.report(anchorID, top: top, authority: landing) { return }
         // VX-680: the PENDING landing homing on a carried block hears the
         // block's minimal-reveal residual once the live editor has laid it out
         // (the row's own report is the moment anything that moves the block on
@@ -2949,7 +2920,7 @@ struct BookView: View {
                 // the page's scroll view (a keep home's act moves it). Draws
                 // nothing, takes no events.
                 .background(alignment: .topLeading) {
-                    BookPageScrollProbe { [box = landingBox] in box.pageProbe = $0 }
+                    BookPageScrollProbe { [box = landingBox] in box.keep.probe = $0 }
                         .frame(width: 1, height: 1)
                 }
                 // The column claims its measure BEFORE the margins flex —

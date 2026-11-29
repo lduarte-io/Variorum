@@ -264,7 +264,7 @@ struct ReadingFlowView: View {
                     authority.end()
                     // VX-1098: the landing died with the flow (silent), and
                     // with it any row's place it was keeping.
-                    place.rowHome = nil
+                    place.keep.forget()
                     stopFollowing()
                     #if DEBUG
                     // 18k C4: this flow's row tops, and no other window's.
@@ -351,7 +351,7 @@ struct ReadingFlowView: View {
             // page's scroll view (a keep home's act moves it — the Outline's
             // probe, `BookPageScroll.swift`). Draws nothing, takes no events.
             .background(alignment: .topLeading) {
-                BookPageScrollProbe { [place] in place.pageProbe = $0 }
+                BookPageScrollProbe { [place] in place.keep.probe = $0 }
                     .frame(width: 1, height: 1)
             }
         }
@@ -516,8 +516,9 @@ struct ReadingFlowView: View {
         onRevealLanded?()
         // VX-1098: a reveal supersedes a note-titles move's keep home still in
         // flight (the authority's `land` replaces its landing silently) — the
-        // row's true top goes back to the seed table first.
-        Self.dropRowHome(place, authority)
+        // row's true top goes back to the seed table first (the shared keep
+        // home — the Outline's every landing does the same since R1-3).
+        place.keep.drop(tops: place.tops, authority: authority)
         let anchor = FlowRows.landingAnchor(for: reveal, grouped: grouped)
         landing.begin(anchor: anchor, target: reveal, storiesInOrder: storyIDs)
         // VX-645 — the Outline's follower wiring, one for one (`BookView
@@ -622,11 +623,8 @@ struct ReadingFlowView: View {
         //
         // VX-1098: the PENDING landing homing on a row's own place (a
         // note-titles move's keep) hears the row's distance from it (0 =
-        // home), never its raw top — the Outline's row home.
-        if authority.anchor == rowID, let home = place.rowHome, home.anchor == rowID {
-            authority.noteTop(rowID, top - home.top)
-            return
-        }
+        // home), never its raw top — the shared keep home.
+        if place.keep.report(rowID, top: top, authority: authority) { return }
         authority.noteTop(rowID, top)
     }
 
@@ -751,21 +749,11 @@ struct ReadingFlowView: View {
         #if DEBUG
         ReadingFlowGeometry.trace.append("RESTAND noteTitles offset=\(Int(offset)) \(decision)")
         #endif
-        let anchor: String
-        let kept: CGFloat?
-        switch decision {
-        case .leave:
-            return
-        case .land(let id):
-            anchor = id
-            kept = nil
-        case .keep(let id, let top):
-            // A page whose scroll view the probe cannot reach keeps the
-            // shipped act (the row at the edge) rather than none — the
-            // Outline's own fallback.
-            anchor = id
-            kept = place.pageProbe?.enclosingScrollView == nil ? nil : top
-        }
+        // The shared keep home's reading of the decision: nothing, the row at
+        // the edge, or the row kept where it stood — a page whose scroll view
+        // the probe cannot reach keeping the shipped act rather than none.
+        guard let asked = place.keep.landing(for: decision) else { return }
+        let anchor = asked.anchor, kept = asked.keptTop
         let authority = authority, follow = follow, place = place
         let facts = LandingFacts(manifest: heightManifest, anchor: anchor)
         DispatchQueue.main.async {
@@ -789,17 +777,14 @@ struct ReadingFlowView: View {
     ) {
         // The keep home, its seed the row's distance from that place NOW (a
         // row that never moves reports nothing, so a raw seed would read as
-        // "away" until the watchdog).
-        place.rowHome = kept.map { (anchor: anchor, top: $0) }
-        if let kept {
-            authority.noteTop(anchor, (place.tops[anchor] ?? kept) - kept)
-        }
+        // "away" until the watchdog) — the shared keep home's `begin`.
+        place.keep.begin(anchor, keepingTop: kept, tops: place.tops, authority: authority)
         // The landing's END asks the follower again (the reveal road's wiring)
         // and gives the row's true top back to the seed table.
         authority.onFinish = { [weak authority] ended, _ in
             guard let authority else { return }
             look(follow, authority)
-            finishRowHome(place, authority, ended)
+            place.keep.finish(ended, tops: place.tops, authority: authority)
         }
         authority.land(
             anchor, facts: facts,
@@ -810,35 +795,15 @@ struct ReadingFlowView: View {
             }
         ) { [place] id in
             // Homing on the row's own place: move the page by the row's
-            // distance from it (AppKit's clip scroll — the Outline's act).
-            if let home = place.rowHome, home.anchor == id {
-                if let scroll = place.pageProbe?.enclosingScrollView, let top = place.tops[id] {
-                    BookPageScroll.move(scroll, by: top - home.top)
-                }
-                return
-            }
+            // distance from it (AppKit's clip scroll — the shared keep home).
+            if place.keep.act(id, tops: place.tops) { return }
             proxy.scrollTo(id, anchor: .top)
         }
     }
 
-    /// **The keep home's landing ENDED** (settled, given up or handed over —
-    /// never at `end()`, which is the flow leaving and clears the home
-    /// itself): the authority's seed table gets the ROW's true top back (its
-    /// reports carried the distance from the kept top while it homed — a
-    /// later landing on the row must seed from where the row is), and the
-    /// home goes. The Outline's `finishRowHome`.
-    private static func finishRowHome(_ place: FlowPlaceBox, _ authority: LandingAuthority, _ ended: String) {
-        guard let home = place.rowHome, home.anchor == ended else { return }
-        dropRowHome(place, authority)
-    }
-
-    /// A keep home let go (its landing ended, or a reveal supersedes it): the
-    /// row's true top back to the seed table, and the home goes.
-    private static func dropRowHome(_ place: FlowPlaceBox, _ authority: LandingAuthority) {
-        guard let home = place.rowHome else { return }
-        place.rowHome = nil
-        if let top = place.tops[home.anchor] { authority.noteTop(home.anchor, top) }
-    }
+    // (The keep home's finish and supersede — the flow's old `finishRowHome`
+    // and `dropRowHome` — are the shared `BookPageKeepHome.finish` / `.drop`
+    // since the VX-1101 ladder's R1-3.)
 
     /// The row at the top of the page: the reported row nearest the top edge
     /// at or below it (the Outline's `topRow` rule), over the rows the column
@@ -894,20 +859,19 @@ final class FlowFollowBox {
 }
 
 /// **VX-1098 — what a note-titles move needs to keep her place** (the
-/// Outline's `OutlineLandingBox.topRow` · `rowHome` · `pageProbe`, for this
-/// column): every row's last top in the flow's space by its FLOW id (the
-/// reading's title, the chapter headings, the stories, the closing mark — the
-/// DEBUG oracle keys stories by note; this keys rows); the pending keep home
-/// (the anchor and the top it keeps — while set, the anchor's reports carry
-/// its distance from that top and the act moves the page by it); and a view
-/// inside the page's content whose enclosing scroll view is the page's own. A
-/// reference box `@State` merely holds — a geometry report writes one entry and
-/// never re-renders the column. Mutated only on the main actor.
+/// Outline's `OutlineLandingBox.topRow` and keep home, for this column): every
+/// row's last top in the flow's space by its FLOW id (the reading's title, the
+/// chapter headings, the stories, the closing mark — the DEBUG oracle keys
+/// stories by note; this keys rows); and the keep home — the ONE both book
+/// pages share since the VX-1101 ladder's R1-3 (`BookPageKeepHome`: the home,
+/// its seed, report-as-distance, act, finish and supersede, and the probe its
+/// act reaches the page's scroll view through). A reference box `@State`
+/// merely holds — a geometry report writes one entry and never re-renders the
+/// column. Mutated only on the main actor.
 @MainActor
 final class FlowPlaceBox {
     var tops: [String: CGFloat] = [:]
-    var rowHome: (anchor: String, top: CGFloat)?
-    weak var pageProbe: NSView?
+    let keep = BookPageKeepHome()
 }
 
 /// **What only this surface knows about a pending landing** — which stories
