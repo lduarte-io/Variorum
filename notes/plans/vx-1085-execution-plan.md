@@ -530,7 +530,7 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 | Piece | Status |
 |---|---|
 | 0 — the reading; this LIVE STATUS | DONE (this commit, record only) |
-| 1 — VX-1026: the red-on-old pin ALONE (the hand-order listing vs. the order she sees) | — |
+| 1 — VX-1026: the red-on-old pin ALONE (the hand-order listing vs. the order she sees) | DONE (this commit — **THE PINS-ONLY TREE, test only**). **Traced:** `MCPReadTools.bookPage` paged `ORDER BY rp.position, c.id` straight off the membership rows — never `sort_field`, `pinned_at` or the chapters' order — so a sorted book, a pinned note and a note filed in an earlier chapter all listed where they were ADDED. **Pin** NEW `MCPBookListingOrderServerTests` (4): a book sorted newest first; pins floating inside chapters, chapters in order, the unfiled trailing (each note's `section_id` riding); pages tiling the sorted book; an archived member trailing under `include_archived`. **RED on this tree at every order line** (`swift test --filter MCPBookListingOrderServerTests`: 4 tests, 6 issues — `:65`, `:97`, `:98`, `:127`, `:151`, `:153`), each fixture line (the assembly's own order) green |
 | 2 — VX-1026: `list_notes(book_id)` through the one order read; `list_books`' count on the same set; the description's hand-order words gone | — |
 | 3 — core: the lane acts' client-named wraps + `create_gathering`'s birth lanes + the act cases (+ their receipt words in the app) | — |
 | 4 — the wire: `create_gathering`'s `lanes`, `set_gathering_lanes`, `move_note_to_lane` (R-1085-6's `allow_removing`) | — |
