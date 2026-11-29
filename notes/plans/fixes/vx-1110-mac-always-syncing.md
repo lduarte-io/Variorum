@@ -41,7 +41,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 3 | Trace T1 — the janitor's per-round cost | DONE 2026-11-28 — `notes/plans/vx-1110/trace-1-janitor-cost.md`; adjudicated below (T1's verdict) |
 | 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | DONE 2026-11-28 — `notes/plans/vx-1110/trace-2-round-triggers.md`; adjudicated below (T2's verdict) |
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
-| 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING — runs 1–3 in (`notes/plans/vx-1110/measure-1-sweep-cost.md`); the on-disk scaling and release runs PENDING |
 | 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
@@ -159,6 +159,65 @@ share.
 
 What would falsify H1: M1 timing the sweep at her shape and finding it cheap (well under a few
 seconds). Then the time is elsewhere and T2/T3 lead.
+
+## THE CAUSE (settled 2026-11-28; M1's release-build figures PENDING)
+
+**One sentence.** After every clean sync round, inside the state the sidebar shows as "Syncing",
+the purge janitor re-expands every 30-day-old deleted family that is not yet allowed to purge —
+1,391 of them on her library today, growing daily — and each expansion reads two whole tables.
+
+The chain, each link with its evidence:
+
+1. **Every click into the app starts a round** (T2: the became-active hook, undebounced, once per
+   main window), and the row reads "Syncing" from the round's first line to the end of its
+   closing sweep (T2: the face is the scheduler's flag).
+2. **The round's exchange is cheap.** Thirteen sequential server calls, a tenth of a second of
+   server time, a few seconds of network (T3, E-7); no library-sized work in the pull or the push.
+3. **The closing sweep is not.** It collects every tombstone older than 30 days and, for each,
+   expands the whole family and judges it (T1). A family that cannot purge yet is `.deferred`,
+   nothing remembers that, and the next round does it again.
+4. **Each expansion scans two whole tables** (T1, measured by M1): the placement table once per
+   block of the family, and the block table once per family. So a sweep costs (deferred families)
+   × (library size).
+5. **Nothing can purge, because the horizon is frozen** (E-2, E-3): five device identities
+   abandoned in October still count for 60 days each, so the horizon sits at 2026-10-07 and every
+   deletion since then waits. The 30-day-old pool was empty until about 2026-11-06 and has grown
+   daily since (E-4): that is why this got bad in November and keeps getting worse.
+6. **Measured (M1, `notes/plans/vx-1110/measure-1-sweep-cost.md`)** on a synthetic store of her
+   library's shape (1,300 notes, 27,000 blocks, 39,000 takes, 35,580 savepoints; E-4's 1,391
+   deferred roots), a debug build, the Pro under another session's test run:
+   - in-memory store: one sweep **about 16 s** (three runs: 15.0, 30.5 under a load spike, 16.0);
+   - the app's own on-disk encrypted store: one sweep **51–73 s** (the machine heavily loaded, so
+     inflated by an unknown factor; the per-statement shares are the robust part);
+   - linear in the backlog: 1,391 roots → ~16 s, 2,782 roots → ~32–33 s in memory;
+   - where it goes: the placement scan 9.5 ms a call and the ancestor query 16.2 ms a call on the
+     encrypted store, every other statement 0.02–0.07 ms; collection 50–65 ms; the ledger
+     reconciliation under 1 ms locally;
+   - release-build figures: PENDING (M1's run 5).
+7. **Both apps.** The engine and the sweep are shared, so the phone pays the same on a slower
+   processor, cold after each unlock: its 24–44 s rounds with nothing to send (VM-278's baseline)
+   are this. Her suspicion was right.
+
+**What this is not:** not a push loop (E-1), not a round that restarts itself (T2), not a slow
+server (E-7), not a stuck dedupe marker reading the library (T3).
+
+**Why nobody saw it:** the cost was parked in August as "corpus-shaped per clean round" with only
+the collection scans named (13j ladder, B6); the Nov 22 phone trace reached the mechanism as an
+inference and stopped at "needs a production read". The per-family scans and the frozen horizon
+were both new today.
+
+**Side findings (each real, none the cause):**
+
+- **A family holding a stranded original with a live comment reads `.stale` forever** (M1): the
+  exemption for stranded originals covers the original's block and takes but not its comments
+  (`PurgeJanitor.swift:480-487`, `:528-543`), so the family never purges, even once the horizon
+  moves, and is re-expanded by every sweep. Two of the probe's 1,391 synthetic families hit it.
+- **The savepoint-pruning pass starves** under a frozen horizon (T1) and reads every quiet
+  savepoint each sweep (E-6; 120–430 ms in M1).
+- **The seeded-furniture fold's marker can stay set** and re-run the fold on every pull (T3;
+  milliseconds; unknown whether her stores carry the shape).
+- **The backlog releases in bursts** on 2026-12-06, 12-07 and 12-21/22 (E-8), each a long round
+  of one-by-one purges on today's code.
 
 ## T3's verdict (adjudicated 2026-11-28 — the orchestrator spot-checked the cited lines)
 
