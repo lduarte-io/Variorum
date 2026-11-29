@@ -546,7 +546,17 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 
 ### BATCH 2 FIX PASS — LIVE STATUS
 
-*(the implementer's — written in its first commit)*
+*(the implementer's — written in its first commit, flipped per piece; every hosted claim is PENDING the stage)*
+
+*Base: `3dc9bc2c7`. Reading done, myself, before any code: `CLAUDE.md` as the session carries it; this file's §2, batch 2's brief (Piece B), batch 2's LIVE STATUS row for piece B, its P-final and its PROVISIONAL calls (B2-5, B2-6); "THE BATCH 2 ACCEPTANCE"; `notes/SessionResiliencyProtocol.md`'s implementer rules; `notes/MCPSpec.md`'s "THE PANE AND THE SHARED ICON" sentence group; `BookListAIMarksTests.swift` whole, `BookListView.swift`, `CatalogNoteLine.swift`, `MCPSharedIcon.swift`, `PrivateMarkView.swift`, and the model pins (`MCPSharedRowsTests`, `PrivateMarkFaceTests`, `BookPanelMCPMarksTests`). Timing: nothing under `App/` or `Sources/` is written before 22:50 (the orchestrator's hosted pass reads the tree until then).*
+
+| Piece | Status |
+|---|---|
+| R-B2-2 — the mounted pin's premise (`:415`) and its four icons (`:455`) | IN-PROGRESS — first trace: the fixture marks `postIDs[2]` Private, and a Private note is FENCED (`MCPGrantRule.reaches` — a fenced note is reached only by a per-ask note grant naming it, never a book grant; the open book never reaches a fenced target), so `Queries.mcpNoteReaches` answers 3 of the 4 ids and `list.reach.count == 4` can never hold. Still to trace: why the mounted List then counted 0 icons rather than 3. |
+| R-B2-1 — the Terminal row height with marks (`:322`) | NOT-STARTED — to answer first: does the Library's own row (the same `CatalogNoteLine`) change height in Terminal when its marks draw? |
+| The fix(es), the pins' non-vacuity, `build-for-testing` into `vx1101-b2fix` | NOT-STARTED |
+
+Machinery: a wide disk `find` for the stage's logs was started by this session and stopped by its own task id within two minutes (no result read; nothing else touched).
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
