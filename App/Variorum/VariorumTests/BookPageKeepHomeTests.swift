@@ -155,7 +155,18 @@ struct BookPageKeepHomeTests {
     /// the act reading the host's raw top, the page would take the same 20 pt
     /// twice. A guard of the fix's own combination (R1-2's tree made no
     /// same-update move to double): RED on this tree with the act's `place`
-    /// reading removed.
+    /// reading removed (R-C3).
+    ///
+    /// **Judged AT THE ACT, before any turn** (the re-verify window's B1-S3:
+    /// judged only after the turn, this pin stayed green under R-C3). The act
+    /// that reads the raw top DOES move the page a second time (+40), but the
+    /// backstop queued by the report runs on the next turn, reads the row's
+    /// true place (20 pt above its home now), finds the page off where the
+    /// same-update move left it, and moves it back by 20 — so after the turn
+    /// the page stands at +20 either way, and the overshoot (a frame drawn 20
+    /// pt the wrong way) is invisible to a reading taken then. The act's own
+    /// effect is the page right after the call; the after-turn reading stays
+    /// as the second half (nothing else moves it).
     @Test func theActNeverMovesThePageByADistanceItAlreadyTook() async {
         let (scroll, probe) = page()
         let keep = BookPageKeepHome()
@@ -166,6 +177,8 @@ struct BookPageKeepHomeTests {
         let start = BookPageScroll.mark(scroll)
         _ = keep.report("row", top: 82, authority: authority)
         #expect(keep.act("row", tops: ["row": 82]), "the keep home takes the act")
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
+                "the act moved the page by nothing more — the page at +\(BookPageScroll.mark(scroll) - start) right after the act, not +20")
         await turn()
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the page moved by 20 in all, never twice — not \(BookPageScroll.mark(scroll) - start)")
