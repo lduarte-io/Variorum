@@ -13,20 +13,23 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 | Piece | State |
 |---|---|
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the post-mortem, the purge memo §2/§4b/§6b/§6c, the resiliency protocol, the fix file whole, batch-a.md, batch-a3.md, T2 §1–§4 §12, T3, the named code and suites) | DONE |
-| B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (the commit after `c8b5f7ec6`, "VX-1110 B1") — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: NOT-STARTED (next) |
-| B2 — about five calls a round | NOT-STARTED |
+| B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (`f0fe33888`; pin B1-5's tooth `234ae30ad`) — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: DONE, every one red (table below) |
+| B2 — about five calls a round | IN-PROGRESS — design written (below); pins next |
 | B3 — one became-active round per click into the app | NOT-STARTED |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
 
-**Revert state: B1's checks are ANNOUNCED (below) and run next, each editing only
-`Sources/VariorumCore/Sync/SyncScheduler.swift` at the committed state named in the commit that announced them,
-each undone with `git checkout -- Sources/VariorumCore/Sync/SyncScheduler.swift` before the next. If a session
-dies mid-check, `git diff` on that file shows what is reverted; restore it with the same command.**
+**Revert state: no behavioural revert is in flight** (B1's checks ran at `234ae30ad`, each undone with
+`git checkout -- Sources/VariorumCore/Sync/SyncScheduler.swift`; `git status` clean afterwards).
 
-B1 checks, in order: R-B1a the sweep back inside the span (the sweep block moved ahead of the end-of-round
-publish); R-B1b the cadence ignored (`isDue` always true); R-B1c the cancelled-pre-pass guard removed; M-B1-56 the
-sweep detached from the loop (an unawaited `Task`); M-B1-6 a sweep fault un-succeeds the round
-(`lastSuccessAt = nil` in the sweep's catch).
+### B1's checks (each edited only `Sync/SyncScheduler.swift` at `234ae30ad`; logs in the session scratchpad)
+
+| Check | The edit | Result (`swift test --filter VX1110RoundCadenceTests`) |
+|---|---|---|
+| R-B1a — behavioural revert of the span | the sweep run ahead of the end-of-round publish | RED, B1-1 alone: `during.isSyncing → true`, `during.roundsCompleted → 0` (the pre-fix values) |
+| R-B1b — behavioural revert of the cadence | `isDue` always true (a sweep after every clean round) | RED: B1-2 (3), B1-3 (3), B1-4 (1), B1-9 (1) — the pre-fix values |
+| R-B1c — behavioural revert of the cancel guard | `if false, Task.isCancelled` | RED, B1-8 alone: `→ ["schema"]` (the pre-fix value) |
+| M-B1-56 — the sweep detached from the loop (B1-5's and B1-7's teeth) | the sweep in an unawaited `Task` | RED: B1-5 (`!idled.value` — awaitIdle returned with the sweep still held; the retired sweep then went on and half-did families), B1-7 (calls reached the transport beside the sweep; three rounds, not two), and collateral reds in B1-2/3/4/6 |
+| M-B1-6 — a sweep fault un-succeeds the round (B1-6's teeth) | `lastSuccessAt = nil` in the sweep's catch | RED, B1-6 alone |
 
 ## B1 — the design (settled before building)
 
@@ -150,3 +153,62 @@ new rule — on `c8b5f7ec6`): `✘ Test run with 8 tests in 1 suite failed after
 | B1-9 | compile-red (names the new rule) | — |
 
 After the fix: `✔ Test run with 9 tests in 1 suite passed after 0.694 seconds.`
+
+## B2 — the design (settled before building)
+
+**The baseline** (T3 Q1d, verified against today's code): an idle round with a janitor is thirteen sequential
+calls — pre-pass `schema · challenge · ledger`; pull `schema · challenge · pull`; empty push `schema`; sweep
+`schema · [schema · challenge · ledger] · challenge · horizon`. After B1 an idle round inside the hour runs no sweep,
+so it is seven: `schema · challenge · ledger · schema · challenge · pull · schema`.
+
+**The context** (`Sources/VariorumCore/Sync/SyncRoundContext.swift`, internal — nothing outside the module can make
+or pass one): `SyncRoundContext { keyID; signer }`, made by `SyncEngine.makeRoundContext()` — internal, called only
+by `SyncScheduler.runOneRound`, once, at the round's start (after its first publish, before the pre-pass). Its
+order is the pull half's own refusal cascade, the one that surfaced first today (the pre-pass swallowed its own
+refusals): the account binding (no network), the keys (`roundCrypto`, no network), the device identity (no
+network), then ONE `sync_schema_version`, then ONE `SyncChallengeSigner` over the round's keys. A failure ends the
+round with that error, through the same failure bookkeeping as the round's catch (same `lastError`, same
+offline class, same face) — outbox intact, cursor unmoved, no pre-pass, no pull, no push.
+
+**The halves given a context** (each an internal overload; every public entry point is unchanged and passes none):
+
+| Half | Given a context | Given none (today, byte for byte) |
+|---|---|---|
+| `PurgeJanitor.reconcileLedger(context:)` (the pre-pass) | reads its keys; refuses if their id differs from the context's; no schema check; the context's signer | `preflight()` as today |
+| `SyncEngine.pull(progress:context:)` | the account binding, the keys and the identity as today; the key id compared; no schema check; the context's signer; the stage header, the belt, the loop and its stop condition untouched | as today |
+| `SyncEngine.push(context:)` | the account binding and the keys as today; the key id compared; no schema check; the context's signer | as today |
+| `PurgeJanitor.sweep(ledgerReconciled:context:)` (B1's scheduler sweep) | keys read and compared; no schema check; the context's signer for its horizon, its purges (and its reconciliation, if the pre-pass did not run to its end) | `preflight()` as today |
+| `healPurgeOrphan` | — | as today (the brief: the heal passes none) |
+
+**A half whose key read disagrees with the context's key id** refuses the round with
+`SyncError.keyProofChallengeStale` ("Sync couldn't complete a security check just now — it retries on the next
+sync. Nothing is lost while it waits."): the next round makes a fresh context from the keys as they then stand.
+PROVISIONAL (for QUESTIONS at the merge; the brief names the refusal, not its words): the options were
+`encryptionKeysUnavailable` (names the wrong fix — the keys are present) and a new `SyncError` case (needs new
+words on the status row, which this unit does not touch); the stale-challenge sentence is the existing one that is
+true here. A stale or spent challenge keeps its one fresh retry: the signer is unchanged, only shared.
+
+**The one signer across the halves.** Its stash (8 nonces) is spent ledger → pull → push chunks → horizon →
+purges; when it runs dry the signer fetches another batch, as it does today inside a half. Its enroll road fires at
+most once a round instead of once a half. The signer is built on the ENGINE's transport and handed to the janitor's
+calls: the composition passes one transport to both (`SyncSession.configure`; every test composition passes the same
+server or a forwarding wrapper of it).
+
+**What a round makes, after B2** (janitor wired): idle `schema · challenge · ledger · pull`; with one to three rows
+arriving, `+ pull` (the loop's empty-window stop, untouched — out of scope); with rows to push, `+ push` per chunk;
+when the sweep is due, `+ horizon` and its purges (one more `challenge` whenever the stash of eight runs dry); a
+lockstep mismatch `schema` and nothing else. Without a janitor (every app-side composition today): `schema ·
+challenge · pull` (+ push).
+
+**The pins** (`Tests/VariorumCoreTests/VX1110RoundCallsTests.swift`, the B1 instrument `VX1110RoundLog`):
+
+| Pin | Kind | Expected on the B1 tree |
+|---|---|---|
+| B2-1 an idle round makes exactly `schema · challenge · ledger · pull`, in that order | the bug pin | RED (seven calls) |
+| B2-2 a round whose sweep runs adds only `sync_horizon` (and its purges, with nothing else) | | RED |
+| B2-3 a round with one row to push adds only the push | | RED |
+| B2-4 a lockstep mismatch refuses before any other call; the error and the face are today's; outbox intact, cursor unmoved | | RED (two schema calls) |
+| B2-5 the standalone entry points make today's calls (`engine.pull`, `engine.push` empty and with a row, `reconcileLedger`, `sweep`) | parity | green; teeth by mutation |
+| B2-6 keys unavailable refuse before any call, with today's error | parity | green |
+| B2-7 a half whose key read disagrees with the context's key id refuses the round; outbox intact, cursor unmoved | new clause | compile-red; teeth by mutation |
+| B2-8 a challenge gone stale between the halves gets its one fresh retry; the round is clean | the signer's road, shared | green on both; teeth by mutation |
