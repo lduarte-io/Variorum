@@ -85,6 +85,35 @@ struct BookTagsSwitchTests {
         #expect(!plainBook.contains("rule"))
     }
 
+    /// **The VX-1101 ladder's R1-9:** the face draws NO position until the
+    /// reading's row is here (nil kind) — whatever is remembered and whatever
+    /// the rule; once it is, the core rule's offer, shown position and help
+    /// line, nothing decided here.
+    @Test func theSwitchDrawsNothingUntilTheReadingsRowIsHere() {
+        let week = #"{"tag":"week"}"#
+        let starOnly = #"{"star":true}"#
+        for position in BookTagsShown.allCases {
+            for spec in [week, starOnly, nil] as [String?] {
+                #expect(BookTagsSwitch.drawn(position: position, kind: nil, querySpec: spec) == nil,
+                        "\(position) (\(String(describing: spec))): nothing is drawn from a kind not yet known")
+            }
+        }
+        // (kind, spec, what the stored middle position draws)
+        let table: [(ReadingKind, String?, [BookTagsShown], BookTagsShown)] = [
+            (.book, week, BookTagsShown.allCases, .otherTags),
+            (.gathering, week, BookTagsShown.allCases, .otherTags),
+            (.book, nil, [.hidden, .allTags], .allTags),
+            (.gathering, starOnly, [.hidden, .allTags], .allTags),
+        ]
+        for (kind, spec, offered, shown) in table {
+            let drawn = BookTagsSwitch.drawn(position: .otherTags, kind: kind, querySpec: spec)
+            let ruled = BookTagsShown.rulePlacesNotes(querySpec: spec)
+            #expect(drawn == .init(offered: offered, shown: shown,
+                                   help: BookTagsSwitchCopy.help(on: kind, rulePlacesNotes: ruled)),
+                    "\(kind) (\(String(describing: spec))): \(String(describing: drawn))")
+        }
+    }
+
     @Test func theFaceIsAValueAndAClosure() {
         var chosen: [BookTagsShown] = []
         let face = BookTagsSwitch(

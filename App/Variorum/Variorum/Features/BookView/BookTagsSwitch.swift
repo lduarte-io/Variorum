@@ -83,48 +83,68 @@ struct BookTagsSwitch: View {
     /// The book's STORED position, and the act that chooses one
     /// (`BookCardTagsModel.setPosition` — remembered per book, this Mac).
     let position: BookTagsShown
-    /// The reading's kind (the help line's words; nil before the book's row
-    /// lands) and its stored rule (`reading.query_spec` — the one column the
-    /// fact reads, `BookTagsShown.rulePlacesNotes`). Nil kind: a book with no
-    /// rule — two positions, which is also what the page draws until a rule's
-    /// tags are read (`BookCardTagsModel.pills(for:)`).
+    /// The reading's kind (the help line's words) and its stored rule
+    /// (`reading.query_spec` — the one column the fact reads,
+    /// `BookTagsShown.rulePlacesNotes`). Nil kind is the book's row not yet
+    /// here: the switch draws no position then (`drawn`).
     let kind: ReadingKind?
     let querySpec: String?
     let choose: (BookTagsShown) -> Void
 
-    private var readingKind: ReadingKind { kind ?? .book }
+    /// **What the switch DRAWS** — the positions its menu offers, the chip's
+    /// position and its help line — asked of the core rule, never decided per
+    /// view (P-1).
+    nonisolated struct Drawn: Equatable, Sendable {
+        var offered: [BookTagsShown]
+        var shown: BookTagsShown
+        var help: String
+    }
 
-    /// The one fact, asked of the core rule — never decided here (P-1). The
-    /// same for both kinds since the VX-1101 ladder's R1-8 (a readable rule
-    /// that names a tag); nil kind is the row not yet here.
-    private var rulePlacesNotes: Bool {
-        kind == nil ? false : BookTagsShown.rulePlacesNotes(querySpec: querySpec)
+    /// **nil until the reading's row is here** (the VX-1101 ladder's R1-9):
+    /// before it lands nothing says whether a rule places notes, and a guess
+    /// drew a remembered middle position on a gathering or a ruled book as
+    /// "tags: all", then flipped it to "tags: non-rule" when the row arrived.
+    /// The mode row's dial waits for the row for the same reason (VX-896, the
+    /// VX-914 ladder's F1). Pure, so a pin reads it without a window.
+    nonisolated static func drawn(
+        position: BookTagsShown, kind: ReadingKind?, querySpec: String?
+    ) -> Drawn? {
+        guard let kind else { return nil }
+        let ruled = BookTagsShown.rulePlacesNotes(querySpec: querySpec)
+        return Drawn(
+            offered: BookTagsShown.offered(rulePlacesNotes: ruled),
+            shown: position.shown(rulePlacesNotes: ruled),
+            help: BookTagsSwitchCopy.help(on: kind, rulePlacesNotes: ruled))
     }
 
     var body: some View {
         // VX-1103: the face renders what the rule offers and shows — never a
         // per-view decision (P-1). Reading rewrites nothing; a pick stores.
-        let ruled = rulePlacesNotes
-        let offered = BookTagsShown.offered(rulePlacesNotes: ruled)
-        let shown = position.shown(rulePlacesNotes: ruled)
-        let selection = Binding<BookTagsShown>(get: { shown }, set: { choose($0) })
-        Menu {
+        if let drawn = Self.drawn(position: position, kind: kind, querySpec: querySpec) {
+            switchMenu(drawn)
+        } else {
+            // R1-9: no position until the row is here — the chip's own box,
+            // drawn invisibly, so the line it sits on keeps its height (the
+            // List's controls row holds nothing else); no menu, no help, no
+            // record, nothing to read or press.
+            chip(.hidden)
+                .hidden()
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func switchMenu(_ drawn: Drawn) -> some View {
+        let selection = Binding<BookTagsShown>(get: { drawn.shown }, set: { choose($0) })
+        return Menu {
             Picker(BookTagsSwitchCopy.label, selection: selection) {
-                ForEach(offered, id: \.self) { position in
+                ForEach(drawn.offered, id: \.self) { position in
                     Text(tokens.chromeLabel(BookTagsSwitchCopy.row(position))).tag(position)
                 }
             }
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            Text(tokens.chromeLabel(BookTagsSwitchCopy.chip(shown)))
-                .font(tokens.small)
-                .foregroundStyle(shown == .hidden ? tokens.muted : tokens.accent)
-                .lineLimit(1)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 1)
-                .overlay(Capsule().stroke(shown == .hidden ? tokens.line : tokens.accent.opacity(0.5), lineWidth: 1))
-                .fixedSize()
+            chip(drawn.shown)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -133,8 +153,19 @@ struct BookTagsSwitch: View {
         // site the `fixedSize` sizes, not only on the label's own text.
         .lineLimit(1)
         .fixedSize()
-        .help(BookTagsSwitchCopy.help(on: readingKind, rulePlacesNotes: ruled))
-        .bookTagsSwitchProbe(offered: offered, shown: shown)
+        .help(drawn.help)
+        .bookTagsSwitchProbe(offered: drawn.offered, shown: drawn.shown)
+    }
+
+    private func chip(_ shown: BookTagsShown) -> some View {
+        Text(tokens.chromeLabel(BookTagsSwitchCopy.chip(shown)))
+            .font(tokens.small)
+            .foregroundStyle(shown == .hidden ? tokens.muted : tokens.accent)
+            .lineLimit(1)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 1)
+            .overlay(Capsule().stroke(shown == .hidden ? tokens.line : tokens.accent.opacity(0.5), lineWidth: 1))
+            .fixedSize()
     }
 }
 
