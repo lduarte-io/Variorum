@@ -253,6 +253,9 @@ struct BookListView<ChapterDoor: View>: View {
         .padding(.horizontal, LibraryListFace.rowInsets.leading)
         .padding(.top, LibraryListFace.topInset)
         .padding(.bottom, 4)
+        // VX-1111's DEBUG oracle: where the switch's row stands in the List's
+        // own scroll (it is the first item of the scrolled content).
+        .bookListControlsProbe(model.readingID)
     }
 
     private func header(_ heading: BookListRows.Heading) -> some View {
@@ -399,6 +402,8 @@ struct BookListNoteRow: View {
         .onAppear { BookListProbe.appeared.insert(entry.postID) }
         .onDisappear { BookListProbe.appeared.remove(entry.postID) }
         #endif
+        // VX-1111's DEBUG oracle: the row's top in the List's own scroll.
+        .bookListRowTopProbe(entry.postID)
     }
 }
 
@@ -406,14 +411,114 @@ struct BookListNoteRow: View {
 /// **The List's realization oracle** (the Library's `LibraryPagedNotesProbe`
 /// pattern): how many note-row bodies were evaluated, and which rows stand
 /// realized now — a pin holds both to the viewport, never the book (P1/P3).
+///
+/// **VX-1111 — and where the List's rows and its switch stand** in the List's
+/// own scroll (`.scrollView` space: 0 is the page's top edge): each realized
+/// note row's top, by note, and the switch's row's frame, by book. 18k C4's
+/// rule through its one type: registered under the book's token (read by
+/// environment — `debugOracleOwner`), a row de-realizing withdraws only its
+/// own entry, and a book leaving releases its own (`BookOutlineGeometry
+/// .release`).
 @MainActor
 enum BookListProbe {
     static var rowBodies = 0
     static var appeared: Set<String> = []
 
+    private static var rowTopStore = OwnedRegistrations<String, CGFloat>()
+    private static var controlsFrameStore = OwnedRegistrations<String, CGRect>()
+    /// Each realized note row's top, by note id.
+    static var rowTops: [String: CGFloat] { rowTopStore.current }
+    /// The switch's row (the List's `controls`), by book id.
+    static var controlsFrames: [String: CGRect] { controlsFrameStore.current }
+
+    static func recordRowTop(_ postID: String, _ top: CGFloat, owner: UUID) {
+        rowTopStore.publish(top, for: postID, owner: owner)
+    }
+
+    static func withdrawRowTop(_ postID: String, owner: UUID) {
+        rowTopStore.withdraw(postID, owner: owner)
+    }
+
+    static func recordControls(_ readingID: String, _ frame: CGRect, owner: UUID) {
+        controlsFrameStore.publish(frame, for: readingID, owner: owner)
+    }
+
+    static func withdrawControls(_ readingID: String, owner: UUID) {
+        controlsFrameStore.withdraw(readingID, owner: owner)
+    }
+
+    /// A book leaving: its own entries, every one, and nothing else.
+    static func release(owner: UUID) {
+        rowTopStore.release(owner: owner)
+        controlsFrameStore.release(owner: owner)
+    }
+
     static func reset() {
         rowBodies = 0
         appeared = []
     }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
+    static func forgetGeometry() {
+        rowTopStore.forgetAll()
+        controlsFrameStore.forgetAll()
+    }
+}
+
+/// Modifiers rather than bare `onGeometryChange`s, because they must READ
+/// their owning book from the environment (`BookListPanelProbeRecorder`'s
+/// reason).
+private struct BookListRowTopRecorder: ViewModifier {
+    let postID: String
+    @Environment(\.debugOracleOwner) private var owner
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: {
+                BookListProbe.recordRowTop(postID, $0, owner: owner ?? DebugOracleOwner.unowned)
+            }
+            .onDisappear {
+                BookListProbe.withdrawRowTop(postID, owner: owner ?? DebugOracleOwner.unowned)
+            }
+    }
+}
+
+private struct BookListControlsRecorder: ViewModifier {
+    let readingID: String
+    @Environment(\.debugOracleOwner) private var owner
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView) } action: {
+                BookListProbe.recordControls(readingID, $0, owner: owner ?? DebugOracleOwner.unowned)
+            }
+            .onDisappear {
+                BookListProbe.withdrawControls(readingID, owner: owner ?? DebugOracleOwner.unowned)
+            }
+    }
 }
 #endif
+
+extension View {
+    /// Report this List row's top to the List's DEBUG oracle; a no-op
+    /// outside DEBUG.
+    @ViewBuilder
+    func bookListRowTopProbe(_ postID: String) -> some View {
+        #if DEBUG
+        self.modifier(BookListRowTopRecorder(postID: postID))
+        #else
+        self
+        #endif
+    }
+
+    /// Report the List's switch row's frame to the List's DEBUG oracle; a
+    /// no-op outside DEBUG.
+    @ViewBuilder
+    func bookListControlsProbe(_ readingID: String) -> some View {
+        #if DEBUG
+        self.modifier(BookListControlsRecorder(readingID: readingID))
+        #else
+        self
+        #endif
+    }
+}

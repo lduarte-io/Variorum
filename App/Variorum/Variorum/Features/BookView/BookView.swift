@@ -3738,6 +3738,8 @@ enum BookOutlineGeometry {
         BookMastheadProbe.release(owner: owner)
         BookListPanelProbe.release(owner: owner)
         BookTagsSwitchProbe.release(owner: owner)
+        // VX-1111: the List's row tops and its switch row's frame.
+        BookListProbe.release(owner: owner)
     }
 
     // MARK: - A pin's doors (unconditional — a pin owns nothing)
