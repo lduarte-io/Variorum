@@ -85,8 +85,9 @@ struct MastheadTagCluster: View {
     private var allTags: [Tag] { store.allTags }
 
     /// The gap between the open field's right edge and what it slid out
-    /// beside (the ＃'s line).
-    static let fieldGap: CGFloat = 6
+    /// beside (the ＃'s line) — the shared field's own since VX-1096
+    /// (`TagInlineField.fieldGap`); the name stays here.
+    static let fieldGap: CGFloat = TagInlineField.fieldGap
     /// Row 58: what every line of the flow keeps FREE at its left — the
     /// field's width plus its gap — so the field slides out beside
     /// whichever line holds the ＃ without reaching what sits left of the

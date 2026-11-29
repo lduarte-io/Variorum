@@ -225,7 +225,9 @@ struct LibraryCatalogView: View {
     /// through the `@Observable` model's change (the walk's burst capture
     /// saw the panel go from absent to settled between two frames 100 ms
     /// apart), so the transaction is made animated where the change is made.
-    static let panelAnimation: Animation = .easeInOut(duration: 0.22)
+    /// VX-1105: the shared panel's own (`LibraryPanelLayout.animation`), so the
+    /// book's List slides its panel exactly as this catalog does.
+    static var panelAnimation: Animation { LibraryPanelLayout.animation }
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -327,7 +329,7 @@ struct LibraryCatalogView: View {
                         .frame(width: LibraryPanelLayout.width(total: libraryWidth))
                         .libraryGeometryProbe(.panel)
                 }
-                .transition(.move(edge: .trailing).combined(with: .opacity))
+                .transition(LibraryPanelLayout.transition)
             }
         }
         .coordinateSpace(name: Self.probeSpace)

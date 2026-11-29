@@ -76,6 +76,54 @@ final class BookListModel {
         guard !Task.isCancelled else { return }
         if stamps != edited { edited = stamps }
     }
+
+    /// **VX-1105 — the panel beside the List is open** (the Library's info
+    /// panel, `BookListPanel.swift`): a row click opens it on the List's
+    /// selection (`selectRow(_:on:)`), its Close closes it and keeps the
+    /// selection, leaving List closes it, and it closes itself when it has
+    /// nothing to show (`BookListPanel.staysOpen`).
+    private(set) var panelOpen = false
+
+    func openPanel() { if !panelOpen { panelOpen = true } }
+    func closePanel() { if panelOpen { panelOpen = false } }
+
+    // MARK: VX-1108 — the rows' AI marks
+
+    /// **Who reaches each listed note now** (the ONE shared icon on the
+    /// List's rows — her words: *"in the library view it should show which
+    /// items in the book have the AI mark"*): `Queries.mcpNoteReaches` over the
+    /// window's notes — the List's rows, the book's 300-note window it loads
+    /// whole into one lazy column (the Book Panel's own bound; the stamps'
+    /// read holds over the same ids) — held while the List shows. The read's
+    /// own gate: no approved client, or no live grant with the open book off,
+    /// and not one note is read (VX-272, P1).
+    private(set) var reach: [String: [MCPPlaceReach]] = [:]
+    /// **Each listed note's Private mark** (the closed eye beside the icon):
+    /// `Queries.privateMarksDrawn` over the same ids — drawn only while a
+    /// client is approved (R-878-K3; the gated read).
+    private(set) var privateMarks: [String: Queries.PrivateMark] = [:]
+
+    func holdReach(session: AppSession, ids: [String]) async {
+        await MCPRowReach.hold(session, { try Queries.mcpNoteReaches($0, noteIDs: ids) }) { [weak self] value in
+            self?.adoptReach(value)
+        }
+    }
+
+    func holdPrivateMarks(session: AppSession, ids: [String]) async {
+        await PrivateMarkHold.notes(session, ids) { [weak self] value in
+            self?.adoptPrivateMarks(value)
+        }
+    }
+
+    /// Internal so a pin drives them by hand; an unchanged answer is dropped
+    /// (the rows re-draw only when a mark moved).
+    func adoptReach(_ value: [String: [MCPPlaceReach]]) {
+        if value != reach { reach = value }
+    }
+
+    func adoptPrivateMarks(_ value: [String: Queries.PrivateMark]) {
+        if value != privateMarks { privateMarks = value }
+    }
 }
 
 // MARK: - The face
@@ -173,6 +221,16 @@ struct BookListView<ChapterDoor: View>: View {
         .task(id: model.entries.map(\.postID)) {
             await list.track(session: session, postIDs: model.entries.map(\.postID))
         }
+        // VX-1108: the rows' AI marks — who reaches each listed note, and its
+        // Private mark — held over the SAME ids (the window's notes) while the
+        // List shows, through the gated reads (nothing past the grants store
+        // while no client is approved).
+        .task(id: model.entries.map(\.postID)) {
+            await list.holdReach(session: session, ids: model.entries.map(\.postID))
+        }
+        .task(id: model.entries.map(\.postID)) {
+            await list.holdPrivateMarks(session: session, ids: model.entries.map(\.postID))
+        }
         // VX-576: the rows' ＋ popovers order their suggestions most-used
         // first — the counts read once whenever the List starts showing tags.
         .task(id: tags.position != .hidden) {
@@ -182,12 +240,14 @@ struct BookListView<ChapterDoor: View>: View {
     }
 
     /// The List's one line of its own chrome: the book's tags switch (the
-    /// same three positions as the Outline's — R-1036-39), at the trailing end.
+    /// same positions as the Outline's — R-1036-39; VX-1103, re-ruled: the
+    /// middle one wherever the reading's rule places notes), at the trailing end.
     private var controls: some View {
         HStack(spacing: 8) {
             Spacer(minLength: 0)
             BookTagsSwitch(
-                tokens: tokens, position: tags.position,
+                tokens: tokens, position: tags.position, kind: structure.reading?.kind,
+                querySpec: structure.reading?.querySpec,
                 choose: { tags.setPosition($0) })
         }
         .padding(.horizontal, LibraryListFace.rowInsets.leading)
@@ -218,7 +278,12 @@ struct BookListView<ChapterDoor: View>: View {
             noteDoors: noteDoors, noteRoads: noteRoads,
             onSelect: {
                 holdsKeys = true
-                model.noteListSelection(entry.postID)
+                // VX-1105: the click selects AND shows the note beside the
+                // List — the Library's click, animated as its is (the panel's
+                // column slides in; a swap fades inside the panel).
+                withAnimation(LibraryPanelLayout.animation) {
+                    list.selectRow(entry.postID, on: model)
+                }
             },
             onOpen: {
                 model.noteListSelection(entry.postID)
@@ -257,7 +322,9 @@ struct BookListView<ChapterDoor: View>: View {
 /// the title the book gives the note, the day she stated, the tags behind the
 /// book's switch (`BookCardTagsModel.pills(for:)` — THE read seam; hidden
 /// draws no cards and no ＋), the edited stamp at the trailing edge, the book's
-/// badge, and the pick's wash on the selected note. Internal (not private) so
+/// badge, the AI marks a Library row wears (VX-1108 — the waiting ask, the
+/// shared icon and the Private eye, from the List's held reads), and the
+/// pick's wash on the selected note. Internal (not private) so
 /// the ladder's R1-4 pin mounts ONE row alone in a real window and clicks it
 /// for real — the `CatalogNoteRowShell` pin's shape (`BookListTitleClickTests`).
 struct BookListNoteRow: View {
@@ -300,8 +367,18 @@ struct BookListNoteRow: View {
                     onTitleTap: nil,
                     onApply: { tags.apply($0, to: entry.postID, session: session) },
                     onRemove: { tags.remove($0, from: entry.postID, session: session) },
-                    stamp: LibrarySortFace.RowStamp(subject: .edited, stamp: list.edited[entry.postID]),
+                    stamp: CatalogRowStampFace(subject: .edited, stamp: list.edited[entry.postID]),
                     badge: badge, badgePostID: entry.postID,
+                    // VX-1108 — the AI marks, exactly as a Library row wears
+                    // them (the shared line's own faces and laws: the icon and
+                    // the eye draw only for an approved client's world, under
+                    // the `ai_marks` switch, dimmed while the server is off,
+                    // and are doors): a waiting ask, who reaches the note, and
+                    // its Private mark — each from the List's held reads.
+                    askTarget: .note(entry.postID),
+                    reach: list.reach[entry.postID] ?? [],
+                    privateMark: PrivateMarkFace.note(list.privateMarks[entry.postID])
+                        .map { PrivateMarkDoor(mark: $0, subjectID: entry.postID, session: session) },
                     showsTags: pills != nil,
                     tagUses: tags.uses,
                     // N2: what the note wears — under "other tags" more than

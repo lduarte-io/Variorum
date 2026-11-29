@@ -17,11 +17,13 @@ Tags inside a book, a List view for books, new notes that land ready to type, ch
 - The shared mark on a note didn't say on hover which other books the note lives in. Fixed: it has its own symbol, says so on hover, and one click lists the other books.
 - In a note's list of books, an archived gathering didn't say it was archived, and a gathering offered Diverge. Fixed.
 - The daily Journal's own menu didn't show "Use as Daily Journal" as ticked. Fixed.
+- In a book's Index, the row of views sat lower under the book's name than in the other views. Fixed: it stays at one height.
 
 ## New
 
-- A book has a new List view: the Library's own rows — titles, days, tags and edited stamps — in the book's order under its chapters.
-- Tags show inside a book. A per-book switch shows them on the outline's cards and the List's rows: hidden, other tags, or all tags. "Other tags" leaves off the tags that already place a note in a gathering.
+- A book has a new List view: the Library's own rows — titles, days, tags and edited stamps — in the book's order under its chapters. Click a row to read the note in a panel beside the list, as in the Library.
+- A book's List shows which notes are shared with AI and which are Private, with the same marks the Library uses.
+- Tags show inside a book. A per-book switch shows them on the outline's cards and the List's rows: hidden or all tags. Where a gathering's or a book's rule collects by tags, the switch also offers non-rule tags, which leaves those tags off.
 - Add a tag right on a card: a small + beside a note's tags opens a field that suggests your most-used tags first. ⌘⇧I now works in books too, opening that field on the note you're on.
 - Deleting a single note no longer asks first. A notice says it went to the Trash, with Undo, which brings it back with its saved versions. Deleting several notes at once still asks.
 - Picking an order on a gathering, or on a book that isn't hand-ordered, now saves it as the book's order. On a hand-ordered book a pick is a way of looking, with "Save as this book's order" and "Back to manual order" shown while it's on.

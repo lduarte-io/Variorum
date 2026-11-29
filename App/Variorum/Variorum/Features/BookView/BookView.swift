@@ -56,6 +56,12 @@ struct BookView: View {
         // VX-563 — ⌘↑ / ⌘↓: the book's key monitor is the step's one door
         // (`BookNoteStepKeyMonitor`).
         + [.previousNoteInBook, .nextNoteInBook]
+        // VX-1108 — the List's note rows wear the AI marks as the Library's
+        // rows do (a new renderer is a new line): a waiting ask's glyph, the
+        // ONE shared icon and its popover's doors, and the Private mark.
+        + MCPAskGlyph.surfaceCapabilities
+        + MCPSharedIcon.surfaceCapabilities
+        + PrivateMarkView.noteSurfaceCapabilities
 
     let session: AppSession
     let readingID: String
@@ -167,8 +173,10 @@ struct BookView: View {
     /// VX-1080 (T-2) — the book's one title arbiter (P-9, its own model).
     @State private var titleTicker = BookTitleTickerModel()
     /// VX-1084 — the List mode's rows' edited stamps (P-9, its own model; its
-    /// read is held only while List shows).
-    @State private var listModel = BookListModel()
+    /// read is held only while List shows). VX-1105: and whether the panel
+    /// beside the List is open. Injectable for `model`'s reason (a pin drives
+    /// the row's act and reads the panel's state).
+    @State private var listModel: BookListModel
 
     /// `model` is injectable for tests (hosted `.task` appearance callbacks
     /// don't fire under the test host — tests drive `adopt` by hand).
@@ -202,7 +210,8 @@ struct BookView: View {
         onOpenSearchHit: ((BookOpenDoor.Landing) -> Void)? = nil,
         noteRoads: BookNoteRoads = BookNoteRoads(),
         cardTags: BookCardTagsModel? = nil,
-        readTitles: BookReadTitlesModel? = nil
+        readTitles: BookReadTitlesModel? = nil,
+        list: BookListModel? = nil
     ) {
         self.session = session
         self.readingID = readingID
@@ -243,6 +252,7 @@ struct BookView: View {
             initialValue: bookSearch ?? BookSearchModel(session: session, readingID: readingID))
         _cardTags = State(initialValue: cardTags ?? BookCardTagsModel(readingID: readingID))
         _readTitles = State(initialValue: readTitles ?? BookReadTitlesModel(readingID: readingID))
+        _listModel = State(initialValue: list ?? BookListModel())
     }
 
     // Optional: test hosts (and future embeddings) may lack the
@@ -261,6 +271,15 @@ struct BookView: View {
     /// neither the field nor the mint.
     @State private var oracleOwner = UUID()
     #endif
+    /// The owner above for a probe whose call site compiles in every build
+    /// (`bookModeRowProbe` — a no-op outside DEBUG, where this is nil).
+    private var debugOracleOwnerToken: UUID? {
+        #if DEBUG
+        return oracleOwner
+        #else
+        return nil
+        #endif
+    }
     @State private var chapterNameField = ""
     @State private var renameChapterTarget: ReadingSection?
     @State private var settingsShown = false
@@ -421,14 +440,21 @@ struct BookView: View {
                 // tuesday" — the round-2 mockup's frame 9a).
                 VStack(spacing: 0) {
                     BookArchivedLine(model: archived, structure: structure)
-                    BookListView(
-                        session: session, model: model, structure: structure,
-                        tags: cardTags, list: listModel, tokens: tokens,
-                        noteDoors: noteDoors, noteRoads: noteRoads,
-                        badge: { ownershipBadge($0) },
-                        onOpen: { openInWrite($0) },
-                        chapterDoor: { chapterMintDoor($0) })
-                        .overlay(alignment: .bottomTrailing) { pageFootReceipt }
+                    // VX-1105: the selected note beside the List — the
+                    // Library's panel, its width first, the List giving way.
+                    BookListPanelHost(
+                        session: session, model: model, list: listModel, tokens: tokens,
+                        onOpen: { openInWrite($0) }
+                    ) {
+                        BookListView(
+                            session: session, model: model, structure: structure,
+                            tags: cardTags, list: listModel, tokens: tokens,
+                            noteDoors: noteDoors, noteRoads: noteRoads,
+                            badge: { ownershipBadge($0) },
+                            onOpen: { openInWrite($0) },
+                            chapterDoor: { chapterMintDoor($0) })
+                            .overlay(alignment: .bottomTrailing) { pageFootReceipt }
+                    }
                     OutlineBottomBar(
                         readingID: readingID, model: model, structure: structure,
                         archivedCount: archived.door.count, tokens: tokens,
@@ -527,12 +553,11 @@ struct BookView: View {
                 session: session, postIDs: model.entries.map(\.postID), inBook: readingID)
         }
         // VX-1038 — the pills' read, keyed on whether the switch shows tags,
-        // WHICH notes the window holds, the book's wing and its rule. Hidden
+        // WHICH notes the window holds, the book's wing and its rule (VX-1103,
+        // re-ruled: a gathering's or a book's — the reading's own). Hidden
         // reads nothing.
         .task(id: cardTagsKey) {
-            await cardTags.track(
-                session: session, key: cardTagsKey,
-                isGathering: structure.reading?.kind == .gathering)
+            await cardTags.track(session: session, key: cardTagsKey)
         }
         // 13f batch 4: the pane's focus reaches the book's own focus
         // authority. `onChange` alone would miss the initial value, and a
@@ -814,7 +839,22 @@ struct BookView: View {
         reading?.name ?? "book"
     }
 
-    @ViewBuilder private var bookMasthead: some View {
+    /// **The book's masthead — ONE view** (VX-1106, her report: "the distance
+    /// of those 5 options from the top bar is changing when i move between
+    /// options … it's differently only in index"). Its parts below were a bare
+    /// builder, so each host's stack laid them out as its own children: the
+    /// navigator's `VStack(spacing: 6)` stood them 6 pt apart, while the Index
+    /// column's `masthead().padding(…)` padded EACH part — 12 pt above and 8
+    /// below every one — and its mode row stood 20 pt under the title line, 14
+    /// lower than in every other mode. One stack with its own spacing makes the
+    /// masthead the same view in every host; a host's padding frames it once.
+    private var bookMasthead: some View {
+        VStack(alignment: .leading, spacing: BookNavigatorLayout.mastheadSpacing) {
+            bookMastheadParts
+        }
+    }
+
+    @ViewBuilder private var bookMastheadParts: some View {
         // The gear rides the TITLE line (which truncates and so always
         // yields), leaving the tab row the column's whole width — in the
         // 190 pt navigator, tabs + gear on one line compressed the labels
@@ -859,6 +899,11 @@ struct BookView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             BookOutlineGeometry.recordMastheadTitleLine(readingID, width, owner: oracleOwner)
         }
+        // VX-1106: and where it stands, for the mode row's height pin — under
+        // THIS book's name (the VX-1101 ladder's R1-4).
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            BookMastheadProbe.recordTitleLine(readingID, frame, owner: oracleOwner)
+        }
         #endif
         // VX-887 (her three rulings, 2026-11-05 — "the area in books is a bit
         // crowded and lacks visual hierarchy"): the ORDER DIAL rides the mode
@@ -897,6 +942,10 @@ struct BookView: View {
                         modeTab(Self.tabLabel(mode), mode)
                     }
                 }
+                // VX-1106: where the five tabs stand (the height pin's oracle;
+                // a modifier, so the row still lays out exactly two views),
+                // under THIS book's name (the VX-1101 ladder's R1-4).
+                .bookModeRowProbe(readingID, owner: debugOracleOwnerToken)
                 orderControl
             }
             // VX-1040: a hand-ordered book's look keeps Save and Back in
@@ -1003,7 +1052,7 @@ struct BookView: View {
 
     private var navigator: some View {
         ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: BookNavigatorLayout.mastheadSpacing) {
                 bookMasthead
                 ScrollView {
                     // **18d batch 3 (her U-13): the chapters have room.** The
@@ -2022,6 +2071,17 @@ struct BookView: View {
         /// Set only by `landOutline`; cleared when its landing ends (any way)
         /// and when the Outline leaves.
         var blockHome: (anchor: String, postID: String, blockID: String)?
+        /// **VX-1102 — the pending landing's HOME may be a row's own place on
+        /// the page** (`OutlinePlaceKeeping`'s `keep`: a switch move that keeps
+        /// the row she was reading where it stood) — the ONE keep home both
+        /// book pages share since the VX-1101 ladder's R1-3
+        /// (`BookPageKeepHome`, `BookPageScroll.swift`): its home, its seed,
+        /// its report-as-distance, its act, its finish and its supersede, and
+        /// the page probe its act reaches the page's scroll view through.
+        /// Begun by every `landOutline`; let go when its landing ends (any
+        /// way), when another landing supersedes it, and when the Outline
+        /// leaves.
+        let keep = BookPageKeepHome()
         /// **VX-562 — the follower's ADOPT / RELEASE state** (R-562-A,
         /// R-562-C; ladder round 1 finding 6): the one value that decides,
         /// fed by the acts below — a landing's start (`adoptLandingTarget`),
@@ -2106,7 +2166,9 @@ struct BookView: View {
     /// the slot says the target at once — the highlight and the pinned line
     /// move at the click, exactly as the old focus mark did, and the freeze
     /// then holds it through the travel. Every landing re-adopts (a new
-    /// landing is one of the ruling's releases: it replaces the old target);
+    /// landing is one of the ruling's releases: it replaces the old target)
+    /// — except a re-stand's KEEP landing, which has no target (the VX-1101
+    /// ladder's R1-1: `landOutline` skips this for `keepingTop`);
     /// a target the column has no row for adopts nothing, and the freeze
     /// holds the page as it was until the landing's end asks the rule.
     /// Static, over the three references it needs (the `deriveViewedPair`
@@ -2150,8 +2212,9 @@ struct BookView: View {
         // is unknown again until the returning scroll reports.
         landingBox.scrollReported = false
         // VX-680: the landing died with the page (`landing.end()`, silent),
-        // and with it any block it was homing on.
+        // and with it any block it was homing on (VX-1102: or the row's place).
         landingBox.blockHome = nil
+        landingBox.keep.forget()
         landingBox.follower.forget()
         model.noteOutlineViewed(.nothingViewed)
     }
@@ -2210,7 +2273,8 @@ struct BookView: View {
     /// column, and the per-landing height log).
     private func landOutline(
         _ anchorID: String, _ proxy: ScrollViewProxy,
-        homingOnBlock block: (postID: String, blockID: String)? = nil
+        homingOnBlock block: (postID: String, blockID: String)? = nil,
+        keepingTop keptTop: CGFloat? = nil
     ) {
         #if DEBUG
         landingBox.rowHeights = [:]
@@ -2219,6 +2283,13 @@ struct BookView: View {
         // (every other landing) the row's top. A new landing supersedes any
         // block an earlier one was homing on.
         landingBox.blockHome = block.map { (anchor: anchorID, postID: $0.postID, blockID: $0.blockID) }
+        // VX-1102: or the row's own place on the page (a re-stand's `keep`),
+        // seeded with the row's distance from that place NOW — the shared keep
+        // home (`BookPageKeepHome.begin`, the VX-1101 ladder's R1-3), which
+        // first lets go of a home an earlier landing was still keeping, its
+        // row's true top back to the seed table (the flow's supersede; this
+        // page used to drop it without).
+        landingBox.keep.begin(anchorID, keepingTop: keptTop, tops: landingBox.page.tops, authority: landing)
         // VX-562: the landing's END asks the follower again — once, with the
         // authority already idle (`finish` calls this last): the adopted
         // target stands if it is on the page, else the rule (R-562-A). Weak on
@@ -2239,10 +2310,25 @@ struct BookView: View {
             }
             Self.deriveViewedPair(box: box, landing: authority, model: model, structure: structure)
             Self.finishBlockHome(box: box, landing: authority, session: session, ended: ended, outcome: outcome)
+            // VX-1102: a keep home's landing ended — the row's true top back
+            // to the seed table, and the home goes (the shared keep home).
+            box.keep.finish(ended, tops: box.page.tops, authority: authority)
         }
         // R-562-A: the follower adopts the TARGET at the click — before the
         // aim, so the freeze holds the target, never the page she left.
-        Self.adoptLandingTarget(anchorID, box: box, model: model, structure: structure)
+        //
+        // The VX-1101 ladder's R1-1 (MAJOR): a KEEP landing has no target she
+        // chose — it keeps the row she was reading where it stood, so nothing
+        // on the page moves, and the navigator must go on naming what the page
+        // SHOWS (SurfaceContracts, "The Outline follows the page"). Adopting its
+        // anchor named the row BELOW the one straddling the top edge (the kept
+        // row is on screen by construction, so the adoption stood until she
+        // scrolled 8 pt). It adopts nothing: the follower stays frozen through
+        // the landing and the rule answers at its end — Read ▸ Scroll's keep
+        // home's own posture (`ReadingFlowView.relandRow`).
+        if keptTop == nil {
+            Self.adoptLandingTarget(anchorID, box: box, model: model, structure: structure)
+        }
         landing.land(
             anchorID,
             // Built on every landing rather than only in DEBUG since this
@@ -2259,6 +2345,11 @@ struct BookView: View {
             // instead of correcting into an immovable page until the watchdog.
             reach: { [box] in Self.outlineReach(box) }
         ) { [box] id in
+            // VX-1102: homing on the row's own place, the act moves the page by
+            // the row's distance from it — nothing on the first aim, which runs
+            // before the re-stand's layout has reported (the distance is 0), so
+            // a page with no reason to move never does (the shared keep home).
+            if box.keep.act(id, tops: box.page.tops) { return }
             // VX-680: homing on a block the live editor has laid out that would
             // NOT fit below the row at the page's top, the act is the block's
             // minimal reveal (AppKit's own scroll up the clip chain — the caret
@@ -2324,6 +2415,39 @@ struct BookView: View {
         seen.textView.scrollToVisible(seen.sighting.target)
     }
 
+    // (VX-1102's keep home — its seed, report-as-distance, act, finish and
+    // supersede, and the page probe — is `BookPageKeepHome` in
+    // `BookPageScroll.swift`, ONE for this page and Read ▸ Scroll's flow since
+    // the VX-1101 ladder's R1-3.)
+
+    /// **VX-1102 — the re-land a re-stand asks for** (`OutlinePlaceKeeping`,
+    /// which carries the trace): leave the page, put the row at the top edge
+    /// (the shipped act), or keep it where it stood on the page.
+    private func relandAfterRestand(_ road: OutlinePlaceKeeping.Road, _ proxy: ScrollViewProxy) {
+        let decision = OutlinePlaceKeeping.decide(
+            road: road, offset: landingBox.page.scroll.offset, topRow: landingBox.topRow,
+            firstNote: firstNoteOnPage(), tolerance: Self.landingTolerance)
+        #if DEBUG
+        BookOutlineGeometry.trace.append("RESTAND \(road) offset=\(Int(landingBox.page.scroll.offset)) \(decision)")
+        #endif
+        // The shared keep home's reading of the decision: nothing, the row at
+        // the edge, or the row kept where it stood — a page whose scroll view
+        // the probe cannot reach keeping the shipped act rather than none.
+        guard let asked = landingBox.keep.landing(for: decision) else { return }
+        landOutline(asked.anchor, proxy, keepingTop: asked.keptTop)
+    }
+
+    /// Where the column's first NOTE row stands (`OutlinePlaceKeeping.FirstNote`)
+    /// — read off the page's own reports. ∝ rows, and only on the switch road
+    /// (`decide` takes it as an autoclosure — the VX-1101 ladder's R1-7: the
+    /// width road asks on every tick of a resize drag and never reads it).
+    private func firstNoteOnPage() -> OutlinePlaceKeeping.FirstNote {
+        guard let first = Self.outlineRows(structure: structure, entries: model.entries)
+            .first(where: { if case .note = $0 { true } else { false } })
+        else { return .none }
+        return landingBox.page.tops[first.id].map { .at($0) } ?? .unreported
+    }
+
     /// **VX-624 — the Outline page's reach** (`LandingReach`), or nil before
     /// its scroll has reported in this appearance (never the zeros the box
     /// holds until then).
@@ -2366,6 +2490,10 @@ struct BookView: View {
             BookOutlineGeometry.trace.append("\(anchorID) top=\(top) hops=\(landing.corrections)")
         }
         #endif
+        // VX-1102: the PENDING landing homing on the row's own place hears
+        // the row's distance from it (0 = home), never its raw top (the shared
+        // keep home).
+        if landingBox.keep.report(anchorID, top: top, authority: landing) { return }
         // VX-680: the PENDING landing homing on a carried block hears the
         // block's minimal-reveal residual once the live editor has laid it out
         // (the row's own report is the moment anything that moves the block on
@@ -2615,9 +2743,14 @@ struct BookView: View {
                             }
                             .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
                             // VX-1038 (T-5 / R-1036-39): the per-book tags
-                            // switch — hidden · other tags · all tags.
+                            // switch — hidden · non-rule tags · all tags
+                            // wherever a rule places notes (a gathering, a book
+                            // that collects by a rule), hidden · all tags on a
+                            // book with none (VX-1103, re-ruled).
                             BookTagsSwitch(
                                 tokens: tokens, position: cardTags.position,
+                                kind: structure.reading?.kind,
+                                querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
                     }
@@ -2783,6 +2916,13 @@ struct BookView: View {
                     else { return }
                     DispatchQueue.main.async { model.reportOutlineContentWidth(width) }
                 }
+                // VX-1102: one point of the page's content that hands the book
+                // the page's scroll view (a keep home's act moves it). Draws
+                // nothing, takes no events.
+                .background(alignment: .topLeading) {
+                    BookPageScrollProbe { [box = landingBox] in box.keep.probe = $0 }
+                        .frame(width: 1, height: 1)
+                }
                 // The column claims its measure BEFORE the margins flex —
                 // the same device the retired gutter's row used, and the
                 // reason it is needed here: `maxWidth` only CAPS, so three
@@ -2921,9 +3061,16 @@ struct BookView: View {
             // on the row that was at the top, which is the only thing about
             // the old offset worth keeping. (The FIRST report is not a
             // change: `previous == 0` is the column arriving.)
+            //
+            // VX-1102 (her report's class sweep): FROM THE TOP of the page this
+            // road made the same move as the switch's — it put the row nearest
+            // the edge (the first chapter's heading, under the title block) AT
+            // the edge. A page at its top has nothing above its top edge, so it
+            // stays (`OutlinePlaceKeeping`); below the top, the re-land is
+            // unchanged.
             .onChange(of: model.outlineContentWidth) { previous, _ in
-                guard previous > 0, let top = landingBox.topRow?.id else { return }
-                landOutline(top, proxy)
+                guard previous > 0 else { return }
+                relandAfterRestand(.width, proxy)
             }
             // The VOICE moved: the type the heights were measured in is gone
             // (Study's 16-pt Iowan is not Terminal's 14-pt monospace), so the
@@ -2954,11 +3101,18 @@ struct BookView: View {
             // and a third: only for a MOVE while the Outline shows, never the
             // mount's `initial` call (old == new there), whose arrival is the
             // mode switch's own landing to make.
+            //
+            // VX-1102 — her report: "changing what tags are visible scrolls me
+            // down to the first chapter." The re-land put the row nearest the
+            // top edge AT the edge, which is her place only when it was already
+            // there. Now `OutlinePlaceKeeping` decides: the page at its top, or
+            // no note above its top edge (the title block and headings never
+            // change height on a move) — the page stays exactly; otherwise the
+            // row she was reading stays where it stood ON THE PAGE.
             .onChange(of: cardTags.position, initial: true) { previous, position in
                 let moved = model.outlineTagsShown(position)
-                guard moved, previous != position, !landing.isPending,
-                      let top = landingBox.topRow?.id else { return }
-                landOutline(top, proxy)
+                guard moved, previous != position, !landing.isPending else { return }
+                relandAfterRestand(.tagsSwitch, proxy)
             }
             // 13c 2A (her item A6, RULED 2026-07-24): Outline's ENTIRE
             // bottom inset is gone — the `Slider` jump control ("it makes
@@ -3294,7 +3448,9 @@ struct BookView: View {
             shows: cardTags.position != .hidden,
             postIDs: cardTags.position != .hidden ? model.entries.map(\.postID) : [],
             wingID: structure.reading?.wingId ?? "",
-            querySpec: structure.reading?.kind == .gathering ? structure.reading?.querySpec : nil)
+            // VX-1103, re-ruled: the READING's rule, whatever its kind — a
+            // book that collects by a rule leaves its rule tags off too.
+            querySpec: structure.reading?.querySpec)
     }
 
     /// VX-1038: the row whose "+" field is open stands above its neighbours,
@@ -3576,6 +3732,12 @@ enum BookOutlineGeometry {
         navigatorPhaseSeamStore.release(owner: owner)
         // VX-291: the Outline's fold controls' frames.
         BookFoldGeometry.release(owner: owner)
+        // The VX-1101 ladder's R1-4: the masthead's title line and mode row
+        // (VX-1106), the List's pane and panel (VX-1105) and the tags switch's
+        // last drawing (VX-1103) — each registered under this book's name.
+        BookMastheadProbe.release(owner: owner)
+        BookListPanelProbe.release(owner: owner)
+        BookTagsSwitchProbe.release(owner: owner)
     }
 
     // MARK: - A pin's doors (unconditional — a pin owns nothing)
@@ -3633,6 +3795,12 @@ nonisolated enum BookNavigatorLayout {
     static let minimumWidth: CGFloat = 190
     /// The navigator's own padding on each side (its content's `.padding`).
     static let contentInset: CGFloat = 12
+    /// **VX-1106 — the masthead's own spacing**, between its title line, its
+    /// mode row and the lines under them — the navigator column's spacing
+    /// (`BookView.navigator`), and the masthead's in EVERY host since it is
+    /// one view (`BookView.bookMasthead`), so the row stands at one height
+    /// under the title line in every mode, the Index column's included.
+    static let mastheadSpacing: CGFloat = 6
     /// **VX-1091 — the floor the column is given in a voice**: the shipped
     /// floor, read through the one rule (`BookNavigatorFloor`) with the mode
     /// row's stable tab width in that voice (`BookMastheadStableWidths.tabs`).
@@ -4058,6 +4226,10 @@ nonisolated struct OutlineScrollFacts: Equatable, Sendable {
         travel = max(contentHeight - containerHeight + insetTop, 0)
     }
 }
+
+// (VX-1102's page probe and its act — `BookPageScrollProbe`, `BookPageScroll`
+// — live in `BookPageScroll.swift` since VX-1098 gave them a second host, Read
+// ▸ Scroll's flow.)
 
 private extension View {
     /// An Outline row's landing anchor, at the LAZY STACK's level: the id

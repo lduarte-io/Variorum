@@ -108,6 +108,14 @@ nonisolated enum WingMarqueePlan: Equatable, Sendable {
         let duration: Double
         /// The rest on the name's start before each pass.
         let rest: Double
+        /// **VX-1104 — the wait before the FIRST pass, when it is not the
+        /// rest**: a book title under the pointer starts after the short
+        /// hover-intent lead (`hoverLead`). Nil — the wing label, a book's
+        /// live note — is the rest, exactly as every later pass waits.
+        var lead: Double? = nil
+
+        /// The wait before the first pass.
+        var firstWait: Double { lead ?? rest }
     }
 
     /// The ruled numbers (PROVISIONAL — her eye on the walk).
@@ -117,16 +125,40 @@ nonisolated enum WingMarqueePlan: Equatable, Sendable {
     /// Sub-point differences are measurement noise, never an overflow.
     static let tolerance: CGFloat = 0.5
 
+    /// **VX-1104 — the hover-intent lead** (her words: *"it should start
+    /// faster, not if the mouse just briefly is over it while moving around
+    /// the screen but as soon as it's long enough to tell it's a hover"*):
+    /// long enough that a pointer crossing a title on its way elsewhere starts
+    /// nothing, short enough to read as immediate. PROVISIONAL P-1101-B1-3
+    /// (alternatives 0.25 s and 0.6 s — her eye at the look decides).
+    static let hoverLead: Double = 0.4
+
+    /// **Who asks the words to move** (VX-1104) — which decides the first
+    /// pass's lead; every pass after waits the rest.
+    enum Asker: Equatable, Sendable {
+        /// The wing label, and a book's live note (PROVISIONAL P-1101-B1-4):
+        /// the first pass waits the rest, as every pass does.
+        case standing
+        /// A book title under the pointer: the first pass waits the
+        /// hover-intent lead.
+        case pointer
+    }
+
     /// `active` (VX-1080, the book title's arm — R-1036-35): whether these
     /// words may move NOW. The wing label always may (the default); a book's
     /// title only under the pointer or on the live note, one at a time
-    /// (`BookTitleTicker`). Inactive is still — no clock.
+    /// (`BookTitleTicker`). Inactive is still — no clock. `asker` (VX-1104):
+    /// who asked — the pointer's title leads with `hoverLead`; the default
+    /// (the wing label's call) is the standing plan, byte for byte.
     static func plan(
-        words: CGFloat, viewport: CGFloat, reduceMotion: Bool, active: Bool = true
+        words: CGFloat, viewport: CGFloat, reduceMotion: Bool, active: Bool = true,
+        asker: Asker = .standing
     ) -> WingMarqueePlan {
         guard active, !reduceMotion, viewport > 0, words > viewport + tolerance else { return .still }
         let travel = words + gap
-        return .ticker(Ticker(travel: travel, duration: Double(travel / speed), rest: rest))
+        return .ticker(Ticker(
+            travel: travel, duration: Double(travel / speed), rest: rest,
+            lead: asker == .pointer ? hoverLead : nil))
     }
 
     /// Whether words of this width overflow this viewport (the plan's own
@@ -171,6 +203,9 @@ struct WingMarquee: View {
     /// Whether the words may move now (the title's arbiter decides; the wing
     /// label always may).
     var active = true
+    /// Who asked them to move (VX-1104 — the title's arbiter; the wing label
+    /// is always `.standing`): decides the first pass's lead.
+    var asker: WingMarqueePlan.Asker = .standing
     /// Reports whether the words overflow their width (the `.ellipsis` rest
     /// only) — so the pointer's claim goes to a title that would move.
     var onOverflow: ((Bool) -> Void)? = nil
@@ -198,7 +233,8 @@ struct WingMarquee: View {
     private var ellipsisBody: some View {
         let viewport = shownWidth ?? 0
         let plan = WingMarqueePlan.plan(
-            words: wordsWidth ?? 0, viewport: viewport, reduceMotion: reduceMotion, active: active)
+            words: wordsWidth ?? 0, viewport: viewport, reduceMotion: reduceMotion, active: active,
+            asker: asker)
         return Text(words)
             .lineLimit(1)
             .truncationMode(.tail)
@@ -268,11 +304,16 @@ struct WingMarquee: View {
     }
 
     /// The loop — only for a ticker; a still plan returns at once (no clock).
+    /// VX-1104: the FIRST wait is the plan's (`firstWait` — the rest, or the
+    /// pointer's hover-intent lead), every later one the rest. A plan that
+    /// ends before the first wait does (the pointer left) starts nothing; one
+    /// that comes back starts its lead again (the loop is keyed on the plan).
     private func run(_ plan: WingMarqueePlan) async {
         rest()
         guard case .ticker(let ticker) = plan else { return }
+        var wait = ticker.firstWait
         while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(ticker.rest))
+            try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled else { return }
             withAnimation(.linear(duration: ticker.duration)) { offset = -ticker.travel }
             try? await Task.sleep(for: .seconds(ticker.duration))
@@ -280,6 +321,7 @@ struct WingMarquee: View {
             // The copy behind the words now stands where the start rested:
             // the jump back draws the same frame — the seamless wrap.
             rest()
+            wait = ticker.rest
         }
     }
 

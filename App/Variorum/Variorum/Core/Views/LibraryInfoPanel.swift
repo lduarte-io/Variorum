@@ -36,6 +36,19 @@
 //  held at write rate. The brain (`LibraryPreview`) is pure and pinned; the
 //  view renders it.
 //
+//  **VX-1105 (the VX-1101 run, batch 2) — the panel gained a second host**
+//  (the book's List: her "unlike the library, it's not bringing up the
+//  contents of the note in a sidebar"), so it moved here, to the shared home,
+//  out of `Features/Library` (CLAUDE.md's two-features rule). Every name is
+//  kept. The shared home names NO feature type, so three Library-only pieces
+//  stayed with the Library (`LibraryInfoPanel+Library.swift`): the BOOK arm's
+//  read (`LibraryPreview.book` / `outline` — it composes the navigator's rows,
+//  `Features/BookView`'s), handed to the panel by the Library's own init
+//  (`bookRead`); that init itself, which maps the catalog's hit to the panel's
+//  `Subject` (the three facts the panel reads — what a book's List can
+//  honestly hand it); and the catalog's DEBUG frame oracle, whose two "shown"
+//  logs now forward to `InfoPanelOracle` here.
+//
 
 import GRDB
 import SwiftUI
@@ -156,6 +169,14 @@ nonisolated enum LibraryPreview {
         return pieces.joined(separator: " \u{B7} ")
     }
 
+    /// The ⌘-click pick's line, past one picked note (13n-c UX walk W-UX-3 /
+    /// T-12: the doors are named by where they are, so a fourth — Share — is
+    /// never left out). Moved here with the panel (VX-1105);
+    /// `LibraryCopy.pickedPanelLine` forwards to it.
+    static func pickedPanelLine(_ count: Int) -> String {
+        "\(count) notes selected \u{2014} the doors above the list act on all of them."
+    }
+
     static func note(_ db: Database, id: String) throws -> NotePreview? {
         guard let container = try Container.fetchOne(db, key: id) else { return nil }
         var preview = NotePreview()
@@ -172,80 +193,9 @@ nonisolated enum LibraryPreview {
         return preview
     }
 
-    static func book(_ db: Database, id: String) throws -> BookPreview? {
-        guard let reading = try Reading.fetchOne(db, key: id) else { return nil }
-        var preview = BookPreview()
-        preview.kind = reading.kind
-        preview.finished = reading.locked
-        // The book's OWN three reads (`BookStructureModel` + `BookViewModel`),
-        // grouped by the book's own rule — the panel invents no order.
-        let entries = try Queries.assembleReading(db, readingID: id)
-        let sections = try Queries.readingSections(db, readingID: id)
-        preview.notes = entries.count
-        preview.chapters = sections.count
-        let rows: [BookOutlineRows.Row]
-        if reading.kind == .book, !sections.isEmpty {
-            let assignments = try Queries.sectionAssignments(db, readingID: id)
-            rows = BookOutlineRows.rows(grouped: BookStructureModel.grouped(
-                entries: entries, sections: sections, assignments: assignments))
-        } else {
-            rows = BookOutlineRows.rows(flat: entries)
-        }
-        preview.rows = outline(rows: rows)
-        return preview
-    }
-
-    /// The navigator's rows → the panel's rows. Pure: row 8's collapse (a
-    /// chapter whose ONE note says its name shows ONE row that opens the
-    /// note) and the chapter's first-note door are decided here, pinned.
-    static func outline(rows: [BookOutlineRows.Row]) -> [OutlineRow] {
-        var result: [OutlineRow] = []
-        var i = 0
-        while i < rows.count {
-            switch rows[i] {
-            case .chapter(let section):
-                // The chapter's notes are the `.note` rows that follow it.
-                var notes: [Queries.ReadingEntry] = []
-                var j = i + 1
-                while j < rows.count, case .note(let entry) = rows[j] {
-                    notes.append(entry)
-                    j += 1
-                }
-                let collapsed = BookOutlineRows.noteLineCollapsesIntoChapter(
-                    section: section, entries: notes)
-                result.append(.chapter(
-                    id: section.id, name: section.name,
-                    opensPostID: notes.first?.postID, collapsed: collapsed))
-                if !collapsed {
-                    for entry in notes {
-                        result.append(.note(
-                            postID: entry.postID, title: entry.displayTitle, indented: true))
-                    }
-                }
-                i = j
-            case .unfiledHeading:
-                result.append(.heading(id: "unfiled", name: "unfiled"))
-                i += 1
-            case .tagHeading(let path, let ordinal):
-                result.append(.heading(id: "path-\(ordinal)", name: path))
-                i += 1
-            case .note(let entry):
-                // A note under a heading (unfiled / a tag path) or in a flat
-                // book: indented under a heading, flush in a flat book.
-                let underHeading: Bool = {
-                    guard let last = result.last else { return false }
-                    switch last {
-                    case .heading, .chapter: return true
-                    case .note(_, _, let indented): return indented
-                    }
-                }()
-                result.append(.note(
-                    postID: entry.postID, title: entry.displayTitle, indented: underHeading))
-                i += 1
-            }
-        }
-        return result
-    }
+    // (The BOOK arm's two reads — `book(_:id:)` and `outline(rows:)` — compose
+    // the navigator's rows, `Features/BookView`'s, so they stayed with the
+    // Library, the only host that shows a book: `LibraryInfoPanel+Library.swift`.)
 }
 
 /// The panel column's width — the note-side inspector's own ideal (the
@@ -280,6 +230,16 @@ nonisolated enum LibraryPanelLayout {
         // panel stays whole on screen at any width.
         return min(wanted, max(0, total - 1))
     }
+
+    /// **The column's presence animates** (row 24, the panel half): the
+    /// divider and the panel are ONE group sliding in from the trailing edge
+    /// with a fade (ladder R1-17), the mutation sites wrapping their change
+    /// in this animation (an `.animation(value:)` on the container did not
+    /// carry the transition through an `@Observable` change). The Library's
+    /// catalog's own (`LibraryCatalogView.panelAnimation` reads it), shared
+    /// with the book's List since VX-1105 so the two hosts move alike.
+    @MainActor static var animation: Animation { .easeInOut(duration: 0.22) }
+    @MainActor static var transition: AnyTransition { .move(edge: .trailing).combined(with: .opacity) }
 }
 
 // MARK: - The panel
@@ -287,8 +247,30 @@ nonisolated enum LibraryPanelLayout {
 /// The panel itself: title · the facts line · the one Open door · the
 /// preview (the note's text, or the book's outline). Calm, read-only.
 struct LibraryInfoPanel: View {
+    /// **What the panel shows** (VX-1105 — the seam a second host needs): the
+    /// three facts its arms read — the kind, the id, and the title the HOST
+    /// gives it (the Library's display answer; a book's List, the title the
+    /// book gives the note). Nothing else of the catalog's hit was ever read.
+    struct Subject: Equatable, Sendable {
+        let kind: Queries.CatalogHit.Kind
+        let id: String
+        let title: String
+
+        /// A note — the only kind a book's List shows.
+        static func note(id: String, title: String) -> Subject {
+            Subject(kind: .post, id: id, title: title)
+        }
+    }
+
+    /// **The BOOK arm's one read** (VX-1105): the Library's
+    /// (`LibraryPreview.book`, which composes the navigator's rows — a
+    /// sibling feature's — so it lives with its one host). nil: a host that
+    /// shows notes only; a book subject there draws its title, facts and Open
+    /// with no outline.
+    typealias BookRead = @Sendable (Database, String) throws -> LibraryPreview.BookPreview?
+
     let session: AppSession
-    let hit: Queries.CatalogHit
+    let subject: Subject
     /// The ⌘-click pick's size — past one, the panel says the bulk doors
     /// above act on all of them.
     var multiCount: Int = 0
@@ -298,11 +280,36 @@ struct LibraryInfoPanel: View {
     /// A book outline's row: open the book AT this note (batch B's reveal).
     var onOpenBookAt: ((String) -> Void)? = nil
     let onClose: () -> Void
+    let bookRead: BookRead?
 
     @State private var note: LibraryPreview.NotePreview?
     @State private var book: LibraryPreview.BookPreview?
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    #if DEBUG
+    /// **This panel's own name in the DEBUG oracle** (18k C4 — the surface's
+    /// own token, minted once per panel identity; the VX-1101 ladder's R1-4):
+    /// it owns the panel's doors and its Close frame (`InfoPanelOracle`), and
+    /// a panel leaving releases only its own. DEBUG-only.
+    @State private var oracleOwner = UUID()
+    #endif
+
+    /// The shared home's own init. The Library's catalog calls its own
+    /// (`init(session:hit:…)`, `LibraryInfoPanel+Library.swift`), which maps
+    /// its hit and hands the book read.
+    init(
+        session: AppSession, subject: Subject, multiCount: Int = 0,
+        onOpen: @escaping () -> Void, onOpenBookAt: ((String) -> Void)? = nil,
+        onClose: @escaping () -> Void, bookRead: BookRead?
+    ) {
+        self.session = session
+        self.subject = subject
+        self.multiCount = multiCount
+        self.onOpen = onOpen
+        self.onOpenBookAt = onOpenBookAt
+        self.onClose = onClose
+        self.bookRead = bookRead
+    }
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -311,7 +318,7 @@ struct LibraryInfoPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(hit.title)
+                Text(subject.title)
                     .font(tokens.heading)
                     .foregroundStyle(tokens.ink)
                     .lineLimit(2)
@@ -322,6 +329,13 @@ struct LibraryInfoPanel: View {
                     .buttonStyle(CalmButtonStyle(tokens: tokens, compact: true))
                     .lineLimit(1)
                     .fixedSize()
+                    #if DEBUG
+                    // VX-1105: where the door stands, in the window — a host's
+                    // pin holds it on the window at every width.
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        InfoPanelOracle.recordCloseFrame($0, owner: oracleOwner)
+                    }
+                    #endif
             }
             Text(tokens.chromeLabel(factsLine))
                 .font(tokens.small)
@@ -334,7 +348,7 @@ struct LibraryInfoPanel: View {
                 CalmCard(tokens: tokens) {
                     // 13n-c UX walk W-UX-3 / T-12: the doors are named by
                     // where they are, so a fourth (Share) is never left out.
-                    Text(tokens.chromeLabel(LibraryCopy.pickedPanelLine(multiCount)))
+                    Text(tokens.chromeLabel(LibraryPreview.pickedPanelLine(multiCount)))
                         .font(tokens.small)
                         .foregroundStyle(tokens.muted)
                         .lineLimit(4)
@@ -345,11 +359,11 @@ struct LibraryInfoPanel: View {
             Button {
                 onOpen()
             } label: {
-                Text(hit.kind == .book ? "Open Book" : "Open")
+                Text(subject.kind == .book ? "Open Book" : "Open")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(CalmButtonStyle(tokens: tokens, role: .primary))
-            .help(hit.kind == .book
+            .help(subject.kind == .book
                   ? "Open this book — a double-click on the row does the same"
                   : "Open this note where you left off — a double-click on the row does the same")
             preview
@@ -357,11 +371,14 @@ struct LibraryInfoPanel: View {
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(tokens.room)
-        .task(id: hit.id) { await load() }
+        .task(id: subject.id) { await load() }
+        #if DEBUG
+        .modifier(InfoPanelProbe(subject: subject, open: onOpen, close: onClose, owner: oracleOwner))
+        #endif
     }
 
     private var factsLine: String {
-        switch hit.kind {
+        switch subject.kind {
         case .post: note?.factsLine ?? "note"
         case .book: book?.factsLine ?? "book"
         case .block: "block"
@@ -371,14 +388,14 @@ struct LibraryInfoPanel: View {
     /// VX-351: a note's line hovers its whole edit fact; a book's and a
     /// block's say no stamp, so they hover nothing.
     private var factsHelp: String? {
-        hit.kind == .post ? note?.factsHelp() : nil
+        subject.kind == .post ? note?.factsHelp() : nil
     }
 
     /// The subject swap FADES (row 24's panel half — the column's presence
     /// slides in the host; the content never teleports).
     @ViewBuilder private var preview: some View {
         Group {
-            switch hit.kind {
+            switch subject.kind {
             case .post:
                 if let note {
                     LibraryNotePreview(tokens: tokens, blocks: note.blocks)
@@ -394,25 +411,30 @@ struct LibraryInfoPanel: View {
                 EmptyView()
             }
         }
-        .id(hit.id)
+        .id(subject.id)
         .transition(.opacity)
-        .animation(.easeInOut(duration: 0.18), value: hit.id)
+        .animation(.easeInOut(duration: 0.18), value: subject.id)
     }
 
     private func load() async {
         // The old subject stays until the new one is read (no flash of an
         // empty panel between two rows); a read that fails leaves a calm
         // nothing rather than a stale subject.
-        switch hit.kind {
+        switch subject.kind {
         case .post:
-            let read = try? await session.database.read { [id = hit.id] db in
+            let read = try? await session.database.read { [id = subject.id] db in
                 try LibraryPreview.note(db, id: id)
             }
             book = nil
             note = read
         case .book:
-            let read = try? await session.database.read { [id = hit.id] db in
-                try LibraryPreview.book(db, id: id)
+            // The host's book read (the Library's); a host with none reads
+            // nothing and draws no outline.
+            var read: LibraryPreview.BookPreview?
+            if let bookRead {
+                read = try? await session.database.read { [id = subject.id] db in
+                    try bookRead(db, id)
+                }
             }
             note = nil
             book = read
@@ -487,7 +509,7 @@ private struct LibraryPreviewBlock: View {
         }
         .onAppear {
             #if DEBUG
-            LibraryPanelOracle.shownBlockIDs.append(block.blockID)
+            InfoPanelOracle.shownBlockIDs.append(block.blockID)
             #endif
         }
     }
@@ -597,7 +619,7 @@ private struct LibraryOutlineRowView: View {
         .onHover { hovering = $0 }
         .onAppear {
             #if DEBUG
-            LibraryPanelOracle.shownOutlineRowIDs.append(row.id)
+            InfoPanelOracle.shownOutlineRowIDs.append(row.id)
             #endif
         }
         .help(opensPostID == nil
@@ -609,59 +631,15 @@ private struct LibraryOutlineRowView: View {
 // MARK: - The DEBUG oracle (what the pins read)
 
 #if DEBUG
-/// What the library's panel and its host actually laid out — frames in the
-/// catalog view's own named space (`LibraryCatalogView.probeSpace`; a
-/// `.global` read inside a macOS `ScrollView` answers in the scroll view's
-/// space — batch C's lesson), and what the preview rendered.
+/// **What the panel's preview rendered, on every host** (VX-1105 — the two
+/// logs moved here with the panel; `LibraryPanelOracle.shownBlockIDs` and
+/// `.shownOutlineRowIDs` forward to them, and its `reset()` clears them, so
+/// every Library pin reads them by their old names). Append-only LOGS, not
+/// registrations (18k C4 — SAFE-AS-IS (A)), bounded like every DEBUG log
+/// (`DebugOracleLog`).
 @MainActor
-enum LibraryPanelOracle {
-    // **18k UNIT C4 — the frames NAME THEIR OWNER** (the rule and its
-    // reasons: `Core/Views/DebugOracleOwnership.swift`): the mounted
-    // catalog's `oracleOwner`, which its probes read by environment and which
-    // the catalog releases when it leaves. The six were bare statics every
-    // mounted catalog overwrote — after one window closed they were ITS
-    // rectangles (measured red, `DebugOracleTwoWindowTests`). Read names and
-    // shapes unchanged.
-    private static var frameStore = OwnedRegistrations<LibraryProbeSlot, CGRect>()
-
-    /// The catalog view's own frame (the host's size).
-    static var rootFrame: CGRect? { frameStore[.root] }
-    /// OUR divider between the list and the panel — the boundary that must
-    /// hold when the window is inactive (row 34).
-    static var dividerFrame: CGRect? { frameStore[.divider] }
-    static var panelFrame: CGRect? { frameStore[.panel] }
-    /// The message row (a receipt or an error) — laid out, never overlaid
-    /// (F's (a)).
-    static var messageFrame: CGRect? { frameStore[.message] }
-    static var quickEntryFrame: CGRect? { frameStore[.quickEntry] }
-    /// VX-175: the controls row (search · scope · mode · sort · when) and its
-    /// search field — the row must fit the list column, the field never a
-    /// sliver (`LibraryControlsGeometryTests`).
-    static var controlsFrame: CGRect? { frameStore[.controls] }
-    static var searchFieldFrame: CGRect? { frameStore[.searchField] }
-    /// P-U3-5: the sort slot — never wider than the stable widest the row
-    /// counts it at, and always one line.
-    static var sortSlotFrame: CGRect? { frameStore[.sortSlot] }
-    /// VX-350: the 🔍 door — inside the row only in its collapsed class.
-    static var searchToggleFrame: CGRect? { frameStore[.searchToggle] }
-    /// A book row's LINE — its width must span the row (row 33 (a)).
-    static var bookLineFrame: CGRect? { frameStore[.bookLine] }
-    /// 17y B1 (k): the capped books region (only when the books are split
-    /// off) and the list that carries the notes.
-    static var booksRegionFrame: CGRect? { frameStore[.booksRegion] }
-    static var notesRegionFrame: CGRect? { frameStore[.notesRegion] }
-    /// Each NOTE row's frame by post id — so a pin can click a row for
-    /// real (ladder R1-2: the row-click brain's timing pin).
-    static var noteRowFrames: [String: CGRect] {
-        var rows: [String: CGRect] = [:]
-        for (slot, frame) in frameStore.current {
-            if case .noteRow(let id) = slot { rows[id] = frame }
-        }
-        return rows
-    }
-    /// The blocks the note preview realized, in appearance order — an
-    /// append-only LOG, not a registration (18k C4 — SAFE-AS-IS (A)),
-    /// bounded like every DEBUG log (`DebugOracleLog`).
+enum InfoPanelOracle {
+    /// The blocks the note preview realized, in appearance order.
     static var shownBlockIDs: [String] = [] {
         didSet { DebugOracleLog.bound(&shownBlockIDs) }
     }
@@ -670,65 +648,74 @@ enum LibraryPanelOracle {
         didSet { DebugOracleLog.bound(&shownOutlineRowIDs) }
     }
 
-    static func record(_ slot: LibraryProbeSlot, _ frame: CGRect, owner: UUID) {
-        frameStore.publish(frame, for: slot, owner: owner)
+    /// **VX-1105 — what the mounted panel is showing, and its two doors**
+    /// (the `CatalogStampOracle.flip` pattern: a pin presses the panel's OWN
+    /// acts, never a copy of them). Registered on appear and on a subject
+    /// change, released on disappear by the panel that registered them.
+    ///
+    /// **18k C4's rule, through its one type** (the VX-1101 ladder's R1-4):
+    /// every registration names its owner — the panel's own token
+    /// (`LibraryInfoPanel.oracleOwner`, one per panel identity) — and a panel
+    /// leaving takes only its own (`OwnedSlot`). The hand-rolled single owner
+    /// these doors had, and the Close frame written with no owner at all, let
+    /// a second panel's teardown (a Library and a book's List in two windows)
+    /// clear the first's answer, or a departed panel's frame stand.
+    private struct Doors {
+        var subject: LibraryInfoPanel.Subject
+        var open: () -> Void
+        var close: () -> Void
+    }
+    private static var doors = OwnedSlot<Doors>()
+    private static var closeFrames = OwnedSlot<CGRect>()
+
+    static var shownSubject: LibraryInfoPanel.Subject? { doors.value?.subject }
+    static var openDoor: (() -> Void)? { doors.value?.open }
+    static var closeDoor: (() -> Void)? { doors.value?.close }
+    /// The Close door's frame in window space (`.global`; the panel is never
+    /// inside a scroll view on either host).
+    static var closeFrame: CGRect? { closeFrames.value }
+
+    static func register(
+        _ subject: LibraryInfoPanel.Subject, open: @escaping () -> Void,
+        close: @escaping () -> Void, owner: UUID
+    ) {
+        doors.publish(Doors(subject: subject, open: open, close: close), owner: owner)
     }
 
-    /// A catalog leaving: its own frames, and no other window's.
-    static func release(owner: UUID) { frameStore.release(owner: owner) }
+    static func recordCloseFrame(_ frame: CGRect, owner: UUID) {
+        closeFrames.publish(frame, owner: owner)
+    }
+
+    static func release(owner: UUID) {
+        doors.release(owner: owner)
+        closeFrames.release(owner: owner)
+    }
 
     /// A PIN's door, unconditional (a pin owns nothing).
     static func reset() {
-        frameStore.forgetAll()
         shownBlockIDs = []
         shownOutlineRowIDs = []
-    }
-}
-#endif
-
-/// What a library geometry probe reports — the slot a frame belongs to.
-/// Always compiled (the modifier's signature names it); the oracle that
-/// stores the frames is DEBUG-only.
-enum LibraryProbeSlot: Hashable {
-    case root, divider, panel, message, quickEntry, bookLine
-    /// VX-175: the controls row and its search field; P-U3-5: the sort slot
-    /// (the `sort ▾` door, or the search's `order ▾` door while she searches —
-    /// VX-820).
-    case controls, searchField, sortSlot
-    /// VX-350: the 🔍 door the field collapses to at a narrow width.
-    case searchToggle
-    case noteRow(String)
-    /// 17y B1 (k): the capped books List and the list beside it.
-    case booksRegion, notesRegion
-}
-
-extension View {
-    /// Report this view's frame in the catalog's named space to the DEBUG
-    /// oracle; a no-op outside DEBUG.
-    @ViewBuilder
-    func libraryGeometryProbe(_ slot: LibraryProbeSlot) -> some View {
-        #if DEBUG
-        self.modifier(LibraryGeometryProbe(slot: slot))
-        #else
-        self
-        #endif
+        doors.forget()
+        closeFrames.forget()
     }
 }
 
-#if DEBUG
-/// 18k C4: a modifier rather than a bare `onGeometryChange`, because it must
-/// READ its owning catalog from the environment (`TakeCardGeometryProbe`'s
-/// own reason) — the rectangle is that catalog's, and goes when it does.
-private struct LibraryGeometryProbe: ViewModifier {
-    let slot: LibraryProbeSlot
-    @Environment(\.debugOracleOwner) private var owner
+/// The panel's DEBUG registration — a modifier, under the panel's own token
+/// (`LibraryInfoPanel.oracleOwner`, minted once per panel identity —
+/// `CatalogStampRecorder`'s reason), which its Close frame names too.
+private struct InfoPanelProbe: ViewModifier {
+    let subject: LibraryInfoPanel.Subject
+    let open: () -> Void
+    let close: () -> Void
+    let owner: UUID
 
     func body(content: Content) -> some View {
-        content.onGeometryChange(for: CGRect.self) {
-            $0.frame(in: .named(LibraryCatalogView.probeSpace))
-        } action: { frame in
-            LibraryPanelOracle.record(slot, frame, owner: owner ?? DebugOracleOwner.unowned)
-        }
+        content
+            .onAppear { InfoPanelOracle.register(subject, open: open, close: close, owner: owner) }
+            .onChange(of: subject) { _, now in
+                InfoPanelOracle.register(now, open: open, close: close, owner: owner)
+            }
+            .onDisappear { InfoPanelOracle.release(owner: owner) }
     }
 }
 #endif
