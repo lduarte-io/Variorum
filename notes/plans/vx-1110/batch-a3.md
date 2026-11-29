@@ -1,7 +1,5 @@
-**Not done in this session:** A3 is NOT built. The session stopped before any production or pin code, at a
-contradiction between the ruling ("A3 — RULED" items 2 and 5) and V-1 as the brief glosses it for A3. No pin was
-written, the probe was not trimmed, `VX1110SweepCostProbe.swift` was not removed, and no suite ran beyond the evidence
-instrument below. The re-ruling options are under "For the architect".
+**Not done in this session (as of the RE-RULING, 2026-11-28):** the first ruling stopped before any code (below);
+the re-ruling is being built — see LIVE STATUS for what is done.
 
 # VX-1110 — Unit A, second half (A3): the drain bounded (batch record)
 
@@ -9,15 +7,21 @@ Implementer: Opus (a fresh session; one batch). Brief: `notes/plans/fixes/vx-111
 RULED" items 1–8 and "The brief — UNIT A, second half (A3)". Branch `vx-1110-mac-always-syncing`. Headless only
 (`nice -n 10 swift build` / `swift test --filter`).
 
-## LIVE STATUS
+## LIVE STATUS (RE-RULED 2026-11-28 — "A3 — RE-RULED" in the fix file, `294d96f57`; building)
 
 | Piece | State |
 |---|---|
-| Preflight reading (CLAUDE.md + canon, SyncSpec, the postmortem, the purge memo, the resiliency protocol, the fix file whole, `batch-a.md` whole, `PurgeJanitor.swift` + `PurgeFamily.swift` + `LocalPurge` whole, the five named suites) | DONE |
-| Premise check: does the ORDER or the GROUPING of a purge pass change its end state? | DONE: yes. Four twin-world checks on the A1 + A2 tree (`632f60ec7`), all as predicted from the code (below). The instrument is `notes/plans/vx-1110/a3-order-evidence.swift.txt` |
-| Build items 1–8 | NOT-STARTED. STOPPED for the architect's ruling: items 2 and 5 contradict V-1 as glossed for A3 (below) |
+| Preflight reading | DONE |
+| Premise check (order and grouping change a pass's end state) | DONE — E1–E4 below; the stop; re-ruled |
+| 1 — the bound (16 families a transported sweep, TODAY's order, `rootsLeftForNextSweep`, step 5 skipped at the budget) + P3-1 / P3-2 / P3-3 (`Tests/VariorumCoreTests/VX1110DrainBoundTests.swift`) | IN-PROGRESS — the seams (`familiesPerSweep`, the report field) and the pins being written; then red on the seam tree, the fix, green, commit |
+| 2 — the ledger reconciliation one seq group a write (ascending; the scan point per group; a cancel between groups throws `CancellationError`; `sweep` catches it and returns its report so far) + P3-5 / P3-6 / P3-7 / P3-9 (`Tests/VariorumCoreTests/VX1110LedgerGroupTests.swift`) | NOT-STARTED |
+| 3 — behavioural reverts and mutations for every pin | NOT-STARTED |
+| 4 — the probe trimmed into `Tests/VariorumCoreTests/PurgeSweepCostProbe.swift` (one seq per FAMILY in its ledger page), `VX1110SweepCostProbe.swift` removed, the figures | NOT-STARTED |
+| 5 — the whole core suite at the end | NOT-STARTED |
 
-**Revert state: no behavioural revert is in flight.** The tree holds no A3 code.
+**Revert state: no behavioural revert is in flight.**
+
+The first ruling's stop record follows (kept as written).
 
 ## What the ruling assumed, and what the code does
 
