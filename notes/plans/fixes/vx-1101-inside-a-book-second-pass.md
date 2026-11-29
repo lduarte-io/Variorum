@@ -2,7 +2,7 @@
 
 **Ticket** VX-1101 (Umbrella, Books, High) · **Branch** `vx-1101-inside-a-book-second-pass` · **Worktree** `~/dev/variorum-vx-1101` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** nov28 · **Predecessor** VX-1036 (`notes/plans/vx-1036-execution-plan.md`, FOR A LATER READER at its top; her checklist `notes/handoffs/vx-1036-handoff.md`; her calls QUESTIONS #285)
 
-**STATUS — OPEN 2026-11-28. Batch 1 briefed (§8). The 1.6 release rides this run's close, in the same session, at her word.**
+**STATUS — OPEN 2026-11-28. Batch 1 BUILT (tip `ddd3bd585`; headless green, `build-for-testing` green); its hosted pins, behavioral reverts and walk are PENDING the orchestrator's stage window (READY sent to nov28; next after VM-260). Batch 2 not yet briefed. The 1.6 release rides this run's close, in the same session, at her word.**
 
 ---
 
@@ -137,24 +137,26 @@ She asked at kickoff which of VX-1036's filed tickets should ride. Offered, with
 ## 6. Open with her (held, bundled)
 
 1. The riders (§5).
-2. **VX-1105's forks, before batch 2 is briefed** — where the panel sits and how wide, whether it is closable and remembered, what its Open does, how it meets the sidebar's note box.
+2. **VX-1105's shape, before batch 2 is briefed.** Stated to her at the kickoff as the orchestrator's read of "as the Library does" (her word pending; PROVISIONAL if built without it): a click on a List row slides the note's panel in on the right (title, the facts line, Open, the text); its Close hides it until the next row click; Open and a double-click both land in Write through the book's open door; the width is the Library's rule (the list gives way, never the panel); arriving in List with a note already selected shows no panel until a row is clicked.
 3. The dev-store put-back's word (§4).
-4. VX-1104's lead (0.4 s, PROVISIONAL) — her eye at the look.
+4. VX-1104's lead (0.4 s, PROVISIONAL) and the live title's restart under the pointer (P-1101-B1-5) — her eye at the look.
 
 ## 7. Ledger (live; one row per item, every row owned)
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | VX-1102 the tags switch moves the page from the top | batch 1 | BRIEFED |
-| 2 | VX-1103 "non-rule tags", gatherings only | batch 1 | BRIEFED |
-| 3 | VX-1106 Index's mode-row height | batch 1 | BRIEFED |
-| 4 | VX-1104 the long title's hover start | batch 1 | BRIEFED |
-| 5 | VX-1105 the List's side panel | batch 2 | waits on her forks (§6) |
+| 1 | VX-1102 the tags switch moves the page from the top | batch 1 | BUILT (pins `32cd4c290`, fix `144f03640`); hosted pins red-on-revert + walk PENDING the stage |
+| 2 | VX-1103 "non-rule tags", gatherings only | batch 1 | BUILT (`ae685ed6a`); core rule 17/17 headless; hosted suites + walk PENDING the stage |
+| 3 | VX-1106 Index's mode-row height | batch 1 | BUILT (pin `b8af27fc4`, fix `8a659a42f`); hosted pin red-on-revert + walk PENDING the stage |
+| 4 | VX-1104 the long title's hover start | batch 1 | BUILT (`4c5feb620`); plan pins headless 12/12; hosted suites + walk PENDING the stage |
+| 5 | VX-1105 the List's side panel | batch 2 | the orchestrator's read stated to her at kickoff (§6 item 2 — the Library's panel as it is); her word pending; builds to that read as PROVISIONAL if none comes |
 | 6 | VX-1108 AI marks on List rows | batch 2 | ruled; briefed with batch 2 |
 | 7 | Riders VX-1098 · VX-1093 · VX-1096 | — | offered; her word pending |
 | 8 | QUESTIONS #285's ruled calls into canon | closeout | open |
 | 9 | The dev-store put-back | this run's close, at her word | her word pending |
 | 10 | The 1.6 release | this session, after the merge, at her word | open |
+| 11 | The three sweep cells piece A stopped (the List's switch below the top · the width road below the top · the voice road below the top) | tickets VX-1111 · VX-1112 · VX-1113 (Low, Bug, Suspected, Backlog) | FILED 2026-11-28, triaged |
+| 12 | `ReleaseNotes-1.6.md`'s tags line, changed by batch 1 so the tree is not false | her approval with the 1.6 notes | open |
 
 ## 8. Batch records
 
@@ -278,7 +280,13 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 
 **For the orchestrator (tickets and her items):** (1) **three stopped sweep cells** (piece A's table) want tickets: the List's switch with a row partly scrolled (no re-land road on the List — a landing for the List is its own design); the width road below the top (keep-the-offset on a road that fires through a resize drag wants "reuse the pending home"); the voice road below the top (QUESTIONS #115(b), recorded and unbuilt). (2) `ReleaseNotes-1.6.md` line 24 — changed to the ruled words so the tree is not false; hers to approve with the 1.6 notes. (3) VX-1104's lead and P-1101-B1-5 — her eye at the look. (4) No field-guide content speaks the switch's words, so the real store's re-seed owes nothing new for VX-1103.
 
-## 9. The kickoff (2026-11-28)
+## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
+
+- VX-1111 (Low, Bug, Suspected, Backlog): a book's List — moving the tags switch with a row scrolled past the top shifts the rows on the page (the List has no place-keeping of its own).
+- VX-1112 (Low, Bug, Suspected, Backlog): a book's Outline — resizing the window below the top snaps the top row to the page's edge instead of keeping it where it stood.
+- VX-1113 (Low, Bug, Suspected, Backlog): a book's Outline — changing the voice or the type size while scrolled moves the reading place (QUESTIONS #115(b), never built).
+
+## 10. The kickoff (2026-11-28)
 
 Her words at the kickoff, verbatim: "hi fable, I want you to be the /architect-phase orchestrator for an umbrella of fixes before 1.6 is released:  vx-1101. I want this session to culminate in releasing 1.6. Start by getting that code running and in progress, then once all of that is underway, we will work through all of the other handoffs involved in 1.6 together. the coordinator is nov28"
 
