@@ -10,8 +10,9 @@
    line means one more build before publishing. Your word last night: "I want the 1.6 release
    notes to be made and everything about the release ready to be launched through sparkle & a
    handoff ready for what's in the release notes & to run the release itself."
-2. **Say "publish 1.6"** and the release session runs the steps under "Running the release".
-   Publishing and the install on this Mac each wait for your word.
+2. **Say "publish 1.6"** and the release session runs the three steps under "Running the
+   release" (the appcast, the site, then this Mac's install at your separate word). 1.6 (build
+   14054) is built, notarized and waiting; nothing is public.
 3. **VX-1115 needs a decision from you before 2026-12-06.** While building this fix an
    implementer found that today's purge (in the released app, not new) can remove a kept
    original — a merge's source, or the block "Divide choosing takes…" preserved — while one of
@@ -75,30 +76,67 @@ session."
 > - Note titles can be shown while reading: a quiet line above each note in Read's scroll, remembered per book.
 > - Quick notes can be tagged as you write them: a tag button sits beside the title suggestion on the new-note box and on the menu-bar quick note.
 
-One thing in 1.6 that the notes do not mention, by your word of last night ("yeah 1.6 can be
-released"): the tags switch can still show one displaced frame in one case (VX-1126).
-
 ## Running the release
 
-**State as of this file: PENDING — the build's result is added here by a small follow-up change
-once the release window has run** (the build number, the DMG's path and checksum, and the exact
-commands that remain).
+**Where it stands (2026-11-29, 05:08): 1.6 (build 14054) is BUILT, notarized and waiting. Nothing
+is published and nothing is installed.** `/Applications` still holds the published 1.5 (13416).
 
-The road, in order:
+What ran overnight, on main at the merge commit `91812f834`:
 
-1. Step 0, the first-run gate (`Tools/Release/release.sh` names it first): the headless drill
-   ran green inside the merge gate ("VX-509 — THE STANDING FIRST-RUN DRILL … passed"), and the
-   scripted first-run walk runs on the production test road with a test account before the
-   build. Its result: PENDING.
-2. `Tools/Release/release.sh --version 1.6 --stop-before-appcast`, on main, with every Variorum
-   quit: archive, notarize, the DMG, notarize again, verify the shipped bytes. It stops before
-   the one step that reads your Keychain. Result: PENDING.
-3. **What waits for you:** the appcast step (it signs the update with the key in your Keychain
-   and may ask once), then the site's order — the DMG uploaded and verified reachable, only then
-   the appcast, each leg checked by `Tools/Release/verify-published.sh` — and the site's version
-   line. Pull the site repo before a deploy.
-4. **The install on this Mac** at your word: with Variorum quit, a safety copy of the store
-   first, then the published DMG's app into `/Applications`. The Air takes 1.6 through Sparkle.
+- **Step 0, the first-run gate: PASSED.** The headless drill ran green inside the merge gate. The
+  scripted first-run walk passed both arms on the production test road with the Standard test
+  account: turning sync on in a fresh library reached "Synced" about four seconds after the
+  confirm, and a second fresh library joined the account in about six. A first try stopped in
+  its join arm on the walk's own "someone is at the machine" guard (a keypress on the Pro at
+  about 04:49), so it was run once more; the test account is back at rest and the dev store was
+  restored byte for byte. The log: `notes/plans/vx-1110/step0-walk.md`.
+- **`Tools/Release/release.sh --version 1.6 --stop-before-appcast`: done in eight minutes, exit
+  0.** The app and the DMG are both notarized by Apple (0 issues each) and stapled; the app
+  inside the final DMG passed all 58 checks. `Variorum-1.6.dmg` · 34,547,308 bytes · sha256
+  `b384b1e3ef1908a90bf66beb64b9b18cfa2ec4a15a4d6dcf51b67f811daa9e72`.
+- The DMG sits at
+  `~/dev/variorum/App/Variorum/DerivedData/release/release-1.6-20261129T120005Z.noindex/Variorum-1.6.dmg`
+  (**that folder must not be swept before publishing: it is the only copy**); the records and
+  dSYMs are filed at `~/Library/Developer/Variorum/Releases/1.6/`.
+
+**What is left, each at your word, in this order** (the release session runs them; you are at
+the Mac for the first, because it reads your Keychain):
+
+1. **The appcast** (signs the update for Sparkle and copies the DMG into the feed folder):
+
+   ```
+   cd ~/dev/variorum
+   Tools/Release/make-appcast.sh --release \
+     --dmg App/Variorum/DerivedData/release/release-1.6-20261129T120005Z.noindex/Variorum-1.6.dmg \
+     --version 1.6 --build 14054 \
+     --notes App/Variorum/Variorum/Features/WhatsNew/ReleaseNotes-1.6.md
+   ```
+
+2. **The site, DMG first** (`~/dev/stargazing.tech/stargazing-tech`, its runbook
+   `notes/variorum-releases.md`; pull that repo first):
+   - upload the feed's DMG:
+     `npx wrangler r2 object put variorum-downloads/variorum/Variorum-1.6.dmg --remote --file ~/Library/Developer/Variorum/Releases/feed/Variorum-1.6.dmg --content-type application/x-apple-diskimage --cache-control "public, max-age=31536000, immutable"`
+   - `Tools/Release/verify-published.sh dmg ~/Library/Developer/Variorum/Releases/feed/Variorum-1.6.dmg`
+     must print `VERDICT: PASS` before anything else moves;
+   - only then copy the feed's `appcast.xml` to the site's `public/variorum/`, set
+     `src/data/variorum.json` to 1.6 and its DMG address, `npm run build && npm run deploy`;
+   - `Tools/Release/verify-published.sh appcast ~/Library/Developer/Variorum/Releases/feed/appcast.xml`
+     must print `VERDICT: PASS`; then commit and push the site repo.
+   From that moment 1.6 is offered to every 1.5 through Sparkle.
+3. **This Mac's install**, at your separate word: Variorum quit, a safety copy of the store into
+   `Backups/safety-copies/` first, then the published DMG's app into `/Applications`, its
+   signature verified. The Air takes 1.6 through Sparkle.
+
+**If you change a line of the notes:** the notes are inside the built app (What's New) as well
+as in the appcast, so a changed line means building again. `release.sh` refuses to build a
+version whose records folder already exists, so the unpublished
+`~/Library/Developer/Variorum/Releases/1.6` folder is set aside first, at your word, and the
+build takes about ten minutes with you awake or asleep. If the line you want changed is one
+only the update alert needs, say so and we can talk about whether the app's own What's New may
+keep the built text; my advice is to keep the two the same.
+
+**Not in the notes, by your word** ("yeah 1.6 can be released"): the tags switch can still show
+one displaced frame in one case (VX-1126).
 
 ## What was wrong, in four sentences
 

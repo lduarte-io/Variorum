@@ -67,7 +67,8 @@ this session carries the release when VX-1101 merged first.
   VX-1123 (a device retires its old identity) · VX-1124 (test helpers; one wiring comment) ·
   VX-1128 (the purge teardown tests can hang the core suite).
 - Her own Mac after 1.6 is the use-shaped proof: the mirror's push stamps should space by a few
-  seconds, not 45.
+  seconds, not 45. (The first live rounds of the new code already ran against production, in
+  step 0's walk: a fresh library reached "Synced" about four seconds after its confirm.)
 
 ## Her report (2026-11-28, verbatim)
 
@@ -117,7 +118,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
 | 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | **DONE 2026-11-29** — QUESTIONS #287; SyncSpec §5 and SurfaceContracts' sync row; the AppSpecRecord entry; the master plan's row retired and closeout paragraph; PL-86; `Tools/canon-size` 144645 (headroom 5355); ten tickets filed and triaged; `notes/handoffs/vx-1110-handoff.md` |
-| 17 | The 1.6 release, carried by this session after its merge (R-1110-5), prepared to the point just short of publishing at her word of 2026-11-29 ("everything about the release ready to be launched through sparkle") | IN PROGRESS — the notes' two lines are in; step 0's walk and `release.sh --stop-before-appcast` follow the merge; results go into the handoff by a follow-up change |
+| 17 | The 1.6 release, carried by this session after its merge (R-1110-5), prepared to the point just short of publishing at her word of 2026-11-29 ("everything about the release ready to be launched through sparkle") | **BUILT 2026-11-29, NOT PUBLISHED** — step 0 passed (the drill; the first-run walk, both arms, on the rerun); 1.6 (14054) at `91812f834` notarized and stapled, stopped before the appcast; the record `notes/plans/vx-1110/release-1-6.md`; publishing and the install are hers (the handoff's "Running the release") |
 | 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | DONE 2026-11-28 — the findings file's §12; adjudicated under T2's verdict (the follow-up) |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
