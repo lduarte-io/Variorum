@@ -2157,7 +2157,9 @@ struct BookView: View {
     /// the slot says the target at once — the highlight and the pinned line
     /// move at the click, exactly as the old focus mark did, and the freeze
     /// then holds it through the travel. Every landing re-adopts (a new
-    /// landing is one of the ruling's releases: it replaces the old target);
+    /// landing is one of the ruling's releases: it replaces the old target)
+    /// — except a re-stand's KEEP landing, which has no target (the VX-1101
+    /// ladder's R1-1: `landOutline` skips this for `keepingTop`);
     /// a target the column has no row for adopts nothing, and the freeze
     /// holds the page as it was until the landing's end asks the rule.
     /// Static, over the three references it needs (the `deriveViewedPair`
@@ -2305,7 +2307,19 @@ struct BookView: View {
         }
         // R-562-A: the follower adopts the TARGET at the click — before the
         // aim, so the freeze holds the target, never the page she left.
-        Self.adoptLandingTarget(anchorID, box: box, model: model, structure: structure)
+        //
+        // The VX-1101 ladder's R1-1 (MAJOR): a KEEP landing has no target she
+        // chose — it keeps the row she was reading where it stood, so nothing
+        // on the page moves, and the navigator must go on naming what the page
+        // SHOWS (SurfaceContracts, "The Outline follows the page"). Adopting its
+        // anchor named the row BELOW the one straddling the top edge (the kept
+        // row is on screen by construction, so the adoption stood until she
+        // scrolled 8 pt). It adopts nothing: the follower stays frozen through
+        // the landing and the rule answers at its end — Read ▸ Scroll's keep
+        // home's own posture (`ReadingFlowView.relandRow`).
+        if keptTop == nil {
+            Self.adoptLandingTarget(anchorID, box: box, model: model, structure: structure)
+        }
         landing.land(
             anchorID,
             // Built on every landing rather than only in DEBUG since this
