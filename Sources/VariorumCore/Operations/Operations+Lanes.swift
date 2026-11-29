@@ -64,7 +64,8 @@ extension Operations {
         /// nothing was written).
         public let plan: GatheringLanes.MovePlan?
         /// The destination's name (`Queries.gatheringLanes`' — "unfiled" is the
-        /// face's word for the trailing group, so nil there).
+        /// face's word for the trailing group, so nil there) — the lane the note
+        /// now files under, or already did (`alreadyThere`).
         public let laneName: String?
         /// The tags put on and taken off, as paths, in the order written (the
         /// R-1036-32 tags she allowed among the taken-off).
@@ -148,7 +149,13 @@ extension Operations {
         let plan: GatheringLanes.MovePlan
         switch try Queries.laneMoveOutcome(db, reading: reading, post: post, to: destination) {
         case .alreadyThere:
-            return (LaneMove(plan: nil, laneName: nil, addedPaths: [], removedPaths: []), nil)
+            // The lane it already files under, named (the wire answers it from
+            // the act — ladder round 1, O-F6 / Fa-F4).
+            let name = try destination.laneIndex.map { index -> String in
+                let names = try Queries.gatheringLaneNames(db, GatheringLanes.decode(reading.lanes))
+                return names.indices.contains(index) ? names[index] : ""
+            }
+            return (LaneMove(plan: nil, laneName: name, addedPaths: [], removedPaths: []), nil)
         case .blocked(let blocker):
             throw OperationError.laneMoveRefused(postID: postID, readingID: readingID, blocker: blocker)
         case .plan(let p):

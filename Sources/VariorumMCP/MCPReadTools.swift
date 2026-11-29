@@ -726,7 +726,7 @@ struct MCPReadTools: Sendable {
                     // the one order home's page (`bookListing`), read once per
                     // call and paged by the note each page ends on.
                     let ordered = try bookListing(db, bookID: bookID, includeArchived: includeArchived, tagged: tagged)
-                    fetch = { after in Self.page(ordered, after: after, limit: limit) }
+                    fetch = { after in try bookPage(db, bookID: bookID, ordered: ordered, after: after, limit: limit) }
                     chapters = try Row.fetchAll(
                         db,
                         sql: """
@@ -745,7 +745,7 @@ struct MCPReadTools: Sendable {
                     // names a hidden note exactly as it names nothing) answers
                     // the stale sentence and the listing starts again.
                     if let cursor {
-                        guard ordered.contains(where: { $0.id == cursor.id }),
+                        guard ordered.contains(cursor.id),
                               try cursorNoteIsReadable(db, noteID: cursor.id, standing: standing)
                         else { return Outcome(text: Self.staleCursorMessage, isError: true) }
                         bookAfter = PageCursor(shape: .book, key: cursor.key, id: cursor.id)
@@ -945,19 +945,36 @@ struct MCPReadTools: Sendable {
     /// then — only with `include_archived` — her archived line in its own order
     /// (`Queries.bookArchivedMembers`, newest archived first: archive hides a
     /// note from a book's index and outline and keeps it a member). VX-810's
-    /// `tagged` keeps only the tag's wearers, still in that order. Each row's
-    /// chapter is its membership's live chapter of THIS book (a dangling pointer
-    /// reads unsectioned — the old page's join, byte for byte). `list_books`
+    /// `tagged` keeps only the tag's wearers, still in that order. `list_books`
     /// counts the same ids (`bookListedNoteIDs` — round 1 F2: the count IS what
-    /// this lists). ∝ the book (the gathering listing's own class).
+    /// this lists). The ORDER is ∝ the book (the gathering listing's own class);
+    /// each page's details are read for that page alone (`bookPage`).
     private func bookListing(
         _ db: Database, bookID: String, includeArchived: Bool, tagged: [String]?
-    ) throws -> [PageRow] {
-        var ids = try Self.bookListedNoteIDs(db, bookID: bookID, includeArchived: includeArchived)
-        if let tagged {
-            let wearing = Set(tagged)
-            ids = ids.filter { wearing.contains($0) }
+    ) throws -> [String] {
+        let ids = try Self.bookListedNoteIDs(db, bookID: bookID, includeArchived: includeArchived)
+        guard let tagged else { return ids }
+        let wearing = Set(tagged)
+        return ids.filter { wearing.contains($0) }
+    }
+
+    /// **One page of a book's listing** (ladder round 1, O-F6 — the gathering
+    /// page's shape): the ordered ids sliced after the cursor's NOTE first, then
+    /// the details of THAT page alone — ∝ the page, where every call used to
+    /// read every member's. Each row's chapter is its membership's live chapter
+    /// of THIS book (a dangling pointer reads unsectioned — the old page's join,
+    /// byte for byte); the raw key is the note's index in the whole listing (the
+    /// wire's cursor carries the readable ordinal instead). nil — the note is no
+    /// longer listed (the listing starts again; the caller says so).
+    private func bookPage(
+        _ db: Database, bookID: String, ordered ids: [String], after cursor: PageCursor?, limit: Int
+    ) throws -> [PageRow]? {
+        var start = 0
+        if let cursor {
+            guard let index = ids.firstIndex(of: cursor.id) else { return nil }
+            start = index + 1
         }
+        let slice = Array(ids.dropFirst(start).prefix(limit))
         var details: [String: Row] = [:]
         for row in try Row.fetchAll(
             db,
@@ -972,13 +989,15 @@ struct MCPReadTools: Sendable {
                 LEFT JOIN reading_section s
                   ON s.id = rp.section_id AND s.deleted_at IS NULL AND s.reading_id = rp.reading_id
                 """,
-            arguments: ["ids": try json(ids), "book": bookID]) {
+            arguments: ["ids": try json(slice), "book": bookID]) {
             details[row["id"]] = row
         }
-        return ids.enumerated().compactMap { index, id in
+        // Every listed id has its row (the listing and this page read one
+        // snapshot); a missing one is skipped, never a crash.
+        return slice.enumerated().compactMap { offset, id in
             guard let row = details[id] else { return nil }
             return PageRow(id: id, title: displayTitle(row), touched: row["touched"],
-                           cursor: PageCursor(shape: .book, key: String(index), id: id),
+                           cursor: PageCursor(shape: .book, key: String(start + offset), id: id),
                            section: (row["section_id"] as String?).map { ($0, row["section_name"] as String) },
                            archived: row["archived"], entryDate: row["entry_date"])
         }
@@ -995,17 +1014,6 @@ struct MCPReadTools: Sendable {
             ids += try Queries.bookArchivedMembers(db, readingID: bookID, limit: Int(Int32.max)).rows.map(\.postID)
         }
         return ids
-    }
-
-    /// One raw page of an ordered listing after the cursor's NOTE (nil — the
-    /// note is no longer in it: the listing starts again, the caller says so).
-    private static func page(_ ordered: [PageRow], after cursor: PageCursor?, limit: Int) -> [PageRow]? {
-        var start = 0
-        if let cursor {
-            guard let index = ordered.firstIndex(where: { $0.id == cursor.id }) else { return nil }
-            start = index + 1
-        }
-        return Array(ordered.dropFirst(start).prefix(limit))
     }
 
     /// **Whether a gathering cursor's note is one this client can read now**

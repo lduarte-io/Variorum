@@ -352,6 +352,9 @@ struct MCPLanesServerTests {
                 "book_id": .string(w.gathering), "note_id": .string(n), "lane_index": .int(0),
             ]))
             #expect(again["changed"] as? Bool == false && h.undoStack.depth == depth && h.receipts.value.count == 1)
+            // Ladder round 1, O-F6 / Fa-F4: the answer names the lane from the
+            // act (already there), byte-equal to what the re-read said.
+            #expect(again["lane_index"] as? Int == 0 && again["lane"] as? String == "monday")
             _ = try h.undoStack.undo(with: h.writeOperations)
             #expect(try worn(h, n) == ["tuesday", "week"])
             let unfiled = try json(try await call(connection, "move_note_to_lane", [

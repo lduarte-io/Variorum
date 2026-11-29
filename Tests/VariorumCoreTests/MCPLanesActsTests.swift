@@ -197,6 +197,9 @@ struct MCPLanesActsTests {
             let already = try ops.moveNoteToLaneForClient(
                 note.id, in: gathering.id, to: .lane(0), allowRemovingPaths: [], undoLabel: moveLabel)
             #expect(already.alreadyThere && stack.depth == 1, "already there: nothing written, no entry")
+            // Ladder round 1, O-F6 / Fa-F4: already there names the lane it
+            // files under, so the wire answers from the act.
+            #expect(already.laneName == "monday")
         }
     }
 

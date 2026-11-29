@@ -102,9 +102,11 @@ extension MCPWriteTools {
                 bookID, lanes: lanes,
                 undoLabel: Operations.MCPWriteAct.gatheringLanes.undoLabel(client: clientName),
                 guardedBy: guardGathering(clientName, .edit, bookID))
+            // Fa-F4 (ladder round 1): the lanes the act WROTE, named and pathed
+            // inside its transaction — never a second read after it.
             var answer: [String: Any] = [
                 "book_id": bookID, "changed": result.changed,
-                "lanes": try database.read { db in try MCPBookFacts.lanes(db, readingID: bookID) },
+                "lanes": MCPBookFacts.lanes(result.lanes, headings: result.headings, paths: result.tagPaths),
             ]
             if result.mintedTags > 0 { answer["minted_tags"] = result.mintedTags }
             return (answer,
@@ -195,13 +197,15 @@ extension MCPWriteTools {
             } catch let removes as Operations.MCPLaneMoveRemovesTags {
                 throw Refused(outcome: Outcome(text: Self.removesTagsWords(removes), isError: true))
             }
-            let filed = try database.read { db in
-                try Queries.assembleReading(db, readingID: bookID).first { $0.postID == noteID }
-            }
+            // O-F6 / Fa-F4 (ladder round 1): the lane the ACT knows — a landed
+            // move's belt proved the note files at the destination, and
+            // `alreadyThere` means it already did — never a re-assembly of the
+            // whole gathering after the commit.
+            let laneIndex: Int? = if case .lane(let index) = destination { index } else { nil }
             let answer: [String: Any] = [
                 "note_id": noteID, "book_id": bookID, "changed": !move.alreadyThere,
-                "lane_index": filed?.laneIndex.map { $0 as Any } ?? NSNull(),
-                "lane": filed?.laneIndex == nil ? NSNull() : (filed?.sectionPath.map { $0 as Any } ?? NSNull()),
+                "lane_index": laneIndex.map { $0 as Any } ?? NSNull(),
+                "lane": laneIndex == nil ? NSNull() : (move.laneName.map { $0 as Any } ?? NSNull()),
                 "added_tags": move.addedPaths, "removed_tags": move.removedPaths,
             ]
             return (answer,
