@@ -40,7 +40,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 2 | Production metadata read (E-1 … E-5 below) | DONE 2026-11-28 |
 | 3 | Trace T1 — the janitor's per-round cost | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
 | 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
-| 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
 | 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
 
@@ -99,6 +99,13 @@ Five takes carry more than ten quiet savepoints (106 savepoints between them); t
 35,768 quiet savepoints and 61 deliberate ones. `prunableSavepoints` aggregates over all of them
 on every sweep to find those five.
 
+**E-7 — the server answers each call in milliseconds.** Production's own statement statistics
+(all accounts, since its last reset): `sync_pull` averages 75 ms, `sync_push` 24 ms,
+`sync_purge_ledger` 5 ms, `sync_challenge` 2 ms, `sync_horizon` 1 ms, `sync_schema_version`
+0.4 ms. An idle round's thirteen calls therefore cost about a tenth of a second of server time;
+what they cost her is thirteen network round trips, a few seconds on an ordinary connection.
+A round of tens of seconds is not explained by the wire.
+
 **The earlier trace.** `notes/plans/vx-1033/phone-sync-lag-report.md` (the Nov 22 sitting's
 read-only trace of the phone's lag) already listed the round's 13 server calls and the janitor's
 library-scaled reads, and named this very mechanism as INFERRED with "the counts are unknown" and
@@ -138,6 +145,31 @@ share.
 
 What would falsify H1: M1 timing the sweep at her shape and finding it cheap (well under a few
 seconds). Then the time is elsewhere and T2/T3 lead.
+
+## T3's verdict (adjudicated 2026-11-28 — the orchestrator spot-checked the cited lines)
+
+The pull and push legs hold no cost that grows with the library on an idle round. Findings:
+`notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`.
+
+- **Thirteen sequential calls on an idle round, fourteen when one to three rows arrive** (the
+  pull loop stops only on an EMPTY window, `SyncEngine.swift:666`, so any arrival costs a second
+  `sync_pull`). Eight of the thirteen repeat a call the same round already made: four of the five
+  schema-version checks, three of the four challenge fetches, and the sweep's second ledger read
+  (`PurgeJanitor.swift:145`). The floor is five. The Nov 22 report's list holds line for line;
+  its "five challenge fetches" is four. With E-7 this is a few seconds a round: H3 is a real,
+  smaller share.
+- **No sleep, back-off or timeout anywhere in `Sync/`.** A stalled request waits out the system's
+  default.
+- **The device's own pushed rows come back in its next pull** (the server's pull does not filter
+  the caller's rows): each is applied again, costs the second `sync_pull`, and fires the repair
+  passes for its table.
+- **One marker can stay set round after round: the seeded-furniture fold's**
+  (`SeededFurnitureDedupe.swift:195-199`). While set, every pull — an empty one included — opens
+  a write transaction and re-runs the fold, whose title reads walk every note row. T3 sizes that
+  at milliseconds to tens of milliseconds: not the tens of seconds. Whether her stores carry a
+  shape that keeps it set cannot be read from the mirror (titles are sealed); it is an open item,
+  not a lead. The sample-library marker cannot stay set; the wing-mend marker costs only its own
+  entries.
 
 ## The briefs (each tracer reads its own section and "Rules for every tracer")
 
