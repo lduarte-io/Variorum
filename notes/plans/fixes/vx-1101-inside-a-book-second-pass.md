@@ -172,11 +172,12 @@ She asked at kickoff which of VX-1036's filed tickets should ride. Offered, with
 | 17 | A long status message on the five other bottom bars (Write's, Takes', Read ▸ Pages, the book spread, the Index) — VX-1082's untested observation | the orchestrator's walk in the round-1 fixes window | WALKED 2026-11-29 at 860 pt wide: Write's, Takes' and the Index's bars are fine; Read ▸ Pages' and the Book bar give a message no room and the Book bar's picker is cut off → VX-1125 |
 | 18 | QUESTIONS #284's remaining calls (the delete toast's one door; "Use as Daily Journal" ticked and greyed; the narrow search field's floor; the wording list) | the closeout's #284 addendum | ACCEPTED by her ("fine", §10) |
 | 16 | The orchestrator's wrong report at the batch 1 walk ("garden log and harbour review collect by a rule" — garden log has none) | told to her 2026-11-28 with batch 3's acceptance | CORRECTED to her; her re-ruling stands unless she says otherwise |
-| 8 | QUESTIONS #285's ruled calls into canon | closeout | open |
-| 9 | The dev-store put-back | this run's close, under its last claim | HER WORD GIVEN 2026-11-28 |
+| 8 | QUESTIONS #285's ruled calls into canon | closeout | DONE at the closeout — #285's addendum and #284's second |
+| 9 | The dev-store put-back | this run's close, under its last claim | DONE 2026-11-29 in the merge gate's window (§8), what stayed named |
 | 10 | The 1.6 release | **whichever of VX-1101 and VX-1110 merges LAST** (her word 2026-11-28, §10) — most likely VX-1110's session; this run lands its own lines in `ReleaseNotes-1.6.md` and does NOT run `release.sh` if it merges first | open |
 | 11 | The three sweep cells piece A stopped (the List's switch below the top · the width road below the top · the voice road below the top) | tickets VX-1111 · VX-1112 · VX-1113 (Low, Bug, Suspected, Backlog) | FILED 2026-11-28, triaged |
-| 12 | `ReleaseNotes-1.6.md`'s tags line, changed by batch 1 so the tree is not false | her approval with the 1.6 notes | open — the run's lines land in the final fix pass (§8), hers to approve |
+| 12 | `ReleaseNotes-1.6.md` — this run's four lines | her approval with the 1.6 notes | LANDED (`a10675de7`), given to her in chat and in the handoff; hers to approve before any release build |
+| 23 | The merge gate | the orchestrator, nov28's GO | GREEN 2026-11-29 on `a10675de7`: Mac 6,697 / 1,171, 0 failed, main's 14 known; phone 1,335 / 239, main's 6 known (§8) |
 | 19 | The ladder's round-1 fixes (R1-1 · R1-2 · R1-3 · R1-4 · R1-7 · R1-8(b) · R1-9) | the round-1 fix session; the stage window of 2026-11-29 | BUILT and RUN: R1-1, R1-9, R1-2 and the marks pins each RED on a behavioral revert; 273 of 274 green — the one red is R1-2's expectation (a), ruled in §8 (the fix stays, the expectation restated, the flash ticketed) |
 | 20 | Ladder round 2 — 2 MINOR · 5 NIT | the final fix pass (§8) + this record | dispositions recorded; `staysOpen` wired, R1-2's expectation (a) restated, the notes lines — to the final fix implementer; the record's contradictions fixed here |
 | 21 | The Outline's keep case still flashes the page ~20 pt lower for one frame | VX-1126 (Low, Bug, Confirmed, Backlog) | TICKETED 2026-11-29; the coordinator tells her; in the handoff for her eye |
@@ -906,12 +907,26 @@ Read against each round-2 finding, on the three diffs `a52667a1e..a10675de7`:
 
 **Their hosted run is the merge gate's first leg** (`BookTagsSwitchPlaceTests`, the four `BookListPanel…Tests`, the notes suites), ahead of the whole target.
 
+### THE MERGE GATE (2026-11-29, 00:38–02:09, the orchestrator's run; claim `vx-1101`, nov28's GO; renewed once at 02:04) — GREEN
+
+On the code tip `a10675de7` (branch tip `e951e23ba`, notes only above it; origin/main `07cc70996` contained, so VM-260's merge `b6f3ec7ca` is in). VX-1110's session was asked to keep the machine quiet for the window.
+
+| Leg | Result |
+|---|---|
+| The stop line — the final fix pass's 9 suite types (`BookTagsSwitchPlaceTests`, the four `BookListPanel…Tests`, `WhatsNewTests`, `VX343WhatsNewCaptureTests`, `VersionSchemeTests`, `VocabularySweepTests`), `test-without-building` | **51 executed, 51 passed, 0 failed**, 1 skipped (the capture harness). The keep test's trace on this run: `kept=61.75 reports=[80, 80, 82, 83, 62]` and `[42, 42, 62]`, both "after 0 hops" — one excursion, then home, as restated. |
+| **The WHOLE Mac target** (`-only-testing:VariorumTests`, one run, 3,380 s) | **6,697 tests in 1,171 suites passed, 0 failed, 14 known issues (main's 14)**, 31 skipped; no solo re-run needed. Main's last gate read 6,652 / 1,158: +45 tests, +13 suites, this run's. |
+| **The phone target** (`-only-testing:VariorumMobileTests`, this run's own device `vx1101-gate`, iOS 26.2, by id, five-minute settle; the bundle built for testing headless at the same tip) | **1,335 tests in 239 suites passed with exactly main's 6 known issues** (`MobileFilterRowGeometryTests` ×4, `MobileTrashTests` ×2); no restart. The device shut down and DELETED. |
+
+No Variorum or test-host crash report in the window, no Problem Reporter. One report is the orchestrator's own: a scratchpad scroll helper called with a bad argument during the put-back.
+
+**THE PUT-BACK (her word: "dev store put back a this run's clos: yes, fine."; 02:04–02:09, this branch's Debug build, after the three green legs).** "Harbour notebook" and its 5 notes to the Trash together (the book made to own its notes first — none lived in another book — so one delete took all six); the three #garden Pool notes (Shore birds, Tide pools at noon, Harbour walk at dawn) to the Trash; one empty Nov 25 note in garden log to the Trash; the tags "tides" and "weather" deleted. Nothing purged. **Left and named:** the Pool note "hi there what's up" with its tag "quick test" and the tag "i like this" (they read as hers from her look); in garden log a second empty Nov 25 note and "The long and winding chronicle of the garden…" (VX-1036's handoff named one empty note; one was taken); the restored field guide; the older Trash item. One stray act: the quicknotes gathering was opened by a mis-aimed click and nothing in it changed. Debug prefs 1,379 keys before and after, none added or removed, four bookkeeping values changed. Posture: signed out, Resume never pressed, the Study voice, the window at 1725 × 1052.
+
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
 - VX-1111 (Low, Bug, Suspected, Backlog): a book's List — moving the tags switch with a row scrolled past the top shifts the rows on the page (the List has no place-keeping of its own).
 - VX-1112 (Low, Bug, Suspected, Backlog): a book's Outline — resizing the window below the top snaps the top row to the page's edge instead of keeping it where it stood.
 - VX-1113 (Low, Bug, Suspected, Backlog): a book's Outline — changing the voice or the type size while scrolled moves the reading place (QUESTIONS #115(b), never built).
-- VX-1116 (Low, Bug, Confirmed, Backlog): in Terminal, a row an AI client can reach stands about a point taller than a row without the shared icon — at her word.
+- VX-1116 (Low, Bug, Confirmed, Library & sidebar, Backlog): in Terminal, a row an AI client can reach stands about a point taller than a row without the shared icon — at her word.
 - VX-1125 (Low, Bug, Confirmed, Backlog): at a narrow window, a book's Read ▸ Pages and Book bars give a status message no room, and the Book bar's Write · Takes picker is cut off.
 - VX-1126 (Low, Bug, Confirmed, Backlog): a book's Outline — moving the tags switch with a card across the top edge flashes the page down for a frame before it returns.
 - VX-1114 (Low, Umbrella, Todo): "Search, next pass" — made at her word to seat VX-1082's leftover VX-1089 (⌘K finds a chapter by its name), which stays in Backlog under it.
