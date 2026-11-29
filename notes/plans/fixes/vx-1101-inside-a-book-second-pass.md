@@ -2,7 +2,7 @@
 
 **Ticket** VX-1101 (Umbrella, Books, High) · **Branch** `vx-1101-inside-a-book-second-pass` · **Worktree** `~/dev/variorum-vx-1101` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** nov28 · **Predecessor** VX-1036 (`notes/plans/vx-1036-execution-plan.md`, FOR A LATER READER at its top; her checklist `notes/handoffs/vx-1036-handoff.md`; her calls QUESTIONS #285)
 
-**STATUS — OPEN 2026-11-29. Batches 1, 2 and 3 ACCEPTED at the stage. THE LADDER IS CLOSED AT TWO ROUNDS (`opus-reviewer`): round 1 — 1 MAJOR · 4 MINOR · 5 NIT, its fixes built and run at the stage (every revert red; one expectation of R1-2's pin red on the final tree, ruled in §8); round 2 — no BLOCKER, no MAJOR · 2 MINOR · 5 NIT, dispositions recorded (§8). NEXT: the final fix pass (briefed in §8), the orchestrator's line-by-line check, the merge gate, the closeout, the put-back. The 1.6 release belongs to whichever of this run and VX-1110 merges last (§4).**
+**STATUS — OPEN 2026-11-29. Batches 1, 2 and 3 ACCEPTED at the stage. THE LADDER IS CLOSED AT TWO ROUNDS (`opus-reviewer`): round 1 — 1 MAJOR · 4 MINOR · 5 NIT, its fixes built and run at the stage (every revert red; one expectation of R1-2's pin red on the final tree, ruled in §8); round 2 — no BLOCKER, no MAJOR · 2 MINOR · 5 NIT, dispositions recorded (§8). The final fix pass is BUILT (`ae9f6e0b2` · `62adcc582` · `a10675de7`; code tip `a10675de7`) and read line by line (§8). NEXT: the merge gate (the fix pass's suites first, the whole Mac target, the phone target), the closeout, the put-back. The 1.6 release belongs to whichever of this run and VX-1110 merges last (§4).**
 
 ---
 
@@ -894,6 +894,17 @@ Then `xcodebuild build-for-testing` green (scheme Variorum, `platform=macOS`, un
 - **`build-for-testing`** (`nice -n 15`, scheme Variorum, `platform=macOS`, `-derivedDataPath App/Variorum/DerivedData/vx1101-r2fix`) on `a10675de7` — **`** TEST BUILD SUCCEEDED **`**, 0 errors, no warning in either changed Swift file (log `App/Variorum/DerivedData/vx1101-r2fix-bft1.log`, gitignored). Machinery: the harness moved the foreground build to the background at 180 s; it was waited on in the foreground on its log until the exit line. No stage claim, no `xcodebuild test`, no launch.
 - **For the stage (suite TYPES, `-only-testing`), all PENDING:** change 1 — `BookTagsSwitchPlaceTests` (the keep test is the one that moved; its R1-2 revert, `putsBackAtOnce(.quiet)` made false, should now read red at (b) "after 0 hops" and may read GREEN at the new (a), which is the point of the restatement); change 2 — `BookListPanelRuleTests`, `BookListPanelStateTests`, `BookListPanelMountedTests`, `BookListPanelWidthTests`, all unmodified; change 3 — `WhatsNewTests`, `VX343WhatsNewCaptureTests`, `VersionSchemeTests`, `VocabularySweepTests`.
 - **Did not fit / for the orchestrator:** nothing refused. One note on (a) as written: a keep landing that reports NO top at all now reads red (the old `dropFirst().allSatisfy` passed it vacuously); the stage's traces carry three and four reports per move, so the premise holds today.
+
+### THE FINAL FIX PASS — the orchestrator's line-by-line check (2026-11-29; a final round's fixes are read by no later round)
+
+Read against each round-2 finding, on the three diffs `a52667a1e..a10675de7`:
+
+- **`ae9f6e0b2` — R1-2's expectation (a).** The one changed expectation is the pair the disposition names: the kept row comes home (a report within 4 pt of its kept top), and from that first home report on every report is within 4 pt. A second excursion — the reviewer's traced case — reads red. Expectation (b), R1-1's viewed-pair expectation and `story.done != nil` are untouched. The comment says what the stage measured and names VX-1126. Test file only. **Accepted.** Stated plainly: the new (a) may read green with the put-back reverted (the old tree also comes home and stays, a quarter second later); (b) is the red-on-old confirm, and it was red on the revert in the round-1 fixes window.
+- **`62adcc582` — `staysOpen`.** The host's `onChange` asks `BookListPanel.staysOpen(open:selected:entries:)` over the same three values `shown` is computed from, and closes on false. `staysOpen` is `shownNote(…) != nil`, so the answer is the one `now == nil` gave; `closePanel()` is idempotent. `BookListPanelRuleTests` now guards what the product reads (P-1). No test file changed. **Accepted.**
+- **`a10675de7` — the notes.** Four bullets, each as briefed, nothing else in the file. Public copy in her plain style; hers to approve before any release build. **Accepted.**
+- The implementer's note on (a) — a keep landing that reports no top at all now reads red — is the right way round: a keep landing with no report is not evidence of a kept row.
+
+**Their hosted run is the merge gate's first leg** (`BookTagsSwitchPlaceTests`, the four `BookListPanel…Tests`, the notes suites), ahead of the whole target.
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
