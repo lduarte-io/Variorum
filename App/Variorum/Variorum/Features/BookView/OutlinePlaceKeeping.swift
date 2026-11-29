@@ -38,6 +38,14 @@
 //    on a road that fires continuously through a resize drag is its own
 //    design (recorded in the run record's sweep, not built here).
 //
+//  **VX-1098 — the third road, Read ▸ Scroll's note-titles switch.** The same
+//  shape in the reading flow: the switch adds or removes a quiet title line
+//  inside every titled story's row (a constant lead — `FlowNoteTitle.lead`),
+//  so only the STORIES change height, as only the notes' headers do on the tags
+//  switch's road; the reading's title and the chapter headings never do. It
+//  takes the switch road's arm — the flow's first story is the "first note"
+//  (`ReadingFlowView.relandAfterTitles` asks).
+//
 //  Pure: scalars in, a decision out — table-tested without a window.
 //
 
@@ -51,9 +59,15 @@ nonisolated enum OutlinePlaceKeeping {
         case tagsSwitch
         /// The column's measure moved — every row, and the title block, reflow.
         case width
+        /// **VX-1098** — Read ▸ Scroll's note-titles switch moved: only the
+        /// STORIES change height (each titled note's quiet line, a constant
+        /// lead inside its row); the reading's title and the chapter headings
+        /// never do. The switch road's rule, over the flow's rows.
+        case noteTitles
     }
 
-    /// Where the first NOTE row stands (the one kind a switch move resizes).
+    /// Where the first NOTE row stands (the one kind a switch move resizes —
+    /// in Read ▸ Scroll, the first story).
     enum FirstNote: Equatable, Sendable {
         /// The book has no note rows.
         case none
@@ -85,7 +99,7 @@ nonisolated enum OutlinePlaceKeeping {
         switch road {
         case .width:
             return .land(anchor: topRow.id)
-        case .tagsSwitch:
+        case .tagsSwitch, .noteTitles:
             switch firstNote {
             case .none:
                 return .leave

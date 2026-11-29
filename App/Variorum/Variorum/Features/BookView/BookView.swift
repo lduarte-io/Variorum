@@ -2064,12 +2064,12 @@ struct BookView: View {
         /// page** (`OutlinePlaceKeeping`'s `keep`: a switch move that keeps the
         /// row she was reading where it stood): the row's anchor and the top it
         /// keeps. While set, the row's reports carry its distance from that top
-        /// and the act moves the page by that distance (`scrollPage`). Set only
+        /// and the act moves the page by that distance (`BookPageScroll.move`). Set only
         /// by `landOutline`; cleared when its landing ends (any way) and when
         /// the Outline leaves.
         var rowHome: (anchor: String, top: CGFloat)?
         /// **VX-1102 — a view inside the page's content**
-        /// (`OutlinePageScrollProbe`), whose enclosing scroll view is the
+        /// (`BookPageScrollProbe`), whose enclosing scroll view is the
         /// page's own (AppKit's, under the SwiftUI scroll) — what a keep home's
         /// act moves. Weak: the page owns it.
         weak var pageProbe: NSView?
@@ -2328,7 +2328,7 @@ struct BookView: View {
             // a page with no reason to move never does.
             if let home = box.rowHome, home.anchor == id {
                 if let scroll = box.pageProbe?.enclosingScrollView, let top = box.page.tops[id] {
-                    Self.scrollPage(scroll, by: top - home.top)
+                    BookPageScroll.move(scroll, by: top - home.top)
                 }
                 return
             }
@@ -2409,21 +2409,9 @@ struct BookView: View {
         if let top = box.page.tops[ended] { landing.noteTop(ended, top) }
     }
 
-    /// **VX-1102 — move the page by `distance`** (positive: DOWN — the
-    /// residual's sign, `LandingReach`'s convention), clamped to the document
-    /// by the clip view itself. AppKit's own scroll of the page's clip view:
-    /// the road VX-680's block reveal already moves this page by
-    /// (`scrollToVisible`) and the suites' `scrollPage`. It carries no scroll
-    /// phase, so it is never read as her hand; the page's own observer reports
-    /// where it lands, and the rows' reports feed the landing as ever.
-    private static func scrollPage(_ scroll: NSScrollView, by distance: CGFloat) {
-        guard abs(distance) > 0.5 else { return }
-        let clip = scroll.contentView
-        var bounds = clip.bounds
-        bounds.origin.y += clip.isFlipped ? distance : -distance
-        clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
-        scroll.reflectScrolledClipView(clip)
-    }
+    // (VX-1102's "move the page by a distance" — `BookPageScroll.move`, in
+    // `BookPageScroll.swift` beside the probe, shared with Read ▸ Scroll's flow
+    // since VX-1098.)
 
     /// **VX-1102 — the re-land a re-stand asks for** (`OutlinePlaceKeeping`,
     /// which carries the trace): leave the page, put the row at the top edge
@@ -2935,7 +2923,7 @@ struct BookView: View {
                 // the page's scroll view (a keep home's act moves it). Draws
                 // nothing, takes no events.
                 .background(alignment: .topLeading) {
-                    OutlinePageScrollProbe { [box = landingBox] in box.pageProbe = $0 }
+                    BookPageScrollProbe { [box = landingBox] in box.pageProbe = $0 }
                         .frame(width: 1, height: 1)
                 }
                 // The column claims its measure BEFORE the margins flex —
@@ -4236,25 +4224,9 @@ nonisolated struct OutlineScrollFacts: Equatable, Sendable {
     }
 }
 
-/// **VX-1102 — a view inside the Outline page's content**, handed to the book
-/// so a keep home's act can reach the page's scroll view
-/// (`NSView.enclosingScrollView`, read at each act — never a scroll view held
-/// across a re-parent). One point; draws nothing; takes no events.
-private struct OutlinePageScrollProbe: NSViewRepresentable {
-    let found: (NSView) -> Void
-
-    func makeNSView(context: Context) -> NSView {
-        let view = ProbeView()
-        found(view)
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {}
-
-    private final class ProbeView: NSView {
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-    }
-}
+// (VX-1102's page probe and its act — `BookPageScrollProbe`, `BookPageScroll`
+// — live in `BookPageScroll.swift` since VX-1098 gave them a second host, Read
+// ▸ Scroll's flow.)
 
 private extension View {
     /// An Outline row's landing anchor, at the LAZY STACK's level: the id

@@ -73,8 +73,41 @@ struct OutlinePlaceKeepingTests {
 
     /// No row has reported: nothing to keep.
     @Test func withNoTopRowNothingIsReLanded() {
-        for road in [Rule.Road.tagsSwitch, .width] {
+        for road in [Rule.Road.tagsSwitch, .width, .noteTitles] {
             #expect(decide(road, offset: 400, topRow: nil, firstNote: .at(-300)) == .leave, "\(road)")
         }
+    }
+
+    /// **VX-1098 — the third road, Read ▸ Scroll's note-titles switch**: only
+    /// the stories change height (each titled note's quiet line), so it takes
+    /// the switch road's rule over the flow's rows, cell for cell — the page at
+    /// its top stays; no story above the edge (the reading's title and a
+    /// chapter heading only) stays; a story above the edge keeps the row at
+    /// the top where it stood (the next story, thousands of points down, while
+    /// she reads partway into a long one), or at the edge when it was there.
+    @Test func theNoteTitlesRoadIsTheSwitchRoadsRuleOverTheFlowsRows() {
+        let cells: [(CGFloat, (String, CGFloat)?, Rule.FirstNote)] = [
+            (0, ("flow-chapter-1", 104), .at(140)),
+            (1.5, ("flow-p1", 90), .unreported),
+            (130, ("flow-p1", 36), .at(36)),
+            (120, ("flow-p1", 0), .at(0)),
+            (40, ("flow-end", 10), .none),
+            (17_400, ("flow-p6", 3_028), .at(-17_000)),
+            (9_000, ("flow-p29", 0.5), .at(-8_900)),
+            (9_000, ("flow-p29", 30), .unreported),
+            (400, nil, .at(-300)),
+        ]
+        for (offset, topRow, firstNote) in cells {
+            #expect(decide(.noteTitles, offset: offset, topRow: topRow, firstNote: firstNote)
+                    == decide(.tagsSwitch, offset: offset, topRow: topRow, firstNote: firstNote),
+                    "offset \(offset), top row \(String(describing: topRow)), first story \(firstNote)")
+        }
+        #expect(decide(.noteTitles, offset: 0, topRow: ("flow-chapter-1", 104), firstNote: .at(140)) == .leave,
+                "from the top of the book the page stays at its top")
+        #expect(decide(.noteTitles, offset: 17_400, topRow: ("flow-p6", 3_028), firstNote: .at(-17_000))
+                == .keep(anchor: "flow-p6", top: 3_028),
+                "reading partway into a story: the row below it keeps its place, so the line she reads stays")
+        #expect(decide(.noteTitles, offset: 9_000, topRow: ("flow-p29", 0.5), firstNote: .at(-8_900))
+                == .land(anchor: "flow-p29"), "a landed story keeps its row at the top")
     }
 }
