@@ -434,10 +434,19 @@ extension Operations {
     /// (`insertReading`'s sweep is silent for a gathering). ONE undo entry,
     /// `createBook`'s exactly: the gathering tombstoned, the redo reviving
     /// that stamp; a minted tag stays as vocabulary.
+    ///
+    /// **VX-1079 (the VX-1085 run, batch 6): its LANES at birth** — birth
+    /// configuration, as `create_book`'s order is (write new on the wing):
+    /// each lane's tag PATHS resolve through the SAME adoption as the rule's
+    /// (a missing tag minted once, counted once), and her body writes them
+    /// (`writeGatheringLanes` — names kept, U+0000 removed, the canonical
+    /// bytes) in the mint's own transaction; the one undo entry tombstones the
+    /// gathering with its lanes on it. `nil` or `[]`: born laneless,
+    /// byte-identical to before.
     @discardableResult
     public func createGatheringForClient(
-        named name: String, inWing wingId: String, rule: RuleTerm, undoLabel: String,
-        namesCountedBy reach: BookNameReach? = nil
+        named name: String, inWing wingId: String, rule: RuleTerm, lanes: [GatheringLanes.Lane]? = nil,
+        undoLabel: String, namesCountedBy reach: BookNameReach? = nil
     ) throws -> MCPGatheringMint {
         let mint: MCPGatheringMint = try database.write { db in
             try requireLiveWing(db, wingId)
@@ -446,9 +455,13 @@ extension Operations {
             try requireBookNameFree(db, gatheringName, inWing: wingId, counting: reach)  // VX-816: its wing
             var adoption = TagAdoption(wing: wingId)
             let resolved = try rule.mappingTags { try resolveTagPath(db, $0, &adoption) }
-            let gathering = try insertReading(
+            var gathering = try insertReading(
                 db, name: gatheringName, kind: .gathering, querySpec: try RuleGrammar.encode(resolved),
                 wingId: wingId, now: date.now)
+            if let lanes, !lanes.isEmpty {
+                try writeGatheringLanes(db, gathering.id, lanes: try resolveLaneTagPaths(db, lanes, &adoption))
+                gathering = try liveReading(db, gathering.id)
+            }
             return MCPGatheringMint(gathering: gathering, mintedTags: adoption.minted)
         }
         let readingID = mint.gathering.id

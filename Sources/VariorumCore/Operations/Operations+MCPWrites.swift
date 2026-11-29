@@ -163,6 +163,17 @@ extension Operations {
         // Arrivals (`propose_notes_to_book`'s item) — ONE entry per landed item
         // ("Undo claude-code's proposal"). PROVISIONAL words, her copy pass.
         case proposal
+        // VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes
+        // replaced whole on the wire (`set_gathering_lanes` — "Undo
+        // claude-code's gathering lanes"), and one note moved between them
+        // (`move_note_to_lane` — her drag's act, "Undo claude-code's lane
+        // move"). PROVISIONAL words, her copy pass.
+        case gatheringLanes = "gathering lanes"
+        case laneMove = "lane move"
+        // VX-1050 (the VX-1085 run, batch 6 — her ruling at the Nov 24
+        // sitting): a tag and its subtree renamed on the wire (`rename_tag` —
+        // "Undo claude-code's tag rename"). PROVISIONAL words, her copy pass.
+        case tagRename = "tag rename"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

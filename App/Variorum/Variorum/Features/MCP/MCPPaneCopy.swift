@@ -1871,6 +1871,23 @@ nonisolated enum MCPReceiptCopy {
             return n == 1
                 ? "proposed \(quoted(receipts[0].detail)) to \(quoted(receipts[0].targetTitle))"
                 : "proposed \(n) notes to \(quoted(receipts[0].targetTitle))"
+        // VX-1079 (the VX-1085 run, batch 6) — a gathering's lanes replaced
+        // whole (the target the GATHERING), and one note moved between them
+        // (the target the NOTE, its detail the lane's name — nil the unfiled
+        // group: her own receipt's words, "Moved to tuesday"). PROVISIONAL
+        // words, her copy pass.
+        case .gatheringLanes:
+            return n == 1 ? "set the lanes of \(quoted(receipts[0].targetTitle))"
+                : "set the lanes of \(quoted(receipts[0].targetTitle)) \(n) times"
+        case .laneMove:
+            return n == 1 ? "moved \(quoted(receipts[0].targetTitle)) to \(receipts[0].detail ?? "unfiled")"
+                : "moved \(quoted(receipts[0].targetTitle)) between lanes \(n) times"
+        // VX-1050 (the VX-1085 run, batch 6) — a tag and its subtree renamed
+        // (the target the TAG, its title the old path, its detail the new one).
+        // PROVISIONAL words, her copy pass.
+        case .tagRename:
+            return n == 1 ? "renamed #\(receipts[0].targetTitle ?? "") to #\(receipts[0].detail ?? "")"
+                : "renamed a tag \(n) times"
         // VX-187 — two notes made versions (PROVISIONAL words).
         case .versionLink:
             return n == 1
