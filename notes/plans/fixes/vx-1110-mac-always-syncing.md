@@ -1,6 +1,6 @@
 # VX-1110 — the Mac shows "Syncing" most of the time
 
-**STATUS: OPEN 2026-11-28 — INVESTIGATION (no code changed yet).** /architect-phase · branch
+**STATUS: OPEN 2026-11-28 — the cause is settled (THE CAUSE below); the fix is ruled (SITTING 1) and BUILDING.** /architect-phase · branch
 `vx-1110-mac-always-syncing` · worktree `~/dev/variorum-vx-1110` (Pro) · holds the one
 `Sync/`-or-custody slot (granted by the nov28 coordinator at her word).
 
@@ -47,7 +47,14 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | DONE 2026-11-28 — `notes/plans/vx-1110/trace-2-round-triggers.md`; adjudicated below (T2's verdict) |
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING — runs 1–3 in (`notes/plans/vx-1110/measure-1-sweep-cost.md`); the on-disk scaling and release runs PENDING |
-| 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
+| 7 | Her sitting: the cause, the options, the cast for the fix | DONE 2026-11-28 — SITTING 1, rulings R-1110-1 … -4 |
+| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-a.md` |
+| 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-b.md` |
+| 11 | The ladder (Fable cold review over the combined diff) | NOT STARTED |
+| 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
+| 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
+| 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
+| 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | NOT STARTED |
 | 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | DONE 2026-11-28 — the findings file's §12; adjudicated under T2's verdict (the follow-up) |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
@@ -298,6 +305,124 @@ pull's second call when one row arrives and the device's own rows coming back (T
 **The mobile umbrella VM-278:** Unit A is VM-182 and VM-183; Unit B is VM-262. VM-232 (marks
 inside a round), VM-263 (the phone asks while it sits open), VM-264 (retry and a timeout) and
 VM-184 (the first catch-up's long save) are other work and stay.
+
+## SITTING 1 (2026-11-28, the question dialog; her selections recorded as given)
+
+- **R-1110-1 — scope.** Asked which fix this run builds, she chose "Both units (Recommended)":
+  Unit A and Unit B as proposed above.
+- **R-1110-2 — the five abandoned cursor rows.** She chose "Delete after the fix (Recommended)":
+  "Once the fixed build is on your devices, I prepare the exact statement and it runs only at
+  your word. The backlog then purges promptly, in bounded steps, with no long round." Nothing
+  touches production before that word.
+- **R-1110-3 — the cast.** She chose "Opus builds, Fable reviews (Recommended)": a fresh Opus
+  implementer per unit, a fresh Fable cold reviewer per ladder round.
+- **R-1110-4 — the mobile tickets.** She chose "Verification only (Recommended)": VM-182, VM-183
+  and VM-262 "stay open under VM-278, reworded as 'verify on the phone's next install with the
+  timing readout', and close when the phone's own numbers confirm." VM-232, VM-263, VM-264 and
+  VM-184 stay under VM-278 as they are.
+
+PROVISIONAL, for her at the handoff: **P-1110-1** the sweep's cadence under B1 (the first clean
+round after the library opens, hourly, after a Delete forever); **P-1110-2** A3's bound and how
+the remainder continues. Both land in `notes/QUESTIONS.md` at the merge.
+
+## Binding principles for the build
+
+The architect skill's constitution P-1 … P-9 binds by reference
+(`.claude/skills/architect-phase/SKILL.md`); this fix has no user-facing door, so P-7 and P-8 are
+the ones in play: red-on-old stays absolute, and P1 (cost ∝ viewport and edit, never the
+library) binds the sweep exactly as it binds the substrate. Added for this run:
+
+- **V-1. Purging is the one physical delete in the app.** No change may make a family eligible
+  that today's code would defer or void, nor purge a row today's code would keep. A1 and A2 are
+  parity changes: every existing purge suite passes with ZERO test edits.
+- **V-2. SyncSpec and the purge memo outrank the brief.** A conflict is a stop-and-report.
+- **V-3. No schema change.** No migration, no index, no mirror change. If one looks necessary,
+  stop and report (a synced one is a §12 event and hers).
+- **V-4. No production contact.** The implementer never runs `Tools/prod-read.sh` or any network
+  call; tests use the fake transports.
+
+## The brief — UNIT A: the sweep costs nothing when nothing can purge
+
+**Read first, in full:** CLAUDE.md and its loaded canon; `notes/SyncSpec.md`;
+`notes/sync-postmortem-fragments.md`; `notes/plans/phase-13j-purge-memo.md`;
+`notes/SessionResiliencyProtocol.md` (the checkpoint protocol binds from the first commit); this
+file from the top through this brief; `notes/plans/vx-1110/trace-1-janitor-cost.md` (Q2, Q3 and
+its "cases where the root's own seq is NOT enough" table are the design) and
+`notes/plans/vx-1110/measure-1-sweep-cost.md`. Then `Sources/VariorumCore/Sync/PurgeJanitor.swift`
+and `PurgeFamily.swift` whole, and the suites you will stand on: `PurgeConvergenceTests`,
+`PurgeOpsTests`, `PurgeSweepTeardownTests`, and every other test that names `PurgeJanitor`,
+`PurgeFamily` or `LocalPurge`.
+
+**The work, in this order, one commit (pushed) per piece, the pin before the fix:**
+
+- **A1 — skip what cannot purge.** In `PurgeJanitor.collectRoots`' four tombstone arms
+  (`PurgeJanitor.swift:393-425`), a root whose own `sync_row_seq.server_seq` is above the horizon
+  is not collected, UNLESS a live `purge_intent` names it (then it is collected and judged as
+  today). Intent-arm roots are untouched. A root with no `sync_row_seq` row (seq absent or 0) is
+  collected as today. Do it in the collection SQL, so a deferred backlog costs a seek per
+  tombstone and no expansion. T1's equivalence argument is the proof obligation: restate it in
+  the code comment in two or three plain sentences. **Pins (red on today's code, each verified by
+  behavioural revert):** (a) a sweep over N above-horizon tombstone roots of each kind runs ZERO
+  family expansions — count them through a test seam you propose (an internal counter or hook on
+  the janitor; say which in your record before building it); (b) the same roots at or below the
+  horizon are collected and judged exactly as before; (c) an above-horizon tombstone root named
+  by a live intent is still collected, and a restored one still completes its intent as `.stale`;
+  (d) local-only families (no seq rows) purge on the local road as before. **Parity:** every
+  existing purge and sync suite green with zero test edits. Check `LocalPurge` and every other
+  caller of `collectRoots` (the signed-out road passes its own horizon): state in the record what
+  each passes and that its behaviour is unchanged, with a pin if the signed-out road could be
+  affected.
+- **A2 — the two table scans.** (1) `SELECT id FROM container_block WHERE block_id = ?`
+  (`PurgeFamily.swift:164-165`) must be served by the two partial indexes that exist
+  (`uq_cblock_ownership`, `idx_cblock_dead_block`): the same rows, live and dead, no scan.
+  (2) The stranded-originals ancestor query (`PurgeFamily.swift:205-224`) must drive from the
+  ancestor set, and cost nothing for a family whose blocks have no `derived_from` edge. Same
+  result sets, row for row. **Pins:** plan pins on the app's own SQLite (run `EXPLAIN QUERY PLAN`
+  through GRDB in a test and assert no `SCAN container_block` and no scan of `block` for these
+  statements — red on today's code); result-equivalence pins that compare old SQL and new SQL
+  over a seeded store with lineage, stranded originals, dead and live placements (keep the old
+  SQL as a test-only oracle). **Parity:** zero test edits elsewhere. While there, the two smaller
+  scans T1 found (`canvas_layout WHERE container_id`, `lens_choice WHERE variant_id` and `WHERE
+  lens_id IN`): fix them the same way ONLY if a partial index already serves them with the same
+  rows; otherwise leave them and say so (V-3: no new index).
+- **A3 — the drain bounded. PROPOSE BEFORE BUILDING** (an architect's fork): write your proposal
+  into your batch record and STOP for a ruling. It must answer: how many eligible families one
+  sweep may purge; what "the rest waits" means for collection order (stable, so no family
+  starves) and for the report; how the remainder continues without waiting on Unit B's cadence;
+  whether the ledger reconciliation's single local write for many families
+  (`PurgeJanitor.swift:325-339`) needs the same bound or is safe once A2 lands (give the measured
+  cost of reconciling 1,400 families after A2); and the pins. Do not touch `SyncScheduler` or the
+  app: that is Unit B.
+- **The measure.** `Tests/VariorumCoreTests/VX1110SweepCostProbe.swift` is in the tree,
+  uncommitted, gated on `VX1110_PROBE=1`. Run its 1,391-root sweep before your first change and
+  after A1, and again after A2 with the backlog made ELIGIBLE (the horizon above every root, a
+  fake `executePurge`) to time a drain. Record the numbers. Then decide with the architect
+  whether a trimmed form of it stays in the PR as a gated measure; as written it does not.
+
+**Out of scope, do not fix, list if you meet them:** the stranded original's live comment
+(`.stale` forever), the pruning pass (step 5), `SyncScheduler`, `SyncEngine`, the app.
+
+**Records.** Create `notes/plans/vx-1110/batch-a.md` at the START with a LIVE STATUS section
+(per piece: NOT-STARTED / IN-PROGRESS — exactly what remains / DONE (hash)), flipped in the same
+commit as each piece; every unverified claim marked PENDING; each pin listed with its
+red-on-old evidence (the failing output's key line) and how the revert was done. Announce a
+revert in the record before starting it and commit first. Repo-relative paths only (the push
+guard refuses a home path). No attribution trailer on commits. Push after every commit; a
+refused push is fixed in the commit, never bypassed.
+
+**Machine rules.** Work only in this worktree. Headless only: `swift build` and
+`swift test --filter <Suite>` from the worktree root, each prefixed `nice -n 10` (the stage
+coordinator's ask while other sessions' test runs are live); never `xcodebuild`, never an app,
+a simulator or a store on disk outside the tests' own temporary files. Wait in the foreground
+for every run (poll the log; never end your turn on a background wait). At the end run the whole
+core suite once (`nice -n 10 swift test`) and report the exact totals line. No subagents, except
+at most one Sonnet reader for an external fact. If the tree moves under you (files you did not
+change), stop and report.
+
+**Your final message:** the pieces with their commit hashes, each pin with red-on-old confirmed,
+the before/after probe numbers, the core suite's totals line, your A3 proposal if it is still
+waiting for a ruling, what you met and left alone, and your own self-assessment: where a
+reviewer should look hardest.
 
 ## T3's verdict (adjudicated 2026-11-28 — the orchestrator spot-checked the cited lines)
 
