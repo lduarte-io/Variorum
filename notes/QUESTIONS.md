@@ -4252,3 +4252,20 @@ has no door on a pushed list, Read or Protection (VM-53's title says "every scre
 **The words — every new rendered sentence, for your pass (all DRAFT):** the 27 refusal headlines (the `headline:` literals in `Shared/OpsRefusalTable.swift`; the unauthored rows clip with "…" until written, the editor's own refusals among them — VM-279); "Double-tap for the reason." (the line's VoiceOver hint); the direction lines of P-260-1a; "Smaller · Small · Default · Large · Larger"; "Background: Paper · Cream"; "Search" and "· All" on the slim line; "Blocks, Lenses and More Info"; "+ tag" / "Add Tag"; "Lock" / "Unlock" on the Note sheet's head; "— a pick fell back"; the empty Library's glyph line ("[✎] starts one.", spoken "New Note starts one."); the pocket guide's sentences that name the moved doors (the Trash line, the pencil on the Bookcase's top line, and batch 4b's six; a guide already seeded keeps its text until restored).
 
 **Already decided, not open:** R-260-1…14 (yours); VM-281 built at your R-260-9; R1-5 answered (the floor now has a road, G-3); R2-1's hop ticketed, not a call (VM-284). **Status: OPEN.**
+
+**#286 addendum 1 (2026-11-28, after the merge — her answers on her phone, verbatim):** "I'm fine with the note's title
+flipping, I like it how it is. also - file a ticket for the copy icon making a confirmation that it was copied show up
+(maybe just a checkmark on the copy thing, maybe a toast, open to the solution but right now it's not suepr clear that
+the copy was successful). also - i tapped on the card that appears near the bottom and the > went away but nothing else
+showed up. the text shifted up a tiny bit. but nothing else appeared. perhaps there's no longer reason on this one? I do
+think changing pages should close it. the active lens not showing its name on the page is good. make a ticket for being
+able to change the lens stack color at some future point. i didn't see the bar showing briefly over a note as I go Back
+(not sure hwo to trigger it)"
+- **C-4b-1 — SETTLED: the title's flip stays** (the frame-by-frame ride, an editor-seam change, is not wanted).
+- **R1-7 — RULED: a page change closes an opened reason card** — VM-290.
+- **R1-4 — SETTLED: the lens shows as the stack icon's tint, no words on the page**; choosing that colour later — VM-291.
+- **R1-2 / VM-286 (the bar over a note during Back)** — she couldn't see it at normal speed; it stays VM-286 (Low) for her
+  eye on a slow edge-swipe back, or closes if she never notices it.
+- **Born from her look:** VM-288 (the copy icon confirms a copy), VM-289 (a refusal card's "›" with nothing behind it:
+  the copy refusal's headline is its whole sentence, so the tap opens the same words — a door that can't act).
+
