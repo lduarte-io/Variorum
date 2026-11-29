@@ -47,8 +47,15 @@ word, from Ambient's main at 272bd32, with the planets' secret clicks. It was of
 
 The tags "tides" and "weather" were deleted.
 
-Kept as yours: the Pool note "hi there what's up" (with its tag "quick test"), the tag "i like this", a second
-empty Nov 25 garden-log note, "The long and winding chronicle of the garden…", and the restored field guide.
+Kept because they read as yours: the Pool note "hi there what's up" (with its tag "quick test"), the tag "i like
+this", a second empty Nov 25 garden-log note, "The long and winding chronicle of the garden…", and the restored
+field guide.
+
+**OWED: delete those test notes.** Her words, Nov 29: "the dev store doesn't need to keep notes that read as
+mine. they were test notes and can be deleted." The next session to touch the dev store, under a stage claim,
+deletes them: the Pool note "hi there what's up", the tags "quick test" and "i like this", the second empty
+Nov 25 garden-log note, and "The long and winding chronicle of the garden…". It keeps the restored field guide,
+which is seed content, not hers. The Debug app stays signed out.
 
 Two differences left over from walks:
 - harbour review's Arrivals read 2 where they read 3, because a walk seated a note there and removed it again,
