@@ -148,7 +148,10 @@ public struct PurgeJanitor: Sendable {
     /// deterministic cancellation point the boundary pins stand on;
     /// production passes nothing.
     @discardableResult
-    func sweep(afterFamily: (@Sendable (Int) -> Void)?) async throws -> SweepReport {
+    func sweep(
+        afterFamily: (@Sendable (Int) -> Void)?,
+        afterLedgerGroup: (@Sendable (Int64) -> Void)? = nil
+    ) async throws -> SweepReport {
         // The engine's own preflight discipline, in the engine's order.
         let (keyID, signer) = try await preflight()
 
@@ -161,7 +164,17 @@ public struct PurgeJanitor: Sendable {
         // never-pushed-child orphan road closes without reordering the
         // round. Running it again here is cheap (since-scanPoint is empty
         // the second time) and keeps standalone `sweep()` callers whole.
-        report.ledgerRowsDropped = try await reconcileLedger()
+        // A3 (VX-1110): a reconciliation cancelled between its seq groups
+        // throws; the sweep then returns its report so far (VX-657's
+        // contract) — the finished groups' rows counted, nothing judged.
+        var dropped = 0
+        do {
+            try await reconcileLedger(afterGroup: afterLedgerGroup, dropped: &dropped)
+        } catch is CancellationError {
+            report.ledgerRowsDropped = dropped
+            return report
+        }
+        report.ledgerRowsDropped = dropped
 
         // 2. THE HORIZON. Capped at our own committed cursor — everything
         // ≤ the cursor was genuinely served to us (the A5 visibility filter
@@ -331,6 +344,37 @@ public struct PurgeJanitor: Sendable {
     /// writing UNDER a purged family is discarded with the family.
     @discardableResult
     public func reconcileLedger() async throws -> Int {
+        try await reconcileLedger(afterGroup: nil)
+    }
+
+    /// `afterGroup` is an internal test seam (VX-657's `afterFamily` shape):
+    /// called after each seq group's write commits, with that group's seq —
+    /// the deterministic cancellation point the A3 pins stand on.
+    func reconcileLedger(afterGroup: (@Sendable (Int64) -> Void)?) async throws -> Int {
+        var dropped = 0
+        try await reconcileLedger(afterGroup: afterGroup, dropped: &dropped)
+        return dropped
+    }
+
+    /// The reconciliation's body. **A3 (VX-1110) — one seq group a write.**
+    /// A seq group is one `executePurge` — one family, as the purging device
+    /// expanded it — so the page is taken group by group in ascending seq,
+    /// each group its own write transaction that advances the scan point to
+    /// its own seq: the purging device's drain replayed family by family.
+    /// That bounds the writer hold to one family (the single write held it
+    /// for the whole page: 24 s at her shape on the encrypted store), and it
+    /// keeps what the purger kept: the stranded-original join runs over each
+    /// family as the purger ran it, where one write over the whole page could
+    /// join an original the purger left standing (`notes/plans/vx-1110/
+    /// batch-a3.md`, E3; PROVISIONAL P-1110-3). Every group still runs inside
+    /// this one call, so the whole page is screened before anything pushes
+    /// (B2 above). **A cancel between groups THROWS** `CancellationError`:
+    /// the finished groups stand (their scan point with them) and the call
+    /// never returns a count that could read as a finished screen; `dropped`
+    /// carries the rows the finished groups took, for `sweep`'s report.
+    private func reconcileLedger(
+        afterGroup: (@Sendable (Int64) -> Void)?, dropped: inout Int
+    ) async throws {
         // R2-M2 (13j ladder B round 2): the pre-pass carries the SAME
         // preflight discipline as `sweep()` — the scheduler calls this
         // BEFORE each round, so without its own gates the ledger would be
@@ -355,23 +399,28 @@ public struct PurgeJanitor: Sendable {
             throw SyncError.deviceLeftBehindReloadRequired(
                 floor: page.floor, scanPoint: scanPoint)
         }
-        guard !page.entries.isEmpty else { return 0 }
+        guard !page.entries.isEmpty else { return }
         let stamp = nowStamp()
-        let maxSeq = page.entries.map(\.purgedSeq).max() ?? scanPoint
-        return try await database.write { db in
-            try db.execute(sql: "PRAGMA defer_foreign_keys = ON")
-            let present = try page.entries.filter { entry in
-                try Self.rowExists(db, table: entry.table, rowID: entry.rowID)
+        let groups = Dictionary(grouping: page.entries, by: \.purgedSeq)
+            .sorted { $0.key < $1.key }
+        for (seq, entries) in groups {
+            if Task.isCancelled { throw CancellationError() }
+            dropped += try await database.write { db in
+                try db.execute(sql: "PRAGMA defer_foreign_keys = ON")
+                let present = try entries.filter { entry in
+                    try Self.rowExists(db, table: entry.table, rowID: entry.rowID)
+                }
+                var count = 0
+                if !present.isEmpty {
+                    let family = try PurgeFamily.expand(
+                        db, roots: present.map { SyncPurgeTarget(table: $0.table, rowID: $0.rowID) })
+                    count = family.rows.count
+                    try PurgeFamily.deleteLocal(db, family: family, stamp: stamp)
+                }
+                try Self.setStateValue(db, Self.ledgerScanPointKey, seq)
+                return count
             }
-            var count = 0
-            if !present.isEmpty {
-                let family = try PurgeFamily.expand(
-                    db, roots: present.map { SyncPurgeTarget(table: $0.table, rowID: $0.rowID) })
-                count = family.rows.count
-                try PurgeFamily.deleteLocal(db, family: family, stamp: stamp)
-            }
-            try Self.setStateValue(db, Self.ledgerScanPointKey, maxSeq)
-            return count
+            afterGroup?(seq)
         }
     }
 
