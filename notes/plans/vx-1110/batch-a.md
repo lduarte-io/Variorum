@@ -20,7 +20,7 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | A2 parity | DONE — the same suites plus A2's, on 886422c24: `✔ Test run with 575 tests in 86 suites passed after 99.055 seconds.` Zero edits to existing tests |
 | Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | DONE — in memory and on the encrypted store, numbers below |
 | A3 — proposal only (an architect's fork) | WRITTEN — below; NOT BUILT, waiting for the architect's ruling |
-| Whole core suite at the end | NOT-STARTED |
+| Whole core suite at the end | DONE — `nice -n 10 swift test` on 9af955855, EXIT 0: `✔ Test run with 747 tests in 140 suites passed after 73.001 seconds.` · `━ Test run with 4259 tests in 589 suites passed after 366.168 seconds with 5 known issues.` (the 5 are the Castle pair suites' declared `withKnownIssue` markers, VX-529 — none of this batch's) · `✔ Test run with 32 tests in 4 suites passed after 30.953 seconds.` (gated suites skipped; XCTest executed 0) |
 
 **Revert state: no behavioural revert is in flight.** (A1's and A2's checks ran and were undone with `git checkout --`
 on the one file each touched; `git status` read clean afterwards.)
@@ -31,6 +31,12 @@ In `PurgeJanitor.collectRoots`' four tombstone arms, each row also carries a fla
 root's own `sync_row_seq.server_seq` is present, `> 0` and `> :horizon`, AND no live `purge_intent` names
 `(table, id)`. A flagged root is not collected; it is counted as deferred instead. The intent arm is untouched; a
 root with no `sync_row_seq` row (or seq 0) is collected as today.
+
+The new probes' plans, read on the app's own SQLite after the suite (an uncommitted, removed check): each arm keeps
+its pre-existing key-order scan of its own table, and the two new correlated subqueries are
+`SEARCH s USING INDEX sqlite_autoindex_sync_row_seq_1 (table_name=? AND row_id=?)` and
+`SEARCH pi USING INDEX uq_purge_intent_live (table_name=? AND row_id=?)`, evaluated per row the WHERE keeps (the
+old tombstones only) — hence +2–4 ms on `collectRoots` at her shape.
 
 Why the report still counts it: `SweepReport.familiesDeferred` is documented as "families collected but SKIPPED this
 pass (… its publication had not crossed the horizon)", and four existing assertions read it
