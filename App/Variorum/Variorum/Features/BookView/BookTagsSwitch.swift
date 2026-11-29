@@ -149,9 +149,25 @@ enum BookTagsSwitchProbe {
     static var offered: [BookTagsShown]?
     static var shown: BookTagsShown?
 
+    /// One drawing of the switch: what its menu offered and its chip showed.
+    nonisolated struct Drawing: Equatable, Sendable {
+        var offered: [BookTagsShown]
+        var shown: BookTagsShown
+    }
+    /// **The VX-1101 ladder's R1-9 — EVERY drawing, in order** (appended on
+    /// appear and on each change): an append-only LOG, not a registration
+    /// (18k C4 — no owner's teardown can erase another's lines), bounded like
+    /// every DEBUG log (`DebugOracleLog`). So a pin can say what the switch
+    /// drew on its way to its answer — a position drawn from a kind not yet
+    /// known included.
+    static var drawings: [Drawing] = [] {
+        didSet { DebugOracleLog.bound(&drawings) }
+    }
+
     static func forget() {
         offered = nil
         shown = nil
+        drawings = []
     }
 }
 #endif
@@ -165,9 +181,13 @@ private extension View {
             .onAppear {
                 BookTagsSwitchProbe.offered = offered
                 BookTagsSwitchProbe.shown = shown
+                BookTagsSwitchProbe.drawings.append(.init(offered: offered, shown: shown))
             }
             .onChange(of: offered) { _, now in BookTagsSwitchProbe.offered = now }
             .onChange(of: shown) { _, now in BookTagsSwitchProbe.shown = now }
+            .onChange(of: BookTagsSwitchProbe.Drawing(offered: offered, shown: shown)) { _, now in
+                BookTagsSwitchProbe.drawings.append(now)
+            }
         #else
         self
         #endif

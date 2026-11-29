@@ -246,4 +246,77 @@ struct BookTagsSwitchHostsTests {
             }
         }
     }
+
+    /// **The VX-1101 ladder, round 1 — R1-9 (RED ON OLD): no position is ever
+    /// drawn from a kind not yet known.** A book that collects by `#week`, its
+    /// switch remembered at the middle position, mounted in each host with
+    /// its row NOT yet adopted — the book's own observation (`BookView`'s
+    /// `structure.start()`) brings it, as on a real open. Old: until the row
+    /// landed the face read nil kind as a book with no rule, so the chip drew
+    /// "tags: all" (the middle position's page there — P-1101-B1-2) and then
+    /// flipped to "tags: non-rule". The mode row's dial waits for the row for
+    /// the same reason (VX-896, the VX-914 ladder's F1). The oracle is the
+    /// switch's own drawing log (`BookTagsSwitchProbe.drawings`, DEBUG): every
+    /// drawing, from the first, is the row's answer — three offered, the
+    /// middle position shown.
+    @Test func aRememberedPositionIsNeverDrawnFromAKindNotYetKnown() async throws {
+        try await world { session, db in
+            let ops = session.operations
+            let week = try ops.createTag(name: "week")
+            let note = try ops.createPost(title: "the plumber came on monday")
+            try ops.applyTag(week.id, toPost: note.id)
+            let spec = try #require(try RuleGrammar.encode(.tag(week.id)))
+            let ruled = try ops.createReading(name: "harbour review", kind: .book, querySpec: spec)
+            let members = try await db.read { [id = ruled.id] in
+                try Queries.assembleReading($0, readingID: id).map(\.postID)
+            }
+            if !members.contains(note.id) { try ops.addPostToReading(note.id, to: ruled.id) }
+
+            for host in [BookStructureModel.ViewMode.outline, .list] {
+                let model = BookViewModel(session: session, readingID: ruled.id)
+                await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: ruled.id) })
+                // The row is NOT adopted here: the mounted book's own
+                // observation brings it, after its first paint.
+                let structure = BookStructureModel(session: session, readingID: ruled.id)
+                if host == .list { structure.nameModeBeforeTheSeed(.list) }
+                try #require(structure.reading == nil, "the premise: the book's row has not landed at mount")
+                let suite = "BookTagsSwitchHostsTests.\(UUID().uuidString)"
+                let defaults = try #require(UserDefaults(suiteName: suite))
+                defer { defaults.removePersistentDomain(forName: suite) }
+                let tags = BookCardTagsModel(readingID: ruled.id, defaults: defaults)
+                tags.setPosition(.otherTags)
+
+                BookTagsSwitchProbe.forget()
+                let window = NSWindow(
+                    contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                    styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                let hosting = NSHostingView(
+                    rootView: BookView(
+                        session: session, readingID: ruled.id, model: model,
+                        structure: structure, cardTags: tags)
+                        .environment(ThemeStore(session: session)))
+                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+                window.contentView = hosting
+                window.makeKeyAndOrderFront(nil)
+                defer {
+                    window.orderOut(nil)
+                    window.contentView = nil
+                    window.close()
+                }
+                await settle(window, hosting) {
+                    structure.reading != nil && BookTagsSwitchProbe.offered == BookTagsShown.allCases
+                }
+                try #require(structure.reading?.kind == .book && structure.mode == host,
+                             "the premise: the ruled book's row landed, in \(host)")
+                try #require(BookTagsSwitchProbe.offered == BookTagsShown.allCases,
+                             "the premise: \(host)'s switch drew the row's answer")
+                let drawn = BookTagsSwitchProbe.drawings
+                print("R1-9 DRAWINGS (\(host)):", drawn.map { "\($0.offered.count):\($0.shown)" })
+                #expect(!drawn.isEmpty, "\(host): the switch drew")
+                #expect(drawn.allSatisfy { $0 == .init(offered: BookTagsShown.allCases, shown: .otherTags) },
+                        "\(host): every drawing is the row's answer — never one from a kind not yet known, \(drawn)")
+            }
+        }
+    }
 }
