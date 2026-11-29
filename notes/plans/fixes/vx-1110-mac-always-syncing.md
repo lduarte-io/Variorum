@@ -219,6 +219,9 @@ The chain, each link with its evidence:
    - where it goes: the placement scan 9.5 ms a call and the ancestor query 16.2 ms a call on the
      encrypted store, every other statement 0.02–0.07 ms; collection 50–65 ms; the ledger
      reconciliation under 1 ms locally;
+   - the encrypted store again, one store grown 696 → 1,391 → 2,782 roots (M1's run 4): calm
+     runs of ~26 s, ~50 s and ~95–111 s — linear, about 26 ms a block root and 95 ms a note
+     root — with outliers of 7 to 13 minutes for one sweep while the machine was short of memory;
    - release-build figures: PENDING (M1's run 5).
 7. **Both apps.** The engine and the sweep are shared, so the phone pays the same on a slower
    processor, cold after each unlock: its 24–44 s rounds with nothing to send (VM-278's baseline)
@@ -244,6 +247,57 @@ were both new today.
   milliseconds; unknown whether her stores carry the shape).
 - **The backlog releases in bursts** on 2026-12-06, 12-07 and 12-21/22 (E-8), each a long round
   of one-by-one purges on today's code.
+
+## THE FIX — the architect's proposal for sitting 1 (2026-11-28; nothing here is built or ruled yet)
+
+Two acceptance units, both shared by the Mac and the phone (the engine is one).
+
+**Unit A — the sweep costs nothing when nothing can purge** (`Sync/`, headless evidence).
+
+- A1. In the sweep's four tombstone arms, skip a root whose own seq is above the horizon unless a
+  live purge intent names it (T1's equivalence: the store ends byte-identical). Evidence: a pin
+  that a sweep over a deferred backlog expands no family, red on today's code; the verdict's
+  existing suites unedited; M1's probe before and after at her shape (about 50 s → milliseconds).
+- A2. The two statements that scan a whole table inside the family expansion, served by indexes:
+  the placement read split into the two partial-index halves (no schema change), and the
+  ancestor query driven from the ancestor set. Evidence: plan pins (no scan of the placement or
+  block table), and every existing purge suite green with zero test edits (the parity proof).
+  This also makes Delete forever, the ledger reconciliation and the coming bursts cheap.
+- A3. The drain bounded: a sweep purges at most a set number of eligible families and leaves the
+  rest to the next one, so E-8's releases of 2026-12-06, 12-07 and 12-21/22 are never one
+  many-minute round. The number is the implementer's proposal for the architect to rule.
+
+**Unit B — the round trimmed, and the cleanup out of sight** (`Sync/` and the app's one hook).
+
+- B1. The sweep leaves the every-round path and the "Syncing" span: it runs at the first clean
+  round after the library opens, then hourly, and after a Delete forever — the purge memo's own
+  cadence for the signed-out road ("launch + hourly + after each purge confirm"), and its
+  promise ("She never waits on it, and never sees it"). Her word on VM-262 (2026-11-22): "trimming
+  the rounds and not doing cleanup off every round". The exact cadence lands PROVISIONAL.
+- B2. Thirteen server calls a round become about five: one schema check and one challenge signer
+  per round, no second ledger read.
+- B3. One became-active round per click into the app, however many main windows are open.
+
+**What a round looks like after both:** the exchange only — a few seconds. Leaving a note with
+fresh blocks still starts one (the designed savepoint), and it is over in seconds.
+
+**The server's five abandoned cursors — hers alone (any change to production runs at her
+explicit word).** Three roads: leave them to age out (the backlog releases on E-8's dates);
+delete the five rows by hand once the fixed build is on her devices, so the release is prompt
+and bounded (the pre-13x precedent: "the stale pre-window cursor row deleted at her word"); or
+delete them tonight for relief on today's build, at the price of one long round of about 1,400
+one-by-one purges on the first device and one long local write on each other device. A lasting
+remedy — a device retiring its own old identity — is design work for a ticket of its own.
+
+**Not in this run; a ticket each at closeout:** the stranded original's live comment that keeps
+its family from ever purging (M1; E-10); the pruning pass that starves under a frozen horizon and
+reads every quiet savepoint (T1; E-6); the seeded-furniture fold's marker that can stay set (T3);
+the two needless writers (a PDF page turn, the order dial re-picked); a request timeout (T3); the
+pull's second call when one row arrives and the device's own rows coming back (T3).
+
+**The mobile umbrella VM-278:** Unit A is VM-182 and VM-183; Unit B is VM-262. VM-232 (marks
+inside a round), VM-263 (the phone asks while it sits open), VM-264 (retry and a timeout) and
+VM-184 (the first catch-up's long save) are other work and stay.
 
 ## T3's verdict (adjudicated 2026-11-28 — the orchestrator spot-checked the cited lines)
 
