@@ -48,7 +48,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING — runs 1–3 in (`notes/plans/vx-1110/measure-1-sweep-cost.md`); the on-disk scaling and release runs PENDING |
 | 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
-| 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | RUNNING since 2026-11-28 |
+| 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | DONE 2026-11-28 — the findings file's §12; adjudicated under T2's verdict (the follow-up) |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
 
@@ -299,6 +299,33 @@ Her sentence, explained from the code. Findings: `notes/plans/vx-1110/trace-2-ro
   without a break.
 - **Not determined:** the Mac's actual round duration (nothing on the Mac measures a round, and a
   clean round logs nothing); whether App Nap slows a round once the app is hidden.
+
+### The follow-up: clicking around inside the app (her second report; adjudicated 2026-11-28 against `AppSession.swift:668-695` and `Operations+Variant.swift:445-468`, `:767-777`)
+
+- **Browsing writes, through the leaving savepoint.** Leaving a note — the next row in the
+  Library, a book's next note, a search result, closing its window — runs `closeAutoCommit` for
+  that note whether or not she edited it (`App/Variorum/Shared/AppSession.swift:668-695`). It
+  writes one quiet savepoint for every live, unlocked take whose text differs from its latest
+  savepoint, **or that has never had a savepoint and is not empty**
+  (`Sources/VariorumCore/Operations/Operations+Variant.swift:767-777`). Takes are born without
+  one: typed blocks, divides and merges, imports, the AI door's `create_note` and
+  `insert_blocks`, seeded books. Each is written once; the next leaving finds it clean.
+- **Her library's reservoir (production, read-only):** 4,950 live takes have never had a
+  savepoint, in 199 of her 943 notes. Each of those notes writes when it is first left. The last
+  48 hours' quiet savepoints arrive as single-stamp batches of first savepoints (14 at one
+  instant, 15 at another): a note left with its freshly typed blocks.
+- **So a click that leaves such a note starts a round three seconds later** (the outbox settle),
+  and that round lasts 41–55 s (E-9). A second such note left meanwhile queues the one
+  follow-up. That is "repeatedly shows syncing" with only the app open.
+- **No click starts a round without writing.** Opening a note, mounting the editor, the caret,
+  selection, mode switches (kept in local defaults), picking a book, a shelf or a wing, the
+  Trash, Archived, an Arrivals row and an untouched Settings window write nothing. Key-window
+  changes, sheets and popovers post no became-active. Two small needless writers were found on
+  the way: a PDF reference's page turn rewrites `reference.view_state` every time, and the book's
+  order dial rewrites `reading.sort_field` on re-picking the same order.
+- **The leaving savepoint is designed behaviour** (OverallModel §3: leaving a note that carries
+  unsaved changes keeps one quiet savepoint per edited take). The defect is the length of the
+  round it starts, not the write.
 
 ## T1's verdict (adjudicated 2026-11-28 — the orchestrator read `PurgeFamily.swift:87-252` and `PurgeJanitor.swift:476-517` against it)
 

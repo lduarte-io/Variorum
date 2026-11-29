@@ -379,3 +379,134 @@ writes a day across her devices bounds it but does not exclude it (PROD FACT WAN
 None of A–C or E touches `Sources/VariorumCore/Sync/`; the cause the brief's H1 names (the sweep's per-round cost)
 is not something any of them fixes — they shrink how many times that cost is paid and how much of it the row shows.
 
+---
+
+## 12. Follow-up — rounds started by clicking around inside the app
+
+Her report: "just clicking around in the app with only the app open also repeatedly shows syncing as a heads up".
+Production now puts a Mac round at 41–55 s, so one started round reads as "Syncing" for most of a minute.
+
+The question was which synced-table writes NAVIGATION ALONE can cause, with no typing. A synced write lands a
+`sync_outbox` row through the AFTER INSERT/UPDATE triggers on every synced table (`Sources/VariorumCore/Persistence/Triggers.swift:106-145`,
+plus the later tables at `Migrations.swift:177`, `:265-266`, `:308`, `:371`, `:474`, `:613-614`, `:700`); a count
+change then fires R2 3 s later (§1, §3a).
+
+### 12a. The one writer navigation itself drives: the leaving savepoint (TRACED, with a condition that is broad)
+
+**When it fires.** EVERY time a note stops being shown in a window, whether or not she touched it:
+- any navigation away in a pane (the Library, a book's list, the sidebar's Open/Starred rows, search, back/forward —
+  every door funnels through `WorkspaceModel.select`, and `reportingDepartures` reports the set difference,
+  `Workspace/WorkspaceModel.swift:117-127`);
+- closing a window (`SavepointOnLeave.swift:100-107`);
+- inside a BOOK, moving the caret from one note into another, or leaving the book (`BookViewModel.swift:1340-1351`,
+  `BookNoteTrail.swift:62-81`; a note becomes "current" only once her caret is in it);
+- a Compare peer swapped out (`CompareBoardView.swift:234`, `:564`);
+- an MCP `show_in_app` that navigates her pane (`MCPDoor.swift:1320-1330`) — it moves her off a note like any
+  navigation.
+All of them call `AppSession.savepointOnLeaving` (`SavepointOnLeave.swift:73-118`), which on the Mac does NOT check
+whether the note was edited: it flushes (a no-op when nothing is pending, `AutosaveCoordinator.swift:208-213`) and
+then runs `Operations.closeAutoCommit(postID)` unconditionally (`Shared/AppSession.swift:668-695`).
+
+**What it writes.** `closeAutoCommit` (`Sources/VariorumCore/Operations/Operations+Variant.swift:311-320`) is gated
+only by the note being live and unsealed and the `savepoint_cadence` setting reading `every_session` — her default,
+and the read for an absent row (`Queries/IdleCommit.swift:31-35`, `Models/Enums.swift:264-278`). It then runs
+`autoCommitDirtyVariants` over **every live, unlocked take under the note's live placements** (`:445-468`), archived
+takes included (the query filters `deleted_at` and `locked`, not `status`). A take is dirty by `isDirty`
+(`:767-777`):
+- **its working text differs from its latest savepoint of ANY kind** (manual or auto, latest by
+  `created_at DESC, id DESC`), or
+- **it has NO savepoint at all and its text is non-empty.**
+Each dirty take gets one new `commit_point` row, `kind = 'auto'` (`insertCommit`, `:755-765`). `commit_point` is
+captured (`Triggers.swift:112`), so the outbox grows, R2 fires, and the row is **pushed as a new mirror row**
+(a real server write, visible on the mirror as a new `commit_point` with `kind='auto'`).
+
+**Answers to the specific questions:**
+- *Is a take with no savepoint at all written one the first time its note is left?* **Yes**, if its text is
+  non-empty (`:775`). That covers takes minted with no savepoint by: `newBlock` (crystallization while typing,
+  pasting, a quick-entry mint), every structural mint (divide, merge, extract — `Operations+Structural`), import
+  (`Operations+DocumentImport.swift`, `Operations+Import.swift` — no `insertCommit` in either), the MCP door's
+  `create_note` and `insert_blocks` (`Operations+MCPWrites.swift`, `Operations+MCPInsertBlocks.swift` — no
+  `insertCommit`; only `edit_take`'s bracket savepoints, `Operations+MCPNoteEdits.swift`), a sync conflict rescue's
+  `'conflict'` take, the seeded books, and every take last changed before the leaving cadence existed (Phase 13j,
+  2026-08-19) and not left since. (TRACED for each op's absence of `insertCommit` by grep; INFERRED for the list
+  being complete.)
+- *Deduped against the last savepoint of any kind?* **Yes** — one query, no `kind` filter (`:768-774`).
+- *Does merely OPENING and leaving an untouched note write?* **Yes, whenever any take under it is dirty by the rule
+  above.** It writes nothing for a note whose every take already matches its latest savepoint.
+- *Is it once per note or every time?* Once per dirty take: the savepoint it writes becomes that take's latest
+  savepoint, so the next leaving finds it clean (TRACED). It writes again only after the text changes, here or on
+  another device without a savepoint following (an MCP write, an import, a structural act left unsaved). A peer clock
+  running ahead could keep a take looking dirty, because the Mac's new savepoint would sort before the peer's later
+  `created_at` — INFERRED, needs a skewed clock.
+- *How many rows?* One per dirty take in the whole note, not one per note. A long note of never-savepointed blocks
+  writes as many `commit_point` rows as it has non-empty takes in one transaction, so one round pushes them all.
+- *A second ask in the same leaving* (the last holder's release re-taking it, `AppSession.swift:467-479`) finds the
+  takes clean and writes nothing.
+
+**`idleAutoCommit`** is not a navigation writer. Its only caller is `IdleCommitScheduler.sweepNow`, run at services
+start and hourly (`IdleCommitScheduler.swift:75-83`, `:93-125`), for notes whose `last_touched_at` crossed
+`idle_commit_hours` (2 h by default) since the last sweep (`Queries.idleCommitCandidates`). It uses the same
+`isDirty`, so it writes once per dirty take of a note edited about two hours earlier, including notes another
+device touched, because `last_touched_at` syncs. It runs at most hourly; it is not on open or on navigation.
+
+### 12b. Door by door (no typing)
+
+| # | Door | Synced write? | Mark |
+|---|---|---|---|
+| 1 | Open a note (any door) | nothing on open; the editor's mount writes nothing (5) | TRACED |
+| 1 | Leave / switch / close a note | **the leaving savepoint (12a): `commit_point` rows for every dirty take — written ONLY when a take differs from its latest savepoint or was never savepointed** | TRACED |
+| 2 | Switch mode (Write/Takes/Read/Lenses/Compare/Blocks) | nothing: a mode switch is deliberately not a leaving (`SavepointOnLeave.swift:55-56`); per-note mode memory is UserDefaults (`PostDetailView.swift:141`, `NoteMemoryDefaults.store`); the Takes board's columns are UserDefaults (`TakesViewModel.swift:1506-1509`) | TRACED |
+| 2 | Lens picks | `lens_choice` only on a PICK in a lens column (`TakesViewModel.swift:1644-1652`), on Save as Lens, adopt and promote — acts, never on viewing | TRACED |
+| 2 | `canvas_layout` | Canvas is Debug-only (AppSpec §12; `PostDetailView.swift:208`, `:269`), so Release never writes it | TRACED (gate) |
+| 2 | `reference.view_state` | **writes on every PDF page change** in a reference's PDF pane (`ReferencePanel.swift:147-154` → `ReferencesViewModel.swift:174-177` → `Operations+Reference.swift:43-50`, no no-op guard: `updated_at` always moves). The initial `go(to:)` runs before the observer is installed (`ReferencePanel.swift:186-193`), so opening alone is INFERRED not to write. Only when a PDF reference is open and she pages it. | TRACED |
+| 3 | Select a book, shelf, wing; the book's mode row | nothing (a book's mount runs no op — every op in `Features/BookView/`, `Features/Shelf/` and `Features/Library/` is behind a press, mapped function by function); the wing follow is UserDefaults (`WingState.swift:9`, `:42`) | TRACED |
+| 3 | The Bookcase order (a–z / last edited), details toggle | UserDefaults (`Features/Shelf/BookcasePrefs.swift:43-51`) | TRACED |
+| 3 | The book's order dial (VX-1040) | **`reading.sort_field`/`sort_dir` on a saving pick** (`BookStructureModel.swift:726` → `Operations+Reading.swift:217-236`) — for a gathering or a non-manual book, every pick saves, **with no no-op guard**: re-picking the same order still writes `updated_at` | TRACED |
+| 3 | Per-book tags switch (VX-1038) | UserDefaults (`BookCardTags.swift:52-58`, `:95-100`) | TRACED |
+| 3 | Library `sort ▾`, the day filter | not traced to their storage line; no op call exists in `Features/Library/` behind them (the function map found only acts) | INFERRED nothing |
+| 3 | Star, pin | real writes, `reading.starred` / `reading_post.pinned_at`, explicit acts (`ShelfViewModel.swift` `starBook`; AppSpec §9) | TRACED |
+| 4 | Open Settings, change nothing | nothing; the palette seeds commit only on a dirty field losing focus (`PaletteSettingsRow.swift:84-86`, `:246-262`). Caution: every setting setter goes through `upsertSetting`'s UPDATE (`Operations+Appearance.swift:492-503`), which fires the update trigger even for an unchanged value, so re-selecting the CURRENT value in a picker writes, if the picker calls its setter for a same-value pick (not traced per picker) | TRACED / INFERRED |
+| 4 | The Trash, Archived, the sidebar's sections | nothing on open (the Trash's sweep is behind its confirm, `RecoveryActs.swift:635`) | TRACED |
+| 4 | Arrivals review, opening a waiting row | nothing on open (`BookArrivals.swift` — seat/dismiss/copy/move are presses). The note it opens is then LEFT like any note (12a), and an arrival is often an AI-proposed or tag-ingested note that has never been savepointed | TRACED |
+| 5 | Editor mount, caret, selection | nothing: no op is called from a load or mount function in `EditorViewModel`, `EditorSurfaceController`, `CrossBlockCompound` or the brain (each file's op calls mapped to their functions: all are gestures); the open tail crystallizes only typed text (`EditorViewModel.swift:1638-1706`); the caret and current-block memory are local (`Registry/CurrentBlockMemory.swift:19`) | TRACED |
+| 6 | Launch / unlock passes | once per services start (each main window's `.task` stops at `guard services == nil`, `VariorumApp.swift:222`): the owner adoption (NULL owners only, `AppServices.swift:584-600`); `LaunchFurniture.seed` (`LaunchFurniture.swift:93-149`) — the sample books, starred gathering, Welcome arrangement and `JournalSegmentationClearing` — each gated by its UserDefaults mark; `ensureWelcomeShelf` adopts and writes nothing when the shelf stands (`Operations+Shelf.swift:159`); the `daily_journal_book` cache is written only by a designation or a Journal mint (`Operations+Appearance.swift:444-465`, `Operations+Container.swift:404-417`). None re-runs on a window opening or on navigation | TRACED (gates) / INFERRED (each seeder a no-op on her settled store) |
+| 7 | MCP read calls | nothing synced: the grants, activity and trail tables are local-only and carry no capture trigger (none in the lists above); the pre-act flush is wired for WRITE acts only (`MCPDoor+HerEditor.swift:18-31`, `MCPWriteTools.Job.flushesHerEditorFirst`), and `flushNow` on a clean coordinator returns before any write (`AutosaveCoordinator.swift:208-213`). `show_in_app` that navigates her pane is the exception — through 12a | TRACED |
+
+### 12c. Clicks inside the app that start a round WITHOUT writing a synced row
+
+- **From Variorum's own UI: none** (TRACED). The only became-active hook is `VariorumApp.swift:375-382`. A window
+  becoming key (`WindowRegistry.swift:206-242`, which never triggers), a sheet or popover closing, the Settings
+  window opening or closing, a new main window, a note-only window or the quick-note pad posts no
+  `didBecomeActiveNotification`, because the app is already active, and nothing else is hooked. A second main window
+  does not start rounds by itself; it doubles every R1 (§1).
+- **`didBecomeActiveNotification` without her switching apps** (INFERRED — OS behaviour, not checkable in this
+  repo): it fires whenever another process takes activation and hands it back. Candidates: a system authentication
+  or Keychain dialog, if one appears (Touch ID, SecurityAgent); Mission Control, App Exposé or a Spaces swipe (the
+  Dock takes activation); the ⌘⇧5 screenshot toolbar; clicking a notification banner. Nothing in Variorum raises a
+  system dialog per round: the round's keys come from session memory or the silent item (the earlier phone trace
+  §2). Whether her Mac shows any such prompt while she clicks around is unknown.
+- **R4** (the network path dropping and returning) also needs no write; it is rare and needs a real
+  unsatisfied → satisfied flap (§1).
+
+### 12d. Best-supported explanation of "just clicking around in the app … repeatedly shows syncing"
+
+Browsing writes. Each time she leaves a note — the next Library row, an Open or Starred row, a search hit, a book's
+next note, Arrivals — `closeAutoCommit` savepoints every take of that note that has never been savepointed, or whose
+text moved past its last savepoint without one. That is one or more new `commit_point` rows. Three seconds later R2
+starts a 41–55 s round, and every further fresh note she leaves during that round queues the one follow-up
+(`SyncScheduler.swift:152-155`). The row therefore stays on "Syncing" while she browses and for one round after.
+Notes she has already left once since their last change write nothing, so the effect is strongest on notes she has
+not opened and left on this Mac since they last changed, and on notes she has never opened here: imported,
+seeded, AI-written, or last edited before the leaving cadence shipped. The mirror would show it as bursts of
+`kind='auto'` `commit_point` rows, many of them the FIRST savepoint of their take. That fits E-1's 39 writes in an
+hour of her use; that it explains them is INFERRED, and PROD FACT 4 below would settle it.
+
+### 12e. PROD FACT WANTED (additions)
+
+4. For her account's mirror, `commit_point` rows with `kind = 'auto'` created in the last 24 h, bucketed by minute
+   (the plain `created_at`), and the share that are the FIRST `commit_point` of their `variant_id`. Bursts of
+   first savepoints at the minutes she was browsing confirm 12d; their absence rules it out.
+5. The count of live `variant` rows on the mirror with no `commit_point` at all — the takes still waiting to write a
+   savepoint the first time their note is left on any device. Metadata only (ids and the join); whether the
+   ciphertext distinguishes an empty `working_text` is not known here, so this is an upper bound.
+
