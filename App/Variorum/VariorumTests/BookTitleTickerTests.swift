@@ -78,5 +78,67 @@ struct BookTitleTickerTests {
         #expect(title.resting == .ellipsis && !title.active)
         let wing = WingMarquee(words: "in walk wing", maxWidth: 53)
         #expect(wing.resting == .clip && wing.active, "the wing label's defaults are its shipped arm")
+        #expect(wing.asker == .standing, "VX-1104: the wing label never takes the pointer's lead")
+    }
+
+    // MARK: - VX-1104 — the hover-intent lead (her "it should start faster")
+
+    /// Under the POINTER the first pass waits the short hover-intent lead
+    /// (PROVISIONAL P-1101-B1-3, 0.4 s); every later pass the 2.5-s rest.
+    @Test func thePointersTitleStartsAfterTheShortLeadAndRestsAsBefore() {
+        let pointer = WingMarqueePlan.plan(
+            words: 300, viewport: 120, reduceMotion: false, active: true, asker: .pointer)
+        guard case .ticker(let ticker) = pointer else {
+            Issue.record("the pointer's long title ticks: \(pointer)")
+            return
+        }
+        #expect(WingMarqueePlan.hoverLead == 0.4, "the lead (PROVISIONAL P-1101-B1-3)")
+        #expect(ticker.firstWait == WingMarqueePlan.hoverLead, "the first pass waits the lead")
+        #expect(ticker.rest == 2.5, "the rest between passes is unchanged")
+        #expect(WingMarqueePlan.hoverLead < WingMarqueePlan.rest)
+    }
+
+    /// The live note's arm and the wing label keep the standing plan, byte for
+    /// byte (PROVISIONAL P-1101-B1-4): the first pass waits the rest.
+    @Test func theLiveArmAndTheWingLabelKeepTheirStandingPlan() {
+        let standing = WingMarqueePlan.plan(
+            words: 300, viewport: 120, reduceMotion: false, active: true, asker: .standing)
+        #expect(standing == WingMarqueePlan.plan(words: 300, viewport: 120, reduceMotion: false),
+                "the wing label's call is the standing plan")
+        guard case .ticker(let ticker) = standing else {
+            Issue.record("a long title ticks: \(standing)")
+            return
+        }
+        #expect(ticker.lead == nil && ticker.firstWait == WingMarqueePlan.rest)
+        #expect(WingMarqueePlan.plan(words: 101, viewport: 53, reduceMotion: false)
+                == .ticker(.init(travel: 125, duration: 5, rest: 2.5)),
+                "the wing label's plan, as its own suite pins it")
+    }
+
+    /// Reduce Motion still moves nothing, whoever asks; a title that fits never moves.
+    @Test func thePointerNeverOverridesReduceMotionOrAFittingTitle() {
+        #expect(WingMarqueePlan.plan(
+            words: 300, viewport: 120, reduceMotion: true, active: true, asker: .pointer) == .still)
+        #expect(WingMarqueePlan.plan(
+            words: 100, viewport: 120, reduceMotion: false, active: true, asker: .pointer) == .still)
+    }
+
+    /// The arbiter names who asked: the pointer's title (the pointer's lead),
+    /// else the live note's (the standing rest) — still one at a time.
+    @Test func theArbiterNamesWhoAsked() {
+        #expect(BookTitleTickerRule.move(hovered: "a", live: "b", overflowing: ["a", "b"])?.asker == .pointer)
+        #expect(BookTitleTickerRule.move(hovered: nil, live: "b", overflowing: ["a", "b"])?.asker == .standing)
+        #expect(BookTitleTickerRule.move(hovered: "b", live: "b", overflowing: ["b"])?.asker == .pointer,
+                "the live note's title under the pointer takes the pointer's lead")
+        #expect(BookTitleTickerRule.move(hovered: "a", live: "b", overflowing: ["b"])?.asker == .standing,
+                "a title that fits never claims the pointer")
+        let ticker = BookTitleTickerModel()
+        ticker.title("a", overflows: true)
+        ticker.title("b", overflows: true)
+        ticker.pointer("a", isOn: true)
+        #expect(ticker.asker("a", live: "b") == .pointer && ticker.isMoving("a", live: "b"))
+        #expect(ticker.asker("b", live: "b") == .standing && !ticker.isMoving("b", live: "b"), "one at a time")
+        ticker.pointer("a", isOn: false)
+        #expect(ticker.asker("b", live: "b") == .standing && ticker.isMoving("b", live: "b"))
     }
 }
