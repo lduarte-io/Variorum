@@ -1,5 +1,6 @@
-**Not done yet (kept current; the closing form of this line names what this batch did NOT do):** everything below is
-NOT-STARTED unless its row says otherwise. A3 is a proposal only and is never built in this session.
+**Not done in this session:** A3 is NOT built (a proposal waiting for the architect's ruling, below); no app-target
+test, release-mode figure or pre-A2 encrypted drain was run; the side findings and the out-of-scope scans are listed,
+not fixed; the probe's fate is the architect's.
 
 # VX-1110 — Unit A: the sweep costs nothing when nothing can purge (batch record)
 
@@ -17,8 +18,8 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | Probe after A1 | DONE — numbers below |
 | A2 — the two table scans | DONE (886422c24) — pins green, red-on-old shown twice (the A1 tree, revert R2), the equivalence pins' teeth by mutation |
 | A2 parity | DONE — the same suites plus A2's, on 886422c24: `✔ Test run with 575 tests in 86 suites passed after 99.055 seconds.` Zero edits to existing tests |
-| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | IN-PROGRESS — in memory DONE (numbers below); the encrypted on-disk twins running |
-| A3 — proposal only (an architect's fork) | NOT-STARTED |
+| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | DONE — in memory and on the encrypted store, numbers below |
+| A3 — proposal only (an architect's fork) | WRITTEN — below; NOT BUILT, waiting for the architect's ruling |
 | Whole core suite at the end | NOT-STARTED |
 
 **Revert state: no behavioural revert is in flight.** (A1's and A2's checks ran and were undone with `git checkout --`
@@ -165,15 +166,122 @@ eligible family, once, above the scan point), dropped by one `reconcileLedger()`
 |---|---|---|
 | A1 tree, before A2 | **33,402.8 ms** — 1,389 families purged (13,747 rows), 24.0 ms a family; calls `sync_purge_execute` 1,389, `sync_challenge` 175; 2 families left (the side finding's `.stale`) | **8,253.5 ms** in ONE write transaction — 13,747 rows dropped, 5.9 ms a family; 2 left |
 | After A2 (886422c24), in memory | **7,021.5 ms** — the same 1,389 families, 5.1 ms a family; the same calls | **3,957.3 ms**, still ONE write transaction — 2.8 ms a family |
+| After A2, the app's own on-disk ENCRYPTED store (`AppDatabase.onDisk` + SQLCipher, WAL checkpointed after the seed; load 4–9) | **30,709.0 ms** — 22.1 ms a family of LOCAL work (two transactions a family; the commit is most of the difference from memory, INFERRED) | **24,239.7 ms in ONE write transaction** — 17.5 ms a family |
+
+Not measured: the encrypted drain and reconciliation BEFORE A2 (M1's per-root costs put a pre-A2 encrypted drain
+near 100 s — INFERRED, not run), and any release-mode figure (the suite's `@testable import` refuses `-c release`).
 
 After A2 the deferred sweep is unchanged at 127.0 ms (nothing expands any more), and building the probe's own page
 (1,389 expansions and verdicts in one read) fell from 13,703.9 ms to 1,358.9 ms — the same statements the
 reconciliation and the eligible drain run.
 
-## A3 — proposal
+## A3 — proposal (an architect's fork: NOT built; this session stops here for the ruling)
 
-PENDING (proposal only; written after A1, A2 and the measure, then this session stops for a ruling).
+**What the numbers say.** After A1 and A2 a sweep with nothing eligible costs ~125 ms at her shape (110 ms of it the
+out-of-scope pruning read). What is left is the day the horizon moves (E-8: ~600 families on 2026-12-06, ~1,700 more
+on 12-07, more on 12-21/22). One eligible family costs, on her stack, ~22 ms of local work (encrypted, measured) plus
+one `sync_purge_execute` round trip and one `sync_challenge` per eight — E-7 and E-9 put a round trip near
+0.1–0.3 s — so ~0.12–0.35 s a family. An unbounded sweep at a 1,400-family step is therefore 3–8 minutes of
+serial calls in one round on the first device, and on every other device one reconciliation of ~24 s in ONE write
+transaction (measured above), inside the pre-round pass.
 
-## Met and left alone
+**1. The bound: at most N families PURGED per transported sweep** (synced or local-only alike — "families purged
+≤ N", one deterministic, pinnable number). Deferred and stale verdicts never spend it: they cost no server call,
+and after A1 a deferred root is mostly never expanded at all.
 
-PENDING.
+| N | Worst sweep on her stack (≈ N × 0.12–0.35 s) | A 1,400-family step drains in |
+|---|---|---|
+| 8 | ~1–3 s | 175 sweeps |
+| **16 (recommended)** | **~2–6 s** | **88 sweeps** |
+| 32 | ~4–11 s | 44 sweeps |
+| 64 | ~8–22 s | 22 sweeps |
+
+Recommended **N = 16**: a sweep never costs more than a short round does today, and the drain stays invisible.
+An option not recommended: a time budget (stop starting families after ~3 s): it adapts to the connection, but it
+needs a clock seam to pin and makes the drain's pace machine-dependent.
+
+**2. "The rest waits" — the order, and the report.**
+- Order (recommended): the intent arm first (her Delete Now is the impatience door and stays first), then every
+  tombstone root by its OWN publication seq ascending, ties by (table, id) — one merged list across the four arms
+  (each arm already reads the root's seq for A1; the sort is in Swift). Why it cannot starve: a family is overtaken
+  only by a family published before it that becomes eligible later — a finite set that only shrinks, because every
+  new deletion publishes with a higher seq. So a family at rank r among the eligible is purged by sweep ⌈(r+1)/N⌉
+  plus the finite set that can still overtake it. Today's order (arm, then id) has no such bound: any later
+  deletion with a smaller id, or any container, overtakes a waiting block. It also follows the horizon (the seq is
+  what the horizon moves in) and uses the sync ordering authority, never a wall clock (SyncSpec §9).
+  The alternative is to keep today's order: zero change, starvation only in principle.
+- The report: `familiesPurged ≤ N`; a new `rootsLeftForNextSweep: Int` — collected roots the sweep did not reach
+  because the budget was spent (0 when it ran to the end). It over-counts safely (some of those will defer). A
+  sweep that stops at the budget skips step 5 (pruning): its intents would only queue behind the backlog, and it
+  keeps the stopped sweep's work bounded.
+
+**3. How the remainder continues without waiting on Unit B's cadence.** Nothing new is needed in Unit A: today's
+scheduler sweeps after every clean round, so the next clean round takes the next N, and an idle device simply waits
+(invisible, by the memo's own design). The requirement this puts on Unit B, to be written into its brief: while the
+last sweep reported `rootsLeftForNextSweep > 0`, the next sweep runs at the next clean round, not at the hourly tick
+(at N = 16 an hourly-only drain of a 1,400-family step would take 88 hours). Unit A does not touch `SyncScheduler`
+or the app, and adds no self-chaining round: a chain of rounds is exactly the "Syncing" this ticket removes.
+
+**4. The ledger reconciliation needs the same discipline, as a bound on the TRANSACTION, never on the call.**
+Measured after A2: one `reconcileLedger()` of 1,389 families (13,747 rows) is 3,957.3 ms in memory and
+**24,239.7 ms on the encrypted store, in ONE write transaction** — a 24-second writer hold on every other device at
+each E-8 step, inside the pre-round pass, with her typing's autosaves queued behind it. Not safe as is.
+Proposal: sort the page by `purgedSeq`, cut it into chunks of whole seq groups (a peer's family is one
+`executePurge`, so one seq — a chunk never splits a family), at most K = 64 families per write transaction, each
+chunk advancing the scan point to its own max seq inside its own transaction; ALL chunks in the one call,
+cancellation honoured only between chunks (VX-657's rule). Why not bound the call: the pre-pass exists so a
+returner's outbox is screened against the WHOLE page before anything pushes (13j ladder B, B2 — a never-pushed child
+of a purged family must never land as a mirror orphan); a partial pre-pass would reopen that. Each chunk is
+family-complete for its roots, so every intermediate state is a valid purge. K = 64 holds the writer ~1 s at the
+measured 17.5 ms a family (likely less: the single huge transaction probably pays page-cache spill, INFERRED, to be
+measured at build). The total time stays roughly what it is; only the writer hold shrinks.
+
+**5. LocalPurge (the signed-out road): recommended unchanged (unbounded).** No network term, a transaction per
+family already, outside sync, and its receipts promise prompt removal after a purge confirm. The option is the same
+N.
+
+**6. The pins, if ruled as recommended (each written first and shown red on the A1+A2 tree):**
+- P3-1 (red on old): 2N+3 eligible families → one sweep purges exactly N, `executePurge` N times,
+  `rootsLeftForNextSweep > 0`, every other family whole (per-family row counts unchanged).
+- P3-2: drain parity — twin stores, one swept unbounded, one by repeated bounded sweeps: identical dumps and
+  identical fake-server ledger sets, in ⌈M/N⌉ sweeps, the last reporting 0 left.
+- P3-3: deferred-by-member and stale families ahead of N eligible ones in the order → one sweep still purges all N.
+- P3-4 (red on old order): purge order is ascending root seq; a family at rank r purges by sweep ⌈(r+1)/N⌉ while
+  new eligible families with later seqs (and smaller ids) arrive between sweeps.
+- P3-5 (red on old): a page of M families drops in ⌈M/K⌉ write transactions (COMMITs counted on the store's
+  connection), each of whole seq groups, the scan point at each chunk's max seq.
+- P3-6: a cancel after chunk 1 (an internal `afterChunk` seam, VX-657's shape) leaves the scan point at chunk 1's max
+  and the rest standing; the next reconcile completes; the end state equals the unchunked reconcile's on a twin store.
+- P3-7: B2 under chunking — `aReturnersUnpushedChildNeverLandsAsAMirrorOrphan` green unedited, plus a multi-chunk
+  variant with the unpushed child under a family in the LAST chunk.
+- Parity: every purge and sync suite green with zero test edits (the VX-657 cancellation pins included).
+
+P-1110-2 (QUESTIONS, at the merge) records the ruled N, K and the order.
+
+## Met and left alone (none fixed here; each for the closeout's ticketing)
+
+- **The side finding, measured in the probe**: 2 of the 1,391 synthetic families read `.stale` forever (a stranded
+  original's live comment, `PurgeJanitor.swift` `isStrandedOriginSubtreeRow`). After A1 they are counted deferred
+  in the report (no write either way) and, when eligible, are still expanded every sweep (2 families: cheap). Out of
+  scope by the brief.
+- **The pruning read** (`prunableSavepoints`): 110–113 ms of the 123–129 ms deferred sweep at her shape — it scans
+  every savepoint (E-6, T1 Q4). Out of scope.
+- **`Queries.setAsideOriginals`** (`Sources/VariorumCore/Queries/RestoreCost.swift:219-229`) writes the stranded-
+  original predicate a second time with the same `FROM anc JOIN block b` shape A2 fixed, so it very likely scans
+  `block` once per Restore confirm (INFERRED from the text; its plan was not read). Not `Sync/`, not this unit; its
+  drift guard (`RestoreCostTests.theSetAsideReadAgreesWithThePurgeFamilyItMirrors`) still passes, since A2 changed
+  no answer. Worth the same one-line `CROSS JOIN` in a ticket.
+- **The collection scans** stay table-sized (14 ms at her shape): the four arms scan their tables in key order;
+  T1's partial `deleted_at` indexes would make them ∝ tombstones but are a schema change (V-3).
+- **The two small scans** left by A2 (`canvas_layout WHERE container_id`, `lens_choice WHERE variant_id` /
+  `lens_id IN`) — no partial index serves their dead half (above).
+- **The ledger page is unpaginated on the server** (T1, `sync_purge_ledger`): a 13,747-row page is one response.
+  Server-side, out of scope.
+- **The `afterFamily` seam's count** now skips roots A1 leaves waiting (it fires per root that reaches expand-and-
+  judge). The VX-657 pins use eligible or never-synced families only; green unedited.
+- **App-target tests were not run** (headless only): `QuitPurgeQuiesceTests`, `TrashPurgeDoorsTests`,
+  `TrashMultiSelectTests`, `IAAndTrashShapeTests` drive the local road with never-synced families or intent-arm
+  roots, which A1 leaves untouched (read, not run). PENDING the whole-Mac-target gate (ledger row 12).
+- **The probe's fate** (gated, 980 lines now): for the architect. Recommended: a trimmed gated form stays (the
+  at-shape sweep, the drain and the reconciliation, in memory and on disk; the scaling and page-read diagnostics
+  dropped), so Unit B and A3 can re-measure; as written it should not ship.
