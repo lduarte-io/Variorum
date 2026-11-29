@@ -2854,18 +2854,24 @@ enum TutorialSeeder {
             // VX-977 (the VX-981 run, batch 2 — her ruling on P-915-B6-1,
             // PROVISIONAL words): unlinking two notes as versions joins the
             // library's list, on its rung's card (the truth-pass rule).
+            // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — PROVISIONAL words):
+            // this run's edit-rung acts join the library's list — a tag renamed
+            // (rename_tag), a gathering's lanes set and a note moved between
+            // them (set_gathering_lanes, move_note_to_lane). Stales her real
+            // store's seeded guide: Help ▸ Restore Field Guide… is hers.
             "Edit: it can also do most of what you can do at the keyboard. In a "
             + "note, it can change, choose, commit, lock or unlock, archive or "
             + "delete takes, restore a commit or rename it, make a lens the note or "
             + "delete a lens, add blocks anywhere, divide, merge, move, name or "
             + "delete blocks, put a deleted block or take back from the note's tray, "
             + "set the note's date, and edit, delete or restore any comment. Across "
-            + "the library, it can take a tag off a note or swap one tag for another "
-            + "across a wing, unlink two notes as versions, take a note out of a "
-            + "book, star, unstar, rename, "
+            + "the library, it can take a tag off a note, swap one tag for another "
+            + "across a wing or rename a tag, unlink two notes as versions, take a "
+            + "note out of a book, star, unstar, rename, "
             + "archive or delete notes, books and gatherings, finish or reopen a "
             + "book, set a book's order, reorder a book's notes and chapters, rename "
-            + "or delete a chapter, and move a whole book to another wing. When it "
+            + "or delete a chapter, set a gathering's lanes and move a note from one "
+            + "lane to another, and move a whole book to another wing. When it "
             + "rewrites the words "
             + "of a take, Variorum first commits the words it replaces, unless the "
             + "take's latest commit already holds them, and then commits the new "

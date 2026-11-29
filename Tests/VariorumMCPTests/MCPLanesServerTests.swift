@@ -194,6 +194,25 @@ struct MCPLanesServerTests {
         }
     }
 
+    /// VX-357 on this door: a lane's name holding U+0000 is stored without it
+    /// and the answer counts it (and every rule path's).
+    @Test func aLaneNamesNullIsRemovedAndCounted() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try world(h, lanes: false)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, w.studio))
+            let landed = try json(try await call(connection, "set_gathering_lanes", [
+                "book_id": .string(w.gathering),
+                "lanes": .array([.object(["rule": .object(["tag": .string("monday")]), "name": .string("Mon\u{0}day")])]),
+            ]))
+            #expect(landed[MCPNullCharacters.answerKey] as? Int == 1)
+            #expect((landed["lanes"] as? [[String: Any]])?.first?["name"] as? String == "Monday")
+            await h.hangUp(connection)
+        }
+    }
+
     /// A readable BOOK hears that lanes are a gathering's; a gathering the
     /// client can't reach answers exactly as an id naming nothing; a READ
     /// grant on the gathering hears the rung and raises her ask.

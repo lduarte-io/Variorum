@@ -632,6 +632,16 @@ nonisolated enum MCPPaneCopy {
         // copy pass): a book's order; a whole book's move, TWO-SIDED (UXR1-1)
         // — the book at edit, the destination wing at write new.
         case "set_book_order": return "setting the order of \(at)"
+        // VX-1079 (the VX-1085 run, batch 6 — PROVISIONAL words, her copy
+        // pass): a gathering's lanes (logged on the gathering), and a lane move
+        // — TWO-SIDED (UXR1-1): the gathering at read, the note at edit — so
+        // the line says the side that refused as itself.
+        case "set_gathering_lanes": return "setting the lanes of \(at)"
+        case "move_note_to_lane":
+            return kind == "book" ? "moving a note between the lanes of \(at)" : "moving \(at) to another lane"
+        // VX-1050 (the VX-1085 run, batch 6 — PROVISIONAL words): a tag rename,
+        // refused at the WING (its place) or at the tag (logged by its path).
+        case "rename_tag": return kind == "wing" ? "renaming a tag in \(at)" : "renaming the tag \(at)"
         case "move_book_to_wing": return kind == "wing" ? "moving a book to \(at)" : "moving \(at) to another wing"
         // VX-811 (the VX-808 run, Unit B2 — PROVISIONAL words, her copy pass): a
         // proposal is TWO-SIDED (UXR1-1) — the note and the book, both at read —
@@ -778,6 +788,13 @@ nonisolated enum MCPPaneCopy {
         // VX-596 — her star on the wire, either way (the log keeps no
         // direction; the receipt says which — PROVISIONAL words, VX-234).
         case "set_starred": return "changed the star on \(at)" + times
+        // VX-1079 (the VX-1085 run, batch 6 — PROVISIONAL words): lanes set on
+        // a gathering; a note moved between lanes (logged on the NOTE).
+        case "set_gathering_lanes": return "set the lanes of \(at)" + times
+        case "move_note_to_lane": return "moved \(at) to another lane" + times
+        // VX-1050 (PROVISIONAL words): logged on the TAG under its new path, as a
+        // renamed book is logged under its new name.
+        case "rename_tag": return "renamed a tag to \(at)" + times
         // VX-813 / VX-807 (the VX-809 run, batch 2 — PROVISIONAL words): a
         // book's order; a whole book moved (logged on the BOOK).
         case "set_book_order": return "set the order of \(at)" + times

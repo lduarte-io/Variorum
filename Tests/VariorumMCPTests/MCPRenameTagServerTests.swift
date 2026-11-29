@@ -124,6 +124,25 @@ struct MCPRenameTagServerTests {
         }
     }
 
+    /// VX-357 on this door: a new name holding U+0000 is stored without it and
+    /// the answer counts it.
+    @Test func aNamesNullIsRemovedAndCounted() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let studio = try h.operations.createWing(name: "Studio")
+            _ = try h.operations.createTag(name: "a", wingID: studio.id)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, studio.id))
+            let landed = try json(try await call(connection, "rename_tag", [
+                "wing_id": .string(studio.id), "tag": .string("a"), "name": .string("b\u{0}c"),
+            ]))
+            #expect(landed["path"] as? String == "bc" && landed[MCPNullCharacters.answerKey] as? Int == 1)
+            #expect(try paths(h, studio.id) == ["bc"])
+            await h.hangUp(connection)
+        }
+    }
+
     /// Its own refusals, in words: a path naming no tag in the wing, a name a
     /// tag there already holds, a name holding "/" (said at the parse).
     @Test func itsRefusalsAreSaid() async throws {

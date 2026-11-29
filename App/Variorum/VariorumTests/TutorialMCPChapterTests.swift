@@ -552,16 +552,21 @@ struct TutorialMCPChapterTests {
             // VX-977 (the VX-981 run, batch 2 — A JUSTIFIED EDIT, the ritual; PROVISIONAL
             // words): "unlink two notes as versions" joins the library's list, and
             // unlink_versions the truth loop below. RED ON OLD by absence.
+            // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT, the
+            // ritual; PROVISIONAL words): "rename a tag", and "set a gathering's
+            // lanes and move a note from one lane to another" join the library's
+            // list; rename_tag, set_gathering_lanes and move_note_to_lane the loop.
             let editStep = """
                 Edit: it can also do most of what you can do at the keyboard. In a note, it can change, choose, \
                 commit, lock or unlock, archive or delete takes, restore a commit or rename it, make a lens the note \
                 or delete a lens, add blocks anywhere, divide, merge, move, name or delete blocks, put a deleted \
                 block or take back from the note's tray, set the note's date, and edit, delete or restore any \
-                comment. Across the library, it can take a tag off a note or swap one tag for another across a \
-                wing, unlink two notes as versions, take a note out of a book, star, unstar, rename, archive or delete \
-                notes, books and gatherings, \
+                comment. Across the library, it can take a tag off a note, swap one tag for another across a \
+                wing or rename a tag, unlink two notes as versions, take a note out of a book, star, unstar, rename, \
+                archive or delete notes, books and gatherings, \
                 finish or reopen a book, set a book's order, reorder a book's notes and chapters, rename or delete a \
-                chapter, and move a whole book to another wing.
+                chapter, set a gathering's lanes and move a note from one lane to another, and move a whole book to \
+                another wing.
                 """
             #expect(text.contains(editStep))
             for name in ["edit_take", "choose_take", "save_commit", "archive_take", "delete_take", "restore_commit",
@@ -577,7 +582,10 @@ struct TutorialMCPChapterTests {
                          "replace_tag", "set_book_order", "move_book_to_wing",
                          // VX-977 (the VX-981 run, batch 2 — A JUSTIFIED EDIT, the ritual): the
                          // unlink, named in the library's list ("unlink two notes as versions").
-                         "unlink_versions"] {
+                         "unlink_versions",
+                         // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT, the
+                         // ritual): the lanes' two acts and the tag rename, in the library's list.
+                         "set_gathering_lanes", "move_note_to_lane", "rename_tag"] {
                 #expect(MCPToolFacts.rung(of: name) == .edit, "\(name) is an edit-rung act")
             }
             #expect(try tool("insert_blocks").description.contains("Placing them anywhere else needs edit"),
