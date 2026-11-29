@@ -344,6 +344,26 @@ extension BookTagsSwitchPlaceTests {
         }, maxTurns: 200)
     }
 
+    /// **R1-2's oracle — a landing's own story about one row**, read off the
+    /// authority's trace since `mark`: every top the row REPORTED while its
+    /// landing was pending (`outlineAnchorMoved`'s DEBUG line `<id> top=<top>
+    /// hops=<n>` — the raw top), from the landing's `LAND` to its `DONE:`, and
+    /// the `DONE:` line itself (`… after <n> hops, …`).
+    fileprivate func keepLandingStory(of anchor: String, since mark: Int) -> (reportedTops: [CGFloat], done: String?) {
+        let lines = BookOutlineGeometry.trace.count > mark ? Array(BookOutlineGeometry.trace[mark...]) : []
+        guard let land = lines.firstIndex(of: "\(anchor) LAND") else { return ([], nil) }
+        var tops: [CGFloat] = []
+        for line in lines[(land + 1)...] {
+            if line.hasPrefix("\(anchor) DONE:") { return (tops, line) }
+            guard line.hasPrefix("\(anchor) top="),
+                  let value = line.dropFirst("\(anchor) top=".count).split(separator: " ").first,
+                  let top = Double(value)
+            else { continue }
+            tops.append(CGFloat(top))
+        }
+        return (tops, nil)
+    }
+
     /// Where the page stands in its scroll — the follower's own reading
     /// (`BookOutlineGeometry.outlineScrolls`: 0 at the page's top).
     fileprivate func pageOffset(_ readingID: String) -> CGFloat? {
@@ -539,6 +559,7 @@ extension BookTagsSwitchPlaceTests {
 
             for (position, grows) in [(BookTagsShown.allTags, true), (.hidden, false)] {
                 let before = try #require(BookOutlineGeometry.rowHeights[first])
+                let keptTop = try #require(BookOutlineGeometry.anchorTops[second], "the kept row's top before the move")
                 let mark = BookOutlineGeometry.trace.count
                 try await move(rig.tags, to: position, db: db, postIDs: postIDs)
                 await settle(rig.window, rig.hosting, until: {
@@ -549,6 +570,29 @@ extension BookTagsSwitchPlaceTests {
                 try #require(grows ? now > before + 4 : now < before - 4,
                              "\(position): the card above the edge changed height (\(before) → \(now))")
                 await afterTheMove(rig, since: mark, anchors: anchors)
+                // **The VX-1101 ladder, round 1 — R1-2 (MINOR): the kept row
+                // never visibly jumps and snaps back.** The keep landing aims
+                // inside the switch's `onChange`, before the move's layout, so
+                // its first aim moves nothing; the grown card above then
+                // pushes the kept row down by its growth, and the row came
+                // home only at the authority's next quiet-interval look (0.25
+                // s, the policy's pace) — a correction HOP, the text she is
+                // reading shifted for a quarter second and then jumping back.
+                // Two readings of the keep landing's own story (the trace):
+                // the reviewer's — after the first report of the move, every
+                // report of the kept row stands within 4 pt of its kept top —
+                // and the load-independent one: the landing settles with NO
+                // correction hop (the row is put back within a turn of the
+                // report that moved it, never by the quiet look).
+                let story = keepLandingStory(of: second, since: mark)
+                print("R1-2 KEPT (\(position)):", "kept=\(keptTop)",
+                      "reports=\(story.reportedTops.map { Int($0.rounded()) })",
+                      "done=\(story.done ?? "none")")
+                #expect(story.done != nil, "\(position): the keep landing on the row ended in the trace")
+                #expect(story.reportedTops.dropFirst().allSatisfy { abs($0 - keptTop) <= 4 },
+                        "\(position): after the move's first report the kept row stays within 4 pt of \(keptTop), not \(story.reportedTops)")
+                #expect(story.done?.contains("after 0 hops") == true,
+                        "\(position): the row is home without a quiet-interval correction, not \(story.done ?? "none")")
                 let top = BookOutlineGeometry.anchorTops[second]
                 let row = topRow(of: anchors)
                 print("VX-1102 NEAR TOP, A CARD ABOVE (\(position)):",
