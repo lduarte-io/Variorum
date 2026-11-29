@@ -367,4 +367,27 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 
 **Batch 3's leftovers carried into THIS batch (read its "FOR THE ORCHESTRATOR" close):** the two new refusals' WORDS land in the shared `OpsRefusalTable` here — `laneMoveRefused` (speak `blocker.reason` through the table's arm, her voice) and `laneMoveRemovesTags` (the confirm sheet's sentence, naming the tags) — both platforms' table, no `default` fallthrough left for them; empty-lane headings and "also:" names read `Queries.gatheringLanes`; drop targets light by `Queries.laneMoveOutcome` (∝ the rows drawn); a lane's "+" reads `gatheringMintOutcome(lane:)` and acts through `newPostInGathering(inLane:)`; the lane-NAME ask at creation uses `GatheringLanes.displayName`'s ladder (B3-4's PROVISIONAL — offer the first tag's name). VX-1133 (the dangling-wing bulk/outflow remainder) is NOT this batch's — ticketed.
 
-**LIVE STATUS (batch 4)** — *(the implementer writes from its first commit)*
+**LIVE STATUS (batch 4)** — *(the implementer's — an `opus-implementer`, spawned 2026-11-29 from tip `5d097e683`; flipped per piece in the same commit as the piece; every hosted claim is PENDING the stage)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test`, no walk, no capture, no Debug launch, no stage claim (the brief's fences) — **every app-target pin below is PENDING-hosted**, VX-610's confirm among them; no `Sources/VariorumCore/Sync|Persistence`, no `VariorumMCP`, no editor-seam line; no canon, `notes/QUESTIONS.md` or ticket edit (merge-moment work — the PROVISIONALs are queued at the close); no subagent.
+
+*Required reading, done in full before any code, in the brief's order:* the design record §4f, §4d (the lane move in plain words, T-6), §4b L-1…L-10, §5's round-1 "What the builder had to choose" and "What drawing it exposed" lane dispositions and sittings 2–3 (R-1036-17…41); the mockups read as HTML (text extracted from the frames by a scratch script — no render, no window): `mockup-1-book-and-lanes.html` frames 2–5 (lanes in Outline, the move with 3a–3d, the lane "+", making lanes 5a–5e) and `mockup-3-round-2.html` frames 9 (List, 9a–9c) and 4 (the move as a rule, 4a–4c — 4c's refusal superseded by R-1036-32's confirm); SurfaceContracts ▸ The Bookcase and books (whole) and The app's status-seam bullet; this plan §2, §5, §6 and the design record §9 (P-1…P-9); batch 3's LIVE STATUS and "FOR THE ORCHESTRATOR" close; the code each piece names.
+
+*Readings built where the text needs one (none is a product fork — recorded so the reviewer can check):*
+- **Lanes enter the faces at the ONE row source.** `BookView.outlineRows(structure:entries:)` already feeds the Outline page, the List, the row heights and the viewed follower; a laned gathering's rows come from `Queries.gatheringLanes` (every lane, the empty ones too) with the entries' own `laneIndex` (the assembly's one resolution — never a second), unfiled trailing only while it holds a note. A lane heading's anchor lives in the chapter-anchor namespace under a key no section id can take (`lane-N`), so the chapter reveal, the follower and the position words take a lane where they take a chapter.
+- **The drop lights only where the move can work, on the TARGETED heading** — the Bookcase's false-offer rule (`headerDropLights`): the dragged note is recorded when its payload is made and `Queries.laneMoveOutcome` is read for that one note over the gathering's lanes (∝ the lanes); a heading under the cursor wears the drop ring only for a `.plan`. Mockup 4b also dimmed every other lane for the whole flight — that needs a drag-ended signal SwiftUI does not give; the targeted-only form is the standing rule's (recorded, not a fork).
+- **Move to Lane ▸ lists every lane in order, then unfiled; the lane the note is in reads ticked and does nothing** (mockup 3c); every other row acts or speaks the planner's own reason (P-2 — no store read in a menu body).
+
+| Piece | Status |
+|---|---|
+| 0 — the reading; this LIVE STATUS | DONE (this commit, record only) |
+| 1 — VX-610: the confirm pin, ALONE | — |
+| 2 — VX-610: the fix (if the trace holds) | — |
+| 3 — lanes in the one row source: the Outline page's lane headings (empty lanes, unfiled), the navigator's lane rows with counts, the follower and the position words | — |
+| 4 — List, Index, Book and Read | — |
+| 5 — "also:" marks | — |
+| 6 — the lane move: Move to Lane ▸, the drags, the drop lighting, the R-1036-32 confirm, the receipt, the refusal table's two arms | — |
+| 7 — a new note in a lane: each lane's "+", the general doors into the lane of the note she is on | — |
+| 8 — making and changing lanes: the settings sheet's Lanes section, the heading's right-click, New Gathering's quick path | — |
+| 9 — the three-position switch leaves off the lane's placing tags | — |
+| 10 — the close: the named suites, build-for-testing, the PENDING-hosted lists, the PROVISIONALs | — |
