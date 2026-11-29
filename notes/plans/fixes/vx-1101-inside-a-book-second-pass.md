@@ -2,7 +2,7 @@
 
 **Ticket** VX-1101 (Umbrella, Books, High) · **Branch** `vx-1101-inside-a-book-second-pass` · **Worktree** `~/dev/variorum-vx-1101` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** nov28 · **Predecessor** VX-1036 (`notes/plans/vx-1036-execution-plan.md`, FOR A LATER READER at its top; her checklist `notes/handoffs/vx-1036-handoff.md`; her calls QUESTIONS #285)
 
-**STATUS — OPEN 2026-11-28. Batches 1 and 3 ACCEPTED at the stage. Batch 2: VX-1105 and VX-1096 accepted; VX-1108's two red pins were traced by the fix pass to the PINS (the product is right) — the corrected pins' stage run is PENDING. Next: that short window, the ladder (`opus-reviewer`), the merge gate, the closeout, the put-back, and the 1.6 release in the same session, at her word.**
+**STATUS — OPEN 2026-11-28. Batches 1, 2 and 3 ACCEPTED at the stage. THE LADDER: round 1 (`opus-reviewer`) — 1 MAJOR · 4 MINOR · 5 NIT, dispositions recorded (§8); the round-1 fix session is briefed; round 2 follows it. Then the merge gate, the closeout, the put-back, and the 1.6 release in the same session, at her word.**
 
 ---
 
@@ -127,6 +127,13 @@ Briefed at batch 1's close, after her rulings on VX-1105's forks (§6). VX-1105:
 - **The ladder:** one, over the run's combined diff, after batch 2's acceptance — `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim, zero framing; a fresh reviewer per round; findings and dispositions land here before any fix session sees them; hard cap five rounds, a further round only while the last found a new BLOCKER/MAJOR. The sub-issue listing is re-read before the ladder.
 - **The merge gate (the coordinator's rule for this run):** the WHOLE Mac target on a tree containing VM-260's merge, plus the phone suites (a Core Domain rule changes; any `Shared/` file that moves is named at the ask).
 - **The closeout:** CLAUDE.md's ritual whole — canon deltas in the two-file shape (SurfaceContracts' "Inside a book" and the Private-mark / shared-icon host lists; MCPSpec's shared-icon host list; QUESTIONS #285's ruled calls; the narrative to `notes/AppSpecRecord.md`), `Tools/canon-size`, the rulings reconciled against what shipped (VX-1105 is itself a reconciliation miss of VX-1036's — recorded there), the handoff `notes/handoffs/vx-1101-handoff.md`, the PR as a merge commit.
+- **The closeout's exact canon lines (consolidated at ladder round 1's R1-5 — the per-batch lists were incomplete):**
+  - `notes/SurfaceContracts.md` ▸ "Inside a book": (1) the List sentence gains the panel beside it (VX-1105) and the AI marks on its rows (VX-1108) — batch 2's P-final carries the wording; (2) the switch sentence becomes hidden · all tags, with non-rule tags only where a rule that names a tag places notes — a gathering, or a book that collects by a rule (VX-1103 as re-ruled; P-1101-L1-1); (3) **"a switch move keeps her row at the top of the page" becomes the whole rule (VX-1102):** from the top of the book the page stays at its top, on the switch road and the width road alike; partly scrolled, the page stays put when only headings stand above its top edge, and otherwise the row she was reading stays where it stood; (4) **the long-title sentence gains VX-1104's lead:** under the pointer the title starts after a short hover-intent lead, the live note's keeps the standing rest (P-1101-B1-3 / -4 / -5); (5) Read ▸ Scroll: a note-titles toggle keeps the line being read where it was (VX-1098).
+  - `notes/SurfaceContracts.md` ▸ "The Private mark": its note-rows family includes a book's List rows (VX-1108).
+  - `notes/MCPSpec.md`, the shared-icon host list: a book's List rows (VX-1108).
+  - `notes/AppSpec.md` §12 "The Bookcase and books": the List parenthetical gains the panel (VX-1105).
+  - `notes/QUESTIONS.md`: #285 — her calls (L1-3, B3-10 / L1-2, B2-3, B2-6 superseded, B4-5, R3-2, B2-1) and this run's PROVISIONALs (P-1101-B1-1 … -5, -B2-2 … -6, -B3-1 … -4, -L1-1); #284 — her word on ⌥⌫ at a block's start.
+  - `notes/AppSpecRecord.md`: the dated entry and the narrative (the place rule and its three roads; the panel's second host and the two parity moves; the re-ruling in her words; the fix pass's two wrong pins).
 - **Then 1.6 (her word at this kickoff: "I want this session to culminate in releasing 1.6"):** `ReleaseNotes-1.6.md` gains this run's fixes in her plain style; the notes go to her in chat for approval before `Tools/Release/release.sh`; the release window's GO comes from nov28 and main is frozen from that GO to its RELEASE; publishing and installing each wait for her word.
 - **The dev store's put-back** (VX-1036's dress — the list is in `notes/handoffs/vx-1036-handoff.md`): the coordinator's proposal is that it rides this run's close under its last claim. **HER WORD 2026-11-28: "dev store put back a this run's clos: yes, fine."** — this session does the put-back at the run's close, under its last claim, after the last walk.
 
@@ -596,6 +603,137 @@ Machinery: a wide disk `find` for the stage's logs was started by this session a
 - **The dev store, named:** "The ferry's last run" was seated in harbour review and then taken out with Remove from This Book. harbour review is back to 6 notes, but that pair now stays decided: its Arrivals read **2 waiting where they read 3**. Nothing else was added. harbour review's switch and the prince's note titles are back to hidden.
 - **Posture:** Debug prefs 1,373 → 1,377 keys — four added, all `surfaceSize.flow.<id>` (the Read flow's local size memory for the stories scrolled), three launch-bookkeeping values changed, none removed; voice untouched.
 - **Verdict: batch 3 ACCEPTED** (VX-1103 re-ruled, VX-1098, VX-1093). Its PROVISIONALs stand for her look (P-1101-B3-1 … -4).
+
+### THE LADDER (`opus-reviewer`, `notes/REVIEW_PROMPT.md`'s contents verbatim, zero framing)
+
+**The substitution, stated:** `{PHASE}` → `VX-1101` throughout, and in the author's prompt sentence `VX-1101 (worktree ~/dev/variorum-vx-1101 (given to the reviewer as the absolute path), branch vx-1101-inside-a-book-second-pass; its plan and record: notes/plans/fixes/vx-1101-inside-a-book-second-pass.md)` — a location, since the main checkout does not hold the run's code; no summary or narrative was added. The sub-issue roster was re-read before the round: ten — VX-1102 · 1103 · 1104 · 1105 · 1106 · 1108, riders VX-1093 · 1096 · 1098, and VX-1094 (her hover check).
+
+#### Round 1 (2026-11-28, ~22:54–23:20, on `d50d1fe67`) — 1 MAJOR · 4 MINOR · 5 NIT
+
+**The reviewer's seam call, adjudicated.** Its words: "I found nothing that puts this round in Fable's scope. Nothing in the diff touches `Sources/VariorumCore/Sync/`, custody or keychain code, a schema, `Persistence/`, `Server/` or a setting default. No editor-seam file is touched either: `EditorTextView`, `BlockRangeIndex`, `PaneSurface`, `FlowPostView` and `FlowParagraph` are unchanged, and so is `LandingAuthority.swift`. The one borderline file is `Features/BookView/ReadingFlowView.swift`, the column that hosts the read tier (VX-1098). Only its scroll re-land changed, nothing inside the tier, and my read is that this is chrome. Whether that needs a Fable round is your call." **Sustained** (VX-1036's own precedent for this file: composing around the measured surface without entering it is chrome). A Fable read of the VX-1098 slice is OFFERED to her in the handoff, not owed.
+
+**The findings, verbatim:**
+
+**[MAJOR] R1-1 · `Features/BookView/BookView.swift:2308` (`landOutline` → `adoptLandingTarget`), reached from `relandAfterRestand`'s keep arm (`:2431–2437`) · A tags-switch move that takes the keep arm moves the Outline's "you are here" mark and the bottom bar's "note N of M" to the next row, though nothing on the page moved.**
+
+- **Mechanism, traced:**
+  - `OutlinePlaceKeeping.decide` returns `.keep` only when the top row stands below the edge (`OutlinePlaceKeeping.swift:111–113`, `topRow.top > tolerance`). That row is the one under a card straddling the edge, which is the usual place to be after scrolling by hand deep in a book.
+  - `landOutline(anchor, proxy, keepingTop:)` then always calls `adoptLandingTarget(anchor)`.
+  - `BookOutlineFollower.landingStarted` adopts that row and publishes its pair at once (`BookOutlineViewed.swift:507–512`, reaching `model.noteOutlineViewed`).
+  - When the landing ends, `follow` keeps an adopted target while it is on screen (`:342–351`). The kept row is on screen by construction.
+  - Before the move, the viewed rule (the last row whose top is at or above `probe = 10`, `:129`) named the straddling card she was reading. After the move it names the next card, until she scrolls more than 8 pt.
+  - This breaks VX-562's ruling that the navigator shows the note the page is showing. The `.land` arm is consistent, because that row sits at the edge, at or above the probe.
+  - Read ▸ Scroll's twin road (`ReadingFlowView.relandRow`, `:785`) never calls `landingStarted`, so it is right. The two copies already disagree here (see R1-3).
+- **Pin, red on this tree:** in `BookTagsSwitchPlaceTests.withACardAboveTheTopEdgeTheRowSheWasReadingStaysWhereItWas` (`:500`), after the premise settles:
+  - `#require(rig.model.viewedOutlinePair.postID == postIDs[0])`;
+  - after each move, `#expect(rig.model.viewedOutlinePair == before)`.
+- **Proposed fix:** a keep landing does not adopt. Add a flag on `landOutline`, or skip `adoptLandingTarget` for `keepingTop != nil`. The follower then stays frozen through the landing and the rule answers when it ends, as the flow already does.
+
+**[MINOR] R1-2 · `BookView.swift:2308–2333` (the keep act) with `LandingPolicy.bookOutline` (`LandingAuthority.swift:172–176`) · The Outline's keep arm visibly jumps, then snaps back.**
+
+- **Mechanism, traced:**
+  - `landing.land` aims synchronously inside `.onChange(of: cardTags.position)`, before SwiftUI lays out the move. The distance is 0, so nothing moves.
+  - The grown cards above the edge then push the kept row down by Δ. For hidden → shown this happens only after the held pills read delivers.
+  - The row reports Δ, and the correction comes only at the next quiet-interval look: `.quiet` pace, 0.25 s, capped at 0.6 s. So the text she is reading shifts down by Δ for at least a quarter second and then jumps back.
+  - The VX-1102 pins measure only after the hold plus 0.75 s, and the stage walk did not try the partly-scrolled cases by hand ("Not walked by hand, the pins' alone").
+  - Batch 3 avoided this on the flow on purpose: it defers the landing one main-queue turn "so the page does not visibly jump" (`ReadingFlowView.swift:771`).
+- **Pin:** in the keep test, collect the kept anchor's `top=` trace lines from the move to the landing's `DONE:`, and expect every reported top after the first post-move report within 4 pt of the kept top. This is red on this tree.
+- **Fix:** the implementer's design. Options are acting on the first post-move report while homing, or the flow's deferral plus that, since the pills arrive asynchronously. Not a regression: R2-2's `.land` arm had the same transient. Her complaint was "jarring", so this is worth her eye or a fix.
+
+**[MINOR] R1-3 · `BookView.swift:2280–2282, 2325–2333, 2400–2410, 2496–2499` vs `ReadingFlowView.swift:720–857` · The keep-home landing is built twice, and the copies have already drifted.**
+
+- The decision (`OutlinePlaceKeeping`) and the scroll act (`BookPageScroll`) are shared. The keep-home landing itself is written twice: the seed, the report-as-distance, the act, the finish and the supersede.
+- The two copies already differ in three ways:
+  - adoption (R1-1);
+  - when the first aim runs (R1-2);
+  - what happens when another landing supersedes a keep. The flow's `dropRowHome` gives the kept row's true top back to the seed table. The Outline's `landOutline` only sets `rowHome = nil` (`:2280`), so a keep home superseded by the width road leaves the distance in `tops[anchor]` until the row reports again. That is harmless today, because the width road makes every row report.
+- The traced degradation: the next change to one road silently skips the other, which is exactly how R1-1 happened.
+- **Proposed fix:** one shared keep-home helper beside `BookPageScroll` that both views call. Batch 3 already did this for the probe and the act, for this same reason (P-9).
+
+**[MINOR] R1-4 · The new DEBUG oracles do not follow 18k C4's ownership rule (`Core/Views/DebugOracleOwnership.swift`):**
+
+- `InfoPanelOracle`: its doors have a hand-rolled single owner (`LibraryInfoPanel.swift:654`), and `closeFrame` is written with no owner at all (`:329`).
+- `BookListPanelProbe.frames`: no owner, and every disappear clears the slot whoever wrote it (`BookListPanel.swift:147, :166`). That is the cross-clear failure C4 names.
+- `BookTagsSwitchProbe`: no owner, last writer wins (`BookTagsSwitch.swift:143`).
+- `BookMastheadProbe.titleLineFrames`, `modeRowFrames` and `modeRowTops`: no owner (`BookMastheadModeRow.swift:616`).
+
+The traced degradation is C4's measured class: with two windows, or with parallel suites, a pin's answer depends on mount order. This is not a product bug, so no product pin applies. A `DebugOracleTwoWindowTests`-style case would show it. **Fix:** use `OwnedRegistrations` keyed through `debugOracleOwner`, as the rule's own file prescribes ("so the rest of the oracles do not grow a fourth, fifth and twelfth copy").
+
+**[MINOR] R1-5 · The closeout's canon-line lists are incomplete · `notes/SurfaceContracts.md:48`.**
+
+- "A switch move keeps her row at the top of the page" is no longer the whole truth after VX-1102. Now, from the top the page stays at its top on both the switch road and the width road. Partly scrolled, the page stays put when only headings are above the edge, and otherwise the row she was reading stays where it stood.
+- "A long note title … scrolls radio-style only under the pointer or on the live note" now has VX-1104's hover-intent lead under the pointer (P-1101-B1-3, -4 and -5).
+- Batch 1's P-final names no canon lines. Batch 3's list (record line ~501) covers only VX-1103 and VX-1098. §4's general "Inside a book" bullet would make this easy to miss at the closeout.
+- **Fix:** add both contract lines to the closeout's exact-lines list. The narrative goes to AppSpecRecord.
+
+**[NIT · SPECULATIVE] R1-6 · `BookView.swift:2445–2450` (`firstNoteOnPage`).**
+
+- It reads the first note's *last reported* top. `landingBox.page.tops` is never pruned for lazy rows that are no longer realized.
+- Whether a note stands above the edge is a column-order fact that can be read exactly: a `.note` row comes before `topRow` in `outlineRows` order. No report is needed for that.
+- If a jump landing ever left an unrealized first note's last report positive, `decide` would answer `.leave` deep in the book, and R2-2's case would regress.
+- Evidence against: R2-2's pin (mount at the top, then reveal note 28) is green on this tree, so SwiftUI delivered a final report there.
+- I cannot name a pin that is red today, so this is likely hollow. It is offered only as optional hardening.
+
+**[NIT] R1-7 · `BookView.swift:2419–2424` · `relandAfterRestand` builds `firstNoteOnPage()` on every width tick of a resize drag.** That is an `outlineRows` build, O(entries), up to 400. `decide`'s width arm never reads it. It is bounded by the window, so P1 holds, but it could be computed lazily, only for the switch road.
+
+**[NIT] R1-8 · `Sources/VariorumCore/Domain/NotePlacingTags.swift:39–47` · A rule that names no tag reads as "a rule places notes".**
+
+- This covers a book rule (or a gathering) that is star-only or legacy-only.
+- The switch then offers a middle position that is all tags under another name, which is the stated reason `offered` gives a no-rule book only two positions (`:49–52`).
+- The docs are silent here, so this belongs in QUESTIONS, not a fix. Options: (a) as built; (b) also require `RuleGrammar.tagIDs(of:)` to be non-empty.
+
+**[NIT] R1-9 · `Features/BookView/BookTagsSwitch.swift:93–97` · The chip can flicker on first paint.**
+
+- Until the book's row lands (`kind` nil), the switch draws a book's two positions. A remembered middle position then shows "tags: all" before flipping to "tags: non-rule".
+- The mode row's dial waits for the book's row (VX-896). The switch could do the same.
+
+**[NIT] R1-10 · `Features/WhatsNew/ReleaseNotes-1.6.md:24` · The changed line reads heavily** ("hidden or all tags, and on a gathering or a book that collects by a rule also non-rule tags, which leaves off the tags the rule collects a note by"). The wording is hers, flagged only for the 1.6 notes sitting.
+
+**Not a finding, an evidence gap to carry (the reviewer's words):** "the corrected VX-1108 pins (`a16b16eae`, `e9a57c3d0`) have never run hosted. Batch 3's green pass ran at code `32bb9752b`, before them, and §7 row 6 says PENDING. So nothing below vouches for `BookListAIMarksFaceTests` or `BookListAIMarksMountedTests` passing. The merge gate must run them, together with non-vacuity revert (B)."
+
+**The dispositions (the orchestrator's — a same-model round, arbitrated against the canonical docs):**
+
+- **R1-1 MAJOR — AGREED, FIX.** The mechanism is traced and it breaks SurfaceContracts' "The Outline follows the page" (the navigator's row follows what the page is SHOWING; an adoption is a navigator click's or a landing-on-a-target's, and a keep landing has no target she chose). Fix: a keep landing does not adopt; the reviewer's pin, committed alone first, red on this tree.
+- **R1-2 MINOR — AGREED as real; FIX IF it stays inside the keep home's own act** (no change to `LandingAuthority`'s policy or pacing, none to the `.land` arm), with the reviewer's pin; otherwise the implementer STOPS and reports its options, and the transient becomes a ticket for her eye (it is not a regression: the snap it replaced moved the page further and stayed moved).
+- **R1-3 MINOR — AGREED (P-9; the duplication is the traced cause of R1-1). FIX as a parity refactor:** one shared keep-home beside `BookPageScroll`, both views calling it, the Outline's supersede giving the kept row's true top back as the flow's does; `BookTagsSwitchPlaceTests`, `ReadingFlowTitlesPlaceTests` and `OutlinePlaceKeepingTests` green unmodified apart from R1-1's and R1-2's added expectations. If the two landing boxes cannot honestly share one helper in this pass, STOP and report — it becomes a Debt ticket, not a forced fit.
+- **R1-4 MINOR — AGREED, FIX:** the four new DEBUG oracles take `OwnedRegistrations` through `debugOracleOwner` (the rule's own file). DEBUG-only; no product pin.
+- **R1-5 MINOR — AGREED; the orchestrator's (record):** both contract lines added to the closeout's exact-lines list (§4, below).
+- **R1-6 NIT, SPECULATIVE — DISMISSED, record-only** (the hallucination guard: the reviewer names no pin that is red today, and R2-2's pin is green on this tree). Left for the next touch of that function.
+- **R1-7 NIT — AGREED, FIX:** `firstNoteOnPage()` read only on the switch road.
+- **R1-8 NIT — undefined product behavior → `notes/QUESTIONS.md` at the merge, built PROVISIONAL to the more defensible option: (b)** — the middle position is offered only where the rule names at least one tag (**P-1101-L1-1**; alternative (a): any readable rule, as batch 3 built). Reason: a star-only or legacy-only rule has no rule tags to leave off, so the position would show every tag under another name — the "reads as nothing" her VX-1103 words rejected on a plain book.
+- **R1-9 NIT — AGREED, FIX:** the switch waits for the book's row, as the mode row's dial does (VX-896, VX-914's F1) — no position is drawn from a kind not yet known.
+- **R1-10 NIT — hers:** the line goes to her with the 1.6 notes (the orchestrator's plainer draft is already with her in chat).
+- **The evidence gap — CLOSED IN PART since the round was cut:** the four `BookListAIMarks…` suites ran hosted on `d50d1fe67`'s products at 22:53 — 8 executed, 8 passed — with the Library's mark and row suites beside them, 50 of 50 (the fix-pass window, below). Non-vacuity revert (B) is still owed and runs in the merge-gate window (it was held back while the round-1 reviewer was reading the worktree).
+
+**Round 1 found a new MAJOR, so the fixes earn round 2** (a fresh reviewer).
+
+### THE BATCH 2 FIX PASS — its stage window (2026-11-28, 22:51–22:54; claim `vx-1101`, nov28's GO)
+
+On `d50d1fe67`'s products (`DerivedData/vx1101-b2fix`), `test-without-building`, under a machine load of 18–26: the Library's parity set (`MCPSharedRowsTests · MCPSharedRowsRulesTests · MCPIconTwinsTests · PrivateMarkFaceTests · BookPanelMCPMarksTests · BadgeFamilySplitTests · LibraryRowAlignmentTests`) **50 executed, 50 passed**; the four List marks suites (`BookListAIMarksFaceTests` — the corrected pin, both voices · `BookListAIMarksMountedTests` — the corrected pin · `BookListAIMarksHoldTests` · `BookListAIMarksHostTests`) **8 executed, 8 passed**, first run. No Debug launch. **Verdict: VX-1108 ACCEPTED** — pending only non-vacuity revert (B) on the corrected pins, owed at the merge gate.
+
+### LADDER ROUND 1 — THE FIX BRIEF (a fresh, narrow session)
+
+**You are the round-1 fix implementer for VX-1101.** Work only in `~/dev/variorum-vx-1101` on branch `vx-1101-inside-a-book-second-pass`. Your scope is exactly the AGREED-FIX dispositions above — R1-1, R1-2 (conditional), R1-3 (conditional), R1-4, R1-7, R1-8 (b), R1-9 — nothing else. R1-5, R1-6 and R1-10 are not yours.
+
+**Read, yourself, and only this:** `CLAUDE.md` as your session carries it; this file's §2 (the constitution and the environment traps); this section whole — "THE LADDER … Round 1": every finding and every disposition; batch 1's "Piece A — the record (VX-1102)" and batch 3's LIVE STATUS rows for pieces A and B (the code you are changing and why it is shaped as it is); `notes/SessionResiliencyProtocol.md`'s implementer rules; `notes/SurfaceContracts.md`'s bullets "The Outline follows the page" and "Inside a book"; then the code the findings name.
+
+**Order, and the rule for each:**
+1. **R1-1** — the reviewer's pin committed ALONE first (it must be red on that tree — say so in the record with the revert recipe), then the fix: a keep landing does not adopt.
+2. **R1-8 (b)** — the core rule: a rule places notes only where it names at least one tag (`RuleGrammar.tagIDs(of:)` non-empty), for a gathering and a book alike; table pins in `NotePlacingTagsTests`; the face and the pills follow the rule with no per-view decision; PROVISIONAL P-1101-L1-1 recorded with both options. `swift test` headless; the phone target BUILT.
+3. **R1-9** — the switch is not drawn until the book's row is here; a mounted pin that no position is ever drawn from an unknown kind.
+4. **R1-7** — `firstNoteOnPage()` read only on the switch road.
+5. **R1-4** — the four DEBUG oracles on `OwnedRegistrations` through `debugOracleOwner`; every existing pin that reads them green unmodified.
+6. **R1-3, then R1-2, LAST** (so everything above is committed and safe first): the shared keep-home as a parity refactor; then the transient, inside the keep home's own act. **Each carries a stop rule in its disposition — honor it:** if either cannot be done within the stated bounds, commit what is done, write the options into the record, and report. Do not touch `LandingAuthority.swift`.
+
+**The rules:** no fix without the mechanism restated in your record; every bug-class fix with its red-on-old pin and revert recipe; never claim the stage, never run `xcodebuild test`, never launch the app (the orchestrator runs everything hosted); `build-for-testing` under `nice -n 15`, `-derivedDataPath App/Variorum/DerivedData/vx1101-r1fix`; never touch the other `vx1101-*` DerivedData folders; commit by pathspec — never `git add -A` — push after each commit; "LADDER ROUND 1 FIX — LIVE STATUS" (below) in your first commit; PENDING on every hosted claim; no trailers; public copy. A need for the editor seam, `Sync/`, custody, a schema or a dependency is a stop-and-report.
+
+**Do not spawn subagents or use the Agent tool, with one exception: you may run at most ONE Sonnet lookup subagent at a time (spawn it with `model: "sonnet"`), strictly for external facts — web searches, Apple documentation, API signatures/availability. It returns facts and quotes; it never edits files and never spawns agents of its own. Never delegate reading of the repo's docs, the phase plan, code, or the diff under review — do that reading yourself, in this session.**
+
+**Report back with:** per finding — what changed, the commit, the pin and its revert recipe, or the stop and its options; the suites for the stage; the headless counts, the `build-for-testing` and phone-build results; anything for the author.
+
+### LADDER ROUND 1 FIX — LIVE STATUS
+
+*(the implementer's — written in its first commit)*
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
