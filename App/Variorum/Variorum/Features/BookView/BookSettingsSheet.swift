@@ -815,7 +815,8 @@ struct BookSettingsSheet: View {
         }
         HStack(spacing: 8) {
             Menu(tokens.chromeLabel(BookLanesCopy.addDoor)) {
-                ForEach(model.wingTags, id: \.id) { tag in
+                // O-F4: a tag that already has its lane is not offered.
+                ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes), id: \.id) { tag in
                     Button("#\(tag.path)") {
                         Task { await structure.writeLanes(GatheringLaneEdits.appendingTagLane(lanes, tagID: tag.id)) }
                     }
@@ -829,12 +830,12 @@ struct BookSettingsSheet: View {
             .menuStyle(.borderlessButton)
             .fixedSize()
             .help(CapabilityRegistry.capability(.addLane).verb)
-            let families = model.wingTags.filter { tag in model.wingTags.contains { $0.parentId == tag.id } }
+            // O-F4: a family whose every child has its lane is not offered.
+            let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)
             if !families.isEmpty {
                 Menu(tokens.chromeLabel(BookLanesCopy.familyDoor)) {
-                    ForEach(families, id: \.id) { family in
+                    ForEach(families, id: \.family.id) { family, children in
                         Button("#\(family.path)") {
-                            let children = model.wingTags.filter { $0.parentId == family.id }.map(\.id)
                             guard let new = GatheringLaneEdits.appendingFamily(lanes, childTagIDs: children) else { return }
                             Task {
                                 await structure.writeLanes(new, receipt: BookLanesCopy.addedFamily(

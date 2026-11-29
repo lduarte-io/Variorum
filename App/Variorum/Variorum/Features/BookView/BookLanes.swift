@@ -531,6 +531,28 @@ nonisolated enum GatheringLaneEdits {
         return lanes + fresh.map { GatheringLanes.Lane(rule: .tag($0)) }
     }
 
+    /// **What "+ add lane" offers** (ladder round 1, O-F4 — P-2, AppSpec §12: a
+    /// door that cannot act is not drawn): the wing's tags, in the order given,
+    /// less every tag whose one-tag lane is already there (its press would
+    /// change nothing — `appendingTagLane` answers nil).
+    static func addableTags(_ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane]) -> [VariorumCore.Tag] {
+        tags.filter { appendingTagLane(lanes, tagID: $0.id) != nil }
+    }
+
+    /// **What "a lane for each tag under…" offers** (O-F4): each tag with
+    /// children, in the order given, with the children it would add — offered
+    /// only while some child has no lane yet (`appendingFamily` answers nil
+    /// once every child has one, so its row is not drawn).
+    static func addableFamilies(
+        _ tags: [VariorumCore.Tag], lanes: [GatheringLanes.Lane]
+    ) -> [(family: VariorumCore.Tag, children: [String])] {
+        tags.compactMap { family in
+            let children = tags.filter { $0.parentId == family.id }.map(\.id)
+            guard !children.isEmpty, appendingFamily(lanes, childTagIDs: children) != nil else { return nil }
+            return (family, children)
+        }
+    }
+
     /// **New Gathering's quick path** (L-8): a rule that gathers ANY of two or
     /// more tags, picked in order, offers one lane per tag in that order — the
     /// tags' ids; nil for any other rule (the offer is not drawn).

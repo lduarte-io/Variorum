@@ -72,6 +72,33 @@ struct LaneEditFacesTests {
         #expect(GatheringLaneEdits.appendingFamily(set, childTagIDs: ["mon", "tue"]) == nil)
     }
 
+    /// Ladder round 1, O-F4 (P-2 — a door that cannot act is not drawn): "+
+    /// add lane" offers only the tags without their one-tag lane, and "a lane
+    /// for each tag under…" only the families with a child still unlaned —
+    /// before, every wing tag was offered and a laned one's press wrote
+    /// nothing and said nothing. RED by behavioural revert (`addableTags`
+    /// answering `tags`; `addableFamilies` every tag with children).
+    @Test func theAddMenusOfferOnlyWhatTheyCanAdd() {
+        func tag(_ id: String, parent: String? = nil) -> VariorumCore.Tag {
+            VariorumCore.Tag(id: id, parentId: parent, name: id, path: parent.map { "\($0)/\(id)" } ?? id,
+                             createdAt: .distantPast, updatedAt: .distantPast)
+        }
+        let week = tag("week"), monT = tag("mon", parent: "week"), tueT = tag("tue", parent: "week")
+        let errand = tag("errand"), done = tag("done"), home = tag("home"), inbox = tag("inbox", parent: "home")
+        let wing = [week, monT, tueT, errand, done, home, inbox]
+        let lanes = [mon, tue, wed, GatheringLanes.Lane(rule: .tag("errand"))]
+        #expect(GatheringLaneEdits.addableTags(wing, lanes: lanes).map(\.id) == ["week", "done", "home", "inbox"],
+                "mon, tue and errand have their lanes; wed's lane is a longer rule, so no tag is taken by it")
+        #expect(GatheringLaneEdits.addableTags(wing, lanes: []).map(\.id) == wing.map(\.id))
+        let families = GatheringLaneEdits.addableFamilies(wing, lanes: lanes)
+        #expect(families.map(\.family.id) == ["home"], "every child of #week is laned; #home's #inbox is not")
+        #expect(families.first?.children == ["inbox"])
+        #expect(GatheringLaneEdits.addableFamilies(wing, lanes: []).map(\.family.id) == ["week", "home"])
+        for offered in GatheringLaneEdits.addableTags(wing, lanes: lanes) {
+            #expect(GatheringLaneEdits.appendingTagLane(lanes, tagID: offered.id) != nil, "every offer acts")
+        }
+    }
+
     @Test func newGatheringsQuickPathOffersOneLanePerPickedTag() {
         #expect(GatheringLaneEdits.quickPathTagIDs(.or([.tag("mon"), .tag("tue"), .tag("wed")]))
                 == ["mon", "tue", "wed"], "in the order picked")
