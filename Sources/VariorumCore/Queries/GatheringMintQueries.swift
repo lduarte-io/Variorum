@@ -168,9 +168,14 @@ extension Queries {
     }
 
     /// The store facts the planner needs about the tags a rule names, read
-    /// in THE GATHERING'S WING (`tagIsLive` — the spawn prefill's read): a
-    /// note is born in that wing (or collected into it), and a tag of another
-    /// wing never satisfies this rule's terms for it.
+    /// in THE GATHERING'S WING: a note is born in that wing (or collected into
+    /// it), and a tag of another wing never satisfies this rule's terms for
+    /// it. Both wings compare as surfaces READ them (ladder round 1, Fa-F1 —
+    /// the dangling-wing rule, `Queries.effectiveWingID`, on BOTH sides, as
+    /// `applyTag` and VX-364's outflow write compare): a gathering whose wing
+    /// row is gone reads as Home's, so its Home tags are live for it, and tags
+    /// stored under the same gone id read as Home's too; a tag of another LIVE
+    /// wing stays foreign.
     private struct RuleTagFacts {
         var live: [String: Bool] = [:]
         /// The refusal names a dead tag when any row (even a tombstone)
@@ -184,11 +189,19 @@ extension Queries {
         init() {}
 
         init(_ db: Database, term: RuleTerm, wingID: String) throws {
-            for id in RuleGrammar.tagIDs(of: term) {
-                let isLive = try tagIsLive(db, id: id, wingID: wingID)
+            let ids = RuleGrammar.tagIDs(of: term)
+            guard !ids.isEmpty else { return }
+            let liveWings = Set(try wings(db).map(\.id))
+            let wing = effectiveWingID(wingID, liveWingIDs: liveWings)
+            for id in ids {
+                let row = try Row.fetchOne(
+                    db, sql: "SELECT path, wing_id, deleted_at FROM tag WHERE id = ?", arguments: [id])
+                let path: String? = row?["path"]
+                let isLive = row.map { row in
+                    (row["deleted_at"] as String?) == nil
+                        && effectiveWingID(row["wing_id"], liveWingIDs: liveWings) == wing
+                } ?? false
                 live[id] = isLive
-                let path = try String.fetchOne(
-                    db, sql: "SELECT path FROM tag WHERE id = ?", arguments: [id])
                 if isLive {
                     livePaths[id] = path
                 } else {

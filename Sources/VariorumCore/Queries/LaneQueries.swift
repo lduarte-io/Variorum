@@ -37,9 +37,16 @@ extension Queries {
         guard case .rule(let rule) = RuleGrammar.read(reading.querySpec),
               try noteIsInGathering(db, reading: reading, postID: post.id)
         else { return .blocked(.notInGathering) }
+        // Ladder round 1, Fa-F1: the gathering's wing and each tag's as
+        // surfaces READ them (a dangling pointer is Home's — the VX-364 rule,
+        // `applyTag`'s), so a gathering whose wing row is gone keeps its own
+        // tags: the page files by them, and the planner agrees.
+        let liveWings = Set(try wings(db).map(\.id))
         return GatheringLanes.planMove(
             archived: false, finished: false, gatheringRule: rule, lanes: lanes,
-            laneNames: try gatheringLaneNames(db, lanes), gatheringWing: reading.wingId,
+            laneNames: try gatheringLaneNames(db, lanes),
+            gatheringWing: effectiveWingID(reading.wingId, liveWingIDs: liveWings),
+            tagWing: { effectiveWingID($0.wingId, liveWingIDs: liveWings) },
             note: try laneNoteFacts(db, rules: [rule] + lanes.map(\.rule), post: post),
             to: destination)
     }

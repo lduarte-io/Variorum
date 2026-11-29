@@ -141,12 +141,17 @@ extension GatheringLanes {
     }
 
     /// **THE PLANNER.** `laneNames[i]` is lane i's `displayName`;
-    /// `gatheringWing` is the gathering's stored wing (the wing its rule's tags
-    /// must live in to be satisfiable — `Queries.tagIsLive`'s, as the mint's).
+    /// `gatheringWing` is the wing the gathering is READ in and `tagWing` the
+    /// wing a tag is read in — a rule's tag is satisfiable only when the two
+    /// agree (the mint's road). The store-fed caller passes both through the
+    /// dangling-wing rule (`Queries.effectiveWingID` — ladder round 1, Fa-F1:
+    /// a gathering whose wing row is gone reads as Home's on every surface, so
+    /// its Home tags are its own); the default reads a tag's stored wing.
     public static func planMove(
         archived: Bool, finished: Bool,
         gatheringRule: RuleTerm, lanes: [Lane], laneNames: [String],
-        gatheringWing: String, note: NoteFacts, to destination: Destination
+        gatheringWing: String, tagWing: (Tag) -> String = { $0.wingId },
+        note: NoteFacts, to destination: Destination
     ) -> MoveOutcome {
         if archived { return .blocked(.archived) }
         if finished { return .blocked(.finished) }
@@ -178,7 +183,7 @@ extension GatheringLanes {
                 GatheringMint.outcome(
                     archived: false, finished: false, rule: .rule(composed),
                     tagIsLive: { id in
-                        ruleTags[id].map { $0.deletedAt == nil && $0.wingId == gatheringWing } ?? false
+                        ruleTags[id].map { $0.deletedAt == nil && tagWing($0) == gatheringWing } ?? false
                     },
                     deadTagPath: { ruleTags[$0]?.path },
                     tagCovers: { ruleTag, planned in
