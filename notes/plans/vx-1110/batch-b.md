@@ -311,3 +311,51 @@ sync_pull` — four calls (thirteen before). A round that receives one to three 
 loop's empty-window stop, out of scope); a round with rows to push adds one `sync_push` per 200-row chunk; a round
 the cadence sweeps adds `sync_horizon` and one `sync_purge_execute` per purged family (at most 16), with one more
 `sync_challenge` each time the eight-nonce stash runs dry.
+
+## Provisionals for QUESTIONS at the merge (the orchestrator numbers them)
+
+- **P-1110-1 (the cadence, as built):** a clean round sweeps when this chain has not swept, an hour has passed (a
+  clock set back counts), the live-intent mark (count, greatest `requested_at`) differs from the one read for the
+  last sweep, or the last sweep left roots. The mark is the one read BEFORE the last sweep. A sweep that throws
+  leaves the cadence as it was (the next clean round tries again). Consequence for her: on a synced store, a
+  Delete forever's physical removal can wait for the hourly sweep (the sweep right after it defers the intent, which
+  its own round pushed after its pull; the mark it remembers already holds the intent). Invisible (the rows left
+  every surface at the confirm). Option, not built: also sweep while the last sweep left a live intent unpublished
+  past its cursor.
+- **B2's refusal for a key-id disagreement** inside a round: `SyncError.keyProofChallengeStale`'s sentence ("Sync
+  couldn't complete a security check just now — it retries on the next sync. Nothing is lost while it waits.").
+  Options weighed: `encryptionKeysUnavailable` (names the wrong fix); a new case with new words (the status row's
+  words are not this unit's).
+- **B3, zero main windows:** an activation now asks for one round even when no main window is open (a note window
+  only, or none); before, it asked for none. The services live at the app's scope in both shapes.
+
+## Met and left alone
+
+- `healPurgeOrphan` keeps its own preflight (schema · challenge · the ledger from 0 · the purge), as the brief
+  names; it runs only on a stalled pull, inside the span, now AHEAD of the sweep (it was after it; nothing the sweep
+  does feeds it).
+- The pull's second `sync_pull` whenever a window held rows (the loop's empty-window stop) — out of scope.
+- `deviceLeftBehindReloadRequired`'s early return does not clear `status.progress` — pre-existing, byte-unchanged
+  (no progress is published before the pull).
+- The phone's own activation road (`MobileShellRouter`'s `.active` and background flush) — untouched; the phone
+  target was not built (the phone gate is ledger row 12). `VariorumMobileTests` name `SyncScheduler` but only its
+  public surface, which is unchanged.
+- The janitor's `reonboardFromAccount` and the A3 probe (`PurgeSweepCostProbe`) call the public entries — no context,
+  today's calls.
+- No app test composes a purge-capable transport, so the app-side schedulers run with no janitor: for them B1 is
+  inert and B2 is `schema · challenge · pull` (+ push) a round.
+
+## Where a cold reviewer should look hardest
+
+1. `SyncScheduler.runOneRound`: the context made at the top of the round's `do`, the pre-pass nested after it (its
+   three exits: deviceLeftBehind, the cancel guard, and falling through), and the sweep after the end-of-round
+   publish — the second publish re-reads only the pending count and, on a fault, the error.
+2. The cadence's mark read BEFORE the sweep and remembered at its return; the throw path leaving the cadence
+   untouched; the clock read reused from `lastSuccessAt` (no extra `date.now` per round).
+3. `makeRoundContext`'s refusal order (account → keys → identity → schema) against today's first failing half
+   (the pull's): a deviceLeftBehind refusal under a mismatched account now reads as the account mismatch.
+4. The ONE signer built on the engine's transport and spent by the janitor's calls on the janitor's transport (one
+   transport in every composition today); its stash spent across halves; its enroll road once a round.
+5. `sweep(ledgerReconciled: true)` skipping the inner reconciliation: a peer's purge that lands between the pre-pass
+   and the sweep is executed once more by this sweep (idempotent on the mirror) and reconciled at the next pre-pass.
+6. B1-8's tooth after B2 rests on the account binding being the pull half's first act.
