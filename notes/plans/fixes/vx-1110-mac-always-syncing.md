@@ -39,7 +39,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 1 | Ticket, branch, worktree, in-flight row, the Sync slot | DONE 2026-11-28 |
 | 2 | Production metadata read (E-1 … E-5 below) | DONE 2026-11-28 |
 | 3 | Trace T1 — the janitor's per-round cost | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
-| 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | DONE 2026-11-28 — `notes/plans/vx-1110/trace-2-round-triggers.md`; adjudicated below (T2's verdict) |
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
 | 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
@@ -170,6 +170,36 @@ The pull and push legs hold no cost that grows with the library on an idle round
   shape that keeps it set cannot be read from the mirror (titles are sealed); it is an open item,
   not a lead. The sample-library marker cannot stay set; the wing-mend marker costs only its own
   entries.
+
+## T2's verdict (adjudicated 2026-11-28 — the orchestrator spot-checked the cited lines)
+
+Her sentence, explained from the code. Findings: `notes/plans/vx-1110/trace-2-round-triggers.md`.
+
+- **"whenever I click onto it, it immediately starts saying syncing again"** — the became-active
+  hook (`App/Variorum/Variorum/VariorumApp.swift:375-382`) calls `triggerSync()` on every click
+  into the app, with no debounce and no "a round just finished" check, and the scheduler raises
+  `isSyncing` before its first network call (`SyncScheduler.swift:217-220`). The hook sits on
+  each MAIN window's content, so two main windows start two rounds per click: the second lands
+  mid-round and becomes the one immediate follow-up.
+- **"when I click away it keeps saying syncing"** — leaving the app writes nothing and starts
+  nothing (no resign-active, resign-key or hide handler touches sync or the store). What she sees
+  is the click-in's round, and its follow-up if one is queued, still running. Nothing pauses a
+  round when the app is not frontmost.
+- **The face is the flag.** The sidebar row reads `SyncScheduler.Status.isSyncing` and nothing
+  else (`App/Variorum/Shared/SyncStatusViews.swift:157-164`), with no minimum display time. The
+  flag is true from the pre-round ledger check through the pull, the push, the whole janitor
+  sweep and the orphan heal, and a round and its follow-up run with no gap between them.
+- **A round cannot start its own successor on a quiet library.** Every write a round makes is in
+  apply mode, lands outside `sync_outbox`, or drains the outbox to zero, which the settle
+  observation ignores (it is deduped on the count and guarded on `pending > 0`). The exceptions
+  each cost one extra round, never a chain. So there is no loop: H2 stands as "long rounds,
+  started by every click", and nothing more.
+- **Rounds per activation with nothing changed:** one; two with two main windows or after an
+  unlock with something in the outbox; a click during a running round costs the rest of that
+  round plus one more. Switching in more often than one round lasts keeps the row on "Syncing"
+  without a break.
+- **Not determined:** the Mac's actual round duration (nothing on the Mac measures a round, and a
+  clean round logs nothing); whether App Nap slows a round once the app is hidden.
 
 ## The briefs (each tracer reads its own section and "Rules for every tracer")
 
