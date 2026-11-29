@@ -1,0 +1,267 @@
+//
+//  VX1110A3OrderEvidence.swift — a THROWAWAY instrument (VX-1110 A3's premise check; never part of the PR;
+//  the record is notes/plans/vx-1110/batch-a3.md). Run on the A1 + A2 tree, before any A3 code.
+//
+//  The question: does the ORDER in which a purge pass takes its families, or the GROUPING of a ledger page into
+//  write transactions, change the pass's END STATE? Each test builds twin worlds that differ only in that, using
+//  nothing but today's code: a horizon held between two publications makes the earlier-published family go first
+//  (A1 leaves the later root waiting), which is what the ruled publication-seq order does in one sweep; two
+//  `reconcileLedger` calls over the two halves of one page are what a chunk boundary between them does.
+//
+
+import Dependencies
+import Foundation
+import GRDB
+import Testing
+
+@testable import VariorumCore
+
+private actor EvidenceTransport: SyncTransport, SyncPurgeTransport {
+    var horizon: Int64
+    var page = SyncPurgeLedgerPage(floor: 0, entries: [])
+    private(set) var executed: [[SyncPurgeTarget]] = []
+    private var granted: Int64 = 500
+
+    init(horizon: Int64) { self.horizon = horizon }
+    func setHorizon(_ value: Int64) { horizon = value }
+    func setPage(_ entries: [SyncPurgedRecord]) { page = SyncPurgeLedgerPage(floor: 0, entries: entries) }
+
+    func schemaVersion() async throws -> Int { SyncSchema.lockstepVersion }
+    func fetchChallenges(_ count: Int) async throws -> [String] {
+        (0..<count).map { _ in Data((0..<32).map { _ in UInt8.random(in: 0...255) }).base64EncodedString() }
+    }
+    func enrollKeyProof(legacyProof: String, macKey: String, activeKeyID: String) async throws {}
+    func push(_ batch: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) async throws -> [SyncPushOutcome] { [] }
+    func pull(since: Int64, limit: Int, activeKeyID: String, keyProof: SyncKeyProof, deviceID: String?) async throws -> [SyncPulledRow] { [] }
+    func syncHorizon(activeKeyID: String, keyProof: SyncKeyProof) async throws -> Int64 { horizon }
+    func purgeLedger(since: Int64, activeKeyID: String, keyProof: SyncKeyProof) async throws -> SyncPurgeLedgerPage { page }
+    func executePurge(_ rows: [SyncPurgeTarget], activeKeyID: String, keyProof: SyncKeyProof) async throws -> Int64 {
+        executed.append(rows)
+        granted += 1
+        return granted
+    }
+}
+
+/// Every deletion event moved to its own old stamp (order kept), as `VX1110SweepSkipTests` does.
+private func backdate(_ db: AppDatabase) throws {
+    try db.write { db in
+        var stamps: Set<String> = []
+        for table in SyncSchema.tables where table.hasTombstone {
+            stamps.formUnion(try String.fetchAll(
+                db, sql: "SELECT DISTINCT deleted_at FROM \(table.name) WHERE deleted_at IS NOT NULL"))
+        }
+        let base = ISO8601DateFormatter().date(from: "2026-05-01T00:00:00Z")!
+        for (index, stamp) in stamps.sorted().enumerated() {
+            let old = DateFormatter.variorumISO8601.string(from: base.addingTimeInterval(Double(index)))
+            for table in SyncSchema.tables where table.hasTombstone {
+                try db.execute(sql: "UPDATE \(table.name) SET deleted_at = ? WHERE deleted_at = ?",
+                               arguments: [old, stamp])
+            }
+        }
+    }
+}
+
+/// Fully synced and quiescent: every row published at 50, the rows of each named deletion event at its own seq,
+/// the cursor far ahead, the outbox empty, the ledger scan point 0.
+private func laySeqs(_ db: AppDatabase, events: [(table: String, id: String, seq: Int64)]) throws {
+    try db.write { db in
+        try db.execute(sql: "DELETE FROM sync_row_seq")
+        for table in SyncSchema.tables {
+            try db.execute(sql: """
+                INSERT INTO sync_row_seq (table_name, row_id, server_seq)
+                SELECT '\(table.name)', \(table.primaryKey), 50 FROM \(table.name)
+                """)
+        }
+        for event in events {
+            let stamp = try String.fetchOne(
+                db, sql: "SELECT deleted_at FROM \(event.table) WHERE id = ?", arguments: [event.id])!
+            for table in SyncSchema.tables where table.hasTombstone {
+                try db.execute(sql: """
+                    UPDATE sync_row_seq SET server_seq = ?
+                    WHERE table_name = '\(table.name)'
+                      AND row_id IN (SELECT \(table.primaryKey) FROM \(table.name) WHERE deleted_at = ?)
+                    """, arguments: [event.seq, stamp])
+            }
+        }
+        try db.execute(sql: "INSERT OR REPLACE INTO sync_state (key, value) VALUES ('last_server_seq', '10000'), ('last_purge_seq', '0')")
+        try db.execute(sql: "DELETE FROM sync_outbox")
+    }
+}
+
+private func present(_ db: AppDatabase, _ table: String, _ id: String) throws -> Bool {
+    try db.fetchInt("SELECT COUNT(*) FROM \(table) WHERE id = ?", [id]) == 1
+}
+
+private func sweep(_ transport: EvidenceTransport) async throws -> PurgeJanitor.SweepReport {
+    try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).sweep()
+}
+
+// MARK: - E1: the survivor detachment re-dirties a later family
+
+/// A block B deleted alone from note C (her first act), then C deleted (her second): two roots, B published first.
+private func detachmentWorld(_ ops: Operations, _ db: AppDatabase) throws -> (c: String, b: String) {
+    let note = try ops.createPost(title: "a note", profile: .generic)
+    _ = try ops.seedBlock(in: note.id, text: "Stays with the note.")
+    let b = try ops.seedBlock(in: note.id, text: "Deleted first, alone.")
+    try ops.deleteBlock(b.block.id)
+    try ops.deleteContainer(note.id)
+    try backdate(db)
+    try laySeqs(db, events: [("block", b.block.id, 100), ("container", note.id, 200)])
+    return (note.id, b.block.id)
+}
+
+// MARK: - E2/E3: a lineage chain through two families
+
+/// O and P merged into M (O and P released: live, unplaced originals); M divided, M2 derived from M; M2 deleted
+/// alone (her first act), then M (her second). Two block roots, M2 published first, M's id the smaller.
+private func lineageWorld(_ ops: Operations, _ db: AppDatabase) throws -> (o: String, p: String, m: String, m2: String) {
+    let note = try ops.createPost(title: "lineage", profile: .generic)
+    let o = try ops.seedBlock(in: note.id, text: "Alpha one.")
+    let p = try ops.seedBlock(in: note.id, text: "Beta one.")
+    _ = try ops.seedBlock(in: note.id, text: "Stays.")
+    let m = try ops.merge(o.block.id, p.block.id)
+    let m2 = try ops.divide(m.block.id, cut: 11)
+    try ops.deleteBlock(m2.block.id)
+    try ops.deleteBlock(m.block.id)
+    try backdate(db)
+    try laySeqs(db, events: [("block", m2.block.id, 100), ("block", m.block.id, 200)])
+    return (o.block.id, p.block.id, m.block.id, m2.block.id)
+}
+
+// MARK: - E4: an original with a LIVE grandchild
+
+/// O (two takes) divided-W into B and C (O released whole, one take left on it as lineage); B divided again, B2
+/// derived from B and LIVE, placed; then B deleted alone and C deleted alone. O's descendants: B, C, and B2 through B.
+private func liveGrandchildWorld(_ ops: Operations, _ db: AppDatabase) throws -> (o: String, b: String, c: String, b2: String) {
+    let note = try ops.createPost(title: "a live grandchild", profile: .generic)
+    let o = try ops.seedBlock(in: note.id, text: "Alpha one. Alpha two. Alpha three. Alpha four.")
+    _ = try ops.seedBlock(in: note.id, text: "Stays.")
+    _ = try ops.branchVariant(o.block.id, from: o.variant.id)
+    let w = try ops.divideW(o.block.id, cuts: [o.variant.id: 22])
+    let b2 = try ops.divide(w.first.block.id, cut: 11)
+    try ops.deleteBlock(w.first.block.id)
+    try ops.deleteBlock(w.second.block.id)
+    try backdate(db)
+    try laySeqs(db, events: [("block", w.first.block.id, 100), ("block", w.second.block.id, 200)])
+    return (o.block.id, w.first.block.id, w.second.block.id, b2.block.id)
+}
+
+@Suite("VX-1110 A3 premise check — order and grouping change a purge pass's end state (throwaway)", .serialized)
+struct VX1110A3OrderEvidence {
+    @Test func e4TodaysOrderCanPurgeAnOriginalWhoseGrandchildLives() async throws {
+        let outcome = try await withOperationsAsync { ops, db in
+            let world = try liveGrandchildWorld(ops, db)
+            let liveBefore = try db.fetchInt(
+                "SELECT COUNT(*) FROM block WHERE id = ? AND deleted_at IS NULL", [world.b2]) ?? -1
+            let placedBefore = try db.fetchInt(
+                "SELECT COUNT(*) FROM container_block WHERE block_id = ? AND deleted_at IS NULL", [world.b2]) ?? -1
+            let transport = EvidenceTransport(horizon: 1_000)
+            let report = try await sweep(transport)
+            return (liveBefore, placedBefore, report.familiesPurged, world.b < world.c,
+                    try present(db, "block", world.o),
+                    try db.fetchInt("SELECT COUNT(*) FROM block WHERE id = ? AND deleted_at IS NULL", [world.b2]) ?? -1,
+                    try db.fetchInt("SELECT COUNT(*) FROM variant WHERE block_id = ?", [world.o]) ?? -1)
+        }
+        print("VX1110-A3-E4 before: B2 live=\(outcome.0) placed=\(outcome.1) · one sweep (B before C by id: \(outcome.3)): purged=\(outcome.2) · O present=\(outcome.4) · B2 live=\(outcome.5) · O's takes left=\(outcome.6)")
+        #expect(outcome.0 == 1 && outcome.1 == 1, "B2 is live and placed")
+        #expect(outcome.4 == false, "today's order purges O although its grandchild B2 lives")
+        #expect(outcome.5 == 1)
+    }
+
+    @Test func e1TheDetachmentWriteDefersALaterFamilyOnlyInTodaysOrder() async throws {
+        // Twin 1 — today's one drain, arm order (containers before blocks): C first.
+        let today = try await withOperationsAsync { ops, db in
+            let world = try detachmentWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 1_000)
+            let first = try await sweep(transport)
+            let second = try await sweep(transport)
+            return (first, second, try present(db, "container", world.c), try present(db, "block", world.b),
+                    try db.outboxContains("block", world.b))
+        }
+        print("VX1110-A3-E1 today's order: sweep 1 purged=\(today.0.familiesPurged) deferred=\(today.0.familiesDeferred) · sweep 2 purged=\(today.1.familiesPurged) deferred=\(today.1.familiesDeferred) · C present=\(today.2) · B present=\(today.3) · B in outbox=\(today.4)")
+        // Twin 2 — publication order (B, then C): the horizon between the two lets B go first.
+        let published = try await withOperationsAsync { ops, db in
+            let world = try detachmentWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 150)
+            let first = try await sweep(transport)
+            await transport.setHorizon(1_000)
+            let second = try await sweep(transport)
+            return (first, second, try present(db, "container", world.c), try present(db, "block", world.b),
+                    try db.outboxContains("block", world.b))
+        }
+        print("VX1110-A3-E1 publication order: sweep 1 purged=\(published.0.familiesPurged) · sweep 2 purged=\(published.1.familiesPurged) deferred=\(published.1.familiesDeferred) · C present=\(published.2) · B present=\(published.3) · B in outbox=\(published.4)")
+        #expect(today.2 == false && published.2 == false, "C purges on both")
+        #expect(today.3 == true, "today's order: B is left, deferred — C's purge re-dirtied it (last_container_id)")
+        #expect(today.4 == true, "…and B sits in the outbox, a push it would not otherwise owe")
+        #expect(published.3 == false, "publication order: B purges in the same drain")
+    }
+
+    @Test func e2AStrandedOriginalPurgesOrIsOrphanedForeverByOrderAlone() async throws {
+        // Twin 1 — today's one drain: the block arm by id, M (the smaller id) first.
+        let today = try await withOperationsAsync { ops, db in
+            let world = try lineageWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 1_000)
+            _ = try await sweep(transport)
+            _ = try await sweep(transport)
+            return (try present(db, "block", world.o), try present(db, "block", world.p),
+                    try present(db, "block", world.m), try present(db, "block", world.m2),
+                    try db.fetchInt("SELECT COUNT(*) FROM edge WHERE target_block_id IN (?, ?)", [world.o, world.p]) ?? -1)
+        }
+        print("VX1110-A3-E2 today's order: O present=\(today.0) P present=\(today.1) M present=\(today.2) M2 present=\(today.3) · edges into O/P left=\(today.4)")
+        // Twin 2 — publication order: M2 first (M waits above the horizon), then M.
+        let published = try await withOperationsAsync { ops, db in
+            let world = try lineageWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 150)
+            _ = try await sweep(transport)
+            await transport.setHorizon(1_000)
+            _ = try await sweep(transport)
+            return (try present(db, "block", world.o), try present(db, "block", world.p),
+                    try present(db, "block", world.m), try present(db, "block", world.m2))
+        }
+        print("VX1110-A3-E2 publication order: O present=\(published.0) P present=\(published.1) M present=\(published.2) M2 present=\(published.3)")
+        #expect(!today.2 && !today.3 && !published.2 && !published.3, "M and M2 purge on both")
+        #expect(today.0 && today.1, "today's order: O and P stay — forever (their lineage edges went with M)")
+        #expect(today.4 == 0)
+        #expect(!published.0 && !published.1, "publication order: O and P join M's family and purge")
+    }
+
+    @Test func e3AChunkBoundaryChangesWhatTheLedgerReconciliationDrops() async throws {
+        // Device A — the purger: today's one drain; its two executePurge calls are the ledger's two seq groups.
+        let purger = try await withOperationsAsync { ops, db in
+            let world = try lineageWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 1_000)
+            _ = try await sweep(transport)
+            return (await transport.executed, try present(db, "block", world.o), try present(db, "block", world.p))
+        }
+        var entries: [[SyncPurgedRecord]] = []
+        for (index, rows) in purger.0.enumerated() {
+            entries.append(rows.map { SyncPurgedRecord(table: $0.table, rowID: $0.rowID, purgedSeq: 501 + Int64(index)) })
+        }
+        print("VX1110-A3-E3 purger: \(purger.0.count) executePurge calls (\(purger.0.map(\.count)) rows) · keeps O=\(purger.1) P=\(purger.2)")
+        // Device B — the same store, reconciling the whole page in one call (today).
+        let whole = try await withOperationsAsync { ops, db in
+            let world = try lineageWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 1_000)
+            await transport.setPage(entries.flatMap { $0 })
+            let dropped = try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).reconcileLedger()
+            return (dropped, try present(db, "block", world.o), try present(db, "block", world.p))
+        }
+        print("VX1110-A3-E3 whole page, one write: dropped=\(whole.0) · keeps O=\(whole.1) P=\(whole.2)")
+        // Device B again — the page cut between its two seq groups (what a chunk boundary there does).
+        let cut = try await withOperationsAsync { ops, db in
+            let world = try lineageWorld(ops, db)
+            let transport = EvidenceTransport(horizon: 1_000)
+            var dropped = 0
+            for group in entries {
+                await transport.setPage(group)
+                dropped += try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).reconcileLedger()
+            }
+            return (dropped, try present(db, "block", world.o), try present(db, "block", world.p))
+        }
+        print("VX1110-A3-E3 cut between the groups: dropped=\(cut.0) · keeps O=\(cut.1) P=\(cut.2)")
+        #expect(purger.0.count == 2)
+        #expect(purger.1 && purger.2, "the purger (and so the mirror) keeps O and P")
+        #expect(!whole.1 && !whole.2, "the whole page in one write drops O and P — which the purger kept")
+        #expect(cut.1 && cut.2, "the page cut between the groups keeps them, as the purger did")
+    }
+}

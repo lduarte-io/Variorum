@@ -295,17 +295,63 @@ struct Phase9cAuthWiringTests {
     /// session's one trigger. (Until the bridge's 2026-09-04 retirement a
     /// wrapper added a bridge round beside it and this pin forbade the
     /// direct call; the wrapper left with its second half — round-1
-    /// MINOR-4 — and the pin now asserts the direct door.)
+    /// MINOR-4 — and the pin now asserts the direct door.) Since VX-1110
+    /// B3 the one door lives at the app's scope, not in the main window's
+    /// content: the app delegate's single `BecameActiveSync` construction
+    /// (`VariorumAppDelegate.swift`), whose closure is the direct call, and
+    /// `VariorumApp.swift` subscribes to nothing of its own — pinned both
+    /// ways, so a second per-window hook cannot come back unseen.
     @Test func theBecomeActiveHookRunsOneSyncRound() throws {
-        let appFile = URL(fileURLWithPath: #filePath)
+        let sources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()  // VariorumTests
             .deletingLastPathComponent()  // App/Variorum
-            .appendingPathComponent("Variorum/VariorumApp.swift")
-        let text = try String(contentsOf: appFile, encoding: .utf8)
-        #expect(text.contains("services?.sync.triggerSync()"),
-                "the became-active hook must run one sync round")
-        #expect(!text.contains("triggerLifecycleRound"),
-                "…through the sync session directly: the bridge-era wrapper is gone")
+            .appendingPathComponent("Variorum")
+        let appText = try String(
+            contentsOf: sources.appendingPathComponent("VariorumApp.swift"), encoding: .utf8)
+        let delegateText = try String(
+            contentsOf: sources.appendingPathComponent("VariorumAppDelegate.swift"), encoding: .utf8)
+        func occurrences(of needle: String, in text: String) -> Int {
+            text.components(separatedBy: needle).count - 1
+        }
+
+        // The delegate builds the door exactly once, and that one
+        // construction's closure is the one direct sync trigger.
+        #expect(occurrences(of: "BecameActiveSync {", in: delegateText) == 1,
+                "the app delegate must construct the one became-active door exactly once")
+        #expect(occurrences(of: "BecameActiveSync(", in: delegateText) == 0,
+                "…and through no second construction form")
+        #expect(occurrences(of: "services?.sync.triggerSync()", in: delegateText) == 1,
+                "the became-active hook must run one sync round, from one place")
+        let closure: Substring = {
+            guard let open = delegateText.range(of: "BecameActiveSync {") else { return "" }
+            var depth = 1
+            var index = open.upperBound
+            while index < delegateText.endIndex {
+                switch delegateText[index] {
+                case "{": depth += 1
+                case "}":
+                    depth -= 1
+                    if depth == 0 { return delegateText[open.upperBound..<index] }
+                default: break
+                }
+                index = delegateText.index(after: index)
+            }
+            return ""
+        }()
+        #expect(closure.contains("services?.sync.triggerSync()"),
+                "the one sync round runs inside the delegate's `BecameActiveSync` closure")
+
+        // No window's content hooks the app becoming active (the old
+        // per-MAIN-window home — two windows asked for two rounds a click).
+        #expect(!appText.contains("didBecomeActiveNotification"),
+                "VariorumApp.swift must carry no became-active subscription of its own")
+        #expect(!appText.contains("services?.sync.triggerSync()"),
+                "VariorumApp.swift must carry no became-active sync round of its own")
+
+        for text in [appText, delegateText] {
+            #expect(!text.contains("triggerLifecycleRound"),
+                    "…through the sync session directly: the bridge-era wrapper is gone")
+        }
     }
 
     /// The retirement's round-1 fix (MINOR-1): the retired-credential sweep

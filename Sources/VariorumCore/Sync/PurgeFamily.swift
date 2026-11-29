@@ -161,8 +161,7 @@ struct PurgeFamily {
                 sql: "SELECT id FROM commit_point WHERE variant_id IN (SELECT id FROM variant WHERE block_id = ?)",
                 arguments: [blockID]))
         }
-        family.insert("container_block", try String.fetchAll(
-            db, sql: "SELECT id FROM container_block WHERE block_id = ?", arguments: [blockID]))
+        family.insert("container_block", try placementIDs(db, blockID: blockID))
         family.insert("edge", try String.fetchAll(
             db,
             sql: "SELECT id FROM edge WHERE source_block_id = ? OR target_block_id = ?",
@@ -189,6 +188,58 @@ struct PurgeFamily {
             db, sql: "SELECT id FROM lens_choice WHERE variant_id = ?", arguments: [variantID]))
     }
 
+    /// Every placement row of a block, live and dead (A2, VX-1110). The two
+    /// halves are the two partial indexes that lead with `block_id`
+    /// (`uq_cblock_ownership` on live rows, `idx_cblock_dead_block` on dead
+    /// ones): the single query naming neither condition could use neither,
+    /// and read the whole placement table once per block of every family.
+    /// The halves are disjoint and together are every row.
+    static func placementIDs(_ db: Database, blockID: String) throws -> [String] {
+        try String.fetchAll(
+            db,
+            sql: """
+                SELECT id FROM container_block WHERE block_id = ? AND deleted_at IS NULL
+                UNION ALL
+                SELECT id FROM container_block WHERE block_id = ? AND deleted_at IS NOT NULL
+                """,
+            arguments: [blockID, blockID])
+    }
+
+    /// The live, unplaced, un-archived ancestors of the family's blocks — the
+    /// stranded-original candidates — with lineage read PAST edge tombstones
+    /// (the strandedOriginals doctrine: lineage is a fact about what happened;
+    /// deleting a block cascade-tombstones its edges). A2 (VX-1110): driven
+    /// FROM the ancestor set (`anc CROSS JOIN block`, SQLite's documented
+    /// join-order control), so a family whose blocks have no `derived_from`
+    /// edge reads no block row at all; stats-free, the planner otherwise
+    /// walked every block and only then consulted the ancestor set, once per
+    /// family that held a block.
+    static func strandedOriginalCandidates(
+        _ db: Database, familyBlocks: Set<String>
+    ) throws -> [String] {
+        try String.fetchAll(
+            db,
+            sql: """
+                WITH RECURSIVE anc(id) AS (
+                  SELECT e.target_block_id FROM edge e
+                  WHERE e.source_block_id IN (SELECT value FROM json_each(?))
+                    AND e.type = 'derived_from'
+                  UNION
+                  SELECT e.target_block_id FROM edge e
+                  JOIN anc a ON e.source_block_id = a.id
+                  WHERE e.type = 'derived_from'
+                )
+                SELECT DISTINCT b.id FROM anc
+                CROSS JOIN block b
+                WHERE b.id = anc.id
+                  AND b.deleted_at IS NULL AND b.archived_at IS NULL
+                  AND NOT EXISTS (
+                    SELECT 1 FROM container_block placed
+                    WHERE placed.block_id = b.id AND placed.deleted_at IS NULL)
+                """,
+            arguments: [jsonArray(familyBlocks)])
+    }
+
     /// Her round-8b ruling, at purge time: a live, unplaced, un-archived
     /// original whose ENTIRE descendant set is inside this purge (or
     /// already absent from the store) goes WITH the family. Fixpoint —
@@ -199,29 +250,8 @@ struct PurgeFamily {
         while true {
             let familyBlocks = family.ids(in: "block")
             guard !familyBlocks.isEmpty else { return }
-            // Ancestors of the family's blocks, read PAST edge tombstones
-            // (the strandedOriginals doctrine: lineage is a fact about what
-            // happened; deleting a block cascade-tombstones its edges).
-            let candidates = try String.fetchAll(
-                db,
-                sql: """
-                    WITH RECURSIVE anc(id) AS (
-                      SELECT e.target_block_id FROM edge e
-                      WHERE e.source_block_id IN (SELECT value FROM json_each(?))
-                        AND e.type = 'derived_from'
-                      UNION
-                      SELECT e.target_block_id FROM edge e
-                      JOIN anc a ON e.source_block_id = a.id
-                      WHERE e.type = 'derived_from'
-                    )
-                    SELECT DISTINCT b.id FROM anc
-                    JOIN block b ON b.id = anc.id
-                    WHERE b.deleted_at IS NULL AND b.archived_at IS NULL
-                      AND NOT EXISTS (
-                        SELECT 1 FROM container_block placed
-                        WHERE placed.block_id = b.id AND placed.deleted_at IS NULL)
-                    """,
-                arguments: [jsonArray(familyBlocks)])
+            // Ancestors of the family's blocks, read PAST edge tombstones.
+            let candidates = try strandedOriginalCandidates(db, familyBlocks: familyBlocks)
             var joined = false
             for candidate in candidates where !familyBlocks.contains(candidate) {
                 // Every descendant must be in the family or already absent.

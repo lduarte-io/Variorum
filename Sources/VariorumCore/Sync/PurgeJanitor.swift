@@ -35,6 +35,16 @@ public struct PurgeJanitor: Sendable {
     /// the pass rides sync rounds, so the backlog drains across passes).
     public var pruningTakesPerPass: Int
 
+    /// **A3 (VX-1110) — the drain bounded:** at most this many families are
+    /// PURGED by one transported sweep (synced or local-only alike); deferred
+    /// and stale families never spend it. The sweep stops BETWEEN families,
+    /// in today's collection order, and the next sweep re-collects the rest in
+    /// the same order — so a drain run to quiescence ends exactly where one
+    /// unbounded sweep would (V-1 for A3). PROVISIONAL P-1110-2. Internal: the
+    /// tests' parity twin runs unbounded; production keeps the default.
+    var familiesPerSweep = PurgeJanitor.familiesPerSweepBound
+    static let familiesPerSweepBound = 16
+
     public init(
         transport: any SyncTransport & SyncPurgeTransport,
         keyProvider: any SyncKeyProviding,
@@ -61,7 +71,9 @@ public struct PurgeJanitor: Sendable {
         /// Rows physically removed locally by those families.
         public var rowsPurgedLocally = 0
         /// Families collected but SKIPPED this pass (a member still owed a
-        /// push, or its publication had not crossed the horizon).
+        /// push, or its publication had not crossed the horizon) — including
+        /// the tombstone roots `collect` leaves waiting above the horizon
+        /// without expanding them (A1, VX-1110).
         public var familiesDeferred = 0
         /// Stale intents completed WITHOUT a purge (13j ladder B, B1): a
         /// live intent whose target row is LIVE again — restored since the
@@ -69,6 +81,13 @@ public struct PurgeJanitor: Sendable {
         public var staleIntentsCompleted = 0
         /// Savepoint purge intents minted by the pruning pass.
         public var pruneIntentsMinted = 0
+        /// A3 (VX-1110): the collected roots this sweep did not reach because
+        /// `familiesPerSweep` families had purged — the next sweep takes them,
+        /// in the same order. 0 whenever the sweep ran to the end (it purged
+        /// fewer than the bound, or exactly the bound with nothing left). It
+        /// over-counts safely: some of those roots will defer. A sweep that
+        /// stops here runs no savepoint pruning.
+        public var rootsLeftForNextSweep = 0
         public init() {}
     }
 
@@ -84,7 +103,12 @@ public struct PurgeJanitor: Sendable {
     /// UNIT B: the proof is per-request — one signer per janitor pass,
     /// one nonce per RPC call); refuses by throw — outbox intact, cursor
     /// unmoved, every time.
-    private func preflight() async throws -> (keyID: String, signer: SyncChallengeSigner) {
+    ///
+    /// VX-1110 B2: given the scheduler's round context, the keys are still read here (and their id checked against
+    /// the context's), but the schema check is the context's and the signer is the round's.
+    private func preflight(
+        _ context: SyncRoundContext? = nil
+    ) async throws -> (keyID: String, signer: SyncChallengeSigner) {
         let keyID: String
         let material: KeyProofMaterial
         do {
@@ -93,6 +117,10 @@ public struct PurgeJanitor: Sendable {
             material = keys.keyProof
         } catch {
             throw SyncError.encryptionKeysUnavailable
+        }
+        if let context {
+            try context.admit(keyID: keyID)
+            return (keyID, context.signer)
         }
         let server = try await transport.schemaVersion()
         guard server == SyncSchema.lockstepVersion else {
@@ -108,6 +136,29 @@ public struct PurgeJanitor: Sendable {
     @discardableResult
     public func sweep() async throws -> SweepReport {
         try await sweep(afterFamily: nil)
+    }
+
+    /// **B1 (VX-1110) — the scheduler's sweep.** The scheduler runs the ledger reconciliation BEFORE every round
+    /// (13j ladder B, B2); when that pre-pass returned normally this round, the sweep the round is followed by skips
+    /// its own (`ledgerReconciled`). A standalone `sweep()` keeps it.
+    /// VX-1110 B2: `context` is the scheduler's round context (its signer and its one schema check).
+    func sweep(ledgerReconciled: Bool, context: SyncRoundContext? = nil) async throws -> SweepReport {
+        try await sweep(afterFamily: nil, ledgerReconciled: ledgerReconciled, context: context)
+    }
+
+    /// **B1 (VX-1110) — the live purge intents, as one mark**: their count and the greatest `requested_at`. The
+    /// scheduler compares it with the mark it read for its last sweep (P-1110-1's third reason: her Delete forever
+    /// here, or an intent arriving from another device). One local read.
+    struct IntentMark: Equatable, Sendable {
+        var count: Int
+        var latestRequestedAt: String?
+    }
+
+    static func liveIntentMark(_ db: Database) throws -> IntentMark {
+        let row = try Row.fetchOne(
+            db,
+            sql: "SELECT COUNT(*) AS n, MAX(requested_at) AS latest FROM purge_intent WHERE deleted_at IS NULL")
+        return IntentMark(count: row?["n"] ?? 0, latestRequestedAt: row?["latest"])
     }
 
     /// **VX-657 — the quit guard's core half: the sweep honors task
@@ -129,9 +180,14 @@ public struct PurgeJanitor: Sendable {
     /// deterministic cancellation point the boundary pins stand on;
     /// production passes nothing.
     @discardableResult
-    func sweep(afterFamily: (@Sendable (Int) -> Void)?) async throws -> SweepReport {
+    func sweep(
+        afterFamily: (@Sendable (Int) -> Void)?,
+        afterLedgerGroup: (@Sendable (Int64) -> Void)? = nil,
+        ledgerReconciled: Bool = false,
+        context: SyncRoundContext? = nil
+    ) async throws -> SweepReport {
         // The engine's own preflight discipline, in the engine's order.
-        let (keyID, signer) = try await preflight()
+        let (keyID, signer) = try await preflight(context)
 
         var report = SweepReport()
 
@@ -140,9 +196,22 @@ public struct PurgeJanitor: Sendable {
         // ALSO runs it BEFORE each round, so a returner's outbox is screened
         // against other devices' purges before anything is pushed — the
         // never-pushed-child orphan road closes without reordering the
-        // round. Running it again here is cheap (since-scanPoint is empty
-        // the second time) and keeps standalone `sweep()` callers whole.
-        report.ledgerRowsDropped = try await reconcileLedger()
+        // round. A standalone `sweep()` runs it again here, which keeps it
+        // whole; the scheduler's sweep skips it when this round's pre-pass
+        // already ran it (B1, VX-1110 — `ledgerReconciled`).
+        // A3 (VX-1110): a reconciliation cancelled between its seq groups
+        // throws; the sweep then returns its report so far (VX-657's
+        // contract) — the finished groups' rows counted, nothing judged.
+        if !ledgerReconciled {
+            var dropped = 0
+            do {
+                try await reconcileLedger(afterGroup: afterLedgerGroup, dropped: &dropped, context: context)
+            } catch is CancellationError {
+                report.ledgerRowsDropped = dropped
+                return report
+            }
+            report.ledgerRowsDropped = dropped
+        }
 
         // 2. THE HORIZON. Capped at our own committed cursor — everything
         // ≤ the cursor was genuinely served to us (the A5 visibility filter
@@ -162,9 +231,13 @@ public struct PurgeJanitor: Sendable {
         // horizon, or never-synced ones — the local road needs no
         // publication) + 30-day tombstone roots.
         let now = date.now
-        let roots = try await database.read { db in
-            try Self.collectRoots(db, horizon: horizon, now: now)
+        let collection = try await database.read { db in
+            try Self.collect(db, horizon: horizon, now: now)
         }
+        // A1 (VX-1110): the tombstone roots left waiting above the horizon
+        // are deferred families — counted as such, never expanded.
+        report.familiesDeferred += collection.waitingAboveHorizon
+        let roots = collection.roots
 
         // 4. One family at a time: expand + verdict → mirror purge (synced
         // families only) → local removal (ONE local transaction per family)
@@ -175,7 +248,7 @@ public struct PurgeJanitor: Sendable {
         // through the 30-day road and converge there.
         var processed: Set<SyncPurgeTarget> = []
         var familiesHandled = 0
-        for (root, localOnlyIntent) in roots {
+        for (index, (root, localOnlyIntent)) in roots.enumerated() {
             // VX-657: the family boundary is the one cancellation point —
             // a quit's cancel stops the sweep HERE, with everything it
             // completed standing and nothing half-done.
@@ -184,6 +257,19 @@ public struct PurgeJanitor: Sendable {
             // (an intent on a 31-day tombstone is collected by BOTH arms)
             // is done — never a second executePurge, never double-counted.
             if processed.contains(root) { continue }
+            // A3 (VX-1110): the bound, at the same boundary. Once
+            // `familiesPerSweep` families have purged, the sweep stops before
+            // the next family and reports what it did not reach; the next
+            // sweep re-collects those roots in the SAME order (the order is
+            // never changed: a family's outcome can depend on what purged
+            // before it — `notes/plans/vx-1110/batch-a3.md`, E1–E4). Deferred
+            // and stale families never spend it. A stopped sweep mints no
+            // pruning intents: its work stays bounded.
+            if report.familiesPurged >= familiesPerSweep {
+                report.rootsLeftForNextSweep = Set(roots[index...].map { $0.root })
+                    .subtracting(processed).count
+                return report
+            }
             let staged: (PurgeFamily.Expansion, Self.FamilyVerdict) = try await database.read { db in
                 let family = try PurgeFamily.expand(db, roots: [root])
                 return (family, try Self.familyVerdict(
@@ -295,6 +381,47 @@ public struct PurgeJanitor: Sendable {
     /// writing UNDER a purged family is discarded with the family.
     @discardableResult
     public func reconcileLedger() async throws -> Int {
+        try await reconcileLedger(afterGroup: nil)
+    }
+
+    /// `afterGroup` is an internal test seam (VX-657's `afterFamily` shape):
+    /// called after each seq group's write commits, with that group's seq —
+    /// the deterministic cancellation point the A3 pins stand on.
+    func reconcileLedger(afterGroup: (@Sendable (Int64) -> Void)?) async throws -> Int {
+        var dropped = 0
+        try await reconcileLedger(afterGroup: afterGroup, dropped: &dropped)
+        return dropped
+    }
+
+    /// **VX-1110 B2 — the scheduler's pre-pass** under its round context: the same reconciliation, its schema check
+    /// and signer the round's (the keys still read, and their id checked, here). The public entry passes none.
+    @discardableResult
+    func reconcileLedger(context: SyncRoundContext) async throws -> Int {
+        var dropped = 0
+        try await reconcileLedger(afterGroup: nil, dropped: &dropped, context: context)
+        return dropped
+    }
+
+    /// The reconciliation's body. **A3 (VX-1110) — one seq group a write.**
+    /// A seq group is one `executePurge` — one family, as the purging device
+    /// expanded it — so the page is taken group by group in ascending seq,
+    /// each group its own write transaction that advances the scan point to
+    /// its own seq: the purging device's drain replayed family by family.
+    /// That bounds the writer hold to one family (the single write held it
+    /// for the whole page: 24 s at her shape on the encrypted store), and it
+    /// keeps what the purger kept: the stranded-original join runs over each
+    /// family as the purger ran it, where one write over the whole page could
+    /// join an original the purger left standing (`notes/plans/vx-1110/
+    /// batch-a3.md`, E3; PROVISIONAL P-1110-3). Every group still runs inside
+    /// this one call, so the whole page is screened before anything pushes
+    /// (B2 above). **A cancel between groups THROWS** `CancellationError`:
+    /// the finished groups stand (their scan point with them) and the call
+    /// never returns a count that could read as a finished screen; `dropped`
+    /// carries the rows the finished groups took, for `sweep`'s report.
+    private func reconcileLedger(
+        afterGroup: (@Sendable (Int64) -> Void)?, dropped: inout Int,
+        context: SyncRoundContext? = nil
+    ) async throws {
         // R2-M2 (13j ladder B round 2): the pre-pass carries the SAME
         // preflight discipline as `sweep()` — the scheduler calls this
         // BEFORE each round, so without its own gates the ledger would be
@@ -307,7 +434,10 @@ public struct PurgeJanitor: Sendable {
         // — scan point unmoved, nothing dropped. When `sweep()` calls
         // this the checks re-run (one cheap RPC, twice per sweep); the
         // standalone scheduler entry is the one that must never be naked.
-        let (keyID, signer) = try await preflight()
+        // VX-1110 B2: under the scheduler's round context it is not naked
+        // either — the context made the check at the round's start, and a
+        // mismatch there refused the round before this ran.
+        let (keyID, signer) = try await preflight(context)
         let (scanPoint, acknowledgedFloor) = try await database.read { db in
             (try Self.ledgerScanPoint(db),
              try Self.stateValue(db, "purge_floor_acknowledged"))
@@ -319,23 +449,28 @@ public struct PurgeJanitor: Sendable {
             throw SyncError.deviceLeftBehindReloadRequired(
                 floor: page.floor, scanPoint: scanPoint)
         }
-        guard !page.entries.isEmpty else { return 0 }
+        guard !page.entries.isEmpty else { return }
         let stamp = nowStamp()
-        let maxSeq = page.entries.map(\.purgedSeq).max() ?? scanPoint
-        return try await database.write { db in
-            try db.execute(sql: "PRAGMA defer_foreign_keys = ON")
-            let present = try page.entries.filter { entry in
-                try Self.rowExists(db, table: entry.table, rowID: entry.rowID)
+        let groups = Dictionary(grouping: page.entries, by: \.purgedSeq)
+            .sorted { $0.key < $1.key }
+        for (seq, entries) in groups {
+            if Task.isCancelled { throw CancellationError() }
+            dropped += try await database.write { db in
+                try db.execute(sql: "PRAGMA defer_foreign_keys = ON")
+                let present = try entries.filter { entry in
+                    try Self.rowExists(db, table: entry.table, rowID: entry.rowID)
+                }
+                var count = 0
+                if !present.isEmpty {
+                    let family = try PurgeFamily.expand(
+                        db, roots: present.map { SyncPurgeTarget(table: $0.table, rowID: $0.rowID) })
+                    count = family.rows.count
+                    try PurgeFamily.deleteLocal(db, family: family, stamp: stamp)
+                }
+                try Self.setStateValue(db, Self.ledgerScanPointKey, seq)
+                return count
             }
-            var count = 0
-            if !present.isEmpty {
-                let family = try PurgeFamily.expand(
-                    db, roots: present.map { SyncPurgeTarget(table: $0.table, rowID: $0.rowID) })
-                count = family.rows.count
-                try PurgeFamily.deleteLocal(db, family: family, stamp: stamp)
-            }
-            try Self.setStateValue(db, Self.ledgerScanPointKey, maxSeq)
-            return count
+            afterGroup?(seq)
         }
     }
 
@@ -357,10 +492,42 @@ public struct PurgeJanitor: Sendable {
     ///    ride the block root). `< :cutoff` (B8): the boundary stamp
     ///    belongs to the thing being recovered — every listing keeps it
     ///    with `>=`, so collection takes strictly older only.
+    ///
+    /// The roots only; `collect` also counts the tombstone roots it left
+    /// waiting above the horizon (A1, VX-1110).
     static func collectRoots(
         _ db: Database, horizon: Int64, now: Date
     ) throws -> [(root: SyncPurgeTarget, localOnlyIntent: Bool)] {
-        var roots: [(SyncPurgeTarget, Bool)] = []
+        try collect(db, horizon: horizon, now: now).roots
+    }
+
+    /// One collection: the roots to expand and judge, and the count of
+    /// 30-day tombstone roots left waiting without either.
+    struct Collection {
+        var roots: [(root: SyncPurgeTarget, localOnlyIntent: Bool)] = []
+        /// Tombstone roots published above the horizon that no live intent
+        /// names: not expanded, not judged, reported as deferred.
+        var waitingAboveHorizon = 0
+    }
+
+    /// **A1 (VX-1110) — a tombstone root that cannot purge yet is not
+    /// collected.** A root whose own publication (`sync_row_seq`) sits above
+    /// the horizon can only judge `.deferred` or `.stale`, and the two differ
+    /// in what they write only when a live intent names the root (`.stale`
+    /// then completes it), so leaving such a root out when no live intent
+    /// names it ends the store exactly as expanding and judging it would —
+    /// for two index seeks instead of a family expansion (the proof is
+    /// `notes/plans/vx-1110/trace-1-janitor-cost.md` Q3). Intent-arm roots
+    /// never take this test (a restored root must still reach `.stale`, or
+    /// its leftover intent could later claim a re-delete — 13j ladder B, B1),
+    /// and a root the server never accepted (no seq, or 0) is collected as
+    /// before. The test is the same on both roads: `LocalPurge`'s horizon 0
+    /// leaves every once-accepted tombstone root waiting, which is what its
+    /// verdict already answered for each.
+    static func collect(
+        _ db: Database, horizon: Int64, now: Date
+    ) throws -> Collection {
+        var collection = Collection()
         let cutoff = TrashWindow.cutoffStamp(now: now)
 
         for row in try Row.fetchAll(
@@ -382,28 +549,34 @@ public struct PurgeJanitor: Sendable {
                 ORDER BY pi.id
                 """,
             arguments: ["horizon": horizon]) {
-            roots.append((
+            collection.roots.append((
                 SyncPurgeTarget(table: row["t"], rowID: row["r"]),
                 (row["synced"] as Int64? ?? 0) == 0))
         }
 
-        func tombstoneRoots(_ sql: String) throws -> [String] {
-            try String.fetchAll(db, sql: sql, arguments: ["cutoff": cutoff])
+        func tombstoneRoots(_ table: String, _ sql: String) throws {
+            for row in try Row.fetchAll(
+                db, sql: sql, arguments: ["cutoff": cutoff, "horizon": horizon]) {
+                if row["waits"] as Bool {
+                    collection.waitingAboveHorizon += 1
+                } else {
+                    collection.roots.append((SyncPurgeTarget(table: table, rowID: row["id"]), false))
+                }
+            }
         }
-        for id in try tombstoneRoots("""
-            SELECT id FROM container
-            WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff ORDER BY id
-            """) {
-            roots.append((SyncPurgeTarget(table: "container", rowID: id), false))
-        }
-        for id in try tombstoneRoots("""
-            SELECT id FROM reading
-            WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff ORDER BY id
-            """) {
-            roots.append((SyncPurgeTarget(table: "reading", rowID: id), false))
-        }
-        for id in try tombstoneRoots("""
-            SELECT b.id FROM block b
+        try tombstoneRoots("container", """
+            SELECT c.id AS id, \(waitsAboveHorizon("container", "c"))
+            FROM container c
+            WHERE c.deleted_at IS NOT NULL AND c.deleted_at < :cutoff ORDER BY c.id
+            """)
+        try tombstoneRoots("reading", """
+            SELECT r.id AS id, \(waitsAboveHorizon("reading", "r"))
+            FROM reading r
+            WHERE r.deleted_at IS NOT NULL AND r.deleted_at < :cutoff ORDER BY r.id
+            """)
+        try tombstoneRoots("block", """
+            SELECT b.id AS id, \(waitsAboveHorizon("block", "b"))
+            FROM block b
             WHERE b.deleted_at IS NOT NULL AND b.deleted_at < :cutoff
               AND NOT EXISTS (
                 SELECT 1 FROM container_block cb
@@ -412,18 +585,33 @@ public struct PurgeJanitor: Sendable {
                   AND cb.deleted_at = b.deleted_at
                   AND cc.deleted_at = b.deleted_at)
             ORDER BY b.id
-            """) {
-            roots.append((SyncPurgeTarget(table: "block", rowID: id), false))
-        }
-        for id in try tombstoneRoots("""
-            SELECT v.id FROM variant v
+            """)
+        try tombstoneRoots("variant", """
+            SELECT v.id AS id, \(waitsAboveHorizon("variant", "v"))
+            FROM variant v
             JOIN block b ON b.id = v.block_id AND b.deleted_at IS NULL
             WHERE v.deleted_at IS NOT NULL AND v.deleted_at < :cutoff
             ORDER BY v.id
-            """) {
-            roots.append((SyncPurgeTarget(table: "variant", rowID: id), false))
-        }
-        return roots
+            """)
+        return collection
+    }
+
+    /// The `waits` column of a tombstone arm (A1, VX-1110): the root's own
+    /// seq is present, above 0 and above `:horizon`, and no LIVE intent
+    /// names it. Both probes are primary-key / live-index seeks
+    /// (`sync_row_seq`'s key; `uq_purge_intent_live`). `table` and `alias`
+    /// are this file's own literals, never input.
+    private static func waitsAboveHorizon(_ table: String, _ alias: String) -> String {
+        """
+        (EXISTS (
+            SELECT 1 FROM sync_row_seq s
+            WHERE s.table_name = '\(table)' AND s.row_id = \(alias).id
+              AND s.server_seq > 0 AND s.server_seq > :horizon)
+         AND NOT EXISTS (
+            SELECT 1 FROM purge_intent pi
+            WHERE pi.table_name = '\(table)' AND pi.row_id = \(alias).id
+              AND pi.deleted_at IS NULL)) AS waits
+        """
     }
 
     // MARK: - The family verdict

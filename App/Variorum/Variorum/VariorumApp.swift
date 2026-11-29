@@ -372,14 +372,12 @@ struct VariorumApp: App {
                             ProtectionRoadBar(model: bootstrap.roadStanding)
                         }
                     }
-                    .onReceive(NotificationCenter.default.publisher(
-                        for: NSApplication.didBecomeActiveNotification)) { _ in
-                        // The became-active hook: one sync round (13c A2's
-                        // shape; it also asked for a bridge round until the
-                        // bridge's 2026-09-04 retirement — the wrapper that
-                        // held both halves left with it, round-1 MINOR-4).
-                        services?.sync.triggerSync()
-                    }
+                    // (The became-active round's hook lived here, once per MAIN
+                    // window — so two windows asked for two rounds a click.
+                    // VX-1110 B3 moved it to the app's scope: the delegate's one
+                    // `BecameActiveSync`. No window's content may subscribe to the
+                    // app becoming active to sync — pinned by
+                    // `BecameActiveOneRoundTests`.)
             case .opening:
                 // 13l L-c: the store opens off the main thread now, so there
                 // is a first frame with no session. Quiet by design — see

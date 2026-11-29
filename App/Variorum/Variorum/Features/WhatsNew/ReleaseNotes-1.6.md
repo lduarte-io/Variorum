@@ -1,9 +1,11 @@
 # Variorum 1.6
 
-Tags inside a book, a List view for books, new notes that land ready to type, chapters in search, and fixes for word deletion, deleting notes and opening a library.
+Tags inside a book, a List view for books, new notes that land ready to type, chapters in search, and fixes for slow syncing, word deletion, deleting notes and opening a library.
 
 ## Fixed
 
+- Sync had a bug where the sidebar said "Syncing…" most of the time. After every sync, a cleanup pass re-checked every note and block deleted more than 30 days ago, which could take most of a minute. Fixed: a sync with nothing to send takes a few seconds, and the cleanup runs afterwards on its own without showing as syncing.
+- Clicking into Variorum with two windows open started two syncs. Fixed: one click starts one.
 - A new note made inside a book could land at the bottom of a long book, out of sight and not ready to type. Fixed: it now appears on the page with the cursor in it, from every door — after the note you're on, or in a chapter when you use that chapter's own "+ new note".
 - Option-Delete had a bug where, on an empty list item, an empty line or a line of only punctuation, it deleted a word from the line above. Fixed: Option-Delete and Option-Forward-Delete never take a word from another line.
 - Search had a bug where a chapter found by its name showed up only as its book, and a book's own search said nothing matched. Fixed: the chapter gets its own row, and one click opens the book at that chapter.

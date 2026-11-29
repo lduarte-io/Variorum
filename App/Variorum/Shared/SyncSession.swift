@@ -192,10 +192,12 @@ final class SyncSession {
         // Phase 13j (batch 6b): the purge janitor rides the scheduler —
         // wired exactly when the transport carries the purge surface
         // (`SupabaseTransport` does; test wrappers don't, so their worlds
-        // are untouched). The janitor sweeps after each clean round: the
-        // ledger reconciliation, the horizon-gated family purges, and the
-        // savepoint pruning mints — the memo's §4b, riding the existing
-        // scheduler as designed.
+        // are untouched). The ledger reconciliation runs before every round;
+        // the sweep (the horizon-gated family purges and the savepoint
+        // pruning mints) follows a clean round, after it is over, on the
+        // scheduler's cadence (VX-1110 B1: the chain's first clean round,
+        // hourly, when the purge intents change, while a drain has roots
+        // left) — the memo's §4b, riding the existing scheduler as designed.
         // The sample-library dedupe's facts (pre-13u Act 0, R-pre13u-8):
         // the engine cannot see the seeder, so the identity predicate and
         // per-note manifest are handed in here — the one composition site
