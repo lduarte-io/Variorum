@@ -13,8 +13,8 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | Record + seam proposal | DONE (ee7c43414) |
 | Baseline probe (before any change) | DONE — numbers below |
 | A1 — skip what cannot purge | DONE (d1ab4ca95) — pins green, red-on-old shown twice (pre-fix run, revert R1), teeth of (b)–(d) shown by mutation |
-| A1 parity (purge + sync suites, zero test edits) | IN-PROGRESS — running the purge- and sync-touching suites |
-| Probe after A1 | NOT-STARTED |
+| A1 parity (purge + sync suites, zero test edits) | DONE — every core suite naming `SyncClient`, `FakeSyncServer`, `PurgeJanitor`, `PurgeFamily` or `LocalPurge` (60 suites by file; the filter list is in the scratchpad log), on d1ab4ca95: `✔ Test run with 571 tests in 85 suites passed after 93.536 seconds.` (gated suites skipped). Zero edits to any existing test file (`git diff origin/main...HEAD -- Tests/` shows only the new pin file and the orchestrator's probe) |
+| Probe after A1 | IN-PROGRESS — running |
 | A2 — the two table scans | NOT-STARTED — design below |
 | A2 parity | NOT-STARTED |
 | Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | NOT-STARTED |
