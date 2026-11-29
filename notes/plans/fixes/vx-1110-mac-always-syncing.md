@@ -48,7 +48,8 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | DONE 2026-11-28 — `notes/plans/vx-1110/measure-1-sweep-cost.md`; the probe `Tests/VariorumCoreTests/VX1110SweepCostProbe.swift` is committed, gated on `VX1110_PROBE=1` |
 | 7 | Her sitting: the cause, the options, the cast for the fix | DONE 2026-11-28 — SITTING 1, rulings R-1110-1 … -4 |
-| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | A1 DONE (`d1ab4ca95`) · A2 DONE (`886422c24`) — verified by the orchestrator, "Unit A, first half" below · A3 RULED 2026-11-28, building in a fresh session (`notes/plans/vx-1110/batch-a3.md`) |
+| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | A1 DONE (`d1ab4ca95`) · A2 DONE (`886422c24`) — verified by the orchestrator, "Unit A, first half" below · A3: the first ruling was STOPPED by its implementer before any code (`notes/plans/vx-1110/batch-a3.md`), RE-RULED 2026-11-28 ("A3 — RE-RULED"), building |
+| 16 | VX-1115 — a purge can take a kept original while a descendant lives, and cuts lineage (found by A3's premise check; NOT this run's to fix) | FILED 2026-11-28, High, Needs Lillian; R-1110-2 is held behind it |
 | 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-b.md` |
 | 11 | The ladder (Fable cold review over the combined diff) | NOT STARTED |
 | 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
@@ -327,8 +328,10 @@ VM-184 (the first catch-up's long save) are other work and stay.
   VM-184 stay under VM-278 as they are.
 
 PROVISIONAL, for her at the handoff: **P-1110-1** the sweep's cadence under B1 (the first clean
-round after the library opens, hourly, after a Delete forever); **P-1110-2** A3's bound and how
-the remainder continues. Both land in `notes/QUESTIONS.md` at the merge.
+round after the library opens, hourly, after a Delete forever); **P-1110-2** A3's bound (16
+families a sweep) and how the remainder continues; **P-1110-3** a device hearing of purges from
+the ledger now drops them family by family, keeping what the purging device kept. All land in
+`notes/QUESTIONS.md` at the merge.
 
 ## Binding principles for the build
 
@@ -494,6 +497,59 @@ changed (`git diff --stat` shows three NEW test files only).
    page-read counts and the statement breakdown go (M1's file records them).
    `VX1110SweepCostProbe.swift` is removed in the same commit.
 
+## A3 — RE-RULED (the architect, 2026-11-28; supersedes items 2, 5 and 7 of "A3 — RULED"; items 1, 3, 4, 6 and 8 stand)
+
+**What happened.** The A3 implementer checked the ruling's premise before building and stopped
+(`notes/plans/vx-1110/batch-a3.md`): purge families are NOT independent, so a pass's end state
+depends on its order and grouping. Purging a note re-dirties a block deleted earlier from it
+(survivor detachment, `PurgeFamily.swift:321-340`), and purging a block deletes the lineage
+edges the stranded-original rule walks (`:165-168`, `:217-282`). Four twin-world checks on the
+A1 + A2 tree show it (E1 … E4 there). The architect's first ruling was wrong on items 2 and 5;
+the stop was the brief's own clause working. The orchestrator traced E4's mechanism through the
+code independently and it holds.
+
+**The re-ruling:**
+
+- **Item 2 — the order is TODAY'S** (intents; then containers, readings, blocks and takes, each
+  by id). No reordering. The bound stops between families and the next sweep re-collects the
+  same remainder in the same order, so V-1's "the end state equals today's drain" holds by
+  construction. Starvation in principle (a later note going ahead of a waiting block) is accepted:
+  at 16 a clean round against a few tens of new 30-day roots a day it cannot build up.
+- **Item 5 — the ledger reconciliation takes ONE seq group per write transaction** (one
+  `executePurge` is one family and one seq), in ascending seq, each write advancing the scan
+  point to its own seq; every group runs inside the one call (the 13j ladder's B2 stands); a
+  cancel between groups throws `CancellationError`, and `sweep` catches that and returns its
+  report so far. This replays the purging device's own sequence, family by family.
+  **It changes behaviour, in the keeping direction only:** where today's single write judges the
+  stranded-original join over the whole page at once and drops originals the purging device and
+  the mirror kept (E3), the receiver now keeps what the purger kept. No row is purged that
+  today's code would keep. Recorded as PROVISIONAL P-1110-3 for her.
+- **V-1 for A3, restated:** (sweep) the end state of a bounded drain run to quiescence equals
+  today's unbounded drain run to quiescence, under a constant clock; (reconciliation) the rows
+  dropped are a SUBSET of today's, and equal to the purging device's own drain wherever the two
+  stores held the same rows.
+- **Item 7 — the pins:** P3-1 the budget (red on old). P3-2 drain parity against TODAY's code:
+  twin stores, unbounded versus repeated bounded sweeps, a constant clock, equal dumps and
+  ledgers, including E1's world. P3-3 deferred and stale families never spend the budget. (P3-4,
+  the order pin, is withdrawn: the order does not change.) P3-5 one write per seq group, counted
+  (red on old). P3-6 a reconciliation cancelled between groups throws, leaves the scan point at
+  the last finished group, and a second call completes to the same end state as an uncut run of
+  the NEW code. P3-7 the whole page is screened inside the one call before anything can push.
+  P3-9 E3's world: the receiver ends holding what the purger holds (red on old: today's one
+  write drops the two originals), and its dropped rows are a subset of today's.
+  `PurgeSweepTeardownTests` and every other existing suite green with zero edits.
+- **Item 8, one correction:** the trimmed probe's ledger page gives one seq per FAMILY, as
+  production grants them (the old probe gave one per row).
+
+**Not this run's (VX-1115, filed, Needs Lillian):** E4 — today's code can purge a kept original,
+and the take left on it, while a descendant lives; E2 — originals orphaned for ever once the
+block between them and a live descendant is purged. Her library holds the shape: 30 deleted
+blocks sit between a live, unplaced original (37) and a live descendant (40); 6 become purgeable
+when the horizon moves on 2026-12-06, about 12 on 12-07, all 30 by 12-21/22. Nothing in A3
+makes this better or worse: the order is unchanged, and a receiver replays what the purger did.
+**R-1110-2 is HELD behind VX-1115** (the orchestrator's hold, in the keeping direction: removing
+the abandoned cursor rows would release the whole backlog through today's rule at once).
+
 ## The brief — UNIT A, second half (A3): the drain bounded
 
 A fresh implementer (Unit A's first session ended at 567k tokens). **Read first, in full:**
@@ -505,10 +561,11 @@ and seams, the measures, and the A3 proposal this ruling amends). Then
 the suites: `PurgeConvergenceTests`, `PurgeOpsTests`, `PurgeSweepTeardownTests`,
 `VX1110SweepSkipTests`, `VX1110FamilyScanTests`.
 
-**Build "A3 — RULED" above, items 1–8, exactly.** Where the proposal and the ruling differ, the
-ruling wins (16 per write, not 64; the cancel throws; the probe's trim). One commit (pushed) per
+**Build "A3 — RULED" as amended by "A3 — RE-RULED" above, exactly.** Where they differ, the
+re-ruling wins (today's order; one seq group per write; the pins as re-listed; one seq per family
+in the probe's page). One commit (pushed) per
 piece, each pin written first and shown red on the current tree where the ruling changes
-behaviour (P3-1, P3-4, P3-5, P3-8), parity pins green on both sides with their teeth shown by a
+behaviour (P3-1, P3-5, P3-9), parity pins green on both sides with their teeth shown by a
 mutation (P3-2, P3-3, P3-6, P3-7). Do not touch `SyncScheduler`, `SyncEngine` or the app.
 Binding principles V-1 … V-4 above bind you: V-1 here means the END STATE of a full drain equals
 today's unbounded drain (P3-2's twin stores: equal dumps, equal ledgers), and no family purges
