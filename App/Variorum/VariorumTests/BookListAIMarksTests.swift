@@ -373,10 +373,9 @@ struct BookListAIMarksFaceTests {
             // Library's row already does (the brief's line): the List's marked
             // row measures exactly as the Library's marked row — its height,
             // the title's leading edge and its baseline.
+            let libraryMoves = libraryMeasure.height - today.height
             #expect(abs(markedMeasure.height - libraryMeasure.height) <= 0.5,
-                    "\(voice): a marked row is exactly as tall as the Library's marked row (\(markedMeasure) vs "
-                        + "\(libraryMeasure); the Library's own row moves \(libraryMeasure.height - today.height) pt "
-                        + "for its marks)")
+                    "\(voice): a marked row is exactly as tall as the Library's marked row (\(markedMeasure) vs \(libraryMeasure); the Library's own row moves \(libraryMoves) pt for its marks)")
             #expect(abs(markedMeasure.titleLeading - libraryMeasure.titleLeading) <= 0.5
                     && abs(markedMeasure.titleBaseline - libraryMeasure.titleBaseline) <= 0.5,
                     "\(voice): …its title where the Library's marked row puts it (\(markedMeasure) vs \(libraryMeasure))")
@@ -481,8 +480,7 @@ struct BookListAIMarksMountedTests {
             let openNotes = postIDs.filter { $0 != postIDs[2] }
             #expect(try await marksSettle {
                 Set(list.reach.keys) == Set(openNotes) && list.privateMarks[postIDs[2]] != nil
-            }, "the premise: the book grant reaches the three open notes and the Private one wears its mark "
-                + "(reached \(list.reach.count), marked \(list.privateMarks.count))")
+            }, "the premise: the book grant reaches the three open notes and the Private one wears its mark (reached \(list.reach.count), marked \(list.privateMarks.count))")
             #expect(list.reach[postIDs[2]] == nil, "…and never reaches the Private note (the fence)")
 
             let model = BookViewModel(session: session, readingID: readingID)
