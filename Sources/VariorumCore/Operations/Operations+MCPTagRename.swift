@@ -52,6 +52,45 @@ extension Operations {
             try guardian?(db)
             return try writeTagRename(db, tagID, newName: stored)
         }
+        return registerTagRename(tagID, before: before, after: after, undoLabel: undoLabel)
+    }
+
+    /// **The tag a rename names was not at its PATH when the act ran** (ladder
+    /// round 1, Fa-F3): no live tag of the wing holds that path inside the
+    /// act's own transaction — her rename or delete landed after the wire read
+    /// it. Nothing was written. The wire says it in `rename_tag`'s no-tag words.
+    public struct MCPTagPathMissing: Error, Equatable, Sendable {
+        public let path: String
+    }
+
+    /// **`rename_tag`'s act, PATH-addressed** (ladder round 1, Fa-F3 — the
+    /// `edit_take` letter: the act's object resolved inside its own
+    /// transaction). The caller's guard FIRST; then the tag the path names among
+    /// the wing's live tags (the wing id EXACT — `replace_tag`'s read,
+    /// P-1085-B6-11), read in that same transaction, so the act renames the tag
+    /// that holds the asked path when it runs — never a row her rename moved
+    /// off it since the wire's read (`MCPTagPathMissing` when none does); then
+    /// `renameTagForClient`'s body and entry exactly.
+    @discardableResult
+    public func renameTagForClient(
+        atPath path: String, inWing wingID: String, to newName: String, undoLabel: String,
+        guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPTagRename {
+        let stored = StoredText.stripped(newName)  // VX-357
+        let (tagID, before, after) = try database.write { db in
+            try guardian?(db)
+            guard let tagID = try String.fetchOne(
+                db, sql: "SELECT id FROM tag WHERE path = ? AND wing_id = ? AND deleted_at IS NULL",
+                arguments: [path, wingID])
+            else { throw MCPTagPathMissing(path: path) }
+            let (before, after) = try writeTagRename(db, tagID, newName: stored)
+            return (tagID, before, after)
+        }
+        return registerTagRename(tagID, before: before, after: after, undoLabel: undoLabel)
+    }
+
+    /// The rename's answer and its ONE client-named entry (both forms' tail).
+    private func registerTagRename(_ tagID: String, before: Tag, after: Tag, undoLabel: String) -> MCPTagRename {
         let rename = MCPTagRename(
             tagID: tagID, fromPath: before.path, toPath: after.path, changed: before.name != after.name)
         guard rename.changed else { return rename }

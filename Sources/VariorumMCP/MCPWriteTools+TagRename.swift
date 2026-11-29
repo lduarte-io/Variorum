@@ -87,15 +87,22 @@ extension MCPWriteTools {
         return try land(job, clientName: clientName, kind: "tag", id: tagID, title: path, spending: []) {
             let rename: Operations.MCPTagRename
             do {
+                // Fa-F3 (ladder round 1): the PATH is the act's object, resolved
+                // again inside its own transaction — a rename of hers since the
+                // read above never redirects this one onto a moved row.
                 rename = try ops.renameTagForClient(
-                    tagID, to: name, undoLabel: Operations.MCPWriteAct.tagRename.undoLabel(client: clientName),
+                    atPath: path, inWing: wingID, to: name,
+                    undoLabel: Operations.MCPWriteAct.tagRename.undoLabel(client: clientName),
                     guardedBy: guardWingEdit(clientName, wingID))
             } catch OperationError.duplicateTagPath(let taken) {
                 throw Refused(outcome: Outcome(text: Self.takenTagWords(taken), isError: true))
+            } catch let missing as Operations.MCPTagPathMissing {
+                throw Refused(outcome: Outcome(text: Self.noTagWords(missing.path), isError: true))
             }
-            return (["wing_id": wingID, "tag_id": tagID, "tag": path, "path": rename.toPath, "changed": rename.changed],
+            return (["wing_id": wingID, "tag_id": rename.tagID, "tag": path, "path": rename.toPath,
+                     "changed": rename.changed],
                     rename.changed
-                        ? MCPWriteReceipt(clientName: clientName, act: .tagRename, targetID: tagID,
+                        ? MCPWriteReceipt(clientName: clientName, act: .tagRename, targetID: rename.tagID,
                                           targetTitle: rename.toPath, detail: rename.fromPath)
                         : nil)
         }

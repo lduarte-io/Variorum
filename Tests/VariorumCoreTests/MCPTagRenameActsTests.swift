@@ -106,4 +106,37 @@ struct MCPTagRenameActsTests {
             #expect(try paths(db) == ["a", "b"] && stack.depth == 0)
         }
     }
+
+    /// Ladder round 1, Fa-F3 — the act resolves its PATH inside its own
+    /// transaction. The guard runs first inside it, so a stub guard that
+    /// renames the tag stands in, deterministically, for her rename landing
+    /// between the wire's read and the act: the asked path then names no tag,
+    /// the act refuses `MCPTagPathMissing` and renames nothing of its own (the
+    /// transaction rolls back whole). A path her hand has since given to a NEW
+    /// tag is that tag's — the path is what the client consented to.
+    /// RED by behavioural revert (the path resolved before the guard — the
+    /// wire's old read-then-act order): the act renames the moved row.
+    @Test func theActResolvesItsPathInsideItsTransaction() throws {
+        try withUndo { ops, stack, db in
+            let tag = try ops.createTag(name: "a")
+            stack.removeAll()
+            do {
+                _ = try ops.renameTagForClient(atPath: "a", inWing: "", to: "b", undoLabel: label) { db in
+                    _ = try ops.writeTagRename(db, tag.id, newName: "c")  // her rename, landed first
+                }
+                Issue.record("the act renamed a tag that no longer held the path it was asked for")
+            } catch let missing as Operations.MCPTagPathMissing {
+                #expect(missing.path == "a")
+            }
+            #expect(try paths(db) == ["a"] && stack.depth == 0, "nothing of the act's written, no entry")
+
+            // The path's tag at act time: deleted and re-made, the new one is renamed.
+            try ops.deleteTag(tag.id)
+            let again = try ops.createTag(name: "a")
+            stack.removeAll()
+            let renamed = try ops.renameTagForClient(atPath: "a", inWing: "", to: "b", undoLabel: label)
+            #expect(renamed.tagID == again.id && renamed.fromPath == "a" && renamed.toPath == "b")
+            #expect(stack.depth == 1 && stack.topLabel == label)
+        }
+    }
 }
