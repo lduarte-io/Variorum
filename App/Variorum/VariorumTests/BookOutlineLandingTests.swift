@@ -1210,6 +1210,21 @@ extension BookOutlineLandingTests {
     /// guard is load-bearing — an unreserved early mount would collapse a
     /// tall placeholder mid-scroll — so it is pinned beside the two arms.
     @Test func thePreMountConsultAsksForTheWayfarerAndAWidthMatchedMemory() async throws {
+        // VX-1093 — the standing pattern (`FocusHandoffTests`,
+        // `BookOutlineTravelTests`): `SurfaceSizeMemory.remember` drops every
+        // report while `EditorTypography.fingerprint` is nil, i.e. until the
+        // process-global `EditorTypography.isAdopted` is set — by
+        // `ThemeStore.start`'s one door, or by whatever suite happened to run
+        // earlier in the host. This test stands on two remembered sizes, so it
+        // adopts a typography itself instead of inheriting one (it passed only
+        // by running late): saved, adopted, restored as found.
+        let typography = EditorTypography.current
+        let adopted = EditorTypography.isAdopted
+        defer {
+            EditorTypography.current = typography
+            EditorTypography.isAdopted = adopted
+        }
+        EditorTypography.adopt(EditorTypography.resolve(voice: .terminal, inlineComments: false))
         try await withLandingBook(posts: 6, longAt: [1], chapters: false) { session, db, readingID, postIDs, _ in
             let storyID = postIDs[1]
             let model = BookViewModel(session: session, readingID: readingID)
@@ -1258,6 +1273,19 @@ extension BookOutlineLandingTests {
         // near road mounted it on BOTH trees and the pin was hollow (the
         // slot-2 revert run caught it green; the premise had only asked for
         // below-the-fold).
+        //
+        // VX-1093 — the same dependence as the consult's table above: the
+        // story's width-matched memory below is written through
+        // `SurfaceSizeMemory.remember`, which drops it while no typography is
+        // adopted, and this mount starts no `ThemeStore`. The standing pattern:
+        // saved, adopted, restored as found.
+        let typography = EditorTypography.current
+        let adopted = EditorTypography.isAdopted
+        defer {
+            EditorTypography.current = typography
+            EditorTypography.isAdopted = adopted
+        }
+        EditorTypography.adopt(EditorTypography.resolve(voice: .terminal, inlineComments: false))
         try await withLandingBook(posts: 80, longAt: [70], chapters: false) { session, db, readingID, postIDs, _ in
             let storyID = postIDs[70]
             let model = BookViewModel(session: session, readingID: readingID)
