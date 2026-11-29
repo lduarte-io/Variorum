@@ -129,6 +129,34 @@ struct MCPBookListingOrderServerTests {
         }
     }
 
+    /// A book whose note limit was lowered below its notes shows the first of
+    /// them — and the wire lists exactly what it shows, `list_books` counting
+    /// the same set (round 1 F2: the count IS what `list_notes` emits).
+    @Test func aCappedBookListsWhatItShowsAndListBooksCountsTheSame() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let book = try h.operations.createReading(name: "Capped", kind: .book)
+            for index in 0..<3 {
+                let note = try h.operations.createPost(title: "n\(index)")
+                _ = try h.operations.addPostToReading(note.id, to: book.id)
+            }
+            try h.operations.setReadingMaxPosts(book.id, maxPosts: 2)
+            let seen = try await h.database.read { db in
+                try Queries.assembleReading(db, readingID: book.id).map(\.postID)
+            }
+            #expect(seen.count == 2, "the fixture: her book shows two")
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", readGrant(book.id))
+            let answer = try await listed(connection, book.id)
+            #expect(answer.ids == seen, "VX-1026 ORDER: what her book shows")
+            let books = try json(try await connection.client.callTool(name: "list_books", arguments: [:]))
+            let entry = (books["books"] as? [[String: Any]] ?? []).first { $0["id"] as? String == book.id }
+            #expect(entry?["notes"] as? Int == answer.ids.count, "list_books counts what list_notes lists")
+            await h.hangUp(connection)
+        }
+    }
+
     /// An ARCHIVED member lists only under `include_archived`, after the notes
     /// the book shows — her archived line's place (archive hides a note from a
     /// book's index and outline; it stays a member).

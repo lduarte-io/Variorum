@@ -296,10 +296,12 @@ enum MCPToolCatalog {
     static let listNotes = MCPToolDeclaration(
         name: "list_notes", rung: .read, title: "List notes",
         description: """
-            Notes this client can read. With book_id: that book's notes in book order, each with \
-            the chapter it is filed under (section_id, section_name) when it has one, and the \
-            book's chapters in order (chapters: section_id, name — empty ones too) — or a \
-            gathering's notes, in its own order. With \
+            Notes this client can read. With book_id: that book's notes in the order the author \
+            sees them — the book's order (list_books shows it; set_book_order sets it), its pinned \
+            notes first, chapter by chapter with the unfiled last — each with the chapter it is \
+            filed under (section_id, section_name) when it has one, and the book's chapters in \
+            order (chapters: section_id, name — empty ones too); archived notes, with \
+            include_archived, come after them — or a gathering's notes, in its own order. With \
             wing_id (list_wings gives them): that wing's notes, most recently edited first. With neither: every note \
             shared with this client, most recently edited first. tag (a tag's path, e.g. "percy/pt-en") lists \
             only the notes wearing that tag or a tag under it — on the note itself or on one of its blocks — \
