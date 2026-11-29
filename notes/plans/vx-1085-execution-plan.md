@@ -95,3 +95,23 @@ The ladder (fable-reviewer, REVIEW_PROMPT verbatim) runs over the COMBINED diff 
 ## 8. Batch briefs and records
 
 *(Written at each batch's seam; the brief is the implementer's whole context — self-contained, naming required reading by section.)*
+
+### BATCH 1 — the tags-switch place-keeping (VX-1111 · VX-1126)
+
+**Worktree** `~/dev/variorum-vx-1085`, branch `vx-1085-lanes-in-gatherings` (run all work there by absolute path). **One acceptance unit:** the book's tags switch moves no page that had no reason to move, in List as in Outline, with no displaced frame. **Do not touch lanes, schema, Sync/, MCP or the editor seam** (`EditorTextView`, `BlockRangeIndex`, `PaneSurface`, the read tier — finding you need one is a STOP-and-report).
+
+**Required reading, in this order:**
+1. `notes/plans/fixes/vx-1101-inside-a-book-second-pass.md` — FOR A LATER READER whole, then piece A's sections (the `OutlinePlaceKeeping` mechanism, `BookPageKeepHome`, the put-back R1-2 and the VX-1126 design recorded there, piece A's sweep table row "The tags switch × List").
+2. `notes/SurfaceContracts.md` → "The Bookcase and books" → the "Inside a book (VX-1036…)" bullet — the switch-move contract is binding: "a switch move never moves a page that had no reason to move — from the top of the book the page stays at its top, on the switch road and the width road alike; partly scrolled, the page stays put when only headings stand above its top edge, and otherwise the row she was reading stays where it stood, the navigator's mark with it."
+3. The code: `App/Variorum/Variorum/Features/BookView/OutlinePlaceKeeping.swift`, `Features/BookView/BookPageScroll.swift` (`BookPageKeepHome`), the List host `Features/BookView/BookListPanel.swift`, and the tags-switch road into each page.
+4. This plan's §5 (environment traps) and §6; `notes/SessionResiliencyProtocol.md` §implementer rules (commit per piece; LIVE STATUS in this file under your batch from the first commit; push after every commit; foreground waits only; never spawn subagents).
+
+**The two members:**
+- **VX-1111 (Suspected, High):** a book's **List**, scrolled so a row sits past the top edge, shifts its rows when the tags switch moves (rows above the edge gain or lose their pill row; nothing re-lands the row she was reading). From the very top nothing moves. VX-1101 fixed the Outline and stopped here because the List has no place-keeping of its own. **Suspected ⇒ the pin comes FIRST as the confirm:** a red pin on today's code confirms and the fix proceeds; a green pin means record-only (write the finding, fix nothing). The expected shape: the List's switch road reads the same pure decision (`OutlinePlaceKeeping.decide` — note its name already covers a second host, recorded in vx-1101) and lands through a keep home of its own on `BookPageKeepHome`; follow the Outline's wiring, do not invent a sibling mechanism.
+- **VX-1126 (Confirmed, Medium):** the **Outline**'s keep case — the switch moved with a card across the top edge — shows ONE displaced frame before the put-back returns the row (the R1-2 remainder). The vx-1101 record carries the design that would remove it; build to that design unless reading shows it wrong, in which case STOP and report with your traced mechanism and counter-proposal (the architect rules in-batch forks).
+
+**Evidence (the hallucination guard, binding):** per member, a self-traced concrete mechanism in the record; a red-on-old pin verified by BEHAVIORAL REVERT (commit before you revert; name the revert in the record before starting it; unique gitignored pre-revert dir inside the worktree if you keep copies). App-target pins (`App/Variorum/` suites) need the STAGE for `xcodebuild test` — you NEVER take the stage: build headlessly (`xcodebuild build-for-testing` is stageless), write the exact `-only-testing` lists (suite-level, TYPE names) into your LIVE STATUS, and END your batch with the pins marked PENDING-hosted; the orchestrator runs them at a window. `swift build` / `swift test` on the core package run freely — but these fixes are app-target, so expect no core tests.
+
+**Record:** your LIVE STATUS + per-member mechanism/pin/disposition lands HERE under this brief (edit this file in place, commit with your code). Commits name the members ("Part of VX-1111", "Part of VX-1126"); public-repo wording; no attribution trailers.
+
+**LIVE STATUS (batch 1)** — *(the implementer writes from its first commit)*
