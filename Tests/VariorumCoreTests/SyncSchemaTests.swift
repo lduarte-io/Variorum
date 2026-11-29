@@ -163,7 +163,31 @@ struct SyncSchemaTests {
             // same sealed value. (`reading_post.pinned_at`, the event's other
             // column, is a bare timestamp — PLAIN, pinned below.)
             "reading_post.arrival_provenance",
+            // VX-1085 (v1_39 — the recorded reason, the design record's
+            // L-2): a gathering's LANES carry each lane's NAME, which is her
+            // words; the lane rules ride inside the same sealed value (the
+            // query_spec class). (`tag.color`, the event's other column, is
+            // a theme-token name — PLAIN, pinned below.)
+            "reading.lanes",
         ])
+    }
+
+    /// VX-1085 (v1_39, marker 16): the lanes & tag-colour event's two
+    /// columns take exactly the sides the run plan's batch 2 rules — the
+    /// lanes SEALED, the colour a PLAIN token name (PROVISIONAL) — and
+    /// nothing else on either table moved side.
+    @Test func theLanesAndTagColourColumnsTakeTheirRuledSides() throws {
+        let reading = try #require(SyncSchema.table(named: "reading"))
+        #expect(reading.encryptedColumns == ["name", "query_spec", "lanes"])
+        #expect(!reading.plainColumns.contains("lanes"))
+        #expect(reading.excludedColumns.isEmpty)
+        let tag = try #require(SyncSchema.table(named: "tag"))
+        #expect(tag.encryptedColumns == ["name", "path"])
+        #expect(tag.plainColumns == [
+            "id", "owner_id", "parent_id", "wing_id", "created_at",
+            "updated_at", "deleted_at", "color",
+        ])
+        #expect(tag.excludedColumns.isEmpty)
     }
 
     /// VX-808 (v1_37, marker 15): the arrivals & pins event's two columns

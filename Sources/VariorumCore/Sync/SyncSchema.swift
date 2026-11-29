@@ -215,6 +215,14 @@ public enum SyncSchema {
             plain: [
                 "id", "owner_id", "parent_id", "wing_id", "created_at",
                 "updated_at", "deleted_at",
+                // VX-1085 (v1_39, marker 15→16 — her R-1085-4): the tag's
+                // COLOUR as a theme-token NAME (never a literal — the
+                // callout frame's precedent). PLAIN — disclosed structure
+                // only: that a tag carries a colour and which token, never
+                // its words (the archived_at disclosure class). PROVISIONAL
+                // (the run's QUESTIONS bundle). CAS metadata, server-wins;
+                // a tag.path duplicate's colour is lost with its row.
+                "color",
             ],
             encrypted: ["name", "path"]),
         SyncTable(
@@ -282,7 +290,17 @@ public enum SyncSchema {
                 "ai_private_at",
                 "created_at", "updated_at", "deleted_at",
             ],
-            encrypted: ["name", "query_spec"]),
+            // VX-1085 (v1_39, marker 15→16 — the design record's L-2 under
+            // her R-1036-5): a GATHERING's LANES — canonical JSON, an array
+            // in lane order of {"name"?, "rule": <RuleTerm>}. ENCRYPTED: a
+            // lane's name is her words (the arrival_provenance class), and
+            // the rules ride inside the same sealed value (the query_spec
+            // class), so nothing of it is disclosed beyond a non-NULL
+            // ciphertext. CAS metadata, server-wins on the WHOLE value (two
+            // devices' offline lane edits never merge lane by lane). Born
+            // after the rotation era retired (17), so no server-side
+            // ciphertext registry exists to join.
+            encrypted: ["name", "query_spec", "lanes"]),
         // Phase 13 (A1): sections precede reading_post — the membership's
         // section_id FK points here, and apply order is FK-friendly.
         SyncTable(

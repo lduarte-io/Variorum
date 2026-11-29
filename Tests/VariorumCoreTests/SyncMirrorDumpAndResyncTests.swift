@@ -47,7 +47,7 @@ struct SyncMirrorDumpAndResyncTests {
             let chapter = try ops.createSection(in: reading.id, name: "I / leaving")
             try ops.assignPostToSection(post.id, in: reading.id, section: chapter.id)
             let spec = try Queries.SmartQuerySpec(profile: "journal").encodedJSON()
-            _ = try ops.createReading(name: "collected", kind: .gathering, querySpec: spec)
+            let collected = try ops.createReading(name: "collected", kind: .gathering, querySpec: spec)
 
             let ref = try ops.addReference(
                 to: post.id, kind: .url, name: "a source", url: "https://example.org/secret-path")
@@ -104,6 +104,21 @@ struct SyncMirrorDumpAndResyncTests {
                 try database.execute(
                     sql: "UPDATE reading_post SET pinned_at = '2026-11-05T00:00:00.000Z' WHERE reading_id = ? AND post_id = ?",
                     arguments: [reading.id, post.id])
+            }
+            // VX-1085 (v1_39): the gathering's LANES — a lane named in her
+            // words, its rule naming the child tag — and a COLOUR token on
+            // the tag. Direct SQL (the lanes doors arrive at batch 3, the
+            // colour's at batch 4); the ciphertext walk needs the lanes
+            // populated, and the colour must be seen crossing in the clear.
+            try db.write { database in
+                try database.execute(
+                    sql: "UPDATE reading SET lanes = ? WHERE id = ?",
+                    arguments: [
+                        #"[{"name":"the quiet mornings","rule":{"tag":"\#(child.id)"}},{"rule":{"star":true}}]"#,
+                        collected.id,
+                    ])
+                try database.execute(
+                    sql: "UPDATE tag SET color = 'sage' WHERE id = ?", arguments: [tag.id])
             }
         }
     }

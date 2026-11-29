@@ -78,6 +78,7 @@ struct AuthRLSDDLTests {
     /// knew stays pinned byte-exact.
     private static let encryptedColumnsBornAfterRotation: [String: Set<String>] = [
         "reading_post": ["arrival_provenance"],  // VX-808, v1_37 (marker 15)
+        "reading": ["lanes"],                    // VX-1085, v1_39 (marker 16)
     ]
 
     /// The client registry's ciphertext map AS OF THE ROTATION ERA: every
