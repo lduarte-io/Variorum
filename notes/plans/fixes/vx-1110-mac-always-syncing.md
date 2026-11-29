@@ -61,7 +61,8 @@ this session carries the release when VX-1101 merged first.
 - Filed by this run: VX-1115 · VX-1117 (a comment on a kept original blocks its family's purge)
   · VX-1118 (pruning starves) · VX-1119 (the starter-content fold's mark) · VX-1120 (two needless
   writes) · VX-1121 (own rows echo; the second pull call) · VX-1122 (three more table walks) ·
-  VX-1123 (a device retires its old identity) · VX-1124 (test helpers; one wiring comment).
+  VX-1123 (a device retires its old identity) · VX-1124 (test helpers; one wiring comment) ·
+  VX-1128 (the purge teardown tests can hang the core suite).
 - Her own Mac after 1.6 is the use-shaped proof: the mirror's push stamps should space by a few
   seconds, not 45.
 
@@ -109,7 +110,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 16 | VX-1115 — a purge can take a kept original while a descendant lives, and cuts lineage (found by A3's premise check; NOT this run's to fix) | FILED 2026-11-28, High, Needs Lillian; R-1110-2 is held behind it |
 | 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | **BUILT 2026-11-28** — B1 `f0fe33888` · B2 `4458097c8` · B3 `b3961a342`; verified by the orchestrator ("Unit B as built" below); record `notes/plans/vx-1110/batch-b.md`. B3's two app-suite pins are BUILT and PENDING their stage run |
 | 11 | The ladder (Fable cold review over the combined diff) | **CLOSED 2026-11-29 after round 1: 0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT** (`notes/plans/fixes/vx-1110-ladder-round1.md`); no finding earns a round 2; dispositions under "The ladder" below |
-| 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
+| 12 | The gates: core suite, the whole Mac target, the phone target | IN PROGRESS 2026-11-29 — the core suite GREEN on the merged tree ("The gates" below); the Mac and phone legs wait for their stage windows |
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
 | 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | IN PROGRESS — FOR A LATER READER written; tickets filed and triaged 2026-11-29 (VX-1115 · VX-1117 … VX-1124); canon deltas, QUESTIONS, the master plan and the handoff wait for the merge moment |
@@ -731,6 +732,23 @@ Dispositions (no `Sync/` finding, so no reviewer-written fix; no code change thi
 | **R1-NIT-2** — three private copies of the tests' statement log, and private seed helpers beside the shared ones | **RECORDED, no change now.** The same small Debt ticket. |
 
 The ladder closes here: a round that finds no new BLOCKER or MAJOR earns no next round.
+
+## The gates (2026-11-29, on the tree with VX-1101's merge in it)
+
+- **The whole core suite, quiet machine, `nice -n 10 swift test`: GREEN.** `747 tests in 140
+  suites passed` · `4286 tests in 593 suites passed after 344.728 seconds with 5 known issues`
+  (VX-529's declared markers) · `32 tests in 4 suites passed`; exit 0.
+- **One hang before it, in an existing test, traced and ticketed (VX-1128).** The first run
+  never finished: `PurgeSweepTeardownTests.aLockLandingMidSweepClosesOnlyAfterTheHeldReadEnds`
+  waits ten seconds for the signed-out sweep's first read to park on a hold; inside the parallel
+  run that read started later, the test's `#require` failed, and its `defer` closed the store
+  while the read then parked with nothing left to release it. A process sample showed the two
+  sides (the test in `DatabasePool.close()`, the reader in `LocalPurge.sweep`'s first read on
+  the hold's semaphore). This run changed nothing on that road before the read's first step
+  (the diff from `LocalPurge` on is `collect`'s body only, which runs after it) and edited no
+  existing test; the suite passed in five earlier whole runs on this code and in the re-run
+  above. Treated as that test's latent flaw.
+- The whole Mac target (with B3's two pins) and the phone target: PENDING their stage windows.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 
