@@ -119,6 +119,23 @@ final class StatusCenter {
         /// line whose door was its own (`withdraw(owner:)` — the phone's note
         /// screen, whose structural Undo dies with it). Defaulted nil.
         var owner: ObjectIdentifier? = nil
+        /// **VM-265 — a DIRECTION, not a refusal** (QUESTIONS #277, P-55-19 →
+        /// (b): "a new item fact and a face arm"). Set by `direct(_:)` alone —
+        /// the door that already names the distinction — so it is decided where
+        /// the message is produced, never read from the words. The kind stays
+        /// `.refusal` (always drawn: the placement is untouched on both
+        /// platforms); only the phone's FACE reads this, to ink a direction in
+        /// its muted rather than the alarm. The Mac's face never reads it.
+        /// Defaulted, so every other item reads unchanged.
+        var isDirection: Bool = false
+        /// **VM-277 — a refusal's SHORT FORM** (A-260-4 (a)): the headline its
+        /// composer answered beside its sentence, from the same arm, so the
+        /// two cannot drift. Set by `refuse(headline:sentence:)` alone; `text`
+        /// stays the whole sentence for every reader (VoiceOver, pins,
+        /// `spoken`). Only the phone's FACE reads it — the one line's headline,
+        /// the sentence behind a tap; the Mac never says or reads it.
+        /// Defaulted nil (an unauthored refusal: the face clips its sentence).
+        var refusalHeadline: String? = nil
 
         struct Action: Equatable {
             let label: String
@@ -239,6 +256,32 @@ final class StatusCenter {
         deliver(text, kind: .refusal)
     }
 
+    /// **VM-277 — REFUSE, with the composer's short form** (A-260-4 (a)).
+    /// Exactly `refuse(_:)` — the same trim, guard, slot and clock — with the
+    /// item carrying its headline (`Item.refusalHeadline`) for the phone's face.
+    /// A blank headline is no headline. The phone's alone: no Mac door calls it
+    /// (`VM61MacStatusSeamPinTests`).
+    func refuse(headline: String?, sentence: String) {
+        let trimmed = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let short = headline?.trimmingCharacters(in: .whitespacesAndNewlines)
+        place(Item(
+            id: UUID(), text: trimmed, kind: .refusal,
+            refusalHeadline: (short?.isEmpty ?? true) ? nil : short))
+    }
+
+    /// **VM-277 — the clock HOLDS while she reads** (A-260-4 (d): "the seam
+    /// gains `hold(_:)` — a lifetime door, not a kind; the seam owns the
+    /// clock"). The phone's face calls it as she opens a refusal's reason: the
+    /// item named stays until her ✕ or flick, her leaving the note (`clear()`),
+    /// or a newer message (which arms its own clock). Only the item showing is
+    /// held — an older id holds nothing. The phone's alone: no Mac door calls it.
+    func holdForReading(_ id: UUID) {
+        guard current?.id == id else { return }
+        dismissTask?.cancel()
+        dismissTask = nil
+    }
+
     /// **OFFER — it carries a button; it is a question.** Always the toast,
     /// because a question she cannot see is not asked.
     func offer(_ text: String, action: Item.Action) {
@@ -258,7 +301,12 @@ final class StatusCenter {
     /// something failed when nothing did (row 56's own distinction — the doc
     /// on `Kind.refusal` already carried it, and a name carries it better).
     func direct(_ text: String) {
-        deliver(text, kind: .refusal)
+        // VM-265: the same delivery `deliver(text, kind: .refusal)` made — the
+        // same trim, guard, slot and clock — with the item saying it is a
+        // direction (`Item.isDirection`, read by the phone's face only).
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        place(Item(id: UUID(), text: trimmed, kind: .refusal, isDirection: true))
     }
 
     /// **The receipt door** (18i): an act landed and this says what. Where

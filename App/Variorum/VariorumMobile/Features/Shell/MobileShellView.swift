@@ -8,9 +8,10 @@
 //  8's `MobileRootView` + capture stack.
 //
 //  Both tab stacks stay ALIVE (opacity-switched) so each keeps its
-//  navigation state; the bottom bar (`MobileTabBar`, VM-52) renders on the
-//  tab ROOTS and on every pushed LIST, never inside a note (her LK-5 —
-//  "Roots and lists, not notes"). Pushed screens keep the system navigation
+//  navigation state; the bottom bar (`MobileTabBar`, VM-52) stands under the
+//  tab ROOTS and every pushed LIST, never inside a note (her LK-5 — "Roots and
+//  lists, not notes") — drawn ONCE by this shell over the band's foot since
+//  VM-253, so a swipe moves the pages and never the bar. Pushed screens keep the system navigation
 //  back door in minimal inline form (functional; the nav chrome's exact
 //  voice is look-track material, recorded PROVISIONAL — and VM-52's trace
 //  of each screen's top edge is P-47-20).
@@ -99,11 +100,14 @@ struct MobileShellView: View {
     var bootstrap: AppBootstrap?
 
     @State private var tab: MobileTab = MobileShellBand.home
-    @State private var shelfPath = NavigationPath()
-    @State private var libraryPath = NavigationPath()
+    /// Each stack's screens, TYPED (VM-253): the shell reads the visible stack's
+    /// top screen to know whether the one bar stands (`MobileTabBarPlace`) — at
+    /// the push itself, never a frame later. Every screen is a `MobileRoute`.
+    @State private var shelfPath: [MobileRoute] = []
+    @State private var libraryPath: [MobileRoute] = []
     /// The starred page's own stack (batch 10) — a starred row opens a note
     /// or a book, and a root surface that pushes needs somewhere to push.
-    @State private var starredPath = NavigationPath()
+    @State private var starredPath: [MobileRoute] = []
     /// The live band drag, in points, in the NAMED coordinate space
     /// (`MobileShellBand.coordinateSpace` — the 13e jitter rider). Zero
     /// whenever no page drag is in flight.
@@ -123,6 +127,30 @@ struct MobileShellView: View {
     /// glides forward, or the band's most frequent release is its ugliest.
     @GestureState(resetTransaction: Transaction(animation: MobileShellView.settle))
     private var bandDrag: CGFloat = 0
+    /// **A band drag HELD at this offset — a TEST SEAM and nothing else** (VM-253;
+    /// `MobileWriteScreen`'s `editor:` precedent): the app passes nothing, so it is
+    /// zero and the band is exactly the finger's. A pin hands in a value to draw the
+    /// band MID-SWIPE — the frame VM-253 is about — which no in-process harness can
+    /// reach with a real finger (a `DragGesture` is not drivable through
+    /// `accessibilityActivate`). Clamped by the band's own rule, as a finger is.
+    private let heldDrag: CGFloat
+    /// VM-260 F-1a-W1 — **the keyboard as UIKit's keyboard layout guide reads
+    /// it** (its top and the window's resting foot, window points; nil while no
+    /// keyboard is up), reported by the probe behind the band
+    /// (`MobileKeyboardFloorProbe`). The band's foot is never left below it
+    /// (`MobileKeyboardFloor.lift`).
+    @State private var keyboardReading: MobileKeyboardFloor.Reading?
+    /// VM-260 G-3 — **whether SwiftUI's own avoidance has met the keyboard the
+    /// probe reads** (`MobileKeyboardFloor.sawAvoidance`): the memory that tells
+    /// a keyboard leaving (the floor gives a band at rest nothing) from one
+    /// SwiftUI never avoided (the floor lifts the band to it). Forgotten with
+    /// the reading.
+    @State private var avoidanceSawKeyboard = false
+    /// **A keyboard reading HELD — a TEST SEAM and nothing else** (`heldDrag`'s
+    /// precedent): the app passes nil, so the probe's reading stands; a pin
+    /// hands one in to see the band answer a keyboard the in-process harness
+    /// cannot raise.
+    private let heldKeyboard: MobileKeyboardFloor.Reading?
     /// **THE DIRECTION LATCH**, decided once per gesture and then not
     /// re-asked: `nil` while undecided, `true` for a page, `false` for a
     /// drag this band has declined (a vertical scroll). Without the latch a
@@ -161,12 +189,12 @@ struct MobileShellView: View {
     /// a root and (VM-52) a pushed list (measured on `MobileTabBar`, never
     /// assumed: umbrella VM-47 owns the bar's size).
     @State private var tabBarHeight: CGFloat = 0
-    /// VM-47 (the VM-55 re-land, meeting 2) — the bars a pushed LIST is
-    /// showing now, per stack (VM-52 gives each list its own bar; a note
-    /// pushed over a list covers it, the Versions reader leaves its listing's).
-    /// Counted by the list bars' own appear and disappear, so the one line
-    /// clears a bar wherever one is on screen — `barOnScreen`.
-    @State private var listBarsShowing: [MobileTab: Int] = [:]
+    /// VM-253 — the Versions LISTINGS showing now, per stack: the one screen
+    /// whose route cannot say whether it stands over the bar (its listing does,
+    /// a moment's reader does not). Counted by the listing's reserved place
+    /// appearing and leaving, read by `barOnScreen`. (VM-47's count of every
+    /// list's own bar retired with those copies.)
+    @State private var versionsListingsShowing: [MobileTab: Int] = [:]
     /// VM-47 (the walk's W-A1, redone) — each page's declared edge grounds, for
     /// the strips the shell paints beyond the band (`MobileEdgeGrounds.swift`).
     @State private var edgeGrounds = MobileEdgeGroundsBoard()
@@ -178,12 +206,15 @@ struct MobileShellView: View {
 
     init(
         session: AppSession, services: AppServices?, router: MobileShellRouter,
-        bootstrap: AppBootstrap? = nil
+        bootstrap: AppBootstrap? = nil, heldDrag: CGFloat = 0,
+        heldKeyboard: MobileKeyboardFloor.Reading? = nil
     ) {
         self.session = session
         self.services = services
         self.router = router
         self.bootstrap = bootstrap
+        self.heldDrag = heldDrag
+        self.heldKeyboard = heldKeyboard
         _shelfModel = State(initialValue: MobileShelfViewModel(session: session))
         _libraryModel = State(initialValue: MobileLibraryViewModel(session: session))
         _scrapsModel = State(initialValue: MobileScrapsModel(session: session))
@@ -200,8 +231,9 @@ struct MobileShellView: View {
             }))
         _messageLine = State(initialValue: MobileMessageLineModel(
             status: session.status, voice: { [router] in router.voice },
-            // VM-51 (the VM-47 run): the line wears the library's look —
-            // voice, palette and tint, the shell's own settings road.
+            // VM-51 (the VM-47 run): the line wears the shell's look — voice,
+            // palette and tint, the shell's own settings road; since VM-247
+            // this phone's own look, laid over the library's settings.
             look: { [router] dark in router.tokens(dark: dark) }))
         // The quick-note box's session (round 2, M5). Bound HERE and not
         // in a `.task` deliberately: `bind` is idempotent and writes only
@@ -215,8 +247,9 @@ struct MobileShellView: View {
         router.bindTheme(session: session)
     }
 
-    /// VM-51: the library's voice and palette (LK-1), in this device's
-    /// appearance (LK-2) — the ONE settings → tokens road, via the router.
+    /// This phone's voice and palette (VM-247; the library's until then,
+    /// VM-51), in this device's appearance (LK-2) — the ONE settings → tokens
+    /// road, via the router.
     private var tokens: VoiceTokens {
         router.tokens(dark: scheme == .dark)
     }
@@ -235,6 +268,17 @@ struct MobileShellView: View {
         // undocumented offscreen-page lifetime.
         GeometryReader { proxy in
             let width = proxy.size.width
+            // VM-260 F-1a-W1: how far the band rises so its foot meets the
+            // keyboard — zero wherever SwiftUI's own avoidance already reaches
+            // it (every case but the short ones: the walk's 52, and G-3's
+            // keyboard SwiftUI never avoided).
+            let sighting = MobileKeyboardFloor.Sighting(
+                bandFoot: proxy.frame(in: .global).maxY, reading: heldKeyboard ?? keyboardReading)
+            let lift = MobileKeyboardFloor.lift(
+                bandFoot: sighting.bandFoot,
+                reading: sighting.reading,
+                noteShowing: noteShowing,
+                avoidanceSawKeyboard: avoidanceSawKeyboard)
             ZStack {
                 page(.starred, width: width) {
                     stack(path: $starredPath, owner: .starred) {
@@ -242,8 +286,8 @@ struct MobileShellView: View {
                             stars: starsModel, tokens: tokens,
                             wingName: MobileWingTitle.name(of: wings),
                             onWingDoor: { wingDoor.open() },
-                            tabBar: { tabBar },
-                            onOpen: { starredPath.append($0) })
+                            tabBar: { barSpace },
+                            onOpen: { push($0, in: .starred) })
                     }
                 }
                 page(.shelf, width: width) {
@@ -253,20 +297,17 @@ struct MobileShellView: View {
                             quickNote: router.quickNote, tokens: tokens,
                             wingName: MobileWingTitle.name(of: wings),
                             onWingDoor: { wingDoor.open() },
-                            tabBar: { tabBar },
+                            tabBar: { barSpace },
+                            // VM-256: every road onto a stack is the one push door,
+                            // which lands nothing on a page she has since left.
                             onOpenBook: { id in
-                                leavingShelf { shelfPath.append(MobileRoute.book(id)) }
+                                leavingShelf { push(.book(id), in: .shelf) }
                             },
                             onOpenForWriting: { id in
-                                leavingShelf {
-                                    shelfPath.append(MobileRoute.note(id, focus: true))
-                                }
-                            },
-                            // Finding 1: a deleted BOOK rows in the Trash while
-                            // books live here, so the Shelf renders the same door.
-                            onOpenTrash: {
-                                leavingShelf { shelfPath.append(MobileRoute.trash) }
+                                leavingShelf { push(.note(id, focus: true), in: .shelf) }
                             })
+                            // (VM-255: the Trash's door is the Library's alone — her
+                            // "only show the trash icon within library".)
                     }
                 }
                 page(.library, width: width) {
@@ -280,15 +321,30 @@ struct MobileShellView: View {
                             tokens: tokens,
                             wingName: MobileWingTitle.name(of: wings),
                             onWingDoor: { wingDoor.open() },
-                            tabBar: { tabBar },
-                            onOpen: { libraryPath.append($0) },
-                            onOpenTrash: { libraryPath.append(MobileRoute.trash) },
-                            onOpenArchive: { libraryPath.append(MobileRoute.archive) },
+                            tabBar: { barSpace },
+                            onOpen: { push($0, in: .library) },
+                            onOpenTrash: { push(.trash, in: .library) },
+                            onOpenArchive: { push(.archive, in: .library) },
                             isOnScreen: libraryOnScreen(width: width))
                     }
                 }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            // F-1a-W1: lifted off a keyboard its avoidance fell short of — the
+            // pages, the one bar and the clip together (the reader sets this
+            // frame at its top; what the lift leaves below is the shell's edge
+            // grounds, behind the keyboard's glass).
+            .frame(width: proxy.size.width, height: max(0, proxy.size.height - lift))
+            // **VM-253 — THE ONE BAR, OUTSIDE THE PAGES.** Her words: "the bar
+            // should stay still and just the highlighted pill should change."
+            // Laid over the band's foot, where every root and pushed list keeps
+            // its place (`barSpace`), so the band's offset moves the pages under
+            // it and never the bar; only `current` — the chip — follows `tab`.
+            // Inside the band's frame (it rides above a keyboard exactly as the
+            // pages' feet do) and before its clip (drawn exactly as a page's
+            // copy was).
+            .overlay(alignment: .bottom) {
+                if barOnScreen { tabBar }
+            }
             // Neighbours sit exactly one screen away, so nothing but the
             // current page can draw — and the clip says so rather than
             // relying on the window's own edge to hide them.
@@ -309,6 +365,13 @@ struct MobileShellView: View {
             .simultaneousGesture(
                 bandGesture(width: width),
                 including: pagingAllowed ? .all : .subviews)
+            // VM-260 G-3: the floor's memory of whether SwiftUI's avoidance has
+            // met this keyboard — read after each change of the band's foot or the
+            // reading, outside the body (`MobileKeyboardFloor.sawAvoidance`).
+            .onChange(of: sighting, initial: true) { _, now in
+                avoidanceSawKeyboard = MobileKeyboardFloor.sawAvoidance(
+                    avoidanceSawKeyboard, bandFoot: now.bandFoot, reading: now.reading)
+            }
         }
         // VM-47 (the walk's W-A1, redone): the strips BEYOND the band — under
         // the status bar, past the home indicator, behind a keyboard — painted
@@ -323,6 +386,14 @@ struct MobileShellView: View {
                 barGround: barOnScreen ? tokens.room : nil,
                 fallback: tokens.room)
         }
+        // VM-260 F-1a-W1: the keyboard layout guide's reader — filling the
+        // window behind everything, untouchable and unheard — the band's floor.
+        .background {
+            MobileKeyboardFloorProbe(active: !noteShowing) { reading in
+                withAnimation(.easeOut(duration: 0.25)) { keyboardReading = reading }
+            }
+            .ignoresSafeArea()
+        }
         // VM-61: the one message line — its own overlay window over this
         // scene, above every sheet and alert this shell presents; it lifts
         // over the tab bar wherever a bar is on screen — a root, and (VM-52)
@@ -330,7 +401,8 @@ struct MobileShellView: View {
         .background(MobileMessageLineHost(
             model: messageLine, chromeInset: barOnScreen ? tabBarHeight : 0))
         // (13p Batch 4's notice bar — today's nudge and reminder — left with today's road at VX-329 U1.)
-        // VM-53: Settings' door from every root's ⋯ menu and a note's ⋯ sheet (`MobileRootMenu.swift`).
+        // VM-53: Settings' door from every root's gear (a ⋯ menu until VM-255) and a note's ⋯ sheet
+        // (`MobileSettingsGear.swift`).
         .environment(\.mobileSettingsDoor, MobileSettingsDoor { settingsPresented = true })
         .sheet(isPresented: $settingsPresented) {
             settingsSheet
@@ -338,11 +410,12 @@ struct MobileShellView: View {
         // VM-225 — the interim wing door's plain list (the name on any root
         // opens it). A pick lands on the wing's Bookcase: the door counts the
         // landing, and the shell shows the Shelf page through its one page
-        // road (P-55-14: no stack is touched, so nothing she has open is
-        // closed. The Shelf's own stack is never left holding a screen while
-        // hidden — a page is left only from its root, and the protection
-        // ask selects the Shelf before it pushes — so the landing always
-        // shows the Bookcase itself).
+        // road (P-55-14: the door is on a root's line, so the page left
+        // already stands at its root and nothing she has open is closed. The
+        // Shelf's own stack never holds a screen while hidden — VM-256: the one
+        // page road returns every page left to its root, and the one push door
+        // lands nothing on a page not showing — so the landing always shows the
+        // Bookcase itself).
         .sheet(isPresented: $wingDoor.isOpen) {
             MobileWingListSheet(door: wingDoor, tokens: tokens)
                 .presentationDetents([.medium, .large])
@@ -357,12 +430,15 @@ struct MobileShellView: View {
         .onAppear { attachProtectionReceipts() }
         .onChange(of: bootstrap?.roadStanding.map { ObjectIdentifier($0) }) { _, _ in attachProtectionReceipts() }
         .task { await starsModel.start() }
-        // VM-51: the library's theme — held for the shell's life, so a voice
-        // or palette changed on either device lands here and in the editors.
+        // VM-51: the library's theme — held for the shell's life, so the
+        // library's settings land here and in the editors (since VM-247 under
+        // this phone's own look: a voice or palette chosen on the Mac moves
+        // nothing here).
         .task {
             #if DEBUG
-            // The walk's palette seam (DEBUG only; nothing without its env).
-            await MobileWalkLaunch.applyPalette(session)
+            // The walk's palette seam (DEBUG only; nothing without its env) —
+            // this phone's palette since VM-247.
+            MobileWalkLaunch.applyPalette(to: router.look)
             #endif
             await router.theme?.start()
         }
@@ -379,6 +455,11 @@ struct MobileShellView: View {
         #if DEBUG
         .fullScreenCover(isPresented: $spikePresented) { SpikeScreen() }
         #endif
+        // VM-254: her text-size setting reaches every her-words role under the
+        // shell — both pages, every pushed screen, and every sheet presented
+        // above (they inherit their presenter's environment) — through the type
+        // layer's one environment value. Outermost, so every sheet is inside it.
+        .environment(\.phoneWordsScale, router.look.choice.textSize.wordsScale)
     }
 
     /// The Settings sheet. FIX-B4 (fire-and-DO): the DEBUG "Open the
@@ -420,7 +501,7 @@ struct MobileShellView: View {
         content()
             .offset(
                 x: MobileShellBand.offset(
-                    for: owner, current: tab, drag: bandDrag, width: width))
+                    for: owner, current: tab, drag: drag(width: width), width: width))
             .allowsHitTesting(tab == owner)
             .accessibilityHidden(tab != owner)
             // VM-47 (the walk's W-C2): what a page's fields read so a page that
@@ -441,7 +522,13 @@ struct MobileShellView: View {
     /// held page's first fetch re-asks it.
     private func libraryOnScreen(width: CGFloat) -> Bool {
         libraryPath.isEmpty
-            && MobileShellBand.isDrawn(.library, current: tab, drag: bandDrag, width: width)
+            && MobileShellBand.isDrawn(.library, current: tab, drag: drag(width: width), width: width)
+    }
+
+    /// The band's drag as the pages read it: the finger's (already clamped by the
+    /// gesture), plus the held test seam, clamped by the same rule (zero in the app).
+    private func drag(width: CGFloat) -> CGFloat {
+        bandDrag + MobileShellBand.clampedDrag(heldDrag, current: tab, width: width)
     }
 
     /// **THE ROOT-SURFACES-ONLY RULE.** The band pages only while the
@@ -456,14 +543,33 @@ struct MobileShellView: View {
         }
     }
 
-    /// **A bar is on screen** (the VM-55 re-land, meeting 2): a root (every
-    /// root draws the bar at its foot — the visible stack at its root is
-    /// `pagingAllowed`), or a pushed list on the visible stack wearing its own
-    /// (VM-52's destination builder — `listBar`). Inside a note, on Read, the
-    /// Versions reader and Protection there is none, and the line keeps to the
-    /// safe area's foot.
+    /// **The one bar stands** (VM-253; the VM-55 re-land's meeting 2 for the
+    /// line's lift): the visible stack's top screen is a root or a pushed list
+    /// (`MobileTabBarPlace` — read from the route at the push itself, so a push
+    /// from a root to a list never drops the bar for a frame), or Versions while
+    /// its listing shows. Inside a note, on Read, the Versions reader and
+    /// Protection there is none, and the line keeps to the safe area's foot.
     private var barOnScreen: Bool {
-        pagingAllowed || (listBarsShowing[tab] ?? 0) > 0
+        MobileTabBarPlace.stands(
+            over: path(of: tab).last,
+            versionsListingShowing: (versionsListingsShowing[tab] ?? 0) > 0)
+    }
+
+    /// VM-260 F-1a-W1: a NOTE is the visible stack's top screen — the keyboard
+    /// floor leaves it alone (its text view rides the keyboard guide itself, and
+    /// its screen ignores the keyboard region).
+    private var noteShowing: Bool {
+        if case .note = path(of: tab).last { return true }
+        return false
+    }
+
+    /// One stack's screens, by its identity.
+    private func path(of owner: MobileTab) -> [MobileRoute] {
+        switch owner {
+        case .starred: starredPath
+        case .shelf: shelfPath
+        case .library: libraryPath
+        }
     }
 
     /// The page drag. The latch is taken ONCE per gesture and honoured for
@@ -527,8 +633,21 @@ struct MobileShellView: View {
     ///   thing being animated, so the animation belongs where the change
     ///   happens — which makes "a tap and a swipe are the same act" true of
     ///   how they LOOK as well as of what they do.
+    ///
+    /// · **The page left returns to its root** (VM-256, her R-260-5 — "Note
+    ///   closes on leaving"): on EVERY road — a tab, a swipe, a wing landing,
+    ///   the Protection ask's adoption — the stack being left is returned to
+    ///   its root here, unanimated (the slide is the motion). A note standing
+    ///   on it closes exactly as Back closes it: its screen's own leaving road
+    ///   flushes and leaves the quiet savepoint (`closeAutoCommit`'s occasion —
+    ///   the note stops being shown), so P-71-1's hidden open note is gone.
+    ///   With the push door's half (`push(_:in:)` lands nothing on a page not
+    ///   showing), a hidden page always stands at its root, so arriving
+    ///   anywhere — a tap, or a swipe revealing the neighbour mid-flight —
+    ///   shows the page itself.
     private func selectPage(_ target: MobileTab) {
         guard tab != target else { return }
+        popToRoot(tab, animated: false)
         withAnimation(Self.settle) { tab = target }
         let editors = router.editors
         let handoff = editors.beginHandoff()
@@ -545,7 +664,7 @@ struct MobileShellView: View {
     /// the other tab shows, so liveness registration must carry the
     /// owning stack, never `tab`'s current value).
     private func stack<Root: View>(
-        path: Binding<NavigationPath>, owner: MobileTab, @ViewBuilder root: () -> Root
+        path: Binding<[MobileRoute]>, owner: MobileTab, @ViewBuilder root: () -> Root
     ) -> some View {
         NavigationStack(path: path) {
             root()
@@ -578,8 +697,9 @@ struct MobileShellView: View {
                 // PR4: the book went — never leave a contents list standing
                 // on a tombstone.
                 onDeleted: { pop(in: owner) })
-                // VM-52: a LIST — the bar rides its foot.
-                .safeAreaInset(edge: .bottom, spacing: 0) { listBar(owner) }
+                // VM-52: a LIST — the bar stands at its foot (VM-253: the list
+                // keeps the place; the shell draws the one bar over it).
+                .safeAreaInset(edge: .bottom, spacing: 0) { barSpace }
         case .bookRead(let readingID):
             MobileReadView(
                 session: session, readingID: readingID, tokens: tokens,
@@ -600,21 +720,22 @@ struct MobileShellView: View {
             MobileTrashView(
                 model: trashModel, tokens: tokens,
                 onOpen: { push(.note($0, focus: false), in: owner) })
-                .safeAreaInset(edge: .bottom, spacing: 0) { listBar(owner) }  // VM-52: a list
+                .safeAreaInset(edge: .bottom, spacing: 0) { barSpace }  // VM-52: a list
         case .archive:
             MobileArchiveView(
                 model: archiveModel, tokens: tokens,
                 onOpen: { push(.note($0, focus: false), in: owner) })
-                .safeAreaInset(edge: .bottom, spacing: 0) { listBar(owner) }  // VM-52: a list
+                .safeAreaInset(edge: .bottom, spacing: 0) { barSpace }  // VM-52: a list
         case .versions(let postID):
             // Built per push: a note's moments are that note's, and this
             // screen's whole lifetime is one visit (the read is the note's
             // own version count — never corpus-shaped).
-            // VM-52: the bar rides the LISTING (a list) and leaves while a
-            // moment's words are read (the reader is her words, not a list).
+            // VM-52: the bar stands over the LISTING (a list) and leaves while a
+            // moment's words are read (the reader is her words, not a list) —
+            // the listing keeps the place and says it is showing (VM-253).
             MobileVersionsScreen(
                 session: session, postID: postID, tokens: tokens,
-                listingBar: AnyView(listBar(owner)))
+                listingBar: AnyView(versionsListingSpace(owner)))
         case .protection:
             // VM-52: NO bar here (PROVISIONAL P-47-18) — not a root, not a
             // list, and while new words are held on screen it gives no way off
@@ -649,7 +770,7 @@ struct MobileShellView: View {
         guard let protection = bootstrap?.protection, Self.adoptsProtectionRequest(protection) else { return }
         settingsPresented = false
         if tab != .shelf { selectPage(.shelf) }
-        shelfPath = NavigationPath([MobileRoute.protection])
+        shelfPath = [.protection]
     }
 
     /// The adoption rule, pinnable: an ask newer than the last adopted one is adopted ONCE (and marked so); every other
@@ -682,9 +803,23 @@ struct MobileShellView: View {
         push()
     }
 
-    /// One push door for the route builders — the OWNING stack's path,
-    /// never the visible tab's (the S3 BLOCKER wiring rule).
+    /// **The ONE push door** — the OWNING stack's path, never the visible
+    /// tab's (the S3 BLOCKER wiring rule) — **and it lands nothing on a page
+    /// that is not showing** (VM-256, R-260-5). A door that mints and then opens
+    /// (New Note, Today, a created book, a diverged copy) pushes when its mint
+    /// returns; if she has changed page meanwhile, the screen is NOT pushed onto
+    /// the page she left: it would mount there hidden — an editor registering and
+    /// taking the pen on a page she cannot see — and be what that page shows when
+    /// she comes back. The made thing is kept (it lists where it lives); nothing
+    /// opens it. PROVISIONAL (the record's P-260-1a). **And it says so** (A-260-1,
+    /// batch 1b): a kept-not-opened note or book is an outcome other than the
+    /// one she asked for — a DIRECTION naming where it is (`MobilePushLanding`),
+    /// on the one line, never a refusal, no Undo.
     private func push(_ route: MobileRoute, in owner: MobileTab) {
+        guard owner == tab else {
+            MobileLine.say(MobilePushLanding.direction(for: route), as: .direction, session: session)
+            return
+        }
         switch owner {
         case .starred: starredPath.append(route)
         case .shelf: shelfPath.append(route)
@@ -705,9 +840,11 @@ struct MobileShellView: View {
 
     /// **The bottom bar** (VM-52, her LK-5 — "Words on a chip"): Starred ·
     /// Bookcase · Library, the current one on a chip, 56 pt targets — the
-    /// face is `MobileTabBar`. Each root draws it at its foot and the
-    /// destination builder gives it to every pushed LIST, so a note pushed
-    /// over a list covers it ("Roots and lists, not notes").
+    /// face is `MobileTabBar`. **Drawn ONCE, here, over the band's foot**
+    /// (VM-253 — `body`'s overlay), wherever the visible stack's top screen is a
+    /// root or a pushed list (`barOnScreen`); each of those pages only keeps
+    /// its place (`barSpace`). A note pushed over a list has none ("Roots and
+    /// lists, not notes").
     ///
     /// **It IS the band's index** (batch 10): its doors are in
     /// `MobileShellBand.pages` order, so what the bar shows and what a swipe
@@ -718,18 +855,25 @@ struct MobileShellView: View {
             // VM-61: the message line sits above the bar's doors — measured on
             // the bar itself (re-attached here at the VM-55 re-land: VM-55's
             // measurement rode the old `tabBar` body, which `MobileTabBar`
-            // replaced). Every copy of the bar is one height.
+            // replaced).
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tabBarHeight = $0 }
     }
 
-    /// **A pushed list's bar** — the bar, counted while it shows (it appears
-    /// with its list and leaves when a note is pushed over the list, the list is
-    /// popped, or the Versions reader replaces its listing), so `barOnScreen`
-    /// knows the one line has a bar to clear on this stack.
-    private func listBar(_ owner: MobileTab) -> some View {
-        tabBar
-            .onAppear { listBarsShowing[owner, default: 0] += 1 }
-            .onDisappear { listBarsShowing[owner, default: 0] -= 1 }
+    /// **The bar's place at a page's foot** (VM-253): each root and pushed list
+    /// keeps it (`MobileTabBarSpace` — the bar itself, never drawn, heard or
+    /// touched), so its layout is what it was when it drew its own copy and the
+    /// one bar above covers exactly that place.
+    private var barSpace: some View {
+        MobileTabBarSpace(current: tab, tokens: tokens)
+    }
+
+    /// **The Versions listing's place** — the bar's place, counted while it
+    /// shows (it leaves when a moment's reader replaces the listing, and with the
+    /// screen), so `barOnScreen` knows the listing stands over the bar.
+    private func versionsListingSpace(_ owner: MobileTab) -> some View {
+        barSpace
+            .onAppear { versionsListingsShowing[owner, default: 0] += 1 }
+            .onDisappear { versionsListingsShowing[owner, default: 0] -= 1 }
     }
 
     /// **A TAB TAP RETURNS TO THAT ROOT** (VM-52 — the ticket's "changing
@@ -739,21 +883,20 @@ struct MobileShellView: View {
     ///
     /// · The CURRENT tab, from a pushed list: back to its root (the system's
     ///   own tab grammar).
-    /// · Another tab: the stack being left returns to ITS root first, then
-    ///   the page changes. So a hidden stack always stands at its root
-    ///   (PROVISIONAL P-47-19) — the band never reveals a pushed screen, a page
-    ///   change always lands on a root, and nothing she left open in another
-    ///   room keeps a note mounted behind the one on screen. (The bar shows
-    ///   on lists only, so the screen she taps from is never a note; a note
-    ///   BELOW a list — Versions pushed over its note — closes exactly as
-    ///   Back would close it, its leaving road and savepoint included.)
+    /// · Another tab: the page changes, and the stack being left returns to
+    ///   ITS root — since VM-256 inside `selectPage`, so every road does it,
+    ///   not only this one. A hidden stack always stands at its root
+    ///   (PROVISIONAL P-47-19, made the law of every road by R-260-5) — the
+    ///   band never reveals a pushed screen, a page change always lands on a
+    ///   root, and nothing she left open in another room keeps a note mounted
+    ///   behind the one on screen. (A note BELOW a list — Versions pushed over
+    ///   its note — closes exactly as Back would close it, its leaving road and
+    ///   savepoint included.)
     private func tabSelected(_ target: MobileTab) {
-        let leaving = tab
-        guard target != leaving else {
-            popToRoot(leaving, animated: true)
+        guard target != tab else {
+            popToRoot(tab, animated: true)
             return
         }
-        popToRoot(leaving, animated: false)
         selectPage(target)
     }
 
@@ -764,9 +907,9 @@ struct MobileShellView: View {
         transaction.disablesAnimations = !animated
         withTransaction(transaction) {
             switch owner {
-            case .starred: if !starredPath.isEmpty { starredPath = NavigationPath() }
-            case .shelf: if !shelfPath.isEmpty { shelfPath = NavigationPath() }
-            case .library: if !libraryPath.isEmpty { libraryPath = NavigationPath() }
+            case .starred: if !starredPath.isEmpty { starredPath = [] }
+            case .shelf: if !shelfPath.isEmpty { shelfPath = [] }
+            case .library: if !libraryPath.isEmpty { libraryPath = [] }
             }
         }
     }

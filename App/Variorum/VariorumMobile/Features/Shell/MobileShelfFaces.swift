@@ -103,6 +103,10 @@ nonisolated enum MobileShelfFaces {
         meta.isEmpty ? name : "\(name), \(meta)"
     }
 
+    // (VM-255's `bookCount` — the Bookcase's quiet "12 books" line under the
+    // wing's name, R-260-6 — retired at batch 4a with the line, R-260-11: no
+    // count until the phone has shelves, each shelf then carrying its own.)
+
     /// **A gathering's kind word** (VM-83, W-073) — the Mac shelf row's own
     /// ("gathering", never "smart"): the shelf's meta line and the
     /// membership sheet's row mark both say it.
