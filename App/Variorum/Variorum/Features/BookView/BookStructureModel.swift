@@ -80,6 +80,13 @@ final class BookStructureModel {
     /// VX-217 — the gathering note door's state (nil on a book, and until
     /// the first observation lands).
     private(set) var gatheringMint: GatheringMintFace?
+    /// **VX-1037 — a laned gathering's LANES**, every one in lane order, the
+    /// empty ones too (`Queries.gatheringLanes` — the headings the entries
+    /// cannot carry; `[]` on a book and on a gathering without lanes).
+    private(set) var lanes: [Queries.LaneHeading] = []
+    /// VX-1037 (L-7) — each lane's own "+": what a mint in that lane would take,
+    /// or why it can't (the gathering mint door's idiom, per lane), by lane index.
+    private(set) var laneMints: [Int: GatheringMintFace] = [:]
     private(set) var lastError: String?
     var mode: ViewMode = .outline
     /// Set exactly once from the first observed reading row (a finished
@@ -101,12 +108,20 @@ final class BookStructureModel {
         /// observation, so a rule edit, an archive or a tag's deletion
         /// re-greys the door live.
         var gatheringMint: GatheringMintFace? = nil
+        /// VX-1037 — the lanes and their mint faces, read in the same tracked
+        /// observation (∝ the lanes and the tags they name), so a lane set,
+        /// a rule edit or a tag's deletion redraws the headings and re-greys a
+        /// lane's "+" live.
+        var lanes: [Queries.LaneHeading] = []
+        var laneMints: [Int: GatheringMintFace] = [:]
     }
 
     func start() async {
         do {
             for try await value in session.database.observe({ [readingID] db in
                 let reading = try Queries.reading(db, id: readingID)
+                let lanes = reading?.kind == .gathering
+                    ? try Queries.gatheringLanes(db, readingID: readingID) : []
                 return Snapshot(
                     reading: reading,
                     sections: try Queries.readingSections(db, readingID: readingID),
@@ -115,7 +130,11 @@ final class BookStructureModel {
                     gatheringMint: try reading.flatMap { reading in
                         reading.kind == .gathering
                             ? try GatheringMintFace.read(db, gathering: reading) : nil
-                    })
+                    },
+                    lanes: lanes,
+                    laneMints: try reading.map { reading in
+                        try GatheringMintFace.lanes(db, gathering: reading, lanes: lanes)
+                    } ?? [:])
             }) {
                 adopt(value)
             }
@@ -131,6 +150,8 @@ final class BookStructureModel {
         deletedSections = snapshot.deletedSections
         assignments = snapshot.assignments
         gatheringMint = snapshot.gatheringMint
+        lanes = snapshot.lanes
+        laneMints = snapshot.laneMints
         if !modeSeeded, let reading = snapshot.reading {
             mode = Self.defaultMode(for: reading)
             modeSeeded = true
@@ -196,6 +217,38 @@ final class BookStructureModel {
     func grouped(entries: [Queries.ReadingEntry])
         -> [(section: ReadingSection?, entries: [Queries.ReadingEntry])] {
         Self.grouped(entries: entries, sections: sections, assignments: assignments)
+    }
+
+    // MARK: - VX-1037 — lanes (a gathering's own shape; L-1, L-4)
+
+    /// A GATHERING with lanes: its surfaces draw lane headings where a
+    /// chapter's stand. A book's kept lanes value is never read (the
+    /// assembly's own rule — `Queries.gatheringLanes` answers `[]` there).
+    var lanesActive: Bool {
+        reading?.kind == .gathering && !lanes.isEmpty
+    }
+
+    /// The page under its lanes — every lane (the empty ones too), the
+    /// unfiled trailing while it holds a note (`BookLanes.grouped`).
+    func laneGroups(entries: [Queries.ReadingEntry]) -> [BookLanes.Group] {
+        BookLanes.grouped(entries: entries, lanes: lanes)
+    }
+
+    /// The heading a lane key names (nil for a chapter's id, a lane gone).
+    func lane(forKey key: String) -> Queries.LaneHeading? {
+        BookLanes.index(ofKey: key).flatMap { index in lanes.first { $0.index == index } }
+    }
+
+    /// **Book and Read's sections** — chapters where they govern; a laned
+    /// gathering's lanes holding notes (an empty lane skipped — L-4), each
+    /// opening a section as a chapter does; else nil (a flat book).
+    var readSectionsActive: Bool { chaptersActive || lanesActive }
+
+    func readGroups(entries: [Queries.ReadingEntry])
+        -> [(section: ReadingSection?, entries: [Queries.ReadingEntry])] {
+        lanesActive
+            ? BookLanes.readGroups(entries: entries, lanes: lanes, readingID: readingID)
+            : grouped(entries: entries)
     }
 
     /// **VX-645 (A-648-8) — the chapter a note stands in, as `grouped` draws

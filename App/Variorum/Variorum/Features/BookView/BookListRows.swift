@@ -20,6 +20,9 @@ nonisolated enum BookListRows {
             case unfiled
             /// A gathering's tag-path section (`grouping_tag_id`).
             case tagPath(String)
+            /// VX-1037 — a laned gathering's LANE (its own "+ new note", its
+            /// count; an empty lane keeps its heading — R-1036-41).
+            case lane(Queries.LaneHeading)
         }
 
         var kind: Kind
@@ -47,6 +50,7 @@ nonisolated enum BookListRows {
             case .chapter(let section): open(row.id, .chapter(section))
             case .unfiledHeading: open(row.id, .unfiled)
             case .tagHeading(let path, _): open(row.id, .tagPath(path))
+            case .lane(let lane): open(row.id, .lane(lane))
             case .note(let entry):
                 if groups.isEmpty {
                     groups.append(Group(id: "list-lead", heading: nil, entries: []))

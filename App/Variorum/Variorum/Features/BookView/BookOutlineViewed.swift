@@ -265,6 +265,12 @@ nonisolated enum BookOutlineViewed {
             case .chapter(let section):
                 chapter = section.id
                 break inForce
+            case .lane(let lane):
+                // VX-1037: a lane names itself by its key in the chapter
+                // namespace — the navigator's lane row and the position words
+                // read it as a chapter's id.
+                chapter = BookLanes.key(lane.index)
+                break inForce
             case .unfiledHeading, .tagHeading:
                 break inForce
             case .note:
@@ -274,7 +280,7 @@ nonisolated enum BookOutlineViewed {
         switch rows[index] {
         case .note(let entry):
             return Pair(sectionID: chapter, postID: entry.postID)
-        case .chapter, .unfiledHeading, .tagHeading:
+        case .chapter, .unfiledHeading, .tagHeading, .lane:
             let next = index + 1
             if rows.indices.contains(next), case .note(let entry) = rows[next] {
                 return Pair(sectionID: chapter, postID: entry.postID)
@@ -403,6 +409,11 @@ nonisolated enum BookOutlineViewed {
         for row in rows {
             if case .chapter(let section) = row, section.id == pair.sectionID {
                 chapterName = section.name
+                break
+            }
+            // VX-1037: "note 3 of 11 · tuesday" — a lane where a chapter stands.
+            if case .lane(let lane) = row, BookLanes.key(lane.index) == pair.sectionID {
+                chapterName = lane.name
                 break
             }
         }

@@ -488,8 +488,10 @@ struct BookView: View {
                     ReadingFlowView(
                         session: session,
                         readingName: bookName,
-                        grouped: structure.chaptersActive
-                            ? structure.grouped(entries: model.entries)
+                        // VX-1037 (L-4): a laned gathering's lanes open
+                        // their sections as chapters do (empty ones skipped).
+                        grouped: structure.readSectionsActive
+                            ? structure.readGroups(entries: model.entries)
                             : [(nil, model.entries)],
                         onWake: { postID, blockID in
                             // The scrolled-open door (row 38, R-cor-7): a
@@ -1064,6 +1066,13 @@ struct BookView: View {
                     // groups stand apart by the mockup's own group gap; the
                     // rows themselves carry the sidebar's generous pitch.
                     VStack(alignment: .leading, spacing: BookNavigatorLayout.groupSpacing) {
+                        if structure.lanesActive {
+                            // VX-1037 (L-4): a laned gathering's navigator — a
+                            // row per lane with its count (the empty ones too:
+                            // a week shows its empty wednesday — R-1036-41),
+                            // its notes beneath; unfiled last while it holds one.
+                            navigatorLaneGroups
+                        } else {
                         ForEach(structure.grouped(entries: model.entries), id: \.section?.id) { group in
                           VStack(alignment: .leading, spacing: BookNavigatorLayout.rowSpacing) {
                             if let section = group.section {
@@ -1116,7 +1125,7 @@ struct BookView: View {
                                     NavigatorChapterLabel(
                                         model: model, structure: structure,
                                         mode: structure.mode, readForm: structure.readForm,
-                                        section: section,
+                                        rowKey: section.id, name: section.name,
                                         collapsedNote: collapsedNote, tokens: tokens,
                                         follow: navigatorFollow,
                                         trailingRoom: chapterMintKind == nil
@@ -1175,76 +1184,10 @@ struct BookView: View {
                                     ? [] : group.entries
                             } ?? group.entries
                             ForEach(noteLines, id: \.postID) { entry in
-                                Button {
-                                    // ONE door, by tab (R-cor-17): in Read
-                                    // the row lands the read page (Scroll:
-                                    // the flow; Pages: the reader) and never
-                                    // leaves Read; the spread page-jumps
-                                    // (13b 4F); Outline opens the note.
-                                    BookNavigatorDoor.noteRowClicked(
-                                        entry, model: model, structure: structure)
-                                } label: {
-                                    // Batch 9 (R100's continuation): the
-                                    // marked post wears the color › in the
-                                    // navigator too — and while PAGING, the
-                                    // current page does (13b 4F). VX-562: in
-                                    // Outline the mark is the note the page
-                                    // is SHOWING (her ruling — never the
-                                    // caret's), drawn by its own small view.
-                                    NavigatorNoteLabel(
-                                        model: model, mode: structure.mode,
-                                        readForm: structure.readForm, entry: entry,
-                                        tokens: tokens, follow: navigatorFollow)
-                                    .padding(.leading, group.section != nil ? 10 : 0)
-                                    // The whole row is the target — inside
-                                    // the label (see the chapter row). 18d
-                                    // batch 3: a note row nests UNDER its
-                                    // chapter, so it takes the column's
-                                    // compact pitch rather than the chapter's
-                                    // generous one — the step between them is
-                                    // the hierarchy, drawn.
-                                    .frame(
-                                        maxWidth: .infinity,
-                                        minHeight: BookNavigatorLayout.noteRowHeight,
-                                        alignment: .leading)
-                                    .contentShape(Rectangle())
-                                    .navigatorRowFrame(entry.postID, chapter: false)
-                                }
-                                .buttonStyle(.plain)
-                                // VX-646: the row's scroll identity (the follow's reveal).
-                                .id(BookNavigatorFollow.noteRowID(entry.postID))
-                                // VX-802 (A-878-1): the note-title menu.
-                                .contextMenu {
-                                    BookNoteTitleMenu(
-                                        structure: structure, postID: entry.postID,
-                                        title: entry.displayTitle, pinned: entry.pinned,
-                                        doors: noteDoors, roads: noteRoads)
-                                }
-                                // 13f W11: a post row DRAGS (her ruling —
-                                // "pick up a post and move it to another
-                                // chapter") and RECEIVES (a chapter dropped
-                                // between posts snaps to the nearest chapter
-                                // boundary — W11a's reach half).
-                                .draggable(
-                                    BookStructureModel.BookDrag.post(entry.postID).payload)
-                                .dropDestination(for: String.self) { items, _ in
-                                    acceptDrop(
-                                        items, chapter: .post(entry.postID),
-                                        post: .post(entry.postID))
-                                } isTargeted: { targeted in
-                                    if targeted {
-                                        postDropTarget = entry.postID
-                                    } else if postDropTarget == entry.postID {
-                                        postDropTarget = nil
-                                    }
-                                }
-                                .overlay(alignment: .top) {
-                                    if postDropTarget == entry.postID {
-                                        Rectangle().fill(tokens.ring).frame(height: 2)
-                                    }
-                                }
+                                navigatorNoteRow(entry, indented: group.section != nil)
                             }
                           }
+                        }
                         }
                         // The end drop zone: drag a chapter past the last
                         // one to land it at the end (R19). 13f W11a: taller,
@@ -1350,6 +1293,109 @@ struct BookView: View {
                 #endif
             }
             .coordinateSpace(name: BookNavigatorLayout.space)
+        }
+    }
+
+    /// **One navigator NOTE row** (factored at VX-1037 so the chapter groups
+    /// and the lane groups draw the same row): the row's one door by tab, the
+    /// note-title menu, the drag, and the drop that lands here.
+    @ViewBuilder
+    private func navigatorNoteRow(_ entry: Queries.ReadingEntry, indented: Bool) -> some View {
+        Button {
+            // ONE door, by tab (R-cor-17): in Read the row lands the read page
+            // (Scroll: the flow; Pages: the reader) and never leaves Read; the
+            // spread page-jumps (13b 4F); Outline opens the note.
+            BookNavigatorDoor.noteRowClicked(entry, model: model, structure: structure)
+        } label: {
+            // Batch 9 (R100's continuation): the marked post wears the color ›
+            // in the navigator too — and while PAGING, the current page does
+            // (13b 4F). VX-562: in Outline the mark is the note the page is
+            // SHOWING (her ruling — never the caret's), drawn by its own view.
+            NavigatorNoteLabel(
+                model: model, mode: structure.mode,
+                readForm: structure.readForm, entry: entry,
+                tokens: tokens, follow: navigatorFollow)
+            .padding(.leading, indented ? 10 : 0)
+            // The whole row is the target — inside the label (see the chapter
+            // row). 18d batch 3: a note row nests UNDER its chapter, so it
+            // takes the column's compact pitch rather than the chapter's
+            // generous one — the step between them is the hierarchy, drawn.
+            .frame(
+                maxWidth: .infinity,
+                minHeight: BookNavigatorLayout.noteRowHeight,
+                alignment: .leading)
+            .contentShape(Rectangle())
+            .navigatorRowFrame(entry.postID, chapter: false)
+        }
+        .buttonStyle(.plain)
+        // VX-646: the row's scroll identity (the follow's reveal).
+        .id(BookNavigatorFollow.noteRowID(entry.postID))
+        // VX-802 (A-878-1): the note-title menu.
+        .contextMenu {
+            BookNoteTitleMenu(
+                structure: structure, postID: entry.postID,
+                title: entry.displayTitle, pinned: entry.pinned,
+                doors: noteDoors, roads: noteRoads)
+        }
+        // 13f W11: a post row DRAGS (her ruling — "pick up a post and move it
+        // to another chapter") and RECEIVES (a chapter dropped between posts
+        // snaps to the nearest chapter boundary — W11a's reach half).
+        .draggable(BookStructureModel.BookDrag.post(entry.postID).payload)
+        .dropDestination(for: String.self) { items, _ in
+            acceptDrop(items, chapter: .post(entry.postID), post: .post(entry.postID))
+        } isTargeted: { targeted in
+            if targeted {
+                postDropTarget = entry.postID
+            } else if postDropTarget == entry.postID {
+                postDropTarget = nil
+            }
+        }
+        .overlay(alignment: .top) {
+            if postDropTarget == entry.postID {
+                Rectangle().fill(tokens.ring).frame(height: 2)
+            }
+        }
+    }
+
+    /// **VX-1037 (L-4) — a laned gathering's navigator groups**: a row per
+    /// lane in lane order with its count — the EMPTY ones too (R-1036-41: a
+    /// week shows its empty wednesday) — its notes beneath, and "unfiled" last
+    /// only while it holds a note (L-9). A lane row's click opens the lane as
+    /// a chapter row's does (`navigateToLane`).
+    @ViewBuilder
+    private var navigatorLaneGroups: some View {
+        ForEach(structure.laneGroups(entries: model.entries), id: \.key) { group in
+            VStack(alignment: .leading, spacing: BookNavigatorLayout.rowSpacing) {
+                if let lane = group.lane {
+                    let key = BookLanes.key(lane.index)
+                    Button {
+                        navigateToLane(lane)
+                    } label: {
+                        NavigatorChapterLabel(
+                            model: model, structure: structure,
+                            mode: structure.mode, readForm: structure.readForm,
+                            rowKey: key, name: lane.name,
+                            collapsedNote: nil, tokens: tokens,
+                            follow: navigatorFollow,
+                            showsGrip: false, count: group.entries.count)
+                            .contentShape(Rectangle())
+                            .navigatorRowFrame(key, chapter: true)
+                    }
+                    .buttonStyle(.plain)
+                    .help(BookLanesCopy.navigatorRowHelp)
+                    // VX-646: the row's scroll identity (the follow's reveal).
+                    .id(BookNavigatorFollow.chapterRowID(key))
+                } else {
+                    Text(tokens.chromeLabel(BookPanelCopy.unfiled))
+                        .font(tokens.small.weight(.semibold))
+                        .foregroundStyle(tokens.muted)
+                        .lineLimit(1)
+                        .frame(minHeight: BookNavigatorLayout.chapterRowHeight, alignment: .leading)
+                }
+                ForEach(group.entries, id: \.postID) { entry in
+                    navigatorNoteRow(entry, indented: true)
+                }
+            }
         }
     }
 
@@ -2633,6 +2679,34 @@ struct BookView: View {
             break
         }
     }
+    /// **VX-1037 — a lane row's or heading's click** (L-4: a lane opens as a
+    /// chapter does): `navigateToChapter`'s roads by tab, the lane's key in
+    /// the chapter namespace where a section id would ride (the Outline's and
+    /// the List's heading reveal), its first note where the mode shows notes
+    /// (Read and Book — an empty lane, which they skip, lands nowhere there).
+    private func navigateToLane(_ lane: Queries.LaneHeading) {
+        let key = BookLanes.key(lane.index)
+        let first = structure.laneGroups(entries: model.entries)
+            .first(where: { $0.lane?.index == lane.index })?
+            .entries.first
+        switch structure.mode {
+        case .spread:
+            if let first { model.showPost(first.postID) }
+        case .read where structure.readForm == .pages:
+            if let first { model.focus(first.postID) }
+        case .read:
+            if let first { model.requestReveal(first.postID) }
+        case .outline:
+            model.focus(nil)
+            model.requestChapterReveal(key)
+        case .list:
+            model.noteListSelection(nil)
+            model.requestChapterReveal(key)
+        case .index:
+            break
+        }
+    }
+
     /// R19 drag state: the chapter the dragged one would land BEFORE, and
     /// the end zone's highlight.
     @State private var chapterDropTarget: String?
@@ -2807,6 +2881,16 @@ struct BookView: View {
                                                 .font(tokens.heading)
                                                 .foregroundStyle(tokens.muted)
                                                 .padding(.top, 28)
+                                        }
+                                    case .lane(let lane):
+                                        // VX-1037 (L-4): a lane heading where a
+                                        // chapter heading stands — the empty
+                                        // ones too (a drop target and a "+").
+                                        OutlineRunRow(
+                                            anchorID: row.id, shape: .chapterHeading,
+                                            book: self, model: model, proxy: proxy
+                                        ) {
+                                            laneHeader(lane)
                                         }
                                     case .tagHeading(let path, _):
                                         // Smart books keep tag-path sectioning
@@ -3184,10 +3268,12 @@ struct BookView: View {
         // already Outline (the tabs, the chapter landing's `switchMode`).
         guard structure.mode == .outline else { return }
         if let sectionID = model.pendingChapterReveal {
-            if structure.sections.contains(where: { $0.id == sectionID }) {
+            // VX-1037: a lane's key lands its heading as a chapter's id does.
+            if structure.sections.contains(where: { $0.id == sectionID })
+                || structure.lane(forKey: sectionID) != nil {
                 model.consumeChapterReveal()
                 landOutline(BookOutlineRows.Row.chapterAnchor(sectionID), proxy)
-            } else if !structure.sections.isEmpty {
+            } else if !structure.sections.isEmpty || structure.lanesActive {
                 model.consumeChapterReveal()
             }
         }
@@ -3293,6 +3379,32 @@ struct BookView: View {
                 bodyChapterDropTarget = nil
             }
         }
+    }
+
+    /// **VX-1037 (L-4) — a lane's heading on the Outline's page**, where a
+    /// chapter heading stands and in its face (the title voice, the accent,
+    /// the same air above — `chapterHeader`'s, without the grip: a gathering's
+    /// lanes are reordered in its settings, never dragged on the page). The
+    /// name is a door that puts the lane at the top of the page; an EMPTY
+    /// lane keeps its heading (R-1036-41).
+    private func laneHeader(_ lane: Queries.LaneHeading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Button {
+                navigateToLane(lane)
+            } label: {
+                Text(tokens.chromeLabel(lane.name))
+                    .font(tokens.title)
+                    .foregroundStyle(tokens.accent)
+                    .lineLimit(1)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(BookLanesCopy.headingHelp)
+            Spacer(minLength: 12)
+        }
+        .padding(.top, 28)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     /// **VX-1039 (N-2, her R-1036-8) — a chapter's own "+"**: a new note made
@@ -3419,7 +3531,13 @@ struct BookView: View {
     static func outlineRows(
         structure: BookStructureModel, entries: [Queries.ReadingEntry]
     ) -> [BookOutlineRows.Row] {
-        structure.chaptersActive
+        // VX-1037: a laned gathering's page stands under its lanes (every
+        // lane's heading, the empty ones too; unfiled trailing while it holds
+        // a note) — the assembly resolved each note's lane; this only lays it.
+        if structure.lanesActive {
+            return BookOutlineRows.rows(lanes: structure.lanes, entries: entries)
+        }
+        return structure.chaptersActive
             ? BookOutlineRows.rows(grouped: structure.grouped(entries: entries))
             : BookOutlineRows.rows(flat: entries)
     }
@@ -3990,7 +4108,10 @@ private struct NavigatorChapterLabel: View {
     let structure: BookStructureModel
     let mode: BookStructureModel.ViewMode
     let readForm: BookStructureModel.ReadForm
-    let section: ReadingSection
+    /// The row's key in the chapter namespace — a chapter's section id, or
+    /// (VX-1037) a lane's `BookLanes.key` — and the name it shows.
+    let rowKey: String
+    let name: String
     let collapsedNote: Queries.ReadingEntry?
     let tokens: VoiceTokens
     /// VX-646: the list's follow (the note label's reason).
@@ -3998,6 +4119,11 @@ private struct NavigatorChapterLabel: View {
     /// Ledger row 14: the room the chapter's "+" takes at the row's trailing
     /// end (0 where no door draws), so a long name truncates before it.
     var trailingRoom: CGFloat = 0
+    /// VX-1037 (L-4): a lane row shows no grip (lanes are reordered in the
+    /// gathering's settings, never dragged here) and wears its count —
+    /// "monday 2" (mockup-1 frame 2; the empty lane's 0 too).
+    var showsGrip = true
+    var count: Int? = nil
 
     var body: some View {
         // VX-645: every mode but Index has a viewed pair now — Outline's and
@@ -4006,7 +4132,14 @@ private struct NavigatorChapterLabel: View {
         let viewed = mode == .index
             ? .nothingViewed
             : model.navigatorViewedPair(
-                mode: mode, readForm: readForm, chapterOf: { structure.chapterID(of: $0) })
+                mode: mode, readForm: readForm, chapterOf: { postID in
+                    // VX-1037: the discrete pages' viewed note names its LANE
+                    // where a chapter would stand (its entry's resolved lane —
+                    // one lookup over the window, for the one note shown).
+                    structure.chapterID(of: postID) ?? (structure.lanesActive
+                        ? model.entries.first { $0.postID == postID }?.laneIndex.map(BookLanes.key)
+                        : nil)
+                })
         let follows = mode == .outline || mode == .read || mode == .list
         let noteMarked = collapsedNote.map { note in
             BookNavigatorMark.note(
@@ -4016,18 +4149,27 @@ private struct NavigatorChapterLabel: View {
                 spreadPostIDs: mode == .spread ? model.spreadEntries.map(\.postID) : [])
         } ?? false
         let washed = BookNavigatorMark.chapter(
-            mode: mode, sectionID: section.id, viewedSectionID: viewed.sectionID)
+            mode: mode, sectionID: rowKey, viewedSectionID: viewed.sectionID)
         HStack(spacing: 4) {
-            Text("⠿")
-                .font(tokens.small)
-                .foregroundStyle(tokens.faint)
+            if showsGrip {
+                Text("⠿")
+                    .font(tokens.small)
+                    .foregroundStyle(tokens.faint)
+            }
             if noteMarked, !tokens.selectionMarker.isEmpty {
                 NavigatorMarker(tokens: tokens)
             }
-            Text(tokens.chromeLabel(section.name))
+            Text(tokens.chromeLabel(name))
                 .font(tokens.small.weight(.semibold))
                 .foregroundStyle(BookNavigatorLayout.chapterNameInk(tokens, viewed: washed))
                 .lineLimit(1)
+            if let count {
+                Text("\(count)")
+                    .font(tokens.small)
+                    .foregroundStyle(tokens.faint)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .padding(.trailing, trailingRoom)
         .frame(
@@ -4043,11 +4185,11 @@ private struct NavigatorChapterLabel: View {
         }
         // VX-646: the row's whole frame, while it is the highlighted row.
         .modifier(NavigatorFollowReport(
-            memory: follow, rowID: BookNavigatorFollow.chapterRowID(section.id),
+            memory: follow, rowID: BookNavigatorFollow.chapterRowID(rowKey),
             active: BookNavigatorFollow.followsChapterRow(
-                section.id, collapsedNote: collapsedNote?.postID, viewed: viewed)))
+                rowKey, collapsedNote: collapsedNote?.postID, viewed: viewed)))
         #if DEBUG
-        .modifier(NavigatorMarkProbe(id: section.id, chapter: true, marked: washed))
+        .modifier(NavigatorMarkProbe(id: rowKey, chapter: true, marked: washed))
         .modifier(NavigatorMarkProbe(
             id: collapsedNote?.postID, chapter: false, marked: noteMarked))
         #endif
@@ -4140,7 +4282,9 @@ private struct OutlineBottomBar: View {
             // ordinal and chapter name); at rest the bar is the counts alone.
             rows: pair == .nothingViewed
                 ? [] : BookView.outlineRows(structure: structure, entries: model.entries),
-            chaptered: structure.chaptersActive,
+            // VX-1037: a laned gathering names its lane, and "unfiled", as a
+            // chaptered book names its chapter.
+            chaptered: structure.chaptersActive || structure.lanesActive,
             filtered: model.viewFilter != nil)
         HStack(spacing: 0) {
             Text(tokens.chromeLabel(bar.position))

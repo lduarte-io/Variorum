@@ -150,6 +150,9 @@ struct BookListView<ChapterDoor: View>: View {
     /// A chapter's own "+ new note" — the declared `.newNoteInChapter`'s
     /// renderer, built by the book (its fences and words are the book's).
     @ViewBuilder let chapterDoor: (ReadingSection) -> ChapterDoor
+    /// VX-1037 (L-7) — a lane's own "+ new note" on its heading, built by the
+    /// book (the lane mint's fence and words are the book's); nil draws none.
+    var laneDoor: ((Queries.LaneHeading) -> AnyView)? = nil
 
     /// ⏎ opens the selected note while the List holds the keyboard.
     @FocusState private var holdsKeys: Bool
@@ -270,6 +273,11 @@ struct BookListView<ChapterDoor: View>: View {
             title = tokens.chromeLabel(BookPanelCopy.unfiled)
         case .tagPath(let path):
             title = tokens.chromeLabel(path)
+        case .lane(let lane):
+            // VX-1037 (L-4, R-1036-41): a lane's heading with its count, the
+            // empty ones too, and its own "+ new note" (`laneDoor`, the book's).
+            title = tokens.chromeLabel(lane.name)
+            door = laneDoor?(lane)
         }
         return LibraryListHeader(title: title, count: heading.count, trailing: door)
     }

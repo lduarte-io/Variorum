@@ -31,6 +31,10 @@ nonisolated enum BookOutlineRows {
         case unfiledHeading
         /// A smart book's tag-path heading (`grouping_tag_id` sectioning).
         case tagHeading(path: String, ordinal: Int)
+        /// **VX-1037 — a laned gathering's LANE heading** (L-4: "a lane heading
+        /// where a chapter heading stands"), the empty ones too (R-1036-41).
+        /// Its anchor lives in the chapter namespace (`BookLanes.key`).
+        case lane(Queries.LaneHeading)
         /// One note's row — a card, or the expanded note.
         case note(Queries.ReadingEntry)
 
@@ -41,6 +45,7 @@ nonisolated enum BookOutlineRows {
             case .chapter(let section): Self.chapterAnchor(section.id)
             case .unfiledHeading: "unfiled"
             case .tagHeading(_, let ordinal): "path-\(ordinal)"
+            case .lane(let lane): Self.chapterAnchor(BookLanes.key(lane.index))
             case .note(let entry): Self.noteAnchor(entry.postID)
             }
         }
@@ -78,6 +83,25 @@ nonisolated enum BookOutlineRows {
                 result.append(.tagHeading(path: path, ordinal: i))
             }
             result.append(.note(entry))
+        }
+        return result
+    }
+
+    /// **VX-1037 — a laned gathering**: each lane's heading (every lane, the
+    /// empty ones too), then the notes the assembly filed under it; the
+    /// trailing "unfiled" heading only while it holds a note (L-9) —
+    /// `BookLanes.grouped`'s order, rendered.
+    static func rows(
+        lanes: [Queries.LaneHeading], entries: [Queries.ReadingEntry]
+    ) -> [Row] {
+        var result: [Row] = []
+        for group in BookLanes.grouped(entries: entries, lanes: lanes) {
+            if let lane = group.lane {
+                result.append(.lane(lane))
+            } else {
+                result.append(.unfiledHeading)
+            }
+            result.append(contentsOf: group.entries.map { .note($0) })
         }
         return result
     }

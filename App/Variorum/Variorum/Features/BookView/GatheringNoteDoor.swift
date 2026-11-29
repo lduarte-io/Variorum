@@ -37,12 +37,25 @@ nonisolated struct GatheringMintFace: Equatable, Sendable {
         return false
     }
 
-    /// Read inside the book view's tracked observation.
-    static func read(_ db: Database, gathering: Reading) throws -> GatheringMintFace {
-        let outcome = try Queries.gatheringMintOutcome(db, reading: gathering)
+    /// Read inside the book view's tracked observation. `lane` (VX-1037,
+    /// L-7): a mint in that lane — the ONE planner over the gathering's rule
+    /// and the lane's (`Queries.gatheringMintOutcome(_:reading:lane:)`).
+    static func read(_ db: Database, gathering: Reading, lane: Int? = nil) throws -> GatheringMintFace {
+        let outcome = try Queries.gatheringMintOutcome(db, reading: gathering, lane: lane)
         guard case .plan(let plan) = outcome else { return .init(outcome: outcome, tagPaths: []) }
         let paths = try Queries.tagPaths(db, ids: plan.tagIDs)
         return .init(outcome: outcome, tagPaths: plan.tagIDs.compactMap { paths[$0] })
+    }
+
+    /// VX-1037 (L-7) — every lane's own face, by lane index (`[:]` on a book
+    /// and on a gathering without lanes). ∝ the lanes.
+    static func lanes(
+        _ db: Database, gathering: Reading, lanes: [Queries.LaneHeading]
+    ) throws -> [Int: GatheringMintFace] {
+        guard gathering.kind == .gathering else { return [:] }
+        var faces: [Int: GatheringMintFace] = [:]
+        for lane in lanes { faces[lane.index] = try read(db, gathering: gathering, lane: lane.index) }
+        return faces
     }
 }
 

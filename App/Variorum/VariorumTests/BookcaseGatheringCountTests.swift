@@ -106,9 +106,9 @@ struct BookcaseGatheringCountTests {
             await settle { model.gatheringCounts[gatheringID] == stored }
             print("VX-610 COUNT: row \(model.gatheringCounts[gatheringID] ?? -1) · store \(stored) · "
                 + "one-shot re-reads since appearance \(model.oneShotReads - readsBefore)")
+            let shown = model.gatheringCounts[gatheringID] ?? -1
             #expect(model.gatheringCounts[gatheringID] == stored,
-                    "the row's count follows the mint — \(model.gatheringCounts[gatheringID] ?? -1) "
-                        + "shown, \(stored) stored")
+                    "the row's count follows the mint — \(shown) shown, \(stored) stored")
             let row = try #require(model.books.first { $0.reading.id == gatheringID })
             #expect(BookcaseRowMeta.facts(
                         row, words: nil, progress: nil,

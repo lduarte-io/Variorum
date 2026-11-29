@@ -80,9 +80,11 @@ struct PagedReadView: View {
     /// takes. The grouping itself is `BookStructureModel.grouped`, rendered
     /// here and never re-decided (the standing rule for every book surface).
     private var chapterOpeners: [String: String] {
-        guard structure.chaptersActive else { return [:] }
+        // VX-1037 (L-4): a laned gathering's lanes open their sections as
+        // chapters do (an empty lane has no first note — skipped).
+        guard structure.readSectionsActive else { return [:] }
         var openers: [String: String] = [:]
-        for group in structure.grouped(entries: model.entries) {
+        for group in structure.readGroups(entries: model.entries) {
             guard let section = group.section, let first = group.entries.first else { continue }
             openers[first.postID] = section.name
         }

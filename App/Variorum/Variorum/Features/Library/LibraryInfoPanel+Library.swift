@@ -63,7 +63,12 @@ nonisolated extension LibraryPreview {
         preview.notes = entries.count
         preview.chapters = sections.count
         let rows: [BookOutlineRows.Row]
-        if reading.kind == .book, !sections.isEmpty {
+        // VX-1037: a laned gathering lists under its lanes, the book view's
+        // own row source (`BookOutlineRows.rows(lanes:entries:)`).
+        let lanes = try Queries.gatheringLanes(db, readingID: id)
+        if !lanes.isEmpty {
+            rows = BookOutlineRows.rows(lanes: lanes, entries: entries)
+        } else if reading.kind == .book, !sections.isEmpty {
             let assignments = try Queries.sectionAssignments(db, readingID: id)
             rows = BookOutlineRows.rows(grouped: BookStructureModel.grouped(
                 entries: entries, sections: sections, assignments: assignments))
@@ -107,6 +112,9 @@ nonisolated extension LibraryPreview {
                 i += 1
             case .tagHeading(let path, let ordinal):
                 result.append(.heading(id: "path-\(ordinal)", name: path))
+                i += 1
+            case .lane(let lane):
+                result.append(.heading(id: rows[i].id, name: lane.name))
                 i += 1
             case .note(let entry):
                 // A note under a heading (unfiled / a tag path) or in a flat
