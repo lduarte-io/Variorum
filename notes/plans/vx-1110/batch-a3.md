@@ -1,3 +1,8 @@
+**Not done in this session:** A3 is NOT built. The session stopped before any production or pin code, at a
+contradiction between the ruling ("A3 — RULED" items 2 and 5) and V-1 as the brief glosses it for A3. No pin was
+written, the probe was not trimmed, `VX1110SweepCostProbe.swift` was not removed, and no suite ran beyond the evidence
+instrument below. The re-ruling options are under "For the architect".
+
 # VX-1110 — Unit A, second half (A3): the drain bounded (batch record)
 
 Implementer: Opus (a fresh session; one batch). Brief: `notes/plans/fixes/vx-1110-mac-always-syncing.md`, "A3 —
@@ -9,7 +14,133 @@ RULED" items 1–8 and "The brief — UNIT A, second half (A3)". Branch `vx-1110
 | Piece | State |
 |---|---|
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the postmortem, the purge memo, the resiliency protocol, the fix file whole, `batch-a.md` whole, `PurgeJanitor.swift` + `PurgeFamily.swift` + `LocalPurge` whole, the five named suites) | DONE |
-| Premise check: does the ORDER or the GROUPING of a purge pass change its end state? | IN-PROGRESS — reading says yes through two cross-family couplings (below); an evidence test on the current tree (`632f60ec7`, A1 + A2) is being written. PENDING |
-| Build items 1–8 | NOT-STARTED — held until the premise check is settled |
+| Premise check: does the ORDER or the GROUPING of a purge pass change its end state? | DONE: yes. Four twin-world checks on the A1 + A2 tree (`632f60ec7`), all as predicted from the code (below). The instrument is `notes/plans/vx-1110/a3-order-evidence.swift.txt` |
+| Build items 1–8 | NOT-STARTED. STOPPED for the architect's ruling: items 2 and 5 contradict V-1 as glossed for A3 (below) |
 
-**Revert state: no behavioural revert is in flight.**
+**Revert state: no behavioural revert is in flight.** The tree holds no A3 code.
+
+## What the ruling assumed, and what the code does
+
+The ruling's parity rests on families being independent: purge them in any order or grouping and the store ends the
+same. V-1 as the brief glosses it for A3 says: "the END STATE of a full drain equals today's unbounded drain (P3-2's
+twin stores: equal dumps, equal ledgers), and no family purges that today's code would keep". P3-8 says "a second call
+completes to the same end state as an uncut one". The code couples families in two ways, so a pass's end state
+depends on the order and the grouping in which it takes them:
+
+1. **Survivor detachment re-dirties a later family.** When note C purges, `PurgeFamily.deleteLocal` nulls
+   `last_container_id` on any surviving block that points at C (`PurgeFamily.swift:321-340`). That includes a block B
+   deleted earlier from C, under its own stamp, which is its own root. The UPDATE is an ordinary write, so the outbox
+   trigger captures it. When B's family is judged later in the same pass, B reads as pending, and `familyVerdict`'s
+   pending arm (`PurgeJanitor.swift:564-569`) defers it.
+2. **The stranded-original join reads lineage edges that an earlier family's purge deletes.** `expandBlock` takes
+   every edge touching a family block (`PurgeFamily.swift:165-168`). `joinStrandedOriginals` finds originals through
+   those edges and joins one only when its whole descendant set, walked through edges, is in the family or absent
+   (`PurgeFamily.swift:217-282`). Once an intermediate descendant has been purged with its edges, the original can no
+   longer see the descendants behind it. Depending on order, it then joins too early (with a live descendant still
+   standing), or is never found again (orphaned).
+3. **`reconcileLedger` judges the join over the whole page at once.** It expands every present entry as ONE family
+   (`PurgeJanitor.swift:333-342`), so where a chain crosses a chunk boundary the join comes out differently from
+   chunk-by-chunk expansion. The ruling's own premise holds (one seq group is one `executePurge` is one family, so no
+   family splits), but the join couples families across groups.
+
+Today's order is arm-then-id: intents, then containers, readings, blocks and takes, each by id
+(`PurgeJanitor.swift:404-466`). The ruled order is publication seq ascending, merged across the arms. For a world
+holding either coupling, the two orders end in different states.
+
+## The evidence (on the A1 + A2 tree, no A3 code; `VX1110A3OrderEvidence`: 4 tests, `EXIT 0`)
+
+Each check builds twin worlds that differ only in processing order or grouping, using today's code alone. A horizon
+held between two publications makes the earlier-published family go first, because A1 leaves the later root waiting.
+That is what the ruled order does within one sweep. Two `reconcileLedger` calls over the two halves of one page are
+what a chunk boundary between them does. The output lines, verbatim:
+
+- **E1 (coupling 1).** B is deleted alone from note C, then C is deleted. B is published first.
+  `today's order: sweep 1 purged=1 deferred=1 · sweep 2 purged=0 deferred=1 · C present=false · B present=true · B in outbox=true`
+  `publication order: sweep 1 purged=1 · sweep 2 purged=1 deferred=0 · C present=false · B present=false · B in outbox=false`
+  Under the ruled order B's family purges in a drain where today's code defers it, and today's code owes a push that
+  the ruled order does not. This shape is common: delete a block from a note, later delete the note.
+- **E2 (coupling 2, orphaning).** O and P are merged into M, M is divided (M2 derived from M), then M2 and M are
+  deleted alone. M2 is published first; M has the smaller id.
+  `today's order: O present=true P present=true M present=false M2 present=false · edges into O/P left=0`
+  `publication order: O present=false P present=false M present=false M2 present=false`
+  Today's code keeps O and P forever: they are live, unplaced and edge-less, never a root again. The ruled order
+  purges them with M, as the 8b ruling intends.
+- **E3 (coupling 3).** The purger runs today's drain on E2's world. Its two `executePurge` calls are the ledger's two
+  seq groups. A twin device then reconciles that page.
+  `purger: 2 executePurge calls ([6, 3] rows) · keeps O=true P=true`
+  `whole page, one write: dropped=15 · keeps O=false P=false`
+  `cut between the groups: dropped=9 · keeps O=true P=true`
+  A chunk boundary changes what the reconciliation drops, so P3-8 cannot hold for this world. Today's one-write
+  reconciliation also makes the second device DIVERGE from the purger and the mirror: it drops O and P, which they
+  keep.
+- **E4 (coupling 2, an early join, today's code).** O has two takes and is divided-W into B and C. O is released whole,
+  with one take left on it as lineage. B is divided again into B and B2, and B2 is LIVE and placed. B and C are then
+  deleted alone. One sweep, today's order (B before C by id):
+  `before: B2 live=1 placed=1 · one sweep (B before C by id: true): purged=2 · O present=false · B2 live=1 · O's takes left=0`
+  **Today's code physically purges an original, and the take left on it, while its grandchild lives.** The 8b
+  promise is that the original stays while any descendant lives. B's purge cut B2's chain to O, and C's family then
+  saw O as stranded. In this shape the ruled order loses O when B was deleted before C, and today's order loses it
+  when B's id sorts before C's. Neither order is safe. This exists today, independent of A3.
+
+To re-run: copy the instrument to `Tests/VariorumCoreTests/VX1110A3OrderEvidence.swift`, run
+`nice -n 10 swift test --filter VX1110A3OrderEvidence`, then remove it again. It is not part of the PR.
+
+## The conflict, item by item
+
+- **Item 2 (the order) vs V-1.** E1 and E2 show a full drain in publication order ending differently from today's
+  drain, and in each case purging a family or row that today's code keeps: B for now, O and P forever. P3-2's
+  twin-store parity can then hold only against the NEW code run unbounded, and only for worlds without the couplings.
+  The claim "equals today's" is false for her library's common E1 shape.
+- **Item 5 (the chunking) vs P3-8.** E3 shows a chunked reconciliation ending differently from an uncut one wherever a
+  lineage chain crosses a chunk boundary.
+- **Not in conflict (reasoned, not run; INFERRED):** item 1's bound under TODAY's order preserves the end state. A
+  bounded pass takes the same total order and stops between families, and the next pass re-collects the same
+  remainder in the same order. P3-2 would then hold against today's drain by construction, given a constant clock (the
+  harness clock ticks per read, and stamps written by detachment and intent completion follow the read count). Items 3,
+  4, 6 and 7's other pins are unaffected, and so is item 8.
+- **Also found while reading, for the probe's trim:** the probe's ledger page gives every ROW its own seq
+  (`VX1110SweepCostProbe.swift:946-955`, `seq += 1` per row). Production grants one seq per `executePurge`, so one per
+  family. Chunking that page "by whole seq groups" would split families. The trimmed probe must give one seq per
+  family.
+
+## For the architect (the re-ruling; nothing here is built)
+
+The order, item 2:
+- **(O-a) Keep the publication order and restate V-1 for A3.** The restatement: every family still passes the
+  unchanged `familyVerdict` on the store as it then stands, so nothing purges that the verdict would not judge
+  eligible. P3-2 compares bounded with unbounded under the NEW order (an internal budget knob, as `pruningTakesPerPass`
+  is). E1 and E2 are recorded as accepted differences from today's drain, both in the direction the design intends.
+  Cost: the drain's end state is no longer today's, and E4's loss moves to different worlds rather than going away.
+- **(O-b) Keep today's order (intents, then arm, then id) and add the bound only.** V-1's equality with today's drain
+  holds by construction, and P3-2 is green against it. Cost: the proposal's starvation-in-principle (a later container,
+  or a block with a smaller id, overtakes a waiting family). At 16 a clean round against a few tens of new 30-day roots
+  a day, no practical starvation (INFERRED).
+- **(O-c) Fix the coupling first** (a ticket of its own: the stranded-original rule reading lineage past purges, and
+  detachment not re-dirtying a row about to be purged), after which the order is free to choose. This changes what
+  purges, so it reopens V-1 and is out of A3's scope.
+
+The chunking, item 5:
+- **(K-a) Keep 16 seq groups a write and restate P3-8** as chunked-cancelled-and-resumed equals chunked-uncut. E3 is
+  recorded as a difference from today's one write, and in E3 the chunked result is the one that agrees with the purger.
+- **(K-b) One seq group a write.** This replays the purger's own family sequence in its own order (seq ascending is
+  the order the purger expanded and executed), so the joins agree with the purger's wherever the stores agree. It is
+  the convergent grain. Cost: about 1,400 short transactions for E-4's backlog instead of about 88, with a similar
+  total time (INFERRED; it would be measured).
+- **(K-c) Keep the single write.** No chunking; the 24 s writer hold stays.
+
+The implementer's lean, for what it is worth: **O-b + K-b.** O-b is the only order where A3 provably changes nothing
+about WHAT purges (V-1 by construction), and E4 shows the order question cannot be settled by picking an order: it
+belongs to the coupling's ticket. K-b is the only grouping that tracks the purger rather than today's divergent
+one-write reconciliation. Both would want P-1110-2's wording to say so.
+
+## Side findings (pre-existing, today's code; tickets at closeout, none fixed here)
+
+1. **E4: an original with a live descendant can be purged** (data-loss class, `Sync/`). The stranded-original rule
+   reads lineage edges that an earlier family's purge deletes (`PurgeFamily.swift:165-168`, `:247-282`).
+2. **E2: stranded originals orphaned forever.** Live, unplaced, edge-less, never a root again: never purged, and never
+   shown with their family.
+3. **E3: the one-write ledger reconciliation can drop originals the purger kept.** The second device's store then
+   diverges from the purger's and the mirror's (invisible rows).
+4. **E1: purging a note re-dirties a block deleted earlier from it.** One needless push, and a needless deferral of an
+   eligible family.
+5. The probe's per-row ledger seqs (above).
