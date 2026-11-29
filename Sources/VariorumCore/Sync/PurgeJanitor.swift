@@ -35,6 +35,16 @@ public struct PurgeJanitor: Sendable {
     /// the pass rides sync rounds, so the backlog drains across passes).
     public var pruningTakesPerPass: Int
 
+    /// **A3 (VX-1110) — the drain bounded:** at most this many families are
+    /// PURGED by one transported sweep (synced or local-only alike); deferred
+    /// and stale families never spend it. The sweep stops BETWEEN families,
+    /// in today's collection order, and the next sweep re-collects the rest in
+    /// the same order — so a drain run to quiescence ends exactly where one
+    /// unbounded sweep would (V-1 for A3). PROVISIONAL P-1110-2. Internal: the
+    /// tests' parity twin runs unbounded; production keeps the default.
+    var familiesPerSweep = PurgeJanitor.familiesPerSweepBound
+    static let familiesPerSweepBound = 16
+
     public init(
         transport: any SyncTransport & SyncPurgeTransport,
         keyProvider: any SyncKeyProviding,
@@ -71,6 +81,13 @@ public struct PurgeJanitor: Sendable {
         public var staleIntentsCompleted = 0
         /// Savepoint purge intents minted by the pruning pass.
         public var pruneIntentsMinted = 0
+        /// A3 (VX-1110): the collected roots this sweep did not reach because
+        /// `familiesPerSweep` families had purged — the next sweep takes them,
+        /// in the same order. 0 whenever the sweep ran to the end (it purged
+        /// fewer than the bound, or exactly the bound with nothing left). It
+        /// over-counts safely: some of those roots will defer. A sweep that
+        /// stops here runs no savepoint pruning.
+        public var rootsLeftForNextSweep = 0
         public init() {}
     }
 
@@ -181,7 +198,7 @@ public struct PurgeJanitor: Sendable {
         // through the 30-day road and converge there.
         var processed: Set<SyncPurgeTarget> = []
         var familiesHandled = 0
-        for (root, localOnlyIntent) in roots {
+        for (index, (root, localOnlyIntent)) in roots.enumerated() {
             // VX-657: the family boundary is the one cancellation point —
             // a quit's cancel stops the sweep HERE, with everything it
             // completed standing and nothing half-done.
@@ -190,6 +207,19 @@ public struct PurgeJanitor: Sendable {
             // (an intent on a 31-day tombstone is collected by BOTH arms)
             // is done — never a second executePurge, never double-counted.
             if processed.contains(root) { continue }
+            // A3 (VX-1110): the bound, at the same boundary. Once
+            // `familiesPerSweep` families have purged, the sweep stops before
+            // the next family and reports what it did not reach; the next
+            // sweep re-collects those roots in the SAME order (the order is
+            // never changed: a family's outcome can depend on what purged
+            // before it — `notes/plans/vx-1110/batch-a3.md`, E1–E4). Deferred
+            // and stale families never spend it. A stopped sweep mints no
+            // pruning intents: its work stays bounded.
+            if report.familiesPurged >= familiesPerSweep {
+                report.rootsLeftForNextSweep = Set(roots[index...].map { $0.root })
+                    .subtracting(processed).count
+                return report
+            }
             let staged: (PurgeFamily.Expansion, Self.FamilyVerdict) = try await database.read { db in
                 let family = try PurgeFamily.expand(db, roots: [root])
                 return (family, try Self.familyVerdict(

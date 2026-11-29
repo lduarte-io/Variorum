@@ -13,13 +13,15 @@ RULED" items 1–8 and "The brief — UNIT A, second half (A3)". Branch `vx-1110
 |---|---|
 | Preflight reading | DONE |
 | Premise check (order and grouping change a pass's end state) | DONE — E1–E4 below; the stop; re-ruled |
-| 1 — the bound (16 families a transported sweep, TODAY's order, `rootsLeftForNextSweep`, step 5 skipped at the budget) + P3-1 / P3-2 / P3-3 (`Tests/VariorumCoreTests/VX1110DrainBoundTests.swift`) | IN-PROGRESS — the seams (`familiesPerSweep`, the report field) and the pins being written; then red on the seam tree, the fix, green, commit |
+| 1 — the bound (16 families a transported sweep, TODAY's order, `rootsLeftForNextSweep`, step 5 skipped at the budget) + P3-1 / P3-2 / P3-3 (`Tests/VariorumCoreTests/VX1110DrainBoundTests.swift`) | DONE (this commit) — on the seam-only tree (the knob and the report field present, nothing reading them) P3-1 RED, 8 issues (`first.familiesPurged == Self.bound` … one sweep purged all 35, called the mirror 30 times, minted the pruning intents); P3-2 and P3-3 green. After the fix: the three pins + `VX1110SweepSkipTests` + `PurgeConvergenceTests` + `PurgeSweepTeardownTests` `✔ Test run with 33 tests in 4 suites passed`. P3-2's drains: unbounded [37, 0] · bounded [16, 16, 5, 0], dumps and mirror calls identical. Reverts and mutations: piece 3 |
 | 2 — the ledger reconciliation one seq group a write (ascending; the scan point per group; a cancel between groups throws `CancellationError`; `sweep` catches it and returns its report so far) + P3-5 / P3-6 / P3-7 / P3-9 (`Tests/VariorumCoreTests/VX1110LedgerGroupTests.swift`) | NOT-STARTED |
 | 3 — behavioural reverts and mutations for every pin | NOT-STARTED |
 | 4 — the probe trimmed into `Tests/VariorumCoreTests/PurgeSweepCostProbe.swift` (one seq per FAMILY in its ledger page), `VX1110SweepCostProbe.swift` removed, the figures | NOT-STARTED |
 | 5 — the whole core suite at the end | NOT-STARTED |
 
 **Revert state: no behavioural revert is in flight.**
+
+**Notes on piece 1.** The seams: `PurgeJanitor.familiesPerSweep` (internal var, default `familiesPerSweepBound` = 16; the parity twin sets `.max`) and `SweepReport.rootsLeftForNextSweep`. The bound is checked at the family boundary beside VX-657's cancel check, after B9's already-taken skip; it counts `familiesPurged` only (both purge arms), so deferred, stale and the local arm's raced `nil` never spend it. The P3 dumps compare the outbox by MEMBERSHIP: `sync_outbox.queued_at` is the capture trigger's own SQLite clock, which no date dependency holds constant (the first P3-2 run on the seam tree differed in exactly that one value). P3-3's put-back revives the block's exact stamp (block, takes, placement) without voiding the intents (10c's idiom): reviving the block row alone leaves its takes collectable as lone-take roots.
 
 The first ruling's stop record follows (kept as written).
 
