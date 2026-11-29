@@ -17,7 +17,7 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | Probe after A1 | DONE — numbers below |
 | A2 — the two table scans | DONE (886422c24) — pins green, red-on-old shown twice (the A1 tree, revert R2), the equivalence pins' teeth by mutation |
 | A2 parity | DONE — the same suites plus A2's, on 886422c24: `✔ Test run with 575 tests in 86 suites passed after 99.055 seconds.` Zero edits to existing tests |
-| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | IN-PROGRESS — in memory, then on the encrypted store (on-disk twins added to the probe) |
+| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | IN-PROGRESS — in memory DONE (numbers below); the encrypted on-disk twins running |
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
 | Whole core suite at the end | NOT-STARTED |
 
@@ -164,6 +164,11 @@ eligible family, once, above the scan point), dropped by one `reconcileLedger()`
 | When | Drain: one sweep | Ledger: one `reconcileLedger()` |
 |---|---|---|
 | A1 tree, before A2 | **33,402.8 ms** — 1,389 families purged (13,747 rows), 24.0 ms a family; calls `sync_purge_execute` 1,389, `sync_challenge` 175; 2 families left (the side finding's `.stale`) | **8,253.5 ms** in ONE write transaction — 13,747 rows dropped, 5.9 ms a family; 2 left |
+| After A2 (886422c24), in memory | **7,021.5 ms** — the same 1,389 families, 5.1 ms a family; the same calls | **3,957.3 ms**, still ONE write transaction — 2.8 ms a family |
+
+After A2 the deferred sweep is unchanged at 127.0 ms (nothing expands any more), and building the probe's own page
+(1,389 expansions and verdicts in one read) fell from 13,703.9 ms to 1,358.9 ms — the same statements the
+reconciliation and the eligible drain run.
 
 ## A3 — proposal
 
