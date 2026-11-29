@@ -536,6 +536,14 @@ present):**
   longer PROVISIONAL. No design sitting precedes 4a or 4b; **her judgment is the next phone install**, which
   follows 4b (a fresh signed device build at that tip, installed at her word like R-260-7's).
 
+- **R-260-15 — the Fable round, now (her words, 2026-11-28, in session, verbatim):** "I also have more fable credits
+  now - so if you want to handle the VM-282 fable review now, go ahead. i'm curious to see if it'll find anything the
+  opus reviewers didn't." The orchestrator's sequencing, stated to her (hers to override): the round starts the moment
+  the whole Mac target leg ends (a reviewer's reading and any `swift test` would load the machine under the
+  pointer-injection suites); if the Mac leg is green the run MERGES first (nothing Mac-visible, and 1.6 waits on this
+  merge), and VM-282's round reads the whole merged diff (`notes/REVIEW_PROMPT.md` verbatim, a fresh `fable-reviewer`),
+  its findings fixed in a follow-up under VM-282.
+
 ## Adjudications (the orchestrator's, repo-first)
 
 - **A-260-1 (on batch 1a's P-260-1a, 2026-11-25).** The built arm (a) STANDS — a note or book asked for on a page
