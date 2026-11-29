@@ -123,6 +123,17 @@ struct VX1110RoundWorld {
         clock = LockIsolated(harnessNow)
     }
 
+    /// The same device and server with a fresh scheduler built from the client as it now stands (its account
+    /// binding, its keys).
+    init(reusing world: VX1110RoundWorld) {
+        server = world.server
+        log = world.log
+        a = world.a
+        scheduler = SyncScheduler(
+            engine: a.engine(), janitor: PurgeJanitor(transport: log, keyProvider: a.keyProvider))
+        clock = world.clock
+    }
+
     /// One trigger under the device's world, the scheduler's clock bound to `clock` (no wait).
     func trigger() async throws {
         let clock = clock
@@ -360,9 +371,19 @@ struct VX1110RoundCadenceTests {
     /// **B1-8 — RED ON OLD.** A ledger pre-pass cancelled between its seq groups (A3 made that cancel throw) ends
     /// the round there: no other call follows — no pull, no push — the outbox stays intact, the cursor unmoved, and
     /// the round reads failed. Today the pre-pass's error was swallowed and the pull half began (its schema check
-    /// reached the wire).
+    /// reached the wire). The pull half's FIRST act is the account-binding check (no network), so a counting
+    /// binding sees whether the half began at all — the tooth that survives B2 (after B2 the half makes no call before
+    /// its own cancellation stops it, so the call list alone cannot tell; batch-b.md, B2's checks).
     @Test func aCancelledPrePassIsFollowedByNoPullAndNoPush() async throws {
-        let world = try VX1110RoundWorld()
+        var world = try VX1110RoundWorld()
+        let bindingReads = LockIsolated(0)
+        world.a.accountBinding = SyncAccountBinding(
+            boundAccount: {
+                bindingReads.withValue { $0 += 1 }
+                return nil
+            },
+            signedInAccount: { nil })
+        world = VX1110RoundWorld(reusing: world)
         let notes: [String] = try world.a.with { ops, _ in
             try (0..<2).map { index in
                 let note = try ops.createPost(title: "purged elsewhere \(index)", profile: .generic)
@@ -387,6 +408,7 @@ struct VX1110RoundCadenceTests {
         await world.log.closeGate("ledger")
         try await world.trigger()
         await world.log.awaitParked("ledger")
+        let readsAtThePrePass = bindingReads.value
         await world.scheduler.retire()
         await world.log.openGate("ledger")
         await world.scheduler.awaitIdle()
@@ -394,6 +416,8 @@ struct VX1110RoundCadenceTests {
         let calls = await world.log.calls
         let ledgerAt = try #require(calls.lastIndex(of: "ledger"))
         #expect(Array(calls[(ledgerAt + 1)...]) == [], "no call follows the cancelled pre-pass: \(calls)")
+        #expect(bindingReads.value == readsAtThePrePass,
+                "no half begins after the cancelled pre-pass (the pull's first act never ran)")
         #expect(try world.a.outboxCount() == outboxBefore, "the outbox stays intact")
         #expect(try world.a.cursor() == cursorBefore, "the cursor never moves")
         for note in notes {

@@ -14,18 +14,24 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 |---|---|
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the post-mortem, the purge memo §2/§4b/§6b/§6c, the resiliency protocol, the fix file whole, batch-a.md, batch-a3.md, T2 §1–§4 §12, T3, the named code and suites) | DONE |
 | B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (`f0fe33888`; pin B1-5's tooth `234ae30ad`) — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: DONE, every one red (table below) |
-| B2 — about five calls a round | DONE (the commit after `549d1f5de`, "VX-1110 B2") — pins B2-1…B2-8 green; red on the B1 tree shown (table below); parity 728 tests in 96 suites green, zero edits to existing tests. Reverts and mutations: NOT-STARTED (next) |
-| B3 — one became-active round per click into the app | NOT-STARTED |
+| B2 — about five calls a round | DONE (`4458097c8`) — pins B2-1…B2-8 green; red on the B1 tree shown (table below); parity 728 tests in 96 suites green, zero edits to existing tests. Reverts and mutations: DONE, every one red (table below; B1-8 strengthened to keep its tooth after B2) |
+| B3 — one became-active round per click into the app | IN-PROGRESS — design next |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
 
-**Revert state: B2's checks are ANNOUNCED and run next** at `4458097c8`, each editing one `Sync/` file
-(`SyncScheduler.swift`, `SyncEngine.swift`, `PurgeJanitor.swift`, `SyncRoundContext.swift` or
-`KeyProofChallenge.swift`), each undone with `git checkout -- <that file>` before the next; if a session dies
-mid-check, `git diff -- Sources/VariorumCore/Sync/` shows what is reverted. The checks: R-B2a every half handed no
-context and the builder's schema check removed (the B1 round shape); R-B2b `admit` always passes; M-B2-5e the
-engine's own (context-less) road skips its schema check; M-B2-5j the janitor's own road skips it; M-B2-6 the builder
-checks the schema before reading the keys; M-B2-8 the signer's stale road keeps the stale stash; and R-B1c again on
-this tree (B1-8's tooth after B2). (B1's checks ran at `234ae30ad` and were undone; `git status` was clean.)
+**Revert state: no behavioural revert is in flight** (B2's checks ran at `4458097c8`/`bc324d371`, each undone with
+`git checkout -- Sources/VariorumCore/Sync/`; `git diff` clean afterwards. B1's ran at `234ae30ad`.)
+
+### B2's checks (each at `bc324d371`; `swift test --filter "VX1110RoundCallsTests|VX1110RoundCadenceTests"`)
+
+| Check | The edit | Result |
+|---|---|---|
+| R-B2a — behavioural revert of B2 | every half handed no context; the builder's schema check removed (the B1 round shape) | RED: B2-1 `["schema", "challenge", "ledger", "schema", "challenge", "pull", "schema"]`, B2-2 (10 calls), B2-3 (9), B2-4 `["schema", "schema"]`, B2-7 (the server's key fence) — the B1 tree's values exactly |
+| R-B2b — behavioural revert of the key-id clause | `admit` always passes | RED, B2-7 alone: the halves ran on mixed keys (`["schema", "challenge", "ledger", "pull"]`, then the fence's "keys were replaced") |
+| M-B2-5e — B2-5's teeth, engine | the context-less road skips its schema check | RED, B2-5 (3 issues: `engine.pull`, `engine.push` ×2) |
+| M-B2-5j — B2-5's teeth, janitor | the janitor's own road answers the marker without asking | RED, B2-5 (2: `reconcileLedger`, `sweep`) |
+| M-B2-6 — B2-6's teeth | the builder asks the schema before reading the keys (and again after) | RED, B2-6 (locked keys made a call) and the call lists of B2-1/2/3/7 |
+| M-B2-8 — B2-8's teeth | the signer's stale road keeps the stale stash (`KeyProofChallenge.swift`) | RED, B2-8 (the retry met a stale nonce again; the round failed) |
+| R-B1c on the B2 tree | the cancelled-pre-pass guard removed | first GREEN: after B2 the pull half makes no call before its own cancellation stops it, so B1-8's call list could not tell. B1-8 was strengthened (a counting account binding — the pull half's first act — must not run after the cancelled pre-pass); re-run: RED, `bindingReads.value == readsAtThePrePass` |
 
 ### B1's checks (each edited only `Sync/SyncScheduler.swift` at `234ae30ad`; logs in the session scratchpad)
 
