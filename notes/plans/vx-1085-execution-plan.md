@@ -286,4 +286,30 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 **Tests:** state-transition suites for each op (the §9 pinning style); the move's four steps each pinned (on/off/untouched/step-4 refusal, the R-1036-32 ask arm both ways); bind round-trip (bind → sections exist, un-bind → gone on the stamp, redo → back); assembly lane facts pinned; soak arm if the ops soak harness has a natural seat. All headless (`swift test`).
 
 
-**LIVE STATUS (batch 3)** — *(the implementer writes from its first commit)*
+**LIVE STATUS (batch 3)** — *(the implementer's — an `opus-implementer`, spawned 2026-11-29 from tip `5ae973c25`; flipped per piece in the same commit as the piece; every unverified claim is PENDING)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no faces (`App/` untouched — the refusal words for the new typed refusals ride `OpsRefusalTable`'s `default` until the faces batch words them); no MCP tool or `Sources/VariorumMCP/` change (the ops expose the db-level bodies and `allowRemoving` the wire batch consumes); zero `Sync/`; no xcodebuild of any kind (headless `swift build` / `swift test` only — this batch is core); no walk (no face — the use-shaped evidence is the exact state-transition suites and the headless soak arm); no canon, `notes/QUESTIONS.md` or ticket edit (merge-moment work — the PROVISIONALs below are queued for the closeout bundle).
+
+*Required reading, done in full before any code:* the design record §4f, §4d (the four steps, T-6), §4b L-1…L-10, §5 R-1036-31/-32/-41 (with sitting 3's verbatim reply and her answered question on what keeps a note under monday); this plan §2 (R-1085-6), §5, §6, batch 2's record and the adjudications above; `Domain/RuleGrammar.swift`, `Domain/GatheringMint.swift`, `Domain/NotePlacingTags.swift`; `Queries/ReadingAssembly.swift` whole, `Queries/GatheringMintQueries.swift`; `Operations+SmartCollect.swift`, `+ReadingConversion.swift` (the bind, its undo halves), `+Tag.swift` (the application road, deleteTag's entry), `+Intake.swift` (`insertPostTag`, the outflow writers), `+Reading.swift` (`insertReading`, the rule write, `duplicateReading`), `+WingBookMove.swift` (`adoptReadingTags`, the bulk preview), `+WingMove.swift` (`adopt` / `adoptPath`), `+MCPWrites.swift`'s `mintNoteEntry` (the wire's gathering mint), `Operations.swift` (`heardAsWireClient`), `UndoStack.swift`'s registration contract; the models (`Reading`, `Tag`, `BlockPresentation`), v1_39's declaration doc; the VX-336 record's U9 trace of VX-364; the round-2 mockup's six wing colour tokens; `OperationsHarness`, `GatheringMintTests`, `TagDeleteUndoTests` for the house pin style.
+
+**Readings built where the text needs one (none is a fork — each follows a written line; recorded so the reviewer can check the reading):**
+- **The lane move's step 2 is NECESSITY, not naming.** The brief's "minus what the destination or the gathering's own rule NEEDS" and L-6(b) verbatim ("removing the source's tags would take the note out of the GATHERING → those tags stay"): a tag the source lane matched on comes off unless it witnesses the destination's rule on the note as it will stand, or taking it off would take the note out of the gathering. Under the looser reading (keep every tag the gathering's rule NAMES), every move in a quick-path gathering (L-8: the gathering gathers any of its lanes' tags) would refuse — the lane tag is always one the rule names. Removals are tried in a fixed order (tag path, then id) so the greedy keep is deterministic.
+- **R-1036-32's set** is the worn tags under a NOT of the destination lane's rule, asked only when the destination cannot be met with them worn (never for a NOT the rule's other branch already satisfies).
+- **The planner composes `GatheringMint.outcome` over `and(gathering rule, destination rule)`** (the mint-in-lane composition, L-7) — so a lane rule the gathering's own rule contradicts refuses in the planner's sentence, and the move never stars (`starrable: false`; star lanes are refused before the planner — the brief's PROVISIONAL).
+- **The model fields:** `Reading` and `Tag` do not yet carry the v1_39 columns; batch 3 adds `Reading.lanes` / `Tag.color` (plain optional row fields, the `autoTagIds` precedent) in their own commit ahead of any code that reads them — a model mapping of columns batch 2 already made, not a schema change.
+
+| Piece | Status |
+|---|---|
+| 0 — the reading; this LIVE STATUS | DONE (this commit, record only) |
+| 1 — the row types carry the v1_39 columns (`Reading.lanes`, `Tag.color`), ALONE | — |
+| 2 — VX-364: the confirm pin FIRST (Suspected), then the fix if red | — |
+| 3 — Domain `GatheringLanes` (codec · display name · assignment · the pure evaluator) + `TagColor` (the token family as data) | — |
+| 4 — Domain: the lane-move planner (the four steps, R-1036-32, star lanes, step 4's belt) | — |
+| 5 — Operations: `setGatheringLanes` · `setTagColor` | — |
+| 6 — Queries: lane-aware `assembleReading` + the lane headings read | — |
+| 7 — Operations: `moveNoteToLane` (ONE transaction, the application road, ONE "Move to Lane" entry with exact-row redo) + the store-fed planner read | — |
+| 8 — the bind → chapters (extend the one entry; lanes kept as-dead) | — |
+| 9 — mint-in-lane (`gatheringMintOutcome(lane:)`, `newPostInGathering(inLane:)`, the wire planner's lane hook) | — |
+| 10 — the carried contracts: lanes ride `duplicateReading`; `moveReadingToWing` re-maps lane rules by path (+ the bulk preview); a minted cross-wing twin carries the source's colour | — |
+| 11 — soak arm (if the ops soak harness has a natural seat) | — |
+| 12 — the close: the named suites green at the END, this record final | — |
