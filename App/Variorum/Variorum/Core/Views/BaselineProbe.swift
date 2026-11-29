@@ -28,6 +28,11 @@ import SwiftUI
 enum BaselineProbe {
     static var offsets: [String: CGFloat] = [:]
     static var tops: [String: CGFloat] = [:]
+    /// The probed view's LEADING edge in WINDOW space (`.global` — VX-1108: a
+    /// row's title must keep its leading edge whatever marks follow it, and
+    /// the probe's named space is the line's own, where a title's edge is
+    /// always its own start). A pin that mounts a row in a window reads it.
+    static var leadings: [String: CGFloat] = [:]
 
     /// The absolute baseline y for a probe id — nil until both halves have
     /// reported.
@@ -39,6 +44,7 @@ enum BaselineProbe {
     static func reset() {
         offsets = [:]
         tops = [:]
+        leadings = [:]
     }
 }
 #endif
@@ -58,9 +64,12 @@ extension View {
                     MainActor.assumeIsolated { BaselineProbe.offsets[id] = offset }
                     return offset
                 }
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.frame(in: .named(space)).minY
-                } action: { BaselineProbe.tops[id] = $0 }
+                .onGeometryChange(for: CGPoint.self) {
+                    CGPoint(x: $0.frame(in: .global).minX, y: $0.frame(in: .named(space)).minY)
+                } action: {
+                    BaselineProbe.tops[id] = $0.y
+                    BaselineProbe.leadings[id] = $0.x
+                }
         } else {
             self
         }

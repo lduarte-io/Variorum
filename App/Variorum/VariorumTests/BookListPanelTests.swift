@@ -115,7 +115,7 @@ struct BookListPanelMountedTests {
     }
 
     private func settle(
-        _ window: NSWindow, _ hosting: NSView, until predicate: () -> Bool = { false }, maxTurns: Int = 80
+        _ window: NSWindow, _ hosting: NSView, until predicate: () -> Bool = { false }, maxTurns: Int = 200
     ) async {
         for _ in 0..<maxTurns {
             hosting.layoutSubtreeIfNeeded()

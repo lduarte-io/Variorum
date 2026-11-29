@@ -56,6 +56,12 @@ struct BookView: View {
         // VX-563 — ⌘↑ / ⌘↓: the book's key monitor is the step's one door
         // (`BookNoteStepKeyMonitor`).
         + [.previousNoteInBook, .nextNoteInBook]
+        // VX-1108 — the List's note rows wear the AI marks as the Library's
+        // rows do (a new renderer is a new line): a waiting ask's glyph, the
+        // ONE shared icon and its popover's doors, and the Private mark.
+        + MCPAskGlyph.surfaceCapabilities
+        + MCPSharedIcon.surfaceCapabilities
+        + PrivateMarkView.noteSurfaceCapabilities
 
     let session: AppSession
     let readingID: String
