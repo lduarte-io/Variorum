@@ -1,4 +1,4 @@
-**Not done in this session (kept current):** everything below marked NOT-STARTED or PENDING.
+**Not done in this session:** B3's two Mac app-suite pins (`BecameActiveOneRoundTests`) were BUILT, not run — their run is PENDING the stage window; no other app or phone test was run, the phone target was not built, and nothing was walked (this unit has no face; the round's length on her Mac is the gates' and the release's to see).
 
 # VX-1110 — Unit B: the round trimmed, the cleanup out of sight (batch record)
 
@@ -15,8 +15,8 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the post-mortem, the purge memo §2/§4b/§6b/§6c, the resiliency protocol, the fix file whole, batch-a.md, batch-a3.md, T2 §1–§4 §12, T3, the named code and suites) | DONE |
 | B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (`f0fe33888`; pin B1-5's tooth `234ae30ad`) — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: DONE, every one red (table below) |
 | B2 — about five calls a round | DONE (`4458097c8`) — pins B2-1…B2-8 green; red on the B1 tree shown (table below); parity 728 tests in 96 suites green, zero edits to existing tests. Reverts and mutations: DONE, every one red (table below; B1-8 strengthened to keep its tooth after B2) |
-| B3 — one became-active round per click into the app | DONE (the commit after `e0a809a7e`, "VX-1110 B3") — the Mac target and its tests BUILT for testing (`** TEST BUILD SUCCEEDED **`); B3-2's predicates red on the pre-fix sources, green on the fix (script); the pins' RUN PENDING the stage window |
-| The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
+| B3 — one became-active round per click into the app | DONE (`b3961a342`) — the Mac target and its tests BUILT for testing (`** TEST BUILD SUCCEEDED **`); B3-2's predicates red on the pre-fix sources, green on the fix (script); the pins' RUN PENDING the stage window |
+| The whole core suite at the end; the Mac target built for testing | DONE — `nice -n 10 swift test` on `0f64e9b83` (load average 20–33, another session's runs live), SUITE EXIT 0: `✔ Test run with 747 tests in 140 suites passed after 69.876 seconds.` · `━ Test run with 4281 tests in 593 suites passed after 402.527 seconds with 5 known issues.` (the 5 are VX-529's declared markers) · `✔ Test run with 32 tests in 4 suites passed after 30.195 seconds.` The count check: A3's 4,264 in 591 + 17 new pins in 2 suites = 4,281 in 593. Zero edits to existing test files (`git diff --diff-filter=M 32aa8d32a..HEAD -- Tests/ App/Variorum/VariorumTests/` is empty). The Mac target: `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS'` on the B3 tree, `** TEST BUILD SUCCEEDED **` |
 
 **Revert state: no behavioural revert is in flight** (B2's checks ran at `4458097c8`/`bc324d371`, each undone with
 `git checkout -- Sources/VariorumCore/Sync/`; `git diff` clean afterwards. B1's ran at `234ae30ad`.)
