@@ -75,7 +75,7 @@ on the corrected old tree; R2-1 measured and ticketed (VM-284); the walk's 43 + 
 (`notes/plans/vm-260-screens/gate*/`, local). The Mac's nine-type legs green in two windows; **the whole Mac target
 PENDING**.
 
-**Open:** the merge (PR #34); VM-282 (Fable over the whole diff, VM-281's line first — RUNNING at her word, R-260-15); QUESTIONS #286
+**Open:** nothing of the run's own — MERGED (PR #34, `b6f3ec7ca`); VM-282's Fable round DONE 2026-11-28 (no BLOCKER/MAJOR; its two MINORs fixed in VM-282's docs PR); QUESTIONS #286
 (this run's calls) and the addenda #281 (2), #277 (2), #280 (2); her open calls R1-7, C-4b-1, R1-4, R1-2; tickets
 VM-279 · VM-280 · VM-283 · VM-284 · VM-285; her checklist `notes/handoffs/vm-260-handoff.md`.
 
@@ -984,6 +984,23 @@ red-on-old tree is `96e07e2db`; the code tip is `8bbc18d87`.**
 - **W — the closing walk's added stop** (the Debug phone app from `vm260-2r`, both voices): a two-line note dragged into
   its room by a real thumb and released at the foot — the title stays and nothing jumps (the tip); for her eye, a long
   note's leave at its very foot.
+
+## VM-282 — THE FABLE ROUND over the whole diff (2026-11-28; a fresh `fable-reviewer`, REVIEW_PROMPT verbatim; `cf2c07281...fdea63b09`; at her word, R-260-15, after her Fable credits returned)
+
+**No BLOCKER, no MAJOR** — the ladder stays ended; every prior round's disposition re-checked and UPHELD (R1-1,
+R2-1/A-260-19, R1-9, A-260-5's hollow, A-260-15's spike focus, R2-4). Her question — would Fable find what the Opus
+rounds didn't? — answered plainly: **no code defect the Opus rounds missed; two record-placement findings they
+missed.** Its clean bill re-read VM-281's overrides adversarially (reentrancy, refused resigns, voice switches while
+parked, every resign road), set-diffed every refusal-table string old→new mechanically (0 missing), traced G-3's floor
+across arriving, leaving, handover and mid-pop keyboards, and confirmed the merge-gate evidence stands for the reviewed
+tree (the gate tip `a8c0a49ad` code-identical to the merge).
+
+| # | Finding (severity) | Disposition |
+|---|---|---|
+| F-1 | MINOR — VM-281/G-3's platform quirk lived only in this record and code comments, not in `notes/TEXTKIT2_NOTES.md`, which a later editor-seam session is told to read; the orchestrator's "a UIKit finding, not TK2" premise is FALSIFIED by the file itself (it already carries UIKit text-input findings) | **ACCEPTED — FIXED** (VM-282's docs PR): an iOS 26.2 entry naming the accessory shortfall, the resign-time cure, the guide's mid-pop blindness, and the four pins that re-verify it |
+| F-2 | MINOR — the handoff's first checklist item was stale (done), and its install path named a DerivedData folder inside the worktree slated for cleanup | **ACCEPTED — FIXED**: the signed `.app` copied to `~/dev/variorum-builds/vm-260-a8c0a49ad/` (signature verified, identical); the handoff's head, checklist and install block rewritten against the merge |
+| F-3 | NIT — during an active flick the message card draws offset while its window's hit region stays at rest (SwiftUI `offset` is render-only) | **RECORD** — the gesture owns the touch; no user-visible defect |
+| F-4 | NIT, SPECULATIVE — the floor's hide-shaped frame-change check is skipped when the probe is momentarily windowless | **RECORD** — self-healing (the next hide or read corrects it); no road to a wrong lift constructed |
 
 ## THE LADDER — round 2 (2026-11-25; a fresh `opus-reviewer`, REVIEW_PROMPT verbatim, the whole diff after round 1's fixes and main's PR #32)
 
@@ -3923,7 +3940,7 @@ record" below); no TEXTKIT2_NOTES line drafted.
 - **VM-273's two recorded remainders** — SETTLED by the orchestrator: ticketed **VM-287** (Debt · Confirmed · App
   shell · Low): the segmented choice's system track (P-47-30's fence, hers) and the hand-built corners outside the
   central files.
-- **A TEXTKIT2_NOTES §3 line for VM-281's finding** — DECIDED by the orchestrator: NO line. The finding is UIKit's
+- **A TEXTKIT2_NOTES §3 line for VM-281's finding** — ~~DECIDED by the orchestrator: NO line.~~ **REVERSED by VM-282's Fable round (its MINOR-1): the premise was false** — TEXTKIT2_NOTES already carries plain-UIKit text-input findings, so the keyboard quirk belongs there where §5's re-verify discipline finds it; the entry landed with VM-282's docs PR. The original wording, kept for the record: The finding is UIKit's
   keyboard and input-accessory behaviour (a stale accessory frame carried into the next keyboard session), not a
   TextKit 2 layout or identity behaviour, which is TEXTKIT2_NOTES' remit; its home is this record's F-1a-W1 block,
   A-260-15 and VM-281's ticket.

@@ -1,13 +1,12 @@
 # VM-260 — your handoff: the phone's look, the explicit changes (2026-11-25)
 
-Everything you asked for is built, and the phone side is checked and green. **Two things are left: the Mac's whole
-test run, which waits for you to say "done looking" (the dev store is still dressed for your VX-1036 look), and then
-the merge.** After that the umbrella's real close is yours: how it feels on your phone.
+Everything you asked for is built, checked and **merged (PR #34, `b6f3ec7ca`, 2026-11-28)**: the phone side green, the
+whole Mac target green after your "done looking", and VM-282's Fable round over the whole diff clean (no BLOCKER, no
+MAJOR). The umbrella's real close is yours: how it feels on your phone.
 
 ## Your checklist
 
-1. [ ] **Say "done looking"** when you have finished with the dressed dev store. Then the whole Mac target runs
-   (about an hour) and, if it reads at main's baseline, the branch merges. **PENDING.**
+1. [x] ~~Say "done looking"~~ — done 2026-11-28; the whole Mac target ran green and the run merged.
 2. [ ] **Install the build on your phone** (§1). It needs no stage and changes nothing in your store.
 3. [ ] **Try the things in §2 first.**
 4. [ ] **Judge the PROVISIONAL sets on the phone** (§3; every call is QUESTIONS #286).
@@ -18,8 +17,9 @@ the merge.** After that the umbrella's real close is yours: how it feels on your
 
 ## 1 · The build for your phone
 
-The app is pre-built and signed from **`a8c0a49ad`**. No schema or migration rides this run, and it keeps the same bundle
-id, so your phone's store carries over untouched.
+The app is pre-built and signed from **`a8c0a49ad`** — code-identical to the merged main (only notes changed after it).
+It lives OUTSIDE any worktree, so it survives the run's cleanup. No schema or migration rides this run, and it keeps the
+same bundle id, so your phone's store carries over untouched.
 
 ```sh
 # 1 — have the phone plugged in or on the same network, then find its identifier:
@@ -28,7 +28,7 @@ xcrun devicectl list devices
 # 2 — install (put your phone's identifier in):
 xcrun devicectl device install app \
   --device <your-phone-identifier> \
-  ~/dev/variorum-vm-260/App/Variorum/DerivedData/vm260-device/Build/Products/Release-iphoneos/VariorumMobile.app
+  ~/dev/variorum-builds/vm-260-a8c0a49ad/VariorumMobile.app
 ```
 
 If the phone refuses the developer signature, trust it once under Settings ▸ General ▸ VPN & Device Management.
