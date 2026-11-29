@@ -1269,6 +1269,64 @@ extension AppDatabase {
                 CREATE INDEX idx_purge_intent_unowned ON purge_intent(owner_id) WHERE owner_id IS NULL;
                 """)
         }
+        // **VX-1085 — THE LANES & TAG COLOUR EVENT (SyncSpec §12 lockstep,
+        // marker 15 → 16; the run plan `notes/plans/vx-1085-execution-plan.md`
+        // batch 2, the design record `notes/plans/vx-1036-organizing-inside-a-
+        // book.md` §4b L-2 under her R-1036-5, and her R-1085-4 for the colour:
+        // "a synced nullable `tag.color` column … riding the SAME migration and
+        // §12 event as the lanes column").** Two additive, nullable,
+        // constraint-free TEXT columns:
+        //
+        // - `reading.lanes` — a GATHERING's lanes (L-1: an ordered list of
+        //   rule-made groups that partition what the gathering shows; a note
+        //   files under the FIRST lane, in lane order, whose rule it matches).
+        //   THE CANONICAL FORM: a JSON array, in lane order, of objects
+        //   `{"name": "…"?, "rule": <RuleTerm>}` — `name` optional (a one-tag
+        //   lane reads as its tag), `rule` the gathering grammar's own one-key
+        //   JSON term (`Domain/RuleGrammar.swift` — `{"tag":"<id>"}`,
+        //   `{"and":[…]}`, `{"or":[…]}`, `{"not":…}`, `{"star":true}`), so a
+        //   lane speaks exactly what the gathering's `query_spec` speaks
+        //   (R-1036-5: "the rules to be able to support exclusion AND OR NOR").
+        //   NULL = no lanes. A MALFORMED value fails CLOSED per consumer — it
+        //   reads as no lanes (the `query_spec` / `presentation` precedent: a
+        //   reader never throws on it). Lanes are gatherings only (R-1036-4);
+        //   the operations enforce that, never the schema. ENCRYPTED under E2EE
+        //   — a lane's name is her words (the `arrival_provenance` class), and
+        //   the rules ride inside the one sealed value. MERGE CLASS: CAS
+        //   metadata, server-wins on the WHOLE value — two devices' offline
+        //   lane edits converge to one device's whole list, never merged lane
+        //   by lane (L-2's deliberate choice over a `reading_lane` table).
+        // - `tag.color` — the tag's colour as a THEME-TOKEN NAME (the callout
+        //   frame's precedent, `block.presentation`'s color: never a literal
+        //   colour — no literal exists outside the token layer). NULL = no
+        //   colour; a stored token the theme does not know reads as NO colour
+        //   at read time. PLAIN under E2EE — that a tag carries a colour and
+        //   which token, never words (PROVISIONAL — the run's QUESTIONS
+        //   bundle). CAS metadata, server-wins.
+        //
+        // The marker moves because a marker-15 client's whole-row CAS push
+        // would silently null either column out from under a marker-16 writer
+        // (13i-e's reasoning, verbatim). Mirror DDL `19_vx1085_lanes.sql` —
+        // WRITTEN, never run by a session: the deploy is HER window (R-1085-2).
+        //
+        // **NO new §7 repair:** no new live-unique index, and both columns are
+        // CAS metadata. RECORDED, ACCEPTED: a `tag.path` duplicate's colour is
+        // lost with its row (the smaller-id keeper keeps its own — SyncSpec
+        // §7's tag.path rule, untouched); the daily-Journal keeper's columns
+        // ride as ever. The seeded-furniture fold must read a gathering's lanes
+        // as HER ENGAGEMENT (that fold's own law, "any doubt keeps both" —
+        // taught in the same batch: the VX-1085 batch 2 record, B2-F1).
+        //
+        // No backfill: nothing has lanes or a colour at birth (a bare ADD
+        // COLUMN writes no row, so the outbox is untouched). No index (both are
+        // read per gathering / per tag row the screen draws, never a scan). A
+        // store or plaintext export that ran this reads `.newerSchema` on an
+        // older build (VX-502's classifier — standing, untouched). Its own
+        // commit, ahead of any code that reads the columns (CLAUDE.md).
+        migrator.registerMigration("v1_39_lanes_and_tag_color") { db in
+            try db.execute(sql: "ALTER TABLE reading ADD COLUMN lanes TEXT")
+            try db.execute(sql: "ALTER TABLE tag ADD COLUMN color TEXT")
+        }
         return migrator
     }
 }
