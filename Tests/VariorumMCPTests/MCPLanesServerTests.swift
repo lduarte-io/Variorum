@@ -232,6 +232,81 @@ struct MCPLanesServerTests {
         }
     }
 
+    // MARK: - the reads say lanes
+
+    /// `list_notes` on a laned gathering lists lane by lane — each note with
+    /// its lane and its also-lanes — and heads the answer with every lane (an
+    /// EMPTY one too) counting only the notes the client can READ (a Private
+    /// note filed under monday never counts — R-825), the unfiled counted
+    /// apart; `list_books` carries the lanes as set_gathering_lanes takes them.
+    @Test func theReadsSayTheLanesAndCountReadableNotesOnly() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try world(h)
+            let m = try note(h, w, "m", ["week", "monday"])
+            let t1 = try note(h, w, "t1", ["week", "tuesday"])
+            let t2 = try note(h, w, "t2", ["week", "tuesday", "thursday"])
+            let x = try note(h, w, "x", ["week"])
+            let hidden = try note(h, w, "hidden", ["week", "monday"])
+            _ = try h.operations.setNotePrivate(hidden, true)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, w.studio))
+            let listed = try json(try await call(connection, "list_notes", ["book_id": .string(w.gathering)]))
+            let notes = try #require(listed["notes"] as? [[String: Any]])
+            #expect(notes.compactMap { $0["id"] as? String } == [m, t1, t2, x], "lane by lane, the unfiled last")
+            #expect(notes.map { $0["lane"] as? String } == ["monday", "tuesday", "tuesday", nil])
+            #expect(notes[3]["lane_index"] is NSNull && notes[3]["lane"] is NSNull)
+            #expect(notes[2]["also_lane_indexes"] as? [Int] == [2])
+            #expect(notes[2]["also_lanes"] as? [String] == ["Thursday, not done"])
+            let headers = try #require(listed["lanes"] as? [[String: Any]])
+            #expect(headers.map { $0["heading"] as? String } == ["monday", "tuesday", "Thursday, not done"])
+            #expect(headers.map { $0["notes"] as? Int } == [1, 2, 0], "readable rows only; the empty lane kept")
+            #expect(listed["unfiled"] as? Int == 1)
+            let books = try json(try await call(connection, "list_books", [:]))
+            let entry = (books["books"] as? [[String: Any]] ?? []).first { $0["id"] as? String == w.gathering }
+            let lanes = try #require(entry?["lanes"] as? [[String: Any]])
+            #expect(lanes.map { $0["heading"] as? String } == ["monday", "tuesday", "Thursday, not done"])
+            #expect(lanes.map { $0["name"] as? String } == [nil, nil, "Thursday, not done"])
+            // A laneless gathering's answers are byte-unchanged: no lane keys.
+            let plain = try h.operations.createReading(
+                name: "Plain", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(w.tags["week"]!)),
+                wingId: w.studio)
+            let plainListed = try json(try await call(connection, "list_notes", ["book_id": .string(plain.id)]))
+            #expect(plainListed["lanes"] == nil && plainListed["unfiled"] == nil)
+            #expect((plainListed["notes"] as? [[String: Any]])?.first?["lane"] == nil)
+            await h.hangUp(connection)
+        }
+    }
+
+    /// The headers count THIS listing: with a tag filter, only the notes
+    /// wearing it; paged, every page carries the whole listing's headers.
+    @Test func theLaneHeadersCountTheFilteredListingOnEveryPage() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try world(h)
+            _ = try note(h, w, "m", ["week", "monday"])
+            _ = try note(h, w, "t1", ["week", "tuesday"])
+            _ = try note(h, w, "t2", ["week", "tuesday", "done"])
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, w.studio))
+            let filtered = try json(try await call(connection, "list_notes", [
+                "book_id": .string(w.gathering), "tag": .string("done"),
+            ]))
+            #expect((filtered["lanes"] as? [[String: Any]])?.map { $0["notes"] as? Int } == [0, 1, 0])
+            let first = try json(try await call(connection, "list_notes", [
+                "book_id": .string(w.gathering), "limit": .int(1),
+            ]))
+            let second = try json(try await call(connection, "list_notes", [
+                "book_id": .string(w.gathering), "limit": .int(1), "cursor": .string(first["next_cursor"] as? String ?? ""),
+            ]))
+            let counts = { (o: [String: Any]) in (o["lanes"] as? [[String: Any]])?.map { $0["notes"] as? Int } }
+            #expect(counts(first) == [1, 2, 0] && counts(second) == [1, 2, 0])
+            await h.hangUp(connection)
+        }
+    }
+
     // MARK: - move_note_to_lane
 
     /// Her drag on the wire: the tags on and off, the answer naming the lane,

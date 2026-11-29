@@ -277,6 +277,8 @@ enum MCPToolCatalog {
             {"not": …}), its outflow (the tags notes written there wear), new_matches ("join" or \
             "wait" at Arrivals), word_target / max_notes, its order (sort_field, sort_dir — what \
             set_book_order sets), and whether it is finished, sealed, owned or collecting now. \
+            A gathering with lanes lists them (lanes: lane_index, heading, rule, and name when \
+            set — as set_gathering_lanes takes them back). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \
@@ -304,7 +306,11 @@ enum MCPToolCatalog {
             notes first, chapter by chapter with the unfiled last — each with the chapter it is \
             filed under (section_id, section_name) when it has one, and the book's chapters in \
             order (chapters: section_id, name — empty ones too); archived notes, with \
-            include_archived, come after them — or a gathering's notes, in its own order. With \
+            include_archived, come after them — or a gathering's notes, in its own order: lane by \
+            lane when it has lanes (set_gathering_lanes), each note with its lane_index and lane \
+            (null when unfiled) and also_lane_indexes and also_lanes (later lanes it matches too), \
+            and the gathering's lanes (lanes: lane_index, heading, notes — how many of the notes \
+            listed you can read file under it, empty lanes too — and unfiled, the rest). With \
             wing_id (list_wings gives them): that wing's notes, most recently edited first. With neither: every note \
             shared with this client, most recently edited first. tag (a tag's path, e.g. "percy/pt-en") lists \
             only the notes wearing that tag or a tag under it — on the note itself or on one of its blocks — \

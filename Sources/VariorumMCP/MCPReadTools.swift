@@ -477,6 +477,11 @@ struct MCPReadTools: Sendable {
         let bookFacts = try MCPBookFacts.facts(db, readingID: id)
         // VX-813: a gathering's order too (set_book_order sets it on one).
         for key in ["rule", "rule_unreadable", "order"] { entry[key] = bookFacts[key] }
+        // VX-1079 (the VX-1085 run, batch 6): its lanes, as set_gathering_lanes
+        // takes them back — present only when it has some (byte-unchanged
+        // otherwise). Configuration, never a count: nothing hidden rides it.
+        let lanes = try MCPBookFacts.lanes(db, readingID: id)
+        if !lanes.isEmpty { entry["lanes"] = lanes }
         return entry
     }
 
@@ -695,6 +700,11 @@ struct MCPReadTools: Sendable {
             // with no notes filed is addressable too (the chapter acts).
             var chapters: [[String: Any]]?
             var gatheringOrdinal: Int?
+            // VX-1079 (the VX-1085 run, batch 6): a laned gathering's lanes, in
+            // lane order (empty when it has none — its answer byte-unchanged).
+            var laneHeadings: [Queries.LaneHeading] = []
+            var laneHeaders: [[String: Any]]?
+            var unfiledCount = 0
             // VX-810: the tag's wearers in the listing's own wing (nil: every
             // wing — the bare form lists across wings), read only once the place
             // is allowed; nil = no filter. Every wearer still passes the per-note
@@ -762,6 +772,32 @@ struct MCPReadTools: Sendable {
                     }
                     fetch = { after in
                         try gatheringPage(db, gatheringID: bookID, tagged: tagged, after: after, limit: limit)
+                    }
+                    // VX-1079: THE LANES — every lane, empty ones too (its heading
+                    // is kept, R-1036-41), each counting the notes of THIS listing
+                    // (the tag filter's too) the client can READ: a hidden note
+                    // never counts (R-825 — the headers are byte-identical whether
+                    // hidden notes file under them). ∝ the gathering's assembly.
+                    laneHeadings = try Queries.gatheringLanes(db, readingID: bookID)
+                    if !laneHeadings.isEmpty {
+                        var entries = try Queries.assembleReading(db, readingID: bookID)
+                        if let tagged {
+                            let wearing = Set(tagged)
+                            entries = entries.filter { wearing.contains($0.postID) }
+                        }
+                        let facts = try Queries.mcpNoteFacts(db, noteIDs: entries.map(\.postID))
+                        var counts = Array(repeating: 0, count: laneHeadings.count)
+                        for entry in entries where MCPGrantAuthority.decide(
+                            standing, note: facts[entry.postID], rung: .read, consumes: false).isAllowed {
+                            if let lane = entry.laneIndex, counts.indices.contains(lane) {
+                                counts[lane] += 1
+                            } else {
+                                unfiledCount += 1
+                            }
+                        }
+                        laneHeaders = laneHeadings.map {
+                            ["lane_index": $0.index, "heading": $0.name, "notes": counts[$0.index]]
+                        }
                     }
                     // A gathering cursor resumes by its note's id; its key is the
                     // READABLE ordinal (VX-825 — it was the assembly index, which
@@ -839,11 +875,26 @@ struct MCPReadTools: Sendable {
                     note["section_id"] = section.id
                     note["section_name"] = section.name
                 }
+                // VX-1079: in a laned gathering, the note's lane (null when
+                // unfiled) and its also-lanes — parallel index and heading lists
+                // (`tag_ids` + `tags`' pairing).
+                if !laneHeadings.isEmpty {
+                    let name = { (index: Int) in
+                        laneHeadings.indices.contains(index) ? laneHeadings[index].name : "" }
+                    note["lane_index"] = row.lane.map { $0 as Any } ?? NSNull()
+                    note["lane"] = row.lane.map { name($0) as Any } ?? NSNull()
+                    note["also_lane_indexes"] = row.alsoLanes
+                    note["also_lanes"] = row.alsoLanes.map(name)
+                }
                 if row.archived { note["archived"] = true }
                 notes.append(note)
             }
             var answer: [String: Any] = ["notes": notes]
             if let chapters { answer["chapters"] = chapters }
+            if let laneHeaders {
+                answer["lanes"] = laneHeaders
+                answer["unfiled"] = unfiledCount
+            }
             if kept.count == limit, let last = kept.last?.row {
                 let resume = gatheringOrdinal.map {
                     PageCursor(shape: .gathering, key: String($0 + kept.count - 1), id: last.id)
@@ -875,6 +926,11 @@ struct MCPReadTools: Sendable {
         var archived = false
         /// VX-810 (the VX-758 rider): the note's stored day, nil when undated.
         var entryDate: String? = nil
+        /// VX-1079 (the VX-1085 run, batch 6): in a laned GATHERING's listing,
+        /// the lane the note files under (nil = unfiled) and the later lanes it
+        /// also matches — the one order home's facts (`ReadingEntry`).
+        var lane: Int? = nil
+        var alsoLanes: [Int] = []
     }
 
     /// **The notes a book listing lists, in THE ORDER SHE SEES** (VX-1026 — the
@@ -1007,7 +1063,7 @@ struct MCPReadTools: Sendable {
                     title: entry.title, entryDate: entry.entryDate, createdAt: entry.createdAt, calendar: calendar),
                 touched: touched[entry.postID] ?? "",
                 cursor: PageCursor(shape: .gathering, key: String(start + offset), id: entry.postID),
-                entryDate: entry.entryDate)
+                entryDate: entry.entryDate, lane: entry.laneIndex, alsoLanes: entry.alsoLanes)
         }
     }
 
