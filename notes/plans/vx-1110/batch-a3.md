@@ -1,5 +1,8 @@
-**Not done in this session (as of the RE-RULING, 2026-11-28):** the first ruling stopped before any code (below);
-the re-ruling is being built — see LIVE STATUS for what is done.
+**Not done in this session:** the encrypted "nothing eligible" probe figure was not run (the brief asks for the
+three in-memory figures and the encrypted drain and reconciliation; all five are below). The whole core suite was
+not re-run after its one failure, a load-induced P1 timing benchmark (piece 5); that benchmark was re-run alone and
+passed. No app-target test was run (headless only), and VX-1115's lineage coupling (E2, E4) is not touched, at the
+re-ruling's word.
 
 # VX-1110 — Unit A, second half (A3): the drain bounded (batch record)
 
@@ -17,9 +20,24 @@ RULED" items 1–8 and "The brief — UNIT A, second half (A3)". Branch `vx-1110
 | 2 — the ledger reconciliation one seq group a write (ascending; the scan point per group; a cancel between groups throws `CancellationError`; `sweep` catches it and returns its report so far) + P3-5 / P3-6 (+ its sweep half) / P3-7 / P3-9 (`Tests/VariorumCoreTests/VX1110LedgerGroupTests.swift`) | DONE (this commit) — on the seam tree (`reconcileLedger(afterGroup:)` and `sweep(afterFamily:afterLedgerGroup:)` present, today's single write calling the seam once): P3-5 RED 2 issues (`deletingWrites == 5` — one write; one scan-point write); P3-6 RED 3 (the cancelled call RETURNED a count; the scan point at the page's max; no note left standing); P3-6's sweep half RED 2 (the sweep THREW: its collection read met the cancelled task); P3-9 RED 3 (O and P dropped; the receiver's rows ≠ the purger's; dropped == today's); P3-7 green. After the fix: those five + piece 1's three + `VX1110SweepSkipTests` + `VX1110FamilyScanTests` + `PurgeConvergenceTests` + `PurgeSweepTeardownTests` + `PurgeOpsTests` + `SyncReconciliationProbeTests` + `ResumableCatchUpTests` `✔ Test run with 107 tests in 9 suites passed`. Reverts and mutations: piece 3 |
 | 3 — behavioural reverts and mutations for every pin | DONE (this commit) — the table "Piece 3's checks" below; every check undone with `git checkout --`, `git status` clean afterwards |
 | 4 — the probe trimmed into `Tests/VariorumCoreTests/PurgeSweepCostProbe.swift` (gated `VX1110_PROBE=1`; one seq per FAMILY in its ledger page), `VX1110SweepCostProbe.swift` removed | DONE (this commit) — figures in "The probe after A3" below |
-| 5 — the whole core suite at the end | NOT-STARTED |
+| 5 — the whole core suite at the end | DONE (this commit) — `nice -n 10 swift test` on `bd05c9d45`: `✔ Test run with 747 tests in 140 suites passed after 68.805 seconds.` · `✘ Test run with 4264 tests in 591 suites failed after 364.507 seconds with 6 issues (including 5 known issues).` · `✔ Test run with 32 tests in 4 suites passed after 31.611 seconds.` The 5 known issues are VX-529's declared markers. The one real issue: `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize` (`l <= bound`, timelinePage 3.98× against a 3× ratio bound) — a wall-clock benchmark on the timeline query, which A3 does not touch, run while another session's load held the one-minute average at 15–21: every P1 median in that run was 5–10× its quiet value (renderPost 6.5 ms against 0.58 ms). Re-run alone right after (load 12): `✔ Test run with 6 tests in 1 suite passed after 39.377 seconds.` (timelinePage 1.66×). The count check: 4,259 + 8 new pins − 3 probe tests dropped = 4,264, in 589 + 2 suites. Zero edits to existing test files (`git diff --diff-filter=M 632f60ec7..HEAD -- Tests/` is empty; the only other Tests/ change is the ruled rename of the probe) |
 
 **Revert state: no behavioural revert is in flight** (piece 3's checks ran at the committed `10a17bdbd` and were undone).
+
+### Met and left alone
+
+- VX-1115 (the lineage coupling, E2 and E4): untouched, at the re-ruling's word. The drain's two families left after the probe's drain are the stranded-original live-comment side finding (`.stale` forever), as in `batch-a.md`.
+- E1's needless push (purging a note re-dirties a block deleted earlier from it): kept exactly, because today's order is kept; P3-2 now pins it as today's behaviour. Worth a line in VX-1115 or its own ticket.
+- `LocalPurge` is unchanged (item 6): it calls `collectRoots` and its own loop, no bound and no group change.
+- The sweep's `catch is CancellationError` around the reconciliation also catches GRDB's own cancellation of a group's write (a rolled-back write throws `CancellationError` too). Either way the finished groups stand and the sweep returns its report so far; before A3 that case made the sweep throw.
+- The probe's ledger page names a row once, under the first family that reaches it. A shared row (an edge between two families' blocks) therefore rides the earlier group, which matches what the purging device's sequential drain sends.
+
+### Where a cold reviewer should look hardest
+
+1. `PurgeJanitor.sweep`'s bound check: its position after B9's `processed` skip, and `rootsLeftForNextSweep`'s distinct-not-processed count. P3-2's twin parity rests on the claim that stopping between families and re-collecting gives today's order; deferred families judged twice and the stale-intent completions are the cases to re-derive.
+2. The `inout dropped` path through `reconcileLedger(afterGroup:dropped:)` and the sweep's catch: a cancel before the first group throws before any write, the same as GRDB's own cancellation did before A3.
+3. The scan point is now written per group to that group's seq, unconditionally, as today wrote the maximum unconditionally. A page whose entries sit at or below the scan point, which the server's `since` filter never serves, would walk it down and back up within one call, and end where today's code ended.
+4. P3-9's `todays` oracle reproduces today's single write as `PurgeFamily.expand` over every present entry. It is exact only while `reconcileLedger`'s present-filter and expansion are the only steps; check that against the pre-A3 body (`632f60ec7`).
 
 ### The probe after A3 (DEBUG, `VX1110_PROBE=1 nice -n 10 swift test --filter PurgeSweepCostProbe…`; her shape, E-4's 1,391 roots)
 
