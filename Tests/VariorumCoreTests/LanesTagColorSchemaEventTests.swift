@@ -275,3 +275,102 @@ struct LanesTagColorArtifactTests {
         #expect(alters == added, "the mirror gains exactly the client's new synced columns: \(alters.sorted())")
     }
 }
+
+// MARK: - The marker: a marker-16 build meets today's marker-15 mirror
+
+/// THE §12 GRAMMAR FOR THIS EVENT (deliverable 6(e)). Production speaks
+/// marker 15 today (artifact 18, deployed at the VX-808 window) and keeps
+/// speaking it until HER window runs 19 (R-1085-2). Every marker-16 build —
+/// main's, from the merge — must REFUSE that mirror visibly: outbox intact,
+/// cursor unmoved, nothing of the new columns pushed; and the same client
+/// heals with no state surgery the moment the mirror speaks 16. Red on the
+/// pre-bump tree: a marker-15 client syncs against a marker-15 mirror.
+@Suite("VX-1085 — the marker: a marker-16 build against today's marker-15 mirror")
+struct LanesTagColorMarkerTests {
+    /// What production's mirror advertises until her window.
+    static let productionMarkerToday = 15
+    static let thisEventsMarker = 16
+
+    @Test func theClientSpeaksThisEventsMarker() {
+        #expect(SyncSchema.lockstepVersion == Self.thisEventsMarker,
+                "v1_39's columns ride marker 16 — the constant moves with the event, and only to the next value")
+    }
+
+    @Test func bothHalvesRefuseTodaysMirrorWithTheOutboxAndCursorIntactThenHealAtTheWindow() async throws {
+        let server = FakeSyncServer()
+        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
+        // In lockstep first: real synced state and a real cursor.
+        try a.with { ops, _ in _ = try ops.createPost(title: "before her window", profile: .generic) }
+        _ = try await a.push()
+        _ = try await a.pull()
+        let cursorBefore = try a.cursor()
+        let readingsBefore = await server.rowCount(table: "reading")
+        let tagsBefore = await server.rowCount(table: "tag")
+
+        // Written while the mirror still speaks 15: a gathering with lanes
+        // and a coloured tag (raw writes — the doors arrive at batches 3/4).
+        let ids = try a.with { ops, db -> (gathering: String, tag: String) in
+            let tag = try ops.createTag(name: "monday")
+            let gathering = try ops.createReading(
+                name: "the week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(tag.id)))
+            try db.write { db in
+                try db.execute(
+                    sql: "UPDATE reading SET lanes = ? WHERE id = ?",
+                    arguments: [#"[{"name":"monday","rule":{"tag":"\#(tag.id)"}}]"#, gathering.id])
+                try db.execute(sql: "UPDATE tag SET color = 'sage' WHERE id = ?", arguments: [tag.id])
+            }
+            return (gathering.id, tag.id)
+        }
+        let outboxBefore = try a.outboxCount()
+        #expect(try a.outboxContains("reading", ids.gathering) && a.outboxContains("tag", ids.tag))
+
+        await server.setDeployedLockstepVersion(Self.productionMarkerToday)
+        let expected = SyncError.schemaLockstepMismatch(
+            client: Self.thisEventsMarker, server: Self.productionMarkerToday)
+        await #expect(throws: expected) { _ = try await a.pull() }
+        await #expect(throws: expected) { _ = try await a.push() }
+
+        #expect(try a.outboxCount() == outboxBefore, "the refusal keeps the outbox byte-intact")
+        #expect(try a.cursor() == cursorBefore, "the refusal never moves the cursor")
+        #expect(await server.rowCount(table: "reading") == readingsBefore,
+                "nothing of the lanes reached a mirror that has no home for them")
+        #expect(await server.rowCount(table: "tag") == tagsBefore)
+        #expect(await server.currentRow(table: "reading", rowID: ids.gathering) == nil)
+
+        // HER WINDOW: the mirror runs 19 — the SAME client heals.
+        await server.setDeployedLockstepVersion(Self.thisEventsMarker)
+        _ = try await a.pull()
+        _ = try await a.push()
+        #expect(try a.outboxCount() == 0)
+        let stored = try #require(await server.currentRow(table: "reading", rowID: ids.gathering))
+        guard case .text(let sealed) = stored.columns["lanes"] else {
+            Issue.record("after the window the mirror stores the lanes")
+            return
+        }
+        #expect(PayloadCipher.isEncrypted(sealed), "and only as ciphertext")
+        #expect(await server.currentRow(table: "tag", rowID: ids.tag)?.columns["color"] == .text("sage"))
+    }
+
+    /// The scheduled round (VX-1110's one schema check) refuses before any
+    /// other call, with the face of a real refusal — never "offline".
+    @Test func theScheduledRoundRefusesAtItsOneSchemaCheck() async throws {
+        let world = try VX1110RoundWorld()
+        try await world.settle()
+        try await world.round()
+        try world.a.with { ops, _ in _ = try ops.createPost(title: "written before her window", profile: .generic) }
+        let outbox = try world.a.outboxCount()
+        let cursor = try world.a.cursor()
+        await world.log.clearCalls()
+        await world.server.setDeployedLockstepVersion(Self.productionMarkerToday)
+
+        try await world.round()
+
+        #expect(await world.log.calls == ["schema"], "the one schema check, and nothing after it")
+        let status = await world.scheduler.status
+        #expect(status.lastError == String(describing: SyncError.schemaLockstepMismatch(
+            client: Self.thisEventsMarker, server: Self.productionMarkerToday)))
+        #expect(status.lastError?.contains("schema versions") == true, "a readable sentence, not a case dump")
+        #expect(status.lastErrorIsOffline == false, "a real refusal, never presented as offline")
+        #expect(try world.a.outboxCount() == outbox && world.a.cursor() == cursor)
+    }
+}

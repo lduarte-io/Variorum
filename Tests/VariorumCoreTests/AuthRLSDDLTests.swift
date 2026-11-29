@@ -69,6 +69,13 @@ struct AuthRLSDDLTests {
         // HER window at the run's close; registered here in the SAME commit
         // as the client's 14→15 bump (VX-329 L0's pairing — the drift pin).
         "18_vx808_arrivals_pins.sql",
+        // VX-1085 (the lanes & tag colour event, marker 16 — the run plan's
+        // batch 2): TWO additive columns (`reading.lanes` ENCRYPTED,
+        // `tag.color` PLAIN); no table, no RPC change. WRITTEN, never run by
+        // a session — HER window (R-1085-2); registered here in the SAME
+        // commit as the client's 15→16 bump (VX-329 L0's pairing — the drift
+        // pin).
+        "19_vx1085_lanes.sql",
     ]
 
     /// Encrypted columns born AFTER the rotation era retired (VX-329, marker

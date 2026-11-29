@@ -163,11 +163,21 @@ public enum SyncSchema {
     /// either column out from under a marker-15 writer; mirror DDL
     /// 18_vx808_arrivals_pins.sql — HELD for HER window at the run's close,
     /// never pre-authorized).
+    /// version 16 = the VX-1085 LANES & TAG COLOUR event (the run plan
+    /// `notes/plans/vx-1085-execution-plan.md` batch 2: TWO additive columns
+    /// — `reading.lanes` (ENCRYPTED: a gathering's lanes as canonical JSON,
+    /// a lane's name being her words) and `tag.color` (PLAIN, a theme-token
+    /// name — PROVISIONAL); no table, no RPC change; the marker moves
+    /// because a marker-15 client's CAS whole-row push would silently null
+    /// either column out from under a marker-16 writer; mirror DDL
+    /// 19_vx1085_lanes.sql — WRITTEN, never run by a session: the deploy is
+    /// HER window, R-1085-2, her checklist
+    /// `notes/plans/vx-1085-deploy-checklist.md`).
     /// **Bump this
     /// constant together with the mirror file's marker in every future
     /// lockstep event** — the DDL pin (`AuthRLSDDLTests`) fails the build
     /// if they drift.
-    public static let lockstepVersion = 15
+    public static let lockstepVersion = 16
     /// The synced tables, in FK-dependency-friendly apply order: parents
     /// before children wherever the graph is acyclic. (`container`⇄`block`⇄
     /// `variant` are mutually circular by design — the apply transaction runs
