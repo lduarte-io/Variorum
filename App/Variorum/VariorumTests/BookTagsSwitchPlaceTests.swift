@@ -522,6 +522,20 @@ extension BookTagsSwitchPlaceTests {
             try #require(secondTop0 > 12 && secondTop0 < placeWindowHeight / 2,
                          "the premise: the second card sits below the top edge (\(secondTop0))")
             try #require(topRow(of: anchors)?.id == second, "the premise: it IS the row at the top")
+            // **The VX-1101 ladder, round 1 — R1-1 (MAJOR): the navigator shows
+            // the note the page is SHOWING** (SurfaceContracts, "The Outline
+            // follows the page"). With the first card straddling the top edge,
+            // the viewed rule — the last row whose top is at or above the probe
+            // — names THAT card; the row at the top (the keep arm's anchor) is
+            // the next one. A move that keeps her place moves nothing she sees,
+            // so the "you are here" mark and "note N of M" must not move either.
+            // Old: the keep landing ADOPTED its anchor (`landOutline` →
+            // `adoptLandingTarget`), and the follower keeps an adopted target
+            // while it is on screen — which the kept row is by construction.
+            await settle(rig.window, rig.hosting, until: { rig.model.viewedOutlinePair.postID == postIDs[0] })
+            try #require(rig.model.viewedOutlinePair.postID == postIDs[0],
+                         "the premise: the page shows the straddling first card — the viewed pair names it, not \(String(describing: rig.model.viewedOutlinePair.postID))")
+            let viewed0 = rig.model.viewedOutlinePair
 
             for (position, grows) in [(BookTagsShown.allTags, true), (.hidden, false)] {
                 let before = try #require(BookOutlineGeometry.rowHeights[first])
@@ -546,6 +560,11 @@ extension BookTagsSwitchPlaceTests {
                         "\(position): the card she was reading is still the row at the top, not \(String(describing: row))")
                 #expect(abs((top ?? .infinity) - secondTop0) <= 4,
                         "\(position): …and still where it was on the page, not \(String(describing: top)) (was \(secondTop0))")
+                // R1-1: and the navigator still names what the page shows.
+                print("R1-1 VIEWED (\(position)):", "now=\(String(describing: rig.model.viewedOutlinePair.postID))",
+                      "was=\(String(describing: viewed0.postID))")
+                #expect(rig.model.viewedOutlinePair == viewed0,
+                        "\(position): the navigator still names the card the page shows (the straddling first), not \(String(describing: rig.model.viewedOutlinePair.postID))")
             }
         }
     }
