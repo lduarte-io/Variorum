@@ -44,6 +44,10 @@ extension Operations {
         /// …and under `.leaveOut`, the notes left out (nothing materialized
         /// for them — "leave-out means gone from this book", §3).
         public var leftOut: [String] = []
+        /// VX-1037 (L-10, R-1036-41) — the CHAPTERS the bind minted from the
+        /// gathering's lanes, in lane order (one per lane, an empty lane's
+        /// included); empty for a gathering without lanes.
+        public var sectionIDs: [String] = []
     }
 
     /// **The bind's OWNED-NOTES LIMB** (13i-c U2 — the sitting record §3: "owned
@@ -149,6 +153,38 @@ extension Operations {
                 // brain.
                 let entries = try Queries.assembleReading(
                     db, readingID: readingID, order: order)
+
+                // VX-1037 — L-10, as R-1036-41 ruled it ("binding a laned
+                // gathering turns each lane into a chapter"): one CHAPTER per
+                // lane, in lane order — an empty lane's too, since its heading
+                // stood on the page — named as the lane is drawn
+                // (`Queries.gatheringLanes` — her name, else a one-tag lane's
+                // tag leaf: the display rule, PROVISIONAL); each materialized
+                // membership below takes its lane's chapter, an unfiled one
+                // none. The assembly already groups lane by lane, so the
+                // memberships' positions follow it and NOTHING MOVES on
+                // screen (the bind's standing rule). The `lanes` value STAYS
+                // on the row, kept-as-dead (the `query_spec` provenance
+                // precedent — every lane reader keys on `kind`; PROVISIONAL),
+                // so an un-bind brings the lanes back as they were. Intake
+                // keeps running: later arrivals seat unfiled (§4 — a book's
+                // chapters never collect, R-1036-4).
+                var chapterForLane: [Int: String] = [:]
+                var sectionIDs: [String] = []
+                for heading in try Queries.gatheringLanes(db, readingID: readingID) {
+                    let chapter = ReadingSection(
+                        id: newID(), readingId: readingID, name: heading.name,
+                        position: try listPosition(
+                            db,
+                            in: OrderedList(
+                                table: "reading_section", scopeColumn: "reading_id", anchorColumn: "id",
+                                missingAnchor: { OperationError.sectionNotFound(id: $0) }),
+                            scopeID: readingID, at: .end),
+                        createdAt: now, updatedAt: now)
+                    try chapter.insert(db)
+                    chapterForLane[heading.index] = chapter.id
+                    sectionIDs.append(chapter.id)
+                }
                 var membershipIDs: [String] = []
                 var copied: [OwnershipFork] = []
                 var leftOut: [String] = []
@@ -175,6 +211,7 @@ extension Operations {
                     let membership = ReadingPost(
                         id: newID(), readingId: readingID, postId: memberID,
                         position: try readingPosition(db, readingID: readingID, at: .end),
+                        sectionId: entry.laneIndex.flatMap { chapterForLane[$0] },
                         createdAt: now)
                     try membership.insert(db)
                     membershipIDs.append(membership.id)
@@ -190,7 +227,7 @@ extension Operations {
                 return (
                     SmartConversionResult(
                         reading: reading, membershipIDs: membershipIDs,
-                        copied: copied, leftOut: leftOut),
+                        copied: copied, leftOut: leftOut, sectionIDs: sectionIDs),
                     preImage)
             }
 
@@ -281,6 +318,10 @@ extension Operations {
     struct SmartConversionUndone: Sendable {
         let taken: [(id: String, status: MembershipStatus)]
         let stamp: String
+        /// VX-1037 — the chapters the revert tombstoned on `stamp` (the
+        /// lanes' chapters the bind minted, and any she made since — a
+        /// gathering holds no chapters, P-13ib-6's reasoning for rows).
+        var sections: [String] = []
     }
 
     /// Returns what it did — nil when it changed nothing (the book gone, or
@@ -311,15 +352,30 @@ extension Operations {
                 row.deletedAt = now
                 try row.update(db)
             }
+            // VX-1037 (L-10): the un-bind takes the CHAPTERS too, on the same
+            // stamp — the lanes' chapters the bind minted, and (P-13ib-6's
+            // reasoning, extended from rows to chapters, PROVISIONAL) any she
+            // made since: a gathering holds no chapters. The memberships keep
+            // their `section_id`, so a redo reattaches them for free.
+            let stamp = DateFormatter.variorumISO8601.string(from: now)
+            let chapters = try String.fetchAll(
+                db,
+                sql: "SELECT id FROM reading_section WHERE reading_id = ? AND deleted_at IS NULL ORDER BY position, id",
+                arguments: [readingID])
+            if !chapters.isEmpty {
+                try db.execute(
+                    sql: "UPDATE reading_section SET deleted_at = ?, updated_at = ? WHERE reading_id = ? AND deleted_at IS NULL",
+                    arguments: [stamp, stamp, readingID])
+            }
             // Pre-images by construction: the loop mutates COPIES (`var
             // row`), so `standing`'s elements still carry each row's
             // undo-time status.
             let undone = SmartConversionUndone(
                 taken: standing.map { (id: $0.id, status: $0.status) },
-                stamp: DateFormatter.variorumISO8601.string(from: now))
+                stamp: stamp, sections: chapters)
             guard reading.kind != .gathering || reading.sortField != sortField
                 || reading.sortDir != sortDir
-            else { return standing.isEmpty ? nil : undone }
+            else { return standing.isEmpty && chapters.isEmpty ? nil : undone }
             reading.kind = .gathering
             reading.sortField = sortField
             reading.sortDir = sortDir
@@ -395,6 +451,15 @@ extension Operations {
             let now = date.now
             var revived: [String] = []
             var flipped = false
+            // VX-1037 (L-10): the chapters the revert took, still dead on its
+            // own stamp, come back as they were (ids, names, positions).
+            var revivedChapters = 0
+            for id in undone.sections {
+                try db.execute(
+                    sql: "UPDATE reading_section SET deleted_at = NULL, updated_at = ? WHERE id = ? AND deleted_at = ?",
+                    arguments: [DateFormatter.variorumISO8601.string(from: now), id, undone.stamp])
+                revivedChapters += db.changesCount
+            }
             for entry in revivable {
                 var membership = entry.membership
                 membership.status = entry.status
@@ -415,7 +480,7 @@ extension Operations {
             // AFTER the kind flip: the pass reads BOOKS' rows only, and until
             // the flip this row is a gathering's.
             try enforceOwnershipAfterRevival(db, postIDs: revived, now: now)
-            return flipped || !revived.isEmpty
+            return flipped || !revived.isEmpty || revivedChapters > 0
         }
     }
 }
