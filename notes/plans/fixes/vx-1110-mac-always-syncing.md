@@ -1,8 +1,9 @@
 # VX-1110 — the Mac shows "Syncing" most of the time
 
-**STATUS: OPEN 2026-11-28 — the cause is settled (THE CAUSE below); the fix is ruled (SITTING 1) and BUILDING.** /architect-phase · branch
-`vx-1110-mac-always-syncing` · worktree `~/dev/variorum-vx-1110` (Pro) · holds the one
-`Sync/`-or-custody slot (granted by the nov28 coordinator at her word).
+**STATUS: CLOSED 2026-11-29 — built, cold-reviewed, gated and merged by PR #40.** /architect-phase ·
+branch `vx-1110-mac-always-syncing`. What stays open after the close is listed under FOR A
+LATER READER's open items; the 1.6 release this session carries (R-1110-5) is ledger row 17 and
+the handoff `notes/handoffs/vx-1110-handoff.md`.
 
 ## FOR A LATER READER
 
@@ -41,8 +42,10 @@ six core suites and one app suite; a gated cost probe stays
 0.13 s in memory (debug). A full release of 1,389 families: 88 sweeps of at most 16, the longest
 3.5 s on the encrypted store, where it had been one pass of 30 s and, on each other device, one
 write of 24 s. An idle round: `sync_schema_version · sync_challenge · sync_purge_ledger ·
-sync_pull`. The ladder: one round, 0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT. Gates: PENDING (the
-whole core suite on a quiet machine; the whole Mac target with B3's pins; the phone suites).
+sync_pull`. The ladder: one round, 0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT. The gate, on the tree with
+VX-1101 merged: core 4,286 tests in 593 suites; the whole Mac target 6,699 in 1,172, 0 failed
+after one stale source-walk pin was moved to the hook's new file (G-1, the run's only edit to an
+existing test); the whole phone target 1,335 in 239, main's six known issues.
 
 **Her rulings.** R-1110-1 both units · R-1110-2 the five abandoned cursor rows are removed only
 at her word, after the fix (now HELD behind VX-1115) · R-1110-3 Opus builds, Fable reviews ·
@@ -110,11 +113,11 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 16 | VX-1115 — a purge can take a kept original while a descendant lives, and cuts lineage (found by A3's premise check; NOT this run's to fix) | FILED 2026-11-28, High, Needs Lillian; R-1110-2 is held behind it |
 | 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | **BUILT 2026-11-28** — B1 `f0fe33888` · B2 `4458097c8` · B3 `b3961a342`; verified by the orchestrator ("Unit B as built" below); record `notes/plans/vx-1110/batch-b.md`. B3's two app-suite pins are BUILT and PENDING their stage run |
 | 11 | The ladder (Fable cold review over the combined diff) | **CLOSED 2026-11-29 after round 1: 0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT** (`notes/plans/fixes/vx-1110-ladder-round1.md`); no finding earns a round 2; dispositions under "The ladder" below |
-| 12 | The gates: core suite, the whole Mac target, the phone target | IN PROGRESS 2026-11-29 — the core suite GREEN on the merged tree ("The gates" below); the Mac and phone legs wait for their stage windows |
+| 12 | The gates: core suite, the whole Mac target, the phone target | **DONE 2026-11-29** — core 4,286 / 593 · Mac 6,699 / 1,172, 0 failed after G-1 · phone 1,335 / 239, 6 known ("The gates" below) |
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
-| 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | IN PROGRESS — FOR A LATER READER written; tickets filed and triaged 2026-11-29 (VX-1115 · VX-1117 … VX-1124); canon deltas, QUESTIONS, the master plan and the handoff wait for the merge moment |
-| 17 | The 1.6 release, carried by this session after its merge when VX-1101 merged first (R-1110-5): the notes gain this fix in plain words, shown to her first | NOT STARTED |
+| 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | **DONE 2026-11-29** — QUESTIONS #287; SyncSpec §5 and SurfaceContracts' sync row; the AppSpecRecord entry; the master plan's row retired and closeout paragraph; PL-86; `Tools/canon-size` 144645 (headroom 5355); ten tickets filed and triaged; `notes/handoffs/vx-1110-handoff.md` |
+| 17 | The 1.6 release, carried by this session after its merge (R-1110-5), prepared to the point just short of publishing at her word of 2026-11-29 ("everything about the release ready to be launched through sparkle") | IN PROGRESS — the notes' two lines are in; step 0's walk and `release.sh --stop-before-appcast` follow the merge; results go into the handoff by a follow-up change |
 | 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | DONE 2026-11-28 — the findings file's §12; adjudicated under T2's verdict (the follow-up) |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
@@ -777,8 +780,16 @@ The ladder closes here: a round that finds no new BLOCKER or MAJOR earns no next
   claim, 04:12:00 → 04:12:13: `Test run with 16 tests in 2 suites passed` (14 in
   `Phase9cAuthWiringTests`, 2 in `BecameActiveOneRoundTests`). So the Mac leg reads: 6,699 tests
   in 1,172 suites, 14 known issues (main's), 0 failed after G-1. Stage released 04:12:57.
-- The phone target (leg 2): PENDING its stage window — a fresh iPhone 17 Pro simulator on iOS
-  26.2 (`vx1110-gate`), the bundle built headless at the same tip.
+- **The whole phone target (leg 2), a fresh iPhone 17 Pro simulator on iOS 26.2 (`vx1110-gate`),
+  booted 04:15:13, settled five minutes (load 4.03), 04:20:22 → 04:36:22 at `08b771eff`:**
+  `Test run with 1335 tests in 239 suites passed after 933.651 seconds with 6 known issues` —
+  main's baseline exactly; the device shut down and deleted. ACCEPTED by the coordinator.
+- **The release-notes suites, alone, after the 1.6 notes gained this run's two lines
+  (`f4c48e1e4`), 04:39:50 → 04:40:00:** `Test run with 35 tests in 4 suites passed` —
+  `WhatsNewTests` (11), `VersionSchemeTests` (4), `VocabularySweepTests` (19) ran and passed;
+  `VX343WhatsNewCaptureTests` (1) is a gated capture harness and reports skipped, as designed.
+- **Step 0's headless half** ran inside leg 1: `Suite "VX-509 — THE STANDING FIRST-RUN DRILL:
+  every first-run arm to its first round, no relaunch" passed after 40.745 seconds`.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 

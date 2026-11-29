@@ -1,5 +1,23 @@
 # Variorum — Phase Closeout Archive
 
+**→ VX-1101 CLOSED 2026-11-29 — UMBRELLA: INSIDE A BOOK, SECOND PASS — HER NOV 28 LOOK'S FIXES (the record
+`notes/plans/fixes/vx-1101-inside-a-book-second-pass.md`, FOR A LATER READER at its top; /architect-phase, kicked off
+2026-11-28 with her present; nov28 coordinating; PR #37).** Ten members in three batches — the tags switch
+no longer moves a page that had no reason to move (VX-1102: one place rule, `OutlinePlaceKeeping`, read by the
+Outline's switch, its width road at the top and Read ▸ Scroll's titles switch), "non-rule tags" offered wherever a
+rule that names a tag places notes (VX-1103, re-ruled by her mid-run from gatherings only), the long title's 0.4 s
+hover start (VX-1104), the List showing the note beside it in the Library's own panel (VX-1105, a reconciliation miss
+of VX-1036's), the mode row at one height in every view (VX-1106), the AI marks on List rows (VX-1108) — with riders
+VX-1098 (Read's titles switch, confirmed real by its pin), VX-1096 (the shared row's last reach into the Library) and
+VX-1093 (a test that passed by suite order); VX-1094, her hover check, stays hers. Fable orchestrated and ran every
+stage window; a fresh Opus implementer per batch and fix pass; a two-round opus-reviewer ladder (one MAJOR — a keep
+landing moved the navigator's mark — fixed, then clean). The merge gate on `a10675de7` (a tree containing VM-260's merge): the whole Mac target 6,697 tests in 1,171 suites, 0 failed, with main's 14 known issues; the whole phone target 1,335 in 239 with main's 6 known issues. Canon: AppSpec §12 (the List's panel);
+SurfaceContracts Inside a book · The Private mark; MCPSpec (the shared icon's hosts). Born, triaged: VX-1111 ·
+VX-1112 · VX-1113 · VX-1116 · VX-1125 · VX-1126, and the umbrella VX-1114. MOBILE PARITY: PL-85. **Her bundle: VX-1126
+(one displaced frame left in the switch's keep case — whether 1.6 waits is hers), this run's four lines in the 1.6
+notes, QUESTIONS #285's addendum and #284's second, and the handoff `notes/handoffs/vx-1101-handoff.md`. The 1.6
+release is VX-1110's session's to run (her word: whichever merges last).**
+
 **→ VM-260 CLOSED 2026-11-25 — UMBRELLA: THE PHONE'S LOOK — THE EXPLICIT CHANGES (mobile; the record
 `notes/plans/fixes/vm-260-phone-look.md`, FOR A LATER READER at its top; /architect-phase, kicked off 2026-11-24, an
 away run overnight under her "everyone should rule provisionally" and then with her present; nov24 coordinating; PR
