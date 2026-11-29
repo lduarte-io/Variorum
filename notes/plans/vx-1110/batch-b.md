@@ -13,7 +13,7 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 | Piece | State |
 |---|---|
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the post-mortem, the purge memo §2/§4b/§6b/§6c, the resiliency protocol, the fix file whole, batch-a.md, batch-a3.md, T2 §1–§4 §12, T3, the named code and suites) | DONE |
-| B1 — the sweep leaves every round and the "Syncing" span (design below) | IN-PROGRESS — design written; pins next |
+| B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (the commit after `c8b5f7ec6`, "VX-1110 B1") — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: NOT-STARTED (next) |
 | B2 — about five calls a round | NOT-STARTED |
 | B3 — one became-active round per click into the app | NOT-STARTED |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
@@ -112,4 +112,33 @@ scheduler's clock is a controlled `LockIsolated<Date>` bound around each `trigge
 | B1-9 `SweepCadence.isDue`, rule by rule | the pure rule | compile-red (new) |
 
 Existing tests that encode the old cadence (a sweep after EVERY clean round) are the only existing tests this
-batch may edit; each is listed below with file, line, old expectation, new, and why. PENDING the runs.
+batch may edit; each is listed below with file, line, old expectation, new, and why.
+
+**B1 as built.** `SyncScheduler.SweepCadence` (the pure rule) and the actor's `sweepCadence` state;
+`runOneRound` reads the live-intent mark at the end of a clean round (`PurgeJanitor.liveIntentMark`), publishes
+the round's end, then runs `janitor.sweep(ledgerReconciled:)` when due and publishes once more; the pre-pass
+records whether it ran to its end, and a cancelled pre-pass ends the round. `PurgeJanitor.sweep(ledgerReconciled:)`
+skips step 1 when true; the public `sweep()` passes false. The app's one comment that said "after each clean
+round" (`App/Variorum/Shared/SyncSession.swift`, `configure`) now says the cadence. No status field was added.
+
+**Existing tests edited for the cadence: NONE.** The six existing compositions of a scheduler WITH a janitor
+(`PurgeConvergenceTests.swift:998`, `SyncReconciliationProbeTests.swift:585`, `:677`, `:759`, `:809`,
+`VX1110LedgerGroupTests.swift:313`) each run one round on a fresh scheduler (whose first clean round sweeps) or
+loop rounds whose subject is the heal, not the sweep; all green unedited. No app test composes a purge-capable
+transport (`grep SyncPurgeTransport App/` finds only `SyncSession.swift`), so every app-side scheduler runs with no
+janitor and B1 changes nothing for them.
+
+**B1's red on the pre-fix tree** (`swift test --filter VX1110RoundCadenceTests` with B1-9 held out — it names the
+new rule — on `c8b5f7ec6`): `✘ Test run with 8 tests in 1 suite failed after 0.696 seconds with 10 issues.`
+
+| Pin | Today's tree | The key line |
+|---|---|---|
+| B1-1 | RED, 2 issues | `during.isSyncing → true`; `during.roundsCompleted → 0` |
+| B1-2 | RED, 3 issues | rounds 2–4 called `sync_horizon` (`callCount("horizon") == 1` failed); the eligible family was purged inside the hour (`blockStands` false) |
+| B1-3 | RED, 3 issues | the quiet control round swept (`callCount == 1` failed), and so did every later round |
+| B1-4 | RED, 1 issue | the round after the drain still swept (`callCount("horizon") == 2` failed at its last line) |
+| B1-5, B1-6, B1-7 | green (guards) | — teeth by mutation, below |
+| B1-8 | RED, 1 issue | `Array(calls[(ledgerAt + 1)...]) → ["schema"]` — the pull half began after the cancelled pre-pass |
+| B1-9 | compile-red (names the new rule) | — |
+
+After the fix: `✔ Test run with 9 tests in 1 suite passed after 0.694 seconds.`

@@ -102,6 +102,37 @@ public actor SyncScheduler {
         return false
     }
 
+    /// **B1 (VX-1110) — WHEN A CLEAN ROUND IS FOLLOWED BY A SWEEP** (PROVISIONAL P-1110-1; the record is
+    /// `notes/plans/vx-1110/batch-b.md`). The memo's janitor "trails behind, invisibly … She never waits on it, and
+    /// never sees it" (`notes/plans/phase-13j-purge-memo.md` §2, §4b); a sweep after every clean round, inside the
+    /// span the sidebar shows as "Syncing", was neither. A clean round is followed by a sweep when ANY of:
+    ///  1. this chain has not swept yet (a chain is built per open, unlock and sign-in — the first clean round after
+    ///     the library opens sweeps);
+    ///  2. an hour has passed since its last sweep by the `date` dependency (a clock that reads EARLIER than the last
+    ///     sweep counts as the hour passed);
+    ///  3. the live purge intents' mark (`PurgeJanitor.IntentMark`) differs from the one read for the last sweep —
+    ///     her Delete forever here, or an intent arriving from another device (a miss costs at most the hour);
+    ///  4. the last sweep stopped at A3's bound with roots left.
+    /// There is no timer and no round started to sweep or to drain: the rule is read only at the end of a clean
+    /// round that ran for its own reasons.
+    struct SweepCadence: Equatable, Sendable {
+        static let interval: TimeInterval = 60 * 60
+
+        /// nil until this chain's first sweep returned.
+        var lastSweepAt: Date?
+        /// The mark read for the decision that started the last sweep — read BEFORE it, so a change made while it
+        /// ran (or by it) makes the next clean round sweep once more; equal marks cannot chain.
+        var intentsAtLastSweep: PurgeJanitor.IntentMark?
+        var lastSweepLeftRoots = false
+
+        func isDue(now: Date, intents: PurgeJanitor.IntentMark?) -> Bool {
+            guard let last = lastSweepAt else { return true }
+            if now < last || now.timeIntervalSince(last) >= Self.interval { return true }
+            if intents == nil || intents != intentsAtLastSweep { return true }
+            return lastSweepLeftRoots
+        }
+    }
+
     @Dependency(\.database) private var database
     @Dependency(\.date) private var date
 
@@ -109,13 +140,18 @@ public actor SyncScheduler {
     /// Phase 13j: the purge janitor "rides the existing sync scheduler"
     /// (the memo's §4b) — nil where the composition's transport has no
     /// purge surface (test wrappers; the session wires one exactly when
-    /// its transport conforms). A sweep runs after each CLEAN round, and
-    /// a sweep failure never fails the round: the round's data work
-    /// already landed, and the janitor's designed no-op conditions
-    /// (no horizon) return quietly rather than throwing. Genuine sweep
-    /// faults surface on the status row without erasing the round's
-    /// success stamp.
+    /// its transport conforms). B1 (VX-1110): a sweep follows a CLEAN
+    /// round when the cadence (`SweepCadence`) says it is due, AFTER the
+    /// round is over and published — still inside this serialized loop,
+    /// so no round overlaps it, `awaitIdle()` waits for it and `retire()`
+    /// cancels it at a family boundary. A sweep failure never fails the
+    /// round: the round's data work already landed, and the janitor's
+    /// designed no-op conditions (no horizon) return quietly rather than
+    /// throwing. Genuine sweep faults surface on the status row without
+    /// erasing the round's success stamp.
     private let janitor: PurgeJanitor?
+    /// B1: this chain's sweep cadence state (per scheduler — a fresh chain sweeps at its first clean round).
+    private var sweepCadence = SweepCadence()
     private var running = false
     private var followUpRequested = false
     /// VX-494 (D3): the running loop, so `retire()` can cancel its round.
@@ -236,9 +272,13 @@ public actor SyncScheduler {
         // §12 grammar — instead of speaking only after one drain already
         // ran; any other pre-pass fault (offline, keys) is left for the
         // round's own error posture, which sees the same transport.
+        // B1 (VX-1110): whether the pre-pass ran to its end this round — the
+        // sweep that may follow then skips its own reconciliation.
+        var ledgerReconciled = false
         if let janitor {
             do {
                 _ = try await janitor.reconcileLedger()
+                ledgerReconciled = true
             } catch let error as SyncError {
                 if case .deviceLeftBehindReloadRequired = error {
                     status.lastError = String(describing: error)
@@ -254,7 +294,26 @@ public actor SyncScheduler {
             } catch {
                 // Transport/keys faults: the round's own attempt decides.
             }
+            // B1 (VX-1110): A CANCELLED PRE-PASS ENDS THE ROUND. A
+            // reconciliation cancelled between its seq groups throws (A3), and
+            // one cancelled after its last group returns; either way the
+            // outbox may be only partly screened, so nothing pulls and nothing
+            // pushes — a failed round, outbox intact, cursor unmoved. Only
+            // `retire()` cancels this task (a lock, a chain replacement, quit).
+            if Task.isCancelled {
+                status.lastError = String(describing: CancellationError())
+                status.lastErrorIsOffline = false
+                status.pendingPushCount = (try? await outboxCount()) ?? status.pendingPushCount
+                status.isSyncing = false
+                status.progress = nil
+                status.roundsCompleted += 1
+                publishStatus()
+                return
+            }
         }
+        // B1 (VX-1110): set on a clean round whose cadence says a sweep is
+        // due — the sweep then runs AFTER the round is over and published.
+        var sweepDue: (now: Date, intents: PurgeJanitor.IntentMark?)?
         do {
             // Pinned: pull → push (A3).
             // VX-496 (D-496): the engine reports a long catch-up's progress;
@@ -266,25 +325,17 @@ public actor SyncScheduler {
             let pushReport = try await engine.push()
             status.lastError = nil
             status.lastErrorIsOffline = false
-            status.lastSuccessAt = date.now
+            // B1 (VX-1110): the round's one clock read stamps the success AND
+            // answers the sweep cadence's hour — no second read per round.
+            let now = date.now
+            status.lastSuccessAt = now
             // Row 12 (17d P31): the reports' honesty signals reach the
             // status surface — assigned on the success branch only (the
             // BridgeScheduler precedent: a thrown round learned nothing
             // about them, so the previous values stand).
             status.pullStalled = pullReport.stalled
             status.pushDeferredCount = pushReport.deferred
-            // Phase 13j: the janitor sweeps AFTER a clean round — the
-            // order her round-10 wording implies (unsynced writes pushed
-            // first; the sweep's say-so, if it ever fires, comes after
-            // the drain saved everything typed). A sweep fault surfaces
-            // on the status row but never un-succeeds the round.
             if let janitor {
-                do {
-                    _ = try await janitor.sweep()
-                } catch {
-                    status.lastError = String(describing: error)
-                    status.lastErrorIsOffline = Self.isOfflineError(error)
-                }
                 // RUN B B2 row 9 (17d P8): a stalled pull hands its
                 // identity to the janitor's ledger-verified orphan heal —
                 // the ONLY consumer of the stall detail. A heal triggers
@@ -304,6 +355,13 @@ public actor SyncScheduler {
                         status.lastError = String(describing: error)
                         status.lastErrorIsOffline = Self.isOfflineError(error)
                     }
+                }
+                // B1 (VX-1110): the cadence, read at the round's end — one
+                // local read of the live intents' mark. A read that fails
+                // answers nil, which reads as changed: the safe direction.
+                let intents = try? await database.read { try PurgeJanitor.liveIntentMark($0) }
+                if sweepCadence.isDue(now: now, intents: intents) {
+                    sweepDue = (now, intents)
                 }
             }
         } catch {
@@ -331,6 +389,30 @@ public actor SyncScheduler {
         status.progress = nil
         status.roundsCompleted += 1
         publishStatus()
+
+        // B1 (VX-1110): THE SWEEP, OUT OF THE SPAN. The round above is over
+        // and says so; the janitor runs now, still inside this serialized
+        // loop — no round overlaps it, `awaitIdle()` waits for it, `retire()`
+        // cancels it at a family boundary (VX-657), and a trigger that
+        // arrives meanwhile is the one follow-up round, run when it returns.
+        // It runs after the drain saved everything typed (her round-10
+        // order). A fault reaches the status row without un-succeeding the
+        // round, and leaves the cadence as it was, so the next clean round
+        // tries again; the pending count is re-read (the sweep can complete
+        // intents, detach survivors, mint pruning intents).
+        if let janitor, let due = sweepDue {
+            do {
+                let report = try await janitor.sweep(ledgerReconciled: ledgerReconciled)
+                sweepCadence = SweepCadence(
+                    lastSweepAt: due.now, intentsAtLastSweep: due.intents,
+                    lastSweepLeftRoots: report.rootsLeftForNextSweep > 0)
+            } catch {
+                status.lastError = String(describing: error)
+                status.lastErrorIsOffline = Self.isOfflineError(error)
+            }
+            status.pendingPushCount = (try? await outboxCount()) ?? status.pendingPushCount
+            publishStatus()
+        }
     }
 
     /// VX-496: a progress publish from the engine — applied only while its

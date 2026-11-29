@@ -129,6 +129,28 @@ public struct PurgeJanitor: Sendable {
         try await sweep(afterFamily: nil)
     }
 
+    /// **B1 (VX-1110) — the scheduler's sweep.** The scheduler runs the ledger reconciliation BEFORE every round
+    /// (13j ladder B, B2); when that pre-pass returned normally this round, the sweep the round is followed by skips
+    /// its own (`ledgerReconciled`). A standalone `sweep()` keeps it.
+    func sweep(ledgerReconciled: Bool) async throws -> SweepReport {
+        try await sweep(afterFamily: nil, ledgerReconciled: ledgerReconciled)
+    }
+
+    /// **B1 (VX-1110) — the live purge intents, as one mark**: their count and the greatest `requested_at`. The
+    /// scheduler compares it with the mark it read for its last sweep (P-1110-1's third reason: her Delete forever
+    /// here, or an intent arriving from another device). One local read.
+    struct IntentMark: Equatable, Sendable {
+        var count: Int
+        var latestRequestedAt: String?
+    }
+
+    static func liveIntentMark(_ db: Database) throws -> IntentMark {
+        let row = try Row.fetchOne(
+            db,
+            sql: "SELECT COUNT(*) AS n, MAX(requested_at) AS latest FROM purge_intent WHERE deleted_at IS NULL")
+        return IntentMark(count: row?["n"] ?? 0, latestRequestedAt: row?["latest"])
+    }
+
     /// **VX-657 — the quit guard's core half: the sweep honors task
     /// cancellation BETWEEN families, never inside one.** ⌘Q used to exit
     /// the process over an in-flight GRDB reader (the SIGSEGV in the
@@ -150,7 +172,8 @@ public struct PurgeJanitor: Sendable {
     @discardableResult
     func sweep(
         afterFamily: (@Sendable (Int) -> Void)?,
-        afterLedgerGroup: (@Sendable (Int64) -> Void)? = nil
+        afterLedgerGroup: (@Sendable (Int64) -> Void)? = nil,
+        ledgerReconciled: Bool = false
     ) async throws -> SweepReport {
         // The engine's own preflight discipline, in the engine's order.
         let (keyID, signer) = try await preflight()
@@ -162,19 +185,22 @@ public struct PurgeJanitor: Sendable {
         // ALSO runs it BEFORE each round, so a returner's outbox is screened
         // against other devices' purges before anything is pushed — the
         // never-pushed-child orphan road closes without reordering the
-        // round. Running it again here is cheap (since-scanPoint is empty
-        // the second time) and keeps standalone `sweep()` callers whole.
+        // round. A standalone `sweep()` runs it again here, which keeps it
+        // whole; the scheduler's sweep skips it when this round's pre-pass
+        // already ran it (B1, VX-1110 — `ledgerReconciled`).
         // A3 (VX-1110): a reconciliation cancelled between its seq groups
         // throws; the sweep then returns its report so far (VX-657's
         // contract) — the finished groups' rows counted, nothing judged.
-        var dropped = 0
-        do {
-            try await reconcileLedger(afterGroup: afterLedgerGroup, dropped: &dropped)
-        } catch is CancellationError {
+        if !ledgerReconciled {
+            var dropped = 0
+            do {
+                try await reconcileLedger(afterGroup: afterLedgerGroup, dropped: &dropped)
+            } catch is CancellationError {
+                report.ledgerRowsDropped = dropped
+                return report
+            }
             report.ledgerRowsDropped = dropped
-            return report
         }
-        report.ledgerRowsDropped = dropped
 
         // 2. THE HORIZON. Capped at our own committed cursor — everything
         // ≤ the cursor was genuinely served to us (the A5 visibility filter
