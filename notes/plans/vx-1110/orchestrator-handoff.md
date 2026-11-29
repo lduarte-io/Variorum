@@ -68,17 +68,14 @@ and what is left. If the first session finishes the run itself, this file is del
    `notes/AppSpecRecord.md`; `Tools/canon-size` run and its line in the handoff; the MOBILE
    PARITY line (the engine is shared: a `notes/MobileSoul.md` row); the in-flight row retired;
    the handoff `notes/handoffs/vx-1110-handoff.md` with her checklist at the top; tickets FILED
-   by this run triaged and listed twice (in the handoff, and again as the very last chat
-   message): VX-1115 exists; still to file — the stranded original's live comment that keeps a
-   family from ever purging (M1, E-10); the pruning pass that starves and reads every quiet
-   savepoint (T1, E-6); the seeded-furniture fold's marker that can stay set (T3);
-   `reference.view_state` rewritten on every PDF page turn and the order dial re-picked (T2
-   §12); no request timeout anywhere in the transport (T3; beside VM-264); the pull's second
-   call when a row arrives and the device's own rows coming back (T3); `Queries.setAsideOriginals`
-   scanning the block table (batch-a); E1's needless push when a note's purge re-dirties a block
-   deleted earlier from it (batch-a3); a device retiring its own old identity so abandoned
-   cursors never freeze the horizon (T1 Q5; the VX-919 cap is authored and undeployed); and
-   nothing on the Mac measures a round (VM-232 is the phone's).
+   by this run are ALL filed and triaged already (2026-11-29), to be listed twice (in the
+   handoff, and again as the very last chat message), in her checkbox format by priority:
+   VX-1115 (High, Bug, Needs Lillian) · VX-1117 (Medium, Bug, Backlog) · VX-1123 (Medium,
+   Improvement, Backlog) · VX-1118 (Low, Bug, Backlog) · VX-1119 (Low, Bug, Backlog) · VX-1120
+   (Low, Improvement, Backlog) · VX-1121 (Low, Improvement, Backlog) · VX-1122 (Low,
+   Improvement, Backlog) · VX-1124 (Low, Debt, Backlog). Not ticketed, said in the handoff: the
+   request timeout is VM-264's; a round's timing on the Mac is VM-232's shape. The record's FOR
+   A LATER READER is written; fill its PENDING gates line.
 5. **The merge** to `main` by PR titled `VX-1110: …`, a merge commit; the worktree and branch
    removed after; the Sync slot released to nov28 with "nothing further owed" at the hard stop.
 6. **The 1.6 release (R-1110-5: "let's include the syncing fix in 1.6. if 1101 is done first,
