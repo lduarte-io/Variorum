@@ -92,6 +92,88 @@ nonisolated enum TagChipShape {
     static let variants: [CGFloat] = [0, 2, 3, 5]
 }
 
+/// **The window's live tag colours** (VX-1109 — her R-1085-4: *"the colour
+/// shows wherever a tag pill or tag name renders"*). A tag's colour is its
+/// row's `tag.color`, a `TagColor` token chosen in Settings ▸ Tags; this book
+/// holds the CURRENT WING's live vocabulary's tokens (`TagsViewModel`, already
+/// observed and wing-keyed by every host that holds one), handed to every pill
+/// in the window through the environment (`\.tagColorBook`). It exists because
+/// the Library's and the Pool's rows are ONE-SHOT reads: without it a colour
+/// chosen in Settings would stand on their pills only from their next
+/// question. With it, no host re-reads anything for a colour — the change
+/// reaches the realized pills through the one value (P-8: ∝ realized rows).
+///
+/// A pill reads the book FIRST and its own row SECOND: a tag the book does not
+/// know (another wing's — a note window's own read, a capture pick's landing
+/// wing) wears its row's stored token. An unknown stored token reads as no
+/// colour either way (`TagColor(stored:)`).
+nonisolated struct TagColorBook: Equatable, Sendable {
+    /// The vocabulary's tags that HAVE a colour, by id and by path.
+    private var byID: [String: TagColor] = [:]
+    private var byPath: [String: TagColor] = [:]
+    /// Every tag the book speaks for — so a colour TAKEN OFF reads as none at
+    /// once, never as a one-shot row's stale token.
+    private var known: Set<String> = []
+
+    /// The book that knows nothing: every pill wears its row's own token
+    /// (the environment's default — a host with no vocabulary).
+    static let empty = TagColorBook()
+
+    private init() {}
+
+    init(_ vocabulary: [Tag]) {
+        for tag in vocabulary {
+            known.insert(tag.id)
+            if let token = TagColor(stored: tag.color) {
+                byID[tag.id] = token
+                byPath[tag.path] = token
+            }
+        }
+    }
+
+    /// The colour a tag pill wears.
+    func color(for tag: Tag) -> TagColor? {
+        known.contains(tag.id) ? byID[tag.id] : TagColor(stored: tag.color)
+    }
+
+    /// A tag named by id alone (a one-tag lane's heading — VX-1037's lanes).
+    func color(forTagID id: String) -> TagColor? { byID[id] }
+
+    /// A tag named by its path alone (the search band's `#tag` chips and its
+    /// offers — the field's words, never a row).
+    func color(forPath path: String) -> TagColor? { byPath[path] }
+}
+
+private struct TagColorBookKey: EnvironmentKey {
+    static let defaultValue = TagColorBook.empty
+}
+
+extension EnvironmentValues {
+    /// VX-1109: the window's live tag colours (`TagColorBook`).
+    var tagColorBook: TagColorBook {
+        get { self[TagColorBookKey.self] }
+        set { self[TagColorBookKey.self] = newValue }
+    }
+}
+
+/// **The ONE tint a tag's name is drawn in** (VX-1109): the chosen token's
+/// ink (`TagColorInk`, the token layer) where the tag has one, else the
+/// hashed identity hue it has always worn (`TagChipColor`) — so a tag with no
+/// colour draws byte for byte what it drew.
+nonisolated enum TagChipTint {
+    /// The chosen colour's ink, or nil where the tag has none.
+    @MainActor
+    static func chosen(_ tag: Tag, book: TagColorBook, dark: Bool) -> Color? {
+        book.color(for: tag).map { TagColorInk.color($0, dark: dark) }
+    }
+
+    /// The pill's tint: the chosen ink, else the hashed hue.
+    @MainActor
+    static func color(_ tag: Tag, book: TagColorBook, dark: Bool) -> Color {
+        chosen(tag, book: book, dark: dark) ?? TagChipColor.color(forPath: tag.path, dark: dark)
+    }
+}
+
 /// **Where the card's × stands, and what it is** (VX-1081, her R-1036-20 —
 /// *"the x on the tag pill is not centered with the text"*). The card aligns on
 /// the label's first text baseline; the × is DRAWN — two strokes whose ink box
@@ -256,9 +338,12 @@ struct TagChipCard: View {
     /// VX-1081: the label's font, resolved where it is drawn — its x-height
     /// is what the × centres on.
     @Environment(\.fontResolutionContext) private var fontContext
+    /// VX-1109: the window's live tag colours — the chosen token's ink where
+    /// the tag has one (`TagChipTint`), else the hashed hue.
+    @Environment(\.tagColorBook) private var colorBook
 
     var body: some View {
-        let tint = TagChipColor.color(forPath: tag.path, dark: scheme == .dark)
+        let tint = TagChipTint.color(tag, book: colorBook, dark: scheme == .dark)
         let labelXHeight = (tokens.small.resolve(in: fontContext).ctFont as NSFont).xHeight
         let words = help ?? .filed(tag.path)
         // Rows 10/11: the card's stack aligns on the FIRST TEXT BASELINE,
@@ -296,11 +381,14 @@ struct TagChipCard: View {
         .padding(.horizontal, 7)
         .padding(.vertical, 1)
         // R4-3: ONE radius, read by both the fill and the border, so the
-        // box and its outline can never disagree.
-        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: cornerRadius))
+        // box and its outline can never disagree. VX-1109: the two opacities
+        // are the token layer's (the same 0.12 and 0.45 — the floor the
+        // chosen inks are measured to is the label on THIS fill).
+        .background(
+            tint.opacity(TagColorInk.fillOpacity), in: RoundedRectangle(cornerRadius: cornerRadius))
         .overlay(
             RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(tint.opacity(0.45), lineWidth: 1))
+                .stroke(tint.opacity(TagColorInk.borderOpacity), lineWidth: 1))
         .help(words.card)
     }
 }

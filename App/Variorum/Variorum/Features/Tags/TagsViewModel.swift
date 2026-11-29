@@ -20,6 +20,13 @@ final class TagsViewModel {
     @ObservationIgnored private let session: AppSession
 
     private(set) var tags: [Tag] = []
+    /// **VX-1109 — the listed vocabulary's colours** (`TagColorBook`), built
+    /// once per delivery in `adopt` and handed to every pill in the window
+    /// (RootView's `\.tagColorBook`), so a colour chosen in Settings reaches
+    /// the one-shot rows (the Library's, the Pool's) with no re-read. It moves
+    /// only when a colour or the vocabulary does — never on a keystroke (the
+    /// observation reads `tag` and `wing` alone).
+    private(set) var colorBook = TagColorBook.empty
     /// **VX-838 (the VX-828 run, batch E; R-828-2) — the wing `tags` IS**: its
     /// id and its display name, adopted with the list from ONE read, so a
     /// face naming the wing ("Tags — in ‹wing›", Settings ▸ Tags' header) can
@@ -78,6 +85,8 @@ final class TagsViewModel {
     /// the wing renamed) keeps them.
     func adopt(_ new: [Tag], wing: ShownWing? = nil) {
         tags = new
+        let book = TagColorBook(new)
+        if book != colorBook { colorBook = book }
         if let wing, wing != shownWing {
             if wing.id != shownWing.id { gatheringChecks = [] }
             shownWing = wing
