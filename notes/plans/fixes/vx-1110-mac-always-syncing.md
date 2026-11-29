@@ -38,7 +38,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 |---|---|---|
 | 1 | Ticket, branch, worktree, in-flight row, the Sync slot | DONE 2026-11-28 |
 | 2 | Production metadata read (E-1 … E-5 below) | DONE 2026-11-28 |
-| 3 | Trace T1 — the janitor's per-round cost | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
+| 3 | Trace T1 — the janitor's per-round cost | DONE 2026-11-28 — `notes/plans/vx-1110/trace-1-janitor-cost.md`; adjudicated below (T1's verdict) |
 | 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | DONE 2026-11-28 — `notes/plans/vx-1110/trace-2-round-triggers.md`; adjudicated below (T2's verdict) |
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING since 2026-11-28 (an Opus tracer; findings under `notes/plans/vx-1110/`) |
@@ -105,6 +105,20 @@ on every sweep to find those five.
 0.4 ms. An idle round's thirteen calls therefore cost about a tenth of a second of server time;
 what they cost her is thirteen network round trips, a few seconds on an ordinary connection.
 A round of tens of seconds is not explained by the wire.
+
+**E-8 — the backlog is released in three dated steps, each a burst.** Her tombstoned rows by
+the seq they were last written at, against the horizon's coming values:
+
+| Table | Tombstoned | ≤ 131,241 (from 2026-12-06) | ≤ 226,662 (from 2026-12-07) | ≤ 229,138 (to 2026-12-21/22) |
+|---|---|---|---|---|
+| container | 364 | 43 | 166 | 167 |
+| reading | 16 | 1 | 8 | 8 |
+| block | 4,621 | 264 | 1,739 | 1,939 |
+| variant | 4,951 | 292 | 1,908 | 2,108 |
+
+The sweep purges every eligible family one by one inside a single round (one server call and
+one local write each), so the first round after each step is a long one on whichever device
+gets there first, and the others then drop the same families in one local write.
 
 **The earlier trace.** `notes/plans/vx-1033/phone-sync-lag-report.md` (the Nov 22 sitting's
 read-only trace of the phone's lag) already listed the round's 13 server calls and the janitor's
@@ -200,6 +214,54 @@ Her sentence, explained from the code. Findings: `notes/plans/vx-1110/trace-2-ro
   without a break.
 - **Not determined:** the Mac's actual round duration (nothing on the Mac measures a round, and a
   clean round logs nothing); whether App Nap slows a round once the app is hidden.
+
+## T1's verdict (adjudicated 2026-11-28 — the orchestrator read `PurgeFamily.swift:87-252` and `PurgeJanitor.swift:476-517` against it)
+
+Findings: `notes/plans/vx-1110/trace-1-janitor-cost.md`. Its index claims were checked with
+`EXPLAIN QUERY PLAN` on an in-memory copy of the migrations' tables and indexes.
+
+- **No memory, no early exit — confirmed.** A `.deferred` family only bumps a counter
+  (`PurgeJanitor.swift:206-207`); the next sweep's tombstone arms (`:393-425`) carry no seq or
+  horizon term, so the same roots come back and are expanded whole. The intent arm already makes
+  the cheap check on the intent's own seq (`:377`); the tombstone arms never got it.
+- **Two statements inside the expansion scan a whole table, and nobody had seen them.**
+  (1) `SELECT id FROM container_block WHERE block_id = ?` (`PurgeFamily.swift:164-165`): both
+  indexes that lead with `block_id` are partial (`uq_cblock_ownership` on live rows,
+  `idx_cblock_dead_block` on dead ones), and a query with no `deleted_at` term can use neither,
+  so the whole placement table is read once for EVERY block of EVERY family. (2) The
+  stranded-originals ancestor query (`PurgeFamily.swift:205-224`): the planner walks every block
+  and only then consults the ancestor set, once per family that holds a block, lineage or not.
+  These two are the per-family cost; the verdict's own reads are point lookups.
+- **A cheap check reaches the same outcomes.** In the four tombstone arms, a root whose own
+  `sync_row_seq` is above the horizon can only come out `.stale` or `.deferred`
+  (`PurgeJanitor.swift:496`, `:510`, `:516`), and those two differ in what they write only when a
+  live purge intent names the root (`completeStaleIntents`, `:579-596`). So "skip a tombstone
+  root whose own seq is above the horizon, unless a live intent names it" leaves the store
+  byte-identical to today's expand-and-judge. Roots from the intent arm stay out of the check:
+  a restored root must still reach `.stale`, or its leftover intent could later claim a
+  re-delete (the 13j ladder's B1).
+- **What the check does not cure:** the collection scans stay table-sized (cheap: tens of
+  milliseconds), and E-8's bursts stay, each family paying the same two scans again.
+- **Nothing ever retires a device cursor.** A device id belongs to the library on that device
+  (`App/Variorum/Shared/Protection/NewRoadSyncKeyProvider.swift:59-62`), and a new one is minted
+  when a library is created (the 0.10 crossing included), on Make this my library, when a library
+  is opened that this Mac holds no memory item for, and on returning to a library after another
+  was open. The server's only writer is the pull's upsert and its only deleter is account
+  deletion; the 60-day rule drops a row from the minimum and no sooner. The three cursors of
+  October 22–23 fit the 0.10 crossing (inferred); the two of October 7–8 predate it and their
+  cause cannot be read from code. A cap trigger exists in the repo undeployed
+  (`Server/supabase/maintenance/vx919-device-cursor-cap.sql`), and one stale row was once deleted
+  by hand at her word (SyncSpec §12, the pre-13x entry).
+- **The design said otherwise.** The purge memo (`notes/plans/phase-13j-purge-memo.md`): "The
+  janitor trails behind, invisibly … She never waits on it, and never sees it." (`:77-79`) and "A
+  small periodic pass, riding the existing sync scheduler" (`:141`). The build runs it after
+  every clean round, inside the flag the sidebar shows. The memo has no case for a device that
+  takes a new id: to the server each abandoned id is "one phone in a drawer" for 60 days. The
+  13j ladder's finding B6 parked the sweep's cost as "corpus-shaped per clean round" in the old
+  ledger; it named the collection scans only.
+- **Pruning starves, separately.** Step 5 counts savepoints an intent already names, so with the
+  horizon frozen the same first 64 takes are chosen forever (`PurgeJanitor.swift:636-677`). Not
+  this ticket's cause; a ticket of its own at closeout.
 
 ## The briefs (each tracer reads its own section and "Rules for every tracer")
 
