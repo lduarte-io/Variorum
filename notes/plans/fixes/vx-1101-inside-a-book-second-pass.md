@@ -335,7 +335,24 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 
 ### BATCH 2 — LIVE STATUS
 
-*(the implementer's — written in its first commit)*
+*(the implementer's — flipped per piece in the same commit as the piece; every unverified claim is PENDING)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test` (the brief — the stage is the orchestrator's), so every hosted pin and suite below is PENDING the stage; no walk and no captures (no stage held); no canon deltas and no `notes/QUESTIONS.md` entries (merge-moment work). *(Kept current as the batch runs.)*
+
+*Base: `349aea469` (batch 1 + a merge of main). Required reading done in full before any code: `CLAUDE.md` and its auto-loaded canon; this file's §1, §2, §6 item 2 and the batch 2 brief (§6 item 2 and §10 hold no word from her on VX-1105's shape at this writing — piece A builds the orchestrator's read, PROVISIONAL as a set, P-1101-B2-1); `notes/SessionResiliencyProtocol.md`; `notes/MCPSpec.md` in full; `notes/SurfaceContracts.md` — The Library (the controls row, List and Cards, "The Library remembers where you were"), "The badge family", "The Private mark", "The book's mode row", "Inside a book", Doors ▸ "The MCP door"; `notes/plans/vx-1036-execution-plan.md` — FOR A LATER READER, batch 3's brief and record, the ladder's R1-4 (with its fix record) and R3-3; `notes/QUESTIONS.md` #285. Headless runs and `build-for-testing` only, under `nice -n 15`, into `App/Variorum/DerivedData/vx1101-b2`.*
+
+**Findings from the reading, before any code (so the pieces read straight):**
+- **The panel's brain reaches into a SIBLING feature.** `LibraryPreview.book(_:id:)` and `LibraryPreview.outline(rows:)` (the book arm) read `BookOutlineRows` and `BookStructureModel.grouped` — `Features/BookView` types. `Core/Views` has no code dependency on `Features/BookView` today (only comments), so moving the brain WHOLE would create a new reversed dependency (shared home → feature) — R3-3's class, which the brief says not to deepen. The panel view also reads `LibraryCopy.pickedPanelLine` (Library copy) and writes the catalog's DEBUG oracle (`LibraryPanelOracle`, whose frame store is the catalog's, named in `LibraryCatalogView.probeSpace`).
+- **The panel's input reads three fields of `Queries.CatalogHit`:** `kind`, `id`, `title`. A book's List holds `Queries.ReadingEntry` (`postID`, `displayTitle`); a `CatalogHit` built from it would leave every other field a fabricated nil.
+- **The List's selection is not pruned by any rule** (`BookViewModel.noteListSelection` is set by clicks and reveals; its readers — ⏎, the note box, the bottom bar — check membership in `model.entries`). "The panel follows the selection" is therefore built as: the panel shows the selected note only while that note is in the window's entries.
+- **The marks' precedent hosts outside the Library bound their holds by their own window** — the Pool by `drawnIDs` (its 200-row window), the Book Panel by its entry window. The List's rows are the book's 300-note window, loaded whole into one lazy column (no paging, no near window), and its stamps read already holds over exactly those ids (`BookListModel.track`).
+
+| Piece | Status |
+|---|---|
+| A0 — the move: the Library's info panel to the shared home, a parity commit, zero test edits | NOT-STARTED — the settled design: `git mv Features/Library/LibraryInfoPanel.swift Core/Views/`; the shared file names NO feature type. The panel takes a `Subject` (kind · id · title — what it reads) and an injected book read; the Library keeps an `init(session:hit:multiCount:onOpen:onOpenBookAt:onClose:)` in its own file that maps its hit and hands `LibraryPreview.book`, so `LibraryCatalogView.swift` is untouched. The book arm's read (`LibraryPreview.book` / `outline`) stays in `Features/Library` as an extension (names kept); `LibraryCopy.pickedPanelLine` forwards to the panel's copy; `LibraryPanelOracle` (the catalog's frames, `LibraryProbeSlot`, `libraryGeometryProbe`) stays in the Library, its two "shown" logs forwarding to a DEBUG `InfoPanelOracle` beside the panel. |
+| A — VX-1105 the List shows the selected note beside it (PROVISIONAL as a set, P-1101-B2-1) | NOT-STARTED |
+| B — VX-1108 the List's rows wear the AI marks | NOT-STARTED |
+| P-final — the stage list (TYPES), the revert recipes, the PROVISIONALs, the headless tally | NOT-STARTED |
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
