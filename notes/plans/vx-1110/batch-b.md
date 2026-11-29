@@ -18,7 +18,15 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 | B3 — one became-active round per click into the app | NOT-STARTED |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
 
-**Revert state: no behavioural revert is in flight.**
+**Revert state: B1's checks are ANNOUNCED (below) and run next, each editing only
+`Sources/VariorumCore/Sync/SyncScheduler.swift` at the committed state named in the commit that announced them,
+each undone with `git checkout -- Sources/VariorumCore/Sync/SyncScheduler.swift` before the next. If a session
+dies mid-check, `git diff` on that file shows what is reverted; restore it with the same command.**
+
+B1 checks, in order: R-B1a the sweep back inside the span (the sweep block moved ahead of the end-of-round
+publish); R-B1b the cadence ignored (`isDue` always true); R-B1c the cancelled-pre-pass guard removed; M-B1-56 the
+sweep detached from the loop (an unawaited `Task`); M-B1-6 a sweep fault un-succeeds the round
+(`lastSuccessAt = nil` in the sweep's catch).
 
 ## B1 — the design (settled before building)
 

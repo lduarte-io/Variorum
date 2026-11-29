@@ -282,8 +282,18 @@ struct VX1110RoundCadenceTests {
         try await world.trigger()
         await world.log.awaitParked("execute")
         await world.scheduler.retire()
+        // The sweep is still in flight (held at the gate): the scheduler is not idle until it ends.
+        let idled = LockIsolated(false)
+        let scheduler = world.scheduler
+        let waiter = Task {
+            await scheduler.awaitIdle()
+            idled.setValue(true)
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(!idled.value, "awaitIdle waits for the sweep still in flight")
         await world.log.openGate("execute")
-        await world.scheduler.awaitIdle()
+        await waiter.value
+        #expect(idled.value)
 
         #expect(await world.callCount("execute") == 1, "no family starts after the retire")
         let standing = try blocks.filter { try world.blockStands($0) }
