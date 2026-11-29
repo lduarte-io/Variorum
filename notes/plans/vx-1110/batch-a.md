@@ -12,8 +12,8 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 |---|---|
 | Record + seam proposal | DONE (ee7c43414) |
 | Baseline probe (before any change) | DONE — numbers below |
-| A1 — skip what cannot purge | IN-PROGRESS — pins + fix committed (this commit), pins green; remaining: the behavioural revert of (a), the mutation checks of (b)–(d) |
-| A1 parity (purge + sync suites, zero test edits) | NOT-STARTED |
+| A1 — skip what cannot purge | DONE (d1ab4ca95) — pins green, red-on-old shown twice (pre-fix run, revert R1), teeth of (b)–(d) shown by mutation |
+| A1 parity (purge + sync suites, zero test edits) | IN-PROGRESS — running the purge- and sync-touching suites |
 | Probe after A1 | NOT-STARTED |
 | A2 — the two table scans | NOT-STARTED — design below |
 | A2 parity | NOT-STARTED |
@@ -21,10 +21,8 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
 | Whole core suite at the end | NOT-STARTED |
 
-**Revert state: A1 REVERT/MUTATION CHECKS STARTING** on `Sources/VariorumCore/Sync/PurgeJanitor.swift` at the committed
-state d1ab4ca95 — each edits only `waitsAboveHorizon`, and each is undone with `git checkout --` on that one file (safe:
-the fix is committed). If this line still reads STARTING, run `git diff` on that file: any diff there is a revert in
-flight, never work to keep.
+**Revert state: no behavioural revert is in flight.** (A1's checks ran and were undone with `git checkout --` on
+`PurgeJanitor.swift`; `git status` read clean afterwards.)
 
 ## A1 — the design (settled before building)
 
@@ -94,7 +92,15 @@ every deletion event backdated past the window on its own stamp, `sync_row_seq` 
 | (d) `localOnlyFamiliesPurgeAsBefore`, both roads | local-only guard | green | green |
 
 (b)–(d) describe today's behaviour, so they are green on both sides by design; their teeth are shown by mutating the
-fix (below), not by a revert. PENDING: the behavioural revert of (a) and the three mutations.
+fix, not by a revert. Each check edited only `waitsAboveHorizon` at the committed d1ab4ca95 and was undone with
+`git checkout --` (logs in the session scratchpad):
+
+| Check | The edit | Result |
+|---|---|---|
+| R1 — behavioural revert of A1 | `waits` always `0` (nothing waits: today's collection) | (a) RED, 34 issues, the same values as the pre-fix run (`expansions → 1`, `verdictReads → 1` ×16 each, `outcome.judged → 8` ×2); (b)(c)(d) green |
+| M-b — the boundary moved | `s.server_seq > :horizon` → `>=` | (b) RED, 29 issues (`outcome.purged → 0`, `outcome.deferred → 9`, every root `expansions → 0`); the rest green |
+| M-c — the intent exception dropped | the `NOT EXISTS (… purge_intent …)` term removed | (c) RED on both roads, 8 issues (`expansions → 0` for both intent-named roots, `outcome.stale → 0`, the revived family's intent left LIVE — the 13j B1 hazard); the rest green |
+| M-d — an absent seq read as above | `COALESCE((seq), :horizon + 1) > :horizon` | (d) RED on both roads, 18 issues (`outcome.purged → 0`, all 8 roots still on disk); the rest green |
 
 ## Probe numbers
 
