@@ -265,6 +265,9 @@ struct BookListView<ChapterDoor: View>: View {
     private func header(_ heading: BookListRows.Heading) -> some View {
         let title: String
         var door: AnyView?
+        // VX-1037 (L-6): a laned gathering's lane headings and its "unfiled"
+        // take the same drop as the Outline's (the book's one dispatcher).
+        var drop: (site: BookStructureModel.PostDropSite, key: String)?
         switch heading.kind {
         case .chapter(let section):
             title = tokens.chromeLabel(section.name)
@@ -278,9 +281,32 @@ struct BookListView<ChapterDoor: View>: View {
             // empty ones too, and its own "+ new note" (`laneDoor`, the book's).
             title = tokens.chromeLabel(lane.name)
             door = laneDoor?(lane)
+            drop = (.chapter(BookLanes.key(lane.index)), BookLanes.key(lane.index))
         }
+        if case .unfiled = heading.kind, structure.lanesActive { drop = (.unfiled, "unfiled") }
         return LibraryListHeader(title: title, count: heading.count, trailing: door)
+            .modifier(LaneDropTarget(
+                tokens: tokens, enabled: drop != nil,
+                lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }
+                    ?? false,
+                accept: { items in
+                    guard let drop else { return false }
+                    return structure.acceptDrop(
+                        items, chapter: .end, post: drop.site,
+                        entries: model.entries, viewOrder: model.viewOrder)
+                },
+                targeted: { targeted in
+                    guard let key = drop?.key else { return }
+                    if targeted {
+                        laneDropTarget = key
+                    } else if laneDropTarget == key {
+                        laneDropTarget = nil
+                    }
+                }))
     }
+
+    /// VX-1037: the List heading under a lane drag.
+    @State private var laneDropTarget: String?
 
     private func row(_ entry: Queries.ReadingEntry) -> some View {
         BookListNoteRow(
@@ -301,6 +327,11 @@ struct BookListView<ChapterDoor: View>: View {
                 model.noteListSelection(entry.postID)
                 onOpen(entry.postID)
             })
+            // VX-1037 (mockup-3 frame 9b): in a laned gathering a row drags
+            // its note to another lane's heading (the Outline's same retag).
+            .modifier(LaneDragSource(
+                enabled: structure.lanesActive,
+                payload: { [structure] in structure.postDragPayload(entry.postID) }))
             // VX-1111's DEBUG oracle: the row's top in the List's own scroll —
             // only on a List a pin measures (`BookListProbe.measures`).
             .bookListRowTopProbe(entry.postID, book: model.readingID)
@@ -414,7 +445,8 @@ struct BookListNoteRow: View {
         .contextMenu {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID, title: entry.displayTitle,
-                pinned: entry.pinned, doors: noteDoors, roads: noteRoads)
+                pinned: entry.pinned, doors: noteDoors, roads: noteRoads,
+                currentLane: BookStructureModel.destination(of: entry))
         }
         #if DEBUG
         .onAppear { BookListProbe.appeared.insert(entry.postID) }

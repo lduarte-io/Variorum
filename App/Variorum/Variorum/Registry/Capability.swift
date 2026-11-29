@@ -920,6 +920,14 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // book's note-row menus (the navigator's and Outline's), the Book Panel's
     // note menu and the Index row's ⋯ menu. `setMembershipPinned`.
     case pinNoteInBook
+    // VX-1037 (the VX-1085 run, batch 4 — L-6, her R-1036-31/-32/-41): MOVE TO
+    // LANE — a laned gathering's one lane move (`Operations.moveNoteToLane`:
+    // the destination's tags on, the source lane's off, ONE ⌥⌘Z entry), its
+    // tag-removing case asking first. The note-title menus' "Move to Lane ▸"
+    // (`.contextMenu`, beside Move to Chapter's seat) and the Index row's ⋯
+    // (`.surface` — the table's derived face); a drag under another lane's
+    // heading is its twin (the drags' class — `.fileNoteInChapter`'s).
+    case moveNoteToLane
     // 13i-d U3 — THE COLLECTING PANE'S DOORS and THE FILTER BAR's one write
     // (the sitting record §4: the settings sheet "reachable from the book's ⋯
     // menu and the Bookcase row's context menu"; §10: the journal-trait row

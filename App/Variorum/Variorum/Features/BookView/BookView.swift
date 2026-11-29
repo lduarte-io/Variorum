@@ -725,6 +725,8 @@ struct BookView: View {
         // VX-802 (A-878-1): the note-title menu's asks — the ONE rename ask,
         // the ONE delete confirm, the ONE cross-wing move confirm.
         .bookNoteTitleAsks(noteDoors, session: session, wings: wings)
+        // VX-1037 (R-1036-32): the lane move's ask before it takes a tag off.
+        .laneMoveAsk(structure.laneMoves, laneName: { structure.laneName($0) })
         // 13i-b U3 — BIND INTO A BOOK (the door 13c 2D shipped as the
         // conversion offer), opened here by the teaching offer a hand-drag
         // earns (VX-616 retired the navigator's "+ new chapter" road and the
@@ -1335,12 +1337,13 @@ struct BookView: View {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID,
                 title: entry.displayTitle, pinned: entry.pinned,
-                doors: noteDoors, roads: noteRoads)
+                doors: noteDoors, roads: noteRoads,
+                currentLane: BookStructureModel.destination(of: entry))
         }
         // 13f W11: a post row DRAGS (her ruling — "pick up a post and move it
         // to another chapter") and RECEIVES (a chapter dropped between posts
         // snaps to the nearest chapter boundary — W11a's reach half).
-        .draggable(BookStructureModel.BookDrag.post(entry.postID).payload)
+        .draggable(structure.postDragPayload(entry.postID))
         .dropDestination(for: String.self) { items, _ in
             acceptDrop(items, chapter: .post(entry.postID), post: .post(entry.postID))
         } isTargeted: { targeted in
@@ -1351,10 +1354,34 @@ struct BookView: View {
             }
         }
         .overlay(alignment: .top) {
-            if postDropTarget == entry.postID {
+            // VX-1037: in a laned gathering, only where the drop would act.
+            if postDropTarget == entry.postID,
+               structure.dropLights(.post(entry.postID), entries: model.entries) {
                 Rectangle().fill(tokens.ring).frame(height: 2)
             }
         }
+    }
+
+    /// **VX-1037 (L-6) — a lane heading's (or the trailing group's) drop**: a
+    /// note dropped here moves to that lane through the structure model's one
+    /// dispatcher (`acceptDrop` → `LaneMoveDoor`), and the heading LIGHTS only
+    /// where the move can work for the note in flight (the false-offer rule).
+    /// `targetKey` is the heading's own drop-state key; `site` what it means.
+    private func laneDropTarget(
+        _ site: BookStructureModel.PostDropSite, targetKey: String,
+        state: Binding<String?>
+    ) -> LaneDropTarget {
+        LaneDropTarget(
+            tokens: tokens, lit: state.wrappedValue == targetKey
+                && structure.dropLights(site, entries: model.entries),
+            accept: { items in acceptDrop(items, chapter: .end, post: site) },
+            targeted: { targeted in
+                if targeted {
+                    state.wrappedValue = targetKey
+                } else if state.wrappedValue == targetKey {
+                    state.wrappedValue = nil
+                }
+            })
     }
 
     /// **VX-1037 (L-4) — a laned gathering's navigator groups**: a row per
@@ -1385,12 +1412,20 @@ struct BookView: View {
                     .help(BookLanesCopy.navigatorRowHelp)
                     // VX-646: the row's scroll identity (the follow's reveal).
                     .id(BookNavigatorFollow.chapterRowID(key))
+                    // L-6: the navigator takes the same drop as the page.
+                    .modifier(laneDropTarget(
+                        .chapter(key), targetKey: key, state: $navigatorLaneDropTarget))
                 } else {
                     Text(tokens.chromeLabel(BookPanelCopy.unfiled))
                         .font(tokens.small.weight(.semibold))
                         .foregroundStyle(tokens.muted)
                         .lineLimit(1)
-                        .frame(minHeight: BookNavigatorLayout.chapterRowHeight, alignment: .leading)
+                        .frame(
+                            maxWidth: .infinity,
+                            minHeight: BookNavigatorLayout.chapterRowHeight, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .modifier(laneDropTarget(
+                            .unfiled, targetKey: "unfiled", state: $navigatorLaneDropTarget))
                 }
                 ForEach(group.entries, id: \.postID) { entry in
                     navigatorNoteRow(entry, indented: true)
@@ -2877,10 +2912,15 @@ struct BookView: View {
                                             anchorID: row.id, shape: .unfiledHeading,
                                             book: self, model: model, proxy: proxy
                                         ) {
-                                            Text(tokens.chromeLabel("unfiled"))
-                                                .font(tokens.heading)
-                                                .foregroundStyle(tokens.muted)
-                                                .padding(.top, 28)
+                                            if structure.lanesActive {
+                                                // VX-1037: a lane move's target too.
+                                                laneUnfiledHeader
+                                            } else {
+                                                Text(tokens.chromeLabel("unfiled"))
+                                                    .font(tokens.heading)
+                                                    .foregroundStyle(tokens.muted)
+                                                    .padding(.top, 28)
+                                            }
                                         }
                                     case .lane(let lane):
                                         // VX-1037 (L-4): a lane heading where a
@@ -3388,7 +3428,8 @@ struct BookView: View {
     /// name is a door that puts the lane at the top of the page; an EMPTY
     /// lane keeps its heading (R-1036-41).
     private func laneHeader(_ lane: Queries.LaneHeading) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        let key = BookLanes.key(lane.index)
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Button {
                 navigateToLane(lane)
             } label: {
@@ -3403,8 +3444,24 @@ struct BookView: View {
             Spacer(minLength: 12)
         }
         .padding(.top, 28)
+        // The target is the full-width row INCLUDING the air above it (the
+        // chapter heading's 13f W11a reach).
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget))
+    }
+
+    /// VX-1037 (L-9): the trailing group's heading on a laned gathering's page
+    /// — "unfiled", the chapter heading's voice — and a drop target (a move to
+    /// the trailing group), lit only where that move can work.
+    private var laneUnfiledHeader: some View {
+        Text(tokens.chromeLabel(BookPanelCopy.unfiled))
+            .font(tokens.heading)
+            .foregroundStyle(tokens.muted)
+            .padding(.top, 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget))
     }
 
     /// **VX-1039 (N-2, her R-1036-8) — a chapter's own "+"**: a new note made
@@ -3509,6 +3566,10 @@ struct BookView: View {
 
     @State private var bodyChapterDropTarget: String?
     @State private var bodyChapterDropAtEnd = false
+    /// VX-1037: the lane heading (or "unfiled") under a drag — the navigator's
+    /// and the page's, each its own.
+    @State private var navigatorLaneDropTarget: String?
+    @State private var bodyLaneDropTarget: String?
     /// 13f W11: the navigator's post-row drop indicator.
     @State private var postDropTarget: String?
 
@@ -4805,7 +4866,14 @@ private struct OutlinePostRow: View {
     /// 13f W11 — the row's own drag/drop contract, shared by both forms
     /// (collapsed card and expanded header) through `bookDropRow`.
     fileprivate var dragPayload: String {
-        BookStructureModel.BookDrag.post(entry.postID).payload
+        // VX-1037: a laned gathering also records the note in flight, so the
+        // lane headings light only where its move can work.
+        structure.postDragPayload(entry.postID)
+    }
+
+    /// VX-1037: whether a drop on this row would act (the false-offer rule).
+    fileprivate var dropLights: Bool {
+        structure.dropLights(.post(entry.postID), entries: model.entries)
     }
 
     fileprivate func accept(_ items: [String]) -> Bool {
@@ -4878,7 +4946,8 @@ private struct OutlinePostRow: View {
         .contextMenu {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID, title: entry.displayTitle,
-                pinned: entry.pinned, doors: noteDoors, roads: noteRoads)
+                pinned: entry.pinned, doors: noteDoors, roads: noteRoads,
+                currentLane: BookStructureModel.destination(of: entry))
         }
     }
 
@@ -4980,7 +5049,8 @@ private struct OutlinePostRow: View {
         .contextMenu {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID, title: entry.displayTitle,
-                pinned: entry.pinned, doors: noteDoors, roads: noteRoads)
+                pinned: entry.pinned, doors: noteDoors, roads: noteRoads,
+                currentLane: BookStructureModel.destination(of: entry))
         }
         // 13s-b U2: step 3 points at the first story's card (the card's body
         // IS the door into the note's own page).
@@ -5004,7 +5074,9 @@ private extension View {
                 row.accept(items)
             } isTargeted: { targeted.wrappedValue = $0 }
             .overlay(alignment: .top) {
-                if targeted.wrappedValue {
+                // VX-1037: in a laned gathering the bar draws only where the
+                // drop would act (`dropLights` — the false-offer rule).
+                if targeted.wrappedValue, row.dropLights {
                     Rectangle().fill(tokens.ring).frame(height: 2)
                 }
             }

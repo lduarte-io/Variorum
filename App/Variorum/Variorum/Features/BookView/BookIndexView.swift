@@ -1085,7 +1085,8 @@ struct BookIndexView<Masthead: View>: View {
             structure: structure, postID: entry.postID, title: entry.displayTitle,
             pinned: entry.pinned, doors: noteDoors, roads: noteRoads, face: .indexRow,
             indexActs: BookNoteIndexActs(
-                showInOutline: onEditInOutline, openInFullEditor: onOpenInWrite))
+                showInOutline: onEditInOutline, openInFullEditor: onOpenInWrite),
+            currentLane: BookStructureModel.destination(of: entry))
     }
 
     private var columnFooter: some View {

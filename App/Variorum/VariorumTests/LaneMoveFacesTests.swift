@@ -1,0 +1,247 @@
+//
+//  LaneMoveFacesTests.swift
+//  VariorumTests
+//
+//  VX-1037 — the lane move's FACES (the VX-1085 run, batch 4, piece 6; L-6,
+//  her R-1036-31/-32/-41): ONE act behind every renderer (`LaneMoveDoor` —
+//  Move to Lane ▸, a drop under another lane's heading), the receipt naming
+//  the tags, the ask before a move takes off a tag the destination leaves out
+//  (her yes takes exactly it off, her no changes nothing), the planner's own
+//  reason where the move cannot work, the one dispatcher routing a drop, the
+//  drop lighting only where the move can work, and the note-title table
+//  drawing Move to Lane ▸ on a laned gathering only.
+//
+
+import Dependencies
+import Foundation
+import GRDB
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+private func withLaneWorld<T>(
+    _ body: @MainActor (AppSession, AppDatabase) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        $0.uuid = .incrementing
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 37))
+    } operation: { @MainActor in
+        try await body(AppSession(database: db), db)
+    }
+}
+
+@MainActor
+@Suite("Lanes — the move's faces (VX-1037, L-6, R-1036-31/-32/-41)", .serialized)
+struct LaneMoveFacesTests {
+    struct World {
+        let gathering: String
+        let tags: [String: String]
+        let structure: BookStructureModel
+        let observe: Task<Void, Never>
+    }
+
+    private func settle(_ until: () -> Bool) async {
+        for _ in 0..<300 where !until() { try? await Task.sleep(for: .milliseconds(10)) }
+    }
+
+    /// `#week`, lanes monday · tuesday · "thursday and not done" — the
+    /// structure model observing it.
+    private func world(_ session: AppSession) async throws -> World {
+        let ops = session.operations
+        var tags: [String: String] = [:]
+        for path in ["week", "monday", "tuesday", "thursday", "done"] {
+            tags[path] = try ops.createTag(name: path).id
+        }
+        let gathering = try ops.createReading(
+            name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(tags["week"]!)))
+        try ops.setGatheringLanes(gathering.id, lanes: [
+            .init(rule: .tag(tags["monday"]!)),
+            .init(rule: .tag(tags["tuesday"]!)),
+            .init(name: "thursday", rule: .and([.tag(tags["thursday"]!), .not(.tag(tags["done"]!))])),
+        ])
+        let structure = BookStructureModel(session: session, readingID: gathering.id)
+        let observe = Task { await structure.start() }
+        await settle { structure.lanes.count == 3 }
+        return World(gathering: gathering.id, tags: tags, structure: structure, observe: observe)
+    }
+
+    private func note(_ session: AppSession, _ w: World, _ paths: [String]) throws -> String {
+        let post = try session.operations.createPost(title: "a note")
+        for path in paths { try session.operations.applyTag(w.tags[path]!, toPost: post.id) }
+        return post.id
+    }
+
+    private func worn(_ db: AppDatabase, _ postID: String) async throws -> Set<String> {
+        Set(try await db.read { db in
+            try String.fetchAll(db, sql: """
+                SELECT t.path FROM post_tag pt JOIN tag t ON t.id = pt.tag_id
+                WHERE pt.post_id = ? AND pt.deleted_at IS NULL
+                """, arguments: [postID])
+        })
+    }
+
+    @Test func aMoveWritesTheFourStepsAndTheReceiptNamesTheTags() async throws {
+        try await withLaneWorld { session, db in
+            let w = try await world(session)
+            defer { w.observe.cancel() }
+            #expect(w.structure.lanesActive)
+            let n = try note(session, w, ["week", "monday"])
+
+            await w.structure.laneMoves.move(n, to: .lane(1), laneName: "tuesday")
+            #expect(try await worn(db, n) == ["week", "tuesday"])
+            #expect(session.status.spoken?.kind == .receipt)
+            #expect(session.status.spoken?.text == "Moved to tuesday \u{2014} added #tuesday, removed #monday.")
+            #expect(w.structure.laneMoves.ask == nil)
+        }
+    }
+
+    /// R-1036-32 — "confirm and allow": the ask names the tag; her no changes
+    /// nothing; her yes moves and takes exactly that tag off.
+    @Test func aDestinationThatLeavesOutAWornTagAsksFirst() async throws {
+        try await withLaneWorld { session, db in
+            let w = try await world(session)
+            defer { w.observe.cancel() }
+            let n = try note(session, w, ["week", "monday", "done"])
+
+            await w.structure.laneMoves.move(n, to: .lane(2), laneName: "thursday")
+            let ask = try #require(w.structure.laneMoves.ask)
+            #expect(ask.sentence == "Moving to thursday takes #done off.")
+            #expect(try await worn(db, n) == ["week", "monday", "done"], "nothing written before her answer")
+
+            // Her no.
+            w.structure.laneMoves.ask = nil
+            #expect(try await worn(db, n) == ["week", "monday", "done"], "no changes nothing")
+
+            // Asked again, her yes.
+            await w.structure.laneMoves.move(n, to: .lane(2), laneName: "thursday")
+            let again = try #require(w.structure.laneMoves.ask)
+            await w.structure.laneMoves.confirm(again, laneName: "thursday")
+            #expect(try await worn(db, n) == ["week", "thursday"])
+            #expect(w.structure.laneMoves.ask == nil)
+            #expect(session.status.spoken?.text
+                    == "Moved to thursday \u{2014} added #thursday, removed #monday, #done.")
+        }
+    }
+
+    @Test func aMoveThatCannotWorkSpeaksThePlannersReason() async throws {
+        try await withLaneWorld { session, db in
+            let w = try await world(session)
+            defer { w.observe.cancel() }
+            let outside = try note(session, w, ["monday"])  // no #week — not in the gathering
+            await w.structure.laneMoves.move(outside, to: .lane(1), laneName: "tuesday")
+            #expect(session.status.spoken?.kind == .refusal)
+            #expect(session.status.spoken?.text == GatheringLanes.MoveBlocker.notInGathering.reason)
+            #expect(try await worn(db, outside) == ["monday"])
+        }
+    }
+
+    /// The one dispatcher: a drop under another lane's heading moves; onto its
+    /// own lane's heading a quiet nothing; onto a note in its own lane the
+    /// teaching offer (L-3); onto a note in another lane, that lane.
+    @Test func aDropRoutesThroughTheOneDispatcher() async throws {
+        try await withLaneWorld { session, db in
+            let w = try await world(session)
+            defer { w.observe.cancel() }
+            let a = try note(session, w, ["week", "monday"])
+            let b = try note(session, w, ["week", "monday"])
+            let c = try note(session, w, ["week", "tuesday"])
+            let entries = try await db.read { try Queries.assembleReading($0, readingID: w.gathering) }
+            let payload = BookStructureModel.BookDrag.post(a).payload
+
+            // Onto its own lane's heading — nothing written, nothing said.
+            _ = w.structure.acceptDrop(
+                [payload], chapter: .end, post: .chapter(BookLanes.key(0)), entries: entries, viewOrder: nil)
+            try? await Task.sleep(for: .milliseconds(200))
+            #expect(try await worn(db, a) == ["week", "monday"])
+            #expect(session.status.spoken == nil)
+
+            // Onto a note in its own lane — the teaching offer.
+            _ = w.structure.acceptDrop(
+                [payload], chapter: .post(b), post: .post(b), entries: entries, viewOrder: nil)
+            #expect(session.status.spoken?.text == BindCopy.teachingOffer)
+
+            // Onto a note in ANOTHER lane — that lane.
+            _ = w.structure.acceptDrop(
+                [payload], chapter: .post(c), post: .post(c), entries: entries, viewOrder: nil)
+            await settle { session.status.spoken?.kind == .receipt }
+            #expect(try await worn(db, a) == ["week", "tuesday"])
+            #expect(session.status.spoken?.text == "Moved to tuesday \u{2014} added #tuesday, removed #monday.")
+        }
+    }
+
+    /// The false-offer rule: a target lights only where the move can work for
+    /// the note in flight — never its own lane; the R-1036-32 ask's lane yes.
+    @Test func aTargetLightsOnlyWhereTheMoveCanWork() async throws {
+        try await withLaneWorld { session, db in
+            let w = try await world(session)
+            defer { w.observe.cancel() }
+            let a = try note(session, w, ["week", "monday", "done"])
+            let entries = try await db.read { try Queries.assembleReading($0, readingID: w.gathering) }
+
+            let payload = w.structure.postDragPayload(a)
+            #expect(payload == BookStructureModel.BookDrag.post(a).payload, "the shipped payload, byte for byte")
+            await settle { !w.structure.laneMoves.lit.isEmpty }
+            #expect(!w.structure.dropLights(.chapter(BookLanes.key(0)), entries: entries), "its own lane")
+            #expect(w.structure.dropLights(.chapter(BookLanes.key(1)), entries: entries))
+            #expect(w.structure.dropLights(.chapter(BookLanes.key(2)), entries: entries),
+                    "the ask's lane lights — the move can work, after her yes")
+            #expect(w.structure.dropLights(.unfiled, entries: entries))
+
+            w.structure.laneMoves.endDrag()
+            #expect(!w.structure.dropLights(.chapter(BookLanes.key(1)), entries: entries),
+                    "no note in flight, nothing lights")
+        }
+    }
+
+    @Test func theRefusalTableWordsBothLaneRefusals() {
+        let blocked = OperationError.laneMoveRefused(
+            postID: "p", readingID: "g", blocker: .filesElsewhere(lane: "monday"))
+        #expect(OpsRefusalCopy.words(for: blocked, roads: .mac) == "Not moved \u{2014} it would still file under monday.")
+        let asks = OperationError.laneMoveRemovesTags(postID: "p", readingID: "g", tagIDs: ["t"])
+        #expect(OpsRefusalCopy.words(for: asks, roads: .mac) == LaneMoveCopy.removesTagsUnasked)
+        #expect(!OpsRefusalCopy.message(for: blocked).hasPrefix("Refused:"))
+        #expect(!OpsRefusalCopy.message(for: asks).hasPrefix("Refused:"))
+    }
+
+    @Test func theWordsNameTheTags() {
+        #expect(LaneMoveCopy.moved(lane: "monday", added: ["monday"], removed: ["tuesday"])
+                == "Moved to monday \u{2014} added #monday, removed #tuesday.")
+        #expect(LaneMoveCopy.moved(lane: nil, added: [], removed: ["monday"])
+                == "Moved to unfiled \u{2014} removed #monday.")
+        #expect(LaneMoveCopy.moved(lane: "friday", added: ["friday"], removed: [])
+                == "Moved to friday \u{2014} added #friday.")
+        #expect(LaneMoveCopy.asksFirst(lane: "tuesday", removing: ["done"]) == "Moving to tuesday takes #done off.")
+        #expect(LaneMoveCopy.asksFirst(lane: "tuesday", removing: ["done", "later"])
+                == "Moving to tuesday takes #done and #later off.")
+        #expect(LaneMoveCopy.asksFirst(lane: "tuesday", removing: ["a", "b", "c"])
+                == "Moving to tuesday takes #a, #b and #c off.")
+    }
+
+    /// P-1: Move to Lane ▸ is drawn on a laned GATHERING's notes only, in Move
+    /// to Chapter's seat (before Archive · Delete), declared once and doored
+    /// for both its renderers.
+    @Test func moveToLaneDrawsOnALanedGatheringOnly() {
+        let laned = BookNoteTitleFacts(bookKind: .gathering, hasLanes: true)
+        #expect(BookNoteTitleMenuTable.groups(laned) == [[.rename, .wingDoors, .export], [.moveToLane], [.archive, .delete]])
+        #expect(!BookNoteTitleMenuTable.doors(BookNoteTitleFacts(bookKind: .gathering)).contains(.moveToLane))
+        #expect(!BookNoteTitleMenuTable.doors(BookNoteTitleFacts(bookKind: .book, hasLanes: true)).contains(.moveToLane),
+                "a book never — its kept lanes value is never read")
+        #expect(BookNoteTitleMenuTable.capabilities.contains(.moveNoteToLane))
+        #expect(BookView.contextMenuCapabilities.contains(.moveNoteToLane))
+        let cap = CapabilityRegistry.capability(.moveNoteToLane)
+        #expect(cap.doors.contains(.contextMenu) && cap.doors.contains(.surface))
+        #expect(CapabilityRegistry.all.filter { $0.id == .moveNoteToLane }.count == 1)
+    }
+}

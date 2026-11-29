@@ -93,9 +93,14 @@ final class BookStructureModel {
     /// book OPENS into the reading flow — R2; pinned).
     private var modeSeeded = false
 
+    /// VX-1037 (L-6) — the lane move's door: its act, its R-1036-32 ask and
+    /// the drag's lighting (`LaneMoveDoor` — its own type, P-9).
+    @ObservationIgnored let laneMoves: LaneMoveDoor
+
     init(session: AppSession, readingID: String) {
         self.session = session
         self.readingID = readingID
+        self.laneMoves = LaneMoveDoor(session: session, readingID: readingID)
     }
 
     nonisolated struct Snapshot: Equatable, Sendable {
@@ -237,6 +242,61 @@ final class BookStructureModel {
     /// The heading a lane key names (nil for a chapter's id, a lane gone).
     func lane(forKey key: String) -> Queries.LaneHeading? {
         BookLanes.index(ofKey: key).flatMap { index in lanes.first { $0.index == index } }
+    }
+
+    /// Where a note files now, as a move's destination (its lane, or the
+    /// trailing group) — the assembly's own resolution.
+    nonisolated static func destination(of entry: Queries.ReadingEntry) -> GatheringLanes.Destination {
+        entry.laneIndex.map(GatheringLanes.Destination.lane) ?? .unfiled
+    }
+
+    /// The face's name for a destination (nil — the trailing group).
+    func laneName(_ destination: GatheringLanes.Destination) -> String? {
+        guard case .lane(let index) = destination else { return nil }
+        return lanes.first { $0.index == index }?.name
+    }
+
+    /// **A post drag's payload** — on a laned gathering it also records the
+    /// note in flight and reads, for it alone, which lanes its move can work
+    /// for (the false-offer rule — `LaneMoveDoor.beginDrag`); elsewhere the
+    /// shipped payload, byte for byte.
+    func postDragPayload(_ postID: String) -> String {
+        guard lanesActive else { return BookDrag.post(postID).payload }
+        return laneMoves.beginDrag(
+            postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
+    }
+
+    /// Where a drop at `site` would move a dragged note in a laned gathering:
+    /// a lane's heading (its key, where a chapter's id rides), the trailing
+    /// group's heading, or another note's row (that note's lane). nil — not a
+    /// lane site (no lanes, or a chapter's id).
+    func laneDestination(
+        of site: PostDropSite, entries: [Queries.ReadingEntry]
+    ) -> GatheringLanes.Destination? {
+        guard lanesActive else { return nil }
+        switch site {
+        case .chapter(let key):
+            return lane(forKey: key).map { .lane($0.index) }
+        case .unfiled:
+            return .unfiled
+        case .post(let targetID):
+            return entries.first { $0.postID == targetID }.map(Self.destination(of:))
+        }
+    }
+
+    /// **Does a drop at `site` light?** (the false-offer rule) — on a laned
+    /// gathering, only where the move can work for the note in flight; a drop
+    /// onto a note in the dragged note's OWN lane is the teaching moment (L-3 —
+    /// an order inside a lane is the gathering's), which acts, so it lights.
+    /// Elsewhere every site lights as it always did.
+    func dropLights(_ site: PostDropSite, entries: [Queries.ReadingEntry]) -> Bool {
+        guard let destination = laneDestination(of: site, entries: entries) else { return true }
+        if case .post = site, let dragged = laneMoves.dragged,
+           let from = entries.first(where: { $0.postID == dragged }).map(Self.destination(of:)),
+           from == destination {
+            return true
+        }
+        return laneMoves.lights(destination)
     }
 
     /// **Book and Read's sections** — chapters where they govern; a laned
@@ -667,7 +727,26 @@ final class BookStructureModel {
         // show), and its act IS the bind's confirm (P-2: fire-and-DO — the
         // door opens the real sheet, with the order she is looking through).
         // Nothing is filed and nothing is written by the drag itself.
-        if reading?.kind == .gathering, case .post = drag {
+        if reading?.kind == .gathering, case .post(let postID) = drag {
+            // VX-1037 (L-6) — a LANED gathering's drop under another lane's
+            // heading (or onto a note in another lane) is the lane move, the
+            // ONE act Move to Lane ▸ runs; onto its own lane's heading a quiet
+            // nothing (already there); onto a note in its OWN lane the order
+            // inside a lane is the gathering's, so the teaching offer stands
+            // (L-3). Everywhere else in a gathering, the teaching offer.
+            if let destination = laneDestination(of: postSite, entries: entries) {
+                laneMoves.endDrag()
+                let from = entries.first { $0.postID == postID }.map(Self.destination(of:))
+                if case .post = postSite, from == destination {
+                    offerToBind(viewOrder: viewOrder)
+                    return true
+                }
+                let name = laneName(destination)
+                Task { [laneMoves] in
+                    await laneMoves.move(postID, to: destination, laneName: name, quietIfThere: true)
+                }
+                return true
+            }
             offerToBind(viewOrder: viewOrder)
             return true
         }

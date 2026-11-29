@@ -20,6 +20,7 @@
 //
 
 import Foundation
+import SwiftUI
 import VariorumCore
 
 nonisolated enum BookLanes {
@@ -123,6 +124,215 @@ nonisolated enum BookLanesCopy {
     static let headingHelp = "Put this lane at the top of the page"
     /// A navigator lane row's hover.
     static let navigatorRowHelp = "Show this lane"
+    /// `.moveNoteToLane`'s verb (the menu's "Move to Lane ▸") and its note.
+    static let moveVerb = "Move to Lane"
+    static let moveUnavailableNote =
+        "Move to Lane moves a note between a gathering's lanes \u{2014} right-click a note in a gathering that has lanes."
+    /// The Move to Lane ▸ menu's row for the trailing group.
+    static let unfiledRow = "unfiled"
     /// The "also:" mark's hover — why the note files where it does.
     static let alsoHelp = "This note also matches these lanes \u{2014} it files under the first one in lane order"
+}
+
+// MARK: - The lane move's door (L-6, R-1036-31/-32/-41)
+
+/// **THE LANE MOVE, AS A DOOR** — one act behind every renderer (Move to
+/// Lane ▸ on the note-title menus and the Index row's ⋯, a drag under another
+/// lane's heading on the navigator, the page or the List): it runs
+/// `Operations.moveNoteToLane` (the destination's tags on, the source lane's
+/// off, ONE ⌥⌘Z entry "Move to Lane"), speaks the receipt naming the tags,
+/// and where the destination leaves out a tag the note wears it ASKS first,
+/// naming the tag (R-1036-32): her yes re-runs the act allowing exactly
+/// those tags, her no changes nothing. A refusal is the planner's own reason
+/// through the one table (`OpsRefusalCopy`). Owned by the book's structure
+/// model (Move to Chapter's `structure.assign` precedent), its own type so
+/// that model does not grow (P-9). It also holds the drag in flight, so a
+/// heading under the cursor lights only where the move can work (the
+/// false-offer rule — the Bookcase's `headerDropLights` idiom): the dragged
+/// note is recorded where its payload is made, and the planner is read for
+/// that ONE note over the gathering's lanes (∝ the lanes, P1).
+@MainActor
+@Observable
+final class LaneMoveDoor {
+    @ObservationIgnored let session: AppSession
+    let readingID: String
+
+    init(session: AppSession, readingID: String) {
+        self.session = session
+        self.readingID = readingID
+    }
+
+    /// The R-1036-32 ask while it is up (an alert cannot hang off a menu item
+    /// or a drop; the book hosts it — `.laneMoveAsk`).
+    struct Ask: Identifiable, Equatable {
+        let id = UUID()
+        let postID: String
+        let destination: GatheringLanes.Destination
+        let sentence: String
+        let tagIDs: [String]
+    }
+
+    var ask: Ask?
+
+    /// The note being dragged, and the destinations its move can work for
+    /// (read once, when the drag begins; empty until the read lands).
+    @ObservationIgnored private(set) var dragged: String?
+    private(set) var lit: Set<GatheringLanes.Destination> = []
+    @ObservationIgnored private var lightRead: Task<Void, Never>?
+
+    /// The drag's payload (`BookStructureModel.BookDrag.post`), and the record
+    /// of it — SwiftUI evaluates a drag's payload when the drag BEGINS, so this
+    /// is where the targets learn what is in flight. `destinations` are the
+    /// gathering's lanes and the trailing group, read for this note alone.
+    func beginDrag(_ postID: String, destinations: [GatheringLanes.Destination]) -> String {
+        let payload = BookStructureModel.BookDrag.post(postID).payload
+        guard dragged != postID else { return payload }
+        dragged = postID
+        lit = []
+        lightRead?.cancel()
+        guard !destinations.isEmpty else { return payload }
+        let readingID = readingID
+        lightRead = Task { [weak self, session] in
+            let lit = (try? await session.database.read { db in
+                Set(try destinations.filter { destination in
+                    if case .plan? = try Queries.laneMoveOutcome(
+                        db, readingID: readingID, postID: postID, to: destination) { return true }
+                    return false
+                })
+            }) ?? []
+            guard let self, !Task.isCancelled, self.dragged == postID else { return }
+            self.lit = lit
+        }
+        return payload
+    }
+
+    /// Whether a target for `destination` lights for the note in flight (only
+    /// a `.plan` — a move that can work, the R-1036-32 ask included). A drag
+    /// that is not a lane move (nothing recorded) lights nothing.
+    func lights(_ destination: GatheringLanes.Destination) -> Bool {
+        dragged != nil && lit.contains(destination)
+    }
+
+    /// A drop landed: the flight is over. (A cancelled drag leaves its record
+    /// until the next drag overwrites it — SwiftUI gives no drag-ended signal;
+    /// the record is read only while a target is under the cursor.)
+    func endDrag() {
+        dragged = nil
+        lit = []
+        lightRead?.cancel()
+        lightRead = nil
+    }
+
+    /// **The act.** `laneName` is the destination as the face names it (nil —
+    /// the trailing group). `quietIfThere`: a drop onto the lane the note is
+    /// already in stays a quiet nothing (the drop's "already satisfied" rule);
+    /// a menu row that did nothing says so.
+    func move(
+        _ postID: String, to destination: GatheringLanes.Destination, laneName: String?,
+        allowing: Set<String> = [], quietIfThere: Bool = false
+    ) async {
+        let readingID = readingID
+        do {
+            let move = try await session.runner.run { ops in
+                try ops.moveNoteToLane(postID, in: readingID, to: destination, allowRemoving: allowing)
+            }
+            if move.alreadyThere {
+                if !quietIfThere { session.status.refuse(LaneMoveCopy.alreadyThere(lane: laneName)) }
+                return
+            }
+            session.status.receipt(LaneMoveCopy.moved(
+                lane: move.laneName ?? laneName, added: move.addedPaths, removed: move.removedPaths))
+        } catch OperationError.laneMoveRemovesTags(_, _, let tagIDs) {
+            // R-1036-32 — ask first, naming the tags (their paths, read now).
+            let paths = (try? await session.database.read { db in
+                try Queries.tagPaths(db, ids: tagIDs)
+            }) ?? [:]
+            ask = Ask(
+                postID: postID, destination: destination,
+                sentence: LaneMoveCopy.asksFirst(lane: laneName, removing: tagIDs.compactMap { paths[$0] }),
+                tagIDs: tagIDs)
+        } catch {
+            session.status.refuse(OpsRefusalCopy.message(for: error))
+        }
+    }
+
+    /// Her yes: the same act, allowing exactly the tags the ask named.
+    func confirm(_ ask: Ask, laneName: String?) async {
+        self.ask = nil
+        await move(ask.postID, to: ask.destination, laneName: laneName, allowing: Set(ask.tagIDs))
+    }
+}
+
+// MARK: - The drop targets and drag sources (L-6)
+
+/// **A lane heading's drop** (the navigator's row, the page's heading, the
+/// List's heading, and the trailing group's): the drop goes to the book's one
+/// dispatcher (`BookStructureModel.acceptDrop`), and the heading wears the
+/// drop bar only while `lit` — targeted AND the move can work for the note in
+/// flight (the false-offer rule). `enabled` false leaves the view untouched
+/// (a book's, or a gathering's without lanes).
+struct LaneDropTarget: ViewModifier {
+    let tokens: VoiceTokens
+    var enabled = true
+    let lit: Bool
+    let accept: ([String]) -> Bool
+    let targeted: (Bool) -> Void
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .dropDestination(for: String.self) { items, _ in accept(items) } isTargeted: { targeted($0) }
+                .overlay(alignment: .top) {
+                    if lit {
+                        Rectangle().fill(tokens.ring).frame(height: 2)
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// **A List row's drag** in a laned gathering (mockup-3 frame 9b — "the drop
+/// is the same retag as the Outline's"): the row drags its note with the
+/// payload that records it in flight (`BookStructureModel.postDragPayload`).
+/// Elsewhere the List's rows stay as they ship — no drag.
+struct LaneDragSource: ViewModifier {
+    let enabled: Bool
+    let payload: () -> String
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content.draggable(payload())
+        } else {
+            content
+        }
+    }
+}
+
+// MARK: - The ask's host (R-1036-32)
+
+extension View {
+    /// Hosts the lane move's ask on the book (an alert cannot hang off a menu
+    /// item or a drop): "Moving to tuesday takes #done off." — her yes moves
+    /// and takes the named tags off (the same act, allowing exactly them), her
+    /// no changes nothing.
+    func laneMoveAsk(
+        _ door: LaneMoveDoor, laneName: @escaping (GatheringLanes.Destination) -> String?
+    ) -> some View {
+        alert(
+            door.ask?.sentence ?? "",
+            isPresented: Binding(
+                get: { door.ask != nil },
+                set: { if !$0 { door.ask = nil } }),
+            presenting: door.ask
+        ) { ask in
+            Button(LaneMoveCopy.askYes) {
+                Task { await door.confirm(ask, laneName: laneName(ask.destination)) }
+            }
+            Button(LaneMoveCopy.askNo, role: .cancel) { door.ask = nil }
+        }
+    }
 }

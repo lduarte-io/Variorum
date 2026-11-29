@@ -2198,6 +2198,20 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: PinNoteCopy.unavailableNote,
             availability: always),
+        // VX-1037 — MOVE TO LANE (L-6, R-1036-31/-32/-41): `.pinNoteInBook`'s
+        // shape — the book's note-row CONTEXT menus (the navigator's, Outline's
+        // header and card, the List row — `BookNoteTitleMenu`) and the Index
+        // row's ⋯ (`.surface`, the derived face). `always`: every renderer
+        // carries its note AND its gathering, and draws only on a gathering
+        // WITH lanes (P-2 — the table's `hasLanes` fact); every refusal it can
+        // meet is the planner's own reason through the one table, and the
+        // tag-removing case is her ask (R-1036-32), never a refusal.
+        Capability(
+            id: .moveNoteToLane, verb: BookLanesCopy.moveVerb, scope: .book,
+            doors: [.contextMenu, .surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.moveUnavailableNote,
+            availability: always),
         // 13i-c U4 — DUPLICATE BOOK… (§6): the shelf row's menu, books only
         // (a gathering has no duplicate op — the menu hides it, P-2). `always`
         // for `.editRule`'s reason (the row carries its target); the per-book
