@@ -119,6 +119,16 @@ nonisolated enum BookLanes {
         entry.alsoLanes.compactMap { index in lanes.first { $0.index == index }?.name }
     }
 
+    /// **A one-tag lane's tag** (VX-1109 — her R-1085-4: the colour shows on
+    /// "lane headings whose lane is a one-tag lane"): the tag a lane's rule is
+    /// exactly (`.tag(id)` — the lane that "reads as its tag", L-1), whatever
+    /// she named it; nil for any longer rule. Its headings wear that tag's
+    /// chosen colour (`TagChipTint.chosen(tagID:)`).
+    static func oneTagID(_ lane: GatheringLanes.Lane) -> String? {
+        if case .tag(let id) = lane.rule { return id }
+        return nil
+    }
+
     /// The one quiet mark — "also: thursday", "also: thursday, friday" — nil
     /// when the note matches no later lane. Never drawn twice: a note files
     /// once (first lane wins) and wears this once.

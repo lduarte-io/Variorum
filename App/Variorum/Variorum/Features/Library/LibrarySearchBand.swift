@@ -47,6 +47,11 @@ struct LibrarySearchBand: View {
     var includesSavepoints = false
     var onToggleSavepoints: () -> Void = {}
 
+    /// VX-1109: the window's live tag colours — a `#tag` chip and a tag offer
+    /// name a tag, so a chosen colour shows on its label (`TagChipTint`).
+    @Environment(\.tagColorBook) private var colorBook
+    @Environment(\.colorScheme) private var scheme
+
     /// **The `+ commits` INVITATION is offered only when the question has
     /// WORDS** (PROVISIONAL, accepted at the §U-C RULINGS): savepoints are
     /// found by their text, so a tag alone or a day alone — listed without
@@ -98,7 +103,8 @@ struct LibrarySearchBand: View {
                 LibrarySearchChip(
                     tokens: tokens, label: LibrarySearchCopy.tagChip(path),
                     help: LibrarySearchCopy.removeTagHelp(path),
-                    onClear: { onRemoveTag(path) })
+                    onClear: { onRemoveTag(path) },
+                    ink: TagChipTint.chosen(path: path, book: colorBook, dark: scheme == .dark))
             }
             // VX-84b: a word that names a tag offers it — an invitation (the
             // dashed chip), one press away.
@@ -106,7 +112,8 @@ struct LibrarySearchBand: View {
                 LibrarySearchChip(
                     tokens: tokens, label: LibrarySearchCopy.tagOffer(offer.path),
                     help: LibrarySearchCopy.tagOfferHelp(offer.path), invitation: true,
-                    onTap: { onAcceptTagOffer(offer) })
+                    onTap: { onAcceptTagOffer(offer) },
+                    ink: TagChipTint.chosen(path: offer.path, book: colorBook, dark: scheme == .dark))
             }
             if let dayChip {
                 LibrarySearchChip(

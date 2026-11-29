@@ -222,6 +222,45 @@ struct TagColorFacesTests {
         }
     }
 
+    // MARK: - The other faces that name a tag (piece 2)
+
+    /// A capture pick is a path until the filing: it wears the landing wing's
+    /// vocabulary's chosen colour for that path (the tag it will be), else the
+    /// path's hashed hue — a new path, or no vocabulary read yet.
+    @Test func aCapturePickWearsItsVocabularyTagsColour() {
+        let vocabulary = [Self.tag("a", "garden", color: "clay"), Self.tag("b", "kitchen")]
+        let coloured = CaptureTagItems.pill("garden", vocabulary: vocabulary)
+        #expect(coloured.color == "clay")
+        #expect(coloured.id == "capture-pick:garden", "still a pick, never the row")
+        #expect(CaptureTagItems.pill("kitchen", vocabulary: vocabulary).color == nil)
+        #expect(CaptureTagItems.pill("rhubarb", vocabulary: vocabulary).color == nil, "a new path")
+        #expect(CaptureTagItems.pill("garden").color == nil, "no vocabulary read yet")
+        #expect(TagChipTint.color(coloured, book: .empty, dark: false) == TagColorInk.color(.clay, dark: false))
+    }
+
+    /// The faces that name a tag by its PATH (the search band's `#tag` chip
+    /// and its offer) or by its ID (a one-tag lane's headings) read the same
+    /// book: the chosen ink, or nil — the face's own shipped ink.
+    @Test(arguments: [false, true])
+    func thePathAndIDFacesReadTheSameBook(dark: Bool) {
+        let book = TagColorBook([Self.tag("a", "week/monday", color: "rose"), Self.tag("b", "week/tuesday")])
+        #expect(TagChipTint.chosen(path: "week/monday", book: book, dark: dark) == TagColorInk.color(.rose, dark: dark))
+        #expect(TagChipTint.chosen(path: "week/tuesday", book: book, dark: dark) == nil)
+        #expect(TagChipTint.chosen(path: "nowhere", book: book, dark: dark) == nil)
+        #expect(TagChipTint.chosen(tagID: "a", book: book, dark: dark) == TagColorInk.color(.rose, dark: dark))
+        #expect(TagChipTint.chosen(tagID: "b", book: book, dark: dark) == nil)
+    }
+
+    /// Only a ONE-TAG lane wears a tag's colour on its headings — the lane
+    /// whose rule is exactly one tag, named or not; a longer rule, none.
+    @Test func onlyAOneTagLaneNamesATag() {
+        #expect(BookLanes.oneTagID(GatheringLanes.Lane(rule: .tag("a"))) == "a")
+        #expect(BookLanes.oneTagID(GatheringLanes.Lane(name: "chores", rule: .tag("a"))) == "a")
+        #expect(BookLanes.oneTagID(GatheringLanes.Lane(rule: .or([.tag("a"), .tag("b")]))) == nil)
+        #expect(BookLanes.oneTagID(GatheringLanes.Lane(rule: .and([.tag("a"), .not(.tag("b"))]))) == nil)
+        #expect(BookLanes.oneTagID(GatheringLanes.Lane(rule: .star)) == nil)
+    }
+
     // MARK: - The pill's face (drawn, off-screen)
 
     private static func bytes(_ image: CGImage) -> Data? {

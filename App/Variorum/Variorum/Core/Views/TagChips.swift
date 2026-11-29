@@ -167,6 +167,21 @@ nonisolated enum TagChipTint {
         book.color(for: tag).map { TagColorInk.color($0, dark: dark) }
     }
 
+    /// A tag named by its PATH alone (the search band's `#tag` chips and its
+    /// offers): the chosen ink the window's book holds for it, else nil — the
+    /// face's own shipped ink.
+    @MainActor
+    static func chosen(path: String, book: TagColorBook, dark: Bool) -> Color? {
+        book.color(forPath: path).map { TagColorInk.color($0, dark: dark) }
+    }
+
+    /// A tag named by its ID alone (a one-tag lane's headings): the chosen ink
+    /// the window's book holds for it, else nil — the face's own shipped ink.
+    @MainActor
+    static func chosen(tagID: String, book: TagColorBook, dark: Bool) -> Color? {
+        book.color(forTagID: tagID).map { TagColorInk.color($0, dark: dark) }
+    }
+
     /// The pill's tint: the chosen ink, else the hashed hue.
     @MainActor
     static func color(_ tag: Tag, book: TagColorBook, dark: Bool) -> Color {
@@ -563,6 +578,9 @@ struct TagChipAdder: View {
 
     @State private var typed = ""
     @FocusState private var focused: Bool
+    /// VX-1109: a suggested tag with a chosen colour names itself in its ink.
+    @Environment(\.tagColorBook) private var colorBook
+    @Environment(\.colorScheme) private var scheme
 
     /// The autocomplete list — case-insensitive substring over paths, the
     /// already-applied removed, capped so the popover never grows into a
@@ -619,7 +637,8 @@ struct TagChipAdder: View {
                         Text(tokens.chromeLabel(tag.path))
                             .font(tokens.small)
                             .foregroundStyle(
-                                TagChipColor.color(forPath: tag.path, dark: false))
+                                TagChipTint.chosen(tag, book: colorBook, dark: scheme == .dark)
+                                    ?? TagChipColor.color(forPath: tag.path, dark: false))
                             .lineLimit(1)
                             .frame(width: 234, alignment: .leading)
                             .contentShape(Rectangle())

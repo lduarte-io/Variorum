@@ -207,12 +207,17 @@ struct LibrarySearchChip: View {
     var invitation = false
     var onTap: (() -> Void)? = nil
     var onClear: (() -> Void)? = nil
+    /// VX-1109 (her R-1085-4 — a tag's colour shows wherever its name
+    /// renders): a TAG chip's label in the tag's chosen ink (`TagChipTint`),
+    /// on the chip's own paper; nil — every other chip, and a tag with no
+    /// colour — keeps the shipped ink.
+    var ink: Color? = nil
 
     var body: some View {
         let face = HStack(spacing: 4) {
             Text(label)
                 .font(tokens.small)
-                .foregroundStyle(invitation ? tokens.muted : tokens.ink)
+                .foregroundStyle(ink ?? (invitation ? tokens.muted : tokens.ink))
                 .lineLimit(1)
             if let onClear {
                 Button(action: onClear) {

@@ -265,6 +265,8 @@ struct BookView: View {
     // environment — fall back to the leading voice's tokens.
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    /// VX-1109: the window's live tag colours (a one-tag lane's headings).
+    @Environment(\.tagColorBook) private var colorBook
     /// VX-887: the masthead's mode row measures its STABLE widths in the
     /// view's own font context (`BookMastheadStableWidths.row`).
     @Environment(\.fontResolutionContext) private var fontContext
@@ -1442,7 +1444,8 @@ struct BookView: View {
                             collapsedNote: nil, tokens: tokens,
                             follow: navigatorFollow,
                             trailingRoom: BookNavigatorLayout.chapterDoorRoom,
-                            showsGrip: false, count: group.entries.count)
+                            showsGrip: false, count: group.entries.count,
+                            nameInk: laneInk(lane))
                             .contentShape(Rectangle())
                             .navigatorRowFrame(key, chapter: true)
                     }
@@ -3496,7 +3499,7 @@ struct BookView: View {
             } label: {
                 Text(tokens.chromeLabel(lane.name))
                     .font(tokens.title)
-                    .foregroundStyle(tokens.accent)
+                    .foregroundStyle(laneInk(lane) ?? tokens.accent)
                     .lineLimit(1)
                     .contentShape(Rectangle())
             }
@@ -3517,6 +3520,16 @@ struct BookView: View {
         .contentShape(Rectangle())
         .contextMenu { laneMenu(lane) }
         .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget))
+    }
+
+    /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**
+    /// (her R-1085-4), on the page and the navigator's row alike (the List's
+    /// heading reads the same pair): the tag's ink from the window's live book,
+    /// nil — the heading's shipped ink — for a longer rule or a tag with none.
+    private func laneInk(_ lane: Queries.LaneHeading) -> Color? {
+        BookLanes.oneTagID(lane.lane).flatMap {
+            TagChipTint.chosen(tagID: $0, book: colorBook, dark: scheme == .dark)
+        }
     }
 
     /// **VX-1037 (L-8; mockup-1 frame 5e) — a lane heading's right-click**, on
@@ -4294,6 +4307,9 @@ private struct NavigatorChapterLabel: View {
     /// "monday 2" (mockup-1 frame 2; the empty lane's 0 too).
     var showsGrip = true
     var count: Int? = nil
+    /// VX-1109: a one-tag lane's row names its tag in the tag's chosen ink;
+    /// nil — every chapter row, every other lane — keeps the shipped ink.
+    var nameInk: Color? = nil
 
     var body: some View {
         // VX-645: every mode but Index has a viewed pair now — Outline's and
@@ -4331,7 +4347,7 @@ private struct NavigatorChapterLabel: View {
             }
             Text(tokens.chromeLabel(name))
                 .font(tokens.small.weight(.semibold))
-                .foregroundStyle(BookNavigatorLayout.chapterNameInk(tokens, viewed: washed))
+                .foregroundStyle(nameInk ?? BookNavigatorLayout.chapterNameInk(tokens, viewed: washed))
                 .lineLimit(1)
             if let count {
                 Text("\(count)")
