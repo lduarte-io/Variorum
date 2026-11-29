@@ -990,3 +990,12 @@ Still hers from batch 1: P-1101-B1-2 as narrowed (a remembered middle position o
 
 "i've decided that work another session is doing is important to release - let's include the syncing fix in 1.6. if 1101 is done first, 1110 can do the release." — §4's amended bullet carries what follows from it.
 
+### Her answers after the merge, 2026-11-29 (verbatim, then how each was taken)
+
+"ok, put 1102 in one of the other umbrellas that's coming soon for the rest of tags. what's the next tag improvement umbrella? that adds the gathering rules and all of that? i know there were 2-3 waves and now we've finished 1036, the first one. what's next? also, 1111 should definitely also be next - why was the same switch not fixed in list ?? if I wanted it fixed for this ?the calls all look fine, i agree with them (i'll have to just judge index visually)."
+
+- **"put 1102 in one of the other umbrellas"** — VX-1102 is closed; what is left of it is VX-1126 (the keep case's one displaced frame). Seated under VX-1085 (Lanes in gatherings — the next of the three umbrellas cut from the VX-1036 design; VX-1086, Wings, is the third), Medium, Todo.
+- **"1111 should definitely also be next"** — VX-1111 seated under VX-1085 too, raised to High, Todo. Both are named in VX-1085's description as a first batch (Mac-only, no schema change).
+- **"why was the same switch not fixed in list"** — answered to her plainly: batch 1's sweep found the List has no place-keeping of its own, so the Outline's fix had nothing there to extend; the brief's rule stopped a cell with a different mechanism, and the orchestrator ticketed it Low rather than bringing her the choice. Her report named the button, and the List carries the same one: the choice was hers and should have reached her during the run.
+- **"the calls all look fine, i agree with them (i'll have to just judge index visually)"** — the PROVISIONAL calls stand as built (QUESTIONS #285 addendum 2).
+- **Not answered:** the run's four lines in the 1.6 notes; the garden-log correction.
