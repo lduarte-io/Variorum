@@ -897,8 +897,17 @@ struct IntakeOperationsTests {
                 try ops.createReading(name: "g2", kind: .gathering,
                                       querySpec: try rule(.tag(t.id)), autoTagId: t.id)
             }
-            // Another wing's tag does not exist from here (§9).
+            // Another wing's tag does not exist from here (§9). JUSTIFIED EDIT
+            // (VX-1085 batch 3, VX-364): 'elsewhere' gets its LIVE wing row —
+            // a pointer naming no live wing reads as Home's (the standing
+            // rule the outflow write now compares by), so without it the tag
+            // was a Home tag and the pin no longer meant "another wing".
             try db.write { db in
+                try db.execute(sql: """
+                    INSERT INTO wing (id, name, position, created_at, updated_at)
+                    VALUES ('elsewhere', 'Elsewhere', 'a0',
+                            '2026-07-01T00:00:00.000Z', '2026-07-01T00:00:00.000Z')
+                    """)
                 try db.execute(sql: """
                     INSERT INTO tag (id, name, path, wing_id, created_at, updated_at)
                     VALUES ('far', 'far', 'far', 'elsewhere',

@@ -480,7 +480,12 @@ extension Operations {
             }
             for tagID in tagIDs {
                 let tag = try liveTag(db, tagID)
-                guard tag.wingId == reading.wingId else {
+                // VX-364: the two wings as surfaces READ them (a dangling
+                // pointer is Home's — `sameEffectiveWing`, `applyTag`'s own
+                // comparison), so a book whose wing row is gone takes the Home
+                // tags its chooser offers; another live wing's tag stays
+                // refused (§9's total isolation).
+                guard try sameEffectiveWing(db, tag.wingId, reading.wingId) else {
                     throw OperationError.tagNotFound(id: tagID)
                 }
             }
