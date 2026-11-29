@@ -16,8 +16,8 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | A1 parity (purge + sync suites, zero test edits) | DONE — every core suite naming `SyncClient`, `FakeSyncServer`, `PurgeJanitor`, `PurgeFamily` or `LocalPurge` (60 suites by file; the filter list is in the scratchpad log), on d1ab4ca95: `✔ Test run with 571 tests in 85 suites passed after 93.536 seconds.` (gated suites skipped). Zero edits to any existing test file (`git diff origin/main...HEAD -- Tests/` shows only the new pin file and the orchestrator's probe) |
 | Probe after A1 | DONE — numbers below |
 | A2 — the two table scans | DONE (886422c24) — pins green, red-on-old shown twice (the A1 tree, revert R2), the equivalence pins' teeth by mutation |
-| A2 parity | IN-PROGRESS — running |
-| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | NOT-STARTED |
+| A2 parity | DONE — the same suites plus A2's, on 886422c24: `✔ Test run with 575 tests in 86 suites passed after 99.055 seconds.` Zero edits to existing tests |
+| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | IN-PROGRESS — in memory, then on the encrypted store (on-disk twins added to the probe) |
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
 | Whole core suite at the end | NOT-STARTED |
 

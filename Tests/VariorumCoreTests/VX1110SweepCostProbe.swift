@@ -887,10 +887,17 @@ struct VX1110SweepCostProbe {
     /// it — and one sweep drains it with a fake `executePurge` (no network: the
     /// real one adds one server call per family). Timed once; a drain is
     /// destructive.
-    @Test func inMemoryEligibleDrain() async throws {
-        let (store, _) = try makeStore(.inMemory)
+    @Test func inMemoryEligibleDrain() async throws { try await eligibleDrain(.inMemory) }
+    @Test func onDiskEncryptedEligibleDrain() async throws { try await eligibleDrain(.onDiskEncrypted) }
+
+    private func eligibleDrain(_ kind: StoreKind) async throws {
+        let (store, dir) = try makeStore(kind)
+        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
         let seeded = try Seeder.seed(store, Shape(scale: 1))
-        let tag = "drain inMemory x1.0"
+        if dir != nil {
+            try store.writeWithoutTransaction { db in try db.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)") }
+        }
+        let tag = "drain \(kind.rawValue) x1.0"
         line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
         let transport = ProbeTransport(horizon: Probe.head)
         let world = Seeder.deps(store, at: Probe.now)
@@ -916,10 +923,19 @@ struct VX1110SweepCostProbe {
     /// backlog would hand this one — every row of every eligible family, once,
     /// above the scan point — dropped by ONE `reconcileLedger()` (one write
     /// transaction, one `PurgeFamily.expand` over every present entry).
-    @Test func inMemoryLedgerReconciliation() async throws {
-        let (store, _) = try makeStore(.inMemory)
+    @Test func inMemoryLedgerReconciliation() async throws { try await ledgerReconciliation(.inMemory) }
+    @Test func onDiskEncryptedLedgerReconciliation() async throws {
+        try await ledgerReconciliation(.onDiskEncrypted)
+    }
+
+    private func ledgerReconciliation(_ kind: StoreKind) async throws {
+        let (store, dir) = try makeStore(kind)
+        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
         let seeded = try Seeder.seed(store, Shape(scale: 1))
-        let tag = "ledger inMemory x1.0"
+        if dir != nil {
+            try store.writeWithoutTransaction { db in try db.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)") }
+        }
+        let tag = "ledger \(kind.rawValue) x1.0"
         line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
         let clock = ContinuousClock()
         let pageStart = clock.now
