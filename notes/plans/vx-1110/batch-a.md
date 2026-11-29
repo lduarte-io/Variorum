@@ -1,0 +1,93 @@
+**Not done yet (kept current; the closing form of this line names what this batch did NOT do):** everything below is
+NOT-STARTED unless its row says otherwise. A3 is a proposal only and is never built in this session.
+
+# VX-1110 — Unit A: the sweep costs nothing when nothing can purge (batch record)
+
+Implementer: Opus (one batch, one acceptance unit). Brief: `notes/plans/fixes/vx-1110-mac-always-syncing.md`, "The
+brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 10 swift build` / `swift test --filter`).
+
+## LIVE STATUS
+
+| Piece | State |
+|---|---|
+| Record + seam proposal | IN-PROGRESS — this commit |
+| Baseline probe (before any change) | NOT-STARTED — `VX1110SweepCostProbe/inMemoryAtHerShape` |
+| A1 — skip what cannot purge | NOT-STARTED — design below |
+| A1 parity (purge + sync suites, zero test edits) | NOT-STARTED |
+| Probe after A1 | NOT-STARTED |
+| A2 — the two table scans | NOT-STARTED — design below |
+| A2 parity | NOT-STARTED |
+| Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | NOT-STARTED |
+| A3 — proposal only (an architect's fork) | NOT-STARTED |
+| Whole core suite at the end | NOT-STARTED |
+
+**Revert state: no behavioural revert is in flight.** (Any revert is announced here, committed first, before it starts.)
+
+## A1 — the design (settled before building)
+
+In `PurgeJanitor.collectRoots`' four tombstone arms, each row also carries a flag computed in the same SQL: the
+root's own `sync_row_seq.server_seq` is present, `> 0` and `> :horizon`, AND no live `purge_intent` names
+`(table, id)`. A flagged root is not collected; it is counted as deferred instead. The intent arm is untouched; a
+root with no `sync_row_seq` row (or seq 0) is collected as today.
+
+Why the report still counts it: `SweepReport.familiesDeferred` is documented as "families collected but SKIPPED this
+pass (… its publication had not crossed the horizon)", and four existing assertions read it
+(`PurgeConvergenceTests:307`, `:896`; `SyncReconciliationProbeTests:349`, `:414`, each `>= 1` over a held family).
+Counting the skipped roots keeps the report identical to today's in every case but one: a skipped root whose family
+today reads `.stale` with no intent naming it (counted nowhere today; deferred now). That family writes nothing
+either way. No existing assertion reads that case (checked: every `familiesDeferred` and `staleIntentsCompleted`
+assertion in the core tests).
+
+The shape: `collectRoots` keeps its signature and return (the probe and `LocalPurge` call it); a new
+`collect(_:horizon:now:)` returns the roots plus the count of roots left waiting, and the transported sweep adds that
+count to `familiesDeferred` at collection time.
+
+### The test seam for pin (a) — proposed before building it
+
+**No production seam.** The pins count expansions on the store's own connection: the in-memory store is a single
+`DatabaseQueue` connection, and GRDB's `Database.trace` (registered once on it) sees every statement the sweep runs.
+The pin counts the statements that open each kind's expansion — `SELECT id FROM lens WHERE container_id = ?`
+(container), `SELECT id FROM reading_section WHERE reading_id = ?` (reading), `SELECT id FROM variant WHERE block_id
+= ?` (block), `SELECT id FROM commit_point WHERE variant_id = ?` (take) — none of which A2 changes, and the verdict's
+per-row read `SELECT server_seq FROM sync_row_seq WHERE table_name = ? AND row_id = ?`. Pin (b) is the positive
+control that proves the counter sees expansions. As a second signal, the existing internal `afterFamily` seam
+(VX-657), which fires once per root that reached the expand-and-judge step, is counted too. The trace pattern is the
+one `NoteVersionsTests.explainedPlans` already uses.
+
+### Callers of `collectRoots` and what each passes
+
+| Caller | Horizon it passes | After A1 |
+|---|---|---|
+| `PurgeJanitor.sweep` (the transported road) | `min(server sync_horizon, own last_server_seq)` | above-horizon tombstone roots with no live intent are skipped, counted deferred; PENDING pins (a)–(d) |
+| `LocalPurge.sweep` (the signed-out / never-signed-in road) | `0` | every tombstone root with a seq > 0 and no live intent is skipped. Today each such root costs a WRITE transaction (expand + verdict) and judges `.deferred`, or `.stale` (which writes only when an intent names the root). Unchanged in what it writes; PENDING pins (a), (c), (d) cover this road |
+| `VX1110SweepCostProbe` (gated, throwaway) | the probe's fixed 124,789 | prints what it collects |
+
+## A2 — the design (settled before building)
+
+1. `SELECT id FROM container_block WHERE block_id = ?` becomes the two halves the partial indexes serve
+   (`… AND deleted_at IS NULL` → `uq_cblock_ownership`; `… AND deleted_at IS NOT NULL` → `idx_cblock_dead_block`),
+   `UNION ALL`: the halves are disjoint and together are every row.
+2. The stranded-originals ancestor query drives from the ancestor set (`anc CROSS JOIN block`, SQLite's documented
+   join-order control), so a family whose blocks have no `derived_from` edge reads no block row at all.
+3. The two smaller scans (`canvas_layout WHERE container_id`, `lens_choice WHERE variant_id` / `WHERE lens_id IN`):
+   PENDING the plan read; fixed only if an existing partial index serves both halves with the same rows.
+
+Pins: plan pins over the statements a real expansion runs (traced, then `EXPLAIN QUERY PLAN`), red on today's code;
+result-equivalence pins comparing the old SQL (kept in the test as an oracle) with the new over a seeded store with
+lineage, stranded originals, live and dead placements.
+
+## Pins and their red-on-old evidence
+
+PENDING.
+
+## Probe numbers
+
+PENDING.
+
+## A3 — proposal
+
+PENDING (proposal only; written after A1, A2 and the measure, then this session stops for a ruling).
+
+## Met and left alone
+
+PENDING.
