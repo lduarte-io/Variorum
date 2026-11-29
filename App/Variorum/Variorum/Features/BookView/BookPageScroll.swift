@@ -108,6 +108,15 @@ final class BookPageKeepHome {
     /// One backstop put-back queued at a time (several reports in one turn are
     /// one look, at the row's true place then).
     private var putBackQueued = false
+    /// The mark the page stood at right after the last same-update move, so
+    /// the next look (a report or the backstop) can tell whether the page KEPT
+    /// it (VX-1126).
+    private var movedTo: CGFloat?
+    /// False once a same-update move was NOT kept (the page's offset re-applied
+    /// over it — row 100's class): the rest of this landing is put back by the
+    /// backstop alone, R1-2's behaviour, so the two can never trade frames for
+    /// the rest of the landing. A new landing starts trusting it again.
+    private var movesInTheUpdate = true
 
     #if DEBUG
     /// **VX-1126's DEBUG story** — the host's own trace (the Outline hands
@@ -164,6 +173,8 @@ final class BookPageKeepHome {
         // A report is kept only with the mark it was read at (no scroll view
         // reached, no true place — the act then reads the host's top).
         seen = nil
+        movedTo = nil
+        movesInTheUpdate = true
         if let top = tops[anchor], let scroll = probe?.enclosingScrollView {
             seen = (top: top, mark: BookPageScroll.mark(scroll))
         }
@@ -177,6 +188,19 @@ final class BookPageKeepHome {
     private func place(_ scroll: NSScrollView) -> CGFloat? {
         guard let seen else { return nil }
         return seen.top - (BookPageScroll.mark(scroll) - seen.mark)
+    }
+
+    /// Did the page keep the last same-update move? Asked once, at the next
+    /// look; a page standing elsewhere than the move left it means the move
+    /// was not kept, and the rest of the landing is the backstop's.
+    private func checkTheLastMove(_ anchor: String, _ scroll: NSScrollView) {
+        guard let expected = movedTo else { return }
+        movedTo = nil
+        guard abs(BookPageScroll.mark(scroll) - expected) > 0.5 else { return }
+        movesInTheUpdate = false
+        #if DEBUG
+        note?("\(anchor) KEEP move not kept — the backstop alone from here")
+        #endif
     }
 
     /// **A row reported its top.** While the PENDING landing homes on this
@@ -208,7 +232,9 @@ final class BookPageKeepHome {
     /// row's TRUE place (`place` — the last report, moved by however far the
     /// page has scrolled since) and moves the page by what is left, which is
     /// nothing when the same-update move stood, and exactly R1-2's put-back
-    /// when it did not. So the frame goes where SwiftUI lets the move stand,
+    /// when it did not; and a same-update move the page did not keep is not
+    /// tried again in that landing (`movesInTheUpdate`), so the two can never
+    /// trade frames. So the frame goes where SwiftUI lets the move stand,
     /// and nothing is worse anywhere else. The authority still hears every
     /// report and settles at its hold; its policy, pace and budget are
     /// untouched, and so is every landing that is not a keep home (the `.land`
@@ -229,18 +255,21 @@ final class BookPageKeepHome {
         noteReport(anchor, top: top)
         #endif
         let scroll = probe?.enclosingScrollView
+        if let scroll { checkTheLastMove(anchor, scroll) }
         // The mark BEFORE any move: the report was laid out at this scroll
         // (kept only with a mark — see `begin`).
         seen = scroll.map { (top: top, mark: BookPageScroll.mark($0)) }
         let distance = top - home.top
         authority.noteTop(anchor, distance)
         if abs(distance) > authority.policy.tolerance, Self.putsBackAtOnce(authority.policy.correctionPace) {
-            // VX-1126: the same update — the move before this frame commits.
-            if let scroll {
+            // VX-1126: the same update — the move before this frame commits
+            // (unless an earlier one in this landing was not kept).
+            if let scroll, movesInTheUpdate {
                 #if DEBUG
                 noteMove(anchor, "now", distance)
                 #endif
                 BookPageScroll.move(scroll, by: distance)
+                movedTo = BookPageScroll.mark(scroll)
                 // What the row's distance is now, by the page's own scroll
                 // (0 when the move stood; the residual when the document's end
                 // clamped it) — the authority settles on the truth.
@@ -274,9 +303,10 @@ final class BookPageKeepHome {
             self.putBackQueued = false
             guard let authority, authority.anchor == anchor,
                   let home = self.home, home.anchor == anchor,
-                  let scroll = self.probe?.enclosingScrollView,
-                  let now = self.place(scroll)
+                  let scroll = self.probe?.enclosingScrollView
             else { return }
+            self.checkTheLastMove(anchor, scroll)
+            guard let now = self.place(scroll) else { return }
             let left = now - home.top
             guard abs(left) > 0.5 else { return }
             #if DEBUG
@@ -321,6 +351,7 @@ final class BookPageKeepHome {
         guard let home else { return }
         self.home = nil
         seen = nil
+        movedTo = nil
         if let top = tops[home.anchor] { authority.noteTop(home.anchor, top) }
     }
 
@@ -329,5 +360,6 @@ final class BookPageKeepHome {
     func forget() {
         home = nil
         seen = nil
+        movedTo = nil
     }
 }

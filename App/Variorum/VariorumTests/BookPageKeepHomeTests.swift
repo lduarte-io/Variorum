@@ -110,6 +110,34 @@ struct BookPageKeepHomeTests {
                 "the backstop put the row back by its true distance — the page at +\(BookPageScroll.mark(scroll) - start), not +20")
     }
 
+    /// **The bound (row 100's class, should it bite every time).** A
+    /// same-update move the page did NOT keep (its offset put back behind the
+    /// keep home's back) is never tried again in that landing: the row's next
+    /// report, still 20 pt off, moves nothing in its call — the backstop alone
+    /// puts it back a turn later (R1-2's behaviour). So the two can never trade
+    /// frames for the rest of a landing. RED with the bound removed (the
+    /// `movesInTheUpdate` guard): the second report would move in its call.
+    @Test func anUndoneMoveLeavesTheRestOfTheLandingToTheBackstop() {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        keeping(keep, authority, row: "row", kept: 62)
+        let start = BookPageScroll.mark(scroll)
+        _ = keep.report("row", top: 82, authority: authority)
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5, "the first move, in the call")
+        // Not kept: the clip back where it was, and the row re-reports there.
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: start))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        _ = keep.report("row", top: 82, authority: authority)
+        #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5,
+                "a move the page did not keep is not tried again in the call — the page at +\(BookPageScroll.mark(scroll) - start)")
+        turn()
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
+                "the backstop put the row back — the page at +\(BookPageScroll.mark(scroll) - start), not +20")
+    }
+
     /// **The act reads the row's true place.** After the report's own move,
     /// a landing correction (the authority's act) with the host's last raw top
     /// still saying 82 moves the page by NOTHING more — the row is home. With
