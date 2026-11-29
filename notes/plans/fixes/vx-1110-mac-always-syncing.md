@@ -48,7 +48,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | DONE 2026-11-28 — `notes/plans/vx-1110/measure-1-sweep-cost.md`; the probe `Tests/VariorumCoreTests/VX1110SweepCostProbe.swift` is committed, gated on `VX1110_PROBE=1` |
 | 7 | Her sitting: the cause, the options, the cast for the fix | DONE 2026-11-28 — SITTING 1, rulings R-1110-1 … -4 |
-| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-a.md` |
+| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | A1 DONE (`d1ab4ca95`) · A2 DONE (`886422c24`) — verified by the orchestrator, "Unit A, first half" below · A3 RULED 2026-11-28, building in a fresh session (`notes/plans/vx-1110/batch-a3.md`) |
 | 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-b.md` |
 | 11 | The ladder (Fable cold review over the combined diff) | NOT STARTED |
 | 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
@@ -428,6 +428,200 @@ change), stop and report.
 the before/after probe numbers, the core suite's totals line, your A3 proposal if it is still
 waiting for a ruling, what you met and left alone, and your own self-assessment: where a
 reviewer should look hardest.
+
+## Unit A, first half — A1 and A2 as built (the orchestrator's verification, 2026-11-28)
+
+The implementer's record is `notes/plans/vx-1110/batch-a.md`. Verified here, not trusted: the
+commits exist and are pushed; the production diff is two files, `Sync/PurgeJanitor.swift` and
+`Sync/PurgeFamily.swift`, read line by line against T1's equivalence; no existing test file
+changed (`git diff --stat` shows three NEW test files only).
+
+- **A1 (`d1ab4ca95`).** `PurgeJanitor.collect` gives each of the four tombstone arms a `waits`
+  column: the root's own `sync_row_seq` present, above 0 and above the horizon, AND no live
+  `purge_intent` naming it. A waiting root is counted into `familiesDeferred` and never expanded.
+  The intent arm is untouched. `completeStaleIntents` voids intents by the same key the `waits`
+  test reads (table, row id, live), so the two agree. Pin (a) red on old (every root expanded
+  and judged), reproduced by revert; guards (b), (c), (d) each shown to have teeth by a mutation.
+- **A2 (`886422c24`).** `PurgeFamily.placementIDs` reads a block's placements as the live half
+  `UNION ALL` the dead half, one per partial index (disjoint, together every row);
+  `PurgeFamily.strandedOriginalCandidates` is the same query with `anc CROSS JOIN block`, so it
+  starts from the ancestor set. Plan pin red on the A1 tree (22 placement scans, 8 block scans),
+  reproduced by revert; two equivalence pins keep the old SQL as oracles. The two small scans
+  (`canvas_layout`, `lens_choice`) stay: no existing index serves them and V-3 forbids a new one.
+- **Measured (debug build, 1,391 roots):** a sweep with nothing eligible 14.1–14.7 s → 123–129 ms
+  in memory, of which 110 ms is the pruning read. A drain of 1,389 eligible families, local work
+  only: 33.4 s → 7.0 s in memory, 30.7 s on the encrypted store (22 ms a family). One ledger
+  reconciliation of 1,389 families in its single write: 8.3 s → 4.0 s in memory, **24.2 s on the
+  encrypted store**.
+- **Core suite at the end:** `747 tests in 140 suites passed` · `4259 tests in 589 suites passed
+  … with 5 known issues` (VX-529's declared markers) · `32 tests in 4 suites passed`.
+- **Met and left alone (tickets at closeout):** `Queries.setAsideOriginals`
+  (`Sources/VariorumCore/Queries/RestoreCost.swift:219-229`) carries the same `FROM anc JOIN
+  block` shape A2 fixed, very likely a block scan per Restore confirm.
+
+## A3 — RULED (the architect, 2026-11-28; the proposal is `notes/plans/vx-1110/batch-a.md`'s "A3 proposal", adopted with these amendments)
+
+1. **The bound: 16.** A transported sweep purges at most 16 families (synced or local-only
+   alike); deferred and stale families never spend it. PROVISIONAL P-1110-2. A time budget is
+   declined (it needs a clock to pin and paces by the machine).
+2. **The order: intents first, as today; then every tombstone root by its own publication seq
+   ascending** (an absent seq sorts first; ties by table name, then id), merged across the four
+   arms. Only an earlier-published family can go ahead of a waiting one, so none starves, and the
+   order is SyncSpec §9's authority, never a wall clock.
+3. **The report** gains `rootsLeftForNextSweep`: the collected roots not reached when the budget
+   ran out (0 whenever the sweep purged fewer than 16). A sweep that stops at the budget skips
+   step 5 (pruning).
+4. **Continuation** needs no scheduler change in Unit A (today's scheduler sweeps after every
+   clean round). Unit B's cadence carries the rule: while the last sweep left roots, the next
+   clean round sweeps. No round is ever started just to drain.
+5. **The ledger reconciliation is bounded by transaction, never by call.** The page sorted by
+   `purgedSeq` and cut into chunks of whole seq groups (one `executePurge` is one family and one
+   seq, so no family splits); **at most 16 families per write transaction** (the proposal's 64
+   is declined: 16 is about a third of a second of writer time on her store, and one number for
+   both paths is easier to hold); each chunk advances the scan point to its own highest seq; all
+   chunks run inside the one call, so the whole page is still screened before anything pushes
+   (the 13j ladder's B2). **A cancel between chunks THROWS** (`CancellationError`); the call
+   never returns a count that could be read as a completed screen. Inside `sweep`, that throw is
+   caught and the sweep returns its report so far, keeping VX-657's contract.
+6. **`LocalPurge` is unchanged.**
+7. **Pins:** the proposal's P3-1 … P3-7, plus P3-8: a reconciliation cancelled between chunks
+   throws, leaves the scan point at the last finished chunk, and a second call completes to the
+   same end state as an uncut one. `PurgeSweepTeardownTests` and every other existing suite stay
+   green with zero edits.
+8. **The probe stays, trimmed and gated:** one file, `Tests/VariorumCoreTests/PurgeSweepCostProbe.swift`,
+   gated on `VX1110_PROBE=1`: the at-shape sweep with nothing eligible, the eligible drain and
+   the ledger reconciliation, each in memory and on the encrypted store. The scaling runs, the
+   page-read counts and the statement breakdown go (M1's file records them).
+   `VX1110SweepCostProbe.swift` is removed in the same commit.
+
+## The brief — UNIT A, second half (A3): the drain bounded
+
+A fresh implementer (Unit A's first session ended at 567k tokens). **Read first, in full:**
+CLAUDE.md and its loaded canon; `notes/SyncSpec.md`; `notes/sync-postmortem-fragments.md`;
+`notes/plans/phase-13j-purge-memo.md`; `notes/SessionResiliencyProtocol.md`; this file from the
+top through this brief; `notes/plans/vx-1110/batch-a.md` whole (A1 and A2 as built, their pins
+and seams, the measures, and the A3 proposal this ruling amends). Then
+`Sources/VariorumCore/Sync/PurgeJanitor.swift` and `PurgeFamily.swift` whole, `LocalPurge`, and
+the suites: `PurgeConvergenceTests`, `PurgeOpsTests`, `PurgeSweepTeardownTests`,
+`VX1110SweepSkipTests`, `VX1110FamilyScanTests`.
+
+**Build "A3 — RULED" above, items 1–8, exactly.** Where the proposal and the ruling differ, the
+ruling wins (16 per write, not 64; the cancel throws; the probe's trim). One commit (pushed) per
+piece, each pin written first and shown red on the current tree where the ruling changes
+behaviour (P3-1, P3-4, P3-5, P3-8), parity pins green on both sides with their teeth shown by a
+mutation (P3-2, P3-3, P3-6, P3-7). Do not touch `SyncScheduler`, `SyncEngine` or the app.
+Binding principles V-1 … V-4 above bind you: V-1 here means the END STATE of a full drain equals
+today's unbounded drain (P3-2's twin stores: equal dumps, equal ledgers), and no family purges
+that today's code would keep.
+
+**Records.** `notes/plans/vx-1110/batch-a3.md`, opened at the START with LIVE STATUS; the same
+rules as Unit A's brief ("Records", "Machine rules"), which bind you word for word: checkpoint
+protocol from the first commit, the revert announced and committed-before, repo-relative paths,
+no trailer, every `swift` command under `nice -n 10`, headless only, foreground waits, no
+subagents, stop if the tree moves under you. At the end: the whole core suite once, its exact
+totals lines; the trimmed probe's three in-memory figures and the two encrypted ones (drain,
+reconciliation) after A3.
+
+**Your final message:** the pieces with hashes; each pin with its red-on-old or mutation
+evidence; the probe figures; the suite's totals lines; what you met and left alone; where a
+cold reviewer should look hardest.
+
+## The brief — UNIT B: the round trimmed, the cleanup out of sight
+
+**Starts only after A3 is closed on this branch.** A fresh implementer; nothing is assumed
+beyond what the repo holds.
+
+**Read first, in full:** CLAUDE.md and its loaded canon; `notes/SyncSpec.md`;
+`notes/sync-postmortem-fragments.md`; `notes/plans/phase-13j-purge-memo.md` (§4b, §6c);
+`notes/SessionResiliencyProtocol.md`; this file from the top through this brief;
+`notes/plans/vx-1110/batch-a.md` and `batch-a3.md` (what Unit A changed; the report's
+`rootsLeftForNextSweep`; the reconciliation's cancel that throws);
+`notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md` (Q1's call list is the baseline);
+`notes/plans/vx-1110/trace-2-round-triggers.md` (§1–§4, §12). Then
+`Sources/VariorumCore/Sync/SyncScheduler.swift`, `SyncEngine.swift`, `PurgeJanitor.swift`,
+`KeyProofChallenge.swift`, `SupabaseTransport.swift`, `App/Variorum/Shared/SyncSession.swift`,
+`App/Variorum/Variorum/VariorumApp.swift` (the became-active hook), and the suites
+`SyncSchedulerTests`, `PurgeConvergenceTests`, `PurgeSweepTeardownTests`, `SyncPullTests`,
+`SyncPushTests`, and the app's `SyncBeforeRoundTests` and whatever else names `SyncSession`.
+
+**The work, in this order, one commit (pushed) per piece, the pin before the fix. Write each
+piece's design into your batch record BEFORE building it; stop for a ruling only where this
+brief's contract cannot be met as written.**
+
+- **B1 — the sweep leaves every round and the "Syncing" span.**
+  - *The span.* In `SyncScheduler.runOneRound` a clean round is OVER, and the status says so
+    (`isSyncing` false, `lastSuccessAt`, `roundsCompleted`, the pending count, all published),
+    BEFORE any sweep starts. The sweep still runs inside the scheduler's serialized loop: no
+    round overlaps it, `awaitIdle()` still covers it, `retire()` still cancels it at a family
+    boundary (VX-657), and a trigger arriving during it is still the one follow-up round, run
+    when the sweep returns. A sweep fault still reaches `lastError` without un-succeeding the
+    round. The stalled-pull orphan heal stays with its round, inside the span.
+  - *The cadence (PROVISIONAL P-1110-1).* After a clean round the sweep runs when ANY of:
+    (1) this scheduler has not swept yet (a chain is built per open, unlock and sign-in, so the
+    first clean round after the library opens sweeps); (2) an hour has passed since its last
+    sweep, by the `date` dependency, never a wall-clock read; (3) the live purge intents have
+    changed since its last sweep — one local read, `COUNT(*)` and the greatest `requested_at`
+    over live `purge_intent` rows, compared with the pair remembered at the last sweep (her
+    Delete forever here, or an intent arriving from another device; a miss costs at most the
+    hour); (4) the last sweep's report left roots (`rootsLeftForNextSweep > 0`). Otherwise the
+    round ends with no janitor work beyond the pre-round ledger pass. There is no timer and no
+    round started only to sweep or drain.
+  - *The ledger pre-pass stays before every round* (the 13j ladder's B2). The sweep's own inner
+    `reconcileLedger()` is skipped when the scheduler already ran the pre-pass this round; a
+    standalone `sweep()` keeps it.
+  - *A cancelled pre-pass ends the round.* If the task is cancelled when the pre-pass returns or
+    throws (A3 made a reconciliation cancelled between chunks throw), the round ends there as a
+    failed round — outbox intact, cursor unmoved, no pull, no push — so a partly screened outbox
+    is never pushed.
+  - **Pins:** the status stream of a clean round with a slow fake sweep reads not-syncing while
+    the sweep still runs (red today); with a controlled clock, rounds two to N inside the hour
+    make no `sync_horizon` call and run no collection, and the first round past the hour does;
+    a purge intent minted locally makes the next clean round sweep; a sweep that left roots is
+    followed by a sweep at the next clean round, until none are left; `retire()` during a sweep
+    ends it at a family boundary and `awaitIdle()` returns; a sweep fault leaves `lastSuccessAt`
+    standing; a pre-pass cancelled mid-way is followed by no pull and no push. Existing tests
+    that assert a sweep after EVERY clean round encode the old cadence: list each in the record
+    with the line that changes and why (R-1110-1); edit no other test.
+- **B2 — about five calls a round.** The contract:
+  - The scheduler makes ONE round context at the start of `runOneRound`: the keys read first (no
+    network before them), ONE `sync_schema_version` check, ONE `SyncChallengeSigner`. A failure
+    to make it refuses the whole round with the same error, and the same status-row face, that
+    today's first failing half gives for that cause (keys unavailable; lockstep mismatch;
+    offline), outbox intact and cursor unmoved.
+  - The context is handed to the ledger pre-pass, the pull, the push and (when it runs) the
+    sweep. Given one, a half skips its own schema check and uses the context's signer; given
+    none, it does exactly what it does today. Every caller other than the scheduler passes none
+    (`roundNow`'s scheduler path aside): the rotation runner, the re-onboard road, the heal,
+    every existing test. Their tests pass with zero edits.
+  - Every check that is not the schema version or the challenge stays in its half (the account
+    binding's refusal, the pull stage's header, the purge floor). A half whose own key read
+    disagrees with the context's key id refuses the round.
+  - A challenge refused as spent or expired still gets its one fresh retry. The round's order
+    is unchanged (ledger pre-pass → pull → push), and so is the pull loop's stop condition.
+  - **Pins:** a counting transport: an idle round makes exactly schema · challenge · ledger ·
+    pull, in that order (red today at thirteen calls); a round whose sweep runs adds only
+    `sync_horizon` and its purges; a round with one row to push adds only the push; a lockstep
+    mismatch refuses before any other call; the standalone entry points make today's calls.
+- **B3 — one became-active round per click into the app.** The hook at
+  `App/Variorum/Variorum/VariorumApp.swift:375-382` fires once per MAIN window. One activation
+  asks for one round, however many windows are open. Prefer one subscription at the app's scope
+  over a time window; if the composition makes that impossible, say why and propose. **Pin:**
+  with two main windows mounted, one `didBecomeActive` produces one `triggerSync` (red today).
+  This pin is a Mac app-suite test: BUILD it with `xcodebuild build-for-testing` (no stage
+  needed) and mark it PENDING — it RUNS only in the stage window the orchestrator arranges.
+
+**Out of scope, do not fix, list if you meet them:** everything Unit A's records list as left
+alone; the pull's second call when a row arrives; request timeouts and retries (VM-264); a poll
+while the app sits open (VM-263); the status row's words; the pruning pass.
+
+**Records.** `notes/plans/vx-1110/batch-b.md`, opened at the START with LIVE STATUS, kept as
+Unit A's was; Unit A's "Records" and "Machine rules" bind you word for word, plus:
+`xcodebuild build-for-testing` from `App/Variorum/` is allowed (it compiles, it does not run);
+`xcodebuild test` is NOT. Never a custom build configuration. At the end: the whole core suite
+once (`nice -n 10 swift test`), its exact totals lines, and the Mac app target built for testing.
+
+**Your final message:** as Unit A's, with the idle round's exact call list after the change and
+the list of existing tests you had to edit for the cadence, line by line.
 
 ## T3's verdict (adjudicated 2026-11-28 — the orchestrator spot-checked the cited lines)
 
