@@ -57,15 +57,18 @@ this session carries the release when VX-1101 merged first.
 - **VX-1115 (High, Needs Lillian)** — today's purge can remove a kept original while a
   descendant lives, and cuts lineage; her library holds 30 blocks in the shape; the horizon
   first moves by itself on 2026-12-06. Found by A3's premise check; not fixed here.
-- Provisionals for her, in `notes/QUESTIONS.md` at the merge: P-1110-1 the sweep's cadence ·
-  P-1110-2 the bound of 16 · P-1110-3 a receiving device drops purges family by family, keeping
-  what the purger kept · P-1110-4 a key change mid-round refuses that round · P-1110-5 a click
-  into the app with no main window open asks for one round.
-- Filed by this run: VX-1115 · VX-1117 (a comment on a kept original blocks its family's purge)
-  · VX-1118 (pruning starves) · VX-1119 (the starter-content fold's mark) · VX-1120 (two needless
-  writes) · VX-1121 (own rows echo; the second pull call) · VX-1122 (three more table walks) ·
-  VX-1123 (a device retires its old identity) · VX-1124 (test helpers; one wiring comment) ·
-  VX-1128 (the purge teardown tests can hang the core suite).
+- **The five provisional calls are ACCEPTED** (QUESTIONS #287's addendum; her words: "all of the
+  items are approved."): the sweep's cadence, the bound of 16, the family-by-family
+  reconciliation, a key change mid-round, a click with no main window.
+- **Her acceptance of the fix, on 1.6 on both Macs:** "it seems like sync is a lot faster now -
+  looks like it's working appropriately."
+- Filed by this run, each seated in an umbrella at her word (the new label "Residual umbrella",
+  the umbrellas in Todo): **VX-1130** what a purge takes — VX-1115 (High, Needs Lillian; her
+  design sitting) · VX-1117. **VX-1129** sync residuals — VX-1118 · VX-1119 · VX-1120 · VX-1121
+  · VX-1122 · VX-1123, joined by the older loose sync tickets VX-497 · VX-504 · VX-672 · VX-969
+  · VX-872. **VX-984** test hygiene & flakes — VX-1124. VX-1128 was a duplicate of the existing
+  VX-978 (the teardown test that hangs the suite) and is closed as one; the second sighting is
+  on VX-978.
 - Her own Mac after 1.6 is the use-shaped proof: the mirror's push stamps should space by a few
   seconds, not 45. (The first live rounds of the new code already ran against production, in
   step 0's walk: a fresh library reached "Synced" about four seconds after its confirm.)
