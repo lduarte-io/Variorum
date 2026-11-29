@@ -118,9 +118,13 @@ struct BookListPanelHost<Content: View>: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { paneWidth = $0 }
         .bookListPanelProbe(.pane)
         // The panel follows the selection and closes when it has nothing to
-        // show (`BookListPanel.staysOpen`).
-        .onChange(of: shown?.postID) { _, now in
-            if now == nil { list.closePanel() }
+        // show: the host asks the pure rule (`BookListPanel.staysOpen`) and
+        // closes when it answers false — never a re-derivation of its own.
+        .onChange(of: shown?.postID) { _, _ in
+            if !BookListPanel.staysOpen(
+                open: list.panelOpen, selected: model.listSelectedPostID, entries: model.entries) {
+                list.closePanel()
+            }
         }
         // Leaving List (another mode, another book, the window) closes it, so
         // arriving in List — a carried selection included — shows none until
