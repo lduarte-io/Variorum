@@ -15,27 +15,26 @@ This is the master build plan. It holds: the phase table, the **IN-FLIGHT table*
 | **VX-284 (split 2026-10-17 at her ruling: three runs + VX-216 alone; parts A · B · C ALL CLOSED — VX-383 2026-10-17, VX-381 2026-10-18, VX-382 2026-10-18 (PR #172) — the handoffs `notes/handoffs/vx-383-handoff.md` · `vx-381-handoff.md` · `vx-382-handoff.md`).** The umbrella's remainder: **VX-216** (hers, author-attended — the same menus and sheets; ready for her sitting) | VX-284 · VX-216 at her kickoff | — | VX-284 closes when VX-216 is Done. |
 | **VM-271 — the phone's editor core (mobile).** The design LEFT the Nov 22 sitting (VX-1033) for a fresh standalone design session at her word; that session reads `notes/plans/vm-271-design-session-brief.md` first and builds her understanding before any plan; plan v2 (`notes/plans/vm-271-phone-editor-core.md`) is marked NOT APPROVED. Mobile wave 2 and the VM-17 · VM-239 · VM-179 chrome run wait on it (her word 2026-11-24) | VM-271 · no branch yet | — · the session is hers to start | **DESIGN — waits for her standalone session (2026-11-22).** Surfaces when it builds: the phone's editor seam (Fable cold-reviews every diff; TEXTKIT2_NOTES at preflight); the Mac's editor does not change; today's phone editor is not patched meanwhile (VM-250, VM-252 stay launch gates) |
 | **VX-1110 — the Mac shows "Syncing" most of the time.** Her report 2026-11-28: a round starts on every click into the app and takes very long to settle, with nothing changed elsewhere. INVESTIGATION FIRST (trace the cause; the fix follows it); read beside VM-278 (the phone's slow round) — if the fix covers the phone, VM-278 closes or becomes verification only. The record `notes/plans/fixes/vx-1110-mac-always-syncing.md` (on the branch) | VX-1110 · `vx-1110-mac-always-syncing` | `~/dev/variorum-vx-1110` · Pro | **OPEN 2026-11-28 — /architect-phase. HOLDS THE ONE `Sync/`-or-custody SLOT (her word at kickoff).** Surfaces: `Sources/VariorumCore/Sync/` (the round, its triggers, the pull and push legs), the app's sync scheduling and the sidebar's sync row; SyncSpec read in full at preflight; Fable cold-reviews every `Sync/` diff; no schema change expected (one appearing is a stop-and-report). Cast: Fable orchestrates; several Opus tracers at her word for the investigation; the `Sync/` implementer is her call once the cause is traced. Adjacency: VM-278 (not started; shares the engine), VM-260 and VX-1101 (no `Sync/` files). Stage via the nov28 coordinator |
-| **VX-1101 — Umbrella: Inside a book, second pass.** Her Nov 28 look at VX-1036's work on the dev store, its fixes as one run — six members, the sub-issue listing: VX-1102 (the tags switch moves the page) · VX-1103 ("non-rule tags", gatherings only) · VX-1104 (the long title's hover start) · VX-1105 (the List shows the selected note beside it) · VX-1106 (Index's mode-row height) · VX-1108 (AI marks on List rows); the record `notes/plans/fixes/vx-1101-inside-a-book-second-pass.md` (on the branch). The same session cuts the 1.6 release after the merge, at her word | VX-1101 · `vx-1101-inside-a-book-second-pass` | `~/dev/variorum-vx-1101` · Pro | **OPEN 2026-11-28 — /architect-phase.** Surfaces: the book view's chrome and List — `Features/BookView/` (the tags switch and its place-keeping, the navigator's header stack, the List and its rows), the long title's ticker (`Core/Views/WingToolbarLabel.swift`; the wing label's own timing unchanged), the Library's info panel moving to the shared home for its second host (`Features/Library/LibraryInfoPanel.swift` → `Core/Views/`), and the AI marks' faces on List rows (the shared icon and the Private eye — faces only: no door, wire, grant or reach change; MCPSpec read at preflight). No schema, no `Sync/`, no custody; no editor-seam line expected (one would stop the batch and escalate the ladder to Fable). Adjacency: VX-1110 (sync investigation — disjoint), VM-260 (phone faces — disjoint unless a `Shared/` file moves, named at the merge). Stage via the nov28 coordinator |
 
 ### Latest closeout
 
-**→ VM-260 CLOSED 2026-11-25 — UMBRELLA: THE PHONE'S LOOK — THE EXPLICIT CHANGES (mobile; the record
-`notes/plans/fixes/vm-260-phone-look.md`, FOR A LATER READER at its top; /architect-phase, kicked off 2026-11-24, an
-away run overnight under her "everyone should rule provisionally" and then with her present; nov24 coordinating; PR
-#34).** Eleven members in seven batches — one still bar drawn by the shell and one leaving law (VM-253,
-VM-256; R-260-5 retired P-71-1), the roots' top lines with no count (VM-255, R-260-11), the message line as a card with
-a short, dismissable refusal and a direction's neutral ink (VM-265, VM-275, VM-277), the drawn step-down and the
-note's top (VM-273, VM-272), the whole look per device with a text size (VM-247, VM-254), the Library's top giving
-way to a slim line (VM-259, her pick B) and the note's top as she picked it (R-260-13/14) — plus VM-281's keyboard fix,
-the run's one editor-seam change, at her word, and her duplicate-Done finding. Fable orchestrated until her Fable
-limit, Opus after; a fresh Opus implementer per batch and fix pass; a two-round opus-reviewer ladder at her R-260-10
-(one MAJOR fixed, then clean), VM-282 holding the owed Fable round. The merge gate: three findings fixed with pins red
-on the old code (G-1 an empty text for an unread wing name, G-2 the bookless book door's ink, G-3 a keyboard given back
-at a pop); the whole phone target 1,335 / 239 with main's 6 known issues; the whole Mac target 6,652 / 1,158, 0 failed
-after solo re-runs of three full-run flakes in untouched Mac code, with main's 14 known. Canon: AppSpec §12 (the phone's look per device); SurfaceContracts The app ×5 · The Library · The Bookcase and
-books · The note. Born, triaged: VM-279 · VM-280 · VM-282 · VM-283 · VM-284 · VM-285 · VM-286 · VM-287 (VM-281 filed and fixed here).
-MOBILE PARITY: PL-84. **Her bundle: the phone install, QUESTIONS #286 with the addenda #281 (2) · #277 (2) · #280 (2),
-and the handoff `notes/handoffs/vm-260-handoff.md`.**
+**→ VX-1101 CLOSED 2026-11-29 — UMBRELLA: INSIDE A BOOK, SECOND PASS — HER NOV 28 LOOK'S FIXES (the record
+`notes/plans/fixes/vx-1101-inside-a-book-second-pass.md`, FOR A LATER READER at its top; /architect-phase, kicked off
+2026-11-28 with her present; nov28 coordinating; PR #37).** Ten members in three batches — the tags switch
+no longer moves a page that had no reason to move (VX-1102: one place rule, `OutlinePlaceKeeping`, read by the
+Outline's switch, its width road at the top and Read ▸ Scroll's titles switch), "non-rule tags" offered wherever a
+rule that names a tag places notes (VX-1103, re-ruled by her mid-run from gatherings only), the long title's 0.4 s
+hover start (VX-1104), the List showing the note beside it in the Library's own panel (VX-1105, a reconciliation miss
+of VX-1036's), the mode row at one height in every view (VX-1106), the AI marks on List rows (VX-1108) — with riders
+VX-1098 (Read's titles switch, confirmed real by its pin), VX-1096 (the shared row's last reach into the Library) and
+VX-1093 (a test that passed by suite order); VX-1094, her hover check, stays hers. Fable orchestrated and ran every
+stage window; a fresh Opus implementer per batch and fix pass; a two-round opus-reviewer ladder (one MAJOR — a keep
+landing moved the navigator's mark — fixed, then clean). The merge gate on `a10675de7` (a tree containing VM-260's merge): the whole Mac target 6,697 tests in 1,171 suites, 0 failed, with main's 14 known issues; the whole phone target 1,335 in 239 with main's 6 known issues. Canon: AppSpec §12 (the List's panel);
+SurfaceContracts Inside a book · The Private mark; MCPSpec (the shared icon's hosts). Born, triaged: VX-1111 ·
+VX-1112 · VX-1113 · VX-1116 · VX-1125 · VX-1126, and the umbrella VX-1114. MOBILE PARITY: PL-85. **Her bundle: VX-1126
+(one displaced frame left in the switch's keep case — whether 1.6 waits is hers), this run's four lines in the 1.6
+notes, QUESTIONS #285's addendum and #284's second, and the handoff `notes/handoffs/vx-1101-handoff.md`. The 1.6
+release is VX-1110's session's to run (her word: whichever merges last).**
 
 ## THE RUNNING ORDER (written 2026-08-23 at her ask — *"there's so many different plan files and things going on that I'm wondering if I'm missing anything"*)
 

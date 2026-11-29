@@ -2,13 +2,35 @@
 
 **Ticket** VX-1101 (Umbrella, Books, High) · **Branch** `vx-1101-inside-a-book-second-pass` · **Worktree** `~/dev/variorum-vx-1101` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** nov28 · **Predecessor** VX-1036 (`notes/plans/vx-1036-execution-plan.md`, FOR A LATER READER at its top; her checklist `notes/handoffs/vx-1036-handoff.md`; her calls QUESTIONS #285)
 
-**STATUS — OPEN 2026-11-29. Batches 1, 2 and 3 ACCEPTED at the stage. THE LADDER IS CLOSED AT TWO ROUNDS (`opus-reviewer`): round 1 — 1 MAJOR · 4 MINOR · 5 NIT, its fixes built and run at the stage (every revert red; one expectation of R1-2's pin red on the final tree, ruled in §8); round 2 — no BLOCKER, no MAJOR · 2 MINOR · 5 NIT, dispositions recorded (§8). The final fix pass is BUILT (`ae9f6e0b2` · `62adcc582` · `a10675de7`; code tip `a10675de7`) and read line by line (§8). NEXT: the merge gate (the fix pass's suites first, the whole Mac target, the phone target), the closeout, the put-back. The 1.6 release belongs to whichever of this run and VX-1110 merges last (§4).**
+**STATUS — CLOSED 2026-11-29 (merged by PR #37; the merge SHA in the run-finals ledger). Her open items: VX-1126 (the keep case's one displaced frame — whether 1.6 waits), this run's lines in the 1.6 notes, VX-1094 by hand, QUESTIONS #285's addendum, the handoff `notes/handoffs/vx-1101-handoff.md`. The 1.6 release is VX-1110's session's (§4).**
 
 ---
 
 ## FOR A LATER READER
 
-*Written at the closeout from the settled facts (CLAUDE.md's rule). Until then the live state is §7's ledger and §8's batch records.*
+*Written at the closeout from the settled facts. Everything below this section is the run's working record.*
+
+**What this run was.** Her Nov 28 look at VX-1036's work, fixed as one run: six members (VX-1102 · 1103 · 1104 · 1105 · 1106 · 1108), three riders (VX-1098 · 1096 · 1093) and VX-1094 (her hover check, still hers). Mac chrome only: no schema, `Sync/`, custody or editor-seam line. Merged as PR #37.
+
+**The mechanisms, as settled.**
+- **The page keeps still (VX-1102, VX-1098).** Every re-stand of the Outline's heights used to re-land the top row at the page's edge. One pure rule decides now, `OutlinePlaceKeeping.decide` (`Features/BookView/OutlinePlaceKeeping.swift`): `leave` (at the top; or only headings above the edge), `land` (the shipped snap), `keep` (the row she was reading stays where it stood). Three roads read it: the Outline's tags switch, the Outline's width road at the top, Read ▸ Scroll's note-titles switch (`ReadingFlowView`'s `relandAfterTitles`).
+- **The keep home is ONE type for both pages:** `BookPageKeepHome` in `Features/BookView/BookPageScroll.swift` — the seed, the report-as-distance, the act (`BookPageScroll.move`, AppKit's clip scroll), the finish and the supersede. A keep landing adopts no target (the ladder's R1-1), so the navigator's mark does not move when the page did not.
+- **The put-back (R1-2).** A kept row knocked off its place by the move's own layout is put back on the next main-queue turn, only where the page's policy corrects at the quiet interval (`putsBackAtOnce`: the Outline yes, the flow no). One displaced frame remains on screen — VX-1126, with the design that would remove it.
+- **The switch (VX-1103).** "Non-rule tags". One core fact, `BookTagsShown.rulePlacesNotes(querySpec:)` (`Sources/VariorumCore/Domain/NotePlacingTags.swift`): true only where a readable rule names at least one tag, gathering and book alike (P-1101-L1-1). `BookTagsSwitch.drawn` is nil until the reading's row is here. The stored spelling is still "other".
+- **The List (VX-1105, VX-1108, VX-1096).** The Library's info panel lives in `Core/Views/LibraryInfoPanel.swift` (the Library's own arm in `Features/Library/LibraryInfoPanel+Library.swift`); the List's host is `Features/BookView/BookListPanel.swift`, its pure rule `staysOpen` read by the host. List rows hand the shared line `askTarget`, `reach` and `privateMark` exactly as the Library's rows do; the reads are held over the book's 300-note window.
+- **The mode row (VX-1106).** The masthead is one view with one named spacing (`BookNavigatorLayout.mastheadSpacing`); the Index no longer pads it. **The title (VX-1104).** `WingMarqueePlan`'s hover lead is 0.4 s on the book title's hover arm; the wing label is untouched.
+
+**Her rulings.** VX-1103's words, then its re-ruling to books that collect by a rule; the List panel "as library's"; the riders; the put-back at this run's close; the release moved to whichever of this run and VX-1110 merges last. All verbatim in §10. Her #285 and #284 calls are in QUESTIONS (#285 addendum, #284 addendum 2).
+
+**The evidence that matters.** Every bug-class pin red on a behavioral revert at the stage (VX-1102's A1/A2, VX-1106's C, VX-1098, VX-1093, the ladder's R1-1 · R1-2 · R1-9, the marks pins). The ladder: two rounds of `opus-reviewer`, 1 MAJOR then none. The merge gate on `a10675de7` (a tree containing VM-260's merge): the whole Mac target 6,697 tests in 1,171 suites, 0 failed, with main's 14 known issues; the whole phone target 1,335 in 239 with main's 6 known issues.
+
+**Open.**
+- VX-1126 — the keep case's one-frame flash; whether 1.6 waits for it is hers.
+- VX-1094 — her hover check of the shared mark, by hand.
+- The PROVISIONAL calls in QUESTIONS #285's addendum (P-1101-B1-1…5, B2-2…6, B3-1…4, L1-1).
+- VX-1111 · VX-1112 · VX-1113 — the three place-keeping cells this run stopped; VX-1116 · VX-1125 — seen on its walks.
+- Recorded only, no ticket: a scroll that carries no scroll phase, arriving during a pending keep landing, is put back until the landing settles (round 2's last NIT but one); `OutlinePlaceKeeping`'s name no longer covers its second host.
+- The 1.6 release is VX-1110's session's; this run's four lines are in `ReleaseNotes-1.6.md`, hers to approve.
 
 ---
 
