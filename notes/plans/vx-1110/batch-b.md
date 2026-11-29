@@ -14,7 +14,7 @@ brief — UNIT B" (B1 · B2 · B3), with Unit A's "Records" and "Machine rules" 
 |---|---|
 | Preflight reading (CLAUDE.md + canon, SyncSpec, the post-mortem, the purge memo §2/§4b/§6b/§6c, the resiliency protocol, the fix file whole, batch-a.md, batch-a3.md, T2 §1–§4 §12, T3, the named code and suites) | DONE |
 | B1 — the sweep leaves every round and the "Syncing" span (design below) | DONE (`f0fe33888`; pin B1-5's tooth `234ae30ad`) — pins B1-1…B1-9 green; red on the pre-fix tree shown (table below); parity: every core suite that drives a sync client, the fake server, the janitor, the family, the local purge, the scheduler or an engine (67 files, 89 suites) `✔ Test run with 593 tests in 90 suites passed after 121.332 seconds.` with ZERO edits to existing tests. Reverts and mutations: DONE, every one red (table below) |
-| B2 — about five calls a round | IN-PROGRESS — design written (below); pins next |
+| B2 — about five calls a round | DONE (the commit after `549d1f5de`, "VX-1110 B2") — pins B2-1…B2-8 green; red on the B1 tree shown (table below); parity 728 tests in 96 suites green, zero edits to existing tests. Reverts and mutations: NOT-STARTED (next) |
 | B3 — one became-active round per click into the app | NOT-STARTED |
 | The whole core suite at the end; the Mac target built for testing | NOT-STARTED |
 
@@ -212,3 +212,43 @@ challenge · pull` (+ push).
 | B2-6 keys unavailable refuse before any call, with today's error | parity | green |
 | B2-7 a half whose key read disagrees with the context's key id refuses the round; outbox intact, cursor unmoved | new clause | compile-red; teeth by mutation |
 | B2-8 a challenge gone stale between the halves gets its one fresh retry; the round is clean | the signer's road, shared | green on both; teeth by mutation |
+
+**B2 as built.** `Sync/SyncRoundContext.swift` (the type and its `admit(keyID:)`); `SyncEngine.makeRoundContext()`
+(account → keys → identity → the one schema check → the signer); `SyncEngine.pull(progress:context:)` and
+`push(context:)` (internal), both through one private `roundSigner(_:context:)` whose `nil` branch is today's
+lines (the schema check, then a fresh signer) moved verbatim; `PurgeJanitor.preflight(_:)` with the context branch,
+`reconcileLedger(context:)` (internal), and the sweep's internal entries carrying the context to their preflight and
+to the reconciliation they still run when the pre-pass did not finish. `SyncScheduler.runOneRound` makes the context
+at the top of the round's `do` (so its refusal flows through the round's own catch), runs the pre-pass after it, and
+hands it to the pull, the push and the sweep. Public signatures unchanged; `pullToHead`, `healPurgeOrphan`,
+`reonboardFromAccount` and every standalone entry pass none.
+
+**Existing tests edited for the call count: NONE.** No existing core or app test counts the round's plumbing
+calls: `GatedSpyTransport`, the app's `RecordingTransport`s and `OrderLogTransport` leave the schema and challenge
+calls unrecorded or uncounted, and `SyncEncryptionTests.CountingTransport` asserts zero contacts under locked keys,
+which still holds (the context reads the keys before any call).
+
+**B2's red on the B1 tree** (`swift test --filter VX1110RoundCallsTests` on `549d1f5de` + the pin file):
+`✘ Test run with 8 tests in 1 suite failed after 0.325 seconds with 7 issues.`
+
+| Pin | The B1 tree | After B2 |
+|---|---|---|
+| B2-1 idle round | RED: `["schema", "challenge", "ledger", "schema", "challenge", "pull", "schema"]` | `["schema", "challenge", "ledger", "pull"]` |
+| B2-2 the sweeping round | RED: `[… "pull", "schema", "schema", "challenge", "horizon"]` (10 calls); with two eligible families 12 | `["schema", "challenge", "ledger", "pull", "horizon"]`; `+ "execute", "execute"` |
+| B2-3 a row to push | RED: `["schema", "challenge", "ledger", "schema", "challenge", "pull", "schema", "challenge", "push"]` | `["schema", "challenge", "ledger", "pull", "push"]` |
+| B2-4 lockstep mismatch | RED: `["schema", "schema"]` | `["schema"]`, today's error and face |
+| B2-5 standalone entries | green | green (today's lists) |
+| B2-6 locked keys | green (`[]`, the keys sentence) | green |
+| B2-7 a key-id disagreement | RED: the round ran on mixed keys and met the server's fence — `"Sync paused: this account's encryption keys were replaced …"`, six calls | `["schema"]`, the stale-challenge sentence, outbox and cursor intact |
+| B2-8 a stale challenge between halves | green | green |
+
+After B2: the B1 and B2 pins `✔ Test run with 17 tests in 2 suites passed after 0.986 seconds.`; parity (every core
+suite naming a sync client, the fake server, the janitor, the family, the local purge, the scheduler, an engine,
+the challenge signer or the key proof — 95 suites) `✔ Test run with 728 tests in 96 suites passed after 89.283
+seconds.` with zero edits to existing tests.
+
+**The idle round's exact call list after B1 + B2:** `sync_schema_version · sync_challenge · sync_purge_ledger ·
+sync_pull` — four calls (thirteen before). A round that receives one to three rows adds one more `sync_pull` (the
+loop's empty-window stop, out of scope); a round with rows to push adds one `sync_push` per 200-row chunk; a round
+the cadence sweeps adds `sync_horizon` and one `sync_purge_execute` per purged family (at most 16), with one more
+`sync_challenge` each time the eight-nonce stash runs dry.

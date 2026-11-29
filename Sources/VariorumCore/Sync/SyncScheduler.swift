@@ -275,54 +275,62 @@ public actor SyncScheduler {
         // B1 (VX-1110): whether the pre-pass ran to its end this round — the
         // sweep that may follow then skips its own reconciliation.
         var ledgerReconciled = false
-        if let janitor {
-            do {
-                _ = try await janitor.reconcileLedger()
-                ledgerReconciled = true
-            } catch let error as SyncError {
-                if case .deviceLeftBehindReloadRequired = error {
-                    status.lastError = String(describing: error)
+        // B1 (VX-1110): set on a clean round whose cadence says a sweep is
+        // due — the sweep then runs AFTER the round is over and published.
+        var sweepDue: (now: Date, intents: PurgeJanitor.IntentMark?, context: SyncRoundContext)?
+        do {
+            // VX-1110 B2: THE ROUND CONTEXT — the keys read first (no network
+            // before them), ONE schema check, ONE challenge signer, handed to
+            // the pre-pass, the pull, the push and the sweep. Its refusal is
+            // the round's, through the catch below: the same error and face
+            // the round's first failing half gave before (keys unavailable,
+            // a lockstep mismatch, offline), outbox intact, cursor unmoved.
+            let context = try await engine.makeRoundContext()
+            if let janitor {
+                do {
+                    _ = try await janitor.reconcileLedger(context: context)
+                    ledgerReconciled = true
+                } catch let error as SyncError {
+                    if case .deviceLeftBehindReloadRequired = error {
+                        status.lastError = String(describing: error)
+                        status.lastErrorIsOffline = false
+                        status.pendingPushCount =
+                            (try? await outboxCount()) ?? status.pendingPushCount
+                        status.isSyncing = false
+                        status.roundsCompleted += 1
+                        publishStatus()
+                        return
+                    }
+                    // Anything else: the round's own attempt decides.
+                } catch {
+                    // Transport/keys faults: the round's own attempt decides.
+                }
+                // B1 (VX-1110): A CANCELLED PRE-PASS ENDS THE ROUND. A
+                // reconciliation cancelled between its seq groups throws (A3),
+                // and one cancelled after its last group returns; either way the
+                // outbox may be only partly screened, so nothing pulls and
+                // nothing pushes — a failed round, outbox intact, cursor
+                // unmoved. Only `retire()` cancels this task (a lock, a chain
+                // replacement, quit).
+                if Task.isCancelled {
+                    status.lastError = String(describing: CancellationError())
                     status.lastErrorIsOffline = false
-                    status.pendingPushCount =
-                        (try? await outboxCount()) ?? status.pendingPushCount
+                    status.pendingPushCount = (try? await outboxCount()) ?? status.pendingPushCount
                     status.isSyncing = false
+                    status.progress = nil
                     status.roundsCompleted += 1
                     publishStatus()
                     return
                 }
-                // Anything else: the round's own attempt decides.
-            } catch {
-                // Transport/keys faults: the round's own attempt decides.
             }
-            // B1 (VX-1110): A CANCELLED PRE-PASS ENDS THE ROUND. A
-            // reconciliation cancelled between its seq groups throws (A3), and
-            // one cancelled after its last group returns; either way the
-            // outbox may be only partly screened, so nothing pulls and nothing
-            // pushes — a failed round, outbox intact, cursor unmoved. Only
-            // `retire()` cancels this task (a lock, a chain replacement, quit).
-            if Task.isCancelled {
-                status.lastError = String(describing: CancellationError())
-                status.lastErrorIsOffline = false
-                status.pendingPushCount = (try? await outboxCount()) ?? status.pendingPushCount
-                status.isSyncing = false
-                status.progress = nil
-                status.roundsCompleted += 1
-                publishStatus()
-                return
-            }
-        }
-        // B1 (VX-1110): set on a clean round whose cadence says a sweep is
-        // due — the sweep then runs AFTER the round is over and published.
-        var sweepDue: (now: Date, intents: PurgeJanitor.IntentMark?)?
-        do {
             // Pinned: pull → push (A3).
             // VX-496 (D-496): the engine reports a long catch-up's progress;
             // the closure hops onto this actor and is dropped once this round
             // has ended (the generation).
             let pullReport = try await engine.pull(progress: { [weak self] progress in
                 Task { await self?.publish(progress: progress, generation: generation) }
-            })
-            let pushReport = try await engine.push()
+            }, context: context)
+            let pushReport = try await engine.push(context: context)
             status.lastError = nil
             status.lastErrorIsOffline = false
             // B1 (VX-1110): the round's one clock read stamps the success AND
@@ -361,7 +369,7 @@ public actor SyncScheduler {
                 // answers nil, which reads as changed: the safe direction.
                 let intents = try? await database.read { try PurgeJanitor.liveIntentMark($0) }
                 if sweepCadence.isDue(now: now, intents: intents) {
-                    sweepDue = (now, intents)
+                    sweepDue = (now, intents, context)
                 }
             }
         } catch {
@@ -402,7 +410,8 @@ public actor SyncScheduler {
         // intents, detach survivors, mint pruning intents).
         if let janitor, let due = sweepDue {
             do {
-                let report = try await janitor.sweep(ledgerReconciled: ledgerReconciled)
+                let report = try await janitor.sweep(
+                    ledgerReconciled: ledgerReconciled, context: due.context)
                 sweepCadence = SweepCadence(
                     lastSweepAt: due.now, intentsAtLastSweep: due.intents,
                     lastSweepLeftRoots: report.rootsLeftForNextSweep > 0)

@@ -103,7 +103,12 @@ public struct PurgeJanitor: Sendable {
     /// UNIT B: the proof is per-request — one signer per janitor pass,
     /// one nonce per RPC call); refuses by throw — outbox intact, cursor
     /// unmoved, every time.
-    private func preflight() async throws -> (keyID: String, signer: SyncChallengeSigner) {
+    ///
+    /// VX-1110 B2: given the scheduler's round context, the keys are still read here (and their id checked against
+    /// the context's), but the schema check is the context's and the signer is the round's.
+    private func preflight(
+        _ context: SyncRoundContext? = nil
+    ) async throws -> (keyID: String, signer: SyncChallengeSigner) {
         let keyID: String
         let material: KeyProofMaterial
         do {
@@ -112,6 +117,10 @@ public struct PurgeJanitor: Sendable {
             material = keys.keyProof
         } catch {
             throw SyncError.encryptionKeysUnavailable
+        }
+        if let context {
+            try context.admit(keyID: keyID)
+            return (keyID, context.signer)
         }
         let server = try await transport.schemaVersion()
         guard server == SyncSchema.lockstepVersion else {
@@ -132,8 +141,9 @@ public struct PurgeJanitor: Sendable {
     /// **B1 (VX-1110) — the scheduler's sweep.** The scheduler runs the ledger reconciliation BEFORE every round
     /// (13j ladder B, B2); when that pre-pass returned normally this round, the sweep the round is followed by skips
     /// its own (`ledgerReconciled`). A standalone `sweep()` keeps it.
-    func sweep(ledgerReconciled: Bool) async throws -> SweepReport {
-        try await sweep(afterFamily: nil, ledgerReconciled: ledgerReconciled)
+    /// VX-1110 B2: `context` is the scheduler's round context (its signer and its one schema check).
+    func sweep(ledgerReconciled: Bool, context: SyncRoundContext? = nil) async throws -> SweepReport {
+        try await sweep(afterFamily: nil, ledgerReconciled: ledgerReconciled, context: context)
     }
 
     /// **B1 (VX-1110) — the live purge intents, as one mark**: their count and the greatest `requested_at`. The
@@ -173,10 +183,11 @@ public struct PurgeJanitor: Sendable {
     func sweep(
         afterFamily: (@Sendable (Int) -> Void)?,
         afterLedgerGroup: (@Sendable (Int64) -> Void)? = nil,
-        ledgerReconciled: Bool = false
+        ledgerReconciled: Bool = false,
+        context: SyncRoundContext? = nil
     ) async throws -> SweepReport {
         // The engine's own preflight discipline, in the engine's order.
-        let (keyID, signer) = try await preflight()
+        let (keyID, signer) = try await preflight(context)
 
         var report = SweepReport()
 
@@ -194,7 +205,7 @@ public struct PurgeJanitor: Sendable {
         if !ledgerReconciled {
             var dropped = 0
             do {
-                try await reconcileLedger(afterGroup: afterLedgerGroup, dropped: &dropped)
+                try await reconcileLedger(afterGroup: afterLedgerGroup, dropped: &dropped, context: context)
             } catch is CancellationError {
                 report.ledgerRowsDropped = dropped
                 return report
@@ -382,6 +393,15 @@ public struct PurgeJanitor: Sendable {
         return dropped
     }
 
+    /// **VX-1110 B2 — the scheduler's pre-pass** under its round context: the same reconciliation, its schema check
+    /// and signer the round's (the keys still read, and their id checked, here). The public entry passes none.
+    @discardableResult
+    func reconcileLedger(context: SyncRoundContext) async throws -> Int {
+        var dropped = 0
+        try await reconcileLedger(afterGroup: nil, dropped: &dropped, context: context)
+        return dropped
+    }
+
     /// The reconciliation's body. **A3 (VX-1110) — one seq group a write.**
     /// A seq group is one `executePurge` — one family, as the purging device
     /// expanded it — so the page is taken group by group in ascending seq,
@@ -399,7 +419,8 @@ public struct PurgeJanitor: Sendable {
     /// never returns a count that could read as a finished screen; `dropped`
     /// carries the rows the finished groups took, for `sweep`'s report.
     private func reconcileLedger(
-        afterGroup: (@Sendable (Int64) -> Void)?, dropped: inout Int
+        afterGroup: (@Sendable (Int64) -> Void)?, dropped: inout Int,
+        context: SyncRoundContext? = nil
     ) async throws {
         // R2-M2 (13j ladder B round 2): the pre-pass carries the SAME
         // preflight discipline as `sweep()` — the scheduler calls this
@@ -413,7 +434,10 @@ public struct PurgeJanitor: Sendable {
         // — scan point unmoved, nothing dropped. When `sweep()` calls
         // this the checks re-run (one cheap RPC, twice per sweep); the
         // standalone scheduler entry is the one that must never be naked.
-        let (keyID, signer) = try await preflight()
+        // VX-1110 B2: under the scheduler's round context it is not naked
+        // either — the context made the check at the round's start, and a
+        // mismatch there refused the round before this ran.
+        let (keyID, signer) = try await preflight(context)
         let (scanPoint, acknowledgedFloor) = try await database.read { db in
             (try Self.ledgerScanPoint(db),
              try Self.stateValue(db, "purge_floor_acknowledged"))

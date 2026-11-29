@@ -172,7 +172,7 @@ public struct SyncEngine: Sendable {
     ) async throws -> PullReport {
         var last = PullReport()
         for _ in 0..<max(1, maxAttempts) {
-            last = try await pullRound(progress: progress)
+            last = try await pullRound(progress: progress, context: nil)
             if !last.stalled { return last }
         }
         throw SyncError.pullStalled(cursor: last.newCursor)
@@ -225,6 +225,12 @@ public struct SyncEngine: Sendable {
     /// rows merge per SyncSpec §6 and re-push on the next iteration.
     @discardableResult
     public func push() async throws -> PushReport {
+        try await push(context: nil)
+    }
+
+    /// The push half. `context` (VX-1110 B2) is the scheduler's round context — given one, the half skips its own
+    /// schema check and signs with the round's signer; `nil` (every other caller) is today's road, byte for byte.
+    func push(context: SyncRoundContext?) async throws -> PushReport {
         // The library's account, not whoever is signed in (VX-314): a
         // mismatched sign-in refuses before keys say anything — the bound
         // account's keys may well be in custody, and "keys unavailable"
@@ -233,12 +239,11 @@ public struct SyncEngine: Sendable {
         // Keys first (Phase 14b): absent/locked keys refuse the round
         // before any network contact — outbox intact, cursor unmoved.
         let crypto = try roundCrypto()
-        try await verifySchemaLockstep()
         // 13y UNIT B: one challenge signer per round half — a nonce batch
-        // fetched once, one nonce consumed per RPC call.
-        let signer = SyncChallengeSigner(
-            transport: transport, material: crypto.keys.keyProof,
-            activeKeyID: crypto.keys.corpusKeyID)
+        // fetched once, one nonce consumed per RPC call. VX-1110 B2: under
+        // the scheduler, one per ROUND (the context's), its schema check
+        // made once at the round's start.
+        let signer = try await roundSigner(crypto, context: context)
         var report = PushReport()
         for _ in 0..<maxPushIterations {
             let batch: [SyncRow] = try await database.read { db in
@@ -554,7 +559,47 @@ public struct SyncEngine: Sendable {
     /// the actor that reads it (the scheduler hops); never awaited, never able to fail the round.
     @discardableResult
     public func pull(progress: (@Sendable (SyncProgress) -> Void)? = nil) async throws -> PullReport {
-        try await pullRound(progress: progress)
+        try await pullRound(progress: progress, context: nil)
+    }
+
+    /// The pull half under the scheduler's round context (VX-1110 B2): the same body, its schema check and signer
+    /// the round's. `pull(progress:)` and `pullToHead` pass none — today's road.
+    func pull(
+        progress: (@Sendable (SyncProgress) -> Void)?, context: SyncRoundContext?
+    ) async throws -> PullReport {
+        try await pullRound(progress: progress, context: context)
+    }
+
+    /// **VX-1110 B2 — THE ROUND CONTEXT, made once by the scheduler at a round's start.** Its refusals come in the
+    /// pull half's own order — the half that surfaced first before this (the ledger pre-pass swallowed its own): the
+    /// account binding, the keys and the device identity (no network before any of them), then the ONE schema
+    /// check. So a failure here is the same error, and the same status face, the round gave before, outbox intact and
+    /// cursor unmoved. The halves still make their own non-network checks after it.
+    func makeRoundContext() async throws -> SyncRoundContext {
+        try await refuseIfAccountMismatched()
+        let crypto = try roundCrypto()
+        _ = try roundDeviceIdentity()
+        try await verifySchemaLockstep()
+        return SyncRoundContext(
+            keyID: crypto.keys.corpusKeyID,
+            signer: SyncChallengeSigner(
+                transport: transport, material: crypto.keys.keyProof,
+                activeKeyID: crypto.keys.corpusKeyID))
+    }
+
+    /// A half's signer: the round context's when one is given (its key id checked against this half's own key read;
+    /// no schema check — the context made it), else today's: the §12 check, then a signer of the half's own.
+    private func roundSigner(
+        _ crypto: SyncPayloadCrypto, context: SyncRoundContext?
+    ) async throws -> SyncChallengeSigner {
+        if let context {
+            try context.admit(keyID: crypto.keys.corpusKeyID)
+            return context.signer
+        }
+        try await verifySchemaLockstep()
+        return SyncChallengeSigner(
+            transport: transport, material: crypto.keys.keyProof,
+            activeKeyID: crypto.keys.corpusKeyID)
     }
 
     /// VX-496: the save publishes its progress every this many applied rows (and at its start and end).
@@ -575,7 +620,9 @@ public struct SyncEngine: Sendable {
     /// The pull's body (`pull()` and `pullToHead` share it; the rotation
     /// marker guard that once sat between them left with today's road —
     /// VX-329 L1, nothing writes the marker any more).
-    private func pullRound(progress: (@Sendable (SyncProgress) -> Void)?) async throws -> PullReport {
+    private func pullRound(
+        progress: (@Sendable (SyncProgress) -> Void)?, context: SyncRoundContext?
+    ) async throws -> PullReport {
         // VX-314: the push half's twin — here rather than `pull()` so
         // `pullToHead` is gated too (the binding is nil on every
         // deliberate-act engine, so only the live session's rounds feel it).
@@ -588,11 +635,10 @@ public struct SyncEngine: Sendable {
         // the library is writing, not a device). No custody ⇒ no identity ⇒
         // the same visible refusal as absent keys.
         let deviceID = try roundDeviceIdentity()
-        try await verifySchemaLockstep()
         // 13y UNIT B: the pull half's own signer (one per round half).
-        let signer = SyncChallengeSigner(
-            transport: transport, material: crypto.keys.keyProof,
-            activeKeyID: crypto.keys.corpusKeyID)
+        // VX-1110 B2: under the scheduler, the round's (its schema check
+        // made once at the round's start).
+        let signer = try await roundSigner(crypto, context: context)
         let since = try await database.read { try cursor($0) }
         // Phase 14c: the held key id rides the pull half too — both round
         // halves are fenced (THE DESIGN 2).
