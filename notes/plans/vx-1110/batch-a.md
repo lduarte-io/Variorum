@@ -14,8 +14,8 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | Baseline probe (before any change) | DONE — numbers below |
 | A1 — skip what cannot purge | DONE (d1ab4ca95) — pins green, red-on-old shown twice (pre-fix run, revert R1), teeth of (b)–(d) shown by mutation |
 | A1 parity (purge + sync suites, zero test edits) | DONE — every core suite naming `SyncClient`, `FakeSyncServer`, `PurgeJanitor`, `PurgeFamily` or `LocalPurge` (60 suites by file; the filter list is in the scratchpad log), on d1ab4ca95: `✔ Test run with 571 tests in 85 suites passed after 93.536 seconds.` (gated suites skipped). Zero edits to any existing test file (`git diff origin/main...HEAD -- Tests/` shows only the new pin file and the orchestrator's probe) |
-| Probe after A1 | IN-PROGRESS — running |
-| A2 — the two table scans | NOT-STARTED — design below |
+| Probe after A1 | DONE — numbers below |
+| A2 — the two table scans | IN-PROGRESS — the plan pin goes in first and runs on the A1 tree (no A2 code yet) |
 | A2 parity | NOT-STARTED |
 | Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | NOT-STARTED |
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
@@ -110,6 +110,9 @@ All in-memory (`VX1110SweepCostProbe/inMemoryAtHerShape`, `VX1110_PROBE=1 nice -
 | When | Sweep (3 runs) | `collectRoots` | Report | Seed |
 |---|---|---|---|---|
 | Baseline, before any change | 14,087.8 · 14,623.2 · 14,659.4 ms | 11.5 · 11.6 · 12.0 ms | deferred 1,389 (+ 2 `.stale` with no intent, counted nowhere), purged 0 | SQL 28.2 s, ops 3.6 s |
+| After A1 (d1ab4ca95) | **129.2 · 124.3 · 122.7 ms** — of which the pruning read (`prunableSavepoints`, out of scope) is 109.8–111.3 ms | 13.9 · 14.1 · 15.6 ms (+2–4 ms: two seeks per old tombstone); 0 roots returned, 1,391 counted waiting | deferred 1,391 (the 2 side-finding `.stale` families now count as deferred — the one report difference, no write either way), purged 0; outbox 0 and every row standing after three sweeps | SQL 20.2 s, ops 3.4 s |
+
+The server calls per sweep are unchanged (schemaVersion 2, challenge 2, horizon 1, ledger 1): A1 changes local work only.
 
 ## A3 — proposal
 
