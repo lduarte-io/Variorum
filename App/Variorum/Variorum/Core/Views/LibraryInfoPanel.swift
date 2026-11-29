@@ -230,6 +230,16 @@ nonisolated enum LibraryPanelLayout {
         // panel stays whole on screen at any width.
         return min(wanted, max(0, total - 1))
     }
+
+    /// **The column's presence animates** (row 24, the panel half): the
+    /// divider and the panel are ONE group sliding in from the trailing edge
+    /// with a fade (ladder R1-17), the mutation sites wrapping their change
+    /// in this animation (an `.animation(value:)` on the container did not
+    /// carry the transition through an `@Observable` change). The Library's
+    /// catalog's own (`LibraryCatalogView.panelAnimation` reads it), shared
+    /// with the book's List since VX-1105 so the two hosts move alike.
+    @MainActor static var animation: Animation { .easeInOut(duration: 0.22) }
+    @MainActor static var transition: AnyTransition { .move(edge: .trailing).combined(with: .opacity) }
 }
 
 // MARK: - The panel
@@ -312,6 +322,13 @@ struct LibraryInfoPanel: View {
                     .buttonStyle(CalmButtonStyle(tokens: tokens, compact: true))
                     .lineLimit(1)
                     .fixedSize()
+                    #if DEBUG
+                    // VX-1105: where the door stands, in the window — a host's
+                    // pin holds it on the window at every width.
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        InfoPanelOracle.closeFrame = $0
+                    }
+                    #endif
             }
             Text(tokens.chromeLabel(factsLine))
                 .font(tokens.small)
@@ -348,6 +365,9 @@ struct LibraryInfoPanel: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(tokens.room)
         .task(id: subject.id) { await load() }
+        #if DEBUG
+        .modifier(InfoPanelProbe(subject: subject, open: onOpen, close: onClose))
+        #endif
     }
 
     private var factsLine: String {
@@ -621,10 +641,64 @@ enum InfoPanelOracle {
         didSet { DebugOracleLog.bound(&shownOutlineRowIDs) }
     }
 
+    /// **VX-1105 — what the mounted panel is showing, and its two doors**
+    /// (the `CatalogStampOracle.flip` pattern: a pin presses the panel's OWN
+    /// acts, never a copy of them). Registered on appear and on a subject
+    /// change, released on disappear by the panel that registered them.
+    static var shownSubject: LibraryInfoPanel.Subject?
+    static var openDoor: (() -> Void)?
+    static var closeDoor: (() -> Void)?
+    /// The Close door's frame in window space (`.global`; the panel is never
+    /// inside a scroll view on either host).
+    static var closeFrame: CGRect?
+    fileprivate static var doorsOwner: UUID?
+
+    fileprivate static func register(
+        _ subject: LibraryInfoPanel.Subject, open: @escaping () -> Void,
+        close: @escaping () -> Void, owner: UUID
+    ) {
+        shownSubject = subject
+        openDoor = open
+        closeDoor = close
+        doorsOwner = owner
+    }
+
+    fileprivate static func release(owner: UUID) {
+        guard doorsOwner == owner else { return }
+        shownSubject = nil
+        openDoor = nil
+        closeDoor = nil
+        closeFrame = nil
+        doorsOwner = nil
+    }
+
     /// A PIN's door, unconditional (a pin owns nothing).
     static func reset() {
         shownBlockIDs = []
         shownOutlineRowIDs = []
+        shownSubject = nil
+        openDoor = nil
+        closeDoor = nil
+        closeFrame = nil
+        doorsOwner = nil
+    }
+}
+
+/// The panel's DEBUG registration — a modifier for the owner token's sake
+/// (minted once per panel identity, `CatalogStampRecorder`'s reason).
+private struct InfoPanelProbe: ViewModifier {
+    let subject: LibraryInfoPanel.Subject
+    let open: () -> Void
+    let close: () -> Void
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { InfoPanelOracle.register(subject, open: open, close: close, owner: owner) }
+            .onChange(of: subject) { _, now in
+                InfoPanelOracle.register(now, open: open, close: close, owner: owner)
+            }
+            .onDisappear { InfoPanelOracle.release(owner: owner) }
     }
 }
 #endif

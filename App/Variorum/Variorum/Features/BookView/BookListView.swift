@@ -76,6 +76,16 @@ final class BookListModel {
         guard !Task.isCancelled else { return }
         if stamps != edited { edited = stamps }
     }
+
+    /// **VX-1105 — the panel beside the List is open** (the Library's info
+    /// panel, `BookListPanel.swift`): a row click opens it on the List's
+    /// selection (`selectRow(_:on:)`), its Close closes it and keeps the
+    /// selection, leaving List closes it, and it closes itself when it has
+    /// nothing to show (`BookListPanel.staysOpen`).
+    private(set) var panelOpen = false
+
+    func openPanel() { if !panelOpen { panelOpen = true } }
+    func closePanel() { if panelOpen { panelOpen = false } }
 }
 
 // MARK: - The face
@@ -218,7 +228,12 @@ struct BookListView<ChapterDoor: View>: View {
             noteDoors: noteDoors, noteRoads: noteRoads,
             onSelect: {
                 holdsKeys = true
-                model.noteListSelection(entry.postID)
+                // VX-1105: the click selects AND shows the note beside the
+                // List — the Library's click, animated as its is (the panel's
+                // column slides in; a swap fades inside the panel).
+                withAnimation(LibraryPanelLayout.animation) {
+                    list.selectRow(entry.postID, on: model)
+                }
             },
             onOpen: {
                 model.noteListSelection(entry.postID)

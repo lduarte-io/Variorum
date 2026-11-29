@@ -167,8 +167,10 @@ struct BookView: View {
     /// VX-1080 (T-2) — the book's one title arbiter (P-9, its own model).
     @State private var titleTicker = BookTitleTickerModel()
     /// VX-1084 — the List mode's rows' edited stamps (P-9, its own model; its
-    /// read is held only while List shows).
-    @State private var listModel = BookListModel()
+    /// read is held only while List shows). VX-1105: and whether the panel
+    /// beside the List is open. Injectable for `model`'s reason (a pin drives
+    /// the row's act and reads the panel's state).
+    @State private var listModel: BookListModel
 
     /// `model` is injectable for tests (hosted `.task` appearance callbacks
     /// don't fire under the test host — tests drive `adopt` by hand).
@@ -202,7 +204,8 @@ struct BookView: View {
         onOpenSearchHit: ((BookOpenDoor.Landing) -> Void)? = nil,
         noteRoads: BookNoteRoads = BookNoteRoads(),
         cardTags: BookCardTagsModel? = nil,
-        readTitles: BookReadTitlesModel? = nil
+        readTitles: BookReadTitlesModel? = nil,
+        list: BookListModel? = nil
     ) {
         self.session = session
         self.readingID = readingID
@@ -243,6 +246,7 @@ struct BookView: View {
             initialValue: bookSearch ?? BookSearchModel(session: session, readingID: readingID))
         _cardTags = State(initialValue: cardTags ?? BookCardTagsModel(readingID: readingID))
         _readTitles = State(initialValue: readTitles ?? BookReadTitlesModel(readingID: readingID))
+        _listModel = State(initialValue: list ?? BookListModel())
     }
 
     // Optional: test hosts (and future embeddings) may lack the
@@ -421,14 +425,21 @@ struct BookView: View {
                 // tuesday" — the round-2 mockup's frame 9a).
                 VStack(spacing: 0) {
                     BookArchivedLine(model: archived, structure: structure)
-                    BookListView(
-                        session: session, model: model, structure: structure,
-                        tags: cardTags, list: listModel, tokens: tokens,
-                        noteDoors: noteDoors, noteRoads: noteRoads,
-                        badge: { ownershipBadge($0) },
-                        onOpen: { openInWrite($0) },
-                        chapterDoor: { chapterMintDoor($0) })
-                        .overlay(alignment: .bottomTrailing) { pageFootReceipt }
+                    // VX-1105: the selected note beside the List — the
+                    // Library's panel, its width first, the List giving way.
+                    BookListPanelHost(
+                        session: session, model: model, list: listModel, tokens: tokens,
+                        onOpen: { openInWrite($0) }
+                    ) {
+                        BookListView(
+                            session: session, model: model, structure: structure,
+                            tags: cardTags, list: listModel, tokens: tokens,
+                            noteDoors: noteDoors, noteRoads: noteRoads,
+                            badge: { ownershipBadge($0) },
+                            onOpen: { openInWrite($0) },
+                            chapterDoor: { chapterMintDoor($0) })
+                            .overlay(alignment: .bottomTrailing) { pageFootReceipt }
+                    }
                     OutlineBottomBar(
                         readingID: readingID, model: model, structure: structure,
                         archivedCount: archived.door.count, tokens: tokens,
