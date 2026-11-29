@@ -769,7 +769,16 @@ The ladder closes here: a round that finds no new BLOCKER or MAJOR earns no next
   `-only-testing:VariorumTests/BecameActiveOneRoundTests`, each confirming its own "Test run
   with N tests" line). This is the run's ONE edit to an existing test, made because R-1110-1's
   B3 moved the thing it scans.
-- The phone target: PENDING its stage window.
+  **G-1 landed (`f0ba10ab5`, test file only, +54/−8) and the coordinator ACCEPTED leg 1** as the
+  whole target on `f714009c3` plus that one file re-run alone: the pin now reads both files and
+  guards both ways (in the delegate exactly one `BecameActiveSync {` and exactly one
+  `services?.sync.triggerSync()`, inside it; in `VariorumApp.swift` no `didBecomeActiveNotification`
+  and no trigger literal; no `triggerLifecycleRound` in either). Re-run alone under the same
+  claim, 04:12:00 → 04:12:13: `Test run with 16 tests in 2 suites passed` (14 in
+  `Phase9cAuthWiringTests`, 2 in `BecameActiveOneRoundTests`). So the Mac leg reads: 6,699 tests
+  in 1,172 suites, 14 known issues (main's), 0 failed after G-1. Stage released 04:12:57.
+- The phone target (leg 2): PENDING its stage window — a fresh iPhone 17 Pro simulator on iOS
+  26.2 (`vx1110-gate`), the bundle built headless at the same tip.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 
