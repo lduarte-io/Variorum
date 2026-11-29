@@ -273,6 +273,21 @@ struct BookTagsSwitchPlaceTests {
     }
 }
 
+extension BookTagsSwitchPlaceTests {
+    /// **The VX-1101 ladder's R1-2 — where the keep home puts a knocked-off
+    /// row back at once** (`BookPageKeepHome.putsBackAtOnce`): only on a page
+    /// whose policy corrects at the quiet interval — the Outline's — never on
+    /// one that spaces its corrections by the hold (Read ▸ Scroll's flow, row
+    /// 100's reason), whose keep home stays exactly as it was. Pure.
+    @Test func theKeepHomePutsBackAtOnceOnlyWhereThePolicyCorrectsAtTheQuietInterval() {
+        #expect(BookPageKeepHome.putsBackAtOnce(.quiet))
+        #expect(!BookPageKeepHome.putsBackAtOnce(.spacedByTheHold))
+        #expect(BookPageKeepHome.putsBackAtOnce(LandingPolicy.bookOutline.correctionPace), "the Outline's page")
+        #expect(!BookPageKeepHome.putsBackAtOnce(LandingPolicy.readingFlow.correctionPace),
+                "Read ▸ Scroll's flow keeps its spacing")
+    }
+}
+
 // MARK: - VX-1102 — a switch move never moves a page that had no reason to move
 
 /// A book mounted on the rig's window, the R2-2 test's own mount — shared by
