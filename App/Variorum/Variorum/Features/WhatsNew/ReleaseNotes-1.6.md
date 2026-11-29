@@ -21,7 +21,7 @@ Tags inside a book, a List view for books, new notes that land ready to type, ch
 ## New
 
 - A book has a new List view: the Library's own rows — titles, days, tags and edited stamps — in the book's order under its chapters.
-- Tags show inside a book. A per-book switch shows them on the outline's cards and the List's rows: hidden or all tags, and on a gathering also non-rule tags, which leaves off the tags that already place a note there.
+- Tags show inside a book. A per-book switch shows them on the outline's cards and the List's rows: hidden or all tags, and on a gathering or a book that collects by a rule also non-rule tags, which leaves off the tags the rule collects a note by.
 - Add a tag right on a card: a small + beside a note's tags opens a field that suggests your most-used tags first. ⌘⇧I now works in books too, opening that field on the note you're on.
 - Deleting a single note no longer asks first. A notice says it went to the Trash, with Undo, which brings it back with its saved versions. Deleting several notes at once still asks.
 - Picking an order on a gathering, or on a book that isn't hand-ordered, now saves it as the book's order. On a hand-ordered book a pick is a way of looking, with "Save as this book's order" and "Back to manual order" shown while it's on.

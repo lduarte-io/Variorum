@@ -3,14 +3,15 @@
 //  Variorum (Mac)
 //
 //  **VX-1038 (T-5 / R-1036-39) — the per-book tags switch's face**: a chip
-//  beside "expand all · collapse all", three positions on a gathering — hidden
-//  (the default) · non-rule tags · all tags — and two on a book (VX-1103:
-//  hidden · all tags). Her words (sitting 3): *"I like showing the tags that
-//  aren't part of the rule of where it is as an option, to minimize visual
-//  clutter"*; the dialog's pick, "Third position on the switch". A value and a
-//  closure (the model is `BookCardTagsModel`), so the face renders without a
-//  store. One of the four faces §4f names as existing only in words — shown to
-//  her at the run's walk (R-1036-47 waived it to the morning checklist).
+//  beside "expand all · collapse all", three positions wherever a rule places
+//  notes — hidden (the default) · non-rule tags · all tags — and two on a book
+//  with no rule (VX-1103, re-ruled: hidden · all tags). Her words (sitting 3):
+//  *"I like showing the tags that aren't part of the rule of where it is as an
+//  option, to minimize visual clutter"*; the dialog's pick, "Third position on
+//  the switch". A value and a closure (the model is `BookCardTagsModel`), so
+//  the face renders without a store. One of the four faces §4f names as
+//  existing only in words — shown to her at the run's walk (R-1036-47 waived it
+//  to the morning checklist).
 //
 
 import SwiftUI
@@ -19,11 +20,13 @@ import VariorumCore
 // MARK: - The switch's face (T-5 / R-1036-39; VX-1103)
 
 /// The words the switch says (public copy, sentence case; Terminal lowers its
-/// chrome). **VX-1103 — her ruling: "move forward with "non-rule tags" … and
-/// yes, it should only appear on gatherings"** ("other tags" — rejected: "it
-/// needs to make immediate sense"). The chip reads "tags: hidden / non-rule /
-/// all" (the chip's short form, PROVISIONAL P-1101-B1-1), the menu "Hidden ·
-/// Non-rule tags · All tags" — the middle row only on a gathering.
+/// chrome). **VX-1103 — her ruling: "move forward with "non-rule tags""**
+/// ("other tags" — rejected: "it needs to make immediate sense"), **re-ruled
+/// 2026-11-28: "books that colect by a rule should not show tags that are a
+/// rule tag"** — so the middle row is offered on a gathering AND on a book
+/// that collects by a rule. The chip reads "tags: hidden / non-rule / all"
+/// (the chip's short form, PROVISIONAL P-1101-B1-1), the menu "Hidden ·
+/// Non-rule tags · All tags".
 nonisolated enum BookTagsSwitchCopy {
     static let label = "tags"
     static func chip(_ position: BookTagsShown) -> String {
@@ -40,16 +43,23 @@ nonisolated enum BookTagsSwitchCopy {
         case .allTags: "All tags"
         }
     }
-    /// **What is true for the kind it is drawn on** (VX-1103): a gathering's
-    /// names the middle position in its words; a book's never mentions a
-    /// position it does not offer.
-    static func help(on kind: ReadingKind) -> String {
-        switch kind {
-        case .gathering:
+    /// **What is true where it is drawn** (VX-1103): a gathering's names the
+    /// middle position in its words; a book that collects by a rule names it
+    /// in the book's (PROVISIONAL P-1101-B3-3 — the wording); a book with no
+    /// rule never mentions a position it does not offer. A gathering always
+    /// places by its rule (`BookTagsShown.rulePlacesNotes`), so its line reads
+    /// the same whichever way the flag is handed.
+    static func help(on kind: ReadingKind, rulePlacesNotes: Bool) -> String {
+        switch (kind, rulePlacesNotes) {
+        case (.gathering, _):
             "Show each note\u{2019}s tags on its card \u{2014} all of them, or the non-rule tags "
                 + "only (every tag but the ones that place the note in this gathering). "
                 + "A way of looking: remembered for this gathering on this Mac."
-        case .book:
+        case (.book, true):
+            "Show each note\u{2019}s tags on its card \u{2014} all of them, or the non-rule tags "
+                + "only (every tag but the ones this book\u{2019}s rule collects by). "
+                + "A way of looking: remembered for this book on this Mac."
+        case (.book, false):
             "Show each note\u{2019}s tags on its card. "
                 + "A way of looking: remembered for this book on this Mac."
         }
@@ -58,33 +68,44 @@ nonisolated enum BookTagsSwitchCopy {
 
 /// **The per-book switch** — a chip beside "expand all · collapse all" (the
 /// round-1 mockup's seat, grown to three values — R-1036-39). A menu of the
-/// positions the reading's kind OFFERS (VX-1103 — `BookTagsShown.offered(on:)`:
-/// a gathering's three, a book's two) with the native checkmark (an inline
-/// picker — the Index `group ▾`'s idiom; not `VoicedMenu`, whose `.fixedSize()`
-/// the Index control declined for the same column). A way of looking:
-/// undeclared in the registry, as the Index's grouping and the dial's looks are.
+/// positions its reading OFFERS (VX-1103, re-ruled — `BookTagsShown.offered(
+/// rulePlacesNotes:)` over the one fact `rulePlacesNotes(kind:querySpec:)`:
+/// three where a rule places notes, two on a book with no rule) with the native
+/// checkmark (an inline picker — the Index `group ▾`'s idiom; not `VoicedMenu`,
+/// whose `.fixedSize()` the Index control declined for the same column). A way
+/// of looking: undeclared in the registry, as the Index's grouping and the
+/// dial's looks are.
 struct BookTagsSwitch: View {
     let tokens: VoiceTokens
     /// The book's STORED position, and the act that chooses one
     /// (`BookCardTagsModel.setPosition` — remembered per book, this Mac).
     let position: BookTagsShown
-    /// The reading's kind — what the switch offers and what a stored position
-    /// shows (`BookTagsShown.offered(on:)` / `shown(on:)`). Nil before the
-    /// book's row lands: a book's two, which is also what the page draws until
-    /// a gathering's rule is read (`BookCardTagsModel.pills(for:)`).
+    /// The reading's kind and its stored rule (`reading.query_spec`) — the two
+    /// columns the one fact reads (`BookTagsShown.rulePlacesNotes`). Nil kind
+    /// before the book's row lands: a book with no rule — two positions, which
+    /// is also what the page draws until a rule's tags are read
+    /// (`BookCardTagsModel.pills(for:)`).
     let kind: ReadingKind?
+    let querySpec: String?
     let choose: (BookTagsShown) -> Void
 
     private var readingKind: ReadingKind { kind ?? .book }
 
+    /// The one fact, asked of the core rule — never decided here (P-1).
+    private var rulePlacesNotes: Bool {
+        kind.map { BookTagsShown.rulePlacesNotes(kind: $0, querySpec: querySpec) } ?? false
+    }
+
     var body: some View {
         // VX-1103: the face renders what the rule offers and shows — never a
         // per-view decision (P-1). Reading rewrites nothing; a pick stores.
-        let shown = position.shown(on: readingKind)
+        let ruled = rulePlacesNotes
+        let offered = BookTagsShown.offered(rulePlacesNotes: ruled)
+        let shown = position.shown(rulePlacesNotes: ruled)
         let selection = Binding<BookTagsShown>(get: { shown }, set: { choose($0) })
         Menu {
             Picker(BookTagsSwitchCopy.label, selection: selection) {
-                ForEach(BookTagsShown.offered(on: readingKind), id: \.self) { position in
+                ForEach(offered, id: \.self) { position in
                     Text(tokens.chromeLabel(BookTagsSwitchCopy.row(position))).tag(position)
                 }
             }
@@ -107,7 +128,43 @@ struct BookTagsSwitch: View {
         // site the `fixedSize` sizes, not only on the label's own text.
         .lineLimit(1)
         .fixedSize()
-        .help(BookTagsSwitchCopy.help(on: readingKind))
+        .help(BookTagsSwitchCopy.help(on: readingKind, rulePlacesNotes: ruled))
+        .bookTagsSwitchProbe(offered: offered, shown: shown)
     }
 }
 
+#if DEBUG
+/// **VX-1103 re-ruled — what the switch DREW** (DEBUG only): the positions
+/// its menu offers and the chip's position, as last drawn — so a mounted pin
+/// can say what each host's switch offers without opening an `NSMenu`. One
+/// switch draws at a time in a book (the Outline's title row, or the List's
+/// top), so the last drawing is the host on screen. A pin's `forget` resets it.
+@MainActor
+enum BookTagsSwitchProbe {
+    static var offered: [BookTagsShown]?
+    static var shown: BookTagsShown?
+
+    static func forget() {
+        offered = nil
+        shown = nil
+    }
+}
+#endif
+
+private extension View {
+    /// The DEBUG probe's recorder — a no-op outside DEBUG.
+    @ViewBuilder
+    func bookTagsSwitchProbe(offered: [BookTagsShown], shown: BookTagsShown) -> some View {
+        #if DEBUG
+        self
+            .onAppear {
+                BookTagsSwitchProbe.offered = offered
+                BookTagsSwitchProbe.shown = shown
+            }
+            .onChange(of: offered) { _, now in BookTagsSwitchProbe.offered = now }
+            .onChange(of: shown) { _, now in BookTagsSwitchProbe.shown = now }
+        #else
+        self
+        #endif
+    }
+}

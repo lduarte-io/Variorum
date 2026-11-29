@@ -20,7 +20,9 @@
 //  - `BookCardTagsModel` — the switch's position, the window's notes' tags
 //    (ONE held read over `post_tag` + `tag`, and only while the switch shows
 //    tags — hidden reads nothing), the wing's vocabulary for the "+" field,
-//    and the gathering rule's tags for "other tags" (`NotePlacingTags`);
+//    and the rule's tags for "non-rule tags" (`NotePlacingTags` — a
+//    gathering's rule, and since VX-1103's re-ruling a book's that collects
+//    by one);
 //  - `BookCardHeaderPlan` + `BookCardHeaderLine` — T-1's layout: the pills on
 //    the title line at its trailing side, wrapping inside that area when many;
 //    a title that fills the line puts them on their own row under it — a
@@ -74,14 +76,19 @@ final class BookCardTagsModel {
     private(set) var worn: [String: [Tag]] = [:]
     /// The book's wing's live vocabulary — what the "+" field suggests.
     private(set) var vocabulary: [Tag] = []
-    /// The gathering rule's live tags, by id — what "other tags" matches on.
+    /// The rule's live tags, by id — what "non-rule tags" matches on.
     private(set) var ruleTags: [String: Tag] = [:]
     /// How many live notes wear each tag (VX-576's order key) — read ONCE
     /// when a field opens, never held.
     private(set) var uses: [String: Int] = [:]
-    /// The rule "other tags" leaves the placing tags of — a GATHERING's
-    /// (R-1036-39: "the gathering's own and its lane's"); nil in a book.
-    /// Set by `track` from the book's row (internal, so a pin sets it).
+    /// The rule "non-rule tags" leaves the placing tags of — a GATHERING's
+    /// (R-1036-39: "the gathering's own and its lane's"), and since VX-1103's
+    /// re-ruling a BOOK's that collects by a readable rule (her words:
+    /// "books that colect by a rule should not show tags that are a rule
+    /// tag"), by the same walk; nil for a book with no rule (so the middle
+    /// position, should one be remembered there, places nothing — every tag
+    /// shows, `BookTagsShown.shown(rulePlacesNotes:)`'s page). Set by `track`
+    /// from the reading's row (internal, so a pin sets it).
     var rule: RuleTerm?
 
     init(readingID: String, defaults: UserDefaults = NoteMemoryDefaults.store) {
@@ -100,9 +107,9 @@ final class BookCardTagsModel {
     }
 
     /// **The pills a note wears in the header** — nil while the book hides
-    /// tags (no pills, no "+"), else its tags minus, under "other tags", the
-    /// ones that place it in this gathering. An empty answer is the "+" alone.
-    /// This is the READ SEAM batch 3's List rows use too.
+    /// tags (no pills, no "+"), else its tags minus, under "non-rule tags",
+    /// the ones the reading's rule places it by. An empty answer is the "+"
+    /// alone. This is the READ SEAM batch 3's List rows use too.
     func pills(for postID: String) -> [Tag]? {
         let worn = worn[postID] ?? []
         let placing: Set<String> = position == .otherTags
@@ -127,7 +134,8 @@ final class BookCardTagsModel {
 
     /// The task's key: the read restarts when what it covers changes — the
     /// position's shown/hidden, the notes the window holds, the book's wing,
-    /// and the rule (a gathering's rule edit re-reads its tags).
+    /// and the rule (a gathering's or a ruled book's rule edit re-reads its
+    /// tags — VX-1103, re-ruled: the reading's `query_spec` whatever its kind).
     nonisolated struct Key: Equatable, Hashable, Sendable {
         var shows: Bool
         var postIDs: [String]
@@ -153,8 +161,14 @@ final class BookCardTagsModel {
     /// The book's read, HELD while the switch shows tags (the `.task(id:)`
     /// that runs it cancels it when the key moves). Hidden reads nothing and
     /// keeps nothing.
-    func track(session: AppSession, key: Key, isGathering: Bool) async {
-        rule = isGathering ? RuleGrammar.decode(key.querySpec) : nil
+    ///
+    /// **VX-1103, re-ruled:** the rule is the READING's, whatever its kind —
+    /// a gathering's, or a book's that collects by a rule — decoded by the one
+    /// grammar (`RuleGrammar.decode`: NULL and malformed are no rule, exactly
+    /// where `BookTagsShown.rulePlacesNotes` reads a book as placing nothing).
+    /// ONE read per book ∝ the rule's tags (P1), the same as a gathering's.
+    func track(session: AppSession, key: Key) async {
+        rule = RuleGrammar.decode(key.querySpec)
         guard key.shows else {
             adopt(Snapshot(worn: [:], vocabulary: [], ruleTags: [:]))
             return

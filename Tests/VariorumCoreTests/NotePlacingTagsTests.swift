@@ -122,37 +122,83 @@ struct NotePlacingTagsTests {
         }
     }
 
-    /// **VX-1103 (her ruling: "non-rule tags" — "it should only appear on
-    /// gatherings").** A gathering's switch offers three positions; a book's
-    /// two. The offered set is the reading's KIND, never whether it has a rule.
-    @Test func aGatheringOffersThreePositionsAndABookTwo() {
-        #expect(BookTagsShown.offered(on: .gathering) == [.hidden, .otherTags, .allTags])
-        #expect(BookTagsShown.offered(on: .book) == [.hidden, .allTags])
-        #expect(BookTagsShown.offered(on: .book).first == BookTagsShown.initial,
-                "hidden leads on both kinds — the default")
+    /// **VX-1103, re-ruled (her words: "books that colect by a rule should
+    /// not show tags that are a rule tag").** The one fact: a rule places
+    /// notes in a gathering always, and in a BOOK whose row carries a
+    /// READABLE rule — never by a NULL, an empty or a malformed one. The row's
+    /// state does not enter it: a finished, sealed or archived book's rule
+    /// still names its rule tags (PROVISIONAL P-1101-B3-1).
+    @Test func aRulePlacesNotesInEveryGatheringAndInABookWithAReadableRule() throws {
+        let spec = try #require(try RuleGrammar.encode(.tag("week")))
+        let tree = try #require(try RuleGrammar.encode(.and([.tag("week"), .not(.tag("done"))])))
+        for querySpec in [spec, tree, nil, "", "{not json"] as [String?] {
+            #expect(BookTagsShown.rulePlacesNotes(kind: .gathering, querySpec: querySpec),
+                    "a gathering, whatever its spec reads (\(String(describing: querySpec)))")
+        }
+        #expect(BookTagsShown.rulePlacesNotes(kind: .book, querySpec: spec), "a book that collects by #week")
+        #expect(BookTagsShown.rulePlacesNotes(kind: .book, querySpec: tree), "a book with a boolean rule")
+        #expect(!BookTagsShown.rulePlacesNotes(kind: .book, querySpec: nil), "a book with no rule")
+        #expect(!BookTagsShown.rulePlacesNotes(kind: .book, querySpec: ""), "an empty column is no rule")
+        #expect(!BookTagsShown.rulePlacesNotes(kind: .book, querySpec: "{not json"),
+                "a malformed rule reads as none here")
+        #expect(!BookTagsShown.rulePlacesNotes(kind: .book, querySpec: #"{"tag":"a","star":true}"#),
+                "two keys in one term is malformed")
     }
 
-    /// **VX-1103 (PROVISIONAL P-1101-B1-2).** A stored position shows itself
-    /// where it is offered; the middle position remembered on a BOOK shows all
-    /// tags (the page it always drew there). The stored spelling is untouched
-    /// — "other" written before the ruling reads back as the same position,
-    /// and on a gathering it is the middle position again.
-    @Test func aStoredPositionShowsWhatItAlwaysDrewOnEachKind() {
-        for position in BookTagsShown.allCases {
-            #expect(position.shown(on: .gathering) == position, "\(position) on a gathering")
+    /// **VX-1103, re-ruled.** Where a rule places notes the switch offers
+    /// three positions; a book with no rule two. Hidden leads either way.
+    @Test func whereARulePlacesNotesThreePositionsAreOfferedElseTwo() {
+        #expect(BookTagsShown.offered(rulePlacesNotes: true) == [.hidden, .otherTags, .allTags])
+        #expect(BookTagsShown.offered(rulePlacesNotes: false) == [.hidden, .allTags])
+        for ruled in [true, false] {
+            #expect(BookTagsShown.offered(rulePlacesNotes: ruled).first == BookTagsShown.initial,
+                    "hidden leads (\(ruled)) — the default")
         }
-        #expect(BookTagsShown.hidden.shown(on: .book) == .hidden)
-        #expect(BookTagsShown.allTags.shown(on: .book) == .allTags)
-        #expect(BookTagsShown.otherTags.shown(on: .book) == .allTags,
-                "the middle position on a book draws everything — its old page, under the offered name")
+    }
+
+    /// **VX-1103 (PROVISIONAL P-1101-B1-2, narrowed by the re-ruling).** A
+    /// stored position shows itself where it is offered; the middle position
+    /// remembered on a book with NO rule shows all tags (the page it always
+    /// drew there), and on a book WITH a rule it is the middle position again.
+    /// The stored spelling is untouched — "other" written before the ruling
+    /// reads back as the same position.
+    @Test func aStoredPositionShowsWhatItsReadingOffers() {
+        for position in BookTagsShown.allCases {
+            #expect(position.shown(rulePlacesNotes: true) == position, "\(position) where a rule places notes")
+        }
+        #expect(BookTagsShown.hidden.shown(rulePlacesNotes: false) == .hidden)
+        #expect(BookTagsShown.allTags.shown(rulePlacesNotes: false) == .allTags)
+        #expect(BookTagsShown.otherTags.shown(rulePlacesNotes: false) == .allTags,
+                "the middle position on a book with no rule draws everything — its old page")
         let stored = BookTagsShown(stored: "other")
         #expect(stored == .otherTags, "the pre-ruling spelling reads back as the same position")
         #expect(stored.rawValue == "other", "and the store keeps its spelling")
-        #expect(stored.shown(on: .gathering) == .otherTags)
-        for position in BookTagsShown.allCases {
-            #expect(BookTagsShown.offered(on: .book).contains(position.shown(on: .book)),
-                    "\(position): a book always shows a position it offers")
+        #expect(stored.shown(rulePlacesNotes: true) == .otherTags, "a book with a rule: the middle position")
+        for ruled in [true, false] {
+            for position in BookTagsShown.allCases {
+                #expect(BookTagsShown.offered(rulePlacesNotes: ruled).contains(position.shown(rulePlacesNotes: ruled)),
+                        "\(position) (\(ruled)): a reading always shows a position it offers")
+            }
         }
+    }
+
+    /// **VX-1103, re-ruled — one walk for both kinds (PROVISIONAL
+    /// P-1101-B3-2).** On a book that collects by `#week AND NOT #done`, the
+    /// middle position leaves off the tags that PLACE a note by that rule —
+    /// the witnesses of the rule's truth, the gathering's own walk. A note the
+    /// book holds BY HAND that the rule does not hold has no placing tags, so
+    /// all its tags show (the alternative — leave off every worn tag the rule
+    /// names, whether or not it holds — is recorded, not built).
+    @Test func onABookWithARuleTheMiddlePositionLeavesOffTheTagsTheRulePlacesBy() {
+        let rule = RuleTerm.and([.tag("week"), .not(.tag("done"))])
+        let pills = { (worn: [Tag]) in
+            BookTagsShown.otherTags.pills(worn: worn, placing: placing(rule, worn), id: \.id)?.map(\.id)
+        }
+        #expect(pills([todo, monday]) == ["todo"], "the rule holds: the #week tag that placed it is left off")
+        #expect(pills([todo, video]) == ["todo", "video"],
+                "held by hand, no #week — the rule does not hold: every tag shows")
+        #expect(pills([monday, done]) == ["mon", "done"],
+                "it wears #week but also #done — the rule does not hold, so its #week places nothing")
     }
 
     @Test func eachPositionDrawsItsPills() {

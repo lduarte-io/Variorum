@@ -544,12 +544,11 @@ struct BookView: View {
                 session: session, postIDs: model.entries.map(\.postID), inBook: readingID)
         }
         // VX-1038 — the pills' read, keyed on whether the switch shows tags,
-        // WHICH notes the window holds, the book's wing and its rule. Hidden
+        // WHICH notes the window holds, the book's wing and its rule (VX-1103,
+        // re-ruled: a gathering's or a book's — the reading's own). Hidden
         // reads nothing.
         .task(id: cardTagsKey) {
-            await cardTags.track(
-                session: session, key: cardTagsKey,
-                isGathering: structure.reading?.kind == .gathering)
+            await cardTags.track(session: session, key: cardTagsKey)
         }
         // 13f batch 4: the pane's focus reaches the book's own focus
         // authority. `onChange` alone would miss the initial value, and a
@@ -2759,11 +2758,14 @@ struct BookView: View {
                             }
                             .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
                             // VX-1038 (T-5 / R-1036-39): the per-book tags
-                            // switch — hidden · non-rule tags · all tags on a
-                            // gathering, hidden · all tags on a book (VX-1103).
+                            // switch — hidden · non-rule tags · all tags
+                            // wherever a rule places notes (a gathering, a book
+                            // that collects by a rule), hidden · all tags on a
+                            // book with none (VX-1103, re-ruled).
                             BookTagsSwitch(
                                 tokens: tokens, position: cardTags.position,
                                 kind: structure.reading?.kind,
+                                querySpec: structure.reading?.querySpec,
                                 choose: { cardTags.setPosition($0) })
                         }
                     }
@@ -3461,7 +3463,9 @@ struct BookView: View {
             shows: cardTags.position != .hidden,
             postIDs: cardTags.position != .hidden ? model.entries.map(\.postID) : [],
             wingID: structure.reading?.wingId ?? "",
-            querySpec: structure.reading?.kind == .gathering ? structure.reading?.querySpec : nil)
+            // VX-1103, re-ruled: the READING's rule, whatever its kind — a
+            // book that collects by a rule leaves its rule tags off too.
+            querySpec: structure.reading?.querySpec)
     }
 
     /// VX-1038: the row whose "+" field is open stands above its neighbours,

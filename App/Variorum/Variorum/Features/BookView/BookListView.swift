@@ -240,12 +240,14 @@ struct BookListView<ChapterDoor: View>: View {
     }
 
     /// The List's one line of its own chrome: the book's tags switch (the
-    /// same three positions as the Outline's — R-1036-39), at the trailing end.
+    /// same positions as the Outline's — R-1036-39; VX-1103, re-ruled: the
+    /// middle one wherever the reading's rule places notes), at the trailing end.
     private var controls: some View {
         HStack(spacing: 8) {
             Spacer(minLength: 0)
             BookTagsSwitch(
                 tokens: tokens, position: tags.position, kind: structure.reading?.kind,
+                querySpec: structure.reading?.querySpec,
                 choose: { tags.setPosition($0) })
         }
         .padding(.horizontal, LibraryListFace.rowInsets.leading)
