@@ -814,7 +814,22 @@ struct BookView: View {
         reading?.name ?? "book"
     }
 
-    @ViewBuilder private var bookMasthead: some View {
+    /// **The book's masthead — ONE view** (VX-1106, her report: "the distance
+    /// of those 5 options from the top bar is changing when i move between
+    /// options … it's differently only in index"). Its parts below were a bare
+    /// builder, so each host's stack laid them out as its own children: the
+    /// navigator's `VStack(spacing: 6)` stood them 6 pt apart, while the Index
+    /// column's `masthead().padding(…)` padded EACH part — 12 pt above and 8
+    /// below every one — and its mode row stood 20 pt under the title line, 14
+    /// lower than in every other mode. One stack with its own spacing makes the
+    /// masthead the same view in every host; a host's padding frames it once.
+    private var bookMasthead: some View {
+        VStack(alignment: .leading, spacing: BookNavigatorLayout.mastheadSpacing) {
+            bookMastheadParts
+        }
+    }
+
+    @ViewBuilder private var bookMastheadParts: some View {
         // The gear rides the TITLE line (which truncates and so always
         // yields), leaving the tab row the column's whole width — in the
         // 190 pt navigator, tabs + gear on one line compressed the labels
@@ -1010,7 +1025,7 @@ struct BookView: View {
 
     private var navigator: some View {
         ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: BookNavigatorLayout.mastheadSpacing) {
                 bookMasthead
                 ScrollView {
                     // **18d batch 3 (her U-13): the chapters have room.** The
@@ -3768,6 +3783,12 @@ nonisolated enum BookNavigatorLayout {
     static let minimumWidth: CGFloat = 190
     /// The navigator's own padding on each side (its content's `.padding`).
     static let contentInset: CGFloat = 12
+    /// **VX-1106 — the masthead's own spacing**, between its title line, its
+    /// mode row and the lines under them — the navigator column's spacing
+    /// (`BookView.navigator`), and the masthead's in EVERY host since it is
+    /// one view (`BookView.bookMasthead`), so the row stands at one height
+    /// under the title line in every mode, the Index column's included.
+    static let mastheadSpacing: CGFloat = 6
     /// **VX-1091 — the floor the column is given in a voice**: the shipped
     /// floor, read through the one rule (`BookNavigatorFloor`) with the mode
     /// row's stable tab width in that voice (`BookMastheadStableWidths.tabs`).
