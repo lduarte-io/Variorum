@@ -184,7 +184,9 @@ extension Operations {
             else { continue }
             try db.execute(sql: "UPDATE post_tag SET deleted_at = ? WHERE id = ?", arguments: [stamp, application])
             removed.append(application)
-            removedPaths.append(try Tag.fetchOne(db, key: tagID)?.path ?? "")
+            // Fa-F6 (ladder round 1): the receipt names only paths that exist —
+            // never "removed #" (an application's tag row always does; total).
+            if let path = try Tag.fetchOne(db, key: tagID)?.path { removedPaths.append(path) }
         }
 
         // Step 4's belt, by the store's own predicate: where the note files now.
