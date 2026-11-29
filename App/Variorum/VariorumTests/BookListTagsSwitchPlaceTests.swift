@@ -187,6 +187,10 @@ struct BookListTagsSwitchPlaceTests {
 
             BookListProbe.reset()
             BookListProbe.forgetGeometry()
+            // The geometry probes ride only a List a pin measures (B1-S2):
+            // this book's, registered before the mount, removed after.
+            BookListProbe.measuredBooks.insert(readingID)
+            defer { BookListProbe.measuredBooks.remove(readingID) }
             let window = NSWindow(
                 contentRect: NSRect(x: 60, y: 60, width: listWindowWidth, height: listWindowHeight),
                 styleMask: [.titled], backing: .buffered, defer: false)

@@ -254,7 +254,8 @@ struct BookListView<ChapterDoor: View>: View {
         .padding(.top, LibraryListFace.topInset)
         .padding(.bottom, 4)
         // VX-1111's DEBUG oracle: where the switch's row stands in the List's
-        // own scroll (it is the first item of the scrolled content).
+        // own scroll (it is the first item of the scrolled content) — only on
+        // a List a pin measures (`BookListProbe.measures`).
         .bookListControlsProbe(model.readingID)
     }
 
@@ -292,6 +293,9 @@ struct BookListView<ChapterDoor: View>: View {
                 model.noteListSelection(entry.postID)
                 onOpen(entry.postID)
             })
+            // VX-1111's DEBUG oracle: the row's top in the List's own scroll —
+            // only on a List a pin measures (`BookListProbe.measures`).
+            .bookListRowTopProbe(entry.postID, book: model.readingID)
             .id(BookListRows.noteAnchor(entry.postID))
     }
 
@@ -402,8 +406,6 @@ struct BookListNoteRow: View {
         .onAppear { BookListProbe.appeared.insert(entry.postID) }
         .onDisappear { BookListProbe.appeared.remove(entry.postID) }
         #endif
-        // VX-1111's DEBUG oracle: the row's top in the List's own scroll.
-        .bookListRowTopProbe(entry.postID)
     }
 }
 
@@ -419,10 +421,24 @@ struct BookListNoteRow: View {
 /// environment — `debugOracleOwner`), a row de-realizing withdraws only its
 /// own entry, and a book leaving releases its own (`BookOutlineGeometry
 /// .release`).
+///
+/// **Only on a List a pin MEASURES** (the stage's B1-S2): with the two
+/// geometry probes on EVERY List's rows, `BookListMountedTests/aRevealSelects
+/// TheNoteAndIsSpent` went red — the animated reveal selected its far note but
+/// never realized its row — and the probes were the batch's only change a
+/// List draws. So they attach only to a List whose book a pin has registered
+/// (`measuredBooks` — keyed by the book, so a pin in a parallel suite never
+/// turns them on under another suite's List): every other List, every other
+/// pin's, draws exactly the row the shipped List draws.
 @MainActor
 enum BookListProbe {
     static var rowBodies = 0
     static var appeared: Set<String> = []
+
+    /// The books whose List carries the geometry probes — a pin's own
+    /// registration, made before it mounts and removed when it is done.
+    static var measuredBooks: Set<String> = []
+    static func measures(_ readingID: String) -> Bool { measuredBooks.contains(readingID) }
 
     private static var rowTopStore = OwnedRegistrations<String, CGFloat>()
     private static var controlsFrameStore = OwnedRegistrations<String, CGRect>()
@@ -500,23 +516,32 @@ private struct BookListControlsRecorder: ViewModifier {
 #endif
 
 extension View {
-    /// Report this List row's top to the List's DEBUG oracle; a no-op
-    /// outside DEBUG.
+    /// Report this List row's top to the List's DEBUG oracle — only on a List
+    /// a pin measures (`BookListProbe.measures`); a no-op outside DEBUG.
     @ViewBuilder
-    func bookListRowTopProbe(_ postID: String) -> some View {
+    func bookListRowTopProbe(_ postID: String, book readingID: String) -> some View {
         #if DEBUG
-        self.modifier(BookListRowTopRecorder(postID: postID))
+        if BookListProbe.measures(readingID) {
+            self.modifier(BookListRowTopRecorder(postID: postID))
+        } else {
+            self
+        }
         #else
         self
         #endif
     }
 
-    /// Report the List's switch row's frame to the List's DEBUG oracle; a
-    /// no-op outside DEBUG.
+    /// Report the List's switch row's frame to the List's DEBUG oracle — only
+    /// on a List a pin measures (`BookListProbe.measures`); a no-op outside
+    /// DEBUG.
     @ViewBuilder
     func bookListControlsProbe(_ readingID: String) -> some View {
         #if DEBUG
-        self.modifier(BookListControlsRecorder(readingID: readingID))
+        if BookListProbe.measures(readingID) {
+            self.modifier(BookListControlsRecorder(readingID: readingID))
+        } else {
+            self
+        }
         #else
         self
         #endif
