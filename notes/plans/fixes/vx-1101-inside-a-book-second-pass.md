@@ -2,7 +2,7 @@
 
 **Ticket** VX-1101 (Umbrella, Books, High) · **Branch** `vx-1101-inside-a-book-second-pass` · **Worktree** `~/dev/variorum-vx-1101` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** nov28 · **Predecessor** VX-1036 (`notes/plans/vx-1036-execution-plan.md`, FOR A LATER READER at its top; her checklist `notes/handoffs/vx-1036-handoff.md`; her calls QUESTIONS #285)
 
-**STATUS — OPEN 2026-11-28. Batch 1 ACCEPTED at the stage (§8, its acceptance section). Batch 2 BUILT (tip `2c0ad41d3`), its hosted suites and walk PENDING the orchestrator's window. Batch 3 (the extra pass) briefed. Then one ladder, the merge gate, the put-back, and the 1.6 release in the same session, at her word.**
+**STATUS — OPEN 2026-11-28. Batch 1 ACCEPTED. Batch 2: VX-1105 and VX-1096 pass at the stage; VX-1108 has two red pins (R-B2-1, R-B2-2) — a traced fix pass is briefed (§8). Batch 3 (the extra pass) BUILT (tip `de055a3c1`), its confirms, suites and walk PENDING the orchestrator's window. Then one ladder, the merge gate, the put-back, and the 1.6 release in the same session, at her word.**
 
 ---
 
@@ -155,10 +155,11 @@ She asked at kickoff which of VX-1036's filed tickets should ride. Offered, with
 | 2 | VX-1103 "non-rule tags", gatherings only | batch 1 | BUILT (`ae685ed6a`); core rule 17/17 headless; hosted suites + walk PENDING the stage |
 | 3 | VX-1106 Index's mode-row height | batch 1 | BUILT (pin `b8af27fc4`, fix `8a659a42f`); hosted pin red-on-revert + walk PENDING the stage |
 | 4 | VX-1104 the long title's hover start | batch 1 | BUILT (`4c5feb620`); plan pins headless 12/12; hosted suites + walk PENDING the stage |
-| 5 | VX-1105 the List's side panel | batch 2 | the orchestrator's read stated to her at kickoff (§6 item 2 — the Library's panel as it is); her word pending; builds to that read as PROVISIONAL if none comes |
-| 6 | VX-1108 AI marks on List rows | batch 2 | ruled; briefed with batch 2 |
-| 7 | Riders VX-1096 (batch 2) · VX-1098 · VX-1093 (batch 3, the extra pass) | batch 2 · batch 3 | SEATED 2026-11-28 |
-| 13 | VX-1103 re-ruled: "non-rule tags" on books that collect by a rule too | batch 3 | RULED 2026-11-28; briefed at batch 2's close |
+| 5 | VX-1105 the List's side panel | batch 2 | BUILT (`58320d9c5` the move, `3fe6aa253`); ratified by her; ACCEPTED at the stage 2026-11-28 (suites green, walked) |
+| 6 | VX-1108 AI marks on List rows | batch 2 → its fix pass | BUILT (`a6841455a`); NOT accepted — two red pins (R-B2-1 Terminal row height, R-B2-2 the mounted holds); the Private eye seen live on a Private book's List; the fix pass briefed |
+| 7 | Riders VX-1096 (batch 2) · VX-1098 · VX-1093 (batch 3, the extra pass) | batch 2 · batch 3 | VX-1096 BUILT (`38c3a82c1`) and ACCEPTED (the parity suites unmodified, green); VX-1098 pin `b8cac6306` + fix `8184566a6` and VX-1093 `32bb9752b` BUILT, their stage confirms PENDING |
+| 13 | VX-1103 re-ruled: "non-rule tags" on books that collect by a rule too | batch 3 | BUILT (`93693ec54`); core rule 19/19 headless; hosted suites + walk PENDING |
+| 14 | VX-1094 — her hover check of the shared mark (seated under this run at the sitting; tooltips rise under a resting synthetic pointer here) | the orchestrator's next walk | not yet walked (needs a note shared by two books) |
 | 8 | QUESTIONS #285's ruled calls into canon | closeout | open |
 | 9 | The dev-store put-back | this run's close, under its last claim | HER WORD GIVEN 2026-11-28 |
 | 10 | The 1.6 release | this session, after the merge, at her word | open |
@@ -506,6 +507,46 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 - **P-1101-B3-2** (VX-1103 — what the middle position leaves off on such a book, the brief's pick): the witnesses of the book's rule for that note — the gathering's own walk (`NotePlacingTags.placing`) — so a note the book holds by hand that the rule does not hold shows every tag (and a note wearing the rule's tag that the rule still rejects, e.g. `#week AND NOT #done` on a note wearing both, shows its #week). Alternative: leave off every worn tag the rule NAMES (its subtrees), whether or not the rule holds for that note — "tags that are a rule tag" read to the letter.
 - **P-1101-B3-3** (VX-1103 — the help line on a ruled book): "Show each note’s tags on its card — all of them, or the non-rule tags only (every tag but the ones this book’s rule collects by). A way of looking: remembered for this book on this Mac." Alternatives: "…(every tag but the ones that bring the note into this book)…"; or the gathering's own sentence with "book" for "gathering".
 - **P-1101-B3-4** (VX-1098 — the reading place when a story sits exactly at the page's top, e.g. after a landing): its ROW stays at the top and its title line appears on it, so its first line of prose moves down by the line (25 pt) — batch 1's `land` arm (R2-2's act) unchanged; anywhere else the line being read does not move (the row below it is kept). Alternatives: keep that story's PROSE still instead (its new title line sits just above the page's top, out of sight); or treat it like any other place (keep the row below it).
+
+### THE BATCH 2 ACCEPTANCE — the stage window (2026-11-28, 21:27–21:55, the orchestrator's run; claim `vx-1101`, nov28's GO) — NOT GREEN: two reds in VX-1108's own pins
+
+*Written here at batch 3's seam — batch 3's implementer was live in the worktree while this window ran.*
+
+- **The non-vacuity reverts, run FIRST on the final tree (code `a6841455a`), each restored by `git checkout --` with `git diff` clean, then a final `build-for-testing` green:**
+  - **(A)** `BookListModel.selectRow` without `openPanel()` → `BookListPanelMountedTests` + `BookListPanelStateTests` + `BookListPanelRuleTests`: 10 executed, **7 RED** (every mounted panel pin and the state pin), the pure rule's table green.
+  - **(B)** `BookListNoteRow`'s `askTarget:` / `reach:` / `privateMark:` lines deleted → the four `BookListAIMarks…` suites: 8 executed, **3 RED** (the face pin in both voices, the switch-off / server-off pin, the mounted pin).
+- **The green pass** — `test-without-building` on the final tree's products, the 169 suite types of batch 2's P-final: **904 executed, 902 passed, 2 FAILED, 7 skipped** (`DebugOracleSingletonWindowTests`, its standing opt-in gate), 4 known issues (`IndexTierMetricsTests`, expected); 971 s. Every Library panel, row, stamp and click suite passed UNMODIFIED — the two parity moves (the panel; VX-1096) hold.
+- **The two reds, each re-run ALONE and red again (real, not load):**
+  - **R-B2-1** — `BookListAIMarksFaceTests/aReachedRowDrawsTheIconAPrivateOneTheEyeAndTheRowsMeasureNeverMoves(voice:)`, the **Terminal** case only, `BookListAIMarksTests.swift:322`: `abs(markedMeasure.height - calmMeasure.height) <= 0.5` fails — a List row that draws the marks measures a different height from a calm one in Terminal. Study passes.
+  - **R-B2-2** — `BookListAIMarksMountedTests/theListsRowsDrawTheMarksAndTheOutlinesCardsDrawNeither`, `:415`: `marksSettle { list.reach.count == 4 && list.privateMarks[postIDs[2]] != nil }` never comes true in the mounted List, then `:455` finds 0 of 4 icons. (The same line also failed under revert (B), which does not touch the holds — so it is red on the final tree for its own reason.)
+- **The walk** (this branch's Debug build on the dressed dev store):
+  - **VX-1105** — in Harbour notebook's List a row click selects the row and slides the panel in on the right (title, "13 words · 1 block · edited Nov 25", Open, the text); a second row swaps it; Close hides it and the row stays selected; the next click shows it; the panel's Open lands the note in Write ("in Harbour notebook"). The bottom bar keeps the pane's full width; the note box names the selection.
+  - **The Library's own panel** — a row-body click shows it as before (title, facts, Open, text); the rows' stamps read as before.
+  - **VX-1108, live** — the dev store's "the prince" is a Private book: **every row of its List wears the Private eye** (the via-book form — P-1101-B2-5, seen), in Study and in Terminal; its Outline's cards wear none. So the List's Private-mark hold runs in the real app. **NOT seen live: the shared icon** (no note on the dev store is under a grant, and none was added) — with R-B2-2 red, the shared icon on a List row is unverified by pin or by hand.
+  - Terminal, measured: the prince's marked rows stand 25 pt apart; Harbour's unmarked rows (tags: all) 26 pt — not a like-for-like pair, so R-B2-1 is not settled by the walk.
+  - **Not walked:** the narrow-window floors, a carried selection, a departed note (the pins', green); VX-1094's three hovers (no note shared by two books was found in the time) — carried to the next window.
+- **Posture:** Debug prefs 1,373 keys before and after, none added or removed; four values changed (the three launch-bookkeeping ones, and `currentBlock.<note>` for the note the panel's Open landed in Write); the voice back to Study; the opened note's Open-list row closed again; nothing minted, no grant, no Private mark added.
+- **Verdict:** VX-1105 and VX-1096 pass. **VX-1108 is NOT accepted** — R-B2-1 and R-B2-2 go to a fix pass (traced first; §8's fix brief).
+
+### BATCH 2 FIX PASS — BRIEF (2026-11-28; a fresh, narrow session — the batch 2 implementer closed past its context guideline)
+
+**You are the fix-pass implementer for VX-1101's batch 2.** Two of VX-1108's own new pins are red at the stage, each reproduced alone. Your job is to TRACE each to its mechanism and fix the cause — in the product if the product is wrong, in the pin if the pin is wrong — and to say which. Work only in `~/dev/variorum-vx-1101` on branch `vx-1101-inside-a-book-second-pass`.
+
+**Read, yourself, and only this** (the narrow list is deliberate): `CLAUDE.md` as your session carries it; this file's §2 (the constitution and the environment traps); batch 2's brief, Piece B, and batch 2's LIVE STATUS row for piece B with its P-final and its PROVISIONAL calls (P-1101-B2-5, -6); "THE BATCH 2 ACCEPTANCE" above (the two reds, the walk's facts); `notes/SessionResiliencyProtocol.md`'s implementer rules; **`notes/MCPSpec.md`'s passage on the shared icon and the Private eye** (search "THE PANE AND THE SHARED ICON" and read to the end of that sentence group — the approved-client gate, the `ai_marks` switch, the server-off dim, "for the rows DRAWN"); then the code: `App/Variorum/VariorumTests/BookListAIMarksTests.swift` whole, `Features/BookView/BookListView.swift` (the model's holds and `BookListNoteRow`), `Core/Views/CatalogNoteLine.swift`, `MCPSharedIcon.swift`, `PrivateMarkView.swift`, and the Library host's and the Book Panel's own mark pins as the models (`MCPSharedRowsTests`, `PrivateMarkFaceTests`, `BookPanelMCPMarksTests`).
+
+**The two reds (the stage's words):**
+- **R-B2-1** — `BookListAIMarksFaceTests/aReachedRowDrawsTheIconAPrivateOneTheEyeAndTheRowsMeasureNeverMoves(voice:)`, the **Terminal** case only, `:322`: `abs(markedMeasure.height - calmMeasure.height) <= 0.5`. Study passes. The brief's line: "the row's measure does not move for a mark beyond what the Library's row already does". So first answer: **does the LIBRARY's own row change height in Terminal when its marks draw?** If it does, the shared row has a standing defect or a standing allowance — say which by reading its own pins — and the List inherits it; if it does not, the List's row differs from the Library's and that difference is the bug. A live fact from the walk: in Terminal the List's rows that wear the Private eye alone stand 25 pt apart, evenly.
+- **R-B2-2** — `BookListAIMarksMountedTests/theListsRowsDrawTheMarksAndTheOutlinesCardsDrawNeither`, `:415`: `marksSettle { list.reach.count == 4 && list.privateMarks[postIDs[2]] != nil }` never comes true, then `:455` finds 0 of 4 icons. Live facts from the walk: in the real app the List's rows DO wear the Private eye in a Private book (so the Private-mark hold runs there); the SHARED ICON was not seen live (no grant on the dev store), so whether the reach hold ever runs in a mounted List is open. Find which half fails to settle and why — a fixture that never satisfies the approved-client gate or never starts the hold, or a product hold that does not start in the mounted List.
+
+**The rules:** trace before you fix; no fix without a mechanism you traced yourself, stated in the record. If the PRODUCT was wrong, the existing red pin is its red-on-old proof — say so and name the revert recipe. If the PIN was wrong, say exactly why the product is right, fix the pin so it still fails when the behavior it guards is removed (the two non-vacuity reverts in the acceptance record must still turn it red), and do not weaken an expectation to make it pass. Never claim the stage, never run `xcodebuild test`, never launch the app; `build-for-testing` under `nice -n 15` with `-derivedDataPath App/Variorum/DerivedData/vx1101-b2fix`; never touch `DerivedData/vx1101-b1`, `-b2` or `-b3`. Commit by pathspec, push after each commit, LIVE STATUS ("BATCH 2 FIX PASS — LIVE STATUS", below) in your first commit, PENDING on every hosted claim, no trailers, public copy. Stay inside VX-1108's files; batch 1's, the panel's and batch 3's code are not yours. A need for the editor seam, `Sync/`, custody, a schema, the MCP door, a wire tool or a grant rule is a stop-and-report.
+
+**Do not spawn subagents or use the Agent tool, with one exception: you may run at most ONE Sonnet lookup subagent at a time (spawn it with `model: "sonnet"`), strictly for external facts — web searches, Apple documentation, API signatures/availability. It returns facts and quotes; it never edits files and never spawns agents of its own. Never delegate reading of the repo's docs, the phase plan, code, or the diff under review — do that reading yourself, in this session.**
+
+**Report back with:** each red's traced mechanism, whether the product or the pin was wrong, what changed, the commits, the suites for the stage and each revert recipe, the `build-for-testing` result, and anything for the author.
+
+### BATCH 2 FIX PASS — LIVE STATUS
+
+*(the implementer's — written in its first commit)*
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
