@@ -40,11 +40,15 @@ private let placeWindowWidth: CGFloat = 1200
 private let placeWindowHeight: CGFloat = 760
 
 /// A book of cards whose titles fill the header line (so shown pills take
-/// their own row under each title), every note wearing two tags.
+/// their own row under each title), every note wearing two tags. With
+/// `chapters`, every three notes are a chapter (VX-1102: her book's shape —
+/// the first row under the title block is a chapter heading).
 @MainActor
 private func withTaggedBook<T>(
-    posts: Int,
-    _ body: @MainActor (AppSession, AppDatabase, _ readingID: String, _ postIDs: [String]) async throws -> T
+    posts: Int, chapters: Bool = false,
+    _ body: @MainActor (
+        AppSession, AppDatabase, _ readingID: String, _ postIDs: [String], _ sectionIDs: [String]
+    ) async throws -> T
 ) async throws -> T {
     let db = try AppDatabase.inMemory()
     let start = Date(timeIntervalSince1970: 1_782_864_000)
@@ -84,7 +88,17 @@ private func withTaggedBook<T>(
             try ops.addPostToReading(post.id, to: reading.id)
             postIDs.append(post.id)
         }
-        return try await body(session, db, reading.id, postIDs)
+        var sectionIDs: [String] = []
+        if chapters {
+            for c in 0..<(posts / 3) {
+                let section = try ops.createSection(in: reading.id, name: "chapter \(c)")
+                sectionIDs.append(section.id)
+                for i in (c * 3)..<min(c * 3 + 3, posts) {
+                    try ops.assignPostToSection(postIDs[i], in: reading.id, section: section.id)
+                }
+            }
+        }
+        return try await body(session, db, reading.id, postIDs, sectionIDs)
     }
 }
 
@@ -167,7 +181,7 @@ struct BookTagsSwitchPlaceTests {
     /// to hidden: each move leaves the note at the top of the page, within
     /// the suite's 4-pt landing reading (the policy's tolerance is 2).
     @Test func aTagsSwitchMoveLeavesTheRowAtTheTopOfThePageWhereItWas() async throws {
-        try await withTaggedBook(posts: 40) { session, db, readingID, postIDs in
+        try await withTaggedBook(posts: 40) { session, db, readingID, postIDs, _ in
             let model = BookViewModel(session: session, readingID: readingID)
             await model.adopt(try await db.read { [readingID] in
                 try Queries.assembleReading($0, readingID: readingID)
@@ -255,6 +269,330 @@ struct BookTagsSwitchPlaceTests {
                 #expect(abs(top ?? .infinity) <= 4,
                         "\(position): …and still AT the top, not \(String(describing: top)) pt away")
             }
+        }
+    }
+}
+
+// MARK: - VX-1102 — a switch move never moves a page that had no reason to move
+
+/// A book mounted on the rig's window, the R2-2 test's own mount — shared by
+/// the VX-1102 pins below.
+@MainActor
+private struct PlaceRig {
+    let model: BookViewModel
+    let tags: BookCardTagsModel
+    let window: NSWindow
+    let hosting: NSHostingView<BookView>
+    let suiteName: String
+
+    func close() {
+        window.orderOut(nil)
+        window.contentView = nil
+        window.close()
+        UserDefaults().removePersistentDomain(forName: suiteName)
+    }
+}
+
+extension BookTagsSwitchPlaceTests {
+    fileprivate func mountBook(
+        session: AppSession, db: AppDatabase, readingID: String
+    ) async throws -> PlaceRig {
+        let model = BookViewModel(session: session, readingID: readingID)
+        await model.adopt(try await db.read { [readingID] in
+            try Queries.assembleReading($0, readingID: readingID)
+        })
+        let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
+        let suite = "BookTagsSwitchPlaceTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        let tags = BookCardTagsModel(readingID: readingID, defaults: defaults)
+        try #require(tags.position == .hidden, "the default: hidden")
+        BookOutlineGeometry.forgetAnchorTops()
+        BookOutlineGeometry.forgetRowHeights()
+        BookOutlineGeometry.forgetOutlinePins()
+        BookOutlineGeometry.trace = []
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: placeWindowWidth, height: placeWindowHeight),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(
+            rootView: BookView(
+                session: session, readingID: readingID, model: model,
+                structure: structure, cardTags: tags))
+        hosting.frame = NSRect(x: 0, y: 0, width: placeWindowWidth, height: placeWindowHeight)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        return PlaceRig(model: model, tags: tags, window: window, hosting: hosting, suiteName: suite)
+    }
+
+    /// The switch's road (the face's choice and ⌘⇧I's flip alike), with the
+    /// pills' read adopted by hand — the R2-2 test's own two lines.
+    fileprivate func move(
+        _ tags: BookCardTagsModel, to position: BookTagsShown, db: AppDatabase, postIDs: [String]
+    ) async throws {
+        tags.setPosition(position)
+        let snapshot = try await db.read { [postIDs] in
+            try BookCardTagsModel.fetch($0, postIDs: postIDs, wingID: "", ruleTagIDs: [])
+        }
+        tags.adopt(snapshot)
+    }
+
+    /// Every landing the move could start has had its hold and ended.
+    fileprivate func afterTheMove(_ rig: PlaceRig, since mark: Int, anchors: [String]) async {
+        await hold(rig.window, rig.hosting, seconds: BookView.landingMinimumHold + 0.75)
+        await settle(rig.window, rig.hosting, until: {
+            landingsQuiet(since: mark, anchors: Set(anchors))
+        }, maxTurns: 200)
+    }
+
+    /// Where the page stands in its scroll — the follower's own reading
+    /// (`BookOutlineGeometry.outlineScrolls`: 0 at the page's top).
+    fileprivate func pageOffset(_ readingID: String) -> CGFloat? {
+        BookOutlineGeometry.outlineScrolls[readingID]?.offset
+    }
+
+    /// The Outline's scroll view: the tallest document on screen (the
+    /// navigator's list is the other, short one) — the landing suite's reading.
+    fileprivate func outlineScroll(in view: NSView) -> NSScrollView? {
+        var found: [NSScrollView] = []
+        func walk(_ v: NSView) {
+            if let scroll = v as? NSScrollView { found.append(scroll) }
+            for sub in v.subviews { walk(sub) }
+        }
+        walk(view)
+        return found.max {
+            ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0)
+        }
+    }
+
+    /// Move the page by `points` (positive = down) the programmatic way — the
+    /// clip view (the landing suite's `scrollPage` road; a synthesized wheel
+    /// does not move a SwiftUI scroll in this host, and a clip scroll carries
+    /// no scroll phase).
+    fileprivate func scrollPage(_ rig: PlaceRig, by points: CGFloat) throws {
+        let scroll = try #require(outlineScroll(in: rig.hosting), "the Outline's scroll view")
+        let clip = scroll.contentView
+        clip.scroll(to: NSPoint(x: 0, y: clip.bounds.origin.y + points))
+        scroll.reflectScrolledClipView(clip)
+    }
+
+    /// **VX-1102 — RED ON OLD (her report).** At the top of a chaptered book —
+    /// the book's title block standing above the first chapter — a switch
+    /// move leaves the page AT ITS TOP: nothing stands above the page's top
+    /// edge, so nothing the move resizes can move what she sees. Old: the
+    /// R2-2 re-land took the row nearest the top edge (the first chapter's
+    /// heading, ~100 pt down) and put it AT the edge, scrolling the title
+    /// block away — "changing what tags are visible scrolls me down to the
+    /// first chapter".
+    @Test func fromTheTopOfTheBookASwitchMoveLeavesThePageAtItsTop() async throws {
+        try await withTaggedBook(posts: 12, chapters: true) { session, db, readingID, postIDs, sectionIDs in
+            let rig = try await mountBook(session: session, db: db, readingID: readingID)
+            defer { rig.close() }
+            let heading = BookOutlineRows.Row.chapterAnchor(sectionIDs[0])
+            let card = BookOutlineRows.Row.noteAnchor(postIDs[0])
+            let anchors = sectionIDs.map(BookOutlineRows.Row.chapterAnchor)
+                + postIDs.map(BookOutlineRows.Row.noteAnchor)
+            await settle(rig.window, rig.hosting, until: {
+                BookOutlineGeometry.anchorTops[heading] != nil
+                    && BookOutlineGeometry.rowHeights[card] != nil
+                    && pageOffset(readingID) != nil
+            })
+            let start = try #require(pageOffset(readingID), "the page reported its scroll")
+            try #require(abs(start) <= 1, "the premise: the page stands at its top (\(start))")
+            let headingTop = try #require(BookOutlineGeometry.anchorTops[heading])
+            try #require(headingTop > 40,
+                         "the premise: the book's title block stands above the first chapter (\(headingTop))")
+            try #require(topRow(of: anchors)?.id == heading,
+                         "the premise: the first chapter's heading is the row nearest the top edge")
+
+            for (position, grows) in [(BookTagsShown.allTags, true), (.hidden, false)] {
+                let before = try #require(BookOutlineGeometry.rowHeights[card])
+                let mark = BookOutlineGeometry.trace.count
+                try await move(rig.tags, to: position, db: db, postIDs: postIDs)
+                await settle(rig.window, rig.hosting, until: {
+                    let now = BookOutlineGeometry.rowHeights[card] ?? before
+                    return grows ? now > before + 4 : now < before - 4
+                })
+                let now = BookOutlineGeometry.rowHeights[card] ?? before
+                try #require(grows ? now > before + 4 : now < before - 4,
+                             "\(position): the move reached the cards (\(before) → \(now))")
+                await afterTheMove(rig, since: mark, anchors: anchors)
+                let offset = pageOffset(readingID)
+                let top = BookOutlineGeometry.anchorTops[heading]
+                print("VX-1102 AT TOP (\(position)):", "offset=\(String(describing: offset))",
+                      "heading top=\(String(describing: top)) (was \(headingTop))",
+                      BookOutlineGeometry.trace[min(mark, BookOutlineGeometry.trace.count)...]
+                        .suffix(8).joined(separator: " | "))
+                #expect(abs(offset ?? .infinity) <= 1,
+                        "\(position): the page is still at its top, not \(String(describing: offset)) pt down")
+                #expect(abs((top ?? .infinity) - headingTop) <= 1,
+                        "\(position): the first chapter is where it was, the title block above it on the page")
+            }
+        }
+    }
+
+    /// **VX-1102 — RED ON OLD.** The first chapter's heading partly scrolled
+    /// off the top: nothing ABOVE the top edge is a note (the title block and a
+    /// heading — rows a switch move never resizes), so the move leaves the page
+    /// exactly where it was. Old: the re-land put the first card — the row
+    /// nearest the edge, half a heading below it — AT the edge.
+    @Test func withTheFirstHeadingPartlyScrolledASwitchMoveLeavesThePageWhereItWas() async throws {
+        try await withTaggedBook(posts: 12, chapters: true) { session, db, readingID, postIDs, sectionIDs in
+            let rig = try await mountBook(session: session, db: db, readingID: readingID)
+            defer { rig.close() }
+            let heading = BookOutlineRows.Row.chapterAnchor(sectionIDs[0])
+            let card = BookOutlineRows.Row.noteAnchor(postIDs[0])
+            let anchors = sectionIDs.map(BookOutlineRows.Row.chapterAnchor)
+                + postIDs.map(BookOutlineRows.Row.noteAnchor)
+            await settle(rig.window, rig.hosting, until: {
+                BookOutlineGeometry.rowHeights[heading] != nil
+                    && BookOutlineGeometry.rowHeights[card] != nil
+                    && pageOffset(readingID) != nil
+            })
+            let headingTop = try #require(BookOutlineGeometry.anchorTops[heading])
+            let headingHeight = try #require(BookOutlineGeometry.rowHeights[heading])
+            try scrollPage(rig, by: headingTop + headingHeight / 2)
+            await settle(rig.window, rig.hosting, until: {
+                (BookOutlineGeometry.anchorTops[heading] ?? 0) < -4
+                    && topRow(of: anchors)?.id == card
+            })
+            let offset0 = try #require(pageOffset(readingID))
+            let cardTop0 = try #require(BookOutlineGeometry.anchorTops[card])
+            try #require((BookOutlineGeometry.anchorTops[heading] ?? 0) < -4,
+                         "the premise: the heading straddles the top edge")
+            try #require(cardTop0 > 12 && cardTop0 < placeWindowHeight / 2,
+                         "the premise: the first card sits below the top edge (\(cardTop0))")
+            try #require(topRow(of: anchors)?.id == card, "the premise: it IS the row at the top")
+
+            for (position, grows) in [(BookTagsShown.allTags, true), (.hidden, false)] {
+                let before = try #require(BookOutlineGeometry.rowHeights[card])
+                let mark = BookOutlineGeometry.trace.count
+                try await move(rig.tags, to: position, db: db, postIDs: postIDs)
+                await settle(rig.window, rig.hosting, until: {
+                    let now = BookOutlineGeometry.rowHeights[card] ?? before
+                    return grows ? now > before + 4 : now < before - 4
+                })
+                let now = BookOutlineGeometry.rowHeights[card] ?? before
+                try #require(grows ? now > before + 4 : now < before - 4,
+                             "\(position): the move reached the cards (\(before) → \(now))")
+                await afterTheMove(rig, since: mark, anchors: anchors)
+                let offset = pageOffset(readingID)
+                let top = BookOutlineGeometry.anchorTops[card]
+                print("VX-1102 NEAR TOP, A HEADING ABOVE (\(position)):",
+                      "offset=\(String(describing: offset)) (was \(offset0))",
+                      "card top=\(String(describing: top)) (was \(cardTop0))",
+                      BookOutlineGeometry.trace[min(mark, BookOutlineGeometry.trace.count)...]
+                        .suffix(8).joined(separator: " | "))
+                #expect(abs((offset ?? .infinity) - offset0) <= 2,
+                        "\(position): the page stands where it stood, not \(String(describing: offset)) (was \(offset0))")
+                #expect(abs((top ?? .infinity) - cardTop0) <= 4,
+                        "\(position): the first card is where it was on the page, not \(String(describing: top)) (was \(cardTop0))")
+            }
+        }
+    }
+
+    /// **VX-1102 — RED ON OLD (the keep arm).** A book without chapters, its
+    /// first card straddling the top edge: the move resizes a row ABOVE the
+    /// edge (the card's header gains its pill row, or gives it back), so the
+    /// page has a reason to move — and the row she was reading, the second
+    /// card half a card below the edge, stays where it was ON THE PAGE. Old:
+    /// the re-land put that card AT the edge (and with no re-land at all, the
+    /// grown card above would push it down).
+    @Test func withACardAboveTheTopEdgeTheRowSheWasReadingStaysWhereItWas() async throws {
+        try await withTaggedBook(posts: 12) { session, db, readingID, postIDs, _ in
+            let rig = try await mountBook(session: session, db: db, readingID: readingID)
+            defer { rig.close() }
+            let first = BookOutlineRows.Row.noteAnchor(postIDs[0])
+            let second = BookOutlineRows.Row.noteAnchor(postIDs[1])
+            let anchors = postIDs.map(BookOutlineRows.Row.noteAnchor)
+            await settle(rig.window, rig.hosting, until: {
+                BookOutlineGeometry.rowHeights[first] != nil
+                    && BookOutlineGeometry.rowHeights[second] != nil
+                    && pageOffset(readingID) != nil
+            })
+            let firstTop = try #require(BookOutlineGeometry.anchorTops[first])
+            let firstHeight = try #require(BookOutlineGeometry.rowHeights[first])
+            try scrollPage(rig, by: firstTop + firstHeight / 2)
+            await settle(rig.window, rig.hosting, until: {
+                (BookOutlineGeometry.anchorTops[first] ?? 0) < -4
+                    && topRow(of: anchors)?.id == second
+            })
+            let secondTop0 = try #require(BookOutlineGeometry.anchorTops[second])
+            try #require((BookOutlineGeometry.anchorTops[first] ?? 0) < -4,
+                         "the premise: the first card straddles the top edge")
+            try #require(secondTop0 > 12 && secondTop0 < placeWindowHeight / 2,
+                         "the premise: the second card sits below the top edge (\(secondTop0))")
+            try #require(topRow(of: anchors)?.id == second, "the premise: it IS the row at the top")
+
+            for (position, grows) in [(BookTagsShown.allTags, true), (.hidden, false)] {
+                let before = try #require(BookOutlineGeometry.rowHeights[first])
+                let mark = BookOutlineGeometry.trace.count
+                try await move(rig.tags, to: position, db: db, postIDs: postIDs)
+                await settle(rig.window, rig.hosting, until: {
+                    let now = BookOutlineGeometry.rowHeights[first] ?? before
+                    return grows ? now > before + 4 : now < before - 4
+                })
+                let now = BookOutlineGeometry.rowHeights[first] ?? before
+                try #require(grows ? now > before + 4 : now < before - 4,
+                             "\(position): the card above the edge changed height (\(before) → \(now))")
+                await afterTheMove(rig, since: mark, anchors: anchors)
+                let top = BookOutlineGeometry.anchorTops[second]
+                let row = topRow(of: anchors)
+                print("VX-1102 NEAR TOP, A CARD ABOVE (\(position)):",
+                      "second top=\(String(describing: top)) (was \(secondTop0))",
+                      "top row=\(String(describing: row))",
+                      BookOutlineGeometry.trace[min(mark, BookOutlineGeometry.trace.count)...]
+                        .suffix(10).joined(separator: " | "))
+                #expect(row?.id == second,
+                        "\(position): the card she was reading is still the row at the top, not \(String(describing: row))")
+                #expect(abs((top ?? .infinity) - secondTop0) <= 4,
+                        "\(position): …and still where it was on the page, not \(String(describing: top)) (was \(secondTop0))")
+            }
+        }
+    }
+
+    /// **VX-1102's class sweep — the WIDTH road, from the top (RED ON OLD):**
+    /// the same defect on the width road (13u2b UNIT 1's re-land, the R2-2
+    /// re-land's model): a width change at the top of a chaptered book put the
+    /// first chapter's heading at the top edge, scrolling the title block
+    /// away. Nothing stands above the top edge of a page at its top, so the
+    /// page stays there — the same guard.
+    @Test func fromTheTopOfTheBookAWidthChangeLeavesThePageAtItsTop() async throws {
+        try await withTaggedBook(posts: 12, chapters: true) { session, db, readingID, postIDs, sectionIDs in
+            let rig = try await mountBook(session: session, db: db, readingID: readingID)
+            defer { rig.close() }
+            let heading = BookOutlineRows.Row.chapterAnchor(sectionIDs[0])
+            let anchors = sectionIDs.map(BookOutlineRows.Row.chapterAnchor)
+                + postIDs.map(BookOutlineRows.Row.noteAnchor)
+            await settle(rig.window, rig.hosting, until: {
+                BookOutlineGeometry.anchorTops[heading] != nil
+                    && pageOffset(readingID) != nil
+                    && rig.model.outlineContentWidth > 0
+            })
+            let start = try #require(pageOffset(readingID))
+            try #require(abs(start) <= 1, "the premise: the page stands at its top (\(start))")
+            let headingTop = try #require(BookOutlineGeometry.anchorTops[heading])
+            try #require(headingTop > 40, "the premise: the title block stands above the first chapter")
+            let width0 = rig.model.outlineContentWidth
+
+            let mark = BookOutlineGeometry.trace.count
+            // A narrower window: the pane falls below the prose column's
+            // measure, so the column re-measures (the width road).
+            rig.window.setContentSize(NSSize(width: 860, height: placeWindowHeight))
+            await settle(rig.window, rig.hosting, until: {
+                abs(rig.model.outlineContentWidth - width0) > 1
+            })
+            try #require(abs(rig.model.outlineContentWidth - width0) > 1,
+                         "the premise: the column's measure moved (\(width0) → \(rig.model.outlineContentWidth))")
+            await afterTheMove(rig, since: mark, anchors: anchors)
+            let offset = pageOffset(readingID)
+            print("VX-1102 WIDTH AT TOP:", "offset=\(String(describing: offset))",
+                  "heading top=\(String(describing: BookOutlineGeometry.anchorTops[heading])) (was \(headingTop))",
+                  BookOutlineGeometry.trace[min(mark, BookOutlineGeometry.trace.count)...]
+                    .suffix(8).joined(separator: " | "))
+            #expect(abs(offset ?? .infinity) <= 1,
+                    "the page is still at its top after the width change, not \(String(describing: offset)) pt down")
+            #expect((BookOutlineGeometry.anchorTops[heading] ?? 0) > 40,
+                    "the title block is still above the first chapter, on the page")
         }
     }
 }
