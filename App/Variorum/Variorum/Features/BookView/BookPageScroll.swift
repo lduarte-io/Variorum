@@ -65,6 +65,18 @@ enum BookPageScroll {
         clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
         scroll.reflectScrolledClipView(clip)
     }
+
+    #if DEBUG
+    /// **VX-1126's DEBUG mark — how far the page has scrolled, in `move`'s own
+    /// sign** (a move by `d` adds `d`): the clip view's origin, read the way
+    /// `move` writes it. A row's top reported at mark `m` stands at
+    /// `top − (now − m)` once the page has moved since, until its next report.
+    @MainActor
+    static func mark(_ scroll: NSScrollView) -> CGFloat {
+        let clip = scroll.contentView
+        return clip.isFlipped ? clip.bounds.origin.y : -clip.bounds.origin.y
+    }
+    #endif
 }
 
 /// **A keep home — a landing whose home is a row's own place on the page**
@@ -92,6 +104,26 @@ final class BookPageKeepHome {
     /// One put-back queued at a time (several reports in one turn are one
     /// move, by the latest).
     private var putBackQueued = false
+
+    #if DEBUG
+    /// **VX-1126's DEBUG story** — the host's own trace (the Outline hands
+    /// `BookOutlineGeometry.trace`; nil writes nothing — the flow): each report
+    /// of the kept row with the page's scroll mark at that report
+    /// (`<anchor> KEEP report top=<t> mark=<m>`), and each move this home made
+    /// with WHEN it ran (`<anchor> KEEP move <now|next-turn|act> d=<d>`), so a
+    /// pin can say what the page showed between a report and a move.
+    var note: ((String) -> Void)?
+
+    private func noteReport(_ anchor: String, top: CGFloat) {
+        guard let note else { return }
+        let mark = probe?.enclosingScrollView.map(BookPageScroll.mark) ?? 0
+        note("\(anchor) KEEP report top=\(top) mark=\(mark)")
+    }
+
+    private func noteMove(_ anchor: String, _ when: String, _ distance: CGFloat) {
+        note?("\(anchor) KEEP move \(when) d=\(distance)")
+    }
+    #endif
 
     init() {}
 
@@ -161,6 +193,9 @@ final class BookPageKeepHome {
     /// layout.)
     func report(_ anchor: String, top: CGFloat, authority: LandingAuthority) -> Bool {
         guard authority.anchor == anchor, let home, home.anchor == anchor else { return false }
+        #if DEBUG
+        noteReport(anchor, top: top)
+        #endif
         let distance = top - home.top
         authority.noteTop(anchor, distance)
         latestTop = top
@@ -192,6 +227,9 @@ final class BookPageKeepHome {
                   let latest = self.latestTop,
                   let scroll = self.probe?.enclosingScrollView
             else { return }
+            #if DEBUG
+            self.noteMove(anchor, "next-turn", latest - home.top)
+            #endif
             BookPageScroll.move(scroll, by: latest - home.top)
         }
     }
@@ -204,6 +242,9 @@ final class BookPageKeepHome {
     func act(_ anchor: String, tops: [String: CGFloat]) -> Bool {
         guard let home, home.anchor == anchor else { return false }
         if let scroll = probe?.enclosingScrollView, let top = tops[anchor] {
+            #if DEBUG
+            noteMove(anchor, "act", top - home.top)
+            #endif
             BookPageScroll.move(scroll, by: top - home.top)
         }
         return true

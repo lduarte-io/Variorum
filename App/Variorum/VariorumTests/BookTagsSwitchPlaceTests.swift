@@ -688,3 +688,202 @@ extension BookTagsSwitchPlaceTests {
         }
     }
 }
+
+// MARK: - VX-1126 — the keep case draws no displaced frame
+
+/// **A sampler of what each frame showed** — a run-loop observer at the
+/// `beforeWaiting` stage ordered AFTER Core Animation's commit (order
+/// 2,000,000), so it runs once per run-loop turn with that turn's layout
+/// already committed. Each sample is the page's scroll mark
+/// (`BookPageScroll.mark`) and how long the Outline's story was at that
+/// moment; the pin pairs it with the kept row's last report BEFORE it (a
+/// report carries the mark it was taken at), which gives where the row stood
+/// in the frame that turn committed: `top − (mark now − mark at the report)`.
+@MainActor
+private final class CommitSampler {
+    struct Sample {
+        let traceCount: Int
+        let mark: CGFloat
+    }
+
+    private(set) var samples: [Sample] = []
+    private weak var scroll: NSScrollView?
+    private var observer: CFRunLoopObserver?
+
+    init(scroll: NSScrollView) {
+        self.scroll = scroll
+        let observer = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue, true, 2_000_001
+        ) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.sample() }
+        }
+        self.observer = observer
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+    }
+
+    private func sample() {
+        guard let scroll else { return }
+        samples.append(Sample(traceCount: BookOutlineGeometry.trace.count, mark: BookPageScroll.mark(scroll)))
+    }
+
+    func stop() {
+        guard let observer else { return }
+        CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+        CFRunLoopObserverInvalidate(observer)
+        self.observer = nil
+    }
+}
+
+extension BookTagsSwitchPlaceTests {
+    /// The keep home's story about one row since `mark`
+    /// (`BookPageKeepHome`'s DEBUG lines): every report of the kept row with
+    /// its index in the trace and the scroll mark it was taken at, every move
+    /// the home made and when it ran, and the landing's `LAND` / `DONE:`
+    /// indices.
+    fileprivate struct KeepStory {
+        var land: Int?
+        var done: Int?
+        var reports: [(index: Int, top: CGFloat, mark: CGFloat)] = []
+        var moves: [(when: String, distance: CGFloat)] = []
+    }
+
+    fileprivate func keepStory(of anchor: String, since mark: Int) -> KeepStory {
+        var story = KeepStory()
+        let lines = BookOutlineGeometry.trace
+        guard lines.count > mark else { return story }
+        func number(_ line: String, after key: String) -> CGFloat? {
+            guard let range = line.range(of: key) else { return nil }
+            let rest = line[range.upperBound...].split(separator: " ").first.map(String.init) ?? ""
+            return Double(rest).map { CGFloat($0) }
+        }
+        for index in mark..<lines.count {
+            let line = lines[index]
+            if story.land == nil, line == "\(anchor) LAND" {
+                story.land = index
+            } else if story.land != nil, story.done == nil, line.hasPrefix("\(anchor) DONE:") {
+                story.done = index
+            } else if line.hasPrefix("\(anchor) KEEP report "),
+                      let top = number(line, after: "top="), let at = number(line, after: "mark=") {
+                story.reports.append((index, top, at))
+            } else if line.hasPrefix("\(anchor) KEEP move "),
+                      let distance = number(line, after: "d=") {
+                let when = line.dropFirst("\(anchor) KEEP move ".count).split(separator: " ").first.map(String.init) ?? ""
+                story.moves.append((when, distance))
+            }
+        }
+        return story
+    }
+
+    /// Run-loop turns only — never a forced layout or display — so the app's
+    /// own update-then-commit order is what the sampler sees (a forced
+    /// `layoutSubtreeIfNeeded` outside the display cycle would lay the move
+    /// out before the turn's queued work ran and hide the very frame this pin
+    /// is about).
+    fileprivate func turns(until predicate: () -> Bool, seconds: TimeInterval) async {
+        let until = Date().addingTimeInterval(seconds)
+        while Date() < until {
+            pump(0.016)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(8))
+            if predicate() { return }
+        }
+    }
+
+    /// **VX-1126 — RED ON OLD (the pins-only tree).** The keep case of
+    /// `withACardAboveTheTopEdgeTheRowSheWasReadingStaysWhereItWas` (a book
+    /// without chapters, the first card straddling the top edge, the second
+    /// card the row she was reading), each move watched FRAME BY FRAME. Her
+    /// eye on the R1-2 tree: the row comes home, but one frame shows the page
+    /// about 20 pt lower first — the cards above the edge change height in one
+    /// update, and the put-back ran on the next main-queue turn, after that
+    /// update's frame was committed.
+    ///
+    /// Two readings of the same moves:
+    /// - **(a) the frames** — every frame committed from the kept row's first
+    ///   report to its landing's end shows the row within 4 pt of where it
+    ///   was (`CommitSampler`, paired with the report before it);
+    /// - **(b) the moves** — every move the keep home made that moved the page
+    ///   (more than half a point) was made IN THE REPORT'S OWN UPDATE (`now`),
+    ///   none by the next-turn put-back or by a landing correction. On the
+    ///   fixed tree a `next-turn` move with a distance means SwiftUI undid
+    ///   the same-update move and the backstop put the row back — the frame
+    ///   is still shown, and (b) says why.
+    @Test func withACardAboveTheTopEdgeNoFrameShowsTheRowSheWasReadingAway() async throws {
+        try await withTaggedBook(posts: 12) { session, db, readingID, postIDs, _ in
+            let rig = try await mountBook(session: session, db: db, readingID: readingID)
+            defer { rig.close() }
+            let first = BookOutlineRows.Row.noteAnchor(postIDs[0])
+            let second = BookOutlineRows.Row.noteAnchor(postIDs[1])
+            let anchors = postIDs.map(BookOutlineRows.Row.noteAnchor)
+            await settle(rig.window, rig.hosting, until: {
+                BookOutlineGeometry.rowHeights[first] != nil
+                    && BookOutlineGeometry.rowHeights[second] != nil
+                    && pageOffset(readingID) != nil
+            })
+            let firstTop = try #require(BookOutlineGeometry.anchorTops[first])
+            let firstHeight = try #require(BookOutlineGeometry.rowHeights[first])
+            try scrollPage(rig, by: firstTop + firstHeight / 2)
+            await settle(rig.window, rig.hosting, until: {
+                (BookOutlineGeometry.anchorTops[first] ?? 0) < -4
+                    && topRow(of: anchors)?.id == second
+            })
+            try #require((BookOutlineGeometry.anchorTops[first] ?? 0) < -4,
+                         "the premise: the first card straddles the top edge")
+            try #require(topRow(of: anchors)?.id == second, "the premise: the second card is the row at the top")
+            let scroll = try #require(outlineScroll(in: rig.hosting), "the Outline's scroll view")
+
+            for (position, grows) in [(BookTagsShown.allTags, true), (.hidden, false)] {
+                // Quiet first: the previous move's landing has ended.
+                await settle(rig.window, rig.hosting, until: {
+                    landingsQuiet(since: 0, anchors: Set(anchors))
+                }, maxTurns: 200)
+                let before = try #require(BookOutlineGeometry.rowHeights[first])
+                let keptTop = try #require(BookOutlineGeometry.anchorTops[second], "the kept row's top before the move")
+                let mark = BookOutlineGeometry.trace.count
+                let sampler = CommitSampler(scroll: scroll)
+                defer { sampler.stop() }
+                try await move(rig.tags, to: position, db: db, postIDs: postIDs)
+                await turns(until: {
+                    let story = keepStory(of: second, since: mark)
+                    return story.done != nil
+                }, seconds: BookView.landingMinimumHold + BookView.landingTimeBudget)
+                // A few more frames after the end, so the last one is sampled.
+                await turns(until: { false }, seconds: 0.1)
+                sampler.stop()
+
+                let now = BookOutlineGeometry.rowHeights[first] ?? before
+                try #require(grows ? now > before + 4 : now < before - 4,
+                             "\(position): the premise — the card above the edge changed height (\(before) → \(now))")
+                try #require(BookOutlineGeometry.trace.count < DebugOracleLog.limit,
+                             "the premise: the story was not trimmed under its bound")
+                let story = keepStory(of: second, since: mark)
+                let land = try #require(story.land, "\(position): the premise — the move started a keep landing on the row")
+                let done = try #require(story.done, "\(position): the premise — the keep landing ended")
+                let reports = story.reports.filter { $0.index > land && $0.index < done }
+                try #require(!reports.isEmpty, "\(position): the premise — the kept row reported while it homed")
+
+                // (a) THE FRAMES: each committed frame from the first report to
+                // the landing's end, paired with the report before it.
+                var shown: [CGFloat] = []
+                for sample in sampler.samples where sample.traceCount > reports[0].index {
+                    guard let last = reports.last(where: { $0.index < sample.traceCount }) else { continue }
+                    shown.append(last.top - (sample.mark - last.mark))
+                    if sample.traceCount > done { break }
+                }
+                let away = shown.filter { abs($0 - keptTop) > 4 }
+                print("VX-1126 FRAMES (\(position)):", "kept=\(keptTop)",
+                      "reports=\(reports.map { Int($0.top.rounded()) })",
+                      "shown=\(shown.map { Int($0.rounded()) })",
+                      "moves=\(story.moves.map { "\($0.when) \(Int($0.distance.rounded()))" })",
+                      "samples=\(sampler.samples.count)")
+                #expect(!shown.isEmpty, "\(position): non-vacuity — frames were sampled while the row homed")
+                #expect(away.isEmpty,
+                        "\(position): no frame shows the row she was reading away from \(keptTop) — not \(shown.map { Int($0.rounded()) })")
+                // (b) THE MOVES: made in the report's own update, never a turn later.
+                let late = story.moves.filter { $0.when != "now" && abs($0.distance) > 0.5 }
+                #expect(late.isEmpty,
+                        "\(position): every move the keep home made was made in the report's own update — not \(late.map { "\($0.when) \($0.distance)" })")
+            }
+        }
+    }
+}

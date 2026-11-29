@@ -2081,7 +2081,15 @@ struct BookView: View {
         /// Begun by every `landOutline`; let go when its landing ends (any
         /// way), when another landing supersedes it, and when the Outline
         /// leaves.
-        let keep = BookPageKeepHome()
+        let keep: BookPageKeepHome = {
+            let keep = BookPageKeepHome()
+            #if DEBUG
+            // VX-1126: the keep home's reports and moves into this page's own
+            // story, beside the landing's lines.
+            keep.note = { BookOutlineGeometry.trace.append($0) }
+            #endif
+            return keep
+        }()
         /// **VX-562 — the follower's ADOPT / RELEASE state** (R-562-A,
         /// R-562-C; ladder round 1 finding 6): the one value that decides,
         /// fed by the acts below — a landing's start (`adoptLandingTarget`),
