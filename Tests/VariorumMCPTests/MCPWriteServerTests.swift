@@ -379,6 +379,9 @@ struct MCPWriteServerTests {
             calls.append(("set_gathering_lanes", ["book_id": .string(book.id), "lanes": .array([.string("x")])]))
             calls.append(("move_note_to_lane", ["book_id": .string(book.id), "note_id": .string(note.id),
                                                 "lane_index": .int(0)]))
+            // VX-1050 (the VX-1085 run, batch 6 — justified edit, the ritual):
+            // a tag renamed, refusing at the rung (a rename is an edit on the wing).
+            calls.append(("rename_tag", ["wing_id": .string(""), "tag": .string("x"), "name": .string("y")]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).

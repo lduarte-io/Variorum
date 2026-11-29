@@ -652,5 +652,23 @@ extension MCPTwoStoreCatalogServerTests {
                    tool: "create_gathering") { w, _ in
             ["name": s("Laned board"), "wing_id": s(w.studio), "rule": .object(["tag": s("interleave")]),
              "lanes": .array([s("interleave/now"), s("interleave")])] },
+        // VX-1050 (the VX-1085 run, batch 6): rename_tag — the TAG's act at
+        // edit on its whole wing, reaching hidden wearers, naming none. LAST
+        // (it renames the Studio vocabulary): a tag a hidden Private note wears
+        // in A (and its subtree), a hidden wing, Home without a wing grant, a
+        // path naming nothing, a name a tag already holds.
+        CatalogArm(label: "rename_tag · Studio #interleave and its subtree (hidden Private wearers)",
+                   tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.studio), "tag": s("interleave"), "name": s("woven")] },
+        CatalogArm(label: "list_notes · the laned gathering after the rename", tool: "list_notes") { w, _ in
+            ["book_id": s(w.interleavedGathering)] },
+        CatalogArm(label: "rename_tag · a hidden wing", tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.attic), "tag": s("attic-topic"), "name": s("renamed")] },
+        CatalogArm(label: "rename_tag · Home (no wing grant)", tool: "rename_tag") { _, _ in
+            ["wing_id": s(""), "tag": s("secret-topic"), "name": s("renamed")] },
+        CatalogArm(label: "rename_tag · a path naming nothing", tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.studio), "tag": s("no-such-tag"), "name": s("renamed")] },
+        CatalogArm(label: "rename_tag · a name a tag already holds", tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.studio), "tag": s("woven"), "name": s("idea")] },
     ]
 }

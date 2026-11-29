@@ -67,43 +67,57 @@ extension Operations {
     public func renameTag(_ id: String, newName: String) throws {
         let newName = StoredText.stripped(newName)  // VX-357
         try database.write { db in
-            guard !newName.isEmpty, !newName.contains("/") else {
-                throw OperationError.invalidTagName(name: newName)
-            }
-            var tag = try liveTag(db, id)
-            guard tag.name != newName else { return }
-            // path always ends with the tag's own name (path = parent path
-            // + "/" + name), so the rename swaps just that suffix.
-            let oldPath = tag.path
-            let newPath = String(oldPath.dropLast(tag.name.count)) + newName
-            try ensureNoLiveTagPath(db, newPath, wingID: tag.wingId, excluding: id)
-
-            let now = date.now
-            tag.name = newName
-            tag.path = newPath
-            tag.updatedAt = now
-            try tag.update(db)
-
-            // Descendants: swap the old prefix for the new one. SQLite's
-            // substr counts Unicode code points, so lengths are measured in
-            // unicodeScalars, not Swift graphemes. 13i-d U5 (F-U5-2): the
-            // subtree is the TAG's WING's — another wing's same-path tags are
-            // another library's vocabulary (R-13ia-1) and stay as they are.
-            let oldPrefix = oldPath + "/"
-            try db.execute(
-                sql: """
-                    UPDATE tag SET path = ? || substr(path, ?), updated_at = ?
-                    WHERE deleted_at IS NULL AND wing_id = ? AND substr(path, 1, ?) = ?
-                    """,
-                arguments: [
-                    newPath,
-                    oldPath.unicodeScalars.count + 1,
-                    DateFormatter.variorumISO8601.string(from: now),
-                    tag.wingId,
-                    oldPrefix.unicodeScalars.count,
-                    oldPrefix,
-                ])
+            _ = try writeTagRename(db, id, newName: newName)
         }
+    }
+
+    /// `renameTag`'s row work inside a caller's transaction (VX-1050 — the
+    /// VX-1085 run, batch 6: the MCP door's `rename_tag` runs it under its
+    /// guard and registers its own client-named entry, `Operations+MCPTagRename`).
+    /// The whole body moved, nothing in it did; `newName` arrives stripped of
+    /// U+0000 (VX-357 — the caller's). Returns the tag as it stood before the
+    /// act and after it (the same row when the name already was `newName`:
+    /// nothing written).
+    @discardableResult
+    func writeTagRename(_ db: Database, _ id: String, newName: String) throws -> (before: Tag, after: Tag) {
+        guard !newName.isEmpty, !newName.contains("/") else {
+            throw OperationError.invalidTagName(name: newName)
+        }
+        var tag = try liveTag(db, id)
+        let before = tag
+        guard tag.name != newName else { return (before, before) }
+        // path always ends with the tag's own name (path = parent path
+        // + "/" + name), so the rename swaps just that suffix.
+        let oldPath = tag.path
+        let newPath = String(oldPath.dropLast(tag.name.count)) + newName
+        try ensureNoLiveTagPath(db, newPath, wingID: tag.wingId, excluding: id)
+
+        let now = date.now
+        tag.name = newName
+        tag.path = newPath
+        tag.updatedAt = now
+        try tag.update(db)
+
+        // Descendants: swap the old prefix for the new one. SQLite's
+        // substr counts Unicode code points, so lengths are measured in
+        // unicodeScalars, not Swift graphemes. 13i-d U5 (F-U5-2): the
+        // subtree is the TAG's WING's — another wing's same-path tags are
+        // another library's vocabulary (R-13ia-1) and stay as they are.
+        let oldPrefix = oldPath + "/"
+        try db.execute(
+            sql: """
+                UPDATE tag SET path = ? || substr(path, ?), updated_at = ?
+                WHERE deleted_at IS NULL AND wing_id = ? AND substr(path, 1, ?) = ?
+                """,
+            arguments: [
+                newPath,
+                oldPath.unicodeScalars.count + 1,
+                DateFormatter.variorumISO8601.string(from: now),
+                tag.wingId,
+                oldPrefix.unicodeScalars.count,
+                oldPrefix,
+            ])
+        return (before, tag)
     }
 
     /// Tombstones the tag and its entire live subtree (ops-layer loop; the

@@ -187,6 +187,9 @@ enum MCPToolCatalog {
         // VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes,
         // replaced whole, and one note moved between them (R-1085-6).
         setGatheringLanes, moveNoteToLane,
+        // VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling): a tag and its
+        // subtree renamed, at edit on its whole wing.
+        renameTag,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -1554,7 +1557,9 @@ enum MCPToolCatalog {
             books that collect by the new tag hear each note, as when the author tags. Returns JSON: \
             replaced (note ids) and replaced_count, refused (note_id, refused) and refused_count, \
             remaining, the tags' paths and with_tag_id, and \(MCPWriteTools.beyondReachKey), which \
-            says, always in the same words, that notes beyond your reach, if any, are not counted.
+            says, always in the same words, that notes beyond your reach, if any, are not counted. \
+            To rename a tag itself — everywhere it is worn in the wing, notes you can't see \
+            included — use rename_tag (edit on the whole wing).
             """,
         inputSchema: .object([
             "type": "object",
@@ -1567,6 +1572,37 @@ enum MCPToolCatalog {
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)
+
+    /// VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling: the tag's act,
+    /// edit on its whole wing, the answer naming nothing hidden): her Settings ▸
+    /// Tags rename (`MCPWriteTools+TagRename`); `replace_tag` the reach-only
+    /// contrast.
+    static let renameTag = MCPToolDeclaration(
+        name: "rename_tag", rung: .edit, title: "Rename a tag",
+        description: """
+            Rename a tag, as the author does in Settings ▸ Tags: wing_id (\"\" is Home; list_wings \
+            gives every wing shared with you), tag (its path, e.g. "percy/pt-en") and name (its new \
+            name — the last part of the path only; the tags under it move with it, so renaming \
+            "percy" to "pierce" makes "percy/pt-en" "pierce/pt-en"). A tag is one thing however \
+            many notes wear it, so the rename reaches every note and block in the wing that wears \
+            it or a tag under it — notes you can't see included — and books that collect by it \
+            keep collecting. It needs edit on the whole wing. To swap one tag for another only on \
+            the notes you can edit, use replace_tag. Returns JSON with the tag_id, tag (the path \
+            you named), path (its path now) and changed — false when it already had that name: \
+            nothing was written and there is nothing to undo. One undo for the author puts the \
+            old name back.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "wing_id": .object(["type": "string", "description": "The wing (\"\" is Home)."]),
+                "tag": .object(["type": "string", "description": "The tag to rename, by its path."]),
+                "name": .object(["type": "string", "description": "Its new name (the last part of its path)."]),
+            ]),
+            "required": .array(["wing_id", "tag", "name"]),
+            "additionalProperties": false,
+        ]),
+        scopes: [.wing])
 
     // MARK: - VX-184 U4 — VX-195 edit parity inside a note (R-VX184-1)
 

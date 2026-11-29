@@ -104,6 +104,8 @@ extension MCPWriteTools.Job {
         // or mints a tag); a move writes no text (`allow_removing` is a lookup).
         case .setGatheringLanes(_, let lanes): MCPNullCharacters.count(lanes)
         case .moveNoteToLane: 0
+        // VX-1050: the tag's new name is prose her body strips.
+        case .renameTag(_, _, let name): MCPNullCharacters.count(name)
         case .insertBlocks(_, _, let blocks): MCPNullCharacters.count(blocks)
         // VX-812: a list's items each count their own (their single `land`);
         // `replace_tag`'s new path adopts or mints a tag (`apply_tag`'s rule).

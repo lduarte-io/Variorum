@@ -1883,10 +1883,11 @@ nonisolated enum MCPReceiptCopy {
             return n == 1 ? "moved \(quoted(receipts[0].targetTitle)) to \(receipts[0].detail ?? "unfiled")"
                 : "moved \(quoted(receipts[0].targetTitle)) between lanes \(n) times"
         // VX-1050 (the VX-1085 run, batch 6) — a tag and its subtree renamed
-        // (the target the TAG, its title the old path, its detail the new one).
+        // (the target the TAG, its title the NEW path — the logged one, as a
+        // renamed book logs under its new name — its detail the old).
         // PROVISIONAL words, her copy pass.
         case .tagRename:
-            return n == 1 ? "renamed #\(receipts[0].targetTitle ?? "") to #\(receipts[0].detail ?? "")"
+            return n == 1 ? "renamed #\(receipts[0].detail ?? "") to #\(receipts[0].targetTitle ?? "")"
                 : "renamed a tag \(n) times"
         // VX-187 — two notes made versions (PROVISIONAL words).
         case .versionLink:

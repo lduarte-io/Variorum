@@ -168,6 +168,9 @@ struct MCPWriteTools: Sendable {
         /// replaced whole, and one note moved between them (`MCPWriteTools+Lanes`).
         case setGatheringLanes(bookID: String, lanes: [GatheringLanes.Lane])
         case moveNoteToLane(bookID: String, noteID: String, to: GatheringLanes.Destination, allowRemoving: [String])
+        /// VX-1050 (the VX-1085 run, batch 6): a tag and its subtree renamed,
+        /// at edit on its wing (`MCPWriteTools+TagRename`).
+        case renameTag(wingID: String, path: String, name: String)
 
         var tool: String {
             switch self {
@@ -199,6 +202,7 @@ struct MCPWriteTools: Sendable {
             case .proposeNote: MCPToolCatalog.proposeNotesToBook.name
             case .setGatheringLanes: MCPToolCatalog.setGatheringLanes.name
             case .moveNoteToLane: MCPToolCatalog.moveNoteToLane.name
+            case .renameTag: MCPToolCatalog.renameTag.name
             }
         }
 
@@ -274,6 +278,9 @@ struct MCPWriteTools: Sendable {
             // applications (`apply_tag`/`remove_tag`'s rows) — no take's text
             // read, rewritten, copied, frozen or tombstoned.
             case .setGatheringLanes, .moveNoteToLane:
+                false
+            // VX-1050: tag rows' names and paths — no take's text.
+            case .renameTag:
                 false
             }
         }
@@ -412,6 +419,8 @@ struct MCPWriteTools: Sendable {
             return try parseSetGatheringLanes(args)
         case MCPToolCatalog.moveNoteToLane.name:
             return try parseMoveNoteToLane(args)
+        case MCPToolCatalog.renameTag.name:
+            return try parseRenameTag(args)
         default:
             if let job = try parseEdit(name, args) { return .edit(job) }
             if let job = try parseCarriage(name, args) { return .carriage(job) }
@@ -811,6 +820,8 @@ struct MCPWriteTools: Sendable {
             return try performMoveNoteToLane(
                 bookID: bookID, noteID: noteID, to: destination, allowRemoving: allowRemoving, job: job, ops: ops,
                 clientName: clientName)
+        case .renameTag(let wingID, let path, let name):
+            return try performRenameTag(wingID: wingID, path: path, name: name, job: job, ops: ops, clientName: clientName)
         }
     }
 
