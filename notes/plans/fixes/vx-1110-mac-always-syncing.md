@@ -26,6 +26,11 @@ The mobile ticket is the umbrella VM-278 (members VM-232 · VM-262 · VM-263 · 
 VM-183 · VM-184); its phone baseline of 2026-11-24: 47 rounds, median 43.6 s, minimum 24.3 s,
 median 0 rows sent and 3 received. VX-672 is the older Mac-side note of the same smell.
 
+**Her second report (2026-11-28, mid-investigation, verbatim):** "just clicking around in the app
+with only the app open also repeatedly shows syncing as a heads up". Routed to T2 as a follow-up
+(its findings file, §12): which clicks inside the app, with no app switch and no typing, start a
+round. Ledger row 8.
+
 ## Cast
 
 Fable orchestrates. Opus tracers for the investigation, several at once at her word (above).
@@ -43,6 +48,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING — runs 1–3 in (`notes/plans/vx-1110/measure-1-sweep-cost.md`); the on-disk scaling and release runs PENDING |
 | 7 | Her sitting: the cause, the options, the cast for the fix | NOT STARTED |
+| 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | RUNNING since 2026-11-28 |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
 
@@ -119,6 +125,26 @@ the seq they were last written at, against the horizon's coming values:
 The sweep purges every eligible family one by one inside a single round (one server call and
 one local write each), so the first round after each step is a long one on whichever device
 gets there first, and the others then drop the same families in one local write.
+
+**E-9 — a round on her Mac lasts 41–55 s, read off the mirror's own stamps.** While she was
+writing on 2026-11-28 (new blocks every few minutes from 00:24 to 03:15 UTC), her device's pushes
+reached the server in bursts spaced 45, 49, 48, 55, 46, 41, 49, 50, 41, 49, 45, 44, 41 and 42
+seconds apart, back to back. Under continuous writing each round is followed at once by its
+coalesced successor, and a round's push comes a few seconds in (after the pre-pass and the pull),
+so the spacing of consecutive pushes is the length of one round. A round whose exchange costs a
+few seconds (E-7) therefore spends about 40 s after its push: the sweep. This is her real store on
+her real machine, and it agrees with M1's synthetic figure for the encrypted store and with the
+phone's 43.6 s median. Two more readings from the same stamps: a quiet device pushes a write in
+about 4 s (written 02:17:57, on the server 02:18:01), and a write made while a round is running
+waits for that round first (13–32 s seen). And a batch of 14 quiet savepoints stamped in one
+instant (01:15:53) reached the server 19 minutes later (01:34:45), and another of 15 (03:35:21)
+14 minutes later: savepoints written as the library locked, pushed by the round that follows the
+next unlock.
+
+**E-10 — her library holds the shape of M1's never-purging family.** 25 live comments sit on
+live, unplaced blocks; 9 of those blocks are the origin of a deleted descendant, 8 of one deleted
+more than 30 days ago. Whether each is a stranded original in the purge's exact sense was not
+computed; non-zero makes the side finding below plausible on her store.
 
 **The earlier trace.** `notes/plans/vx-1033/phone-sync-lag-report.md` (the Nov 22 sitting's
 read-only trace of the phone's lag) already listed the round's 13 server calls and the janitor's
