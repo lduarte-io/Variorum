@@ -3738,7 +3738,15 @@ struct BookView: View {
             wingID: structure.reading?.wingId ?? "",
             // VX-1103, re-ruled: the READING's rule, whatever its kind — a
             // book that collects by a rule leaves its rule tags off too.
-            querySpec: structure.reading?.querySpec)
+            querySpec: structure.reading?.querySpec,
+            // VX-1037 (R-1036-39): and a laned gathering's lane rules, with
+            // the lane each note files under.
+            lanes: structure.lanesActive ? structure.reading?.lanes : nil,
+            noteLanes: structure.lanesActive && cardTags.position == .otherTags
+                ? Dictionary(model.entries.compactMap { entry in
+                    entry.laneIndex.map { (entry.postID, $0) }
+                }, uniquingKeysWith: { first, _ in first })
+                : [:])
     }
 
     /// VX-1038: the row whose "+" field is open stands above its neighbours,

@@ -174,3 +174,40 @@ struct LaneEditFacesTests {
         #expect(BookView.surfaceCapabilities.contains(.newNoteInLane))
     }
 }
+
+// MARK: - The three-position switch in a laned gathering (R-1036-39)
+
+@MainActor
+@Suite("Lanes — the tags switch leaves off the lane's placing tags (VX-1037, R-1036-39)")
+struct LaneTagsSwitchTests {
+    private func tag(_ id: String) -> VariorumCore.Tag {
+        VariorumCore.Tag(id: id, name: id, path: id, createdAt: .distantPast, updatedAt: .distantPast)
+    }
+
+    /// "Other tags" leaves off the tags that place a note — the gathering's own
+    /// AND its lane's; "all tags" shows them; an unfiled note has no lane's.
+    @Test func otherTagsLeavesOffTheGatheringsAndTheLanesPlacingTags() throws {
+        let suite = "lane-tags-switch-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = BookCardTagsModel(readingID: "g", defaults: defaults)
+        model.setPosition(.otherTags)
+        model.rule = .tag("week")
+        model.laneRules = [.tag("monday"), .tag("tuesday")]
+        model.noteLanes = ["filed": 0]
+        let worn = [tag("week"), tag("monday"), tag("errand")]
+        model.adopt(.init(
+            worn: ["filed": worn, "unfiled": [tag("week"), tag("errand")]],
+            vocabulary: [],
+            ruleTags: ["week": tag("week"), "monday": tag("monday"), "tuesday": tag("tuesday")]))
+
+        #expect(model.pills(for: "filed")?.map(\.id) == ["errand"], "the gathering's #week and the lane's #monday off")
+        #expect(model.pills(for: "unfiled")?.map(\.id) == ["errand"], "no lane — the gathering's rule alone")
+        model.setPosition(.allTags)
+        #expect(model.pills(for: "filed")?.map(\.id) == ["week", "monday", "errand"])
+        // Without lanes, the shipped rule-only walk, byte for byte.
+        model.setPosition(.otherTags)
+        model.laneRules = []
+        #expect(model.pills(for: "filed")?.map(\.id) == ["monday", "errand"])
+    }
+}
