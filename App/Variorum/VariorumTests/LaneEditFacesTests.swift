@@ -50,8 +50,9 @@ struct LaneEditFacesTests {
     @Test func theEditsAnswerTheWholeSetOrNothing() {
         let set = [mon, tue, wed]
         // Rename: her name, a blank name unsets it, a no-op is nil.
-        #expect(GatheringLaneEdits.renamed(set, at: 0, to: " monday ")?[0].name == "monday")
-        #expect(GatheringLaneEdits.renamed(set, at: 2, to: "  ")?[2].name == nil)
+        #expect(GatheringLaneEdits.renamed(set, at: 0, to: " monday ")?.first?.name == "monday")
+        let unset = GatheringLaneEdits.renamed(set, at: 2, to: "  ")
+        #expect(unset != nil && unset?.last?.name == nil)
         #expect(GatheringLaneEdits.renamed(set, at: 2, to: "midweek") == nil)
         // Move Up / Move Down, nil at the edges (the door is not drawn).
         #expect(GatheringLaneEdits.moved(set, at: 1, up: true) == [tue, mon, wed])
@@ -78,10 +79,18 @@ struct LaneEditFacesTests {
         #expect(GatheringLaneEdits.quickPathTagIDs(.or([.tag("mon"), .star])) == nil)
         #expect(GatheringLaneEdits.quickPathTagIDs(.and([.tag("mon"), .tag("tue")])) == nil)
         #expect(GatheringLaneEdits.quickPathTagIDs(nil) == nil)
-        // The name ask (PROVISIONAL): any rule but a single tag.
-        #expect(!GatheringLaneEdits.asksForName(.tag("mon")))
-        #expect(GatheringLaneEdits.asksForName(wed.rule))
-        #expect(!GatheringLaneEdits.asksForName(nil))
+        // The name ask (PROVISIONAL): any rule but a single tag. B4-S1: the
+        // results are BOUND before the expectation — inside `#expect`, a
+        // NEGATED call whose argument is an implicit member into an Optional
+        // parameter (`!asksForName(.tag("mon"))`) records `()` and never
+        // evaluates the call (reproduced headlessly; the function itself
+        // answers false), so the hosted red was this line's shape, not the ask.
+        let oneTag = GatheringLaneEdits.asksForName(RuleTerm.tag("mon"))
+        let longer = GatheringLaneEdits.asksForName(wed.rule)
+        let none = GatheringLaneEdits.asksForName(nil)
+        #expect(oneTag == false, "a one-tag lane reads as its tag — no ask")
+        #expect(longer == true, "a longer rule asks for a name")
+        #expect(none == false)
     }
 
     /// The rule editor's lane mode: Edit Rule… drafts the LANE's rule and
@@ -108,8 +117,8 @@ struct LaneEditFacesTests {
             #expect(edit.canSave)
             #expect(await edit.save())
             let edited = try await lanes()
-            #expect(edited.count == 1 && edited[0].name == "start")
-            #expect(edited[0].rule == edit.draft)
+            #expect(edited.count == 1 && edited.first?.name == "start")
+            #expect(edited.first?.rule == edit.draft)
             #expect(try await db.read { try Queries.reading($0, id: g.id)?.querySpec }
                     == (try RuleGrammar.encode(.tag(week))), "the gathering's rule untouched")
 
@@ -122,7 +131,7 @@ struct LaneEditFacesTests {
             add.laneName = "  wrap-up "
             #expect(await add.save())
             let added = try await lanes()
-            #expect(added.count == 2 && added[1].name == "wrap-up")
+            #expect(added.count == 2 && added.last?.name == "wrap-up")
             #expect(session.status.spoken?.text == RuleEditorCopy.addedLane("wrap-up"))
         }
     }
