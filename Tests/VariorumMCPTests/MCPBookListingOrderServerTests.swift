@@ -129,27 +129,35 @@ struct MCPBookListingOrderServerTests {
         }
     }
 
-    /// A book whose note limit was lowered below its notes shows the first of
-    /// them — and the wire lists exactly what it shows, `list_books` counting
-    /// the same set (round 1 F2: the count IS what `list_notes` emits).
-    @Test func aCappedBookListsWhatItShowsAndListBooksCountsTheSame() async throws {
+    /// A book whose note limit was lowered below its notes (legal — further
+    /// adds refuse) lists EVERY member, in the order she sees, and `list_books`
+    /// counts the same set (round 1 F2: the count IS what `list_notes` emits).
+    /// R-825: the cap must not let a member the client cannot reach take a slot
+    /// from one it can — here a Private member, first in the book's order.
+    @Test func aBookOverItsCapListsEveryReadableMemberInItsOrder() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
         try await h.within {
             let book = try h.operations.createReading(name: "Capped", kind: .book)
-            for index in 0..<3 {
-                let note = try h.operations.createPost(title: "n\(index)")
+            let hidden = try h.operations.createPost(title: "hidden", entryDate: "2023-01-01")
+            _ = try h.operations.setNotePrivate(hidden.id, true)
+            _ = try h.operations.addPostToReading(hidden.id, to: book.id)
+            var readable: [String] = []
+            for (index, day) in ["2020-01-01", "2022-01-01"].enumerated() {
+                let note = try h.operations.createPost(title: "n\(index)", entryDate: day)
                 _ = try h.operations.addPostToReading(note.id, to: book.id)
+                readable.append(note.id)
             }
+            try h.operations.setReadingSort(book.id, field: .entryDate, direction: .desc)
             try h.operations.setReadingMaxPosts(book.id, maxPosts: 2)
-            let seen = try await h.database.read { db in
+            let shown = try await h.database.read { db in
                 try Queries.assembleReading(db, readingID: book.id).map(\.postID)
             }
-            #expect(seen.count == 2, "the fixture: her book shows two")
+            #expect(shown == [hidden.id, readable[1]], "the fixture: her book shows two, the hidden one first")
             let connection = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", readGrant(book.id))
             let answer = try await listed(connection, book.id)
-            #expect(answer.ids == seen, "VX-1026 ORDER: what her book shows")
+            #expect(answer.ids == [readable[1], readable[0]], "VX-1026 ORDER + R-825: every readable member, her order")
             let books = try json(try await connection.client.callTool(name: "list_books", arguments: [:]))
             let entry = (books["books"] as? [[String: Any]] ?? []).first { $0["id"] as? String == book.id }
             #expect(entry?["notes"] as? Int == answer.ids.count, "list_books counts what list_notes lists")

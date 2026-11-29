@@ -425,8 +425,9 @@ struct MCPReadTools: Sendable {
                 // break honest counts both ways). Never a parallel SQL fence
                 // that could drift from mcpNoteFacts. Cost ∝ the book.
                 // VX-1026 (the VX-1085 run, batch 6): the SAME ids the listing
-                // lists — the order she sees, capped as her book shows it
-                // (`bookListedNoteIDs`, one rule for both).
+                // lists — every living member in the order she sees, the
+                // archived line with include_archived (`bookListedNoteIDs`, one
+                // rule for both — the set this count always counted).
                 let memberIDs = try Self.bookListedNoteIDs(db, bookID: id, includeArchived: includeArchived)
                 let memberFacts = try Queries.mcpNoteFacts(db, noteIDs: memberIDs)
                 let readable = memberIDs.count { memberID in
@@ -882,8 +883,10 @@ struct MCPReadTools: Sendable {
     /// from the ONE order home every mode of hers reads (`Queries.assembleReading`
     /// — the book's saved sort or, under manual, its hand order; pinned notes
     /// floating, inside their chapter; chapters in their order, the unfiled
-    /// trailing; capped by `max_posts` exactly as her book view is), then — only
-    /// with `include_archived` — her archived line in its own order
+    /// trailing — every member, the `max_posts` cap NOT applied: in a book over
+    /// its cap, a member the client cannot reach would otherwise take a slot from
+    /// one it can, and the listing would vary with what it cannot reach, R-825),
+    /// then — only with `include_archived` — her archived line in its own order
     /// (`Queries.bookArchivedMembers`, newest archived first: archive hides a
     /// note from a book's index and outline and keeps it a member). VX-810's
     /// `tagged` keeps only the tag's wearers, still in that order. Each row's
@@ -927,11 +930,11 @@ struct MCPReadTools: Sendable {
 
     /// **The book's listed note ids, in the order she sees** — `bookListing`'s
     /// set, shared with `list_books`' count (one rule, never two): the assembly
-    /// (`assembleReading` — the one order home), then, with `include_archived`,
+    /// (`assembleReading` — the one order home, uncapped), then, with `include_archived`,
     /// the archived line (`bookArchivedMembers`'s one predicate and order). ∝ the
     /// book.
     static func bookListedNoteIDs(_ db: Database, bookID: String, includeArchived: Bool) throws -> [String] {
-        var ids = try Queries.assembleReading(db, readingID: bookID).map(\.postID)
+        var ids = try Queries.assembleReading(db, readingID: bookID, ignoringCap: true).map(\.postID)
         if includeArchived {
             ids += try Queries.bookArchivedMembers(db, readingID: bookID, limit: Int(Int32.max)).rows.map(\.postID)
         }

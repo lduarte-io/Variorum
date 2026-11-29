@@ -307,9 +307,16 @@ extension Queries {
     /// re-buckets by chapter keeping this order, needs no second rule
     /// (PROVISIONAL P-808-B4-2, the B4 fork's (e), A-808-12). A gathering has no
     /// membership rows and never floats.
+    ///
+    /// `ignoringCap` (VX-1026 — the VX-1085 run, batch 6; additive, default
+    /// false = byte-identical): the same order with `max_posts` NOT applied —
+    /// every member, in the order the book shows them. The MCP door's book
+    /// listing reads it so a member the client cannot reach never takes a cap
+    /// slot from one it can (R-825: no answer may vary with what the client
+    /// cannot reach); `limit` still windows it.
     public static func assembleReading(
         _ db: Database, readingID: String, limit: Int? = nil,
-        order: ReadingOrder? = nil, filter: RuleTerm? = nil
+        order: ReadingOrder? = nil, filter: RuleTerm? = nil, ignoringCap: Bool = false
     ) throws -> [ReadingEntry] {
         guard let reading = try Reading.fetchOne(db, key: readingID),
               reading.deletedAt == nil
@@ -319,7 +326,7 @@ extension Queries {
         // set she sees — so it runs over the unfiltered read's ids (bounded
         // by the cap) rather than inside the arm, where it would fill the cap
         // from members past it.
-        if let filter, reading.maxPosts != nil {
+        if let filter, reading.maxPosts != nil, !ignoringCap {
             let capped = try assembleReading(db, readingID: readingID, order: order)
             let kept = try filteredIDs(
                 db, capped.map(\.postID), filter: filter, wingID: reading.wingId)
@@ -498,7 +505,7 @@ extension Queries {
         }
 
         var limited = sql
-        let cap: Int? = switch (reading.maxPosts, limit) {
+        let cap: Int? = switch (ignoringCap ? nil : reading.maxPosts, limit) {
         case let (max?, window?): Swift.min(max, window)
         case let (max?, nil): max
         case let (nil, window?): window
