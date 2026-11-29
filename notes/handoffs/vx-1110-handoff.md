@@ -1,5 +1,13 @@
 # VX-1110 handoff — the Mac's near-constant "Syncing", and the 1.6 release
 
+> **UPDATE, later the same morning (2026-11-29): 1.6 (build 14054) IS PUBLISHED.** You read the
+> whole notes in chat and said: "ok looks great, go ahead and publish 1.6. i'm ready for it to
+> be out." The appcast was made and verified, the DMG went up first and was verified
+> byte-identical, the site was deployed, and the live appcast was verified. Items 1 and 2 of the
+> checklist below are done. **What is left of the release:** this Mac's install, at your word —
+> through Sparkle from the running 1.5 (Check for Updates), or placed by a session behind a
+> safety copy. Items 3 to 6 stand as written.
+
 *Written 2026-11-29, overnight, for your morning. The record is
 `notes/plans/fixes/vx-1110-mac-always-syncing.md` (FOR A LATER READER at its top). PR #40.*
 
