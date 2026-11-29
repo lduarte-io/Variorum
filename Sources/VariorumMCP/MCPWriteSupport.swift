@@ -370,6 +370,15 @@ enum MCPWireRefusalCopy {
         // first), so it is never the not-shared shape and tells nothing hidden.
         case .smartFilterUnsatisfiable(_, let reason):
             return reason
+        // VX-1079 (the VX-1085 run, batch 6) — a lane move the planner refuses
+        // (`move_note_to_lane`): her own door's sentence, word for word
+        // (`GatheringLanes.MoveBlocker.reason` — the one home her table's arm
+        // reads too), e.g. "That lane isn't there any more." or "Not moved —
+        // it would still file under monday." The client meets it only on a
+        // gathering it can read and a note it can edit (both decided first),
+        // so it tells nothing hidden.
+        case .laneMoveRefused(_, _, let blocker):
+            return blocker.reason
         // R-805-5 (the VX-805 run) — THE WIRE'S JOURNAL FENCE: her own doors
         // move and delete the daily Journal like any book since VX-435/436,
         // so these two refusals are the WIRE's alone now

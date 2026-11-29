@@ -60,6 +60,12 @@ enum MCPNullCharacters {
         }
     }
 
+    /// VX-1079: a gathering's lanes — each name (prose her body strips) and
+    /// every path its rule names.
+    static func count(_ lanes: [GatheringLanes.Lane]) -> Int {
+        lanes.reduce(0) { $0 + StoredText.nullCount($1.name ?? "") + count($1.rule) }
+    }
+
     /// A book rule's tag terms — every path it names adopts or mints a tag.
     static func count(_ rule: RuleTerm) -> Int {
         var total = 0
@@ -92,7 +98,12 @@ extension MCPWriteTools.Job {
         case .applyTag(_, let path): MCPNullCharacters.count(path)
         case .createBook(let name, _, _): MCPNullCharacters.count(name)
         // VX-769: the name, and every path the rule names (it adopts or mints a tag).
-        case .createGathering(let name, _, let rule): MCPNullCharacters.count(name) + MCPNullCharacters.count(rule)
+        case .createGathering(let name, _, let rule, let lanes):
+            MCPNullCharacters.count(name) + MCPNullCharacters.count(rule) + MCPNullCharacters.count(lanes ?? [])
+        // VX-1079: every lane's name and the paths its rule names (each adopts
+        // or mints a tag); a move writes no text (`allow_removing` is a lookup).
+        case .setGatheringLanes(_, let lanes): MCPNullCharacters.count(lanes)
+        case .moveNoteToLane: 0
         case .insertBlocks(_, _, let blocks): MCPNullCharacters.count(blocks)
         // VX-812: a list's items each count their own (their single `land`);
         // `replace_tag`'s new path adopts or mints a tag (`apply_tag`'s rule).

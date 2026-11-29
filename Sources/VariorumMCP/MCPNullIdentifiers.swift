@@ -101,11 +101,12 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
     /// refuse honestly at their op), the containers the walk descends into, and
     /// `cursor` — opaque here, its ids checked at its own parse.
     static let otherKeys: Set<String> = [
-        "at", "blocks", "book", "brief", "chapters", "comments", "cursor", "document", "documents",
+        "allow_removing", "at", "blocks", "book", "brief", "chapters", "comments", "cursor", "document", "documents",
         "entry_date", "expected_text", "ids_only", "include_archived", "include_commits", "include_reads",
-        "label", "limit", "message", "name", "new_matches", "new_str", "old_str", "order", "outflow", "pairs",
+        "label", "lane_index", "lanes", "limit", "message", "name", "new_matches", "new_str", "old_str", "order",
+        "outflow", "pairs",
         "pin_chosen", "query", "reason", "rule", "second_half_starts_with", "select", "sort_dir", "sort_field",
-        "starred", "tag", "tags", "takes", "target", "text", "title", "with", "with_commits", "with_ids",
+        "starred", "tag", "tags", "takes", "target", "text", "title", "unfiled", "with", "with_commits", "with_ids",
         "with_lenses", "with_lineage", "with_tags", "with_tray", "with_versions",
     ]
 

@@ -115,7 +115,8 @@ struct MCPWriteTools: Sendable {
         case createBook(name: String, wingID: String, order: Queries.ReadingOrder?)
         /// VX-769 (the VX-771 run, batch 3 — R-771-B): a gathering minted with
         /// its rule, at write new on the wing (`MCPWriteTools+CreateGathering`).
-        case createGathering(name: String, wingID: String, rule: RuleTerm)
+        /// VX-1079 (the VX-1085 run, batch 6): and its optional birth LANES.
+        case createGathering(name: String, wingID: String, rule: RuleTerm, lanes: [GatheringLanes.Lane]?)
         case addNoteToBook(noteID: String, bookID: String, sectionID: String?)
         /// U3: the edit rung's jobs and `create_section` (`MCPWriteTools+Edit`).
         case edit(EditJob)
@@ -163,6 +164,10 @@ struct MCPWriteTools: Sendable {
         /// book's Arrivals — `propose_notes_to_book`'s item (the call is always
         /// a `noteList` of these; `MCPWriteTools+Propose`).
         case proposeNote(noteID: String, bookID: String, reason: String?)
+        /// VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes
+        /// replaced whole, and one note moved between them (`MCPWriteTools+Lanes`).
+        case setGatheringLanes(bookID: String, lanes: [GatheringLanes.Lane])
+        case moveNoteToLane(bookID: String, noteID: String, to: GatheringLanes.Destination, allowRemoving: [String])
 
         var tool: String {
             switch self {
@@ -192,6 +197,8 @@ struct MCPWriteTools: Sendable {
             case .noteList(let tool, _): tool
             case .replaceTag: "replace_tag"
             case .proposeNote: MCPToolCatalog.proposeNotesToBook.name
+            case .setGatheringLanes: MCPToolCatalog.setGatheringLanes.name
+            case .moveNoteToLane: MCPToolCatalog.moveNoteToLane.name
             }
         }
 
@@ -262,6 +269,11 @@ struct MCPWriteTools: Sendable {
             // VX-811: an arrival row — no take's text read, rewritten, copied,
             // frozen or tombstoned.
             case .proposeNote:
+                false
+            // VX-1079: a gathering's configuration, and a note's tag
+            // applications (`apply_tag`/`remove_tag`'s rows) — no take's text
+            // read, rewritten, copied, frozen or tombstoned.
+            case .setGatheringLanes, .moveNoteToLane:
                 false
             }
         }
@@ -396,6 +408,10 @@ struct MCPWriteTools: Sendable {
             return try parseSetStarred(args)
         case MCPToolCatalog.proposeNotesToBook.name:
             return try parsePropose(args)
+        case MCPToolCatalog.setGatheringLanes.name:
+            return try parseSetGatheringLanes(args)
+        case MCPToolCatalog.moveNoteToLane.name:
+            return try parseMoveNoteToLane(args)
         default:
             if let job = try parseEdit(name, args) { return .edit(job) }
             if let job = try parseCarriage(name, args) { return .carriage(job) }
@@ -719,9 +735,9 @@ struct MCPWriteTools: Sendable {
                         MCPWriteReceipt(clientName: clientName, act: .book, targetID: book.id, targetTitle: book.name,
                                         show: .book(bookID: book.id, sectionID: nil)))
             }
-        case .createGathering(let name, let wingID, let rule):
+        case .createGathering(let name, let wingID, let rule, let lanes):
             return try performCreateGathering(
-                name: name, wingID: wingID, rule: rule, job: job, ops: ops, clientName: clientName)
+                name: name, wingID: wingID, rule: rule, lanes: lanes, job: job, ops: ops, clientName: clientName)
         case .addNoteToBook(let noteID, let bookID, let sectionID):
             return try noteIntoBook(noteID, bookID, job: job, clientName: clientName) { title, bookName in
                 let added: Operations.MCPBookAdd
@@ -789,6 +805,12 @@ struct MCPWriteTools: Sendable {
             return try performProposeNote(noteID: noteID, bookID: bookID, reason: reason, job: job, ops: ops, clientName: clientName)
         case .replaceTag(let wingID, let from, let to):
             return try performReplaceTag(wingID: wingID, from: from, to: to, job: job, ops: ops, clientName: clientName)
+        case .setGatheringLanes(let bookID, let lanes):
+            return try performSetGatheringLanes(bookID: bookID, lanes: lanes, job: job, ops: ops, clientName: clientName)
+        case .moveNoteToLane(let bookID, let noteID, let destination, let allowRemoving):
+            return try performMoveNoteToLane(
+                bookID: bookID, noteID: noteID, to: destination, allowRemoving: allowRemoving, job: job, ops: ops,
+                clientName: clientName)
         }
     }
 

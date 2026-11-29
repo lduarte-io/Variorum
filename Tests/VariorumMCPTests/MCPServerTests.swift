@@ -416,7 +416,11 @@ struct MCPServerTests {
                     "replace_tag",
                     // VX-977 (the VX-981 run, batch 2 — justified edit, the ritual;
                     // her ruling on P-915-B6-1): a version link taken back, at edit.
-                    "unlink_versions"])
+                    "unlink_versions",
+                    // VX-1079 (the VX-1085 run, batch 6 — justified edit, the
+                    // ritual): a gathering's lanes, replaced whole, and one note
+                    // moved between them.
+                    "set_gathering_lanes", "move_note_to_lane"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])

@@ -372,6 +372,13 @@ struct MCPWriteServerTests {
             // suffices), and it mints an ARRIVAL row only: no take, chosen
             // pointer or default moves (asserted by the snapshot below).
             calls.append(("propose_notes_to_book", ["note_ids": .array([.string(note.id)]), "book_id": .string(book.id)]))
+            // VX-1079 (the VX-1085 run, batch 6 — justified edit, the ritual: the
+            // proof's completeness grows with the catalog): a gathering's lanes
+            // and the lane move, aimed at her book and her note, each refusing
+            // (lanes are a gathering's; the move is an edit).
+            calls.append(("set_gathering_lanes", ["book_id": .string(book.id), "lanes": .array([.string("x")])]))
+            calls.append(("move_note_to_lane", ["book_id": .string(book.id), "note_id": .string(note.id),
+                                                "lane_index": .int(0)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).
