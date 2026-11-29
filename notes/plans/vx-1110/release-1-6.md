@@ -18,7 +18,7 @@ are hers in the morning.
 |---|---|
 | main at the release commit | DONE — `91812f834` (PR #40's merge commit), 14,054 commits; the project's Mac target reads 1.6; the notes pass the public-copy guard; 1.6 is unpublished (the download host answers 404; no local release folder) |
 | Step 0, headless half (`FirstRunDrillTests`) | DONE — green inside the merge gate's whole-Mac run on this code tree ("VX-509 — THE STANDING FIRST-RUN DRILL … passed after 40.745 seconds") |
-| Step 0, the scripted first-run walk on the prod test road | NOT STARTED — brief below |
+| Step 0, the scripted first-run walk on the prod test road | **DONE — PASSED, both arms, on the rerun** (04:55:10 → 04:57:49): `done: PASSED — 'std', arm 'both'; signed out, quit, and the account at rest (exists, confirmed, vaultless, rowless)`. The first run's set-up arm passed and its join arm stopped at J6 on the walk's own presence guard (a keypress on the Pro at about 04:49, the author at the machine), not on the product. The log: `notes/plans/vx-1110/step0-walk.md`. Set-up: the confirm pressed 04:56:34, the sheet's "Synced." by 04:56:38. Join: pressed 04:57:16, "Synced." by 04:57:22. Dev slot restored by the reverse rename, 243 files md5-identical; the walk app signed out; zero instances; no crash report |
 | `Tools/Release/release.sh --version 1.6 --stop-before-appcast` | NOT STARTED |
 | The handoff's "Running the release" section filled in | NOT STARTED |
 
