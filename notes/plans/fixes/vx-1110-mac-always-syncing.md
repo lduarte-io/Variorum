@@ -48,9 +48,9 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
 | 6 | Measure M1 — time the sweep at her library's shape, headless | DONE 2026-11-28 — `notes/plans/vx-1110/measure-1-sweep-cost.md`; the probe `Tests/VariorumCoreTests/VX1110SweepCostProbe.swift` is committed, gated on `VX1110_PROBE=1` |
 | 7 | Her sitting: the cause, the options, the cast for the fix | DONE 2026-11-28 — SITTING 1, rulings R-1110-1 … -4 |
-| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | A1 DONE (`d1ab4ca95`) · A2 DONE (`886422c24`) — verified by the orchestrator, "Unit A, first half" below · A3: the first ruling was STOPPED by its implementer before any code (`notes/plans/vx-1110/batch-a3.md`), RE-RULED 2026-11-28 ("A3 — RE-RULED"), building |
+| 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | **DONE 2026-11-28.** A1 `d1ab4ca95` · A2 `886422c24` · A3 `438600ad3` (the bound) + `10a17bdbd` (the reconciliation) + `bd05c9d45` (the probe) — each verified by the orchestrator ("Unit A, first half" and "Unit A, second half" below); records `notes/plans/vx-1110/batch-a.md`, `batch-a3.md` |
 | 16 | VX-1115 — a purge can take a kept original while a descendant lives, and cuts lineage (found by A3's premise check; NOT this run's to fix) | FILED 2026-11-28, High, Needs Lillian; R-1110-2 is held behind it |
-| 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-b.md` |
+| 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | RUNNING since 2026-11-28 (a fresh Opus implementer; `notes/plans/vx-1110/batch-b.md`) |
 | 11 | The ladder (Fable cold review over the combined diff) | NOT STARTED |
 | 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
@@ -582,6 +582,38 @@ reconciliation) after A3.
 **Your final message:** the pieces with hashes; each pin with its red-on-old or mutation
 evidence; the probe figures; the suite's totals lines; what you met and left alone; where a
 cold reviewer should look hardest.
+
+## Unit A, second half — A3 as built (the orchestrator's verification, 2026-11-28)
+
+Record: `notes/plans/vx-1110/batch-a3.md`. The production diff is one file,
+`Sync/PurgeJanitor.swift`, read line by line against the re-ruling; no existing test file was
+edited (two new suites, and the probe renamed and trimmed as ruled).
+
+- **The bound (`438600ad3`).** `familiesPerSweep` (16). Inside the family loop, after the
+  already-taken skip and before the next family is staged: once 16 have purged the sweep returns,
+  with `rootsLeftForNextSweep` = the distinct roots not yet processed. The order is untouched.
+  P3-1 red on old (one sweep purged all 35 and minted pruning intents); P3-2 parity against
+  today's code green on both trees (unbounded [37, 0] against bounded [16, 16, 5, 0], E1's world
+  included) with teeth shown by a reversed-order mutation; P3-3 with teeth.
+- **The reconciliation (`10a17bdbd`).** The page grouped by `purgedSeq`, ascending; one write
+  per group, each setting the scan point to its own seq; `Task.isCancelled` checked before each
+  group and thrown as `CancellationError`; `sweep` catches that and returns its report with the
+  finished groups' rows counted. P3-5, P3-6 and P3-9 red on old (P3-9: today's single write
+  drops the two originals the purger kept); P3-7 with teeth.
+- **Measured after A3 (debug build, 1,389 eligible families; the encrypted runs beside another
+  session's load):** a full drain is 88 sweeps of at most 16 — longest sweep 0.36 s in memory,
+  3.5 s on the encrypted store; a reconciliation of the same families is 1,389 one-family writes
+  of about 26 ms each on the encrypted store, where it was one write of 24 s.
+- **Core suite on `bd05c9d45`:** `747 tests in 140 suites passed` · `4264 tests in 591 suites
+  failed … with 6 issues (including 5 known issues)` · `32 tests in 4 suites passed`. The one
+  real failure is `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize`, a wall-clock
+  budget run under another session's load; alone it passes (`6 tests in 1 suite passed`). The
+  whole suite is owed again on a quiet machine at the gates (ledger row 12).
+- **For the ladder's eye:** where the bound check sits and what `rootsLeftForNextSweep` counts;
+  the scan point now written once per group; the sweep's catch also covers GRDB's own
+  cancellation of a group's write (before A3 that made the sweep throw).
+- **Left alone, for closeout tickets:** E1's needless push (purging a note re-dirties a block
+  deleted earlier from it), now pinned as today's behaviour by P3-2; VX-1115's E2 and E4.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 
