@@ -51,9 +51,20 @@ struct BookPageKeepHomeTests {
         return (scroll, probe)
     }
 
-    /// One main-queue turn (the backstop's).
-    private func turn() {
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    /// **One main-queue turn — AWAITED (the backstop's).** The stage's B1-S1:
+    /// these pins first spun `RunLoop.main.run(until:)` from a SYNCHRONOUS
+    /// main-actor test, and a test running as a main-queue job cannot drain
+    /// the main queue under itself — the backstop's `DispatchQueue.main.async`
+    /// block never ran inside the test (the two undo pins read +0.0; the first
+    /// pin's "moved nothing more" held vacuously). Measured headlessly in a
+    /// scratch program: a block queued from a main-actor job does NOT run
+    /// during a nested `RunLoop.main.run`, and DOES run before an awaited
+    /// continuation queued after it. So the test suspends here, behind the
+    /// backstop on the FIFO main queue, and resumes only once it has run.
+    private func turn() async {
+        await withCheckedContinuation { (resume: CheckedContinuation<Void, Never>) in
+            DispatchQueue.main.async { resume.resume() }
+        }
     }
 
     /// A keep landing on `row`, kept at `kept`, its row last reported there.
@@ -71,7 +82,7 @@ struct BookPageKeepHomeTests {
     /// before the update that reported can commit its frame — and the
     /// backstop, a turn later, finds the row home and moves nothing more.
     /// Old: the call moved nothing; the page moved a turn later.
-    @Test func aKnockedOffRowIsPutBackInTheReportsOwnCall() {
+    @Test func aKnockedOffRowIsPutBackInTheReportsOwnCall() async {
         let (scroll, probe) = page()
         let keep = BookPageKeepHome()
         keep.probe = probe
@@ -82,7 +93,7 @@ struct BookPageKeepHomeTests {
         #expect(keep.report("row", top: 82, authority: authority), "the pending keep landing hears its row")
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the page moved by the row's 20 pt in the report's own call — not \(BookPageScroll.mark(scroll) - start)")
-        turn()
+        await turn()
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the backstop found the row home and moved nothing more — not \(BookPageScroll.mark(scroll) - start)")
     }
@@ -93,7 +104,7 @@ struct BookPageKeepHomeTests {
     /// changes size): a turn later the backstop reads the row's TRUE place —
     /// 20 pt off again — and puts it back (R1-2's put-back did the same, from
     /// its own latest report). RED with the backstop removed.
-    @Test func theBackstopPutsTheRowBackWhenTheMoveWasUndone() {
+    @Test func theBackstopPutsTheRowBackWhenTheMoveWasUndone() async {
         let (scroll, probe) = page()
         let keep = BookPageKeepHome()
         keep.probe = probe
@@ -105,7 +116,7 @@ struct BookPageKeepHomeTests {
         // Undone behind its back: the clip back where it was.
         scroll.contentView.scroll(to: NSPoint(x: 0, y: start))
         scroll.reflectScrolledClipView(scroll.contentView)
-        turn()
+        await turn()
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the backstop put the row back by its true distance — the page at +\(BookPageScroll.mark(scroll) - start), not +20")
     }
@@ -117,7 +128,7 @@ struct BookPageKeepHomeTests {
     /// puts it back a turn later (R1-2's behaviour). So the two can never trade
     /// frames for the rest of a landing. RED with the bound removed (the
     /// `movesInTheUpdate` guard): the second report would move in its call.
-    @Test func anUndoneMoveLeavesTheRestOfTheLandingToTheBackstop() {
+    @Test func anUndoneMoveLeavesTheRestOfTheLandingToTheBackstop() async {
         let (scroll, probe) = page()
         let keep = BookPageKeepHome()
         keep.probe = probe
@@ -133,7 +144,7 @@ struct BookPageKeepHomeTests {
         _ = keep.report("row", top: 82, authority: authority)
         #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5,
                 "a move the page did not keep is not tried again in the call — the page at +\(BookPageScroll.mark(scroll) - start)")
-        turn()
+        await turn()
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the backstop put the row back — the page at +\(BookPageScroll.mark(scroll) - start), not +20")
     }
@@ -145,7 +156,7 @@ struct BookPageKeepHomeTests {
     /// twice. A guard of the fix's own combination (R1-2's tree made no
     /// same-update move to double): RED on this tree with the act's `place`
     /// reading removed.
-    @Test func theActNeverMovesThePageByADistanceItAlreadyTook() {
+    @Test func theActNeverMovesThePageByADistanceItAlreadyTook() async {
         let (scroll, probe) = page()
         let keep = BookPageKeepHome()
         keep.probe = probe
@@ -155,7 +166,7 @@ struct BookPageKeepHomeTests {
         let start = BookPageScroll.mark(scroll)
         _ = keep.report("row", top: 82, authority: authority)
         #expect(keep.act("row", tops: ["row": 82]), "the keep home takes the act")
-        turn()
+        await turn()
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the page moved by 20 in all, never twice — not \(BookPageScroll.mark(scroll) - start)")
     }
@@ -164,7 +175,7 @@ struct BookPageKeepHomeTests {
     /// (corrections spaced by the hold), a report off the kept place moves
     /// nothing — neither in the call nor a turn later; the authority corrects
     /// from quiet, as before.
-    @Test func aPageThatSpacesItsCorrectionsPutsNothingBack() {
+    @Test func aPageThatSpacesItsCorrectionsPutsNothingBack() async {
         let (scroll, probe) = page()
         let keep = BookPageKeepHome()
         keep.probe = probe
@@ -174,7 +185,7 @@ struct BookPageKeepHomeTests {
         let start = BookPageScroll.mark(scroll)
         _ = keep.report("row", top: 82, authority: authority)
         #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5, "nothing moved in the call")
-        turn()
+        await turn()
         #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5, "nothing moved a turn later")
     }
 }
