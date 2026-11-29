@@ -59,6 +59,36 @@ struct LanesMetadataOperationsTests {
         }
     }
 
+    /// Ladder round 1, O-F12 — a gathering BORN with its lanes (New
+    /// Gathering's quick path): `createReading(lanes:)` writes the canonical
+    /// value in the mint's own transaction, so a refusal mints nothing — a
+    /// BOOK with lanes refuses `wrongReadingKind` and no row is left — and
+    /// `[]` (every other door) leaves the column NULL, byte-identical.
+    @Test func aGatheringBornWithItsLanesIsOneWrite() throws {
+        try withOperations { ops, db in
+            let mon = try ops.createTag(name: "monday"), tue = try ops.createTag(name: "tuesday")
+            let spec = try RuleGrammar.encode(.or([.tag(mon.id), .tag(tue.id)]))
+            let born = try ops.createReading(
+                name: "this week", kind: .gathering, querySpec: spec,
+                lanes: [.init(rule: .tag(mon.id)), .init(rule: .tag(tue.id))])
+            #expect(born.lanes == #"[{"rule":{"tag":"\#(mon.id)"}},{"rule":{"tag":"\#(tue.id)"}}]"#)
+            #expect(try reading(db, born.id)?.lanes == born.lanes, "the answer is the stored row")
+            let readings = try db.fetchInt("SELECT COUNT(*) FROM reading")
+            do {
+                _ = try ops.createReading(name: "a book", kind: .book, lanes: [.init(rule: .tag(mon.id))])
+                Issue.record("a book born with lanes was minted")
+            } catch let error as OperationError {
+                guard case .wrongReadingKind(_, expected: .gathering) = error else {
+                    Issue.record("refused \(error), not wrongReadingKind")
+                    return
+                }
+            }
+            #expect(try db.fetchInt("SELECT COUNT(*) FROM reading") == readings, "a refusal mints nothing")
+            let plain = try ops.createReading(name: "plain", kind: .gathering, querySpec: spec)
+            #expect(plain.lanes == nil, "no lanes — the column's absence, as before")
+        }
+    }
+
     @Test func lanesAreAGatheringsOnlyAndADeadReadingRefuses() throws {
         try withOperations { ops, db in
             let mon = try ops.createTag(name: "monday")

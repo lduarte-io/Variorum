@@ -55,7 +55,10 @@ final class ReadingsViewModel {
         querySpec: String? = nil, wingId: String? = nil,
         // 13i-d U1 — the Bookcase's CONTEXT MINT (§19.1/§24): the solo'd
         // shelf the new book lands on; nil = unshelved (every other door).
-        shelfId: String? = nil
+        shelfId: String? = nil,
+        // VX-1037 (L-8): a gathering born with its lanes — in the mint's own
+        // transaction (ladder round 1, O-F12). `[]` everywhere else.
+        lanes: [GatheringLanes.Lane] = []
     ) async -> String? {
         let wingId = wingId ?? session.wing.currentID
         do {
@@ -74,7 +77,7 @@ final class ReadingsViewModel {
                 return try ops.createReading(
                     name: name, kind: kind, profile: profile,
                     sortField: sortField, sortDir: sortDir, querySpec: querySpec,
-                    wingId: wingId, shelfId: shelfId)
+                    wingId: wingId, shelfId: shelfId, lanes: lanes)
             }
             lastError = nil
             return reading.id

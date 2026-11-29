@@ -429,20 +429,14 @@ final class RuleEditorModel: Identifiable {
     func mint(through readings: ReadingsViewModel) async -> String? {
         guard let wing = mintWingID, let spec = mintSpec else { return nil }
         let trimmed = mintName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let id = await readings.create(
+        // VX-1037 (L-8) — the quick path: one lane per picked tag, in order,
+        // born WITH the gathering in the mint's one transaction (ladder round
+        // 1, O-F12 — it was a second write after the mint).
+        let lanes: [GatheringLanes.Lane] = mintLanePerTag
+            ? (quickPathTagIDs ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
+        return await readings.create(
             name: trimmed.isEmpty ? "Untitled" : trimmed, kind: .gathering,
-            querySpec: spec, wingId: wing, shelfId: mintShelfID)
-        // VX-1037 (L-8) — the quick path: one lane per picked tag, in order.
-        if let id, mintLanePerTag, let tagIDs = quickPathTagIDs {
-            do {
-                try await session.runner.run { ops in
-                    try ops.setGatheringLanes(id, lanes: tagIDs.map { GatheringLanes.Lane(rule: .tag($0)) })
-                }
-            } catch {
-                session.status.refuse(OpsRefusalCopy.message(for: error))
-            }
-        }
-        return id
+            querySpec: spec, wingId: wing, shelfId: mintShelfID, lanes: lanes)
     }
 
     // MARK: The edits (each one `RuleEditing`'s)

@@ -20,7 +20,8 @@ extension Operations {
         intakeSeating: IntakeSeating? = nil,
         autoTagId: String? = nil,
         autoTagIDs: [String] = [],
-        shelfId: String? = nil
+        shelfId: String? = nil,
+        lanes: [GatheringLanes.Lane] = []
     ) throws -> Reading {
         let now = date.now
         // 13i-c (R-13ic-1): the OUTFLOW is a set; the single-tag parameter
@@ -28,10 +29,18 @@ extension Operations {
         // unmodified — the 3C parity proof), merged in front of the set.
         let outflow = (autoTagId.map { [$0] } ?? []) + autoTagIDs
         return try database.write { db -> Reading in
-            try insertReading(
+            let reading = try insertReading(
                 db, name: name, kind: kind, profile: profile, sortField: sortField, sortDir: sortDir,
                 groupingTagId: groupingTagId, querySpec: querySpec, maxPosts: maxPosts, wordTarget: wordTarget,
                 wingId: wingId, intakeSeating: intakeSeating, outflow: outflow, shelfId: shelfId, now: now)
+            // VX-1037 (L-8) — a gathering BORN with its lanes (New Gathering's
+            // quick path; ladder round 1, O-F12): `setGatheringLanes`' body in
+            // the mint's own transaction, so her one act is one write and a
+            // refusal mints nothing (a book refuses `wrongReadingKind`, whole).
+            // `[]` — every other door — is byte-identical.
+            guard !lanes.isEmpty else { return reading }
+            try writeGatheringLanes(db, reading.id, lanes: lanes)
+            return try liveReading(db, reading.id)
         }
     }
 
