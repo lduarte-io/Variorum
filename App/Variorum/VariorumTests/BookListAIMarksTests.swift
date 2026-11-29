@@ -24,13 +24,27 @@
 //    · the FACE, one row mounted in a real window, both voices: a reached
 //      row draws the icon, a Private one the eye, a waiting ask its glyph;
 //      `ai_marks` off draws neither mark; the server off dims both; and the
-//      row's measure does not move for a mark — the title's leading edge and
-//      baseline and the row's height are one value with marks and without,
-//      and a calm row measures exactly as the List's row did before;
+//      row's measure does not move for a mark beyond what the Library's row
+//      already does — a calm row measures exactly as the List's row did
+//      before, a marked one exactly as the Library's row handed the same
+//      marks, and the title's leading edge and baseline never move;
 //    · the WHOLE BOOK mounted, the reads held: the List's rows draw the
-//      marks, the Outline's cards draw neither.
+//      marks — the shared icon on every note the grant reaches, the eye on
+//      the Private one, which the grant never reaches — and the Outline's
+//      cards draw neither.
 //
 //  A ruled feature: state and face pins, not red-on-old.
+//
+//  **The VX-1101 batch 2 fix pass** (two of these pins were wrong, the product
+//  right — the run record's "BATCH 2 FIX PASS"): R-B2-1 — the face pin held a
+//  marked row's HEIGHT to the calm row's, but in Terminal the shared icon's
+//  glyph (W-UX-7's large, semibold scale) hangs below SF Mono's descent, so
+//  the Library's own reached row stands about a point taller than its calm
+//  one; the List's row is that row, and the brief bounds it by the Library's
+//  row, so the oracle is now the Library's row handed the same marks.
+//  R-B2-2 — the mounted pin expected the book grant to reach all four notes
+//  and four icons, but its fourth note is Private, and a Private note is
+//  fenced from every grant but a per-ask one naming it: three icons, one eye.
 //
 
 import AppKit
@@ -238,19 +252,44 @@ struct BookListAIMarksFaceTests {
             onSelect: {}, onOpen: {})
     }
 
-    /// The List's row as it was drawn before VX-1108 (the shared line with no
-    /// mark arguments at all) — the "pixel-same as today" oracle.
-    private func todaysRow(_ entry: Queries.ReadingEntry, tokens: VoiceTokens) -> some View {
+    /// **The two oracles — the shared line as the LIBRARY hands it.** With no
+    /// mark (`marked: nil`): the List's row as it was drawn before VX-1108,
+    /// the shared line with no mark arguments at all — the "pixel-same as
+    /// today" oracle. With marks: the line handed exactly the three mark
+    /// arguments a Library row is handed (`LibraryCatalogView`'s row —
+    /// `askTarget: .note(id)`, `reach`, `privateMark`) — the "beyond what the
+    /// Library's row already does" oracle (the VX-1101 batch 2 fix pass,
+    /// R-B2-1: in Terminal the shared icon's glyph hangs below SF Mono's
+    /// descent, so the Library's own reached row stands about a point taller
+    /// than its calm one; the List's row is that row, and the brief bounds it
+    /// by the Library's, never by zero).
+    private func librarysRow(
+        _ session: AppSession, _ entry: Queries.ReadingEntry, tokens: VoiceTokens,
+        marked: (reach: [MCPPlaceReach], privateMark: Queries.PrivateMark)? = nil
+    ) -> some View {
         LibraryListRow {
             CatalogNoteRowShell(
                 postID: entry.postID, onClick: { _ in }, onDoubleClick: {}, recordsLibraryProbe: false
             ) {
-                CatalogNoteLine(
-                    tokens: tokens, title: entry.displayTitle, date: entry.entryDate,
-                    tags: [], allTags: [], onTitleTap: nil, onApply: { _ in }, onRemove: { _ in },
-                    stamp: CatalogRowStampFace(subject: .edited, stamp: nil),
-                    badge: nil, badgePostID: entry.postID,
-                    showsTags: false, tagUses: [:], appliedPaths: [])
+                if let marked {
+                    CatalogNoteLine(
+                        tokens: tokens, title: entry.displayTitle, date: entry.entryDate,
+                        tags: [], allTags: [], onTitleTap: nil, onApply: { _ in }, onRemove: { _ in },
+                        stamp: CatalogRowStampFace(subject: .edited, stamp: nil),
+                        badge: nil, badgePostID: entry.postID,
+                        askTarget: .note(entry.postID),
+                        reach: marked.reach,
+                        privateMark: PrivateMarkFace.note(marked.privateMark)
+                            .map { PrivateMarkDoor(mark: $0, subjectID: entry.postID, session: session) },
+                        showsTags: false, tagUses: [:], appliedPaths: [])
+                } else {
+                    CatalogNoteLine(
+                        tokens: tokens, title: entry.displayTitle, date: entry.entryDate,
+                        tags: [], allTags: [], onTitleTap: nil, onApply: { _ in }, onRemove: { _ in },
+                        stamp: CatalogRowStampFace(subject: .edited, stamp: nil),
+                        badge: nil, badgePostID: entry.postID,
+                        showsTags: false, tagUses: [:], appliedPaths: [])
+                }
             }
         } background: {
             LibraryListRowPick(tokens: tokens, picked: false, subject: false)
@@ -274,7 +313,7 @@ struct BookListAIMarksFaceTests {
     #endif
 
     @Test(arguments: [ThemeVoice.terminal, .study])
-    func aReachedRowDrawsTheIconAPrivateOneTheEyeAndTheRowsMeasureNeverMoves(voice: ThemeVoice) async throws {
+    func aReachedRowDrawsTheIconAPrivateOneTheEyeAndMeasuresAsTheLibrarysRow(voice: ThemeVoice) async throws {
         #if DEBUG
         try await withMintLandingBook(posts: 1) { session, db, readingID, postIDs, _ in
             let tokens = voice == .terminal ? VoiceTokens.terminalLight : VoiceTokens.studyLight
@@ -288,7 +327,7 @@ struct BookListAIMarksFaceTests {
 
             // Today's row: the oracle.
             BaselineProbe.reset()
-            let before = mount(todaysRow(entry, tokens: tokens))
+            let before = mount(librarysRow(session, entry, tokens: tokens))
             let today = try measure(before)
             before.close()
 
@@ -309,9 +348,11 @@ struct BookListAIMarksFaceTests {
             // A marked row: reached, Private.
             BaselineProbe.reset()
             PrivateMarkProbe.reset()
+            let reached = openBookReach
+            let mark = Queries.PrivateMark(own: true, viaBooks: [])
             let marked = BookListModel()
-            marked.adoptReach([entry.postID: openBookReach])
-            marked.adoptPrivateMarks([entry.postID: Queries.PrivateMark(own: true, viaBooks: [])])
+            marked.adoptReach([entry.postID: reached])
+            marked.adoptPrivateMarks([entry.postID: mark])
             let drawn = mount(row(session, entry, list: marked, structure: structure, tags: tags, tokens: tokens))
             let markedMeasure = try measure(drawn)
             #expect(MCPSharedIconProbe.frames(in: drawn.window).count == 1, "\(voice): the reached row draws the icon")
@@ -319,11 +360,31 @@ struct BookListAIMarksFaceTests {
             let shared = try #require(BaselineProbe.baseline("note.shared"), "\(voice): the icon reported its baseline")
             #expect(abs(shared - markedMeasure.titleBaseline) <= 1, "\(voice): the icon sits on the title's baseline")
             drawn.close()
-            #expect(abs(markedMeasure.height - calmMeasure.height) <= 0.5,
-                    "\(voice): the row's height does not move for a mark (\(markedMeasure) vs \(calmMeasure))")
+
+            // The Library's own row handed the same marks — mounted AFTER the
+            // List's marked row's probes are read, so its eye (the same mark
+            // on the same id) can never touch them.
+            BaselineProbe.reset()
+            let library = mount(librarysRow(session, entry, tokens: tokens, marked: (reached, mark)))
+            let libraryMeasure = try measure(library)
+            library.close()
+
+            // The row's measure does not move for a mark BEYOND what the
+            // Library's row already does (the brief's line): the List's marked
+            // row measures exactly as the Library's marked row — its height,
+            // the title's leading edge and its baseline.
+            #expect(abs(markedMeasure.height - libraryMeasure.height) <= 0.5,
+                    "\(voice): a marked row is exactly as tall as the Library's marked row (\(markedMeasure) vs "
+                        + "\(libraryMeasure); the Library's own row moves \(libraryMeasure.height - today.height) pt "
+                        + "for its marks)")
+            #expect(abs(markedMeasure.titleLeading - libraryMeasure.titleLeading) <= 0.5
+                    && abs(markedMeasure.titleBaseline - libraryMeasure.titleBaseline) <= 0.5,
+                    "\(voice): …its title where the Library's marked row puts it (\(markedMeasure) vs \(libraryMeasure))")
+            // And the title itself never moves for a mark, in either voice.
             #expect(abs(markedMeasure.titleLeading - calmMeasure.titleLeading) <= 0.5,
-                    "\(voice): …nor the title's leading edge")
-            #expect(abs(markedMeasure.titleBaseline - calmMeasure.titleBaseline) <= 0.5, "\(voice): …nor its baseline")
+                    "\(voice): the title's leading edge does not move for a mark (\(markedMeasure) vs \(calmMeasure))")
+            #expect(abs(markedMeasure.titleBaseline - calmMeasure.titleBaseline) <= 0.5,
+                    "\(voice): …nor its baseline (\(markedMeasure) vs \(calmMeasure))")
             _ = postIDs
         }
         #endif
@@ -412,8 +473,17 @@ struct BookListAIMarksMountedTests {
                 reach.cancel()
                 marks.cancel()
             }
-            #expect(try await marksSettle { list.reach.count == 4 && list.privateMarks[postIDs[2]] != nil },
-                    "the premise: the book grant reaches all four, one is Private")
+            // The premise (the VX-1101 batch 2 fix pass, R-B2-2): the book
+            // grant reaches the THREE notes the fence leaves open — a Private
+            // note is reached only by a per-ask grant naming it, never by a
+            // book grant (`MCPGrantRule.reaches`) — and the Private one wears
+            // the eye instead: the twins are opposite facts on one gate.
+            let openNotes = postIDs.filter { $0 != postIDs[2] }
+            #expect(try await marksSettle {
+                Set(list.reach.keys) == Set(openNotes) && list.privateMarks[postIDs[2]] != nil
+            }, "the premise: the book grant reaches the three open notes and the Private one wears its mark "
+                + "(reached \(list.reach.count), marked \(list.privateMarks.count))")
+            #expect(list.reach[postIDs[2]] == nil, "…and never reaches the Private note (the fence)")
 
             let model = BookViewModel(session: session, readingID: readingID)
             await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: readingID) })
@@ -450,13 +520,18 @@ struct BookListAIMarksMountedTests {
 
             structure.mode = .list
             await settle(window, hosting, until: {
-                MCPSharedIconProbe.frames(in: window).count == 4 && PrivateMarkProbe.drawn[postIDs[2]] != nil
+                Set(postIDs).isSubset(of: BookListProbe.appeared)
+                    && MCPSharedIconProbe.frames(in: window).count == openNotes.count
+                    && PrivateMarkProbe.drawn[postIDs[2]] != nil
             })
-            #expect(MCPSharedIconProbe.frames(in: window).count == 4,
-                    "the List's four rows each wear the icon (\(MCPSharedIconProbe.frames(in: window).count))")
+            #expect(Set(postIDs).isSubset(of: BookListProbe.appeared),
+                    "the List's four rows stand (\(BookListProbe.appeared.count) appeared)")
+            let icons = MCPSharedIconProbe.frames(in: window)
+            #expect(icons.count == openNotes.count,
+                    "the three open notes' rows each wear the icon, the Private note's none (\(icons.count) drawn)")
+            #expect(Set(icons.map { Int($0.midY.rounded()) }).count == icons.count, "…one icon per row")
             #expect(PrivateMarkProbe.drawn[postIDs[2]] == .ownNote(alsoVia: []), "…and the Private note its eye")
-            #expect(postIDs.filter { $0 != postIDs[2] }.allSatisfy { PrivateMarkProbe.drawn[$0] == nil },
-                    "…and only it")
+            #expect(openNotes.allSatisfy { PrivateMarkProbe.drawn[$0] == nil }, "…and only it")
         }
         #endif
     }
