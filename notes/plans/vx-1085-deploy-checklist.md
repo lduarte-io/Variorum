@@ -93,7 +93,9 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 > verify read marker 16 · both columns present · zero laned readings and coloured tags; the grant sweep [identical to
 > the pre-window run — N OK · N INFO · 0 fail]. Installs: [the Pro's 1.7 (build N) · the Air's 1.7 · the phone's
 > marker-16 build on (date)]. Her first rounds: [result]. The E2EE disclosure delta: that a gathering carries lanes
-> (a non-NULL ciphertext, never which or how many), and that a tag carries a colour and which theme token.
+> (a non-NULL ciphertext, whose length — like every encrypted column's — tracks the size of what it seals: roughly
+> how many lanes and how long their names; never a lane's words or rule), and that a tag carries a colour and which
+> theme token.
 
 ## THE `!` ROAD (the 13i-e checklist's commands with the file and the checks swapped; these run by YOUR hand, output read in-conversation; each sources the stored token; run from the repo root)
 

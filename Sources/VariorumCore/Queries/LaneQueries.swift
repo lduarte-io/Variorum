@@ -2,9 +2,12 @@ import Foundation
 import GRDB
 
 // VX-1037 — the lane move's store-fed facts. ONE authority (the mint's rider 2
-// precedent): the faces ask `laneMoveOutcome` to light a drop target and grey a
-// Move to Lane ▸ row (§4d: "the drop lights only where the move can work"), and
+// precedent): the faces ask `laneMoveOutcome` to light a drop target for the one
+// note in flight (§4d: "the drop lights only where the move can work"), and
 // `Operations.moveNoteToLane` asks the same read inside its own transaction.
+// Move to Lane ▸'s rows are NOT greyed by it: each acts, or speaks the
+// planner's reason at the press (P-1085-B4-2 — no store read in a menu body;
+// ladder round 1, O-F3 aligned this sentence to the build).
 extension Queries {
     /// **What moving this note to that lane would do, or why it can't** —
     /// `GatheringLanes.planMove` fed from the store. nil when the reading is
