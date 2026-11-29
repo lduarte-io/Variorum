@@ -105,6 +105,9 @@ extension Operations {
         let querySpec: String?
         let autoTagIDs: String?
         let groupingTagID: String?
+        /// VX-1037: the move re-maps the lanes value by path too
+        /// (`adoptReadingTags`), so the undo restores it with the rule.
+        let lanes: String?
 
         init(_ reading: Reading) {
             wingID = reading.wingId
@@ -113,6 +116,7 @@ extension Operations {
             querySpec = reading.querySpec
             autoTagIDs = reading.autoTagIds
             groupingTagID = reading.groupingTagId
+            lanes = reading.lanes
         }
     }
 
@@ -368,6 +372,7 @@ extension Operations {
             book.querySpec = rows.before.querySpec
             book.autoTagIds = rows.before.autoTagIDs
             book.groupingTagId = rows.before.groupingTagID
+            book.lanes = rows.before.lanes
             book.updatedAt = now
             try book.update(db)
             for rowID in rows.dismissed {
@@ -457,6 +462,7 @@ extension Operations {
             book.querySpec = rows.after.querySpec
             book.autoTagIds = rows.after.autoTagIDs
             book.groupingTagId = rows.after.groupingTagID
+            book.lanes = rows.after.lanes
             book.updatedAt = now
             try book.update(db)
             for rowID in rows.dismissed {

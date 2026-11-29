@@ -561,6 +561,9 @@ extension Operations {
                 maxPosts: source.maxPosts, wordTarget: source.wordTarget,
                 wingId: source.wingId, intakeSeating: source.intakeSeating,
                 autoTagIds: source.autoTagIds,
+                // VX-1037: the lanes value is configuration too — it rides as
+                // the rule does (on a book it is a bound gathering's kept value).
+                lanes: source.lanes,
                 createdAt: now, updatedAt: now)
             try duplicate.insert(db)
 

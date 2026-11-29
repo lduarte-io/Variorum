@@ -247,6 +247,14 @@ extension Operations {
             let mapped = try RuleGrammar.mapTagIDs(term, resolve)
             if mapped != term { reading.querySpec = try RuleGrammar.encode(mapped) }
         }
+        // VX-1037 — every LANE's rule re-points the same way (the rule's own
+        // road, `RuleGrammar.mapTagIDs`), names and shape kept, so the lanes
+        // keep their meaning in the new wing; a malformed value is left as it
+        // is (it reads as no lanes anywhere).
+        if case .lanes(let lanes) = GatheringLanes.read(reading.lanes) {
+            let mapped = try lanes.map { GatheringLanes.Lane(name: $0.name, rule: try RuleGrammar.mapTagIDs($0.rule, resolve)) }
+            if mapped != lanes { reading.lanes = try GatheringLanes.encode(mapped) }
+        }
         let outflow = reading.autoTagIDs
         if !outflow.isEmpty {
             let mapped = try outflow.map(resolve)
@@ -427,8 +435,8 @@ extension Queries {
         // Carried: (a) every live tag a moving note or its placed blocks
         // wear (any wing — the relocation re-points them all); (b) every live
         // tag of the wing with ANY live application (the strays); (c) every
-        // live tag of the wing a moving reading's rule, outflow or grouping
-        // names.
+        // live tag of the wing a moving reading's rule, lanes, outflow or
+        // grouping names.
         let noteIDs = try wingMoveNoteIDs(db, wingID: sourceID)
         var carried: Set<String> = []
         for postID in noteIDs {
@@ -461,6 +469,8 @@ extension Queries {
         var named: Set<String> = []
         for reading in readings {
             named.formUnion(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
+            // VX-1037: a lane's tags are carried like the rule's (the act's own read).
+            for lane in GatheringLanes.decode(reading.lanes) { named.formUnion(RuleGrammar.tagIDs(of: lane.rule)) }
             named.formUnion(reading.autoTagIDs)
             if let grouping = reading.groupingTagId { named.insert(grouping) }
         }
