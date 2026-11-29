@@ -51,7 +51,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | **DONE 2026-11-28.** A1 `d1ab4ca95` · A2 `886422c24` · A3 `438600ad3` (the bound) + `10a17bdbd` (the reconciliation) + `bd05c9d45` (the probe) — each verified by the orchestrator ("Unit A, first half" and "Unit A, second half" below); records `notes/plans/vx-1110/batch-a.md`, `batch-a3.md` |
 | 16 | VX-1115 — a purge can take a kept original while a descendant lives, and cuts lineage (found by A3's premise check; NOT this run's to fix) | FILED 2026-11-28, High, Needs Lillian; R-1110-2 is held behind it |
 | 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | **BUILT 2026-11-28** — B1 `f0fe33888` · B2 `4458097c8` · B3 `b3961a342`; verified by the orchestrator ("Unit B as built" below); record `notes/plans/vx-1110/batch-b.md`. B3's two app-suite pins are BUILT and PENDING their stage run |
-| 11 | The ladder (Fable cold review over the combined diff) | ROUND 1 RUNNING since 2026-11-28 — scope `git diff origin/main...HEAD` at the tip this commit makes; findings `notes/plans/fixes/vx-1110-ladder-round1.md` |
+| 11 | The ladder (Fable cold review over the combined diff) | **CLOSED 2026-11-29 after round 1: 0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT** (`notes/plans/fixes/vx-1110-ladder-round1.md`); no finding earns a round 2; dispositions under "The ladder" below |
 | 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
@@ -653,6 +653,27 @@ pass unedited because a fresh scheduler's first clean round still sweeps); the n
   window meant no hook and no round). And inside P-1110-1: on a synced library a Delete
   forever's physical removal may now wait for the hourly sweep once its intent has been seen —
   invisible, since the rows leave every surface at the confirm.
+
+## The ladder (2026-11-29)
+
+**Round 1 — a fresh Fable cold reviewer, `notes/REVIEW_PROMPT.md` verbatim, the whole diff
+`git diff origin/main...HEAD` at `a6db89dec`.** Findings: `notes/plans/fixes/vx-1110-ladder-round1.md`.
+**0 BLOCKER · 0 MAJOR · 1 MINOR · 2 NIT.** The reviewer ran the run's 33 new pins and the four
+existing purge and reconciliation suites green on the tree, confirmed no existing test was
+edited, and re-derived A1's equivalence, A3's bound and order, the reconciliation's
+screen-before-push, the cadence and the round context's refusal order from the code. One thing
+it noticed in passing, worth keeping: the ledger pre-pass used to run with no account-binding
+check, and the round context now closes that.
+
+Dispositions (no `Sync/` finding, so no reviewer-written fix; no code change this round):
+
+| Finding | Disposition |
+|---|---|
+| **R1-MINOR** — the phone's round timing (VM-65) reads `isSyncing`, which now drops before the sweep, so the readout the three mobile tickets close on measures the exchange only | **ACCEPTED, as words.** It is the ruled design (the cleanup is no longer part of "Syncing"). VM-182, VM-183 and VM-262 gain a line saying what the readout now spans and that a drain's own evidence is the sweep's report or the mirror's stamps (done in Linear, 2026-11-29); the handoff says the same. |
+| **R1-NIT-1** — the round's one signer is built on the engine's transport and spent against the janitor's: one object in every composition today, said at `SyncRoundContext.swift:14-18`, enforced nowhere | **RECORDED, no change now.** A sentence at `SyncSession.configure`'s janitor wiring rides the next touch; in the closeout's small Debt ticket. |
+| **R1-NIT-2** — three private copies of the tests' statement log, and private seed helpers beside the shared ones | **RECORDED, no change now.** The same small Debt ticket. |
+
+The ladder closes here: a round that finds no new BLOCKER or MAJOR earns no next round.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 

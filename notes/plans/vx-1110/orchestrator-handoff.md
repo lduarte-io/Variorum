@@ -1,4 +1,4 @@
-# VX-1110 — orchestrator handoff (drafted 2026-11-28 while ladder round 1 ran; PENDING slots are filled at the seam)
+# VX-1110 — orchestrator handoff (current as of 2026-11-29, the seam after the ladder closed; nothing in flight)
 
 **What this is.** The role handoff for a successor orchestrator, should the first one cut over.
 The first session opened the ticket, ran the investigation, held sitting 1, ran three
@@ -39,24 +39,18 @@ and what is left. If the first session finishes the run itself, this file is del
 
 | Claim | How to verify |
 |---|---|
-| Branch tip PENDING(hash), tree clean, pushed, main merged in at `07cc70996` | `git -C ~/dev/variorum-vx-1110 status -sb`; `git merge-base origin/main HEAD` |
+| Branch tree clean and pushed, main merged in at `07cc70996` (the tip is whatever `git log -1` shows: only record commits follow `ad72ee003`) | `git -C ~/dev/variorum-vx-1110 status -sb`; `git merge-base origin/main HEAD` |
 | Unit A closed: A1 `d1ab4ca95`, A2 `886422c24`, A3 `438600ad3` + `10a17bdbd` + `bd05c9d45` | the record's "Unit A, first half" and "second half"; `git log` |
 | Unit B built: B1 `f0fe33888`, B2 `4458097c8`, B3 `b3961a342` | the record's "Unit B as built" |
 | No existing test file edited by the whole run | `git diff --diff-filter=M --stat origin/main...HEAD -- Tests App/Variorum/VariorumTests App/Variorum/VariorumMobileTests` is empty |
-| Ladder round 1: PENDING(verdict) — findings `notes/plans/fixes/vx-1110-ladder-round1.md` | read the file; the record's ledger row 11 |
+| The ladder is CLOSED after round 1: 0 BLOCKER · 0 MAJOR · 1 MINOR (words only, done) · 2 NIT (a small Debt ticket at closeout) — `notes/plans/fixes/vx-1110-ladder-round1.md` | the record's "The ladder" |
 | The whole core suite is owed once on a QUIET machine (one wall-clock benchmark failed under load at A3, passed alone; green at Unit B's end under load) | run it at the gates |
 | B3's pins (`BecameActiveOneRoundTests`) are built, never run | they run in the Mac stage window |
 | Linear: VX-1110 In Progress; VM-182 · VM-183 · VM-262 reworded verification-only; VX-1115 filed (High, Needs Lillian) | the Linear MCP |
 
 ## What is left, in order
 
-1. **The ladder.** Round 1's findings land repo-first; cross-model flow: findings go to the
-   implementer verbatim (a FRESH Opus briefed from the findings file and the record — Unit B's
-   session ended at 631k tokens and must not be resumed), its agree/dispute returns to the
-   reviewer, which makes the final call; the implementer applies the confirmed fixes with
-   red-on-old pins; `Sync/` lines and FINDER-FIXES findings are the reviewer's own to write. A
-   fresh `fable-reviewer` per round; each round with a new BLOCKER or MAJOR earns the next; hard
-   cap five. A final round's fixes get the orchestrator's line-by-line check.
+1. **The ladder is done** (above). Nothing is in flight: no agent is running.
 2. **Merge order (nov28's plan, her ruling R-1110-5).** VX-1101 merges FIRST. This branch then
    merges main in again and its gates run on a tree containing VX-1101's merge. Re-check the
    trial merge: VX-1101 touches Mac app files; this run touches `VariorumApp.swift`,
