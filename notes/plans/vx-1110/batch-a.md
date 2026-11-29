@@ -178,8 +178,11 @@ reconciliation and the eligible drain run.
 ## A3 — proposal (an architect's fork: NOT built; this session stops here for the ruling)
 
 **What the numbers say.** After A1 and A2 a sweep with nothing eligible costs ~125 ms at her shape (110 ms of it the
-out-of-scope pruning read). What is left is the day the horizon moves (E-8: ~600 families on 2026-12-06, ~1,700 more
-on 12-07, more on 12-21/22). One eligible family costs, on her stack, ~22 ms of local work (encrypted, measured) plus
+out-of-scope pruning read). What is left is the day the horizon moves: E-8's dated steps (counted there in tombstoned
+ROWS — at most 43 notes, 1 book and 264 blocks on 2026-12-06; up to ~170 notes, 8 books and ~1,700 blocks by 12-07),
+or, at her word after the fix (R-1110-2), the five cursor rows deleted at once, which releases the whole backlog —
+E-4's 1,391 roots and their growth — in one step: the "1,400-family step" below. One eligible family costs, on her
+stack, ~22 ms of local work (encrypted, measured) plus
 one `sync_purge_execute` round trip and one `sync_challenge` per eight — E-7 and E-9 put a round trip near
 0.1–0.3 s — so ~0.12–0.35 s a family. An unbounded sweep at a 1,400-family step is therefore 3–8 minutes of
 serial calls in one round on the first device, and on every other device one reconciliation of ~24 s in ONE write
