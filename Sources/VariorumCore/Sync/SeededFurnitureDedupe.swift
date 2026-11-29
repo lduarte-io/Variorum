@@ -226,7 +226,7 @@ extension SyncEngine {
                 SELECT id, wing_id, name, query_spec, shelf_id, starred, owned,
                        locked, sealed_at, archived_at, hide_owned, intake_seating,
                        auto_tag_ids, grouping_tag_id, word_target, max_posts,
-                       ai_private_at
+                       ai_private_at, lanes
                 FROM reading
                 WHERE kind = 'gathering' AND deleted_at IS NULL
                 """)
@@ -357,6 +357,12 @@ extension SyncEngine {
         if let outflow = row["auto_tag_ids"] as String?, !outflow.isEmpty, outflow != "[]" {
             return false
         }
+        // VX-1085 batch 2, B2-F1 (v1_39): a gathering's LANES are its own
+        // shape — hers by definition (L-1), and the seed mints none. Read as
+        // the outflow is: NULL, '' and '[]' are no lanes; ANY other value —
+        // a malformed one included — is her hand or a doubt, and either keeps
+        // both.
+        if SeededFurnitureClassifier.carriesLanes(row["lanes"]) { return false }
         if (row["grouping_tag_id"] as String?) != nil { return false }
         if (row["word_target"] as Int?) != nil { return false }
         if (row["max_posts"] as Int?) != nil { return false }
@@ -507,6 +513,18 @@ public enum SeededFurnitureClassifier {
         Set(try Queries.starredTargets(db).map(\.id))
     }
 
+    /// **A reading row CARRIES LANES** (VX-1085 batch 2, B2-F1 — v1_39's
+    /// `reading.lanes`): the one reading every furniture and sample-copy
+    /// verdict shares, so the three grains can never disagree about it.
+    /// NULL, `''` and `[]` are no lanes — the outflow's own reading of none
+    /// (`auto_tag_ids` beside it); ANY other value, a malformed one
+    /// included, is a lane set (her hand) or a doubt, and both keep copies.
+    /// The seed mints no lanes, so a seed's-own copy always reads false.
+    static func carriesLanes(_ value: String?) -> Bool {
+        guard let value else { return false }
+        return !value.isEmpty && value != "[]"
+    }
+
     /// One guide copy's verdict: ENGAGED on any sign of her hands (every
     /// leg errs this way — engagement keeps copies), STRAGGLING when any
     /// row is still in flight, else the copy's content signature —
@@ -525,7 +543,8 @@ public enum SeededFurnitureClassifier {
             sql: """
                 SELECT locked, sealed_at, owned, archived_at, word_target, max_posts,
                        grouping_tag_id, sort_field, sort_dir, shelf_id, hide_owned,
-                       intake_seating, auto_tag_ids, query_spec, starred, ai_private_at
+                       intake_seating, auto_tag_ids, query_spec, starred, ai_private_at,
+                       lanes
                 FROM reading WHERE id = ?
                 """,
             arguments: [copyID])
@@ -554,6 +573,11 @@ public enum SeededFurnitureClassifier {
         if let outflow = book["auto_tag_ids"] as String?, !outflow.isEmpty, outflow != "[]" {
             return .engaged
         }
+        // VX-1085 batch 2, B2-F1 — DEFENCE (the gathering grain's
+        // ai_private_at precedent): lanes are gatherings-only by the
+        // operations, so a guide BOOK row carrying them is a peer's bug — a
+        // doubt, and any doubt keeps both.
+        if carriesLanes(book["lanes"]) { return .engaged }
         if let shelfID = book["shelf_id"] as String? {
             guard let shelf = try Row.fetchOne(
                 db, sql: "SELECT role, deleted_at FROM shelf WHERE id = ?",
