@@ -216,7 +216,19 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 
 ### BATCH 1 — LIVE STATUS
 
-*(the implementer's — written in its first commit)*
+*(the implementer's — flipped per piece in the same commit as the piece; every unverified claim is PENDING)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test` runs in this batch (the brief — the stage is the orchestrator's), so every hosted pin and suite below is PENDING the stage; no walk and no captures (no stage held). No canon deltas, no `notes/QUESTIONS.md` entries (merge-moment work).
+
+*Base: `5cea6f232` (the run record). Required reading done in full before any code: `CLAUDE.md` and its auto-loaded canon; this file's §1, §2 and the batch 1 brief; `notes/SessionResiliencyProtocol.md`; `notes/SurfaceContracts.md` — "The book's mode row", "Inside a book", "The Outline follows the page", "Keyboard family"; `notes/plans/vx-1036-execution-plan.md` — FOR A LATER READER, the ladder's R1-1 and R2-2 rows and the round-1/round-2 fix records, batch 2's record (P4 the switch, P6 the ticker); `notes/QUESTIONS.md` #285. Headless runs and `build-for-testing` only, into `App/Variorum/DerivedData/vx1101-b1`.*
+
+| Piece | Status |
+|---|---|
+| A — VX-1102 the switch move never moves a page that had no reason to move | NOT-STARTED — trace first, pins committed alone, then the fix |
+| B — VX-1103 "non-rule tags", offered only on a gathering | NOT-STARTED |
+| C — VX-1106 the mode row at one height in every mode | NOT-STARTED — trace first, pin first |
+| D — VX-1104 the long title's hover-intent lead | NOT-STARTED |
+| P-final — the stage list (TYPES), the revert recipes, the PROVISIONALs, the headless tally | NOT-STARTED |
 
 ## 9. The kickoff (2026-11-28)
 
