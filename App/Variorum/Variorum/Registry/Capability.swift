@@ -928,6 +928,18 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // (`.surface` — the table's derived face); a drag under another lane's
     // heading is its twin (the drags' class — `.fileNoteInChapter`'s).
     case moveNoteToLane
+    // VX-1037 (L-8 — the PROPOSED doors her R-1036-41 ruled): MAKING AND
+    // CHANGING LANES. Seven declarations on the `.moveTakeEarlier` /
+    // `.moveTakeLater` grounds — each its own words and its own enablement:
+    // a lane heading's right-click (Rename Lane… · Edit Rule… · Move Up /
+    // Move Down · Remove Lane — `.contextMenu`, on the page, the navigator's
+    // row and the List's heading) and the gathering settings sheet's Lanes
+    // section (Edit… · Remove · "+ add lane" · "a lane for each tag under…" —
+    // `.surface`; its drag is Move Up / Move Down's twin). Every one writes the
+    // whole lane set through `setGatheringLanes` (undo-less — the rule editor
+    // Save's class); removing a lane never untags.
+    case renameLane, editLaneRule, moveLaneUp, moveLaneDown, removeLane
+    case addLane, addLanesForTagFamily
     // 13i-d U3 — THE COLLECTING PANE'S DOORS and THE FILTER BAR's one write
     // (the sitting record §4: the settings sheet "reachable from the book's ⋯
     // menu and the Bookcase row's context menu"; §10: the journal-trait row

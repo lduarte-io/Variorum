@@ -322,8 +322,12 @@ nonisolated enum BookSettingsFace {
 final class BookSettingsModel {
     @ObservationIgnored let session: AppSession
     let readingID: String
-    /// Live paths of every tag the rule and the outflow name.
+    /// Live paths of every tag the rule and the outflow name — and (VX-1037)
+    /// every tag a lane's rule names.
     private(set) var paths: [String: String] = [:]
+    /// VX-1037 (L-8): the wing's live tags — "+ add lane"'s quick path and the
+    /// "a lane for each tag under…" families (a gathering's sheet only).
+    private(set) var wingTags: [VariorumCore.Tag] = []
     private(set) var hideOwnedDefault = false
     /// 13n-b U2 (R-13nb-4): the book's Private mark (read with the rest;
     /// kept off the `Reading` model so no stale model can ever clear it).
@@ -369,7 +373,12 @@ final class BookSettingsModel {
     func load(for reading: Reading) async {
         let ids = Array(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
             + reading.autoTagIDs
+            + GatheringLanes.decode(reading.lanes).flatMap { RuleGrammar.tagIDs(of: $0.rule) }
         let readingID = readingID
+        if reading.kind == .gathering {
+            let wing = reading.wingId
+            wingTags = (try? await session.database.read { db in try Queries.allTags(db, wingID: wing) }) ?? []
+        }
         guard let (paths, hides, marked, hadClient, daily) = try? await session.database.read({ db in
             (try Queries.tagPaths(db, ids: ids), try Queries.hideOwnedDefault(db),
              try Queries.isBookPrivate(db, readingID: readingID), try Queries.mcpLibraryHasHadClient(db),
@@ -506,6 +515,9 @@ struct BookSettingsSheet: View {
     /// the six state doors (which of each pair — `BookStateDoorSet`) and the
     /// rule editor's door ("Edit…" in the Collecting section).
     static let surfaceCapabilities: [CapabilityID] = BookStateDoorSet.all + [.editRule]
+        // VX-1037 (L-8): the Lanes section's doors (the drag is Move Up /
+        // Move Down's twin — the heading menu's acts).
+        + [.editLaneRule, .removeLane, .addLane, .addLanesForTagFamily]
         // 13i-e U2: the State section's Archived row (Archive / Unarchive —
         // `BookArchiveDoorSet`; the sheet draws no Delete).
         + [.archiveBook, .unarchiveBook]
@@ -595,6 +607,8 @@ struct BookSettingsSheet: View {
             }
             if let reading = structure.reading {
                 collecting(reading)
+                // VX-1037 (L-8): a gathering's LANES, under Collecting.
+                if reading.kind == .gathering { lanesSection(reading) }
                 state(reading)
             }
             if let parseError {
@@ -644,7 +658,9 @@ struct BookSettingsSheet: View {
         // VX-1007: and the profile — the daily marker moving re-reads the
         // Private row's lock.
         return [reading.querySpec ?? "", reading.autoTagIds ?? "",
-                "\(String(describing: reading.hideOwned))", reading.profile ?? ""].joined(separator: "|")
+                "\(String(describing: reading.hideOwned))", reading.profile ?? "",
+                // VX-1037: the lanes' tag paths re-read with the lanes.
+                reading.lanes ?? ""].joined(separator: "|")
     }
 
     // MARK: Sections
@@ -732,6 +748,105 @@ struct BookSettingsSheet: View {
         // gathering mints no entries, so the row could never act there (P-2).
         if reading.kind == .book {
             journalTraitRow(reading)
+        }
+    }
+
+    /// **VX-1037 (L-8; mockup-1 frame 5a) — the Lanes section**: the ordered
+    /// list, each row "‹name› — ‹the rule as a sentence›" (the Collecting
+    /// sentences' voice), a grip to drag it into another place, Edit… (the
+    /// rule editor on the lane's rule — handed to the host as Collecting's
+    /// Edit… is, W-1) and Remove (which never untags); "+ add lane" (a tag —
+    /// the quick path — or "a rule…") and the one quick start, "a lane for
+    /// each tag under ‹family›". Every write is the whole set through
+    /// `setGatheringLanes`, computed from THIS row's stored value.
+    @ViewBuilder
+    private func lanesSection(_ reading: Reading) -> some View {
+        let lanes = GatheringLanes.decode(reading.lanes)
+        let leaf: (String) -> String? = { id in model.wingTags.first { $0.id == id }?.name }
+        sectionLabel(BookLanesCopy.section)
+        if lanes.isEmpty {
+            Text(tokens.chromeLabel(BookLanesCopy.none))
+                .font(tokens.small)
+                .foregroundStyle(tokens.muted)
+                .lineLimit(2)
+        }
+        ForEach(Array(lanes.enumerated()), id: \.offset) { index, lane in
+            let name = GatheringLanes.displayName(lane, at: index, tagName: leaf)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\u{283F}")
+                    .font(tokens.small)
+                    .foregroundStyle(tokens.faint)
+                    .help(BookLanesCopy.dragHelp)
+                // Her words (a lane's name, tag paths) — never `chromeLabel`'d.
+                Text(BookLanesCopy.row(name: name, rule: CollectingCopy.ruleWords(lane.rule, paths: model.paths)))
+                    .font(tokens.small)
+                    .foregroundStyle(tokens.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Button(tokens.chromeLabel(BookLanesCopy.editDoor)) {
+                    onEditRule(RuleEditorModel(
+                        session: structure.session, readingID: reading.id, lane: .edit(index)))
+                    dismiss()
+                }
+                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+                .lineLimit(1)
+                .fixedSize()
+                .help(CapabilityRegistry.capability(.editLaneRule).verb)
+                Button(tokens.chromeLabel(BookLanesCopy.removeDoor)) {
+                    Task {
+                        await structure.writeLanes(
+                            GatheringLaneEdits.removed(lanes, at: index),
+                            receipt: BookLanesCopy.removedLane(name))
+                    }
+                }
+                .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
+                .lineLimit(1)
+                .fixedSize()
+                .help(CapabilityRegistry.capability(.removeLane).verb)
+            }
+            .contentShape(Rectangle())
+            .draggable(BookLanesCopy.dragPayload(index))
+            .dropDestination(for: String.self) { items, _ in
+                guard let from = items.first.flatMap(BookLanesCopy.draggedLane), from != index else { return false }
+                Task { await structure.writeLanes(GatheringLaneEdits.moved(lanes, from: from, before: index)) }
+                return true
+            }
+        }
+        HStack(spacing: 8) {
+            Menu(tokens.chromeLabel(BookLanesCopy.addDoor)) {
+                ForEach(model.wingTags, id: \.id) { tag in
+                    Button("#\(tag.path)") {
+                        Task { await structure.writeLanes(GatheringLaneEdits.appendingTagLane(lanes, tagID: tag.id)) }
+                    }
+                }
+                Divider()
+                Button(BookLanesCopy.aRuleRow) {
+                    onEditRule(RuleEditorModel(session: structure.session, readingID: reading.id, lane: .add))
+                    dismiss()
+                }
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help(CapabilityRegistry.capability(.addLane).verb)
+            let families = model.wingTags.filter { tag in model.wingTags.contains { $0.parentId == tag.id } }
+            if !families.isEmpty {
+                Menu(tokens.chromeLabel(BookLanesCopy.familyDoor)) {
+                    ForEach(families, id: \.id) { family in
+                        Button("#\(family.path)") {
+                            let children = model.wingTags.filter { $0.parentId == family.id }.map(\.id)
+                            guard let new = GatheringLaneEdits.appendingFamily(lanes, childTagIDs: children) else { return }
+                            Task {
+                                await structure.writeLanes(new, receipt: BookLanesCopy.addedFamily(
+                                    count: new.count - lanes.count, family: family.path))
+                            }
+                        }
+                    }
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help(CapabilityRegistry.capability(.addLanesForTagFamily).verb)
+            }
         }
     }
 

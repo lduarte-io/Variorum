@@ -161,6 +161,47 @@ nonisolated enum BookLanesCopy {
         case (true, false): return "A new note in \(lane)"
         }
     }
+    // L-8 — making and changing lanes (the verbs are the registry's; Title
+    // Case as every menu item in the app; their receipts sentence case).
+    static let renameVerb = "Rename Lane\u{2026}"
+    static let editRuleVerb = "Edit Rule\u{2026}"
+    static let moveUpVerb = "Move Up"
+    static let moveDownVerb = "Move Down"
+    static let removeVerb = "Remove Lane"
+    static let addVerb = "Add Lane"
+    static let familyVerb = "A Lane for Each Tag Under\u{2026}"
+    static let editNote = "Lanes are made and changed in the gathering\u{2019}s settings, or on a lane heading\u{2019}s right-click."
+    /// The settings sheet's words (sentence case).
+    static let section = "Lanes"
+    static let none = "No lanes \u{2014} the notes stand in one run."
+    static let editDoor = "edit\u{2026}"
+    static let removeDoor = "remove"
+    static let addDoor = "+ add lane"
+    static let familyDoor = "a lane for each tag under\u{2026}"
+    static let aRuleRow = "a rule\u{2026}"
+    static let renameTitle = "Rename lane"
+    static let renameField = "Name"
+    static let renameConfirm = "Rename"
+    static let cancel = "Cancel"
+    /// The Lanes section's drag (a row into another place).
+    static let dragHelp = "Drag to put this lane in another place"
+    static func dragPayload(_ index: Int) -> String { "book-lane:\(index)" }
+    static func draggedLane(_ payload: String) -> Int? {
+        payload.hasPrefix("book-lane:") ? Int(payload.dropFirst("book-lane:".count)) : nil
+    }
+    /// A lane row: "‹name› — ‹the rule as a sentence›".
+    static func row(name: String, rule: String) -> String { "\(name) \u{2014} \(rule)" }
+    static func removedLane(_ name: String) -> String {
+        "Removed the lane \u{201C}\(name)\u{201D} \u{2014} no note was untagged."
+    }
+    static func addedFamily(count: Int, family: String) -> String {
+        "Added \(count) \(count == 1 ? "lane" : "lanes"), one for each tag under #\(family)."
+    }
+    /// New Gathering's quick path chip and its line.
+    static func quickPathChip(on: Bool) -> String { on ? "a lane for each tag: on" : "a lane for each tag: off" }
+    static func quickPathLine(_ names: [String]) -> String {
+        names.joined(separator: " \u{B7} ") + " \u{2014} in the order picked"
+    }
     /// The "also:" mark's hover — why the note files where it does.
     static let alsoHelp = "This note also matches these lanes \u{2014} it files under the first one in lane order"
 }
@@ -401,5 +442,137 @@ struct LaneMintDoor: View {
         .disabled(!ready)
         .opacity(ready ? 1 : 0.6)
         .help(BookLanesCopy.mintHelp(face, lane: lane.name))
+    }
+}
+
+// MARK: - Making and changing lanes (L-8)
+
+/// **The lane set's edits, pure** (L-8: reorder, rename, remove, add a one-tag
+/// lane, the "a lane for each tag under ‹family›" quick start, and New
+/// Gathering's quick path). Each answers the WHOLE new set (the column holds
+/// the ordered set whole — L-2; `setGatheringLanes` writes it), nil where the
+/// edit would change nothing (a door that cannot act is not drawn — P-2).
+/// Removing a lane never untags (the standing law for rules — the lanes are
+/// display and order only).
+nonisolated enum GatheringLaneEdits {
+    static func renamed(_ lanes: [GatheringLanes.Lane], at index: Int, to name: String) -> [GatheringLanes.Lane]? {
+        guard lanes.indices.contains(index) else { return nil }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        var new = lanes
+        new[index].name = trimmed.isEmpty ? nil : trimmed
+        return new == lanes ? nil : new
+    }
+
+    /// Move Up / Move Down — nil at the edge.
+    static func moved(_ lanes: [GatheringLanes.Lane], at index: Int, up: Bool) -> [GatheringLanes.Lane]? {
+        let target = up ? index - 1 : index + 1
+        guard lanes.indices.contains(index), lanes.indices.contains(target) else { return nil }
+        var new = lanes
+        new.swapAt(index, target)
+        return new
+    }
+
+    /// The settings sheet's drag: `index` lands before `before` (nil — last).
+    static func moved(
+        _ lanes: [GatheringLanes.Lane], from index: Int, before: Int?
+    ) -> [GatheringLanes.Lane]? {
+        guard lanes.indices.contains(index) else { return nil }
+        var new = lanes
+        let lane = new.remove(at: index)
+        var slot = before.map { $0 > index ? $0 - 1 : $0 } ?? new.count
+        slot = min(max(0, slot), new.count)
+        new.insert(lane, at: slot)
+        return new == lanes ? nil : new
+    }
+
+    static func removed(_ lanes: [GatheringLanes.Lane], at index: Int) -> [GatheringLanes.Lane]? {
+        guard lanes.indices.contains(index) else { return nil }
+        var new = lanes
+        new.remove(at: index)
+        return new
+    }
+
+    /// "+ add lane"'s quick path — a one-tag lane, name unset (it reads as its
+    /// tag — L-1); nil when that one-tag lane is already there.
+    static func appendingTagLane(_ lanes: [GatheringLanes.Lane], tagID: String) -> [GatheringLanes.Lane]? {
+        guard !lanes.contains(where: { $0.rule == .tag(tagID) }) else { return nil }
+        return lanes + [GatheringLanes.Lane(rule: .tag(tagID))]
+    }
+
+    /// "a lane for each tag under ‹family›" — a one-tag lane per child, in the
+    /// order given, skipping children that already have one; nil when none
+    /// would be added.
+    static func appendingFamily(_ lanes: [GatheringLanes.Lane], childTagIDs: [String]) -> [GatheringLanes.Lane]? {
+        let fresh = childTagIDs.filter { id in !lanes.contains { $0.rule == .tag(id) } }
+        guard !fresh.isEmpty else { return nil }
+        return lanes + fresh.map { GatheringLanes.Lane(rule: .tag($0)) }
+    }
+
+    /// **New Gathering's quick path** (L-8): a rule that gathers ANY of two or
+    /// more tags, picked in order, offers one lane per tag in that order — the
+    /// tags' ids; nil for any other rule (the offer is not drawn).
+    static func quickPathTagIDs(_ term: RuleTerm?) -> [String]? {
+        guard case .or(let terms)? = term, terms.count >= 2 else { return nil }
+        let ids = terms.compactMap { term -> String? in
+            if case .tag(let id) = term, !id.isEmpty { return id }
+            return nil
+        }
+        return ids.count == terms.count ? ids : nil
+    }
+
+    /// A lane rule asks for a NAME when made (L-8 item 4, PROVISIONAL): any
+    /// rule but a single tag (a one-tag lane reads as its tag).
+    static func asksForName(_ term: RuleTerm?) -> Bool {
+        guard let term else { return false }
+        if case .tag = term { return false }
+        return true
+    }
+}
+
+/// **The lane set's acts** (L-8) — each writes the whole new set through
+/// `setGatheringLanes` (undo-less, her door's class — the rule editor Save's;
+/// the Lanes section's rows are hers to put back), and speaks a receipt where
+/// one says something the page does not.
+extension BookStructureModel {
+    /// The stored lanes, in order (what an edit starts from).
+    var laneValues: [GatheringLanes.Lane] { lanes.map(\.lane) }
+
+    func writeLanes(_ new: [GatheringLanes.Lane]?, receipt: String? = nil) async {
+        guard let new else { return }
+        let readingID = readingID
+        do {
+            try await session.runner.run { ops in try ops.setGatheringLanes(readingID, lanes: new) }
+            if let receipt { session.status.receipt(receipt) }
+        } catch {
+            session.status.refuse(OpsRefusalCopy.message(for: error))
+        }
+    }
+
+    func renameLane(_ index: Int, to name: String) async {
+        await writeLanes(GatheringLaneEdits.renamed(laneValues, at: index, to: name))
+    }
+
+    func moveLane(_ index: Int, up: Bool) async {
+        await writeLanes(GatheringLaneEdits.moved(laneValues, at: index, up: up))
+    }
+
+    func moveLane(_ index: Int, before target: Int?) async {
+        await writeLanes(GatheringLaneEdits.moved(laneValues, from: index, before: target))
+    }
+
+    func removeLane(_ index: Int) async {
+        let name = lanes.first { $0.index == index }?.name ?? ""
+        await writeLanes(
+            GatheringLaneEdits.removed(laneValues, at: index),
+            receipt: BookLanesCopy.removedLane(name))
+    }
+
+    func addTagLane(_ tagID: String) async {
+        await writeLanes(GatheringLaneEdits.appendingTagLane(laneValues, tagID: tagID))
+    }
+
+    func addLanesForFamily(_ childTagIDs: [String], family: String) async {
+        guard let new = GatheringLaneEdits.appendingFamily(laneValues, childTagIDs: childTagIDs) else { return }
+        await writeLanes(new, receipt: BookLanesCopy.addedFamily(count: new.count - laneValues.count, family: family))
     }
 }

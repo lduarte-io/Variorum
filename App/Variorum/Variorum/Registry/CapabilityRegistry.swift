@@ -2212,6 +2212,47 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: BookLanesCopy.moveUnavailableNote,
             availability: always),
+        // VX-1037 (L-8) — MAKING AND CHANGING LANES: the heading's right-click
+        // (`.contextMenu` — `BookView.laneMenu`) and the settings sheet's Lanes
+        // section (`.surface` — `BookSettingsSheet.lanesSection`). `always`:
+        // every renderer carries its gathering and its lane, and draws only on
+        // a gathering (Move Up / Move Down only where the lane can move — P-2);
+        // the op's refusals speak through the one table.
+        Capability(
+            id: .renameLane, verb: BookLanesCopy.renameVerb, scope: .book,
+            doors: [.contextMenu],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .editLaneRule, verb: BookLanesCopy.editRuleVerb, scope: .book,
+            doors: [.contextMenu, .surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .moveLaneUp, verb: BookLanesCopy.moveUpVerb, scope: .book,
+            doors: [.contextMenu],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .moveLaneDown, verb: BookLanesCopy.moveDownVerb, scope: .book,
+            doors: [.contextMenu],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .removeLane, verb: BookLanesCopy.removeVerb, scope: .book,
+            doors: [.contextMenu, .surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .addLane, verb: BookLanesCopy.addVerb, scope: .book,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .addLanesForTagFamily, verb: BookLanesCopy.familyVerb, scope: .book,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
         // 13i-c U4 — DUPLICATE BOOK… (§6): the shelf row's menu, books only
         // (a gathering has no duplicate op — the menu hides it, P-2). `always`
         // for `.editRule`'s reason (the row carries its target); the per-book

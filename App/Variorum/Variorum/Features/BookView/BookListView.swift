@@ -153,6 +153,8 @@ struct BookListView<ChapterDoor: View>: View {
     /// VX-1037 (L-7) — a lane's own "+ new note" on its heading, built by the
     /// book (the lane mint's fence and words are the book's); nil draws none.
     var laneDoor: ((Queries.LaneHeading) -> AnyView)? = nil
+    /// VX-1037 (L-8) — a lane heading's right-click, built by the book.
+    var laneMenu: ((Queries.LaneHeading) -> AnyView)? = nil
 
     /// ⏎ opens the selected note while the List holds the keyboard.
     @FocusState private var holdsKeys: Bool
@@ -285,6 +287,9 @@ struct BookListView<ChapterDoor: View>: View {
         }
         if case .unfiled = heading.kind, structure.lanesActive { drop = (.unfiled, "unfiled") }
         return LibraryListHeader(title: title, count: heading.count, trailing: door)
+            .contextMenu {
+                if case .lane(let lane) = heading.kind, let laneMenu { laneMenu(lane) }
+            }
             .modifier(LaneDropTarget(
                 tokens: tokens, enabled: drop != nil,
                 lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }

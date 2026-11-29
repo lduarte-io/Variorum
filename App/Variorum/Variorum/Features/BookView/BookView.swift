@@ -27,6 +27,9 @@ struct BookView: View {
         // VX-803 (A-808-12 (h)): the same note-row menus carry Pin to Top /
         // Unpin (the note-title menu's structure group, beside Move to Chapter).
         + [.pinNoteInBook]
+        // VX-1037 (L-8): a lane heading's right-click — on the page, the
+        // navigator's row and the List's heading (`laneMenu`).
+        + [.renameLane, .editLaneRule, .moveLaneUp, .moveLaneDown, .removeLane]
         // VX-802 (A-878-1, PROVISIONAL D-802-1): the note-title menu's note
         // doors — the note rows' grammar (`BookNoteTitleMenu`), a further
         // renderer of each.
@@ -462,7 +465,9 @@ struct BookView: View {
                                     tokens: tokens, word: BookLanesCopy.mintWord, lane: lane,
                                     face: structure.laneMints[lane.index]
                                 ) { mint(.gathering, door: .general(onNote: nil), lane: lane.index) })
-                            })
+                            },
+                            // L-8: a lane heading's right-click in List too.
+                            laneMenu: { lane in AnyView(laneMenu(lane)) })
                             .overlay(alignment: .bottomTrailing) { pageFootReceipt }
                     }
                     OutlineBottomBar(
@@ -743,6 +748,22 @@ struct BookView: View {
         .bookNoteTitleAsks(noteDoors, session: session, wings: wings)
         // VX-1037 (R-1036-32): the lane move's ask before it takes a tag off.
         .laneMoveAsk(structure.laneMoves, laneName: { structure.laneName($0) })
+        // VX-1037 (L-8): Rename Lane…'s field (an alert cannot hang off a menu
+        // item; the book hosts it). A blank name unsets it — a one-tag lane
+        // then reads as its tag.
+        .alert(BookLanesCopy.renameTitle, isPresented: Binding(
+            get: { renameLaneTarget != nil }, set: { if !$0 { renameLaneTarget = nil } })
+        ) {
+            TextField(BookLanesCopy.renameField, text: $renameLaneName)
+            Button(BookLanesCopy.renameConfirm) {
+                if let index = renameLaneTarget {
+                    let name = renameLaneName
+                    Task { await structure.renameLane(index, to: name) }
+                }
+                renameLaneTarget = nil
+            }
+            Button(BookLanesCopy.cancel, role: .cancel) { renameLaneTarget = nil }
+        }
         // 13i-b U3 — BIND INTO A BOOK (the door 13c 2D shipped as the
         // conversion offer), opened here by the teaching offer a hand-drag
         // earns (VX-616 retired the navigator's "+ new chapter" road and the
@@ -1437,6 +1458,8 @@ struct BookView: View {
                     }
                     // VX-646: the row's scroll identity (the follow's reveal).
                     .id(BookNavigatorFollow.chapterRowID(key))
+                    // L-8: the heading's right-click, on its navigator row too.
+                    .contextMenu { laneMenu(lane) }
                     // L-6: the navigator takes the same drop as the page.
                     .modifier(laneDropTarget(
                         .chapter(key), targetKey: key, state: $navigatorLaneDropTarget))
@@ -3492,7 +3515,38 @@ struct BookView: View {
         // chapter heading's 13f W11a reach).
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .contextMenu { laneMenu(lane) }
         .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget))
+    }
+
+    /// **VX-1037 (L-8; mockup-1 frame 5e) — a lane heading's right-click**, on
+    /// the page, the navigator's row and the List's heading: Rename Lane… ·
+    /// Edit Rule… (the rule editor on the lane's rule) · Move Up / Move Down
+    /// (drawn only where the lane can move — P-2) · Remove Lane (which never
+    /// untags). Each writes the whole set through `setGatheringLanes`.
+    @ViewBuilder
+    private func laneMenu(_ lane: Queries.LaneHeading) -> some View {
+        Button(CapabilityRegistry.capability(.renameLane).verb) {
+            renameLaneName = lane.lane.name ?? lane.name
+            renameLaneTarget = lane.index
+        }
+        Button(CapabilityRegistry.capability(.editLaneRule).verb) {
+            ruleEditor = RuleEditorModel(session: session, readingID: readingID, lane: .edit(lane.index))
+        }
+        if GatheringLaneEdits.moved(structure.laneValues, at: lane.index, up: true) != nil {
+            Button(CapabilityRegistry.capability(.moveLaneUp).verb) {
+                Task { await structure.moveLane(lane.index, up: true) }
+            }
+        }
+        if GatheringLaneEdits.moved(structure.laneValues, at: lane.index, up: false) != nil {
+            Button(CapabilityRegistry.capability(.moveLaneDown).verb) {
+                Task { await structure.moveLane(lane.index, up: false) }
+            }
+        }
+        Divider()
+        Button(CapabilityRegistry.capability(.removeLane).verb) {
+            Task { await structure.removeLane(lane.index) }
+        }
     }
 
     /// VX-1037 (L-9): the trailing group's heading on a laned gathering's page
@@ -3610,6 +3664,9 @@ struct BookView: View {
 
     @State private var bodyChapterDropTarget: String?
     @State private var bodyChapterDropAtEnd = false
+    /// VX-1037 (L-8): Rename Lane…'s ask — the lane and the field.
+    @State private var renameLaneTarget: Int?
+    @State private var renameLaneName = ""
     /// VX-1037: the lane heading (or "unfiled") under a drag — the navigator's
     /// and the page's, each its own.
     @State private var navigatorLaneDropTarget: String?

@@ -50,6 +50,31 @@ struct MintGatheringSheet: View {
                 .foregroundStyle(tokens.muted)
                 .lineLimit(1)
             RuleTreeEditor(model: model, tokens: tokens, emptyNotice: RuleEditorCopy.mintEmpty)
+            // VX-1037 (L-8; mockup-1 frame 5d) — the quick path: a rule
+            // gathering any of two or more tags offers one lane per tag, in
+            // the order picked (off until she turns it on — PROVISIONAL).
+            if let tagIDs = model.quickPathTagIDs {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tokens.chromeLabel(BookLanesCopy.section))
+                        .font(tokens.small)
+                        .foregroundStyle(tokens.faint)
+                        .lineLimit(1)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        VoicedChip(
+                            tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.mintLanePerTag),
+                            on: model.mintLanePerTag,
+                            action: { model.mintLanePerTag.toggle() }, lines: 1)
+                            .lineLimit(1)
+                            .fixedSize()
+                        Text(BookLanesCopy.quickPathLine(tagIDs.map { id in
+                            model.tags.first { $0.id == id }?.name ?? ""
+                        }))
+                            .font(tokens.small)
+                            .foregroundStyle(tokens.muted)
+                            .lineLimit(1)
+                    }
+                }
+            }
             if let refusal {
                 Text(refusal)
                     .font(tokens.small)
