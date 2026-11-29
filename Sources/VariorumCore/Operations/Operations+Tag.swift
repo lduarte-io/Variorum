@@ -28,8 +28,12 @@ extension Operations {
     /// `createTag`'s body at db level — shared with the cross-wing doors'
     /// adoption, which mints a destination's missing path chain inside its
     /// own transaction (13i-d U5).
+    ///
+    /// `color` (VX-1109): the colour a minted tag is born with — nil for every
+    /// door of hers (a new tag has none); the cross-wing adoption passes the
+    /// same-path source tag's (`adoptPath`).
     func insertTag(
-        _ db: Database, parent parentID: String?, name: String, wingID: String?
+        _ db: Database, parent parentID: String?, name: String, wingID: String?, color: String? = nil
     ) throws -> Tag {
         // VX-357 — the row-level guarantee for every tag mint (`createTag`,
         // `adoptPath`'s chains): U+0000 removed before the guard and the path.
@@ -52,7 +56,7 @@ extension Operations {
         let now = date.now
         let tag = Tag(
             id: newID(), ownerId: currentOwnerID(), parentId: parentID,
-            name: name, path: path, wingId: wing, createdAt: now, updatedAt: now)
+            name: name, path: path, wingId: wing, color: color, createdAt: now, updatedAt: now)
         try tag.insert(db)
         return tag
     }
