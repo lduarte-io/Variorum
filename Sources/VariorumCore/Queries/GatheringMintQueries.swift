@@ -18,18 +18,47 @@ extension Queries {
     ///
     /// `starrable` (VX-549): `false` for a walk that may not star the note
     /// (`GatheringMint.outcome`'s own parameter; her doors keep the default).
+    ///
+    /// `lane` (VX-1037 — L-7, a lane's own "+"): the note is born wearing what
+    /// the gathering's rule needs AND what the lane's rule needs — the ONE
+    /// planner over `RuleGrammar.conjoin(gathering rule, lane rule)`, the
+    /// shared road (the wire's `create_note` into a gathering reaches it through
+    /// `gatheringWireMintOutcome(lane:)`, never a fork) — and must FILE in that
+    /// lane: a plan an earlier lane would catch greys (`filesUnderLane`, named
+    /// — first lane wins); an index the gathering does not carry greys
+    /// `noSuchLane`. nil = the gathering's rule alone, byte-identical to before.
     public static func gatheringMintOutcome(
-        _ db: Database, reading: Reading, starrable: Bool = true
+        _ db: Database, reading: Reading, lane: Int? = nil, starrable: Bool = true
     ) throws -> GatheringMint.Outcome {
-        let rule = RuleGrammar.read(reading.querySpec)
+        var rule = RuleGrammar.read(reading.querySpec)
+        var lanes: [GatheringLanes.Lane] = []
+        if let lane {
+            lanes = reading.kind == .gathering ? GatheringLanes.decode(reading.lanes) : []
+            guard lanes.indices.contains(lane) else { return .blocked(.noSuchLane) }
+            if case .rule(let term) = rule { rule = .rule(RuleGrammar.conjoin(term, lanes[lane].rule)) }
+        }
         var facts = RuleTagFacts()
         if case .rule(let term) = rule {
             facts = try RuleTagFacts(db, term: term, wingID: reading.wingId)
         }
-        return GatheringMint.outcome(
+        let outcome = GatheringMint.outcome(
             archived: reading.archivedAt != nil, finished: reading.locked, rule: rule,
             tagIsLive: facts.isLive, deadTagPath: facts.deadPath, tagCovers: facts.covers,
             starrable: starrable)
+        guard let lane, case .plan(let plan) = outcome else { return outcome }
+        // Where the note the plan makes would file (the pure evaluator — the
+        // assembly's predicate, for a note that does not exist yet).
+        let ids = lanes.reduce(into: Set(plan.tagIDs)) { $0.formUnion(RuleGrammar.tagIDs(of: $1.rule)) }
+        var ruleTags: [String: Tag] = [:]
+        for tag in try Tag.fetchAll(db, keys: Array(ids)) { ruleTags[tag.id] = tag }
+        let fresh = GatheringLanes.NoteFacts(
+            worn: plan.tagIDs.compactMap { ruleTags[$0] }, ruleTags: ruleTags, starred: plan.star)
+        let files = GatheringLanes.assignment(lanes, note: fresh).lane
+        guard files == lane else {
+            let names = try gatheringLaneNames(db, lanes)
+            return .blocked(.filesUnderLane(name: files.map { names[$0] } ?? names[lane]))
+        }
+        return outcome
     }
 
     /// **The MCP door's write new into a gathering** (VX-596, RB-1 PROVISIONAL —
@@ -37,11 +66,13 @@ extension Queries {
     /// first, exactly as VX-549 built it, and the star only where the rule
     /// needs one — where it does, her door's own plan (`newPostInGathering`'s).
     /// Read inside the act's own transaction (`Operations.mintNoteEntry`).
+    /// `lane` (VX-1037): a lane's mint, as `gatheringMintOutcome(lane:)` — the
+    /// hook the wire's batch passes; nil is byte-identical to before.
     public static func gatheringWireMintOutcome(
-        _ db: Database, reading: Reading
+        _ db: Database, reading: Reading, lane: Int? = nil
     ) throws -> GatheringMint.Outcome {
         try GatheringMint.starringOnlyWhereNeeded { starrable in
-            try gatheringMintOutcome(db, reading: reading, starrable: starrable)
+            try gatheringMintOutcome(db, reading: reading, lane: lane, starrable: starrable)
         }
     }
 

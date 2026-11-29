@@ -72,6 +72,12 @@ public enum GatheringMint {
         /// faces read the fact through `needsStar(_:)`. Never met where the star
         /// is allowed (her own doors).
         case needsStar
+        /// **VX-1037 — a lane's "+" (L-7)**: the gathering carries no lane at
+        /// that index (or no lanes).
+        case noSuchLane
+        /// **VX-1037 — a lane's "+" (L-7)**: the note the plan makes would
+        /// file under an EARLIER lane (first lane wins — R-1036-6), named.
+        case filesUnderLane(name: String)
 
         /// The whole sentence the greyed door's hover says — and the op's
         /// refusal, word for word. ONE home for the words.
@@ -113,6 +119,11 @@ public enum GatheringMint {
             // about who may star. PROVISIONAL words, her copy pass.
             case .needsStar:
                 "Its rule needs a starred note."
+            // VX-1037 (PROVISIONAL words, her copy pass).
+            case .noSuchLane:
+                "That lane isn\u{2019}t there any more."
+            case .filesUnderLane(let name):
+                "A new note here would file under \(name), which comes first."
             }
         }
     }
