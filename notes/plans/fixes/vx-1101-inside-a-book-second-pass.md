@@ -463,7 +463,18 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 
 ### BATCH 3 — LIVE STATUS
 
-*(the implementer's — written in its first commit)*
+*(the implementer's — flipped per piece in the same commit as the piece; every unverified claim is PENDING)*
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test` runs in this batch (the brief — the stage is the orchestrator's), so every hosted pin and suite named below is PENDING the stage; no walk, no captures, no Debug launch; no canon deltas and no `notes/QUESTIONS.md` entries (merge-moment work). *(Kept current as the pieces land.)*
+
+*Base: `4266667e5` (batches 1 and 2 on the branch, batch 1 accepted at the stage). Spawned 2026-11-28 ~21:30. Required reading done in full before any code: `CLAUDE.md` and its auto-loaded canon; this file's §1, §2, §3 "Batch 3", §10's sitting record and the batch 3 brief, batch 1's LIVE STATUS rows A and B, "Piece A — the record" and P-final; `notes/SessionResiliencyProtocol.md`; `notes/SurfaceContracts.md` — "Inside a book", "The book's mode row", "The Outline follows the page"; `notes/plans/vx-1036-execution-plan.md` — FOR A LATER READER, batch 2's record (P4 the switch and the pills), batch 4's record (Read's titles, P1) and the ladder's R2-2 (disposition, the round-2 fix's rows and the stage's confirm); `notes/QUESTIONS.md` #285. **Timing rule (the orchestrator's, this spawn):** until 21:55 local a hosted test pass reads this worktree's sources, so nothing under `App/` or `Sources/` is written before then; every heavy command runs under `nice -n 15`, one at a time, into `App/Variorum/DerivedData/vx1101-b3` (never `vx1101-b1` or `-b2`).*
+
+| Piece | Status |
+|---|---|
+| A — VX-1103 re-ruled: "non-rule tags" wherever a rule places notes (core rule + face + pills + help + the 1.6 line) | NOT-STARTED — reading the code |
+| B — VX-1098 Read's note-titles switch keeps the reading place: the pin ALONE, then the fix as its own commit | NOT-STARTED |
+| C — VX-1093 the pre-mount consult test stops depending on suite order (test-only, its own commit) | NOT-STARTED |
+| P-final — the stage list (TYPES), confirm and revert recipes, PROVISIONALs, headless tally, phone build | NOT-STARTED |
 
 ## 9. Tickets filed by this run (triaged at filing — one kind, Evidence, Area, Priority; no assignee)
 
