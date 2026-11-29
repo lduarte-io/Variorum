@@ -1,24 +1,28 @@
 //
-//  VX1110SweepCostProbe.swift
+//  PurgeSweepCostProbe.swift
 //  VariorumCoreTests
 //
-//  VX-1110 M1 — a THROWAWAY timing probe (not a pin, not part of any PR as
-//  written; the record is notes/plans/vx-1110/measure-1-sweep-cost.md).
+//  A GATED timing measure of the purge janitor at her library's shape (VX-1110; the records are
+//  notes/plans/vx-1110/measure-1-sweep-cost.md, batch-a.md and batch-a3.md). Not a pin: it asserts
+//  nothing a slow machine could fail; it prints. Runs only with VX1110_PROBE=1 in the environment.
 //
-//  It times ONE `PurgeJanitor.sweep()` and ONE `reconcileLedger()` over a
-//  store shaped like the record's E-4 backlog: every 30-day tombstone root's
-//  family carries `sync_row_seq` entries ABOVE the horizon the probe's fake
-//  transport answers, so every family's verdict is `.deferred` and nothing
-//  purges. It asserts nothing a slow machine could fail: it prints.
-//
-//  Gated: runs only with VX1110_PROBE=1 in the environment, so a whole-suite
-//  run never pays for it.
+//  Three measures, each in memory and on the app's own on-disk encrypted store:
+//   - the sweep with NOTHING eligible: E-4's 1,391 tombstone roots, every one published above the
+//     horizon (since A1, none is expanded);
+//   - the eligible DRAIN: the same backlog with the horizon at the account head, drained to quiescence
+//     by bounded sweeps (A3: 16 families a sweep) with a fake `executePurge` (local work only — the
+//     real one adds one server call a family);
+//   - the ledger RECONCILIATION: the page another device's drain of the same families would hand this
+//     one — ONE seq per family, as the server grants them — dropped by one `reconcileLedger()` (A3: one
+//     write transaction a seq group).
+//  The seed is direct SQL for the live library and the real delete operations for every tombstone.
+//  The scaling runs, page-read counts and per-statement breakdown that M1 used are recorded in
+//  measure-1-sweep-cost.md and not kept here.
 //
 
 import Dependencies
 import Foundation
 import GRDB
-import SQLCipher
 import Testing
 
 @testable import VariorumCore
@@ -520,425 +524,114 @@ private func msValue(_ d: Duration) -> Double {
 }
 
 private func line(_ tag: String, _ text: String) {
-    print("VX1110|\(tag)| \(text)")
+    print("PURGE-PROBE|\(tag)| \(text)")
 }
 
 // MARK: - The probe
 
 @Suite(
-    "VX-1110 M1 — the sweep's cost at her library's shape (throwaway probe)",
+    "Purge janitor cost at her library's shape (gated measure)",
     .serialized,
     .enabled(if: ProcessInfo.processInfo.environment["VX1110_PROBE"] == "1"))
-struct VX1110SweepCostProbe {
+struct PurgeSweepCostProbe {
     enum StoreKind: String, Sendable { case inMemory, onDiskEncrypted }
 
-    private func makeStore(_ kind: StoreKind) throws -> (AppDatabase, URL?) {
+    /// A seeded store at scale 1 (E-4's backlog); an on-disk store's WAL folded into the file, as a
+    /// long-lived store's would be.
+    private func seededStore(_ kind: StoreKind) throws -> (store: AppDatabase, dir: URL?, seeded: Seeded) {
+        let store: AppDatabase
+        var dir: URL?
         switch kind {
         case .inMemory:
-            return (try AppDatabase.inMemory(), nil)
+            store = try AppDatabase.inMemory()
         case .onDiskEncrypted:
-            let dir = FileManager.default.temporaryDirectory
-                .appendingPathComponent("variorum-vx1110-\(UUID().uuidString)", isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let url = dir.appendingPathComponent("variorum.sqlite")
-            return (try AppDatabase.onDisk(url: url, key: StoreKey.mint()), dir)
+            let folder = FileManager.default.temporaryDirectory
+                .appendingPathComponent("variorum-purge-probe-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            store = try AppDatabase.onDisk(url: folder.appendingPathComponent("variorum.sqlite"), key: StoreKey.mint())
+            dir = folder
         }
-    }
-
-    private func fileSizes(_ dir: URL?) -> String {
-        guard let dir else { return "n/a (in-memory)" }
-        let names = ["variorum.sqlite", "variorum.sqlite-wal", "variorum.sqlite-shm"]
-        return names.map { name -> String in
-            let size = (try? FileManager.default.attributesOfItem(
-                atPath: dir.appendingPathComponent(name).path)[.size] as? Int) ?? 0
-            return "\(name.replacingOccurrences(of: "variorum.sqlite", with: "db"))=\(size / 1_048_576) MB"
-        }.joined(separator: " ")
-    }
-
-    /// One store, seeded once (the live library + the young pool), then the
-    /// OLD backlog grown through `shapes` in order, measured at each.
-    private func probe(_ kind: StoreKind, _ shapes: [Shape], runs: Int = 3) async throws {
-        let (store, dir) = try makeStore(kind)
-        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
-        let base = try Seeder.seedBase(store)
-        var previous: Shape?
-        for shape in shapes {
-            let seeded = try Seeder.grow(store, base, from: previous, to: shape)
-            previous = shape
-            if dir != nil {
-                // A long-lived store's WAL is small; fold the seed's into the file.
-                try store.writeWithoutTransaction { db in
-                    try db.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)")
-                }
-            }
-            try await measure(kind, shape, store, dir, seeded, runs: runs)
-        }
-    }
-
-    private func measure(
-        _ kind: StoreKind, _ shape: Shape, _ store: AppDatabase, _ dir: URL?, _ seeded: Seeded, runs: Int
-    ) async throws {
-        let tag = "\(kind.rawValue) x\(shape.scale)"
-        #if DEBUG
-        line(tag, "build: DEBUG")
-        #else
-        line(tag, "build: RELEASE")
-        #endif
-        line(tag, "shape: \(shape)")
-        line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps)) · seqs+outbox \(ms(seeded.seedSeqs))")
-        line(tag, "rows: \(seeded.rowCounts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
-        line(tag, "files: \(fileSizes(dir))")
-
-        let transport = ProbeTransport(horizon: Probe.horizon)
-        let keyProvider = FixedSyncKeyProvider()
-        let world = Seeder.deps(store, at: Probe.now)
-
-        for run in 1...runs {
-            let clock = ContinuousClock()
-
-            // A. The whole sweep, exactly as the scheduler calls it.
-            await transport.resetCalls()
-            let sweepStart = clock.now
-            let report = try await withDependencies(world) {
-                try await PurgeJanitor(transport: transport, keyProvider: keyProvider).sweep()
-            }
-            let sweepTime = clock.now - sweepStart
-            let sweepCalls = await transport.calls
-            line(tag, "run \(run) SWEEP: \(ms(sweepTime)) · deferred=\(report.familiesDeferred) purged=\(report.familiesPurged) stale=\(report.staleIntentsCompleted) pruneMinted=\(report.pruneIntentsMinted) ledgerDropped=\(report.ledgerRowsDropped) noHorizon=\(report.skippedNoHorizon) · calls \(sweepCalls.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
-
-            // B. reconcileLedger alone (an empty page above the scan point).
-            await transport.resetCalls()
-            let ledgerStart = clock.now
-            let dropped = try await withDependencies(world) {
-                try await PurgeJanitor(transport: transport, keyProvider: keyProvider).reconcileLedger()
-            }
-            let ledgerTime = clock.now - ledgerStart
-            line(tag, "run \(run) RECONCILE_LEDGER: \(ms(ledgerTime)) · dropped=\(dropped) · calls \(await transport.calls.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
-
-            // C. collectRoots alone (its own read, as the sweep's step 3).
-            let collectStart = clock.now
-            let roots = try await store.read { db in
-                try PurgeJanitor.collectRoots(db, horizon: Probe.horizon, now: Probe.now)
-            }
-            let collectTime = clock.now - collectStart
-            var rootsByKind: [String: Int] = [:]
-            for root in roots { rootsByKind[root.root.table, default: 0] += 1 }
-            line(tag, "run \(run) COLLECT_ROOTS: \(ms(collectTime)) · roots=\(roots.count) (expected \(shape.expectedRoots)) by kind \(rootsByKind.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
-
-            // D. The sweep's step 4 replayed root by root (one read each, as the
-            // sweep does), timed by kind: expansion and verdict separately.
-            var perKind: [String: (n: Int, expand: Duration, verdict: Duration, rows: Int, maxRows: Int)] = [:]
-            var verdicts: [String: Int] = [:]
-            let loopStart = clock.now
-            for (root, _) in roots {
-                let outcome = try await store.read { db -> (String, Duration, Duration, Int, String?) in
-                    let inner = ContinuousClock()
-                    let t0 = inner.now
-                    let family = try PurgeFamily.expand(db, roots: [root])
-                    let t1 = inner.now
-                    let verdict = try PurgeJanitor.familyVerdict(
-                        db, family, horizon: Probe.horizon, road: .transported)
-                    let t2 = inner.now
-                    var diagnosis: String?
-                    if verdict == .stale {
-                        // Which live rows of a tombstoned kind does the family hold?
-                        var live: [String] = []
-                        for target in family.orderedRows
-                        where ["container", "reading", "block", "variant", "block_comment"].contains(target.table) {
-                            let isLive = try Bool.fetchOne(
-                                db, sql: "SELECT deleted_at IS NULL FROM \(target.table) WHERE id = ?",
-                                arguments: [target.rowID]) ?? false
-                            if isLive { live.append("\(target.table):\(target.rowID)") }
-                        }
-                        diagnosis = "root \(root.table):\(root.rowID) · family \(family.rows.count) rows · stranded originals \(family.strandedOriginals.sorted()) · live rows of tombstoned kinds \(live)"
-                    }
-                    return ("\(verdict)", t1 - t0, t2 - t1, family.rows.count, diagnosis)
-                }
-                if let diagnosis = outcome.4, run == 1 { line(tag, "STALE \(diagnosis)") }
-                verdicts[outcome.0, default: 0] += 1
-                var entry = perKind[root.table] ?? (0, .zero, .zero, 0, 0)
-                entry.n += 1
-                entry.expand += outcome.1
-                entry.verdict += outcome.2
-                entry.rows += outcome.3
-                entry.maxRows = max(entry.maxRows, outcome.3)
-                perKind[root.table] = entry
-            }
-            let loopTime = clock.now - loopStart
-            line(tag, "run \(run) ROOT_LOOP: \(ms(loopTime)) · verdicts \(verdicts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
-            for (kindName, e) in perKind.sorted(by: { $0.key < $1.key }) {
-                let total = msValue(e.expand + e.verdict)
-                line(tag, String(
-                    format: "run %ld PER_KIND %@: n=%ld · expand %.1f ms + verdict %.1f ms = %.1f ms · per root %.3f ms · family rows total %ld (avg %.1f, max %ld)",
-                    run, kindName, e.n, msValue(e.expand), msValue(e.verdict), total,
-                    total / Double(max(e.n, 1)), e.rows, Double(e.rows) / Double(max(e.n, 1)), e.maxRows))
-            }
-
-            // E. Step 5's pruning candidate read alone.
-            let pruneStart = clock.now
-            let prunable = try await store.read { db in
-                try PurgeJanitor.prunableSavepoints(db, takesPerPass: 64, now: Probe.now)
-            }
-            line(tag, "run \(run) PRUNABLE_SAVEPOINTS: \(ms(clock.now - pruneStart)) · prunable=\(prunable.count)")
-
-            // F. The four tombstone arms of collectRoots, each alone (the SQL
-            // copied verbatim from PurgeJanitor.collectRoots).
-            let cutoff = TrashWindow.cutoffStamp(now: Probe.now)
-            let arms: [(String, String)] = [
-                ("container", "SELECT id FROM container WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff ORDER BY id"),
-                ("reading", "SELECT id FROM reading WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff ORDER BY id"),
-                ("block", """
-                    SELECT b.id FROM block b
-                    WHERE b.deleted_at IS NOT NULL AND b.deleted_at < :cutoff
-                      AND NOT EXISTS (
-                        SELECT 1 FROM container_block cb
-                        JOIN container cc ON cc.id = cb.container_id
-                        WHERE cb.block_id = b.id
-                          AND cb.deleted_at = b.deleted_at
-                          AND cc.deleted_at = b.deleted_at)
-                    ORDER BY b.id
-                    """),
-                ("variant", """
-                    SELECT v.id FROM variant v
-                    JOIN block b ON b.id = v.block_id AND b.deleted_at IS NULL
-                    WHERE v.deleted_at IS NOT NULL AND v.deleted_at < :cutoff
-                    ORDER BY v.id
-                    """),
-            ]
-            var armLines: [String] = []
-            for (name, sql) in arms {
-                let start = clock.now
-                let count = try await store.read { db in
-                    try String.fetchAll(db, sql: sql, arguments: ["cutoff": cutoff]).count
-                }
-                armLines.append("\(name)=\(count) in \(ms(clock.now - start))")
-            }
-            line(tag, "run \(run) COLLECT_ARMS: \(armLines.joined(separator: " · "))")
-            if run == 1 {
-                for (name, sql) in arms {
-                    let plan = try await store.read { db in
-                        try Row.fetchAll(db, sql: "EXPLAIN QUERY PLAN " + sql, arguments: ["cutoff": cutoff])
-                            .map { $0["detail"] as String? ?? "" }
-                    }
-                    line(tag, "plan \(name): \(plan.joined(separator: " | "))")
-                }
-                try await statementBreakdown(tag, store, roots)
-            }
-        }
-
-        // After three sweeps: nothing was purged, nothing written to the outbox.
-        let after = try await store.read { db in
-            (try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sync_outbox") ?? 0,
-             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM block") ?? 0,
-             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM purge_intent") ?? 0)
-        }
-        line(tag, "after: outbox=\(after.0) blocks=\(after.1) (seeded \(seeded.rowCounts["block"] ?? -1)) purge_intent=\(after.2)")
-    }
-
-    /// G. `PurgeFamily.expand`'s statements one at a time (SQL copied verbatim
-    /// from `PurgeFamily.swift`), over the first 200 block roots and every
-    /// container root's own statements: total and per-call time, and each
-    /// statement's plan. Run 1 only.
-    private func statementBreakdown(
-        _ tag: String, _ store: AppDatabase,
-        _ roots: [(root: SyncPurgeTarget, localOnlyIntent: Bool)]
-    ) async throws {
-        @Sendable func json(_ ids: [String]) -> String {
-            String(data: try! JSONEncoder().encode(ids), encoding: .utf8)!
-        }
-        let blockStatements: [(String, String, @Sendable (String) -> StatementArguments)] = [
-            ("variant by block", "SELECT id FROM variant WHERE block_id = ?", { [$0] }),
-            ("commit_point by block's takes",
-             "SELECT id FROM commit_point WHERE variant_id IN (SELECT id FROM variant WHERE block_id = ?)", { [$0] }),
-            ("container_block by block", "SELECT id FROM container_block WHERE block_id = ?", { [$0] }),
-            ("edge either side", "SELECT id FROM edge WHERE source_block_id = ? OR target_block_id = ?", { [$0, $0] }),
-            ("block_tag by block", "SELECT id FROM block_tag WHERE block_id = ?", { [$0] }),
-            ("block_comment by block", "SELECT id FROM block_comment WHERE block_id = ?", { [$0] }),
-            ("canvas_layout by block", "SELECT id FROM canvas_layout WHERE block_id = ?", { [$0] }),
-            ("lens_choice by block", "SELECT id FROM lens_choice WHERE block_id = ?", { [$0] }),
-            ("stranded: ancestors (one-block family)", """
-                WITH RECURSIVE anc(id) AS (
-                  SELECT e.target_block_id FROM edge e
-                  WHERE e.source_block_id IN (SELECT value FROM json_each(?))
-                    AND e.type = 'derived_from'
-                  UNION
-                  SELECT e.target_block_id FROM edge e
-                  JOIN anc a ON e.source_block_id = a.id
-                  WHERE e.type = 'derived_from'
-                )
-                SELECT DISTINCT b.id FROM anc
-                JOIN block b ON b.id = anc.id
-                WHERE b.deleted_at IS NULL AND b.archived_at IS NULL
-                  AND NOT EXISTS (
-                    SELECT 1 FROM container_block placed
-                    WHERE placed.block_id = b.id AND placed.deleted_at IS NULL)
-                """, { [json([$0])] }),
-            ("verdict: sync_row_seq by row",
-             "SELECT server_seq FROM sync_row_seq WHERE table_name = 'block' AND row_id = ?", { [$0] }),
-            ("verdict: outbox by row",
-             "SELECT EXISTS (SELECT 1 FROM sync_outbox WHERE table_name = 'block' AND row_id = ?)", { [$0] }),
-        ]
-        let containerStatements: [(String, String, @Sendable (String) -> StatementArguments)] = [
-            ("lens by container", "SELECT id FROM lens WHERE container_id = ?", { [$0] }),
-            ("canvas_layout by container", "SELECT id FROM canvas_layout WHERE container_id = ?", { [$0] }),
-            ("reference by container", "SELECT id FROM reference WHERE container_id = ?", { [$0] }),
-            ("post_tag by post", "SELECT id FROM post_tag WHERE post_id = ?", { [$0] }),
-            ("reading_post by post", "SELECT id FROM reading_post WHERE post_id = ?", { [$0] }),
-            ("container_block by container", "SELECT id FROM container_block WHERE container_id = ?", { [$0] }),
-            ("member blocks", """
-                SELECT DISTINCT b.id FROM block b
-                JOIN container_block cb ON cb.block_id = b.id AND cb.container_id = ?
-                JOIN container c ON c.id = ?
-                WHERE (c.deleted_at IS NOT NULL
-                       AND b.deleted_at IS NOT NULL AND b.deleted_at = c.deleted_at)
-                   OR (c.deleted_at IS NULL
-                       AND b.deleted_at IS NULL AND cb.deleted_at IS NULL)
-                """, { [$0, $0] }),
-        ]
-        let pageFacts = try await store.read { db in
-            try ["page_size", "cache_size", "page_count", "freelist_count"].map { pragma in
-                "\(pragma)=\(try Int.fetchOne(db, sql: "PRAGMA \(pragma)") ?? -1)"
-            }.joined(separator: " ")
-        }
-        line(tag, "pages: \(pageFacts)")
-        let blockIDs = Array(roots.filter { $0.root.table == "block" }.prefix(200).map(\.root.rowID))
-        let containerIDs = roots.filter { $0.root.table == "container" }.map(\.root.rowID)
-        for (label, ids, statements) in [
-            ("block", blockIDs, blockStatements), ("container", containerIDs, containerStatements),
-        ] {
-            for (name, sql, args) in statements {
-                let result = try await store.read { db -> (Duration, Int, [String], Int, Int) in
-                    let clock = ContinuousClock()
-                    var total = Duration.zero
-                    var rows = 0
-                    // Page-cache misses and hits on this connection across the
-                    // calls (SQLITE_DBSTATUS_CACHE_MISS / _HIT, reset first).
-                    var current: Int32 = 0, high: Int32 = 0
-                    _ = sqlite3_db_status(db.sqliteConnection, SQLITE_DBSTATUS_CACHE_MISS, &current, &high, 1)
-                    _ = sqlite3_db_status(db.sqliteConnection, SQLITE_DBSTATUS_CACHE_HIT, &current, &high, 1)
-                    for id in ids {
-                        let start = clock.now
-                        rows += try String.fetchAll(db, sql: sql, arguments: args(id)).count
-                        total += clock.now - start
-                    }
-                    _ = sqlite3_db_status(db.sqliteConnection, SQLITE_DBSTATUS_CACHE_MISS, &current, &high, 1)
-                    let misses = Int(current)
-                    _ = sqlite3_db_status(db.sqliteConnection, SQLITE_DBSTATUS_CACHE_HIT, &current, &high, 1)
-                    let hits = Int(current)
-                    let plan = try Row.fetchAll(
-                        db, sql: "EXPLAIN QUERY PLAN " + sql, arguments: args(ids.first ?? ""))
-                        .map { $0["detail"] as String? ?? "" }
-                    return (total, rows, plan, misses, hits)
-                }
-                let calls = Double(max(ids.count, 1))
-                line(tag, String(
-                    format: "STMT %@ roots × %ld · %@: total %.1f ms · per call %.3f ms · rows %ld · cache misses/call %.0f hits/call %.0f · plan %@",
-                    label, ids.count, name, msValue(result.0), msValue(result.0) / calls,
-                    result.1, Double(result.3) / calls, Double(result.4) / calls,
-                    result.2.joined(separator: " | ")))
-            }
-        }
-    }
-
-    @Test func inMemoryAtHerShape() async throws {
-        try await probe(.inMemory, [Shape(scale: 1)])
-    }
-
-    @Test func onDiskEncryptedAtHerShape() async throws {
-        try await probe(.onDiskEncrypted, [Shape(scale: 1)])
-    }
-
-    /// The page-read diagnostic: a FRESH on-disk store at her shape, the
-    /// statement breakdown three times (no sweeps), with cache-miss counts.
-    @Test func onDiskEncryptedPageReads() async throws {
-        let (store, dir) = try makeStore(.onDiskEncrypted)
-        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
-        let seeded = try Seeder.seed(store, Shape(scale: 1))
-        try store.writeWithoutTransaction { db in
-            try db.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)")
-        }
-        let tag = "pageReads onDiskEncrypted x1.0"
-        line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps)) · files: \(fileSizes(dir))")
-        let roots = try await store.read { db in
-            try PurgeJanitor.collectRoots(db, horizon: Probe.horizon, now: Probe.now)
-        }
-        for pass in 1...3 {
-            var loads = [Double](repeating: 0, count: 3)
-            _ = getloadavg(&loads, 3)
-            line(tag, String(format: "pass %ld · load average %.2f %.2f %.2f", pass, loads[0], loads[1], loads[2]))
-            try await statementBreakdown("\(tag) pass \(pass)", store, roots)
-        }
-    }
-
-    /// The halve-and-double runs: ONE seeded store, the old backlog grown
-    /// 696 → 1,391 → 2,782 roots, measured at each step.
-    @Test func inMemoryScaling() async throws {
-        try await probe(.inMemory, [Shape(scale: 0.5), Shape(scale: 1), Shape(scale: 2)])
-    }
-
-    @Test func onDiskEncryptedScaling() async throws {
-        try await probe(.onDiskEncrypted, [Shape(scale: 0.5), Shape(scale: 1), Shape(scale: 2)])
-    }
-
-    // MARK: - VX-1110 Unit A's measure (notes/plans/vx-1110/batch-a.md)
-
-    /// THE DRAIN: the 1,391-root backlog made ELIGIBLE — the fake answers a
-    /// horizon at the account head, so every family's publication has crossed
-    /// it — and one sweep drains it with a fake `executePurge` (no network: the
-    /// real one adds one server call per family). Timed once; a drain is
-    /// destructive.
-    @Test func inMemoryEligibleDrain() async throws { try await eligibleDrain(.inMemory) }
-    @Test func onDiskEncryptedEligibleDrain() async throws { try await eligibleDrain(.onDiskEncrypted) }
-
-    private func eligibleDrain(_ kind: StoreKind) async throws {
-        let (store, dir) = try makeStore(kind)
-        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
         let seeded = try Seeder.seed(store, Shape(scale: 1))
         if dir != nil {
             try store.writeWithoutTransaction { db in try db.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)") }
         }
-        let tag = "drain \(kind.rawValue) x1.0"
+        return (store, dir, seeded)
+    }
+
+    private func calls(_ transport: ProbeTransport) async -> String {
+        await transport.calls.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+    }
+
+    // MARK: Nothing eligible
+
+    @Test func inMemoryNothingEligible() async throws { try await nothingEligible(.inMemory) }
+    @Test func onDiskEncryptedNothingEligible() async throws { try await nothingEligible(.onDiskEncrypted) }
+
+    private func nothingEligible(_ kind: StoreKind) async throws {
+        let (store, dir, seeded) = try seededStore(kind)
+        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
+        let tag = "nothing-eligible \(kind.rawValue)"
+        line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
+        let transport = ProbeTransport(horizon: Probe.horizon)
+        let world = Seeder.deps(store, at: Probe.now)
+        for run in 1...3 {
+            await transport.resetCalls()
+            let clock = ContinuousClock()
+            let start = clock.now
+            let report = try await withDependencies(world) {
+                try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).sweep()
+            }
+            line(tag, "run \(run) SWEEP: \(ms(clock.now - start)) · deferred=\(report.familiesDeferred) purged=\(report.familiesPurged) left=\(report.rootsLeftForNextSweep) · calls \(await calls(transport))")
+        }
+    }
+
+    // MARK: The eligible drain
+
+    @Test func inMemoryEligibleDrain() async throws { try await eligibleDrain(.inMemory) }
+    @Test func onDiskEncryptedEligibleDrain() async throws { try await eligibleDrain(.onDiskEncrypted) }
+
+    private func eligibleDrain(_ kind: StoreKind) async throws {
+        let (store, dir, seeded) = try seededStore(kind)
+        defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
+        let tag = "drain \(kind.rawValue)"
         line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
         let transport = ProbeTransport(horizon: Probe.head)
         let world = Seeder.deps(store, at: Probe.now)
         let clock = ContinuousClock()
         let start = clock.now
-        let report = try await withDependencies(world) {
-            try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).sweep()
+        var sweeps = 0, purged = 0, rows = 0, longest = Duration.zero
+        while sweeps < 500 {
+            let sweepStart = clock.now
+            let report = try await withDependencies(world) {
+                try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).sweep()
+            }
+            longest = max(longest, clock.now - sweepStart)
+            sweeps += 1
+            purged += report.familiesPurged
+            rows += report.rowsPurgedLocally
+            if report.familiesPurged == 0 && report.rootsLeftForNextSweep == 0 { break }
         }
-        let time = clock.now - start
-        let calls = await transport.calls
+        let total = clock.now - start
         line(tag, String(
-            format: "SWEEP (drain): %@ · purged=%ld rows=%ld deferred=%ld stale=%ld · per purged family %.3f ms",
-            ms(time), report.familiesPurged, report.rowsPurgedLocally, report.familiesDeferred,
-            report.staleIntentsCompleted, msValue(time) / Double(max(report.familiesPurged, 1))))
-        line(tag, "calls \(calls.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
-        let left = try await store.read { db in
-            try PurgeJanitor.collectRoots(db, horizon: Probe.head, now: Probe.now).count
-        }
-        line(tag, "after: roots still collected \(left)")
+            format: "DRAIN to quiescence: %@ in %ld sweeps (the longest %@) · purged=%ld rows=%ld · per purged family %.3f ms",
+            ms(total), sweeps, ms(longest), purged, rows, msValue(total) / Double(max(purged, 1))))
+        line(tag, "calls \(await calls(transport))")
     }
 
-    /// THE LEDGER RECONCILIATION: the page another device's drain of the same
-    /// backlog would hand this one — every row of every eligible family, once,
-    /// above the scan point — dropped by ONE `reconcileLedger()` (one write
-    /// transaction, one `PurgeFamily.expand` over every present entry).
+    // MARK: The ledger reconciliation
+
     @Test func inMemoryLedgerReconciliation() async throws { try await ledgerReconciliation(.inMemory) }
-    @Test func onDiskEncryptedLedgerReconciliation() async throws {
-        try await ledgerReconciliation(.onDiskEncrypted)
-    }
+    @Test func onDiskEncryptedLedgerReconciliation() async throws { try await ledgerReconciliation(.onDiskEncrypted) }
 
     private func ledgerReconciliation(_ kind: StoreKind) async throws {
-        let (store, dir) = try makeStore(kind)
+        let (store, dir, seeded) = try seededStore(kind)
         defer { if let dir { try? FileManager.default.removeItem(at: dir) } }
-        let seeded = try Seeder.seed(store, Shape(scale: 1))
-        if dir != nil {
-            try store.writeWithoutTransaction { db in try db.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)") }
-        }
-        let tag = "ledger \(kind.rawValue) x1.0"
+        let tag = "ledger \(kind.rawValue)"
         line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
         let clock = ContinuousClock()
         let pageStart = clock.now
+        // ONE seq per FAMILY (one `executePurge` is one family and one granted seq); a row an earlier
+        // family already named is named once.
         let (families, entries): (Int, [SyncPurgedRecord]) = try await store.read { db in
             var seen: Set<SyncPurgeTarget> = []
             var out: [SyncPurgedRecord] = []
@@ -949,14 +642,14 @@ struct VX1110SweepCostProbe {
                 guard try PurgeJanitor.familyVerdict(db, family, horizon: Probe.head, road: .transported)
                     == .eligibleSynced else { continue }
                 families += 1
+                seq += 1
                 for row in family.orderedRows where seen.insert(row).inserted {
-                    seq += 1
                     out.append(SyncPurgedRecord(table: row.table, rowID: row.rowID, purgedSeq: seq))
                 }
             }
             return (families, out)
         }
-        line(tag, "page: \(families) families · \(entries.count) entries (built in \(ms(clock.now - pageStart)))")
+        line(tag, "page: \(families) families (seq groups) · \(entries.count) entries (built in \(ms(clock.now - pageStart)))")
         let transport = ProbeTransport(horizon: Probe.horizon)
         await transport.setLedgerPage(SyncPurgeLedgerPage(floor: 0, entries: entries))
         let world = Seeder.deps(store, at: Probe.now)
@@ -966,7 +659,7 @@ struct VX1110SweepCostProbe {
         }
         let time = clock.now - start
         line(tag, String(
-            format: "RECONCILE_LEDGER (1 write): %@ · rows dropped=%ld · per family %.3f ms",
+            format: "RECONCILE_LEDGER (one write a seq group): %@ · rows dropped=%ld · per family %.3f ms",
             ms(time), dropped, msValue(time) / Double(max(families, 1))))
         let left = try await store.read { db in
             try PurgeJanitor.collectRoots(db, horizon: Probe.head, now: Probe.now).count
