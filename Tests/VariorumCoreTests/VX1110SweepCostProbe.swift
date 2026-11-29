@@ -31,8 +31,12 @@ import Testing
 private actor ProbeTransport: SyncTransport, SyncPurgeTransport {
     let horizon: Int64
     private(set) var calls: [String: Int] = [:]
+    /// The ledger page `purgeLedger` answers (batch A's reconciliation measure).
+    private var ledgerPage = SyncPurgeLedgerPage(floor: 0, entries: [])
 
     init(horizon: Int64) { self.horizon = horizon }
+
+    func setLedgerPage(_ page: SyncPurgeLedgerPage) { ledgerPage = page }
 
     private func bump(_ name: String) { calls[name, default: 0] += 1 }
     func resetCalls() { calls = [:] }
@@ -72,7 +76,7 @@ private actor ProbeTransport: SyncTransport, SyncPurgeTransport {
 
     func purgeLedger(since: Int64, activeKeyID: String, keyProof: SyncKeyProof) async throws -> SyncPurgeLedgerPage {
         bump("sync_purge_ledger")
-        return SyncPurgeLedgerPage(floor: 0, entries: [])
+        return ledgerPage
     }
 
     func executePurge(_ rows: [SyncPurgeTarget], activeKeyID: String, keyProof: SyncKeyProof) async throws -> Int64 {
@@ -874,5 +878,83 @@ struct VX1110SweepCostProbe {
 
     @Test func onDiskEncryptedScaling() async throws {
         try await probe(.onDiskEncrypted, [Shape(scale: 0.5), Shape(scale: 1), Shape(scale: 2)])
+    }
+
+    // MARK: - VX-1110 Unit A's measure (notes/plans/vx-1110/batch-a.md)
+
+    /// THE DRAIN: the 1,391-root backlog made ELIGIBLE — the fake answers a
+    /// horizon at the account head, so every family's publication has crossed
+    /// it — and one sweep drains it with a fake `executePurge` (no network: the
+    /// real one adds one server call per family). Timed once; a drain is
+    /// destructive.
+    @Test func inMemoryEligibleDrain() async throws {
+        let (store, _) = try makeStore(.inMemory)
+        let seeded = try Seeder.seed(store, Shape(scale: 1))
+        let tag = "drain inMemory x1.0"
+        line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
+        let transport = ProbeTransport(horizon: Probe.head)
+        let world = Seeder.deps(store, at: Probe.now)
+        let clock = ContinuousClock()
+        let start = clock.now
+        let report = try await withDependencies(world) {
+            try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).sweep()
+        }
+        let time = clock.now - start
+        let calls = await transport.calls
+        line(tag, String(
+            format: "SWEEP (drain): %@ · purged=%ld rows=%ld deferred=%ld stale=%ld · per purged family %.3f ms",
+            ms(time), report.familiesPurged, report.rowsPurgedLocally, report.familiesDeferred,
+            report.staleIntentsCompleted, msValue(time) / Double(max(report.familiesPurged, 1))))
+        line(tag, "calls \(calls.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
+        let left = try await store.read { db in
+            try PurgeJanitor.collectRoots(db, horizon: Probe.head, now: Probe.now).count
+        }
+        line(tag, "after: roots still collected \(left)")
+    }
+
+    /// THE LEDGER RECONCILIATION: the page another device's drain of the same
+    /// backlog would hand this one — every row of every eligible family, once,
+    /// above the scan point — dropped by ONE `reconcileLedger()` (one write
+    /// transaction, one `PurgeFamily.expand` over every present entry).
+    @Test func inMemoryLedgerReconciliation() async throws {
+        let (store, _) = try makeStore(.inMemory)
+        let seeded = try Seeder.seed(store, Shape(scale: 1))
+        let tag = "ledger inMemory x1.0"
+        line(tag, "seed: SQL \(ms(seeded.seedSQL)) · ops deletes \(seeded.opsDeletes) in \(ms(seeded.seedOps))")
+        let clock = ContinuousClock()
+        let pageStart = clock.now
+        let (families, entries): (Int, [SyncPurgedRecord]) = try await store.read { db in
+            var seen: Set<SyncPurgeTarget> = []
+            var out: [SyncPurgedRecord] = []
+            var families = 0
+            var seq = Probe.ledgerScanPoint
+            for (root, _) in try PurgeJanitor.collectRoots(db, horizon: Probe.head, now: Probe.now) {
+                let family = try PurgeFamily.expand(db, roots: [root])
+                guard try PurgeJanitor.familyVerdict(db, family, horizon: Probe.head, road: .transported)
+                    == .eligibleSynced else { continue }
+                families += 1
+                for row in family.orderedRows where seen.insert(row).inserted {
+                    seq += 1
+                    out.append(SyncPurgedRecord(table: row.table, rowID: row.rowID, purgedSeq: seq))
+                }
+            }
+            return (families, out)
+        }
+        line(tag, "page: \(families) families · \(entries.count) entries (built in \(ms(clock.now - pageStart)))")
+        let transport = ProbeTransport(horizon: Probe.horizon)
+        await transport.setLedgerPage(SyncPurgeLedgerPage(floor: 0, entries: entries))
+        let world = Seeder.deps(store, at: Probe.now)
+        let start = clock.now
+        let dropped = try await withDependencies(world) {
+            try await PurgeJanitor(transport: transport, keyProvider: FixedSyncKeyProvider()).reconcileLedger()
+        }
+        let time = clock.now - start
+        line(tag, String(
+            format: "RECONCILE_LEDGER (1 write): %@ · rows dropped=%ld · per family %.3f ms",
+            ms(time), dropped, msValue(time) / Double(max(families, 1))))
+        let left = try await store.read { db in
+            try PurgeJanitor.collectRoots(db, horizon: Probe.head, now: Probe.now).count
+        }
+        line(tag, "after: roots still collected \(left)")
     }
 }

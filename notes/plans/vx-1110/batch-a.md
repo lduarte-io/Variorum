@@ -114,6 +114,17 @@ All in-memory (`VX1110SweepCostProbe/inMemoryAtHerShape`, `VX1110_PROBE=1 nice -
 
 The server calls per sweep are unchanged (schemaVersion 2, challenge 2, horizon 1, ledger 1): A1 changes local work only.
 
+**The drain and the ledger reconciliation** (two probe tests added for this batch, `inMemoryEligibleDrain` and
+`inMemoryLedgerReconciliation`, same seed, one timing each — both are destructive). The drain: the fake answers a
+horizon at the account head (404,662), so every family is eligible; `executePurge` is a fake (an actor hop), so the
+time is LOCAL work only — production adds one `sync_purge_execute` per family plus one `sync_challenge` per eight.
+The reconciliation: the page another device's drain of the same families would hand this one (every row of each
+eligible family, once, above the scan point), dropped by one `reconcileLedger()`.
+
+| When | Drain: one sweep | Ledger: one `reconcileLedger()` |
+|---|---|---|
+| A1 tree, before A2 | **33,402.8 ms** — 1,389 families purged (13,747 rows), 24.0 ms a family; calls `sync_purge_execute` 1,389, `sync_challenge` 175; 2 families left (the side finding's `.stale`) | **8,253.5 ms** in ONE write transaction — 13,747 rows dropped, 5.9 ms a family; 2 left |
+
 ## A3 — proposal
 
 PENDING (proposal only; written after A1, A2 and the measure, then this session stops for a ruling).
