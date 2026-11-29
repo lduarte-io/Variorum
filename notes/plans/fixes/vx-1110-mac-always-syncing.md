@@ -56,6 +56,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
 | 15 | Closeout: canon, the side findings ticketed and triaged, the handoff | NOT STARTED |
+| 17 | The 1.6 release, carried by this session after its merge when VX-1101 merged first (R-1110-5): the notes gain this fix in plain words, shown to her first | NOT STARTED |
 | 8 | T2 follow-up — rounds started by clicking around inside the app (her second report) | DONE 2026-11-28 — the findings file's §12; adjudicated under T2's verdict (the follow-up) |
 
 ## Evidence so far (the orchestrator's own readings, 2026-11-28)
@@ -326,6 +327,13 @@ VM-184 (the first catch-up's long save) are other work and stay.
   and VM-262 "stay open under VM-278, reworded as 'verify on the phone's next install with the
   timing readout', and close when the phone's own numbers confirm." VM-232, VM-263, VM-264 and
   VM-184 stay under VM-278 as they are.
+
+- **R-1110-5 — the release (2026-11-28, in chat, after the coordinator's note that VX-1101
+  merges first and 1.6 would ship without this fix).** Her words: "hmm. let's include the syncing
+  fix in 1.6. if 1101 is done first, 1110 can do the release." So 1.6 waits for this run; when
+  VX-1101 has merged first, this session carries the 1.6 release after its own merge. The
+  release's own rules are unchanged: the notes shown to her before anything publishes, the
+  coordinator's GO with main frozen, `release.sh` attended.
 
 PROVISIONAL, for her at the handoff: **P-1110-1** the sweep's cadence under B1 (the first clean
 round after the library opens, hourly, after a Delete forever); **P-1110-2** A3's bound (16
