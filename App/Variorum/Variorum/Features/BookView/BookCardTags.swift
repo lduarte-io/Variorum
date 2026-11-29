@@ -294,7 +294,7 @@ struct BookCardPills: View {
                             onFocusLost: { tags.fieldLostFocus(on: postID) },
                             onDismiss: { tags.fieldPostID = nil },
                             uses: tags.uses)
-                        .offset(x: -MastheadTagCluster.fieldGap)
+                        .offset(x: -TagInlineField.fieldGap)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }

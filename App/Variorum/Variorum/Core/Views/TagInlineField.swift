@@ -43,6 +43,13 @@ struct TagInlineField: View {
     /// The field's width — room for a nested path, never a search bar.
     static let width: CGFloat = 190
 
+    /// The gap between the open field's right edge and what it slid out
+    /// beside (the masthead cluster's ＃ line; a book card header's "+").
+    /// Moved here from `MastheadTagCluster.fieldGap` by VX-1096 — both hosts
+    /// of the sliding field read it, and the book's card must not reach into
+    /// the Tags feature; that name forwards here.
+    static let fieldGap: CGFloat = 6
+
     private var suggestions: [Tag] {
         TagChipAdder.suggestions(allTags, typed: typed, applied: applied, limit: 6, uses: uses)
     }

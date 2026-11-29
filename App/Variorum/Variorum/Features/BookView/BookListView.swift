@@ -300,7 +300,7 @@ struct BookListNoteRow: View {
                     onTitleTap: nil,
                     onApply: { tags.apply($0, to: entry.postID, session: session) },
                     onRemove: { tags.remove($0, from: entry.postID, session: session) },
-                    stamp: LibrarySortFace.RowStamp(subject: .edited, stamp: list.edited[entry.postID]),
+                    stamp: CatalogRowStampFace(subject: .edited, stamp: list.edited[entry.postID]),
                     badge: badge, badgePostID: entry.postID,
                     showsTags: pills != nil,
                     tagUses: tags.uses,
