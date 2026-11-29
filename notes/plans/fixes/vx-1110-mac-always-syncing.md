@@ -50,8 +50,8 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 7 | Her sitting: the cause, the options, the cast for the fix | DONE 2026-11-28 — SITTING 1, rulings R-1110-1 … -4 |
 | 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | **DONE 2026-11-28.** A1 `d1ab4ca95` · A2 `886422c24` · A3 `438600ad3` (the bound) + `10a17bdbd` (the reconciliation) + `bd05c9d45` (the probe) — each verified by the orchestrator ("Unit A, first half" and "Unit A, second half" below); records `notes/plans/vx-1110/batch-a.md`, `batch-a3.md` |
 | 16 | VX-1115 — a purge can take a kept original while a descendant lives, and cuts lineage (found by A3's premise check; NOT this run's to fix) | FILED 2026-11-28, High, Needs Lillian; R-1110-2 is held behind it |
-| 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | RUNNING since 2026-11-28 (a fresh Opus implementer; `notes/plans/vx-1110/batch-b.md`) |
-| 11 | The ladder (Fable cold review over the combined diff) | NOT STARTED |
+| 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | **BUILT 2026-11-28** — B1 `f0fe33888` · B2 `4458097c8` · B3 `b3961a342`; verified by the orchestrator ("Unit B as built" below); record `notes/plans/vx-1110/batch-b.md`. B3's two app-suite pins are BUILT and PENDING their stage run |
+| 11 | The ladder (Fable cold review over the combined diff) | ROUND 1 RUNNING since 2026-11-28 — scope `git diff origin/main...HEAD` at the tip this commit makes; findings `notes/plans/fixes/vx-1110-ladder-round1.md` |
 | 12 | The gates: core suite, the whole Mac target, the phone target | NOT STARTED |
 | 13 | VM-182 · VM-183 · VM-262 reworded to verification only (R-1110-4) | DONE 2026-11-28 (Linear) |
 | 14 | The five abandoned cursor rows: the exact statement prepared for her word, after the fixed build is on her devices (R-1110-2) | HELD for the release |
@@ -339,7 +339,7 @@ PROVISIONAL, for her at the handoff: **P-1110-1** the sweep's cadence under B1 (
 round after the library opens, hourly, after a Delete forever); **P-1110-2** A3's bound (16
 families a sweep) and how the remainder continues; **P-1110-3** a device hearing of purges from
 the ledger now drops them family by family, keeping what the purging device kept. All land in
-`notes/QUESTIONS.md` at the merge.
+`notes/QUESTIONS.md` at the merge, with P-1110-4 and P-1110-5 ("Unit B as built").
 
 ## Binding principles for the build
 
@@ -622,6 +622,37 @@ edited (two new suites, and the probe renamed and trimmed as ruled).
   cancellation of a group's write (before A3 that made the sweep throw).
 - **Left alone, for closeout tickets:** E1's needless push (purging a note re-dirties a block
   deleted earlier from it), now pinned as today's behaviour by P3-2; VX-1115's E2 and E4.
+
+## Unit B as built (the orchestrator's verification, 2026-11-28)
+
+Record: `notes/plans/vx-1110/batch-b.md`. Verified here: the commits are pushed and the tree
+clean; `git diff --diff-filter=M` over every test directory is EMPTY (no existing test was
+edited, though the brief allowed cadence edits: the existing scheduler-with-janitor compositions
+pass unedited because a fresh scheduler's first clean round still sweeps); the new
+`SyncScheduler.runOneRound` read whole.
+
+- **B1 (`f0fe33888`).** One round context is made at the top; the ledger pre-pass runs inside
+  it; a cancelled pre-pass ends the round before the pull; a clean round publishes not-syncing
+  and its counts, and only then may the sweep run, inside the serialized loop, when
+  `SweepCadence.isDue` says so (never swept · an hour · the live intents' mark changed · the last
+  sweep left roots). The cadence's state moves only when a sweep returns.
+- **B2 (`4458097c8`).** `SyncRoundContext` (new file): the round's key id, its one signer and
+  the verified schema version, made by `SyncEngine.makeRoundContext()` and handed to the
+  pre-pass, the pull, the push and the sweep; absent everywhere else. **An idle round is four
+  calls: `sync_schema_version · sync_challenge · sync_purge_ledger · sync_pull`** (thirteen
+  before).
+- **B3 (`b3961a342`).** The per-window `.onReceive` is gone; `BecameActiveSync` is one app-scope
+  subscription made once by the app delegate. Its pins (`BecameActiveOneRoundTests`) compile in
+  the Mac test target and wait for the stage.
+- **Core suite on `0f64e9b83`** (machine loaded): `747 tests in 140 suites passed` · `4281 tests
+  in 593 suites passed … with 5 known issues` (VX-529's markers) · `32 tests in 4 suites passed`.
+  Mac target: `** TEST BUILD SUCCEEDED **`.
+- **Provisionals added by the build, for her at the handoff:** **P-1110-4** a key change in the
+  middle of a round refuses that round with the existing "it retries on the next sync" sentence;
+  **P-1110-5** clicking into the app with no main window open now asks for one round (before, no
+  window meant no hook and no round). And inside P-1110-1: on a synced library a Delete
+  forever's physical removal may now wait for the hourly sweep once its intent has been seen —
+  invisible, since the rows leave every surface at the confirm.
 
 ## The brief — UNIT B: the round trimmed, the cleanup out of sight
 
