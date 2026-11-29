@@ -10,9 +10,9 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 
 | Piece | State |
 |---|---|
-| Record + seam proposal | IN-PROGRESS — this commit |
-| Baseline probe (before any change) | NOT-STARTED — `VX1110SweepCostProbe/inMemoryAtHerShape` |
-| A1 — skip what cannot purge | NOT-STARTED — design below |
+| Record + seam proposal | DONE (ee7c43414) |
+| Baseline probe (before any change) | DONE — numbers below |
+| A1 — skip what cannot purge | IN-PROGRESS — pins + fix committed (this commit), pins green; remaining: the behavioural revert of (a), the mutation checks of (b)–(d) |
 | A1 parity (purge + sync suites, zero test edits) | NOT-STARTED |
 | Probe after A1 | NOT-STARTED |
 | A2 — the two table scans | NOT-STARTED — design below |
@@ -78,11 +78,29 @@ lineage, stranded originals, live and dead placements.
 
 ## Pins and their red-on-old evidence
 
-PENDING.
+`Tests/VariorumCoreTests/VX1110SweepSkipTests.swift` (suite "VX-1110 A1 — a tombstone whose own publication is above
+the horizon is never expanded"). A fixed-horizon fake transport (horizon 1,000), the in-memory store, the backlog
+built through the real delete ops (two deleted notes, two deleted books, two blocks and two takes deleted alone),
+every deletion event backdated past the window on its own stamp, `sync_row_seq` laid by SQL.
+
+| Pin | Kind | Today's code (run before the fix) | After the fix |
+|---|---|---|---|
+| (a) `anAboveHorizonBacklogIsNeverExpanded`, both roads | the bug pin | **RED**, 34 issues: each of the 8 roots `expansions → 1` and `verdictReads → 1` on each road (32), `outcome.judged → 8` on each road (2). Green on old already: `familiesDeferred == 8` (transported), the store dump byte-identical, no `executePurge` — the parity half | green |
+| (b) `rootsAtOrBelowTheHorizonAreCollectedAndJudgedAsBefore` | boundary guard, the counter's positive control | green (8 purged, 1 deferred by a late member, every root expanded) | green |
+| (c) `anAboveHorizonRootNamedByALiveIntentIsStillJudged`, both roads | intent-exception guard | green | green |
+| (d) `localOnlyFamiliesPurgeAsBefore`, both roads | local-only guard | green | green |
+
+(b)–(d) describe today's behaviour, so they are green on both sides by design; their teeth are shown by mutating the
+fix (below), not by a revert. PENDING: the behavioural revert of (a) and the three mutations.
 
 ## Probe numbers
 
-PENDING.
+All in-memory (`VX1110SweepCostProbe/inMemoryAtHerShape`, `VX1110_PROBE=1 nice -n 10`), DEBUG, 1,391 roots
+(172 / 8 / 1,192 / 19), the fake horizon 124,789. Machine load (1-min average) 2–9 during the runs.
+
+| When | Sweep (3 runs) | `collectRoots` | Report | Seed |
+|---|---|---|---|---|
+| Baseline, before any change | 14,087.8 · 14,623.2 · 14,659.4 ms | 11.5 · 11.6 · 12.0 ms | deferred 1,389 (+ 2 `.stale` with no intent, counted nowhere), purged 0 | SQL 28.2 s, ops 3.6 s |
 
 ## A3 — proposal
 

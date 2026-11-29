@@ -61,7 +61,9 @@ public struct PurgeJanitor: Sendable {
         /// Rows physically removed locally by those families.
         public var rowsPurgedLocally = 0
         /// Families collected but SKIPPED this pass (a member still owed a
-        /// push, or its publication had not crossed the horizon).
+        /// push, or its publication had not crossed the horizon) — including
+        /// the tombstone roots `collect` leaves waiting above the horizon
+        /// without expanding them (A1, VX-1110).
         public var familiesDeferred = 0
         /// Stale intents completed WITHOUT a purge (13j ladder B, B1): a
         /// live intent whose target row is LIVE again — restored since the
@@ -162,9 +164,13 @@ public struct PurgeJanitor: Sendable {
         // horizon, or never-synced ones — the local road needs no
         // publication) + 30-day tombstone roots.
         let now = date.now
-        let roots = try await database.read { db in
-            try Self.collectRoots(db, horizon: horizon, now: now)
+        let collection = try await database.read { db in
+            try Self.collect(db, horizon: horizon, now: now)
         }
+        // A1 (VX-1110): the tombstone roots left waiting above the horizon
+        // are deferred families — counted as such, never expanded.
+        report.familiesDeferred += collection.waitingAboveHorizon
+        let roots = collection.roots
 
         // 4. One family at a time: expand + verdict → mirror purge (synced
         // families only) → local removal (ONE local transaction per family)
@@ -357,10 +363,42 @@ public struct PurgeJanitor: Sendable {
     ///    ride the block root). `< :cutoff` (B8): the boundary stamp
     ///    belongs to the thing being recovered — every listing keeps it
     ///    with `>=`, so collection takes strictly older only.
+    ///
+    /// The roots only; `collect` also counts the tombstone roots it left
+    /// waiting above the horizon (A1, VX-1110).
     static func collectRoots(
         _ db: Database, horizon: Int64, now: Date
     ) throws -> [(root: SyncPurgeTarget, localOnlyIntent: Bool)] {
-        var roots: [(SyncPurgeTarget, Bool)] = []
+        try collect(db, horizon: horizon, now: now).roots
+    }
+
+    /// One collection: the roots to expand and judge, and the count of
+    /// 30-day tombstone roots left waiting without either.
+    struct Collection {
+        var roots: [(root: SyncPurgeTarget, localOnlyIntent: Bool)] = []
+        /// Tombstone roots published above the horizon that no live intent
+        /// names: not expanded, not judged, reported as deferred.
+        var waitingAboveHorizon = 0
+    }
+
+    /// **A1 (VX-1110) — a tombstone root that cannot purge yet is not
+    /// collected.** A root whose own publication (`sync_row_seq`) sits above
+    /// the horizon can only judge `.deferred` or `.stale`, and the two differ
+    /// in what they write only when a live intent names the root (`.stale`
+    /// then completes it), so leaving such a root out when no live intent
+    /// names it ends the store exactly as expanding and judging it would —
+    /// for two index seeks instead of a family expansion (the proof is
+    /// `notes/plans/vx-1110/trace-1-janitor-cost.md` Q3). Intent-arm roots
+    /// never take this test (a restored root must still reach `.stale`, or
+    /// its leftover intent could later claim a re-delete — 13j ladder B, B1),
+    /// and a root the server never accepted (no seq, or 0) is collected as
+    /// before. The test is the same on both roads: `LocalPurge`'s horizon 0
+    /// leaves every once-accepted tombstone root waiting, which is what its
+    /// verdict already answered for each.
+    static func collect(
+        _ db: Database, horizon: Int64, now: Date
+    ) throws -> Collection {
+        var collection = Collection()
         let cutoff = TrashWindow.cutoffStamp(now: now)
 
         for row in try Row.fetchAll(
@@ -382,28 +420,34 @@ public struct PurgeJanitor: Sendable {
                 ORDER BY pi.id
                 """,
             arguments: ["horizon": horizon]) {
-            roots.append((
+            collection.roots.append((
                 SyncPurgeTarget(table: row["t"], rowID: row["r"]),
                 (row["synced"] as Int64? ?? 0) == 0))
         }
 
-        func tombstoneRoots(_ sql: String) throws -> [String] {
-            try String.fetchAll(db, sql: sql, arguments: ["cutoff": cutoff])
+        func tombstoneRoots(_ table: String, _ sql: String) throws {
+            for row in try Row.fetchAll(
+                db, sql: sql, arguments: ["cutoff": cutoff, "horizon": horizon]) {
+                if row["waits"] as Bool {
+                    collection.waitingAboveHorizon += 1
+                } else {
+                    collection.roots.append((SyncPurgeTarget(table: table, rowID: row["id"]), false))
+                }
+            }
         }
-        for id in try tombstoneRoots("""
-            SELECT id FROM container
-            WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff ORDER BY id
-            """) {
-            roots.append((SyncPurgeTarget(table: "container", rowID: id), false))
-        }
-        for id in try tombstoneRoots("""
-            SELECT id FROM reading
-            WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff ORDER BY id
-            """) {
-            roots.append((SyncPurgeTarget(table: "reading", rowID: id), false))
-        }
-        for id in try tombstoneRoots("""
-            SELECT b.id FROM block b
+        try tombstoneRoots("container", """
+            SELECT c.id AS id, \(waitsAboveHorizon("container", "c"))
+            FROM container c
+            WHERE c.deleted_at IS NOT NULL AND c.deleted_at < :cutoff ORDER BY c.id
+            """)
+        try tombstoneRoots("reading", """
+            SELECT r.id AS id, \(waitsAboveHorizon("reading", "r"))
+            FROM reading r
+            WHERE r.deleted_at IS NOT NULL AND r.deleted_at < :cutoff ORDER BY r.id
+            """)
+        try tombstoneRoots("block", """
+            SELECT b.id AS id, \(waitsAboveHorizon("block", "b"))
+            FROM block b
             WHERE b.deleted_at IS NOT NULL AND b.deleted_at < :cutoff
               AND NOT EXISTS (
                 SELECT 1 FROM container_block cb
@@ -412,18 +456,33 @@ public struct PurgeJanitor: Sendable {
                   AND cb.deleted_at = b.deleted_at
                   AND cc.deleted_at = b.deleted_at)
             ORDER BY b.id
-            """) {
-            roots.append((SyncPurgeTarget(table: "block", rowID: id), false))
-        }
-        for id in try tombstoneRoots("""
-            SELECT v.id FROM variant v
+            """)
+        try tombstoneRoots("variant", """
+            SELECT v.id AS id, \(waitsAboveHorizon("variant", "v"))
+            FROM variant v
             JOIN block b ON b.id = v.block_id AND b.deleted_at IS NULL
             WHERE v.deleted_at IS NOT NULL AND v.deleted_at < :cutoff
             ORDER BY v.id
-            """) {
-            roots.append((SyncPurgeTarget(table: "variant", rowID: id), false))
-        }
-        return roots
+            """)
+        return collection
+    }
+
+    /// The `waits` column of a tombstone arm (A1, VX-1110): the root's own
+    /// seq is present, above 0 and above `:horizon`, and no LIVE intent
+    /// names it. Both probes are primary-key / live-index seeks
+    /// (`sync_row_seq`'s key; `uq_purge_intent_live`). `table` and `alias`
+    /// are this file's own literals, never input.
+    private static func waitsAboveHorizon(_ table: String, _ alias: String) -> String {
+        """
+        (EXISTS (
+            SELECT 1 FROM sync_row_seq s
+            WHERE s.table_name = '\(table)' AND s.row_id = \(alias).id
+              AND s.server_seq > 0 AND s.server_seq > :horizon)
+         AND NOT EXISTS (
+            SELECT 1 FROM purge_intent pi
+            WHERE pi.table_name = '\(table)' AND pi.row_id = \(alias).id
+              AND pi.deleted_at IS NULL)) AS waits
+        """
     }
 
     // MARK: - The family verdict
