@@ -187,7 +187,7 @@ struct BookListView<ChapterDoor: View>: View {
         HStack(spacing: 8) {
             Spacer(minLength: 0)
             BookTagsSwitch(
-                tokens: tokens, position: tags.position,
+                tokens: tokens, position: tags.position, kind: structure.reading?.kind,
                 choose: { tags.setPosition($0) })
         }
         .padding(.horizontal, LibraryListFace.rowInsets.leading)

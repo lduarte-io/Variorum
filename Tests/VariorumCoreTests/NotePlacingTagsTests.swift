@@ -122,6 +122,39 @@ struct NotePlacingTagsTests {
         }
     }
 
+    /// **VX-1103 (her ruling: "non-rule tags" — "it should only appear on
+    /// gatherings").** A gathering's switch offers three positions; a book's
+    /// two. The offered set is the reading's KIND, never whether it has a rule.
+    @Test func aGatheringOffersThreePositionsAndABookTwo() {
+        #expect(BookTagsShown.offered(on: .gathering) == [.hidden, .otherTags, .allTags])
+        #expect(BookTagsShown.offered(on: .book) == [.hidden, .allTags])
+        #expect(BookTagsShown.offered(on: .book).first == BookTagsShown.initial,
+                "hidden leads on both kinds — the default")
+    }
+
+    /// **VX-1103 (PROVISIONAL P-1101-B1-2).** A stored position shows itself
+    /// where it is offered; the middle position remembered on a BOOK shows all
+    /// tags (the page it always drew there). The stored spelling is untouched
+    /// — "other" written before the ruling reads back as the same position,
+    /// and on a gathering it is the middle position again.
+    @Test func aStoredPositionShowsWhatItAlwaysDrewOnEachKind() {
+        for position in BookTagsShown.allCases {
+            #expect(position.shown(on: .gathering) == position, "\(position) on a gathering")
+        }
+        #expect(BookTagsShown.hidden.shown(on: .book) == .hidden)
+        #expect(BookTagsShown.allTags.shown(on: .book) == .allTags)
+        #expect(BookTagsShown.otherTags.shown(on: .book) == .allTags,
+                "the middle position on a book draws everything — its old page, under the offered name")
+        let stored = BookTagsShown(stored: "other")
+        #expect(stored == .otherTags, "the pre-ruling spelling reads back as the same position")
+        #expect(stored.rawValue == "other", "and the store keeps its spelling")
+        #expect(stored.shown(on: .gathering) == .otherTags)
+        for position in BookTagsShown.allCases {
+            #expect(BookTagsShown.offered(on: .book).contains(position.shown(on: .book)),
+                    "\(position): a book always shows a position it offers")
+        }
+    }
+
     @Test func eachPositionDrawsItsPills() {
         let worn = [todo, monday, video]
         #expect(BookTagsShown.hidden.pills(worn: worn, placing: ["todo"], id: \.id) == nil,

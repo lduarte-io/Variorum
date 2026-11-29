@@ -10,14 +10,41 @@ import Foundation
 public enum BookTagsShown: String, CaseIterable, Equatable, Sendable {
     /// No pills, no "+" — the book's cards are today's (the default).
     case hidden
-    /// Every tag a note wears EXCEPT the ones that place it here
-    /// (`NotePlacingTags`) — in a plain book, everything.
+    /// **"Non-rule tags"** (VX-1103 — her ruling 2026-11-28; the Swift name
+    /// and the stored spelling "other" predate it and stay, so every value
+    /// written before reads back as this position): every tag a note wears
+    /// EXCEPT the ones that place it here (`NotePlacingTags`). Offered on a
+    /// gathering only (`offered(on:)`).
     case otherTags = "other"
     /// Every tag a note wears.
     case allTags = "all"
 
     /// The default — tags hidden (T-5, "hidden by default").
     public static let initial: BookTagsShown = .hidden
+
+    /// **VX-1103 — the positions the switch OFFERS on a reading of `kind`**
+    /// (her ruling: *"move forward with "non-rule tags" … and yes, it should
+    /// only appear on gatherings"*): a GATHERING's three — hidden · non-rule
+    /// tags · all tags; a BOOK's two — hidden · all tags. "A gathering" is the
+    /// reading's KIND, never "a book that has a rule": a book's membership rows
+    /// are truth and its intake rule places nothing (P-1036-B2-6), so on a book
+    /// the middle position would be all tags under another name.
+    public static func offered(on kind: ReadingKind) -> [BookTagsShown] {
+        switch kind {
+        case .gathering: allCases
+        case .book: [.hidden, .allTags]
+        }
+    }
+
+    /// **What this STORED position shows on a reading of `kind`** (VX-1103,
+    /// PROVISIONAL P-1101-B1-2): an offered position is itself; non-rule tags
+    /// remembered on a book (a memory from before the ruling, or a gathering
+    /// bound into a book) shows ALL tags — the page it always drew there.
+    /// Reading rewrites nothing: the store keeps what it holds, so a book
+    /// un-bound back into a gathering reads its middle position again.
+    public func shown(on kind: ReadingKind) -> BookTagsShown {
+        Self.offered(on: kind).contains(self) ? self : .allTags
+    }
 
     /// The local store's spelling, read back; an unknown spelling is the
     /// default (a way of looking never refuses).

@@ -2720,9 +2720,11 @@ struct BookView: View {
                             }
                             .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
                             // VX-1038 (T-5 / R-1036-39): the per-book tags
-                            // switch — hidden · other tags · all tags.
+                            // switch — hidden · non-rule tags · all tags on a
+                            // gathering, hidden · all tags on a book (VX-1103).
                             BookTagsSwitch(
                                 tokens: tokens, position: cardTags.position,
+                                kind: structure.reading?.kind,
                                 choose: { cardTags.setPosition($0) })
                         }
                     }
