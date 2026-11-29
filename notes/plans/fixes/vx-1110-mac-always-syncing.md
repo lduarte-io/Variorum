@@ -46,7 +46,7 @@ diff. No schema change is expected; one appearing is a stop-and-report.
 | 3 | Trace T1 — the janitor's per-round cost | DONE 2026-11-28 — `notes/plans/vx-1110/trace-1-janitor-cost.md`; adjudicated below (T1's verdict) |
 | 4 | Trace T2 — what starts a round on the Mac, and what "Syncing" covers | DONE 2026-11-28 — `notes/plans/vx-1110/trace-2-round-triggers.md`; adjudicated below (T2's verdict) |
 | 5 | Trace T3 — the pull and push legs' fixed cost on a round with nothing to do | DONE 2026-11-28 — `notes/plans/vx-1110/trace-3-pull-push-fixed-cost.md`; adjudicated below (T3's verdict) |
-| 6 | Measure M1 — time the sweep at her library's shape, headless | RUNNING — runs 1–3 in (`notes/plans/vx-1110/measure-1-sweep-cost.md`); the on-disk scaling and release runs PENDING |
+| 6 | Measure M1 — time the sweep at her library's shape, headless | DONE 2026-11-28 — `notes/plans/vx-1110/measure-1-sweep-cost.md`; the probe `Tests/VariorumCoreTests/VX1110SweepCostProbe.swift` is committed, gated on `VX1110_PROBE=1` |
 | 7 | Her sitting: the cause, the options, the cast for the fix | DONE 2026-11-28 — SITTING 1, rulings R-1110-1 … -4 |
 | 9 | Unit A — the sweep costs nothing when nothing can purge (A1 · A2 · A3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-a.md` |
 | 10 | Unit B — the round trimmed, the cleanup out of sight (B1 · B2 · B3) | NOT STARTED — brief below; batch record `notes/plans/vx-1110/batch-b.md` |
@@ -193,7 +193,7 @@ share.
 What would falsify H1: M1 timing the sweep at her shape and finding it cheap (well under a few
 seconds). Then the time is elsewhere and T2/T3 lead.
 
-## THE CAUSE (settled 2026-11-28; M1's release-build figures PENDING)
+## THE CAUSE (settled 2026-11-28)
 
 **One sentence.** After every clean sync round, inside the state the sidebar shows as "Syncing",
 the purge janitor re-expands every 30-day-old deleted family that is not yet allowed to purge —
@@ -229,7 +229,12 @@ The chain, each link with its evidence:
    - the encrypted store again, one store grown 696 → 1,391 → 2,782 roots (M1's run 4): calm
      runs of ~26 s, ~50 s and ~95–111 s — linear, about 26 ms a block root and 95 ms a note
      root — with outliers of 7 to 13 minutes for one sweep while the machine was short of memory;
-   - release-build figures: PENDING (M1's run 5).
+   - page reads, counted: each placement scan reads the table's whole 1,590 pages and each
+     ancestor query 1,695 pages (plus 66,850 cache hits), identically on every pass; one sweep
+     therefore reads about 6.4 million pages, some 26 GB decrypted, through a page cache of
+     about 500 pages;
+   - no release-build figure: a release build refuses the suite's `@testable import`, and the
+     run was skipped at the orchestrator's word once E-9 had measured the real thing.
 7. **Both apps.** The engine and the sweep are shared, so the phone pays the same on a slower
    processor, cold after each unlock: its 24–44 s rounds with nothing to send (VM-278's baseline)
    are this. Her suspicion was right.
