@@ -15,16 +15,14 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | A1 — skip what cannot purge | DONE (d1ab4ca95) — pins green, red-on-old shown twice (pre-fix run, revert R1), teeth of (b)–(d) shown by mutation |
 | A1 parity (purge + sync suites, zero test edits) | DONE — every core suite naming `SyncClient`, `FakeSyncServer`, `PurgeJanitor`, `PurgeFamily` or `LocalPurge` (60 suites by file; the filter list is in the scratchpad log), on d1ab4ca95: `✔ Test run with 571 tests in 85 suites passed after 93.536 seconds.` (gated suites skipped). Zero edits to any existing test file (`git diff origin/main...HEAD -- Tests/` shows only the new pin file and the orchestrator's probe) |
 | Probe after A1 | DONE — numbers below |
-| A2 — the two table scans | IN-PROGRESS — fix + pins committed (this commit), pins green; remaining: the behavioural revert, the equivalence mutations |
-| A2 parity | NOT-STARTED |
+| A2 — the two table scans | DONE (886422c24) — pins green, red-on-old shown twice (the A1 tree, revert R2), the equivalence pins' teeth by mutation |
+| A2 parity | IN-PROGRESS — running |
 | Probe after A2: an ELIGIBLE drain + a 1,400-family ledger reconciliation | NOT-STARTED |
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
 | Whole core suite at the end | NOT-STARTED |
 
-**Revert state: A2 REVERT/MUTATION CHECKS STARTING** on `Sources/VariorumCore/Sync/PurgeFamily.swift` at the committed
-state 886422c24 — each edits only `placementIDs` / `strandedOriginalCandidates` and is undone with `git checkout --`
-on that one file (safe: the fix is committed). If this line still reads STARTING, run `git diff` on that file: any
-diff there is a revert in flight, never work to keep. (A1's checks are done and were undone the same way.)
+**Revert state: no behavioural revert is in flight.** (A1's and A2's checks ran and were undone with `git checkout --`
+on the one file each touched; `git status` read clean afterwards.)
 
 ## A1 — the design (settled before building)
 
@@ -123,6 +121,15 @@ a savepoint; roots of every kind including a LIVE container root (the purge-wins
 | `theTwoRewrittenStatementsSeekTheirIndexes` | positive plan pin (added with the fix; references only traced SQL) | — | green, plans above |
 | `theSplitPlacementReadAnswersExactlyTheOldOne` | equivalence (old SQL kept as a test oracle), every block + a missing id; non-vacuous: blocks with live+dead and dead-only placements | needs the hoisted function (green by construction on old) | green |
 | `theAncestorReadDrivenFromTheAncestorsAnswersExactlyTheOldOne` | equivalence over every family's block set, every block, every pair, the whole store; non-vacuous: families with candidates, an archived and a placed ancestor | as above | green |
+
+A2's checks, each at the committed 886422c24, each undone with `git checkout --` on `PurgeFamily.swift`:
+
+| Check | The edit | Result |
+|---|---|---|
+| R2 — behavioural revert of A2 | both functions back to today's SQL text | the plan pin RED, 30 issues (22 × `container_block`, 8 × `b` — the pre-fix values); the positive plan pin RED (5); both equivalence pins green, as parity pins must be |
+| E-1 — the dead half dropped | the `UNION ALL … IS NOT NULL` half removed | placement equivalence RED (8 blocks' dead placements lost); the positive plan pin RED (3) |
+| E-2 — the archived fence dropped | `AND b.archived_at IS NULL` removed | ancestor equivalence RED (16 sets) |
+| E-3 — the placed fence dropped | the `NOT EXISTS (… placed …)` removed | ancestor equivalence RED (42 sets) |
 
 (b)–(d) of A1 describe today's behaviour, so they are green on both sides by design; their teeth are shown by mutating the
 fix, not by a revert. Each check edited only `waitsAboveHorizon` at the committed d1ab4ca95 and was undone with
