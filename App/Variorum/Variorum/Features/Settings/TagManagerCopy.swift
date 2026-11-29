@@ -9,7 +9,40 @@
 
 import Foundation
 
+import VariorumCore
+
 nonisolated enum TagManagerCopy {
+    // MARK: - VX-1109 — a colour for each tag (PROVISIONAL words, hers to tune)
+
+    /// The registry verb (`.setTagColor`) — the swatch's accessibility label.
+    static let colourVerb = "Choose Colour\u{2026}"
+
+    /// Where the act lives (the registry's note).
+    static let colourHome = "A tag\u{2019}s colour is chosen in Settings \u{25B8} Tags."
+
+    /// A choice's name, under its swatch (the round-2 mockup's lowercase
+    /// token names; "none" for no colour — the tag keeps its own hue).
+    static func colourName(_ color: TagColor?) -> String {
+        color?.rawValue ?? "none"
+    }
+
+    /// The popover's heading.
+    static func colourTitle(name: String) -> String {
+        "Colour for \u{201C}\(name)\u{201D}"
+    }
+
+    /// The swatch door's hover.
+    static func colourHelp(name: String, current: TagColor?) -> String {
+        guard let current else { return "Choose a colour for \u{201C}\(name)\u{201D}" }
+        return "\u{201C}\(name)\u{201D} is \(current.rawValue) \u{2014} choose another colour, or none"
+    }
+
+    /// A choice's hover.
+    static func choiceHelp(_ color: TagColor?) -> String {
+        guard let color else { return "No colour \u{2014} the tag keeps its own hue" }
+        return color.rawValue
+    }
+
     /// **VX-838 (the VX-828 run, batch E — her pick R-828-2):** the pane NAMES
     /// its wing in its header. The vocabulary is per-wing (R-13ia-1), and a
     /// wing-scoped list that never said which wing it was is the bug's root.

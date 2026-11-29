@@ -1179,6 +1179,15 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// record). `.surface`, `.deleteTag`'s home; drawn only while the wing has
     /// an unused tag (P-2), its label carrying the count.
     case deleteUnusedTags
+    /// VX-1109 (the VX-1085 run, batch 5 — her R-1085-4: a colour for each
+    /// tag, "chosen in Settings"): Settings ▸ Tags' colour door — each row's
+    /// swatch opens the fixed family (six tokens) and "none"; a pick writes
+    /// that ONE tag row through `Operations.setTagColor` (never its subtree;
+    /// no-op guarded; no undo entry — the door puts it back). `.surface`,
+    /// `.deleteTag`'s home: the pane is its only renderer. Deliberately NOT
+    /// `.palette` or `.contextMenu`: a tag's colour is chosen where the
+    /// vocabulary is shown.
+    case setTagColor
     /// 13n-b U1 — SETTINGS ▸ MCP's acts (R-13n-4/5; R-13nb-5), `.surface`
     /// on the Data Safety / Diagnostics precedent: each acts on the row she
     /// is looking at (a connection request, a client, a grant) or the pane's

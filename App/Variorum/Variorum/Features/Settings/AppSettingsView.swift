@@ -1126,7 +1126,7 @@ struct TagManagerPane: View {
     /// row's visible trash and its context row — walked by the registry
     /// tests. (Create and rename stay the recorded gap.) VX-840: + the
     /// unused-tags sweep's door in the pane's foot.
-    static let surfaceCapabilities: [CapabilityID] = [.deleteTag, .deleteUnusedTags]
+    static let surfaceCapabilities: [CapabilityID] = [.deleteTag, .deleteUnusedTags, .setTagColor]
     static let contextMenuCapabilities: [CapabilityID] = [.deleteTag]
 
     let session: AppSession
@@ -1195,6 +1195,12 @@ struct TagManagerPane: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
+                        // VX-1109 (her R-1085-4): the tag's colour door — its
+                        // swatch opens the family and "none"; a pick writes
+                        // this ONE row (`TagColorDoor`).
+                        TagColorDoor(tag: tag) { color in
+                            Task { await tags.setTagColor(tag.id, color) }
+                        }
                         // VX-221 (her "more obvious delete tag button rather
                         // than just two finger click"): the act's visible door
                         // on every row — quiet, always there; it opens the

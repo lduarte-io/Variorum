@@ -294,3 +294,91 @@ struct TagColorFacesTests {
         #expect(rowSea != plain, "a chosen colour changes the pill")
     }
 }
+
+@MainActor
+@Suite("VX-1109 — Settings ▸ Tags' colour door", .serialized)
+struct TagColorDoorTests {
+    private func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+
+    private func settle(until condition: () -> Bool, turns: Int = 150) async {
+        for _ in 0..<turns {
+            if condition() { return }
+            pump()
+            await Task.yield()
+        }
+    }
+
+    /// The door is declared ONCE (P-1): one `.surface` door, rendered by the
+    /// tag manager alone (the registry walk's union carries the pane's list).
+    @Test func theDoorIsDeclaredOnceOnThePane() {
+        let declared = CapabilityRegistry.all.filter { $0.id == .setTagColor }
+        #expect(declared.count == 1)
+        let door = CapabilityRegistry.capability(.setTagColor)
+        #expect(door.doors == [.surface])
+        #expect(door.verb == TagManagerCopy.colourVerb)
+        #expect(TagManagerPane.surfaceCapabilities.contains(.setTagColor))
+        #expect(!TagManagerPane.contextMenuCapabilities.contains(.setTagColor))
+    }
+
+    /// The popover offers the family in its order, then none — and names each
+    /// as the mockup did.
+    @Test func theChoicesAreTheFamilyThenNone() {
+        #expect(TagColorDoor.choices == TagColor.allCases.map { Optional($0) } + [nil])
+        #expect(TagColorDoor.choices.map(TagManagerCopy.colourName)
+                == ["sea", "clay", "ochre", "plum", "slate", "rose", "none"])
+        #expect(TagManagerCopy.colourHelp(name: "monday", current: nil)
+                == "Choose a colour for \u{201C}monday\u{201D}")
+        #expect(TagManagerCopy.colourHelp(name: "monday", current: .sea)
+                == "\u{201C}monday\u{201D} is sea \u{2014} choose another colour, or none")
+    }
+
+    /// The model's act writes ONE tag row through the operation: a pick lands,
+    /// the same pick again writes nothing, none clears (an unknown stored token
+    /// too), a parent's colour never reaches its child, nothing joins the
+    /// undo stack, and a tag that died under the popover speaks its refusal.
+    @Test func thePickWritesOneTagRowThroughTheOperation() async throws {
+        try await withTagColorWorld { session, db in
+            let ops = session.operations
+            let week = try ops.createTag(name: "week")
+            let monday = try ops.createTag(parent: week.id, name: "monday")
+            session.undoStack.removeAll()
+            let model = TagsViewModel(session: session)
+            let run = Task { await model.start() }
+            defer { run.cancel() }
+            await settle(until: { model.tags.count == 2 })
+
+            func stored(_ id: String) async throws -> (color: String?, updated: String) {
+                try await db.read { db in
+                    let row = try Row.fetchOne(db, sql: "SELECT color, updated_at FROM tag WHERE id = ?",
+                                               arguments: [id])
+                    return (row?["color"], row?["updated_at"] ?? "")
+                }
+            }
+
+            await model.setTagColor(week.id, .plum)
+            #expect(try await stored(week.id).color == "plum")
+            #expect(try await stored(monday.id).color == nil, "one row, never its subtree")
+            await settle(until: { model.tags.first { $0.id == week.id }?.color == "plum" })
+            let stamped = try await stored(week.id).updated
+
+            await model.setTagColor(week.id, .plum)
+            #expect(try await stored(week.id).updated == stamped, "the same pick writes nothing")
+
+            try await db.write { try $0.execute(sql: "UPDATE tag SET color = 'teal' WHERE id = ?", arguments: [monday.id]) }
+            await settle(until: { model.tags.first { $0.id == monday.id }?.color == "teal" })
+            await model.setTagColor(monday.id, nil)
+            #expect(try await stored(monday.id).color == nil, "none clears an unknown token")
+
+            await model.setTagColor(week.id, nil)
+            #expect(try await stored(week.id).color == nil)
+            #expect(session.undoStack.depth == 0, "a colour is no undo entry — the door puts it back")
+            #expect(model.lastError == nil)
+
+            try ops.deleteTag(monday.id)
+            await model.setTagColor(monday.id, .rose)
+            #expect(model.lastError == "That tag no longer exists.")
+        }
+    }
+}

@@ -2979,6 +2979,16 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: nil,
             unavailableNote: TagManagerCopy.nothingLeftToDelete,
             availability: always),
+        // VX-1109 (the VX-1085 run, batch 5): a tag's colour — `.deleteTag`'s
+        // home and shape, one door: each row's swatch (its popover the family
+        // and "none"). The note is where the act lives, spoken by a door that
+        // could not act (P-2's refusal road is the op's own `tagNotFound`).
+        Capability(
+            id: .setTagColor, verb: TagManagerCopy.colourVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: TagManagerCopy.colourHome,
+            availability: always),
 
         // MARK: The MCP door (13n-b U1 — Settings ▸ MCP, R-13n-4/5, R-13nb-5)
         // The Diagnostics shape: `.surface`, app scope, always available as
