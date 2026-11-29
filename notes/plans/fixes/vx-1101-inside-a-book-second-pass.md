@@ -134,6 +134,7 @@ Briefed at batch 1's close, after her rulings on VX-1105's forks (§6). VX-1105:
   - `notes/AppSpec.md` §12 "The Bookcase and books": the List parenthetical gains the panel (VX-1105).
   - `notes/QUESTIONS.md`: #285 — her calls (L1-3, B3-10 / L1-2, B2-3, B2-6 superseded, B4-5, R3-2, B2-1) and this run's PROVISIONALs (P-1101-B1-1 … -5, -B2-2 … -6, -B3-1 … -4, -L1-1); #284 — her word on ⌥⌫ at a block's start.
   - `notes/AppSpecRecord.md`: the dated entry and the narrative (the place rule and its three roads; the panel's second host and the two parity moves; the re-ruling in her words; the fix pass's two wrong pins).
+- **AMENDED 2026-11-28, late — her words, to this session and to the coordinator alike: "i've decided that work another session is doing is important to release - let's include the syncing fix in 1.6. if 1101 is done first, 1110 can do the release."** So whichever of VX-1101 and VX-1110 merges LAST runs the release. If this run merges first: its PR lands its own lines in `ReleaseNotes-1.6.md` (her plain style; given to her in chat), it re-runs `WhatsNewTests · VX343WhatsNewCaptureTests · VersionSchemeTests` on the tip when that file changes, it does the dev-store put-back under its last claim, it does NOT run `release.sh`, its handoff names the release as VX-1110's, and at the merge it messages VX-1110's session with the notes' state, what it knows of the release road and the put-back's status (the coordinator's ask). The bullet below is the kickoff's, kept as written.
 - **Then 1.6 (her word at this kickoff: "I want this session to culminate in releasing 1.6"):** `ReleaseNotes-1.6.md` gains this run's fixes in her plain style; the notes go to her in chat for approval before `Tools/Release/release.sh`; the release window's GO comes from nov28 and main is frozen from that GO to its RELEASE; publishing and installing each wait for her word.
 - **The dev store's put-back** (VX-1036's dress — the list is in `notes/handoffs/vx-1036-handoff.md`): the coordinator's proposal is that it rides this run's close under its last claim. **HER WORD 2026-11-28: "dev store put back a this run's clos: yes, fine."** — this session does the put-back at the run's close, under its last claim, after the last walk.
 
@@ -167,11 +168,13 @@ She asked at kickoff which of VX-1036's filed tickets should ride. Offered, with
 | 7 | Riders VX-1096 (batch 2) · VX-1098 · VX-1093 (batch 3, the extra pass) | batch 2 · batch 3 | VX-1096 BUILT (`38c3a82c1`) and ACCEPTED (the parity suites unmodified, green); VX-1098 (pin `b8cac6306`, fix `8184566a6`) and VX-1093 (`32bb9752b`) CONFIRMED REAL at the stage and ACCEPTED |
 | 13 | VX-1103 re-ruled: "non-rule tags" on books that collect by a rule too | batch 3 | BUILT (`93693ec54`); ACCEPTED at the stage (suites green; walked on harbour review) |
 | 14 | VX-1094 — her hover check of the shared mark (seated under this run at the sitting) | her hand, by this run's handoff | WALKED 2026-11-28: the mark's click lists the other book; the hover sentence did not rise under an automated pointer (three tries) — inconclusive, stays hers |
-| 15 | A reached row stands about a point taller than a calm one in Terminal — the shared icon's ruled size (true in the Library since VX-268, now in a book's List too); found by the fix pass's trace | her call (leave · cap the icon · a smaller glyph in Terminal) | OPEN — for her; a ticket at her word |
+| 15 | A reached row stands about a point taller than a calm one in Terminal — the shared icon's ruled size (true in the Library since VX-268, now in a book's List too); found by the fix pass's trace | VX-1116 (Low, Bug, Confirmed, Backlog) | TICKETED at her word ("ticket this.") |
+| 17 | A long status message on the five other bottom bars (Write's, Takes', Read ▸ Pages, the book spread, the Index) — VX-1082's untested observation | the orchestrator's next walk; a ticket only for what is actually seen | HER WORD: yes (§10) |
+| 18 | QUESTIONS #284's remaining calls (the delete toast's one door; "Use as Daily Journal" ticked and greyed; the narrow search field's floor; the wording list) | the closeout's #284 addendum | ACCEPTED by her ("fine", §10) |
 | 16 | The orchestrator's wrong report at the batch 1 walk ("garden log and harbour review collect by a rule" — garden log has none) | told to her 2026-11-28 with batch 3's acceptance | CORRECTED to her; her re-ruling stands unless she says otherwise |
 | 8 | QUESTIONS #285's ruled calls into canon | closeout | open |
 | 9 | The dev-store put-back | this run's close, under its last claim | HER WORD GIVEN 2026-11-28 |
-| 10 | The 1.6 release | this session, after the merge, at her word | open |
+| 10 | The 1.6 release | **whichever of VX-1101 and VX-1110 merges LAST** (her word 2026-11-28, §10) — most likely VX-1110's session; this run lands its own lines in `ReleaseNotes-1.6.md` and does NOT run `release.sh` if it merges first | open |
 | 11 | The three sweep cells piece A stopped (the List's switch below the top · the width road below the top · the voice road below the top) | tickets VX-1111 · VX-1112 · VX-1113 (Low, Bug, Suspected, Backlog) | FILED 2026-11-28, triaged |
 | 12 | `ReleaseNotes-1.6.md`'s tags line, changed by batch 1 so the tree is not false | her approval with the 1.6 notes | open |
 
@@ -783,6 +786,8 @@ On `d50d1fe67`'s products (`DerivedData/vx1101-b2fix`), `test-without-building`,
 - VX-1111 (Low, Bug, Suspected, Backlog): a book's List — moving the tags switch with a row scrolled past the top shifts the rows on the page (the List has no place-keeping of its own).
 - VX-1112 (Low, Bug, Suspected, Backlog): a book's Outline — resizing the window below the top snaps the top row to the page's edge instead of keeping it where it stood.
 - VX-1113 (Low, Bug, Suspected, Backlog): a book's Outline — changing the voice or the type size while scrolled moves the reading place (QUESTIONS #115(b), never built).
+- VX-1116 (Low, Bug, Confirmed, Backlog): in Terminal, a row an AI client can reach stands about a point taller than a row without the shared icon — at her word.
+- VX-1114 (Low, Umbrella, Todo): "Search, next pass" — made at her word to seat VX-1082's leftover VX-1089 (⌘K finds a chapter by its name), which stays in Backlog under it.
 
 ## 10. The kickoff (2026-11-28)
 
@@ -807,4 +812,17 @@ The coordinator's answers at the kickoff (nov28, 2026-11-28): REQUEST 1 noted; V
 - **QUESTIONS #284** (VX-1082's bundle — ⌥⌫ at the very start of a block does nothing): "option backspace at a block start is fine i think." — accepted; lands in #284 at the closeout.
 
 Still hers from batch 1: P-1101-B1-2 as narrowed (a remembered middle position on a book with no rule shows all tags) and P-1101-B1-5 (the live title restarts its scroll under the pointer) — not answered in this message; they stay PROVISIONAL for her look.
+
+### The sitting of 2026-11-28, about 23:50 (her answers on her return — verbatim, then how each was taken)
+
+"Shall I try a long message on each in my next walk and ticket only what I see? - yes. 3 - fine. 4. ticket this."
+
+- **The five other bottom bars** (VX-1082's untested observation — a long status message beside a count or page line on Write's, Takes', Read ▸ Pages', the book spread's and the Index's bars): yes — tried in the orchestrator's next walk; a ticket only for what is actually seen (ledger 17).
+- **"3 - fine"** — the rest of QUESTIONS #284 accepted as built: the delete toast has one door, Undo; "Use as Daily Journal" is ticked and greyed on the Journal's own row; in a narrow book column the search field's floor wins; the wording list (ledger 18).
+- **"4. ticket this."** — the Terminal row-height observation: VX-1116 (ledger 15).
+- **Not answered:** the orchestrator's correction that garden log has no rule, and whether VX-1103's re-ruling stands on it. Built as ruled; it stands unless she says otherwise.
+
+### Her word on the release, 2026-11-28, about 23:57 (verbatim)
+
+"i've decided that work another session is doing is important to release - let's include the syncing fix in 1.6. if 1101 is done first, 1110 can do the release." — §4's amended bullet carries what follows from it.
 
