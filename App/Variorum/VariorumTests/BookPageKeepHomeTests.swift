@@ -1,0 +1,152 @@
+//
+//  BookPageKeepHomeTests.swift
+//  VariorumTests
+//
+//  **VX-1126 — the keep home's own mechanism, without a window.** The Outline's
+//  keep case showed ONE displaced frame: the cards above the edge changed
+//  height in one update, and R1-2's put-back ran on the next main-queue turn,
+//  after that update's frame was committed. The fix moves the page in the
+//  REPORT'S OWN UPDATE (inside the geometry action that delivered the report)
+//  and keeps the next-turn put-back as a BACKSTOP that reads the row's true
+//  place (`BookPageScroll.mark`). Whether a frame is drawn is the hosted frame
+//  pin's (`BookTagsSwitchPlaceTests/withACardAboveTheTopEdgeNoFrameShowsTheRow
+//  SheWasReadingAway`); these pins are the arithmetic and the order, on
+//  AppKit's own scroll view, load-independent:
+//  - a knocked-off kept row is put back IN THE REPORT'S CALL (this file lands
+//    with the fix, so its red-on-old is a behavioral revert: with the
+//    report's same-update move removed it is RED — the page moves only a turn
+//    later, R1-2's tree);
+//  - the backstop moves nothing when that move stood, and puts the row back
+//    when the page's offset was re-applied behind its back (ledger row 100's
+//    class);
+//  - the landing's act reads the row's TRUE place, so a correction after a
+//    same-update move never moves the page a second time;
+//  - a page whose policy spaces its corrections by the hold (Read ▸ Scroll's
+//    flow) puts nothing back of either kind.
+//
+
+import AppKit
+import Foundation
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("VX-1126 — the keep home moves the page in the report's own update", .serialized)
+struct BookPageKeepHomeTests {
+    /// A flipped document (as SwiftUI's is), so the clip view is flipped too.
+    private final class FlippedDocument: NSView {
+        override var isFlipped: Bool { true }
+    }
+
+    /// AppKit's own scroll view over a tall flipped document, scrolled to the
+    /// middle, with a probe inside the document — the page a keep home acts on.
+    private func page() -> (scroll: NSScrollView, probe: NSView) {
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 300, height: 400))
+        let document = FlippedDocument(frame: NSRect(x: 0, y: 0, width: 300, height: 4000))
+        scroll.documentView = document
+        let probe = NSView(frame: NSRect(x: 0, y: 0, width: 1, height: 1))
+        document.addSubview(probe)
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: 1000))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        return (scroll, probe)
+    }
+
+    /// One main-queue turn (the backstop's).
+    private func turn() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    }
+
+    /// A keep landing on `row`, kept at `kept`, its row last reported there.
+    private func keeping(
+        _ keep: BookPageKeepHome, _ authority: LandingAuthority, row: String, kept: CGFloat
+    ) {
+        let tops = [row: kept]
+        keep.begin(row, keepingTop: kept, tops: tops, authority: authority)
+        authority.land(row) { id in _ = keep.act(id, tops: tops) }
+    }
+
+    /// **RED ON OLD (by behavioral revert — the report's same-update move
+    /// removed).** The row reports 20 pt off its kept place (the cards above
+    /// grew): the page moves by those 20 pt INSIDE the report's own call —
+    /// before the update that reported can commit its frame — and the
+    /// backstop, a turn later, finds the row home and moves nothing more.
+    /// Old: the call moved nothing; the page moved a turn later.
+    @Test func aKnockedOffRowIsPutBackInTheReportsOwnCall() {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        keeping(keep, authority, row: "row", kept: 62)
+        let start = BookPageScroll.mark(scroll)
+        #expect(keep.report("row", top: 82, authority: authority), "the pending keep landing hears its row")
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
+                "the page moved by the row's 20 pt in the report's own call — not \(BookPageScroll.mark(scroll) - start)")
+        turn()
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
+                "the backstop found the row home and moved nothing more — not \(BookPageScroll.mark(scroll) - start)")
+    }
+
+    /// **The backstop (row 100's class).** The same report, but the page's
+    /// offset is put back behind the keep home's back before the turn ends
+    /// (what SwiftUI's scroll can do to a scroll made while its content
+    /// changes size): a turn later the backstop reads the row's TRUE place —
+    /// 20 pt off again — and puts it back (R1-2's put-back did the same, from
+    /// its own latest report). RED with the backstop removed.
+    @Test func theBackstopPutsTheRowBackWhenTheMoveWasUndone() {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        keeping(keep, authority, row: "row", kept: 62)
+        let start = BookPageScroll.mark(scroll)
+        _ = keep.report("row", top: 82, authority: authority)
+        // Undone behind its back: the clip back where it was.
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: start))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        turn()
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
+                "the backstop put the row back by its true distance — the page at +\(BookPageScroll.mark(scroll) - start), not +20")
+    }
+
+    /// **The act reads the row's true place.** After the report's own move,
+    /// a landing correction (the authority's act) with the host's last raw top
+    /// still saying 82 moves the page by NOTHING more — the row is home. With
+    /// the act reading the host's raw top, the page would take the same 20 pt
+    /// twice. A guard of the fix's own combination (R1-2's tree made no
+    /// same-update move to double): RED on this tree with the act's `place`
+    /// reading removed.
+    @Test func theActNeverMovesThePageByADistanceItAlreadyTook() {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        keeping(keep, authority, row: "row", kept: 62)
+        let start = BookPageScroll.mark(scroll)
+        _ = keep.report("row", top: 82, authority: authority)
+        #expect(keep.act("row", tops: ["row": 82]), "the keep home takes the act")
+        turn()
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
+                "the page moved by 20 in all, never twice — not \(BookPageScroll.mark(scroll) - start)")
+    }
+
+    /// **The flow keeps its keep home as it was.** On Read ▸ Scroll's policy
+    /// (corrections spaced by the hold), a report off the kept place moves
+    /// nothing — neither in the call nor a turn later; the authority corrects
+    /// from quiet, as before.
+    @Test func aPageThatSpacesItsCorrectionsPutsNothingBack() {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .readingFlow)
+        defer { authority.end() }
+        keeping(keep, authority, row: "row", kept: 62)
+        let start = BookPageScroll.mark(scroll)
+        _ = keep.report("row", top: 82, authority: authority)
+        #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5, "nothing moved in the call")
+        turn()
+        #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5, "nothing moved a turn later")
+    }
+}
