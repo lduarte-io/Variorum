@@ -166,6 +166,36 @@ new rule — on `c8b5f7ec6`): `✘ Test run with 8 tests in 1 suite failed after
 
 After the fix: `✔ Test run with 9 tests in 1 suite passed after 0.694 seconds.`
 
+## B3 — the design (settled before building)
+
+**The mechanism (T2 §1, R1):** the became-active hook is a SwiftUI `.onReceive(didBecomeActiveNotification)` on
+`mainWindowContent`'s `.ready` branch (`App/Variorum/Variorum/VariorumApp.swift:375-382`); every main window
+instantiates the content, so one activation calls `triggerSync()` once per main window — two windows, two rounds
+(the second lands mid-round and becomes the follow-up).
+
+**The fix: one subscription at the app's scope.** A small Mac type, `BecameActiveSync`
+(`App/Variorum/Variorum/BecameActiveSync.swift`), subscribes ONCE to `NSApplication.didBecomeActiveNotification` on
+a notification center (the default one in production; a private one in the pin) and calls its trigger once per
+notification. The app delegate — one per app, alive before the first window, already holding the services weakly
+for the quit door (`VariorumAppDelegate.services`, wired beside them at every ready) — makes the one instance at
+`applicationDidFinishLaunching`, its trigger `services?.sync.triggerSync()`. The per-window `.onReceive` is removed.
+A time window is not used.
+
+Consequences, stated: with N main windows, one activation is one `triggerSync()`. With NO main window open (only a
+note window, or none), an activation now also asks for a round, where before it asked for none; the services and
+their sync session live at the app's scope in both shapes, so this is "one activation asks for one round, however
+many windows are open" taken at zero too. Locked, the delegate's services are nil (the lock lets them go), so an
+activation asks for nothing, as before. `triggerSync()` keeps every gate it has (the restore hold, the chain, the
+occasion before the round). The phone's road (the scene's `.active`) is untouched.
+
+**The pins** (`App/Variorum/VariorumTests/BecameActiveOneRoundTests.swift`; Mac app suite: BUILT with
+`xcodebuild build-for-testing`, RUN only in the stage window the orchestrator arranges — PENDING):
+
+| Pin | Kind | On today's tree |
+|---|---|---|
+| B3-1 with two real main-size windows mounted beside the app-scope subscriber, one `didBecomeActive` posted on its center asks for exactly one trigger; two activations, two | behavioural | compile-red (names the new type); the per-window shape it replaces asked for one per window |
+| B3-2 the composition: no scene content in `VariorumApp.swift` subscribes to `didBecomeActiveNotification`; the delegate makes exactly one `BecameActiveSync`, whose trigger is the services' `triggerSync()`; no other app file asks for a round on activation | structural (the source-scan idiom of `MCPAsksWaitTests.noSceneHostsTheAskSheet`) | RED (the `.onReceive` sits in `mainWindowContent`) |
+
 ## B2 — the design (settled before building)
 
 **The baseline** (T3 Q1d, verified against today's code): an idle round with a janitor is thirteen sequential
