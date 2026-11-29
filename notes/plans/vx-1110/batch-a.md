@@ -21,8 +21,10 @@ brief — UNIT A". Branch `vx-1110-mac-always-syncing`. Headless only (`nice -n 
 | A3 — proposal only (an architect's fork) | NOT-STARTED |
 | Whole core suite at the end | NOT-STARTED |
 
-**Revert state: no behavioural revert is in flight.** (A1's checks ran and were undone with `git checkout --` on
-`PurgeJanitor.swift`; `git status` read clean afterwards.)
+**Revert state: A2 REVERT/MUTATION CHECKS STARTING** on `Sources/VariorumCore/Sync/PurgeFamily.swift` at the committed
+state 886422c24 — each edits only `placementIDs` / `strandedOriginalCandidates` and is undone with `git checkout --`
+on that one file (safe: the fix is committed). If this line still reads STARTING, run `git diff` on that file: any
+diff there is a revert in flight, never work to keep. (A1's checks are done and were undone the same way.)
 
 ## A1 — the design (settled before building)
 
