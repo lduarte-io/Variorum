@@ -116,13 +116,19 @@ No schema change, no `Sync/`, no custody. **No editor-seam line is expected anyw
 
 Briefed at batch 1's close, after her rulings on VX-1105's forks (§6). VX-1105: the Library's info panel, moved to the shared home (`Core/Views/`) for its second host, beside the book's List. VX-1108: the shared icon and the Private eye on List rows under the marks' unchanged laws (MCPSpec — the approved-client gate, the `ai_marks` switch, dimmed while the server is off, reads ∝ rows drawn). MCPSpec is required reading for that implementer.
 
+### Batch 3 — the extra pass (VX-1103 re-ruled + riders VX-1098 + VX-1093) — after batch 2, briefed at its close
+
+- **VX-1103, RE-RULED 2026-11-28 (her words, after the batch 1 walk showed "garden log" and "harbour review" — books that collect by a rule — offering two positions):** "hmm. I feel like books that colect by a rule should not show tags that are a rule tag. I know I said it should only apply to gatherings earlier, but I do want to change that now." So the middle position, "non-rule tags", is offered wherever a rule places notes: on a gathering AND on a book that collects by a rule, and there it leaves off the tags that match the book's rule. A book with no rule keeps two positions. *(The orchestrator's reading, labelled as such: "collects by a rule" = the reading carries a readable rule, whether or not intake is running — a finished or archived book's rule still names its rule tags. Batch 3's brief states it; her eye at the look confirms it.)* This supersedes batch 1's "by the reading's KIND" (piece B) and P-1036-B2-6's gathering-only reading; P-1101-B1-2 (a remembered middle position on a book shows all tags) now applies only to a book with NO rule.
+- **VX-1098** — Read's note-titles switch can move the reading place: pin first as the confirm (red and the fix proceeds, green and it is record-only), the guarded re-land built on batch 1's place rule.
+- **VX-1093** — the pre-mount consult test that passes only by suite order: the standing pattern, test-only.
+
 ## 4. The ladder, the walks, the closeout, then the release
 
 - **The ladder:** one, over the run's combined diff, after batch 2's acceptance — `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim, zero framing; a fresh reviewer per round; findings and dispositions land here before any fix session sees them; hard cap five rounds, a further round only while the last found a new BLOCKER/MAJOR. The sub-issue listing is re-read before the ladder.
 - **The merge gate (the coordinator's rule for this run):** the WHOLE Mac target on a tree containing VM-260's merge, plus the phone suites (a Core Domain rule changes; any `Shared/` file that moves is named at the ask).
 - **The closeout:** CLAUDE.md's ritual whole — canon deltas in the two-file shape (SurfaceContracts' "Inside a book" and the Private-mark / shared-icon host lists; MCPSpec's shared-icon host list; QUESTIONS #285's ruled calls; the narrative to `notes/AppSpecRecord.md`), `Tools/canon-size`, the rulings reconciled against what shipped (VX-1105 is itself a reconciliation miss of VX-1036's — recorded there), the handoff `notes/handoffs/vx-1101-handoff.md`, the PR as a merge commit.
 - **Then 1.6 (her word at this kickoff: "I want this session to culminate in releasing 1.6"):** `ReleaseNotes-1.6.md` gains this run's fixes in her plain style; the notes go to her in chat for approval before `Tools/Release/release.sh`; the release window's GO comes from nov28 and main is frozen from that GO to its RELEASE; publishing and installing each wait for her word.
-- **The dev store's put-back** (VX-1036's dress — the list is in `notes/handoffs/vx-1036-handoff.md`): the coordinator's proposal is that it rides this run's close under its last claim. **Her word on it is pending; nothing is put back without it.**
+- **The dev store's put-back** (VX-1036's dress — the list is in `notes/handoffs/vx-1036-handoff.md`): the coordinator's proposal is that it rides this run's close under its last claim. **HER WORD 2026-11-28: "dev store put back a this run's clos: yes, fine."** — this session does the put-back at the run's close, under its last claim, after the last walk.
 
 ## 5. Riders (the standing duty — open Low and Medium tickets in this run's Area; HER word seats any)
 
@@ -132,13 +138,13 @@ She asked at kickoff which of VX-1036's filed tickets should ride. Offered, with
 - **VX-1096** (Low, Debt — the shared note row still reaches into the Library feature): recommended, batch 2 — the row's next touch.
 - VX-1095 (the Library's stale pills after a capture) and VX-1097 (a mint beside a pinned note from a filtered Index): not recommended — neither surface is opened by this run.
 
-**Seated: none yet — her word pending.** A rider seated after batch 1's spawn lands here first, then reaches the implementer by message.
+**SEATED 2026-11-28 (her words, the sitting in §10):** "1096 can join the list batch (unless it's oto late for that). I think it's fine to do an extra pass for 1098 and 1093." — **VX-1096 rides batch 2** (seated while its implementer was in the panel's move, its first piece; the brief's Riders section carries the scope); **VX-1098 and VX-1093 ride the extra pass, batch 3**, with VX-1103's re-ruling (§3). All three are now sub-issues of VX-1101. VX-1095 and VX-1097 stay where they are.
 
 ## 6. Open with her (held, bundled)
 
-1. The riders (§5).
-2. **VX-1105's shape, before batch 2 is briefed.** Stated to her at the kickoff as the orchestrator's read of "as the Library does" (her word pending; PROVISIONAL if built without it): a click on a List row slides the note's panel in on the right (title, the facts line, Open, the text); its Close hides it until the next row click; Open and a double-click both land in Write through the book's open door; the width is the Library's rule (the list gives way, never the panel); arriving in List with a note already selected shows no panel until a row is clicked.
-3. The dev-store put-back's word (§4).
+1. ~~The riders (§5).~~ SEATED 2026-11-28 (§5).
+2. **VX-1105's shape, before batch 2 is briefed.** **RATIFIED 2026-11-28 — her words: "list panel as library's: yes, that's fine."** (so P-1101-B2-1 is ruled, no longer provisional). The shape, as stated to her: a click on a List row slides the note's panel in on the right (title, the facts line, Open, the text); its Close hides it until the next row click; Open and a double-click both land in Write through the book's open door; the width is the Library's rule (the list gives way, never the panel); arriving in List with a note already selected shows no panel until a row is clicked.
+3. ~~The dev-store put-back's word (§4).~~ GIVEN 2026-11-28 (§4).
 4. VX-1104's lead (0.4 s, PROVISIONAL) and the live title's restart under the pointer (P-1101-B1-5) — her eye at the look.
 
 ## 7. Ledger (live; one row per item, every row owned)
@@ -151,9 +157,10 @@ She asked at kickoff which of VX-1036's filed tickets should ride. Offered, with
 | 4 | VX-1104 the long title's hover start | batch 1 | BUILT (`4c5feb620`); plan pins headless 12/12; hosted suites + walk PENDING the stage |
 | 5 | VX-1105 the List's side panel | batch 2 | the orchestrator's read stated to her at kickoff (§6 item 2 — the Library's panel as it is); her word pending; builds to that read as PROVISIONAL if none comes |
 | 6 | VX-1108 AI marks on List rows | batch 2 | ruled; briefed with batch 2 |
-| 7 | Riders VX-1098 · VX-1093 · VX-1096 | — | offered; her word pending |
+| 7 | Riders VX-1096 (batch 2) · VX-1098 · VX-1093 (batch 3, the extra pass) | batch 2 · batch 3 | SEATED 2026-11-28 |
+| 13 | VX-1103 re-ruled: "non-rule tags" on books that collect by a rule too | batch 3 | RULED 2026-11-28; briefed at batch 2's close |
 | 8 | QUESTIONS #285's ruled calls into canon | closeout | open |
-| 9 | The dev-store put-back | this run's close, at her word | her word pending |
+| 9 | The dev-store put-back | this run's close, under its last claim | HER WORD GIVEN 2026-11-28 |
 | 10 | The 1.6 release | this session, after the merge, at her word | open |
 | 11 | The three sweep cells piece A stopped (the List's switch below the top · the width road below the top · the voice road below the top) | tickets VX-1111 · VX-1112 · VX-1113 (Low, Bug, Suspected, Backlog) | FILED 2026-11-28, triaged |
 | 12 | `ReleaseNotes-1.6.md`'s tags line, changed by batch 1 so the tree is not false | her approval with the 1.6 notes | open |
@@ -296,7 +303,7 @@ Invent product behavior beyond this brief (an ambiguity that does not gate the b
 
 Her words are §1's: "list: unlike the library, it's not bringing up the contents of the note in a sidebar. that's one of the main functionalities that I wanted, so I'd add that." Today one click selects a List row and a double-click or ⏎ opens it (VX-1084, the ladder's R1-4); nothing shows the note beside the list. The Library's version is `Features/Library/LibraryInfoPanel.swift` (its header is the design: a note's title, ONE calm facts line, ONE Open door, and the note's rendered text on the `FlowParagraph` tier — read-only, one read per selection), hosted by `LibraryCatalogView` at `LibraryPanelLayout.width(total:)`.
 
-**The shape to build is the orchestrator's read of "as the Library does", stated to her at the kickoff; her word had not come at this brief's writing, so every numbered line below is PROVISIONAL as a set (P-1101-B2-1) unless §6 item 2 or §10 records her word otherwise — re-read them before you build.**
+**The shape to build is the orchestrator's read of "as the Library does", stated to her at the kickoff. AMENDED 2026-11-28 20:55, while batch 2 was in its first piece: SHE RATIFIED IT — "list panel as library's: yes, that's fine." The numbered lines below are RULED as a set (P-1101-B2-1 is closed); a detail the lines do not decide is still yours to mark PROVISIONAL.**
 
 1. **The move (first commit, alone).** The panel gains a second host, so it moves to the shared home (`Core/Views/` — CLAUDE.md's architecture rule): the panel view, its brain (`LibraryPreview`), its layout rule (`LibraryPanelLayout`) and whatever they need that is Library-only today. A PARITY move: every pre-move name is kept (typealiases or forwards where a name must stay addressable), so every existing test compiles and passes UNMODIFIED — zero test edits is the parity proof. Storage-coupled plumbing stays with its owner; the panel's own one-shot read rides with the panel as it does today. If the panel's input (`Queries.CatalogHit`) is more than a book's List can honestly hand it, propose the smallest seam (the note's id and what the panel's note arm reads) — the Library's call site reads as before.
 2. **A click shows the panel.** One click on a List row — its title included; the click model is R1-4's, unchanged — selects the row AND shows that note's panel on the right of the List: title, the facts line (words · blocks · last edited), Open, the rendered text. Clicking another row swaps the note. Nothing in the panel is editable (P3: no live editor is mounted for it).
@@ -323,7 +330,7 @@ Her words: "i think that in the library view it should show which items in the b
 
 #### Riders
 
-**None is seated at this brief's writing.** VX-1096 (the shared note row's reach into the Library feature) is offered to her for this batch; if she seats it, §5 will say so before you are told. Do not do it unseated — but do not deepen the reversed dependency either: anything this batch moves to `Core/Views/` must not import a Library-only type it could carry with it.
+**VX-1096 IS SEATED (her word 2026-11-28 20:5x, §5: "1096 can join the list batch") — it is this batch's Piece C, done with or right after the panel's move, as its own parity commit.** The ticket, in full: the note row the Library and a book's List both draw moved to `Core/Views` in VX-1036, but it still depends on `Features/Library` for `CatalogRowStamp`, `LibrarySortFace.RowStamp` and `NoteRowClickModifiers`; the book's List builds `LibrarySortFace.RowStamp` itself, and the book card's tags read `MastheadTagCluster.fieldGap` from the Tags feature. The shared home exists to stop exactly that reversed dependency: an edit to a Library-only file silently changes the book's List. **The fix is the same move VX-1036 used — those types to `Core/Views` with every name kept** (typealiases or forwards where a name must stay addressable from its old home), so every existing test compiles and passes UNMODIFIED: zero test edits is the parity proof, shown by `git diff --stat` over the test folders for that commit. No behavior changes. If a type cannot move without dragging Library-only plumbing with it, move the smallest honest seam and record what stayed and why. Commit message says `Part of VX-1096`.
 
 #### What you never do in this batch
 
@@ -369,3 +376,18 @@ And, as the plan was being written: "also - these are the tickets filed by 1036.
 The ticket named `/run-phase`; she picked `/architect-phase` at the kickoff (the shape is hers to pick each time). The cast is the standing default (§2), stated to her at the kickoff.
 
 The coordinator's answers at the kickoff (nov28, 2026-11-28): REQUEST 1 noted; VM-260 holds the stage for its whole-Mac merge gate and merges next — merge main in after it lands; this run's merge gate is the whole Mac target on a tree containing that merge, plus the phone suites if `Shared/` is touched; walks export the Debug prefs before and diff after (`defaults import` merges), the per-book switch keys ending as they began or reported; the put-back proposal stands and waits for her word.
+
+### The sitting of 2026-11-28, about 20:50 (her message after batch 1's acceptance report — her words verbatim, then how each was taken)
+
+"hmm. I feel like books that colect by a rule should not show tags that are a rule tag. I know I said it should only apply to gatherings earlier, but I do want to change that now. the terminal order dial still wrapping onto its own line - I suppose that's fine. 1096 can join the list batch (unless it's oto late for that). I think it's fine to do an extra pass for 1098 and 1093. dev store put back a this run's clos: yes, fine. list panel as library's: yes, that's fine. the tags switch remembred per mac - i think that's fine. option backspace at a block start is fine i think."
+
+- **VX-1103 re-ruled** — §3, batch 3.
+- **QUESTIONS #285 R3-2** (the order dial wrapping in Terminal and at her Study widths): "I suppose that's fine." — accepted as built; lands in #285 at the closeout.
+- **Riders** — §5.
+- **The put-back** — §4.
+- **VX-1105's shape** — §6 item 2, ruled.
+- **QUESTIONS #285 B2-1** (the tags switch remembered per book on this Mac): "i think that's fine." — accepted; lands in #285 at the closeout.
+- **QUESTIONS #284** (VX-1082's bundle — ⌥⌫ at the very start of a block does nothing): "option backspace at a block start is fine i think." — accepted; lands in #284 at the closeout.
+
+Still hers from batch 1: P-1101-B1-2 as narrowed (a remembered middle position on a book with no rule shows all tags) and P-1101-B1-5 (the live title restarts its scroll under the pointer) — not answered in this message; they stay PROVISIONAL for her look.
+
