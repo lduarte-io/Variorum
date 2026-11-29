@@ -75,6 +75,15 @@ public struct Reading: VariorumRecord {
     /// assembly answers empty. KEEP-FOREVER framing: never a step toward
     /// deletion. Orthogonal to locked/sealed/deleted.
     public var archivedAt: Date?
+    /// A GATHERING's LANES (VX-1085, v1_39 — L-1, R-1036-3…6): the ordered
+    /// rule-made groups that partition what the gathering shows, as the
+    /// canonical JSON `Domain/GatheringLanes` reads and writes (the
+    /// declaration's doc in `Migrations.swift` is the canonical form). NULL =
+    /// no lanes; malformed reads as no lanes. Read through `GatheringLanes`,
+    /// never raw. Lanes are a gathering's only (R-1036-4): on a BOOK the value
+    /// is kept as-dead — a bind leaves it on the row, the `query_spec`
+    /// provenance precedent — and every reader keys on `kind`.
+    public var lanes: String?
     public var createdAt: Date
     public var updatedAt: Date
     public var deletedAt: Date?
@@ -104,6 +113,7 @@ public struct Reading: VariorumRecord {
         autoTagId: String? = nil,
         autoTagIds: String? = nil,
         archivedAt: Date? = nil,
+        lanes: String? = nil,
         createdAt: Date,
         updatedAt: Date,
         deletedAt: Date? = nil,
@@ -132,6 +142,7 @@ public struct Reading: VariorumRecord {
         self.autoTagId = autoTagId
         self.autoTagIds = autoTagIds
         self.archivedAt = archivedAt
+        self.lanes = lanes
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt

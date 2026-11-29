@@ -20,6 +20,11 @@ public struct Tag: VariorumRecord {
     /// vocabulary is PER-WING; uniqueness is (wing_id, path) over live
     /// rows). '' = the virtual Home wing.
     public var wingId: String
+    /// The tag's COLOUR (VX-1109, v1_39 — her R-1085-4): a THEME-TOKEN NAME
+    /// from the one fixed family (`Domain/TagColor`), never a literal colour
+    /// (the callout frame's precedent). NULL = no colour; a stored token this
+    /// build does not know reads as NO colour (`TagColor(stored:)`).
+    public var color: String?
 
     public init(
         id: String,
@@ -28,6 +33,7 @@ public struct Tag: VariorumRecord {
         name: String,
         path: String,
         wingId: String = "",
+        color: String? = nil,
         createdAt: Date,
         updatedAt: Date,
         deletedAt: Date? = nil,
@@ -39,6 +45,7 @@ public struct Tag: VariorumRecord {
         self.name = name
         self.path = path
         self.wingId = wingId
+        self.color = color
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.deletedAt = deletedAt

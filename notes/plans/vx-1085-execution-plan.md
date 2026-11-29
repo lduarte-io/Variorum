@@ -301,7 +301,7 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 | Piece | Status |
 |---|---|
 | 0 — the reading; this LIVE STATUS | DONE (this commit, record only) |
-| 1 — the row types carry the v1_39 columns (`Reading.lanes`, `Tag.color`), ALONE | — |
+| 1 — the row types carry the v1_39 columns (`Reading.lanes`, `Tag.color`), ALONE | DONE (this commit) — `Reading.lanes: String?` and `Tag.color: String?`, defaulted nil in each init (every labeled call site compiles unchanged), documented at the field. Pin `LanesRowTypesTests` (2): a stored value reads back through the record; a rename / rule write / tag rename writes it back byte-for-byte; door mints are born NULL. Run `swift test --filter LanesRowTypesTests` 2/1 green; `"SerializerCompletenessTests\|LanesTagColor\|SyncMirrorDumpAndResyncTests\|SyncSchemaTests"` 40/7 green (nothing sync-side reads the record's column set) |
 | 2 — VX-364: the confirm pin FIRST (Suspected), then the fix if red | — |
 | 3 — Domain `GatheringLanes` (codec · display name · assignment · the pure evaluator) + `TagColor` (the token family as data) | — |
 | 4 — Domain: the lane-move planner (the four steps, R-1036-32, star lanes, step 4's belt) | — |
