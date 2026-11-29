@@ -60,6 +60,13 @@ final class MobileMembershipModel {
         status = text
         MobileLine.say(text, as: line, session: session)
     }
+
+    /// VM-277: a refusal with its table's short form — the same record
+    /// (`status`, the sentence) — drawn as its headline on the one line.
+    private func refuse(_ words: RefusalWords) {
+        status = words.sentence
+        MobileLine.refuse(words, session: session)
+    }
     /// The last diverge's landing (R67: the copy is one tap away).
     private(set) var divergedCopyID: String?
     private(set) var divergedBookName: String?
@@ -158,7 +165,7 @@ final class MobileMembershipModel {
                 $0.kind == .gathering && !$0.locked && !memberIDs.contains($0.id)
             }
         } catch {
-            say(OpsRefusalCopy.sentence(for: error, roads: .phone), as: .refusal)
+            refuse(OpsRefusalCopy.refusalWords(for: error, roads: .phone))
         }
     }
 
@@ -215,12 +222,13 @@ final class MobileMembershipModel {
             let result = try await session.runner.run { [postID] ops in
                 try ops.collectPostIntoSmartReading(postID, into: book.id)
             }
-            // VM-61 / P-55-11: both of the collect's outcomes speak as a
-            // REFUSAL-class line — already matching did nothing (a door that
-            // did nothing says so); a tagging that seats it applied tags (or
-            // the star) she did not ask for by name — a direction, in P-55-7's
-            // class. VM-21: the words are the shared composer's, whichever arm.
-            say(AddToBookCopy.collected(result, gatheringName: book.name), as: .refusal)
+            // VM-61 / P-55-11: both of the collect's outcomes keep their line —
+            // "Already collected" (P-55-7's own example) and a tagging that
+            // seats it, which applied tags (or the star) she did not ask for by
+            // name. Both are DIRECTIONS (VM-265, the ticket's own example: the
+            // muted ink, never the alarm). VM-21: the words are the shared
+            // composer's, whichever arm.
+            say(AddToBookCopy.collected(result, gatheringName: book.name), as: .direction)
         } catch let error as OperationError {
             if case .smartFilterUnsatisfiable(_, let reason) = error {
                 say("“\(book.name)” can't take this note: \(reason)", as: .refusal)
@@ -228,7 +236,7 @@ final class MobileMembershipModel {
                 say(Self.refusal(error, bookName: book.name), as: .refusal)
             }
         } catch {
-            say(OpsRefusalCopy.sentence(for: error, roads: .phone), as: .refusal)
+            refuse(OpsRefusalCopy.refusalWords(for: error, roads: .phone))
         }
         await refresh()
     }

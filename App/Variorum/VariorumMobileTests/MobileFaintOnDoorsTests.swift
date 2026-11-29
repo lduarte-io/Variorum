@@ -56,10 +56,27 @@ struct MobileFaintOnDoorsSourceTests {
     }
 
     /// The type roles at 17 pt or more — outside this rule's class (the sheet's
-    /// "under 17 pt"; a disabled 17 pt door may wear the faint).
-    private static let fullSizeRoles: Set<String> = [
-        "control", "rowTitle", "noteBody", "noteTitle", "screenTitle", "mono", "tab",
-    ]
+    /// "under 17 pt"; a disabled 17 pt door may wear the faint). **Read from
+    /// the table, never listed** (MOVED with VM-273's step-down, the VM-260
+    /// run's batch 2: the list named `control` when it was 17; at 15 its words
+    /// are inside the rule — the table is the one place a size is decided).
+    private static let fullSizeRoles: Set<String> = Set(
+        PhoneTypeRole.allCases
+            .filter { PhoneType.spec($0, voice: .study).size >= 17 }
+            .map(\.rawValue))
+
+    /// **The quick-entry box's hint is the box's PLACEHOLDER** — the faint's own
+    /// use at any size (sheet §D: "glyphs, 17 pt semibold words and placeholders
+    /// need 3:1"; the faint clears 3:1 on every shipped ground, `PhoneInks`),
+    /// drawn as the empty box's overlay rather than a field's `prompt:`, so the
+    /// rule's two placeholder forms do not name it. It rode the full-size
+    /// exemption while her words' body was 17; VM-254 (the VM-260 run, batch 3 —
+    /// her R-260-2) took the body to 16 — MOVED with the ruling: the one site,
+    /// named by its one function, keeps the faint as the placeholder it is.
+    static func isTheBoxsHint(_ relative: String, _ lines: [String], at index: Int) -> Bool {
+        relative == "VariorumMobile/Features/Shell/MobileQuickNote.swift"
+            && (max(index - 6, 0)...index).contains { lines[$0].contains("func hintLine(") }
+    }
 
     private static let stringLiteral = try! NSRegularExpression(pattern: #""(?:[^"\\]|\\.)*""#)
     private static let trailingComment = try! NSRegularExpression(pattern: #"(^|\s)//.*$"#)
@@ -202,9 +219,9 @@ extension MobileFaintOnDoorsSourceTests {
     /// / `.fill(` — the box's dashed edge), a glyph-only mark (a `Text` whose
     /// literals hold no letter — the block list's ○), a field's placeholder
     /// (a line holding a `prompt:` argument or the `\.phoneFieldPrompt` key
-    /// path, case-sensitive — ladder round 3, R3-n1), and a word at
-    /// 17 pt or more (the box's 17 pt hint; the disabled "Use as Daily
-    /// Journal"). Anything else — a sentence, a section header, a path, a
+    /// path, case-sensitive — ladder round 3, R3-n1), the box's hint (the
+    /// box's placeholder, `isTheBoxsHint` — VM-254 took its 17 pt to 16), and a
+    /// word at 17 pt or more. Anything else — a sentence, a section header, a path, a
     /// row's meta line, a status word, a door's word — is the class. A read
     /// whose role cannot be found counts (the conservative side).
     static func wordOffenders() throws -> (sites: [String], scanned: Int) {
@@ -228,6 +245,7 @@ extension MobileFaintOnDoorsSourceTests {
             for (index, line) in lines.enumerated() where faint.contains(where: { line.contains($0) }) {
                 if line.contains(".stroke(") || line.contains(".fill(") { continue }  // edges and fills
                 if line.contains("prompt:") || line.contains("\\.phoneFieldPrompt") { continue }  // a field's placeholder
+                if isTheBoxsHint(relative, lines, at: index) { continue }  // the box's placeholder (VM-254)
                 if (max(index - 4, 0)...index).contains(where: { isGlyph(lines[$0]) }) { continue }
                 if let found = nearestRole(lines, at: index), fullSizeRoles.contains(found) { continue }
                 sites.append("\(relative):\(index + 1)")
@@ -337,11 +355,22 @@ struct MobileFaintOnDoorsRenderedTests {
         }
     }
 
-    /// **The masthead's empty chips:** on a fresh day's entry the tags, more
-    /// info and lens chips are empty, and each clears 4.5:1 on the paper; the
-    /// set date chip reads in ink, a step above them.
+    /// **The note's top's marks clear their floors** — on a fresh day's entry,
+    /// through the real shell: each of the one row's six glyphs reads at the
+    /// glyph floor (3:1) at least, the book door — the Journal holds the entry —
+    /// in ink; the open tag strip's add door, a word, at the words' 4.5:1; and
+    /// the Note sheet's date door, which shows the entry's day, at 4.5:1 too.
+    ///
+    /// MOVED WITH R-260-13 (the VM-260 run, batch 4b): this held "the
+    /// masthead's empty chips" — the tags, more info and lens WORDS at 4.5:1 on
+    /// a fresh entry, and the set date chip a step above them. Her pick takes
+    /// those words off the top: tags is the # glyph (its strip's words when
+    /// open), more info and lens are rows behind the stack door, the date is the
+    /// Note sheet's head. So every mark the top still draws keeps its floor (the
+    /// glyphs the glyph floor, every word the words'), and the relative clause
+    /// retires with the empty chips it compared against — there are none left.
     @Test(arguments: [false, true])
-    func theMastheadsEmptyChipsClearTheFloor(dark: Bool) async throws {
+    func theNoteTopsMarksClearTheirFloors(dark: Bool) async throws {
         try await withEditorWorld { session, _ in
             let router = MobileShellRouter()
             try await withSceneSurface(
@@ -354,22 +383,43 @@ struct MobileFaintOnDoorsRenderedTests {
                 #expect(await eventually { !router.editors.registeredPostIDs.isEmpty },
                         "a note opened in Write")
                 await surface.settle(60)
-                let pixels = try surface.render()
-                var empties: [Double] = []
-                for chip in ["Tags", "More Info", "Lenses"] {
-                    let element = try #require(surface.onScreen(chip), "the \(chip) chip: \(surface.labels)")
+                var pixels = try surface.render()
+                @MainActor func ratio(_ label: String, in elements: [NSObject]) throws -> Double {
+                    let bounds = surface.window.bounds.insetBy(dx: 1, dy: 1)
+                    let found = elements.first {
+                        $0.accessibilityLabel == label && bounds.intersects($0.accessibilityFrame)
+                    }
+                    let names = elements.compactMap { $0.accessibilityLabel }
+                    let element = try #require(found, "\(label): \(names)")
                     let read = try #require(pixels.inkAndGround(in: element.accessibilityFrame),
-                                            "no word drawn in the \(chip) chip")
-                    let ratio = read.ink.contrast(with: read.ground)
-                    empties.append(ratio)
-                    #expect(ratio >= Self.floor,
-                            "dark \(dark): the empty \(chip) chip reads \(String(format: "%.2f", ratio)):1 (\(read.ink) on \(read.ground))")
+                                            "nothing drawn in \(label)")
+                    return read.ink.contrast(with: read.ground)
                 }
-                let date = try #require(surface.onScreen("Entry Date"), "the date chip: \(surface.labels)")
-                let set = try #require(pixels.inkAndGround(in: date.accessibilityFrame), "no word in the date chip")
-                let setRatio = set.ink.contrast(with: set.ground)
-                #expect(empties.allSatisfy { setRatio > $0 + 1 },
-                        "dark \(dark): the set date chip (\(String(format: "%.2f", setRatio)):1) reads above the empty ones \(empties)")
+                let glyphs = ["Copy Note", "Find in Note", "Books holding this note", "Tags",
+                              "Blocks, Lenses and More Info", MobileNoteActionsSheet.doorLabel]
+                for glyph in glyphs {
+                    let read = try ratio(glyph, in: surface.elements)
+                    #expect(read >= 3.0,
+                            "dark \(dark): the \(glyph) glyph reads \(String(format: "%.2f", read)):1")
+                }
+                let book = try ratio("Books holding this note", in: surface.elements)
+                #expect(book >= Self.floor,
+                        "dark \(dark): the Journal holds the entry, so its book door reads in ink (\(book):1)")
+
+                let hash = try #require(surface.onScreen("Tags"), "the # door: \(surface.labels)")
+                #expect(hash.accessibilityActivate())
+                await surface.settle(30)
+                pixels = try surface.render()
+                let add = try ratio("Add Tag", in: surface.elements)
+                #expect(add >= Self.floor, "dark \(dark): the strip's add door reads \(add):1")
+
+                let actions = try #require(surface.onScreen(MobileNoteActionsSheet.doorLabel))
+                #expect(actions.accessibilityActivate())
+                await surface.settle(50)
+                let sheet = try #require(surface.host.presentedViewController, "the Note sheet is up")
+                pixels = try surface.render()
+                let date = try ratio("Entry Date", in: HostedSurface<EmptyView>.elements(of: sheet.view))
+                #expect(date >= Self.floor, "dark \(dark): the Note sheet's date door reads \(date):1")
             }
         }
     }
