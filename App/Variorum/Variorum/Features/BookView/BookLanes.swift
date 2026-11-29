@@ -486,6 +486,15 @@ nonisolated enum GatheringLaneEdits {
         return new == lanes ? nil : new
     }
 
+    /// **Rename Lane…'s field** (ladder round 1, O-F5 — B4-6's idiom): the
+    /// text it opens with is HER name only (empty for an unnamed lane), and the
+    /// lane's display name is the placeholder — so an unedited Rename writes
+    /// nothing and a one-tag lane keeps reading as its tag (L-1), following a
+    /// later rename of the tag.
+    static func renameField(_ lane: Queries.LaneHeading) -> (text: String, placeholder: String) {
+        (lane.lane.name ?? "", lane.name)
+    }
+
     /// Move Up / Move Down — nil at the edge.
     static func moved(_ lanes: [GatheringLanes.Lane], at index: Int, up: Bool) -> [GatheringLanes.Lane]? {
         let target = up ? index - 1 : index + 1

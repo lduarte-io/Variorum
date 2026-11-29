@@ -756,7 +756,8 @@ struct BookView: View {
         .alert(BookLanesCopy.renameTitle, isPresented: Binding(
             get: { renameLaneTarget != nil }, set: { if !$0 { renameLaneTarget = nil } })
         ) {
-            TextField(BookLanesCopy.renameField, text: $renameLaneName)
+            // O-F5: the lane's display name is the placeholder, never the text.
+            TextField(renameLanePlaceholder, text: $renameLaneName)
             Button(BookLanesCopy.renameConfirm) {
                 if let index = renameLaneTarget {
                     let name = renameLaneName
@@ -3549,7 +3550,7 @@ struct BookView: View {
     @ViewBuilder
     private func laneMenu(_ lane: Queries.LaneHeading) -> some View {
         Button(CapabilityRegistry.capability(.renameLane).verb) {
-            renameLaneName = lane.lane.name ?? lane.name
+            (renameLaneName, renameLanePlaceholder) = GatheringLaneEdits.renameField(lane)
             renameLaneTarget = lane.index
         }
         Button(CapabilityRegistry.capability(.editLaneRule).verb) {
@@ -3689,6 +3690,7 @@ struct BookView: View {
     /// VX-1037 (L-8): Rename Lane…'s ask — the lane and the field.
     @State private var renameLaneTarget: Int?
     @State private var renameLaneName = ""
+    @State private var renameLanePlaceholder = BookLanesCopy.renameField
     /// VX-1037: the lane heading (or "unfiled") under a drag — the navigator's
     /// and the page's, each its own.
     @State private var navigatorLaneDropTarget: String?

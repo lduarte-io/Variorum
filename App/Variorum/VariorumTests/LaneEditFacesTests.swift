@@ -99,6 +99,25 @@ struct LaneEditFacesTests {
         }
     }
 
+    /// Ladder round 1, O-F5: Rename Lane… opens with HER name only — empty
+    /// for an unnamed one-tag lane, its display name the placeholder — so an
+    /// unedited Rename writes nothing and the lane keeps reading as its tag
+    /// (L-1). Before, the field held the display name and the unedited
+    /// confirm pinned it as a name. RED by behavioural revert (`renameField`'s
+    /// text `lane.lane.name ?? lane.name`).
+    @Test func renameLaneOpensWithHerNameAndAnUneditedRenameWritesNothing() {
+        let set = [mon, tue, wed]
+        let unnamed = Queries.LaneHeading(index: 0, name: "monday", lane: mon)
+        let field = GatheringLaneEdits.renameField(unnamed)
+        #expect(field.text == "" && field.placeholder == "monday")
+        #expect(GatheringLaneEdits.renamed(set, at: 0, to: field.text) == nil, "an unedited Rename writes nothing")
+        let named = Queries.LaneHeading(index: 2, name: "midweek", lane: wed)
+        let namedField = GatheringLaneEdits.renameField(named)
+        #expect(namedField.text == "midweek" && namedField.placeholder == "midweek")
+        #expect(GatheringLaneEdits.renamed(set, at: 2, to: namedField.text) == nil)
+        #expect(GatheringLaneEdits.renamed(set, at: 0, to: "start")?.first?.name == "start", "her typing still names it")
+    }
+
     @Test func newGatheringsQuickPathOffersOneLanePerPickedTag() {
         #expect(GatheringLaneEdits.quickPathTagIDs(.or([.tag("mon"), .tag("tue"), .tag("wed")]))
                 == ["mon", "tue", "wed"], "in the order picked")
