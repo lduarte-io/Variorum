@@ -72,6 +72,12 @@ public enum GatheringMint {
         /// faces read the fact through `needsStar(_:)`. Never met where the star
         /// is allowed (her own doors).
         case needsStar
+        /// **VX-1037 — a lane's "+" (L-7)**: the gathering carries no lane at
+        /// that index (or no lanes).
+        case noSuchLane
+        /// **VX-1037 — a lane's "+" (L-7)**: the note the plan makes would
+        /// file under an EARLIER lane (first lane wins — R-1036-6), named.
+        case filesUnderLane(name: String)
 
         /// The whole sentence the greyed door's hover says — and the op's
         /// refusal, word for word. ONE home for the words.
@@ -113,6 +119,11 @@ public enum GatheringMint {
             // about who may star. PROVISIONAL words, her copy pass.
             case .needsStar:
                 "Its rule needs a starred note."
+            // VX-1037 (PROVISIONAL words, her copy pass).
+            case .noSuchLane:
+                "That lane isn\u{2019}t there any more."
+            case .filesUnderLane(let name):
+                "A new note here would file under \(name), which comes first."
             }
         }
     }
@@ -142,6 +153,21 @@ public enum GatheringMint {
     ///   need not grey a door another option can open.
     /// Nested AND groups flatten (a conjunction of conjunctions is one
     /// conjunction).
+    ///
+    /// **The walk's order is never the note's (ladder round 2, R2-F1).** An
+    /// any-of group needs no option when the note the plan makes already
+    /// meets it with every MUST taken — a top-level tag, or the star where
+    /// this walk may star — wherever that must stands in the rule, and
+    /// through the subtree (a child of an option meets it); a group's pick
+    /// reads its NOTs against that same note. So `(#a OR #b) AND #b` plans
+    /// `[b]`, as `#b AND (#a OR #b)` always did. And a group's pick, among the
+    /// options that keep the NOTs, takes the one that meets the most LATER
+    /// groups not yet met — its own (`(#a OR #b) AND (#b OR #c)` plans `[b]`)
+    /// or a later group's that meets it through the subtree (ladder round 3,
+    /// R3-F1: `(#a OR #b) AND (#b/x OR #c)` plans `[b/x]`). The tags are still
+    /// taken in rule order (`(#a OR #b) AND #c` plans `[a, c]`); a later
+    /// group's option taken for an earlier group is taken at the earlier
+    /// group's place.
     ///
     /// **NOT TERMS (VX-250 (3) — her answer to P-VX217-d, QUESTIONS #217:
     /// "ALLOW NOT terms").** A fresh note wears only what the plan gives it,
@@ -191,6 +217,40 @@ public enum GatheringMint {
     /// "blocked without the star, planned with it" is the whole definition.
     /// The MCP door's write new composes the two walks
     /// (`starringOnlyWhereNeeded` — VX-596).
+    ///
+    /// **THE BELT (ladder round 3, R3-F2).** The walk's reading-ahead
+    /// decisions (ladder round 2's musts and the pick that meets later
+    /// groups, round 3's both-directions count) are greedy: a smaller earlier
+    /// pick can leave a later group, coupled to it by a NOT, with no keeper —
+    /// so the walk can grey a door, or take the star, where the walk WITHOUT
+    /// them (`readsAhead: false` — the walk exactly as it stood before them:
+    /// a group met by exact id against what is planned so far, its first
+    /// keeper) gets the note in. Where the walk with them greys or stars, the
+    /// walk without them is asked too. Where the first greyed, it answers
+    /// wherever it plans. Where the first starred and it plans UNSTARRED
+    /// (ladder round 4, R4-F1), the answer is the walk WITH the decisions and
+    /// the star refused — unstarred by construction, and the wire's own
+    /// tags-first plan, so her door refusing the star births what the wire
+    /// births — and the walk without them only where that one greys (its
+    /// any-of group takes its first keeper, blind to what a later group
+    /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births `[d]`, never `[a, d]`);
+    /// else the walk with them stands. So against the walk without them the
+    /// decisions never grey an `outcome` it plans and never spend a star it
+    /// does not. On the wire it is the GREY arm that holds VX-596 ("a client
+    /// spends one only where nothing else gets the note in"): the wire's
+    /// first ask refuses the star (`starringOnlyWhereNeeded`) and re-asks
+    /// with it only where both star-refused walks grey. The STAR arm never
+    /// reaches the wire — a walk that may star and plans unstarred takes
+    /// exactly the star-refused walk's steps — so it is her door's alone
+    /// (R-VX214-4 lets her door star; P-1085-R3-1, ladder round 4, R4-F3).
+    /// The belt holds THIS answer, not a caller's own check over it: a lane
+    /// "+" whose first ask plans but files under an earlier lane, and whose
+    /// steered ask greys, greys `filesUnderLane` though the walk without the
+    /// decisions files there (`Queries.gatheringMintOutcome(lane:)` — the
+    /// known shape, VX-1138). They do not promise a smaller plan: in a
+    /// rule of three or more groups coupled by NOTs the greedy pick can still
+    /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
+    /// star, the third only in the star arm; cost stays ∝ the rule.
     public static func outcome(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String? = { _ in nil },
@@ -200,21 +260,35 @@ public enum GatheringMint {
         noteMeetsLegacy: (RuleTerm) -> Bool? = { _ in nil },
         starrable: Bool = true
     ) -> Outcome {
-        let result = walk(
-            archived: archived, finished: finished, rule: rule, tagIsLive: tagIsLive, deadTagPath: deadTagPath,
-            tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred, noteMeetsLegacy: noteMeetsLegacy,
-            starrable: starrable)
+        func walked(_ starrable: Bool, readsAhead: Bool) -> Outcome {
+            walk(
+                archived: archived, finished: finished, rule: rule, tagIsLive: tagIsLive, deadTagPath: deadTagPath,
+                tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred,
+                noteMeetsLegacy: noteMeetsLegacy, starrable: starrable, readsAhead: readsAhead)
+        }
+        func belted(_ starrable: Bool) -> Outcome {
+            let ahead = walked(starrable, readsAhead: true)
+            if case .plan(let plan) = ahead, !plan.star { return ahead }
+            guard case .plan(let without) = walked(starrable, readsAhead: false) else { return ahead }
+            if case .plan = ahead, without.star { return ahead }
+            // The star arm (R4-F1): `ahead` starred, `without` unstarred — the
+            // walk with the decisions and the star refused first.
+            if case .plan = ahead, case .plan(let tagsOnly) = walked(false, readsAhead: true) {
+                return .plan(tagsOnly)
+            }
+            return .plan(without)
+        }
+        let result = belted(starrable)
         guard !starrable, case .blocked(let blocker) = result, blocker != .needsStar else { return result }
-        if case .plan = walk(
-            archived: archived, finished: finished, rule: rule, tagIsLive: tagIsLive, deadTagPath: deadTagPath,
-            tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred, noteMeetsLegacy: noteMeetsLegacy,
-            starrable: true) {
+        if case .plan = belted(true) {
             return .blocked(.needsStar)
         }
         return result
     }
 
-    /// The walk itself (`outcome`'s — see there for the rules).
+    /// The walk itself (`outcome`'s — see there for the rules). `readsAhead`
+    /// false is the walk without ladder rounds 2–3's decisions — the belt's
+    /// second ask (`outcome`), never a road of its own.
     private static func walk(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String?,
@@ -222,7 +296,8 @@ public enum GatheringMint {
         noteWears: (_ ruleTag: String) -> Bool,
         noteStarred: Bool,
         noteMeetsLegacy: (RuleTerm) -> Bool?,
-        starrable: Bool
+        starrable: Bool,
+        readsAhead: Bool
     ) -> Outcome {
         if archived { return .blocked(.archived) }
         if finished { return .blocked(.finished) }
@@ -235,13 +310,6 @@ public enum GatheringMint {
 
         var tagIDs: [String] = []
         var star = false
-        func plans(_ atom: RuleTerm) -> Bool {
-            switch atom {
-            case .star: star
-            case .tag(let id): tagIDs.contains(id)
-            default: false
-            }
-        }
         func take(_ atom: RuleTerm) {
             switch atom {
             case .star: star = true
@@ -327,27 +395,119 @@ public enum GatheringMint {
             }
         }
 
+        // THE MUSTS (ladder round 2, R2-F1): the top-level conjuncts the walk
+        // takes whatever any group picks — a live tag, and the star where
+        // this walk may give one (never one the note already meets). An
+        // any-of group's "already met" and its pick's NOT check read the note
+        // the plan makes WITH EVERY MUST TAKEN, wherever the must stands in
+        // the rule: the walk's order is never the note's. A lane's mint is
+        // `conjoin(gathering, lane)`, so a lane's own tag stands AFTER the
+        // gathering's any-of group; read only up to the group, the group took
+        // its first option and the note wore both (the quick path with its
+        // lanes reordered — "also: monday" on every new note). The tags are
+        // still TAKEN in rule order, so a plan's order is the rule's.
+        // (The walk without the decisions — `readsAhead` false, the belt's
+        // second ask — reads no must ahead.)
+        let musts: [RuleTerm] = !readsAhead ? [] : conjuncts.filter { conjunct in
+            if alreadyMet(conjunct) { return false }
+            switch conjunct {
+            case .star: return starrable
+            case .tag(let id): return tagIsLive(id)
+            default: return false
+            }
+        }
+        /// `body`, read against the plan with every must taken (then put back).
+        func withMusts<T>(_ body: () -> T) -> T {
+            let saved = (tagIDs, star)
+            defer { (tagIDs, star) = saved }
+            musts.forEach(take)
+            return body()
+        }
+
         // An any-of group's pick is a CHOICE, not a must: prefer the first
         // satisfiable option that keeps every top-level NOT holding, so
         // `(#a OR #c) AND NOT #a` takes #c rather than greying a door a new
         // note could open; with none, the first satisfiable (the final check
-        // then greys it honestly).
+        // then greys it honestly). The NOTs are read with the musts taken
+        // (R2-F1), so `(#a OR #b) AND #c AND NOT (#a AND #c)` takes #b.
         let negations = conjuncts.filter { if case .not = $0 { true } else { false } }
         func keepsNegations(_ option: RuleTerm) -> Bool {
-            let saved = (tagIDs, star)
-            defer { (tagIDs, star) = saved }
-            take(option)
-            return negations.allSatisfy { freshNoteMatches($0) != false }
+            withMusts {
+                take(option)
+                return negations.allSatisfy { freshNoteMatches($0) != false }
+            }
         }
-        func choose(_ options: [RuleTerm]) -> RuleTerm? {
-            options.first { satisfiable($0) && keepsNegations($0) }
-                ?? options.first(where: satisfiable)
+        /// An atoms-only any-of group (tags and the star) is met by the note
+        /// the plan makes with every must taken — through the subtree
+        /// (`freshNoteMatches`, `ruleSQL`'s own test), never by exact id alone.
+        /// The walk without the decisions reads it as it stood before them: an
+        /// option planned so far, by exact id.
+        func groupMet(_ options: [RuleTerm]) -> Bool {
+            guard readsAhead else {
+                return options.contains {
+                    switch $0 {
+                    case .star: star
+                    case .tag(let id): tagIDs.contains(id)
+                    default: false
+                    }
+                }
+            }
+            return withMusts { freshNoteMatches(.or(options)) == true }
+        }
+        /// The atoms-only any-of groups among `terms` (the ones the positive
+        /// walk picks for; a group with a NOT option waits for the plan).
+        func atomGroups(_ terms: ArraySlice<RuleTerm>) -> [[RuleTerm]] {
+            terms.compactMap {
+                guard case .or(let options) = $0, !options.isEmpty,
+                      options.allSatisfy({ if case .tag = $0 { true } else if case .star = $0 { true } else { false } })
+                else { return nil }
+                return options
+            }
+        }
+        /// `option`, taken, meets the any-of `group` (with every must taken,
+        /// through the subtree).
+        func meets(_ option: RuleTerm, _ group: [RuleTerm]) -> Bool {
+            withMusts {
+                take(option)
+                return freshNoteMatches(.or(group)) == true
+            }
+        }
+        // THE PICK (ladder round 2, R2-F1 piece 2b; round 3, R3-F1): the
+        // option that meets the most LATER groups not yet met, so they then
+        // add nothing. The candidates are this group's options that keep the
+        // NOTs AND every pending later group's options that keep the NOTs and,
+        // taken, meet THIS group — both directions of the subtree: a child
+        // meets its parent's term but a parent never meets its child's, so
+        // where a later group holds a child of this group's option
+        // (`(#a OR #b) AND (#b/x OR #c)` — an any-of lane over child tags of
+        // the gathering's options) no option of this group meets it, and the
+        // later group's child, taken here, meets both: `[b/x]`, never
+        // `[a, b/x]`. Counting what each candidate meets (not taking the first
+        // that meets one) is what carries a chain: parent · child · grandchild
+        // plans the grandchild alone, which meets all three. Ties go to this
+        // group's own options in their order, then the later groups' in rule
+        // order; with nothing shared, this group's first keeper, as before;
+        // with no keeper of its own and none borrowed, its first satisfiable.
+        // Greedy, not a minimum (P-1085-R2-2) — `outcome`'s belt holds what
+        // greed can cost. The walk
+        // without the decisions takes the first keeper.
+        func choose(_ options: [RuleTerm], before later: [[RuleTerm]] = []) -> RuleTerm? {
+            let keeping = options.filter { satisfiable($0) && keepsNegations($0) }
+            guard readsAhead else { return keeping.first ?? options.first(where: satisfiable) }
+            let pending = later.filter { !groupMet($0) }
+            let borrowed = pending.joined().filter { satisfiable($0) && keepsNegations($0) && meets($0, options) }
+            var best: (option: RuleTerm, met: Int)?
+            for option in keeping + borrowed {
+                let met = pending.filter { meets(option, $0) }.count
+                if met > (best?.met ?? 0) { best = (option, met) }
+            }
+            return best?.option ?? keeping.first ?? options.first(where: satisfiable)
         }
 
         // The positive walk: what the note must wear. NOT conjuncts, and
         // any-of groups with a NOT option, wait for the plan (VX-250 (3)).
         var deferredGroups: [[RuleTerm]] = []
-        for conjunct in conjuncts {
+        for (position, conjunct) in conjuncts.enumerated() {
             // VX-249: a conjunct the note already meets by what it wears adds
             // nothing (never true for a fresh note).
             if alreadyMet(conjunct) { continue }
@@ -375,8 +535,11 @@ public enum GatheringMint {
                     deferredGroups.append(options)
                     continue
                 }
-                if options.contains(where: plans) { continue }  // already met
-                guard let choice = choose(options) else {
+                // Already met — by the plan or a must still to come, through
+                // the SUBTREE (a child of an option meets the group), never by
+                // exact id alone (R2-F1).
+                if groupMet(options) { continue }
+                guard let choice = choose(options, before: atomGroups(conjuncts[(position + 1)...])) else {
                     // Every option a dead tag: name the first, as R98 does.
                     if case .tag(let id) = options[0] {
                         return .blocked(.deadTag(path: deadTagPath(id)))

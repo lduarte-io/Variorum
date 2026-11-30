@@ -18,10 +18,59 @@ extension Queries {
     ///
     /// `starrable` (VX-549): `false` for a walk that may not star the note
     /// (`GatheringMint.outcome`'s own parameter; her doors keep the default).
+    ///
+    /// `lane` (VX-1037 — L-7, a lane's own "+"): the note is born wearing what
+    /// the gathering's rule needs AND what the lane's rule needs — the ONE
+    /// planner over `RuleGrammar.conjoin(gathering rule, lane rule)` — and must
+    /// FILE in that lane. **First lane wins (R-1036-6) as the grammar says it**
+    /// (ladder round 1, O-F1): landing in lane k is matching it and NO earlier
+    /// lane, so where that plan would file under an earlier lane, the planner
+    /// is asked again over the same composition with each earlier lane's rule
+    /// as a NOT — its own NOT preference (an any-of group takes the option that
+    /// keeps every top-level NOT holding, VX-250 (3)) then steers the pick off
+    /// the earlier lanes (an any-of LANE after another: "gym" = `#tue OR #thu`
+    /// after monday). The quick path itself (L-8: a gathering of ANY of its
+    /// lanes' tags, one lane per tag) needs no steering since ladder round 2
+    /// (R2-F1): the planner reads the gathering's any-of group as met by the
+    /// lane's own tag, wherever it stands (`GatheringMint.outcome` — the walk's
+    /// order is never the note's), so each lane plans its tag ALONE in any lane
+    /// order, where the gathering's first option rode beside it (a stray tag
+    /// intake heard). A plan that files in the lane at the first ask is
+    /// returned; only where neither ask files there does the door grey
+    /// `filesUnderLane`, named; an index the gathering does not carry greys
+    /// `noSuchLane`. nil = the gathering's rule alone.
     public static func gatheringMintOutcome(
-        _ db: Database, reading: Reading, starrable: Bool = true
+        _ db: Database, reading: Reading, lane: Int? = nil, starrable: Bool = true
     ) throws -> GatheringMint.Outcome {
         let rule = RuleGrammar.read(reading.querySpec)
+        guard let lane else { return try mintOutcome(db, reading: reading, rule: rule, starrable: starrable) }
+        let lanes = reading.kind == .gathering ? GatheringLanes.decode(reading.lanes) : []
+        guard lanes.indices.contains(lane) else { return .blocked(.noSuchLane) }
+        guard case .rule(let term) = rule else {
+            return try mintOutcome(db, reading: reading, rule: rule, starrable: starrable)
+        }
+        let composed = RuleGrammar.conjoin(term, lanes[lane].rule)
+        let outcome = try mintOutcome(db, reading: reading, rule: .rule(composed), starrable: starrable)
+        guard case .plan(let plan) = outcome else { return outcome }
+        let files = try filedLane(db, lanes, plan)
+        if files == lane { return outcome }
+        if lane > 0 {
+            let firstLaneWins = lanes[..<lane].reduce(composed) { RuleGrammar.conjoin($0, .not($1.rule)) }
+            if case .plan(let steered) = try mintOutcome(
+                db, reading: reading, rule: .rule(firstLaneWins), starrable: starrable),
+               try filedLane(db, lanes, steered) == lane {
+                return .plan(steered)
+            }
+        }
+        let names = try gatheringLaneNames(db, lanes)
+        return .blocked(.filesUnderLane(name: files.map { names[$0] } ?? names[lane]))
+    }
+
+    /// The ONE planner over a rule, fed this store's facts in the gathering's
+    /// wing (`gatheringMintOutcome`'s ask, once or twice).
+    private static func mintOutcome(
+        _ db: Database, reading: Reading, rule: RuleGrammar.ReadResult, starrable: Bool
+    ) throws -> GatheringMint.Outcome {
         var facts = RuleTagFacts()
         if case .rule(let term) = rule {
             facts = try RuleTagFacts(db, term: term, wingID: reading.wingId)
@@ -32,16 +81,35 @@ extension Queries {
             starrable: starrable)
     }
 
+    /// Where the note a plan makes would file (the pure evaluator — the
+    /// assembly's predicate, for a note that does not exist yet); nil = unfiled.
+    private static func filedLane(
+        _ db: Database, _ lanes: [GatheringLanes.Lane], _ plan: GatheringMint.Plan
+    ) throws -> Int? {
+        let ids = lanes.reduce(into: Set(plan.tagIDs)) { $0.formUnion(RuleGrammar.tagIDs(of: $1.rule)) }
+        var ruleTags: [String: Tag] = [:]
+        for tag in try Tag.fetchAll(db, keys: Array(ids)) { ruleTags[tag.id] = tag }
+        let fresh = GatheringLanes.NoteFacts(
+            worn: plan.tagIDs.compactMap { ruleTags[$0] }, ruleTags: ruleTags, starred: plan.star)
+        return GatheringLanes.assignment(lanes, note: fresh).lane
+    }
+
     /// **The MCP door's write new into a gathering** (VX-596, RB-1 PROVISIONAL —
     /// `GatheringMint.starringOnlyWhereNeeded` over THIS store's facts): tags
     /// first, exactly as VX-549 built it, and the star only where the rule
     /// needs one — where it does, her door's own plan (`newPostInGathering`'s).
     /// Read inside the act's own transaction (`Operations.mintNoteEntry`).
+    /// `lane` (VX-1037): a lane's mint, as `gatheringMintOutcome(lane:)`. No
+    /// wire tool passes it today — `create_note` into a gathering mints by the
+    /// gathering's rule alone (a lane's "+" on the wire is not built); the
+    /// parameter is the shared road a wire lane mint would take, never a fork,
+    /// and its pins keep it honest (ladder round 1, O-F10). nil is
+    /// byte-identical to before.
     public static func gatheringWireMintOutcome(
-        _ db: Database, reading: Reading
+        _ db: Database, reading: Reading, lane: Int? = nil
     ) throws -> GatheringMint.Outcome {
         try GatheringMint.starringOnlyWhereNeeded { starrable in
-            try gatheringMintOutcome(db, reading: reading, starrable: starrable)
+            try gatheringMintOutcome(db, reading: reading, lane: lane, starrable: starrable)
         }
     }
 
@@ -104,9 +172,14 @@ extension Queries {
     }
 
     /// The store facts the planner needs about the tags a rule names, read
-    /// in THE GATHERING'S WING (`tagIsLive` — the spawn prefill's read): a
-    /// note is born in that wing (or collected into it), and a tag of another
-    /// wing never satisfies this rule's terms for it.
+    /// in THE GATHERING'S WING: a note is born in that wing (or collected into
+    /// it), and a tag of another wing never satisfies this rule's terms for
+    /// it. Both wings compare as surfaces READ them (ladder round 1, Fa-F1 —
+    /// the dangling-wing rule, `Queries.effectiveWingID`, on BOTH sides, as
+    /// `applyTag` and VX-364's outflow write compare): a gathering whose wing
+    /// row is gone reads as Home's, so its Home tags are live for it, and tags
+    /// stored under the same gone id read as Home's too; a tag of another LIVE
+    /// wing stays foreign.
     private struct RuleTagFacts {
         var live: [String: Bool] = [:]
         /// The refusal names a dead tag when any row (even a tombstone)
@@ -120,11 +193,19 @@ extension Queries {
         init() {}
 
         init(_ db: Database, term: RuleTerm, wingID: String) throws {
-            for id in RuleGrammar.tagIDs(of: term) {
-                let isLive = try tagIsLive(db, id: id, wingID: wingID)
+            let ids = RuleGrammar.tagIDs(of: term)
+            guard !ids.isEmpty else { return }
+            let liveWings = Set(try wings(db).map(\.id))
+            let wing = effectiveWingID(wingID, liveWingIDs: liveWings)
+            for id in ids {
+                let row = try Row.fetchOne(
+                    db, sql: "SELECT path, wing_id, deleted_at FROM tag WHERE id = ?", arguments: [id])
+                let path: String? = row?["path"]
+                let isLive = row.map { row in
+                    (row["deleted_at"] as String?) == nil
+                        && effectiveWingID(row["wing_id"], liveWingIDs: liveWings) == wing
+                } ?? false
                 live[id] = isLive
-                let path = try String.fetchOne(
-                    db, sql: "SELECT path FROM tag WHERE id = ?", arguments: [id])
                 if isLive {
                     livePaths[id] = path
                 } else {

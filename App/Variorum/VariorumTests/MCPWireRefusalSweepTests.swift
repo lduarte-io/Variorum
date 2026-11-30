@@ -118,6 +118,10 @@ struct MCPWireRefusalSweepTests {
         .purgeTargetNotDeleted(table: "container", id: "p"), .unsupportedPurgeTarget(table: "tag"),
         .deliberateSavepointNeverPruned(id: "m"),
         .smartFilterUnsatisfiable(readingID: "r", reason: "a date bound"),
+        // VX-1079 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT: batch 3's two new
+        // cases are new samples): the lane move's refusals.
+        .laneMoveRefused(postID: "p", readingID: "r", blocker: .noSuchLane),
+        .laneMoveRemovesTags(postID: "p", readingID: "r", tagIDs: ["t"]),
         .mcpInvalidClientName(name: ""), .mcpClientNotFound(id: "c"), .mcpGrantNotFound(id: "g"),
         .mcpClientNotApproved(id: "c"), .mcpGrantScopeNotFound(kind: "note", id: "p"),
         .mcpGrantScopeFenced(kind: "book", id: "r"), .mcpRebindRequestNotFound(id: "k"),
@@ -150,8 +154,9 @@ struct MCPWireRefusalSweepTests {
         "readingHasNoAutoTag": "graph: unreachable",
         "referenceNotFound": "graph: unreachable",
         "spanNotExtractable": "graph: unreachable",
-        // U-hand (13): reachable by name, proven unreachable by hand.
-        "duplicateTagPath": "adoptPath mints a segment only after reading no live tag holds the path, same transaction",
+        // U-hand (12 since VX-1050): reachable by name, proven unreachable by hand.
+        // (VX-1050 — the VX-1085 run, batch 6, A JUSTIFIED EDIT: duplicateTagPath
+        // left this set — rename_tag reaches it — for C below.)
         "noMarkedVariants": "divideBlock's KeepOnTopDivide always carries the shown take's cut",
         "cannotVersionLinkBlockToItself": "link_versions refuses sameNote first; duplicate_note links FRESH copies",
         "lensNotFound": "delete_lens / adopt_lens decide on a live lens, again first in the transaction",
@@ -166,9 +171,15 @@ struct MCPWireRefusalSweepTests {
         "mcpGrantNotFound": "a once grant is consumed in the transaction that found it live; land's spend is try?",
         // X (1): closed by the act's posture (F-2, PROVISIONAL P-VX362-1).
         "alreadyTagged": "apply_tag (its only wire road) answers changed: false",
-        // C (2): worded by the tool on its only wire road.
+        // C (4 since VX-1085's batch 6): worded by the tool on its only wire road.
         "tagNotApplied": "remove_tag words it (notWornWords) on its one road",
         "versionLinkExists": "link_versions words it (alreadyLinked); duplicate_note links fresh blocks",
+        // VX-1050 / VX-1079 (A JUSTIFIED EDIT): rename_tag names the taken path
+        // (takenTagWords; adoptPath still never meets it); move_note_to_lane
+        // names the tags by path with allow_removing (removesTagsWords, R-1085-6
+        // — the core re-throws it as MCPLaneMoveRemovesTags before any write).
+        "duplicateTagPath": "rename_tag words it (takenTagWords) on its one road",
+        "laneMoveRemovesTags": "move_note_to_lane words it (removesTagsWords) on its one road",
     ]
 
     @Test func theSamplesNameEveryCaseExactlyOnce() throws {
@@ -190,7 +201,9 @@ struct MCPWireRefusalSweepTests {
         // unreachable set — a new note written into a gathering meets it, and
         // the wire words it (her door's own sentence, `MCPWireRefusalCopy`).
         // VX-827 U3b (A JUSTIFIED EDIT): 17 graph since `notInLineage`.
-        #expect(Self.unspokenOnTheWire.count == 33, "17 graph + 13 by hand + 1 posture + 2 by their tool")
+        // VX-1085 batch 6 (A JUSTIFIED EDIT): duplicateTagPath moved from by-hand
+        // to by-its-tool, and laneMoveRemovesTags joined by-its-tool.
+        #expect(Self.unspokenOnTheWire.count == 34, "17 graph + 12 by hand + 1 posture + 4 by their tool")
         #expect(Self.unspokenOnTheWire.values.allSatisfy { !$0.isEmpty })
     }
 
@@ -212,7 +225,9 @@ struct MCPWireRefusalSweepTests {
         // star cap; nothing joined (batch 2's new wire refusals — VX-606's
         // undeclared-argument words, VX-639's gathering sentence — are not
         // `OperationError` cases), and `unspokenOnTheWire` is unchanged.
-        #expect(walked == 75,
-                "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's retired star cap")
+        // VX-1085 batch 6 (A JUSTIFIED EDIT): laneMoveRefused is walked (the
+        // planner's own reason, worded in the wire's chain and her table alike).
+        #expect(walked == 76,
+                "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's star cap + VX-1079's lane refusal")
     }
 }

@@ -260,6 +260,13 @@ struct SpreadBookView: View {
     /// observed assignments — a dangling pointer reads as unsectioned,
     /// exactly like everywhere else.
     private func chapterName(_ entry: Queries.ReadingEntry) -> String? {
+        // VX-1037 (L-4): a laned gathering's page names its lane where a
+        // chapter's would stand — the assembly's own resolution (`sectionPath`
+        // carries the lane's name); an unfiled note names none, as a
+        // chapterless one.
+        if structure.lanesActive {
+            return entry.laneIndex != nil ? entry.sectionPath : nil
+        }
         guard structure.chaptersActive,
               let sectionID = structure.assignments[entry.postID]
         else { return nil }

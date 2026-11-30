@@ -920,6 +920,26 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // book's note-row menus (the navigator's and Outline's), the Book Panel's
     // note menu and the Index row's ⋯ menu. `setMembershipPinned`.
     case pinNoteInBook
+    // VX-1037 (the VX-1085 run, batch 4 — L-6, her R-1036-31/-32/-41): MOVE TO
+    // LANE — a laned gathering's one lane move (`Operations.moveNoteToLane`:
+    // the destination's tags on, the source lane's off, ONE ⌥⌘Z entry), its
+    // tag-removing case asking first. The note-title menus' "Move to Lane ▸"
+    // (`.contextMenu`, beside Move to Chapter's seat) and the Index row's ⋯
+    // (`.surface` — the table's derived face); a drag under another lane's
+    // heading is its twin (the drags' class — `.fileNoteInChapter`'s).
+    case moveNoteToLane
+    // VX-1037 (L-8 — the PROPOSED doors her R-1036-41 ruled): MAKING AND
+    // CHANGING LANES. Seven declarations on the `.moveTakeEarlier` /
+    // `.moveTakeLater` grounds — each its own words and its own enablement:
+    // a lane heading's right-click (Rename Lane… · Edit Rule… · Move Up /
+    // Move Down · Remove Lane — `.contextMenu`, on the page, the navigator's
+    // row and the List's heading) and the gathering settings sheet's Lanes
+    // section (Edit… · Remove · "+ add lane" · "a lane for each tag under…" —
+    // `.surface`; its drag is Move Up / Move Down's twin). Every one writes the
+    // whole lane set through `setGatheringLanes` (undo-less — the rule editor
+    // Save's class); removing a lane never untags.
+    case renameLane, editLaneRule, moveLaneUp, moveLaneDown, removeLane
+    case addLane, addLanesForTagFamily
     // 13i-d U3 — THE COLLECTING PANE'S DOORS and THE FILTER BAR's one write
     // (the sitting record §4: the settings sheet "reachable from the book's ⋯
     // menu and the Bookcase row's context menu"; §10: the journal-trait row
@@ -965,6 +985,14 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // chapter heading (and, at VX-1084, the List mode's chapter heading: a
     // second renderer of the same act).
     case newNoteInChapter
+    // VX-1037 (the VX-1085 run, batch 4 — L-7, N-1, her R-1036-8: "a lane's
+    // or chapter's own "+" makes the note there"): A NEW NOTE IN THIS LANE —
+    // born wearing what the gathering's rule AND the lane's need
+    // (`Operations.newPostInGathering(_:inLane:)`), landed live in that lane.
+    // Its own act beside `.newNoteInGathering` / `.newNoteInChapter` on their
+    // grounds: different words, a different place. `.surface` — the lane's
+    // page heading, its navigator row and its List heading.
+    case newNoteInLane
     // VX-1040 (the VX-1036 run, batch 1 — D-1, her R-1036-33): SAVE AS THIS
     // BOOK'S ORDER — `setReadingSort` from the book's order dial. It stood
     // undeclared as part of the dial's "way of looking" (A31); since D-1 a
@@ -1151,6 +1179,15 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// record). `.surface`, `.deleteTag`'s home; drawn only while the wing has
     /// an unused tag (P-2), its label carrying the count.
     case deleteUnusedTags
+    /// VX-1109 (the VX-1085 run, batch 5 — her R-1085-4: a colour for each
+    /// tag, "chosen in Settings"): Settings ▸ Tags' colour door — each row's
+    /// swatch opens the fixed family (six tokens) and "none"; a pick writes
+    /// that ONE tag row through `Operations.setTagColor` (never its subtree;
+    /// no-op guarded; no undo entry — the door puts it back). `.surface`,
+    /// `.deleteTag`'s home: the pane is its only renderer. Deliberately NOT
+    /// `.palette` or `.contextMenu`: a tag's colour is chosen where the
+    /// vocabulary is shown.
+    case setTagColor
     /// 13n-b U1 — SETTINGS ▸ MCP's acts (R-13n-4/5; R-13nb-5), `.surface`
     /// on the Data Safety / Diagnostics precedent: each acts on the row she
     /// is looking at (a connection request, a client, a grant) or the pane's

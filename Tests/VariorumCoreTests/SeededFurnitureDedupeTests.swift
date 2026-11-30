@@ -497,6 +497,85 @@ struct SeededFurnitureDedupeTests {
                 "the untouched grain still folds")
     }
 
+    /// VX-1085 batch 2, B2-F1 (v1_39 — a gathering's LANES are its own shape,
+    /// hers by definition, L-1/L-2; the fold's ruled letter: "HER ENGAGEMENT
+    /// always keeps both"). RED ON OLD: the candidate read did not carry
+    /// `lanes`, so a laned copy classified seed's-own, lost the smaller-id
+    /// toss (B's ids sort larger) and was tombstoned — her lanes gone from
+    /// view on every device. (A raw write: the lanes doors arrive at batch 3;
+    /// this is the column's meaning, landed in the run's one Sync/ batch.)
+    @Test func herLanesOnASeededGatheringKeepBothCopies() async throws {
+        let (a, b, _) = try pairWithFacts(guide: false)
+        try seedGatherings(a)
+        let mintsB = try seedGatherings(b)
+        let lanes = #"[{"name":"the ones I reread","rule":{"tag":"\#(mintsB.tagIDs[Self.classicsPath]!)"}}]"#
+        try b.with { _, db in
+            try db.write { db in
+                try db.execute(
+                    sql: "UPDATE reading SET lanes = ? WHERE id = ?", arguments: [lanes, mintsB.classics])
+            }
+        }
+
+        try await converge(a, b)
+
+        for client in [a, b] {
+            #expect(try liveGatherings(client, named: Self.classicsName).count == 2,
+                    "\(client.name): a laned gathering is hers — both copies stand")
+            #expect(try client.db.deletedAt("reading", mintsB.classics) == nil)
+            #expect(try client.db.fetchString(
+                "SELECT lanes FROM reading WHERE id = ?", [mintsB.classics]) == lanes,
+                    "\(client.name): and her lanes survive convergence")
+        }
+        #expect(try liveGatherings(b, named: Self.starredName).count == 1,
+                "the untouched grain still folds")
+    }
+
+    /// The boundary of B2-F1 — not a red-on-old pin: an EMPTY lane list
+    /// reads as no lanes, exactly as the outflow's own reading of none (NULL,
+    /// `''`, `[]`), so a copy carrying `[]` is still the seed's own and folds.
+    @Test func anEmptyLaneListIsNoEngagementAndTheCopiesStillFold() async throws {
+        let (a, b, _) = try pairWithFacts(guide: false)
+        let mintsA = try seedGatherings(a)
+        let mintsB = try seedGatherings(b)
+        try b.with { _, db in
+            try db.write { db in
+                try db.execute(sql: "UPDATE reading SET lanes = '[]' WHERE id = ?", arguments: [mintsB.classics])
+            }
+        }
+
+        try await converge(a, b)
+
+        for client in [a, b] {
+            #expect(try liveGatherings(client, named: Self.classicsName) == [mintsA.classics],
+                    "\(client.name): an empty list is the seed's own shape — the copies fold to the keeper")
+        }
+    }
+
+    /// B2-F1's defence on the BOOK grain (the ai_private_at precedent): lanes
+    /// are gatherings-only by the operations, so a guide BOOK row carrying
+    /// them is a peer's bug — a doubt, and any doubt keeps both. RED ON OLD:
+    /// the guide verdict did not read `lanes`, and the laned copy folded.
+    @Test func aLanedGuideBookRowKeepsBothAsDefense() async throws {
+        let (a, b, _) = try pairWithFacts()
+        _ = try seedGuide(a)
+        let guideB = try seedGuide(b)
+        try b.with { _, db in
+            try db.write { db in
+                try db.execute(
+                    sql: "UPDATE reading SET lanes = ? WHERE id = ?",
+                    arguments: [#"[{"rule":{"star":true}}]"#, guideB.bookID])
+            }
+        }
+
+        try await converge(a, b)
+
+        for client in [a, b] {
+            #expect(try liveIDs(
+                client, table: "reading", where: "name = ?", [Self.guideName]).count == 2,
+                "\(client.name): a laned guide row is a doubt — both stand")
+        }
+    }
+
     @Test func theSameCommentOnADifferentBlockKeepsBoth() async throws {
         // The round-2 MINOR's pin: the comment tuple carries the block's
         // REAL placement index, so an identical comment TEXT attached to a

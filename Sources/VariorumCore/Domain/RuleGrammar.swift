@@ -221,6 +221,31 @@ public enum RuleGrammar {
         return ordered
     }
 
+    /// **The tags the rule asks a note NOT to wear** (VX-1037 — R-1036-32's
+    /// set: "a move into a lane that leaves out a tag the note wears asks
+    /// first"): `positiveTagIDs`' mirror — a tag counts when SOME reference to
+    /// it sits under an ODD number of `not`s (`NOT #done`; `NOT NOT #a` is
+    /// positive). First-appearance order, de-duplicated; the dead term `""`
+    /// never nominates. Pure; liveness is the caller's.
+    public static func negativeTagIDs(of term: RuleTerm?) -> [String] {
+        var ordered: [String] = []
+        var seen: Set<String> = []
+        func walk(_ term: RuleTerm, negated: Bool) {
+            switch term {
+            case .and(let ts), .or(let ts):
+                for t in ts { walk(t, negated: negated) }
+            case .not(let t):
+                walk(t, negated: !negated)
+            case .tag(let id):
+                if negated, !id.isEmpty, seen.insert(id).inserted { ordered.append(id) }
+            case .star, .legacyProfile, .legacyEntryDateFrom, .legacyEntryDateTo:
+                break
+            }
+        }
+        if let term { walk(term, negated: false) }
+        return ordered
+    }
+
     /// **The tree with every TAG term's id rewritten by `transform`** (13i-d
     /// U5b — a book or gathering moving to another wing re-points its rule's
     /// tags BY PATH, R-13id-6 item 2(a)). The shape is untouched: the same

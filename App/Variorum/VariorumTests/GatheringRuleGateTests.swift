@@ -234,4 +234,33 @@ struct GatheringRuleGateTests {
             #expect(RuleGrammar.decode(made.querySpec) == .tag(work.id), "minted WITH its rule")
         }
     }
+
+    /// Ladder round 1, O-F12: New Gathering's quick path — "a lane for each
+    /// tag: on" — births the gathering WITH one lane per picked tag, in order,
+    /// in the mint's one write (`readings.create(lanes:)` → `createReading`'s
+    /// transaction); off, no lanes. (The two-write form could leave a laneless
+    /// gathering on a failure between the writes — not injectable, so this
+    /// guards the born value; the core pin holds the one transaction.)
+    @Test func theQuickPathBirthsTheGatheringWithItsLanes() async throws {
+        try await withGateWorld { session, db in
+            let mon = try session.operations.createTag(name: "monday")
+            let tue = try session.operations.createTag(name: "tuesday")
+            let readings = ReadingsViewModel(session: session)
+            let model = RuleEditorModel(session: session, mintingIn: "")
+            await model.load()
+            model.mintName = "This week"
+            model.addGroup(.any, seededWith: .tag(mon.id), into: nil)
+            model.add(.tag(tue.id), into: nil)
+            #expect(model.quickPathTagIDs == [mon.id, tue.id], "any of two picked tags offers the quick path")
+            model.mintLanePerTag = true
+            let id = try #require(await model.mint(through: readings))
+            let made = try #require(try await db.read { try Queries.reading($0, id: id) })
+            #expect(GatheringLanes.decode(made.lanes) == [.init(rule: .tag(mon.id)), .init(rule: .tag(tue.id))])
+
+            model.mintName = "Plain"
+            model.mintLanePerTag = false
+            let plain = try #require(await model.mint(through: readings))
+            #expect(try await db.read { try Queries.reading($0, id: plain) }?.lanes == nil)
+        }
+    }
 }

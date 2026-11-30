@@ -424,15 +424,11 @@ struct MCPReadTools: Sendable {
                 // it would disclose a hidden member's existence ambient and
                 // break honest counts both ways). Never a parallel SQL fence
                 // that could drift from mcpNoteFacts. Cost ∝ the book.
-                let memberIDs = try String.fetchAll(
-                    db,
-                    sql: """
-                        SELECT c.id FROM reading_post rp JOIN container c ON c.id = rp.post_id
-                        WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
-                          AND c.deleted_at IS NULL AND c.kind = 'post'
-                          AND (? OR c.archived_at IS NULL)
-                        """,
-                    arguments: [id, includeArchived])
+                // VX-1026 (the VX-1085 run, batch 6): the SAME ids the listing
+                // lists — every living member in the order she sees, the
+                // archived line with include_archived (`bookListedNoteIDs`, one
+                // rule for both — the set this count always counted).
+                let memberIDs = try Self.bookListedNoteIDs(db, bookID: id, includeArchived: includeArchived)
                 let memberFacts = try Queries.mcpNoteFacts(db, noteIDs: memberIDs)
                 let readable = memberIDs.count { memberID in
                     MCPGrantAuthority.decide(
@@ -481,6 +477,11 @@ struct MCPReadTools: Sendable {
         let bookFacts = try MCPBookFacts.facts(db, readingID: id)
         // VX-813: a gathering's order too (set_book_order sets it on one).
         for key in ["rule", "rule_unreadable", "order"] { entry[key] = bookFacts[key] }
+        // VX-1079 (the VX-1085 run, batch 6): its lanes, as set_gathering_lanes
+        // takes them back — present only when it has some (byte-unchanged
+        // otherwise). Configuration, never a count: nothing hidden rides it.
+        let lanes = try MCPBookFacts.lanes(db, readingID: id)
+        if !lanes.isEmpty { entry["lanes"] = lanes }
         return entry
     }
 
@@ -699,6 +700,11 @@ struct MCPReadTools: Sendable {
             // with no notes filed is addressable too (the chapter acts).
             var chapters: [[String: Any]]?
             var gatheringOrdinal: Int?
+            // VX-1079 (the VX-1085 run, batch 6): a laned gathering's lanes, in
+            // lane order (empty when it has none — its answer byte-unchanged).
+            var laneHeadings: [Queries.LaneHeading] = []
+            var laneHeaders: [[String: Any]]?
+            var unfiledCount = 0
             // VX-810: the tag's wearers in the listing's own wing (nil: every
             // wing — the bare form lists across wings), read only once the place
             // is allowed; nil = no filter. Every wearer still passes the per-note
@@ -716,11 +722,11 @@ struct MCPReadTools: Sendable {
                     if let cursor, cursor.shape != .book {
                         return Outcome(text: Self.staleCursorMessage, isError: true)
                     }
-                    fetch = { after in
-                        try bookPage(
-                            db, bookID: bookID, includeArchived: includeArchived, tagged: tagged, after: after,
-                            limit: limit)
-                    }
+                    // VX-1026 (the VX-1085 run, batch 6): THE ORDER SHE SEES —
+                    // the one order home's page (`bookListing`), read once per
+                    // call and paged by the note each page ends on.
+                    let ordered = try bookListing(db, bookID: bookID, includeArchived: includeArchived, tagged: tagged)
+                    fetch = { after in try bookPage(db, bookID: bookID, ordered: ordered, after: after, limit: limit) }
                     chapters = try Row.fetchAll(
                         db,
                         sql: """
@@ -732,15 +738,17 @@ struct MCPReadTools: Sendable {
                     // VX-859: the cursor resumes after its NOTE's place in the
                     // book as it stands now — a raw position key's bytes follow
                     // whatever was filed beside it, hidden members included, so
-                    // the key no longer crosses the wire. A note that is no
-                    // longer a member this client can read (taken out, demoted
-                    // to an arrival, deleted, made Private — or never one: a
-                    // cursor names a hidden note exactly as it names nothing)
-                    // answers the stale sentence and the listing starts again.
+                    // the key never crosses the wire. A note that is no longer
+                    // one this listing lists and this client can read (taken
+                    // out, demoted to an arrival, deleted, archived without
+                    // `include_archived`, made Private — or never one: a cursor
+                    // names a hidden note exactly as it names nothing) answers
+                    // the stale sentence and the listing starts again.
                     if let cursor {
-                        guard let at = try bookResumePoint(db, bookID: bookID, noteID: cursor.id, standing: standing)
+                        guard ordered.contains(cursor.id),
+                              try cursorNoteIsReadable(db, noteID: cursor.id, standing: standing)
                         else { return Outcome(text: Self.staleCursorMessage, isError: true) }
-                        bookAfter = at
+                        bookAfter = PageCursor(shape: .book, key: cursor.key, id: cursor.id)
                     }
                     bookOrdinal = cursor.flatMap { Int($0.key) }.map { $0 + 1 } ?? 0
                 case .gathering:
@@ -764,6 +772,32 @@ struct MCPReadTools: Sendable {
                     }
                     fetch = { after in
                         try gatheringPage(db, gatheringID: bookID, tagged: tagged, after: after, limit: limit)
+                    }
+                    // VX-1079: THE LANES — every lane, empty ones too (its heading
+                    // is kept, R-1036-41), each counting the notes of THIS listing
+                    // (the tag filter's too) the client can READ: a hidden note
+                    // never counts (R-825 — the headers are byte-identical whether
+                    // hidden notes file under them). ∝ the gathering's assembly.
+                    laneHeadings = try Queries.gatheringLanes(db, readingID: bookID)
+                    if !laneHeadings.isEmpty {
+                        var entries = try Queries.assembleReading(db, readingID: bookID)
+                        if let tagged {
+                            let wearing = Set(tagged)
+                            entries = entries.filter { wearing.contains($0.postID) }
+                        }
+                        let facts = try Queries.mcpNoteFacts(db, noteIDs: entries.map(\.postID))
+                        var counts = Array(repeating: 0, count: laneHeadings.count)
+                        for entry in entries where MCPGrantAuthority.decide(
+                            standing, note: facts[entry.postID], rung: .read, consumes: false).isAllowed {
+                            if let lane = entry.laneIndex, counts.indices.contains(lane) {
+                                counts[lane] += 1
+                            } else {
+                                unfiledCount += 1
+                            }
+                        }
+                        laneHeaders = laneHeadings.map {
+                            ["lane_index": $0.index, "heading": $0.name, "notes": counts[$0.index]]
+                        }
                     }
                     // A gathering cursor resumes by its note's id; its key is the
                     // READABLE ordinal (VX-825 — it was the assembly index, which
@@ -841,11 +875,26 @@ struct MCPReadTools: Sendable {
                     note["section_id"] = section.id
                     note["section_name"] = section.name
                 }
+                // VX-1079: in a laned gathering, the note's lane (null when
+                // unfiled) and its also-lanes — parallel index and heading lists
+                // (`tag_ids` + `tags`' pairing).
+                if !laneHeadings.isEmpty {
+                    let name = { (index: Int) in
+                        laneHeadings.indices.contains(index) ? laneHeadings[index].name : "" }
+                    note["lane_index"] = row.lane.map { $0 as Any } ?? NSNull()
+                    note["lane"] = row.lane.map { name($0) as Any } ?? NSNull()
+                    note["also_lane_indexes"] = row.alsoLanes
+                    note["also_lanes"] = row.alsoLanes.map(name)
+                }
                 if row.archived { note["archived"] = true }
                 notes.append(note)
             }
             var answer: [String: Any] = ["notes": notes]
             if let chapters { answer["chapters"] = chapters }
+            if let laneHeaders {
+                answer["lanes"] = laneHeaders
+                answer["unfiled"] = unfiledCount
+            }
             if kept.count == limit, let last = kept.last?.row {
                 let resume = gatheringOrdinal.map {
                     PageCursor(shape: .gathering, key: String($0 + kept.count - 1), id: last.id)
@@ -877,68 +926,94 @@ struct MCPReadTools: Sendable {
         var archived = false
         /// VX-810 (the VX-758 rider): the note's stored day, nil when undated.
         var entryDate: String? = nil
+        /// VX-1079 (the VX-1085 run, batch 6): in a laned GATHERING's listing,
+        /// the lane the note files under (nil = unfiled) and the later lanes it
+        /// also matches — the one order home's facts (`ReadingEntry`).
+        var lane: Int? = nil
+        var alsoLanes: [Int] = []
     }
 
-    /// A book's live member notes in book order, keyset-paged on
-    /// `(position, post id)` — ∝ the page. VX-810: `tagged` (non-nil) keeps
-    /// only those members (the tag's wearers) — still the book's order and
-    /// its cursor, the walk ∝ the book's members.
+    /// **The notes a book listing lists, in THE ORDER SHE SEES** (VX-1026 — the
+    /// VX-1085 run, batch 6; Confirmed: the listing used to page the stored hand
+    /// order, `reading_post.position`, whatever the book showed). The ids come
+    /// from the ONE order home every mode of hers reads (`Queries.assembleReading`
+    /// — the book's saved sort or, under manual, its hand order; pinned notes
+    /// floating, inside their chapter; chapters in their order, the unfiled
+    /// trailing — every member, the `max_posts` cap NOT applied: in a book over
+    /// its cap, a member the client cannot reach would otherwise take a slot from
+    /// one it can, and the listing would vary with what it cannot reach, R-825),
+    /// then — only with `include_archived` — her archived line in its own order
+    /// (`Queries.bookArchivedMembers`, newest archived first: archive hides a
+    /// note from a book's index and outline and keeps it a member). VX-810's
+    /// `tagged` keeps only the tag's wearers, still in that order. `list_books`
+    /// counts the same ids (`bookListedNoteIDs` — round 1 F2: the count IS what
+    /// this lists). The ORDER is ∝ the book (the gathering listing's own class);
+    /// each page's details are read for that page alone (`bookPage`).
+    private func bookListing(
+        _ db: Database, bookID: String, includeArchived: Bool, tagged: [String]?
+    ) throws -> [String] {
+        let ids = try Self.bookListedNoteIDs(db, bookID: bookID, includeArchived: includeArchived)
+        guard let tagged else { return ids }
+        let wearing = Set(tagged)
+        return ids.filter { wearing.contains($0) }
+    }
+
+    /// **One page of a book's listing** (ladder round 1, O-F6 — the gathering
+    /// page's shape): the ordered ids sliced after the cursor's NOTE first, then
+    /// the details of THAT page alone — ∝ the page, where every call used to
+    /// read every member's. Each row's chapter is its membership's live chapter
+    /// of THIS book (a dangling pointer reads unsectioned — the old page's join,
+    /// byte for byte); the raw key is the note's index in the whole listing (the
+    /// wire's cursor carries the readable ordinal instead). nil — the note is no
+    /// longer listed (the listing starts again; the caller says so).
     private func bookPage(
-        _ db: Database, bookID: String, includeArchived: Bool, tagged: [String]? = nil,
-        after cursor: PageCursor?, limit: Int
-    ) throws -> [PageRow] {
-        try Row.fetchAll(
+        _ db: Database, bookID: String, ordered ids: [String], after cursor: PageCursor?, limit: Int
+    ) throws -> [PageRow]? {
+        var start = 0
+        if let cursor {
+            guard let index = ids.firstIndex(of: cursor.id) else { return nil }
+            start = index + 1
+        }
+        let slice = Array(ids.dropFirst(start).prefix(limit))
+        var details: [String: Row] = [:]
+        for row in try Row.fetchAll(
             db,
             sql: """
                 SELECT c.id, c.title, c.entry_date, c.created_at, c.archived_at IS NOT NULL AS archived,
-                       COALESCE(c.last_touched_at, c.created_at) AS touched, rp.position,
+                       COALESCE(c.last_touched_at, c.created_at) AS touched,
                        s.id AS section_id, s.name AS section_name
-                FROM reading_post rp JOIN container c ON c.id = rp.post_id
+                FROM json_each(:ids) j
+                CROSS JOIN container c ON c.id = j.value
+                LEFT JOIN reading_post rp
+                  ON rp.post_id = c.id AND rp.reading_id = :book AND rp.deleted_at IS NULL AND rp.status = 'member'
                 LEFT JOIN reading_section s
                   ON s.id = rp.section_id AND s.deleted_at IS NULL AND s.reading_id = rp.reading_id
-                WHERE rp.reading_id = :book AND rp.deleted_at IS NULL AND rp.status = 'member'
-                  AND c.deleted_at IS NULL AND c.kind = 'post'
-                  AND (:archived OR c.archived_at IS NULL)
-                  AND (:after IS NULL OR (rp.position, c.id) > (:after, :afterID))
-                  AND (:tagged IS NULL OR c.id IN (SELECT value FROM json_each(:tagged)))
-                ORDER BY rp.position, c.id
-                LIMIT :limit
                 """,
-            arguments: ["book": bookID, "after": cursor?.key, "afterID": cursor?.id ?? "", "limit": limit,
-                        "archived": includeArchived, "tagged": try tagged.map(json)]
-        ).map { row in
-            PageRow(id: row["id"], title: displayTitle(row), touched: row["touched"],
-                    cursor: PageCursor(shape: .book, key: row["position"], id: row["id"]),
-                    section: (row["section_id"] as String?).map { ($0, row["section_name"] as String) },
-                    archived: row["archived"], entryDate: row["entry_date"])
+            arguments: ["ids": try json(slice), "book": bookID]) {
+            details[row["id"]] = row
+        }
+        // Every listed id has its row (the listing and this page read one
+        // snapshot); a missing one is skipped, never a crash.
+        return slice.enumerated().compactMap { offset, id in
+            guard let row = details[id] else { return nil }
+            return PageRow(id: id, title: displayTitle(row), touched: row["touched"],
+                           cursor: PageCursor(shape: .book, key: String(start + offset), id: id),
+                           section: (row["section_id"] as String?).map { ($0, row["section_name"] as String) },
+                           archived: row["archived"], entryDate: row["entry_date"])
         }
     }
 
-    /// **Where a book cursor resumes** (VX-859 — id-resume, PRE-RULED; the
-    /// VX-809 ladder's MINOR-1): the cursor's NOTE, found by id as a live
-    /// MEMBER of this book that THIS client can read now, and its place there
-    /// as the internal keyset point `bookPage` pages after (`(position, id)` —
-    /// read here, never sent). nil when the note is no longer such a member —
-    /// taken out, demoted to an arrival, deleted, now fenced — or never was:
-    /// the cursor names a hidden note exactly as it names nothing (R-825). An
-    /// archived member resumes (its membership stands; `include_archived`
-    /// decides only what is listed). One indexed read (`uq_reading_post_live`)
-    /// and the note's facts — ∝ one row.
-    private func bookResumePoint(
-        _ db: Database, bookID: String, noteID: String, standing: MCPGrantAuthority.Standing
-    ) throws -> PageCursor? {
-        guard let position = try String.fetchOne(
-            db,
-            sql: """
-                SELECT rp.position FROM reading_post rp JOIN container c ON c.id = rp.post_id
-                WHERE rp.reading_id = ? AND rp.post_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
-                  AND c.deleted_at IS NULL AND c.kind = 'post'
-                """,
-            arguments: [bookID, noteID])
-        else { return nil }
-        let facts = try Queries.mcpNoteFacts(db, noteID: noteID)
-        guard MCPGrantAuthority.decide(standing, note: facts, rung: .read, consumes: false).isAllowed else { return nil }
-        return PageCursor(shape: .book, key: position, id: noteID)
+    /// **The book's listed note ids, in the order she sees** — `bookListing`'s
+    /// set, shared with `list_books`' count (one rule, never two): the assembly
+    /// (`assembleReading` — the one order home, uncapped), then, with `include_archived`,
+    /// the archived line (`bookArchivedMembers`'s one predicate and order). ∝ the
+    /// book.
+    static func bookListedNoteIDs(_ db: Database, bookID: String, includeArchived: Bool) throws -> [String] {
+        var ids = try Queries.assembleReading(db, readingID: bookID, ignoringCap: true).map(\.postID)
+        if includeArchived {
+            ids += try Queries.bookArchivedMembers(db, readingID: bookID, limit: Int(Int32.max)).rows.map(\.postID)
+        }
+        return ids
     }
 
     /// **Whether a gathering cursor's note is one this client can read now**
@@ -996,7 +1071,7 @@ struct MCPReadTools: Sendable {
                     title: entry.title, entryDate: entry.entryDate, createdAt: entry.createdAt, calendar: calendar),
                 touched: touched[entry.postID] ?? "",
                 cursor: PageCursor(shape: .gathering, key: String(start + offset), id: entry.postID),
-                entryDate: entry.entryDate)
+                entryDate: entry.entryDate, lane: entry.laneIndex, alsoLanes: entry.alsoLanes)
         }
     }
 

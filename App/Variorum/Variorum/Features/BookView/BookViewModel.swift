@@ -925,6 +925,10 @@ final class BookViewModel {
                 outlineRowInput(row.id, shape: .unfiledHeading)
             case .tagHeading:
                 outlineRowInput(row.id, shape: .tagHeading)
+            case .lane:
+                // VX-1037: a lane heading stands where a chapter heading does,
+                // in the chapter heading's own face (its title line and air).
+                outlineRowInput(row.id, shape: .chapterHeading)
             case .note(let entry):
                 outlineRowInput(
                     row.id,

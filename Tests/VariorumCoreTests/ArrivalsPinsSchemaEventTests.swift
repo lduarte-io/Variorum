@@ -143,8 +143,13 @@ struct ArrivalsPinsMigrationTests {
         #expect(freshShape.1 == migratedShape.1)
         #expect(freshShape.0.contains("arrival_provenance:TEXT:0:nil"))
         #expect(freshShape.0.contains("pinned_at:TEXT:0:nil"))
-        // The event moves the marker, and only to the next value.
-        #expect(SyncSchema.lockstepVersion == 15)
+        // The event moves the marker, and only to the next value. VX-1085 (A
+        // JUSTIFIED EDIT, VX307's precedent): this event put the client at 15;
+        // the lanes & tag colour event (19) moved it to 16, and later events
+        // only move it up — the drift pin (`AuthRLSDDLTests`) binds the live
+        // value to the chain's last file, and `LanesTagColorMarkerTests` pins
+        // 16 exactly.
+        #expect(SyncSchema.lockstepVersion >= 15)
     }
 }
 

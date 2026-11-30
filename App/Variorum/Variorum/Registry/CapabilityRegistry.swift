@@ -2198,6 +2198,61 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: PinNoteCopy.unavailableNote,
             availability: always),
+        // VX-1037 — MOVE TO LANE (L-6, R-1036-31/-32/-41): `.pinNoteInBook`'s
+        // shape — the book's note-row CONTEXT menus (the navigator's, Outline's
+        // header and card, the List row — `BookNoteTitleMenu`) and the Index
+        // row's ⋯ (`.surface`, the derived face). `always`: every renderer
+        // carries its note AND its gathering, and draws only on a gathering
+        // WITH lanes (P-2 — the table's `hasLanes` fact); every refusal it can
+        // meet is the planner's own reason through the one table, and the
+        // tag-removing case is her ask (R-1036-32), never a refusal.
+        Capability(
+            id: .moveNoteToLane, verb: BookLanesCopy.moveVerb, scope: .book,
+            doors: [.contextMenu, .surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.moveUnavailableNote,
+            availability: always),
+        // VX-1037 (L-8) — MAKING AND CHANGING LANES: the heading's right-click
+        // (`.contextMenu` — `BookView.laneMenu`) and the settings sheet's Lanes
+        // section (`.surface` — `BookSettingsSheet.lanesSection`). `always`:
+        // every renderer carries its gathering and its lane, and draws only on
+        // a gathering (Move Up / Move Down only where the lane can move — P-2);
+        // the op's refusals speak through the one table.
+        Capability(
+            id: .renameLane, verb: BookLanesCopy.renameVerb, scope: .book,
+            doors: [.contextMenu],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .editLaneRule, verb: BookLanesCopy.editRuleVerb, scope: .book,
+            doors: [.contextMenu, .surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .moveLaneUp, verb: BookLanesCopy.moveUpVerb, scope: .book,
+            doors: [.contextMenu],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .moveLaneDown, verb: BookLanesCopy.moveDownVerb, scope: .book,
+            doors: [.contextMenu],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .removeLane, verb: BookLanesCopy.removeVerb, scope: .book,
+            doors: [.contextMenu, .surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .addLane, verb: BookLanesCopy.addVerb, scope: .book,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
+        Capability(
+            id: .addLanesForTagFamily, verb: BookLanesCopy.familyVerb, scope: .book,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.editNote, availability: always),
         // 13i-c U4 — DUPLICATE BOOK… (§6): the shelf row's menu, books only
         // (a gathering has no duplicate op — the menu hides it, P-2). `always`
         // for `.editRule`'s reason (the row carries its target); the per-book
@@ -2450,6 +2505,17 @@ nonisolated enum CapabilityRegistry {
             doors: [.surface],
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: ChapterMintDoorCopy.unavailableNote, availability: always),
+        // VX-1037 (L-7) — a lane's own "+" (`.surface` — `LaneMintDoor` on the
+        // lane's page heading, navigator row and List heading). `always` for
+        // `.newNoteInGathering`'s reason: each renderer carries its gathering
+        // and its lane, is drawn ALWAYS and greys with the planner's reason
+        // where the mint can't land (R-VX214-3); the op refuses in the same
+        // words before minting.
+        Capability(
+            id: .newNoteInLane, verb: BookLanesCopy.mintVerb, scope: .book,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: .native,
+            unavailableNote: BookLanesCopy.mintUnavailableNote, availability: always),
         // VX-1040 (D-1) — the book's order saved (`setReadingSort`): the dial's
         // saving picks (a gathering, a non-manual book), its Save row and the
         // hand-ordered look's masthead door (`.surface` — `BookView`'s
@@ -2912,6 +2978,16 @@ nonisolated enum CapabilityRegistry {
             doors: [.surface],
             shortcutLabel: nil, takesAccess: nil,
             unavailableNote: TagManagerCopy.nothingLeftToDelete,
+            availability: always),
+        // VX-1109 (the VX-1085 run, batch 5): a tag's colour — `.deleteTag`'s
+        // home and shape, one door: each row's swatch (its popover the family
+        // and "none"). The note is where the act lives, spoken by a door that
+        // could not act (P-2's refusal road is the op's own `tagNotFound`).
+        Capability(
+            id: .setTagColor, verb: TagManagerCopy.colourVerb, scope: .app,
+            doors: [.surface],
+            shortcutLabel: nil, takesAccess: nil,
+            unavailableNote: TagManagerCopy.colourHome,
             availability: always),
 
         // MARK: The MCP door (13n-b U1 — Settings ▸ MCP, R-13n-4/5, R-13nb-5)

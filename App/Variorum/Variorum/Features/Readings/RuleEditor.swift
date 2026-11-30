@@ -115,6 +115,17 @@ nonisolated enum RuleEditorCopy {
 
     // The seam.
     static func saved(_ name: String) -> String { "Saved the rule for \u{201C}\(name)\u{201D}." }
+    /// VX-1037 (L-8): a lane's Save, and a new lane's.
+    static func savedLane(_ name: String) -> String { "Saved the lane \u{201C}\(name)\u{201D}." }
+    static func addedLane(_ name: String) -> String { "Added the lane \u{201C}\(name)\u{201D}." }
+    /// Ladder round 1, Fa-F7 (PROVISIONAL words, her copy pass): a lane's Save
+    /// when the lane at that place is no longer the one the editor opened on.
+    static let laneChanged = "That lane changed since you opened it \u{2014} open it again to edit it."
+    /// The lane editor's title (mockup-1 frame 5c — 'Rule — "tuesday"') and
+    /// lead; a new lane's title.
+    static func laneTitle(_ name: String) -> String { "Rule \u{2014} \u{201C}\(name)\u{201D}" }
+    static let newLaneTitle = "New lane"
+    static let laneLead = "files under this lane every note that matches:"
     /// The offer, over the outflow SET (13i-c — P-13ic-11): N = the members
     /// missing at least one of the tags; the tags are named in her order.
     static func tagMembersOffer(count: Int, paths: [String]) -> String {
@@ -146,14 +157,36 @@ nonisolated enum RuleEditorCopy {
 @MainActor
 @Observable
 final class RuleEditorModel: Identifiable {
-    nonisolated var id: String { readingID }
+    nonisolated var id: String { sheetID }
     @ObservationIgnored let session: AppSession
     let readingID: String
+    /// The sheet's item id — the reading's, or (VX-1037) its lane's.
+    nonisolated let sheetID: String
+
+    /// **VX-1037 (L-8) — the LANE mode**: this editor edits ONE lane's rule
+    /// (`.edit(index)` — Edit… on the Lanes section's row, Edit Rule… on the
+    /// heading) or a new lane's (`.add` — "+ add lane"'s "a rule…"), never the
+    /// gathering's own rule. Its Save writes the whole lane set through
+    /// `setGatheringLanes` (undo-less, this sheet's own class). nil — the
+    /// shipped modes.
+    enum LaneTarget: Equatable, Sendable {
+        case edit(Int)
+        case add
+    }
+
+    let laneTarget: LaneTarget?
+    /// The add mode's NAME ask (L-8 item 4 — a lane with a longer rule asks
+    /// for a name when made, the field offering its first tag's name;
+    /// PROVISIONAL): blank keeps it unnamed, which reads as that first tag.
+    var laneName = ""
 
     private(set) var reading: Reading?
     /// The rule as STORED — three states, kept apart (`RuleGrammar.read`).
     private(set) var stored: RuleGrammar.ReadResult = .none
     private(set) var storedSpec: String?
+    /// Fa-F7 (ladder round 1): the lane an `.edit(index)` editor opened on —
+    /// its Save writes only while the lane at that index is still this one.
+    private(set) var openedLane: GatheringLanes.Lane?
     /// The rule being edited.
     private(set) var draft: RuleTerm?
     /// The book's join dial, as edited (nil stored reads AUTO — P-13ib-5).
@@ -193,6 +226,21 @@ final class RuleEditorModel: Identifiable {
     init(session: AppSession, readingID: String) {
         self.session = session
         self.readingID = readingID
+        self.sheetID = readingID
+        self.laneTarget = nil
+        self.mintWingID = nil
+        self.stateDoors = BookStateDoors(session: session)
+    }
+
+    /// VX-1037 — the lane editor over this gathering (`laneTarget`).
+    init(session: AppSession, readingID: String, lane: LaneTarget) {
+        self.session = session
+        self.readingID = readingID
+        switch lane {
+        case .edit(let index): self.sheetID = "\(readingID):lane:\(index)"
+        case .add: self.sheetID = "\(readingID):lane:new"
+        }
+        self.laneTarget = lane
         self.mintWingID = nil
         self.stateDoors = BookStateDoors(session: session)
     }
@@ -202,9 +250,17 @@ final class RuleEditorModel: Identifiable {
     init(session: AppSession, mintingIn wingID: String) {
         self.session = session
         self.readingID = Self.mintKey
+        self.sheetID = Self.mintKey
+        self.laneTarget = nil
         self.mintWingID = wingID
         self.stateDoors = BookStateDoors(session: session)
     }
+
+    /// VX-1037 (L-8) — New Gathering's quick path: a rule gathering any of two
+    /// or more tags offers one lane per tag, in the order picked. OFF until
+    /// she turns it on (PROVISIONAL — the shipped mint unchanged by default).
+    var mintLanePerTag = false
+    var quickPathTagIDs: [String]? { isMint ? GatheringLaneEdits.quickPathTagIDs(draft) : nil }
 
     var isMint: Bool { mintWingID != nil }
     var isBook: Bool { reading?.kind == .book }
@@ -214,10 +270,13 @@ final class RuleEditorModel: Identifiable {
     /// BOOK's clear stays legal (the kill switch); a malformed rule is never
     /// edited here at all.
     var gatheringNeedsRule: Bool {
-        reading?.kind == .gathering && ruleIsEditable && draft == nil
+        laneTarget == nil && reading?.kind == .gathering && ruleIsEditable && draft == nil
     }
-    /// Save is a door only when something changed AND the gate is open.
-    var canSave: Bool { isDirty && !saving && !gatheringNeedsRule }
+    /// Save is a door only when something changed AND the gate is open — and,
+    /// for a lane (VX-1037), only with a rule (a lane IS its rule).
+    var canSave: Bool {
+        isDirty && !saving && !gatheringNeedsRule && (laneTarget == nil || draft != nil)
+    }
     /// The mint's rule, encoded — nil until the draft has a term (Create
     /// disables until then; the op's `gatheringRequiresRule` stands behind).
     var mintSpec: String? { (try? RuleGrammar.encode(draft)) ?? nil }
@@ -325,6 +384,8 @@ final class RuleEditorModel: Identifiable {
             let tags = try Queries.allTags(db).filter { $0.wingId == reading.wingId }
             var ids = Array(RuleGrammar.tagIDs(of: RuleGrammar.decode(reading.querySpec)))
             ids += reading.autoTagIDs
+            // VX-1037: a lane's rule names its own tags.
+            ids += GatheringLanes.decode(reading.lanes).flatMap { RuleGrammar.tagIDs(of: $0.rule) }
             return (reading, tags, try Queries.tagPaths(db, ids: ids))
         }
         guard let (reading, tags, paths) = fetched, let reading else { return }
@@ -342,6 +403,20 @@ final class RuleEditorModel: Identifiable {
         storedSpec = reading.querySpec
         stored = RuleGrammar.read(reading.querySpec)
         if case .rule(let term) = stored { draft = term } else { draft = nil }
+        // VX-1037: a lane editor drafts the LANE's rule (a new lane: none).
+        if let laneTarget {
+            let lanes = GatheringLanes.decode(reading.lanes)
+            if case .edit(let index) = laneTarget, lanes.indices.contains(index) {
+                draft = lanes[index].rule
+                storedSpec = try? RuleGrammar.encode(lanes[index].rule)
+                openedLane = lanes[index]
+            } else {
+                draft = nil
+                storedSpec = nil
+                openedLane = nil
+            }
+            stored = draft.map(RuleGrammar.ReadResult.rule) ?? .none
+        }
         seating = reading.intakeSeating ?? .auto
         outflow = OutflowDraft(reading.autoTagIDs)
     }
@@ -362,9 +437,14 @@ final class RuleEditorModel: Identifiable {
     func mint(through readings: ReadingsViewModel) async -> String? {
         guard let wing = mintWingID, let spec = mintSpec else { return nil }
         let trimmed = mintName.trimmingCharacters(in: .whitespacesAndNewlines)
+        // VX-1037 (L-8) — the quick path: one lane per picked tag, in order,
+        // born WITH the gathering in the mint's one transaction (ladder round
+        // 1, O-F12 — it was a second write after the mint).
+        let lanes: [GatheringLanes.Lane] = mintLanePerTag
+            ? (quickPathTagIDs ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
         return await readings.create(
             name: trimmed.isEmpty ? "Untitled" : trimmed, kind: .gathering,
-            querySpec: spec, wingId: wing, shelfId: mintShelfID)
+            querySpec: spec, wingId: wing, shelfId: mintShelfID, lanes: lanes)
     }
 
     // MARK: The edits (each one `RuleEditing`'s)
@@ -411,6 +491,7 @@ final class RuleEditorModel: Identifiable {
         guard isDirty else { return true }
         saving = true
         defer { saving = false }
+        if let laneTarget { return await saveLane(laneTarget, reading: reading) }
         let id = readingID
         let writeSeating = seatingChanged ? seating : nil
         // A dead stored id drops on ANY save of the sheet (its row read
@@ -442,6 +523,62 @@ final class RuleEditorModel: Identifiable {
             })
         }
         return true
+    }
+
+    /// **VX-1037 (L-8) — a lane's Save**: the lane set re-read, this lane's
+    /// rule written (its name kept), or a new lane appended (her name, or none
+    /// — a one-tag lane reads as its tag), through `setGatheringLanes`.
+    private func saveLane(_ target: LaneTarget, reading: Reading) async -> Bool {
+        guard let draft else { return false }
+        let id = readingID
+        do {
+            let current = try await session.database.read { db in
+                GatheringLanes.decode(try Queries.reading(db, id: id)?.lanes)
+            }
+            var lanes = current
+            let words: String
+            switch target {
+            case .edit(let index):
+                guard lanes.indices.contains(index) else {
+                    session.status.refuse(GatheringLanes.MoveBlocker.noSuchLane.reason)
+                    return false
+                }
+                // Fa-F7 (ladder round 1): the lane at this index must still be
+                // the one she opened — a reorder, a removal or an edit landing
+                // since (a sync apply, another window) would otherwise take her
+                // draft onto another lane, under that lane's name. Nothing written.
+                guard lanes[index] == openedLane else {
+                    session.status.refuse(RuleEditorCopy.laneChanged)
+                    return false
+                }
+                lanes[index].rule = draft
+                words = RuleEditorCopy.savedLane(GatheringLanes.displayName(lanes[index], at: index) { id in
+                    self.tags.first { $0.id == id }?.name
+                })
+            case .add:
+                let name = laneName.trimmingCharacters(in: .whitespacesAndNewlines)
+                lanes.append(GatheringLanes.Lane(name: name.isEmpty ? nil : name, rule: draft))
+                words = RuleEditorCopy.addedLane(GatheringLanes.displayName(
+                    lanes[lanes.count - 1], at: lanes.count - 1
+                ) { id in self.tags.first { $0.id == id }?.name })
+            }
+            let written = lanes
+            try await session.runner.run { ops in try ops.setGatheringLanes(id, lanes: written) }
+            session.status.receipt(words)
+            return true
+        } catch {
+            session.status.refuse(OpsRefusalCopy.message(for: error))
+            return false
+        }
+    }
+
+    /// The add mode's name field offers the first tag the rule asks for.
+    var laneNamePrompt: String {
+        guard let draft else { return "" }
+        for id in RuleGrammar.positiveTagIDs(of: draft) {
+            if let name = tags.first(where: { $0.id == id })?.name { return name }
+        }
+        return ""
     }
 
     /// "Also tag the N current members now" — asked only when there are
@@ -493,12 +630,19 @@ struct RuleEditorSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(RuleEditorCopy.title(model.reading?.name ?? ""))
+            Text(title)
                 .font(tokens.heading)
                 .foregroundStyle(tokens.ink)
                 .lineLimit(1)
+            // VX-1037 (L-8 item 4, PROVISIONAL): a new lane with a longer rule
+            // asks for a name, the field offering its first tag's name.
+            if model.laneTarget == .add, GatheringLaneEdits.asksForName(model.draft) {
+                TextField(BookLanesCopy.renameField, text: Bindable(model).laneName,
+                          prompt: Text(model.laneNamePrompt))
+            }
             Text(tokens.chromeLabel(
-                model.isBook ? RuleEditorCopy.bookLead : RuleEditorCopy.gatheringLead))
+                model.laneTarget != nil ? RuleEditorCopy.laneLead
+                    : model.isBook ? RuleEditorCopy.bookLead : RuleEditorCopy.gatheringLead))
                 .font(tokens.small)
                 .foregroundStyle(tokens.muted)
                 .lineLimit(1)
@@ -555,6 +699,22 @@ struct RuleEditorSheet: View {
         .onChange(of: model.outflow) { _, _ in recordSettings() }
         .onChange(of: model.gatheringNeedsRule) { _, _ in recordSettings() }
         #endif
+    }
+
+    /// The sheet's title — the reading's rule, or (VX-1037) one lane's.
+    private var title: String {
+        switch model.laneTarget {
+        case nil:
+            return RuleEditorCopy.title(model.reading?.name ?? "")
+        case .add?:
+            return RuleEditorCopy.newLaneTitle
+        case .edit(let index)?:
+            let lanes = GatheringLanes.decode(model.reading?.lanes)
+            guard lanes.indices.contains(index) else { return RuleEditorCopy.newLaneTitle }
+            return RuleEditorCopy.laneTitle(GatheringLanes.displayName(lanes[index], at: index) { id in
+                model.tags.first { $0.id == id }?.name
+            })
+        }
     }
 
     // MARK: The book's Collecting rows

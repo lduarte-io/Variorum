@@ -222,15 +222,21 @@ extension Operations {
     ///
     /// The star is written through the one star write — a mint never fails
     /// on a star (P-13id-U2-1; no star write meets a cap since VX-643).
+    ///
+    /// `inLane` (VX-1037 — L-7, a lane's own "+"): the note is born wearing
+    /// what the gathering's rule AND the lane's rule need, and files in that
+    /// lane — the planner's `gatheringMintOutcome(lane:)` decides before the
+    /// mint (its `filesUnderLane` / `noSuchLane` refuse with the door's words),
+    /// and the store's own predicate is the belt after it. nil = as before.
     @discardableResult
-    public func newPostInGathering(_ readingID: String) throws -> GatheringMintResult {
+    public func newPostInGathering(_ readingID: String, inLane lane: Int? = nil) throws -> GatheringMintResult {
         try database.write { db in
             let reading = try liveReading(db, readingID)
             guard reading.kind == .gathering else {
                 throw OperationError.wrongReadingKind(id: readingID, expected: .gathering)
             }
             let plan: GatheringMint.Plan
-            switch try Queries.gatheringMintOutcome(db, reading: reading) {
+            switch try Queries.gatheringMintOutcome(db, reading: reading, lane: lane) {
             case .blocked(let blocker):
                 throw OperationError.smartFilterUnsatisfiable(
                     readingID: readingID, reason: blocker.reason)
@@ -260,6 +266,20 @@ extension Operations {
             else {
                 throw OperationError.smartFilterUnsatisfiable(
                     readingID: readingID, reason: GatheringMint.unmatchedReason)
+            }
+            // VX-1037 — the lane's belt: the store's predicate files it there.
+            if let lane {
+                let lanes = GatheringLanes.decode(reading.lanes)
+                var laneStars = Queries.StarContext()
+                let laneStarred = try laneStars.ids(db, for: .or(lanes.map(\.rule)))
+                let filed = GatheringLanes.assignment(matches: try lanes.map {
+                    try matchesRule(db, postID: post.id, term: $0.rule, wingID: reading.wingId,
+                                    starredNoteIDs: laneStarred)
+                }).lane
+                guard filed == lane else {
+                    throw OperationError.smartFilterUnsatisfiable(
+                        readingID: readingID, reason: GatheringMint.unmatchedReason)
+                }
             }
             return GatheringMintResult(post: post, appliedTagPaths: paths, starred: plan.star)
         }

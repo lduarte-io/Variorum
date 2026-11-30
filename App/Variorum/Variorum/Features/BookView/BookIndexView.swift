@@ -598,7 +598,13 @@ struct BookIndexView<Masthead: View>: View {
     /// The shipped look (pre-U3, unchanged): chapters where the book has
     /// them, else the stored grouping tag's runs, else flat.
     private var shippedGroups: [BookIndexColumn.Group] {
-        structure.chaptersActive
+        // VX-1037 (L-4): a laned gathering's Index stands under its lanes, each
+        // opening a section as a chapter does (the unfiled last), from the
+        // assembly's own resolution — `readGroups`.
+        if structure.lanesActive {
+            return BookIndexColumn.groups(chapters: structure.readGroups(entries: model.entries))
+        }
+        return structure.chaptersActive
             ? BookIndexColumn.groups(chapters: structure.grouped(entries: model.entries))
             : BookIndexColumn.groups(flat: model.entries)
     }
@@ -1079,7 +1085,8 @@ struct BookIndexView<Masthead: View>: View {
             structure: structure, postID: entry.postID, title: entry.displayTitle,
             pinned: entry.pinned, doors: noteDoors, roads: noteRoads, face: .indexRow,
             indexActs: BookNoteIndexActs(
-                showInOutline: onEditInOutline, openInFullEditor: onOpenInWrite))
+                showInOutline: onEditInOutline, openInFullEditor: onOpenInWrite),
+            currentLane: BookStructureModel.destination(of: entry))
     }
 
     private var columnFooter: some View {

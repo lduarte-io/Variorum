@@ -515,6 +515,9 @@ struct RootView: View {
         // 13n-c U4: the waiting asks, keyed by target — every pending glyph
         // in this window reads it (the door's ONE projection, P-4).
         .environment(\.mcpAskBoard, mcp?.askBoard ?? .empty)
+        // VX-1109: the wing's live tag colours — every tag pill in this window
+        // wears a colour chosen in Settings at once, one-shot rows included.
+        .environment(\.tagColorBook, tags.colorBook)
         .onChange(of: router.whatsNewRequested) { _, requested in
             guard requested else { return }
             whatsNewShown = true

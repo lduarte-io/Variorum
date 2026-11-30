@@ -28,8 +28,12 @@ extension Operations {
     /// `createTag`'s body at db level — shared with the cross-wing doors'
     /// adoption, which mints a destination's missing path chain inside its
     /// own transaction (13i-d U5).
+    ///
+    /// `color` (VX-1109): the colour a minted tag is born with — nil for every
+    /// door of hers (a new tag has none); the cross-wing adoption passes the
+    /// same-path source tag's (`adoptPath`).
     func insertTag(
-        _ db: Database, parent parentID: String?, name: String, wingID: String?
+        _ db: Database, parent parentID: String?, name: String, wingID: String?, color: String? = nil
     ) throws -> Tag {
         // VX-357 — the row-level guarantee for every tag mint (`createTag`,
         // `adoptPath`'s chains): U+0000 removed before the guard and the path.
@@ -52,7 +56,7 @@ extension Operations {
         let now = date.now
         let tag = Tag(
             id: newID(), ownerId: currentOwnerID(), parentId: parentID,
-            name: name, path: path, wingId: wing, createdAt: now, updatedAt: now)
+            name: name, path: path, wingId: wing, color: color, createdAt: now, updatedAt: now)
         try tag.insert(db)
         return tag
     }
@@ -63,43 +67,57 @@ extension Operations {
     public func renameTag(_ id: String, newName: String) throws {
         let newName = StoredText.stripped(newName)  // VX-357
         try database.write { db in
-            guard !newName.isEmpty, !newName.contains("/") else {
-                throw OperationError.invalidTagName(name: newName)
-            }
-            var tag = try liveTag(db, id)
-            guard tag.name != newName else { return }
-            // path always ends with the tag's own name (path = parent path
-            // + "/" + name), so the rename swaps just that suffix.
-            let oldPath = tag.path
-            let newPath = String(oldPath.dropLast(tag.name.count)) + newName
-            try ensureNoLiveTagPath(db, newPath, wingID: tag.wingId, excluding: id)
-
-            let now = date.now
-            tag.name = newName
-            tag.path = newPath
-            tag.updatedAt = now
-            try tag.update(db)
-
-            // Descendants: swap the old prefix for the new one. SQLite's
-            // substr counts Unicode code points, so lengths are measured in
-            // unicodeScalars, not Swift graphemes. 13i-d U5 (F-U5-2): the
-            // subtree is the TAG's WING's — another wing's same-path tags are
-            // another library's vocabulary (R-13ia-1) and stay as they are.
-            let oldPrefix = oldPath + "/"
-            try db.execute(
-                sql: """
-                    UPDATE tag SET path = ? || substr(path, ?), updated_at = ?
-                    WHERE deleted_at IS NULL AND wing_id = ? AND substr(path, 1, ?) = ?
-                    """,
-                arguments: [
-                    newPath,
-                    oldPath.unicodeScalars.count + 1,
-                    DateFormatter.variorumISO8601.string(from: now),
-                    tag.wingId,
-                    oldPrefix.unicodeScalars.count,
-                    oldPrefix,
-                ])
+            _ = try writeTagRename(db, id, newName: newName)
         }
+    }
+
+    /// `renameTag`'s row work inside a caller's transaction (VX-1050 — the
+    /// VX-1085 run, batch 6: the MCP door's `rename_tag` runs it under its
+    /// guard and registers its own client-named entry, `Operations+MCPTagRename`).
+    /// The whole body moved, nothing in it did; `newName` arrives stripped of
+    /// U+0000 (VX-357 — the caller's). Returns the tag as it stood before the
+    /// act and after it (the same row when the name already was `newName`:
+    /// nothing written).
+    @discardableResult
+    func writeTagRename(_ db: Database, _ id: String, newName: String) throws -> (before: Tag, after: Tag) {
+        guard !newName.isEmpty, !newName.contains("/") else {
+            throw OperationError.invalidTagName(name: newName)
+        }
+        var tag = try liveTag(db, id)
+        let before = tag
+        guard tag.name != newName else { return (before, before) }
+        // path always ends with the tag's own name (path = parent path
+        // + "/" + name), so the rename swaps just that suffix.
+        let oldPath = tag.path
+        let newPath = String(oldPath.dropLast(tag.name.count)) + newName
+        try ensureNoLiveTagPath(db, newPath, wingID: tag.wingId, excluding: id)
+
+        let now = date.now
+        tag.name = newName
+        tag.path = newPath
+        tag.updatedAt = now
+        try tag.update(db)
+
+        // Descendants: swap the old prefix for the new one. SQLite's
+        // substr counts Unicode code points, so lengths are measured in
+        // unicodeScalars, not Swift graphemes. 13i-d U5 (F-U5-2): the
+        // subtree is the TAG's WING's — another wing's same-path tags are
+        // another library's vocabulary (R-13ia-1) and stay as they are.
+        let oldPrefix = oldPath + "/"
+        try db.execute(
+            sql: """
+                UPDATE tag SET path = ? || substr(path, ?), updated_at = ?
+                WHERE deleted_at IS NULL AND wing_id = ? AND substr(path, 1, ?) = ?
+                """,
+            arguments: [
+                newPath,
+                oldPath.unicodeScalars.count + 1,
+                DateFormatter.variorumISO8601.string(from: now),
+                tag.wingId,
+                oldPrefix.unicodeScalars.count,
+                oldPrefix,
+            ])
+        return (before, tag)
     }
 
     /// Tombstones the tag and its entire live subtree (ops-layer loop; the

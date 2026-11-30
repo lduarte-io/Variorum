@@ -51,30 +51,39 @@ extension MCPWriteTools {
         guard let value = args["rule"], value != .null else {
             throw ArgumentFailure(message: Self.gatheringRuleRequiredWords)
         }
-        return .createGathering(name: name, wingID: wingID, rule: try MCPBookFacts.decodeRule(value))
+        // VX-1079 (the VX-1085 run, batch 6): the optional birth LANES, in
+        // `set_gathering_lanes`' one grammar (`parseLanes`).
+        return .createGathering(
+            name: name, wingID: wingID, rule: try MCPBookFacts.decodeRule(value),
+            lanes: try parseLanes(args["lanes"], required: false))
     }
 
     func performCreateGathering(
-        name: String, wingID: String, rule: RuleTerm, job: Job, ops: Operations, clientName: String
+        name: String, wingID: String, rule: RuleTerm, lanes: [GatheringLanes.Lane]?, job: Job, ops: Operations,
+        clientName: String
     ) throws -> Result<Landed, Refused> {
         try inWing(wingID, job: job, clientName: clientName) {
             // VX-259 (create_book's rule): the name is checked only against
             // the books and gatherings this client can READ.
             let mint = try ops.createGatheringForClient(
-                named: name, inWing: wingID, rule: rule,
+                named: name, inWing: wingID, rule: rule, lanes: lanes,
                 undoLabel: Operations.MCPWriteAct.gathering.undoLabel(client: clientName),
                 namesCountedBy: readableBooks(clientName))
             let gathering = mint.gathering
-            let (storedRule, notes) = try database.read { db in
+            let (storedRule, notes, storedLanes) = try database.read { db in
                 (try MCPBookFacts.facts(db, readingID: gathering.id)["rule"],
                  try MCPReadTools.readableGatheringNoteCount(
                      db, gatheringID: gathering.id,
-                     standing: try MCPGrantAuthority.standing(db, clientName: clientName)))
+                     standing: try MCPGrantAuthority.standing(db, clientName: clientName)),
+                 try MCPBookFacts.lanes(db, readingID: gathering.id))
             }
             var answer: [String: Any] = [
                 "gathering_id": gathering.id, "name": gathering.name, "wing_id": gathering.wingId,
                 "rule": storedRule ?? NSNull(), "notes": notes,
             ]
+            // VX-1079: the lanes as stored, only when the call gave some (every
+            // other answer byte-unchanged — VX-357's absent-otherwise shape).
+            if !storedLanes.isEmpty { answer["lanes"] = storedLanes }
             if mint.mintedTags > 0 { answer["minted_tags"] = mint.mintedTags }
             return (answer, MCPWriteReceipt(
                 clientName: clientName, act: .gathering, targetID: gathering.id, targetTitle: gathering.name,

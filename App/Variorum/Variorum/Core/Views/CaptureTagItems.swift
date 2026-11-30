@@ -70,10 +70,14 @@ struct CaptureTagItems: View {
 
     /// A pick drawn as the one tag card. A pick may name a path the wing does
     /// not have yet (it is minted at the filing), so its card is drawn from the
-    /// path alone: the card's colour and leaf are the path's (`TagChipColor`,
-    /// `TagChipLabel`), never a row's.
-    static func pill(_ path: String) -> Tag {
+    /// path: its leaf is the path's (`TagChipLabel`), and its colour the
+    /// path's hashed hue (`TagChipColor`) — unless the landing wing's
+    /// vocabulary holds the path with a CHOSEN colour (VX-1109, her R-1085-4:
+    /// the colour shows wherever a tag pill renders), which the pick then
+    /// wears, the tag it will be on the filing.
+    static func pill(_ path: String, vocabulary: [Tag] = []) -> Tag {
         Tag(id: "capture-pick:" + path, name: TagChipLabel.leaf(of: path), path: path,
+            color: vocabulary.first { $0.path == path }?.color,
             createdAt: .distantPast, updatedAt: .distantPast)
     }
 
@@ -81,7 +85,8 @@ struct CaptureTagItems: View {
         ForEach(picks, id: \.self) { path in
             // R2-3: a pick's own words — it is on no note yet.
             TagChipCard(
-                tokens: tokens, tag: Self.pill(path), onRemove: { onRemove($0.path) },
+                tokens: tokens, tag: Self.pill(path, vocabulary: vocabulary),
+                onRemove: { onRemove($0.path) },
                 help: CaptureTagCopy.pickHelp(path))
         }
         if fieldOpen {

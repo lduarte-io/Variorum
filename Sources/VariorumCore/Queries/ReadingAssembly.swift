@@ -46,13 +46,24 @@ extension Queries {
         /// Defaults false, so every hand-built entry constructs unchanged.
         public let pinned: Bool
 
+        /// **VX-1037 — the LANE this note files under** in a laned GATHERING
+        /// (L-1, R-1036-6: the FIRST lane, in lane order, whose rule it
+        /// matches), by index into `Queries.gatheringLanes`; nil = unfiled
+        /// (L-9) — and always nil on a book or a gathering without lanes. Where
+        /// it is set, `sectionPath` carries the lane's name (the section_path
+        /// idiom: a lane heading stands where a chapter heading does — L-4).
+        public let laneIndex: Int?
+        /// The LATER lanes it also matches, lane order (L-5 — "also:
+        /// thursday"; it is never drawn twice). Empty when unfiled.
+        public let alsoLanes: [Int]
+
         /// Public so view layers and tests can build projections directly
         /// (the RenderedBlock precedent). `sectionID` defaults nil so
         /// pre-13b callers construct unchanged.
         public init(
             postID: String, title: String?, entryDate: String?,
             sectionPath: String?, sectionID: String? = nil, createdAt: String? = nil,
-            pinned: Bool = false
+            pinned: Bool = false, laneIndex: Int? = nil, alsoLanes: [Int] = []
         ) {
             self.postID = postID
             self.title = title
@@ -61,6 +72,8 @@ extension Queries {
             self.sectionID = sectionID
             self.createdAt = createdAt
             self.pinned = pinned
+            self.laneIndex = laneIndex
+            self.alsoLanes = alsoLanes
         }
 
         /// What this note is CALLED on screen and in an export heading (13g
@@ -294,9 +307,16 @@ extension Queries {
     /// re-buckets by chapter keeping this order, needs no second rule
     /// (PROVISIONAL P-808-B4-2, the B4 fork's (e), A-808-12). A gathering has no
     /// membership rows and never floats.
+    ///
+    /// `ignoringCap` (VX-1026 — the VX-1085 run, batch 6; additive, default
+    /// false = byte-identical): the same order with `max_posts` NOT applied —
+    /// every member, in the order the book shows them. The MCP door's book
+    /// listing reads it so a member the client cannot reach never takes a cap
+    /// slot from one it can (R-825: no answer may vary with what the client
+    /// cannot reach); `limit` still windows it.
     public static func assembleReading(
         _ db: Database, readingID: String, limit: Int? = nil,
-        order: ReadingOrder? = nil, filter: RuleTerm? = nil
+        order: ReadingOrder? = nil, filter: RuleTerm? = nil, ignoringCap: Bool = false
     ) throws -> [ReadingEntry] {
         guard let reading = try Reading.fetchOne(db, key: readingID),
               reading.deletedAt == nil
@@ -306,7 +326,7 @@ extension Queries {
         // set she sees — so it runs over the unfiltered read's ids (bounded
         // by the cap) rather than inside the arm, where it would fill the cap
         // from members past it.
-        if let filter, reading.maxPosts != nil {
+        if let filter, reading.maxPosts != nil, !ignoringCap {
             let capped = try assembleReading(db, readingID: readingID, order: order)
             let kept = try filteredIDs(
                 db, capped.map(\.postID), filter: filter, wingID: reading.wingId)
@@ -356,11 +376,17 @@ extension Queries {
             hasChapters = false
         }
 
+        // VX-1037 — A GATHERING'S LANES (L-1, L-4): decoded once; a malformed
+        // value reads as none (fails closed). Lanes WIN over a grouping tag,
+        // as chapters do on a book (one heading source at a time). A book's
+        // lanes value is kept-as-dead (a bind leaves it) and never read here.
+        let lanes = reading.kind == .gathering ? GatheringLanes.decode(reading.lanes) : []
+
         // Grouping is active only while the tag is live: a dangling
         // `grouping_tag_id` reads as NULL/ungrouped (AppSpec §7; SET NULL
         // never fires under soft delete).
         var groupingRootID: String?
-        if let tagID = reading.groupingTagId, !hasChapters {
+        if let tagID = reading.groupingTagId, !hasChapters, lanes.isEmpty {
             groupingRootID = try String.fetchOne(
                 db,
                 sql: "SELECT id FROM tag WHERE id = ? AND deleted_at IS NULL",
@@ -439,27 +465,47 @@ extension Queries {
             // rule; a malformed one).
             guard let membership = try gatheringMembership(db, reading) else { return [] }
             let conditions = membership.conditions
-            arguments += membership.arguments
             // A smart reading has no positions; `manual` is meaningless for
             // it — fall back to created_at ascending (PROVISIONAL, see
             // phase closeout).
             let order = sortField == .manual
                 ? "c.created_at ASC, c.id ASC"
                 : stampOrder(sortField, sortDir)
+            // VX-1037 — THE LANES, resolved HERE, in the one order home, so
+            // every mode and the stepper inherit them (L-4): one flag per lane
+            // — the lane's rule through `ruleSQL`, the ONE predicate, for each
+            // assembled note (∝ the page × the lanes, never the corpus — P1) —
+            // and the page grouped lane by lane in lane order, each lane in the
+            // gathering's own order (L-3), the unfiled trailing (L-9), BEFORE
+            // the window's LIMIT, so a window is a window over what she sees.
+            var laneSelect = ""
+            var laneOrder = ""
+            if !lanes.isEmpty {
+                var stars = StarContext()
+                let starred = try stars.ids(db, for: .or(lanes.map(\.rule)))
+                let flags = lanes.map { ruleSQL($0.rule, starredNoteIDs: starred) }
+                laneSelect = flags.enumerated()
+                    .map { ", (\($0.element.condition)) AS lane_\($0.offset)" }
+                    .joined()
+                for flag in flags { arguments += flag.arguments }
+                let first = lanes.indices.map { "WHEN lane_\($0) THEN \($0)" }.joined(separator: " ")
+                laneOrder = "CASE \(first) ELSE \(lanes.count) END, "
+            }
+            arguments += membership.arguments
             sql = """
                 SELECT c.id AS post_id, c.title AS title, c.entry_date AS entry_date,
                        c.created_at AS created_at,
                        \(sectionSelect) AS section_path, NULL AS section_id,
-                       0 AS pinned
+                       0 AS pinned\(laneSelect)
                 FROM container c
                 WHERE \(conditions.joined(separator: " AND "))\(filterClause)
-                ORDER BY \(order)
+                ORDER BY \(laneOrder)\(order)
                 """
             arguments += filterArguments
         }
 
         var limited = sql
-        let cap: Int? = switch (reading.maxPosts, limit) {
+        let cap: Int? = switch (ignoringCap ? nil : reading.maxPosts, limit) {
         case let (max?, window?): Swift.min(max, window)
         case let (max?, nil): max
         case let (nil, window?): window
@@ -470,17 +516,73 @@ extension Queries {
             arguments.append(cap)
         }
 
+        let laneNames = lanes.isEmpty ? [] : try gatheringLaneNames(db, lanes)
         return try Row.fetchAll(db, sql: limited, arguments: StatementArguments(arguments))
             .map { row in
-                ReadingEntry(
+                let filed = lanes.isEmpty
+                    ? GatheringLanes.Assignment.unfiled
+                    : GatheringLanes.assignment(matches: lanes.indices.map { row["lane_\($0)"] ?? false })
+                return ReadingEntry(
                     postID: row["post_id"],
                     title: row["title"],
                     entryDate: row["entry_date"],
-                    sectionPath: row["section_path"],
+                    sectionPath: filed.lane.map { laneNames[$0] } ?? row["section_path"],
                     sectionID: row["section_id"],
                     createdAt: row["created_at"],
-                    pinned: row["pinned"])
+                    pinned: row["pinned"],
+                    laneIndex: filed.lane,
+                    alsoLanes: filed.also)
             }
+    }
+
+    // MARK: - VX-1037: a gathering's lanes, as the faces read them
+
+    /// One lane as a face draws it: its place in lane order, its name
+    /// (`GatheringLanes.displayName`), and the lane itself (its rule, for the
+    /// planner and the settings sheet's sentence).
+    public struct LaneHeading: Equatable, Sendable {
+        public let index: Int
+        public let name: String
+        public let lane: GatheringLanes.Lane
+
+        public init(index: Int, name: String, lane: GatheringLanes.Lane) {
+            self.index = index
+            self.name = name
+            self.lane = lane
+        }
+    }
+
+    /// **A gathering's lanes, every one, in lane order** — the headings the
+    /// faces draw (an EMPTY lane keeps its heading, L-4 / R-1036-41: the
+    /// assembly's entries never carry a lane no note files under, so the faces
+    /// merge these in, the way empty chapters merge by `sectionID`). `[]` for a
+    /// book (its value is kept-as-dead), a gathering without lanes or with a
+    /// malformed value, and a missing or dead reading. ∝ the lanes and the
+    /// tags they name, never the corpus.
+    public static func gatheringLanes(_ db: Database, readingID: String) throws -> [LaneHeading] {
+        guard let reading = try Reading.fetchOne(db, key: readingID), reading.deletedAt == nil,
+              reading.kind == .gathering
+        else { return [] }
+        let lanes = GatheringLanes.decode(reading.lanes)
+        guard !lanes.isEmpty else { return [] }
+        let names = try gatheringLaneNames(db, lanes)
+        return lanes.indices.map { LaneHeading(index: $0, name: names[$0], lane: lanes[$0]) }
+    }
+
+    /// Each lane's name, lane order — the ONE naming read (`displayName` fed
+    /// the LIVE tags' leaf names; a dead tag reads "(deleted tag)").
+    static func gatheringLaneNames(_ db: Database, _ lanes: [GatheringLanes.Lane]) throws -> [String] {
+        let ids = Set(lanes.flatMap { RuleGrammar.positiveTagIDs(of: $0.rule) })
+        var leaf: [String: String] = [:]
+        if !ids.isEmpty {
+            let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
+            for row in try Row.fetchAll(
+                db, sql: "SELECT id, name FROM tag WHERE deleted_at IS NULL AND id IN (\(marks))",
+                arguments: StatementArguments(ids.sorted())) {
+                leaf[row["id"]] = row["name"]
+            }
+        }
+        return lanes.enumerated().map { GatheringLanes.displayName($0.element, at: $0.offset) { leaf[$0] } }
     }
 
     /// **THE TAG-FAMILY SECTION RULE — one SQL fragment, two readers** (13i-d

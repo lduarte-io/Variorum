@@ -15,7 +15,7 @@ struct GatheringMintPlannerTests {
     /// coverage: a note wearing a child matches its ancestors' terms).
     private func outcome(
         _ term: RuleTerm?, archived: Bool = false, finished: Bool = false,
-        dead: Set<String> = [], parent: [String: String] = [:]
+        dead: Set<String> = [], parent: [String: String] = [:], starrable: Bool = true
     ) -> GatheringMint.Outcome {
         GatheringMint.outcome(
             archived: archived, finished: finished,
@@ -29,7 +29,13 @@ struct GatheringMintPlannerTests {
                     at = parent[tag]
                 }
                 return false
-            })
+            },
+            starrable: starrable)
+    }
+
+    /// The wire's planner (`starringOnlyWhereNeeded`) over the same facts.
+    private func wireOutcome(_ term: RuleTerm, parent: [String: String] = [:]) -> GatheringMint.Outcome {
+        GatheringMint.starringOnlyWhereNeeded { outcome(term, parent: parent, starrable: $0) }
     }
 
     @Test func aTagRulePlansItsTagsInRuleOrderOnce() {
@@ -53,6 +59,158 @@ struct GatheringMintPlannerTests {
         #expect(outcome(.and([.tag("b"), .or([.tag("a"), .tag("b")])]))
                 == .plan(.init(tagIDs: ["b"], star: false)),
                 "a group another conjunct already meets adds nothing")
+    }
+
+    /// Ladder round 2 (R2-F1): a group a LATER conjunct meets adds nothing
+    /// either — the walk's order is never the note's. A lane's mint is
+    /// `gathering AND lane`, so the lane's own tag comes AFTER the gathering's
+    /// any-of group; the group took its first option before the tag was
+    /// planned and the note wore both. The subtree form too (a child of an
+    /// option meets the group), and no star the rule does not need. What
+    /// stays: the tags in rule order, and a dead later conjunct named.
+    @Test func aGroupALaterConjunctMeetsAddsNothing() {
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("b")]))
+                == .plan(.init(tagIDs: ["b"], star: false)))
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("b/x")]), parent: ["b/x": "b"])
+                == .plan(.init(tagIDs: ["b/x"], star: false)), "the subtree form")
+        #expect(outcome(.and([.or([.star, .tag("a")]), .tag("a")]))
+                == .plan(.init(tagIDs: ["a"], star: false)), "no star the rule does not need")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("c")]))
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "rule order: the group's pick, then the tag")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("b")]), dead: ["b"])
+                == .blocked(.deadTag(path: "path-of-b")), "a dead later tag meets nothing and is named")
+    }
+
+    /// R2-F1's other half: a group's PICK sees what the note must wear — its
+    /// plain tags, wherever they stand — so a NOT over the pick and a later
+    /// tag steers it (the round-1 lane steering's own shape: an earlier lane
+    /// `#a AND #c` as a NOT, before the lane's #c). The pick used to see only
+    /// what came before it, took #a, and the final check greyed the door.
+    @Test func aGroupsPickSeesTheTagsTheNoteMustWear() {
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("c"), .not(.and([.tag("a"), .tag("c")]))]))
+                == .plan(.init(tagIDs: ["b", "c"], star: false)))
+    }
+
+    /// R2-F1's remainder (piece 2b): TWO any-of groups — a group's pick
+    /// prefers an option a LATER group also takes, so the later group then
+    /// adds nothing (an any-of lane standing before the gathering's own
+    /// group, or after it). The NOTs still outrank the preference, and with
+    /// no shared option each group takes its first, in rule order.
+    @Test func aGroupsPickPrefersAnOptionALaterGroupAlsoTakes() {
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b"), .tag("c")])]))
+                == .plan(.init(tagIDs: ["b"], star: false)))
+        #expect(outcome(.and([.or([.star, .tag("a")]), .or([.tag("a"), .tag("b")])]))
+                == .plan(.init(tagIDs: ["a"], star: false)), "no star the rule does not need")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b/x")]), .or([.tag("b"), .tag("c")])]), parent: ["b/x": "b"])
+                == .plan(.init(tagIDs: ["b/x"], star: false)), "the subtree form")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("c"), .tag("d")])]))
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "nothing shared: each its first, rule order")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b"), .tag("c")]), .not(.tag("b"))]))
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "the NOT outranks the preference")
+    }
+
+    /// Ladder round 3 (R3-F1): the preference asks BOTH directions of the
+    /// subtree. A child meets its parent's term but a parent never meets its
+    /// child's, so when the LATER group holds a child of this group's option,
+    /// no option of this group meets it — and the later group's child, taken
+    /// here, meets both: `(#a OR #b) AND (#b/x OR #c)` plans `[b/x]`, never
+    /// `[a, b/x]` (an any-of lane over child tags of the gathering's options:
+    /// the gathering's first option rode beside the lane's pick). Three-group
+    /// chains (parent · child · grandchild, in every order but the one already
+    /// minimal) plan the grandchild alone, which meets all three.
+    @Test func aGroupsPickTakesALaterGroupsChildThatMeetsItToo() {
+        let tree = ["b/x": "b", "b/x/y": "b/x"]
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x"], star: false)), "the later group's child meets this group")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")]),
+                              .or([.tag("b/x/y"), .tag("d")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "parent · child · grandchild")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x/y"), .tag("d")]),
+                              .or([.tag("b/x"), .tag("c")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "parent · grandchild · child")
+        #expect(outcome(.and([.or([.tag("b/x"), .tag("c")]), .or([.tag("a"), .tag("b")]),
+                              .or([.tag("b/x/y"), .tag("d")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "child · parent · grandchild")
+        #expect(outcome(.and([.or([.tag("b/x/y"), .tag("d")]), .or([.tag("b/x"), .tag("c")]),
+                              .or([.tag("a"), .tag("b")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "grandchild first: minimal already (a guard)")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")]), .not(.tag("b/x"))]),
+                        parent: tree)
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "the NOT outranks it (a guard)")
+    }
+
+    /// Ladder round 3 (R3-F2) — THE BELT. The walk's reading-ahead decisions
+    /// (the musts, the scored pick) are greedy: a smaller earlier pick can
+    /// leave a later group, coupled to it by a NOT, with no keeper. Where the
+    /// walk with them GREYS a door the walk without them opens, or STARS
+    /// where it lands unstarred, the walk without them is the answer (where
+    /// they star, since ladder round 4 the walk with them and the star
+    /// refused first — R4-F1) — so the decisions never trade a door for a
+    /// grey or a tag for a star the walk without them avoids (VX-596: "a
+    /// client spends one only where nothing else gets the note in"; her door
+    /// likewise spends no star the walk without them did not). The traced
+    /// shapes:
+    @Test func theBeltKeepsTheWalkWithoutTheDecisionsWhereTheyGreyOrStar() {
+        let tree = ["b/x": "b"]
+        // The star: the pick takes #b/x (it meets (#d OR #b) through the
+        // subtree), the last group's #d then breaks NOT (#d AND #b), so the
+        // walk took the star — on the wire too (its tags-first walk greyed,
+        // and the re-walk starred). #a then #d gets the note in.
+        let starShape: RuleTerm = .and([
+            .not(.and([.tag("d"), .tag("b")])), .or([.tag("a"), .tag("b/x")]),
+            .or([.tag("d"), .tag("b")]), .or([.tag("d"), .star]),
+        ])
+        #expect(outcome(starShape, parent: tree) == .plan(.init(tagIDs: ["a", "d"], star: false)), "her door")
+        #expect(wireOutcome(starShape, parent: tree) == .plan(.init(tagIDs: ["a", "d"], star: false)), "the wire")
+        #expect(outcome(starShape, parent: tree, starrable: false) == .plan(.init(tagIDs: ["a", "d"], star: false)),
+                "the tags-first walk plans, so it never needs the star")
+        // The false grey: the must #d meets the first group, so (#b/x OR #c)
+        // took #b/x and the last group's #a then broke NOT (#a AND #b) — "Its
+        // rule can't match a new note.", where #c · #d · #a lands.
+        let greyShape: RuleTerm = .and([
+            .or([.tag("c"), .tag("d"), .tag("a")]), .tag("d"), .or([.tag("b/x"), .tag("c")]),
+            .not(.and([.tag("a"), .tag("b")])), .or([.tag("a"), .tag("a")]),
+        ])
+        #expect(outcome(greyShape, parent: tree) == .plan(.init(tagIDs: ["c", "d", "a"], star: false)), "her door")
+        #expect(wireOutcome(greyShape, parent: tree) == .plan(.init(tagIDs: ["c", "d", "a"], star: false)), "the wire")
+        // The growth (closed by the scored pick, R3-F1 — the belt never sees
+        // a plan's size): the round-2 pick planned #a, #b and #b/x where #b/x
+        // meets both (#c OR #b) and (#b/x OR #c).
+        let growShape: RuleTerm = .and([
+            .or([.tag("d"), .tag("a"), .tag("a")]), .or([.tag("b/x"), .tag("a"), .tag("b")]), .not(.tag("c")),
+            .or([.tag("c"), .tag("b")]), .or([.tag("b/x"), .tag("c")]),
+        ])
+        #expect(outcome(growShape, parent: tree) == .plan(.init(tagIDs: ["a", "b/x"], star: false)), "two tags")
+        // Her door's shared star: two groups that share only the star — the
+        // pick takes it; the walk without the decisions wears #a and #b. (Not
+        // "no star the tags did not need" in general — R4-F4, measured:
+        // (#b OR #a) AND (#b/x/y OR #d OR ★) AND (#d OR #b OR #c) AND
+        // (★ OR #a OR #d) plans [b/x/y] ★ on her door where [b, d] gets the
+        // note in unstarred; the walk without the decisions stars there too,
+        // so the belt keeps the star.)
+        #expect(outcome(.and([.or([.tag("a"), .star]), .or([.tag("b"), .star])]))
+                == .plan(.init(tagIDs: ["a", "b"], star: false)),
+                "her door spends no star the walk without the decisions did not spend")
+        // Guards: where the walk without the decisions stars too, or greys
+        // too, the walk with them stands.
+        #expect(outcome(.and([.or([.star, .tag("a")]), .or([.star, .tag("b")])]))
+                == .plan(.init(tagIDs: [], star: true)), "both star: the smaller plan")
+        #expect(outcome(.and([.or([.star, .tag("a")]), .or([.tag("a"), .tag("b")])]))
+                == .plan(.init(tagIDs: ["a"], star: false)), "no star the rule does not need (round 2's line)")
+        #expect(outcome(.and([.tag("a"), .not(.tag("a"))])) == .blocked(.unreachableTerm), "both grey")
+    }
+
+    /// Ladder round 4 (R4-F1) — the belt's STAR arm. Where the walk with the
+    /// decisions stars and the walk without them plans unstarred, the answer
+    /// is the walk with the decisions and the star refused (the wire's own
+    /// tags-first plan) wherever it plans — never the walk without them,
+    /// whose any-of group takes its first keeper blind to what a later group
+    /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births #d alone, which meets
+    /// both groups (the walk without them planned [a, d]).
+    @Test func theBeltsStarArmAnswersWithTheTagsOnlyWalkWithTheDecisions() {
+        let shape: RuleTerm = .and([.or([.tag("a"), .star, .tag("d")]), .or([.tag("d"), .star])])
+        #expect(outcome(shape) == .plan(.init(tagIDs: ["d"], star: false)), "her door")
+        #expect(wireOutcome(shape) == .plan(.init(tagIDs: ["d"], star: false)), "the wire (a guard)")
     }
 
     @Test func nestedConjunctionsFlatten() {
@@ -249,6 +407,29 @@ struct GatheringMintOperationTests {
             let result = try ops.newPostInGathering(reading.id)
             #expect(result.appliedTagPaths == ["drafts"])
             #expect(result.starred)
+            #expect(try shown(db, reading.id) == [result.post.id])
+        }
+    }
+
+    /// Ladder round 3 (R3-F2) — the belt, through the store: the star shape
+    /// (`NOT (#d AND #b) AND (#a OR #b/x) AND (#d OR #b) AND (#d OR ★)`)
+    /// mints #a and #d, unstarred, on her door and the wire alike — never a
+    /// star where tags get the note in (VX-596).
+    @Test func theStarShapeMintsByTagsOnBothDoors() throws {
+        try withOperations { ops, db in
+            let a = try ops.createTag(name: "a"), b = try ops.createTag(name: "b")
+            let bx = try ops.createTag(parent: b.id, name: "x"), d = try ops.createTag(name: "d")
+            let reading = try gathering(ops, .and([
+                .not(.and([.tag(d.id), .tag(b.id)])), .or([.tag(a.id), .tag(bx.id)]),
+                .or([.tag(d.id), .tag(b.id)]), .or([.tag(d.id), .star]),
+            ]))
+            let tags = GatheringMint.Outcome.plan(.init(tagIDs: [a.id, d.id], star: false))
+            let app = try db.read { try Queries.gatheringMintOutcome($0, reading: reading) }
+            #expect(app == tags, "her door: \(app)")
+            let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: reading) }
+            #expect(wire == tags, "the wire: \(wire)")
+            let result = try ops.newPostInGathering(reading.id)
+            #expect(result.appliedTagPaths == ["a", "d"] && !result.starred)
             #expect(try shown(db, reading.id) == [result.post.id])
         }
     }

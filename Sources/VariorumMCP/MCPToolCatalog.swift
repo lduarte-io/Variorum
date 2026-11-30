@@ -184,6 +184,12 @@ enum MCPToolCatalog {
         // VX-813 (the VX-809 run, batch 2 — R-813): a book's order, her
         // navigator's Save as This Book's Order (a book or a gathering).
         setBookOrder,
+        // VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes,
+        // replaced whole, and one note moved between them (R-1085-6).
+        setGatheringLanes, moveNoteToLane,
+        // VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling): a tag and its
+        // subtree renamed, at edit on its whole wing.
+        renameTag,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -274,6 +280,8 @@ enum MCPToolCatalog {
             {"not": …}), its outflow (the tags notes written there wear), new_matches ("join" or \
             "wait" at Arrivals), word_target / max_notes, its order (sort_field, sort_dir — what \
             set_book_order sets), and whether it is finished, sealed, owned or collecting now. \
+            A gathering with lanes lists them (lanes: lane_index, heading, rule, and name when \
+            set — as set_gathering_lanes takes them back). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \
@@ -296,10 +304,16 @@ enum MCPToolCatalog {
     static let listNotes = MCPToolDeclaration(
         name: "list_notes", rung: .read, title: "List notes",
         description: """
-            Notes this client can read. With book_id: that book's notes in book order, each with \
-            the chapter it is filed under (section_id, section_name) when it has one, and the \
-            book's chapters in order (chapters: section_id, name — empty ones too) — or a \
-            gathering's notes, in its own order. With \
+            Notes this client can read. With book_id: that book's notes in the order the author \
+            sees them — the book's order (list_books shows it; set_book_order sets it), its pinned \
+            notes first, chapter by chapter with the unfiled last — each with the chapter it is \
+            filed under (section_id, section_name) when it has one, and the book's chapters in \
+            order (chapters: section_id, name — empty ones too); archived notes, with \
+            include_archived, come after them — or a gathering's notes, in its own order: lane by \
+            lane when it has lanes (set_gathering_lanes), each note with its lane_index and lane \
+            (null when unfiled) and also_lane_indexes and also_lanes (later lanes it matches too), \
+            and the gathering's lanes (lanes: lane_index, heading, notes — how many of the notes \
+            listed you can read file under it, empty lanes too — and unfiled, the rest). With \
             wing_id (list_wings gives them): that wing's notes, most recently edited first. With neither: every note \
             shared with this client, most recently edited first. tag (a tag's path, e.g. "percy/pt-en") lists \
             only the notes wearing that tag or a tag under it — on the note itself or on one of its blocks — \
@@ -959,9 +973,12 @@ enum MCPToolCatalog {
             written as set_book_rule writes one: tags by path, e.g. {"or": [{"tag": "board"}, \
             {"tag": "board/doing"}]}; {"star": true} for starred; {"not": …}. A missing tag is \
             created in the wing. Making it moves no note into or out of any book. After this its \
-            rule is the author's: set_book_rule doesn't change a gathering's rule. One undo for \
-            the author. Returns JSON with the gathering_id, its rule as stored and notes — how many \
-            notes it gathers that you can read, as list_books counts them.
+            rule is the author's: set_book_rule doesn't change a gathering's rule. lanes \
+            (optional) are the groups it shows its notes in, as set_gathering_lanes sets them — \
+            e.g. rule {"or": [{"tag": "week/monday"}, {"tag": "week/tuesday"}]} with lanes \
+            ["week/monday", "week/tuesday"] for a lane per day. One undo for the author. Returns \
+            JSON with the gathering_id, its rule as stored, its lanes (when you gave some) and \
+            notes — how many notes it gathers that you can read, as list_books counts them.
             """,
         inputSchema: .object([
             "type": "object",
@@ -969,6 +986,8 @@ enum MCPToolCatalog {
                 "name": .object(["type": "string", "description": "The gathering's name."]),
                 "wing_id": .object(["type": "string", "description": "The wing (\"\" is Home)."]),
                 "rule": .object(["description": "What it gathers: the rule (one term), as set_book_rule takes it."]),
+                // VX-1079 (the VX-1085 run, batch 6): its birth lanes.
+                "lanes": lanesProperty,
             ]),
             "required": .array(["name", "wing_id", "rule"]),
             "additionalProperties": false,
@@ -1538,7 +1557,9 @@ enum MCPToolCatalog {
             books that collect by the new tag hear each note, as when the author tags. Returns JSON: \
             replaced (note ids) and replaced_count, refused (note_id, refused) and refused_count, \
             remaining, the tags' paths and with_tag_id, and \(MCPWriteTools.beyondReachKey), which \
-            says, always in the same words, that notes beyond your reach, if any, are not counted.
+            says, always in the same words, that notes beyond your reach, if any, are not counted. \
+            To rename a tag itself — everywhere it is worn in the wing, notes you can't see \
+            included — use rename_tag (edit on the whole wing).
             """,
         inputSchema: .object([
             "type": "object",
@@ -1551,6 +1572,37 @@ enum MCPToolCatalog {
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)
+
+    /// VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling: the tag's act,
+    /// edit on its whole wing, the answer naming nothing hidden): her Settings ▸
+    /// Tags rename (`MCPWriteTools+TagRename`); `replace_tag` the reach-only
+    /// contrast.
+    static let renameTag = MCPToolDeclaration(
+        name: "rename_tag", rung: .edit, title: "Rename a tag",
+        description: """
+            Rename a tag, as the author does in Settings ▸ Tags: wing_id (\"\" is Home; list_wings \
+            gives every wing shared with you), tag (its path, e.g. "percy/pt-en") and name (its new \
+            name — the last part of the path only; the tags under it move with it, so renaming \
+            "percy" to "pierce" makes "percy/pt-en" "pierce/pt-en"). A tag is one thing however \
+            many notes wear it, so the rename reaches every note and block in the wing that wears \
+            it or a tag under it — notes you can't see included — and books that collect by it \
+            keep collecting. It needs edit on the whole wing. To swap one tag for another only on \
+            the notes you can edit, use replace_tag. Returns JSON with the tag_id, tag (the path \
+            you named), path (its path now) and changed — false when it already had that name: \
+            nothing was written and there is nothing to undo. One undo for the author puts the \
+            old name back.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "wing_id": .object(["type": "string", "description": "The wing (\"\" is Home)."]),
+                "tag": .object(["type": "string", "description": "The tag to rename, by its path."]),
+                "name": .object(["type": "string", "description": "Its new name (the last part of its path)."]),
+            ]),
+            "required": .array(["wing_id", "tag", "name"]),
+            "additionalProperties": false,
+        ]),
+        scopes: [.wing])
 
     // MARK: - VX-184 U4 — VX-195 edit parity inside a note (R-VX184-1)
 
@@ -2149,6 +2201,103 @@ enum MCPToolCatalog {
             "additionalProperties": false,
         ]),
         scopes: [.book, .wing, .gathering])
+
+    // MARK: - VX-1079 — a gathering's lanes on the wire (the VX-1085 run, batch 6)
+
+    /// The lanes argument, said once (`set_gathering_lanes` and
+    /// `create_gathering`): each lane a tag's path or `{rule, name?}` — the
+    /// object closed (VX-606 refuses an undeclared key), its rule open (the
+    /// rule grammar's own parser words it, as `set_book_rule`'s).
+    static let lanesProperty: Value = .object([
+        "type": "array", "maxItems": .int(MCPWriteTools.listCap),
+        "items": .object([
+            "type": .array(["string", "object"]),
+            "properties": .object([
+                "rule": .object(["description": "The lane's rule (one term), as set_book_rule takes it."]),
+                "name": .object(["type": "string",
+                                 "description": "The lane's name (optional — a lane of one tag reads as that tag)."]),
+            ]),
+            "required": .array(["rule"]),
+            "additionalProperties": false,
+        ]),
+        "description": "The lanes in order: each a tag's path (a lane for that tag) or {\"rule\": …, \"name\": …}.",
+    ])
+
+    /// THE LANES SENTENCE, said once by every tool that writes lanes — what a
+    /// lane is and what it never does (R-1036-6, L-5, L-9; the brief's "lanes
+    /// partition what it shows, never what it assembles or what a grant
+    /// reaches").
+    static let lanesSentence = """
+        A note shows under the FIRST lane, in order, whose rule it matches — later lanes it also \
+        matches are listed as its also_lanes, it never shows twice — and a note matching no lane \
+        shows last, unfiled. Lanes only group what the gathering shows: they never change what it \
+        gathers or what any grant reaches, and removing a lane never takes a tag off a note.
+        """
+
+    /// Her gathering settings sheet's Lanes section, whole (`setGatheringLanes`
+    /// — undo-less at her door; the wire's one client-named entry).
+    static let setGatheringLanes = MCPToolDeclaration(
+        name: "set_gathering_lanes", rung: .edit, title: "Set a gathering's lanes",
+        description: """
+            Set the lanes a gathering shows its notes in, as the author's Lanes settings do — the \
+            whole ordered list at once: each lane a tag's path (a lane for that tag, named by it, \
+            e.g. "week/monday") or {"rule": …, "name": …} with any rule as set_book_rule writes \
+            one; [] removes every lane. \(lanesSentence) A missing tag is created in the \
+            gathering's wing. book_id takes the gathering's id (list_books gives it); edit on it \
+            or its wing. A book has chapters, not lanes. At most \(MCPWriteTools.listCap) lanes. \
+            Returns JSON with the lanes as stored (lane_index, heading — what the lane is called \
+            on screen —, rule, and name when one is set) and changed — false when they already \
+            were these: nothing was written and there is nothing to undo. One undo for the author \
+            puts the old lanes back.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "book_id": .object(["type": "string", "description": "The gathering (list_books gives ids)."]),
+                "lanes": lanesProperty,
+            ]),
+            "required": .array(["book_id", "lanes"]),
+            "additionalProperties": false,
+        ]),
+        scopes: [.wing, .gathering])
+
+    /// Her drag between lanes (`moveNoteToLane`): EDIT on the note, the
+    /// gathering readable; R-1085-6's refusal and `allow_removing`.
+    static let moveNoteToLane = MCPToolDeclaration(
+        name: "move_note_to_lane", rung: .edit, title: "Move a note to another lane",
+        description: """
+            Move a note to another lane of a gathering, as the author's drag does: book_id (the \
+            gathering), note_id, and lane_index (the lane's place, 0 first, as list_notes gives it) \
+            or unfiled: true. Variorum puts on the tags the lane's rule needs and takes off the \
+            ones that kept the note in its old lane — the same tag acts as apply_tag and \
+            remove_tag, so a book that collects by a tag hears it — and the note's other tags \
+            stay. When the lane's rule leaves out a tag the note wears, the move is refused \
+            naming that tag; call again with allow_removing listing those tag paths to move it \
+            and take them off. A move tagging can't make (a lane that collects by the star, say) \
+            is refused saying why. Needs edit on the note, and the gathering shared with you. \
+            Returns JSON with the lane it now shows under (lane_index, lane — null when \
+            unfiled), added_tags, removed_tags, and changed — false when it was already there: \
+            nothing was written and there is nothing to undo. One undo for the author puts every \
+            tag back.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "book_id": .object(["type": "string", "description": "The gathering."]),
+                "note_id": .object(["type": "string", "description": "The note to move."]),
+                "lane_index": .object(["type": "integer", "minimum": 0,
+                                       "description": "The lane to move it to: its place in lane order, 0 first."]),
+                "unfiled": .object(["type": "boolean",
+                                    "description": "true moves it out of every lane (instead of lane_index)."]),
+                "allow_removing": .object([
+                    "type": "array", "items": .object(["type": "string"]),
+                    "description": "Tag paths you agree the move may take off (named by its refusal).",
+                ]),
+            ]),
+            "required": .array(["book_id", "note_id"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
 
     // MARK: - VX-168 U2 — the deliberate acts (VX-169 save_commit; VX-174 the merge button)
 

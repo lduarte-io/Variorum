@@ -90,6 +90,13 @@ final class BookCardTagsModel {
     /// shows, `BookTagsShown.shown(rulePlacesNotes:)`'s page). Set by `track`
     /// from the reading's row (internal, so a pin sets it).
     var rule: RuleTerm?
+    /// **VX-1037 (R-1036-39 — "the gathering's own and its LANE's")**: a laned
+    /// gathering's lane rules, in lane order, and the lane each shown note
+    /// files under (the assembly's resolution) — so "non-rule tags" also
+    /// leaves off the tags that place a note in its lane. Set by `track` from
+    /// its key (internal, so a pin sets them).
+    var laneRules: [RuleTerm] = []
+    var noteLanes: [String: Int] = [:]
 
     init(readingID: String, defaults: UserDefaults = NoteMemoryDefaults.store) {
         self.readingID = readingID
@@ -112,8 +119,13 @@ final class BookCardTagsModel {
     /// alone. This is the READ SEAM batch 3's List rows use too.
     func pills(for postID: String) -> [Tag]? {
         let worn = worn[postID] ?? []
+        // VX-1037: the note's LANE's rule joins the gathering's (the one
+        // fact's own multi-rule walk — `NotePlacingTags.placing(rules:)`).
+        let laneRule = noteLanes[postID].flatMap { laneRules.indices.contains($0) ? laneRules[$0] : nil }
         let placing: Set<String> = position == .otherTags
-            ? NotePlacingTags.placing(rules: rule.map { [$0] } ?? [], worn: worn, ruleTags: ruleTags)
+            ? NotePlacingTags.placing(
+                rules: (rule.map { [$0] } ?? []) + (laneRule.map { [$0] } ?? []),
+                worn: worn, ruleTags: ruleTags)
             : []
         return position.pills(worn: worn, placing: placing, id: \.id)
     }
@@ -141,6 +153,10 @@ final class BookCardTagsModel {
         var postIDs: [String]
         var wingID: String
         var querySpec: String?
+        /// VX-1037: a laned gathering's lanes value and each shown note's lane
+        /// (nil / empty elsewhere — a book's kept value is never read).
+        var lanes: String? = nil
+        var noteLanes: [String: Int] = [:]
     }
 
     /// The ONE fetch — `post_tag` and `tag` only (and `wing` through the
@@ -169,11 +185,14 @@ final class BookCardTagsModel {
     /// ONE read per book ∝ the rule's tags (P1), the same as a gathering's.
     func track(session: AppSession, key: Key) async {
         rule = RuleGrammar.decode(key.querySpec)
+        laneRules = GatheringLanes.decode(key.lanes).map(\.rule)
+        noteLanes = key.noteLanes
         guard key.shows else {
             adopt(Snapshot(worn: [:], vocabulary: [], ruleTags: [:]))
             return
         }
-        let ruleTagIDs = Array(RuleGrammar.tagIDs(of: rule)).sorted()
+        let ruleTagIDs = Array(RuleGrammar.tagIDs(of: rule)
+            .union(laneRules.flatMap { RuleGrammar.tagIDs(of: $0) })).sorted()
         do {
             for try await snapshot in session.database.observe({ db in
                 try Self.fetch(db, postIDs: key.postIDs, wingID: key.wingID, ruleTagIDs: ruleTagIDs)

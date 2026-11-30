@@ -20,6 +20,13 @@ final class TagsViewModel {
     @ObservationIgnored private let session: AppSession
 
     private(set) var tags: [Tag] = []
+    /// **VX-1109 — the listed vocabulary's colours** (`TagColorBook`), built
+    /// once per delivery in `adopt` and handed to every pill in the window
+    /// (RootView's `\.tagColorBook`), so a colour chosen in Settings reaches
+    /// the one-shot rows (the Library's, the Pool's) with no re-read. It moves
+    /// only when a colour or the vocabulary does — never on a keystroke (the
+    /// observation reads `tag` and `wing` alone).
+    private(set) var colorBook = TagColorBook.empty
     /// **VX-838 (the VX-828 run, batch E; R-828-2) — the wing `tags` IS**: its
     /// id and its display name, adopted with the list from ONE read, so a
     /// face naming the wing ("Tags — in ‹wing›", Settings ▸ Tags' header) can
@@ -78,6 +85,8 @@ final class TagsViewModel {
     /// the wing renamed) keeps them.
     func adopt(_ new: [Tag], wing: ShownWing? = nil) {
         tags = new
+        let book = TagColorBook(new)
+        if book != colorBook { colorBook = book }
         if let wing, wing != shownWing {
             if wing.id != shownWing.id { gatheringChecks = [] }
             shownWing = wing
@@ -98,6 +107,17 @@ final class TagsViewModel {
 
     func renameTag(_ id: String, to newName: String) async {
         await run { ops in try ops.renameTag(id, newName: newName) }
+    }
+
+    /// **VX-1109 — Settings ▸ Tags' colour door**: one tag ROW's colour (never
+    /// its subtree) through `Operations.setTagColor`. No-op guarded on the
+    /// stored value, the op's own guard spelled once more here so a pick of
+    /// the colour it already wears never reaches the runner; no undo entry
+    /// (the door puts it back). A refusal (the tag died under the popover)
+    /// speaks through `lastError`, the pane's line.
+    func setTagColor(_ id: String, _ color: TagColor?) async {
+        if let tag = tags.first(where: { $0.id == id }), tag.color == color?.rawValue { return }
+        await run { ops in try ops.setTagColor(id, color) }
     }
 
     /// Deletes the tag AND its subtree (the op's contract); the per-tag

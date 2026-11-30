@@ -383,6 +383,21 @@ public enum OperationError: Error, Equatable, Sendable {
     /// you a descriptive error message when you can't add something").
     case smartFilterUnsatisfiable(readingID: String, reason: String)
 
+    // Lanes (VX-1037 — `Operations+Lanes.swift`; the design record §4d, L-6).
+    /// The lane move's planner refused — `GatheringLanes.MoveBlocker` says
+    /// why, in its own words (`reason`): an archived or finished gathering,
+    /// a lane gone, a note not in the gathering, a star lane, a destination
+    /// tagging cannot meet (the mint planner's blocker), or step 4's belt —
+    /// the note would still file under another lane (named) or leave the
+    /// gathering. Nothing was written.
+    case laneMoveRefused(postID: String, readingID: String, blocker: GatheringLanes.MoveBlocker)
+    /// R-1036-32 / R-1085-6 — the destination lane leaves out tags the note
+    /// wears (`tagIDs`, every one the move would take off for it): the move
+    /// goes through only when the caller's `allowRemoving` covers them all —
+    /// her Mac confirm's yes, the wire's explicit `allow_removing`. Nothing
+    /// was written.
+    case laneMoveRemovesTags(postID: String, readingID: String, tagIDs: [String])
+
     // THE MCP DOOR's grants store (13n-b U1 — `Operations+MCPGrants.swift`;
     // these speak in Settings ▸ MCP, the technical register — P-13n-1).
     /// A client named itself with nothing (blank `clientInfo.name`).

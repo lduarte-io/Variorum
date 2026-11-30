@@ -24,7 +24,7 @@ extension MCPTwoStoreCatalogServerTests {
     typealias W = CatalogWorld
 
     static let arms: [CatalogArm] = readArms + suggestArms + writeNewArms + editArms + proposeArms + tailArms
-        + cursorArms
+        + cursorArms + lanesArms
 
     // MARK: - READ
 
@@ -602,5 +602,73 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "list_notes · that gathering, from a cursor naming no note", tool: "list_notes") { w, _ in
             ["book_id": s(w.interleavedGathering), "limit": .int(1),
              "cursor": s(gatheringCursor("ffffffff-ffff-4fff-bfff-ffffffffffff"))] },
+    ]
+
+    // MARK: - VX-1079 (the VX-1085 run, batch 6): a gathering's lanes
+
+    /// R-825 on the lanes: the interleaved gathering (a hidden PRIVATE note it
+    /// gathers in A, leading its assembly) takes lanes — the hidden note files
+    /// under one of them, so every header's count, every listing in lane order,
+    /// every note's lane and the mint's count must be byte-identical with and
+    /// without it; then the lane move (R-1085-6's ask and its acknowledgment),
+    /// and the refusals on a readable book and on hidden ids. LAST: these arms
+    /// retag the interleaved gathering's readable notes.
+    static let lanesArms: [CatalogArm] = [
+        CatalogArm(label: "set_gathering_lanes · the interleaved gathering (a hidden Private note it gathers)",
+                   tool: "set_gathering_lanes") { w, _ in
+            ["book_id": s(w.interleavedGathering), "lanes": .array([
+                .object(["name": s("Now"), "rule": .object(["and": .array([
+                    .object(["tag": s("interleave/now")]),
+                    .object(["not": .object(["tag": s("interleave/done")])]),
+                ])])]),
+                s("interleave"),
+            ])] },
+        CatalogArm(label: "list_notes · the laned gathering (the hidden note files under a lane)", tool: "list_notes",
+                   args: { w, _ in ["book_id": s(w.interleavedGathering)] },
+                   capture: { ["laneNote": ($0["notes"] as? [[String: Any]])?.first?["id"] as? String ?? ""] }),
+        CatalogArm(label: "list_notes · the laned gathering, paged", tool: "list_notes") { w, _ in
+            ["book_id": s(w.interleavedGathering), "limit": .int(1)] },
+        CatalogArm(label: "apply_tag · interleave/done on the lane note", tool: "apply_tag") { _, c in
+            ["note_id": s(c["laneNote"] ?? ""), "tag": s("interleave/done")] },
+        CatalogArm(label: "move_note_to_lane · the ask (the lane leaves out a tag it wears)",
+                   tool: "move_note_to_lane") { w, c in
+            ["book_id": s(w.interleavedGathering), "note_id": s(c["laneNote"] ?? ""), "lane_index": .int(0)] },
+        CatalogArm(label: "move_note_to_lane · allow_removing proceeds", tool: "move_note_to_lane") { w, c in
+            ["book_id": s(w.interleavedGathering), "note_id": s(c["laneNote"] ?? ""), "lane_index": .int(0),
+             "allow_removing": .array([s("interleave/done")])] },
+        CatalogArm(label: "move_note_to_lane · already there", tool: "move_note_to_lane") { w, c in
+            ["book_id": s(w.interleavedGathering), "note_id": s(c["laneNote"] ?? ""), "lane_index": .int(0)] },
+        CatalogArm(label: "list_notes · the laned gathering after the move", tool: "list_notes") { w, _ in
+            ["book_id": s(w.interleavedGathering)] },
+        CatalogArm(label: "set_gathering_lanes · a readable book", tool: "set_gathering_lanes") { w, _ in
+            ["book_id": s(w.studioBook), "lanes": .array([s("idea")])] },
+        CatalogArm(label: "set_gathering_lanes · a hidden book", tool: "set_gathering_lanes") { w, _ in
+            ["book_id": s(w.secretBoard), "lanes": .array([s("idea")])] },
+        CatalogArm(label: "move_note_to_lane · a hidden book", tool: "move_note_to_lane") { w, c in
+            ["book_id": s(w.secretBoard), "note_id": s(c["laneNote"] ?? ""), "lane_index": .int(0)] },
+        CatalogArm(label: "move_note_to_lane · a hidden note it gathers", tool: "move_note_to_lane") { w, _ in
+            ["book_id": s(w.interleavedGathering), "note_id": s(w.privateGathered), "lane_index": .int(0)] },
+        CatalogArm(label: "create_gathering · born with lanes (a hidden Private note it gathers)",
+                   tool: "create_gathering") { w, _ in
+            ["name": s("Laned board"), "wing_id": s(w.studio), "rule": .object(["tag": s("interleave")]),
+             "lanes": .array([s("interleave/now"), s("interleave")])] },
+        // VX-1050 (the VX-1085 run, batch 6): rename_tag — the TAG's act at
+        // edit on its whole wing, reaching hidden wearers, naming none. LAST
+        // (it renames the Studio vocabulary): a tag a hidden Private note wears
+        // in A (and its subtree), a hidden wing, Home without a wing grant, a
+        // path naming nothing, a name a tag already holds.
+        CatalogArm(label: "rename_tag · Studio #interleave and its subtree (hidden Private wearers)",
+                   tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.studio), "tag": s("interleave"), "name": s("woven")] },
+        CatalogArm(label: "list_notes · the laned gathering after the rename", tool: "list_notes") { w, _ in
+            ["book_id": s(w.interleavedGathering)] },
+        CatalogArm(label: "rename_tag · a hidden wing", tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.attic), "tag": s("attic-topic"), "name": s("renamed")] },
+        CatalogArm(label: "rename_tag · Home (no wing grant)", tool: "rename_tag") { _, _ in
+            ["wing_id": s(""), "tag": s("secret-topic"), "name": s("renamed")] },
+        CatalogArm(label: "rename_tag · a path naming nothing", tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.studio), "tag": s("no-such-tag"), "name": s("renamed")] },
+        CatalogArm(label: "rename_tag · a name a tag already holds", tool: "rename_tag") { w, _ in
+            ["wing_id": s(w.studio), "tag": s("woven"), "name": s("idea")] },
     ]
 }

@@ -150,9 +150,18 @@ struct BookListView<ChapterDoor: View>: View {
     /// A chapter's own "+ new note" — the declared `.newNoteInChapter`'s
     /// renderer, built by the book (its fences and words are the book's).
     @ViewBuilder let chapterDoor: (ReadingSection) -> ChapterDoor
+    /// VX-1037 (L-7) — a lane's own "+ new note" on its heading, built by the
+    /// book (the lane mint's fence and words are the book's); nil draws none.
+    var laneDoor: ((Queries.LaneHeading) -> AnyView)? = nil
+    /// VX-1037 (L-8) — a lane heading's right-click, built by the book.
+    var laneMenu: ((Queries.LaneHeading) -> AnyView)? = nil
 
     /// ⏎ opens the selected note while the List holds the keyboard.
     @FocusState private var holdsKeys: Bool
+    /// VX-1109: the window's live tag colours — a one-tag lane's heading
+    /// wears its tag's chosen ink.
+    @Environment(\.tagColorBook) private var colorBook
+    @Environment(\.colorScheme) private var scheme
 
     private var groups: [BookListRows.Group] {
         BookListRows.groups(rows: BookView.outlineRows(structure: structure, entries: model.entries))
@@ -253,11 +262,19 @@ struct BookListView<ChapterDoor: View>: View {
         .padding(.horizontal, LibraryListFace.rowInsets.leading)
         .padding(.top, LibraryListFace.topInset)
         .padding(.bottom, 4)
+        // VX-1111's DEBUG oracle: where the switch's row stands in the List's
+        // own scroll (it is the first item of the scrolled content) — only on
+        // a List a pin measures (`BookListProbe.measures`).
+        .bookListControlsProbe(model.readingID)
     }
 
     private func header(_ heading: BookListRows.Heading) -> some View {
         let title: String
         var door: AnyView?
+        var titleInk: Color?
+        // VX-1037 (L-6): a laned gathering's lane headings and its "unfiled"
+        // take the same drop as the Outline's (the book's one dispatcher).
+        var drop: (site: BookStructureModel.PostDropSite, key: String)?
         switch heading.kind {
         case .chapter(let section):
             title = tokens.chromeLabel(section.name)
@@ -266,9 +283,43 @@ struct BookListView<ChapterDoor: View>: View {
             title = tokens.chromeLabel(BookPanelCopy.unfiled)
         case .tagPath(let path):
             title = tokens.chromeLabel(path)
+        case .lane(let lane):
+            // VX-1037 (L-4, R-1036-41): a lane's heading with its count, the
+            // empty ones too, and its own "+ new note" (`laneDoor`, the book's).
+            title = tokens.chromeLabel(lane.name)
+            door = laneDoor?(lane)
+            titleInk = BookLanes.oneTagID(lane.lane).flatMap {
+                TagChipTint.chosen(tagID: $0, book: colorBook, dark: scheme == .dark)
+            }
+            drop = (.chapter(BookLanes.key(lane.index)), BookLanes.key(lane.index))
         }
-        return LibraryListHeader(title: title, count: heading.count, trailing: door)
+        if case .unfiled = heading.kind, structure.lanesActive { drop = (.unfiled, "unfiled") }
+        return LibraryListHeader(title: title, count: heading.count, trailing: door, titleInk: titleInk)
+            .contextMenu {
+                if case .lane(let lane) = heading.kind, let laneMenu { laneMenu(lane) }
+            }
+            .modifier(LaneDropTarget(
+                tokens: tokens, enabled: drop != nil,
+                lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }
+                    ?? false,
+                accept: { items in
+                    guard let drop else { return false }
+                    return structure.acceptDrop(
+                        items, chapter: .end, post: drop.site,
+                        entries: model.entries, viewOrder: model.viewOrder)
+                },
+                targeted: { targeted in
+                    guard let key = drop?.key else { return }
+                    if targeted {
+                        laneDropTarget = key
+                    } else if laneDropTarget == key {
+                        laneDropTarget = nil
+                    }
+                }))
     }
+
+    /// VX-1037: the List heading under a lane drag.
+    @State private var laneDropTarget: String?
 
     private func row(_ entry: Queries.ReadingEntry) -> some View {
         BookListNoteRow(
@@ -289,6 +340,14 @@ struct BookListView<ChapterDoor: View>: View {
                 model.noteListSelection(entry.postID)
                 onOpen(entry.postID)
             })
+            // VX-1037 (mockup-3 frame 9b): in a laned gathering a row drags
+            // its note to another lane's heading (the Outline's same retag).
+            .modifier(LaneDragSource(
+                enabled: structure.lanesActive,
+                payload: { [structure] in structure.postDragPayload(entry.postID) }))
+            // VX-1111's DEBUG oracle: the row's top in the List's own scroll —
+            // only on a List a pin measures (`BookListProbe.measures`).
+            .bookListRowTopProbe(entry.postID, book: model.readingID)
             .id(BookListRows.noteAnchor(entry.postID))
     }
 
@@ -383,7 +442,13 @@ struct BookListNoteRow: View {
                     tagUses: tags.uses,
                     // N2: what the note wears — under "other tags" more than
                     // the row shows (the placing tags), never suggested again.
-                    appliedPaths: tags.appliedPaths(entry.postID))
+                    appliedPaths: tags.appliedPaths(entry.postID),
+                    // VX-1037 (L-5): "also: thursday" after the title, as on
+                    // the outline card's title line — never drawn twice.
+                    titleMark: structure.lanesActive
+                        ? BookLanes.alsoLine(BookLanes.alsoNames(entry, lanes: structure.lanes))
+                        : nil,
+                    titleMarkHelp: BookLanesCopy.alsoHelp)
             }
         } background: {
             LibraryListRowPick(tokens: tokens, picked: false, subject: selected)
@@ -393,7 +458,8 @@ struct BookListNoteRow: View {
         .contextMenu {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID, title: entry.displayTitle,
-                pinned: entry.pinned, doors: noteDoors, roads: noteRoads)
+                pinned: entry.pinned, doors: noteDoors, roads: noteRoads,
+                currentLane: BookStructureModel.destination(of: entry))
         }
         #if DEBUG
         .onAppear { BookListProbe.appeared.insert(entry.postID) }
@@ -406,14 +472,137 @@ struct BookListNoteRow: View {
 /// **The List's realization oracle** (the Library's `LibraryPagedNotesProbe`
 /// pattern): how many note-row bodies were evaluated, and which rows stand
 /// realized now — a pin holds both to the viewport, never the book (P1/P3).
+///
+/// **VX-1111 — and where the List's rows and its switch stand** in the List's
+/// own scroll (`.scrollView` space: 0 is the page's top edge): each realized
+/// note row's top, by note, and the switch's row's frame, by book. 18k C4's
+/// rule through its one type: registered under the book's token (read by
+/// environment — `debugOracleOwner`), a row de-realizing withdraws only its
+/// own entry, and a book leaving releases its own (`BookOutlineGeometry
+/// .release`).
+///
+/// **Only on a List a pin MEASURES** (the stage's B1-S2): with the two
+/// geometry probes on EVERY List's rows, `BookListMountedTests/aRevealSelects
+/// TheNoteAndIsSpent` went red — the animated reveal selected its far note but
+/// never realized its row — and the probes were the batch's only change a
+/// List draws. So they attach only to a List whose book a pin has registered
+/// (`measuredBooks` — keyed by the book, so a pin in a parallel suite never
+/// turns them on under another suite's List): every other List, every other
+/// pin's, draws exactly the row the shipped List draws.
 @MainActor
 enum BookListProbe {
     static var rowBodies = 0
     static var appeared: Set<String> = []
 
+    /// The books whose List carries the geometry probes — a pin's own
+    /// registration, made before it mounts and removed when it is done.
+    static var measuredBooks: Set<String> = []
+    static func measures(_ readingID: String) -> Bool { measuredBooks.contains(readingID) }
+
+    private static var rowTopStore = OwnedRegistrations<String, CGFloat>()
+    private static var controlsFrameStore = OwnedRegistrations<String, CGRect>()
+    /// Each realized note row's top, by note id.
+    static var rowTops: [String: CGFloat] { rowTopStore.current }
+    /// The switch's row (the List's `controls`), by book id.
+    static var controlsFrames: [String: CGRect] { controlsFrameStore.current }
+
+    static func recordRowTop(_ postID: String, _ top: CGFloat, owner: UUID) {
+        rowTopStore.publish(top, for: postID, owner: owner)
+    }
+
+    static func withdrawRowTop(_ postID: String, owner: UUID) {
+        rowTopStore.withdraw(postID, owner: owner)
+    }
+
+    static func recordControls(_ readingID: String, _ frame: CGRect, owner: UUID) {
+        controlsFrameStore.publish(frame, for: readingID, owner: owner)
+    }
+
+    static func withdrawControls(_ readingID: String, owner: UUID) {
+        controlsFrameStore.withdraw(readingID, owner: owner)
+    }
+
+    /// A book leaving: its own entries, every one, and nothing else.
+    static func release(owner: UUID) {
+        rowTopStore.release(owner: owner)
+        controlsFrameStore.release(owner: owner)
+    }
+
     static func reset() {
         rowBodies = 0
         appeared = []
     }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
+    static func forgetGeometry() {
+        rowTopStore.forgetAll()
+        controlsFrameStore.forgetAll()
+    }
+}
+
+/// Modifiers rather than bare `onGeometryChange`s, because they must READ
+/// their owning book from the environment (`BookListPanelProbeRecorder`'s
+/// reason).
+private struct BookListRowTopRecorder: ViewModifier {
+    let postID: String
+    @Environment(\.debugOracleOwner) private var owner
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: {
+                BookListProbe.recordRowTop(postID, $0, owner: owner ?? DebugOracleOwner.unowned)
+            }
+            .onDisappear {
+                BookListProbe.withdrawRowTop(postID, owner: owner ?? DebugOracleOwner.unowned)
+            }
+    }
+}
+
+private struct BookListControlsRecorder: ViewModifier {
+    let readingID: String
+    @Environment(\.debugOracleOwner) private var owner
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView) } action: {
+                BookListProbe.recordControls(readingID, $0, owner: owner ?? DebugOracleOwner.unowned)
+            }
+            .onDisappear {
+                BookListProbe.withdrawControls(readingID, owner: owner ?? DebugOracleOwner.unowned)
+            }
+    }
 }
 #endif
+
+extension View {
+    /// Report this List row's top to the List's DEBUG oracle — only on a List
+    /// a pin measures (`BookListProbe.measures`); a no-op outside DEBUG.
+    @ViewBuilder
+    func bookListRowTopProbe(_ postID: String, book readingID: String) -> some View {
+        #if DEBUG
+        if BookListProbe.measures(readingID) {
+            self.modifier(BookListRowTopRecorder(postID: postID))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
+    /// Report the List's switch row's frame to the List's DEBUG oracle — only
+    /// on a List a pin measures (`BookListProbe.measures`); a no-op outside
+    /// DEBUG.
+    @ViewBuilder
+    func bookListControlsProbe(_ readingID: String) -> some View {
+        #if DEBUG
+        if BookListProbe.measures(readingID) {
+            self.modifier(BookListControlsRecorder(readingID: readingID))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}

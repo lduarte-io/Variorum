@@ -141,6 +141,10 @@ struct LibraryListHeader: View {
     /// draw exactly the shipped single line.
     var count: Int? = nil
     var trailing: AnyView? = nil
+    /// VX-1109: a heading that names a tag (a one-tag lane's, in a book's
+    /// List) in the tag's chosen ink; nil — every other heading — keeps the
+    /// shipped ink.
+    var titleInk: Color? = nil
     @State private var pinned = false
     /// Whether the list's content has scrolled under its top edge (the host's
     /// `LibraryListScrollReader`). A host that does not read its scroll keeps
@@ -254,10 +258,10 @@ struct LibraryListHeader: View {
     @ViewBuilder
     private var label: some View {
         if count == nil && trailing == nil {
-            Text(title)
+            titleText
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(title)
+                titleText
                 if let count {
                     Text("\(count)")
                         .fontWeight(.regular)
@@ -269,6 +273,17 @@ struct LibraryListHeader: View {
                         .padding(.trailing, LibraryListFace.rowInsets.trailing)
                 }
             }
+        }
+    }
+
+    /// The title — in `titleInk` where a host hands one (VX-1109), else
+    /// exactly the shipped `Text`.
+    @ViewBuilder
+    private var titleText: some View {
+        if let titleInk {
+            Text(title).foregroundStyle(titleInk)
+        } else {
+            Text(title)
         }
     }
 }

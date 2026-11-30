@@ -341,12 +341,14 @@ nonisolated enum SettingsCatalog {
         // MARK: The panes that are their own thing
         SettingsRow(
             id: "tagManager", pane: .tags, title: "Tag manager",
-            blurb: "The whole hierarchy: new tags, child tags, rename, delete with the "
-                + "subtree — and Make a Gathering, which shows every note with those tags.",
+            blurb: "The whole hierarchy: new tags, child tags, rename, a colour for each, "
+                + "delete with the subtree — and Make a Gathering, which shows every note "
+                + "with those tags.",
             // 13i-d U6 (a): "promote" stays a search word (the door's old
-            // name finds it); "smart" is retired (§14).
+            // name finds it); "smart" is retired (§14). VX-1109: a tag's
+            // colour is chosen here, so the colour words find it.
             keywords: ["tag", "tags", "hierarchy", "rename", "promote", "gathering",
-                       "label", "folder"]),
+                       "label", "folder", "colour", "color", "swatch"]),
         // VX-281 ladder R1-4 (R-VX184-6: the setup lives on the Connect tab):
         // the Connect tab's own row — its title IS the section's words, so a
         // search for the setup's words opens the pane ON Connect

@@ -82,6 +82,9 @@ nonisolated enum BookNoteTitleDoor: Hashable, Sendable {
     /// VX-803 (A-808-12 (h)): Pin to Top / Unpin — beside the book's other
     /// order door, its word the membership's.
     case pin
+    /// VX-1037 (L-6): Move to Lane ▸ — a laned GATHERING's structure door, in
+    /// Move to Chapter's seat (a gathering has no chapters; a book no lanes).
+    case moveToLane
     case archive, delete
 
     /// The registry acts the door draws.
@@ -97,6 +100,7 @@ nonisolated enum BookNoteTitleDoor: Hashable, Sendable {
         case .moveToChapter: [.fileNoteInChapter]
         case .removeFromBook: [.removeFromBook]
         case .pin: [.pinNoteInBook]
+        case .moveToLane: [.moveNoteToLane]
         case .archive: [.archiveNote]
         case .delete: [.deleteNote]
         }
@@ -120,15 +124,19 @@ nonisolated struct BookNoteTitleFacts: Equatable, Sendable {
     var canOpenBeside = false
     var canOpenInNewWindow = false
     var canStar = false
+    /// VX-1037: the gathering carries lanes (a book's kept value never counts —
+    /// `BookStructureModel.lanesActive`).
+    var hasLanes = false
 
     init(
         bookKind: ReadingKind?, canOpenBeside: Bool = false, canOpenInNewWindow: Bool = false,
-        canStar: Bool = false
+        canStar: Bool = false, hasLanes: Bool = false
     ) {
         self.bookKind = bookKind
         self.canOpenBeside = canOpenBeside
         self.canOpenInNewWindow = canOpenInNewWindow
         self.canStar = canStar
+        self.hasLanes = hasLanes
     }
 }
 
@@ -143,6 +151,8 @@ nonisolated enum BookNoteTitleMenuTable {
     /// membership; chapters are a book's — QUESTIONS #25(a)); VX-803's pin
     /// rides beside Move to Chapter (A-808-12 (h)).
     static let structureDoors: [BookNoteTitleDoor] = [.moveToChapter, .pin, .removeFromBook]
+    /// VX-1037: a laned gathering's structure door (its notes only).
+    static let laneDoors: [BookNoteTitleDoor] = [.moveToLane]
 
     /// VX-901: the Index row's own pair — what its ⋯ always led with.
     static let indexLocalDoors: [BookNoteTitleDoor] = [.showInOutline, .openInFullEditor]
@@ -178,6 +188,11 @@ nonisolated enum BookNoteTitleMenuTable {
             // a divider, Remove / Release.
             groups += [[.moveToChapter, .pin], [.removeFromBook]]
         }
+        if facts.bookKind == .gathering, facts.hasLanes {
+            // VX-1037 (L-6; mockup-1 frame 3c): Move to Lane ▸ in Move to
+            // Chapter's seat — lanes in order, then unfiled.
+            groups.append(laneDoors)
+        }
         // Set apart, LAST — Delete the very last (the Open list's rule).
         groups.append([.archive, .delete])
         return groups
@@ -192,7 +207,7 @@ nonisolated enum BookNoteTitleMenuTable {
     /// P-1's walk line: every act a face can draw. The two faces draw the
     /// same registry acts — the Index's own pair is local navigation.
     static func capabilities(_ face: BookNoteTitleFace) -> [CapabilityID] {
-        let doors = noteDoors + structureDoors
+        let doors = noteDoors + structureDoors + laneDoors
         switch face {
         case .titleMenu: return doors.flatMap(\.capabilities)
         case .indexRow: return (indexLocalDoors + doors).flatMap(\.capabilities)
@@ -285,6 +300,10 @@ struct BookNoteTitleMenu: View {
     var face: BookNoteTitleFace = .titleMenu
     /// VX-901: the Index face's own pair's roads (nil — those doors don't draw, P-2).
     var indexActs: BookNoteIndexActs? = nil
+    /// VX-1037: where the note files now in a laned gathering (its row's
+    /// entry) — Move to Lane ▸ ticks that row and does nothing there; nil
+    /// (unknown) ticks none.
+    var currentLane: GatheringLanes.Destination? = nil
     /// The window's wings brain (nil in a harness mount — no wing doors, P-2).
     @Environment(WingsModel.self) private var wings: WingsModel?
 
@@ -295,7 +314,8 @@ struct BookNoteTitleMenu: View {
             bookKind: structure.reading?.kind,
             canOpenBeside: roads.openBeside != nil,
             canOpenInNewWindow: roads.openInNewWindow != nil,
-            canStar: roads.starDoor != nil), face: face)
+            canStar: roads.starDoor != nil,
+            hasLanes: structure.lanesActive), face: face)
         ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
             if index > 0 { Divider() }
             ForEach(group, id: \.self) { door in
@@ -376,6 +396,19 @@ struct BookNoteTitleMenu: View {
                     }
                 }
             }
+        case .moveToLane:
+            // VX-1037 (L-6, R-1036-31/-32): the lanes in order, then unfiled
+            // (mockup-1 frame 3c); the row the note files under reads ticked
+            // and does nothing; every other row is the ONE lane move
+            // (`LaneMoveDoor` — the receipt, the R-1036-32 ask, the planner's
+            // own reason where the move cannot work).
+            Menu(verb(.moveNoteToLane)) {
+                ForEach(structure.lanes, id: \.index) { lane in
+                    laneRow(.lane(lane.index), name: lane.name)
+                }
+                Divider()
+                laneRow(.unfiled, name: BookLanesCopy.unfiledRow)
+            }
         case .archive:
             Button(verb(.archiveNote)) {
                 Task { await doors.archive(session: session, postID: postID) }
@@ -383,6 +416,24 @@ struct BookNoteTitleMenu: View {
         case .delete:
             Button(RecoveryCopy.deleteNoteTitle, role: .destructive) {
                 Task { await doors.askDelete(session: session, postID: postID) }
+            }
+        }
+    }
+}
+
+extension BookNoteTitleMenu {
+    /// One Move to Lane ▸ row: ticked and inert where the note files now.
+    @ViewBuilder
+    fileprivate func laneRow(_ destination: GatheringLanes.Destination, name: String) -> some View {
+        if destination == currentLane {
+            Toggle(isOn: .constant(true)) { Text(name) }
+                .disabled(true)
+        } else {
+            Button(name) {
+                let laneName = structure.laneName(destination)
+                Task {
+                    await structure.laneMoves.move(postID, to: destination, laneName: laneName)
+                }
             }
         }
     }

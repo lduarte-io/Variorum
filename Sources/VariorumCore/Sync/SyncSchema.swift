@@ -163,11 +163,21 @@ public enum SyncSchema {
     /// either column out from under a marker-15 writer; mirror DDL
     /// 18_vx808_arrivals_pins.sql — HELD for HER window at the run's close,
     /// never pre-authorized).
+    /// version 16 = the VX-1085 LANES & TAG COLOUR event (the run plan
+    /// `notes/plans/vx-1085-execution-plan.md` batch 2: TWO additive columns
+    /// — `reading.lanes` (ENCRYPTED: a gathering's lanes as canonical JSON,
+    /// a lane's name being her words) and `tag.color` (PLAIN, a theme-token
+    /// name — PROVISIONAL); no table, no RPC change; the marker moves
+    /// because a marker-15 client's CAS whole-row push would silently null
+    /// either column out from under a marker-16 writer; mirror DDL
+    /// 19_vx1085_lanes.sql — WRITTEN, never run by a session: the deploy is
+    /// HER window, R-1085-2, her checklist
+    /// `notes/plans/vx-1085-deploy-checklist.md`).
     /// **Bump this
     /// constant together with the mirror file's marker in every future
     /// lockstep event** — the DDL pin (`AuthRLSDDLTests`) fails the build
     /// if they drift.
-    public static let lockstepVersion = 15
+    public static let lockstepVersion = 16
     /// The synced tables, in FK-dependency-friendly apply order: parents
     /// before children wherever the graph is acyclic. (`container`⇄`block`⇄
     /// `variant` are mutually circular by design — the apply transaction runs
@@ -215,6 +225,14 @@ public enum SyncSchema {
             plain: [
                 "id", "owner_id", "parent_id", "wing_id", "created_at",
                 "updated_at", "deleted_at",
+                // VX-1085 (v1_39, marker 15→16 — her R-1085-4): the tag's
+                // COLOUR as a theme-token NAME (never a literal — the
+                // callout frame's precedent). PLAIN — disclosed structure
+                // only: that a tag carries a colour and which token, never
+                // its words (the archived_at disclosure class). PROVISIONAL
+                // (the run's QUESTIONS bundle). CAS metadata, server-wins;
+                // a tag.path duplicate's colour is lost with its row.
+                "color",
             ],
             encrypted: ["name", "path"]),
         SyncTable(
@@ -282,7 +300,21 @@ public enum SyncSchema {
                 "ai_private_at",
                 "created_at", "updated_at", "deleted_at",
             ],
-            encrypted: ["name", "query_spec"]),
+            // VX-1085 (v1_39, marker 15→16 — the design record's L-2 under
+            // her R-1036-5): a GATHERING's LANES — canonical JSON, an array
+            // in lane order of {"name"?, "rule": <RuleTerm>}. ENCRYPTED: a
+            // lane's name is her words (the arrival_provenance class), and
+            // the rules ride inside the same sealed value (the query_spec
+            // class). Disclosed: that a gathering carries lanes (a non-NULL
+            // ciphertext), and the ciphertext's LENGTH — which, like every
+            // encrypted column's unpadded value, tracks the size of what it
+            // seals (roughly how many lanes and how long their names and
+            // rules) — never a lane's words or what a rule asks.
+            // CAS metadata, server-wins on the WHOLE value (two
+            // devices' offline lane edits never merge lane by lane). Born
+            // after the rotation era retired (17), so no server-side
+            // ciphertext registry exists to join.
+            encrypted: ["name", "query_spec", "lanes"]),
         // Phase 13 (A1): sections precede reading_post — the membership's
         // section_id FK points here, and apply order is FK-friendly.
         SyncTable(
@@ -307,8 +339,11 @@ public enum SyncSchema {
             // {kind, client?, reason?}. ENCRYPTED: an AI-authored reason is
             // PROSE (her VX-821 ruling: "an AI-authored reason is prose →
             // inside the encrypted payload"), and the kind and client ride
-            // inside the same sealed value, so nothing of it is disclosed
-            // beyond a non-NULL ciphertext. The FIRST encrypted column on
+            // inside the same sealed value. Disclosed: that a why-it-waits
+            // stands (a non-NULL ciphertext), and the ciphertext's LENGTH —
+            // which, like every encrypted column's unpadded value, tracks
+            // the size of what it seals (roughly how long the reason runs) —
+            // never its words. The FIRST encrypted column on
             // this table — born after the rotation era retired (17), so no
             // server-side ciphertext registry exists to join.
             encrypted: ["arrival_provenance"]),

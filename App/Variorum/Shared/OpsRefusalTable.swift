@@ -474,6 +474,17 @@ nonisolated enum OpsRefusalCopy {
             return RefusalWords("That block isn\u{2019}t part of this block\u{2019}s lineage in this wing "
                 + "\u{2014} nothing was brought back.",
                 headline: "That block isn't in this lineage.")
+        // VX-1037 (the VX-1085 run, batch 4): the lane move's two refusals,
+        // worded — never the raw dump. A blocked move speaks the planner's own
+        // reason (`GatheringLanes.MoveBlocker.reason` — the one home, the same
+        // words a lane's dimmed drop and its menu row stand for); a move whose
+        // destination leaves out a tag the note wears is the ask her door
+        // makes first (R-1036-32) — where no door asked it, the table says so
+        // with the tags unnamed (it holds no store). Platform-neutral.
+        case .laneMoveRefused(_, _, let blocker):
+            return RefusalWords(blocker.reason)
+        case .laneMoveRemovesTags:
+            return RefusalWords(LaneMoveCopy.removesTagsUnasked)
         default:
             return nil
         }

@@ -513,7 +513,7 @@ extension SampleCopyClassifier {
             db,
             sql: """
                 SELECT locked, word_target, max_posts, grouping_tag_id, sort_field, sort_dir,
-                       ai_private_at
+                       ai_private_at, lanes
                 FROM reading WHERE id = ?
                 """,
             arguments: [copyID])
@@ -527,7 +527,12 @@ extension SampleCopyClassifier {
             // 13n-b U2 ladder F1 (R-13nb-4, v1_25): her Private mark is her
             // hand on the copy — EDITED, so the marked copy is the keeper
             // and the fence is never retired to an unmarked twin.
-            || (reading["ai_private_at"] as String?) != nil {
+            || (reading["ai_private_at"] as String?) != nil
+            // VX-1085 batch 2, B2-F1 — DEFENCE (v1_39): lanes are
+            // gatherings-only by the operations, so a sample BOOK row
+            // carrying them is never the seed's pristine shape — EDITED, by
+            // the furniture fold's one shared reading of the column.
+            || SeededFurnitureClassifier.carriesLanes(reading["lanes"]) {
             return .edited
         }
 

@@ -44,6 +44,40 @@ enum MCPBookFacts {
         return facts
     }
 
+    /// **A gathering's LANES as the wire reads them** (VX-1079 — the VX-1085
+    /// run, batch 6): every lane in lane order (empty ones too — a lane is
+    /// configuration, its heading kept, R-1036-41), each its `lane_index` (0
+    /// first — the address `move_note_to_lane` takes), its `heading` (what the
+    /// lane is called on screen — `Queries.gatheringLanes`' one naming read:
+    /// her name, else a one-tag lane's tag, …), its `rule` in the stored
+    /// grammar with each tag by its live path (`encode` — `set_gathering_lanes`
+    /// takes it back as is), and `name` only when one is SET (so a lane read and
+    /// written back keeps exactly its naming). `[]` for a book, a laneless or
+    /// malformed value, a dead reading. ∝ the lanes.
+    static func lanes(_ db: Database, readingID: String) throws -> [[String: Any]] {
+        let headings = try Queries.gatheringLanes(db, readingID: readingID)
+        guard !headings.isEmpty else { return [] }
+        let paths = try Queries.tagPaths(
+            db, ids: headings.flatMap { RuleGrammar.tagIDs(of: $0.lane.rule) })
+        return lanes(headings.map(\.lane), headings: headings.map(\.name), paths: paths)
+    }
+
+    /// The same shape over lanes an act already holds (ladder round 1, Fa-F4 —
+    /// `set_gathering_lanes` answers from what it wrote): `headings[i]` is lane
+    /// i's heading, `paths` the rule tags' live paths. Pure; ONE formatting home.
+    static func lanes(
+        _ lanes: [GatheringLanes.Lane], headings: [String], paths: [String: String]
+    ) -> [[String: Any]] {
+        lanes.enumerated().map { index, stored in
+            var lane: [String: Any] = [
+                "lane_index": index, "heading": headings.indices.contains(index) ? headings[index] : "",
+                "rule": encode(stored.rule, paths: paths),
+            ]
+            if let name = stored.name { lane["name"] = name }
+            return lane
+        }
+    }
+
     static func newMatchesWord(_ seating: IntakeSeating) -> String {
         switch seating {
         case .auto: "join"

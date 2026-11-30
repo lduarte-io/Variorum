@@ -284,7 +284,12 @@ final class ShelfViewModel {
     /// changing by EDITING stays the one-shot's documented staleness.
     func start() async {
         let wing = wingID
+        // VX-610 — the gatherings' half of the follow (below): it lives and
+        // ends with this held observation, so the board's one `.task` (and a
+        // pin's one `start()`) runs both.
+        let gatherings = Task { await followGatheringAssemblies() }
         defer {
+            gatherings.cancel()
             heldMoveFollow?.cancel()
             heldMoveFollow = nil
         }
@@ -298,6 +303,44 @@ final class ShelfViewModel {
                 shelves = value.bookcase.shelves
                 held = true
                 if booksMoved { followHeldMove() }
+            }
+        } catch is CancellationError {
+        } catch {
+            lastError = String(describing: error)
+        }
+    }
+
+    /// **VX-610 — a gathering's count follows a note that joins it from
+    /// outside the board.** A gathering holds no rows, so a note minted into
+    /// it (her mint door, a client's `create_note`), or tagged or starred into
+    /// it from anywhere else, writes `container`, `post_tag` or the star list
+    /// and never `reading_post` — the held snapshot above does not move and
+    /// VX-231's follow never fires, so the row kept the count from before
+    /// (traced in the VX-1085 record, batch 4). This observation is woken by
+    /// NAMED regions only (`AppDatabase.observe(tracking:)`): the tag
+    /// applications, the tags themselves (a deleted or revived tag moves a
+    /// rule's match), and `setting` (the star list) — the applying acts'
+    /// tables, none of which `autosave` writes, so typing never wakes it
+    /// (pinned, `typingInAGatheringsNoteNeverReReadsTheOneShot`). Its value is
+    /// the wing's gathering counts as the one-shot reads them; a delivery that
+    /// MOVED one (`removeDuplicates` drops the rest) re-reads the one-shot
+    /// half through the same single-flight follow. P1, said exactly: each wake
+    /// costs one `bookcaseAggregates` (∝ the wing's memberships and its
+    /// gatherings' extents) at tagging rate, never keystroke rate; a note's
+    /// archive or deletion elsewhere — `container`-only writes — still waits
+    /// for the board's next appearance (`container` is autosave's table, so
+    /// no named region can carry it; recorded).
+    private func followGatheringAssemblies() async {
+        let wing = wingID
+        do {
+            var held = false
+            for try await _ in session.database.observe(
+                tracking: [Table("post_tag"), Table("tag"), Table("setting")]
+            ) { db in
+                try Queries.bookcaseAggregates(db, wingID: wing).gatheringCounts
+            } {
+                if held { followHeldMove() }
+                held = true
             }
         } catch is CancellationError {
         } catch {

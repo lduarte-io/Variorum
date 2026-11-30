@@ -80,15 +80,27 @@ final class BookStructureModel {
     /// VX-217 — the gathering note door's state (nil on a book, and until
     /// the first observation lands).
     private(set) var gatheringMint: GatheringMintFace?
+    /// **VX-1037 — a laned gathering's LANES**, every one in lane order, the
+    /// empty ones too (`Queries.gatheringLanes` — the headings the entries
+    /// cannot carry; `[]` on a book and on a gathering without lanes).
+    private(set) var lanes: [Queries.LaneHeading] = []
+    /// VX-1037 (L-7) — each lane's own "+": what a mint in that lane would take,
+    /// or why it can't (the gathering mint door's idiom, per lane), by lane index.
+    private(set) var laneMints: [Int: GatheringMintFace] = [:]
     private(set) var lastError: String?
     var mode: ViewMode = .outline
     /// Set exactly once from the first observed reading row (a finished
     /// book OPENS into the reading flow — R2; pinned).
     private var modeSeeded = false
 
+    /// VX-1037 (L-6) — the lane move's door: its act, its R-1036-32 ask and
+    /// the drag's lighting (`LaneMoveDoor` — its own type, P-9).
+    @ObservationIgnored let laneMoves: LaneMoveDoor
+
     init(session: AppSession, readingID: String) {
         self.session = session
         self.readingID = readingID
+        self.laneMoves = LaneMoveDoor(session: session, readingID: readingID)
     }
 
     nonisolated struct Snapshot: Equatable, Sendable {
@@ -101,12 +113,20 @@ final class BookStructureModel {
         /// observation, so a rule edit, an archive or a tag's deletion
         /// re-greys the door live.
         var gatheringMint: GatheringMintFace? = nil
+        /// VX-1037 — the lanes and their mint faces, read in the same tracked
+        /// observation (∝ the lanes and the tags they name), so a lane set,
+        /// a rule edit or a tag's deletion redraws the headings and re-greys a
+        /// lane's "+" live.
+        var lanes: [Queries.LaneHeading] = []
+        var laneMints: [Int: GatheringMintFace] = [:]
     }
 
     func start() async {
         do {
             for try await value in session.database.observe({ [readingID] db in
                 let reading = try Queries.reading(db, id: readingID)
+                let lanes = reading?.kind == .gathering
+                    ? try Queries.gatheringLanes(db, readingID: readingID) : []
                 return Snapshot(
                     reading: reading,
                     sections: try Queries.readingSections(db, readingID: readingID),
@@ -115,7 +135,11 @@ final class BookStructureModel {
                     gatheringMint: try reading.flatMap { reading in
                         reading.kind == .gathering
                             ? try GatheringMintFace.read(db, gathering: reading) : nil
-                    })
+                    },
+                    lanes: lanes,
+                    laneMints: try reading.map { reading in
+                        try GatheringMintFace.lanes(db, gathering: reading, lanes: lanes)
+                    } ?? [:])
             }) {
                 adopt(value)
             }
@@ -131,6 +155,8 @@ final class BookStructureModel {
         deletedSections = snapshot.deletedSections
         assignments = snapshot.assignments
         gatheringMint = snapshot.gatheringMint
+        lanes = snapshot.lanes
+        laneMints = snapshot.laneMints
         if !modeSeeded, let reading = snapshot.reading {
             mode = Self.defaultMode(for: reading)
             modeSeeded = true
@@ -196,6 +222,93 @@ final class BookStructureModel {
     func grouped(entries: [Queries.ReadingEntry])
         -> [(section: ReadingSection?, entries: [Queries.ReadingEntry])] {
         Self.grouped(entries: entries, sections: sections, assignments: assignments)
+    }
+
+    // MARK: - VX-1037 — lanes (a gathering's own shape; L-1, L-4)
+
+    /// A GATHERING with lanes: its surfaces draw lane headings where a
+    /// chapter's stand. A book's kept lanes value is never read (the
+    /// assembly's own rule — `Queries.gatheringLanes` answers `[]` there).
+    var lanesActive: Bool {
+        reading?.kind == .gathering && !lanes.isEmpty
+    }
+
+    /// The page under its lanes — every lane (the empty ones too), the
+    /// unfiled trailing while it holds a note (`BookLanes.grouped`).
+    func laneGroups(entries: [Queries.ReadingEntry]) -> [BookLanes.Group] {
+        BookLanes.grouped(entries: entries, lanes: lanes)
+    }
+
+    /// The heading a lane key names (nil for a chapter's id, a lane gone).
+    func lane(forKey key: String) -> Queries.LaneHeading? {
+        BookLanes.index(ofKey: key).flatMap { index in lanes.first { $0.index == index } }
+    }
+
+    /// Where a note files now, as a move's destination (its lane, or the
+    /// trailing group) — the assembly's own resolution.
+    nonisolated static func destination(of entry: Queries.ReadingEntry) -> GatheringLanes.Destination {
+        entry.laneIndex.map(GatheringLanes.Destination.lane) ?? .unfiled
+    }
+
+    /// The face's name for a destination (nil — the trailing group).
+    func laneName(_ destination: GatheringLanes.Destination) -> String? {
+        guard case .lane(let index) = destination else { return nil }
+        return lanes.first { $0.index == index }?.name
+    }
+
+    /// **A post drag's payload** — on a laned gathering it also records the
+    /// note in flight and reads, for it alone, which lanes its move can work
+    /// for (the false-offer rule — `LaneMoveDoor.beginDrag`); elsewhere the
+    /// shipped payload, byte for byte.
+    func postDragPayload(_ postID: String) -> String {
+        guard lanesActive else { return BookDrag.post(postID).payload }
+        return laneMoves.beginDrag(
+            postID, destinations: lanes.map { .lane($0.index) } + [.unfiled])
+    }
+
+    /// Where a drop at `site` would move a dragged note in a laned gathering:
+    /// a lane's heading (its key, where a chapter's id rides), the trailing
+    /// group's heading, or another note's row (that note's lane). nil — not a
+    /// lane site (no lanes, or a chapter's id).
+    func laneDestination(
+        of site: PostDropSite, entries: [Queries.ReadingEntry]
+    ) -> GatheringLanes.Destination? {
+        guard lanesActive else { return nil }
+        switch site {
+        case .chapter(let key):
+            return lane(forKey: key).map { .lane($0.index) }
+        case .unfiled:
+            return .unfiled
+        case .post(let targetID):
+            return entries.first { $0.postID == targetID }.map(Self.destination(of:))
+        }
+    }
+
+    /// **Does a drop at `site` light?** (the false-offer rule) — on a laned
+    /// gathering, only where the move can work for the note in flight; a drop
+    /// onto a note in the dragged note's OWN lane is the teaching moment (L-3 —
+    /// an order inside a lane is the gathering's), which acts, so it lights.
+    /// Elsewhere every site lights as it always did.
+    func dropLights(_ site: PostDropSite, entries: [Queries.ReadingEntry]) -> Bool {
+        guard let destination = laneDestination(of: site, entries: entries) else { return true }
+        if case .post = site, let dragged = laneMoves.dragged,
+           let from = entries.first(where: { $0.postID == dragged }).map(Self.destination(of:)),
+           from == destination {
+            return true
+        }
+        return laneMoves.lights(destination)
+    }
+
+    /// **Book and Read's sections** — chapters where they govern; a laned
+    /// gathering's lanes holding notes (an empty lane skipped — L-4), each
+    /// opening a section as a chapter does; else nil (a flat book).
+    var readSectionsActive: Bool { chaptersActive || lanesActive }
+
+    func readGroups(entries: [Queries.ReadingEntry])
+        -> [(section: ReadingSection?, entries: [Queries.ReadingEntry])] {
+        lanesActive
+            ? BookLanes.readGroups(entries: entries, lanes: lanes, readingID: readingID)
+            : grouped(entries: entries)
     }
 
     /// **VX-645 (A-648-8) — the chapter a note stands in, as `grouped` draws
@@ -614,7 +727,26 @@ final class BookStructureModel {
         // show), and its act IS the bind's confirm (P-2: fire-and-DO — the
         // door opens the real sheet, with the order she is looking through).
         // Nothing is filed and nothing is written by the drag itself.
-        if reading?.kind == .gathering, case .post = drag {
+        if reading?.kind == .gathering, case .post(let postID) = drag {
+            // VX-1037 (L-6) — a LANED gathering's drop under another lane's
+            // heading (or onto a note in another lane) is the lane move, the
+            // ONE act Move to Lane ▸ runs; onto its own lane's heading a quiet
+            // nothing (already there); onto a note in its OWN lane the order
+            // inside a lane is the gathering's, so the teaching offer stands
+            // (L-3). Everywhere else in a gathering, the teaching offer.
+            if let destination = laneDestination(of: postSite, entries: entries) {
+                laneMoves.endDrag()
+                let from = entries.first { $0.postID == postID }.map(Self.destination(of:))
+                if case .post = postSite, from == destination {
+                    offerToBind(viewOrder: viewOrder)
+                    return true
+                }
+                let name = laneName(destination)
+                Task { [laneMoves] in
+                    await laneMoves.move(postID, to: destination, laneName: name, quietIfThere: true)
+                }
+                return true
+            }
             offerToBind(viewOrder: viewOrder)
             return true
         }
@@ -940,11 +1072,18 @@ final class BookStructureModel {
     /// the receipt says what it wore (PROVISIONAL #VX217-b). A refusal is
     /// the op's own words — the same reason the greyed door's hover says —
     /// on this model's refusal line, the book door's sibling.
-    func newPostInGathering() async -> String? {
+    ///
+    /// VX-1037 (L-7): `lane` — a mint IN that lane (a lane's own "+", or the
+    /// general doors on a laned gathering, which mint into the lane of the
+    /// note she is on): the note is born wearing what the gathering's rule AND
+    /// the lane's need, the op refusing before the mint where the two cannot
+    /// both hold (the greyed door's words). nil is the shipped mint, byte for
+    /// byte.
+    func newPostInGathering(inLane lane: Int? = nil) async -> String? {
         do {
             let readingID = readingID
             let result = try await session.runner.run { ops in
-                try ops.newPostInGathering(readingID)
+                try ops.newPostInGathering(readingID, inLane: lane)
             }
             lastError = nil
             session.status.receipt(BookcaseCopy.shownByMint(

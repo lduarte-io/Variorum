@@ -117,7 +117,17 @@ struct Phase13icOutflowTests {
             #expect(throws: OperationError.wrongReadingKind(id: gathering.id, expected: .book)) {
                 try ops.setReadingOutflow(gathering.id, tagIDs: [a.id])
             }
+            // JUSTIFIED EDIT (VX-1085 batch 3, VX-364): 'elsewhere' stood for
+            // ANOTHER wing, but named no live wing row — and a dangling wing
+            // pointer reads as Home's (the standing rule the outflow write now
+            // compares by, as `applyTag` does), which made the tag a Home tag.
+            // The live wing row says what the pin meant: another library's tag.
             try db.write { db in
+                try db.execute(sql: """
+                    INSERT INTO wing (id, name, position, created_at, updated_at)
+                    VALUES ('elsewhere', 'Elsewhere', 'a0',
+                            '2026-07-01T00:00:00.000Z', '2026-07-01T00:00:00.000Z')
+                    """)
                 try db.execute(sql: """
                     INSERT INTO tag (id, name, path, wing_id, created_at, updated_at)
                     VALUES ('far', 'far', 'far', 'elsewhere',

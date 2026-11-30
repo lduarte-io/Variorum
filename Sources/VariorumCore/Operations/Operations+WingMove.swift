@@ -274,8 +274,14 @@ extension Operations {
     /// Resolve `tag` BY PATH in the adoption's wing: the live same-path tag
     /// adopts; a missing path mints its missing chain (ancestors first, each
     /// counted as minted).
+    ///
+    /// VX-1109 (batch 2's adjudication, PROVISIONAL): a segment the adoption
+    /// MINTS carries the colour of the same-path tag in `tag`'s own wing — the
+    /// tag it is a twin of (`tag` itself for the leaf, its ancestors for the
+    /// chain); an EXISTING twin is adopted as it stands and keeps its own
+    /// colour (or none) — a wing's vocabulary is its own (R-13ia-1).
     func adopt(_ db: Database, _ tag: Tag, _ adoption: inout TagAdoption) throws -> Tag {
-        guard let resolved = try adoptPath(db, tag.path, &adoption) else {
+        guard let resolved = try adoptPath(db, tag.path, &adoption, coloursFrom: tag.wingId) else {
             throw OperationError.tagNotFound(id: tag.id)
         }
         return resolved
@@ -285,7 +291,13 @@ extension Operations {
     /// tokens name tags by path, never by id — R-13ia-1's adopt-else-mint,
     /// the one rule): the live same-path tag in the adoption's wing, else the
     /// missing chain minted there. Nil only for a path with no segment.
-    func adoptPath(_ db: Database, _ path: String, _ adoption: inout TagAdoption) throws -> Tag? {
+    ///
+    /// `coloursFrom` (VX-1109): the wing whose same-path tags lend each MINTED
+    /// segment its colour (`adopt` passes the source tag's wing); nil — a
+    /// document's `{#a/b}` token, which names no tag — mints colourless.
+    func adoptPath(
+        _ db: Database, _ path: String, _ adoption: inout TagAdoption, coloursFrom sourceWing: String? = nil
+    ) throws -> Tag? {
         if let known = adoption.resolved[path] { return known }
         if let existing = try liveTag(db, path: path, wing: adoption.wing) {
             adoption.resolved[path] = existing
@@ -300,9 +312,10 @@ extension Operations {
                 parent = existing
                 continue
             }
+            let colour = try sourceWing.flatMap { try liveTag(db, path: prefix, wing: $0)?.color }
             let minted = try insertTag(
                 db, parent: parent?.id, name: segment,
-                wingID: parent == nil ? adoption.wing : nil)
+                wingID: parent == nil ? adoption.wing : nil, color: colour)
             adoption.minted += 1
             adoption.written.append(("tag", minted.id))
             parent = minted
