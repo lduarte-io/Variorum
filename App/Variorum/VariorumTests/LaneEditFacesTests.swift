@@ -259,6 +259,55 @@ struct LaneEditFacesTests {
         }
         #expect(BookView.surfaceCapabilities.contains(.newNoteInLane))
     }
+
+    /// Ladder round 2, R2-F3: the round-1 fixes' WIRING, read from the sources
+    /// (`TutorialCurrencyTests`' `AppSource` idiom; code lines only). O-F2,
+    /// O-F4 and O-F5 each pinned a NEW pure helper, but each defect lived at a
+    /// view call site, and a call site put back to its old text leaves every
+    /// helper pin green. RED if a general "+" door's face stops reading
+    /// `generalMintFace` (the old `structure.gatheringMint`), if face and press
+    /// stop sharing `generalMintLane(generalMintDoor)`, if a Lanes menu offers
+    /// `model.wingTags` whole again, or if Rename Lane… pre-fills the display
+    /// name — and red on the tree before round 1 by construction.
+    @Test func theRoundOneLaneFixesAreWiredAtTheirDoors() throws {
+        let book = try LaneFacesSource.code("Variorum/Features/BookView/BookView.swift")
+        // O-F2 — the two general "+" doors (the navigator foot, the page foot).
+        let doors = book.components(separatedBy: "GatheringNoteDoor(").dropFirst()
+        #expect(doors.count == 2, "the two general doors")
+        for door in doors {
+            let arguments = door.prefix(while: { $0 != ")" })
+            #expect(arguments.contains("face: generalMintFace"), "a general door's face: \(arguments)")
+            #expect(door.contains("mint(.gathering, door: generalMintDoor)"), "a general door's press")
+        }
+        #expect(!book.contains("face: structure.gatheringMint"), "the lane-less face, retired from the doors")
+        #expect(book.contains(
+            "BookLanes.generalMintFace(\n            lane: generalMintLane(generalMintDoor), laneMints: structure.laneMints,"),
+            "the face reads the lane the press mints into")
+        #expect(book.contains("let gatheringLane = lane ?? generalMintLane(door)"),
+                "…the press's own resolution")
+        // O-F5 — Rename Lane… pre-fills her name only.
+        #expect(book.contains("(renameLaneName, renameLanePlaceholder) = GatheringLaneEdits.renameField(lane)"))
+        #expect(!book.contains("renameLaneName = lane.lane.name ?? lane.name"), "the display-name pre-fill, retired")
+        // O-F4 — "+ add lane" and the family menu offer only what they can add.
+        let sheet = try LaneFacesSource.code("Variorum/Features/BookView/BookSettingsSheet.swift")
+        #expect(sheet.contains("ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes), id: \\.id)"))
+        #expect(sheet.contains("let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)"))
+        #expect(!sheet.contains("ForEach(model.wingTags"), "every wing tag offered whole, retired")
+    }
+}
+
+/// The app's own sources, code lines only (`TutorialCurrencyTests`' `AppSource`
+/// idiom, with `BookCollectingDoorsTests`' comment filter) — R2-F3's wiring scan.
+private enum LaneFacesSource {
+    static func code(_ relative: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()  // VariorumTests
+            .deletingLastPathComponent()  // App/Variorum
+        let source = try String(contentsOf: root.appending(path: relative), encoding: .utf8)
+        return source.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+    }
 }
 
 // MARK: - The three-position switch in a laned gathering (R-1036-39)
