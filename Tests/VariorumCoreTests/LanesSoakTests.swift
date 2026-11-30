@@ -46,7 +46,12 @@ import Testing
 ///    meets this group — the `#a/x OR #c` lane, R3-F1, where the round-2
 ///    pick asked one direction only and the note wore `#week` beside
 ///    `#a/x`). The planner is greedy (P-1085-R2-2): a rule of three or more
-///    groups coupled by NOTs can still plan more than the least.
+///    groups coupled by NOTs can still plan more than the least. And the
+///    soak's gathering is always `#week OR #a`, never a plain PARENT tag with
+///    a family of child lanes (`#week` with lanes `#week/mon`, …): there a
+///    plain parent conjunct beside its child plans both, `[week, week/mon]`
+///    (a plain tag is always taken; the groups read through the subtree), so
+///    this invariant would red — her call, R3-F4, outside the soak's claim.
 @Suite("Lanes — the soak (randomized, invariants every step)")
 struct LanesSoakTests {
     @Test(arguments: [1, 7, 42, 2026] as [UInt64])
