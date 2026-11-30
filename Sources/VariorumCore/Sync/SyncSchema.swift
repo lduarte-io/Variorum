@@ -305,8 +305,12 @@ public enum SyncSchema {
             // in lane order of {"name"?, "rule": <RuleTerm>}. ENCRYPTED: a
             // lane's name is her words (the arrival_provenance class), and
             // the rules ride inside the same sealed value (the query_spec
-            // class), so nothing of it is disclosed beyond a non-NULL
-            // ciphertext. CAS metadata, server-wins on the WHOLE value (two
+            // class). Disclosed: that a gathering carries lanes (a non-NULL
+            // ciphertext), and the ciphertext's LENGTH — which, like every
+            // encrypted column's unpadded value, tracks the size of what it
+            // seals (roughly how many lanes and how long their names and
+            // rules) — never a lane's words or what a rule asks.
+            // CAS metadata, server-wins on the WHOLE value (two
             // devices' offline lane edits never merge lane by lane). Born
             // after the rotation era retired (17), so no server-side
             // ciphertext registry exists to join.
@@ -335,8 +339,11 @@ public enum SyncSchema {
             // {kind, client?, reason?}. ENCRYPTED: an AI-authored reason is
             // PROSE (her VX-821 ruling: "an AI-authored reason is prose →
             // inside the encrypted payload"), and the kind and client ride
-            // inside the same sealed value, so nothing of it is disclosed
-            // beyond a non-NULL ciphertext. The FIRST encrypted column on
+            // inside the same sealed value. Disclosed: that a why-it-waits
+            // stands (a non-NULL ciphertext), and the ciphertext's LENGTH —
+            // which, like every encrypted column's unpadded value, tracks
+            // the size of what it seals (roughly how long the reason runs) —
+            // never its words. The FIRST encrypted column on
             // this table — born after the rotation era retired (17), so no
             // server-side ciphertext registry exists to join.
             encrypted: ["arrival_provenance"]),
