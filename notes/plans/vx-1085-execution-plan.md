@@ -844,3 +844,18 @@ Fa-F1 · Fa-F3 · Fa-F4 · Fa-F5 · Fa-F6 · Fa-F7 (Fa-F2 is the orchestrator's 
 - **NAMED GAPS (pin-covered, owed to her handoff):** the VX-1126 capture-burst and the VX-1111 List-scrolled toggle were not re-walked (their hosted pins ran green twice tonight — the frame sampler proven able to see commits); the TERMINAL-voice frame set (the night's store wears Study; the hosted face pins cover both voices); "unfiled" shown only via the empty-lane arm (a rule-wider-than-lanes unfiled row not staged).
 
 **The wrap:** Debug app quit (0 instances; her app still absent); prefs 1,417 → 1,420 lines (the book's local looks: the switch position, mode memory — benign); .ips 5 → 5 (no new Variorum report); the four leftover test notes NOT yet deleted (the dressing window's rider, deliberately left for it); the walk content (six week notes + "this week") LEFT for her morning look — the dressing window curates.
+
+
+## 11. THE MERGE GATE (2026-11-29 ~21:44–23:10, claim vx-1085; nov29's GO and seam ruling on record)
+
+Gate tree def30c7c1 = the branch + origin/main (04b0a3262) + the release-prep commit (ReleaseNotes-1.7 DRAFT + MARKETING_VERSION 1.7, one commit — the notes are HERS to approve; a 1.7 RELEASE is legal only after her marker-16 deploy).
+
+- **Core package (headless):** door 768/143 ✔ · core 4,401/610 ✔ with the baseline's 5 known · 32/4 ✔ · teardown 2/1 ✔ · zero ✘.
+- **THE WHOLE MAC TARGET:** 6,748 tests / 1,182 suites, 3,215s — the known list = 13 recorded + TakesFindBoardTests' known (precondition flaked under load so its known-issue never recorded; SOLO: 7/1 passed with 1 known — baseline posture) = 14 = baseline. Zero "Restarting" lines. B4-S2's once-crashed test EXECUTED and PASSED here — its first real verdict. TWO new deterministic reds, OURS: the P-8 chrome lints on BookSettingsSheet's lanes section (bare .fixedSize ×2 at :831/:848; two raw borderless pull-downs).
+- **nov29's SEAM RULING (verbatim conditions in its message, on file):** scoped re-run accepted — the fix touches exactly BookSettingsSheet.swift outside notes/, the lint tests unedited, 14 named suites hosted on the fixed tip, the ruling lapsing if the fix spread.
+- **THE FIX (2de6a01dd, batch 4's implementer):** both menus → VoicedMenu (the wing row's own component; it carries lineLimit(1) + fixedSize internally); orchestrator line-by-line diff check: one source file + the LIVE STATUS line, conditions held.
+- **THE WHOLE PHONE TARGET (def30c7c1, fresh iOS 26.2 sim, deleted by id after):** 1,335/239 PASSED with 6 known, zero restarts — baseline exactly. (The fix file is Mac-only — nov29's grep; the phone leg stands for the tip.)
+- **THE SCOPED RE-RUN ON THE TIP (2de6a01dd):** the 14 names resolve to 16 real types (BookArchiveFacesTests is a FILE: BookArchiveDeclarationTests + BookArchiveDoorActTests + BookSettingsArchiveRowTests — the -only-testing-takes-types lesson, again). 126/13 + 10/3 = 136 executed, ALL PASSED, zero restarts. The lints green by conformance; their red-on-old is def30c7c1's whole-Mac run.
+- Hygiene: .ips 5→5; no Problem Reporter; no instances or simulators left; porcelain at 2de6a01dd.
+
+**GATE: GREEN.** Merge request sent; the merge is R-1085-1's "fully green overnight" arm satisfied (ladder closed at the cap + both whole targets + nov29's gate).
