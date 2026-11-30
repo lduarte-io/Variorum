@@ -115,6 +115,24 @@ struct GatheringLaneMoveTests {
                 "a note not wearing it is asked nothing")
     }
 
+    /// Ladder round 3 (R3-F3) — the R-1036-32 re-plan where the left-out tag
+    /// was what met the GATHERING's group: a gathering of #done OR #monday OR
+    /// #tuesday, lanes [#monday, #tuesday AND NOT #done], an unfiled note
+    /// wearing #done alone, dropped on tuesday. Re-planned without #done, the
+    /// destination's own #tuesday meets the gathering's group, so the move
+    /// adds #tuesday alone and asks before taking #done off. The walk before
+    /// ladder round 2 filled the group with its first option keeping the NOT
+    /// — #monday, a tag the destination does not name (R-1036-31 licenses only
+    /// the destination lane's) — and refused "it would still file under
+    /// monday", where a note wearing #tuesday lands.
+    @Test func aLeftOutTagThatMetTheGatheringIsReplannedByTheDestinationsOwnTag() {
+        let rule: RuleTerm = .or([t("done"), t("monday"), t("tuesday")])
+        let lanes: [RuleTerm] = [t("monday"), .and([t("tuesday"), .not(t("done"))])]
+        #expect(move(["done"], rule: rule, lanes: lanes, to: .lane(1))
+                == .plan(.init(from: nil, to: .lane(1), add: [id("tuesday")], remove: [],
+                               requiresRemoving: [id("done")])))
+    }
+
     @Test func aNotTheDestinationsOtherBranchSatisfiesAsksNothing() {
         let lanes: [RuleTerm] = [t("monday"), .or([t("tuesday"), .not(t("done"))])]
         guard case .plan(let plan) = move(["week", "monday", "done"], lanes: lanes, to: .lane(1))
