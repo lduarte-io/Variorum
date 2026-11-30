@@ -8,10 +8,13 @@
 
 ## FOR A LATER READER
 
-*(Written whole at closeout. Until then, the state in brief.)*
+**Run CLOSED 2026-11-30. Merged: PR #46, merge commit `6637af34d` (the closeout notes PR followed). Everything below this section is the night's working record — read it only if reopening this run.**
 
-- The design is CLOSED in the design record; this file holds the run: her kickoff rulings (§2), the batches (§3), the LIVE STATUS and ledger (§7), batch briefs (§8).
-- **The §12 mirror deploy is HERS and HELD** — nothing touches the server this run; §4 carries the take-over package owed to her.
+- **The mechanism as settled:** lanes are an ordered JSON list on `reading.lanes` (ENCRYPTED; v1_39, marker 15→16) in the v2 rule grammar; a note files under the FIRST matching lane (`GatheringLanes.assignment`), later matches are "also", none is unfiled-trailing; resolution lives in `Queries.assembleReading` (lane name = the section path — which is why the PHONE already draws lanes as headings, VM-293). The lane move is `moveNoteToLane` — ONE act through the one application road, four steps, in-store re-check, one client-or-her ⌥⌘Z with exact-row redo; the tag-removing case asks on the Mac (R-1036-32) and refuses-then-`allow_removing` on the wire (R-1085-6). Mints plan by `GatheringMint.outcome` over conjoined rules — the ladder's BLOCKER and three MAJORs all lived in this planner (the musts lookahead, the scored pick, the belt; §9's rounds); the settled law is P-1085-R2-1: the planner plans only what a rule NEEDS, everywhere. `tag.color` (PLAIN token; `TagColor` sea·clay·ochre·plum·slate·rose) rides the one chip via `TagColorInk`.
+- **The fix as built, one pointer per piece:** Domain `GatheringLanes.swift` + `GatheringLaneMove.swift` + `GatheringMint.swift` · operations in `Operations+Readings` (setGatheringLanes, moveNoteToLane, newPostInGathering(inLane:), setTagColor; bind→chapters in convertSmartReadingToCurated) · faces `BookLanes.swift`, `BookSettingsSheet.swift` (LANES section), `RuleEditor.swift` (lane mode), `TagColorDoor.swift`, `TagChipTint`/`TagColorInk` · the wire `MCPWriteTools`/`MCPReadTools` (create_gathering lanes, set_gathering_lanes, move_note_to_lane, list_notes lane-by-lane + THE ORDER SHE SEES, rename_tag) · the schema v1_39 + `Server/supabase/19_vx1085_lanes.sql` (WRITTEN, NEVER RUN) · batch 1's place-keeping (`BookPageKeepHome`, the same-update put-back).
+- **Her rulings by id:** R-1085-1…8 (§2, verbatim); the standing R-1036-3…6/-31/-32/-41; the PROVISIONAL bundle QUESTIONS #288.
+- **The evidence lines that matter:** the merge gate — whole Mac 6,748/1,182 at baseline's 14 known, zero restarts; whole phone 1,335/239 at 6 known on a fresh iOS 26.2 sim; the 16-type scoped slice after the one-file chrome fix (136 green; §11). The walk §10 (73 captures): the R-1036-32 confirm BOTH arms, the exact receipts, one-⌥⌘Z, the colour road to the Library pill. The dual-review comparison §9 (her R-1085-8 deliverable): Opus caught the one BLOCKER; Fable's uniques all MINOR with the deepest Sync/-class verification.
+- **Open items:** HER DEPLOY WINDOW (marker 16 → the 1.7 release; `notes/plans/vx-1085-deploy-checklist.md`; until then main refuses production sync visibly, both Macs fine on 1.6) · the 1.7 notes DRAFT awaits her approval · the dual-reviewer rule decision (hers) · VX-1138 (the rare three-lane grey) · VX-1139 (the mint sheet's missing quick-path chip, W-1) · VM-293/VM-294 (the phone's lanes verify + colours) · the Terminal-voice frame set and the two batch-1 walk checks, pin-covered gaps (§10).
 
 ---
 
@@ -88,10 +91,14 @@ The ladder runs over the COMBINED diff after the last build batch — **DUAL on 
 |---|---|---|
 | 1 | Kickoff: rulings recorded, worktree + branch up, in-flight row pushed (`04b0a3262`), riders seated, VX-571 closed, VX-1085 In Progress | DONE 2026-11-29 |
 | 2 | nov29: the Sync/-custody slot GRANTED (05:45 → my hard stop); queue empty; her real-store app RUNNING pid 88736 (no Release builds tonight); baselines main `b97336102` — Mac 6,699/1,172 (14 known + 3 full-run flakes), phone 1,335/239 (6 known, fresh iOS 26.2 sim), core 747/140 + 4,286/593 (5 known, VX-529; PurgeSweepTeardownTests needs a watchdog under parallel runs) | DONE 2026-11-29 |
-| 3 | Orchestrator preflight (SyncSpec whole · MCPSpec whole · SurfaceContracts sections · QUESTIONS · resiliency · sizing) | IN PROGRESS |
-| 4 | Batch 1 brief + spawn | — |
-| 5 | Batches 2–5 | — |
-| 6 | The ladder · the gate · the merge · the dressing · closeout | — |
+| 3 | Orchestrator preflight (SyncSpec whole · MCPSpec whole · SurfaceContracts sections · QUESTIONS · resiliency · sizing) | DONE 2026-11-29 |
+| 4 | Batch 1 (VX-1111 confirm → RECORD-ONLY · VX-1126 frame pin → FIXED same-update) | DONE — §8's record; hosted at the stage, reverts red |
+| 5 | Batch 2 (the schema event v1_39 + the mirror artifact, NEVER RUN) · batch 3 (lanes operations + planner) · batch 4 (the faces) · batch 5 (tag colour) · batch 6 (the wire) | DONE — §8's records; every batch a fresh opus-implementer |
+| 6 | THE LADDER: round 1 DUAL (R-1085-8 — Opus 1B/8m/6n, Fable 0B/3m/4n) · rounds 2–4 one planner MAJOR each, fixed pin-first · round 5 clean at the cap | CLOSED — §9 whole; the comparison is her deliverable |
+| 7 | THE WALK (73 captures; W-1 → VX-1139) | DONE — §10 |
+| 8 | THE MERGE GATE (Mac 6,748/1,182 baseline · phone 1,335/239 baseline · the one-file chrome fix + 16-type slice) | GREEN — §11 |
+| 9 | MERGED: PR #46, merge commit `6637af34d`; nine members closed in Linear; the rider walk (her four deletes, the guide verified) | DONE 2026-11-30 |
+| 10 | Closeout: canon deltas · AppSpecRecord · QUESTIONS #288 · run-finals ledger · PL-87 · the handoff · canon-size | DONE 2026-11-30 (the closeout notes PR) |
 
 ## 8. Batch briefs and records
 
