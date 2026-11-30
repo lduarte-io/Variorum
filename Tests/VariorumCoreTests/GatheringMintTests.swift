@@ -85,6 +85,24 @@ struct GatheringMintPlannerTests {
                 == .plan(.init(tagIDs: ["b", "c"], star: false)))
     }
 
+    /// R2-F1's remainder (piece 2b): TWO any-of groups — a group's pick
+    /// prefers an option a LATER group also takes, so the later group then
+    /// adds nothing (an any-of lane standing before the gathering's own
+    /// group, or after it). The NOTs still outrank the preference, and with
+    /// no shared option each group takes its first, in rule order.
+    @Test func aGroupsPickPrefersAnOptionALaterGroupAlsoTakes() {
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b"), .tag("c")])]))
+                == .plan(.init(tagIDs: ["b"], star: false)))
+        #expect(outcome(.and([.or([.star, .tag("a")]), .or([.tag("a"), .tag("b")])]))
+                == .plan(.init(tagIDs: ["a"], star: false)), "no star the rule does not need")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b/x")]), .or([.tag("b"), .tag("c")])]), parent: ["b/x": "b"])
+                == .plan(.init(tagIDs: ["b/x"], star: false)), "the subtree form")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("c"), .tag("d")])]))
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "nothing shared: each its first, rule order")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b"), .tag("c")]), .not(.tag("b"))]))
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "the NOT outranks the preference")
+    }
+
     @Test func nestedConjunctionsFlatten() {
         #expect(outcome(.and([.tag("a"), .and([.star, .tag("c")])]))
                 == .plan(.init(tagIDs: ["a", "c"], star: true)))

@@ -37,7 +37,12 @@ import Testing
 ///    review measured — in the rule's option order AND reordered (R2-F1);
 /// 8. (ladder round 2, R2-F1) a one-tag lane on an option of the gathering's
 ///    any-of plans that tag ALONE (or greys) — the walk's order never puts the
-///    gathering's first option on a note her press did not ask for.
+///    gathering's first option on a note her press did not ask for;
+/// 9. (R2-F1, piece 2b) a lane's "+" plans nothing it could drop — without
+///    any one planned tag, or the star, the note would not land in that lane.
+///    True for every lane set the soak draws (at most two any-of groups meet
+///    in one lane's mint, where the planner's pick is minimal); a rule of
+///    three or more overlapping groups is beyond the greedy pick's promise.
 @Suite("Lanes — the soak (randomized, invariants every step)")
 struct LanesSoakTests {
     @Test(arguments: [1, 7, 42, 2026] as [UInt64])
@@ -86,6 +91,9 @@ private struct LaneSoak {
             [.init(rule: .tag(t["week"]!)), .init(rule: .tag(t["a"]!))],
             // R2-F1: the quick path's lanes REORDERED against the rule's options.
             [.init(rule: .tag(t["a"]!)), .init(rule: .tag(t["week"]!))],
+            // R2-F1 piece 2b: an any-of lane standing FIRST, the gathering's
+            // first option a later lane.
+            [.init(name: "a or c", rule: .or([.tag(t["a"]!), .tag(t["c"]!)])), .init(rule: .tag(t["week"]!))],
         ]
         for i in 0..<10 {
             let note = try ops.createPost(title: "n\(i)").id
@@ -237,6 +245,31 @@ private struct LaneSoak {
                        plan != .init(tagIDs: [id], star: false) {
                         Issue.record("lane \(i)'s \"+\" plans \(plan) beyond its own tag (step \(index))")
                     }
+                }
+            }
+            // 9. a lane's "+" plans nothing it could drop (R2-F1 piece 2b):
+            // without any one planned tag, or the star, the note would not
+            // land in that lane — the walk's order never adds what the rest
+            // of the plan already meets.
+            let ruleIDs = ([rule] + lanes.map(\.rule)).reduce(into: Set<String>()) {
+                $0.formUnion(RuleGrammar.tagIDs(of: $1))
+            }
+            var ruleTags: [String: VariorumCore.Tag] = [:]
+            for tag in try VariorumCore.Tag.fetchAll(db, keys: Array(ruleIDs)) { ruleTags[tag.id] = tag }
+            func lands(_ tagIDs: [String], star: Bool, in lane: Int) -> Bool {
+                let facts = GatheringLanes.NoteFacts(
+                    worn: tagIDs.compactMap { ruleTags[$0] }, ruleTags: ruleTags, starred: star)
+                return GatheringLanes.matches(rule, note: facts)
+                    && GatheringLanes.assignment(lanes, note: facts).lane == lane
+            }
+            for i in lanes.indices {
+                guard case .plan(let plan) = try Queries.gatheringMintOutcome(db, reading: reading, lane: i)
+                else { continue }
+                for dropped in plan.tagIDs where lands(plan.tagIDs.filter { $0 != dropped }, star: plan.star, in: i) {
+                    Issue.record("lane \(i)'s \"+\" plans \(dropped), which it could drop: \(plan) (step \(index))")
+                }
+                if plan.star, lands(plan.tagIDs, star: false, in: i) {
+                    Issue.record("lane \(i)'s \"+\" stars where it could not: \(plan) (step \(index))")
                 }
             }
             // 5. no duplicate live application

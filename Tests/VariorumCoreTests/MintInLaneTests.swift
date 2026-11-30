@@ -210,6 +210,37 @@ struct MintInLaneTests {
         }
     }
 
+    /// R2-F1's remainder (piece 2b): an any-of LANE standing FIRST — "gym"
+    /// (#tue OR #thu) before monday, in a gathering of #mon OR #tue OR #wed.
+    /// Two groups and no plain tag, so no must reaches them: the gathering's
+    /// group picked #monday before the lane's group was reached, and gym's
+    /// "+" made a note wearing #monday and #tuesday — monday's tag, "also:
+    /// monday", and a seat in a book collecting #monday. #tuesday meets both.
+    @Test func anAnyOfLaneStandingFirstMintsWearingOnlyWhatItNeeds() throws {
+        try withOperations { ops, db in
+            let mon = try ops.createTag(name: "monday"), tue = try ops.createTag(name: "tuesday")
+            let wed = try ops.createTag(name: "wednesday"), thu = try ops.createTag(name: "thursday")
+            let mondays = try ops.createReading(
+                name: "mondays", kind: .book, querySpec: try RuleGrammar.encode(.tag(mon.id)))
+            let g = try gathering(ops, rule: .or([.tag(mon.id), .tag(tue.id), .tag(wed.id)]),
+                                  lanes: [.init(name: "gym", rule: .or([.tag(tue.id), .tag(thu.id)])),
+                                          .init(rule: .tag(mon.id))])
+            let tuesday = GatheringMint.Outcome.plan(.init(tagIDs: [tue.id], star: false))
+            #expect(try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: 0) } == tuesday)
+            #expect(try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 0) } == tuesday)
+            let result = try? ops.newPostInGathering(g.id, inLane: 0)
+            #expect(result?.appliedTagPaths == ["tuesday"])
+            let entry = try db.read { try Queries.assembleReading($0, readingID: g.id) }
+                .first { $0.postID == result?.post.id }
+            #expect(entry?.laneIndex == 0 && entry?.alsoLanes == [], "gym's note, no \"also: monday\"")
+            if let result {
+                #expect(try db.fetchInt(
+                    "SELECT COUNT(*) FROM reading_post WHERE reading_id = ? AND post_id = ?",
+                    [mondays.id, result.post.id]) == 0, "the #monday book heard nothing")
+            }
+        }
+    }
+
     /// The star re-walk KEPT (R2-F1's fix moves the walk's order): ★ OR #a
     /// with lanes [★, #a] — the #a lane plans #a alone and unstarred on both
     /// planners (the wire spends no star where a tag gets the note in); the
