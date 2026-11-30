@@ -487,8 +487,9 @@ public enum GatheringMint {
         // plans the grandchild alone, which meets all three. Ties go to this
         // group's own options in their order, then the later groups' in rule
         // order; with nothing shared, this group's first keeper, as before;
-        // with no keeper, its first satisfiable. Greedy, not a minimum
-        // (P-1085-R2-2) — `outcome`'s belt holds what greed can cost. The walk
+        // with no keeper of its own and none borrowed, its first satisfiable.
+        // Greedy, not a minimum (P-1085-R2-2) — `outcome`'s belt holds what
+        // greed can cost. The walk
         // without the decisions takes the first keeper.
         func choose(_ options: [RuleTerm], before later: [[RuleTerm]] = []) -> RuleTerm? {
             let keeping = options.filter { satisfiable($0) && keepsNegations($0) }

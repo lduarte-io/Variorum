@@ -143,11 +143,13 @@ struct GatheringMintPlannerTests {
     /// (the musts, the scored pick) are greedy: a smaller earlier pick can
     /// leave a later group, coupled to it by a NOT, with no keeper. Where the
     /// walk with them GREYS a door the walk without them opens, or STARS
-    /// where it lands unstarred, the walk without them is the answer — so the
-    /// decisions only ever trade a plan for a smaller one, never a door for a
-    /// grey or a tag for a star (VX-596: "a client spends one only where
-    /// nothing else gets the note in"; her door likewise spends no star the
-    /// walk without them did not). The traced shapes:
+    /// where it lands unstarred, the walk without them is the answer (where
+    /// they star, since ladder round 4 the walk with them and the star
+    /// refused first — R4-F1) — so the decisions never trade a door for a
+    /// grey or a tag for a star the walk without them avoids (VX-596: "a
+    /// client spends one only where nothing else gets the note in"; her door
+    /// likewise spends no star the walk without them did not). The traced
+    /// shapes:
     @Test func theBeltKeepsTheWalkWithoutTheDecisionsWhereTheyGreyOrStar() {
         let tree = ["b/x": "b"]
         // The star: the pick takes #b/x (it meets (#d OR #b) through the
@@ -180,9 +182,15 @@ struct GatheringMintPlannerTests {
         ])
         #expect(outcome(growShape, parent: tree) == .plan(.init(tagIDs: ["a", "b/x"], star: false)), "two tags")
         // Her door's shared star: two groups that share only the star — the
-        // pick takes it; the walk without the decisions wears #a and #b.
+        // pick takes it; the walk without the decisions wears #a and #b. (Not
+        // "no star the tags did not need" in general — R4-F4, measured:
+        // (#b OR #a) AND (#b/x/y OR #d OR ★) AND (#d OR #b OR #c) AND
+        // (★ OR #a OR #d) plans [b/x/y] ★ on her door where [b, d] gets the
+        // note in unstarred; the walk without the decisions stars there too,
+        // so the belt keeps the star.)
         #expect(outcome(.and([.or([.tag("a"), .star]), .or([.tag("b"), .star])]))
-                == .plan(.init(tagIDs: ["a", "b"], star: false)), "her door spends no star the tags did not need")
+                == .plan(.init(tagIDs: ["a", "b"], star: false)),
+                "her door spends no star the walk without the decisions did not spend")
         // Guards: where the walk without the decisions stars too, or greys
         // too, the walk with them stands.
         #expect(outcome(.and([.or([.star, .tag("a")]), .or([.star, .tag("b")])]))
