@@ -235,9 +235,14 @@ public enum GatheringMint {
     /// any-of group takes its first keeper, blind to what a later group
     /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births `[d]`, never `[a, d]`);
     /// else the walk with them stands. So against the walk without them the
-    /// decisions never grey a door it opens and never spend a star it does
-    /// not (VX-596's "a client spends one only where nothing else gets the
-    /// note in"; her door likewise). They do not promise a smaller plan: in a
+    /// decisions never grey an `outcome` it plans and never spend a star it
+    /// does not (VX-596's "a client spends one only where nothing else gets
+    /// the note in"; her door likewise). The belt holds THIS answer, not a
+    /// caller's own check over it: a lane "+" whose first ask plans but files
+    /// under an earlier lane, and whose steered ask greys, greys
+    /// `filesUnderLane` though the walk without the decisions files there
+    /// (`Queries.gatheringMintOutcome(lane:)` — the known shape, VX-1138).
+    /// They do not promise a smaller plan: in a
     /// rule of three or more groups coupled by NOTs the greedy pick can still
     /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
     /// star, the third only in the star arm; cost stays ∝ the rule.
