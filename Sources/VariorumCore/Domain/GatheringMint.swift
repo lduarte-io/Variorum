@@ -160,8 +160,10 @@ public enum GatheringMint {
     /// this walk may star — wherever that must stands in the rule, and
     /// through the subtree (a child of an option meets it); a group's pick
     /// reads its NOTs against that same note. So `(#a OR #b) AND #b` plans
-    /// `[b]`, as `#b AND (#a OR #b)` always did. The tags are still taken
-    /// in rule order (`(#a OR #b) AND #c` plans `[a, c]`).
+    /// `[b]`, as `#b AND (#a OR #b)` always did. And a group's pick, among the
+    /// options that keep the NOTs, prefers one a LATER group not yet met also
+    /// takes: `(#a OR #b) AND (#b OR #c)` plans `[b]`. The tags are still
+    /// taken in rule order (`(#a OR #b) AND #c` plans `[a, c]`).
     ///
     /// **NOT TERMS (VX-250 (3) — her answer to P-VX217-d, QUESTIONS #217:
     /// "ALLOW NOT terms").** A fresh note wears only what the plan gives it,
@@ -380,15 +382,46 @@ public enum GatheringMint {
                 return negations.allSatisfy { freshNoteMatches($0) != false }
             }
         }
-        func choose(_ options: [RuleTerm]) -> RuleTerm? {
-            options.first { satisfiable($0) && keepsNegations($0) }
+        /// An atoms-only any-of group (tags and the star) is met by the note
+        /// the plan makes with every must taken — through the subtree
+        /// (`freshNoteMatches`, `ruleSQL`'s own test), never by exact id alone.
+        func groupMet(_ options: [RuleTerm]) -> Bool {
+            withMusts { freshNoteMatches(.or(options)) == true }
+        }
+        /// The atoms-only any-of groups among `terms` (the ones the positive
+        /// walk picks for; a group with a NOT option waits for the plan).
+        func atomGroups(_ terms: ArraySlice<RuleTerm>) -> [[RuleTerm]] {
+            terms.compactMap {
+                guard case .or(let options) = $0, !options.isEmpty,
+                      options.allSatisfy({ if case .tag = $0 { true } else if case .star = $0 { true } else { false } })
+                else { return nil }
+                return options
+            }
+        }
+        // Among the options that keep the NOTs, prefer one a LATER group not
+        // yet met also takes (ladder round 2, R2-F1 piece 2b), so the later
+        // group then adds nothing — two any-of groups, an any-of lane standing
+        // before or after the gathering's own, never wear two tags where one
+        // meets both. With nothing shared, the first, as before.
+        func choose(_ options: [RuleTerm], before later: [[RuleTerm]] = []) -> RuleTerm? {
+            let keeping = options.filter { satisfiable($0) && keepsNegations($0) }
+            let pending = later.filter { !groupMet($0) }
+            func meetsAPendingGroup(_ option: RuleTerm) -> Bool {
+                pending.contains { group in
+                    withMusts {
+                        take(option)
+                        return freshNoteMatches(.or(group)) == true
+                    }
+                }
+            }
+            return keeping.first(where: meetsAPendingGroup) ?? keeping.first
                 ?? options.first(where: satisfiable)
         }
 
         // The positive walk: what the note must wear. NOT conjuncts, and
         // any-of groups with a NOT option, wait for the plan (VX-250 (3)).
         var deferredGroups: [[RuleTerm]] = []
-        for conjunct in conjuncts {
+        for (position, conjunct) in conjuncts.enumerated() {
             // VX-249: a conjunct the note already meets by what it wears adds
             // nothing (never true for a fresh note).
             if alreadyMet(conjunct) { continue }
@@ -417,11 +450,10 @@ public enum GatheringMint {
                     continue
                 }
                 // Already met — by the plan or a must still to come, through
-                // the SUBTREE (`freshNoteMatches`, `ruleSQL`'s own test: a
-                // child of an option meets the group), never by exact id
-                // alone (R2-F1).
-                if withMusts({ freshNoteMatches(.or(options)) == true }) { continue }
-                guard let choice = choose(options) else {
+                // the SUBTREE (a child of an option meets the group), never by
+                // exact id alone (R2-F1).
+                if groupMet(options) { continue }
+                guard let choice = choose(options, before: atomGroups(conjuncts[(position + 1)...])) else {
                     // Every option a dead tag: name the first, as R98 does.
                     if case .tag(let id) = options[0] {
                         return .blocked(.deadTag(path: deadTagPath(id)))
