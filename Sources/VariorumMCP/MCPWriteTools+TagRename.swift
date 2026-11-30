@@ -84,7 +84,10 @@ extension MCPWriteTools {
             try log(clientName, job.tool, "wing", wingID, wingName, allowed: false)
             return .failure(Refused(outcome: Outcome(text: Self.noTagWords(path), isError: true)))
         }
-        return try land(job, clientName: clientName, kind: "tag", id: tagID, title: path, spending: []) {
+        // R2-F4: the Activity line names the act's own tag (the one the answer
+        // and receipt carry), not the pre-read's.
+        return try land(job, clientName: clientName, kind: "tag", id: tagID, title: path, spending: [],
+                        actsOn: { $0.answer["tag_id"] as? String }) {
             let rename: Operations.MCPTagRename
             do {
                 // Fa-F3 (ladder round 1): the PATH is the act's object, resolved

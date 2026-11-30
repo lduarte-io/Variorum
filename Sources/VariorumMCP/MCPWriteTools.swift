@@ -1056,9 +1056,15 @@ struct MCPWriteTools: Sendable {
     /// recorded corner, P-13nb-U2-8: a CRASH between a landed write and its
     /// stamp leaves the once grant unspent — one more write; the content
     /// reads keep U1's one-transaction stamp.)
+    ///
+    /// `actsOn` (VX-1085 ladder round 2, R2-F4): the id a LANDED act names when
+    /// it resolved its own target inside its transaction (`rename_tag`'s path,
+    /// Fa-F3), so the Activity line names the row the act touched — the one
+    /// its answer and receipt carry — never the pre-read's; nil logs `id`.
     func land(
         _ job: Job, clientName: String, kind: String, id: String, title: String?,
-        spending: [String] = [], logsReceiptTitle: Bool = true, _ act: () throws -> Act
+        spending: [String] = [], logsReceiptTitle: Bool = true,
+        actsOn: (Act) -> String? = { _ in nil }, _ act: () throws -> Act
     ) throws -> Result<Landed, Refused> {
         do {
             let landed = try act()
@@ -1075,7 +1081,7 @@ struct MCPWriteTools: Sendable {
             // as when the line lands (R-825). It used to fall into the catch-all
             // below: a second, refused line and an `isError` answer for a write
             // in her store, with no receipt.
-            let unlogged = recordLanded(clientName, job.tool, kind, id, logged)
+            let unlogged = recordLanded(clientName, job.tool, kind, actsOn(landed) ?? id, logged)
             // VX-357 — THE DOOR SAYS IT, in its one place: a landed write whose
             // text held U+0000 names how many the store's rule removed
             // (`MCPNullCharacters`); a write with none answers byte-unchanged.
