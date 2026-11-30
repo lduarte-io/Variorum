@@ -38,11 +38,15 @@ import Testing
 /// 8. (ladder round 2, R2-F1) a one-tag lane on an option of the gathering's
 ///    any-of plans that tag ALONE (or greys) — the walk's order never puts the
 ///    gathering's first option on a note her press did not ask for;
-/// 9. (R2-F1, piece 2b) a lane's "+" plans nothing it could drop — without
-///    any one planned tag, or the star, the note would not land in that lane.
-///    True for every lane set the soak draws (at most two any-of groups meet
-///    in one lane's mint, where the planner's pick is minimal); a rule of
-///    three or more overlapping groups is beyond the greedy pick's promise.
+/// 9. (R2-F1, piece 2b; R3-F1) a lane's "+" plans nothing it could drop —
+///    without any one planned tag, or the star, the note would not land in
+///    that lane. The soak's claim over the lane sets it draws, never a law of
+///    every rule: each of its mints meets at most two any-of groups, and the
+///    pick counts both directions of the subtree (a later group's child that
+///    meets this group — the `#a/x OR #c` lane, R3-F1, where the round-2
+///    pick asked one direction only and the note wore `#week` beside
+///    `#a/x`). The planner is greedy (P-1085-R2-2): a rule of three or more
+///    groups coupled by NOTs can still plan more than the least.
 @Suite("Lanes — the soak (randomized, invariants every step)")
 struct LanesSoakTests {
     @Test(arguments: [1, 7, 42, 2026] as [UInt64])

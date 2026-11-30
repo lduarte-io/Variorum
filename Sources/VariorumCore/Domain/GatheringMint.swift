@@ -161,9 +161,13 @@ public enum GatheringMint {
     /// through the subtree (a child of an option meets it); a group's pick
     /// reads its NOTs against that same note. So `(#a OR #b) AND #b` plans
     /// `[b]`, as `#b AND (#a OR #b)` always did. And a group's pick, among the
-    /// options that keep the NOTs, prefers one a LATER group not yet met also
-    /// takes: `(#a OR #b) AND (#b OR #c)` plans `[b]`. The tags are still
-    /// taken in rule order (`(#a OR #b) AND #c` plans `[a, c]`).
+    /// options that keep the NOTs, takes the one that meets the most LATER
+    /// groups not yet met — its own (`(#a OR #b) AND (#b OR #c)` plans `[b]`)
+    /// or a later group's that meets it through the subtree (ladder round 3,
+    /// R3-F1: `(#a OR #b) AND (#b/x OR #c)` plans `[b/x]`). The tags are still
+    /// taken in rule order (`(#a OR #b) AND #c` plans `[a, c]`); a later
+    /// group's option taken for an earlier group is taken at the earlier
+    /// group's place.
     ///
     /// **NOT TERMS (VX-250 (3) — her answer to P-VX217-d, QUESTIONS #217:
     /// "ALLOW NOT terms").** A fresh note wears only what the plan gives it,
@@ -398,24 +402,41 @@ public enum GatheringMint {
                 return options
             }
         }
-        // Among the options that keep the NOTs, prefer one a LATER group not
-        // yet met also takes (ladder round 2, R2-F1 piece 2b), so the later
-        // group then adds nothing — two any-of groups, an any-of lane standing
-        // before or after the gathering's own, never wear two tags where one
-        // meets both. With nothing shared, the first, as before.
+        /// `option`, taken, meets the any-of `group` (with every must taken,
+        /// through the subtree).
+        func meets(_ option: RuleTerm, _ group: [RuleTerm]) -> Bool {
+            withMusts {
+                take(option)
+                return freshNoteMatches(.or(group)) == true
+            }
+        }
+        // THE PICK (ladder round 2, R2-F1 piece 2b; round 3, R3-F1): the
+        // option that meets the most LATER groups not yet met, so they then
+        // add nothing. The candidates are this group's options that keep the
+        // NOTs AND every pending later group's options that keep the NOTs and,
+        // taken, meet THIS group — both directions of the subtree: a child
+        // meets its parent's term but a parent never meets its child's, so
+        // where a later group holds a child of this group's option
+        // (`(#a OR #b) AND (#b/x OR #c)` — an any-of lane over child tags of
+        // the gathering's options) no option of this group meets it, and the
+        // later group's child, taken here, meets both: `[b/x]`, never
+        // `[a, b/x]`. Counting what each candidate meets (not taking the first
+        // that meets one) is what carries a chain: parent · child · grandchild
+        // plans the grandchild alone, which meets all three. Ties go to this
+        // group's own options in their order, then the later groups' in rule
+        // order; with nothing shared, this group's first keeper, as before;
+        // with no keeper, its first satisfiable. Greedy, not a minimum
+        // (P-1085-R2-2).
         func choose(_ options: [RuleTerm], before later: [[RuleTerm]] = []) -> RuleTerm? {
             let keeping = options.filter { satisfiable($0) && keepsNegations($0) }
             let pending = later.filter { !groupMet($0) }
-            func meetsAPendingGroup(_ option: RuleTerm) -> Bool {
-                pending.contains { group in
-                    withMusts {
-                        take(option)
-                        return freshNoteMatches(.or(group)) == true
-                    }
-                }
+            let borrowed = pending.joined().filter { satisfiable($0) && keepsNegations($0) && meets($0, options) }
+            var best: (option: RuleTerm, met: Int)?
+            for option in keeping + borrowed {
+                let met = pending.filter { meets(option, $0) }.count
+                if met > (best?.met ?? 0) { best = (option, met) }
             }
-            return keeping.first(where: meetsAPendingGroup) ?? keeping.first
-                ?? options.first(where: satisfiable)
+            return best?.option ?? keeping.first ?? options.first(where: satisfiable)
         }
 
         // The positive walk: what the note must wear. NOT conjuncts, and
