@@ -28,13 +28,17 @@ extension Queries {
     /// is asked again over the same composition with each earlier lane's rule
     /// as a NOT — its own NOT preference (an any-of group takes the option that
     /// keeps every top-level NOT holding, VX-250 (3)) then steers the pick off
-    /// the earlier lanes. Without it the quick path (L-8: a gathering of ANY of
-    /// its lanes' tags, one lane per tag) planned the gathering's FIRST option
-    /// for every lane and greyed all but the first. A plan that files in the
-    /// lane at the first ask is returned as it was (byte-identical); only where
-    /// neither ask files there does the door grey `filesUnderLane`, named; an
-    /// index the gathering does not carry greys `noSuchLane`. nil = the
-    /// gathering's rule alone, byte-identical to before.
+    /// the earlier lanes (an any-of LANE after another: "gym" = `#tue OR #thu`
+    /// after monday). The quick path itself (L-8: a gathering of ANY of its
+    /// lanes' tags, one lane per tag) needs no steering since ladder round 2
+    /// (R2-F1): the planner reads the gathering's any-of group as met by the
+    /// lane's own tag, wherever it stands (`GatheringMint.outcome` — the walk's
+    /// order is never the note's), so each lane plans its tag ALONE in any lane
+    /// order, where the gathering's first option rode beside it (a stray tag
+    /// intake heard). A plan that files in the lane at the first ask is
+    /// returned; only where neither ask files there does the door grey
+    /// `filesUnderLane`, named; an index the gathering does not carry greys
+    /// `noSuchLane`. nil = the gathering's rule alone.
     public static func gatheringMintOutcome(
         _ db: Database, reading: Reading, lane: Int? = nil, starrable: Bool = true
     ) throws -> GatheringMint.Outcome {
