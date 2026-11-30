@@ -217,6 +217,24 @@ public enum GatheringMint {
     /// "blocked without the star, planned with it" is the whole definition.
     /// The MCP door's write new composes the two walks
     /// (`starringOnlyWhereNeeded` — VX-596).
+    ///
+    /// **THE BELT (ladder round 3, R3-F2).** The walk's reading-ahead
+    /// decisions (ladder round 2's musts and the pick that meets later
+    /// groups, round 3's both-directions count) are greedy: a smaller earlier
+    /// pick can leave a later group, coupled to it by a NOT, with no keeper —
+    /// so the walk can grey a door, or take the star, where the walk WITHOUT
+    /// them (`readsAhead: false` — the walk exactly as it stood before them:
+    /// a group met by exact id against what is planned so far, its first
+    /// keeper) gets the note in. Where the walk with them greys or stars, the
+    /// walk without them is asked too and answers wherever it plans — where
+    /// the first greyed — or plans UNSTARRED — where the first starred; else
+    /// the walk with them stands. So against the walk without them the
+    /// decisions never grey a door it opens and never spend a star it does
+    /// not (VX-596's "a client spends one only where nothing else gets the
+    /// note in"; her door likewise). They do not promise a smaller plan: in a
+    /// rule of three or more groups coupled by NOTs the greedy pick can still
+    /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
+    /// star; cost stays ∝ the rule.
     public static func outcome(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String? = { _ in nil },
@@ -226,21 +244,30 @@ public enum GatheringMint {
         noteMeetsLegacy: (RuleTerm) -> Bool? = { _ in nil },
         starrable: Bool = true
     ) -> Outcome {
-        let result = walk(
-            archived: archived, finished: finished, rule: rule, tagIsLive: tagIsLive, deadTagPath: deadTagPath,
-            tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred, noteMeetsLegacy: noteMeetsLegacy,
-            starrable: starrable)
+        func walked(_ starrable: Bool, readsAhead: Bool) -> Outcome {
+            walk(
+                archived: archived, finished: finished, rule: rule, tagIsLive: tagIsLive, deadTagPath: deadTagPath,
+                tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred,
+                noteMeetsLegacy: noteMeetsLegacy, starrable: starrable, readsAhead: readsAhead)
+        }
+        func belted(_ starrable: Bool) -> Outcome {
+            let ahead = walked(starrable, readsAhead: true)
+            if case .plan(let plan) = ahead, !plan.star { return ahead }
+            guard case .plan(let without) = walked(starrable, readsAhead: false) else { return ahead }
+            if case .plan = ahead, without.star { return ahead }
+            return .plan(without)
+        }
+        let result = belted(starrable)
         guard !starrable, case .blocked(let blocker) = result, blocker != .needsStar else { return result }
-        if case .plan = walk(
-            archived: archived, finished: finished, rule: rule, tagIsLive: tagIsLive, deadTagPath: deadTagPath,
-            tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred, noteMeetsLegacy: noteMeetsLegacy,
-            starrable: true) {
+        if case .plan = belted(true) {
             return .blocked(.needsStar)
         }
         return result
     }
 
-    /// The walk itself (`outcome`'s — see there for the rules).
+    /// The walk itself (`outcome`'s — see there for the rules). `readsAhead`
+    /// false is the walk without ladder rounds 2–3's decisions — the belt's
+    /// second ask (`outcome`), never a road of its own.
     private static func walk(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String?,
@@ -248,7 +275,8 @@ public enum GatheringMint {
         noteWears: (_ ruleTag: String) -> Bool,
         noteStarred: Bool,
         noteMeetsLegacy: (RuleTerm) -> Bool?,
-        starrable: Bool
+        starrable: Bool,
+        readsAhead: Bool
     ) -> Outcome {
         if archived { return .blocked(.archived) }
         if finished { return .blocked(.finished) }
@@ -357,7 +385,9 @@ public enum GatheringMint {
         // its first option and the note wore both (the quick path with its
         // lanes reordered — "also: monday" on every new note). The tags are
         // still TAKEN in rule order, so a plan's order is the rule's.
-        let musts = conjuncts.filter { conjunct in
+        // (The walk without the decisions — `readsAhead` false, the belt's
+        // second ask — reads no must ahead.)
+        let musts: [RuleTerm] = !readsAhead ? [] : conjuncts.filter { conjunct in
             if alreadyMet(conjunct) { return false }
             switch conjunct {
             case .star: return starrable
@@ -389,8 +419,19 @@ public enum GatheringMint {
         /// An atoms-only any-of group (tags and the star) is met by the note
         /// the plan makes with every must taken — through the subtree
         /// (`freshNoteMatches`, `ruleSQL`'s own test), never by exact id alone.
+        /// The walk without the decisions reads it as it stood before them: an
+        /// option planned so far, by exact id.
         func groupMet(_ options: [RuleTerm]) -> Bool {
-            withMusts { freshNoteMatches(.or(options)) == true }
+            guard readsAhead else {
+                return options.contains {
+                    switch $0 {
+                    case .star: star
+                    case .tag(let id): tagIDs.contains(id)
+                    default: false
+                    }
+                }
+            }
+            return withMusts { freshNoteMatches(.or(options)) == true }
         }
         /// The atoms-only any-of groups among `terms` (the ones the positive
         /// walk picks for; a group with a NOT option waits for the plan).
@@ -426,9 +467,11 @@ public enum GatheringMint {
         // group's own options in their order, then the later groups' in rule
         // order; with nothing shared, this group's first keeper, as before;
         // with no keeper, its first satisfiable. Greedy, not a minimum
-        // (P-1085-R2-2).
+        // (P-1085-R2-2) — `outcome`'s belt holds what greed can cost. The walk
+        // without the decisions takes the first keeper.
         func choose(_ options: [RuleTerm], before later: [[RuleTerm]] = []) -> RuleTerm? {
             let keeping = options.filter { satisfiable($0) && keepsNegations($0) }
+            guard readsAhead else { return keeping.first ?? options.first(where: satisfiable) }
             let pending = later.filter { !groupMet($0) }
             let borrowed = pending.joined().filter { satisfiable($0) && keepsNegations($0) && meets($0, options) }
             var best: (option: RuleTerm, met: Int)?
