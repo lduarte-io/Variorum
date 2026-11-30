@@ -814,7 +814,9 @@ struct BookSettingsSheet: View {
             }
         }
         HStack(spacing: 8) {
-            Menu(tokens.chromeLabel(BookLanesCopy.addDoor)) {
+            // Gate fix (P-8): the chrome vocabulary's menu, as the wing row's
+            // Move to Wing ▾ below — its own "▾", line policy and size.
+            VoicedMenu(tokens: tokens, label: BookLanesCopy.addDoor) {
                 // O-F4: a tag that already has its lane is not offered.
                 ForEach(GatheringLaneEdits.addableTags(model.wingTags, lanes: lanes), id: \.id) { tag in
                     Button("#\(tag.path)") {
@@ -827,13 +829,11 @@ struct BookSettingsSheet: View {
                     dismiss()
                 }
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
             .help(CapabilityRegistry.capability(.addLane).verb)
             // O-F4: a family whose every child has its lane is not offered.
             let families = GatheringLaneEdits.addableFamilies(model.wingTags, lanes: lanes)
             if !families.isEmpty {
-                Menu(tokens.chromeLabel(BookLanesCopy.familyDoor)) {
+                VoicedMenu(tokens: tokens, label: BookLanesCopy.familyDoor) {
                     ForEach(families, id: \.family.id) { family, children in
                         Button("#\(family.path)") {
                             guard let new = GatheringLaneEdits.appendingFamily(lanes, childTagIDs: children) else { return }
@@ -844,8 +844,6 @@ struct BookSettingsSheet: View {
                         }
                     }
                 }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
                 .help(CapabilityRegistry.capability(.addLanesForTagFamily).verb)
             }
         }
