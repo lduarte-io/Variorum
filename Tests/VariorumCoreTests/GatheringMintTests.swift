@@ -15,7 +15,7 @@ struct GatheringMintPlannerTests {
     /// coverage: a note wearing a child matches its ancestors' terms).
     private func outcome(
         _ term: RuleTerm?, archived: Bool = false, finished: Bool = false,
-        dead: Set<String> = [], parent: [String: String] = [:]
+        dead: Set<String> = [], parent: [String: String] = [:], starrable: Bool = true
     ) -> GatheringMint.Outcome {
         GatheringMint.outcome(
             archived: archived, finished: finished,
@@ -29,7 +29,13 @@ struct GatheringMintPlannerTests {
                     at = parent[tag]
                 }
                 return false
-            })
+            },
+            starrable: starrable)
+    }
+
+    /// The wire's planner (`starringOnlyWhereNeeded`) over the same facts.
+    private func wireOutcome(_ term: RuleTerm, parent: [String: String] = [:]) -> GatheringMint.Outcome {
+        GatheringMint.starringOnlyWhereNeeded { outcome(term, parent: parent, starrable: $0) }
     }
 
     @Test func aTagRulePlansItsTagsInRuleOrderOnce() {
@@ -131,6 +137,59 @@ struct GatheringMintPlannerTests {
         #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")]), .not(.tag("b/x"))]),
                         parent: tree)
                 == .plan(.init(tagIDs: ["a", "c"], star: false)), "the NOT outranks it (a guard)")
+    }
+
+    /// Ladder round 3 (R3-F2) — THE BELT. The walk's reading-ahead decisions
+    /// (the musts, the scored pick) are greedy: a smaller earlier pick can
+    /// leave a later group, coupled to it by a NOT, with no keeper. Where the
+    /// walk with them GREYS a door the walk without them opens, or STARS
+    /// where it lands unstarred, the walk without them is the answer — so the
+    /// decisions only ever trade a plan for a smaller one, never a door for a
+    /// grey or a tag for a star (VX-596: "a client spends one only where
+    /// nothing else gets the note in"; her door likewise spends no star the
+    /// walk without them did not). The traced shapes:
+    @Test func theBeltKeepsTheWalkWithoutTheDecisionsWhereTheyGreyOrStar() {
+        let tree = ["b/x": "b"]
+        // The star: the pick takes #b/x (it meets (#d OR #b) through the
+        // subtree), the last group's #d then breaks NOT (#d AND #b), so the
+        // walk took the star — on the wire too (its tags-first walk greyed,
+        // and the re-walk starred). #a then #d gets the note in.
+        let starShape: RuleTerm = .and([
+            .not(.and([.tag("d"), .tag("b")])), .or([.tag("a"), .tag("b/x")]),
+            .or([.tag("d"), .tag("b")]), .or([.tag("d"), .star]),
+        ])
+        #expect(outcome(starShape, parent: tree) == .plan(.init(tagIDs: ["a", "d"], star: false)), "her door")
+        #expect(wireOutcome(starShape, parent: tree) == .plan(.init(tagIDs: ["a", "d"], star: false)), "the wire")
+        #expect(outcome(starShape, parent: tree, starrable: false) == .plan(.init(tagIDs: ["a", "d"], star: false)),
+                "the tags-first walk plans, so it never needs the star")
+        // The false grey: the must #d meets the first group, so (#b/x OR #c)
+        // took #b/x and the last group's #a then broke NOT (#a AND #b) — "Its
+        // rule can't match a new note.", where #c · #d · #a lands.
+        let greyShape: RuleTerm = .and([
+            .or([.tag("c"), .tag("d"), .tag("a")]), .tag("d"), .or([.tag("b/x"), .tag("c")]),
+            .not(.and([.tag("a"), .tag("b")])), .or([.tag("a"), .tag("a")]),
+        ])
+        #expect(outcome(greyShape, parent: tree) == .plan(.init(tagIDs: ["c", "d", "a"], star: false)), "her door")
+        #expect(wireOutcome(greyShape, parent: tree) == .plan(.init(tagIDs: ["c", "d", "a"], star: false)), "the wire")
+        // The growth (closed by the scored pick, R3-F1 — the belt never sees
+        // a plan's size): the round-2 pick planned #a, #b and #b/x where #b/x
+        // meets both (#c OR #b) and (#b/x OR #c).
+        let growShape: RuleTerm = .and([
+            .or([.tag("d"), .tag("a"), .tag("a")]), .or([.tag("b/x"), .tag("a"), .tag("b")]), .not(.tag("c")),
+            .or([.tag("c"), .tag("b")]), .or([.tag("b/x"), .tag("c")]),
+        ])
+        #expect(outcome(growShape, parent: tree) == .plan(.init(tagIDs: ["a", "b/x"], star: false)), "two tags")
+        // Her door's shared star: two groups that share only the star — the
+        // pick takes it; the walk without the decisions wears #a and #b.
+        #expect(outcome(.and([.or([.tag("a"), .star]), .or([.tag("b"), .star])]))
+                == .plan(.init(tagIDs: ["a", "b"], star: false)), "her door spends no star the tags did not need")
+        // Guards: where the walk without the decisions stars too, or greys
+        // too, the walk with them stands.
+        #expect(outcome(.and([.or([.star, .tag("a")]), .or([.star, .tag("b")])]))
+                == .plan(.init(tagIDs: [], star: true)), "both star: the smaller plan")
+        #expect(outcome(.and([.or([.star, .tag("a")]), .or([.tag("a"), .tag("b")])]))
+                == .plan(.init(tagIDs: ["a"], star: false)), "no star the rule does not need (round 2's line)")
+        #expect(outcome(.and([.tag("a"), .not(.tag("a"))])) == .blocked(.unreachableTerm), "both grey")
     }
 
     @Test func nestedConjunctionsFlatten() {
@@ -327,6 +386,29 @@ struct GatheringMintOperationTests {
             let result = try ops.newPostInGathering(reading.id)
             #expect(result.appliedTagPaths == ["drafts"])
             #expect(result.starred)
+            #expect(try shown(db, reading.id) == [result.post.id])
+        }
+    }
+
+    /// Ladder round 3 (R3-F2) — the belt, through the store: the star shape
+    /// (`NOT (#d AND #b) AND (#a OR #b/x) AND (#d OR #b) AND (#d OR ★)`)
+    /// mints #a and #d, unstarred, on her door and the wire alike — never a
+    /// star where tags get the note in (VX-596).
+    @Test func theStarShapeMintsByTagsOnBothDoors() throws {
+        try withOperations { ops, db in
+            let a = try ops.createTag(name: "a"), b = try ops.createTag(name: "b")
+            let bx = try ops.createTag(parent: b.id, name: "x"), d = try ops.createTag(name: "d")
+            let reading = try gathering(ops, .and([
+                .not(.and([.tag(d.id), .tag(b.id)])), .or([.tag(a.id), .tag(bx.id)]),
+                .or([.tag(d.id), .tag(b.id)]), .or([.tag(d.id), .star]),
+            ]))
+            let tags = GatheringMint.Outcome.plan(.init(tagIDs: [a.id, d.id], star: false))
+            let app = try db.read { try Queries.gatheringMintOutcome($0, reading: reading) }
+            #expect(app == tags, "her door: \(app)")
+            let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: reading) }
+            #expect(wire == tags, "the wire: \(wire)")
+            let result = try ops.newPostInGathering(reading.id)
+            #expect(result.appliedTagPaths == ["a", "d"] && !result.starred)
             #expect(try shown(db, reading.id) == [result.post.id])
         }
     }
