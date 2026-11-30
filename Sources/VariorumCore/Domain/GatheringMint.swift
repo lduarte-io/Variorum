@@ -226,15 +226,21 @@ public enum GatheringMint {
     /// them (`readsAhead: false` — the walk exactly as it stood before them:
     /// a group met by exact id against what is planned so far, its first
     /// keeper) gets the note in. Where the walk with them greys or stars, the
-    /// walk without them is asked too and answers wherever it plans — where
-    /// the first greyed — or plans UNSTARRED — where the first starred; else
-    /// the walk with them stands. So against the walk without them the
+    /// walk without them is asked too. Where the first greyed, it answers
+    /// wherever it plans. Where the first starred and it plans UNSTARRED
+    /// (ladder round 4, R4-F1), the answer is the walk WITH the decisions and
+    /// the star refused — unstarred by construction, and the wire's own
+    /// tags-first plan, so her door refusing the star births what the wire
+    /// births — and the walk without them only where that one greys (its
+    /// any-of group takes its first keeper, blind to what a later group
+    /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births `[d]`, never `[a, d]`);
+    /// else the walk with them stands. So against the walk without them the
     /// decisions never grey a door it opens and never spend a star it does
     /// not (VX-596's "a client spends one only where nothing else gets the
     /// note in"; her door likewise). They do not promise a smaller plan: in a
     /// rule of three or more groups coupled by NOTs the greedy pick can still
     /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
-    /// star; cost stays ∝ the rule.
+    /// star, the third only in the star arm; cost stays ∝ the rule.
     public static func outcome(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String? = { _ in nil },
@@ -255,6 +261,11 @@ public enum GatheringMint {
             if case .plan(let plan) = ahead, !plan.star { return ahead }
             guard case .plan(let without) = walked(starrable, readsAhead: false) else { return ahead }
             if case .plan = ahead, without.star { return ahead }
+            // The star arm (R4-F1): `ahead` starred, `without` unstarred — the
+            // walk with the decisions and the star refused first.
+            if case .plan = ahead, case .plan(let tagsOnly) = walked(false, readsAhead: true) {
+                return .plan(tagsOnly)
+            }
             return .plan(without)
         }
         let result = belted(starrable)
