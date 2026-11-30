@@ -103,6 +103,36 @@ struct GatheringMintPlannerTests {
                 == .plan(.init(tagIDs: ["a", "c"], star: false)), "the NOT outranks the preference")
     }
 
+    /// Ladder round 3 (R3-F1): the preference asks BOTH directions of the
+    /// subtree. A child meets its parent's term but a parent never meets its
+    /// child's, so when the LATER group holds a child of this group's option,
+    /// no option of this group meets it — and the later group's child, taken
+    /// here, meets both: `(#a OR #b) AND (#b/x OR #c)` plans `[b/x]`, never
+    /// `[a, b/x]` (an any-of lane over child tags of the gathering's options:
+    /// the gathering's first option rode beside the lane's pick). Three-group
+    /// chains (parent · child · grandchild, in every order but the one already
+    /// minimal) plan the grandchild alone, which meets all three.
+    @Test func aGroupsPickTakesALaterGroupsChildThatMeetsItToo() {
+        let tree = ["b/x": "b", "b/x/y": "b/x"]
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x"], star: false)), "the later group's child meets this group")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")]),
+                              .or([.tag("b/x/y"), .tag("d")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "parent · child · grandchild")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x/y"), .tag("d")]),
+                              .or([.tag("b/x"), .tag("c")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "parent · grandchild · child")
+        #expect(outcome(.and([.or([.tag("b/x"), .tag("c")]), .or([.tag("a"), .tag("b")]),
+                              .or([.tag("b/x/y"), .tag("d")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "child · parent · grandchild")
+        #expect(outcome(.and([.or([.tag("b/x/y"), .tag("d")]), .or([.tag("b/x"), .tag("c")]),
+                              .or([.tag("a"), .tag("b")])]), parent: tree)
+                == .plan(.init(tagIDs: ["b/x/y"], star: false)), "grandchild first: minimal already (a guard)")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .or([.tag("b/x"), .tag("c")]), .not(.tag("b/x"))]),
+                        parent: tree)
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "the NOT outranks it (a guard)")
+    }
+
     @Test func nestedConjunctionsFlatten() {
         #expect(outcome(.and([.tag("a"), .and([.star, .tag("c")])]))
                 == .plan(.init(tagIDs: ["a", "c"], star: true)))

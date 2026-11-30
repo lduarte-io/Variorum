@@ -94,6 +94,9 @@ private struct LaneSoak {
             // R2-F1 piece 2b: an any-of lane standing FIRST, the gathering's
             // first option a later lane.
             [.init(name: "a or c", rule: .or([.tag(t["a"]!), .tag(t["c"]!)])), .init(rule: .tag(t["week"]!))],
+            // Ladder round 3 (R3-F1): an any-of lane over a CHILD of the
+            // gathering's option (#a/x inside #a), standing first.
+            [.init(name: "ax or c", rule: .or([.tag(t["a/x"]!), .tag(t["c"]!)])), .init(rule: .tag(t["week"]!))],
         ]
         for i in 0..<10 {
             let note = try ops.createPost(title: "n\(i)").id
