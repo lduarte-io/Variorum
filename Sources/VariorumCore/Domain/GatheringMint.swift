@@ -236,13 +236,18 @@ public enum GatheringMint {
     /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births `[d]`, never `[a, d]`);
     /// else the walk with them stands. So against the walk without them the
     /// decisions never grey an `outcome` it plans and never spend a star it
-    /// does not (VX-596's "a client spends one only where nothing else gets
-    /// the note in"; her door likewise). The belt holds THIS answer, not a
-    /// caller's own check over it: a lane "+" whose first ask plans but files
-    /// under an earlier lane, and whose steered ask greys, greys
-    /// `filesUnderLane` though the walk without the decisions files there
-    /// (`Queries.gatheringMintOutcome(lane:)` — the known shape, VX-1138).
-    /// They do not promise a smaller plan: in a
+    /// does not. On the wire it is the GREY arm that holds VX-596 ("a client
+    /// spends one only where nothing else gets the note in"): the wire's
+    /// first ask refuses the star (`starringOnlyWhereNeeded`) and re-asks
+    /// with it only where both star-refused walks grey. The STAR arm never
+    /// reaches the wire — a walk that may star and plans unstarred takes
+    /// exactly the star-refused walk's steps — so it is her door's alone
+    /// (R-VX214-4 lets her door star; P-1085-R3-1, ladder round 4, R4-F3).
+    /// The belt holds THIS answer, not a caller's own check over it: a lane
+    /// "+" whose first ask plans but files under an earlier lane, and whose
+    /// steered ask greys, greys `filesUnderLane` though the walk without the
+    /// decisions files there (`Queries.gatheringMintOutcome(lane:)` — the
+    /// known shape, VX-1138). They do not promise a smaller plan: in a
     /// rule of three or more groups coupled by NOTs the greedy pick can still
     /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
     /// star, the third only in the star arm; cost stays ∝ the rule.
