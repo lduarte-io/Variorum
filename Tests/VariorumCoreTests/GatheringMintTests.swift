@@ -55,6 +55,36 @@ struct GatheringMintPlannerTests {
                 "a group another conjunct already meets adds nothing")
     }
 
+    /// Ladder round 2 (R2-F1): a group a LATER conjunct meets adds nothing
+    /// either — the walk's order is never the note's. A lane's mint is
+    /// `gathering AND lane`, so the lane's own tag comes AFTER the gathering's
+    /// any-of group; the group took its first option before the tag was
+    /// planned and the note wore both. The subtree form too (a child of an
+    /// option meets the group), and no star the rule does not need. What
+    /// stays: the tags in rule order, and a dead later conjunct named.
+    @Test func aGroupALaterConjunctMeetsAddsNothing() {
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("b")]))
+                == .plan(.init(tagIDs: ["b"], star: false)))
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("b/x")]), parent: ["b/x": "b"])
+                == .plan(.init(tagIDs: ["b/x"], star: false)), "the subtree form")
+        #expect(outcome(.and([.or([.star, .tag("a")]), .tag("a")]))
+                == .plan(.init(tagIDs: ["a"], star: false)), "no star the rule does not need")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("c")]))
+                == .plan(.init(tagIDs: ["a", "c"], star: false)), "rule order: the group's pick, then the tag")
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("b")]), dead: ["b"])
+                == .blocked(.deadTag(path: "path-of-b")), "a dead later tag meets nothing and is named")
+    }
+
+    /// R2-F1's other half: a group's PICK sees what the note must wear — its
+    /// plain tags, wherever they stand — so a NOT over the pick and a later
+    /// tag steers it (the round-1 lane steering's own shape: an earlier lane
+    /// `#a AND #c` as a NOT, before the lane's #c). The pick used to see only
+    /// what came before it, took #a, and the final check greyed the door.
+    @Test func aGroupsPickSeesTheTagsTheNoteMustWear() {
+        #expect(outcome(.and([.or([.tag("a"), .tag("b")]), .tag("c"), .not(.and([.tag("a"), .tag("c")]))]))
+                == .plan(.init(tagIDs: ["b", "c"], star: false)))
+    }
+
     @Test func nestedConjunctionsFlatten() {
         #expect(outcome(.and([.tag("a"), .and([.star, .tag("c")])]))
                 == .plan(.init(tagIDs: ["a", "c"], star: true)))

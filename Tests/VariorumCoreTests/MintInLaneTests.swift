@@ -117,7 +117,9 @@ struct MintInLaneTests {
 
     /// The same class through the SUBTREE: a lane on a child tag of an
     /// any-of option comes after monday — its mint files under it and never
-    /// wears #monday.
+    /// wears #monday. Ladder round 2 (R2-F1) tightened it: the child already
+    /// meets the gathering's group (`tuesday/morning` is inside `#tuesday`),
+    /// so the note wears the child ALONE — no redundant #tuesday beside it.
     @Test func aLaneOnAChildTagMintsIntoItself() throws {
         try withOperations { ops, db in
             let mon = try ops.createTag(name: "monday"), tue = try ops.createTag(name: "tuesday")
@@ -129,11 +131,100 @@ struct MintInLaneTests {
                 Issue.record("tuesday/morning's \"+\" greyed: \(outcome)")
                 return
             }
-            #expect(plan.tagIDs.contains(morning.id) && !plan.tagIDs.contains(mon.id))
+            #expect(plan.tagIDs == [morning.id], "the child alone: \(plan)")
+            let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 1) }
+            #expect(wire == .plan(.init(tagIDs: [morning.id], star: false)), "the wire: \(wire)")
             let result = try ops.newPostInGathering(g.id, inLane: 1)
+            #expect(result.appliedTagPaths == ["tuesday/morning"])
             let filed = try db.read { try Queries.assembleReading($0, readingID: g.id) }
                 .first { $0.postID == result.post.id }?.laneIndex
             #expect(filed == 1)
+        }
+    }
+
+    // MARK: - Ladder round 2, R2-F1: whatever order the lanes stand in
+
+    /// THE QUICK PATH, LANES REORDERED (R2-F1). The lanes' order is hers (Move
+    /// Up/Down, the sheet's drag, "+ add lane" in another order, the wire's
+    /// `create_gathering`), so a lane's mint plans exactly that lane's tag
+    /// whatever order the lanes stand in against the gathering's options —
+    /// never the gathering's first option beside it (`[wed, tue, mon]`: the
+    /// walk took #monday first, "also: monday" on every new note), never a
+    /// steered stray (`[mon, wed, tue]`: wednesday's "+" steered off #monday
+    /// onto #tuesday). A tag she never asked for is a tag intake hears: a
+    /// living book collecting #monday holds no row for any other lane's note.
+    @Test(arguments: [[2, 1, 0], [0, 2, 1]])
+    func theQuickPathInAnyLaneOrderMintsEachLaneWearingOnlyItsTag(order: [Int]) throws {
+        try withOperations { ops, db in
+            let mon = try ops.createTag(name: "monday"), tue = try ops.createTag(name: "tuesday")
+            let wed = try ops.createTag(name: "wednesday")
+            let days = [mon, tue, wed]
+            let mondays = try ops.createReading(
+                name: "mondays", kind: .book, querySpec: try RuleGrammar.encode(.tag(mon.id)))
+            let laned = order.map { days[$0] }
+            let g = try gathering(ops, rule: .or(days.map { .tag($0.id) }),
+                                  lanes: laned.map { .init(rule: .tag($0.id)) })
+            for (index, day) in laned.enumerated() {
+                let app = try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: index) }
+                #expect(app == .plan(.init(tagIDs: [day.id], star: false)), "\(day.path)'s lane, her door: \(app)")
+                let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: index) }
+                #expect(wire == .plan(.init(tagIDs: [day.id], star: false)), "\(day.path)'s lane, the wire: \(wire)")
+                let before = try liveNotes(db)
+                let result = try? ops.newPostInGathering(g.id, inLane: index)
+                #expect(result?.appliedTagPaths == [day.path], "\(day.path)'s \"+\" wears #\(day.path) alone")
+                let filed = try db.read { try Queries.assembleReading($0, readingID: g.id) }
+                    .first { $0.postID == result?.post.id }?.laneIndex
+                #expect(filed == index, "and lands under \(day.path)")
+                #expect(try liveNotes(db) == before + (result == nil ? 0 : 1))
+                if let result, day.id != mon.id {
+                    #expect(try db.fetchInt(
+                        "SELECT COUNT(*) FROM reading_post WHERE reading_id = ? AND post_id = ?",
+                        [mondays.id, result.post.id]) == 0,
+                        "the #monday book heard no #monday on \(day.path)'s note")
+                }
+            }
+        }
+    }
+
+    /// R2-F1's must-first half, through the round-1 steering: an earlier lane
+    /// "both" (#a AND #c), then a lane on #c, in a gathering of #a OR #b. The
+    /// c lane's note must wear #b (never #a — "both" would catch it), so the
+    /// group's pick has to see the #c the lane needs. The tip's pick saw only
+    /// what came before it, took #a, the steered plan failed its own NOT, and
+    /// the door greyed where a note wearing #b and #c lands.
+    @Test func aLaneAfterATwoTagLaneTakesTheOptionThatKeepsItOut() throws {
+        try withOperations { ops, db in
+            let a = try ops.createTag(name: "a"), b = try ops.createTag(name: "b")
+            let c = try ops.createTag(name: "c")
+            let g = try gathering(ops, rule: .or([.tag(a.id), .tag(b.id)]),
+                                  lanes: [.init(name: "both", rule: .and([.tag(a.id), .tag(c.id)])),
+                                          .init(rule: .tag(c.id))])
+            let app = try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: 1) }
+            #expect(app == .plan(.init(tagIDs: [b.id, c.id], star: false)), "her door: \(app)")
+            let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 1) }
+            #expect(wire == .plan(.init(tagIDs: [b.id, c.id], star: false)), "the wire: \(wire)")
+            let result = try? ops.newPostInGathering(g.id, inLane: 1)
+            #expect(result?.appliedTagPaths == ["b", "c"])
+            #expect(try db.read { try Queries.assembleReading($0, readingID: g.id) }
+                .first { $0.postID == result?.post.id }?.laneIndex == 1)
+        }
+    }
+
+    /// The star re-walk KEPT (R2-F1's fix moves the walk's order): ★ OR #a
+    /// with lanes [★, #a] — the #a lane plans #a alone and unstarred on both
+    /// planners (the wire spends no star where a tag gets the note in); the
+    /// star lane stars and wears nothing. A guard, green before and after.
+    @Test func aStarOrTagGatheringsLanesEachPlanTheirOwnWayIn() throws {
+        try withOperations { ops, db in
+            let a = try ops.createTag(name: "a")
+            let g = try gathering(ops, rule: .or([.star, .tag(a.id)]),
+                                  lanes: [.init(name: "starred", rule: .star), .init(rule: .tag(a.id))])
+            let tagged = GatheringMint.Outcome.plan(.init(tagIDs: [a.id], star: false))
+            let starred = GatheringMint.Outcome.plan(.init(tagIDs: [], star: true))
+            #expect(try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: 1) } == tagged)
+            #expect(try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 1) } == tagged)
+            #expect(try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: 0) } == starred)
+            #expect(try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 0) } == starred)
         }
     }
 

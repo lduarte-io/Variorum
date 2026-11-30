@@ -34,7 +34,10 @@ import Testing
 ///    soak's, not a law of every rule.
 ///    The quick path's lane set (one lane per option of the gathering's own
 ///    any-of rule, L-8) is among the sets, so the soak reaches the shape the
-///    review measured.
+///    review measured — in the rule's option order AND reordered (R2-F1);
+/// 8. (ladder round 2, R2-F1) a one-tag lane on an option of the gathering's
+///    any-of plans that tag ALONE (or greys) — the walk's order never puts the
+///    gathering's first option on a note her press did not ask for.
 @Suite("Lanes — the soak (randomized, invariants every step)")
 struct LanesSoakTests {
     @Test(arguments: [1, 7, 42, 2026] as [UInt64])
@@ -81,6 +84,8 @@ private struct LaneSoak {
             [.init(rule: .tag(t["c"]!)), .init(rule: .tag(t["a"]!)), .init(rule: .tag(""))],
             // O-F1: the quick path — one lane per option of the gathering's rule.
             [.init(rule: .tag(t["week"]!)), .init(rule: .tag(t["a"]!))],
+            // R2-F1: the quick path's lanes REORDERED against the rule's options.
+            [.init(rule: .tag(t["a"]!)), .init(rule: .tag(t["week"]!))],
         ]
         for i in 0..<10 {
             let note = try ops.createPost(title: "n\(i)").id
@@ -220,6 +225,18 @@ private struct LaneSoak {
                 let outcome = try Queries.gatheringMintOutcome(db, reading: reading, lane: held)
                 if case .blocked = outcome {
                     Issue.record("lane \(held) holds a note but its \"+\" greys: \(outcome) (step \(index))")
+                }
+            }
+            // 8. a one-tag lane on an option of the gathering's any-of plans
+            // that tag ALONE (R2-F1) — or greys; never the gathering's first
+            // option beside it, whatever order the lanes stand in.
+            if case .or(let options) = rule {
+                for (i, lane) in lanes.enumerated() {
+                    guard case .tag(let id) = lane.rule, options.contains(.tag(id)) else { continue }
+                    if case .plan(let plan) = try Queries.gatheringMintOutcome(db, reading: reading, lane: i),
+                       plan != .init(tagIDs: [id], star: false) {
+                        Issue.record("lane \(i)'s \"+\" plans \(plan) beyond its own tag (step \(index))")
+                    }
                 }
             }
             // 5. no duplicate live application
