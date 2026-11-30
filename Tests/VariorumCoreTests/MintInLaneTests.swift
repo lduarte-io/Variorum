@@ -281,6 +281,40 @@ struct MintInLaneTests {
         }
     }
 
+    /// Ladder round 4 (R4-F1): the belt's STAR arm — a gathering of #a OR ★ OR
+    /// #d, lanes [soon = #d OR ★, #a], lane 0's "+". The walk with the
+    /// decisions takes the star the two groups share; the walk without them
+    /// plans [a, d] unstarred, and the belt answered with it — the gathering's
+    /// first option beside the lane's #d: "also: a", and a seat in a book
+    /// collecting #a. The walk with the decisions and the star refused (the
+    /// wire's own tags-first plan) wears #d alone, which meets both groups.
+    @Test func theStarArmOnALanesPlusWearsTheWiresTagsNotTheEarlierWalksStray() throws {
+        try withOperations { ops, db in
+            let a = try ops.createTag(name: "a"), d = try ops.createTag(name: "d")
+            let tagA = try ops.createReading(
+                name: "as", kind: .book, querySpec: try RuleGrammar.encode(.tag(a.id)))
+            let g = try gathering(ops, rule: .or([.tag(a.id), .star, .tag(d.id)]),
+                                  lanes: [.init(name: "soon", rule: .or([.tag(d.id), .star])),
+                                          .init(rule: .tag(a.id))])
+            let dAlone = GatheringMint.Outcome.plan(.init(tagIDs: [d.id], star: false))
+            let app = try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: 0) }
+            #expect(app == dAlone, "her door: \(app)")
+            let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 0) }
+            #expect(wire == dAlone, "the wire (a guard — it planned [d] before): \(wire)")
+            let result = try? ops.newPostInGathering(g.id, inLane: 0)
+            #expect(result?.appliedTagPaths == ["d"])
+            #expect(result?.starred == false, "unstarred")
+            let entry = try db.read { try Queries.assembleReading($0, readingID: g.id) }
+                .first { $0.postID == result?.post.id }
+            #expect(entry?.laneIndex == 0 && entry?.alsoLanes == [], "files under soon, no \"also: a\"")
+            if let result {
+                #expect(try db.fetchInt(
+                    "SELECT COUNT(*) FROM reading_post WHERE reading_id = ? AND post_id = ?",
+                    [tagA.id, result.post.id]) == 0, "the #a book heard nothing")
+            }
+        }
+    }
+
     /// The star re-walk KEPT (R2-F1's fix moves the walk's order): ★ OR #a
     /// with lanes [★, #a] — the #a lane plans #a alone and unstarred on both
     /// planners (the wire spends no star where a tag gets the note in); the

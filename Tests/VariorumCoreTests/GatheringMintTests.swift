@@ -192,6 +192,19 @@ struct GatheringMintPlannerTests {
         #expect(outcome(.and([.tag("a"), .not(.tag("a"))])) == .blocked(.unreachableTerm), "both grey")
     }
 
+    /// Ladder round 4 (R4-F1) — the belt's STAR arm. Where the walk with the
+    /// decisions stars and the walk without them plans unstarred, the answer
+    /// is the walk with the decisions and the star refused (the wire's own
+    /// tags-first plan) wherever it plans — never the walk without them,
+    /// whose any-of group takes its first keeper blind to what a later group
+    /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births #d alone, which meets
+    /// both groups (the walk without them planned [a, d]).
+    @Test func theBeltsStarArmAnswersWithTheTagsOnlyWalkWithTheDecisions() {
+        let shape: RuleTerm = .and([.or([.tag("a"), .star, .tag("d")]), .or([.tag("d"), .star])])
+        #expect(outcome(shape) == .plan(.init(tagIDs: ["d"], star: false)), "her door")
+        #expect(wireOutcome(shape) == .plan(.init(tagIDs: ["d"], star: false)), "the wire (a guard)")
+    }
+
     @Test func nestedConjunctionsFlatten() {
         #expect(outcome(.and([.tag("a"), .and([.star, .tag("c")])]))
                 == .plan(.init(tagIDs: ["a", "c"], star: true)))
