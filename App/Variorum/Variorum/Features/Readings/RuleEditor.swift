@@ -118,6 +118,9 @@ nonisolated enum RuleEditorCopy {
     /// VX-1037 (L-8): a lane's Save, and a new lane's.
     static func savedLane(_ name: String) -> String { "Saved the lane \u{201C}\(name)\u{201D}." }
     static func addedLane(_ name: String) -> String { "Added the lane \u{201C}\(name)\u{201D}." }
+    /// Ladder round 1, Fa-F7 (PROVISIONAL words, her copy pass): a lane's Save
+    /// when the lane at that place is no longer the one the editor opened on.
+    static let laneChanged = "That lane changed since you opened it \u{2014} open it again to edit it."
     /// The lane editor's title (mockup-1 frame 5c — 'Rule — "tuesday"') and
     /// lead; a new lane's title.
     static func laneTitle(_ name: String) -> String { "Rule \u{2014} \u{201C}\(name)\u{201D}" }
@@ -181,6 +184,9 @@ final class RuleEditorModel: Identifiable {
     /// The rule as STORED — three states, kept apart (`RuleGrammar.read`).
     private(set) var stored: RuleGrammar.ReadResult = .none
     private(set) var storedSpec: String?
+    /// Fa-F7 (ladder round 1): the lane an `.edit(index)` editor opened on —
+    /// its Save writes only while the lane at that index is still this one.
+    private(set) var openedLane: GatheringLanes.Lane?
     /// The rule being edited.
     private(set) var draft: RuleTerm?
     /// The book's join dial, as edited (nil stored reads AUTO — P-13ib-5).
@@ -403,9 +409,11 @@ final class RuleEditorModel: Identifiable {
             if case .edit(let index) = laneTarget, lanes.indices.contains(index) {
                 draft = lanes[index].rule
                 storedSpec = try? RuleGrammar.encode(lanes[index].rule)
+                openedLane = lanes[index]
             } else {
                 draft = nil
                 storedSpec = nil
+                openedLane = nil
             }
             stored = draft.map(RuleGrammar.ReadResult.rule) ?? .none
         }
@@ -533,6 +541,14 @@ final class RuleEditorModel: Identifiable {
             case .edit(let index):
                 guard lanes.indices.contains(index) else {
                     session.status.refuse(GatheringLanes.MoveBlocker.noSuchLane.reason)
+                    return false
+                }
+                // Fa-F7 (ladder round 1): the lane at this index must still be
+                // the one she opened — a reorder, a removal or an edit landing
+                // since (a sync apply, another window) would otherwise take her
+                // draft onto another lane, under that lane's name. Nothing written.
+                guard lanes[index] == openedLane else {
+                    session.status.refuse(RuleEditorCopy.laneChanged)
                     return false
                 }
                 lanes[index].rule = draft

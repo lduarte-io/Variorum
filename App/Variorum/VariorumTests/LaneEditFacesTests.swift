@@ -182,6 +182,37 @@ struct LaneEditFacesTests {
         }
     }
 
+    /// Ladder round 1, Fa-F7: a lane's Save writes only while the lane at its
+    /// index is still the one the editor opened on. Tuesday's editor is open;
+    /// the lanes are reordered meanwhile (a sync apply, another window): her
+    /// Save refuses with the words and writes nothing — before, it wrote her
+    /// draft onto monday, now at that index, under monday's name. RED on the
+    /// pre-fix tree (the Save lands, monday's rule overwritten).
+    @Test func aLanesSaveRefusesALaneThatChangedSinceItOpened() async throws {
+        try await withEditWorld { session, db in
+            let ops = session.operations
+            let week = try ops.createTag(name: "week").id
+            let monday = try ops.createTag(name: "monday").id
+            let tuesday = try ops.createTag(name: "tuesday").id
+            let done = try ops.createTag(name: "done").id
+            let g = try ops.createReading(
+                name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
+            try ops.setGatheringLanes(g.id, lanes: [.init(rule: .tag(monday)), .init(rule: .tag(tuesday))])
+            let edit = RuleEditorModel(session: session, readingID: g.id, lane: .edit(1))
+            await edit.load()
+            #expect(edit.draft == .tag(tuesday))
+            edit.add(.not(.tag(done)), into: nil)
+            #expect(edit.canSave)
+
+            let reordered: [GatheringLanes.Lane] = [.init(rule: .tag(tuesday)), .init(rule: .tag(monday))]
+            try ops.setGatheringLanes(g.id, lanes: reordered)
+            #expect(await edit.save() == false, "the lane at index 1 is monday now")
+            #expect(try await db.read { GatheringLanes.decode(try Queries.reading($0, id: g.id)?.lanes) } == reordered,
+                    "nothing written — monday keeps its rule")
+            #expect(session.status.spoken?.text == RuleEditorCopy.laneChanged)
+        }
+    }
+
     /// Removing a lane NEVER untags (the standing law for rules).
     @Test func removingALaneNeverUntags() async throws {
         try await withEditWorld { session, db in
