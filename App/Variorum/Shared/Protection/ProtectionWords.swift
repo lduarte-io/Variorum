@@ -1199,11 +1199,10 @@ nonisolated enum ProtectionWords {
             : "Your library has a key file again."
     }
 
-    // MARK: - VX-308 U4 — THE HOLD'S GATE (F-4: the 13x F1 R1-M1 rule on the new road's synced crossings)
+    // MARK: - VX-308 — THE HOLD'S GATE (the restore hold refuses a synced Use Castle or Replace All Keys)
     //
-    // PROVISIONAL P-VX308-U4-1 — drafted in the shipped hold copy's idiom (`LibraryOpenCopy.syncNowHeldRefusal`'s
-    // *Sync is waiting since the restore — press Resume Sync …*, and `confirmLeavesCastle`'s *press Resume Sync, then choose
-    // Use Castle again*), sentence case, hers at the bundle.
+    // P-VX308-U4-1 (accepted with its bundle, QUESTIONS #236): the hold copy's idiom — `LibraryOpenCopy.syncNowHeldRefusal`'s
+    // *Sync is waiting since the restore — press Resume Sync …* — in sentence case.
 
     /// A synced Use Castle or Replace All Keys while the restore hold stands — said in place of the door, and by the press.
     static func restoreHoldRefusal(_ doorTitle: String) -> String {
