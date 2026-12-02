@@ -2,37 +2,15 @@
 //  MobileKeyboardBar.swift
 //  VariorumMobile
 //
-//  Mobile Stage 1, batch 2 (scope item 5) — the keyboard bar's live acts:
-//  **B · I · # · • · ☑ · ⇥ · ⑂** (LK8's ruled eight MINUS ⋯, whose block
-//  menu is S4's — a door that can never act in its context isn't
-//  rendered, P-2; recorded as the application of LK8, not a deviation).
-//  ⑂ JOINED as the seventh act at S2 batch 2, WITH its surface (the takes
-//  browser): it opens the browser on the caret's block, refusing honestly
-//  in the open tail. Extracted from the batch-1 shell in
-//  `MobileEditorTextView.swift`; the bar itself is still the measured
-//  `inputAccessoryView` home (spike item 6) — the look canon (L13)
-//  restyles it.
-//
-//  Every act fires `MobileMarkdownActs` — the ordinary policed input path,
-//  never a second brain (P-1: the acts' law is the shared
-//  `MarkdownEditing`; this file only renders doors).
-//
-//  ⇥ carries BOTH directions (batch 2 — the software keyboard has no Tab
-//  key at all, so the bar's ⇥ IS the phone's Tab): tap = indent,
-//  long-press = outdent. Hardware Tab/⇧Tab ride the text view's key
-//  commands; ⏎-on-an-empty-nested-item outdents too (K8's rule).
-//
-//  **⇤ IS ITS OWN VISIBLE DOOR since round 2 (M26 ≡ R21 — HER RULING:
-//  *"i think an indent to the left button should be added to the set of
-//  formatting buttons though - there's an indent in but not an
-//  un-indent"*).** The batch-2 PROVISIONAL ("⇥ carries both directions")
-//  is SUPERSEDED as the *only* visible door: outdent existed, was tested,
-//  was documented — and the door did not reach her, because a long-press
-//  is invisible and a VoiceOver hint is not an affordance for sighted
-//  use. The long-press STAYS (four doors cost nothing and break no
-//  muscle memory) and the ACT is byte-unchanged — `MarkdownEditing`'s
-//  `.outdent`, the one shared brain, fired by the same `fireOutdent`.
-//  **A DOOR change, never vocabulary.**
+//  The keyboard bar — the editor's `inputAccessoryView`. At rest it carries
+//  three doors, **Aa · ⑂ · ⋯** (`restingActLabels`): Aa expands the one-row
+//  formatting strip in place, × · B · I · S · ⟨⟩ · 🔗 · # · • · ☑ · ⇥ · ⇤
+//  (`formattingRowLabels`); ⑂ opens the takes browser on the caret's block;
+//  ⋯ opens the block menu. Every formatting act fires `MobileMarkdownActs`,
+//  the ordinary policed input path over the shared `MarkdownEditing` — this
+//  file only renders doors (P-1). ⇥ is the phone's Tab (`performTabKey`,
+//  the hardware Tab's own act); its long-press outdents, and ⇤ is outdent's
+//  visible door — the same `.outdent` (M26).
 //
 
 import UIKit
