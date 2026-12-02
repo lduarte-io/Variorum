@@ -234,42 +234,18 @@ public protocol SyncPullCountTransport: Sendable {
     func pullRemaining(since: Int64, activeKeyID: String, keyProof: SyncKeyProof) async throws -> Int64
 }
 
-// MARK: - The rotation surface (pre-13x batch 1b — the design's §3.10,
-// decision 6: version-neutral re-encryption)
+// MARK: - The served visibility horizon
 
-/// One row's re-encryption verdict from `sync_reencrypt`, index-aligned
-/// with the sent rows: `replaced` carries the FRESH `server_seq` the
-/// trigger stamped (above the rotation seq — the seq rule then reads the
-/// row under the current key; its `sync_version` is UNBUMPED, so no other
-/// device's offline edit is ever rejected by a rotation and followers
-/// apply nothing); `skipped` carries the server's current version (nil =
-/// the row is gone) — the caller pulls and retries.
-public enum SyncReencryptOutcome: Equatable, Sendable {
-    case replaced(serverSeq: Int64)
-    case skipped(currentVersion: Int?)
-}
-
-/// The rotation transport surface — a SEPARATE protocol (the 13j
-/// `SyncPurgeTransport` precedent): the rotation driver (batch 2) is its
-/// only caller, so the wrapper transports that feed engines never carry a
-/// door they never exercise; the real transport and the fake server
-/// conform. Same doctrine: REQUIRED methods, no defaults.
+/// The served-horizon surface — a SEPARATE protocol (the 13j
+/// `SyncPurgeTransport` precedent): the real transport and the fake server
+/// conform; the wrapper transports that feed engines never carry a door no
+/// round calls. Same doctrine: REQUIRED methods, no defaults.
 public protocol SyncRotationTransport: Sendable {
-    /// Re-encrypt rows in place: each `SyncRow` carries its columns sealed
-    /// under the CURRENT corpus key and, in `syncVersion`, the version the
-    /// caller pulled it at (`expected_version` — the CAS). Own partition
-    /// only; the gate (fence + proof) and the entitlement gate ride it
-    /// exactly as a push's do.
-    func reencrypt(_ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) async throws -> [SyncReencryptOutcome]
-
     /// The server's A5 visibility horizon, in milliseconds — the value
-    /// `sync_visibility_horizon_ms()` serves (Phase 13y, the R-13y-4 fork's
-    /// Shape 1: the SAME function derives `sync_pull`'s filter, so the
-    /// served value and the enforced value cannot drift). Nothing
-    /// client-side hardcodes the horizon. Its one client consumer, the
-    /// rotation walk's derived wait, left with today's road (VX-329 L1);
-    /// the read stays as the served value's one client-visible authority.
-    /// REQUIRED, no default — wrappers forward, fakes serve (the
-    /// schemaVersion doctrine).
+    /// `sync_visibility_horizon_ms()` serves (the SAME function derives
+    /// `sync_pull`'s filter, so the served value and the enforced value
+    /// cannot drift). Nothing client-side hardcodes the horizon. No round
+    /// reads it; it stays as the served value's one client-visible
+    /// authority (`notes/plans/vx-329-release-switch.md`).
     func visibilityHorizonMillis() async throws -> Int64
 }

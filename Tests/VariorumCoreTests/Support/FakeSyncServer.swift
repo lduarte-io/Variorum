@@ -14,9 +14,9 @@ import Foundation
 /// PHASE 13Y — PER-TENANT SEQUENCING (12's semantics, mirrored EXACTLY):
 ///  - every mint draws from the CALLING account's own counter
 ///    (`nextTenantSeq` — `next_tenant_seq(for_tenant)`'s twin), at all three
-///    of 12's mint sites: the accept stamp (push + reencrypt — the
-///    trigger's road), `executePurge`'s granted ledger seq, and
-///    `keyVaultUpdate`'s rotation-begin seq;
+///    of 12's mint sites: the accept stamp (push — the trigger's road),
+///    `executePurge`'s granted ledger seq, and `keyVaultUpdate`'s
+///    rotation-begin seq;
 ///  - THE FLOOR (12's F-S1 initialization, lazily): an account's FIRST
 ///    mint reads the GREATEST seq its partition already carries — data
 ///    rows, device cursors, ledger entries, a standing rotation seq — so
@@ -93,9 +93,6 @@ import Foundation
 ///    the SQL's row locks: a push either wholly precedes the vault write
 ///    (and its seqs sit BELOW the rotation seq) or wholly follows it (and
 ///    is refused by the new proof) — never interleaves (decision 31);
-///  - **`reencrypt`** (the `sync_reencrypt` twin): per row, the payload is
-///    replaced where the version matches — a FRESH seq, the version KEPT;
-///    else `skipped` with the current version;
 ///  - **the gated truncate** (`account_data_truncate`'s twin): the right key
 ///    id WITHOUT the proof deletes nothing;
 ///  - **`purgeAccount` stays session-only** — deletion is mandated and loud.
@@ -425,12 +422,6 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
 
     func executePurge(_ rows: [SyncPurgeTarget], activeKeyID: String, keyProof: SyncKeyProof) throws -> Int64 {
         try executePurge(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: Self.defaultUserID)
-    }
-
-    // MARK: SyncRotationTransport (default account)
-
-    func reencrypt(_ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) throws -> [SyncReencryptOutcome] {
-        try reencrypt(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: Self.defaultUserID)
     }
 
     // MARK: The tenant-scoped halves (the RPC bodies' fake twins)
@@ -801,36 +792,6 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
                 .count)
     }
 
-    // MARK: pre-13x — the rotation's write (the `sync_reencrypt` twin)
-
-    /// Per row: the payload replaced where the version matches — a FRESH
-    /// seq (above the rotation seq), the version KEPT; a moved or absent
-    /// row `skipped` with the server's current version. The push posture
-    /// (the gate + the owner guard); own partition only.
-    func reencrypt(
-        _ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof, as userID: String
-    ) throws -> [SyncReencryptOutcome] {
-        // NO quota, deliberately (memo §4): a rotation rewrites the
-        // whole corpus by design.
-        _ = try gatedAccount(userID, activeKeyID: activeKeyID, keyProof: keyProof, rpc: "sync_reencrypt")
-        try requireOwnerStamps(rows, as: userID)
-        return try rows.map { incoming in
-            guard let current = accounts[userID]?.tables[incoming.table]?[incoming.rowID] else {
-                return .skipped(currentVersion: nil)
-            }
-            guard current.row.syncVersion == incoming.syncVersion else {
-                return .skipped(currentVersion: current.row.syncVersion)
-            }
-            // The bytes swapped, the version KEPT (never bumped), a fresh
-            // seq stamped — from the caller's own counter (13y).
-            let granted = nextTenantSeq(for: userID)
-            accounts[userID]!.tables[incoming.table, default: [:]][incoming.rowID] =
-                StoredRow(row: try normalized(incoming), serverSeq: granted,
-                          writtenAt: clock, committed: true)
-            return .replaced(serverSeq: granted)
-        }
-    }
-
     // MARK: pre-13x — the ONE vault write road (the `key_vault_update` twin)
 
     /// What the RPC returns: the new revision and the rotation seq (nil
@@ -1191,10 +1152,6 @@ struct FakeSyncServerConnection: SyncTransport, SyncPurgeTransport, SyncRotation
 
     func executePurge(_ rows: [SyncPurgeTarget], activeKeyID: String, keyProof: SyncKeyProof) async throws -> Int64 {
         try await server.executePurge(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: userID)
-    }
-
-    func reencrypt(_ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) async throws -> [SyncReencryptOutcome] {
-        try await server.reencrypt(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: userID)
     }
 
     func visibilityHorizonMillis() async throws -> Int64 {
