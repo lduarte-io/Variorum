@@ -487,7 +487,7 @@ struct BookView: View {
                             ? structure.readGroups(entries: model.entries)
                             : [(nil, model.entries)],
                         onWake: { postID, blockID in
-                            // The scrolled-open door (row 38, R-cor-7): a
+                            // The scrolled-open door (R-cor-7): a
                             // click on a sentence in Read lands in the
                             // EDITABLE index at THAT block — the one
                             // `LandingTarget`, consumed by the index.
@@ -750,7 +750,7 @@ struct BookView: View {
         }
     }
 
-    // MARK: - Search within this book (13o U3 — R-13o-14 + the architect's F1)
+    // MARK: - Search within this book (R-13o-14)
 
     /// The book's answer sheet — the passages land through the shell's road.
     private var searchSheet: some View {
@@ -1073,7 +1073,7 @@ struct BookView: View {
                                     ? group.entries.first : nil
                                 Button {
                                     // A collapsed one-note chapter row IS
-                                    // the note's row (row 8) and takes the
+                                    // the note's row and takes the
                                     // note row's act by tab — R-cor-17: in
                                     // Read it lands the read page, never a
                                     // jump into Outline.
@@ -1147,7 +1147,7 @@ struct BookView: View {
                             // The top-level outline: posts; clicking one
                             // opens it in the CURRENT editor (R43 — no
                             // context jump). A note line that collapsed into
-                            // its chapter row (row 8) is not drawn twice.
+                            // its chapter row is not drawn twice.
                             let noteLines = group.section.map { section in
                                 BookOutlineRows.noteLineCollapsesIntoChapter(
                                     section: section, entries: group.entries)
@@ -1431,7 +1431,7 @@ struct BookView: View {
             .padding(.bottom, 8)
     }
 
-    // MARK: - The sidebar's note box (18d batch 1 — her U-10)
+    // MARK: - The sidebar's note box
 
     /// What the box should show, derived from facts the modes already hold
     /// (`BookNoteBox`, pure). nil ⇒ nothing to show: Read, or an UNFOCUSED
@@ -1954,7 +1954,7 @@ struct BookView: View {
         structure.readForm = newForm
     }
 
-    // MARK: - The order control (13c 2D — A31)
+    // MARK: - The order control
 
     /// The book's order dial — the lens grammar, exactly: picking an
     /// attribute is a way of LOOKING (view-local, writes nothing, every other
@@ -2504,7 +2504,7 @@ struct BookView: View {
     /// A realized anchor reported where it sits. Every report feeds the
     /// DEBUG geometry oracle; a report for the PENDING landing records the
     /// top and re-arms the quiet interval — the decision is the interval's,
-    /// never the report's (row 53).
+    /// never the report's.
     fileprivate func outlineAnchorMoved(
         _ anchorID: String, top: CGFloat, height: CGFloat, _ proxy: ScrollViewProxy
     ) {
@@ -2658,7 +2658,7 @@ struct BookView: View {
             model.noteListSelection(nil)
             model.requestChapterReveal(section.id)
         case .index:
-            // Ladder R1-16: nothing in Index consumes a chapter reveal
+            // Nothing in Index consumes a chapter reveal
             // (`BookIndexView.landOrSeed` reads `pendingReveal` only) and the
             // navigator is hidden there — a parked chapter request would
             // land on the NEXT Outline entry as a surprise scroll. No act.
@@ -3438,11 +3438,10 @@ struct BookView: View {
         return Self.footMint(for: reading)
     }
 
-    /// **Ledger row 14 — the navigator chapter row's "+"** (mockup-1 frame 8b:
-    /// "a chapter's + (its navigator row, or '+ new note' on its heading line)
-    /// makes the note at the end of that chapter and shows it ready to type"):
-    /// a further renderer of the ONE declared act (`.newNoteInChapter`), the
-    /// same mint (`mint(kind, door: .chapter(id))`) under the same fence.
+    /// **The navigator chapter row's "+"**: it makes the note at the end of
+    /// that chapter and shows it ready to type — a further renderer of the
+    /// ONE declared act (`.newNoteInChapter`), the same mint (`mint(kind,
+    /// door: .chapter(id))`) under the same fence.
     @ViewBuilder
     private func navigatorChapterMintDoor(_ section: ReadingSection) -> some View {
         if let kind = chapterMintKind {
@@ -3937,7 +3936,7 @@ nonisolated enum BookNavigatorLayout {
     /// own 640.
     static let maximumWidth: CGFloat = 360
     static let chapterRowHeight: CGFloat = 30
-    /// Ledger row 14: the chapter row's "+" — its hit width at the row's end.
+    /// The chapter row's "+" — its hit width at the row's end.
     static let chapterDoorRoom: CGFloat = 18
     static let noteRowHeight: CGFloat = 24
     /// Inside a group the rows touch — a chapter and its notes belong
@@ -4113,7 +4112,7 @@ private struct NavigatorChapterLabel: View {
     let tokens: VoiceTokens
     /// VX-646: the list's follow (the note label's reason).
     let follow: BookNavigatorFollowMemory
-    /// Ledger row 14: the room the chapter's "+" takes at the row's trailing
+    /// The room the chapter's "+" takes at the row's trailing
     /// end (0 where no door draws), so a long name truncates before it.
     var trailingRoom: CGFloat = 0
     /// VX-1037 (L-4): a lane row shows no grip (lanes are reordered in the
@@ -4334,7 +4333,7 @@ nonisolated private struct OutlineAnchorGeometry: Equatable, Sendable {
 
 /// **VX-562 r1 — what the Outline's scroll says about the page**, read by
 /// its one scroll-geometry observer: the column's content height (the
-/// landing's re-arm, row 53 — unchanged) and where the page stands in its
+/// landing's re-arm) and where the page stands in its
 /// scroll, measured from the page's top whatever the insets (the read
 /// face's `ReadScrollFacts` arithmetic): `offset` 0 at rest, `travel` the
 /// maximum offset (0 when the column fits the page).
@@ -4962,37 +4961,25 @@ private extension View {
     }
 }
 
-// (VX-802: `outlineChapterMenu` — the note rows' chapter-filing menu — grew
-// into the book views' NOTE-TITLE menu, `BookNoteTitleMenu`, in its own file:
-// its structure pair unchanged, the note's own doors beside it — A-878-1. VX-803's
-// Pin to Top / Unpin rides that structure group, beside Move to Chapter —
-// A-808-12 (h).)
 
 /// A reading entry's display title — shared by every book surface's rows.
-/// 13g batch 7 (R6-3): the ONE display brain — title, else the note's
+/// The ONE display brain — title, else the note's
 /// date. Kept as a named helper only so the call sites read the same.
 private func outlineEntryTitle(_ entry: Queries.ReadingEntry) -> String {
     entry.displayTitle
 }
 
-// (PostCardExcerpt was absorbed into OutlinePostRow at wave 2c; since 18d
-// batch 1 retired the gutter (U-17) the one fetch serves the card's excerpt
-// alone, at the same per-realized-row cadence.)
 
-// (13i-c U3: `BookSettingsSheet` — the navigator's settings leg, R43 — moved
-// to its own file, `BookSettingsSheet.swift`, when it grew the Collecting and
-// State sections; P-9.)
-
-// MARK: - The navigator's note-row door (R-cor-17; ladder fix 2, R2-10)
+// MARK: - The navigator's note-row door (R-cor-17)
 
 /// ONE door behind every navigator NOTE row — and the collapsed one-note
-/// chapter row, which is that note's row (row 8): the act is decided by
-/// the pure brain (`BookOutlineRows.navigatorNoteRowAct`) and PERFORMED
-/// here on the two models, so a pin can drive it without a window and the
-/// two Buttons cannot drift (P-1's one-declaration rule). Her ruling
-/// R-cor-17 (2026-09-02): in Read — Scroll and Pages — the row lands the
-/// read page at that story and the navigator never leaves Read; Outline
-/// keeps opening the note for editing.
+/// chapter row, which is that note's row: the act is decided by the pure
+/// brain (`BookOutlineRows.navigatorNoteRowAct`) and PERFORMED here on the
+/// two models, so a pin can drive it without a window and the two Buttons
+/// cannot drift (P-1's one-declaration rule). R-cor-17: in Read — Scroll
+/// and Pages — the row lands the read page at that story and the
+/// navigator never leaves Read; Outline keeps opening the note for
+/// editing.
 @MainActor
 enum BookNavigatorDoor {
     static func noteRowClicked(
@@ -5002,15 +4989,15 @@ enum BookNavigatorDoor {
         case .openTheNote:
             openTheNote(entry, model: model, structure: structure)
         case .showOnSpread:
-            // 13b 4F: show the post read-cheap; a post already on the
-            // spread stays where it is (13c 2B).
+            // Show the post read-cheap; a post already on the spread stays where
+            // it is.
             model.showPost(entry.postID)
         case .turnThePages:
-            // 13c 2C: the paged reader follows the book's focus to the
+            // The paged reader follows the book's focus to the
             // story's first page — the road the chapter row takes there.
             model.focus(entry.postID)
         case .landTheFlow:
-            // Batch B's row 50 road: the flow consumes the reveal and lands
+            // The flow consumes the reveal and lands
             // the story (its chapter's heading when it opens the chapter).
             model.requestReveal(entry.postID)
         case .showInList:
@@ -5122,19 +5109,18 @@ enum BookNoteStepDoor {
     }
 }
 
-/// **The book view's own words** (13i-d U6 — the vocabulary sweep), pure and
-/// static so the pins read the sentences the faces draw.
+/// **The book view's own words**, pure and static so the pins read the
+/// sentences the faces draw.
 nonisolated enum BookViewCopy {
-    /// The masthead's count line: the kind, chapters, notes and the
-    /// set-aside count. "gathering", never "smart book" (the sitting record
-    /// §1 — "smart" retired app-wide, §14); singular where one (KnownIssues
-    /// row 111 — "1 chapters"). 13i-d U4's honest counts kept as built: the
-    /// archived count rides only when there is one.
+    /// The book's count line (the Outline bottom bar's trailing half —
+    /// `BookOutlineViewed.bar`): the kind, chapters, notes and the set-aside
+    /// count. "gathering", never "smart book"; singular where one (never
+    /// "1 chapters"); the archived count rides only when there is one.
     ///
-    /// VX-562 r1 (finding 3): `notesAreAtLeast` — the book's WINDOW is hiding
-    /// later notes, so the count is a floor ("300+ notes"), the same total
-    /// the Outline bar's "note N of 300+" says (`BookOutlineViewed.bar`
-    /// feeds both halves from one value).
+    /// `notesAreAtLeast` — the book's WINDOW is hiding later notes, so the
+    /// count is a floor ("300+ notes"), the same total the bar's "note N of
+    /// 300+" says (`BookOutlineViewed.bar` feeds both halves from one
+    /// value).
     static func metaLine(
         gathering: Bool, chapters: Int, notes: Int, notesAreAtLeast: Bool = false, archived: Int
     ) -> String {
@@ -5149,39 +5135,24 @@ nonisolated enum BookViewCopy {
         return parts.joined(separator: " \u{00B7} ")
     }
 
-    // (VX-724: `outlinePinLine` — the joiner that put the position words
-    // after this count line in one sentence above the Outline — is RETIRED.
-    // The two now stand at the two ends of the Outline's bottom bar
-    // (`BookOutlineViewed.bar`), so nothing joins them.)
-
-    // (VX-217, her ruling 2026-10-13: the gathering's navigator FOOTER —
-    // "gathering — it shows every note its rule matches and holds none of
-    // them. A note comes and goes with its tags and its star." — is RETIRED:
-    // "we don't need that info here, it's in the field guide if they care and
-    // it looks cluttered. the bottom of a book and the bottom of a gathering
-    // should look the same." The truth it carried is the field guide's
-    // gathering lesson.)
 }
 
 // MARK: - VX-553 — THE BOOK FOOT'S ORDER (data, so a pin can read it)
 
-/// One door at a book's navigator foot. A GATHERING's foot draws only the
-/// planner's note door (`.newNote` → `GatheringNoteDoor`) — VX-616 retired its
-/// "+ new chapter" (the bind offer in a chapter's clothes).
+/// One door at a book's navigator foot. A GATHERING's foot draws only
+/// the planner's note door (`.newNote` → `GatheringNoteDoor`) — no
+/// "+ new chapter" (VX-616).
 nonisolated enum BookFootDoor: Hashable, Sendable {
     case newChapter, newEntry, newNote, restoreChapter
 }
 
-/// **The book foot's doors, in order** (VX-553, the VX-439 run — A-439-5;
-/// her words: "'restore deleted chapter' can NOT be in between new note and
-/// new chapter at the bottom of a book — that's so annoying, def the wrong
-/// place for it"). The two everyday mints stand side by side — "+ new
-/// chapter", then "+ new entry" on a journal-trait book or "+ new note" on
-/// any other (neither on a FINISHED book, Round 3's rule) — and the recovery
-/// door, drawn only while a deleted chapter waits, comes AFTER them, set
-/// apart by `recoveryGap`. The surface has no overflow or settings door that
-/// holds chapter acts, so "after, set apart" is its existing idiom (the
-/// implementer's pick A-439-5 asked for).
+/// **The book foot's doors, in order** (VX-553). The two everyday mints
+/// stand side by side — "+ new chapter", then "+ new entry" on a
+/// journal-trait book or "+ new note" on any other (neither on a
+/// FINISHED book) — and the recovery door, drawn only while a deleted
+/// chapter waits, comes AFTER them, set apart by `recoveryGap`, never
+/// between them. The surface has no overflow or settings door that holds
+/// chapter acts, so "after, set apart" is its existing idiom (A-439-5).
 nonisolated enum BookFootDoors {
     /// The extra space above the recovery door — the foot's own row gap
     /// doubled, enough to read as a second group without a rule line.
@@ -5196,8 +5167,7 @@ nonisolated enum BookFootDoors {
         return doors
     }
 
-    /// **A GATHERING's foot** (VX-616 — her ruling 2026-10-28, "agree with
-    /// removing the button"): the note door alone, always drawn (it greys
+    /// **A GATHERING's foot** (VX-616): the note door alone, always drawn (it greys
     /// where a note can't land — R-VX214-3). No chapter door: a gathering
     /// holds no notes, so it has no chapters; binding is asked for by name in
     /// the row menu ("Bind into a Book…") or earned by a hand-drag's teaching
@@ -5209,18 +5179,17 @@ nonisolated enum BookFootDoors {
 
 // MARK: - VX-1036 P7 — a mint in Read lands live
 
-/// **Which book modes a mint door turns to the Outline** (the VX-1036 run,
-/// batch 2 — ledger row 15): READ, a mode with no live editor of its own (A43 —
-/// Read is read-only), so its doors' notes arrive live on the Outline instead
-/// of shown on the page — and, since batch 3, LIST, the other (VX-1084: rows
-/// only, no editor; N-1's letter, "every mint door ends with the new note on
-/// the page, live" — PROVISIONAL P-1036-B3-2) — and, since the run's ladder
-/// (round 1, R1-3), the INDEX: it makes a note live only by a BLOCK landing
-/// (`pendingLanding` → its pane's `takePendingLiveBlock`), and a note born in a
-/// book has no block yet (`newPostInReading` mints the note alone; the
-/// Outline's editor holds an empty note as its open tail, the Index's pane has
-/// nothing to go live on), so a mint there was selected, never live. Outline
-/// and the spread land a minted note their own way (batch 1's arrival).
+/// **Which book modes a mint door turns to the Outline**: READ, a mode
+/// with no live editor of its own (A43 — Read is read-only), so its doors'
+/// notes arrive live on the Outline instead of shown on the page; LIST,
+/// rows only, no editor (VX-1084 — every mint door ends with the new note
+/// on the page, live; PROVISIONAL P-1036-B3-2); and the INDEX: it makes a
+/// note live only by a BLOCK landing (`pendingLanding` → its pane's
+/// `takePendingLiveBlock`), and a note born in a book has no block yet
+/// (`newPostInReading` mints the note alone; the Outline's editor holds an
+/// empty note as its open tail, the Index's pane has nothing to go live
+/// on), so a mint there would be selected, never live. Outline and the
+/// spread land a minted note their own way (`BookViewModel.arrive`).
 enum BookReadMint {
     static func turnsToOutline(_ mode: BookStructureModel.ViewMode) -> Bool {
         mode == .read || mode == .list || mode == .index
@@ -5239,10 +5208,9 @@ nonisolated enum ChapterMintDoorCopy {
     static let unavailableNote =
         "A note is made in a chapter from the \u{201C}+ new note\u{201D} on its heading, in a book that isn\u{2019}t finished."
     static let help = "A new note at the end of this chapter"
-    /// The navigator chapter row's door (ledger row 14 — mockup-1 frame 8b's
-    /// "a chapter's +"). Its own constant (the VX-1036 ladder's R2-4): it
-    /// used to draw the tags header's "+" (`BookCardTagsCopy.plus`), so a
-    /// change to one door's glyph would have moved the other's.
+    /// The navigator chapter row's door — a chapter's "+". Its own
+    /// constant, never the tags header's (`BookCardTagsCopy.plus`), so a
+    /// change to one door's glyph never moves the other's.
     static let plus = "+"
 }
 
