@@ -2,31 +2,16 @@
 //  TutorialSeeder.swift
 //  Variorum
 //
-//  Phase 13b, Stage 2 (R113/P-6): THE tutorial — a curated BOOK built of
-//  the app's own objects. Real chapters (`reading_section` rows), lessons
-//  as act-ready posts, instructions in the prose: the app teaches itself
-//  WITH itself, and by the time the reader has read the book she has used
-//  books, chapters, posts, and blocks. The tutorial is the executable
-//  spec: `TutorialWalkTests` executes every lesson's acts headlessly, and
-//  the scripted screenshot walk drives them in the real app.
-//
-//  Seeding is a PRODUCT DOOR (Help ▸ Restore Field Guide…, registry-declared,
-//  fire-and-DO): idempotent, replace-wholesale after a spoken confirm,
-//  everything deletable like any post or book. Identity is the app's own
-//  machinery — every lesson post wears the `tutorial` tag, the book and
-//  the scrap pool carry reserved names; the tags lesson SAYS so, so the
-//  mechanism is also the teaching.
-//
-//  Every write goes through Operations (never ad-hoc rows); all content is
-//  NON-JOURNAL (`.generic`, no entry dates — R57: journal-shaped rows are
-//  the daily Journal's assembly, and no tutorial text may ever land in it;
-//  the rule's original reason, the Fragments bridge's day sweep, retired
-//  2026-09-04 — the rule stays).
-//
-//  This absorbs the Phase 11 A10 modes tutorial: its polish-in-place /
-//  thread-one-piece / fork-the-piece teaching is now the "three ways of
-//  working" lesson, and the old entrances open this book (supersession
-//  recorded in the Stage 2 closeout).
+//  THE tutorial (R113/P-6): a curated BOOK built of the app's own objects —
+//  real chapters, lessons as act-ready posts, instructions in the prose;
+//  the app teaches itself WITH itself. It is the executable spec:
+//  `TutorialWalkTests` executes every lesson's acts headlessly. Seeding is a
+//  PRODUCT DOOR (Help ▸ Restore Field Guide…): idempotent, replace-wholesale
+//  after a spoken confirm, everything deletable. Identity is the app's own
+//  machinery (every lesson post wears the `tutorial` tag; the book and the
+//  scrap pool carry reserved names). Every write goes through Operations; all
+//  content is NON-JOURNAL (`.generic`, no entry dates — journal-shaped rows
+//  are the daily Journal's assembly, and no tutorial text may land in it).
 //
 
 import Foundation
@@ -43,14 +28,13 @@ enum TutorialSeeder {
 
     /// The versions lesson's twin note — a `duplicateAsVersion` copy (with
     /// tags, VX-372) the seed renames so the ⌘K palette never shows two
-    /// identical rows (the U7 walk finding). ONE constant since 17y B-DEDUPE: the mint and the
-    /// furniture fold's reserved-title facts read the same spelling.
+    /// identical rows. ONE constant: the mint and the furniture fold's
+    /// reserved-title facts read the same spelling.
     nonisolated static let twinTitle = "compare & versions \u{2014} the twin"
 
-    /// **17y B-DEDUPE (R-17y-5): the GUIDE half of the furniture-fold
-    /// facts** — appended to the shared half at the Mac's `AppServices`
-    /// construction (the engine's `furnitureFacts`; the phone passes
-    /// nothing — its pocket guide is the recorded MOBILE PARITY row). The
+    /// **The GUIDE half of the furniture-fold facts** (R-17y-5) — appended
+    /// to the shared half at the Mac's `AppServices` construction (the
+    /// engine's `furnitureFacts`; the phone passes nothing). The
     /// guide book folds by pairwise content identity; the scraps pool and
     /// a BOOKLESS twin fold at container grain (a twin membered in its
     /// guide rides the book's own fold).
@@ -64,18 +48,15 @@ enum TutorialSeeder {
         ])
     }
 
-    /// **17y B-DEDUPE (the B2 ladder's MAJOR-2): the getting-around lesson's
-    /// mode-row sentence, DERIVED from the (p) seam** (`PostMode` — the one
-    /// place the build's mode order lives), so the seeded guide can never
-    /// teach a mode the build lacks: Release reads six modes and ⌘1–⌘6,
-    /// Debug keeps all seven. The count's word stays prose (13s re-voices).
+    /// **The getting-around lesson's mode-row sentence, DERIVED from
+    /// `PostMode`** (the one place the build's mode order lives), so the
+    /// seeded guide can never teach a mode the build lacks: Release reads six
+    /// modes and ⌘1–⌘6, Debug keeps all seven. The count's word stays prose.
     nonisolated static func modeRowSentence(
         keepingCanvas: Bool = PostMode.buildKeepsCanvas
     ) -> String {
         let count = PostMode.order(keepingCanvas: keepingCanvas).count
         let word = count == 7 ? "seven" : count == 6 ? "six" : "\(count)"
-        // 13s-b triage landing (R-13s-30): the template re-voiced; the seam's
-        // three calls are untouched.
         return "A note opens into one of \(word) modes. The tabs read "
             + PostMode.modeList(keepingCanvas: keepingCanvas) + ", and "
             + PostMode.keySpan(keepingCanvas: keepingCanvas)
@@ -84,7 +65,7 @@ enum TutorialSeeder {
             + "The rest of this book visits each mode where it earns its keep."
     }
 
-    /// **17y B-DEDUPE (MAJOR-2), the same seam for the "ways of looking"
+    /// **The same seam for the "ways of looking"
     /// chapter's last lesson:** Release (no Canvas) gets the workbench
     /// lesson alone — title "blocks", two paragraphs; Debug keeps the
     /// canvas teaching whole. One pure function, so the mint, the plan and
@@ -92,9 +73,8 @@ enum TutorialSeeder {
     nonisolated static func lookingLessonContent(
         teachesCanvas: Bool = PostMode.buildKeepsCanvas
     ) -> (title: String, paragraphs: [String]) {
-        // 13s-b triage landing (R-13s-30): both flavors re-voiced from the
-        // approved draft; the seam (the title, the intro variant, the canvas
-        // pair) still derives from `teachesCanvas` alone.
+        // The seam (the title, the intro variant, the canvas pair) derives
+        // from `teachesCanvas` alone.
         var paragraphs: [String] = [
             teachesCanvas
                 ? "Two more ways of looking, each a different traversal of the same "
@@ -106,10 +86,7 @@ enum TutorialSeeder {
                   + "now: an outline is just a related note beside its draft, the "
                   + "previous lesson's \u{201C}make outline note\u{201D}.)",
 
-            // 13b 4D (N39 + N32(a)) + wave 2c (item 16, W8-1 direction C):
-            // the workbench, taught where the doors live. (The old
-            // table-of-contents half of this lesson lives in Read's edit
-            // face now.)
+            // The workbench, taught where the doors live.
             "Blocks (\u{2318}6) is the workbench: the note's blocks as objects. "
             + "Every row shows what it carries: takes, comments, words, tags, a "
             + "lock, when it last moved. Click a row and its panel opens on the "
@@ -158,15 +135,12 @@ enum TutorialSeeder {
     /// VX-602 (the VX-439 run): the door's own question names what it
     /// restores — the field guide (the door reads "Restore Field Guide…").
     nonisolated static let replaceQuestion = "Restore the field guide?"
-    /// 13i-d U7 (the walk's W-1): the door now composes the Welcome
-    /// arrangement too, so the disclosure names it — exactly, the MINOR-D3/D4
-    /// rule — before it promises the rest is untouched (PROVISIONAL wording).
-    /// 13s-b U1b: the arrangement no longer makes the classics gathering or
-    /// a quick note (R-13s-5/37), so the disclosure stopped claiming it.
-    /// VX-633 ladder R1 F3: the arrangement OWNS every book in
-    /// `SampleLibraryWelcome.ownedBooks` (the Prince joined Sherlock), so the
-    /// ownership clause names each one — derived from that list, so a change
-    /// to the launch set can never leave the confirm under-disclosing again.
+    /// Must name, before the press, everything the door touches: the Welcome
+    /// arrangement too (it composes it), and in the ownership clause each
+    /// book `SampleLibraryWelcome.ownedBooks` lists — derived from that list,
+    /// so a change to the launch set can never leave the confirm
+    /// under-disclosing. It never claims the classics gathering or a quick
+    /// note (the arrangement makes neither — R-13s-37). PROVISIONAL wording.
     nonisolated static let replaceDetail =
         "This replaces the tutorial with a fresh copy: every note tagged exactly "
         + "\u{201C}\(tagName)\u{201D}, every pool named \u{201C}\(scrapPoolTitle)\u{201D}, and every book "
@@ -199,16 +173,11 @@ enum TutorialSeeder {
     /// seed (or a seed that drifts out of the plan) is a red test, and the
     /// scripted screenshot walk drives this same list.
     nonisolated static let plan: [(chapter: String, lessons: [String])] = [
-        // 13g L1 (WT-1): "the workspace" JOINS the plan. Phase 13f built
-        // windows, the split, the Open list, history, stars and the quick
-        // note — and no lesson taught any of it, so her walkthrough ended
-        // at *"i don't even konw how to get to any of the things that built
-        // last phase."* It sits second, right after "getting around", where
+        // "the workspace" (windows, the split, the Open list, history, stars,
+        // the quick note) sits second, right after "getting around", where
         // the sidebar has just been introduced and the next honest question
-        // is "can I see two of these at once".
-        // 13s-b triage landing (the U3 RECORD's disposition 4): "three ways
-        // of working" moved up from the library chapter's tail to close the
-        // welcome chapter — the map, read before the details.
+        // is "can I see two of these at once"; "three ways of working" closes
+        // the welcome chapter — the map, read before the details.
         ("welcome", ["start here", "getting around", "the workspace",
                      "three ways of working"]),
         // 13g L12: "formatting" joins WRITING, after the two lessons that
@@ -218,38 +187,23 @@ enum TutorialSeeder {
         ("takes", ["your first take", "choosing & the board", "keeping takes safe"]),
         ("structure", ["divide", "divide choosing takes", "extract & make block",
                        "merge", "the two undos"]),
-        // 13j J10 — **THE DELETION CHAPTER** (her instruction, verbatim:
-        // *"the tutorial also needs to be updated more throughly in 13j to
-        // encourage users to delete blocks during the tutorial … guide users
-        // through cross block deletion, restoral, etc."*). It sits where its
-        // prerequisites have just landed: blocks and takes exist, divide and
-        // the two undos were the last thing read, and the honest next
-        // question after "how do I cut this up" is "how do I throw a piece
-        // away — and how do I get it back". Every lesson has the reader
-        // delete something on purpose; the walk executes each act.
+        // **THE DELETION CHAPTER**: every lesson has the reader delete
+        // something on purpose — blocks, across blocks, and getting them back
+        // — and the walk executes each act. It sits where its prerequisites
+        // have just landed: blocks and takes exist, divide and the two undos
+        // were the last thing read, and the honest next question after "how
+        // do I cut this up" is "how do I throw a piece away — and how do I get
+        // it back".
         ("deleting & getting it back",
          ["deleting blocks", "archive \u{B7} delete \u{B7} scraps",
           "the tray & the Trash", "what a block leaves behind"]),
-        // THE POST-13L POLISH ROUND, ledger row 19 (G4) — **THE MAP**. Her
-        // third-sitting expansion, verbatim: *"the next polish session should
-        // definitely add a new tutorial chapter about this… the user should be
-        // encouraged to get comfortable with each of the"* places. And her
-        // stated fear is why it exists at all: *"people are going to conclude
-        // that the one thing they really want (my whole note at this point in
-        // time) … is way too hard to get, even though we're actually offering
-        // infinitely more ways of saving your ideas."*
-        //
-        // It sits AFTER the deletion chapter because it is that chapter's
-        // answer widened: the reader has just learned where a deleted block
-        // goes, and the honest next question is "so where does everything
-        // else go" — including the two places the round built (a note's
-        // Versions, a block's History) and the one the app never had to build
-        // (where you left it).
-        // 13u3 UNIT E (item 15(b)) — "what a copy carries" joins the map
-        // chapter, on the far side of ⌘⇧S: the previous lesson tells her the
-        // chord copies the note, and this one is what makes that sentence
-        // true rather than nearly true (her words: *"you're only saving the
-        // placed notes - not the history that rides with it"*).
+        // **THE MAP** — where everything goes: a deleted block, a note's
+        // Versions, a block's History, and where you left it — so no reader
+        // concludes that her whole note at a point in time is hard to get. It
+        // sits AFTER the deletion chapter because it is that chapter's answer
+        // widened. "what a copy carries" joins it on the far side of ⌘⇧S: the
+        // previous lesson tells her the chord copies the note, and this one is
+        // what makes that sentence true rather than nearly true.
         ("where things go",
          ["the five places", "saving a moment", "what a copy carries",
           "the two exits"]),
@@ -268,76 +222,35 @@ enum TutorialSeeder {
         ("the library of things", ["comments & tags", searchLessonTitle,
                                    "pool & scraps", "export: it's all yours",
                                    "the seal"]),
-        // 13i-d U7 — **THE BOOKS CHAPTER** (the sitting record §25, written at
-        // her instruction as SECONDARY ACCEPTANCE CRITERIA: "every lesson is a
-        // sentence the field guide must be able to say TRUTHFULLY of the
-        // shipped build"). The eleven lesson sentences and the five rituals,
-        // in the guide's card form; `TutorialBooksChapterTests` executes each
-        // sentence's truth and every ritual headless. It closes the WORKFLOW
-        // (since 13s-b the privacy chapter closes the guide): it leans on
-        // tags (the library of things) and on everything a note can do.
-        // Lesson 9's second sentence (archive · comes back · delete · a fresh
-        // one) — 13i-e taught the delete guard here; VX-436 retired it.
+        // **THE BOOKS CHAPTER**: every lesson is a sentence the field guide
+        // must be able to say TRUTHFULLY of the shipped build;
+        // `TutorialBooksChapterTests` executes each sentence's truth and every
+        // ritual headless. It closes the WORKFLOW (the privacy chapter closes
+        // the guide): it leans on tags (the library of things) and on
+        // everything a note can do.
         (booksChapter, ["the classics walk", "a book from the inside",
                         "membership, not ownership", "gatherings & arrivals",
                         "owned, finished, sealed", "the bookcase",
                         "the journal & the pool", "wings"]),
-        // PHASE 13p, knot 6 — **THE PRIVACY CHAPTER**. Her ruling,
-        // verbatim: *"yes, short chapter, and make the options that are in
-        // settings clear (require lock every time to open, don't, what you
-        // need to reset it, saving it in keychain or not, etc.). It should
-        // also be clear to a user everything they have to lose to lose
-        // their writing AND that there's an option for a plaintext backup
-        // if they want. basically give them their options in a non scary
-        // way, but in a serious way."*
-        //
-        // (Until 13s-b) it sat right after "where things go" because that chapter is
-        // the recovery map, and this one is the same map's other face: the
-        // reader has just learned every place their writing is kept, and
-        // the honest next questions are "who else can read it" and "what
-        // would it take to lose it for good". Two lessons — SHORT, as she
-        // ruled.
-        //
-        // pre-13x 5a (copy §7 — the postures design §1.22): the SHORT
-        // chapter re-seeded as copy §7's two lessons, VERBATIM from the copy
-        // constants both seeders render (`ProtectionCopy.privacyLesson…`);
-        // the walk asserts copy §7's own parenthetical — both modes, both
-        // floors, keystone 3, keystone 4, and the book's door — so the
-        // chapter cannot drift from the copy file's facts. (The book's door
-        // retired at 13s-b U1b with the book's seed — R-13s-37; the walk
-        // now asserts its ABSENCE.)
-        //
-        // 13s-b triage landing — **MOVED LAST** (R-13s-30's bound, her words:
-        // *"I'll move the safety chapter later in the book, it makes more sense
-        // to have the safety after the workflow and the workflow together"*; the
-        // U3 RECORD's disposition 4): the workflow chapters run unbroken and the
-        // guide closes on the serious chapter. The lost adjacency to the map is
-        // the move's stated tradeoff.
-        //
-        // VX-309 U2 (VX-379; QUESTIONS #235) — the chapter written against the
-        // rules as built: three lessons (`ProtectionWords`' guide section).
-        // VX-329: every store opens on the new road, so this is the plan; copy
-        // §7's two lessons went with today's road.
+        // **THE PRIVACY CHAPTER** — short and serious, never scary: the
+        // protection options as they are in Settings, everything she would
+        // have to lose to lose her writing, and the plaintext export. Written
+        // against the rules as built (QUESTIONS #235): three lessons
+        // (`ProtectionWords`' guide section). It comes after the workflow
+        // chapters (R-13s-30): the workflow runs unbroken, and the safety
+        // follows it.
         ("keeping it private",
          [ProtectionWords.guideKeyLessonTitle, ProtectionWords.guidePosturesLessonTitle,
           ProtectionWords.guideCopiesLessonTitle]),
-        // 13n-c U5 — **THE MCP CHAPTER** (her kickoff, verbatim: *"perhaps the
-        // field guide can grow an MCP chapter … notes / documentation for the
-        // user need to be made clear (especially since that's what a user's AI
-        // might need as advice too)"*; D-2 — the guide chapter + the server's
+        // **THE MCP CHAPTER**: notes for the user that are also advice a
+        // user's AI can read (D-2 — the guide chapter and the server's
         // `instructions`, one set of facts). Every sentence is true of the
-        // 13n-c build and executed by `TutorialMCPChapterTests`.
-        //
-        // **THE SEAT — LAST, after the privacy chapter (PROVISIONAL
-        // P-13nc-U5-1; the U5 record says why).** Her R-13s-30 words, *"it makes
-        // more sense to have the safety after the workflow and the workflow
-        // together"*, still hold whole: the workflow chapters run unbroken and
-        // safety follows them. The door is OPT-IN (shut until she opens it), so
-        // it reads as the guide's appendix — a reader who never uses it stops
-        // at the serious chapter — and the privacy chapter's own premise (an
-        // open library is readable) is this chapter's starting point: the one
-        // door that lets an AI read it, deliberately. The alternative seat
-        // (between the books chapter and privacy) is one line.
+        // build and executed by `TutorialMCPChapterTests`. **THE SEAT — LAST,
+        // after the privacy chapter (PROVISIONAL P-13nc-U5-1):** the door is
+        // OPT-IN (shut until she opens it), so it reads as the guide's
+        // appendix, and the privacy chapter's premise (an open library is
+        // readable) is this chapter's starting point: the one door that lets
+        // an AI read it, deliberately.
         (mcpChapter, mcpLessons),
     ]
 
@@ -407,11 +320,11 @@ enum TutorialSeeder {
 
     /// Open door: an existing book simply opens. No book but tutorial
     /// RESIDUE (tagged lessons, the scrap pool a deleted book left behind)
-    /// ⇒ the restore path, `confirmReplace` included (MINOR-D5/MAJOR-A:
-    /// seeding beside residue minted a second "tutorial scraps" pool —
-    /// titles aren't unique — and kept orphaned old lessons beside fresh
-    /// ones; and the residue may include HER tagged posts, hers to refuse
-    /// for). Nothing at all ⇒ a pure fresh seed (cleanup over an empty
+    /// ⇒ the restore path, `confirmReplace` included: seeding beside residue
+    /// would mint a second "tutorial scraps" pool — titles aren't unique —
+    /// and keep orphaned old lessons beside fresh ones, and the residue may
+    /// include HER tagged posts, hers to refuse for. Nothing at all ⇒ a pure
+    /// fresh seed (cleanup over an empty
     /// discovery is a no-op, so it is the same one shape). Returns nil
     /// when the confirm declined.
     @MainActor
@@ -495,10 +408,8 @@ enum TutorialSeeder {
 
     private static let birthLog = Logger(subsystem: "io.lduarte.Variorum", category: "tutorial")
 
-    /// **THE GUIDE AT A FRESH STORE'S BIRTH** (17y B-SEED — her report: the
-    /// field guide was the one seeded thing missing on a fresh store; §19.3
-    /// "Welcome = the field guide + the classics trio"; the 13i-d U7 brief
-    /// "fresh stores get it at birth"). The launch hands this to
+    /// **THE GUIDE AT A FRESH STORE'S BIRTH** — Welcome holds the field guide
+    /// from a fresh store's first launch. The launch hands this to
     /// `SampleLibraryWelcome.arrangeAtLaunch(beforeArranging:)`, so it runs
     /// ONLY on the arrangement's arrange-now road (a fresh birth under the
     /// sync gate, or the `pending` resume of one) — never on an existing
@@ -615,24 +526,16 @@ enum TutorialSeeder {
 
         // ————————————————————————————— welcome —————————————————————————————
 
-        // VX-105 — R-105-5, her word: "interweave the relevant parts of
-        // 'Lillian's Start Here' that are important / good into the first
-        // chapter of the field guide. if the first chapter of the field guide
-        // has stuff that 'Lillian's Start Here' is missing, then go ahead and
-        // keep the field guide portion … you have a lot of freedom to edit that
-        // as you see fit". Her draft's welcome and its takes moment (her words,
-        // with her alternates as REAL takes) woven into this lesson's vision,
-        // safety, companions and closer; her draft's unfinished second half
-        // stays out. R-105-7, her word: "…the four Castle passages are still in
-        // the first thing that someone reads" — they follow the companions,
-        // read from the ONE constant (`startHerePassages`), byte-identical to
-        // the protection chapter's lead, which is unchanged (they read twice in
-        // the guide, her accepted state). The safety block names the Help door
-        // by the registry's own verb (the VX-105/VX-292 boundary ruling 1 —
-        // never a retyped label). Her draft's chrome words were checked against
-        // the build (the U1 RECORD's BUILD-VERIFY list), and — R-105-10 — the
-        // lesson's first ask is the move from the book into this note, so her
-        // takes moment is read where it works.
+        // THE FIRST LESSON (VX-105): the welcome and the takes moment from
+        // her own draft (her alternates as REAL takes), woven into this
+        // lesson's vision, safety, companions and closer (R-105-5). The four
+        // Castle passages follow the companions, read from the ONE constant
+        // (`startHerePassages`), byte-identical to the protection chapter's
+        // lead — they read twice in the guide, her accepted state (R-105-7).
+        // The safety block names the Help door by the registry's own verb,
+        // never a retyped label. The lesson's first ask is the move from the
+        // book into this note (R-105-10), so the takes moment is read where it
+        // works.
         let startHere = try lesson(welcome, "start here", [
             "Welcome to Variorum! I'm Lillian, the developer behind this app, and "
             + "I'm excited that you've downloaded it.",
@@ -656,19 +559,15 @@ enum TutorialSeeder {
             + "lesson asks you to do the thing it describes, right here in its "
             + "own text.",
 
-            // VX-105 R-105-10, her word: "if the guide opens as a book in
-            // outline, the first thing it should direct you to do is probably
-            // to open the note itself. i think moving from book -> note is one
-            // of the flows that is hardest for a user to understand". The
-            // lesson's FIRST ask, before any other: open this note from the
-            // book. The guide opens on its OUTLINE (`BookStructureModel
-            // .defaultMode`), where each note is a card whose body and
-            // "open ↗" (`NoteBoxCopy.openDoor`, the book's one word for its
-            // open door) land the note in Write on its own page; there her
-            // takes moment below works as she wrote it. A reader who stays in
-            // the Outline still gets the take icon and its panel (only the
-            // panel's "Open Takes mode" refuses there, saying a note must be
-            // open first). Ladder round 1, MAJOR-1, reshaped by R-105-10.
+            // The lesson's FIRST ask, before any other: open this note from
+            // the book (R-105-10 — book → note is the flow hardest to learn).
+            // The guide opens on its OUTLINE (`BookStructureModel
+            // .defaultMode`), where each note is a card whose body and "open ↗"
+            // (`NoteBoxCopy.openDoor`, the book's one word for its open door)
+            // land the note in Write on its own page; there the takes moment
+            // below works as written. A reader who stays in the Outline still
+            // gets the take icon and its panel (only the panel's "Open Takes
+            // mode" refuses there, saying a note must be open first).
             "The first move to learn is the one from a book into a note. In the "
             + "book's Outline each note is a card, and clicking it, or "
             + NoteBoxCopy.openDoor + " beside its title, opens the note itself "
@@ -724,7 +623,7 @@ enum TutorialSeeder {
         // branched from, so each block's SECOND take is minted first: the fan
         // reads original, take 1, take 2 — her draft's order.
         //
-        // VX-105 ladder round 1, NIT-2: a take attaches to its block by the
+        // A take attaches to its block by the
         // block's index AND the opening of its text, so an edit above them
         // (this lesson is the one R-105-5 lets keep changing) can never move
         // her takes onto the wrong block. A mismatch REFUSES the attach —
@@ -833,22 +732,11 @@ enum TutorialSeeder {
             + "untouched). \u{2325}\u{2318}[ and \u{2325}\u{2318}] walk back and "
             + "forward through where this pane has been, like a browser.",
 
-            // 13k round 2 (R2-1, the WT-1 class): this sentence taught the
-            // PRE-K11 bar (born folded, a chevron to unfold) — retired by
-            // K11/K12 and R4-1. The lesson now teaches the shipped bar: the
-            // constant four-door icon row, tag cards visible by default,
-            // the ＃ (and ⌘⇧I) folding the CARDS, never the bar.
-            // 13j batch 7 (the J10 content-refresh sweep): the bar's four
-            // constant doors are unchanged (K11), but J2 added a fifth thing
-            // to see there — the ⌫ tray badge, which appears only when the
-            // note has deleted blocks. A lesson that inventories the bar and
-            // omits a door that exists is the J8 bar's other half.
-            // The Act 10 correction round, batch G (row 85 — A's residue):
-            // this sentence taught the RETIRED masthead fold ("＃ folds the
-            // note's tag cards away and back") and a four-door bar. Row 15
-            // made the ＃ THE tag door — an inline field with the cursor in
-            // it — on the MASTHEAD beside the cards; the bar's own row is
-            // three doors (`ContextBarDoors.Door`: back · book · forward).
+            // The sentence teaches the context bar as shipped: three constant
+            // doors (`ContextBarDoors.Door`: back · book · forward); the tag
+            // door is the MASTHEAD's ＃ (an inline field beside the cards),
+            // never the bar's. A lesson that inventories the bar names exactly
+            // the doors that exist.
             "Above the page sits the context bar, always the same three doors: "
             + "\u{2190} and \u{2192} walk back and forward through where this "
             + "pane has been (\u{2325}\u{2318}[ and \u{2325}\u{2318}] are the "
@@ -864,20 +752,12 @@ enum TutorialSeeder {
             + "\u{238B} puts the field away, and \u{2318}\u{21E7}I opens the same "
             + "field from anywhere in the note.",
 
-            // librarywalkpolish VR-122 (F-4): the RIGHT-CLICK row reads Star /
-            // Unstar (`StarDoor.title`); "Toggle Star" is the ⌘K act's verb.
-            // Written plainly — the pin reads `StarCopy.starRow` (the H pattern).
-            // 13g cold review R1-2: batch 7 (R6-4) moved the quick note's
-            // landing — tagged, into the smart Quicknotes book — and this
-            // sentence kept teaching the Pool. The WT-1 class, in the very
-            // lesson WT-1 minted.
-            // 13u3 UNIT C (her R-13u-4): this sentence taught the model the
-            // ruling replaced — "Return there makes a new line, not a new
-            // note". Both capture boxes answer the same two keys now.
-            // 13i-d U7 (F-U6-3): Quicknotes is a GATHERING (§1/§20) on the
-            // BOOKCASE (§7) — it shows the note; it never holds it.
-            // 13s-b U1b (R-13s-36/38): the lesson NAMES the default
-            // gathering — the one constant, the lowercase fresh default.
+            // The right-click row reads Star / Unstar (`StarDoor.title`);
+            // "Toggle Star" is the ⌘K act's verb — the pin reads
+            // `StarCopy.starRow`. The quick note lands tagged into the
+            // Quicknotes GATHERING on the Bookcase — it shows the note, it
+            // never holds it — named by its one constant (R-13s-36); both
+            // capture boxes answer the same two keys.
             "Two more, for keeping and catching. Right-click any note or book "
             + "\u{25B8} \u{201C}Star\u{201D} pins it to the sidebar's top, "
             + "meant for what you are in right now rather than as a "
@@ -1484,15 +1364,11 @@ enum TutorialSeeder {
             + "deleted blocks only and hides when there are none, which is "
             + "exactly why the icon is always there.",
 
-            // 18d batch 2 (her ruling U-9; the round-1 ladder's MAJOR-1):
-            // this paragraph taught the control that batch RETIRED — two
-            // stacked SECTIONS, and the takes *"folded away until you open
-            // them"*. There are no sections (a segmented choice at the top)
-            // and no fold (the takes are a filter chip carrying their own
-            // count), so the lesson now teaches what is on screen. P-6: the
-            // tutorial is the executable spec, and a lesson that sends her
-            // looking for a disclosure triangle that does not exist is the
-            // row-44 class.
+            // The paragraph teaches the tray as shipped (U-9): a segmented
+            // choice at the top — no stacked sections — and the takes as a
+            // filter chip carrying their own count — no fold. The tutorial is
+            // the executable spec (P-6): a lesson must never send her looking
+            // for a control that does not exist.
             "The tray offers two views at the top, each carrying its count. "
             + "\(TrayPath.archivedTab) holds what you set aside on purpose: kept, "
             + "with no clock, forever. \(TrayPath.leavingTab) holds everything of "
@@ -1756,20 +1632,14 @@ enum TutorialSeeder {
         ])
         _ = saving
 
-        // **13u3 UNIT E — item 15(b), her instruction verbatim:** *"It should
-        // be made clear in the tutorial that when you make a version of a
-        // block or copy it or save it as a version, that you're only saving
-        // the placed notes - not the history that rides with it. it's worth
-        // making sure that's clear in the tutorial anyway."*
-        //
-        // ONE lesson for BOTH halves of the rule, as the brief asks: a copy
-        // carries the words (placed blocks and their takes) and never the
-        // past (no savepoint has ever ridden a copy — the standing pool-drag
-        // rule, true of every copying gesture the app has). It sits HERE, on
-        // the far side of ⌘⇧S, because the previous lesson just told her the
-        // chord copies the note and this is the sentence that makes that true
-        // rather than nearly true — and it is the reason RESTORE's confirm
-        // counts what it takes (13u3 UNIT E's other half).
+        // **ONE lesson for BOTH halves of the rule:** a copy — a version, a
+        // copy, a saved moment — carries the words (placed blocks and their
+        // takes) and never the past (no savepoint has ever ridden a copy —
+        // the standing pool-drag rule, true of every copying gesture the app
+        // has). It sits HERE, on the far side of ⌘⇧S, because the previous
+        // lesson just told her the chord copies the note and this is the
+        // sentence that makes that true rather than nearly true — and it is
+        // the reason RESTORE's confirm counts what it takes.
         let copies = try lesson(places, "what a copy carries", [
             "A copy carries the words, not the past. One rule, and it covers "
             + "every gesture that makes a second thing out of a first: saving a "
@@ -2036,20 +1906,16 @@ enum TutorialSeeder {
             + "they are. The library's right-click menu has Duplicate with Tags "
             + "and Duplicate without Tags for any note, any time.",
         ])
-        // VX-372 (VX-383 U1 — D-C-5): the twin is minted WITH TAGS, her
-        // door's default, said explicitly. Its lesson's one tag (the guide's)
-        // is now APPLIED through the one road rather than row-copied, so a
-        // living book collecting it would hear the twin. No seeded living
-        // book does: the guide is a plain book with no rule, and every seeded
-        // rule is a gathering's (classics, starred, quicknotes), which never
-        // seats. So on a fresh store — and on any store where she has not
-        // built a living book collecting the guide's tag — the seed's result
-        // is identical to today's (the twin, bookless, wearing the guide's
-        // tag, nothing written for it at any book). Where she HAS built one,
-        // the twin is heard like every one of its sibling lessons, whose
-        // `lesson()` apply has always been heard — the row-copied twin was the
-        // one lesson note no book could hear. (`.none` + the hand apply below
-        // would land the very same rows: that apply is an applying act too.)
+        // The twin is minted WITH TAGS (VX-372), said explicitly: its lesson's
+        // one tag (the guide's) is APPLIED through the one road rather than
+        // row-copied, so a living book collecting it would hear the twin. No
+        // seeded living book does (the guide is a plain book with no rule;
+        // every seeded rule is a gathering's, which never seats), so where
+        // she has not built a living book collecting the guide's tag, the seed
+        // leaves the twin bookless, wearing the guide's tag, nothing written
+        // for it at any book. Where she HAS built one, the twin is heard like
+        // every one of its sibling lessons. (`.none` + a hand apply would land
+        // the very same rows: that apply is an applying act too.)
         let twin = try ops.duplicateAsVersion(versions.post.id, tags: .applied)
         // A distinct title (walk finding): the copy inherits the lesson's
         // title, and two identical rows in the ⌘K palette invite opening
