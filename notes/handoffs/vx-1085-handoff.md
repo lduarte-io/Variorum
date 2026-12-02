@@ -2,6 +2,8 @@
 
 **Run CLOSED 2026-11-30 (overnight, Nov 29 → 30). Merged: PR #46, merge commit `6637af34d`; the closeout notes PR followed. Everything below is yours; nothing waits on anyone else.**
 
+> **HANDLED 2026-12-01 (her sitting).** The dev-store look (item 1) found the pre-1.7 polish list — VX-1146–1150 plus her rulings on item 5's three flags (QUESTIONS #288 annotated, commit `90dab1af0`) — all seated with the five Books Lows, VX-1132, VX-1156 and VX-1157 in **VX-1151 "Umbrella: lanes & colour polish before 1.7"**. **Her word: the deploy window and the 1.7 release (items 2–3) now WAIT for VX-1151's merge**; the checklist stands otherwise and the notes draft gets its refresh in that run. Item 4: three dual-review experiments, then she decides (round 2 = VX-1151). Item 6, the canon doc pass, remains at her word. Item 7 rides VX-1151.
+
 ## Your checklist, in order
 
 1. **LOOK at the dev store** (the Debug app): the laned gathering **"this week"** — five day-lanes, "monday standup" wearing "also: thursday", the week tag in SEA on the Library's pills, the three-position tags switch. The walk's captures are `notes/plans/vx-1085-screens/` (local, 90+ frames) if you'd rather flip through. Your four leftover test notes are deleted (ordinary deletes, all in the Trash with 30 days to put back: "hi there what's up", the empty Nov 25 garden-log note, the garden chronicle, and the tags "quick test" + "i like this"); **the field guide stands untouched.**
