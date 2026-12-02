@@ -42,25 +42,23 @@ final class BookViewModel {
     private(set) var entries: [Queries.ReadingEntry] = []
     private(set) var lastError: String?
 
-    /// A31 — the way she is LOOKING at this book's order right now. nil =
-    /// the book's own stored order (the default, and what every other
-    /// reader sees).
+    /// The way she is LOOKING at this book's order right now. nil = the
+    /// book's own stored order (the default, and what every other reader
+    /// sees).
     ///
-    /// **View-local by design, and that IS the answer to her lens
-    /// analogy.** A lens is never rendering truth (the 11a ratification):
+    /// **View-local by design**: a lens is never rendering truth, so
     /// browsing a book by date must not change what export writes or what
-    /// the book looks like on another
-    /// device — only `setReadingSort` does that, through the one deliberate
-    /// save door. Not persisted, like every other view-local state (fan
-    /// expansion, canvas picks, the Compare toggles, #43(b)).
+    /// the book looks like on another device — only `setReadingSort` does
+    /// that, through the one deliberate save door. Not persisted, like every
+    /// other view-local state (fan expansion, canvas picks, the Compare
+    /// toggles — QUESTIONS #43(b)).
     ///
     /// Changing it restarts the observation (`BookView`'s `.task(id:)`)
     /// rather than re-sorting delivered rows: the window is applied by the
     /// query, so a post-fetch sort would sort the first N of the old order.
     var viewOrder: Queries.ReadingOrder?
-    /// **13i-d U3 — the in-book FILTER** (the sitting record §18.1): a
-    /// view-local tag/star rule narrowing what this book SHOWS — never its
-    /// membership (`assembleReading`'s `filter:`, 13i-b's mechanics). The
+    /// **The in-book FILTER**: a view-local tag/star rule narrowing what this
+    /// book SHOWS — never its membership (`assembleReading`'s `filter:`). The
     /// Index's filter bar sets it and CLEARS it when the Index leaves (the
     /// bar is its only face — P-13id-U3-5). Like `viewOrder`, it is a task
     /// input: changing it restarts the observation (`BookView`'s
@@ -72,16 +70,16 @@ final class BookViewModel {
     nonisolated struct ObservationKey: Equatable {
         var order: Queries.ReadingOrder?
         var filter: RuleTerm?
-        /// 13o U3: the window she is reading through.
+        /// The window she is reading through.
         var window = BookViewModel.entryWindow
     }
 
     var observationKey: ObservationKey {
         ObservationKey(order: viewOrder, filter: viewFilter, window: window)
     }
-    /// True when the window really is hiding later entries (round 2 NIT:
-    /// observing window+1 and capping in `adopt` means a reading of
-    /// EXACTLY the window size never false-positives the marker).
+    /// True when the window really is hiding later entries: observing
+    /// window+1 and capping in `adopt` means a reading of EXACTLY the window
+    /// size never false-positives the marker.
     private(set) var truncated = false
 
     init(session: AppSession, readingID: String) {
@@ -92,10 +90,9 @@ final class BookViewModel {
     /// Runs for the view's lifetime.
     func start() async {
         do {
-            // (VX-804: the one-shot NAME read that led this body is retired —
-            // a rename while the book was open stayed stale until reopen. The
-            // book's faces read the reading row `BookStructureModel` holds;
-            // `BookView.bookName`.)
+            // No one-shot name read here: a rename while the book is open must
+            // show at once, so the book's faces read the reading row
+            // `BookStructureModel` holds (`BookView.bookName`; VX-804).
             for try await value in session.database.observeReading(
                 readingID, limit: window + 1,  // +1: the truncation probe
                 order: viewOrder, filter: viewFilter
@@ -263,27 +260,24 @@ final class BookViewModel {
         requestReveal(arriving)
     }
 
-    // MARK: - 13u2 UNIT A2 — THE CARDS' PREVIEWS, PRIMED WITH THE ENTRIES
+    // MARK: - The cards' previews, primed with the entries
     //
-    // The Outline's collapsed card shows the note's opening words. It used to
-    // fetch them itself, per realized row, from a WHOLE-note render — which
-    // made two things true at once: the read cost ∝ the note's text for forty
-    // words of it (P1), and, worse, the card's HEIGHT arrived late. Item 18
-    // is the second one: a card that grows after a landing has arrived moves
-    // the page under her, and the landing then spends a hop recovering.
-    //
-    // Priming closes it by removing the timing, not by reserving room: the
-    // book reads every entry's leading blocks in ONE bounded read as the
-    // entries arrive, so a card's first frame already knows its words. No
-    // card changes height, no card changes SIZE either, and the settled
-    // column is exactly what it was.
+    // The Outline's collapsed card shows the note's opening words, read for
+    // every entry's leading blocks in ONE bounded read as the entries arrive
+    // — never per realized row from a whole-note render, which would cost ∝
+    // the note's text for forty words of it (P1) and, worse, deliver the
+    // card's HEIGHT late: a card that grows after a landing has arrived
+    // moves the page under her, and the landing spends a hop recovering.
+    // Priming closes that by removing the timing, not by reserving room: a
+    // card's first frame already knows its words, so no card changes height
+    // or size, and the settled column is exactly what it would be.
 
     /// How many leading blocks the preview reads per note.
     ///
     /// Four, not one: `BookOutlineRows.cardPreview` skips a lone heading or
     /// numeral at the front (`I.`, `# Part One`) and reads ACROSS block
     /// breaks until it has ~forty words, and a note may well open with an
-    /// empty block since Return started minting them (18c's U-1). One stub
+    /// empty block (the typed Return mints them). One stub
     /// plus three blocks of prose overshoots forty words in every shape the
     /// sample library and her corpus have. It is a SMALL CONSTANT, which is
     /// the property that matters: cost ∝ entries × 4 slots, never ∝ the
@@ -336,9 +330,8 @@ final class BookViewModel {
         #endif
         for id in postIDs {
             cardPreviews[id] = BookOutlineRows.cardPreview(blocks: texts[id] ?? [])
-            // 13u2b UNIT 1: the words changed, so the card's shape may have
-            // too — and the height learned for the old shape was the old
-            // card's.
+            // The words changed, so the card's shape may have too — and the
+            // height learned for the old shape was the old card's.
             outlineHeights.forgetCardShape(id)
         }
     }
@@ -350,25 +343,24 @@ final class BookViewModel {
     }
 
     /// **A note that was OPEN may have been edited, so its card re-reads when
-    /// it closes.** This is the freshness the per-row `.task` used to give for
-    /// free (its id carried the expansion, so collapsing re-read), kept
-    /// deliberately rather than dropped: without it a note edited in the book
-    /// would show its old opening words until the book was reopened.
+    /// it closes** — without it a note edited in the book would show its old
+    /// opening words until the book was reopened.
     ///
-    /// It cannot re-open item 18: the card keeps the words it has while the
-    /// re-read runs (never an empty slot, never a 46-pt card), and a collapse
-    /// is not a landing. A height change here would mean her own edit really
-    /// did change the note's opening — which is the card telling the truth.
+    /// It cannot re-open the late-height defect: the card keeps the words it
+    /// has while the re-read runs (never an empty slot, never a 46-pt card),
+    /// and a collapse is not a landing. A height change here would mean her
+    /// own edit really did change the note's opening — which is the card
+    /// telling the truth.
     private func refreshCardPreviews(_ postIDs: [String]) {
         let ids = postIDs.filter { cardPreviews[$0] != nil }
         guard !ids.isEmpty else { return }
         Task { [weak self] in await self?.readCardPreviews(ids) }
     }
 
-    /// The section header to show ABOVE entry `i`, if any: grouping is
-    /// Phase 4's (`sectionPath` per entry); clustering into headers is the
-    /// view's presentation call (the ratified reading) — a header renders
-    /// where the section differs from the previous entry's.
+    /// The section header to show ABOVE entry `i`, if any: grouping is the
+    /// query's (`sectionPath` per entry); clustering into headers is the
+    /// view's presentation call — a header renders where the section differs
+    /// from the previous entry's.
     func sectionHeader(at i: Int) -> String? {
         guard i >= 0, i < entries.count, let section = entries[i].sectionPath else { return nil }
         if i == 0 || entries[i - 1].sectionPath != section { return section }
@@ -404,13 +396,12 @@ final class BookViewModel {
         return Double(spreadLeftIndex) / Double(entries.count - 1)
     }
 
-    /// The scrubber's landing on the spread (13d batch 1, her #44(c)/#45(c)
-    /// ruling — scrubbers on BOTH horizontal surfaces): the scrubbed POST
-    /// takes the LEFT page, and the ring is released exactly as any other
-    /// jump releases it. The domain is the POST LIST, never live TK2
-    /// geometry — the Phase 6 memo's model-driven ruling, Stage 4 lesson 8,
-    /// which is also why this reuses `scrubIndex` rather than minting a
-    /// second mapping.
+    /// The scrubber's landing on the spread (scrubbers on BOTH horizontal
+    /// surfaces — QUESTIONS #44(c)/#45(c)): the scrubbed POST takes the LEFT
+    /// page, and the ring is released exactly as any other jump releases it.
+    /// The domain is the POST LIST, never live TK2 geometry (the Phase 6
+    /// memo's model-driven ruling), which is also why this reuses
+    /// `scrubIndex` rather than minting a second mapping.
     func scrubSpread(fraction: Double) {
         guard let index = Self.scrubIndex(fraction: fraction, count: entries.count) else {
             return
@@ -418,38 +409,21 @@ final class BookViewModel {
         openSpread(leftIndex: index)
     }
 
-    // The 13b 4F reading-progress brain (`noteVisible` / `progressPosition`
-    // / `readingProgress`) lived here until the 13c K6 review (K4). 2A's A6
-    // ruling removed its only face and the per-row visibility reporting;
-    // 2B's spread reads `spreadLeftIndex` exactly; 2C's paginated Read has
-    // its own page domain — so it ended the stage with ZERO callers, and
-    // its own recorded rule was "deleted rather than kept warm on
-    // speculation." If an outline progress bar ever returns, her observed
-    // bugginess is investigated FIRST (her A6 words), and the brain's shape
-    // is one git checkout behind this comment (and in the 13b 4F record).
-
-    // MARK: - The SPREAD's page brain (13b 4F's page = a POST, made TWO-UP
-    // at 13c 2B — her direction: "basically like [today's] Pages but with
-    // two posts side by side… more like a lens column, for comparison").
-    // The domain is the POST LIST, never live text geometry (the Phase 6
-    // memo's model-driven ruling; Stage 4 lesson 8) — which is exactly what
-    // distinguishes Book from Read: **Book paginates by post, Read
-    // paginates by text.**
-    //
-    // Vocabulary, renamed OUT of the collision at 2B for the reason 2A
-    // renamed the modes: `pagedIndex` named "the one page on screen" and now
-    // means "the LEFT page of the spread", so every stale reference should
-    // be a compile error rather than silently mean something else.
+    // MARK: - The SPREAD's page brain — a page is a POST, two up (two posts
+    // side by side, like a lens column, for comparison). The domain is the
+    // POST LIST, never live text geometry (the Phase 6 memo's model-driven
+    // ruling) — which is exactly what distinguishes Book from Read: **Book
+    // paginates by post, Read paginates by text.**
 
     /// The LEFT page of the spread (an index into `entries`; clamped on
     /// adopt). The right page is its successor where the book has one.
     private(set) var spreadLeftIndex = 0
 
-    /// How the ACTIVE page presents itself — her A44 instruction: *"stack
-    /// view + the normal write view should be the editing forms offered."*
-    /// Session/view state, never persisted (the collapse-set class,
-    /// QUESTIONS #43(b)/#44(a)); one setting for the spread, because the
-    /// forms are what the VIEW offers, not a property of a post.
+    /// How the ACTIVE page presents itself — the stack view or the normal
+    /// write view, the editing forms the spread offers. Session/view state,
+    /// never persisted (the collapse-set class, QUESTIONS #43(b)/#44(a)); one
+    /// setting for the spread, because the forms are what the VIEW offers,
+    /// not a property of a post.
     enum SpreadForm: String, Sendable, CaseIterable { case write, takes }
     var spreadForm: SpreadForm = .write
 
@@ -515,14 +489,13 @@ final class BookViewModel {
         if !spreadEntries.contains(where: { $0.postID == focused }) { focus(nil) }
     }
 
-    /// TURN THE LEAF — the default flip, two posts at a time (her ruling).
+    /// TURN THE LEAF — the default flip, two posts at a time.
     func turnLeaf(by leaves: Int) {
         openSpread(leftIndex: spreadLeftIndex + 2 * leaves)
     }
 
-    /// The single-step control (her sketch: *"a half arrow button or
-    /// something"*): nudge the spread by ONE post, so a turn that split two
-    /// posts she wanted side by side can be re-paired.
+    /// The single-step control: nudge the spread by ONE post, so a turn that
+    /// split two posts she wanted side by side can be re-paired.
     func nudgeSpread(by posts: Int) {
         openSpread(leftIndex: spreadLeftIndex + posts)
     }
@@ -554,27 +527,23 @@ final class BookViewModel {
         }
     }
 
-    // MARK: - Focus + expansion — ONE model (13b Stage 3, 3E: D1 + the
-    // Stage 0 verdict "fold BookFocusState — a third focus authority —
-    // into the one focus model"). What replaced BookFocusState: this
-    // conductor is now the book surface's single focus authority — the
-    // P-3 discipline the takes side gets from PaneTextAuthority, applied
-    // to "which POST holds the live inline editor". Exactly one focused
-    // post (P3's one-live-editor rule by construction); focus IMPLIES
-    // expansion; and collapse RELEASES focus — the two states can no
-    // longer disagree, which is precisely the D1 mechanism (the old
-    // `expandedPosts.contains || focused ==` force-expand disjunct read
-    // two authorities and the collapse door only wrote one).
+    // MARK: - Focus + expansion — ONE model
+    // This conductor is the book surface's single focus authority — the
+    // discipline the takes side gets from PaneTextAuthority, applied to
+    // "which POST holds the live inline editor". Exactly one focused post
+    // (P3's one-live-editor rule by construction); focus IMPLIES expansion;
+    // and collapse RELEASES focus — so the two states can never disagree (a
+    // force-expand reading two authorities while the collapse door wrote
+    // only one is the defect this shape rules out).
 
     private(set) var focusedPostID: String?
     /// Seeds ride the next focus so the editor lands with the clicked
     /// caret (or the tapped badge's fan panel — interpretation 1, focus
     /// first).
     private(set) var caretSeed: Int?
-    /// VX-382 ladder R1-2: whether `caretSeed` is HER click's place (a
-    /// read-cheap click passes `caret`) rather than a bare focus's 0 — the
-    /// editor remembers the one and never the other (`EditorView`'s
-    /// `caretSeedIsHers`).
+    /// Whether `caretSeed` is HER click's place (a read-cheap click passes
+    /// `caret`) rather than a bare focus's 0 — the editor remembers the one
+    /// and never the other (`EditorView`'s `caretSeedIsHers`; VX-382).
     private(set) var caretSeedIsHers = false
     /// **VX-630 — a BLOCK-precise caret seed**: the carry's way back from the
     /// Index (`focus(_:atBlock:)`). The editor resolves it against its own
@@ -604,12 +573,11 @@ final class BookViewModel {
     }
 
     /// How many of this book's notes are open — the DEBUG landing story's
-    /// "what shape is this column in" number (13u2b UNIT 1), and the thing a
-    /// walk has to be able to state rather than infer from the screen.
+    /// "what shape is this column in" number, and the thing a walk has to be
+    /// able to state rather than infer from the screen.
     var expandedCount: Int { expandedPosts.count }
 
-    // MARK: - Row 53 (the Act 10 correction round): the expanded surfaces'
-    // REMEMBERED SIZES
+    // MARK: - The expanded surfaces' REMEMBERED SIZES
 
     /// The last settled size of each expanded note's text surface (read-
     /// cheap or live), keyed by post — session view state, never persisted.
@@ -684,38 +652,33 @@ final class BookViewModel {
         return true
     }
 
-    /// Batch H (row 95): the Read ▸ Scroll flow's remembered story sizes —
-    /// the same idea at the PAGE's measure (a story on the flow's 600-pt
-    /// serif column is not the story at Write's measure above, so the two
-    /// memories never share a size). Held here so a story measured once
-    /// stays measured for the session across mode switches; the flow
-    /// itself is re-created per mode.
-    /// (18d batch 4: persisted too, in its OWN key space and under the
-    /// PAGE's typography stamp — a story's height on the 600-pt serif page
-    /// is not its height at Write's measure, so the two memories must never
-    /// read each other's records.)
+    /// The Read ▸ Scroll flow's remembered story sizes — the same idea at
+    /// the PAGE's measure. Held here so a story measured once stays measured
+    /// for the session across mode switches; the flow itself is re-created
+    /// per mode. Persisted too, in its OWN key space and under the PAGE's
+    /// typography stamp — a story's height on the 600-pt serif page is not
+    /// its height at Write's measure, so the two memories must never read
+    /// each other's records.
     @ObservationIgnored let flowSurfaceSizes =
         SurfaceSizeMemory(.flow, fingerprint: { FlowHeightEstimate.fingerprint })
 
-    /// Ladder R2-4: the flow's block extents (the estimate's input), cached
-    /// for the book beside the sizes — a return to Read ▸ Scroll re-reads
-    /// no lengths (the flow itself is re-created per mode).
+    /// The flow's block extents (the estimate's input), cached for the book
+    /// beside the sizes — a return to Read ▸ Scroll re-reads no lengths (the
+    /// flow itself is re-created per mode).
     ///
-    /// **13u2b UNIT 1: the Outline is its second reader** — the same lengths
-    /// answer "how tall is this note going to be" for an expanded row the
-    /// column has never measured, and one cache serves both surfaces (a
-    /// return to Read ▸ Scroll after opening a story in Outline re-reads
-    /// nothing).
+    /// **The Outline is its second reader** — the same lengths answer "how
+    /// tall is this note going to be" for an expanded row the column has
+    /// never measured, and one cache serves both surfaces (a return to Read ▸
+    /// Scroll after opening a story in Outline re-reads nothing).
     @ObservationIgnored let flowExtents = FlowExtentsCache()
 
-    // MARK: - 13u2b UNIT 1 — THE OUTLINE'S HEIGHTS
+    // MARK: - The Outline's heights
     //
     // The column's rows stand at KNOWN heights instead of at a lazy
     // container's average, so nothing above a landed target can move under
-    // her (the plan's UNIT 1 RECORD has the trace: arriving at `top = 0`
-    // de-realized the rows above, the estimate for them was ~70 pt short, the
-    // content shrank and the page slid off the thing it had just landed on —
-    // thirteen times, four seconds, her *"stutter ~10 times"*).
+    // her (a landing at `top = 0` de-realizes the rows above; an estimate
+    // ~70 pt short shrinks the content and slides the page off the thing it
+    // had just landed on, again and again).
     //
     // What lives here is only the PLUMBING: the width the column stands at
     // (observed, because a change must re-render the rows), the lazy lengths
@@ -739,9 +702,9 @@ final class BookViewModel {
         outlineContentWidth = width
         outlineHeights.stand(at: width)
         // A width the memories were not taken at leaves the expanded notes
-        // with no remembered size (18d's deliberate refusal — never relaxed
-        // here): the lengths estimate is what covers them, so it is wanted
-        // now rather than at the next expansion.
+        // with no remembered size (the per-width memory's deliberate refusal
+        // — never relaxed here): the lengths estimate is what covers them, so
+        // it is wanted now rather than at the next expansion.
         ensureOutlineExtents()
     }
 
@@ -751,7 +714,7 @@ final class BookViewModel {
     @ObservationIgnored private var outlineExtentsInFlight = false
 
     /// **The lengths read, LAZILY.** A book opened and read with everything
-    /// collapsed — her own gesture, and the default since #43(a) — never
+    /// collapsed — her own gesture, and the default (QUESTIONS #43(a)) — never
     /// reaches this at all: a card's height has nothing to do with its note's
     /// length. It is wanted only when an EXPANDED note has no remembered size
     /// at this width, which is the cold case the trace measured at 20,848 pt
@@ -762,11 +725,10 @@ final class BookViewModel {
     /// beside the flow's, and never re-run while it holds this entry set.
     func ensureOutlineExtents() {
         // **Nothing expanded ⇒ nothing to estimate.** This guard is the P1
-        // sentence itself, and it was written after the pin caught its
-        // absence: `reportOutlineContentWidth` calls this, and the column
-        // reports its width on every mount, so without it EVERY book paid for
-        // the lengths on open — including the all-cards book her own gesture
-        // opens. (Pinned: `BookOutlineCostTests`.)
+        // sentence itself: `reportOutlineContentWidth` calls this, and the
+        // column reports its width on every mount, so without it EVERY book
+        // would pay for the lengths on open — including the all-cards book
+        // her own gesture opens. (Pinned: `BookOutlineCostTests`.)
         guard !expandedPosts.isEmpty else { return }
         let ids = entries.map(\.postID)
         guard !ids.isEmpty, !outlineExtentsInFlight, flowExtents.lookup(ids) == nil else { return }
@@ -793,10 +755,10 @@ final class BookViewModel {
     /// that row's prose.
     ///
     /// The order, and every step of it is a rule that already existed:
-    /// 1. the remembered size **taken at this width** (18d's U-12 memory);
+    /// 1. the remembered size **taken at this width** (the U-12 memory);
     /// 2. the estimate from this note's blocks' LENGTHS (AppSpec §4's
     ///    designed fallback) — this is the arm that covers the width her
-    ///    memories were not taken at, which is exactly why 18d's per-width
+    ///    memories were not taken at, which is exactly why the per-width
     ///    refusal is not relaxed to make room for it;
     /// 3. a remembered size taken at ANOTHER width — the pre-existing
     ///    behaviour of this placeholder, kept as the last guess before the
@@ -809,11 +771,9 @@ final class BookViewModel {
 
     /// The same answer, plus WHICH arm gave it — so the manifest can say
     /// honestly whether a row's height is a remembered fact or arithmetic.
-    /// (Without this every expanded row read as arithmetic, and
-    /// `isExactAbove` was pessimistic about a column whose stories it
-    /// actually knew: seen on this unit's walk as `expanded=5 derived=5
-    /// exactAbove=N` over a book every one of whose stories had been
-    /// measured.)
+    /// Without it every expanded row would read as arithmetic, and
+    /// `isExactAbove` would be pessimistic about a column whose stories it
+    /// actually knows.
     func outlineSurfaceAnswer(_ postID: String) -> (height: CGFloat, remembered: Bool) {
         // Read so a row standing on the estimate re-renders when the lengths
         // land (the Observation dependency IS the mechanism here).
@@ -824,7 +784,7 @@ final class BookViewModel {
             return (remembered.height, true)
         }
         // Element-wise against the entries (no per-ask id-list build — this
-        // runs per far expanded row per body pass; 13u2b ladder NIT 2).
+        // runs per far expanded row per body pass).
         if let extents = flowExtents.lookup(matching: entries)?[postID], !extents.isEmpty {
             return (BookOutlineHeightModel.expandedHeight(
                 extents: extents, metrics: outlineHeights.metrics), false)
@@ -927,26 +887,25 @@ final class BookViewModel {
         indexPaneHeights.stand(at: indexContentWidth)
     }
 
-    /// **The book's TAGS SWITCH moved — or the book mounted with it** (the
-    /// VX-1036 ladder's R1-1): the cards' headers hold other pills now, so what
-    /// the column learned under the old position is dropped through the same
-    /// one door (`stand` — the position rides its stamp, as the voice does).
-    /// The book hands it at mount too, so a book remembered at "all tags" never
-    /// learns under the default's stamp. The Index pane's rows wear no pills
-    /// (the design gives them none), so only the Outline re-stands.
+    /// **The book's TAGS SWITCH moved — or the book mounted with it**: the
+    /// cards' headers hold other pills now, so what the column learned under
+    /// the old position is dropped through the same one door (`stand` — the
+    /// position rides its stamp, as the voice does). The book hands it at
+    /// mount too, so a book remembered at "all tags" never learns under the
+    /// default's stamp. The Index pane's rows wear no pills (the design gives
+    /// them none), so only the Outline re-stands.
     ///
     /// Returns `stand`'s answer — whether anything moved — so the book can
-    /// re-land the row at the top of the page (the VX-1036 ladder's R2-2: the
-    /// width road's re-land, wearing QUESTIONS #115(b)'s guards).
+    /// re-land the row at the top of the page (the width road's re-land,
+    /// wearing QUESTIONS #115(b)'s guards; VX-1036).
     @discardableResult
     func outlineTagsShown(_ position: BookTagsShown) -> Bool {
         outlineHeights.stand(at: outlineContentWidth, tags: position)
     }
 
-    // MARK: - 13u4 UNIT F3 — THE INDEX PANE'S HEIGHTS
+    // MARK: - The Index pane's heights
     //
-    // The same idea as the Outline's above, on the surface UNIT F1 left with
-    // the landing authority and no heights: the pane's rows stand at KNOWN
+    // The same idea as the Outline's above: the pane's rows stand at KNOWN
     // heights instead of at a lazy container's average, so the column stops
     // moving under a landing that has already arrived. What lives here is the
     // PLUMBING alone — the width, the lengths read and the doors the rows and
@@ -1014,8 +973,8 @@ final class BookViewModel {
 
     /// **Are the book's LENGTHS in hand?** Until they are, a note row stands
     /// on the never-measured prior, and a height that is not honest must not
-    /// be decided on (the flow's ladder R2-5 rule). Observed through the
-    /// generation, so a row re-decides the moment they land.
+    /// be decided on. Observed through the generation, so a row re-decides
+    /// the moment they land.
     var indexExtentsKnown: Bool {
         _ = indexExtentsGeneration
         return flowExtents.lookup(matching: entries) != nil
@@ -1038,7 +997,7 @@ final class BookViewModel {
                 anchorID, derived: indexPaneHeights.metrics.heading, isHeading: true)
         }
         // Element-wise against the entries (no per-ask id-list build — this
-        // runs per row per body pass; the 13u2b ladder's NIT 2).
+        // runs per row per body pass).
         let extents = flowExtents.lookup(matching: entries)?[postID]
         return indexPaneHeights.input(
             anchorID,
@@ -1057,8 +1016,7 @@ final class BookViewModel {
     ///
     /// Built on demand: arithmetic over the rows in hand, no read, no layout,
     /// ∝ rows. Its consumer is the LANDING'S FACTS — the signpost's `offset`,
-    /// `derived` and `exact`, which UNIT F1 could only answer with −1 and "all
-    /// of them".
+    /// `derived` and `exact`.
     ///
     /// `leading` is 0: offsets are from the FIRST ROW rather than from the top
     /// of the scroll's content, exactly as the Outline's manifest is built,
@@ -1071,11 +1029,10 @@ final class BookViewModel {
             inputs: rows.map { indexPaneRowInput($0.id, postID: $0.postID) })
     }
 
-    /// 13f batch 4 (the MOUNT rule): whether this book's PANE is the
-    /// focused one. A book in an unfocused pane mounts no live surface —
-    /// and it does so through the book's OWN single focus authority below,
-    /// which is a second REASON for one mechanism to answer nil, never a
-    /// second mechanism (P-3).
+    /// The MOUNT rule: whether this book's PANE is the focused one. A book
+    /// in an unfocused pane mounts no live surface — and it does so through
+    /// the book's OWN single focus authority below, which is a second REASON
+    /// for one mechanism to answer nil, never a second mechanism (P-3).
     var paneFocused = true
 
     /// The post that may mount a live surface. Every liveness read goes
@@ -1085,19 +1042,18 @@ final class BookViewModel {
 
     /// Set by the shell when this book sits in a pane: focusing a post
     /// inside an unfocused pane asks for the PANE first, so one click both
-    /// claims the pane and opens the post (13f batch 4).
+    /// claims the pane and opens the post.
     @ObservationIgnored var onPaneFocusRequest: (() -> Void)?
 
     /// Focus a post (nil = release): the focused post is always expanded.
     ///
-    /// **A bare focus lands at the note's FIRST block** (the Act 10
-    /// correction round, ledger row 44's second symptom): a focus with no
+    /// **A bare focus lands at the note's FIRST block**: a focus with no
     /// caret seeds offset 0. Without a seed the inline editor's first
-    /// projection fill carried the insertion point to the document's END
+    /// projection fill carries the insertion point to the document's END
     /// (AppKit moves a zero-length selection that sits inside an edited
     /// range to the range's end — a whole-document insertion at 0 over a
     /// `{0,0}` selection lands at the last character), so a navigator
-    /// click on a 215-block story opened it at block 215/215. The
+    /// click on a 215-block story would open it at block 215/215. The
     /// detail editor claims the caret itself on a bare arrival; the inline
     /// editor deliberately never steals the window's focus as a side effect
     /// of RENDERING, so the deliberate act — this focus — carries the seed.
@@ -1142,15 +1098,15 @@ final class BookViewModel {
     /// this surface opens needing (#43(a)).
     func expand(_ postID: String) {
         expandedPosts.insert(postID)
-        // 13u2b UNIT 1: an expanded note is the ONLY row whose height needs
-        // its note's length, so the lengths read is wanted here and nowhere
-        // else — a book read entirely in cards never runs it.
+        // An expanded note is the ONLY row whose height needs its note's
+        // length, so the lengths read is wanted here and nowhere else — a
+        // book read entirely in cards never runs it.
         ensureOutlineExtents()
     }
 
-    /// D1: collapsing a post collapses it — focused included. Focus is
-    /// RELEASED (the live editor unmounts; its teardown flushes pending
-    /// text through the per-post coordinator, the Stage 1a machinery).
+    /// Collapsing a post collapses it — focused included. Focus is RELEASED
+    /// (the live editor unmounts; its teardown flushes pending text through
+    /// the per-post coordinator).
     func collapse(_ postID: String) {
         expandedPosts.remove(postID)
         if pendingOutlineBlockLanding?.postID == postID { pendingOutlineBlockLanding = nil }
@@ -1162,8 +1118,8 @@ final class BookViewModel {
             caretBlockSeed = nil
             fanSeed = nil
         }
-        // 13u2 UNIT A2: the card is about to show again, and the note may
-        // have been edited while it was open.
+        // The card is about to show again, and the note may have been edited
+        // while it was open.
         refreshCardPreviews([postID])
     }
 
@@ -1185,14 +1141,14 @@ final class BookViewModel {
 
     /// Open the whole book at once. Scoped to the entries in hand — a post
     /// that arrives afterwards is COLLAPSED, which is the default and not a
-    /// survivor of this gesture (the mirror of what collapse-all used to
-    /// carry, and the reason the set tracks this side; see `expandedPosts`).
+    /// survivor of this gesture (the reason the set tracks the expanded
+    /// side; see `expandedPosts`).
     func expandAll() {
         expandedPosts = Set(entries.map(\.postID))
         ensureOutlineExtents()
     }
 
-    // MARK: - W21 — the book's PLACE, carried across a mode switch
+    // MARK: - The book's PLACE, carried across a mode switch
     //
     // The rule is `BookAnchor`'s (pure); this holds the two facts the rule
     // needs that are not already mine, and the ONE landing request the
@@ -1223,17 +1179,16 @@ final class BookViewModel {
         indexAnchorPostID = postID
     }
 
-    /// **The index column's SELECTION** (18d batch 1 — the walk's second
-    /// finding). Deliberately NOT `indexAnchorPostID`: that one is W21's
-    /// CARRY ("if you clicked over to another mode, where would you land"),
-    /// and the index writes it only on a selection SHE makes or a place a
-    /// carry brought her to (VX-662 — the carried reveal reports, so the
-    /// anchor is never an earlier visit's click) — the cold-open seed passes
-    /// `report: false`, so a book opened straight into Index
-    /// has a highlighted row, a scrolled pane, and a nil anchor. The box's
-    /// question is "is a note selected right now", which the seeded row
-    /// answers yes to; so it gets its own report and the carry's cadence is
-    /// untouched.
+    /// **The index column's SELECTION.** Deliberately NOT
+    /// `indexAnchorPostID`: that one is the CARRY ("if you clicked over to
+    /// another mode, where would you land"), and the index writes it only on
+    /// a selection SHE makes or a place a carry brought her to (VX-662 — the
+    /// carried reveal reports, so the anchor is never an earlier visit's
+    /// click) — the cold-open seed passes `report: false`, so a book opened
+    /// straight into Index has a highlighted row, a scrolled pane, and a nil
+    /// anchor. The box's question is "is a note selected right now", which
+    /// the seeded row answers yes to; so it gets its own report and the
+    /// carry's cadence is untouched.
     private(set) var indexSelectedPostID: String?
 
     func noteIndexSelection(_ postID: String?) {
@@ -1252,7 +1207,7 @@ final class BookViewModel {
         listSelectedPostID = postID
     }
 
-    /// **The index's LIVE note** (18d batch 1): the note whose block the
+    /// **The index's LIVE note**: the note whose block the
     /// index's one live pane is in, reported the same way its selection is.
     /// Index mounts no full-document editor by design — it is a projection
     /// tier that upgrades ONE block (`BookIndexEditModel`, P-3) — so the
@@ -1303,7 +1258,7 @@ final class BookViewModel {
         pendingIndexTakes = nil
     }
 
-    // MARK: - 18o U4 (R-18k-6) — the note she LEAVES inside the book
+    // MARK: - The note she LEAVES inside the book (R-18k-6)
 
     /// The note her caret was last in (`BookNoteTrail` holds the rule).
     /// View state, like the reports above: never persisted, ids only.
@@ -1344,7 +1299,7 @@ final class BookViewModel {
             listPostID: listSelectedPostID)
     }
 
-    /// THE CARRY (her round-8 ruling): capture where the DEPARTING mode is
+    /// THE CARRY: capture where the DEPARTING mode is
     /// and ask the arriving one to land there. Called by the mode picker
     /// BEFORE the mode changes — the departing mode is the one that knows.
     ///
@@ -1382,7 +1337,7 @@ final class BookViewModel {
         travelingTo = target.postID   // VX-96: the carry's road travels too
         // VX-304: leaving Outline with her caret live in the carried note, the
         // BLOCK rides beside the note — the slot the Index consumes (the Read
-        // click's road, row 38); every other surface consumes the note half
+        // click's road); every other surface consumes the note half
         // and drops it (`consumeReveal`). A carry naming no block leaves the
         // slot exactly as it always did.
         if target.blockID != nil { pendingLanding = target }
@@ -1418,18 +1373,15 @@ final class BookViewModel {
     // MARK: - VX-96 — the note the Outline is ON ITS WAY TO
 
     /// **The note a reveal is taking the Outline to, for as long as the
-    /// landing travels** (VX-96 — the VX-92 ladder's R1-2 fix sketch: "a
-    /// travelling id set by `requestReveal`/`carryPlace` and cleared where the
-    /// landing settles, gives up, or the user takes over — the `landing`
-    /// authority already knows all three moments"). Set beside `pendingReveal`
-    /// by every road that sets it (a reveal, a carry, a block landing); it
-    /// OUTLIVES the request — `consumeReveal` leaves it, because the Outline
-    /// consumes the request before its landing scrolls. The Outline ends it
-    /// (`travelEnded`) where its landing ends — settled, given up or handed
-    /// over to her scroll (the authority's `onFinish`) — where a landing on
-    /// another row supersedes it, where its foreign-reveal drop finds nothing
-    /// to travel to, where it appears with nothing to land, and where it
-    /// leaves the screen. Observed: the rows' pre-mount consult reads it.
+    /// landing travels** (VX-96). Set beside `pendingReveal` by every road
+    /// that sets it (a reveal, a carry, a block landing); it OUTLIVES the
+    /// request — `consumeReveal` leaves it, because the Outline consumes the
+    /// request before its landing scrolls. The Outline ends it (`travelEnded`)
+    /// where its landing ends — settled, given up or handed over to her
+    /// scroll (the authority's `onFinish`) — where a landing on another row
+    /// supersedes it, where its foreign-reveal drop finds nothing to travel
+    /// to, where it appears with nothing to land, and where it leaves the
+    /// screen. Observed: the rows' pre-mount consult reads it.
     private(set) var travelingTo: String?
 
     /// The Outline's landing for the travelling note is over (or it never
@@ -1438,7 +1390,7 @@ final class BookViewModel {
         travelingTo = nil
     }
 
-    /// An outside door (W20's ascent) asking this book to open AT a post.
+    /// An outside door (an ascent into this book) asking it to open AT a post.
     func requestReveal(_ postID: String) {
         standingAnchorPostID = postID
         pendingReveal = postID
@@ -1455,8 +1407,7 @@ final class BookViewModel {
         pendingLanding = nil
     }
 
-    // MARK: - The scrolled-open door (the correction round, row 38 — 13u
-    // item 17 pulled in): a BLOCK-precise landing
+    // MARK: - The scrolled-open door: a BLOCK-precise landing
 
     /// The block a read-cheap click asked the editing surface to make live
     /// — `LandingTarget`, the one door value. Rides beside `pendingReveal`
@@ -1475,16 +1426,14 @@ final class BookViewModel {
         pendingArrival = nil               // VX-1039: a new navigation
     }
 
-    // MARK: - Outline's CHAPTER landing (the Act 10 correction round, rows
-    // 9/12/14/44 — one landing door, not two)
+    // MARK: - Outline's CHAPTER landing (one landing door, not two)
 
     /// The chapter Outline was asked to put at the top of the page. Beside
     /// `pendingReveal` (a NOTE landing) rather than folded into it: every
     /// consumer of the note slot reads a post id, and a chapter is not one.
     /// The navigator's chapter row and the body's chapter heading both
-    /// request through here — before this round the navigator wrote a
-    /// view-private `scrollTarget` beside W21's slot, so the book had TWO
-    /// landing mechanisms and a test could reach neither.
+    /// request through here — ONE landing mechanism a test can reach, never
+    /// a view-private scroll target beside the carry's slot.
     private(set) var pendingChapterReveal: String?
 
     func requestChapterReveal(_ sectionID: String) {
@@ -1500,14 +1449,14 @@ final class BookViewModel {
 
     // MARK: - VX-562 — what the Outline's page is SHOWING (the viewed pair)
 
-    /// **The chapter and the note the Outline's viewport is showing** — her
-    /// ruling: the navigator's highlight *"just follows what your view is"*,
-    /// never the caret. Derived by the Outline from the geometry its rows
-    /// already report (`BookOutlineViewed`'s rule, coalesced to one
-    /// derivation per run-loop turn, frozen while a landing travels) and
-    /// written ONLY through `noteOutlineViewed`; read by the navigator's marks
-    /// and the Outline's pinned line. `.nothingViewed` whenever the Outline is not
-    /// showing, the title block holds the page, or the book is empty.
+    /// **The chapter and the note the Outline's viewport is showing** — the
+    /// navigator's highlight follows what the view shows, never the caret.
+    /// Derived by the Outline from the geometry its rows already report
+    /// (`BookOutlineViewed`'s rule, coalesced to one derivation per run-loop
+    /// turn, frozen while a landing travels) and written ONLY through
+    /// `noteOutlineViewed`; read by the navigator's marks and the Outline's
+    /// pinned line. `.nothingViewed` whenever the Outline is not showing, the
+    /// title block holds the page, or the book is empty.
     ///
     /// **A report, never a decision, and it reaches nothing else** — not the
     /// focus (`focus` seeds the caret and mounts the live editor: the welded
@@ -1583,12 +1532,9 @@ final class BookViewModel {
 }
 
 #if DEBUG
-/// 13u2 UNIT A2's oracle: how many bounded card-preview reads the book has
-/// performed, and over how many notes. It replaces `BookOutlineFactsReads`,
-/// which counted WHOLE-note renders done per realized row — machinery this
-/// unit deletes, and a counter with no incrementer is a pin that cannot
-/// fail. The claim these numbers carry is stronger than the one they
-/// replace: the book reads each entry's opening ONCE, whatever the rows do
+/// The card previews' oracle: how many bounded card-preview reads the book
+/// has performed, and over how many notes. The claim these numbers carry:
+/// the book reads each entry's opening ONCE, whatever the rows do
 /// afterwards.
 @MainActor
 enum BookCardPreviewReads {
