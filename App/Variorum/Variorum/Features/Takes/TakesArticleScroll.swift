@@ -775,27 +775,24 @@ final class TakesArticleScroll {
         return .wait
     }
 
-    /// **VX-756 — her report: *"somewhat severe jumping around when takes are
-    /// open and you switch into write, then navigate to a block with takes,
-    /// then go back to takes."*** (the run record
-    /// `notes/plans/fixes/vx-770-takes-compare-window.md`, BATCH 1 — the
-    /// traced mechanism and the measured stories.)
+    /// TK(macOS 27.0.1; pin: TakesSeededEntryLandingTests.openTakesEnteredOnAnotherBlockLandOnceAndStay)
+    /// **The re-aim where the column re-estimated (VX-756).** Record:
+    /// `notes/plans/fixes/vx-770-takes-compare-window.md`, BATCH 1.
     ///
     /// **The road.** Her block CHANGED while she was away, so R-Q20 settles the
     /// restore and the page starts where a mount starts — the top — and the
     /// ENTRY landing alone carries it to her block, on the ONE aim its first
     /// decided step issues at the column's FIRST row report. A lazy column
     /// places an unrealized row by ESTIMATING the rows above it from the rows
-    /// it has realized, and VX-428's seeded open fans (R-601-2 — they STAY,
-    /// R-770-1) make those rows bimodal: a closed block is a paragraph, an open
-    /// one the paragraph and its fan's cards. So the estimate under that aim
-    /// swings as the realized window crosses open and closed rows (measured on
-    /// VX-428's own landing pin: the column's height 5190 → 2121 → 5190 inside
-    /// one landing), the row comes to rest off home — and, every report being
-    /// only a report once the watch has the landing (U2's rule below), only
-    /// the watch could correct it: from QUIET, ≥ 0.25 s later. The page hopped
-    /// (one hop at ~0.55–0.6 s in stack and margin grid on that pin; up to the
-    /// policy's three).
+    /// it has realized, and the seeded open fans (they STAY — R-601-2,
+    /// R-770-1) make those rows bimodal: a closed block is a paragraph, an
+    /// open one the paragraph and its fan's cards. So the estimate under that
+    /// aim swings as the realized window crosses open and closed rows
+    /// (measured: the column's height 5190 → 2121 → 5190 inside one landing),
+    /// the row comes to rest off home — and, every report being only a report
+    /// once the watch has the landing, only the watch could correct it: from
+    /// QUIET, ≥ 0.25 s later, a visible hop (one at ~0.55–0.6 s in stack and
+    /// margin grid; up to the policy's three).
     ///
     /// **The rule — the RESTORE's cadence, given to the landing that has no
     /// restore beside it.** Each change of the column's content height — the
@@ -803,36 +800,34 @@ final class TakesArticleScroll {
     /// first report after that change that finds the row off home: blind for
     /// a row the column has not realized (the restore aims blind the same
     /// way), and for a realized row only on a frame it reported AFTER that
-    /// change (an older frame is the previous pass's — the 17q ladder's R1-1).
+    /// change (an older frame is the previous pass's — `articleRowFramesMoved`).
     /// The aim is the ONE step's (`articleLandingStep` — the edge, the band,
     /// the 64-aim fence), so nothing here is a second landing mechanism; the
     /// pocket is the restore's own (`articleRestoreAttempts`); the watch stays
-    /// the landing's one lifetime and its backstop. This is U8's own principle
-    /// for the band's second aim — *"the same layout storm, not a quiet
-    /// interval later, so the landing reads as one motion"* — generalised from
-    /// one aim at the edge report to the row the storm re-based, re-aimed at
-    /// the event. U2's measured failure (one aim per ROW report: 64 aims in
-    /// ~70 ms, the block never drawn) cannot recur: at most one aim per change
-    /// of the column's height.
+    /// the landing's one lifetime and its backstop. This is the band's second
+    /// aim's principle — the same layout storm, not a quiet interval later,
+    /// so the landing reads as one motion — generalised from one aim at the
+    /// edge report to the row the storm re-based, re-aimed at the event. The
+    /// per-ROW-report failure (64 aims in ~70 ms, the block never drawn)
+    /// cannot recur: at most one aim per change of the column's height.
     ///
-    /// **…and the row's OWN moved frame is an event too (VX-770 W2 — the walk's
-    /// margin-grid hop, 3 of 3 on the merged head; the run record's THE W2
-    /// CYCLE).** The "after that change" test above leans on R1-1's order — the
-    /// column's report first, the rows after — which R1-1 measured for a
-    /// SCROLL. A growth SwiftUI lays out by itself (margin grid's cards, sized a
-    /// deferred turn after their panes measure) reports the other way round:
-    /// her row's grown or pushed-down frame first, while this brain still holds
-    /// the old content height (so no change is seen), then the column's new
-    /// height (by when the row's frame reads as the previous pass's) — or,
-    /// coalesced, no column report at all. Neither report aimed, and the watch
-    /// hopped the row a quiet interval later. So her row's own report of a
-    /// frame that MOVED (`targetJustMoved`) is judged on that frame — it is
-    /// this pass's by construction — with the same one-aim-per-event bound:
-    /// the target moves only when the column re-lays it out, and every aim
-    /// still comes out of the same pocket.
+    /// **…and the row's OWN moved frame is an event too (VX-770 W2).** The
+    /// "after that change" test above leans on the scroll's order — the
+    /// column's report first, the rows after. A growth SwiftUI lays out by
+    /// itself (margin grid's cards, sized a deferred turn after their panes
+    /// measure) reports the other way round (`landingTargetJustMoved` carries
+    /// the measurement): her row's grown or pushed-down frame first, while
+    /// this brain still holds the old content height (so no change is seen),
+    /// then the column's new height (by when the row's frame reads as the
+    /// previous pass's) — or, coalesced, no column report at all — so neither
+    /// report would aim, and the watch would hop the row a quiet interval
+    /// later. So her row's own report of a frame that MOVED (`targetJustMoved`)
+    /// is judged on that frame — it is this pass's by construction — with the
+    /// same one-aim-per-event bound: the target moves only when the column
+    /// re-lays it out, and every aim still comes out of the same pocket.
     ///
     /// **Which landings.** The ENTRY kind only (every other kind keeps R-Q1's
-    /// shipped reveal), and only one that starts from the mount's top — it
+    /// reveal), and only one that starts from the mount's top — it
     /// OUTRANKED the memory, or there was none. Never the RIDE-THROUGH entry
     /// (R-18l-13, a plain round trip): the restore owns that page and holds it
     /// by this same cadence, and that landing decides from quiet by design.
@@ -869,46 +864,44 @@ final class TakesArticleScroll {
         }
     }
 
-    /// **A restore a landing is WAITING on looks again when the rows report**
-    /// (the 18l-b U2 acceptance's finding — the bloom door's landing stranded,
-    /// traced in the plan's U2 RECORD). The restore only ever looks at a
-    /// GEOMETRY report, and every geometry report carries the rows' PREVIOUS
-    /// frames (the 17q ladder's W-2): when SwiftUI's own re-resolution of the
-    /// restore's last aim puts its row exactly where the memory says, the
-    /// geometry report of that move reads the row at its old place, and the
-    /// rows report the arrival AFTER it — with nothing left to change the
-    /// geometry, the restore stays `.wanted` forever with the page right. A
-    /// `.wanted` restore never readies a landing, so the one landing that
-    /// waits on it — the fan panel's BLOOM (17q R1-2: it rides through the
-    /// restore and reveals afterwards) — was never spent: the block bloomed,
-    /// rung and off the page, and nothing filed (measured in the orchestrator's
-    /// acceptance walk: the page at the restore's own target, block 262 below).
+    /// **A restore a landing is WAITING on looks again when the rows report.**
+    /// The restore only ever looks at a GEOMETRY report, and every geometry
+    /// report carries the rows' PREVIOUS frames (`articleRowFramesMoved`):
+    /// when SwiftUI's own re-resolution of the restore's last aim puts its
+    /// row exactly where the memory says, the geometry report of that move
+    /// reads the row at its old place, and the rows report the arrival AFTER
+    /// it — with nothing left to change the geometry, the restore would stay
+    /// `.wanted` forever with the page right. A `.wanted` restore never
+    /// readies a landing, so a landing that waits on it — the fan panel's
+    /// BLOOM, which rides through the restore and reveals afterwards — would
+    /// never be spent: the block bloomed, rung and off the page, and nothing
+    /// filed (measured: the page at the restore's own target, block 262
+    /// below).
     ///
     /// So a row report, while a landing waits on a `.wanted` restore whose
     /// row now sits where it sat (the restore's own settle — its top at
     /// `into` ± 2), hands the restore the geometry it last saw, through its
-    /// OWN door (`consumeArticleGeometry` — the byte-preserved decision, body
-    /// untouched): it records the arrival exactly as it would at a geometry
-    /// report (a hold), and the landing's step then readies. Guarded to that
-    /// one case, so the step it returns is by construction the hold's `.wait`
-    /// — nothing to scroll, nothing to remember. With NO landing waiting the
-    /// restore keeps its own cadence (pinned); her scroll is not this door
-    /// (the geometry road's). **18l-c U8 (her R-18l-13):** a mode round trip's
-    /// ENTRY landing now waits on the restore exactly as the bloom does (the
-    /// stand-down is retired), so this door serves it too — by the same guard,
-    /// unchanged. Cost: only while a landing waits on a restore, one
-    /// dictionary read per row report; the slot order built once HERE at the
-    /// arrival (the ready step's own read then follows its own P1 contract).
+    /// OWN door (`consumeArticleGeometry` — the one decision): it records the
+    /// arrival exactly as it would at a geometry report (a hold), and the
+    /// landing's step then readies. Guarded to that one case, so the step it
+    /// returns is by construction the hold's `.wait` — nothing to scroll,
+    /// nothing to remember. With NO landing waiting the restore keeps its own
+    /// cadence (pinned); her scroll is not this door (the geometry road's). A
+    /// mode round trip's ENTRY landing waits on the restore exactly as the
+    /// bloom does (R-18l-13), so this door serves it too, by the same guard.
+    /// Cost: only while a landing waits on a restore, one dictionary read per
+    /// row report; the slot order built once HERE at the arrival (the ready
+    /// step's own read then follows its own P1 contract).
     private func restoreLooksAgainForAWaitingLanding(order: @autoclosure () -> [String]) {
         guard articleLanding != nil, case .wanted(let place) = articleRestore,
               let rowID = place.rowID, let frame = articleRowFrames[rowID],
               abs(frame.minY - place.into) <= 2,     // the restore's own settle criterion
               let geometry = lastArticleGeometry
         else { return }
-        // Built ONCE, past every cheap guard, and passed as the value (the
-        // round-1 ladder's NIT-3 — the autoclosure re-wrap was re-mapping it
-        // inside `restoreStep`'s gone-row check too); the ready step's own
-        // read that follows stays its own P1 contract.
+        // Built ONCE, past every cheap guard, and passed as the value (an
+        // autoclosure re-wrap would re-map it inside `restoreStep`'s gone-row
+        // check too); the ready step's own read that follows stays its own P1
+        // contract.
         let order = order()
         guard order.contains(rowID) else { return }
         _ = consumeArticleGeometry(geometry, remembered: nil, positionedByUser: false, order: order)
@@ -928,9 +921,8 @@ final class TakesArticleScroll {
     /// `articleScroll.isPositionedByUser`, exactly the flag the restore's
     /// decision already reads; the watch hands the landing over ONCE (a
     /// no-op on every later frame, and with nothing watched), and then the
-    /// restore's decision runs BYTE-UNCHANGED (`consumeArticleGeometry` —
-    /// the byte-preserved restore half; its own `articleLanding = nil` on
-    /// her hand stands).
+    /// restore's decision runs (`consumeArticleGeometry`; its own
+    /// `articleLanding = nil` on her hand stands).
     func articleGeometryArrived(
         _ geometry: ArticleGeometry, remembered: ArticlePlace?, positionedByUser: Bool,
         order: @autoclosure () -> [String]? = nil
@@ -944,8 +936,7 @@ final class TakesArticleScroll {
 
     /// The board is going away mid-landing (`TakesViewModel.teardown`): the
     /// watch ends SILENTLY — nothing landed and the surface is gone, so there
-    /// is no story to tell (the authority's `end()` rule, ladder R2-12's
-    /// class).
+    /// is no story to tell (the authority's `end()` rule).
     func endArticleLandingWatch() {
         watch.end()
     }
@@ -979,8 +970,8 @@ final class TakesArticleScroll {
     private func reportWatchedLanding(_ landing: String) {
         let sighting = LandingAim.Sighting(
             rowFrame: articleRowFrames[landing], viewportHeight: articleViewportHeight)
-        // 18l-c U8 (b): an ENTRY landing converges to the comfort band (0
-        // anywhere inside it); every other kind to R-Q1's minimal reveal.
+        // An ENTRY landing converges to the comfort band (0 anywhere inside
+        // it); every other kind to R-Q1's minimal reveal.
         let banded = landingIsBanded && articleLanding == landing
         let residual: CGFloat? = banded
             ? sighting.rowFrame.flatMap { frame in
@@ -996,15 +987,13 @@ final class TakesArticleScroll {
         }
     }
 
-    /// **Every ENDING files — watched or not** (the U2 acceptance's second
-    /// ask: a landing that died before its first decided step was invisible).
-    /// A watched landing hands over or gives up through the watch; one the
-    /// watch never took is taken and ended at once, so her Console says it
-    /// too — `hops=0`, and `top=-9999` (its row never reported: it was never
-    /// aimed). The DEBUG story names the act. Not for a superseded landing
-    /// (the authority's own `land` precedent) or a teardown (R2-12's class).
-    /// (R-Q21's silent stand-down, once exempted here, is retired by 18l-c
-    /// U8's R-18l-13: an entry landing is always asked of the page now.)
+    /// **Every ENDING files — watched or not** (a landing that dies before
+    /// its first decided step must not be invisible). A watched landing hands
+    /// over or gives up through the watch; one the watch never took is taken
+    /// and ended at once, so her Console says it too — `hops=0`, and
+    /// `top=-9999` (its row never reported: it was never aimed). The DEBUG
+    /// story names the act. Not for a superseded landing (the authority's own
+    /// `land` precedent) or a teardown.
     private func fileEnding(
         _ landing: String, handedOver: Bool, _ why: String, order: [String]? = nil
     ) {
@@ -1045,8 +1034,8 @@ final class TakesArticleScroll {
 
     /// Equality-gated, like every other geometry sink on this component: a
     /// row re-reporting the same place inside one layout pass writes nothing.
-    /// Returns whether anything moved (the 17q ladder's R1-1 walk — the
-    /// caller re-derives the memory only when it did).
+    /// Returns whether anything moved (the caller re-derives the memory only
+    /// when it did).
     @discardableResult
     func noteArticleRowFrame(_ placementID: String, _ frame: CGRect) -> Bool {
         if let existing = articleRowFrames[placementID],
@@ -1055,39 +1044,40 @@ final class TakesArticleScroll {
             return false
         }
         articleRowFrames[placementID] = frame
-        // VX-756: the pending landing's row reported on THIS pass (the geometry
-        // hook has already told this brain the pass's content height).
+        // The pending landing's row reported on THIS pass (the geometry hook
+        // has already told this brain the pass's content height).
         if placementID == articleLanding {
             landingTargetFrameContent = lastArticleGeometry?.content
-            // VX-770 W2: …and the report that follows is the target's own.
+            // …and the report that follows is the target's own.
             landingTargetJustMoved = true
         }
         return true
     }
 
-    /// **The memory follows the ROWS, not only the scroll hook** (the 17q
-    /// ladder's R1-1, measured on her 262-block note at the re-walk): for
-    /// one scroll step the scroll geometry hook runs BEFORE the rows report
-    /// their new frames, so a memory written from that hook alone is always
-    /// ONE STEP STALE — the row that sat at `into` before the step, not the
-    /// one there now (30 pt on a wheel tick; a fling's last step is pages).
-    /// So a row frame's arrival re-derives the place while the restore is
-    /// settled — the restore, while pending, owns the page and nothing is
-    /// remembered under it (17p's one-shot rule, unchanged).
+    /// TK(macOS 26; pin: TakesArticleScrollTests.theSessionsMemoryFollowsTheRowsFrameReports)
+    /// **The memory follows the ROWS, not only the scroll hook** (measured on
+    /// a 262-block note): for one scroll step the scroll geometry hook runs
+    /// BEFORE the rows report their new frames, so a memory written from
+    /// that hook alone is always ONE STEP STALE — the row that sat at `into`
+    /// before the step, not the one there now (30 pt on a wheel tick; a
+    /// fling's last step is pages). So a row frame's arrival re-derives the
+    /// place while the restore is settled — the restore, while pending, owns
+    /// the page and nothing is remembered under it (the one-shot rule).
     ///
-    /// **…and a row's DEPARTURE re-derives it too** (the 17q ladder's round
-    /// 2, R2-2 — measured: a fling from the entry frame to the top of her
-    /// 262-block note came back at the entry frame). `articlePlaceNow` takes
-    /// the lowest fitting row, so a de-realized row's last frame — still
-    /// held until `forgetArticleRowFrame` — masks every other row's arrival
-    /// while it is present, and SwiftUI de-realizes a row without a final
-    /// frame report. The view model calls this after a departure as well,
+    /// TK(macOS 26; pin: TakesArticleScrollTests.theMemoryFollowsTheRowsWhenTheRememberedRowLeaves)
+    /// **…and a row's DEPARTURE re-derives it too** (measured: without it a
+    /// fling from the entry frame to the top of a 262-block note came back at
+    /// the entry frame). `articlePlaceNow` takes the lowest fitting row, so a
+    /// de-realized row's last frame — still held until `forgetArticleRowFrame`
+    /// — masks every other row's arrival while it is present, and SwiftUI
+    /// de-realizes a row without a final frame report. The view model calls
+    /// this after a departure as well,
     /// DEFERRED and coalesced to the end of the current turn, because a
     /// board's unmount runs every row's departure in one transaction and a
     /// write per departure would let the last row to leave decide what she
     /// comes back to (`TakesViewModel.forgetArticleRowFrame`).
     func articleRowFramesMoved() -> ArticleRestoreStep {
-        // `.settled` only: a pending restore AND a hold (R3-1) own the page,
+        // `.settled` only: a pending restore AND a hold own the page,
         // and nothing is remembered under either — which is also what keeps
         // the deferred departure silent while the restore holds.
         guard articleRestore == .settled, let geometry = lastArticleGeometry else { return .wait }
@@ -1099,9 +1089,9 @@ final class TakesArticleScroll {
     @ObservationIgnored private var lastArticleGeometry: ArticleGeometry?
 
     func forgetArticleRowFrame(_ placementID: String) {
-        // Remove always; count what was removed (the 17q ladder's round 3,
-        // R3-2): a row realized and de-realized in one pass never reported a
-        // frame, and never joined the set the counter speaks of.
+        // Remove always; count what was removed: a row realized and
+        // de-realized in one pass never reported a frame, and never joined
+        // the set the counter speaks of.
         if articleRowFrames.removeValue(forKey: placementID) != nil {
             articleRowDepartures += 1
         }
@@ -1114,7 +1104,7 @@ final class TakesArticleScroll {
     /// really ran every row's.
     @ObservationIgnored private(set) var articleRowDepartures = 0
 
-    // MARK: - The scroll memory's one-shot restore (17p batch a, row 1)
+    // MARK: - The scroll memory's one-shot restore
 
     /// The article's scroll geometry, reduced to the three numbers the memory
     /// needs (Equatable, so the view's hook republishes only when one of them
@@ -1129,11 +1119,10 @@ final class TakesArticleScroll {
         var travel: CGFloat { max(content - viewport, 0) }
     }
 
-    /// **Where the article was left: the BLOCK at the top of the page — and,
-    /// since the 17q ladder (R1-1), WHERE THAT BLOCK'S TOP SAT.**
+    /// **Where the article was left: the BLOCK at the top of the page — and
+    /// WHERE THAT BLOCK'S TOP SAT.**
     ///
-    /// The row identity is the memory's spine. Two measurements decided that
-    /// at 17p, and both still bind:
+    /// The row identity is the memory's spine. Two measurements bind it:
     ///
     /// 1. A raw content OFFSET is not the same number for the same view twice
     ///    in a lazy column — the rows above the fold are estimated until they
@@ -1145,12 +1134,11 @@ final class TakesArticleScroll {
     ///    scroll geometry arrive in different passes, and a nudge computed
     ///    from a frame one pass stale landed 896 where 800 was owed.
     ///
-    /// **What the row-only promise cost (the 17q ladder, R1-1):** the row
-    /// remembered was the one STRADDLING the fold and it was restored with
-    /// its top AT the fold, so every page came back shifted by the straddle —
-    /// one row on the 46-pt fixture, a paragraph on her 262-block note — and
-    /// the block she was in moved that far toward the page's edge (piece 6's
-    /// walk, `17` → `18`). Her R-Q21 says *exactly* as she left it.
+    /// **Why the sub-row place:** a row-only memory remembers the row
+    /// STRADDLING the fold and restores it with its top AT the fold, so every
+    /// page comes back shifted by the straddle — one row on a 46-pt fixture,
+    /// a paragraph on a 262-block note — and the block she was in moves that
+    /// far toward the page's edge. R-Q21 says *exactly* as she left it.
     ///
     /// So the memory carries the sub-row place too — never as a nudge, but as
     /// the ANCHOR of the same absolute, idempotent, row-settled restore: the
@@ -1163,28 +1151,24 @@ final class TakesArticleScroll {
     /// top reports `into` (±2). Measurement 1 holds (the row is the identity,
     /// never the offset); measurement 2 holds (an anchor is absolute, so a
     /// stale frame re-aims instead of compounding). **When no row below the
-    /// fold fits** (the 17q ladder's round 2, R2-3 — the last block of a
-    /// short note scrolled up through the room, or a bloomed fan under the
-    /// fold): the SHORT straddling row is remembered with where its top sat
-    /// — a negative `into`, aimed by a unit point below 0, which `scrollTo`
-    /// honours linearly (measured: aimed at −30, landed at −30.0, settled);
-    /// a TALL straddler and the `below` fallback stay at the fold, 17p's
-    /// rule, because a row taller than the viewport is not placed by the
-    /// anchor's arithmetic at all (measured: aimed to sit at −400 it landed
-    /// at −838.5 and never settled).
+    /// fold fits** (the last block of a short note scrolled up through the
+    /// room, or a bloomed fan under the fold): the SHORT straddling row is
+    /// remembered with where its top sat — a negative `into`, aimed by a unit
+    /// point below 0 (`anchorY` carries the measurement); a TALL straddler
+    /// and the `below` fallback stay at the fold, because a row taller than
+    /// the viewport is not placed by the anchor's arithmetic at all.
     ///
-    /// **The TOP is a place of its own** (the 17p batch-a ladder, R1-1 —
-    /// measured: a page left at offset 0 came back at 18, on every return).
-    /// The column's own top padding puts row 1 at `minY 18` when the page is
-    /// at rest, so "row 1 at the top of the viewport" is NOT where a page at
+    /// **The TOP is a place of its own** (measured: a page left at offset 0
+    /// aimed as "row 1 at the top" came back at 18, on every return). The
+    /// column's own top padding puts row 1 at `minY 18` when the page is at
+    /// rest, so "row 1 at the top of the viewport" is NOT where a page at
     /// rest sits — aligning that row's top with the viewport's top scrolls
     /// past the padding. A page left at the top therefore remembers the top
     /// itself, and a mount that starts there (every mount does) issues no
     /// scroll at all.
     ///
-    /// **The promise is CONDITIONAL since 17q** (her rulings R-Q20 *"the
-    /// block I came from wins"* and R-Q21 on what *"the same block"* means):
-    /// the block she was reading comes back to the top of the page when she
+    /// **The promise is CONDITIONAL** (R-Q20, and R-Q21 on what "the same
+    /// block" means): the block she was reading comes back to the top of the page when she
     /// returns with no entry landing, or on the SAME block she was in when
     /// she left — which is every plain mode round trip. A landing naming a
     /// block she moved to while away outranks the memory and the restore
@@ -1193,8 +1177,8 @@ final class TakesArticleScroll {
         /// The `placementID` of the remembered row — or nil for the TOP of
         /// the page itself.
         let rowID: String?
-        /// Where the row's top sat below the fold (0 = at the fold — 17p's
-        /// one place, and the fold-straddling fallback's). Zero for the TOP.
+        /// Where the row's top sat below the fold (0 = at the fold — the
+        /// fold-straddling fallback's place). Zero for the TOP.
         let into: CGFloat
         /// The row's measured height when it was remembered — the first
         /// aim's denominator, before the column has realized the row again.
@@ -1213,27 +1197,23 @@ final class TakesArticleScroll {
         /// meets the viewport's point at the same fraction, so the row's top
         /// lands `into` below the fold — `into / (viewport − rowHeight)`.
         ///
-        /// **Measured at the 17q ladder's round 2 (R2-3), on the mounted
-        /// harness:** a unit point BELOW 0 is honoured linearly by
-        /// `ScrollViewProxy.scrollTo` — a short straddler aimed at −30 landed
-        /// at −30.0 and the restore settled on the row's report — so a
-        /// negative `into` (a row whose top sits ABOVE the fold) aims where
-        /// it sat. A row TALLER than the viewport is NOT placed by that
-        /// arithmetic (aimed to sit at −400 it landed at −838.5: SwiftUI
-        /// aligns such a row's anchor point with the viewport's TOP, not with
-        /// the viewport's own fraction) and never settles, so a tall row
-        /// aims at the fold (17p's `.top`) and its place is remembered as
-        /// the fold. The upper clamp is belt-and-braces: no place
-        /// `articlePlaceNow` produces has `into > room`.
+        /// TK(macOS 26; pin: TakesArticleScrollTests.aShortRowStraddlingTheFoldComesBackAboveIt)
+        /// **Measured on the mounted harness:** a unit point BELOW 0 is
+        /// honoured linearly by `ScrollViewProxy.scrollTo` — a short
+        /// straddler aimed at −30 landed at −30.0 and the restore settled on
+        /// the row's report — so a negative `into` (a row whose top sits ABOVE
+        /// the fold) aims where it sat. A row TALLER than the viewport is NOT
+        /// placed by that arithmetic (aimed to sit at −400 it landed at
+        /// −838.5: SwiftUI aligns such a row's anchor point with the
+        /// viewport's TOP, not with the viewport's own fraction) and never
+        /// settles, so a tall row aims at the fold (`.top`) and its place is
+        /// remembered as the fold. The upper clamp is belt-and-braces: no
+        /// place `articlePlaceNow` produces has `into > room`.
         ///
         /// **What the proxy honours, SwiftUI's later re-resolution does not**
-        /// (the ladder's round 3, R3-1, measured): after the row has reported
-        /// `into`, the lazy column's next measurement pass re-resolves the
-        /// scroll target to `into · (1 − rowHeight/viewport)` — the sign is
-        /// irrelevant, the row's height is everything (a 2-pt shortfall on a
-        /// 46-pt row, the fold on a page-tall one). The restore therefore
-        /// HOLDS and re-aims this same anchor until her hand or a landing
-        /// (`ArticleRestore.holding`); the anchor itself is right.
+        /// (`ArticleRestore.holding` carries the measurement): the restore
+        /// therefore HOLDS and re-aims this same anchor until her hand or a
+        /// landing; the anchor itself is right.
         nonisolated static func anchorY(
             into: CGFloat, rowHeight: CGFloat, viewport: CGFloat
         ) -> CGFloat {
@@ -1243,27 +1223,28 @@ final class TakesArticleScroll {
         }
     }
 
+    /// TK(macOS 26; pin: TakesArticleScrollTests.theRestoreReadsTheMemoryEvenWhenTheFirstGeometryPrecedesAppear)
     /// The one-shot restore's state. `.undecided` until the FIRST honest
     /// geometry — **never resolved in `onAppear`**, whose ordering against
-    /// that first geometry event is not ours to assume (measured at this
-    /// batch: the geometry hook fires first, and a mount that records its own
-    /// 0 before reading the memory erases the very thing it came back for).
-    /// `.wanted` then holds while the article finds the row again — the 17o
-    /// batch-b ladder's RAISE-M1 lesson (never restore against a frame that
-    /// has not been filled) in this surface's vocabulary.
+    /// that first geometry event is not ours to assume (measured: the
+    /// geometry hook fires first, and a mount that records its own 0 before
+    /// reading the memory erases the very thing it came back for). `.wanted`
+    /// then holds while the article finds the row again (never restore
+    /// against a frame that has not been filled).
     ///
-    /// **`.holding` — settled when the ROW says so, and it STAYS so** (the
-    /// 17q ladder's round 3, R3-1; measured on the mounted harness): the
-    /// row's report at `into` is not the page's final word. SwiftUI
-    /// re-resolves the scroll target on the lazy column's later measurement
-    /// passes (J1(c)'s bound `ScrollPosition`), and that re-resolution does
-    /// NOT reproduce the proxy's placement — it lands the row's top at
+    /// TK(macOS 26; pin: TakesArticleScrollTests.aLongRowAtTheFoldComesBackWhereItSatNotAFractionOfIt)
+    /// **`.holding` — settled when the ROW says so, and it STAYS so**
+    /// (measured on the mounted harness): the row's report at `into` is not
+    /// the page's final word. SwiftUI re-resolves the scroll target on the
+    /// lazy column's later measurement passes (the bound `ScrollPosition`,
+    /// `ArticleLandingStep`), and that re-resolution does NOT reproduce the
+    /// proxy's placement — it lands the row's top at
     /// `into · (1 − rowHeight/viewport)`: a 2-pt shortfall on a 46-pt row,
     /// 20 → 15 / 11 / 8.5 / 6 on rows of 173 / 296 / 378 / 460 pt under a
     /// 638-pt viewport, the FOLD for a row nearly a page tall (+4 → 0, −15 →
-    /// 0 on a 542-pt row at every room from 6 to 96 pt). A restore that
-    /// went to rest at the first report then REMEMBERED the drift, so the
-    /// next trip was byte-identical and the miss hid. So the restore holds:
+    /// 0 on a 542-pt row at every room from 6 to 96 pt). A restore that went
+    /// to rest at the first report would REMEMBER the drift, so the next trip
+    /// would be byte-identical and the miss would hide. So the restore holds:
     /// it keeps re-aiming the same absolute anchor while the row is off its
     /// place, reads the slot order only then (P1), and ends into `.settled`
     /// at her hand (`positionedByUser`, checked first; the her-hand funnel
@@ -1273,7 +1254,7 @@ final class TakesArticleScroll {
     /// the hold refills once on entry, so it is bounded exactly as the
     /// restore is. Under a hold nothing is remembered (`rememberStep` never
     /// runs; `articleRowFramesMoved` returns `.wait`, which keeps the
-    /// deferred departure of R2-2 silent by construction); the non-geometry
+    /// deferred departure silent by construction); the non-geometry
     /// ends write nothing — a geometry report or a frame arrival follows
     /// every one of them and writes through the one road. At the BUDGET end
     /// the page is remembered as it shows, so a drift that outlasts the
@@ -1291,8 +1272,7 @@ final class TakesArticleScroll {
         /// Scroll this row to the remembered place (the coarse aim, for a row
         /// a lazy column has not realized yet — the only scroll that can
         /// reach one). `anchorY` is the unit point's y — 0 for the fold
-        /// (17p's `.top`), else where the row's top sat (the 17q ladder,
-        /// R1-1; `ArticlePlace.anchorY`).
+        /// (`.top`), else where the row's top sat (`ArticlePlace.anchorY`).
         case scrollToRow(String, anchorY: CGFloat = 0)
         /// Write this place into the session's memory.
         case remember(ArticlePlace)
@@ -1306,17 +1286,16 @@ final class TakesArticleScroll {
     /// be spent. The bound counts GEOMETRY REPORTS (one aim per report), so
     /// it cannot cover a row the note no longer holds: `scrollTo` on a gone
     /// row is a no-op, the geometry stops changing, and the count stops with
-    /// it — that case settles at once by the slot order instead (the 17p
-    /// batch-a ladder, R1-4). The HOLD (R3-1) refills the pocket once on
-    /// entry: the restore's own aims (11 on a page-tall row, 15 on a
-    /// 60-block note) must not starve the hold's, and the hold stays bounded
-    /// by the same number.
+    /// it — that case settles at once by the slot order instead. The HOLD
+    /// refills the pocket once on entry: the restore's own aims (11 on a
+    /// page-tall row, 15 on a 60-block note) must not starve the hold's, and
+    /// the hold stays bounded by the same number.
     nonisolated static let articleRestoreAttempts = 24
 
     @ObservationIgnored private(set) var articleRestore: ArticleRestore = .undecided
-    /// What the FIRST geometry read from the session — a per-mount fact
-    /// (the 17q ladder's round 2, R2-1): whether there is a page to come back
-    /// to at all, which is the condition under which an ENTRY landing that
+    /// What the FIRST geometry read from the session — a per-mount fact:
+    /// whether there is a page to come back to at all, which is the
+    /// condition under which an ENTRY landing that
     /// arrives later is weighed against it (`landArticle`). A TOP memory
     /// settles the restore at once and never reaches `.wanted`, so the
     /// restore's STATE cannot carry this fact; nil until the first report.
@@ -1324,10 +1303,10 @@ final class TakesArticleScroll {
     @ObservationIgnored private var articleRestoreAimsLeft = articleRestoreAttempts
     /// Observation seam (the `articleLandingAims` precedent — a plain
     /// counter, not DEBUG-gated): how many coarse aims the restore has
-    /// issued. **It is R-Q20's own red-on-old**: a landing that outranks the
+    /// issued. **It is R-Q20's own oracle**: a landing that outranks the
     /// remembered place must leave the page alone, and "left alone" is
     /// measurable only as zero aims — the two roads end at the same rest
-    /// (a reveal's `scrollTo(row, .bottom)` is absolute), so what her ruling
+    /// (a reveal's `scrollTo(row, .bottom)` is absolute), so what R-Q20
     /// removes is the MOVE, not the destination.
     @ObservationIgnored private(set) var articleRestoreAims = 0
     /// The article has reported real geometry at least once. Until it has,
@@ -1337,8 +1316,8 @@ final class TakesArticleScroll {
     /// True once the page is where the memory says it should be — the moment
     /// a landing may be considered, and not before (a reveal judged against a
     /// position we are about to change would be judged against the wrong page).
-    /// A HOLD counts (R3-1): the page IS where the memory says; a bloom's
-    /// reveal must still spend (17o row 8), and spending it ends the hold.
+    /// A HOLD counts: the page IS where the memory says; a bloom's reveal must
+    /// still spend, and spending it ends the hold.
     var articleReadyForLanding: Bool {
         guard articleGeometrySeen else { return false }
         switch articleRestore {
@@ -1347,14 +1326,14 @@ final class TakesArticleScroll {
         }
     }
 
-    /// The place worth remembering, right now (the 17q ladder, R1-1): the
-    /// first row whose top sits at or below the fold AND that fits in the
-    /// room under it — with where its top sat, sub-row exact. Failing that,
-    /// the row straddling the fold (the one she is reading through) — with
-    /// where ITS top sat when it is shorter than the viewport (a negative
-    /// `into`, aimed by a unit point below 0 — the ladder's round 2, R2-3,
-    /// measured), at the fold when it is taller (a tall row is not placed by
-    /// the anchor's arithmetic — measured too). Failing that, the first row
+    /// The place worth remembering, right now: the first row whose top sits
+    /// at or below the fold AND that fits in the room under it — with where
+    /// its top sat, sub-row exact. Failing that, the row straddling the fold
+    /// (the one she is reading through) — with where ITS top sat when it is
+    /// shorter than the viewport (a negative `into`, aimed by a unit point
+    /// below 0 — measured, `ArticlePlace.anchorY`), at the fold when it is
+    /// taller (a tall row is not placed by the anchor's arithmetic — measured
+    /// too). Failing that, the first row
     /// below, at the fold: nothing straddles and that row does not fit, so
     /// it is either a tall row whose top the anchor cannot put below the
     /// fold at all, or a fling's transient (the rows above it not yet
@@ -1398,8 +1377,8 @@ final class TakesArticleScroll {
     /// restore is pending: a remembered row the note no longer holds — a
     /// block deleted, merged or divided away while she was in Write or on
     /// the phone — settles the restore AT ONCE, so the landing still lands
-    /// and the memory is corrected (R1-4; measured: without it the restore
-    /// starved the entry landing for the rest of the session's entries).
+    /// and the memory is corrected (measured: without it the restore starves
+    /// the entry landing for the rest of the session's entries).
     func consumeArticleGeometry(
         _ geometry: ArticleGeometry, remembered: ArticlePlace?, positionedByUser: Bool,
         order: @autoclosure () -> [String]? = nil
@@ -1409,31 +1388,29 @@ final class TakesArticleScroll {
         articleViewportHeight = geometry.viewport
         lastArticleGeometry = geometry
         // Her hand outranks a pending LANDING too: a request that outlived
-        // its moment must never haul a page she has since scrolled (the 17o
-        // batch-b BLOCKER's class).
+        // its moment must never haul a page she has since scrolled.
         if positionedByUser { articleLanding = nil }
         switch articleRestore {
         case .undecided:
             // Read the memory BEFORE this mount has written anything into it.
             // **A page she left meets a landing already pending — once, here,
-            // through the ONE resolver** (17q, her R-Q20 keyed by R-Q21; the
-            // ladder's R1-3 folded the inline copy): an ENTRY landing on a
-            // block she moved to while away settles the restore before it
-            // can aim (the block she came from wins — the page starts at the
-            // top and the landing reveals from there); an entry landing on
-            // the block she was in rides through the restore (18l-c U8, her
-            // R-18l-13 — it used to stand down); a bloom landing is not weighed.
-            // With NO memory there is nothing to weigh and nothing to lose.
-            // The fact is kept for the mount: a landing arriving AFTER this
-            // report (the app's order) is weighed by `landArticle` iff a
-            // memory was read here — the TOP included, which settles below
-            // without ever reaching `.wanted` (the ladder's round 2, R2-1).
+            // through the ONE resolver** (R-Q20 keyed by R-Q21): an ENTRY
+            // landing on a block she moved to while away settles the restore
+            // before it can aim (the block she came from wins — the page
+            // starts at the top and the landing reveals from there); an entry
+            // landing on the block she was in rides through the restore
+            // (R-18l-13); a bloom landing is not weighed. With NO memory
+            // there is nothing to weigh and nothing to lose. The fact is kept
+            // for the mount: a landing arriving AFTER this report (the app's
+            // order) is weighed by `landArticle` iff a memory was read here —
+            // the TOP included, which settles below without ever reaching
+            // `.wanted`.
             articleMemoryAtMount = remembered
             if remembered != nil { resolveEntryLandingAgainstTheMemory() }
             if articleRestore == .settled { return rememberStep(geometry) }
             // No memory, or the TOP remembered: a mount starts at the top, so
             // there is nothing to scroll to — settled at once, no scroll
-            // issued (R1-1).
+            // issued.
             guard let remembered, remembered.rowID != nil else {
                 articleRestore = .settled
                 return rememberStep(geometry)
@@ -1450,15 +1427,15 @@ final class TakesArticleScroll {
         }
     }
 
-    /// The hold's non-geometry ends (R3-1): her hand's funnel and a landing's
-    /// spend. `.settled` and nothing else — the session write lives on the
-    /// one geometry road, and a report follows every one of these.
+    /// The hold's non-geometry ends: her hand's funnel and a landing's spend.
+    /// `.settled` and nothing else — the session write lives on the one
+    /// geometry road, and a report follows every one of these.
     private func endArticleHold() {
         if case .holding = articleRestore { articleRestore = .settled }
     }
 
-    /// A page at rest remembers the TOP itself (R1-1); a scrolled page
-    /// remembers the row at the top of the viewport.
+    /// A page at rest remembers the TOP itself; a scrolled page remembers the
+    /// row at the top of the viewport.
     private func rememberStep(_ geometry: ArticleGeometry) -> ArticleRestoreStep {
         if geometry.offset <= 0.5 {
             return .remember(.top)
@@ -1471,7 +1448,7 @@ final class TakesArticleScroll {
         order: @autoclosure () -> [String]?
     ) -> ArticleRestoreStep {
         let holding: Bool = { if case .holding = articleRestore { return true } else { return false } }()
-        // Her hand outranks a pending restore — and a hold, FIRST (R3-1: her
+        // Her hand outranks a pending restore — and a hold, FIRST (her
         // scroll is what moves the row off its place, so a hold that tested
         // the row first would fire one aim against a page she just moved):
         // if she has already scrolled this page herself, the restore is over
@@ -1490,7 +1467,7 @@ final class TakesArticleScroll {
         // A hold in its steady state — the row where it sat — costs nothing
         // in the note's size (P1): decided before the slot order is read.
         if holding, atItsPlace { return .wait }
-        // A row the note no longer holds settles at once (R1-4): there is
+        // A row the note no longer holds settles at once: there is
         // nothing to scroll to, and waiting would starve the landing. Only
         // once the slots are KNOWN — nil means the projection has not
         // arrived, and the aim below is kept until it does.
@@ -1501,10 +1478,10 @@ final class TakesArticleScroll {
         // **Settled when the ROW says so**, never when an offset we computed
         // says so: a lazy column re-lays out under a scroll, and the row
         // frames and the scroll geometry arrive in different passes. "So"
-        // means its top is back where it SAT (the 17q ladder, R1-1) — at
-        // the fold for a 17p-shaped place, `into` below it otherwise. **And
-        // it stays so** (R3-1): settled INTO A HOLD, not to rest — the row's
-        // report is not the page's final word (`ArticleRestore.holding`).
+        // means its top is back where it SAT — at the fold for a fold place,
+        // `into` below it otherwise. **And it stays so:** settled INTO A
+        // HOLD, not to rest — the row's report is not the page's final word
+        // (`ArticleRestore.holding`).
         if atItsPlace {
             articleRestore = .holding(place)
             articleRestoreAimsLeft = Self.articleRestoreAttempts
@@ -1519,7 +1496,7 @@ final class TakesArticleScroll {
         guard articleRestoreAimsLeft > 0 else {
             articleRestore = .settled   // the row is gone, or will not settle.
             // A hold that outlasts its budget remembers the page as it shows
-            // — the drift DECAYS across trips (R3-1's documented end).
+            // — the drift DECAYS across trips (`ArticleRestore.holding`).
             return holding ? rememberStep(geometry) : .wait
         }
         articleRestoreAimsLeft -= 1
@@ -1532,9 +1509,9 @@ final class TakesArticleScroll {
     }
 }
 
-/// **The Takes article watch's DEBUG story** (18l-b U2) — one per board, so a
-/// pin reads ITS board's landing and never a neighbour's (the process-global
-/// trace hazard KnownIssues row 53 names, and 18l U1's MINOR-2). The
+/// **The Takes article watch's DEBUG story** — one per board, so a pin reads
+/// ITS board's landing and never a neighbour's (a process-global trace would
+/// let parallel suites read each other's). The
 /// storyboard the authority writes through (`LAND`, the correction `HOP`s,
 /// `DONE: …`), bounded like every DEBUG log; the dump is the current
 /// landing's lines, which the authority also `NSLog`s at the finish for
