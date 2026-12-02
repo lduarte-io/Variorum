@@ -106,3 +106,30 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 **Found dead, not on the list, untouched (for the same owner):** `SyncEngine.pullToHead` (tests only — and with it the only thrower of `SyncError.pullStalled`), `RekeyRecencyProbe` (tests only), and `visibilityHorizonMillis()` (no caller, KEPT by VX-329's record). Out of Unit S's tree: `App/Variorum/VariorumTests/SyncStalledRowTests.swift:9` still names `BridgeScheduler`.
 
 **Self-assessment.** Behavior: every non-deletion Sources edit is comment-only (checked by diffing non-comment lines per file — none); the deletions removed code with zero production callers, each proven by grep before the cut and again at the end across Sources/App/Tests/Tools. Wire: unchanged — `sync_reencrypt` was dropped server-side by artifact 17, and no remaining RPC, DTO or marker changed. Tests: two deleted (both tested only the removed re-encryption road); four trimmed in place without changing what the remaining assertions pin; the fake keeps its completion-guard predicate privately, so the stopped rotation pins behave exactly as before. Judgment calls the reviewers should weigh: (1) S2b's rename of the protocol (the brief says delete `SyncRotationTransport`; VX-329 keeps its horizon read on a transport protocol) — one revertible commit; (2) S7's rule states the meaning-change case beside the plan's whole-row-CAS case; (3) E20 and Persistence's three "today's road" sites fixed though the plan named only E1–E16 and Sync/; (4) same-claim sites fixed in passing in the files already open (listed per piece). Weakest spots: the device-identity sentence (E2) leans on `DeviceFacts.thisMacsSection` and CastleRules 21/23 as read today — a custody reviewer should confirm "a copy opened elsewhere gets a new device ID" is the intended reading; and the App target was not compiled.
+
+## Unit F1 — LIVE STATUS
+
+The F1 implementer's (branch `vx-1141-f1`, worktree `~/dev/variorum-vx-1141-f1`); kept current per commit. Scope: comment corrections only in `Sources/VariorumCore/Operations/`, `Domain/`, `Models/`, `Queries/`. Never `Sync/`, `Persistence/`, `App/`, `Tests/`, `Tools/`, `Package.swift`. Every site re-verified against the live code before the edit; a site outside these directories is FLAGGED, never edited.
+
+**Baseline (`swift test list`, pre-change, this branch at `369f9a6ae`):** VariorumCoreTests 4401 · VariorumMCPTests 768 · StringsWorkbookTests 32.
+
+| Piece | State |
+|---|---|
+| F1-0 record opened + baseline | DONE (this commit) |
+| F1-1 Operations+Structural (sites 1, 2, 3a, the VX-357/snap lines touched) | NOT-STARTED |
+| F1-2 Domain/BoundarySnapping (site 3b, 19c) | NOT-STARTED |
+| F1-3 Operations+Container (sites 4, 5, 19b) | NOT-STARTED |
+| F1-4 Operations+Variant (sites 6, 7, 8a, VX-1029's P-849-1 line) | NOT-STARTED |
+| F1-5 quiet-occasion ordinals elsewhere (8b–d: NoteVersions, MCPEdits, SpanToTake) | NOT-STARTED |
+| F1-6 Operations+Reading (sites 9, 19b) | NOT-STARTED |
+| F1-7 Operations+ReadingConversion (sites 10, 11, the detached doc) | NOT-STARTED |
+| F1-8 Operations+NoteVersions (site 12) | NOT-STARTED |
+| F1-9 Domain/IntakeDecision (site 13) | NOT-STARTED |
+| F1-10 Domain/Tour step numbers (site 14) | NOT-STARTED |
+| F1-11 Domain/SearchComposer (site 15) | NOT-STARTED |
+| F1-12 UndoStack (site 16) + OperationError (site 17) | NOT-STARTED |
+| F1-13 SpanToTake detached doc + MCPWrites empty `///` + "Duplicate as Version" (18, 19a) | NOT-STARTED |
+| F1-14 the six "AppSpec §14" pointers | NOT-STARTED |
+| F1-15 Models/Enums (E17), Models/Reading (E18), Queries/ReadingAssembly (E19) | NOT-STARTED |
+| F1-16 VX-1029: `Queries/ShelfQueries` bookshelf doc | NOT-STARTED |
+| F1-17 whole core suite + record close | NOT-STARTED |
