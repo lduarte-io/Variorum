@@ -838,8 +838,8 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // `alternateShortcutLabel`s, shown in the helper.
     case previousNoteInBook, nextNoteInBook
     // A BOOK'S ARCHIVED LINE: its row doors are **Unarchive** (the archived
-    // line is its one declared renderer; the Library's Archived view carries
-    // an undeclared inline twin) and the shared `.removeFromBook`. And a
+    // line and the Library's Archived view's rows are its renderers) and the
+    // shared `.removeFromBook`. And a
     // GATHERING's hide-owned chips in the settings sheet
     // (`setReadingHideOwned`), rendered by the sheet.
     case unarchiveNote, setReadingHideOwned
