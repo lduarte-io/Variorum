@@ -458,9 +458,8 @@ final class MobileQuickNoteModel {
         // The old characters the change did NOT touch: the common prefix
         // and the common suffix. Intersect them with the tail's region.
         var survivors: [Character] = []
-        // **UNREACHABLE FROM THE MODEL'S OWN CALLERS, AND KEPT ANYWAY**
-        // (4.5a fix round, MINOR 11 — say so rather than leave it looking
-        // load-bearing). Under the caller's invariant `old == frozenPrefix +
+        // **UNREACHABLE FROM THE MODEL'S OWN CALLERS, AND KEPT ANYWAY.**
+        // Under the caller's invariant `old == frozenPrefix +
         // tail`, this arm is dead: a common prefix reaching `tailStart`
         // would mean `new` starts with `frozenPrefix`, which the `hasPrefix`
         // arm above already returned on. It is NOT dead for the FUNCTION,
@@ -487,8 +486,8 @@ final class MobileQuickNoteModel {
         // before anything else, so the newline never reaches the store,
         // never reaches the coordinator, and never reaches the mint.
         //
-        // **Restoring `oldValue` restores a REPLACED SELECTION too**
-        // (Q6's case): ⏎ over a selection is a request to open the note,
+        // **Restoring `oldValue` restores a REPLACED SELECTION too:** ⏎ over
+        // a selection is a request to open the note,
         // and the least-destructive reading of it keeps every character
         // she had. The illegal newline is what gets dropped, never her
         // prose.
@@ -524,11 +523,9 @@ final class MobileQuickNoteModel {
         }
     }
 
-    /// One owned-block change: the box owns the last minted block's
-    /// variant, and everything after the frozen prefix is that block's
-    /// text.
-    /// One owned-block change, decided by `applyingChange` (Q1's brain,
-    /// which carries the whole reasoning).
+    /// One owned-block change, decided by `applyingChange` (which carries
+    /// the whole reasoning): the box owns the last minted block's variant,
+    /// and everything after the frozen prefix is that block's text.
     ///
     /// **The old value is a parameter, not re-derived**, because the
     /// decision needs to know what the change TOUCHED — and the invariant
@@ -548,7 +545,7 @@ final class MobileQuickNoteModel {
             // or rewriting them is a structural operation, which a capture
             // box has no business performing. So the box holds at the
             // boundary — and SAYS so, because a silent revert of her
-            // keystrokes is its own defect (Q1's finding names both).
+            // keystrokes is its own defect.
             restore(decision.text)
             boundaryNote = MobileQuickNoteCopy.boundaryHold
         } else {
@@ -558,8 +555,7 @@ final class MobileQuickNoteModel {
     }
 
     /// **THE HOLD'S RESTORE HAS TO REACH THE FIELD, AND A SAME-TURN WRITE
-    /// DOES NOT** (4.5a fix round — found while building MAJOR 5's pin, and
-    /// MEASURED on the mounted surface rather than reasoned about).
+    /// DOES NOT** (measured on the mounted surface, not reasoned about).
     ///
     /// SwiftUI pushes a binding's value into `TextField` only when it
     /// differs from the value SwiftUI last *rendered*. A hold that writes
@@ -569,15 +565,15 @@ final class MobileQuickNoteModel {
     /// after one backspace inside a frozen paragraph the model read
     /// `"Kept.\n\nEditable."` while the field read `"Kep.\n\nEditable."`.
     ///
-    /// **That divergence destroys her prose one keystroke later**, and it is
-    /// the same loss Q1 exists to prevent, arriving through the fix's own
-    /// door: the next change is reported as field-old → field-new, while
+    /// **That divergence would destroy her prose one keystroke later** —
+    /// the boundary rule's own loss, arriving through its own door: the
+    /// next change is reported as field-old → field-new, while
     /// `applyingChange` decomposes it against the MODEL's old text. Typing
-    /// `"!"` at the end of the owned paragraph decomposed to *"everything
-    /// after the prefix was touched"*, the surviving tail came back `""`,
-    /// and the flush wrote that into the variant — traced, and pinned
-    /// (`aHeldEditNeverStrandsTheFieldOnTextTheNoteDoesNotHold`), store
-    /// reading `["Kept.\n", ""]` on the pre-fix code.
+    /// `"!"` at the end of the owned paragraph decomposes to *"everything
+    /// after the prefix was touched"*, the surviving tail comes back `""`,
+    /// and the flush writes that into the variant — pinned
+    /// (`aHeldEditNeverStrandsTheFieldOnTextTheNoteDoesNotHold`; a
+    /// same-turn restore leaves the store reading `["Kept.\n", ""]`).
     ///
     /// Delivering the restore on the NEXT main-actor turn is what fixes it,
     /// and the mechanism is the same one that broke it: SwiftUI renders the
@@ -586,16 +582,15 @@ final class MobileQuickNoteModel {
     /// the rejected keystroke is what a refused edit honestly looks like,
     /// and `boundaryNote` is on screen beside it.
     ///
-    /// **The accepted, RECORDED consequence — and it is 4.5a's MAJOR 5,
-    /// confirmed:** once the restore lands, UIKit collapses the selection to
+    /// **The accepted consequence:** once the restore lands, UIKit
+    /// collapses the selection to
     /// the end of the new text, so the caret leaves the paragraph she was
     /// typing in. Measured (`selectedTextRange` at 16 of 16). Her next
     /// characters therefore append to the block the box owns — recorded
     /// correctly, never misattributed — but the caret moved without being
     /// asked. Putting it back needs caret control this surface does not
     /// have (`TextField` exposes none), i.e. a `UIViewRepresentable` text
-    /// view, which is a surface decision and not this fix's to take. It is
-    /// reported, and it rides the device queue's D7.
+    /// view, which is a surface decision and not this function's to take.
     private func restore(_ value: String) {
         restoreTask?.cancel()
         restoreTask = Task { @MainActor [weak self] in
@@ -613,20 +608,19 @@ final class MobileQuickNoteModel {
     }
 
     /// Hands the owned tail to the post's autosave coordinator — the
-    /// ordinary road every note's text takes (A5-3: "autosaves like any
-    /// note").
+    /// ordinary road every note's text takes (A5-3).
     ///
     /// A tail the coordinator was already handed is not re-recorded: it
     /// would schedule a write of identical bytes at zero churn and, worse,
-    /// read as `.saving` when nothing is in flight. (Reachable from Q1's
-    /// hold, where a refused prefix edit leaves the tail exactly as it
-    /// was.)
+    /// read as `.saving` when nothing is in flight. (Reachable from the
+    /// boundary hold, where a refused prefix edit leaves the tail exactly as
+    /// it was.)
     private func record(tail: String) {
         guard let variantID, let autosave else { return }
         guard tail != lastRecordedTail else { return }
         let delta = MobileQuickNoteModel.charDelta(from: lastRecordedTail, to: tail)
         lastRecordedTail = tail
-        // VX-683 B: what this edit was built on — the owned take's STORED text
+        // What this edit was built on — the owned take's STORED text
         // at adoption, then her own tail as last handed off — the autosave's
         // snapshot (`AutosaveCoordinator.record`).
         let basedOn = recordBase
@@ -656,10 +650,10 @@ final class MobileQuickNoteModel {
     /// Mints the note if it does not exist yet, joining an in-flight mint
     /// rather than starting a second one. Returns the note's id.
     ///
-    /// **This is the load-bearing half of her requirement.** The clock
-    /// fires it a second in; the four early occasions fire it the instant
-    /// she leaves, so *"if the user just closes the app, their note should
-    /// still be saved"* is true rather than true-after-a-second.
+    /// **This is the load-bearing half of the box's promise.** The clock
+    /// fires it a second in; the early occasions fire it the instant she
+    /// leaves, so a capture survives her closing the app at once, not only a
+    /// second later.
     @discardableResult
     func mintNow() async -> String? {
         if let postID { return postID }
@@ -668,8 +662,8 @@ final class MobileQuickNoteModel {
         cancelMintClock()
         let snapshot = text
         let undoLabel = MobileQuickNoteCopy.undoLabel
-        // VM-58 — her SW-5: a quick note lands in the CURRENT wing, in its
-        // Pool (the Bookcase entry bar's rule on the Mac).
+        // A quick note lands in the CURRENT wing, in its Pool (SW-5 — the
+        // Bookcase entry bar's rule on the Mac).
         let wing = session.wing.currentID
         saveState = .saving
         let task = Task<String?, Never> { [weak self] in
@@ -680,7 +674,7 @@ final class MobileQuickNoteModel {
                     try ops.importPost(
                         title: nil, text: snapshot, undoLabel: undoLabel, wingId: wing)
                 }
-                // Act 0 (R-pre13u-1): the first-write signal — the box is
+                // The first-write signal (R-pre13u-1) — the box is
                 // the phone's fastest capture path, so it is also the
                 // likeliest first write there is. Announce, move on: the
                 // furniture that follows is never on this path's clock.
@@ -705,23 +699,20 @@ final class MobileQuickNoteModel {
         _ result: Operations.ImportResult, mintedFrom snapshot: String, session: AppSession
     ) async -> String? {
         let containerID = result.container.id
-        // **17b P14 — THE MINT'S IDENTITY IS OWNED FIRST.** `importPost`
-        // has committed by the time we are here, so the note EXISTS; every
-        // road out of this method must leave the box knowing that, or
-        // `armMintClock`'s `postID == nil` guard passes on her next
-        // keystroke and the clock mints a SECOND note holding the same
-        // words, repeatably. (It used to be set only on the happy path.)
+        // **THE MINT'S IDENTITY IS OWNED FIRST.** `importPost` has committed
+        // by the time we are here, so the note EXISTS; every road out of this
+        // method must leave the box knowing that, or `armMintClock`'s
+        // `postID == nil` guard passes on her next keystroke and the clock
+        // mints a SECOND note holding the same words, repeatably.
         postID = containerID
 
-        // **AND A FAILED READ IS NOT AN EMPTY NOTE.** This was
-        // `(try? …) ?? []`, which folded a thrown read into the identical
-        // empty result the guard below treats as "nothing was minted" —
-        // and that guard's own justification argues only about the WRITE
-        // ("it mints at least one block or throws"), so the read road was
-        // never covered by it. The consequences were all three wrong: she
-        // was told *"There's nothing to save yet"* about a note sitting in
-        // SQLite; the clock could mint it again; and `variantID` stayed
-        // nil, so everything she typed afterwards was dropped by
+        // **AND A FAILED READ IS NOT AN EMPTY NOTE.** Folding a thrown read
+        // into the empty result the guard below treats as "nothing was
+        // minted" (that guard argues only about the WRITE — "it mints at
+        // least one block or throws") would be wrong three ways: she would be
+        // told *"There's nothing to save yet"* about a note sitting in SQLite;
+        // the clock could mint it again; and `variantID` would stay nil, so
+        // everything she typed afterwards would be dropped by
         // `record(tail:)`. The failure is reachable — `AppBootstrap.lock()`
         // closes the pool while this read can be in flight, after the
         // write committed.
@@ -754,10 +745,9 @@ final class MobileQuickNoteModel {
         guard let prefix = MobileQuickNoteModel.frozenPrefix(
             of: snapshot, ownedText: owned.text ?? "", blockCount: blocks.count)
         else {
-            // **AN UNNAMEABLE BOUNDARY REFUSES OWNERSHIP** (4.5a, A1-19 —
-            // a SHAPE fix, not a bug fix: Act 1 could construct no
-            // reachable input and labelled it honestly, so no pin is
-            // manufactured for it).
+            // **AN UNNAMEABLE BOUNDARY REFUSES OWNERSHIP** (A1-19 — a SHAPE
+            // rule: no reachable input is known, so no pin is manufactured
+            // for it).
             //
             // The anchor could not be found, so the box cannot say which
             // characters belong to the block it owns. Claiming the WHOLE
@@ -766,11 +756,9 @@ final class MobileQuickNoteModel {
             // holds everything that was minted; the box simply stops
             // writing, and says where editing continues.
             //
-            // Accepted consequence, recorded rather than papered over:
-            // keystrokes after this point are not captured by the box.
-            // That is a smaller loss than corrupting the note, and it
-            // cannot occur through any input Act 1 or this session could
-            // construct.
+            // Accepted consequence: keystrokes after this point are not
+            // captured by the box — a smaller loss than corrupting the note,
+            // and reached by no known input.
             boundaryNote = MobileQuickNoteCopy.boundaryHold
             saveState = .saved
             return containerID
@@ -795,7 +783,7 @@ final class MobileQuickNoteModel {
         // holds the snapshot, the box holds more, so hand the difference
         // to the coordinator immediately. The SNAPSHOT is the old value —
         // it is what the store holds, so `frozenPrefix + tail` describes
-        // it exactly, which is what Q1's decision needs.
+        // it exactly, which is what the boundary decision needs.
         if text != snapshot { applyOwnedChange(from: snapshot) }
         return containerID
     }
@@ -810,12 +798,11 @@ final class MobileQuickNoteModel {
     /// piece's edges, so the anchor is searched rather than arithmetic'd
     /// off the end.
     ///
-    /// **`nil` means "the boundary cannot be named"** (4.5a, A1-19). It
-    /// used to return `""` for that case too — the same value that means
-    /// *"the box owns everything"* — so an unfound anchor made the box
-    /// claim text it does not own and write earlier paragraphs into the
-    /// last block's variant. Two different answers now have two different
-    /// values, and the caller refuses ownership on `nil`.
+    /// **`nil` means "the boundary cannot be named"** (A1-19) — never `""`,
+    /// which means *"the box owns everything"*: conflating the two would
+    /// make an unfound anchor claim text the box does not own and write
+    /// earlier paragraphs into the last block's variant. The caller refuses
+    /// ownership on `nil`.
     nonisolated static func frozenPrefix(
         of minted: String, ownedText: String, blockCount: Int
     ) -> String? {
@@ -827,7 +814,7 @@ final class MobileQuickNoteModel {
 
     private func settled() {
         guard let autosave else { return }
-        // The survey's honesty trap: a refused entry goes BACK into
+        // The honesty rule: a refused entry goes BACK into
         // `pending` and keeps `isDirty` true, so the indicator must read
         // the same source rather than a "we called flush" flag.
         saveState = autosave.isDirty ? .typing : .saved
@@ -839,10 +826,10 @@ final class MobileQuickNoteModel {
     /// ⏎ and the open door (A5-1): file the note, then ask the shell to
     /// open it. The box clears, so one capture opens one note.
     ///
-    /// *(4.5a: "the box clears" is now conditional, and deliberately so —
-    /// a filing the store REFUSED keeps her text and hands nothing off, so
-    /// nothing navigates onto a note whose words are still in the box.
-    /// `file()` carries the whole rule.)*
+    /// The box clears only on a completed filing — a filing the store
+    /// REFUSED keeps her text and hands nothing off, so nothing navigates
+    /// onto a note whose words are still in the box (`file()` carries the
+    /// whole rule).
     func open() {
         AppTiming.boxOpenPressed() // VM-65: the press her lag 2 is measured from
         Task { [weak self] in
@@ -864,32 +851,27 @@ final class MobileQuickNoteModel {
     /// A5-8 — LEAVING MINTS AND CLEARS (the Mac pad's closing-files-it
     /// grammar). A tab switch, a push onto a book or a note, and the app
     /// backgrounding all land here; combined with the mint clock this
-    /// closes the un-minted loss window at EVERY exit, which is the whole
-    /// point of her ruling.
+    /// closes the un-minted loss window at EVERY exit.
     ///
-    /// *(4.5a's two exceptions, both of which SERVE that ruling rather than
-    /// bending it: a leaving the store refused keeps her text instead of
-    /// clearing it (Q2), and a leaving from a WHOLLY emptied box withdraws
-    /// the note she abandoned instead of leaving a blank one behind (Q3).)*
+    /// Two exceptions serve the same promise: a leaving the store refused
+    /// keeps her text instead of clearing it (Q2), and a leaving from a
+    /// WHOLLY emptied box withdraws the note she abandoned instead of
+    /// leaving a blank one behind (Q3).
     func fileOnLeaving() async {
         _ = await file()
     }
 
     /// The ONE body every hand-off shares. Order is A5-4's: **mint first,
     /// then flush** — the mint covers the sub-mint window, the flush covers
-    /// text the mint already wrote.
+    /// text the mint already wrote. The order is not load-bearing as the
+    /// mint stands (`mintNow` reads the BOX's current text, so
+    /// flush-then-mint lands the same bytes); it stays because it remains
+    /// correct if the mint ever stops being a single read.
     ///
-    /// *(A5-4's stated reason — "reversed, the last word is lost" — does
-    /// not hold, and is corrected here rather than repeated: `mintNow`
-    /// reads the BOX's current text, so a flush-then-mint order lands the
-    /// same bytes today. The ruled order stays, because it is the one that
-    /// remains correct if the mint ever stops being a single read. 4.5a,
-    /// Q5.)*
-    ///
-    /// **THE BOX ONLY CLEARS WHEN THE HAND-OFF ACTUALLY COMPLETED**
-    /// (4.5a, Q2). `reset()` writes `""` AND nils `lastError`, and it used
-    /// to run on every road out of here — so a refused mint discarded her
-    /// text and erased the reason for it in the same breath. The reachable
+    /// **THE BOX ONLY CLEARS WHEN THE HAND-OFF ACTUALLY COMPLETED** (Q2).
+    /// `reset()` writes `""` AND nils `lastError`, so running it on a
+    /// refused road would discard her text and erase the reason for it in
+    /// the same breath. The reachable
     /// input is the one this app's own scene handler names: the device
     /// locks mid-round, file protection cuts the store off, `importPost`
     /// throws. And the same road runs on an ordinary TAB SWITCH, where the
