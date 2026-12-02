@@ -581,8 +581,8 @@ extension Operations {
     ///
     /// Mirrors `reorder`'s shape deliberately (`Operations+Placement`), so
     /// the two orderings cannot drift:
-    /// - **no touch, no churn.** `reorder` stamps neither, and AppSpec §9's
-    ///   touch-list names divide-W, merge and poolDragCopy — not reordering.
+    /// - **no touch, no churn.** `reorder` stamps neither — AppSpec §9's
+    ///   conventions: pure re-orderings neither churn nor touch.
     ///   Rearranging the fan is not working on the prose, and it must never
     ///   reshuffle the library's meaningful sort.
     /// - **the SEAL refuses** (`ensurePlacementUnlocked`): a sealed post
