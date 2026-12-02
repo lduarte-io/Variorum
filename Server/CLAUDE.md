@@ -1,0 +1,1 @@
+Read `notes/SyncSpec.md` §12 before touching anything here: every schema change is a lockstep event, and the mirror deploy runs ONLY at the author's explicit go. Numbered artifacts are deployed history — never edit one; amendments are new `maintenance/` files. No RPC parameter may shadow a column it writes.

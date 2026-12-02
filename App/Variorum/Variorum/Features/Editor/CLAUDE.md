@@ -1,0 +1,1 @@
+Read `notes/TEXTKIT2_NOTES.md` (§3–5) before editor-seam work here or in `Shared/EditorBrain/`, and re-run §5's checks after every macOS point update. Never touch TK1 APIs — `.layoutManager` downgrades silently; keep the fallback canary. Clamp attribute stamps to the verdict's range, never the report's. Fable cold-reviews editor-seam diffs.

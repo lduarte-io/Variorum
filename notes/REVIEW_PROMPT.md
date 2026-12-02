@@ -29,6 +29,7 @@ Rules:
 - Settled decisions (AppSpec, `notes/AppSpecRecord.md`, OverallModel §8, the author-decision deltas) are not up for relitigation as preferences — but DO flag a decision whose factual premise you can falsify or whose consequences the code doesn't honor.
 - **The closeout narrative is a map, not evidence.** For every load-bearing claim it makes (test counts, "X is tested", "Y cannot happen", "Z was measured"), locate the test or code that proves it and read it; a claim you cannot locate proof of is itself a finding. Prefer running one targeted `swift test --filter` over trusting one paragraph.
 - Anything that tracks word-level change, copies text across entities, or makes cost scale with corpus size is wrong by definition — flag it at full severity.
+- Flag comments the diff falsifies: a behavior change whose neighbouring comment still describes the old behavior is a finding (MINOR by default; CLAUDE.md's comment rule).
 
 Output — a severity-ranked findings list. For each finding:
 
