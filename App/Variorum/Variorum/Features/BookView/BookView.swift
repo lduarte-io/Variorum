@@ -29,7 +29,7 @@ struct BookView: View {
         // VX-1037 (L-8): a lane heading's right-click — on the page, the
         // navigator's row and the List's heading (`laneMenu`).
         + [.renameLane, .editLaneRule, .moveLaneUp, .moveLaneDown, .removeLane]
-        // VX-802 (PROVISIONAL D-802-1): the note-title menu's note
+        // VX-802: the note-title menu's note
         // doors — the note rows' grammar (`BookNoteTitleMenu`), a further
         // renderer of each.
         + BookNoteTitleMenuTable.capabilities
@@ -68,66 +68,64 @@ struct BookView: View {
 
     let session: AppSession
     let readingID: String
-    /// 13f batch 4 (the MOUNT rule): whether this book's PANE is focused.
-    /// Defaults true, so every pre-split call site reads unchanged.
+    /// The MOUNT rule: whether this book's PANE is focused. Defaults true,
+    /// so a call site outside a split reads unchanged.
     var paneFocused: Bool = true
     /// Focusing a post inside an UNFOCUSED pane claims the pane first, so
     /// one click both takes the pane and opens the post.
     var onPaneFocusRequest: (() -> Void)?
-    /// 13f W20(a) — THE ASCENT: the shell asks this book to open AT a post
-    /// (the membership chip's link, wired at last). One-shot; the landing
-    /// itself is W21's brain, so the ascent lands in whatever mode the book
+    /// THE ASCENT: the shell asks this book to open AT a post (the
+    /// membership chip's link). One-shot; the landing itself is the carry's
+    /// brain (`BookAnchor`), so the ascent lands in whatever mode the book
     /// opens in, revealed.
     var revealPostID: String?
-    /// **VX-292 U2 (A-292-1's arm)** — the ascent names OUTLINE: the book
+    /// **The ascent names OUTLINE** (A-292-1): the book
     /// shows its Outline (the tabs' own mode road, `switchMode`; a no-op when
     /// it is there already) before the reveal lands. Only the tour's step-3
     /// reveal names it; every other ascent lands in whatever mode the book
-    /// opens in, as before.
+    /// opens in.
     var revealInOutline = false
     var onRevealConsumed: (() -> Void)?
-    /// 13n-b U4 (AF-11 F-3) — a CHAPTER landing: the shell asks this book to
+    /// A CHAPTER landing: the shell asks this book to
     /// show a chapter (`show_in_app`'s book target, a receipt's "Open ›").
     /// One-shot; delivered as Outline's own chapter landing (the mode
     /// switches to Outline — the navigator's chapter row's surface — and
     /// `requestChapterReveal` lands it at the top).
     var revealSectionID: String?
     var onRevealSectionConsumed: (() -> Void)?
-    /// **VX-570 (the VX-439 run) — ⌥⌘N's request** (`ShellRouter.
+    /// **⌥⌘N's request** (VX-570; `ShellRouter.
     /// BookMintRequest`'s token): the shell hands it to the book in the
     /// focused pane only; this book takes it once — the SAME act its own foot
     /// door runs (`footMint(for:)`) — and clears it.
     var mintRequest: UUID?
     var onMintRequestConsumed: (() -> Void)?
-    /// **VX-1038 (T-4 — her pick 2026-11-25, "Keep ⌘⇧I") — the tagging act's request**
-    /// (`ShellRouter.BookTagRequest`'s token, ⌘⇧I in a book): this book
-    /// takes it once — the card "+" field opens on the note she is on — and
-    /// clears it.
+    /// **The tagging act's request** (`ShellRouter.BookTagRequest`'s token,
+    /// ⌘⇧I in a book — VX-1038): this book takes it once — the card "+"
+    /// field opens on the note she is on — and clears it.
     var tagRequest: UUID?
     var onTagRequestConsumed: (() -> Void)?
-    /// **18d batch 1 (her U-10): what this book's sidebar note box shows.**
-    /// A VALUE and a DOOR, published upward — the sidebar never constructs or
-    /// holds this book's model, and `RootView` composes the box from what
-    /// arrives here (CLAUDE.md's P39 refinement; "features receive view
-    /// models, values, and closures"). Only the FOCUSED pane publishes: two
+    /// **What this book's sidebar note box shows.** A VALUE and a DOOR,
+    /// published upward — the sidebar never constructs or holds this book's
+    /// model, and `RootView` composes the box from what arrives here
+    /// (CLAUDE.md's composition rule). Only the FOCUSED pane publishes: two
     /// books in a split would otherwise fight over one column.
     /// The publisher's own `readingID` rides every call, INCLUDING the clear
     /// on disappear: SwiftUI mounts the arriving `.id` before it unmounts the
     /// departing one, so an unstamped clear would erase the box the next book
     /// just filled (the `CommandRouter.unregisterDetail` token, one seam over).
     var onNoteBox: ((String, NoteBoxReport?, NoteBoxDoor?) -> Void)?
-    /// **VX-292 U3 — this book's mode, for the composition root** (the
+    /// **This book's mode, for the composition root** (the
     /// onboarding tour's step 11 waits for the book's Read and rings its
     /// Book tab first). Only the FOCUSED pane publishes (`onNoteBox`'s
     /// rule); the publisher's `readingID` rides every call, including the
     /// nil of its departure (the arriving book mounts before the departing
     /// one unmounts). A fact, never a door.
     var onBookMode: ((String, BookStructureModel.ViewMode?) -> Void)?
-    /// **13o U3 — where a search passage lands** (the architect's F1:
-    /// "landing identical to the Library's"): the note opens IN WRITE AT ITS
-    /// BLOCK with the find seed, through the shell's caret-precise road —
-    /// composition (`RootView`), never a sibling's model. nil = no landing
-    /// road (a test host); the passage then does nothing.
+    /// **Where a search passage lands**, exactly as the Library's does: the
+    /// note opens IN WRITE AT ITS BLOCK with the find seed, through the
+    /// shell's caret-precise road — composition (`RootView`), never a
+    /// sibling's model. nil = no landing road (a test host); the passage then
+    /// does nothing.
     ///
     /// **VX-303: the book's five OPEN doors ride this same road**
     /// (`openInWrite`), carrying her caret's block and its offset inside the
@@ -135,7 +133,7 @@ struct BookView: View {
     /// the mode the note arrives in — one value, `BookOpenDoor.Landing`. A
     /// nil block is a plain note-open.
     var onOpenSearchHit: ((BookOpenDoor.Landing) -> Void)?
-    /// VX-802 (A-878-1): the note-title menu's roads beyond the book — the
+    /// VX-802: the note-title menu's roads beyond the book — the
     /// union star, Open Beside, Open in New Window — handed down by the
     /// composition root (a harness mount passes none; those doors don't draw).
     var noteRoads = BookNoteRoads()
@@ -146,23 +144,23 @@ struct BookView: View {
     @Environment(WingsModel.self) private var wings: WingsModel?
     @State private var model: BookViewModel
     @State private var structure: BookStructureModel
-    /// 13i-b U2 — the book's DOOR (the Arrivals face's model). Its own model
-    /// rather than more of `BookViewModel` (P-9): it observes and judges
-    /// arrivals and nothing else — since VX-821 through the review area the
-    /// masthead door opens over the mode's body.
+    /// The book's DOOR (the Arrivals face's model). Its own model rather
+    /// than more of `BookViewModel` (P-9): it observes and judges arrivals and
+    /// nothing else; the masthead door opens its review area over the mode's
+    /// body (VX-821).
     @State private var arrivals: BookArrivalsModel
-    /// 13i-d U4 — the book's ARCHIVED LINE (her #169(a)(1)): its own model
+    /// The book's ARCHIVED LINE (QUESTIONS #169(a)(1)): its own model
     /// (P-9), the Arrivals line's sibling on the same three hosts.
     @State private var archived: BookArchivedModel
-    /// 13i-c U4 — THE BADGE FAMILY's facts for this book's rows (§6): ONE
+    /// THE BADGE FAMILY's facts for this book's rows: ONE
     /// page-driven observation over the entries the book holds. Injectable
     /// for `model`'s reason (a pin loads it by hand).
     @State private var ownership: OwnershipFactsModel
-    /// 13i-d U3 — the Index's GROUPED-BY state (the sitting record §17(f)):
+    /// The Index's GROUPED-BY state:
     /// the masthead's `group ▾` sets it, the Index regroups by it. Its own
     /// model (P-9), remembered per book in a LOCAL store.
     @State private var grouping: BookIndexGroupingModel
-    /// 13o U3 — SEARCH WITHIN THIS BOOK (R-13o-14 + the architect's F1): its
+    /// SEARCH WITHIN THIS BOOK (R-13o-14): its
     /// own model (P-9) — the masthead's 🔍 and the answer drawn over the
     /// mode's body. Injectable for `model`'s reason.
     @State private var bookSearch: BookSearchModel
@@ -183,10 +181,10 @@ struct BookView: View {
 
     /// `model` is injectable for tests (hosted `.task` appearance callbacks
     /// don't fire under the test host — tests drive `adopt` by hand).
-    /// `initiallyExpanded`: an explicit expand seed. Load-bearing again
-    /// since her #43(a) ruling (13d batch 1) — Outline opens COLLAPSED, so
-    /// a caller (or a pin) that needs prose on screen must expand what it
-    /// means to read, exactly as she does.
+    /// `initiallyExpanded`: an explicit expand seed. Load-bearing: Outline
+    /// opens COLLAPSED (QUESTIONS #43(a)), so a caller (or a pin) that needs
+    /// prose on screen must expand what it means to read, exactly as she
+    /// does.
     init(
         session: AppSession, readingID: String,
         model: BookViewModel? = nil,
@@ -236,7 +234,7 @@ struct BookView: View {
         let resolved = model ?? BookViewModel(session: session, readingID: readingID)
         for postID in initiallyExpanded { resolved.expand(postID) }
         _model = State(initialValue: resolved)
-        // `structure` is injectable for the same reason `model` is (13c 2C):
+        // `structure` is injectable for the same reason `model` is:
         // a hosted test drives the view MODE from outside, and hosted
         // `.task` appearance callbacks don't fire under the test host.
         _structure = State(
@@ -269,7 +267,7 @@ struct BookView: View {
     @Environment(\.fontResolutionContext) private var fontContext
     @State private var newChapterPresented = false
     #if DEBUG
-    /// **This book's own name in the DEBUG oracles** (18k UNIT C4 — the
+    /// **This book's own name in the DEBUG oracles** (the
     /// `MastheadStamp.oracleOwner` shape): minted once per view identity, it
     /// owns this book's focus door, navigator and anchor rows, and its rows
     /// read it by environment. DEBUG-only; the shipping build carries
@@ -288,16 +286,15 @@ struct BookView: View {
     @State private var chapterNameField = ""
     @State private var renameChapterTarget: ReadingSection?
     @State private var settingsShown = false
-    /// 13i-c U3 (the U3 walk's finding W-1): the settings sheet's "Edit…"
-    /// door HANDS the rule editor to the book view and closes itself — the
-    /// editor's "also tag the N current members" OFFER is a toast on the
-    /// window, and a still-open window-modal settings sheet blocked its
-    /// button until the toast's clock ran out (walked: the press never
-    /// landed). `pendingRuleEditor` waits for the settings sheet's dismissal;
+    /// The settings sheet's "Edit…" door HANDS the rule editor to the book
+    /// view and closes itself: the editor's "also tag the N current members"
+    /// OFFER is a toast on the window, and a still-open window-modal settings
+    /// sheet would block its button until the toast's clock ran out.
+    /// `pendingRuleEditor` waits for the settings sheet's dismissal;
     /// `ruleEditor` is the book view's own sheet item.
     @State private var pendingRuleEditor: RuleEditorModel?
     @State private var ruleEditor: RuleEditorModel?
-    /// **13u3 UNIT A1 — the Outline PANE's width**, which is the only thing
+    /// **The Outline PANE's width**, which is the only thing
     /// its text surfaces need that the prose column itself cannot tell them:
     /// how much whitespace stands beside the column. Read from the scroll
     /// view (the pane), written on a real change only, on the next turn (a
@@ -305,23 +302,21 @@ struct BookView: View {
     /// first pass, where `outlineGutter` answers `.contained` — the shipped
     /// geometry, so the first frame is unchanged.
     @State private var outlinePaneWidth: CGFloat = 0
-    // (13i-b U3: the bind sheet's state moved to `structure.bindOffer` — an
-    // item that carries its own count, F-U2-3 — because the teaching offer
-    // opens it from the structure model too.)
+
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
     }
 
-    /// Outline's prose column (13c 2A): Write's own measure. The contained
+    /// Outline's prose column: Write's own measure. The contained
     /// text surfaces carry `inlineSurfaceInset` on each side, so the text
     /// itself lands on exactly `EditorTypography.maxColumnWidth`.
     static let proseColumn =
         EditorTypography.maxColumnWidth + 2 * EditorTypography.inlineSurfaceInset
 
-    /// **THE OUTLINE'S PROSE PLACEMENT** (13u3 UNIT A1, her R-13u-9). The
-    /// column above is still the CHROME's measure — the masthead, the cards,
-    /// the headings all stand on it — but the text surfaces now span the
+    /// **THE OUTLINE'S PROSE PLACEMENT** (R-13u-9). The
+    /// column above is the CHROME's measure — the masthead, the cards,
+    /// the headings all stand on it — but the text surfaces span the
     /// whole pane and place their prose back on exactly the point the
     /// centred column put it, so the whitespace beside it is theirs to
     /// decorate in.
@@ -336,31 +331,18 @@ struct BookView: View {
         return .outline(bleed: max(20, (outlinePaneWidth - BookView.proseColumn) / 2))
     }
 
-    // (Wave 2c's DETAILS GUTTER — `outlineGutterWidth` · `outlineGutterSpacing`
-    //  · `outlineFocusedRowWidth` — RETIRED at 18d batch 1, her U-17: *"the
-    //  book's right gutter retires ENTIRELY"* once the bar moves into the
-    //  sidebar's note box. Her ruling's own reason, U-10: *"then it can stop
-    //  taking up room on the right."* The bar went to the box; the unfocused
-    //  rows' facts line went with it — state 2 of the box carries the note's
-    //  facts now, for the whole book rather than one card at a time. What is
-    //  left is the prose at Write's measure, and it is CENTRED in the pane
-    //  rather than left-anchored beside dead space (§5.4: *"the prose
-    //  recentres on the full width"* — the taste note the correction round
-    //  recorded as HELD, now answered).)
+    // No right gutter: the note's bar and facts live in the sidebar's note
+    // box, so the prose at Write's measure is CENTRED in the pane rather
+    // than left-anchored beside dead space.
 
     var body: some View {
-        // **18d batch 3 (her U-13): the navigator is the shared LEADING side
-        // column** — *"the panel with the chapter names should also be
-        // draggable to be a bit bigger."* It was an `HStack` of a 190-pt slab,
-        // a `Divider` and the mode; it is the same three things, drawn by
+        // **The navigator is the shared LEADING side column**, drawn by
         // `SideColumn` so the boundary carries the drag grammar (`SeamGrip`'s
         // 14-pt grip and resize pointer, our own line in every window state) and
-        // the width she chooses is remembered. `shown` keeps wave 2c's rule
-        // exactly: in INDEX the minimal navigator steps aside — the index
-        // column IS the outline pane grown up, and it carries the same
-        // masthead so no chrome is lost. The minimal pane stays beside every
-        // other mode (her sharpening: "i do like the more minimal outline to
-        // go along with the current modes").
+        // the width she chooses is remembered. `shown`: in INDEX the minimal
+        // navigator steps aside — the index column IS the outline pane grown up,
+        // and it carries the same masthead so no chrome is lost; the minimal pane
+        // stays beside every other mode.
         SideColumn(
             tokens: tokens,
             shown: structure.mode != .index,
@@ -373,10 +355,9 @@ struct BookView: View {
                 tabs: BookMastheadStableWidths.tabs(tokens: tokens, in: fontContext)),
             maximum: BookNavigatorLayout.maximumWidth
         ) {
-            // The mode's own body. Nothing wraps it: Outline's prose column
-            // claims Write's measure by `layoutPriority` INSIDE this body
-            // (18d batch 1's closing-suite finding), and a container of ours
-            // around it would take that measure back.
+            // The mode's own body. Nothing wraps it: Outline's prose column claims
+            // Write's measure by `layoutPriority` INSIDE this body, and a container
+            // of ours around it would take that measure back.
             switch structure.mode {
             case .index:
                 BookIndexView(
@@ -386,7 +367,7 @@ struct BookView: View {
                     ownershipBadge: { ownershipBadge($0) },
                     grouping: grouping,
                     hostsQuietReceipt: quietReceiptHome == .indexColumnFooter,
-                    // 13o U3 (F1): in Index the answer covers the PANE — the
+                    // In Index the answer covers the PANE — the
                     // column keeps the masthead (and so the field) in view.
                     // VX-821: the Arrivals review area rides the same slot
                     // (and wins it while open — the masthead door stays in
@@ -408,22 +389,16 @@ struct BookView: View {
                     // book's hosted asks and the composition's roads.
                     noteDoors: noteDoors, noteRoads: noteRoads)
             case .outline:
-                // 13i-d U4: the archived line atop the content (zero height
-                // when nothing is set aside). 17y B3 (h): the Arrivals line
-                // that stood above it here (her 13i-b morning ruling) LEFT
-                // the content — the door is the masthead's icon (R-17y-1),
-                // visible in every mode, Outline included.
+                // The archived line atop the content (zero height when nothing is set
+                // aside); the Arrivals door is the masthead's icon (R-17y-1), visible in
+                // every mode, Outline included.
                 //
-                // VX-562 — THE PINNED NAV INFO (her ask: the chapters and
-                // notes counts stay fixed while scrolling, and "show during
-                // scroll what # note you're in, maybe what chapter you're
-                // in"), MOVED by VX-724 (R-724-1 — *"please just move it to
-                // the bottom bar of the book view, instead of the top"*) to a
-                // bar at the page's FOOT: a SIBLING below the page, never
-                // inside its scroll — every landing measures its anchors'
-                // tops in the scroll's own space, and chrome in the content
-                // would shift every one of them (the Index's archived-line
-                // convention, the same reason).
+                // THE PINNED NAV INFO (VX-562, R-724-1): the chapters and notes counts
+                // and the note and chapter she is in, fixed while she scrolls, in a bar
+                // at the page's FOOT: a SIBLING below the page, never inside its scroll —
+                // every landing measures its anchors' tops in the scroll's own space, and
+                // chrome in the content would shift every one of them (the Index's
+                // archived-line convention, the same reason).
                 VStack(spacing: 0) {
                     BookArchivedLine(model: archived, structure: structure)
                     outlineBody
@@ -442,7 +417,7 @@ struct BookView: View {
                 // Outline's frame around them — the archived line atop, the
                 // receipt at the page's foot, the bottom bar's counts and,
                 // for the List's selected note, its place ("note 4 of 11 ·
-                // tuesday" — the round-2 mockup's frame 9a).
+                // tuesday").
                 VStack(spacing: 0) {
                     BookArchivedLine(model: archived, structure: structure)
                     // VX-1105: the selected note beside the List — the
@@ -485,9 +460,8 @@ struct BookView: View {
                 }
                 .overlay { contentOverlay }
             case .spread:
-                // The picker's "Book" (13c 2A's rename, 2B's build): the
-                // TWO-UP spread — each page a whole scrollable post, the
-                // active one editable in Write or the takes stack (A43/A44).
+                // The picker's "Book": the TWO-UP spread — each page a whole
+                // scrollable post, the active one editable in Write or the takes stack.
                 SpreadBookView(
                     session: session, model: model, structure: structure,
                     archived: archived,
@@ -499,10 +473,9 @@ struct BookView: View {
                     .overlay(alignment: .bottomTrailing) { pageFootReceipt }
                     .overlay { contentOverlay }
             case .read:
-                // READ is a PAIR (13c 2C, her direction): the vertical
-                // infinite scroll, and true book pagination. Neither is
-                // editable — her A43 ruling, which is what keeps Read a
-                // place to read rather than a third editor.
+                // READ is a PAIR: the vertical infinite scroll, and true book
+                // pagination. Neither is editable, which is what keeps Read a place to
+                // read rather than a third editor (A43).
                 switch structure.readForm {
                 case .flow:
                     ReadingFlowView(
@@ -546,7 +519,7 @@ struct BookView: View {
             navigator
         }
         .background(tokens.surface)
-        // VX-563 (her kickoff ruling; A-648-6): ⌘↑ / ⌘↓ step to the previous /
+        // VX-563: ⌘↑ / ⌘↓ step to the previous /
         // next note while she READS — the book's key monitor, live only in the
         // focused pane, never while text holds the keyboard, never in Index.
         .background {
@@ -557,18 +530,18 @@ struct BookView: View {
                 .frame(width: 0, height: 0)
         }
         #if DEBUG
-        // 18k C4: the navigator's rows register under THIS book's name.
+        // The navigator's rows register under THIS book's name.
         .environment(\.debugOracleOwner, oracleOwner)
         #endif
-        // 13c 2D (A31): the assembly's ORDER is a task input, so changing
-        // the way she is looking restarts the observation rather than
-        // re-sorting delivered rows (the window is applied by the query —
-        // a post-fetch sort would sort the first N of the OLD order).
-        // 13i-d U3: the in-book FILTER is the same kind of task input (the
-        // Index's filter bar narrows the assembly by it, never a re-filter).
+        // The assembly's ORDER is a task input, so changing the way she is
+        // looking restarts the observation rather than re-sorting delivered
+        // rows (the window is applied by the query — a post-fetch sort would
+        // sort the first N of the OLD order). The in-book FILTER is the same
+        // kind of task input (the Index's filter bar narrows the assembly by
+        // it, never a re-filter).
         .task(id: model.observationKey) { await model.start() }
         .task { await structure.start() }
-        // 13i-c U4 — the badge facts, keyed on WHICH notes the book shows (a
+        // The badge facts, keyed on WHICH notes the book shows (a
         // title edit re-delivers entries but changes no id, so no re-read).
         .task(id: ownershipKey) {
             await ownership.observe(
@@ -581,7 +554,7 @@ struct BookView: View {
         .task(id: cardTagsKey) {
             await cardTags.track(session: session, key: cardTagsKey)
         }
-        // 13f batch 4: the pane's focus reaches the book's own focus
+        // The pane's focus reaches the book's own focus
         // authority. `onChange` alone would miss the initial value, and a
         // book that mounts into an unfocused pane must not bring a live
         // editor with it.
@@ -594,50 +567,45 @@ struct BookView: View {
         }
         .onChange(of: paneFocused) { _, focused in
             model.paneFocused = focused
-            // VX-143 ladder r1 (MAJOR-1): a pane GAINING focus re-speaks
-            // this book's note-box word. A READ book's report is nil on
-            // BOTH sides of a focus flip, so the `.onChange(of:
-            // noteBoxReport)` below never fires for it — and without this
-            // publish a Read book gaining focus never says "no box" WHILE
-            // focused, which left RootView's held slot (VX-141) standing a
-            // phantom empty box forever (two finished books in a split,
-            // focus returned to the first).
+            // A pane GAINING focus re-speaks this book's note-box word. A READ
+            // book's report is nil on BOTH sides of a focus flip, so the
+            // `.onChange(of: noteBoxReport)` below never fires for it — and without
+            // this publish a Read book gaining focus never says "no box" WHILE
+            // focused, leaving RootView's held slot standing a phantom empty box
+            // (two finished books in a split, focus returned to the first; VX-143).
             //
-            // GAIN ONLY — the sanity pass's catch, confirmed: two panes may
-            // legally show the SAME book (the one-note-per-pane rule is
-            // notes-only) in different modes, and `adoptNoteBox` decides by
-            // book id — a departing Read pane's loss-side nil, landing
-            // after the gaining pane's report, would wipe the box under the
-            // focused pane. The loss side also has nothing to add: editing
-            // modes already speak on loss through the report road (the
-            // report flips nil), and a Read pane's loss was silent before
-            // this run too. Published AFTER `model.paneFocused` so the
-            // report is computed against the settled pass; `publishNoteBox()`
+            // GAIN ONLY: two panes may legally show the SAME book (the
+            // one-note-per-pane rule is notes-only) in different modes, and
+            // `adoptNoteBox` decides by book id — a departing Read pane's loss-side
+            // nil, landing after the gaining pane's report, would wipe the box under
+            // the focused pane. The loss side has nothing to add: editing modes
+            // already speak on loss through the report road (the report flips nil),
+            // and a Read pane's loss is silent. Published AFTER `model.paneFocused`
+            // so the report is computed against the settled pass; `publishNoteBox()`
             // alone — the note-place channel has its own cadence.
             if focused { publishNoteBox() }
-            // VX-292 U3: …and its mode, on the same gain-only rule.
+            // …and its mode, on the same gain-only rule.
             if focused { onBookMode?(readingID, structure.mode) }
         }
-        // 18d batch 1 (her U-10): publish this book's note box. `.onAppear`
+        // Publish this book's note box. `.onAppear`
         // and `.onChange` together, because the box must be right on the
         // book's OPEN and not only after something moves; `.onDisappear`
         // clears it, so a book leaving the pane takes its box with it.
         .onAppear {
             publishNoteBox()
-            // VX-292 U3: the book's mode, for the tour's step 11 (focused only).
+            // The book's mode, for the tour's step 11 (focused only).
             if paneFocused { onBookMode?(readingID, structure.mode) }
-            // 18o U4 (R-18k-6): the book's leaving road, wired before the
+            // The book's leaving road (R-18k-6), wired before the
             // first report (the trail starts empty, so the first can leave
             // nothing).
             SavepointOnLeave.wire(book: model, session: session)
             reportNotePlace()
 #if DEBUG
-            // The round-end Fable pass, MAJOR-1's door: a pin that mounts the
-            // REAL shell has no road to this book's focus (the model is this
-            // view's `@State`), so the book publishes its one focus act,
-            // keyed by its own id (J41: never a singleton) — and, since 18k
-            // C4, under THIS view's own name, so a second window on the same
-            // book neither overwrites it nor takes it down on leaving.
+            // A pin that mounts the REAL shell has no road to this book's focus
+            // (the model is this view's `@State`), so the book publishes its one
+            // focus act, keyed by its own id (never a singleton) and under THIS
+            // view's own name, so a second window on the same book neither
+            // overwrites it nor takes it down on leaving.
             BookOutlineGeometry.publishFocusDoor(readingID, owner: oracleOwner) { model.focus($0) }
             // VX-303: …and its ONE open door, for the same reason.
             BookOutlineGeometry.publishOpenDoor(readingID, owner: oracleOwner) { openInWrite($0) }
@@ -658,25 +626,25 @@ struct BookView: View {
         // would decline the box under the focused pane.
         .onChange(of: structure.mode) { _, mode in
             if paneFocused { publishNoteBox() }
-            // VX-292 U3: the book's mode, for the tour's step 11.
+            // The book's mode, for the tour's step 11.
             if paneFocused { onBookMode?(readingID, mode) }
         }
         .onDisappear {
             onNoteBox?(readingID, nil, nil)
             onBookMode?(readingID, nil)
-            // 18o U4 (R-18k-6): the book leaving its pane is a leaving for the
+            // The book leaving its pane is a leaving for the
             // note she was in (the pane shows something else, the split
             // closes, another book takes the pane, the window goes).
             model.leaveBook()
 #if DEBUG
-            // 18k C4: THIS book's registrations — its door, its navigator,
-            // its rows' anchors — and nothing another window's book still
-            // answers for (the old `focusDoors[readingID] = nil` cleared the
-            // other window's door too; measured, `DebugOracleTwoWindowTests`).
+            // THIS book's registrations — its door, its navigator, its rows'
+            // anchors — and nothing another window's book still answers for (a
+            // release by reading id would clear the other window's door too;
+            // pinned, `DebugOracleTwoWindowTests`).
             BookOutlineGeometry.release(owner: oracleOwner)
 #endif
         }
-        // 13f W20(a): the ascent's request, taken once — whether this book
+        // The ascent's request, taken once — whether this book
         // was already open (onChange) or opened by the ascent (onAppear).
         .onChange(of: revealPostID) { _, _ in takeAscentRequest() }
         // VX-821: any navigation the book takes while the review is open —
@@ -687,12 +655,12 @@ struct BookView: View {
                 arrivals.setReviewOpen(false)
             }
         }
-        // 13n-b U4: the chapter landing, taken once (open already or opened by it).
+        // The chapter landing, taken once (open already or opened by it).
         .onChange(of: revealSectionID) { _, _ in takeChapterRequest() }
-        // VX-570 (the VX-439 run): ⌥⌘N's request, taken once — or as soon as
-        // the book's row has arrived to choose the act by.
-        // VX-1038 (T-4): …and the tagging act's request, the same shape —
-        // one hook for both (the body's chain is at the type-checker's limit).
+        // ⌥⌘N's request (VX-570), taken once — or as soon as the book's row has
+        // arrived to choose the act by — and the tagging act's request
+        // (VX-1038), the same shape: one hook for both (the body's chain is at
+        // the type-checker's limit).
         .onChange(of: BookShellRequests(mint: mintRequest, tag: tagRequest, readingID: structure.reading?.id)) { _, _ in
             takeShellRequests()
         }
@@ -742,7 +710,7 @@ struct BookView: View {
         .sheet(item: $ruleEditor) { editor in
             RuleEditorSheet(model: editor)
         }
-        // VX-802 (A-878-1): the note-title menu's asks — the ONE rename ask,
+        // VX-802: the note-title menu's asks — the ONE rename ask,
         // the ONE delete confirm, the ONE cross-wing move confirm.
         .bookNoteTitleAsks(noteDoors, session: session, wings: wings)
         // VX-1037 (R-1036-32): the lane move's ask before it takes a tag off.
@@ -764,11 +732,9 @@ struct BookView: View {
             }
             Button(BookLanesCopy.cancel, role: .cancel) { renameLaneTarget = nil }
         }
-        // 13i-b U3 — BIND INTO A BOOK (the door 13c 2D shipped as the
-        // conversion offer), opened here by the teaching offer a hand-drag
-        // earns (VX-616 retired the navigator's "+ new chapter" road and the
-        // chapter follow-up it ran). The item carries its count (F-U2-3) and
-        // the view order she was looking through (K2).
+        // BIND INTO A BOOK, opened here by the teaching offer a hand-drag
+        // earns. The item carries its count and the view order she was looking
+        // through.
         .sheet(item: Bindable(structure).bindOffer) { offer in
             BindIntoBookSheet(offer: offer) { ownedNotes in
                 Task {
@@ -793,7 +759,7 @@ struct BookView: View {
             onOpen: { postID, blockID, find in
                 onOpenSearchHit?(BookOpenDoor.Landing(postID: postID, blockID: blockID, find: find))
             },
-            // VX-1074 (D-1082-S1): a chapter of this book found by its name —
+            // VX-1074: a chapter of this book found by its name —
             // the field closes (the answer was drawn OVER the mode) and the
             // book takes its own chapter landing.
             onOpenChapter: { sectionID in
@@ -860,15 +826,12 @@ struct BookView: View {
         reading?.name ?? "book"
     }
 
-    /// **The book's masthead — ONE view** (VX-1106, her report: "the distance
-    /// of those 5 options from the top bar is changing when i move between
-    /// options … it's differently only in index"). Its parts below were a bare
-    /// builder, so each host's stack laid them out as its own children: the
-    /// navigator's `VStack(spacing: 6)` stood them 6 pt apart, while the Index
-    /// column's `masthead().padding(…)` padded EACH part — 12 pt above and 8
-    /// below every one — and its mode row stood 20 pt under the title line, 14
-    /// lower than in every other mode. One stack with its own spacing makes the
-    /// masthead the same view in every host; a host's padding frames it once.
+    /// **The book's masthead — ONE view** (VX-1106): one stack with its own
+    /// spacing makes the masthead the same view in every host, and a host's
+    /// padding frames it once. A bare builder of parts would let each host's
+    /// stack lay them out as its own children (the navigator's 6-pt stack vs
+    /// the Index column padding EACH part), moving the mode row's distance
+    /// from the title line between modes.
     private var bookMasthead: some View {
         VStack(alignment: .leading, spacing: BookNavigatorLayout.mastheadSpacing) {
             bookMastheadParts
@@ -887,10 +850,9 @@ struct BookView: View {
     /// them where it does not; the tabs themselves never compress.
     @ViewBuilder private var bookMastheadParts: some View {
         // The gear rides the TITLE line (which truncates and so always
-        // yields), leaving the tab row the column's whole width — in the
-        // 190 pt navigator, tabs + gear on one line compressed the labels
-        // into mid-word wraps ("outl/ine"), the b6dae25 class this walk
-        // caught live (2026-08-31).
+        // yields), leaving the tab row the column's whole width — in the 190 pt
+        // navigator, tabs + gear on one line compressed the labels into
+        // mid-word wraps ("outl/ine").
         //
         // VX-1014: ONE Layout, never wider than the column — the open search
         // field's floor first (never past the room), then the name whole,
@@ -902,10 +864,10 @@ struct BookView: View {
                 .font(tokens.heading)
                 .foregroundStyle(tokens.accent)
                 .lineLimit(1)
-            // 13o U3 — SEARCH THIS BOOK (her R-13o-14): the masthead's right,
+            // SEARCH THIS BOOK (R-13o-14): the masthead's right,
             // a magnifying glass at rest, the field only when clicked.
             BookSearchDoor(tokens: tokens, model: bookSearch)
-            // 17y B3 item (h) — THE ARRIVALS DOOR (R-17y-1): the small icon
+            // THE ARRIVALS DOOR (R-17y-1): the small icon
             // beside the gear, calm when nothing waits, presence when
             // something does; a press opens the review area over the book's
             // content and a second press closes it (VX-821, R-808-5 — the
@@ -923,41 +885,39 @@ struct BookView: View {
             .help(CapabilityRegistry.capability(.openBookSettings).verb
                 + " — collecting, finish, seal, own, length, rename")
         }
-        // VX-1014 (D-1082-S3): the title line's OWN laid-out width, for the
-        // DEBUG oracle (`BookOutlineGeometry.mastheadTitleLines`) — the whole
-        // observation gated, so Release carries none (ladder round 1 NIT 1).
+        // The title line's OWN laid-out width, for the DEBUG oracle
+        // (`BookOutlineGeometry.mastheadTitleLines`) — the whole observation
+        // gated, so Release carries none.
         #if DEBUG
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
             BookOutlineGeometry.recordMastheadTitleLine(readingID, width, owner: oracleOwner)
         }
-        // VX-1106: and where it stands, for the mode row's height pin — under
-        // THIS book's name (the VX-1101 ladder's R1-4).
+        // And where it stands, for the mode row's height pin — under THIS
+        // book's name (VX-1106).
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             BookMastheadProbe.recordTitleLine(readingID, frame, owner: oracleOwner)
         }
         #endif
-        // VX-887 (her three rulings, 2026-11-05 — "the area in books is a bit
-        // crowded and lacks visual hierarchy"): the ORDER DIAL rides the mode
-        // row's one line — the modes leading, the dial at the trailing end —
-        // and wraps below the modes only when the width class says so. ONE
-        // Layout over these same two views (`BookMastheadModeRow`), decided at
-        // whole points from STABLE widths — the tabs at their widest active
-        // state, the dial at the stable width of the face it SHOWS (VX-896,
-        // PROVISIONAL F-896 (1): "as soon as it would have standard spacing")
-        // — never `ViewThatFits`, so a rename, a mode switch or a resize back
-        // and forth never moves the line count off the width's own answer; a
-        // look whose face needs more room than standard spacing leaves can.
+        // The ORDER DIAL rides the mode row's one line — the modes leading, the
+        // dial at the trailing end — and wraps below the modes only when the
+        // width class says so (VX-887). ONE Layout over these same two views
+        // (`BookMastheadModeRow`), decided at whole points from STABLE widths —
+        // the tabs at their widest active state, the dial at the stable width
+        // of the face it SHOWS (wrapping as soon as standard spacing would be
+        // lost — VX-896) — never `ViewThatFits`, so a rename, a mode switch or
+        // a resize back and forth never moves the line count off the width's
+        // own answer; a look whose face needs more room than standard spacing
+        // leaves can.
         //
-        // VX-914 ladder F1 — THE ROW WAITS FOR THE BOOK'S ROW. The dial is
-        // counted at the face it shows, and before the book's row lands that
-        // face is the placeholder "book's order ▾" — so a row drawn then
-        // decided its line count from a placeholder and could flip it when the
-        // real face landed (one line to two, or two to one, in a width band).
-        // The tabs and the dial are ONE layout and ONE decision, so the whole
-        // row draws only once the row it counts is here: its first paint is at
-        // the book's real face, and no placeholder is ever counted. (A book
+        // THE ROW WAITS FOR THE BOOK'S ROW. The dial is counted at the face it
+        // shows, and before the book's row lands that face is the placeholder
+        // "book's order ▾" — so a row drawn then would decide its line count
+        // from a placeholder and could flip it when the real face landed. The
+        // tabs and the dial are ONE layout and ONE decision, so the whole row
+        // draws only once the row it counts is here: its first paint is at the
+        // book's real face, and no placeholder is ever counted. (A book
         // tombstoned while open reads as the same nil, so the row retires with
-        // it — R2-N1, accepted.)
+        // it.)
         if let reading = structure.reading {
             let stable = BookMastheadStableWidths.row(
                 tokens: tokens, in: fontContext,
@@ -966,16 +926,15 @@ struct BookView: View {
                     viewOrder: model.viewOrder)))
             BookMastheadModeRow(tabsWidth: stable.tabs, dialCounted: stable.dial, probeKey: readingID) {
                 HStack(spacing: BookMastheadModeRowRule.tabSpacing) {
-                    // Outline · Index · Book · Read — Index sits beside the
-                    // writing surface, mirroring the note row's Write · Takes ·
-                    // Index · Read shape (her cohesion mandate, W8-2).
+                    // Outline · List · Index · Book · Read (`BookModeTabs.order`) — Index
+                    // sits beside the writing surfaces, mirroring the note row's shape.
                     ForEach(Self.tabOrder, id: \.self) { mode in
                         modeTab(Self.tabLabel(mode), mode)
                     }
                 }
-                // VX-1106: where the five tabs stand (the height pin's oracle;
-                // a modifier, so the row still lays out exactly two views),
-                // under THIS book's name (the VX-1101 ladder's R1-4).
+                // Where the five tabs stand (the height pin's oracle; a modifier, so
+                // the row still lays out exactly two views), under THIS book's name
+                // (VX-1106).
                 .bookModeRowProbe(readingID, owner: debugOracleOwnerToken)
                 orderControl
             }
@@ -983,17 +942,14 @@ struct BookView: View {
             // plain sight, under the row (two short lines while a look is on).
             lookDoors
         }
-        // 13c 2C: READ's pair of faces (her direction — "the
-        // Apple-Books/Kindle PAIR of modes"). It sits UNDER the mode
-        // tabs rather than in a bottom bar, because one of the two
-        // faces (the flow) is a vertical scroll and carries no bottom
-        // chrome at all — the A6 argument. Surface-local, so
-        // recorded rather than declared (Stage 4 lesson 10).
+        // READ's pair of faces, UNDER the mode tabs rather than in a bottom
+        // bar, because one of the two faces (the flow) is a vertical scroll and
+        // carries no bottom chrome at all. Surface-local, so recorded rather
+        // than declared.
         //
-        // VX-881 (RT-1, R-1036-21/-40): beside it, in Scroll, the per-book
-        // note-titles switch (the round-1 mockup's frame 10d) — one layout
-        // over the two, the switch under the picker when the navigator is too
-        // narrow for both at their stable widths (`BookReadControlsRow`).
+        // Beside it, in Scroll, the per-book note-titles switch (VX-881) — one
+        // layout over the two, the switch under the picker when the navigator
+        // is too narrow for both at their stable widths (`BookReadControlsRow`).
         // Pages draws no switch: each note already starts under its title.
         if structure.mode == .read {
             BookReadControlsRow {
@@ -1013,18 +969,18 @@ struct BookView: View {
                 }
             }
         }
-        // 13i-d U3 — THE GROUPED-BY CONTROL (the sitting record §17(f), ruled:
-        // "the Index masthead"): drawn only while the Index is the mode.
+        // THE GROUPED-BY CONTROL, on the Index masthead: drawn only while the
+        // Index is the mode.
         if structure.mode == .index {
             BookIndexGroupingControl(tokens: tokens, grouping: grouping, structure: structure)
         }
-        // 13i-c U4 (F-U3-7): the chip reads the book's state from the one
+        // The chip reads the book's state from the one
         // pure rule — a SEALED book says sealed (it is finished too, but
         // "the book is done" is the truer word).
         if let reading = structure.reading,
            let chip = BookStateCopy.navigatorChip(
                finished: reading.locked, sealed: reading.sealedAt != nil,
-               // 13i-e U2: a book opened from Archived says where it lives.
+               // A book opened from Archived says where it lives.
                archived: reading.archivedAt != nil) {
             Text(tokens.chromeLabel(chip))
                 .font(tokens.small)
