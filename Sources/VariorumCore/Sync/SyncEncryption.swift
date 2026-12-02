@@ -14,13 +14,13 @@ import Foundation
 /// pushing plaintext, or applying unverified bytes — is the one forbidden
 /// move.
 
-/// The key material one sync round seals/opens with. v1 carries the CORPUS
+/// The key material one sync round seals/opens with. It carries the CORPUS
 /// class key only (R-8): every synced table's encrypted columns are corpus
-/// class; the journal-bridge key is the bridge's (batch 3) and never
-/// enters the row-sync engine.
+/// class; the dormant journal-bridge class key never enters the row-sync
+/// engine.
 public struct SyncEncryptionKeys: Sendable {
-    /// The corpus-class key (unwrapped, from the device Keychain at batch
-    /// 3; a fixed test key in the harness).
+    /// The corpus-class key (unwrapped — the protection core's sync-keys
+    /// custody in the app; a fixed test key in the harness).
     public let corpusKey: SymmetricKey
     /// The corpus key's vault key id — bound into every ciphertext's AAD
     /// (`PayloadCipher.Binding`), so a value can never be silently
@@ -35,17 +35,16 @@ public struct SyncEncryptionKeys: Sendable {
     /// a round without it is refused by the server with
     /// `SyncError.keyProofRefused`.
     public let keyProof: KeyProofMaterial
-    /// pre-13x (decisions 6 / 31): while a rotation is finishing, the
-    /// PREVIOUS corpus key (+ its id) and the server's rotation seq — the
-    /// seam opens a pulled row whose `server_seq` is BELOW the seq under
-    /// the previous key, every other row under the current one. nil
-    /// outside a rotation; one optional so "both or neither" holds by
-    /// construction. Batch 2's driver fills it from the vault.
+    /// A rotation in progress — the previous corpus key and the rotation
+    /// seq that `SyncPayloadCrypto.keyMaterial(forServerSeq:)` reads. No
+    /// production road sets it: the app's one provider passes nil, and the
+    /// deployed server retired every rotation arm (artifact 17), so every
+    /// row opens under the current key or `earlierKeys`.
     public let rotation: RotationInProgress?
-    /// VX-307 U1 (CastleRules rule 15): the account's EARLIER row keys, by
-    /// id — rows written before a key change stay under their day's key and
-    /// open by the key their own id names. Empty everywhere but the new
-    /// road's provider, so today's call sites are byte-unchanged.
+    /// The account's EARLIER row keys, by id (CastleRules rule 15): rows
+    /// written before a key change stay under their day's key and open by
+    /// the key their own id names. The app's provider fills it from
+    /// custody; empty means every row is under the current key.
     public let earlierKeys: [String: SymmetricKey]
 
     public init(
@@ -60,10 +59,10 @@ public struct SyncEncryptionKeys: Sendable {
     }
 }
 
-/// A rotation in progress, as the seam needs it (the design's §3.10 seq
-/// rule): the previous corpus key with its OWN id (the AAD of a
-/// pre-rotation row was bound to it) and the `rotation_started_seq` the
-/// vault carries.
+/// A rotation in progress, as the seam's seq rule reads it: the previous
+/// corpus key with its OWN id (a pre-rotation row's AAD binds it) and the
+/// rotation seq. No production road builds one (`SyncEncryptionKeys
+/// .rotation`).
 public struct RotationInProgress: Sendable {
     public let previousCorpusKey: SymmetricKey
     public let previousCorpusKeyID: String
@@ -76,24 +75,23 @@ public struct RotationInProgress: Sendable {
     }
 }
 
-/// The engine's key seam. Batch 3 wires the Keychain-backed provider
-/// (enrollment-only cadence, R-6 — the keys persist per device after the
-/// one-time passphrase unwrap); tests bind a fixed provider so the whole
-/// convergence suite runs over ciphertext.
+/// The engine's key seam. The app's one provider reads the protection
+/// core's sync-keys custody (`NewRoadSyncKeyProvider`); tests bind a fixed
+/// provider so the whole convergence suite runs over ciphertext.
 public protocol SyncKeyProviding: Sendable {
     /// The round's key material. Throw ANYTHING to signal absent/locked —
     /// the engine maps every throw to `SyncError.encryptionKeysUnavailable`
     /// and refuses the round before any network contact.
     func currentKeys() throws -> SyncEncryptionKeys
 
-    /// pre-13x batch 1a (the postures design §1.13 / §3.3): THIS DEVICE'S
-    /// IDENTITY for this library's sync — the `device_id` the pull's
-    /// `for_device` carries (the server's `device_cursor`, the purge
-    /// horizon's substrate). It RIDES THE SYNC-KEY CUSTODY ITEM, never the
-    /// store file: a copy of the library on another machine has no custody
-    /// for its store id and therefore no identity — it is writing, never a
-    /// device — and gets a fresh one when it enrolls. `sync_state.device_id`
-    /// is gone. Throw to signal no custody (the engine refuses the round
+    /// THIS DEVICE'S IDENTITY for this library's sync — the `device_id` the
+    /// pull's `for_device` carries (the server's `device_cursor`, the purge
+    /// horizon's substrate). It is the device ID of this Mac's section in
+    /// the protection record — the one this Mac remembers for the library
+    /// (CastleRules rules 21, 23; `DeviceFacts.thisMacsSection`) — never a
+    /// store-file value: a copy opened on a machine that does not remember
+    /// the library gets a new device ID, so a copy is never the original
+    /// device. Throw to signal no identity (the engine refuses the round
     /// exactly as for absent keys).
     func deviceIdentity() throws -> String
 }
@@ -171,8 +169,10 @@ struct SyncPayloadCrypto: Sendable {
         return sealed
     }
 
-    /// Wire payload → plaintext row, BEFORE any inland logic sees it.
-    /// The policy (post-14b, no plaintext mode): a non-`e1:` value arriving
+    /// Wire payload → plaintext row, BEFORE any inland logic sees it. The
+    /// engine opens every arriving row — the pull window and a push-reject's
+    /// `current` — through the `SyncPulledRow` overload below; this one
+    /// serves row-level checks. The policy (no plaintext mode): a non-`e1:` value arriving
     /// in an encrypted-classified column refuses the whole round with a
     /// typed error naming table/row — wipe-and-repush (R-2) guarantees this
     /// never fires in practice, so firing signals a real fault: fail
@@ -183,10 +183,9 @@ struct SyncPayloadCrypto: Sendable {
         do {
             return try decryptFromWire(row, key: keys.corpusKey, keyID: keys.corpusKeyID)
         } catch let primary as SyncError {
-            // VX-307 U1 (rule 15): a reject's `current` row may be an
-            // earlier-key write (its last edit predates a key change) — the
-            // same deterministic fallback as the pull path; dead while
-            // `earlierKeys` is empty.
+            // CastleRules rule 15: a row written before a key change is
+            // under an earlier key — the same fallback as the pulled-row
+            // overload.
             guard case .payloadCryptoFailure = primary, !keys.earlierKeys.isEmpty else { throw primary }
             for id in keys.earlierKeys.keys.sorted() {
                 guard let key = keys.earlierKeys[id] else { continue }
@@ -196,12 +195,11 @@ struct SyncPayloadCrypto: Sendable {
         }
     }
 
-    /// THE SEQ RULE (pre-13x decision 31): a row whose `server_seq` is
-    /// BELOW the rotation seq is under the PREVIOUS corpus key (and its
-    /// AAD names that key's id); every other row is under the current one.
-    /// Outside a rotation there is one key. Every arriving row — the pull
-    /// window and the push-reject's `current` alike — carries its seq, so
-    /// both roads open by this rule.
+    /// THE SEQ RULE: a row whose `server_seq` is BELOW the rotation seq is
+    /// under the PREVIOUS corpus key (and its AAD names that key's id);
+    /// every other row is under the current one. With no rotation — always,
+    /// in production (`SyncEncryptionKeys.rotation`) — it answers the
+    /// current key.
     func keyMaterial(forServerSeq seq: Int64) -> (key: SymmetricKey, keyID: String) {
         if let rotation = keys.rotation, seq < rotation.startedSeq {
             return (rotation.previousCorpusKey, rotation.previousCorpusKeyID)
@@ -250,11 +248,10 @@ struct SyncPayloadCrypto: Sendable {
                 row: try decryptFromWire(pulled.row, key: material.key, keyID: material.keyID),
                 serverSeq: pulled.serverSeq)
         } catch let primary as SyncError {
-            // VX-307 U1 (rule 15): a row from before a key change is under
+            // CastleRules rule 15: a row from before a key change is under
             // an earlier key — the AAD binds the key id, so exactly one
             // (key, id) pair opens it; the tries are deterministic (sorted
-            // ids) and this arm is dead while `earlierKeys` is empty
-            // (today's road, byte-unchanged).
+            // ids).
             guard case .payloadCryptoFailure = primary, !keys.earlierKeys.isEmpty else { throw primary }
             for id in keys.earlierKeys.keys.sorted() {
                 guard let key = keys.earlierKeys[id] else { continue }
