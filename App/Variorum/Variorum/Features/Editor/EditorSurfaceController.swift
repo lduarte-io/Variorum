@@ -2,45 +2,30 @@
 //  EditorSurfaceController.swift
 //  Variorum
 //
-//  13b Stage 3, N10 — the one-seam move both Stage 1 closeouts recorded:
-//  EditorViewModel's gesture-execution band (`applyStructural`, the
-//  boundary-fluidity compounds, the W ceremony state machine,
-//  `runStructural`) and the projection EXECUTORS (`renderFull` /
-//  `applyDifferential`) move TOGETHER into this editor-feature controller.
-//  This is the store→surface REWRITE DOOR: everything that rewrites the
-//  full-document TK2 surface from store state funnels through here —
-//  projections and structural results alike.
-//
-//  Composition:
-//  - `EditorViewModel` remains the STORAGE OWNER: composition,
-//    crystallization, decoration/badge geometry, and the
-//    `viewText`/`programmaticReplace`/`setBlockAttribute` plumbing stay
-//    there. This controller reaches the storage ONLY through the model's
-//    narrow seam primitives (`setSurfaceContent`, `applySeamEdit`,
-//    `adoptRewrite`, `programmaticReplace`, `holdTailIdleClock`,
-//    `awaitMintSettle`), its read surface, and one ordinary-input edit:
-//    `closeEmptyTailSeparator`, which writes the storage through the one
-//    input door (`OrdinaryInputEdit.apply`).
-//  - `EditorProjectionEngine` (1a) still holds the projection DECISION
-//    (`EditorProjectionPolicy`) and the ledger; the model's
-//    `applyProjection` executes verdicts by calling the executors here.
-//  - Feature-side by design, NEVER the shared Registry layer:
-//    storage-coupled code stays with the feature (the Stage 1b judgment
-//    call #1 / Stage 1 closeout seam, built).
-//
-//  Lifetime: the model owns this controller strongly; the back-reference
-//  is `unowned`. Every entry point is invoked through the model's
-//  forwarders, whose spawning Tasks capture the MODEL strongly (the
-//  pre-move shape), so the model — and therefore this controller —
-//  outlives every flight; internal deferred tasks keep the original
-//  `[weak self]` posture (a dead controller means a dead model, exactly
-//  the cases that no-opped before).
+//  The store→surface REWRITE DOOR: everything that rewrites the full-document
+//  TK2 surface from store state funnels through here — the projection
+//  EXECUTORS (`renderFull` / `applyDifferential`; the DECISION is
+//  `EditorProjectionPolicy`'s) and the gesture-execution band
+//  (`applyStructural`, the boundary-fluidity compounds, the W ceremony host,
+//  `runStructural` — the one structural door). `EditorViewModel` stays the
+//  STORAGE OWNER: this controller reaches the storage ONLY through the
+//  model's narrow seam primitives (`setSurfaceContent`, `applySeamEdit`,
+//  `adoptRewrite`, `programmaticReplace`, `holdTailIdleClock`, `awaitMintSettle`),
+//  its read surface, and `closeEmptyTailSeparator` (→ `OrdinaryInputEdit.apply`).
 //
 
 import AppKit
 import Foundation
 import VariorumCore
 
+/// Feature-side by design, NEVER the shared Registry layer: storage-coupled
+/// code stays with the feature.
+///
+/// Lifetime: the model owns this controller strongly; the back-reference is
+/// `unowned`. Every entry point is invoked through the model's forwarders,
+/// whose spawning Tasks capture the MODEL strongly, so the model — and
+/// therefore this controller — outlives every flight; internal deferred
+/// tasks are `[weak self]` (a dead controller means a dead model).
 @MainActor
 @Observable
 final class EditorSurfaceController {
@@ -52,10 +37,9 @@ final class EditorSurfaceController {
 
     // MARK: - Moved observable state (forwarded by the model)
 
-    /// The W ceremony's state machine — LIFTED OUT at 13d Batch 3 (A9) so
-    /// a takes board can mount the same sheet; this controller is one of
-    /// its two hosts. Everything below forwards, so every view binding and
-    /// pin reads exactly as it did.
+    /// The W ceremony's state machine (`DivideWCeremony`), shared so a takes
+    /// board can mount the same sheet; this controller is one of its two
+    /// hosts, and everything below forwards to it.
     @ObservationIgnored private(set) lazy var ceremony = DivideWCeremony(host: self)
 
     /// A divide invoked on a fanned block routes here: the W ceremony's ONE
@@ -79,14 +63,14 @@ final class EditorSurfaceController {
     /// directed proof that the differential path lands safely).
     @ObservationIgnored private(set) var differentialOracleMisses = 0
 
-    // The W ceremony's state types moved to `DivideWCeremony` (13d Batch
-    // 3); typealiases keep every `EditorSurfaceController.X` and
-    // `EditorViewModel.X` reference — views and pins — unchanged.
+    // The W ceremony's state types live in `DivideWCeremony`; these
+    // typealiases are the `EditorSurfaceController.X` and
+    // `EditorViewModel.X` names views and pins use.
     typealias DivideWCeremonyState = DivideWCeremony.State
     typealias WTake = DivideWCeremony.WTake
 
-    /// Forward (13d Batch 3): the legal-cut rule lives with the ceremony
-    /// now; `WCutPlacementTests` addresses it here.
+    /// Forward: the legal-cut rule lives with the ceremony;
+    /// `WCutPlacementTests` addresses it here.
     nonisolated static func legalCutPositions(of text: String) -> [Int] {
         DivideWCeremony.legalCutPositions(of: text)
     }
@@ -98,20 +82,15 @@ final class EditorSurfaceController {
     /// edit, restoreCommit): replace only the changed slots, last-to-first
     /// so earlier ranges stay valid.
     ///
-    /// **Cost, stated honestly (13u1 UNIT 1 — P17).** The STORAGE WRITES are
-    /// ∝ the changed blocks, which is what this comment used to claim for
-    /// the whole method; the COMPARISON is ∝ the note's text, because
-    /// deciding which slots changed means reading every slot's surface text.
-    /// What was wrong beyond the wording was the tiling walk: this asked
-    /// `model.index.range(ofEntryAt: i)` once per slot and that accessor
-    /// walks the entries from zero, so the loop cost Σi ≈ N²/2 in the BLOCK
-    /// COUNT on top of the linear term — a quadratic on the road every take
-    /// switch, `restoreCommit` and sync landing takes. Measured at 8,000
-    /// blocks, mounted: **4.41 s → 56.6 ms** (the 13u1 plan's UNIT 1 RECORD
-    /// measurement table — the authority for these numbers; the ladder's
-    /// round 1 caught an interim pair here citing that table for values it
-    /// does not hold). The tiling is now read ONCE through the shared
-    /// accumulating walk.
+    /// **Cost, stated honestly (P17).** The STORAGE WRITES are ∝ the changed
+    /// blocks; the COMPARISON is ∝ the note's text, because deciding which
+    /// slots changed means reading every slot's surface text. The tiling is
+    /// read ONCE through the shared accumulating walk (`entryRanges()`): a
+    /// per-slot `model.index.range(ofEntryAt: i)` walks the entries from
+    /// zero, a Σi ≈ N²/2 quadratic in the BLOCK COUNT on the road every take
+    /// switch, `restoreCommit` and sync landing takes (measured at 8,000
+    /// blocks, mounted: 4.41 s against 56.6 ms — the 13u1 plan's UNIT 1
+    /// RECORD table).
     ///
     /// **The ranges are computed BEFORE the loop and stay correct:** the
     /// walk descends, and replacing slot `j` changes the lengths of entries
@@ -157,24 +136,21 @@ final class EditorSurfaceController {
             // all tail by construction; a post with blocks has none.
             tail = new.isEmpty ? "" : nil
         }
-        // 18l U0b (KnownIssues row 87): the reading position WITH ITS PLACE.
-        // This restore replayed only the line, through the jump's "line at
-        // the viewport TOP" — so a page resting in its top air lost it (her
-        // backspace on an empty last block: A7's carve lands here, 24 pt, the
-        // container's inset exactly) and a wheel-scrolled page snapped by the
-        // edge's offset inside its line. A full re-render changed nothing
-        // above the anchor that the offset does not carry: the line goes back
-        // exactly where it was (`ReadingAnchor.exactLandingInset`).
+        // The reading position WITH ITS PLACE (`ReadingAnchor`): a full
+        // re-render changes nothing above the anchor that the offset does not
+        // carry, so the line goes back exactly where it was
+        // (`exactLandingInset`). Replaying the line alone at the viewport TOP
+        // would lose a page resting in its top air (the empty-block carve
+        // lands here — 24 pt, the container's inset exactly) and snap a
+        // wheel-scrolled page by the edge's offset inside its line.
         let anchor = model.readingAnchor()
-        // The caret BY IDENTITY across the rewrite (the Act 10 correction
-        // round, rows 39/49): replacing the storage wholesale parks the
-        // insertion point at the document's END, and a full render that
-        // arrives after the arrival's landing — the theme's chrome settling
-        // a beat later, a forced re-render — used to carry her caret to the
-        // last block with nothing re-landing it (row 49's "block 262/262").
-        // The scroll anchor was already preserved; the caret now is too.
+        // The caret BY IDENTITY across the rewrite: replacing the storage
+        // wholesale parks the insertion point at the document's END, and a
+        // full render that arrives after the arrival's landing — the theme's
+        // chrome settling a beat later, a forced re-render — would carry her
+        // caret to the last block with nothing re-landing it.
         let caret = model.caretIdentity()
-        // VX-275 (Run VX-246's U3, trace 4): when the caret's OWN block left
+        // VX-275: when the caret's OWN block left
         // the projection — a client's `delete_block`, a sync apply, another
         // window — her caret lands where her own Delete Block lands it, read
         // from the tiling BEFORE the rewrite. Without it the wholesale
@@ -206,27 +182,25 @@ final class EditorSurfaceController {
                 textView: textView, scrollView: model.scrollView,
                 landingInset: anchor.exactLandingInset)
         } else if let saved = model.session.editorRouter.scrollPlaces[model.postID] {
-            // 18l U0c: the page she left, WITH ITS PLACE — the line exactly
-            // where it sat (`exactLandingInset`), so a re-open (her R-18l-1:
-            // "restores where you were") keeps a page's top air and a
-            // wheel-scrolled page's cut; an offset-only anchor (inset 0) lands
-            // exactly as it always did.
+            // The page she left, WITH ITS PLACE — the line exactly where it
+            // sat (`exactLandingInset`), so a re-open (R-18l-1) keeps a page's
+            // top air and a wheel-scrolled page's cut; an offset-only anchor
+            // (inset 0) lands its line at the top.
             if model.loaded {
                 // A warm re-render whose live anchor came back nil (the page
                 // scrolled into the typewriter room): the frame is honest —
-                // restore now, as always.
+                // restore now.
                 JumpPrimitive.jump(
                     toOffset: min(saved.offset, max(0, model.index.documentLength)),
                     textView: textView, scrollView: model.scrollView,
                     landingInset: saved.exactLandingInset)
             } else {
-                // The COLD mount (17o batch b's ladder, round 2 — RAISE-M1):
-                // the storage was just replaced and the text view's frame is
-                // still the pre-fill height, so a jump here clamps at
-                // `maxScroll` ≈ a couple of dozen points and the anchor is
-                // never restored — every mode round trip re-topped the page
-                // on the caret's block. Park it for the N14 settle hop, the
-                // first moment the frame is honest (the reveal's own road).
+                // TK(macOS 26; pin: LandingOffsetTests.aColdMountRestoresTheSessionScrollAnchorAtTheSettleHop)
+                // The COLD mount: the storage was just replaced and the text
+                // view's frame is still the pre-fill height, so a jump here
+                // would clamp at `maxScroll` ≈ a couple of dozen points and
+                // never restore the anchor. Park it for the N14 settle hop,
+                // the first moment the frame is honest (the reveal's own road).
                 model.parkAnchorRestore(saved.offset, landingInset: saved.exactLandingInset)
             }
         }
@@ -235,7 +209,7 @@ final class EditorSurfaceController {
     }
 
     /// **VX-275 — where her caret goes when its block LEFT under a rewrite
-    /// from the store** (Run VX-246's U3, trace 4). Her own Delete Block's
+    /// from the store.** Her own Delete Block's
     /// rule — `caretLandingAfterRemoving`'s: the START of the block below,
     /// else the END of the block above — asked at the caret's OWN block, over
     /// the tiling before the rewrite, and counting only blocks the new
@@ -265,11 +239,10 @@ final class EditorSurfaceController {
     /// even when a menu's enablement said yes (enablement can go stale under
     /// a remote seal/lock; the refusal then surfaces here, never silently).
     ///
-    /// 13j J4/J4b: `ceremony` is the DOOR she used, not a shape the planner
+    /// `ceremony` is the DOOR she used (13j J4), not a shape the planner
     /// answers — the plan is identical either way (the planner is pure over
     /// the surface and says only "this block/pair carries a fan"); what
-    /// differs is what the fanned branch DOES. Defaulted so every existing
-    /// door and pin reads unchanged.
+    /// differs is what the fanned branch DOES. Defaulted to the plain door.
     func invokeGesture(
         _ command: StructuralGesturePlanner.Command, ceremony: Bool = false
     ) async {
@@ -301,13 +274,12 @@ final class EditorSurfaceController {
                 // Contract item 3: the W ceremony is ONE sheet; the live
                 // editor is untouched for its whole duration. Opening
                 // touches no rows — confirm funnels back through this door.
-                // 13j J4: this is now the ⌥⌘⇧D door's road, not ⌘⇧D's.
+                // This is the ⌥⌘⇧D door's road; ⌘⇧D takes the default below.
                 await openDivideWCeremony(blockID: blockID, activeCut: activeCut)
             } else {
-                // **THE DEFAULT — KEEP ON TOP** (her ruling U-2,
-                // 2026-09-06, superseding 13j J4's duplicate shape): the
-                // displayed take is cut across B and C and every other take
-                // rides WHOLE onto the top block.
+                // **THE DEFAULT — KEEP ON TOP** (U-2): the displayed take is
+                // cut across B and C and every other take rides WHOLE onto
+                // the top block.
                 await runKeepOnTopDivide(
                     entryIndex: i, blockID: blockID, activeCut: activeCut)
             }
@@ -366,55 +338,45 @@ final class EditorSurfaceController {
             }
 
         case .merge(let leadingIndex, let trailingIndex, let leadingID, let trailingID):
-            // The ceremony threshold (13b 4B — S4-23 ruling 4): ANY fan on
-            // either side opens the merge ceremony, PRE-PAIRED with the two
-            // rendered takes so ⏎ reproduces the instant outcome — exactly,
-            // when no session join memory is set (a fresh session); with a
-            // memory set the pre-pair joins by the MEMORY, not canon
-            // (ruling 3's letter). The silent-vanish experience cannot
-            // recur either way. Unfanned
-            // pairs keep the instant path byte-unchanged. (Neither door
-            // AUTHORIZES from the slots' arity any more: ⌘⇧M's unfanned
-            // branch asks the store (18k C5, P27) and ⌥⌘⇧M's choice is the
-            // ceremony open's own store read (18o U3, KnownIssues row 79);
-            // the arity survives only as the fanned default's hint, whose
-            // road re-reads truth and falls back.)
-            //
-            // **13j J4b — THE FLIPPED DEFAULT** (her 2026-08-09 ruling): the
-            // threshold still forks on the fan, but the fanned side no longer
-            // opens the ceremony by default — it CARRIES ALL (one pairing of
-            // the two displayed takes + every other active take whole,
-            // composed from this app's own `mergeCeremony`). The ceremony is
-            // ⌥⌘⇧M's road now, and behind that door it is byte-unchanged.
+            // The fan fork: an unfanned pair takes the instant merge; a pair
+            // with ANY fan on either side CARRIES ALL by default (13j J4b —
+            // one pairing of the two displayed takes + every other active
+            // take whole, composed from `mergeCeremony`). The ceremony is
+            // ⌥⌘⇧M's road, opened PRE-PAIRED with the two rendered takes so
+            // ⏎ reproduces the instant outcome — exactly, when no session
+            // join memory is set; with a memory set the pre-pair joins by the
+            // MEMORY (S4-23 ruling 3). Neither door AUTHORIZES from the
+            // slots' arity: ⌘⇧M's unfanned branch asks the store (P27) and
+            // ⌥⌘⇧M's choice is the ceremony open's own store read; the arity
+            // survives only as the fanned default's hint, whose road re-reads
+            // truth and falls back.
             let leadingArity = leadingIndex < model.slots.count
                 ? model.slots[leadingIndex].activeVariantCount : 1
             let trailingArity = trailingIndex < model.slots.count
                 ? model.slots[trailingIndex].activeVariantCount : 1
             if ceremony {
-                // **18o U3 (KnownIssues row 79) — the ceremony door's CHOICE is
-                // the STORE's, never `slots`'** (P27's rule, the other branch's
-                // turn). The slots are frozen for a typing burst, so a gate on
-                // them refused "one take each" over a take born mid-burst, and
-                // passed a pair whose fan had been archived meanwhile on to an
-                // open that then merged INSTANTLY. The open reads the true fans
-                // after its flush and decides both ways — the sheet, or the
-                // ruled refusal — so there is ONE read for this one question
-                // (the run door's shape, `openMergeRunChoice`), and the press
-                // no longer reaches `runStructural` at all.
+                // **The ceremony door's CHOICE is the STORE's, never
+                // `slots`'** (P27). The slots are frozen for a typing burst,
+                // so a gate on them would refuse "one take each" over a take
+                // born mid-burst, and pass a pair whose fan had been archived
+                // meanwhile on to an open that then merged INSTANTLY. The open
+                // reads the true fans after its flush and decides both ways —
+                // the sheet, or the ruled refusal — ONE read for this one
+                // question (the run door's shape, `openMergeRunChoice`); the
+                // press never reaches `runStructural`.
                 await openMergeCeremony(leadingID: leadingID, trailingID: trailingID)
             } else if leadingArity > 1 || trailingArity > 1 {
                 await runCarryAllMerge(leadingID: leadingID, trailingID: trailingID)
             } else {
-                // **18k C5 (17e P27) — "unfanned" is AUTHORIZED BY THE STORE,
-                // never by `slots`.** The projection is frozen while the
+                // **"Unfanned" is AUTHORIZED BY THE STORE, never by `slots`
+                // (P27).** The projection is frozen while the
                 // editor is busy, so a take born on either block mid-burst
                 // reads as no fan here — and the instant merge below never
                 // reads the store (`ops.merge` has no fan fence), so it would
                 // release that take to lineage unsaid. The slots stay the
                 // cheap hint for the fanned branch above (whose road re-reads
                 // truth and falls back); THIS branch asks the store, the seam
-                // keystroke's own shape (`runSeamMerge`). (The ceremony branch
-                // above reads the store too since 18o U3 — row 79.)
+                // keystroke's own shape (`runSeamMerge`).
                 let fans: (leading: [Variant], trailing: [Variant])
                 do {
                     fans = try await liveActiveFans(leadingID, trailingID)
@@ -430,11 +392,11 @@ final class EditorSurfaceController {
             }
 
         case .makeBlockAcrossBlocks(let indices, let blockIDs, let startCut, let endCut):
-            // Phase 11, A9 (the guided flow — the v1 refusal becomes a
-            // CONFIRM, never a silent act): opening touches no rows; the
-            // confirm funnels into `confirmCrossBlockMakeBlock`. The edge
-            // blocks' rendered texts are snapshotted NOW — the confirm
-            // CASes the divided edges against them (round 1, MINOR 5).
+            // The guided flow (A9) — a CONFIRM, never a silent act: opening
+            // touches no rows; the confirm funnels into
+            // `confirmCrossBlockMakeBlock`. The edge blocks' rendered texts
+            // are snapshotted NOW — the confirm CASes the divided edges
+            // against them.
             func edgeSnapshot(_ i: Int) -> CrossBlockMakeState.EdgeSnapshot? {
                 guard i < model.index.entries.count,
                       let variantID = model.index.entries[i].variantID else { return nil }
@@ -448,14 +410,11 @@ final class EditorSurfaceController {
 
         case .mergeChain(_, let blockIDs):
             guard !ceremony else {
-                // **U-16, 2026-09-07:** *"if you're merging several notes
-                // together you should be given the choice of bringing every
-                // take or only the currently shown ones, but i don't want a
-                // super complex ceremony for merging multiple blocks
-                // together."* The pairing ceremony IS pairwise by
-                // construction (S4-23) and stays so; what retires is the
-                // refusal that used to stand here — the door asks the two
-                // questions instead of saying no.
+                // **U-16:** a run of several blocks gets the choice of
+                // bringing every take or only the shown ones — never a
+                // multi-block pairing ceremony (the pairing ceremony IS
+                // pairwise by construction, S4-23). The door asks those two
+                // questions.
                 await openMergeRunChoice(blockIDs: blockIDs)
                 return
             }
@@ -475,10 +434,9 @@ final class EditorSurfaceController {
 
     private func speakAboutMergedFans(_ otherTakes: Int) {
         guard otherTakes > 0 else { return }
-        // 13b 3F (old-3H's canon-preserving half, N17c): the toast NAMES
-        // the lineage road — the 3A drive proved the road exists but
-        // nothing pointed at it ("in lineage" named no place). Copy only;
-        // merge's semantics are canon.
+        // The receipt NAMES the lineage road (where the released takes
+        // are), never just "in lineage". Copy only; merge's semantics are
+        // canon.
         model.showTransientReceipt(
             otherTakes == 1
                 ? "Merged the visible takes — 1 other take stays with the released block "
@@ -488,34 +446,32 @@ final class EditorSurfaceController {
     }
 
     /// The entry of `blockID` on the CURRENT surface, or nil when it is no
-    /// longer tiled there. **18f ladder round 1, R1-2 (fable-reviewer):** the
-    /// three merge roads read their lengths and seams through this, by block
-    /// id, AT ACT TIME — never from an index a caller captured earlier.
-    /// `runPlainDivide`'s rule ("an index taken before a suspension can
-    /// address a re-tiled surface"), applied to the merge family: U-5's row
-    /// made these roads the CONFIRM of a sheet that can sit open while the
-    /// projection re-renders under it (a sync apply; a menu chord that stays
-    /// live beneath a window-modal sheet), and `runInstantMerge` subscripted
-    /// the projection with the open-time index unguarded — a trap on a
-    /// two-block note, a mis-landed caret and a refused seam elsewhere.
+    /// longer tiled there. The three merge roads read their lengths and seams
+    /// through this, by block id, AT ACT TIME — never from an index a caller
+    /// captured earlier (`runPlainDivide`'s rule: an index taken before a
+    /// suspension can address a re-tiled surface). These roads are the
+    /// CONFIRM of a sheet that can sit open while the projection re-renders
+    /// under it (a sync apply; a menu chord that stays live beneath a
+    /// window-modal sheet), and an open-time index subscripted unguarded
+    /// traps on a two-block note and mis-lands a caret or refuses a seam
+    /// elsewhere.
     private func entryIndex(of blockID: String) -> Int? {
         model.index.entries.firstIndex { $0.blockID == blockID }
     }
 
-    /// The everyday instant merge — today's exact `.merge` body, byte-
-    /// unchanged (13b 4B moved it behind the ceremony threshold; unfanned
-    /// pairs and the stale-projection fallthrough land here). Entries are
-    /// resolved by id here (R1-2); a block gone from the surface refuses in
-    /// the refresh road's own voice and touches nothing.
+    /// The everyday instant merge — unfanned pairs and the stale-projection
+    /// fallthrough land here. Entries are resolved by id here
+    /// (`entryIndex(of:)`); a block gone from the surface refuses in the
+    /// refresh road's own voice and touches nothing.
     ///
     /// **`joining` is R-13u4-3's classification, at the one body two
-    /// classes share** (13u4 UNIT E3). Every DOOR that lands here takes the
-    /// default — the rendering join. The SEAM KEYSTROKE (`runSeamMerge`)
-    /// passes `.deleteKeystroke` and keeps the shipped join byte-unchanged,
-    /// because a backspace that put back the newline it just removed would
-    /// visibly do nothing. Two doors on one act share the body or they
-    /// drift (13e/13j's standing rule), so the difference is an argument
-    /// rather than a second copy of this function.
+    /// classes share.** Every DOOR that lands here takes the default — the
+    /// rendering join. The SEAM KEYSTROKE (`runSeamMerge`) passes
+    /// `.deleteKeystroke` and keeps the delete keystrokes' own join
+    /// (AppSpec §9), because a backspace that put back the newline it just
+    /// removed would visibly do nothing. Two doors on one act share the body
+    /// or they drift, so the difference is an argument rather than a second
+    /// copy of this function.
     @discardableResult
     private func runInstantMerge(
         leadingID: String, trailingID: String, joining: MergeJoinRule = .door
@@ -527,8 +483,7 @@ final class EditorSurfaceController {
             return false
         }
         let trailingLength = model.index.entries[trailingIndex].length
-        // #11c (the sitting ruling, 2026-07-13): merge on fanned blocks
-        // SPEAKS about what it does to the fan.
+        // #11c: merge on fanned blocks SPEAKS about what it does to the fan.
         let otherTakes = mergedAwayTakes([leadingIndex, trailingIndex])
         let landed = await runStructural { ops in
             let result = try ops.merge(leadingID, trailingID, joining: joining)
@@ -542,15 +497,12 @@ final class EditorSurfaceController {
         return landed
     }
 
-    // MARK: - 13j J4 / J4b — the FANNED DEFAULTS (her Q-M2 and 2026-08-09
-    // rulings). Divide duplicates, merge carries all; both ceremonies live
-    // behind ⌥⌘⇧D / ⌥⌘⇧M, byte-unchanged.
+    // MARK: - The FANNED DEFAULTS: divide keeps on top (U-2), merge carries
+    // all (13j J4b); both ceremonies live behind ⌥⌘⇧D / ⌥⌘⇧M.
 
-    /// The everyday in-place divide — the pre-13j `.divide` body verbatim,
-    /// extracted so the flipped road's stale-projection fallback runs THE
-    /// SAME code rather than a copy of it (the `deleteSelectedBlocks` /
-    /// `planWholeBlockDeletion` precedent from 13e/13j batch 1: two doors on
-    /// one act share the body or they drift).
+    /// The everyday in-place divide — one body, so the keep-on-top road's
+    /// stale-projection fallback runs THE SAME code rather than a copy (two
+    /// doors on one act share the body or they drift).
     private func runPlainDivide(entryIndex i: Int, blockID: String, cut: Int) async {
         // Snap-and-proceed, visibly (contract item 2): the caret lands on the
         // snapped cut as part of the one invoke. Re-resolved by BLOCK ID
@@ -568,8 +520,7 @@ final class EditorSurfaceController {
         }
     }
 
-    /// **U-2's road: the keep-on-top divide** (2026-09-06 — it SUPERSEDES
-    /// J4's duplicate-shape road here). The displayed take's halves seed B
+    /// **U-2's road: the keep-on-top divide.** The displayed take's halves seed B
     /// and C; every OTHER active take rides WHOLE onto B — the top block,
     /// the one she divided; A is released preserved. `Operations.divideW`
     /// does all of that through S4-22's parking rule, and
@@ -584,11 +535,9 @@ final class EditorSurfaceController {
     /// and its exact-row redo are the op's own.
     ///
     /// **The fork is read from the STORE, never from the projection** (the
-    /// 13d ruled discipline; `openMergeCeremony`'s own words: "the threshold
-    /// rule reads truth, not the projection"). It matters more here than it
-    /// ever did for the ceremony: the ceremony's stale-projection fallback
-    /// merely showed a sheet, while acting on a stale "fanned" would RELEASE
-    /// A instead of keeping it — a different outcome, not a different view.
+    /// threshold rule reads truth, not the projection): acting on a stale
+    /// "fanned" would RELEASE A instead of keeping it — a different outcome,
+    /// not a different view.
     private func runKeepOnTopDivide(
         entryIndex i: Int, blockID: String, activeCut: Int?
     ) async {
@@ -627,7 +576,7 @@ final class EditorSurfaceController {
             // ordinary in-place divide is the right act (A keeps its
             // identity) — `runCarryAllMerge`'s own fallback, same shape (the
             // DEFAULT doors fall back to the plain act; the ceremony doors
-            // refuse instead — 18o U3, row 79).
+            // refuse instead).
             // The plain road edits a buffer, so a locked take refuses here
             // exactly as the planner would have refused it.
             let entry = model.index.entries.first { $0.blockID == blockID }
@@ -641,8 +590,8 @@ final class EditorSurfaceController {
         guard let composition = KeepOnTopDivide.compose(
             displayedID: displayedID, cut: cut, fan: fan)
         else {
-            // The F-3 guard (13d cold review), now the composition's own:
-            // the take the caret was in has vanished from the live fan. A
+            // The composition's guard: the take the caret was in has
+            // vanished from the live fan. A
             // fallback would divide a take she was never in, at an offset
             // from the one that died.
             model.refuse(FannedDefaultsCopy.takesChangedDivide)
@@ -666,7 +615,7 @@ final class EditorSurfaceController {
                 caretBlockID: result.second.block.id, caretOffset: 0,
                 seam: nil,
                 // The count comes from the op's OWN result inside the flight
-                // (13e batch 3's receipt rule), never from a projection read
+                // (the receipt rule), never from a projection read
                 // taken beside the write: B's fan is the split first half
                 // plus every take that rode whole.
                 note: FannedDefaultsCopy.divided(
@@ -675,15 +624,14 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - "Make every newline a block" (18c batch 3 — her U-6)
+    // MARK: - "Make every newline a block" (U-6)
 
-    /// **The NOTE's repair** (her U-6: *"a 'make all newlines blocks'
-    /// button"*). Every block of the note through `splitBlockAtNewlines`,
-    /// inside ONE `withCompound` — so the whole repair is ONE ⌥⌘Z, which is
-    /// the point of a button that replaces *"a lot of divides to run"*.
+    /// **The NOTE's repair** (U-6). Every block of the note through
+    /// `splitBlockAtNewlines`, inside ONE `withCompound` — so the whole
+    /// repair is ONE ⌥⌘Z, one button for what would be many divides.
     ///
-    /// The order comes from the STORE, not from the index (the 13d
-    /// discipline: a projection names targets, it never authorizes); each
+    /// The order comes from the STORE, not from the index (a projection
+    /// names targets, it never authorizes); each
     /// block is addressed by ID, so the blocks the earlier legs mint cannot
     /// disturb the later ones. `seam: nil` — many blocks vanish and many
     /// stand where they stood, which no seam vocabulary describes; the
