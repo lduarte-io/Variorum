@@ -55,40 +55,35 @@ final class MobileEditorViewModel {
 
     private let session: AppSession
     let postID: String
-    /// The post's ONE coordinator (the session's registry's). A `var` since
-    /// VM-70 r1, and re-pointed in exactly one place: a screen shown again
+    /// The post's ONE coordinator (the session's registry's). A `var`,
+    /// re-pointed in exactly one place: a screen shown again
     /// that is handed a DIFFERENT coordinator than the one it gave back
     /// adopts it (`takeAutosaveHold`). Every reader reads it at use time.
     @ObservationIgnored private(set) var autosave: AutosaveCoordinator
-    /// The takes/peek brain (S2 batch 1) — a SIBLING object per the S1
-    /// ladder's binding NIT-3: the VM only routes (overlay at ingest, the
-    /// targeted display apply below); every takes decision lives there.
+    /// The takes/peek brain — a SIBLING object: the VM only routes (overlay
+    /// at ingest, the targeted display apply below); every takes decision
+    /// lives there.
     @ObservationIgnored let takes: MobileTakesController
-    /// The takes BROWSER's brain (S2 batch 2) — the second sibling: the
-    /// sheet's state + the four M4 verbs live there; the VM only routes.
+    /// The takes BROWSER's brain — a sibling: the sheet's state and its
+    /// verbs live there; the VM only routes.
     @ObservationIgnored let takesBrowser: MobileTakesBrowserController
-    /// The S4 siblings (the NIT-3 law, carried): the comments sheet's
-    /// brain, the divide/merge doors, and the ⋯ block menu — the VM only
-    /// routes to each.
+    /// Siblings by the same law: the comments sheet's brain, the
+    /// divide/merge doors, and the ⋯ block menu — the VM only routes to each.
     @ObservationIgnored let comments: MobileCommentsController
     @ObservationIgnored let structural: MobileStructuralController
     @ObservationIgnored let blockMenu: MobileBlockMenuController
-    /// The C4a sibling, widened at round 2 batch 6a: the commit door and
-    /// the BLOCK HISTORY face's brain (savepoint runs · archived takes ·
-    /// deleted takes · came-from — the polish round's ledger row 17, in the
-    /// phone's own shape).
+    /// The commit door and the BLOCK HISTORY face's brain (savepoint runs ·
+    /// archived takes · deleted takes · came-from, in the phone's own shape).
     @ObservationIgnored let blockHistory: MobileBlockHistoryController
-    /// **M20's sibling (round 2, batch 4 — her R10):** the structural
-    /// undo/redo door. The STACK is `AppSession`'s, shared and already
-    /// live on this phone; this is the routing that reaches it.
+    /// **The structural undo/redo door** (M20). The STACK is `AppSession`'s,
+    /// shared; this is the routing that reaches it.
     @ObservationIgnored let undoDoor: MobileUndoDoor
 
     // MARK: - Observable UI state
 
-    /// Refusals + operation errors, one voice (functional; styling is the
-    /// look track's).
+    /// Refusals + operation errors, one voice.
     ///
-    /// **`didSet` clears the receipt's action (round 2, batch 4 — M20).**
+    /// **`didSet` clears the receipt's action.**
     /// A dozen sites assign this property directly, and a stale Undo
     /// button left standing beside a NEW sentence would offer to reverse
     /// something the sentence does not name. Clearing on every set makes
@@ -98,9 +93,8 @@ final class MobileEditorViewModel {
         didSet { statusAction = nil }
     }
 
-    /// **The receipt's action (M20 — her R10's ruled home):** *"the phone
-    /// ALREADY shows a receipt after a structural act … and an Undo action
-    /// on that receipt is the standard iOS shape."* It is an ENUM, not a
+    /// **The receipt's action (M20):** an Undo on the receipt a structural
+    /// act shows — the standard iOS shape. It is an ENUM, not a
     /// closure, deliberately: the button's WORDS are read live from the
     /// stack (`MobileUndoDoor.undoLabel`) at render time, so a receipt that
     /// outlives its entry can never name an act that has since moved.
@@ -113,9 +107,8 @@ final class MobileEditorViewModel {
     /// The canary's visible diagnostic (release posture — obligation 2).
     private(set) var canaryMessage: String?
     private(set) var isSealed = false
-    /// The masthead's name for the note (batch 3): the shared
-    /// `DisplayTitle` chain — the stored title, else the entry date (the
-    /// 13k K1 rule rides for free because the brain is core's).
+    /// The masthead's name for the note: the shared `DisplayTitle` chain —
+    /// the stored title, else the entry date (K1, core's brain).
     private(set) var displayTitle: String?
     /// **The note's entry date, OBSERVED** (VM-84) — the masthead date chip's
     /// fact. `header` below is deliberately never observed (editor internals:
@@ -131,34 +124,32 @@ final class MobileEditorViewModel {
 
     @ObservationIgnored private(set) var index = BlockRangeIndex(entries: [], tailLength: nil)
     @ObservationIgnored private(set) var slots: [Queries.RenderedBlock] = []
-    /// blockID → the block's callout frame (S4, M12 — the projection's
-    /// 13k K9 read). Adopted unconditionally at ingest like fans:
+    /// blockID → the block's callout frame (the projection's K9 read).
+    /// Adopted unconditionally at ingest like fans:
     /// bookkeeping for the decor overlay, never surface bytes.
     @ObservationIgnored private(set) var presentations: [String: BlockPresentation] = [:]
-    /// **18m U2 — type-time crystallization's conductor, SHARED** with the
-    /// Mac (`Shared/EditorBrain/TailCrystallizer.swift`): it owns the open
+    /// **Type-time crystallization's conductor, SHARED** with the Mac (`Shared/EditorBrain/TailCrystallizer.swift`): it owns the open
     /// tail's text, the mint flight and the idle clock; this model owns it (a
     /// downward reference only) and passes ITSELF per call as the
     /// crystallizer's host (the conformance at the end of this file). The
-    /// pre-move names are forwards, so every caller and pin reads unchanged.
+    /// names below forward to it.
     @ObservationIgnored private let crystallizer = TailCrystallizer()
-    /// The open tail's text (the crystallizer's; read-only here, as before).
+    /// The open tail's text (the crystallizer's; read-only here).
     var tailText: String { crystallizer.text }
     @ObservationIgnored private(set) var header: Queries.ContainerHeader?
     @ObservationIgnored private(set) weak var textView: MobileEditorTextView?
     @ObservationIgnored private(set) var storage: NSTextStorage?
     @ObservationIgnored private var storageObserver: MobileStorageObserver?
-    /// The VM-OWNED UITextViewDelegate (batch 2): the gate lives with the
+    /// The VM-OWNED UITextViewDelegate: the gate lives with the
     /// brain it polices, so every host of this surface — the SwiftUI face,
     /// the walk tests' bare views — gets the SAME police with no wiring to
     /// forget. `UITextView.delegate` is weak; this is the strong home.
     @ObservationIgnored private var gateDelegate: MobileEditorGateDelegate?
     @ObservationIgnored private var ledger = EditorSurfaceLedger()
-    /// The gate's approved edit, BOUND to what it approved (round 2, batch
-    /// 1 — the crash fix; `ArmedEdit`'s doc comment carries the whole
-    /// mechanism). This used to be a bare `Verdict?`: an identity with no
-    /// range, no document length and no expiry, consumed by whatever edit
-    /// reached storage next. It carries the approved replacement's length
+    /// The gate's approved edit, BOUND to what it approved (`ArmedEdit`'s
+    /// doc comment carries the whole mechanism) — never a bare verdict with
+    /// no range, no document length and no expiry, consumed by whatever edit
+    /// reaches storage next. It carries the approved replacement's length
     /// too, which fixes the edit's exact net change (the binding) AND
     /// yields the EXACT churn cost, immune to the widening iOS applies to
     /// `didProcessEditing`'s range (measured: a 5→6 replacement reported
@@ -167,14 +158,14 @@ final class MobileEditorViewModel {
     /// than a verdict that does (gate-less paths use the report-derived
     /// cost; churn is approximate by design — SyncSpec §6).
     @ObservationIgnored private var pendingEdit: ArmedEdit?
-    /// **VM-2 — the keystroke fence around a structural flight** (the pure
+    /// **The keystroke fence around a structural flight** (the pure
     /// rule is `StructuralFlightFence`, core Domain; this model is its face).
     /// Raised and landed by `MobileStructuralController`'s one latch
     /// (`structuralFlightChanged`); read by the text view's two typed-input
     /// doors, the gate, and the storage report. Readable so pins can see it.
     @ObservationIgnored private(set) var flightFence = StructuralFlightFence()
     @ObservationIgnored private var suppressEditProcessing = false
-    /// One mint batch in flight (the crystallizer's; read-only here, as before).
+    /// One mint batch in flight (the crystallizer's; read-only here).
     var mintInFlight: Bool { crystallizer.mintInFlight }
     @ObservationIgnored private var bulkPending = false
     @ObservationIgnored private var pendingProjection: [Queries.RenderedBlock]?
@@ -182,7 +173,7 @@ final class MobileEditorViewModel {
     @ObservationIgnored private var loaded = false
     /// Times `desyncRecovery` fired — soaks and the walk assert ZERO.
     @ObservationIgnored private(set) var desyncRecoveryCount = 0
-    /// **VM-243:** times a routed edit's typed face was reset to the base
+    /// Times a routed edit's typed face was reset to the base
     /// (`MobileTypedFace.reset` WROTE). A counter for the pins — plain prose
     /// typed in plain prose keeps it at zero (the equality gate); nothing in
     /// the app decides anything from it.
@@ -190,26 +181,24 @@ final class MobileEditorViewModel {
     /// Full surface renders performed — the echo pin's oracle (an autosave
     /// echo must not rewrite the surface).
     @ObservationIgnored private(set) var fullRenderCount = 0
-    /// **VM-69 — the whole-document chrome passes the PROJECTION road asks
-    /// for** (a full render's, a differential's, an ingest's — `layOutChrome`).
-    /// Each is O(the note's decorated blocks) once the page is laid out
-    /// (audit F §4: "the chrome is laid out three times" per open). The pins
+    /// **The whole-document chrome passes the PROJECTION road asks for** (a
+    /// full render's, a differential's, an ingest's — `layOutChrome`). Each
+    /// is O(the note's decorated blocks) once the page is laid out. The pins
     /// read it; nothing in the app decides anything from it.
     @ObservationIgnored private(set) var projectionChromePasses = 0
     /// DEBUG identity-audit failures — the obligation-1 oracle; asserts
     /// fire in debug, this counter lets tests observe without dying.
     @ObservationIgnored private(set) var identityAuditFailures = 0
-    /// **VX-296 — which line the markdown face last styled honouring the
-    /// caret** (the shared `MarkdownCaretRescue.Ledger`, the Mac's twin).
+    /// **Which line the markdown face last styled honouring the caret** (the shared `MarkdownCaretRescue.Ledger`, the Mac's twin).
     /// Noted at every character edit (`storageDidEdit`'s top) and settled
     /// when UIKit reports the selection or the text change
     /// (`settleMarkdownCaret`, from `MobileEditorGateDelegate`).
     @ObservationIgnored private var markdownCaret = MarkdownCaretRescue.Ledger()
 
-    // Idle-mint (the Mac's ratified clock — one clock since 18m U2, the
-    // shared crystallizer's): a short quiet gap crystallizes the open tail —
-    // crash loss bounded to seconds; teardown stays the backstop. Forwards
-    // (3C): pins set the sleep exactly as before.
+    // Idle-mint (the Mac's ratified clock — one clock, the shared
+    // crystallizer's): a short quiet gap crystallizes the open tail — crash
+    // loss bounded to seconds; teardown stays the backstop. Forwards: pins
+    // set the sleep here.
     var tailIdleDebounce: Duration {
         get { crystallizer.idleDebounce }
         set { crystallizer.idleDebounce = newValue }
@@ -232,10 +221,8 @@ final class MobileEditorViewModel {
         AppTiming.editorBuilt() // VM-65: builds ÷ arrivals > 1 is audit F 2D's twin graph
         self.session = session
         self.postID = postID
-        // S3 ladder, round-1 BLOCKER: the ONE per-post coordinator (the N3
-        // boundary, the constitution's application note verbatim — "both
-        // surface kinds consult ... the ONE per-post autosave coordinator").
-        // A second editor on the same post — the shell's two alive tab
+        // The ONE per-post coordinator (N3). A second editor on the same
+        // post — the shell's two alive tab
         // stacks make one reachable — shares this instance, so two debounced
         // pipelines can never race a stale flush over a newer one. The
         // clock parameters apply only when this call MINTS the coordinator
@@ -258,9 +245,8 @@ final class MobileEditorViewModel {
         blockHistory.model = self
         undoDoor.model = self
         // Multicast observers, never the single-owner closures: a shared
-        // coordinator has several listeners (the Mac's own move for the
-        // same reason) — a second same-post editor must not deafen the
-        // first. Removed at `teardown()`.
+        // coordinator has several listeners (the Mac's posture too) — a
+        // second same-post editor must not deafen the first. Removed at `teardown()`.
         autosaveToken = autosave.observe(
             onError: { [weak self] error in
                 self?.report(OpsRefusalCopy.sentence(for: error, roads: .phone))
@@ -273,28 +259,27 @@ final class MobileEditorViewModel {
 
     @ObservationIgnored private var autosaveToken: UUID?
 
-    /// **VM-70 — the editor's hold on its post's coordinator, given back when
-    /// its screen LEAVES and taken back if the screen is shown again** (audit F
-    /// §4/§12.4: nothing on the phone released an editor's coordinator, so the
-    /// session's registry grew by one per note opened, and every filing, every
-    /// background flush and every sync round's flush-first walked them all).
+    /// **The editor's hold on its post's coordinator, given back when its
+    /// screen LEAVES and taken back if the screen is shown again** — without
+    /// the release the session's registry would grow by one per note opened,
+    /// and every filing, every background flush and every sync round's
+    /// flush-first would walk them all.
     ///
-    /// **r1 — why not at the model's death** (r0 released in an `isolated
-    /// deinit`, the Mac's 18k C1 shape): the first stage window showed a
-    /// closed screen's editor ALIVE ten seconds after its leaving work ended
-    /// while its host lived, on both builds — SwiftUI frees a removed screen's
-    /// state on its own schedule, and her shell is a host that lives for the
-    /// app's life. On the Mac a release only decrements (the drop is the
-    /// leaving savepoint's, and ⌘Q/the lock savepoint what is still held), so
-    /// a late death costs nothing there; on the phone the release IS the drop,
-    /// so a late or missing death is exactly the growth VM-70 measures. The
-    /// release is therefore the leaving work's LAST act, deterministic: the
+    /// **Why not at the model's death:** SwiftUI frees a removed screen's
+    /// state on its own schedule (a closed screen's editor was measured
+    /// ALIVE ten seconds after its leaving work ended while its host lived),
+    /// and her shell is a host that lives for the app's life. On the Mac a
+    /// release only decrements (the drop is the leaving savepoint's, and
+    /// ⌘Q/the lock savepoint what is still held), so a late death costs
+    /// nothing there; on the phone the release IS the drop, so a late or
+    /// missing death is exactly the registry's growth. The release is
+    /// therefore the leaving work's LAST act, deterministic: the
     /// screen's `onDisappear` task runs `teardown()` (the flush), then
     /// `savepointOnLeaving` (its own flush, then the savepoint), then
     /// `releaseAutosaveHold(ifNotShownSince:)`.
     ///
     /// What the session does with a release is `releaseAutosave(forPost:)`'s
-    /// phone rule, unchanged: the entry goes only when NO holder is left (a
+    /// phone rule: the entry goes only when NO holder is left (a
     /// second tab's editor on the same note, the quick note) and nothing is
     /// pending — a dirty coordinator stays reachable to every flush walk.
     @ObservationIgnored private(set) var holdsAutosave = true
@@ -321,12 +306,12 @@ final class MobileEditorViewModel {
     /// that is not the one this editor gave back — the entry dropped clean and
     /// was minted again (by another tab's editor of the same note, or by this
     /// very call) — the editor ADOPTS it, so two coordinators for one note
-    /// can never stand (the S3 ladder BLOCKER's class). Either way the editor
+    /// can never stand. Either way the editor
     /// ends wired to the coordinator it records into — and so does a screen
     /// shown again BEFORE its leaving gave the hold back (the leaving parked
     /// in its savepoint after teardown stopped the listening: it still holds,
-    /// so there is nothing to re-acquire, but it must listen again — the VM-64
-    /// ladder's round 1, finding 2). A first arrival holds already (`init`
+    /// so there is nothing to re-acquire, but it must listen again). A first
+    /// arrival holds already (`init`
     /// acquired, and listens) and only counts.
     func takeAutosaveHold() async {
         arrivalCount += 1
@@ -373,40 +358,35 @@ final class MobileEditorViewModel {
         if holdsAutosave { session.releaseAutosave(forPost: postID) }
     }
 
-    /// The store-write freshness generation (S3 ladder, MAJOR 3 — the
-    /// retired Phase 8 VM's `readGeneration` fence restored): bumped
+    /// The store-write freshness generation: bumped
     /// whenever OUR writes settle (flush settle, mint finish), so a fresh
     /// read that STRADDLED a settle is re-signaled instead of adopted.
     @ObservationIgnored private var storeWriteGeneration = 0
 
     /// The screen's teardown (onDisappear): the surface's timer stops
-    /// FIRST, then the S1 backstop lands pending work, then this surface
+    /// FIRST, then the backstop (`finish`) lands pending work, then this surface
     /// stops listening to the SHARED coordinator (which outlives any one
     /// surface — the Mac's exact posture).
     ///
     /// `afterDisarm` is a test seam and nothing else: production never
-    /// passes it. The ordering below is the whole of the finding-3 fix and
-    /// is otherwise unobservable from outside — a pin that holds the
-    /// surface across the await cannot see the pre-fix ordering at all,
-    /// which is exactly how that ordering survived its own pin.
+    /// passes it. The ordering below is load-bearing and otherwise
+    /// unobservable from outside — a pin that holds the surface across the
+    /// await cannot see a wrong ordering at all.
     func teardown(afterDisarm: () -> Void = {}) async {
-        // M2e (round 2): the TK2 canary's 30-second repeating main-run-loop
-        // `Timer` is armed at `attach` and had NO production disarm — only
-        // test callers — so one orphaned tick accumulated per note ever
-        // OPENED, for the process's life. The block captures weakly, so
-        // nothing leaked and nothing crashed; what accumulated was
-        // main-thread wakeups doing nothing, which is quiescence's enemy on
-        // a phone. The surface is going away here (the representable's view
-        // goes with the screen), so this is the arm's mirror.
+        // The TK2 canary's 30-second repeating main-run-loop `Timer` is
+        // armed at `attach`; this is its production disarm, the arm's mirror
+        // (the surface is going away — the representable's view goes with
+        // the screen). Without it one orphaned tick would accumulate per note
+        // ever OPENED, for the process's life: main-thread wakeups doing
+        // nothing (the block captures weakly, so nothing leaks), which is
+        // quiescence's enemy on a phone.
         //
-        // IT RUNS BEFORE THE AWAIT (round-2 ladder round 1, MINOR 3):
-        // `textView` is weak, `finish()` is a real DB round trip, and the
-        // only production caller is a NavigationStack pop — where SwiftUI
-        // releases the representable CONCURRENTLY. Disarming after the
-        // await meant that whenever the view lost that race the disarm
-        // silently did nothing, which is the accumulation this row exists
-        // to close. Nothing in `finish()` touches the canary, so first is
-        // free. (`MobileFallbackCanary.deinit` closes the same class from
+        // IT RUNS BEFORE THE AWAIT: `textView` is weak, `finish()` is a real
+        // DB round trip, and the only production caller is a NavigationStack
+        // pop — where SwiftUI releases the representable CONCURRENTLY, so a
+        // disarm after the await would silently do nothing whenever the view
+        // lost that race. Nothing in `finish()` touches the canary, so first
+        // is free. (`MobileFallbackCanary.deinit` closes the same class from
         // the other end, for every path that never reaches a teardown.)
         textView?.disarmCanary()
         afterDisarm()
@@ -415,8 +395,8 @@ final class MobileEditorViewModel {
         // only strong reference is this handle. The closure captures the
         // model WEAKLY, and `MobileStructuralController.model` is weak too,
         // so a compound that first runs after this object dies quietly does
-        // NOTHING: her paragraphs would stay. Today the pop path keeps the
-        // model alive across this method (`MobileWriteView.onDisappear`
+        // NOTHING: her paragraphs would stay. The pop path keeps the model
+        // alive across this method (`MobileWriteView.onDisappear`
         // captures it strongly), so the act lands by ORDERING ACCIDENT —
         // whichever suspension point below yields to it first. Awaiting it
         // here makes it land by construction instead.
@@ -424,8 +404,8 @@ final class MobileEditorViewModel {
         // NO PIN IS CLAIMED FOR THIS LINE, deliberately: the state it
         // closes needs the model to die mid-teardown, which the one
         // production caller cannot produce, and a pin whose red depends on
-        // a state the product cannot reach pins a fiction (batch 1's
-        // correction (a)). It is belt-and-braces over a traced mechanism.
+        // a state the product cannot reach pins a fiction. It is
+        // belt-and-braces over a traced mechanism.
         await pendingGestureTask?.value
         await finish()
         if let autosaveToken {
@@ -434,7 +414,7 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - Liveness (S3 ladder BLOCKER — the authority's face on the VM)
+    // MARK: - Liveness (the authority's face on the VM)
 
     /// Whether this surface holds the pen. Standalone surfaces (tests,
     /// previews, a world with no shell) are live by construction; under
