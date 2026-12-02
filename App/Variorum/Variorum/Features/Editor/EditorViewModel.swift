@@ -2071,16 +2071,14 @@ final class EditorViewModel {
             textView.setSelectedRange(NSRange(location: clamped, length: 0))
             textView.window?.makeFirstResponder(textView)
             updateCaretContext()
-            // 17o batch b (ledger row 20, her words: *"Opening in write from
-            // blocks puts your cursor in the right place but doesn't move you
-            // there"*). This arm — the Blocks workbench's Open in Write, the
-            // Index column's "Jump to block in Write", Read's `onJump`, the
-            // canvas card's — placed the caret and never revealed it: on a
-            // 250-paragraph note the caret's line measured y 6930 with the
-            // viewport at 0…719. The reveal is `JumpPrimitive`, the Phase 6
-            // hybrid jump (TEXTKIT2 §2): TK2 has not laid the document out at
-            // this moment, so the primitive's single-fragment `ensuresLayout`
-            // is exactly what makes the landing exact — and it is the only
+            // This arm — the Blocks workbench's Open in Write, the Index
+            // column's "Jump to block in Write", Read's `onJump`, the canvas
+            // card's — places the caret AND reveals it: placed alone, a far
+            // caret sits thousands of points below the viewport (measured —
+            // `revealLanding`). The reveal is `JumpPrimitive`, the hybrid
+            // jump (TEXTKIT2 §2): TK2 has not laid the document out at this
+            // moment, so the primitive's single-fragment `ensuresLayout` is
+            // exactly what makes the landing exact — and it is the only
             // ensureLayout this road performs (P1).
             revealLanding(clamped, textView: textView)
             caretClaimed = true
@@ -2089,22 +2087,21 @@ final class EditorViewModel {
             pendingFanSeed = nil
             openFan(blockID: fanBlock)
         }
-        // 13o U2 (D6): a search passage's landing — after the caret seed put
-        // the caret at the block's start, the match is selected there and
-        // the find bar armed, through the find doors' own controller API.
+        // A search passage's landing (D6) — after the caret seed put the
+        // caret at the block's start, the match is selected there and the
+        // find bar armed, through the find doors' own controller API.
         if let find = pendingFindSeed {
             pendingFindSeed = nil
             applyFindSeed(find)
         }
-        // 13b 1b — the fire-and-DO landing (move-and-execute): a Takes/
-        // Lenses door parked a Write intent on the router; the arriving
-        // editor consumes it once the index is real — ONLY for its OWN
-        // post (round-1 MAJOR, half b: every full-document editor runs
-        // this — detail Write, book-inline, pool — and a mismatched
-        // consume would run a structural gesture on the wrong post at a
-        // meaningless offset). A mismatched intent is left parked: a
-        // book-inline/pool editor rendering mid-choreography must not
-        // destroy the intent the detail's arriving editor is about to
+        // The fire-and-DO landing (move-and-execute): a Takes/Lenses door
+        // parked a Write intent on the router; the arriving editor consumes
+        // it once the index is real — ONLY for its OWN post (every
+        // full-document editor runs this — detail Write, book-inline, pool
+        // — and a mismatched consume would run a structural gesture on the
+        // wrong post at a meaningless offset). A mismatched intent is left
+        // parked: a book-inline/pool editor rendering mid-choreography must
+        // not destroy the intent the detail's arriving editor is about to
         // take; staleness is the router's (cleared on detail change).
         if let intent = session.commandRouter.pendingWriteIntent,
            intent.postID == postID {
@@ -2112,104 +2109,83 @@ final class EditorViewModel {
             applyWriteIntent(intent)
             caretClaimed = true
         }
-        // 13b Stage 3, 3E (N12): a BARE arrival — no seed, no parked
-        // intent — claims the caret too, so "⌘1 then type" is literal
-        // (the N9 landing doctrine on Write's arrival: an arriving
-        // editing surface is for typing, with zero clicks owed). Scoped
-        // to the DETAIL editor (`scrollView != nil`): the inline
-        // book-view editor mounts on the book's own focus model and must
-        // never steal the window's focus as a side effect of rendering.
-        // Nothing rides the router (no new parcel — the noteMode
-        // staleness discipline is untouched by construction). WHERE the
-        // caret lands (the Act 10 correction round, rows 39 + 49): at the
-        // start of the note's CURRENT block — the one fact every mode
-        // enters on and leaves to (`CommandRouter.focusedBlock`, this
-        // post's) — else the document start. Before this it landed at the
-        // document's END on every arrival: the projection fill carried the
-        // insertion point to the end, and the old "reset when past the
-        // length" check could never be true (row 49's "block 262/262" on
-        // opening a story). The window can lag the first projection by a
-        // beat (attach precedes insertion), so a missing window gets ONE
-        // next-turn retry, then gives up quietly.
+        // A BARE arrival — no seed, no parked intent — claims the caret too,
+        // so "⌘1 then type" is literal (an arriving editing surface is for
+        // typing, with zero clicks owed). Scoped to the DETAIL editor
+        // (`scrollView != nil`): the inline book-view editor mounts on the
+        // book's own focus model and must never steal the window's focus as
+        // a side effect of rendering. Nothing rides the router (no new parcel
+        // — the noteMode staleness discipline is untouched by construction).
+        // WHERE the caret lands: in the note's CURRENT block — the one fact
+        // every mode enters on and leaves to (`CommandRouter.focusedBlock`,
+        // this post's) — at its start plus the remembered offset, clamped
+        // (`rememberedArrivalLanding`); else the document start, never the
+        // document's END, where the projection fill leaves the insertion
+        // point. The window can lag the first projection by a beat (attach
+        // precedes insertion), so a missing window gets ONE next-turn retry,
+        // then gives up quietly.
         if !caretClaimed, scrollView != nil, let textView {
             // The LANDING is placed at once — it needs no window, and a
             // window-less first render's next-turn retry must never move a
-            // caret she has since put somewhere (the K5 list pin caught the
-            // first cut doing exactly that). The retry claims first
+            // caret she has since put somewhere. The retry claims first
             // responder only.
             let remembered = rememberedArrivalLanding(fact: arrivalFact)
             let landing = remembered ?? 0
             textView.setSelectedRange(NSRange(location: landing, length: 0))
-            // 17o batch b (rows 20/42): the REVEAL is the Phase 6 hybrid
-            // jump, never `scrollRangeToVisible` — on TK2 the reveal runs
-            // before the document below the viewport is laid out, so it
-            // steers by the height ESTIMATE and lands short (measured on
-            // a 250-paragraph note: the caret's line at y 6930 with the
-            // viewport at 0…719). `JumpPrimitive` scrolls to a
-            // proportional estimate, forces layout of the ONE target
-            // fragment, and corrects — bounded, and the only ensureLayout
-            // this target performs (P1; TEXTKIT2 §2).
+            // The REVEAL is `revealLanding` — the hybrid jump, never
+            // `scrollRangeToVisible` (the measured reason is there).
             //
-            // 17o batch d (ledger row 47; the batch-b ladder's cap, R3-1):
-            // it runs at every REMEMBERED landing, 0 included. The old
-            // `landing > 0` exemption was hollow while the cold-mount anchor
-            // restore clamped at ~24 pt — it hid nothing, which is why round
-            // 1 dismissed it — and round 2's RAISE-M1 made that restore
-            // EXACT, so a remembered 0 under a far anchor left the caret off
-            // screen and "⌘1 then type" typed where she could not see.
+            // It runs at every REMEMBERED landing, 0 included: a remembered
+            // 0 under a far anchor would otherwise leave the caret off
+            // screen, and "⌘1 then type" would type where she cannot see.
             //
-            // The test is REMEMBERED, not `> 0`, because the two ruled
-            // behaviours meet here: QUESTIONS #98(a) is about *the remembered
-            // caret* — when it is not inside the restored view, its line
-            // lands at the viewport top — while RAISE-M1 is about the anchor
-            // she left. With nothing remembered there is no caret of hers to
-            // honour, only a default, and revealing a default would haul the
-            // page off the anchor the cold mount just restored (measured:
-            // dropping the condition outright turned
+            // The test is REMEMBERED, not `> 0`, because two rules meet
+            // here: QUESTIONS #98(a) is about *the remembered caret* — when
+            // it is not inside the restored view, its line lands at the
+            // viewport top — while the cold mount's anchor restore is about
+            // the page she left. With nothing remembered there is no caret of
+            // hers to honour, only a default, and revealing a default would
+            // haul the page off the anchor the cold mount just restored
+            // (measured: dropping the condition outright turns
             // `aColdMountRestoresTheSessionScrollAnchorAtTheSettleHop` red by
             // 6927 pt). Everything the reveal does beyond that is its own
             // visibility guard's: a remembered 0 the viewport already shows
             // still moves nothing.
             //
-            // 18l U0c — HER R-18l-1: *"First open of a note each session shows
-            // the start; re-opening a note you already visited this session
-            // restores where you were."* The session's FIRST open arrives with
-            // no fact at all (`CommandRouter.registerDetail`), so it lands at
-            // the start and reveals nothing — where the pre-fix build landed a
-            // caret an earlier session left at the note's END as the only line
-            // on screen (`18l-screens/u0c/pre/pre-a6`). On a RE-open that is
-            // the note's OPENING landing (`CommandRouter.openingLanding`), the
-            // viewport is the page this run left for the note — which this
-            // cold mount has just parked from the session's places — and the
-            // reveal is not run: it hauled the page she had read back up to
-            // its top down to her caret at the END again (`pre-a10`). The caret
-            // itself still lands where she left it this run (typing or a click
-            // reveals it). A MODE ROUND TRIP is not an opening (the router ends
-            // it at the switch), and neither is a place someone chose since the
-            // note arrived — #98(a)'s reveal stands for both.
+            // A note's OPENING is never revealed (R-18l-1: the session's
+            // first open of a note shows the start; a re-open restores where
+            // she was). The session's FIRST open arrives with no fact at all
+            // (`CommandRouter.registerDetail`), so it lands at the start and
+            // reveals nothing. On a RE-open — the note's OPENING landing
+            // (`CommandRouter.openingLanding`) — the viewport is the page
+            // this run left for the note, which this cold mount has just
+            // parked from the session's places, and a reveal would haul that
+            // page down to her caret; none runs. The caret itself still lands
+            // where she left it this run (typing or a click reveals it). A
+            // MODE ROUND TRIP is not an opening (the router ends it at the
+            // switch), and neither is a place someone chose since the note
+            // arrived — #98(a)'s reveal stands for both.
             let isOpeningLanding = session.commandRouter
                 .openingLanding(postID: postID, fact: arrivalFact) != nil
             if remembered != nil, !isOpeningLanding {
                 revealLanding(landing, textView: textView)
             }
-            // 13u2b UNIT 3: and if she arrived here by a MODE SWITCH that
-            // carried this block's place, that place outranks both landings —
-            // parked for the same hop, taken from the router now so no other
-            // editor rendering in this beat can consume it.
+            // And if she arrived here by a MODE SWITCH that carried this
+            // block's place, that place outranks both landings — parked for
+            // the same hop, taken from the router now so no other editor
+            // rendering in this beat can consume it.
             parkCarriedPlacement(fact: arrivalFact)
-            // 18l-c U8 — a MODE SWITCH's arrival (never a note's opening, and
-            // with a caret she left or a place carried to land): at the same
-            // settle hop the landing rests the caret's line inside the comfort
-            // band (b) and then flashes it (a). THE TRIGGER SET IS #98(a)'s
-            // OWN — the reveal above (`remembered != nil, !isOpeningLanding`),
+            // A MODE SWITCH's arrival (never a note's opening, and with a
+            // caret she left or a place carried to land): at the same settle
+            // hop the landing rests the caret's line inside the comfort band
+            // (b) and then flashes it (a). THE TRIGGER SET IS #98(a)'s OWN —
+            // the reveal above (`remembered != nil, !isOpeningLanding`),
             // widened only by the carried placement, which is a mode-switch
-            // fact by construction (13u2b UNIT 3) — so the band and the flash
-            // fire on exactly the non-opening arrivals that already reveal,
-            // in practice the mode switch (the U8 ladder's R1-4: this is a
-            // description of #98(a)'s set, not a new exhaustiveness claim; a
-            // road that ever joins that reveal joins this feel with it —
-            // QUESTIONS #158 (6)). Stamped with the generation it parked
-            // under, like its siblings (R1-5's rule).
+            // fact by construction — so the band and the flash fire on exactly
+            // the non-opening arrivals that already reveal, in practice the
+            // mode switch; a road that ever joins that reveal joins this feel
+            // with it (QUESTIONS #158 (6)). Stamped with the generation it
+            // parked under, like its siblings.
             if !isOpeningLanding, remembered != nil || pendingCarriedPlacement != nil {
                 pendingModeSwitchArrival = (landing, overlayGeometryGeneration)
             }
@@ -2227,7 +2203,7 @@ final class EditorViewModel {
         return seedWasHers
     }
 
-    /// **13o U2 — a search passage lands at its match** (D6). The caret seed
+    /// **A search passage lands at its match** (D6). The caret seed
     /// has just put the caret at the landed block's start; from there:
     ///
     /// - a match in the text the note SHOWS is SELECTED, made the finder's
@@ -2252,10 +2228,9 @@ final class EditorViewModel {
             performFind(.show)
             textView.window?.makeFirstResponder(textView)
             updateCaretContext()
-            // VX-85 (D-4): the match rests in the COMFORT BAND below the bar
-            // this landing just showed — never flush at the clip's top, the
-            // strip the bar covers (her report: "the search bar hides the
-            // result").
+            // VX-85: the match rests in the COMFORT BAND below the bar this
+            // landing just showed — never flush at the clip's top, the strip
+            // the bar covers.
             revealLanding(match.location, textView: textView, kind: .banded)
         } else {
             let board = NSPasteboard(name: .find)
@@ -2270,30 +2245,37 @@ final class EditorViewModel {
         }
     }
 
-    /// **The ONE reveal for every landing in Write** (17o batch b): the Phase
-    /// 6 hybrid jump, never `scrollRangeToVisible` — on TK2 a landing runs
-    /// before the document below the viewport is laid out, so the caret-reveal
-    /// scroll steers by a height ESTIMATE and lands short (measured: a caret
-    /// 6,211 pt below the viewport on a 250-paragraph note). The DETAIL editor
-    /// only: the inline book/pool editor scrolls inside its host's scroll view
-    /// and has none of its own, and `JumpPrimitive` refuses a nil one anyway.
+    /// **The ONE reveal for every landing in Write**: the hybrid jump
+    /// (`JumpPrimitive`), never `scrollRangeToVisible`.
+    ///
+    /// TK(macOS 26; pin: LandingOffsetTests.aSeededCaretFarDownALongNoteArrivesInsideTheVisibleRect)
+    /// A landing runs before TK2 has laid out the document below the
+    /// viewport, so geometry there is a height ESTIMATE and a caret-reveal
+    /// scroll steers by it and lands short (TEXTKIT2 §2). `JumpPrimitive`
+    /// scrolls to a proportional estimate, forces layout of the ONE target
+    /// fragment, and corrects — bounded, and the only ensureLayout this road
+    /// performs (P1). Measured with no reveal at all: a 250-paragraph note
+    /// seeded at block 200 leaves the caret's line at y 6930, 6,211 pt below
+    /// the viewport at 0…719 (the pin's red). The DETAIL editor only: the
+    /// inline book/pool editor scrolls inside its host's scroll view and has
+    /// none of its own, and `JumpPrimitive` refuses a nil one anyway.
     private func revealLanding(_ offset: Int, textView: NSTextView, kind: RevealKind = .plain) {
         guard scrollView != nil else { return }
         // PARKED, never performed here — measured, which is why: at the moment
         // a landing runs, `setSurfaceContent` has just replaced the storage and
-        // the text view's FRAME is still the pre-fill height, so
-        // `JumpPrimitive`'s scroll range (`docHeight − viewport`) is a couple of
-        // dozen points and the correction loop clamps there. (The first cut
-        // jumped here and left the caret 6,213 pt below the viewport with the
-        // page scrolled by 24.) Every caller of this is inside
-        // `applyFocusSeeds`, which runs on the INITIAL RENDER — so a geometry
-        // generation always bumps first and the N14 layout-settle hop always
-        // arrives. That hop is the first moment the frame is honest, and it is
-        // where the reveal is spent.
+        // the text view's FRAME is still the pre-fill height
+        // (`EditorSurfaceController.renderFull`'s tag), so `JumpPrimitive`'s
+        // scroll range (`docHeight − viewport`) is a couple of dozen points
+        // and the correction loop clamps there (jumping here measured the
+        // caret 6,213 pt below the viewport with the page scrolled by 24).
+        // Every caller of this is inside `applyFocusSeeds`, which runs on the
+        // INITIAL RENDER — so a geometry generation always bumps first and the
+        // layout-settle hop always arrives. That hop is the first moment the
+        // frame is honest, and it is where the reveal is spent.
         //
-        // The ladder's R1-5: STAMPED with the geometry generation it was
-        // parked under. A hop is scheduled with the generation it SAW, and
-        // the empty editor's first display pass can queue hop(G₁) BEFORE the
+        // STAMPED with the geometry generation it was parked under. A hop is
+        // scheduled with the generation it SAW, and the empty editor's first
+        // display pass can queue hop(G₁) BEFORE the
         // projection drains — renderFull then bumps G₂ and parks here, and
         // that older hop would spend the park against the very frame the
         // park exists to wait out (the jump clamps at a couple of dozen
@@ -2308,12 +2290,12 @@ final class EditorViewModel {
     /// moment it is spent, and abandoned if the caret has since moved — a
     /// second jump must never yank her away from a place she chose.
     @ObservationIgnored private(set) var pendingRevealOffset: Int?  // read by the R1-5 pin
-    /// The generation the park was made under (R1-5) — a settle hop for an
-    /// OLDER generation is not the one the park is waiting for.
+    /// The generation the park was made under — a settle hop for an OLDER
+    /// generation is not the one the park is waiting for.
     @ObservationIgnored private var pendingRevealGeneration = 0
 
-    /// **What KIND of reveal the park is** (VX-85, the 13o follow-up run —
-    /// D-4). `.plain` is #98(a)'s shipped reveal (a line already on screen
+    /// **What KIND of reveal the park is** (VX-85). `.plain` is #98(a)'s
+    /// reveal (a line already on screen
     /// stays; one off screen lands at the viewport top). `.banded` rests the
     /// line in the COMFORT BAND — the mode-switch arrival's own rule
     /// (`restCaretLineInTheBand`), never a second reveal mechanism: a SEARCH
@@ -2322,29 +2304,27 @@ final class EditorViewModel {
     enum RevealKind: Equatable { case plain, banded }
     @ObservationIgnored private(set) var pendingRevealKind: RevealKind = .plain
 
-    // MARK: - The session scroll anchor's restore, parked for the same hop (round 2, RAISE-M1)
+    // MARK: - The session scroll anchor's restore, parked for the same hop
 
-    /// **The cold mount's anchor restore waits for the settle hop too** (the
-    /// ladder's round 2, RAISE-M1 — verified in use: block 168 mid-viewport
-    /// → ⌘2 → ⌘1 → the page re-topped on block 168). `renderFull` restored
-    /// `editorRouter.scrollAnchors[postID]` through `JumpPrimitive.jump`
-    /// against the PRE-FILL frame, whose `maxScroll` is a couple of dozen
-    /// points — the very clamp the batch measured for the reveal and
-    /// answered with the hop — so on every cold mount (a mode switch mints
-    /// one) the anchor contributed nothing and the reveal decided the page
+    /// **The cold mount's anchor restore waits for the settle hop too.**
+    /// Restored at once, `editorRouter.scrollAnchors[postID]` would go
+    /// through `JumpPrimitive.jump` against the PRE-FILL frame, whose
+    /// `maxScroll` is a couple of dozen points — the clamp the reveal's park
+    /// waits out — so on every cold mount (a mode switch mints one) the
+    /// anchor would contribute nothing and the reveal would decide the page
     /// alone. Parked here by `renderFull` on the initial render only (a warm
-    /// re-render's frame is honest and its immediate restore is unchanged),
-    /// stamped with the geometry generation like the reveal, and consumed in
-    /// the hop BEFORE the reveal — so the reveal's guard then finds a caret
-    /// inside the view she left and moves nothing (her row 7's page half).
-    /// QUESTIONS #98 carries the product edge (the caret OFF the restored
-    /// view: the top landing, built PROVISIONAL).
+    /// re-render's frame is honest and its restore is immediate), stamped
+    /// with the geometry generation like the reveal, and consumed in the hop
+    /// BEFORE the reveal — so the reveal's guard then finds a caret inside
+    /// the view she left and moves nothing. QUESTIONS #98 carries the
+    /// product edge (the caret OFF the restored view: the top landing,
+    /// PROVISIONAL).
     ///
-    /// `landingInset` (18l U0b): where the line lands below the viewport top —
-    /// the cold mount's session place lands EXACTLY (`exactLandingInset`, 18l
-    /// U0c — an offset-only anchor's inset is 0, the line AT the top, as it
-    /// always was); the re-font keeper's `ReadingAnchor.reflowLandingInset`
-    /// (the page's top air kept).
+    /// `landingInset`: where the line lands below the viewport top — the
+    /// cold mount's session place lands EXACTLY (`exactLandingInset` — an
+    /// offset-only anchor's inset is 0, the line AT the top); the re-font
+    /// keeper's `ReadingAnchor.reflowLandingInset` (the page's top air
+    /// kept).
     func parkAnchorRestore(_ offset: Int, landingInset: Double = 0) {
         guard scrollView != nil else { return }  // the inline editors scroll in their host
         pendingAnchorRestore = offset
@@ -2356,7 +2336,7 @@ final class EditorViewModel {
     @ObservationIgnored private var pendingAnchorInset: Double = 0
     @ObservationIgnored private var pendingAnchorGeneration = 0
 
-    // MARK: - A RE-FONT IS A REFLOW (13u4 UNIT F2 — KnownIssues row 53)
+    // MARK: - A RE-FONT IS A REFLOW
 
     /// **Keeps her reading position across a whole-document re-font** — a
     /// voice switch, the inline-comments toggle, the paragraph-gap dial: the
