@@ -69,9 +69,10 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 |---|---|
 | Plan + in-flight row | DONE (this commit) |
 | Unit S | DONE (implementer) — 12 commits 17ded3acc…; whole core package green (Core 4401 = 4403 − the 2 deleted tests, MCP 768, StringsWorkbook 32); the rotation cluster's Crypto/+App half STOPPED at the gate — see "Unit S — LIVE STATUS"; ladder next |
-| Unit F (F1 · F2 · F3) | NOT-STARTED |
-| Unit H | NOT-STARTED |
-| Ladders | NOT-STARTED |
+| Unit F (F1 · F2 · F3) | IN-PROGRESS — three implementers in parallel since 2026-12-01, worktrees `~/dev/variorum-vx-1141-f{1,2,3}`, branches `vx-1141-f{1,2,3}` off 369f9a6ae; each appends its own LIVE STATUS section below |
+| Unit H | NOT-STARTED — runs AFTER F merges (same files); scope grows the core heavy files (Operations+MCPWrites, +Structural, +Container, BoundarySnapping) beside the plan's list |
+| Ladders | Unit S round 1 IN-PROGRESS — two independent Opus cold reviewers (her cast), launched 2026-12-01 over commits 4cecf4751…369f9a6ae |
+| VX-1158 | FILED (Backlog, Low) — the rotation era's custody-side remnants (Crypto/ + the key provider + pullToHead/RekeyRecencyProbe); Fable review when it runs |
 | Closeout | NOT-STARTED — churn ruling PENDING (VX-991) |
 
 ### Unit S — LIVE STATUS (the implementer's; kept current per commit)
