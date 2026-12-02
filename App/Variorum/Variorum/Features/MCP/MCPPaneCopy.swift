@@ -2,15 +2,15 @@
 //  MCPPaneCopy.swift
 //  Variorum (MAC ONLY)
 //
-//  13n-b U1 — Settings ▸ MCP's words, ONE home. The register is DIRECT AND
-//  TECHNICAL inside this pane and its sheets (R-13n-5, her words: "it's only
-//  for technical people anyway"; P-13n-1 — the app-wide faces an AI act
-//  produces keep the app's own voice). A pending client is a CONNECTION
-//  REQUEST (Approve… / Deny), never the Arrivals door idiom. Sentence case
-//  everywhere (her standing rule). The approved mockup's words
+//  Settings ▸ MCP's words, ONE home. The register is DIRECT AND TECHNICAL
+//  inside this pane and its sheets (R-13n-5); the app-wide faces an AI act
+//  produces keep the app's own voice (P-13n-1). A pending client is a
+//  CONNECTION REQUEST (Approve… / Deny), never the Arrivals door idiom.
+//  Sentence case everywhere. Settings-class words say "client", never "AI"
+//  (VX-272 — the pane's "Shared with AI" title is the one carve-out), and
+//  name no provider outside the setup (O-4). The approved mockup's words
 //  (`notes/plans/13n-sitting-mockups/mcp-door-mockups.html` §1–§3) are used
-//  verbatim except where U1 cannot yet make them true — each such line says
-//  so beside it.
+//  verbatim where they are true. Most words await VX-234's wording pass.
 //
 
 import Foundation
@@ -23,21 +23,12 @@ nonisolated enum MCPPaneCopy {
 
     /// The toggle (mockup §1, verbatim).
     static let enableTitle = "Enable the MCP server"
-    /// The toggle's sentence — mockup §1's words, kept TRUE to what the
-    /// server serves (P-13nb-U1-12's rule: U1 trimmed it to the read rung,
-    /// U2 restored the mockup once the write rungs made it true). U3 walk
-    /// finding W-2: "no client can overwrite your text" stopped being true
-    /// the moment edit could be granted, so the clause says when it can —
-    /// and what guards it (R-13n-7's brackets). PROVISIONAL P-13nb-U3-17,
-    /// her words to re-voice at 13s-a. 13n-c U2 (VX-272 — no "AI" in
-    /// settings-class wording): "AI work" → "a client's work". 13n-c O-4 (her
-    /// ask — no provider hardwired outside the setup): "clients like Claude
-    /// Code" → "MCP clients" (PROVISIONAL, her copy pass). VX-184 ladder
-    /// round 2 (doc-truth): "with a commit before and after every change" was
-    /// false once U4/U5 grew the edit rung — only a take's rewrite
-    /// (`edit_take`, `restore_commit`) is bracketed, and its "before" is
-    /// skipped when the take's latest commit already holds those words — so
-    /// the clause says the commits where they are true (VX-234's to re-voice).
+    /// The toggle's sentence. Must stay TRUE to what the server serves: when
+    /// a client CAN change her text (only where she grants edit) and what
+    /// guards it — the commits around a take's rewrite (`edit_take`,
+    /// `restore_commit`), never "a commit before and after every change".
+    /// Must never name a provider ("MCP clients") or say "AI". PROVISIONAL
+    /// P-13nb-U3-17.
     static let enableBlurb =
         "Runs a local MCP server while Variorum is open, so MCP clients can read "
         + "and write here through Variorum's own operations. Nothing is readable until you grant "
@@ -45,14 +36,12 @@ nonisolated enum MCPPaneCopy {
         + "client changes your text only where you grant it edit, and when it rewrites a take, the "
         + "take's words before and after are kept as commits."
 
-    // MARK: - The show dial (VX-676 — her ruling (3); PROVISIONAL words and
-    // placement, P-676-1 — VX-234's pass; settings-class wording: "client",
-    // never "AI" (VX-272); no provider (O-4))
+    // MARK: - The show dial (VX-676; PROVISIONAL words and placement, P-676-1)
 
     /// The dial's row title — the catalog's (`mcpShowDial`) and the picker's.
     static let showDialTitle = "When a client shows you something"
 
-    /// Her three values, in her order (move at once · ask · never).
+    /// The three values, in this order (move at once · ask · never).
     static func showDialChoice(_ dial: MCPShowDial) -> String {
         switch dial {
         case .moveAtOnce: "Move at once"
@@ -73,14 +62,12 @@ nonisolated enum MCPPaneCopy {
         + "\u{2014} otherwise it asks, so you're never moved somewhere new while you were away. Nothing ever "
         + "brings a window forward. Never shows and offers nothing, and the client is told so."
 
-    // MARK: - The trail dial (VX-874 — her ruling (4); PROVISIONAL words, P-874-4 —
-    // her three words are the choices; settings-class wording: "client", never
-    // "AI" (VX-272); no provider (O-4))
+    // MARK: - The trail dial (VX-874; PROVISIONAL words, P-874-4)
 
     /// The control's row title — the catalog's (`mcpTrailDial`) and the picker's.
     static let trailDialTitle = "Client activity in the sidebar"
 
-    /// Her three values, in her order (everything on · notices off · fully off).
+    /// The three values, in this order (everything on · notices off · fully off).
     static func trailDialChoice(_ dial: MCPTrailDial) -> String {
         switch dial {
         case .everything: "Everything on"
@@ -99,9 +86,7 @@ nonisolated enum MCPPaneCopy {
         + "left off. Fully off hides the list. This changes only the list \u{2014} an ask to show you "
         + "something still lands the way \u{201C}\(showDialTitle)\u{201D} says."
 
-    // MARK: - The AI pair's switch (VX-934; the words are F-934-B, the
-    // QUESTIONS #273 bundle's; sentence case; settings-class wording:
-    // "client", never "AI" (VX-272); no provider (O-4))
+    // MARK: - The AI pair's switch (VX-934; the words are QUESTIONS #273's, F-934-B)
 
     /// The switch's row title — the catalog's (`mcpAIMarks`) and the toggle's.
     /// "Private" is the mark's own name (the Private row, the Private mark),
@@ -122,27 +107,22 @@ nonisolated enum MCPPaneCopy {
         + "still show, greyed out. Off: neither mark shows, and nothing else changes \u{2014} the "
         + "books\u{2019} own marks keep their switch in Settings \u{25B8} Editor. Synced."
 
-    // MARK: - The one-line explainers (VX-281 U1 — R-VX184-6)
+    // MARK: - The one-line explainers (R-VX184-6)
     //
-    // Her ruling: "every explainer cut to one line with the full text behind
-    // an (i) popover". Each SUMMARY below is what the pane shows (one line —
-    // `ExplainerLine`, pinned to fit); its FULL text is the constant it
-    // summarizes, unchanged, in the (i)'s popover — so every truth pin on
-    // the full texts stands. Words AS BUILT; every one is on the run record's
-    // FOR VX-234 list (her Settings wording pass). Sentence case, no "AI"
-    // (VX-272), no provider (O-4).
+    // Every explainer is one line with the full text behind an (i) popover.
+    // Each SUMMARY below is what the pane shows (one line — `ExplainerLine`,
+    // pinned to fit); its FULL text is the constant it summarizes, unchanged,
+    // in the (i)'s popover — so every truth pin on the full texts stands.
 
     /// The server's line (its whole text: `enableBlurb`).
     static let enableSummary =
         "A local MCP server while Variorum is open \u{2014} nothing is readable until you grant it."
     /// L1's line (its whole text: `clientBoundary`): the binding AND what it
-    /// cannot promise, in L1's own words — never promising more (the VX-156
-    /// brief §12's condition on L1).
+    /// cannot promise — never promising more than the full text.
     static let clientBoundarySummary =
         "A setup key tells two clients apart \u{2014} not programs running as you."
-    /// The setup key's line (its whole text: `keyLine`), her R-VX184-5 words
-    /// kept ("running it again replaces the old setup"). VX-258 (VX-246 U1b):
-    /// scoped to the truth — a CLIENT'S OWN setup, run again, replaces the old
+    /// The setup key's line (its whole text: `keyLine`). Must stay scoped to
+    /// the truth (VX-258): a CLIENT'S OWN setup, run again, replaces the old
     /// one; an "Any MCP client" copy waits for her OK (said in the (i)).
     static let keySummary =
         "Each copy carries a fresh key; running a client's own setup again replaces the old one."
@@ -151,9 +131,8 @@ nonisolated enum MCPPaneCopy {
 
     /// HOW MUCH's line in the grant sheet (its whole text: `rungDetail`, the
     /// ask sheet's lead too). Read and write new already read as one line; the
-    /// suggest and edit sentences are cut. The edit line keeps exactly the
-    /// clause VX-184's ladder round 2 brought to the as-built reach — it names
-    /// nothing a note grant can't do (W-UX-14's rule) and never "every change".
+    /// suggest and edit sentences are cut. The edit line names nothing a note
+    /// grant can't do, and never "every change".
     static func rungSummary(_ rung: MCPGrantRule.Rung, scope: MCPGrantRule.ScopeKind? = nil) -> String {
         switch rung {
         case .read, .writeNew: rungDetail(rung, scope: scope)
@@ -162,7 +141,7 @@ nonisolated enum MCPPaneCopy {
         }
     }
 
-    /// The Connect tab's label (R-VX184-6 — her four: Connect · Clients ·
+    /// The Connect tab's label (R-VX184-6 — the tabs Connect · Clients ·
     /// Shared with AI · Activity; the other three are their sections' own
     /// titles). Its section keeps "Connect a client" (`connectSection`), the
     /// field guide's lesson 2 words.
@@ -175,13 +154,13 @@ nonisolated enum MCPPaneCopy {
         case .running: "running \u{00B7} socket in the app container \u{00B7} serves while Variorum is open"
         case .waitingForLibrary: "on \u{00B7} starts when the library is open"
         case .failed(let reason): "couldn't start: \(reason)"
-        // VX-612 (PROVISIONAL — the VX-648 record's BATCH 2 bundle): the
-        // listener died while it ran; her switch restarts it.
+            // VX-612 (PROVISIONAL): the listener died while it ran; her
+            // switch restarts it.
         case .stoppedByItself(let reason): "stopped by itself (\(reason)) \u{00B7} turn it off and on to restart"
         }
     }
 
-    // MARK: - Waiting (13n-c U4 — arrival X; the brief §5, mockup §4/§5)
+    // MARK: - Waiting
 
     /// The asks waiting for her answer, above Connection requests. Nothing
     /// appears by itself: an ask waits here and at its glyph on the thing it
@@ -196,7 +175,7 @@ nonisolated enum MCPPaneCopy {
         "First seen \(firstSeen). No access until approved."
     }
 
-    // MARK: - A setup waiting for her OK (VX-258 — VX-246 U1b; PROVISIONAL words, VX-234)
+    // MARK: - A setup waiting for her OK (VX-258; PROVISIONAL words)
 
     /// Waiting's re-bind row: a connection presented, under the name of a
     /// client she approved, a setup key that was not copied for that client.
@@ -212,29 +191,27 @@ nonisolated enum MCPPaneCopy {
     // MARK: - Clients
 
     static let clientsSection = "Clients"
-    /// The walk's third finding: "no clients yet" read wrong beside a
-    /// waiting request — a client is LISTED here once decided.
+    /// Must say a client is LISTED here once decided — "no clients yet"
+    /// reads wrong beside a waiting request.
     static let noClients = "None yet \u{2014} a client is listed here once you approve or deny its connection request."
     static let connectedNow = "connected now"
     static func lastSeen(_ when: String) -> String { "last seen \(when)" }
     static let deniedState = "denied"
     static let noAccess = "approved \u{00B7} nothing shared"
-    /// U2 walk W-1: rung-agnostic since the write rungs — "reads" was
-    /// false of a suggest or write-new grant.
-    /// 13n-c UX walk W-UX-10: the count is of GRANTS that reach (a client can
-    /// hold several on one place — each a live fact), so the noun says grants;
-    /// it read "3 shared places" for one book granted three ways. PROVISIONAL.
+    /// Rung-agnostic ("reads" would be false of a suggest or write-new
+    /// grant), and the count is of GRANTS that reach (a client can hold
+    /// several on one place — each a live fact), so the noun says grants,
+    /// never places. PROVISIONAL.
     static func reads(_ count: Int) -> String {
         count == 1 ? "1 grant" : "\(count) grants"
     }
 
-    // MARK: - Deny… on a client row (13n-c UX walk W-UX-4) — PROVISIONAL words
+    // MARK: - Deny… on a client row — PROVISIONAL words
 
     static func denyClientTitle(_ name: String) -> String { "Deny \(name)?" }
-    /// What the press does, said before it does it: shut out AND every grant
-    /// revoked (one press on the client row took all of it, unasked).
-    /// VX-168 (P-VX168-U1-1): Deny also forgets the name's setup key, so
-    /// letting it back takes its setup run again — said before the press.
+    /// Must say, before the press, everything it does: the client shut out
+    /// AND every grant revoked, and the name's setup key forgotten, so letting
+    /// it back takes its setup run again (P-VX168-U1-1).
     static func denyClientDetail(grants: Int) -> String {
         let shut = "It can't connect again until you approve it and run its setup again."
         switch grants {
@@ -245,31 +222,23 @@ nonisolated enum MCPPaneCopy {
     }
     static let denyClientConfirm = "Deny"
 
-    /// 13n-c U2 (the U1 ladder's R2-3; P-13nb-U2-3): the client row counts
-    /// only grants that REACH as shared; an inert one is said as inert.
+    /// The client row counts only grants that REACH as shared; an inert one
+    /// is said as inert (P-13nb-U2-3).
     static func reads(_ count: Int, inert: Int) -> String {
         guard inert > 0 else { return reads(count) }
         let shared = count == 0 ? "nothing shared" : reads(count)
         return "\(shared) \u{00B7} \(inert) inert"
     }
 
-    /// **L1 — the A-4 boundary, said where clients are listed** (13n-c U2;
-    /// the VX-156 brief §12's words, mockup §11 — the line the canon says the
-    /// pane carries). Direct and technical (R-13n-5). **VX-168 made it
-    /// TRUE-ER, never promising more (the brief's own condition):** the setup
-    /// key now ties a name to its setup, and K2's recorded non-defeat — any
-    /// program running as her can read the key — is said in the same breath.
-    /// PROVISIONAL P-VX168-U1-5, her copy pass. VX-198 (R-VX184-5 — the
-    /// newest copied setup wins): true of the new rule, no truer — running a
-    /// newer setup moves the name to its key, and a connection with any other
-    /// key (the one it replaced, one never issued, another client's) or none
-    /// is refused. PROVISIONAL P-VX198-2. VX-258 (VX-246 U1b — her ruling,
-    /// "tie keys to their tab … the re-bind waits for my ok"): true of the
-    /// rule as built, no truer — the client's OWN setup, run again, moves the
+    /// **L1 — the A-4 boundary, said where clients are listed** (the VX-156
+    /// brief §12, mockup §11 — the line the canon says the pane carries).
+    /// Direct and technical (R-13n-5). Must stay true of the rule as built
+    /// and never promise more: the client's OWN setup, run again, moves the
     /// name; a setup copied for any MCP client waits for her OK before it
     /// takes a name she approved (a waiting connection is admitted with no
     /// reach, so it is neither "moved" nor "refused"); any other key, or
-    /// none, is refused. Its one-line summary stays true as it was.
+    /// none, is refused — and any program running as her can read the key,
+    /// said in the same breath. PROVISIONAL P-VX168-U1-5, P-VX198-2.
     static let clientBoundary =
         "A client names itself when it connects. Each setup copied here carries a key that binds "
         + "that name to it. Running the client's own setup again moves the name to the new key; a setup "
@@ -281,18 +250,17 @@ nonisolated enum MCPPaneCopy {
     /// three lines at the pane's width.
     static let clientBoundaryLines = 5
 
-    // MARK: - The setup key (VX-168 — K2)
+    // MARK: - The setup key (VX-168)
 
     /// What the pane SHOWS where a copy's key goes: a key is minted only by
     /// the copy act and never displayed (the clipboard is its one road out).
     static let shownKey = "\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}"
-    /// The line under the shown setup. PROVISIONAL P-VX168-U1-5. VX-198 (her
-    /// R-VX184-5 words, the kickoff's): "Running it again replaces the old
-    /// setup" — a re-run is the whole road; no Deny, no re-approval.
-    /// VX-258 (VX-246 U1b): "running it again" is now the CLIENT'S OWN
-    /// setup (a key copied for its name); an "Any MCP client" copy under a
-    /// name she approved waits for her OK — said here, under every client's
-    /// code block, so neither tab's line promises the other's road.
+    /// The line under the shown setup (PROVISIONAL P-VX168-U1-5). Must say a
+    /// re-run of the CLIENT'S OWN setup (a key copied for its name) replaces
+    /// the old one — the whole road, no Deny, no re-approval — and that an
+    /// "Any MCP client" copy under a name she approved waits for her OK; said
+    /// under every client's code block, so neither tab's line promises the
+    /// other's road.
     static let keyLine =
         "Each copy carries a fresh setup key, shown here as dots, that ties a client's name to that "
         + "setup. Running a client's own setup again replaces the old one; a setup copied for any MCP "
@@ -303,17 +271,13 @@ nonisolated enum MCPPaneCopy {
 
     // MARK: - Shared with AI
 
-    /// 13n-c U2 made it "Shared places" (VX-272); HER SITTING (2026-10-11,
-    /// second round) REVERSED it in-pane — "I think Shared with AI is fine
-    /// inside the MCP pane actually. that's a place where it's fair": VX-272
-    /// stands app-wide, with her carve-out that inside the MCP pane itself
-    /// "AI" is fair wording. Only this title changed; the client row's "N
-    /// shared places" and the pane's other words stand.
+    /// The pane's one "AI" title — VX-272's carve-out: inside the MCP pane,
+    /// "Shared with AI" is fair wording. The pane's other words keep the rule.
     static let sharedSection = "Shared with AI"
     static let nothingShared = "Nothing is shared."
 
-    /// 13n-c U2 (R2-3): a live grant whose target is fenced since reaches
-    /// NOTHING — the row says so instead of calling it shared, and why.
+    /// A live grant whose target is fenced since reaches NOTHING — the row
+    /// says so instead of calling it shared, and why.
     static func inertDetail(_ fence: MCPGrantRule.Fence, kind: MCPGrantRule.ScopeKind) -> String {
         // VX-549: a gathering grant is inert while its gathering is fenced (a
         // stale row — no op fences one).
@@ -335,15 +299,15 @@ nonisolated enum MCPPaneCopy {
     }
     static let missingTarget = "(gone)"
 
-    // MARK: - One act's row (13n-c U3 — VX-156 item 2; mockup §2)
+    // MARK: - One act's row (VX-156; mockup §2)
 
-    /// 13n-c Stage B R2-2: one note is "1 note" (the members sheet can show a
-    /// single member once the rest are revoked).
+    /// One note is "1 note" (the members sheet can show a single member once
+    /// the rest are revoked).
     static func groupTitle(_ count: Int) -> String { count == 1 ? "1 note" : "\(count) notes" }
     static let groupChip = "notes"
     /// The act's members, named — the titles read (at most three); a member
-    /// gone since reads "(gone)". 13n-c Stage B R1 B3: the rest are no longer
-    /// a dead phrase — `groupMoreRoad` is a door to the act's whole list.
+    /// gone since reads "(gone)"; the rest are a door, `groupMoreRoad`, to the
+    /// act's whole list.
     static func groupMembers(_ titles: [String?]) -> String {
         titles.map { $0 ?? missingTarget }.joined(separator: " \u{00B7} ")
     }
@@ -372,13 +336,12 @@ nonisolated enum MCPPaneCopy {
     /// with the note's line (`MCPRungWords`).
     static func rungWord(_ rung: MCPGrantRule.Rung) -> String { MCPRungWords.reach(rung) }
 
-    /// 13n-c U4 — "WHILE CONNECTED" RE-WORDED (her round-2 ask: she finds it
-    /// vague; copy OPTIONS at the build — the U4 record lists them): the
-    /// duration says WHEN IT ENDS — "until it disconnects" (the grant lives
-    /// while that client stays connected and is swept when it goes, R-13nb-20).
-    /// PROVISIONAL P-13nc-U4-1, her pick at the copy pass; every face that
-    /// says the duration reads it from here (the sheet, the ask's buttons, the
-    /// pane's rows, the popovers, the receipts, the confirm).
+    /// The duration says WHEN IT ENDS — "until it disconnects" (the grant
+    /// lives while that client stays connected and is swept when it goes,
+    /// R-13nb-20); never the vague "while connected". PROVISIONAL
+    /// P-13nc-U4-1. Every face that says the duration reads it from here (the
+    /// sheet, the ask's buttons, the pane's rows, the popovers, the receipts,
+    /// the confirm).
     static let untilDisconnects = "until it disconnects"
 
     static func durationWord(_ duration: MCPGrantRule.Duration) -> String {
@@ -393,29 +356,25 @@ nonisolated enum MCPPaneCopy {
 
     static let openBookSection = "Open book"
     static let openBookTitle = "Everything is readable, always"
-    /// 13n-c U1 (VX-163, J8 — the VX-156 mockup §8's recommended words):
-    /// only THE daily Journal and anything Private still ask. VX-811 (the
-    /// VX-808 run, Unit B5 — B2's flag ix, A-808-10's family): the open book
-    /// reads everything unfenced, so its clients may PROPOSE notes to books
-    /// too (`propose_notes_to_book` is a read-rung act — her ruling 3's
-    /// letter), and the line says so. PROVISIONAL words, her copy pass.
+    /// Only THE daily Journal and anything Private still ask (VX-163). The
+    /// open book reads everything unfenced, so its clients may PROPOSE notes
+    /// to books too (`propose_notes_to_book` is a read-rung act — VX-811), and
+    /// the line says so. PROVISIONAL words.
     static let openBookDetail =
         "clients can also propose notes to books; your daily Journal and anything Private still ask every time"
 
-    // MARK: - Activity (13n-b U3 — the coarse log's face; R-13n-10's caps)
+    // MARK: - Activity (the coarse log's face; R-13n-10's caps)
 
     static let activitySection = "Activity"
-    /// 13n-c Stage B R2-5 (B10's class): the log is coarse and capped (the
-    /// newest `mcpActivityCap` rows), so "every call" overclaimed — the true
-    /// words are lesson 6's own, "the calls clients made recently"
-    /// (PROVISIONAL, her copy pass).
+    /// The log is coarse and capped (the newest `mcpActivityCap` rows), so it
+    /// must never say "every call" — "the calls clients made recently"
+    /// (PROVISIONAL).
     static let noActivity = "Nothing yet \u{2014} the calls clients made recently are listed here."
 
-    /// One line of the ACTIVITY list (the mockup §2's "claude code added 3
-    /// takes to “…”"): who, what, where — the MCP room's register, direct.
-    /// 13n-c UX walk W-UX-13: a refused call says WHAT was refused in the act
+    /// One line of the ACTIVITY list: who, what, where — the MCP room's
+    /// register, direct. A refused call says WHAT was refused in the act
     /// table's words ("ux-walk was refused reading “a letter”"), never the
-    /// tool's raw id (PROVISIONAL words, her copy pass).
+    /// tool's raw id (PROVISIONAL words).
     static func activityLine(_ line: MCPActivityFace.Line) -> String {
         let target = line.targetTitle.map { "\u{201C}\($0)\u{201D}" }
         if let setup = rebindPhrase(line) { return setup }
@@ -429,11 +388,10 @@ nonisolated enum MCPPaneCopy {
         return "\(line.clientName) \(activityPhrase(line.act, count: line.count, target: target, kind: line.targetKind))"
     }
 
-    /// **VX-258 (VX-246 U1b) — a setup waiting for her OK, said in words**
-    /// (PROVISIONAL words, VX-234). The wait is logged as not allowed (it
-    /// reaches nothing — P-VX258-5), but it is no refusal of the client, so it
-    /// reads as the ask it is; her two answers say what she did. nil for any
-    /// other act.
+    /// **A setup waiting for her OK, said in words** (VX-258; PROVISIONAL
+    /// words). The wait is logged as not allowed (it reaches nothing —
+    /// P-VX258-5), but it is no refusal of the client, so it reads as the ask
+    /// it is; her two answers say what she did. nil for any other act.
     private static func rebindPhrase(_ line: MCPActivityFace.Line) -> String? {
         let times = line.count > 1 ? " (\(line.count) times)" : ""
         switch line.act {
@@ -452,10 +410,9 @@ nonisolated enum MCPPaneCopy {
         }
     }
 
-    /// **VX-676 ruling (4) — "the activity log records the ask and the take"**,
-    /// each its own line in words (PROVISIONAL words, VX-234's pass): the
-    /// client's call that landed as an ask, and HER take of it (her act, so the
-    /// line's subject is her). nil for any other act.
+    /// **The ask and her take, each its own line** (VX-676; PROVISIONAL
+    /// words): the client's call that landed as an ask, and HER take of it
+    /// (her act, so the line's subject is her). nil for any other act.
     private static func showOfferPhrase(_ line: MCPActivityFace.Line, target: String?) -> String? {
         let times = line.count > 1 ? " (\(line.count) times)" : ""
         switch line.act {
@@ -469,11 +426,11 @@ nonisolated enum MCPPaneCopy {
         }
     }
 
-    /// **VX-394 (VX-348 U5) — a connection's end, said with why** (PROVISIONAL
-    /// words, VX-234's pass): the four ends `MCPConnectionEnd` names — the
-    /// client's own close, the library locking or closing, her switch, a
-    /// message over the cap. Logged as an event (never a refusal), so it
-    /// reads as what happened. nil for any other act.
+    /// **A connection's end, said with why** (VX-394; PROVISIONAL words): the
+    /// four ends `MCPConnectionEnd` names — the client's own close, the
+    /// library locking or closing, her switch, a message over the cap. Logged
+    /// as an event (never a refusal), so it reads as what happened. nil for
+    /// any other act.
     private static func connectionEndPhrase(_ line: MCPActivityFace.Line) -> String? {
         guard let end = MCPConnectionEnd(act: line.act) else { return nil }
         let times = line.count > 1 ? " (\(line.count) times)" : ""
@@ -486,9 +443,9 @@ nonisolated enum MCPPaneCopy {
         }
     }
 
-    /// UX-fix ladder UXR1-1 — the noun a line falls back on when its
-    /// target's title did not resolve: the LOGGED kind's ("making a book in a
-    /// wing", never "… in a note").
+    /// The noun a line falls back on when its target's title did not
+    /// resolve: the LOGGED kind's ("making a book in a wing", never "… in a
+    /// note").
     private static func fallbackNoun(_ kind: String?) -> String {
         switch kind {
         case "book": "a book"
@@ -499,11 +456,11 @@ nonisolated enum MCPPaneCopy {
         }
     }
 
-    /// W-UX-13 — what a refused call was trying to do, as a gerund.
-    /// UXR1-1: a TWO-SIDED act (`add_note_to_book`, `file_note_in_chapter`,
-    /// `move_note_to_wing`) logs the side that refused — the note, or the
-    /// book / destination wing — so the line says that side as itself and
-    /// leaves the other unnamed, as the log does.
+    /// What a refused call was trying to do, as a gerund. A TWO-SIDED act
+    /// (`add_note_to_book`, `file_note_in_chapter`, `move_note_to_wing`) logs
+    /// the side that refused — the note, or the book / destination wing — so
+    /// the line says that side as itself and leaves the other unnamed, as
+    /// the log does.
     private static func refusedPhrase(_ act: String, target: String?, kind: String?) -> String {
         let at = target ?? fallbackNoun(kind)
         switch act {
@@ -527,8 +484,8 @@ nonisolated enum MCPPaneCopy {
         case "import_document": return "importing a document into \(at)"
         case "apply_tag": return "tagging \(at)"
         case "create_book": return "making a book in \(at)"
-        // VX-769 (the VX-771 run, batch 3) — a gathering minted in a wing, the
-        // wing logged as create_book's is (PROVISIONAL words, her copy pass).
+        // VX-769 — a gathering minted in a wing, the wing logged as
+        // create_book's is (PROVISIONAL words).
         case "create_gathering": return "making a gathering in \(at)"
         case "add_note_to_book": return kind == "book" ? "adding a note to \(at)" : "adding \(at) to a book"
         case "create_section": return "adding a chapter to \(at)"
@@ -545,37 +502,36 @@ nonisolated enum MCPPaneCopy {
         case "put_back": return "putting back a block in \(at)"
         case "set_entry_date": return "setting the date of \(at)"
         case "move_note_to_wing": return kind == "wing" ? "moving a note to \(at)" : "moving \(at) to another wing"
-        // VX-765 (the VX-771 run) — her Copy to Wing on the wire: TWO-SIDED
-        // (UXR1-1), the note at read and the destination wing at write new, so
-        // the line says the side that refused as itself (PROVISIONAL words).
+        // VX-765 — Copy to Wing on the wire: TWO-SIDED, the note at read and
+        // the destination wing at write new, so the line says the side that
+        // refused as itself (PROVISIONAL words).
         case "copy_note_to_wing": return kind == "wing" ? "copying a note to \(at)" : "copying \(at) to another wing"
-        // VX-168 U2 — the edit rung's deliberate acts (PROVISIONAL words, her
-        // copy pass): VX-169's commit, VX-174's merge button.
+        // The edit rung's deliberate acts (PROVISIONAL words): VX-169's
+        // commit, VX-174's merge button.
         case "save_commit": return "committing a take in \(at)"
         case "choose_take": return "choosing a take in \(at)"
         case "adopt_lens": return "making a lens of \(at) the note"
-        // VX-184 U3 — VX-173's batch doors (PROVISIONAL words, her copy pass).
+        // VX-173's batch doors (PROVISIONAL words).
         case "add_takes": return "adding takes to \(at)"
         case "add_comments": return "leaving comments in \(at)"
-        // VX-336 U5b — VX-255's blocks added to a note (PROVISIONAL words,
-        // her copy pass — the takes batch's family).
+        // VX-255 — blocks added to a note (PROVISIONAL words, the takes
+        // batch's family).
         case "insert_blocks": return "adding blocks to \(at)"
-        // VX-336 U6a — VX-311's duplicate (PROVISIONAL words, her copy pass): a
-        // TWO-SIDED act (UXR1-1) — the note at read, its wing at write new — so
-        // the line says the side that refused as itself. VX-371 (VX-383 U2):
-        // the landing may be a BOOK (write new on it), said as itself too.
+        // VX-311's duplicate (PROVISIONAL words): a TWO-SIDED act — the note
+        // at read, its wing at write new — so the line says the side that
+        // refused as itself; the landing may be a BOOK (write new on it),
+        // said as itself too (VX-371).
         case "duplicate_note":
             switch kind {
             case "wing": return "duplicating a note in \(at)"
             case "book": return "duplicating a note into \(at)"
             default: return "duplicating \(at)"
             }
-        // VX-336 U7 — VX-261: a client reading its OWN recent acts (target-less;
-        // PROVISIONAL words, her copy pass — VX-234).
+        // VX-261: a client reading its OWN recent acts (target-less;
+        // PROVISIONAL words).
         case "list_my_activity": return "checking its recent activity"
-        // VX-348 U5 — VX-392: a client listing the wings shared with it
-        // (target-less, like every listing; PROVISIONAL words, her copy pass —
-        // VX-234).
+        // VX-392: a client listing the wings shared with it (target-less, like
+        // every listing; PROVISIONAL words).
         case "list_wings": return "listing its shared wings"
         // VX-188 — a client deleting a comment (its own, at suggest).
         case "delete_comment": return "deleting a comment in \(at)"
@@ -586,11 +542,10 @@ nonisolated enum MCPPaneCopy {
         case "replace_tag": return "replacing a tag on \(at)"
         // VX-187 — two notes linked as versions (the log names one side).
         case "link_versions": return "linking \(at) and another note as versions"
-        // VX-943 — its opposite (the log names the note that refused, else the
-        // link's first; PROVISIONAL words, her copy pass).
+        // VX-943 — its opposite (the log names the note that refused, else
+        // the link's first; PROVISIONAL words).
         case "unlink_versions": return "removing a version link from \(at)"
-        // VX-184 U4 — VX-195's edit parity inside a note (PROVISIONAL words,
-        // P-U4-WORDS — her copy pass).
+        // VX-195's edit parity inside a note (PROVISIONAL words, P-U4-WORDS).
         case "edit_comment": return "editing a comment in \(at)"
         case "restore_comment": return "restoring a comment in \(at)"
         case "delete_take": return "deleting a take in \(at)"
@@ -603,7 +558,7 @@ nonisolated enum MCPPaneCopy {
         case "rename_commit": return "renaming a commit in \(at)"
         case "rename_note": return "renaming \(at)"
         case "delete_lens": return "deleting a lens of \(at)"
-        // VX-184 U5 — VX-196's edit parity across the library (PROVISIONAL
+        // VX-196's edit parity across the library (PROVISIONAL
         // words, P-U5-WORDS — her copy pass). The book acts log the BOOK; the
         // chapter acts their chapter's book; the two-sided membership acts the
         // side that refused (UXR1-1's rule); the note acts the note.
@@ -623,26 +578,26 @@ nonisolated enum MCPPaneCopy {
         case "delete_note": return "deleting \(at)"
         case "archive_note": return "archiving \(at)"
         case "unarchive_note": return "unarchiving \(at)"
-        // VX-596 — her star on the wire: ONE tool both ways (`starred` true or
-        // false) and a coarse log that keeps no direction, so the line says the
-        // act without it (PROVISIONAL words, her copy pass — VX-234).
+        // VX-596 — the star on the wire: ONE tool both ways (`starred` true
+        // or false) and a coarse log that keeps no direction, so the line says
+        // the act without it (PROVISIONAL words).
         case "set_starred": return "changing the star on \(at)"
-        // VX-813 / VX-807 (the VX-809 run, batch 2 — PROVISIONAL words, her
-        // copy pass): a book's order; a whole book's move, TWO-SIDED (UXR1-1)
+        // VX-813 / VX-807 (PROVISIONAL words): a book's order; a whole book's
+        // move, TWO-SIDED
         // — the book at edit, the destination wing at write new.
         case "set_book_order": return "setting the order of \(at)"
-        // VX-1079 (the VX-1085 run, batch 6 — PROVISIONAL words, her copy
-        // pass): a gathering's lanes (logged on the gathering), and a lane move
+        // VX-1079 (PROVISIONAL words): a gathering's lanes (logged on the
+        // gathering), and a lane move
         // — TWO-SIDED (UXR1-1): the gathering at read, the note at edit — so
         // the line says the side that refused as itself.
         case "set_gathering_lanes": return "setting the lanes of \(at)"
         case "move_note_to_lane":
             return kind == "book" ? "moving a note between the lanes of \(at)" : "moving \(at) to another lane"
-        // VX-1050 (the VX-1085 run, batch 6 — PROVISIONAL words): a tag rename,
+        // VX-1050 (PROVISIONAL words): a tag rename,
         // refused at the WING (its place) or at the tag (logged by its path).
         case "rename_tag": return kind == "wing" ? "renaming a tag in \(at)" : "renaming the tag \(at)"
         case "move_book_to_wing": return kind == "wing" ? "moving a book to \(at)" : "moving \(at) to another wing"
-        // VX-811 (the VX-808 run, Unit B2 — PROVISIONAL words, her copy pass): a
+        // VX-811 (PROVISIONAL words): a
         // proposal is TWO-SIDED (UXR1-1) — the note and the book, both at read —
         // so the line says the side that refused as itself.
         case "propose_notes_to_book": return kind == "book" ? "proposing notes to \(at)" : "proposing \(at) to a book"
@@ -683,12 +638,11 @@ nonisolated enum MCPPaneCopy {
         case "add_take": return n == 1 ? "added a take to \(at)" : "added \(n) takes to \(at)"
         case "add_comment": return n == 1 ? "commented in \(at)" : "left \(n) comments in \(at)"
         case "save_lens": return "saved a lens on \(at)" + times
-        // U3 ladder round 1, F4: a coalesced CREATION run spans different
-        // creations (the log's target is the PLACE, its title the newest
-        // creation's), so a count never rides one creation's title — the
-        // line speaks the count plainly (J8's copy truth; 13s-a-sweepable).
-        // UXR1-1: a creation's title is the CREATION's (the logged kind names
-        // its place), so a missing one says the creation plainly.
+        // A coalesced CREATION run spans different creations (the log's
+        // target is the PLACE, its title the newest creation's), so a count
+        // never rides one creation's title — the line speaks the count plainly.
+        // A creation's title is the CREATION's (the logged kind names its
+        // place), so a missing one says the creation plainly.
         case "create_note": return n == 1 ? target.map { "made the note \($0)" } ?? "made a note" : "made \(n) notes"
         case "import_document":
             return n == 1 ? target.map { "imported \($0)" } ?? "imported a document" : "imported \(n) documents"
@@ -705,41 +659,39 @@ nonisolated enum MCPPaneCopy {
         case "move_block": return "moved a block in \(at)" + times
         case "delete_block": return "deleted a block in \(at)" + times
         case "set_block_name": return "named a block in \(at)" + times
-        // 13n-c U6: the wing move (the log's target is the NOTE) and the
-        // navigation tool (its target a note, a book or — U6 — a wing).
+        // The wing move (the log's target is the NOTE) and the navigation
+        // tool (its target a note, a book or a wing).
         case "move_note_to_wing": return n == 1 ? "moved \(at) to another wing" : "moved \(at) between wings" + times
         // VX-765: logged on the SOURCE note, as the wing move is (PROVISIONAL words).
         case "copy_note_to_wing": return "copied \(at) to another wing" + times
         case "show_in_app": return "showed you \(at)" + times
-        // 13n-c UX walk W-UX-13: the five acts this table never worded (they
-        // fell to "used save_version").
+        // Acts worded here rather than falling to the raw "used save_version".
         case "save_version": return n == 1 ? "saved a version of \(at)" : "saved \(n) versions of \(at)"
         case "file_note_in_chapter": return "filed \(at) in a chapter" + times
         case "set_book_rule": return "set what \(at) collects" + times
         case "put_back": return "put back a block in \(at)" + times
         case "set_entry_date": return "set the date of \(at)" + times
-        // VX-168 U2 — the deliberate acts (PROVISIONAL words, her copy pass).
+        // The deliberate acts (PROVISIONAL words).
         case "save_commit": return n == 1 ? "committed a take in \(at)" : "made \(n) commits in \(at)"
         case "choose_take": return n == 1 ? "chose a take in \(at)" : "chose \(n) takes in \(at)"
         case "adopt_lens": return "made a lens of \(at) the note" + times
-        // VX-184 U3 — VX-173's batch doors: one log row per CALL (the log is
+        // VX-173's batch doors: one log row per CALL (the log is
         // coarse — its row carries no item count; the receipt counts them).
         case "add_takes": return "added takes to \(at)" + times
         case "add_comments": return "left comments in \(at)" + times
-        // VX-336 U5b — VX-255: one log row per CALL, the batches' rule (the
+        // VX-255: one log row per CALL, the batches' rule (the
         // receipt counts the blocks).
         case "insert_blocks": return "added blocks to \(at)" + times
-        // VX-336 U6a — VX-311: logged on the SOURCE note (the copy wears its title).
-        // VX-371 (VX-383 U2 — PROVISIONAL P-U2-2): a copy FILED into a book is
-        // logged on that BOOK (the row's one target names where it went — the
-        // act's answer told the client the book), so the line names the book.
+        // VX-311: logged on the SOURCE note (the copy wears its title); a copy
+        // FILED into a book is logged on that BOOK (the row's one target names
+        // where it went — VX-371, PROVISIONAL P-U2-2), so the line names the
+        // book.
         case "duplicate_note":
             guard kind == "book" else { return "duplicated \(at)" + times }
             return n == 1 ? "duplicated a note into \(at)" : "duplicated \(n) notes into \(at)"
-        // VX-336 U7 — VX-261: the client read its own recent acts (PROVISIONAL
-        // words, her copy pass — VX-234).
+        // VX-261: the client read its own recent acts (PROVISIONAL words).
         case "list_my_activity": return "checked its recent activity" + times
-        // VX-348 U5 — VX-392 (PROVISIONAL words, her copy pass — VX-234).
+        // VX-392 (PROVISIONAL words).
         case "list_wings": return "listed its shared wings" + times
         case "delete_comment": return n == 1 ? "deleted a comment in \(at)" : "deleted \(n) comments in \(at)"
         case "remove_tag": return "removed a tag from \(at)" + times
@@ -748,9 +700,9 @@ nonisolated enum MCPPaneCopy {
         // VX-943 — logged on the link's first note (PROVISIONAL words).
         case "unlink_versions":
             return n == 1 ? "removed a version link from \(at)" : "removed \(n) version links from \(at)"
-        // VX-184 U4 — VX-195's edit parity inside a note (PROVISIONAL words,
-        // P-U4-WORDS). A block's LAST take deleted is logged on the BLOCK
-        // (R-VX184-1 — the block went), so the line says so.
+        // VX-195's edit parity inside a note (PROVISIONAL words, P-U4-WORDS).
+        // A block's LAST take deleted is logged on the BLOCK (R-VX184-1 — the
+        // block went), so the line says so.
         case "edit_comment": return n == 1 ? "edited a comment in \(at)" : "edited \(n) comments in \(at)"
         case "restore_comment": return n == 1 ? "restored a comment in \(at)" : "restored \(n) comments in \(at)"
         case "delete_take":
@@ -765,10 +717,9 @@ nonisolated enum MCPPaneCopy {
         case "rename_commit": return n == 1 ? "renamed a commit in \(at)" : "renamed \(n) commits in \(at)"
         case "rename_note": return "renamed a note to \(at)" + times
         case "delete_lens": return n == 1 ? "deleted a lens of \(at)" : "deleted \(n) lenses of \(at)"
-        // VX-184 U5 — VX-196's edit parity across the library (PROVISIONAL
-        // words, P-U5-WORDS). A renamed book is logged under its NEW name.
-        // VX-639: a gathering renamed at edit is logged as one (PROVISIONAL
-        // words, the VX-648 record's bundle).
+        // VX-196's edit parity across the library (PROVISIONAL words,
+        // P-U5-WORDS). A renamed book is logged under its NEW name; a
+        // gathering renamed at edit is logged as one (VX-639, PROVISIONAL).
         case "rename_book":
             return (kind == "gathering" ? "renamed a gathering to \(at)" : "renamed a book to \(at)") + times
         case "finish_book": return "finished \(at)" + times
@@ -784,21 +735,21 @@ nonisolated enum MCPPaneCopy {
         case "delete_note": return "deleted \(at)" + times
         case "archive_note": return "archived \(at)" + times
         case "unarchive_note": return "unarchived \(at)" + times
-        // VX-596 — her star on the wire, either way (the log keeps no
-        // direction; the receipt says which — PROVISIONAL words, VX-234).
+        // VX-596 — the star on the wire, either way (the log keeps no
+        // direction; the receipt says which — PROVISIONAL words).
         case "set_starred": return "changed the star on \(at)" + times
-        // VX-1079 (the VX-1085 run, batch 6 — PROVISIONAL words): lanes set on
+        // VX-1079 (PROVISIONAL words): lanes set on
         // a gathering; a note moved between lanes (logged on the NOTE).
         case "set_gathering_lanes": return "set the lanes of \(at)" + times
         case "move_note_to_lane": return "moved \(at) to another lane" + times
         // VX-1050 (PROVISIONAL words): logged on the TAG under its new path, as a
         // renamed book is logged under its new name.
         case "rename_tag": return "renamed a tag to \(at)" + times
-        // VX-813 / VX-807 (the VX-809 run, batch 2 — PROVISIONAL words): a
+        // VX-813 / VX-807 (PROVISIONAL words): a
         // book's order; a whole book moved (logged on the BOOK).
         case "set_book_order": return "set the order of \(at)" + times
         case "move_book_to_wing": return n == 1 ? "moved \(at) to another wing" : "moved \(at) between wings" + times
-        // VX-811 (the VX-808 run, Unit B2 — PROVISIONAL words): a landed item is
+        // VX-811 (PROVISIONAL words): a landed item is
         // logged on the BOOK, so a call's items coalesce into one line.
         case "propose_notes_to_book": return n == 1 ? "proposed a note to \(at)" : "proposed \(n) notes to \(at)"
         // VX-168: a known name's first setup key, bound as it connected.
@@ -811,12 +762,12 @@ nonisolated enum MCPPaneCopy {
 
     // MARK: - Connect a client (R-13nb-5 — "Copy setup command")
 
-    // O-4 SETUP COPY BEGIN — the provider setup (her exclusion, 2026-10-11):
-    // the setup menu's own words, the one place outside `MCPSetupClient` a
-    // provider is named (`MCPProviderNeutralityTests` reads this fence).
+    // O-4 SETUP COPY BEGIN — the provider setup: the setup menu's own words,
+    // the one place outside `MCPSetupClient` a provider is named
+    // (`MCPProviderNeutralityTests` reads this fence).
     static let connectSection = "Connect a client"
-    /// VX-168: the command now replaces an earlier setup, so it says so (the
-    /// re-run her R-VX168-1 relies on). PROVISIONAL words, her copy pass.
+    /// Must say the command replaces an earlier setup (VX-168 — re-running
+    /// the setup is all it takes). PROVISIONAL words.
     static let connectSentence =
         "Claude Code registers Variorum with one command. Copy it, run it in a terminal, then "
         + "start a new Claude Code session \u{2014} it adds Variorum for every folder (user scope), "
@@ -830,12 +781,11 @@ nonisolated enum MCPPaneCopy {
 
     /// The command (R-13nb-5): user scope (the CLI's default `local` would
     /// register only the folder she ran it in), the shim's absolute path
-    /// quoted for a POSIX shell. VX-168 (K2): it carries the copy's fresh
-    /// setup KEY as the shim's environment (`-e` after the name — the flag is
-    /// variadic; the CLI's own example), and it REPLACES any earlier user-scope
-    /// registration first — `claude mcp add` refuses a name that exists
-    /// ("already exists in user config", the U1 record's scratch probe), and
-    /// her R-VX168-1 promise is that re-running the setup is all it takes.
+    /// quoted for a POSIX shell. It carries the copy's fresh setup KEY as the
+    /// shim's environment (`-e` after the name — the flag is variadic; the
+    /// CLI's own example), and it REPLACES any earlier user-scope registration
+    /// first — `claude mcp add` refuses a name that exists ("already exists
+    /// in user config"), and re-running the setup must be all it takes.
     static func setupCommand(shimPath: String, isDebugBuild: Bool, key: String = shownKey) -> String {
         let name = serverName(isDebugBuild: isDebugBuild)
         return "claude mcp remove -s user \(name) >/dev/null 2>&1; claude mcp add -s user \(name) "
@@ -853,19 +803,17 @@ nonisolated enum MCPPaneCopy {
 
     // MARK: - The setup menu (13n-c U5 — VX-274: "Claude Code · Codex · a generic path/JSON shape")
 
-    /// **The one direct line** (VX-274: "the pane says the door is a
-    /// standard MCP stdio server at one binary path"), above the menu, with
-    /// the path itself under it. Direct and technical (R-13n-5); no "AI"
-    /// (VX-272).
+    /// **The one direct line** (VX-274): the door is a standard MCP stdio
+    /// server at one binary path — above the menu, with the path itself
+    /// under it. Direct and technical (R-13n-5); no "AI".
     static let stdioLine =
         "Variorum's door is a standard MCP server that speaks over stdio: one program, at this path "
         + "inside the app."
 
-    /// The Codex setup (the U5 record's external fact — `codex mcp add
-    /// <name> -- <command>`, which writes the user-global `~/.codex/config.toml`):
-    /// the same name rule and the same shell quoting as Claude Code's.
-    /// VX-168: `--env KEY=VALUE` before the `--` (the run record's cited
-    /// syntax — repeatable, no short form).
+    /// The Codex setup (`codex mcp add <name> -- <command>`, which writes the
+    /// user-global `~/.codex/config.toml`): the same name rule and the same
+    /// shell quoting as Claude Code's; `--env KEY=VALUE` before the `--`
+    /// (repeatable, no short form).
     static func codexCommand(shimPath: String, isDebugBuild: Bool, key: String = shownKey) -> String {
         "codex mcp add \(serverName(isDebugBuild: isDebugBuild)) --env \(MCPPreamble.environmentVariable)=\(key) "
             + "-- \(shellQuoted(shimPath))"
@@ -925,24 +873,22 @@ nonisolated enum MCPPaneCopy {
     // MARK: - The grant sheet (mockup §3, the U1 form — A-9)
 
     static func sheetTitle(_ client: String) -> String { "Grant access \u{2014} \(client)" }
-    /// 13n-c U2 — the sheet opened from a place (U3's doors), its client
-    /// chosen in WHO.
+    /// The sheet opened from a place, its client chosen in WHO.
     static let sheetTitleChoosing = "Grant access"
-    /// 13n-c U3: the one title rule — a client named or chosen, and Change…
-    /// (VX-270 — the sheet replaces what it was opened on) says so.
+    /// The one title rule — a client named or chosen, and Change… (VX-270 —
+    /// the sheet replaces what it was opened on) says so.
     static func sheetTitle(client: String?, changing: Bool) -> String {
         guard changing else { return client.map(sheetTitle) ?? sheetTitleChoosing }
         return client.map { "Change access \u{2014} \($0)" } ?? "Change access"
     }
 
-    /// Change…'s one line under the title (T-U3-8 said where she decides):
-    /// the confirm REPLACES what the sheet was opened on. Since VX-516 the
-    /// sheet says it NAMED (below); this plain sentence stays for a sheet
-    /// whose place has no name to hand.
+    /// Change…'s one line under the title: the confirm REPLACES what the
+    /// sheet was opened on. The sheet says it NAMED where it can (below);
+    /// this plain sentence is for a sheet whose place has no name to hand.
     static let replacesLine = "Confirming replaces the grant you opened this from."
 
-    /// **VX-516 (the VX-548 run — PROVISIONAL words, MB-1): the replace,
-    /// named before she confirms** — whose grant, on which place, at what
+    /// **The replace, named before she confirms** (VX-516; PROVISIONAL
+    /// words) — whose grant, on which place, at what
     /// rung and for how long (the receipt's own shape): "Confirming replaces
     /// claude-code's grant on the PlanetLillian wing — read and suggest,
     /// always." It shows only while the place picked IS the place the sheet
@@ -1018,9 +964,8 @@ nonisolated enum MCPPaneCopy {
         ("\(verb) \(rungName(rung).lowercased()) on ", count == 1 ? "1 note" : "\(count) notes",
          " \(durationWord(duration))")
     }
-    // MARK: - The approval road (13n-c UX walk W-UX-2 — her ruling, sitting
-    // round 6: APPROVE ALONE, GRANT SEPARATE). Every word PROVISIONAL, her
-    // copy pass.
+    // MARK: - The approval road: APPROVE ALONE, GRANT SEPARATE. Every word
+    // PROVISIONAL.
 
     /// The approval sheet's title — the request row's Approve… (or a denied
     /// client's).
@@ -1051,8 +996,8 @@ nonisolated enum MCPPaneCopy {
     static let whereSection = "Where"
     static let howMuchSection = "How much"
     static let howLongSection = "How long"
-    /// 13n-c U2 — WHO (mockup §1/§2): shown whenever the sheet's opener did
-    /// not name a client.
+    /// WHO (mockup §1/§2): shown whenever the sheet's opener did not name a
+    /// client.
     static let whoSection = "Who"
     static let noApprovedClient =
         "No client is approved yet \u{2014} approve a connection request first."
@@ -1062,9 +1007,8 @@ nonisolated enum MCPPaneCopy {
         name.map { "\u{201C}\($0)\u{201D} \u{2014} its notes, takes and tags" } ?? "choose a book"
     }
     static let thisWing = "A wing"
-    /// VX-549 (her sitting 2026-10-27 — PROVISIONAL words, her copy pass): a
-    /// gathering as a grant place. Its detail says the feature in one line:
-    /// reach follows her tags.
+    /// A gathering as a grant place (VX-549; PROVISIONAL words). Its detail
+    /// says the feature in one line: reach follows her tags.
     static let aGathering = "A gathering"
     static func aGatheringDetail(_ name: String?) -> String {
         name.map { "\u{201C}\($0)\u{201D} \u{2014} the notes its rule gathers now, as your tags change" }
@@ -1074,27 +1018,23 @@ nonisolated enum MCPPaneCopy {
     static let chooseGathering = "Choose a gathering"
     static let noGatherings = "No gathering can be shared yet."
     static let allGatherings = "All gatherings"
-    /// **The heads-up under HOW MUCH on a star-rule gathering** (VX-596 — the
-    /// ticket's wording point 1, REWORDED: VX-549's why, "Its rule needs a
-    /// starred note, and only you can star one — so a client can read and
-    /// suggest here, but not write new or edit.", went false when the star came
-    /// onto the wire — her ruling 2026-10-27). Every rung is offered now; at
-    /// write new or edit the line says what such a grant does with her stars:
-    /// a note a client writes here is born starred, as one she makes there is
-    /// (`MCPGrantPicker.starHeadsUp`). Settings-class words (VX-272).
-    /// PROVISIONAL, her copy pass.
+    /// **The heads-up under HOW MUCH on a star-rule gathering** (VX-596):
+    /// every rung is offered; at write new or edit the line says what such a
+    /// grant does with her stars — a note a client writes here is born
+    /// starred, as one she makes there is (`MCPGrantPicker.starHeadsUp`).
+    /// Must never say a client cannot write new or edit here (the star is on
+    /// the wire). PROVISIONAL.
     static let starHeadsUp = "Its rule needs a star, so a new note a client writes here is starred."
     /// An archived gathering assembles nothing until it is unarchived.
     static let archivedGatheringNote =
         "This gathering is archived, so it gathers nothing until you unarchive it."
-    /// 13n-c U1 (VX-163, J8 — mockup §8's words): a journal-style book is
-    /// in the wing like any book; only the daily Journal and anything
-    /// Private ask.
+    /// A journal-style book is in the wing like any book; only the daily
+    /// Journal and anything Private ask (VX-163).
     static func wingDetail(_ name: String) -> String {
         "everything in \(name) except your daily Journal and anything Private, which always ask"
     }
-    /// 13n-c UX walk W-UX-19 — Change… on a grant whose book is fenced since:
-    /// the book is not offered (no grant reaches it now). PROVISIONAL.
+    /// Change… on a grant whose book is fenced since: the book is not
+    /// offered (no grant reaches it now). PROVISIONAL.
     static let prefilledBookNotOffered =
         "That book is your daily Journal or marked Private now, so no grant reaches it \u{2014} "
         + "choose another book, or Revoke the grant."
@@ -1115,13 +1055,12 @@ nonisolated enum MCPPaneCopy {
     /// never in the list.
     static let fencedBooksNote =
         "Your daily Journal and Private books aren't listed \u{2014} they're shared one ask at a time."
-    /// The sections (her kickoff: "sort by shelf … favorites"; round 2:
-    /// "recently edited … that's often what I want").
+    /// The sections: by shelf, starred, and recently edited.
     static let recentlyEdited = "Recently edited"
     static let starred = "Starred"
     static let unshelved = "Unshelved"
-    /// The a–z layout's one list (its header — without one it read as
-    /// Starred's continuation in the U2 capture).
+    /// The a–z layout's one list, with a header of its own (without one it
+    /// reads as Starred's continuation).
     static let allBooks = "All books"
     /// A shelf section in a wing other than Home names its wing first.
     static func shelfSection(_ shelf: String, glyph: String?, wing: String?) -> String {
@@ -1148,13 +1087,10 @@ nonisolated enum MCPPaneCopy {
     }
     /// **Why "always" is not offered** (mockup §1's note leg, verbatim shape):
     /// a fenced note is only ever shared one ask at a time.
-    /// 13n-c +4b (her ruling, sitting round 5 — "…is in “diary”, which is
-    /// marked Private… The book's mark is changed in its Book Settings."): when
-    /// the note's Private mark comes through Private BOOKS (`throughBooks` —
-    /// the lock popover's own read, display-only; empty when the note wears
-    /// its own mark), the why names the book and says where the mark is
-    /// changed. The own-mark and daily-Journal sentences are untouched.
-    /// PROVISIONAL words, her copy pass.
+    /// When the note's Private mark comes through Private BOOKS
+    /// (`throughBooks` — the lock popover's own read, display-only; empty
+    /// when the note wears its own mark), the why names the book and says
+    /// where the mark is changed (its Book Settings). PROVISIONAL words.
     static func alwaysWithheld(
         _ title: String, _ fence: MCPGrantRule.Fence, throughBooks: [String] = []
     ) -> String {
@@ -1176,9 +1112,8 @@ nonisolated enum MCPPaneCopy {
                 + "time, so always isn't offered."
         }
     }
-    /// HOW MUCH — the rungs the server can serve, each with the mockup §3
-    /// sentence (U2: read · suggest · write new; U3: edit, now that the
-    /// server serves it — a rung it couldn't serve was never offered, P-2).
+    /// HOW MUCH — the rungs the server serves, each with the mockup §3
+    /// sentence; a rung it couldn't serve is never offered (P-2).
     static let offeredRungs: [MCPGrantRule.Rung] = [.read, .suggest, .writeNew, .edit]
 
     static func rungName(_ rung: MCPGrantRule.Rung) -> String {
@@ -1190,31 +1125,26 @@ nonisolated enum MCPPaneCopy {
         }
     }
 
-    /// The mockup §3 sentences, verbatim — and, 13n-c UX walk W-UX-14, the
-    /// write-new sentence said for the SCOPE a grant names (nil and a wing:
-    /// the mockup's words): a book grant can never build a book
+    /// The mockup §3 sentences, said for the SCOPE a grant names (nil and a
+    /// wing: the mockup's words): a book grant can never build a book
     /// (`create_book` is wing-only) and a note grant makes no new notes, so
     /// those claims are left out where they could never be true (the truth
-    /// pin reads `MCPToolFacts`). PROVISIONAL words, her copy pass.
+    /// pin reads `MCPToolFacts`). PROVISIONAL words.
     ///
-    /// VX-184 ladder round 2 (doc-truth) — EDIT: mockup §3's "it can also
-    /// edit takes — with a commit before and after every change" stopped
-    /// being true when U4/U5 grew the rung: it also deletes notes, books,
-    /// chapters, takes and blocks, archives and finishes books, rewrites her
-    /// comments and renames — and only a take's rewrite (`edit_take`,
-    /// `restore_commit`) keeps commits around the change (its "before"
-    /// skipped when the take's latest commit already holds those words, so
-    /// the words are still kept). The clause names no act a NOTE grant
-    /// can't do ("what you shared" holds at every scope — W-UX-14's rule).
-    /// It is also the ask sheet's lead for an edit ask (`MCPAskCopy.lead`).
-    /// As built, VX-234's to re-voice.
+    /// EDIT must never say "a commit before and after every change": the
+    /// rung also deletes notes, books, chapters, takes and blocks, archives
+    /// and finishes books, rewrites her comments and renames — and only a
+    /// take's rewrite (`edit_take`, `restore_commit`) keeps commits around
+    /// the change (its "before" skipped when the take's latest commit already
+    /// holds those words, so the words are still kept). The clause names no
+    /// act a NOTE grant can't do ("what you shared" holds at every scope). It
+    /// is also the ask sheet's lead for an edit ask (`MCPAskCopy.lead`).
     static func rungDetail(_ rung: MCPGrantRule.Rung, scope: MCPGrantRule.ScopeKind? = nil) -> String {
         switch rung {
-        // VX-811 (the VX-808 run, Unit B2 — A-808-10: a grant's meaning rides the
-        // capability's birth): READ also PROPOSES notes to a book's Arrivals
-        // (`propose_notes_to_book`, scopes book · wing — W-UX-14's truth pin
-        // reads `MCPToolFacts`), so a note or a gathering grant, which can
-        // never reach a book, keeps the old words. PROVISIONAL words.
+        // READ also PROPOSES notes to a book's Arrivals
+        // (`propose_notes_to_book`, scopes book · wing — the truth pin reads
+        // `MCPToolFacts`), so a note or a gathering grant, which can never
+        // reach a book, keeps the old words (VX-811). PROVISIONAL words.
         case .read:
             switch scope {
             case .note?, .gathering?: "it can read and search what you shared"
@@ -1227,11 +1157,11 @@ nonisolated enum MCPPaneCopy {
             switch scope {
             case .note?: "it can also apply tags and save versions of it"
             case .book?: "it can also make new notes and chapters in it and apply tags"
-            // VX-549 (PROVISIONAL words): create_note and apply_tag act under a
-            // gathering grant (`MCPToolFacts` — the truth pin reads it). VX-596
-            // (the ticket's wording point 4 — VX-609): a rule only a star
-            // satisfies takes the note STARRED now, so the sentence — the sheet's
-            // HOW MUCH line and the ask's lead, one function — says so.
+            // create_note and apply_tag act under a gathering grant
+            // (`MCPToolFacts` — the truth pin reads it), and a rule only a star
+            // satisfies takes the note STARRED, so the sentence — the sheet's
+            // HOW MUCH line and the ask's lead, one function — says so
+            // (VX-549, VX-596; PROVISIONAL words).
             case .gathering?:
                 "it can also make new notes in it, wearing the tags its rule needs (starred, if it needs a star), "
                     + "and apply tags"
@@ -1251,16 +1181,14 @@ nonisolated enum MCPPaneCopy {
     static let whileConnectedNote =
         "\u{201C}Until it disconnects\u{201D} is offered while this client is connected."
 
-    /// "Grant suggest in “the lightning thief” while connected" (mockup §3) —
-    /// and, since 13n-c's VX-269, the clause that says membership is LIVE:
-    /// her sentence, *"Grant read in “dream journal” always, including to
-    /// future entries."*, on EVERY book grant ("notes added later become
-    /// visible"); D-3 (PROVISIONAL P-13nc-3) gives a wing grant the parallel
-    /// clause and keeps both on every duration (a once or while-connected
+    /// "Grant suggest in “the lightning thief” while connected" (mockup §3),
+    /// with the clause that says membership is LIVE on EVERY book grant
+    /// (VX-269 — notes added later become visible) and its parallel on a wing
+    /// grant (P-13nc-3), kept on every duration (a once or until-disconnects
     /// grant's reach grows the same way while it lives). A note grant names
     /// one note — no clause. The `scope` is required so no grant door can
     /// forget it. A button label, so no closing period (PROVISIONAL
-    /// P-13nc-U1-1 — her sentence carries one).
+    /// P-13nc-U1-1).
     static func confirm(
         verb: String, rung: MCPGrantRule.Rung = .read, scope: MCPGrantRule.ScopeKind, place: String,
         distinguisher: String? = nil, duration: MCPGrantRule.Duration
@@ -1272,17 +1200,16 @@ nonisolated enum MCPPaneCopy {
     }
 
     /// The confirm in its three parts, so the sheet can let ONLY the place
-    /// compress (13n-c U1, the geometry oracle in the U1 record: a voiced
-    /// button is one line and tail-truncates, which in Terminal's mono cut
-    /// VX-269's clause off — the very words the ruling exists for). The verb,
-    /// rung, duration and clause never truncate; the place, shown whole in
-    /// WHERE just above, takes what room is left.
+    /// compress: a voiced button is one line and tail-truncates, which in
+    /// Terminal's mono would cut the live-reach clause off — the very words
+    /// it exists for. The verb, rung, duration and clause never truncate; the
+    /// place, shown whole in WHERE just above, takes what room is left.
     ///
-    /// 13n-c U2: the place wears its DISTINGUISHER after its closing quote
+    /// The place wears its DISTINGUISHER after its closing quote
     /// (`PlaceLabels` — "“the adventures of sherlock holmes” (made Oct 9)"),
     /// in the tail, so it never compresses away — it is the very fact that
-    /// names the right book; and a NOTE grant reads "on" (the VX-156 mockup
-    /// §1's "Grant read on “morning pages — oct 9” once").
+    /// names the right book; and a NOTE grant reads "on" ("Grant read on
+    /// “morning pages — oct 9” once").
     static func confirmParts(
         verb: String, rung: MCPGrantRule.Rung = .read, scope: MCPGrantRule.ScopeKind, place: String,
         distinguisher: String? = nil, duration: MCPGrantRule.Duration
@@ -1293,9 +1220,8 @@ nonisolated enum MCPPaneCopy {
                 "\u{201D}\(distinct) \(durationWord(duration))" + liveReachClause(scope))
     }
 
-    /// The confirm's TWO-LINE form (13n-c U2 — the row's final design, the
-    /// geometry oracle in the U2 record): when one line cannot hold the whole
-    /// sentence (in Terminal's mono even her own example with a day
+    /// The confirm's TWO-LINE form: when one line cannot hold the whole
+    /// sentence (in Terminal's mono even an example with a day
     /// distinguisher is 554 pt against 489 pt of room), the label takes two
     /// lines, and a place longer than this many characters is middle-
     /// shortened so the verb, rung, distinguisher, duration and clause always
@@ -1327,26 +1253,25 @@ nonisolated enum MCPPaneCopy {
         switch error as? OperationError {
         case .mcpClientNotApproved?: "Approve the client before granting it access."
         case .mcpGrantScopeFenced?:
-            // 13n-c U1 (VX-163, J8 — mockup §8's words).
+            // VX-163 (mockup §8's words).
             "Your daily Journal and Private notes are shared one ask at a time, never by a standing grant."
         case .mcpGrantScopeNotFound?: "That place no longer exists."
         case .mcpClientNotFound?: "That client no longer exists."
         case .mcpGrantNotFound?: "That grant no longer exists."
-        // VX-258 (VX-246 U1b): her Allow / Don't allow on a setup no longer
-        // waiting — answered elsewhere, its client denied, a library adopted.
-        // PROVISIONAL words (VX-234).
+        // VX-258: Allow / Don't allow on a setup no longer waiting — answered
+        // elsewhere, its client denied, a library adopted. PROVISIONAL words.
         case .mcpRebindRequestNotFound?: "That setup isn't waiting any more."
         default: "Couldn't do that: \(error)"
         }
     }
 }
 
-/// **THE SETUP MENU's clients** (13n-c U5 — VX-274, the sitting record round 3:
-/// "Claude Code · Codex · a generic path/JSON shape"). ONE table: the menu's
-/// order, each client's label, its text (the command or the stanza), the
-/// sentence that says how to use it, and the receipt its copy speaks. The ONE
-/// declared act (`.mcpCopySetupCommand`, her R-13nb-5 words) copies whichever
-/// is chosen — choosing is the pane's view state, never a second act.
+/// **THE SETUP MENU's clients** (VX-274 — Claude Code · Codex · a generic
+/// path/JSON shape). ONE table: the menu's order, each client's label, its
+/// text (the command or the stanza), the sentence that says how to use it,
+/// and the receipt its copy speaks. The ONE declared act
+/// (`.mcpCopySetupCommand`, R-13nb-5) copies whichever is chosen — choosing
+/// is the pane's view state, never a second act.
 nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
     // O-4 SETUP COPY BEGIN — the setup menu's clients, named (her exclusion).
     case claudeCode, codex, anyClient
@@ -1361,18 +1286,17 @@ nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// **VX-258 — the name this tab's client declares in its `initialize`**
-    /// (`clientInfo.name`). A copy from this tab mints a key CARRYING it
-    /// (`MCPDoor.copySetupCommand` → `mintMCPSetupKey(copiedFor:)`), so the
+    /// **The name this tab's client declares in its `initialize`**
+    /// (`clientInfo.name`, VX-258). A copy from this tab mints a key CARRYING
+    /// it (`MCPDoor.copySetupCommand` → `mintMCPSetupKey(copiedFor:)`), so the
     /// client's OWN setup, run again, takes its name with zero clicks; "Any
     /// MCP client" names nobody, and its copy takes a name she approved only
-    /// by her OK (Waiting). Claude Code's: seen live (VX-184 U1's round,
-    /// 2.1.296; re-read at VX-246 U1b's window, leg 0). Codex's: an EXTERNAL
-    /// LOOKUP of its source, never seen live (Codex is not installed on the
-    /// Pro) — `codex-rs/codex-mcp/src/rmcp_client.rs`,
-    /// `Implementation::new("codex-mcp-client", …)` (the VX-246 record, U1's
-    /// trace item 6). A client whose real name differs connects as a request
-    /// (an unknown name) or waits for her OK (a known one) — never refused.
+    /// by her OK (Waiting). Claude Code's: seen live. Codex's: an EXTERNAL
+    /// LOOKUP of its source, never seen live —
+    /// `codex-rs/codex-mcp/src/rmcp_client.rs`,
+    /// `Implementation::new("codex-mcp-client", …)`. A client whose real name
+    /// differs connects as a request (an unknown name) or waits for her OK (a
+    /// known one) — never refused.
     var expectedName: String? {
         switch self {
         case .claudeCode: "claude-code"
@@ -1385,9 +1309,9 @@ nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
     /// shows verbatim): Claude Code's command unchanged, Codex's command, or
     /// the generic `mcpServers` stanza. Debug keeps `variorum-dev`
     /// (P-13nb-U1-10) in all three.
-    /// VX-168 (K2): `key` is the copy's fresh setup key; the pane SHOWS the
-    /// text with `MCPPaneCopy.shownKey` in its place (a key is minted only by
-    /// the copy act, and never shown — the clipboard is its one road out).
+    /// `key` is the copy's fresh setup key; the pane SHOWS the text with
+    /// `MCPPaneCopy.shownKey` in its place (a key is minted only by the copy
+    /// act, and never shown — the clipboard is its one road out).
     func text(shimPath: String, isDebugBuild: Bool, key: String = MCPPaneCopy.shownKey) -> String {
         switch self {
         case .claudeCode: MCPPaneCopy.setupCommand(shimPath: shimPath, isDebugBuild: isDebugBuild, key: key)
@@ -1403,10 +1327,9 @@ nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
         case .codex:
             "Codex registers Variorum with one command. Copy it, run it in a terminal, then start a new "
                 + "Codex session \u{2014} it adds Variorum for every folder (in ~/.codex/config.toml)."
-        // VX-168: a client given only the path would run the shim with no
-        // key — refused — so the sentence names the variable it also needs.
-        // VX-281 U1: the path now sits BELOW the code block (the setup comes
-        // first — R-VX184-6), so "the path above" became "the path below".
+        // A client given only the path would run the shim with no key —
+        // refused — so the sentence names the variable it also needs. The path
+        // sits BELOW the code block (the setup comes first — R-VX184-6).
         case .anyClient:
             "Most MCP clients read their servers from an \u{201C}mcpServers\u{201D} list in JSON. Paste "
                 + "this into your client's MCP settings and restart it \u{2014} or give a client that "
@@ -1414,9 +1337,8 @@ nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// VX-281 U1 (R-VX184-6): the sentence above cut to ONE line under the
-    /// code block — the whole sentence behind its (i). PROVISIONAL words
-    /// (VX-234), the receipts' own next steps.
+    /// The sentence above cut to ONE line under the code block, the whole
+    /// sentence behind its (i) (R-VX184-6). PROVISIONAL words.
     var summary: String {
         switch self {
         case .claudeCode: "Run it in a terminal, then start a new Claude Code session."
@@ -1426,22 +1348,19 @@ nonisolated enum MCPSetupClient: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// The copy's receipt: the client's one-line next step (`summary`) with
-    /// "Copied." in front — VX-281 ladder R1-8: one sentence, one constant
-    /// (they were two, word for word; the strings are byte-identical). That
-    /// a copy then says the next step on two adjacent lines is hers to word
-    /// (FOR VX-234).
+    /// "Copied." in front — one sentence, one constant.
     var copiedReceipt: String { "Copied. " + summary }
     // O-4 SETUP COPY END
 }
 
-/// **THE JUST-IN-TIME ASK's words** (13n-b U2 — AF-6; mockup §4). The MCP
-/// room's register (direct and technical — R-13n-5; P-13n-1's boundary keeps
-/// the grant and ask sheets inside it); sentence case.
+/// **THE JUST-IN-TIME ASK's words** (mockup §4). The MCP room's register
+/// (direct and technical — R-13n-5; P-13n-1's boundary keeps the grant and
+/// ask sheets inside it); sentence case.
 nonisolated enum MCPAskCopy {
-    /// "claude-code asks to read “morning pages — oct 9”". 13n-c U2: a book
-    /// (or wing) that shares its name with another offered place wears its
-    /// distinguisher (`PlaceLabels`, the one rule — mockup §1b's "claude-code
-    /// asks to suggest in “the adventures of sherlock holmes” (made 11 Oct)").
+    /// "claude-code asks to read “morning pages — oct 9”". A book (or wing)
+    /// that shares its name with another offered place wears its
+    /// distinguisher (`PlaceLabels`, the one rule — "claude-code asks to
+    /// suggest in “the adventures of sherlock holmes” (made 11 Oct)").
     static func title(_ ask: MCPAsk, distinguisher: String? = nil) -> String {
         let verb: String = switch ask.rung {
         case .read: "read"
@@ -1455,7 +1374,7 @@ nonisolated enum MCPAskCopy {
         return "\(ask.clientName) asks to \(verb) \(target)"
     }
 
-    /// **13n-c U4 — the pending-ask glyph's hover where it sits ON the target**
+    /// **The pending-ask glyph's hover where it sits ON the target**
     /// (mockup §4's "claude-code asks to suggest here"): the place is the row
     /// it is on, so the sentence says "here".
     static func here(_ ask: MCPAsk) -> String {
@@ -1468,21 +1387,19 @@ nonisolated enum MCPAskCopy {
         return "\(ask.clientName) asks to \(verb) here"
     }
 
-    /// **VX-269 on the ask road** (13n-c U2 — the U1 ladder's F2: every
-    /// book grant says its live reach, and an answer here MINTS one): her
-    /// clause under a BOOK ask, D-3's twin under a WING ask, nothing for a
-    /// note (one note). Every duration carries it (P-13nc-3) — so one line
-    /// above the buttons, never a word per button. PROVISIONAL wording
-    /// (P-13nc-U2-4), her copy pass. 13n-c Stage B R1 B9: "Any answer below"
-    /// was false for Don't allow (it grants nothing) — the line names the
-    /// answers that DO grant ("Allowing"), the minimal truth fix; the voice
-    /// stays her copy pass.
+    /// **The live reach on the ask road** (VX-269): every book grant says
+    /// its live reach, and an answer here MINTS one — the clause under a BOOK
+    /// ask, its twin under a WING ask, nothing for a note (one note). Every
+    /// duration carries it (P-13nc-3) — so one line above the buttons, never
+    /// a word per button. It names the answers that DO grant ("Allowing") —
+    /// never "any answer", which Don't allow is not. PROVISIONAL wording
+    /// (P-13nc-U2-4).
     static func reachLine(_ ask: MCPAsk, distinguisher: String? = nil) -> String? {
         switch ask.scopeKind {
         case .note: nil
         case .book:
-            // Stage B R1 B2: a book a fence covers NOW takes no grant at all —
-            // the lead says why, and nothing here can grant it.
+            // A book a fence covers NOW takes no grant at all — the lead says
+            // why, and nothing here can grant it.
             ask.fence != nil ? nil
                 : "Allowing grants it in \(PlaceLabels.quoted(ask.title, distinguisher: distinguisher)), "
                     + "including to future entries."
@@ -1495,14 +1412,13 @@ nonisolated enum MCPAskCopy {
         }
     }
 
-    /// The sentence under it: the fence's reason (mockup §4's journal line,
-    /// re-keyed by 13n-c's VX-163 to THE daily Journal — VX-156 mockup §8's
-    /// words; the Private twin), else what the rung would let it do.
+    /// The sentence under it: the fence's reason (THE daily Journal's, or
+    /// the Private twin — VX-163), else what the rung would let it do.
     ///
-    /// 13n-c Stage B R1 B2: a BOOK ask arrives only on an unfenced book (a
-    /// fenced book never raises one), so a book that wears a fence when she
-    /// opens the ask was fenced SINCE — read on current facts, it says so
-    /// honestly: no grant can reach it, and Don't allow lets the ask go.
+    /// A BOOK ask arrives only on an unfenced book (a fenced book never raises
+    /// one), so a book that wears a fence when she opens the ask was fenced
+    /// SINCE — read on current facts, it says so honestly: no grant can reach
+    /// it, and Don't allow lets the ask go.
     static func lead(_ ask: MCPAsk) -> String {
         switch (ask.scopeKind, ask.fence) {
         case (.book, .journal?):
@@ -1513,17 +1429,16 @@ nonisolated enum MCPAskCopy {
                 + "one ask at a time. \(dontAllow) lets this ask go."
         // VX-549: a gathering fenced since (a stale row — no op fences one)
         // takes no grant at all. It names WHICH fence, as the book's arms do
-        // (the ladder's round 1, finding 4: `askStanding` re-reads a stale
-        // 'daily' marker as `.journal`, and one arm said "marked Private" for
-        // both) — the book's words, without the book's members clause (a
-        // gathering's notes are not fenced by its row; its grant reaches none).
+        // (`askStanding` re-reads a stale 'daily' marker as `.journal`) — the
+        // book's words, without the book's members clause (a gathering's
+        // notes are not fenced by its row; its grant reaches none).
         case (.gathering, .journal?):
             "This gathering is your daily Journal now, which no grant reaches. \(dontAllow) lets this ask go."
         case (.gathering, .privateMark?):
             "This gathering is marked Private now, which no grant reaches. \(dontAllow) lets this ask go."
         case (_, .journal?): "A daily Journal entry. Your daily Journal is only ever shared one ask at a time."
         case (_, .privateMark?): "Marked Private. Private notes are only ever shared one ask at a time."
-        // 13n-c UX walk W-UX-14: what THIS scope's grant allows, never more.
+        // What THIS scope's grant allows, never more.
         case (_, nil): "If you allow it, " + MCPPaneCopy.rungDetail(ask.rung, scope: ask.scopeKind) + "."
         }
     }
@@ -1531,7 +1446,7 @@ nonisolated enum MCPAskCopy {
     static func button(_ duration: MCPGrantRule.Duration) -> String {
         switch duration {
         case .once: "Once"
-        // 13n-c U4 (P-13nc-U4-1): the duration's one word, capitalized.
+        // The duration's one word, capitalized (P-13nc-U4-1).
         case .connection: MCPPaneCopy.untilDisconnects.capitalizedFirst
         case .always: "Always"
         }
@@ -1539,18 +1454,18 @@ nonisolated enum MCPAskCopy {
 
     static let dontAllow = "Don't allow"
 
-    /// **13n-c Stage B R2-1 (a) — the ask whose place is gone:** her press
-    /// opened a sheet that closed (the note or book deleted, the book now a
-    /// gathering, the wing deleted), so it says why, naming the place — a
-    /// refusal. PROVISIONAL (P-13nc-SB-5), her copy pass.
+    /// **The ask whose place is gone:** her press opened a sheet that closed
+    /// (the note or book deleted, the book now a gathering, the wing deleted),
+    /// so it says why, naming the place — a refusal. PROVISIONAL
+    /// (P-13nc-SB-5).
     static func gone(_ ask: MCPAsk) -> String {
         let place = ask.scopeKind == .wing ? "The \(ask.title) wing" : "\u{201C}\(ask.title)\u{201D}"
         return "\(place) is gone, so \(ask.clientName)'s ask was let go."
     }
 
     /// The receipt once her answer lands.
-    /// 13n-c UX walk W-UX-15 (T-11): a NOTE grant reads "on", as the grant
-    /// sheet's confirm says it ("Grant read on “…”"); a book or wing "in".
+    /// A NOTE grant reads "on", as the grant sheet's confirm says it ("Grant
+    /// read on “…”"); a book or wing "in".
     static func granted(_ ask: MCPAsk, duration: MCPGrantRule.Duration) -> String {
         let preposition = ask.scopeKind == .note ? "on" : "in"
         return "Allowed \(ask.clientName): \(MCPPaneCopy.rungName(ask.rung).lowercased()) \(preposition) "
@@ -1558,15 +1473,13 @@ nonisolated enum MCPAskCopy {
     }
 }
 
-/// **AN AI ACT's RECEIPT** (13n-b U2 — the mockup §5 line: "claude added 2
-/// takes and saved the lens “english readings” · ⌥⌘Z undoes"). An APP-WIDE
-/// face, so the app's voice (P-13n-1), sentence case; the client's own name
-/// verbatim. A RUN of acts by one client on one target speaks as one line.
-/// **VX-676 — THE ASK's words** (her sitting 2026-10-28: "‹client› asks to
-/// show you ‹thing› · Open ›"; PROVISIONAL words, VX-234's copy pass — P-676-6).
-/// One line per `show_in_app` target, built from the request the wire handed
-/// over (the decision's own titles — never a second read); sentence case, the
-/// app's voice (P-13n-1).
+/// **AN AI ACT's RECEIPT** (mockup §5 — "claude added 2 takes and saved the
+/// lens “english readings” · ⌥⌘Z undoes"). An APP-WIDE face, so the app's
+/// voice (P-13n-1), sentence case; the client's own name verbatim. A RUN of
+/// acts by one client on one target speaks as one line. **THE ASK's words**
+/// (VX-676 — "‹client› asks to show you ‹thing› · Open ›"; PROVISIONAL
+/// P-676-6): one line per `show_in_app` target, built from the request the
+/// wire handed over (the decision's own titles — never a second read).
 nonisolated enum MCPShowOfferCopy {
     /// The ask's door — the receipt's own face (one idiom: "Open ›").
     static let takeVerb = MCPReceiptCopy.openDoor
@@ -1599,24 +1512,23 @@ nonisolated enum MCPShowOfferCopy {
         }
     }
 
-    /// **The VX-677 ladder round 1, F-L2 — her take of an ask whose place is GONE**
-    /// (the note deleted while the ask stood, the book or wing gone, the version no
-    /// longer one): said where she pressed, in the grant ask's own shape
-    /// (`MCPAskCopy.gone`), and the ask is let go. PROVISIONAL (P-FL2-2), VX-234's
-    /// pass.
+    /// **Her take of an ask whose place is GONE** (the note deleted while the
+    /// ask stood, the book or wing gone, the version no longer one): said
+    /// where she pressed, in the grant ask's own shape (`MCPAskCopy.gone`),
+    /// and the ask is let go. PROVISIONAL (P-FL2-2).
     static func gone(_ request: MCPShowRequest) -> String {
         "\(place(request.target, title: request.title)) is gone, so \(request.clientName)'s ask was let go."
     }
 
-    /// F-L2: her take opened the note, but the rest (the takes, a lens, Compare)
-    /// never landed — said in HER words; the wire's `partialShowWords` speaks to
-    /// the client. PROVISIONAL (P-FL2-2).
+    /// Her take opened the note, but the rest (the takes, a lens, Compare)
+    /// never landed — said in HER words; the wire's `partialShowWords` speaks
+    /// to the client. PROVISIONAL (P-FL2-2).
     static func unfinished(_ request: MCPShowRequest) -> String {
         "\(place(request.target, title: request.title)) opened, but the rest of what \(request.clientName) "
             + "asked to show didn't land."
     }
 
-    /// F-L2: the place a show names, at a sentence's head — the note (a takes,
+    /// The place a show names, at a sentence's head — the note (a takes,
     /// lens or compare target's note; for compare, its anchor), a note's saved
     /// version, the book, the wing (Home a place-name, never quoted).
     static func place(_ target: MCPShowTarget, title: String?) -> String {
@@ -1634,40 +1546,37 @@ nonisolated enum MCPShowOfferCopy {
 
 nonisolated enum MCPReceiptCopy {
     static let undoes = "\u{2325}\u{2318}Z undoes"
-    /// 13n-b U4 (R-13nb-23 (a)): the receipt's one-press door — her "… —
-    /// Open ›". App voice (P-13n-1), 13s-a sweepable.
+    /// The receipt's one-press door, "Open ›" (R-13nb-23). App voice
+    /// (P-13n-1).
     static let openDoor = "Open \u{203A}"
 
-    /// **The VX-677 ladder round 1, F-L2 — batch 3's F-B3-2:** a receipt's Open ›
-    /// (or ⌥⌘O) with every full window closed SAYS so — the take's `noWindow`
-    /// sibling, with no ask to keep. PROVISIONAL (P-FL2-2).
+    /// A receipt's Open › (or ⌥⌘O) with every full window closed SAYS so — the
+    /// take's `noWindow` sibling, with no ask to keep. PROVISIONAL (P-FL2-2).
     static let noWindow = "Open a Variorum window to see it."
 
-    /// F-L2: a receipt's Open › (or ⌥⌘O) on a change whose place has GONE since it
+    /// A receipt's Open › (or ⌥⌘O) on a change whose place has GONE since it
     /// landed — the place and the client named, as the take's refusal does.
     /// PROVISIONAL (P-FL2-2).
     static func gone(_ target: MCPShowTarget, title: String?, client: String) -> String {
         "\(MCPShowOfferCopy.place(target, title: title)) is gone, so \(client)'s change can't be opened."
     }
 
-    /// F-L2: the change's note opened, but the rest of its landing never did.
+    /// The change's note opened, but the rest of its landing never did.
     /// PROVISIONAL (P-FL2-2).
     static func unfinished(_ target: MCPShowTarget, title: String?, client: String) -> String {
         "\(MCPShowOfferCopy.place(target, title: title)) opened, but the rest of \(client)'s change didn't land."
     }
 
-    /// **VX-775 — a client's change landed and its Activity line could not be
-    /// written** (her rulings: "the error goes to her, the truth goes to the
-    /// client"; a refusal-kind line on the status seam naming the client and the
-    /// store's own words — VX-369's form, SQLite's code and message, never the
-    /// SQL). PROVISIONAL — drafted for her trim (the B3 RECORD; the known edge: a
+    /// **A client's change landed and its Activity line could not be
+    /// written** (VX-775): the error goes to her, the truth to the client — a
+    /// refusal-kind line on the status seam naming the client and the store's
+    /// own words (SQLite's code and message, never the SQL). PROVISIONAL (a
     /// no-op landing whose log fails also reads "change landed").
     ///
-    /// **VX-961 (the VX-981 run, batch 2):** `show_in_app` rides the same road
-    /// when the app MOVED her view or POSTED the ask and the line failed — a
-    /// show is no "change", so it says its own subject, true of the move and
-    /// the ask alike (VX-775's recorded alternative "request went through";
-    /// PROVISIONAL P-981-B2-3, her trim).
+    /// `show_in_app` rides the same road when the app MOVED her view or
+    /// POSTED the ask and the line failed (VX-961) — a show is no "change", so
+    /// it says its own subject, true of the move and the ask alike
+    /// (PROVISIONAL P-981-B2-3).
     static func activityLogFailed(_ failure: MCPActivityLogFailure) -> String {
         let landed = if failure.tool == showTool {
             "\(failure.clientName)'s request to show you something went through, but the activity log couldn't "
@@ -1692,16 +1601,16 @@ nonisolated enum MCPReceiptCopy {
             byAct[receipt.act, default: []].append(receipt)
         }
         let parts = order.map { phrase($0, byAct[$0] ?? []) }
-        // VX-168 U2: "⌥⌘Z undoes" is said only over a run holding an act ⌥⌘Z
+        // "⌥⌘Z undoes" is said only over a run holding an act ⌥⌘Z
         // walks back — a client's COMMIT is append-only, exactly as hers (no
         // undo entry), so a run of commits alone says what landed and stops.
         let tail = run.contains { $0.act.isUndoable } ? " \u{00B7} \(undoes)" : ""
-        // U2 walk W-2: the mockup's line, no "in “title”" clause, and never
+        // The mockup's line, no "in “title”" clause, and never
         // so long that the bar's truncation eats the undo — past the budget
         // the run speaks as a count.
         let line = "\(first.clientName) \(joined(parts))\(tail)"
         guard line.count > budget else { return line }
-        // 13n-c U6: ONE wing move keeps what it must say — where the note went
+        // ONE wing move keeps what it must say — where the note went
         // and the books it left — dropping only the note's title (Open › opens
         // it) before the count fallback below.
         if run.count == 1, first.act == .wingMove {
@@ -1714,14 +1623,14 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) copied a note to \(wingWords(first))\(tail)"
             if short.count <= budget { return short }
         }
-        // VX-371 (VX-383 U2): ONE filed duplicate keeps WHERE THE COPY WENT —
+        // ONE filed duplicate keeps WHERE THE COPY WENT —
         // the book — dropping only the note's title (Open › opens the copy),
         // the wing move's precedent above.
         if run.count == 1, first.act == .duplicate, let book = first.detail {
             let short = "\(first.clientName) duplicated a note into \u{201C}\(book)\u{201D}\(tail)"
             if short.count <= budget { return short }
         }
-        // VX-184 U5 (found by the faces pin at the stage window, red first): ONE
+        // ONE
         // owned book's delete keeps WHERE ITS NOTES WENT — her "Delete Book
         // Only" receipt's point — dropping only the book's name (it is in the
         // Trash; Open › has nowhere to go) before the count fallback.
@@ -1729,24 +1638,22 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) deleted a book \u{2014} \(whereNotesWent)\(tail)"
             if short.count <= budget { return short }
         }
-        // VX-979 (the VX-981 run, batch 2 — her words, QUESTIONS #273 addendum 2:
-        // "A title free arm might be nice in the longrun"): ONE version link or
-        // unlink keeps WHAT it did — two notes linked or unlinked as versions —
-        // dropping only the titles (Open › opens the pair; Settings ▸ MCP's
-        // Activity keeps the names), the wing move's precedent above. The
-        // unlink's words are hers; the link's twin is its plain mirror and the
-        // one-note unlink says "inside a note" (PROVISIONAL P-981-B2-1, -2).
+        // ONE version link or unlink keeps WHAT it did — two notes linked or
+        // unlinked as versions — dropping only the titles (Open › opens the
+        // pair; Settings ▸ MCP's Activity keeps the names), the wing move's
+        // precedent above (VX-979). The one-note unlink says "inside a note"
+        // (PROVISIONAL P-981-B2-1, -2).
         if run.count == 1, let words = titleFreeVersionPhrase(first) {
             let short = "\(first.clientName) \(words)\(tail)"
             if short.count <= budget { return short }
         }
-        // 13n-c U6, D-U6-1 (red-on-old): ONE act is "a change", never "1 changes".
+        // ONE act is "a change", never "1 changes" (pinned).
         let made = run.count == 1 ? "made a change" : "made \(run.count) changes"
         return "\(first.clientName) \(made)\(tail)"
     }
 
-    /// **VX-979 — a version link or unlink without its titles**: the two-note
-    /// unlink in her words ("unlinked two notes as versions"), the link's plain
+    /// **A version link or unlink without its titles** (VX-979): the
+    /// two-note unlink ("unlinked two notes as versions"), the link's plain
     /// mirror, and the one-note unlink's "inside a note" (PROVISIONAL
     /// P-981-B2-1, -2); nil for every other act.
     private static func titleFreeVersionPhrase(_ receipt: MCPWriteReceipt) -> String? {
@@ -1773,7 +1680,7 @@ nonisolated enum MCPReceiptCopy {
     }
 
     /// The longest line the bottom bar's quiet slot shows whole at the
-    /// default window width (measured at the U2 walk — W-2).
+    /// default window width (measured).
     static let budget = 72
 
     /// **VX-679 — ONE write said as its receipt says it** ("edited a take",
@@ -1801,7 +1708,7 @@ nonisolated enum MCPReceiptCopy {
             return n == 1
                 ? "added \(quoted(receipts[0].targetTitle)) to \(quoted(receipts[0].detail))"
                 : "added \(n) notes to books"
-        // 13n-b U3 — the chapter (write new) and the edit rung's acts.
+        // The chapter (write new) and the edit rung's acts.
         case .chapter:
             return n == 1 ? "made the chapter \(quoted(receipts[0].detail))" : "made \(n) chapters"
         case .edit: return n == 1 ? "edited a take" : "edited \(n) takes"
@@ -1817,7 +1724,7 @@ nonisolated enum MCPReceiptCopy {
             return n == 1
                 ? (receipts[0].detail.map { "named a block \(quoted($0))" } ?? "cleared a block's name")
                 : "named \(n) blocks"
-        // 13n-b U4 — the carriage's acts (P-13nb-U4-2's words, 13s-a sweepable).
+        // The carriage's acts (P-13nb-U4-2's words).
         case .putBack: return n == 1 ? "put back \(receipts[0].detail ?? "a block")" : "put back \(n) things"
         case .version: return n == 1 ? "saved a version" : "saved \(n) versions"
         case .entryDate:
@@ -1830,9 +1737,9 @@ nonisolated enum MCPReceiptCopy {
                 : "filed \(n) notes"
         case .bookRule:
             return n == 1 ? "changed what \(quoted(receipts[0].targetTitle)) collects" : "changed \(n) books' rules"
-        // 13n-c U6 — a note moved to another wing (her door's receipt's
-        // words, `WingCopy.moved`; the run is keyed on the DESTINATION, so a
-        // sweep's moves to one wing read as one line — the brief §10).
+        // A note moved to another wing (her door's receipt's words,
+        // `WingCopy.moved`; the run is keyed on the DESTINATION, so a sweep's
+        // moves to one wing read as one line).
         case .wingMove:
             return n == 1 ? wingMovePhrase(receipts[0], titled: true)
                 : "moved \(n) notes to \(wingWords(receipts[0]))"
@@ -1843,14 +1750,14 @@ nonisolated enum MCPReceiptCopy {
             guard n == 1 else { return "copied \(n) notes to \(wingWords(receipts[0]))" }
             let note = receipts[0].detail.map { "\u{201C}\($0)\u{201D}" } ?? "a note"
             return "copied \(note) to \(wingWords(receipts[0]))"
-        // VX-168 U2 — the deliberate acts (P-13nb-U2-5's family, PROVISIONAL
-        // words, 13s-a sweepable): VX-169's commit, VX-174's merge button —
-        // her "✓ Make this the note" said back in her door's words.
+        // The deliberate acts (PROVISIONAL words): VX-169's commit, VX-174's
+        // merge button — her "✓ Make this the note" said back in her door's
+        // words.
         case .commit: return n == 1 ? "committed a take" : "made \(n) commits"
         case .choice: return n == 1 ? "chose a take" : "chose \(n) takes"
         case .lensAdoption:
             return n == 1 ? "made the lens \(quoted(receipts[0].detail)) the note" : "adopted \(n) lenses"
-        // VX-184 U3 — VX-173's batch doors: a batch's receipt counts its
+        // VX-173's batch doors: a batch's receipt counts its
         // ITEMS (`count`), and a run of batches sums them (PROVISIONAL words).
         case .takes:
             let total = receipts.reduce(0) { $0 + $1.count }
@@ -1858,14 +1765,14 @@ nonisolated enum MCPReceiptCopy {
         case .comments:
             let total = receipts.reduce(0) { $0 + $1.count }
             return total == 1 ? "left a comment" : "left \(total) comments"
-        // VX-336 U5b — VX-255's blocks added to a note, counted and summed as
+        // VX-255's blocks added to a note, counted and summed as
         // the takes batch's are (PROVISIONAL words).
         case .blocks:
             let total = receipts.reduce(0) { $0 + $1.count }
             return total == 1 ? "added a block" : "added \(total) blocks"
-        // VX-336 U6a — VX-311's duplicate: the run is keyed on the COPY, so it
-        // names the note the copy is of (PROVISIONAL words). VX-371 (VX-383
-        // U2): a copy FILED into a book says the book (`detail`).
+        // VX-311's duplicate: the run is keyed on the COPY, so it names the
+        // note the copy is of (PROVISIONAL words); a copy FILED into a book
+        // says the book (`detail` — VX-371).
         case .duplicate:
             guard n == 1 else { return "made \(n) duplicates" }
             let copy = "duplicated \(quoted(receipts[0].targetTitle))"
@@ -1879,7 +1786,7 @@ nonisolated enum MCPReceiptCopy {
         case .tagReplace:
             let swap = "#\(receipts[0].detail ?? "") with #\(receipts[0].replacementPath ?? "")"
             return n == 1 ? "replaced \(swap) on \(quoted(receipts[0].targetTitle))" : "replaced \(swap) on \(n) notes"
-        // VX-811 (the VX-808 run, Unit B2) — `propose_notes_to_book`'s notes, one
+        // VX-811 — `propose_notes_to_book`'s notes, one
         // receipt each on the call's run key (A-809-19), so a call reads as one
         // line; the receipt's target is the BOOK, its detail the note
         // (PROVISIONAL words, her copy pass).
@@ -1887,7 +1794,7 @@ nonisolated enum MCPReceiptCopy {
             return n == 1
                 ? "proposed \(quoted(receipts[0].detail)) to \(quoted(receipts[0].targetTitle))"
                 : "proposed \(n) notes to \(quoted(receipts[0].targetTitle))"
-        // VX-1079 (the VX-1085 run, batch 6) — a gathering's lanes replaced
+        // VX-1079 — a gathering's lanes replaced
         // whole (the target the GATHERING), and one note moved between them
         // (the target the NOTE, its detail the lane's name — nil the unfiled
         // group: her own receipt's words, "Moved to tuesday"). PROVISIONAL
@@ -1898,7 +1805,7 @@ nonisolated enum MCPReceiptCopy {
         case .laneMove:
             return n == 1 ? "moved \(quoted(receipts[0].targetTitle)) to \(receipts[0].detail ?? "unfiled")"
                 : "moved \(quoted(receipts[0].targetTitle)) between lanes \(n) times"
-        // VX-1050 (the VX-1085 run, batch 6) — a tag and its subtree renamed
+        // VX-1050 — a tag and its subtree renamed
         // (the target the TAG, its title the NEW path — the logged one, as a
         // renamed book logs under its new name — its detail the old).
         // PROVISIONAL words, her copy pass.
