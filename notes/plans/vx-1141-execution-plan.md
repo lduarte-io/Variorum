@@ -624,8 +624,8 @@ Cross-model flow: each finding re-verified against the code by this implementer 
 | Piece | State |
 |---|---|
 | Record opened | DONE (this commit) |
-| FR1 AppSpec §9 churn line | NEXT |
-| FR2 SyncSpec §7 header | pending |
+| FR1 AppSpec §9 churn line | DONE (this commit) — AGREED; the sets re-derived op by op from `Operations/` (registerTextChange = churn+touch; touchContainer = touch only; neither = no stamp); "pinned by their suites" dropped (deleteBlock's no-stamp has no pin) |
+| FR2 SyncSpec §7 header | NEXT |
 | FR3 SyncSpec §3 column count | pending |
 | FR4 SyncSpec §7 keeper lead | pending |
 | FR7 SyncSpec §10 GC clause | pending |
