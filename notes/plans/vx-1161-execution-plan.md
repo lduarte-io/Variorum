@@ -27,7 +27,7 @@
 |---|---|
 | Worktree + archives (first act) | DONE (orchestrator) — 055578359 |
 | OperationContracts mint + §9 slim + §7 essays + CLAUDE.md + skills | IN-PROGRESS (the implementer, Opus, 2026-12-02) — broken into the pieces below |
-| ↳ 1. Mint `notes/OperationContracts.md` (§9's detail verbatim, §9's own subsections) | NOT-STARTED — generated from the archived edition's §9 lines byte-for-byte; connective edits listed under "The implementer's record" |
+| ↳ 1. Mint `notes/OperationContracts.md` (§9's detail verbatim, §9's own subsections) | DONE (this commit) — generated from the archived edition's §9 lines 484–557 byte-for-byte (a throwaway scratchpad script, never in the PR); the two connective edits listed under "The implementer's record" |
 | ↳ 2. Slim AppSpec §9 in place (preamble + conventions byte-identical, the occasions list whole, one line per operation, the detail home named once at the top) | NOT-STARTED |
 | ↳ 3. Slim §7's essays where they repeat the DDL or OperationContracts (DDL statements untouched) | NOT-STARTED |
 | ↳ 4. CLAUDE.md's explicitly-read list + both skills' preflight lists | NOT-STARTED |
@@ -35,3 +35,13 @@
 | The Fable completeness round | NOT-STARTED |
 | The orchestrator's full read | NOT-STARTED |
 | Canon-size + ledgers + PR (HELD) | NOT-STARTED |
+
+## The implementer's record (Opus, 2026-12-02)
+
+**How the move was made.** `notes/OperationContracts.md` is generated, not retyped: the archived pre-pass edition (`notes/AppSpecRulingsArchive.md`, the heading "THE PRE-VX-1161 EDITION OF AppSpec.md", byte-identical to main's AppSpec at 1fde016ec — checked by `diff`) supplies §9's lines 484–557 (the six subsections, every bullet, the split taxonomy's snapping paragraph) verbatim, under a header written for the file. Every other line of the archived §9 (the preamble, the conventions block, the quiet-auto-commit occasions) stays in AppSpec §9 byte-identical.
+
+**Lines reworded rather than moved (connective tissue only).**
+1. **Quiet auto-commits** (archived §9 line 488 — the occasions list). It STAYS WHOLE in AppSpec §9, byte-identical (OverallModel §3 points at it); its slot in OperationContracts carries a pointer line instead of a second copy (one home per rule): "every occasion, cadence and insurance alike, is listed whole in AppSpec §9, their one home (OverallModel §3 points there)."
+2. **lockPost / unlockPost** (archived line 521): "The seal's reach is the convention above." → "The seal's reach is AppSpec §9's convention." (the conventions stay in AppSpec, so "above" no longer resolves inside OperationContracts).
+
+Nothing else in the moved text changed: "(above)" in the deleteTag bullet and "the composites below" in the structural-undo bullet still resolve inside OperationContracts (the subsection order is §9's); the bare § numbers (§10, §12) are AppSpec's, which the header states once.
