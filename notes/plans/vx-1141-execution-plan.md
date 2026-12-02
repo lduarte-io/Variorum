@@ -112,7 +112,7 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 
 Both reviews: **0 BLOCKER · 0 MAJOR.** Both independently re-verified the clean bill's load-bearing claims: the diff is comment-only apart from the named deletions and the S2b rename; zero references remain to any deleted symbol (the surviving `sync_reencrypt` mentions are SQL-text pins on artifacts still in the repo); artifact 17 truly drops the rotation arms, so the marker docs' "the deployed body never raises it" is true; the stopped Crypto/+App deletions were the right call (VX-1158); the S2b rename is defensible (VX-329 keeps the horizon read on the transport protocol); exactly two tests left, both of the deleted road; the touched suites green on this HEAD (A: 142/142 across 7 suites; B: 168/168 across 9).
 
-Merged findings, each confirmed by the orchestrator against the reviewers' evidence; "both" = found independently by A and B. **Dispositions: all ACCEPTED** (every finding is a comment-truth or record-truth defect; none disputes behavior). Fixes są the implementer's; the orchestrator line-checks the fix diff finding-by-finding (no round 2 reads it).
+Merged findings, each confirmed by the orchestrator against the reviewers' evidence; "both" = found independently by A and B. **Dispositions: all ACCEPTED** (every finding is a comment-truth or record-truth defect; none disputes behavior). Fixes are the implementer's; the orchestrator line-checks the fix diff finding-by-finding (no round 2 reads it).
 
 | # | Severity | Site | The defect (short) | Found by |
 |---|---|---|---|---|
