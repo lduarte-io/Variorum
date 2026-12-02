@@ -18,7 +18,9 @@
 //    there. This controller reaches the storage ONLY through the model's
 //    narrow seam primitives (`setSurfaceContent`, `applySeamEdit`,
 //    `adoptRewrite`, `programmaticReplace`, `holdTailIdleClock`,
-//    `awaitMintSettle`) and its read surface.
+//    `awaitMintSettle`), its read surface, and one ordinary-input edit:
+//    `closeEmptyTailSeparator`, which writes the storage through the one
+//    input door (`OrdinaryInputEdit.apply`).
 //  - `EditorProjectionEngine` (1a) still holds the projection DECISION
 //    (`EditorProjectionPolicy`) and the ledger; the model's
 //    `applyProjection` executes verdicts by calling the executors here.
