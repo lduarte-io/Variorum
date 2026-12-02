@@ -128,9 +128,10 @@ final class StatusCenter {
     ///
     /// **THE TRAP, named for the next author:** this is *what is on screen*,
     /// NOT *what was said*. Under `.off` a receipt is produced, reaches the
-    /// centre, and is dropped — and `spoken` reads nil. So a pin that asserts SILENCE by reading `spoken` means
-    /// "nothing is showing", which under `.off` is true of every receipt in
-    /// the app; if such a pin is ever run under that style it is hollow. Read
+    /// centre, and is dropped — and `spoken` reads nil. So a pin that asserts
+    /// SILENCE by reading `spoken` means "nothing is showing", which under
+    /// `.off` is true of every receipt in the app; if such a pin is ever run
+    /// under that style it is hollow. Read
     /// `lastDroppedReceipt` to tell "dropped" from "never produced".
     /// A standing offer the line shows is on screen too.
     var spoken: Item? { current ?? lineItem }
