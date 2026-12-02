@@ -446,8 +446,7 @@ public actor SyncScheduler {
         }
     }
 
-    /// pre-13x 2b: the engine's own primitive (hoisted — the rotation runner
-    /// gates on the same count).
+    /// The engine's own count (`SyncEngine.outboxCount`).
     private func outboxCount() async throws -> Int {
         try await engine.outboxCount()
     }

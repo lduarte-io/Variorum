@@ -4,10 +4,10 @@ import Foundation
 /// device's proof MATERIAL into one PER-REQUEST proof per gated RPC call.
 ///
 /// One signer serves one round (the engine mints one per push()/pull(); the
-/// janitor one per sweep; the rotation walk one per walk): it fetches a
-/// nonce batch once (`sync_challenge(8)`), consumes one nonce per call, and
-/// owns the TWO recovery roads the memo rules — both bounded, so a round
-/// can never wedge (memo §7 edge 2):
+/// janitor one per sweep): it fetches a nonce batch once
+/// (`sync_challenge(8)`), consumes one nonce per call, and owns the TWO
+/// recovery roads the memo rules — both bounded, so a round can never wedge
+/// (memo §7 edge 2):
 ///
 ///  - **stale-challenge → fetch-fresh-retry-ONCE**: an unknown, consumed or
 ///    expired nonce refuses typed server-side; the signer drops its stash,

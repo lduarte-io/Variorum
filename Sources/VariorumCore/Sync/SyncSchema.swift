@@ -592,7 +592,7 @@ public enum SyncError: Error, Equatable, Sendable {
     case deviceLeftBehindReloadRequired(floor: Int64, scanPoint: Int64)
     /// pre-13x (decision 12 — THE KEY PROOF): the server refused this
     /// device's proof of the master key — the account's keys were
-    /// replaced elsewhere (a rotation this device has not followed), or
+    /// replaced elsewhere (a key change this device has not followed), or
     /// the device holds no master at all. The whole round refuses —
     /// outbox intact, cursor unmoved (the §12 refusal grammar); the road
     /// back is the FOLLOW: enter the passphrase once to pick up the new

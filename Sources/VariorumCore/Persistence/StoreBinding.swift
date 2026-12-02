@@ -93,15 +93,13 @@ public final class StoreBinding: @unchecked Sendable {
         key = nil
         mutex.unlock()
         guard let outgoing else { return (true, nil) }
-        // W-1 (the 13x closeout walk): checkpoint-truncate BEFORE the
-        // close — a plain close leaves a non-empty `-wal` beside the
-        // store, which 13x's adoption gate (LibraryAdoption step 2 — deleted
-        // with today's road at VX-329 U1; the road's copy doors swap on the
-        // same precondition) read as "pool not closed", so the ready-road
-        // adoption could never act. The re-key road already pays this exact toll
-        // (StoreEncryptionMigration's explicit TRUNCATE). A failed
-        // checkpoint is swallowed deliberately: it degrades to the
-        // gate's honest refusal, never to an unlocked store.
+        // Checkpoint-truncate BEFORE the close — a plain close leaves a
+        // non-empty `-wal` beside the store, and the protection road's
+        // swap refuses a library whose WAL is not drained
+        // (`ProtectionLibraryFiles.walIsDrained`). The encryption migration
+        // pays the same toll (StoreEncryptionMigration's explicit
+        // TRUNCATE). A failed checkpoint is swallowed deliberately: it
+        // degrades to the swap's honest refusal, never to an unlocked store.
         _ = try? outgoing.writeWithoutTransaction { db in
             try Row.fetchOne(db, sql: "PRAGMA wal_checkpoint(TRUNCATE)")
         }

@@ -59,10 +59,9 @@ public struct SyncKeyProof: Equatable, Sendable, Codable {
 /// 13y UNIT B — the challenge surface every gated call rides: the nonce
 /// mint (`sync_challenge`) and the one enrollment road
 /// (`key_proof_enroll`). `SyncTransport` INHERITS it (every round consumer
-/// — the engine, the janitor, the rotation walk, the recency probe —
-/// needs it, so unlike the single-consumer purge/rotation surfaces it is
-/// not a separate opt-in); wrappers forward, fakes enforce — the standing
-/// doctrine.
+/// — the engine, the janitor, the recency probe — needs it, so unlike the
+/// opt-in purge and served-horizon surfaces it is not a separate protocol);
+/// wrappers forward, fakes enforce — the standing doctrine.
 public protocol SyncChallengeTransport: Sendable {
     /// `sync_challenge(n)`: a batch of single-use base64 nonces
     /// (session-gated server-side; n is clamped to 32 there). The
