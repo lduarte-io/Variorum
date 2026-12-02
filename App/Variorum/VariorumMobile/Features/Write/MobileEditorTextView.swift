@@ -957,9 +957,9 @@ final class MobileEditorTextView: UITextView {
         view.panGestureRecognizer.addTarget(
             view, action: #selector(MobileEditorTextView.herPanMoved(_:)))
 
-        // Batch 2: the bar's six live acts (LK8 minus ⑂/⋯ per P-2) replace
-        // the batch-1 shell. Batch 3: chrome + bar resolve from the live
-        // voice (`applyVoiceChrome` styles both; the VM's
+        // The keyboard bar — its doors are declared in `MobileKeyboardBar`
+        // (`restingActLabels`, `formattingRowLabels`). Chrome + bar resolve
+        // from the live voice (`applyVoiceChrome` styles both; the VM's
         // `applyVoiceChange` re-invokes it at the switch).
         let barController = MobileKeyboardBarController(textView: view)
         view.keyboardBarController = barController
