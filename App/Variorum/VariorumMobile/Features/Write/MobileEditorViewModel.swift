@@ -1911,22 +1911,18 @@ final class MobileEditorViewModel {
             bulkPending = false
             // The keystroke is refused HERE (the storage must not half-apply
             // a cross-block edit) and whichever road claims it reproduces its
-            // exact intent — the Mac's own shape. **R18 ≡ M11** (round 2,
-            // batch 1b) made her whole-block delete WORK instead of speaking;
-            // **M22** (batch 3) brought merge-then-edit here from the Mac (her
-            // §30 correction — it was a parity gap); **13u1 UNIT 2** rebuilt
-            // that compound to her item 5 rulings, and the phone inherits the
-            // semantics ruled ONCE for both platforms (her own coordination
-            // flag); **13u2 UNIT C** brought #109's clamp.
+            // exact intent — the Mac's own shape: the whole-block delete (R18
+            // ≡ M11), merge-then-edit through the cross-block compound (M22;
+            // its semantics ruled ONCE for both platforms), and #109's clamp.
             //
-            // **18m U1: WHICH road answers is ONE pure decision** —
+            // **WHICH road answers is ONE pure decision** —
             // `EditorEditRoute.route` walks the phone's DECLARED arm list
             // (`Self.routeArms`) in its ruled order and stops at the first
             // claim. Every arm's ruling — J9 above the clamp for the Mac's
-            // reason, the gap fence's COPY arm above the compound (MINOR
-            // 3(a)) — lives at `EditorEditRoute.Arm` now, pinned as data. The
-            // phone's list deliberately carries NO seam carves (A7, #34 —
-            // KnownIssues row 51): a seam backspace declines every arm and
+            // reason, the gap fence's COPY arm above the compound — lives at
+            // `EditorEditRoute.Arm`, pinned as data. The phone's list
+            // deliberately carries NO seam carves (A7, #34): a seam backspace
+            // declines every arm and
             // the diagnosis speaks, in the phone's own roads. The phone's
             // editor has no find-and-replace, so its `findReplacing` fact is
             // `false`, said out loud rather than defaulted.
@@ -1958,27 +1954,23 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - 18m U1: the phone's face on the ONE cross-block route
+    // MARK: - The phone's face on the ONE cross-block route
 
     /// The phone's DECLARED cross-block ladder (`EditorEditRoute.phoneArms` —
     /// pinned as this platform's list, so the gate can never quietly walk
-    /// another one, and so the day the catch-up builds row 51's carves the
-    /// change is visible here and in the pin, never inside a ladder).
+    /// another one, and adding an arm — the seam carves, say — is visible
+    /// here and in the pin).
     static let routeArms = EditorEditRoute.phoneArms
 
-    /// Maps the route's answer onto the road and the words the phone has
-    /// always had — and RE-DERIVES NOTHING (the 18m U1 ruling's condition
-    /// 3): no second guard lives here; each executor keeps its own flush
-    /// contract and store-time re-checks, byte-untouched. Every claiming road
-    /// runs on the next main-actor turn through the one chained schedule,
-    /// exactly as before.
+    /// Maps the route's answer onto the phone's roads and words — and
+    /// RE-DERIVES NOTHING: no second guard lives here; each executor keeps
+    /// its own flush contract and store-time re-checks. Every claiming road
+    /// runs on the next main-actor turn through the one chained schedule.
     private func performCrossBlockRoute(_ route: EditorEditRoute.Route, range: NSRange) {
         switch route {
         case .deleteWholeBlocks(let blockIDs):
             // **NO CONFIRM HERE, and that is a RULING, not an oversight**
-            // (author, 2026-08-21 — round 2 ladder R13, superseding §24's
-            // MAJOR 1 disposition; her words: *"it's fine to have no
-            // confirm"*). The answer to a one-keystroke bulk delete with no
+            // (R13). The answer to a one-keystroke bulk delete with no
             // way back is the way back — the structural undo/redo door (M20)
             // and the per-note tray (M21/R3). Do not re-add a confirm to this
             // road without her word (`MobileStructural.deleteWholeBlockRun`
@@ -1992,16 +1984,15 @@ final class MobileEditorViewModel {
             }
         case .refuseAwaitingSync:
             // The gap fence's COPY arm: the span IS a whole-block run; the
-            // block simply hasn't arrived. **18m U3 (O-1 (a), PROVISIONAL —
-            // QUESTIONS #159):** it speaks the SHARED `.unsyncedBlock`
-            // sentence — the one this editor already says for the same gap
+            // block simply hasn't arrived. It speaks the SHARED
+            // `.unsyncedBlock` sentence (PROVISIONAL — QUESTIONS #159) — the
+            // one this editor already says for the same gap
             // under a mid-to-mid span (its diagnosis), and the Mac's for this
             // very run — instead of the gate's single-block "This block
             // hasn't fully synced" line, so one condition reads one way on
             // both platforms and in both shapes. (Which cause a run ending
             // on the open tail's separator names FIRST — the Mac's tail, this
-            // arm's gap — is recorded, not changed: it is this arm's POSITION,
-            // U1's settled table.)
+            // arm's gap — is this arm's POSITION in the settled table.)
             refuse(CrossBlockRefusal.message(for: .unsyncedBlock, fanRoads: Self.fanFoldRoads))
         case .editAcrossBlocks(let compound):
             // Compare-and-set against the plan-time surface texts is inside
@@ -2011,17 +2002,17 @@ final class MobileEditorViewModel {
                 await self?.structural.runCrossBlockEdit(compound)
             }
         case .refuse(let cause):
-            // **U-5, the wording half** (13u1 UNIT 2): the diagnosis names
+            // **The wording half (U-5):** the diagnosis names
             // WHICH real cause declined — the same brain the Mac speaks, in
             // the phone's own roads.
             refuse(CrossBlockRefusal.message(for: cause, fanRoads: Self.fanFoldRoads))
         case .refuseFindReplace, .carveEmptyBlock, .mergeTextedSeam:
-            // Arms the phone does NOT declare (no find-and-replace; the seam
-            // carves are KnownIssues row 51's), so the route can never return
-            // them here (pinned). Swift's exhaustiveness still asks: DEBUG
-            // stops the world on the impossible state; Release — where the
-            // seam's default handler is a no-op — says exactly what the phone
-            // says today when every declared arm declines.
+            // Arms the phone does NOT declare (no find-and-replace, no seam
+            // carves), so the route can never return them here (pinned).
+            // Swift's exhaustiveness still asks: DEBUG stops the world on the
+            // impossible state; Release — where the seam's default handler is
+            // a no-op — says what the phone says when every declared arm
+            // declines.
             EditorAssertionSeam.fire("the cross-block route answered an arm the phone does not declare")
             refuse(CrossBlockRefusal.message(
                 range: range, index: index, slots: slots, fanRoads: Self.fanFoldRoads))
@@ -2041,12 +2032,11 @@ final class MobileEditorViewModel {
     /// `EditorSurfaceController.planCrossBlockEdit` twin, over the same
     /// `CrossBlockCompound`).
     ///
-    /// **It takes no fan arity since 13u1 UNIT 2** (item 8's U-1): the fan
-    /// decides whether the ends JOIN, and `slots` is the projection — held
-    /// stale while the buffer is dirty, and short of `entries` during a mint
-    /// window. A decision read from it would be an authorization read from a
-    /// snapshot, which is exactly the class the 13c R3-1 finding closed. The
-    /// run-time read lives in `MobileStructural.runCrossBlockEdit`.
+    /// **It takes no fan arity** (U-1): the fan decides whether the ends
+    /// JOIN, and `slots` is the projection — held stale while the buffer is
+    /// dirty, and short of `entries` during a mint window. A decision read
+    /// from it would be an authorization read from a snapshot. The run-time
+    /// read lives in `MobileStructural.runCrossBlockEdit`.
     /// Exposed (not private) so pins can assert what declines without
     /// driving a store write.
     func planCrossBlockEdit(
@@ -2058,9 +2048,8 @@ final class MobileEditorViewModel {
             surfaceText: { [weak self] range in self?.viewText(range) ?? "" })
     }
 
-    /// **#109's shape (i) — the phone's face on the shared clamp brain**
-    /// (13u2 UNIT C; the Mac's `EditorViewModel.planClampedInBlockEdit`
-    /// twin). Exposed (not private) so pins can assert what it plans without
+    /// **#109's shape (i) — the phone's face on the shared clamp brain** (the
+    /// Mac's `EditorViewModel.planClampedInBlockEdit` twin). Exposed (not private) so pins can assert what it plans without
     /// driving a store write.
     func planClampedInBlockEdit(
         range: NSRange, replacement: String
@@ -2076,9 +2065,9 @@ final class MobileEditorViewModel {
     /// inputReplace`: pre-gate → select → UIKit's `insertText`/
     /// `deleteBackward`), which means the index bookkeeping, the autosave
     /// arming, every existing refusal and the SYSTEM's own text undo all
-    /// work unchanged. Routing it through a structural compound would have
-    /// registered an undo-stack entry for a plain deletion inside one
-    /// paragraph — the Mac's reasoning, and the same on the phone.
+    /// work. Routing it through a structural compound would register an
+    /// undo-stack entry for a plain deletion inside one paragraph — the
+    /// Mac's reasoning, and the same on the phone.
     ///
     /// It runs on the next main-actor turn (the keystroke itself must be
     /// refused, because the storage must never half-apply a span this road
@@ -2100,8 +2089,8 @@ final class MobileEditorViewModel {
     }
 
     /// A gesture the GATE refused so a structural compound could reproduce
-    /// its intent (R18's whole-block delete today; the Mac's
-    /// `scheduleCrossBlockCompound` is the shape). The handle is held for
+    /// its intent (the whole-block delete, the clamp, the cross-block
+    /// compound; the Mac's `scheduleCrossBlockCompound` is the shape). The handle is held for
     /// two reasons, both the Mac's: back-to-back gestures CHAIN instead of
     /// racing — or being refused by the one-flight latch, which is meant for
     /// a genuinely concurrent act, not for a queue of the user's own presses
@@ -2117,7 +2106,7 @@ final class MobileEditorViewModel {
             if let previous { await previous.value }
             await body()
             // "Pending" means pending: the completed handle clears unless a
-            // chained schedule already replaced it (the Mac's round-3 NIT).
+            // chained schedule already replaced it.
             if let self, self.pendingGestureToken == token { self.pendingGestureTask = nil }
         }
     }
@@ -2132,20 +2121,21 @@ final class MobileEditorViewModel {
     /// (autocorrect, dictation, marked text) arrive here with no pending
     /// verdict and route by `fallbackVerdict`.
     ///
-    /// **VM-24 (D-24-1) — `changedCharacters`:** the same transaction's range
-    /// BEFORE fixing, as the storage's first callback reported it
+    /// **`changedCharacters`** (VM-24): the same transaction's range BEFORE
+    /// fixing, as the storage's first callback reported it
     /// (`MobileChangedCharactersCapture`, kept by the storage observer), or
-    /// nil when none was kept. An edit no arming describes routes from it, and
-    /// its churn cost is counted from it; with nil, everything below is
-    /// exactly what it was before. **VM-243 (D-243-1):** the typed face's reset
-    /// covers exactly these characters on every routed arm (with none, a bound
-    /// arming's own landing; with neither, no reset). The re-stamp, the face restyle, the caret
-    /// claim and the chrome keep the REPORTED range — each needs the extent
+    /// nil when none was kept. An edit no arming describes routes from it,
+    /// and its churn cost is counted from it; with nil, everything below
+    /// routes from the report alone. **The typed face's reset** (VM-243)
+    /// covers exactly these characters on every routed arm (with none, a
+    /// bound arming's own landing; with neither, no reset). The re-stamp,
+    /// the face restyle, the caret claim and the chrome keep the REPORTED
+    /// range — each needs the extent
     /// and each is extent-safe by its own rule.
     func storageDidEdit(
         _ editedRange: NSRange, changeInLength delta: Int, changedCharacters: NSRange? = nil
     ) {
-        // VX-296: EVERY character edit moves the markdown face's caret claim
+        // EVERY character edit moves the markdown face's caret claim
         // with the text (the suppressed programmatic writes included) and
         // marks it for the next settle — the Mac's `storageDidEdit` line for
         // line. Offsets only; nothing is written here.
@@ -2155,12 +2145,11 @@ final class MobileEditorViewModel {
             newLength: editedRange.length)
         guard !suppressEditProcessing else {
             // E1 — recorded so nothing that reaches storage is invisible to
-            // the experiment (a pure append; the `return` is unchanged).
+            // the experiment (a pure append).
             MobileEditTrace.suppressedReport(editedRange: editedRange, delta: delta)
             return
         }
-        // THE BINDING (round 2, batch 1 — the crash fix's real half): the
-        // gate's answer is consumed ONLY while it still describes the edit
+        // THE BINDING: the gate's answer is consumed ONLY while it still describes the edit
         // that arrived. Anything else — a coalesced transaction wider than
         // the sub-edit the gate last saw, an arming whose edit never
         // landed, an index that moved underneath it — falls through to
@@ -2168,9 +2157,9 @@ final class MobileEditorViewModel {
         // and cannot produce a negative length for a deletion (the trace's
         // §3a lemma). Rejecting an arming never refuses the EDIT; it only
         // declines the shortcut. `binds` = the geometry (`describes`) plus
-        // the CONTENT check `.openTail` needs (VM-5 stability pass, MAJOR 2:
-        // a stale tail-opening arming must never bind a gate-less character
-        // that is not the newline it means).
+        // the CONTENT check `.openTail` needs (a stale tail-opening arming
+        // must never bind a gate-less character that is not the newline it
+        // means).
         let armed = pendingEdit
         pendingEdit = nil
         let bound = armed.flatMap {
@@ -2180,38 +2169,35 @@ final class MobileEditorViewModel {
                 landedText: { viewText($0) }) ? $0 : nil
         }
         if armed != nil, bound == nil {
-            // M13 (round-2 ladder round 1, MINOR 5): the paste's bulk-entry
-            // intent was armed BESIDE this verdict, off the same gate call.
-            // A discarded arming takes it along — otherwise the flag
-            // survives an edit that never became the paste it described,
-            // and the next crystallization mints `.bulk` instead of
-            // `.typing`. A one-shot wrong segmentation kind, no data loss —
-            // and a state that could not exist before the binding, so it
-            // closes where it was opened.
+            // The paste's bulk-entry intent was armed BESIDE this verdict,
+            // off the same gate call (M13). A discarded arming takes it along
+            // — otherwise the flag survives an edit that never became the
+            // paste it described, and the next crystallization mints `.bulk`
+            // instead of `.typing`: a one-shot wrong segmentation kind, no
+            // data loss.
             bulkPending = false
         }
-        // **VM-24 (D-24-1):** an edit no arming describes is routed from the
-        // characters that changed when the storage's first callback kept
-        // them, else from the report exactly as before (`fallbackVerdict`).
+        // An edit no arming describes is routed from the characters that
+        // changed when the storage's first callback kept them, else from the
+        // report (`fallbackVerdict`).
         let verdict = bound?.verdict
             ?? fallbackVerdict(
                 editedRange: editedRange, delta: delta, changedCharacters: changedCharacters)
         // The churn cost: a bound arming's exact figure; for an unbound edit
         // the changed characters' own (old + new lengths — `exactCost`'s rule,
         // immune to the widening); with neither, `recordAutosave` derives it
-        // from the report, as before.
+        // from the report.
         let exactCost = bound?.exactCost
             ?? changedCharacters.map { ($0.length - delta) + $0.length }
         // E1 — the settling experiment's REPORT half: the numbers that
         // decide whether the gate and the storage report are 1:1 inside one
         // coordinated edit (`MobileEditTrace`'s header carries the whole
-        // why). `hadArming && !bound` is the binding's own refusal, which is
-        // the closest thing this code already had to an alarm. VM-24 moved
-        // it below the verdict so it can say what routing from the changed
-        // characters did (widened · rescued · no capture); it is still a pure
+        // why). `hadArming && !bound` is the binding's own refusal. It sits
+        // below the verdict so it can say what routing from the changed
+        // characters did (widened · rescued · no capture); it is a pure
         // append before any arm runs, and `rescued` — the report-alone
         // verdict — is asked only by an ARMED trace, and only for an unbound,
-        // widened report (D-24-4), so the disarmed cost stays one `Bool` read.
+        // widened report, so the disarmed cost stays one `Bool` read.
         MobileEditTrace.report(
             editedRange: editedRange, delta: delta,
             hadArming: armed != nil, bound: bound != nil,
@@ -2238,11 +2224,11 @@ final class MobileEditorViewModel {
             // arrived attribute-stripped; identity is re-derived from the
             // index, never inherited.
             restampProjection(over: editedRange)
-            // **VM-2 — THE STORAGE BELT.** During a structural flight the
-            // gate refuses every edit it is asked about, so a block edit
-            // arriving here is one that never asked (a system rewrite — a
-            // composition commit, dictation, a programmatic replace — M25's
-            // measured bypass). The tiling above stays coherent with the
+            // **THE STORAGE BELT.** During a structural flight the gate
+            // refuses every edit it is asked about, so a block edit arriving
+            // here is one that never asked (a system rewrite — a composition
+            // commit, dictation, a programmatic replace — a measured bypass,
+            // M25). The tiling above stays coherent with the
             // page; nothing of it is written toward the store, because the
             // whole-block text it would record is the OLD block's; and the
             // page is re-read from the store before the fence drops, so the
@@ -2284,16 +2270,16 @@ final class MobileEditorViewModel {
             recoverFromUnroutableEdit()
             return
         }
-        // Batch 2 (M11): the markdown face follows the keystroke, scoped to
+        // The markdown face (M11) follows the keystroke, scoped to
         // the LINES the edit touched — the Mac's exact hook (P1's letter,
         // `MarkdownScanCount`-pinned). Attribute-only, so it moves no byte;
         // the observer's `.editedCharacters` guard means these attribute
         // writes cannot re-enter here.
         if let storage {
-            // **VM-243 (D-243-1) — the face is derived where the text lands.**
-            // iOS gives a typed character the font and ink of the character
-            // before the caret and never the face's mark, so prose typed after
-            // a marker (`"- "`, a closing `*`, a heading's line) wore the
+            // **The face is derived where the text lands** (VM-243). iOS
+            // gives a typed character the font and ink of the character before
+            // the caret and never the face's mark, so prose typed after a
+            // marker (`"- "`, a closing `*`, a heading's line) would wear the
             // marker's ink — and the heading's font — where no restyle could
             // clear it. Every routed arm resets exactly the characters that
             // changed to the base face first (equality-gated: base on base
@@ -2314,15 +2300,14 @@ final class MobileEditorViewModel {
         }
         auditIdentityProjection()
         textView?.canaryCheckpointAfterMutation()
-        // S2: badge/gutter/marker geometry follows every character edit
-        // (the overlay-geometry law — every input axis; equality-gated
-        // inside, so unchanged geometry writes nothing). EDIT-SCOPED
-        // since parity B3 (FB2-1's fix): the pass touches the
-        // near-viewport band ∪ the edited range, never the document —
-        // the pre-B3 `.document` default here forced far-decorated-block
-        // layout on EVERY keystroke and re-wrote `exclusionPaths` into a
-        // geometry↔exclusion invalidation loop (551 ms keystrokes at
-        // 100k, measured; P-8's law: invalidation ∝ viewport + edit).
+        // Badge/gutter/marker geometry follows every character edit (the
+        // overlay-geometry law — every input axis; equality-gated inside, so
+        // unchanged geometry writes nothing). EDIT-SCOPED: the pass touches
+        // the near-viewport band ∪ the edited range, never the document — a
+        // `.document` pass here forces far-decorated-block layout on EVERY
+        // keystroke and re-writes `exclusionPaths` into a
+        // geometry↔exclusion invalidation loop (551 ms keystrokes at 100k,
+        // measured; P-8's law: invalidation ∝ viewport + edit).
         // Off-band chrome keeps its last resolved geometry and heals the
         // moment its block scrolls near (the `.nearViewport` doctrine,
         // extended to the edit road); `.document` passes remain the
@@ -2332,18 +2317,18 @@ final class MobileEditorViewModel {
 
     /// Routes an edit no arming describes, against the PRE-edit index.
     ///
-    /// **VM-24 (D-24-1) — the old range is rebuilt from the characters that
-    /// changed.** The report is the range AFTER attribute fixing, which iOS
+    /// **The old range is rebuilt from the characters that changed**
+    /// (VM-24). The report is the range AFTER attribute fixing, which iOS
     /// widens through the paragraph's terminator (TEXTKIT2 §3); at the end of
     /// a block with a block after it that terminator is the SEPARATOR, so an
-    /// old range rebuilt from the report crossed it and a plain in-block edit
-    /// refused — the heal from the store, her snap-back. `changedCharacters`
+    /// old range rebuilt from the report would cross it and refuse a plain
+    /// in-block edit — the heal from the store, her snap-back. `changedCharacters`
     /// is the storage's own pre-fixing range of the same transaction: it holds
     /// every character the transaction changed (and any attribute write inside
     /// it, which only widens it), so it cannot loosen a refusal — a change
     /// that truly crosses a block still crosses it. **With nil it is the
-    /// report, byte for byte as before** (the fail-safe for a road that ever
-    /// reports without the first callback).
+    /// report** (the fail-safe for a road that ever reports without the
+    /// first callback).
     private func fallbackVerdict(
         editedRange: NSRange, delta: Int, changedCharacters: NSRange?
     ) -> BlockRangeIndex.Verdict {
@@ -2374,16 +2359,15 @@ final class MobileEditorViewModel {
             return
         }
         let text = viewText(index.range(ofEntryAt: entryIndex))
-        // VX-683 B: the take's text BEFORE this edit (the Mac's shape) — the
+        // The take's text BEFORE this edit (the Mac's shape) — the
         // autosave's snapshot, so a row changed under her since is rescued.
         let basedOn = ledger.textByVariant[variantID]
         ledger.recordEdit(variantID: variantID, text: text)
         // Block-scoped edit cost (AppSpec §10): old + new lengths of the
-        // exact changed edit, UTF-16 — the Mac's shape, retiring the
-        // Phase 8 whole-buffer diff for this surface. Policed edits carry
+        // exact changed edit, UTF-16 — the Mac's shape. Policed edits carry
         // the gate's exact figure; system paths carry the changed
         // characters' own figure when the storage's first callback kept
-        // them (VM-24), else derive from the report (which iOS may widen —
+        // them, else derive from the report (which iOS may widen —
         // approximate is acceptable there).
         let oldLength = editedRange.length - delta
         autosave.record(
@@ -2395,7 +2379,7 @@ final class MobileEditorViewModel {
     /// The recovery road taken from INSIDE `storageDidEdit`, where a
     /// mutation has already reached storage and only its ROUTING failed.
     ///
-    /// The checkpoint is owed here (round-2 ladder round 1, NIT 6):
+    /// The checkpoint is owed here:
     /// TEXTKIT2_NOTES §4 practice 3 makes the canary an obligation after
     /// every processed storage edit, and these roads `return` before the
     /// method's own checkpoint. `desyncRecovery`'s re-render does check the
