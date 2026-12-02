@@ -50,133 +50,16 @@ public struct SyncTable: Equatable, Sendable {
 }
 
 public enum SyncSchema {
-    /// The client's schema-lockstep version (SyncSpec §12). Version 1 = the
-    /// 9c-era 13-table deployment (defined retroactively: a mirror with no
-    /// `sync_meta` marker reports 1); version 2 = the Phase 11 lockstep
-    /// event (v1_5 canvas_layout + v1_6 block.name + v1_7 lens/lens_choice;
-    /// mirror DDL 05_phase11_lockstep.sql); version 3 = the Phase 13 event
-    /// (v1_8 block_comment + v1_9 block.presentation + v1_10
-    /// reading_section/section_id + v1_11 reading.word_target; mirror DDL
-    /// 06_phase13_lockstep.sql — deploy pre-authorized, R53); version 4 =
-    /// the Phase 13b Stage 4 event (v1_12 container.word_target — the
-    /// per-post extent target, S4-28.1/N36; mirror DDL
-    /// 07_phase13b_lockstep.sql — deploy pre-authorized by the 13b EOL
-    /// addendum, executed by the orchestrator at the consolidated
-    /// post-ladder window); version 5 = the Phase 14b suite-E2EE event
-    /// (the `key_vault` account table + the client's encrypted payload
-    /// serializer — the eighteen encrypted-classified columns now travel
-    /// as `e1:` ciphertext, so pre-14b clients and the post-wipe encrypted
-    /// mirror corpus are mutually unreadable and MUST refuse each other;
-    /// mirror DDL 08_phase14b_lockstep.sql — deploy is the architect's
-    /// gate act, Rounds 4/5); version 6 = the Phase 14c multi-tenant
-    /// event (the CLEAN REBUILD, sitting Round 4: the 18 data tables
-    /// born multi-tenant with composite (owner_id, id) PKs + forced RLS;
-    /// the RPCs rewritten tenant-scoped with the REQUIRED active-key-id
-    /// fence parameter — new signatures, so a pre-14c client's calls
-    /// have no function to land on even before the marker refusal; the
-    /// `entitlement` table; mirror DDL 09_phase14c_multitenant.sql —
-    /// deploy is the architect's gate act at the author's explicit go,
-    /// behind the A1 rail); version 7 = the Phase 13j purge event (v1_14
-    /// `purge_intent` — the ONE synced purge table, her round-8
-    /// pre-authorization — plus the server-only `device_cursor` /
-    /// `purged_row` tables, `sync_horizon()`, the purge-execution RPC,
-    /// the pull-RPC cursor upsert and the push-RPC's typed 'purged'
-    /// refusal; mirror DDL 10_phase13j_purge.sql — FINALIZED in batch
-    /// 6b, deployed ONLY at the architect's one-window, which bundles
-    /// the Mac + phone refreshes); version 8 = the pre-13x POSTURES event
-    /// (the design's §3.10, decisions 12 / 31 / 32: the KEY PROOF on every
-    /// mutating RPC and the two read RPCs — `sync_push` / `sync_pull` /
-    /// `sync_horizon` / `sync_purge_ledger` / `sync_purge_execute` /
-    /// `account_data_truncate` gain `key_proof` beside `active_key_id`,
-    /// the OLD signatures dropped first; the NEW `sync_reencrypt`
-    /// (version-neutral re-encryption) and `key_vault_update` (the ONE
-    /// vault write road, the PostgREST PATCH road CLOSED); the vault's
-    /// six nullable columns incl. `rotation_started_seq`; mirror DDL
-    /// 11_pre13x_postures.sql — deploy is the orchestrator's window under
-    /// her standing pre-authorization, immediately before batch 2's
-    /// migration + both installs); version 9 = the Phase 13y PER-TENANT
-    /// `server_seq` event (the 14c I-1 disclosure closed: `server_seq`
-    /// becomes per-owner — the `sync_tenant_seq` counter table + the
-    /// row-locked `next_tenant_seq`, every mint site swapped (the stamp
-    /// trigger, `sync_purge_execute`'s ledger seq, `key_vault_update`'s
-    /// rotation seq), each owner's counter floored at the GREATEST of
-    /// their data-row seqs / device cursors / ledger seqs / a standing
-    /// rotation seq so NO cursor resets; `sync_pull` reordered so
-    /// `key_proof` is defaultless (NIT-4 — zero wire change, PostgREST
-    /// resolves by name); the rotation completion guard folded into the
-    /// canonical `key_vault_update`; the global `sync_server_seq`
-    /// DROPPED fail-loud; CLIENT SEMANTICS UNCHANGED — the Step 0 survey
-    /// verdicted every seq comparison within-account, so per-tenant
-    /// numbering preserves every order any client observes; PLUS, in the
-    /// SAME marker-9 event, UNIT B's three halves per the ruled memo and
-    /// QUESTIONS #144: the KEY-PROOF CHALLENGE — the static bearer proof
-    /// retires for a per-request `HMAC(kp2, nonce ‖ ':' ‖ rpc_name)` over
-    /// server-issued single-use nonces (`sync_challenge`), kp2 in
-    /// Supabase Vault, enrollment once via `key_proof_enroll`, every
-    /// gated RPC's signature gaining the defaultless `challenge`; the
-    /// MINIMAL ABUSE GUARD (`sync_write_budget` — 2,000/call · 500,000
-    /// lifetime pool · 50,000/24h, typed VARIORUM_WRITE_QUOTA); and the
-    /// destructive RPCs' 10-minute amr RE-AUTH window; mirror DDL
-    /// 12_phase13y_tenant_seq.sql — deploy is the orchestrator's ONE
-    /// end-of-phase window under her standing pre-authorization,
-    /// R-13y-2); version 10 = the Phase 13i-a WINGS/SHELVES/BOOKS event
-    /// (the ONE 13i bundle — the sitting record §11, the 13i-a plan:
-    /// the `wing` + `shelf` tables born multi-tenant; the additive
-    /// mirror columns — reading's nine, container.wing_id, tag.wing_id,
-    /// reading_post.status; the six registry-carrying RPC bodies
-    /// redefined with the two tables, key_vault_update's ciphertext
-    /// registry gaining wing.name + shelf.name/glyph; AND the marker
-    /// fences the CLIENT-side recasts that ride v1_18 — the
-    /// gathering/book kind values, the v2 query_spec format and the
-    /// per-wing tag uniqueness are meaning changes a marker-9 client
-    /// must never meet; mirror DDL 13_phase13i_wings.sql — deploy is
-    /// HER window, the 13i-a plan §8's checklist, never pre-authorized);
-    /// version 12 = the Phase 13i-e BOOK ARCHIVE event (her kickoff
-    /// ruling R-13ie-1, the 13i-e plan: ONE additive column —
-    /// `reading.archived_at`, the `container.archived_at` class, PLAIN —
-    /// no table, no RPC change; the marker moves because a marker-11
-    /// client's CAS whole-row push would silently null the column out
-    /// from under a marker-12 writer; mirror DDL 15_phase13ie_archive.sql
-    /// — deploy is HER window, the 13i-e deploy checklist, never
-    /// pre-authorized);
-    /// version 13 = the Phase 13n-b PRIVATE MARK event (her ruling
-    /// R-13nb-4, the 13n-b plan's sitting record: TWO additive columns —
-    /// `container.ai_private_at` + `reading.ai_private_at`, the
-    /// `archived_at` class, PLAIN — the AI fence's third leg; no table,
-    /// no RPC change; the marker moves because a marker-12 client's CAS
-    /// whole-row push would silently null the columns out from under a
-    /// marker-13 writer; mirror DDL 16_phase13nb_private.sql — deploy is
-    /// HER closeout window, never pre-authorized).
-    /// version 14 = the VX-307/VX-329 KEY-VAULT event (the vault's new
-    /// shape on the wire — `mode` + `earlier_row_keys`, the mode backfill,
-    /// `key_vault_update`'s canonical body re-asserted, `sync_reencrypt`
-    /// retired; the artifact was HELD at VX-307 and deploys in VX-329's
-    /// release window at her explicit go; mirror DDL
-    /// 17_phase_vx307_vault.sql — the vx307 deploy checklist, never
-    /// pre-authorized).
-    /// version 15 = the VX-808 ARRIVALS & PINS event (the run record
-    /// `notes/plans/fixes/vx-808-arrivals-books.md` §5: TWO additive columns
-    /// on `reading_post` — `arrival_provenance` (ENCRYPTED: the arrival's
-    /// why, an AI-authored reason being prose) and `pinned_at` (PLAIN, the
-    /// archived_at class); no table, no RPC change; the marker moves
-    /// because a marker-14 client's CAS whole-row push would silently null
-    /// either column out from under a marker-15 writer; mirror DDL
-    /// 18_vx808_arrivals_pins.sql — HELD for HER window at the run's close,
-    /// never pre-authorized).
-    /// version 16 = the VX-1085 LANES & TAG COLOUR event (the run plan
-    /// `notes/plans/vx-1085-execution-plan.md` batch 2: TWO additive columns
-    /// — `reading.lanes` (ENCRYPTED: a gathering's lanes as canonical JSON,
-    /// a lane's name being her words) and `tag.color` (PLAIN, a theme-token
-    /// name — PROVISIONAL); no table, no RPC change; the marker moves
-    /// because a marker-15 client's CAS whole-row push would silently null
-    /// either column out from under a marker-16 writer; mirror DDL
-    /// 19_vx1085_lanes.sql — WRITTEN, never run by a session: the deploy is
-    /// HER window, R-1085-2, her checklist
-    /// `notes/plans/vx-1085-deploy-checklist.md`).
-    /// **Bump this
-    /// constant together with the mirror file's marker in every future
-    /// lockstep event** — the DDL pin (`AuthRLSDDLTests`) fails the build
-    /// if they drift.
+    /// The client's schema-lockstep marker, checked against the mirror's
+    /// `sync_meta` marker at each round's start; any mismatch refuses the
+    /// round, outbox intact and cursor unmoved. 16 is the VX-1085 lanes and
+    /// tag-colour event (`Server/supabase/19_vx1085_lanes.sql`). The marker
+    /// moves at every lockstep event — whenever a client on the old marker
+    /// and one on the new must not exchange rows: a new synced column an old
+    /// client's whole-row CAS push would null, or a change in what existing
+    /// wire bytes mean. SyncSpec §12 carries every event's record. **Bump
+    /// this constant together with the mirror file's marker** — the DDL pin
+    /// (`AuthRLSDDLTests`) fails the build if they drift.
     public static let lockstepVersion = 16
     /// The synced tables, in FK-dependency-friendly apply order: parents
     /// before children wherever the graph is acyclic. (`container`⇄`block`⇄
