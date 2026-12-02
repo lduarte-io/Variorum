@@ -109,6 +109,8 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 
 ## Unit F2 — LIVE STATUS
 
+**NOT DONE (read first):** no site was skipped — all 33 named sites and the three softer drifts are fixed. NOT done by design: the `insuranceNote` user-facing string (VX-1142), every string literal, every code line; the general history strip in these files (Unit H's — only the touched blocks were stripped); the closed-bundle PROVISIONAL labels (#264/#266/#269 — FLAGGED below, with a likely `#264`→`#266` pointer slip, for one orchestrator decision). No test target was built or run (BUILD only, per the brief).
+
 The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corrections only; branch `vx-1141-f2`). Every site re-verified against the live code before its edit; a site that does not re-confirm is SKIPPED and says why. Read first: this file, the survey's Reports 3 and 4, SessionResiliencyProtocol, MCPSpec (in full, before Features/MCP/).
 
 | Piece | State |
@@ -119,8 +121,8 @@ The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corr
 | F2-3 PROVISIONAL labels: Report 3 #17's five sites (#2's #39 rode F2-1) | DONE (464c806f9) — comment-only diff checked |
 | F2-3b the remaining PROVISIONAL-with-a-QUESTIONS-number labels in `App/Variorum/Variorum/` (48 lines, 25 numbers at the count) — each number re-read; answered ⇒ label goes, open ⇒ label stays | DONE (30746c03c) — 8 labels dropped (#39 ×3, #20 ×2, #180 ×2, #181(b) ×1); the rest stay true or are flagged — comment-only diff checked |
 | F2-4 Registry / VariorumApp / RootView / MCP: Report 4 #1–#10 + the three softer drifts | DONE (c59c50118) — comment-only diff checked; MCPSpec read in full first |
-| F2-5 Readings / Settings / Tray / Workspace: Report 4 #11–#16 | DONE (this commit) — comment-only diff checked |
-| F2-6 Mac app build (`xcodebuild … build`) | NOT-STARTED — PENDING |
+| F2-5 Readings / Settings / Tray / Workspace: Report 4 #11–#16 | DONE (36863b8bd) — comment-only diff checked |
+| F2-6 Mac app build (`xcodebuild -scheme Variorum -destination 'platform=macOS' build`, from `App/Variorum/`) | DONE (this commit) — `** BUILD SUCCEEDED **`, exit 0, on the branch tip 36863b8bd. The log's 97 warnings are pre-existing code-line concurrency warnings; none sits on a changed line (the branch changes comment lines only). Whole-branch check vs the base 369f9a6ae: 35 files, every changed Swift line a comment or blank, nothing outside `App/Variorum/Variorum/` but this record |
 
 **Per-site ledger:** (filled per piece)
 
@@ -163,3 +165,15 @@ The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corr
 - R4 #14 `TrayPanel.swift:21-55` — FIXED (F2-5). Two VIEWS (`TrayView` .leaving/.archived, U-9), not two sections; the 30-day countdown exists (`daysLeftLabel`; deleted and stranded rows wear it, archived never); four Put back roads (`restoreBlock`, `unarchiveBlock`, `restoreVariant`, `placeBlock` via `PreservedOriginPutBack`); unclocked originals live in Block History. The "two sections" and "no countdown here" blocks rewritten as the present shape; the batch-2/F2-ruling history stripped from the touched block. The opening quote and "WHAT WAS ACTUALLY MISSING" block untouched.
 - R4 #15 `WorkspaceNavigation.swift:13-18` — FIXED (F2-5). `WorkspaceModel.openBeside` mints `pane-N` up to `maximumPanes` (2); "Today exactly one pane exists" → the split's second pane mints its own key; her verbatim quote restated.
 - R4 #16 `AppSettingsView.swift:25-34` — FIXED (F2-5). `SettingsPane` has 11 cases; General renders 7 rows; the pin is `general.count <= 7` (`SettingsShapeTests.swift:246`). "nine panes" → the panes (`SettingsPane`), no count; "six catalog rows … the caps are pinned" → at most seven rows, pinned; the "Row 59 dies" and her quote stripped. Same claim in the same file: `AppSettingsView.swift:591-595` (GeneralPane's doc, "six catalog rows, pinned") — fixed alike.
+
+**Found by the way, NOT touched (outside the named sites; for the orchestrator / Unit H):**
+- `CapabilityRegistry.swift:222-223` — the divide ceremony's door doc: "The default flipped to the duplicating divide" (13j J4's narrative; past tense, but read as present it contradicts U-2's keep-on-top). Unit H's file.
+- `AppSettingsView.swift:5-11` — the header's first paragraph still describes the original APPEARANCE + TAGS window, amended below by the pane-list paragraph (the amend-below pattern; not on the list).
+- `BookStructureModel.swift:1124` — "PROVISIONAL shape, QUESTIONS bundle." with no number: not verifiable, left.
+- `RootView.swift:101-113` — three "LEFT this view" tombstones beside the deleted orphan (the first still carries a live rule — `tourRunning`). Unit H's file.
+- `SavepointCadenceCopy.insuranceNote` — the user-facing string still names three insurance occasions; the corrected header now names seven, so the drift is visible to VX-1142's owner.
+
+**Commits** (`git log 369f9a6ae..vx-1141-f2`): F2-0 d4b411854 (record opened) · 5d45dac69 (F2-1) · 6e6af09e6 (F2-2) · 464c806f9 (F2-3) · 30746c03c (F2-3b) · c59c50118 (F2-4) · 36863b8bd (F2-5) · this commit (F2-6 build + record close).
+
+**Self-assessment.** Behavior: zero — every changed Swift line is a comment (checked per piece and over the whole branch by a diff filter that admits only `//`/`///`/blank lines); no string literal touched. Every site was re-verified against the live code (and QUESTIONS / canon where cited) before its edit; none failed to re-confirm. Judgment calls a reviewer should weigh: (1) F2-3b reads the brief's "every PROVISIONAL label tied to a QUESTIONS number" as a sweep within `App/Variorum/Variorum/`, dropping only labels whose question AND labelled item read answered — 8 labels; still-open ones kept; closed bundles with mixed-item statuses flagged, not edited. (2) Same-claim twins fixed in files already open, each listed per site (`withSoftNewline`'s doc, `BookStructureModel:1122`, `EditorCommands:546-549`, `AppSettingsView:591-595`, RootView's P39 pointer from Report 4's pointer-rot list). (3) In touched blocks the history was stripped (unit/batch ids, her verbatim quotes, "used to"); untouched neighbouring blocks were left for Unit H. (4) `VariorumApp`'s and `Capability`'s quick-note comments drop "the permission-free" / "the summon-from-anywhere" contrast because the hotkey now shares both properties — a wording judgment, not a fact the survey named. Weakest spots: the TrayPanel header rewrite (the largest prose change — it names four put-back roads and the two views from `TrayFilter`/`TrayPanel` code read today); the MCP lock sentences lean on MCPSpec's VX-818 paragraph and `macLockTeardown`'s two roads as read.
+
