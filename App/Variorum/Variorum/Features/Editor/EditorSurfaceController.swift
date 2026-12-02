@@ -42,10 +42,13 @@ final class EditorSurfaceController {
     /// hosts, and everything below forwards to it.
     @ObservationIgnored private(set) lazy var ceremony = DivideWCeremony(host: self)
 
-    /// A divide invoked on a fanned block routes here: the W ceremony's ONE
-    /// sheet (contract item 3). Non-nil = the sheet is up; the live editor
-    /// is untouched for the ceremony's whole duration; cancel sets nil with
-    /// no rows touched; confirm funnels back through the structural door.
+    /// The W ceremony's ONE sheet (contract item 3). Divide choosing takes
+    /// (⌥⌘⇧D) on a fanned block opens it, and so does Make Block from
+    /// Selection when a fanned edge's cut does not map into every take; the
+    /// everyday divide keeps on top instead and never opens it. Non-nil = the
+    /// sheet is up; the live editor is untouched for the ceremony's whole
+    /// duration; cancel sets nil with no rows touched; confirm funnels back
+    /// through the structural door.
     var divideWCeremony: DivideWCeremonyState? {
         get { ceremony.state }
         set { ceremony.state = newValue }
