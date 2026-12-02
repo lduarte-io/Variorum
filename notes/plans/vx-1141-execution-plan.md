@@ -361,3 +361,25 @@ Scope: comments and test display-names only, on the merged tree; every site re-v
 **Fix pass — the close.** Behavior: across the pass's 62 Swift files, base `a843b20d9` and head with full-line comments and blank lines stripped differ in exactly two lines, both expected: `InsureTakesTests`' `@Suite` display title (FL1) and `ReadingAssembly`'s dead `decodeSpec` losing its trailing `// no spec = no constraints` (FL2 — the code tokens identical). FL13's reflows are word-identical (per-file comment-word streams diffed). **Flagged, not edited:** `Sources/VariorumCore/Sync/SampleLibraryDedupe.swift:686` — "the six quiet AUTO occasions", a stale count in Sync/ outside FL5's four allowed sites (the fix: drop "six"; the orchestrator's call under the Sync/ review rule); `Sources/VariorumMCP/MCPToolCatalog.swift:1782` — "the eighth occasion's bracket": the door's own file, and MCPSpec ITSELF says "edit_take brackets with the EIGHTH auto-commit occasion", so the ordinal is canon's to retire first (the closeout or VX-1161), then this line. **Judgment calls for the next reader:** FL1 swept the whole ordinal class (about 30 sites, the seven named among them), naming each occasion by what it is; FL5 gave the commit_point fact ONE code home (AppSpec §6, the live line), re-pointing F1's `Operations+Deletion` too; FL9 used one greppable token, "P-849-1 — QUESTIONS #274"; FL12 kept the clause because a real pin exists. Same-block stale claims fixed in passing: `Operations+MCPNoteEdits` ("her own road writes no savepoint" — false since P-849-1), `StoreFailureView` (the retired road's "today's" deictic), the "all four doors" count in `MobileTodayDoor` and `ContainerOperationsTests`.
 
 **Fix-pass commits:** `a843b20d9` (record opened) · `55e6132fa` (FL1) · `f48a875a0` (FL2, FL8) · `3186a761f` (FL3) · `57309e515` (FL5 §14) · `5ba552377` (FL5 rest) · `c1ad4fea0` (FL7, FL9–FL12) · `c9d15f29e` (FL13) · `8985276d4` (PENDING) · this commit (the close).
+
+## Unit H3 — LIVE STATUS
+
+The H3 implementer's (branch `vx-1141-h3`, worktree `~/dev/variorum-vx-1141-h3`, off the run branch at `2d0de02ed`); kept current per commit. Scope: the history strip in AppSession · StatusCenter · CaptureMicrosyntax · AuthSession (Shared); MobileEditorViewModel · MobileKeyboardBar · MobileQuickNote · MobileSettingsView (VariorumMobile); Operations+MCPWrites · +Structural · +Container, Domain/BoundarySnapping (core); and the one named line in `BadgeFamilySplitTests.swift:176-177`. Comments only — no string literal, no code, no test body. The A layer stays; a passage carrying an exception found nowhere else is kept or flagged.
+
+| Piece | State |
+|---|---|
+| H3-0 record opened | DONE (this commit) |
+| H3-1 BoundarySnapping | NOT-STARTED |
+| H3-2 Operations+Structural | NOT-STARTED |
+| H3-3 Operations+Container | NOT-STARTED |
+| H3-4 Operations+MCPWrites | NOT-STARTED |
+| H3-5 AppSession | NOT-STARTED |
+| H3-6 StatusCenter | NOT-STARTED |
+| H3-7 CaptureMicrosyntax | NOT-STARTED |
+| H3-8 AuthSession | NOT-STARTED |
+| H3-9 MobileEditorViewModel | NOT-STARTED |
+| H3-10 MobileKeyboardBar | NOT-STARTED |
+| H3-11 MobileQuickNote | NOT-STARTED |
+| H3-12 MobileSettingsView | NOT-STARTED |
+| H3-13 BadgeFamilySplitTests:176-177 | NOT-STARTED |
+| H3-14 verification (core build + listing; Mac build; phone parse; build-for-testing; diff filter) | NOT-STARTED |
