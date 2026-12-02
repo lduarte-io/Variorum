@@ -756,7 +756,7 @@ extension Queries {
     /// still have to choose to deliberately create a smart book"*).
     ///
     /// `readingsContaining`'s per-post probe, generalised from ONE post to
-    /// the rows already on screen — same predicate (`smartMatchSQL`, the one
+    /// the rows already on screen — same predicate (`ruleMatchSQL`, the one
     /// implementation the assembly, the Pool and the chip share), same
     /// ambient-view rule (an ARCHIVED post matches no smart book), same
     /// fail-closed handling of a malformed spec (skipped, never crash).
