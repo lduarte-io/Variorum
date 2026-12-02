@@ -2604,13 +2604,12 @@ final class EditorSurfaceController {
         return preview.isEmpty ? "an empty take" : "“\(preview)…”"
     }
 
-    // MARK: - 13u4 UNIT C2 — selection → a take on the same block (her item
-    // 9, ruled R-13u4-4)
+    // MARK: - Selection → a take on the same block (R-13u4-4)
 
-    /// **The Write door.** Her words: *"highlight part of a block and move it
-    /// into a take on that block (out of the take it's currently in)"* —
-    /// MOVE alone, with the quiet savepoint of the take it left as her ruled
-    /// cover for the stay case (R-13u4-4).
+    /// **The Write door:** move the selected part of a block into a new take
+    /// on that block, out of the take it is in — MOVE alone, with the quiet
+    /// savepoint of the take it left as the ruled cover for the stay case
+    /// (R-13u4-4).
     ///
     /// The whole act is the operation's (`moveSpanToNewTake` — one
     /// transaction, one undo entry), and this is only where the span comes
@@ -2674,26 +2673,24 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - 13e E9 — the takes-aware replace
+    // MARK: - The takes-aware replace (13e E9)
 
-    /// **"Replace All in Every Take"** — the KnownIssues row *"Find &
-    /// replace — the takes-aware half"* (owner 13e), built on its own
-    /// named precedent: `deleteInEveryTake`'s APPLY-AND-REPORT shape
-    /// (matching takes edited; skipped takes named with their reason;
-    /// ONE transaction, ONE undo entry, dirty targets insurance-committed
-    /// by `editTakesAtomically`).
+    /// **"Replace All in Every Take"** — `deleteInEveryTake`'s
+    /// APPLY-AND-REPORT shape (matching takes edited; skipped takes named
+    /// with their reason; ONE transaction, ONE undo entry, dirty targets
+    /// insurance-committed by `editTakesAtomically`).
     ///
-    /// It is deliberately NOT a second find surface (the row's letter):
-    /// the matches and both strings are the shipped find bar's, approved
-    /// by the shipped gate, and this method is only where they land.
+    /// It is deliberately NOT a second find surface: the matches and both
+    /// strings are the find bar's, approved by its gate, and this method is
+    /// only where they land.
     ///
     /// **Why the whole gesture rides the operations layer** — including
     /// the visible take, which the surface road would type through
     /// `insertText`: the other takes are on no surface at all, so they can
     /// only be written by an operation; putting the visible take through
     /// the same transaction is what makes ONE undo entry cover the act she
-    /// performed. The consequence is stated in her report and logged at
-    /// #63(c): this act undoes with ⌥⌘Z (structural undo), not ⌘Z.
+    /// performed. The consequence (QUESTIONS #63(c)): this act undoes with
+    /// ⌥⌘Z (structural undo), not ⌘Z.
     func replaceInEveryTake(_ plan: [FindReplaceItem]) async {
         defer { model.findReplaceTask = nil }
         guard model.header?.locked != true else {
@@ -2712,13 +2709,10 @@ final class EditorSurfaceController {
             var items: [FindReplaceItem]
         }
         let entries = model.index.entries
-        // ONE tiling walk for the WHOLE placement pass (13u1 UNIT 1 — P22).
-        // This asked `model.index.range(ofEntryAt: i)` inside a loop that is
-        // itself inside the loop over approved matches, so the placement
-        // pass was O(Σ_items k_item²) — worst case O(matches × blocks²) — on
-        // the main actor, on the Replace-All-in-Every-Take road she presses.
-        // The walk is hoisted out of BOTH loops; the inner break is
-        // untouched.
+        // ONE tiling walk for the WHOLE placement pass (P22), hoisted out of
+        // BOTH loops: `model.index.range(ofEntryAt: i)` inside the loop over
+        // approved matches would make the placement pass O(Σ_items k_item²)
+        // — worst case O(matches × blocks²) — on the main actor.
         let ranges = model.index.entryRanges()
         var targets: [Target] = []
         var moved = 0
@@ -2846,7 +2840,7 @@ final class EditorSurfaceController {
     }
 
     // `StructuralSeam` lives beside its pure consumer in
-    // StructuralSeamEdit.swift (review round 1, MINOR 5).
+    // StructuralSeamEdit.swift.
 
     /// Runs one structural operation through the runner and applies its
     /// outcome to the surface. Returns true when the operation landed.
@@ -2858,7 +2852,7 @@ final class EditorSurfaceController {
     /// whole-buffer autosave after a divide would resurrect the moved half —
     /// the forbidden text-duplication class).
     ///
-    /// SELF-guarding (review round 3, MINOR): one flight at a time is
+    /// SELF-guarding: one flight at a time is
     /// enforced HERE, at the door itself, so every entrance — gestures via
     /// `applyStructural` AND the W ceremony's confirm — refuses while a
     /// flight is up. Overlapping flights would share the one
@@ -2873,15 +2867,14 @@ final class EditorSurfaceController {
             return false
         }
         structuralInFlight = true
-        // The idle-mint clock is held for the flight (review round 1,
-        // MAJOR): a mint must never be born between the pre-op mint wait
-        // and the rewrite. idleMintTail's own guard is the second door.
+        // The idle-mint clock is held for the flight: a mint must never be
+        // born between the pre-op mint wait and the rewrite. idleMintTail's
+        // own guard is the second door.
         model.holdTailIdleClock()
         model.textView?.isEditable = false
-        // 18c ladder round 1, R1-2: keystrokes during the flight are
-        // DEFERRED, never dropped — AppKit discards typed input to the
-        // disabled surface, and with ⏎ a structural act this window sat on
-        // the hottest key in the app.
+        // Keystrokes during the flight are DEFERRED, never dropped — AppKit
+        // discards typed input to the disabled surface, and with ⏎ a
+        // structural act this window sits on the hottest key in the app.
         model.textView?.beginDeferringKeystrokes()
         defer {
             structuralInFlight = false
@@ -2889,20 +2882,20 @@ final class EditorSurfaceController {
             // Any surviving tail gets its clock back (arming is a no-op
             // when no non-blank tail exists).
             model.armTailIdleMint()
-            // A projection deferred during the flight applies now (round 3
-            // NIT: deliveries defer while a flight is up).
+            // A projection deferred during the flight applies now
+            // (deliveries defer while a flight is up).
             model.applyPendingIfClean()
             // …and the keys she typed meanwhile land now, at the landed
-            // caret — LAST, once the surface is settled (R1-2), and ONLY if
-            // nothing is still queued behind this flight (round 2, R2-1: a
-            // queued act's keys are its own; the chain's tail drains them).
+            // caret — LAST, once the surface is settled, and ONLY if nothing
+            // is still queued behind this flight (a queued act's keys are
+            // its own; the chain's tail drains them).
             // A replayed ⏎ that re-arms for a chained act keeps what
             // follows it.
             replayDeferredKeystrokesIfIdle()
         }
         await model.autosave.flushNow()
         guard !model.autosave.isDirty else {
-            // A refused flush keeps its text pending (Phase 7 MAJOR 1); a
+            // A refused flush keeps its text pending; a
             // structural op against a store that disagrees with the surface
             // must not run.
             model.refuse("Unsaved changes couldn't be written — resolve that first, then retry.")
@@ -2917,14 +2910,13 @@ final class EditorSurfaceController {
                 try Queries.renderPost($0, containerID: postID)
             }
             applyStructuralResult(fresh, outcome: outcome)
-            // 13e batch 3: a receipt the op itself computed (see
-            // `StructuralOutcome.note`), spoken once the surface agrees with
-            // the store.
-            // 18i: THE structural receipt seam — every door that hands
-            // `runStructural` a note is reporting an act that landed, so
-            // the whole family (divide, merge, split-at-newlines, convert,
-            // delete) becomes a receipt at this ONE line. The one exception
-            // declares itself: a note that says nothing happened.
+            // A receipt the op itself computed (`StructuralOutcome.note`),
+            // spoken once the surface agrees with the store — THE structural
+            // receipt seam: every door that hands `runStructural` a note is
+            // reporting an act that landed, so the whole family (divide,
+            // merge, split-at-newlines, convert, delete) becomes a receipt at
+            // this ONE line. The one exception declares itself: a note that
+            // says nothing happened.
             if let note = outcome.note {
                 outcome.noteIsRefusal ? model.refuse(note) : model.showReceipt(note)
             }
@@ -2936,19 +2928,17 @@ final class EditorSurfaceController {
     }
 
     /// The single structural rewrite path — TWO strategies behind the ONE
-    /// door (author decision 2026-07-07, superseding the full-re-render
-    /// PROVISIONAL): the everyday gestures apply DIFFERENTIALLY (minimal
-    /// text edits derived from the op result's known seams — untouched text
-    /// never moves, the 2026-07-07 promise; no UNCONDITIONAL restore step —
-    /// since 18l-b U-B5 the keeper below puts the untouched reading line
-    /// back iff TextKit moved it, KnownIssues row 88); the W ceremony's
+    /// door: the everyday gestures apply DIFFERENTIALLY (minimal text edits
+    /// derived from the op result's known seams — untouched text never
+    /// moves; no UNCONDITIONAL restore step — the keeper below puts the
+    /// untouched reading line back iff TextKit moved it); the W ceremony's
     /// confirm (seam == nil) and any seam whose expected shape the fresh
     /// projection doesn't match re-render fully from the store. Both
     /// strategies clear text-undo (stale-offset replays don't care which
     /// strategy rewrote) and place the caret BY IDENTITY.
     ///
     /// **The differential strategy KEEPS the untouched reading line (18l-b
-    /// U-B5 — KnownIssues row 88):** the line the viewport's top is reading is
+    /// U-B5):** the line the viewport's top is reading is
     /// captured BEFORE the rewrite, and once the result's synchronous work is
     /// done (the caret placed, its context refreshed — the last layout-forcing
     /// reads of this turn) `keepUntouchedReadingLine` puts it back exactly if
@@ -2979,19 +2969,18 @@ final class EditorSurfaceController {
         model.applyPendingIfClean()
     }
 
-    // MARK: - The differential structural apply (author decision 2026-07-07)
+    // MARK: - The differential structural apply
 
     /// Applies the pure derivation's minimal edit to the storage (the
-    /// derivation itself lives in `StructuralSeamEdit.derive` — review
-    /// round 1, MINOR 5: pure computation out of the view model, so its
-    /// guard fallbacks are directly testable). Returns false when the
+    /// derivation itself lives in `StructuralSeamEdit.derive` — pure, so its
+    /// guard fallbacks are directly testable). Returns nil when the
     /// derivation refuses — the fresh projection doesn't match what the
     /// edit would assume (seam shape, non-seam geometry, or the retained
     /// bytes; a concurrent sync apply landed between the op and the fetch)
     /// — and the caller then re-renders fully from the store, truth, in
     /// EVERY build. On success it returns where the edit BEGAN (pre-edit
     /// document coordinates) — the line the keeper may hold is one that
-    /// starts before it (18l-b U-B5).
+    /// starts before it.
     private func applyDifferentialStructural(
         _ seam: StructuralSeam, fresh: [Queries.RenderedBlock]
     ) -> Int? {
@@ -3034,16 +3023,15 @@ final class EditorSurfaceController {
     /// changing the seam entry's text without changing shape) stands until
     /// the next projection delivery heals it, and that delivery is already
     /// in flight by construction: the same sync apply that caused the
-    /// divergence fired the observation (review round 1, MINOR 3 — the
-    /// release tripwire was considered and declined; disposition in the
-    /// closeout).
+    /// divergence fired the observation (a release tripwire was considered
+    /// and declined).
     private func verifyDifferentialOracle(_ fresh: [Queries.RenderedBlock]) {
         #if DEBUG
         var matches = model.index.documentLength == (model.textView?.textStorage?.length ?? -1)
         if matches {
-            // ONE tiling walk (13u1 UNIT 1 — the same accessor-in-a-loop
-            // class, DEBUG-only but on every differential structural apply,
-            // which is to say on every Debug build's every divide/merge).
+            // ONE tiling walk (the accessor-in-a-loop class — DEBUG-only, but
+            // on every differential structural apply, which is to say on
+            // every Debug build's every divide/merge).
             // (`adoptRewrite` above set the index FROM `fresh`, so the two
             // counts are equal by construction — no bounds guard is added,
             // for the same reason `applyDifferential` adds none.)
@@ -3071,10 +3059,9 @@ final class EditorSurfaceController {
     }
 
     // MARK: - The W ceremony — the host conformance + forwards
-    // (13d Batch 3: the state machine lives in `DivideWCeremony` so a
-    // takes board can mount the same sheet; every body below is either a
-    // forward or the host contract, and every pre-move pin runs unchanged
-    // through them.)
+    // (the state machine lives in `DivideWCeremony` so a takes board can
+    // mount the same sheet; every body below is either a forward or the
+    // host contract.)
 
     /// The rendered take of `blockID` on THIS surface — Write's seed. The
     /// full-document editor shows the CHOSEN take, so "the take you are
@@ -3103,15 +3090,14 @@ final class EditorSurfaceController {
     }
 }
 
-// MARK: - DivideWCeremonyHost (13d Batch 3)
+// MARK: - DivideWCeremonyHost
 
 extension EditorSurfaceController: DivideWCeremonyHost {
     var ceremonyDatabase: AppDatabase { model.session.database }
 
-    /// Write's pending-text contract, unchanged: flush, and a REFUSED
-    /// flush (which keeps its text pending — Phase 7 MAJOR 1) stops the
-    /// act rather than running an op against a store the surface
-    /// disagrees with.
+    /// Write's pending-text contract: flush, and a REFUSED flush (which
+    /// keeps its text pending) stops the act rather than running an op
+    /// against a store the surface disagrees with.
     func flushPendingText() async -> Bool {
         await model.autosave.flushNow()
         guard !model.autosave.isDirty else {
@@ -3123,17 +3109,14 @@ extension EditorSurfaceController: DivideWCeremonyHost {
 
     var structuralFlightInProgress: Bool { structuralInFlight }
 
-    /// The confirm's act: `runStructural` exactly as before — seam nil, so
-    /// the W confirm re-renders fully from the store (the permanent shape
-    /// for ceremonial acts; author, 2026-07-07).
+    /// The confirm's act: `runStructural`, seam nil, so the W confirm
+    /// re-renders fully from the store (the shape for ceremonial acts).
     ///
-    /// **ONE caret rule for both divide shapes (18f ladder round 1, R1-13 —
-    /// fable-reviewer, on the orchestrator's steer; PROVISIONAL):** the caret
-    /// lands at the SECOND successor's start — where ⌘⇧D lands it
-    /// (`runKeepOnTopDivide`), the cut's own position. The sheet used to
-    /// land it at the FIRST successor's start, so "confirming the sheet
-    /// unchanged reproduces the instant divide" was true of the rows and not
-    /// of where she found herself afterwards.
+    /// **ONE caret rule for both divide shapes (PROVISIONAL, QUESTIONS
+    /// #96):** the caret lands at the SECOND successor's start — where ⌘⇧D
+    /// lands it (`runKeepOnTopDivide`), the cut's own position — so
+    /// "confirming the sheet unchanged reproduces the instant divide" holds
+    /// of where she finds herself afterwards, not only of the rows.
     func runDivideW(
         blockID: String, cuts: [String: Int], displayedVariantID: String?
     ) async -> Bool {
