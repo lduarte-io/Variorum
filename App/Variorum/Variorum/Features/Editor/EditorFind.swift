@@ -2,12 +2,10 @@
 //  EditorFind.swift
 //  Variorum
 //
-//  IN-POST FIND & REPLACE (QoL round 2026-07-29, batch 3 — her **L6**:
-//  *"i also realized that we need to ship some kind of text find and replace
-//  … at least of the chosen text, because i noticed myself reaching for that
-//  and not having it"*). Her ruling scoped v1 to the post you are in, acting
-//  on the chosen (rendered) takes as ordinary edits; the takes-aware replace
-//  and whole-library body search are recorded future scope (owner 13e).
+//  IN-POST FIND & REPLACE (L6): scoped to the post you are in, acting on
+//  the chosen (rendered) takes as ordinary edits. The takes-aware replace
+//  is its own act (`replaceAllInEveryTake`), and whole-library body search
+//  is the Library's one search.
 //
 //  ── WHY THIS FILE EXISTS AT ALL, i.e. why find & replace is not just
 //     `usesFindBar = true` ────────────────────────────────────────────────

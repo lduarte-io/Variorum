@@ -11,8 +11,10 @@
 //  A star is STORE state, not window state — it is synced, it outlives the
 //  session, and both windows show the same list. So unlike the Open strip
 //  (which hangs off the window's `WorkspaceModel`) this model observes the
-//  core's one `setting` row and writes through the runner. Every DECISION
-//  is the core's (`Operations.setStarred`'s order and self-heal); this
+//  core's starred union — the synced `setting` list plus every book starred
+//  by its own `reading.starred` column, one wing's
+//  (`Queries.starred(_:wingID:)`) — and writes through the runner. Every
+//  DECISION is the core's (`Operations.setStarred`'s order and self-heal); this
 //  holds the observed list, hands the surfaces one door value, and speaks
 //  the operations layer's real refusal (P-2).
 //

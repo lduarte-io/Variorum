@@ -115,14 +115,15 @@ nonisolated enum CapabilityRegistry {
         ctx.writeEditorAttached ? .act : .unavailable
     }
 
-    /// The FIND family (QoL batch 3 — L6): the post detail's full-document
-    /// Write editor, which is the one surface that owns a scroll view for the
-    /// bar to live in. Strictly narrower than `writeEditor` above — see
+    /// The FIND family (L6): the post detail's full-document Write editor,
+    /// which is the one surface that owns a scroll view for the bar to live
+    /// in. Strictly narrower than `writeEditor` above — see
     /// `CapabilityContext.writeEditorOwnsScrollView` for why the inline
     /// book/spread/pool editors must be excluded by a fact rather than by
-    /// hope. Takes/Lenses/read surfaces are deliberately out of v1: a find
-    /// ACROSS the post has no meaning on a per-take pane, and the takes-aware
-    /// find/replace is her L6 rider's recorded future scope (owner 13e).
+    /// hope. Takes/Lenses/read surfaces are outside this family: a find
+    /// ACROSS the post has no meaning on a per-take pane. The Takes board's
+    /// own find is `findInNote` below; the takes-aware replace
+    /// (`.replaceAllInEveryTake`) acts from this family's bar.
     private static let findFamily: @Sendable (CapabilityContext) -> Capability.Availability = { ctx in
         ctx.writeEditorOwnsScrollView ? .act : .unavailable
     }
@@ -1105,11 +1106,13 @@ nonisolated enum CapabilityRegistry {
         //     and the block's History list what went. J9 exists precisely to
         //     UNFRICTION paragraph deletion; a confirm on it would put the
         //     friction back where the ruling took it out.
-        //   · **DELETE NOW AND EMPTY TRASH ALWAYS CONFIRM**, every time, with
-        //     no don't-ask state anywhere in the code and none to be added
-        //     (her round-10 ruling). They are the only unrecoverable acts in
-        //     the app, which is the whole distinction: everything above is a
-        //     tombstone with a road back, and these two are not.
+        //   · **THE PURGE DOORS ALWAYS CONFIRM**, every time, with no
+        //     don't-ask state anywhere in the code and none to be added:
+        //     Delete Now, Empty Trash, `.deleteEmptyBlocks` and a deleted
+        //     comment's Delete forever… (`.deleteCommentForever`). They are
+        //     the unrecoverable acts in the app, which is the whole
+        //     distinction: everything above is a tombstone with a road back,
+        //     and these are not.
         //
         // The line the principle draws is RECOVERABILITY × SCALE, not
         // destructiveness — every act named here is destructive.
@@ -1406,23 +1409,18 @@ nonisolated enum CapabilityRegistry {
             unavailableNote: "Put the caret in a block to export it.",
             availability: writeEditor),
 
-        // MARK: In-post find & replace (QoL batch 3 — her L6)
+        // MARK: In-post find & replace (L6)
         //
         // `takesAccess: nil` and a named place in the registry-walk exemption
         // set, beside `.previousBlock`/`.nextBlock`/`.exportCaretBlock`: these
         // are full-document SURFACE acts, and Takes is not "behind Write"
-        // here — the takes-aware act does not exist yet anywhere (13e's
-        // recorded future scope, her own L6 rider). The verbs say "in Post"
-        // so nothing reads as a rival to ⌘K's "Find Anything…", which
-        // searches the library's titles and names and never body text.
-        // *(18l-c U7 — that exemption's expiry clause, met for the FIND half:
-        // the Takes board hosts its own find, so ⌘F · ⌘G · ⇧⌘G declare
-        // `.native` below and leave the exemption; the replace half and ⌘E
-        // keep it — R-18l-9, find-only v1.)*
-        // 18l-c U7 (her R-18l-6): the FIND itself — ⌘F, ⌘G, ⇧⌘G — acts
-        // natively on a mounted Takes board too (`findInNote`), so the three
-        // leave the parity exemption and declare `takesAccess: .native`; the
-        // replace half and ⌘E stay Write's (R-18l-9, find-only v1).
+        // here — the takes-aware act is its own capability
+        // (`.replaceAllInEveryTake`, below). The verbs say "in Post" so
+        // nothing reads as a rival to ⌘K's "Find Anything…", which searches
+        // the whole library. The FIND itself — ⌘F, ⌘G, ⇧⌘G — acts natively
+        // on a mounted Takes board too (`findInNote`), so the three leave the
+        // exemption and declare `takesAccess: .native`; the replace half and
+        // ⌘E stay Write's (R-18l-9, find-only v1).
         Capability(
             id: .findInPost, verb: "Find in Note…", scope: .post,
             doors: [.menuBar],

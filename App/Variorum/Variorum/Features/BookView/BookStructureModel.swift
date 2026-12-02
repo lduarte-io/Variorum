@@ -64,9 +64,9 @@ final class BookStructureModel {
     ///
     /// `.flow` is the DEFAULT, deliberately: R2's ratified behavior is that a
     /// finished book *opens into the reading flow*, and a sub-mode default of
-    /// `.pages` would silently change what she has been opening into for two
-    /// phases. PROVISIONAL — QUESTIONS #45(e). Session/view state, never
-    /// persisted (the collapse-set class, #43(b)/#44(a)).
+    /// `.pages` would silently change what she opens into (QUESTIONS
+    /// #45(e)). Session/view state, never persisted (the collapse-set class,
+    /// #43(b)/#44(a)).
     enum ReadForm: String, CaseIterable { case flow, pages }
     var readForm: ReadForm = .flow
 
@@ -1119,7 +1119,7 @@ final class BookStructureModel {
 /// (open-today — since VX-797 the day's FIRST entry, the Journal's earliest
 /// member that day; the Journal's own New Entry mints fresh ones,
 /// `BookStructureModel.newEntry`), then make sure a designated DAILY JOURNAL BOOK
-/// exists (created + pinned + designated on first use) and holds the
+/// exists (created + starred + designated on first use) and holds the
 /// entry — the journal lives on the shelf as ordinary membership (R38 +
 /// R50). PROVISIONAL shape, QUESTIONS bundle.
 enum JournalBooks {
@@ -1251,18 +1251,12 @@ enum JournalBooks {
             // 13i-e U2 — read the Journal's archive state BEFORE the filing
             // (the comes-back receipt's first half).
             let before = dailyJournalArchiveState(database)
-            // The ENSURE half — CREATE-AND-PIN INCLUDED — delegates WHOLLY
-            // to the one implementation (13c Stage 1 ladder R1-4, completed
-            // by the author's 13d #37(iii) ruling). This door used to call
-            // `addPostToReading` itself and catch `alreadyInReading`, which
-            // fires on LIVE rows only — so a membership she had deliberately
-            // removed (a tombstoned row) was invisible here and ⌘J silently
-            // put the entry back on the shelf, while the bridge and the
-            // phone correctly left it alone. Then create-and-pin stayed
-            // behind as the ONE residue, on the reasoning that minting a
-            // book is a button-press-only act — which she overturned: the
-            // bridge's days belong in Journal too. So all four doors share
-            // one rule with nothing left at this one.
+            // The ENSURE half — CREATE-AND-STAR INCLUDED — delegates WHOLLY
+            // to the one implementation (`shelveInDailyJournalBook`, AppSpec
+            // §9): any row for the pair, live or tombstoned, means the pair
+            // is decided, so a membership she removed stays removed. The
+            // door never files by itself — `addPostToReading`'s
+            // `alreadyInReading` sees LIVE rows only.
             let shelving = ops.shelveInDailyJournalBook(entry.container.id)
             let bookName = (try? ops.dailyJournalBookName() ?? nil) ?? defaultDailyBookName
             return Outcome(

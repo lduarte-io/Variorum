@@ -72,20 +72,16 @@ nonisolated enum CalloutEdit: Equatable, Sendable {
     case toggle
 }
 
-/// The in-post FIND family (QoL round 2026-07-29, batch 3 — her L6:
-/// *"we need to ship some kind of text find and replace … at least of the
-/// chosen text, because i noticed myself reaching for that and not having
-/// it"*). Registry-side, in the app's own vocabulary: the Editor feature maps
-/// these onto `NSTextFinder.Action`, and the registry never imports AppKit —
-/// the `StructuralAct` → `StructuralGesturePlanner.Command` layering, same
-/// reason (features consume the shared layer, never the reverse).
+/// The in-post FIND family (L6). Registry-side, in the app's own vocabulary:
+/// the Editor feature maps these onto `NSTextFinder.Action`, and the registry
+/// never imports AppKit — the `StructuralAct` →
+/// `StructuralGesturePlanner.Command` layering, same reason (features consume
+/// the shared layer, never the reverse).
 ///
 /// Deliberately distinct from `findAnything` (⌘K, the palette): that searches
-/// the LIBRARY's titles and names; this searches the TEXT of the post you are
-/// in, over its chosen takes. *(13e E9: the takes-aware REPLACE half is now
-/// built — `replaceAllInEveryTake` below. Whole-library body search remains
-/// future scope, and its owner is the master plan's own **Whole-library text
-/// search** row, not this family.)*
+/// the whole LIBRARY — titles, names and body passages; this searches the TEXT
+/// of the post you are in, over its chosen takes. The takes-aware REPLACE is
+/// `replaceAllInEveryTake` below.
 nonisolated enum FindAction: String, Sendable, CaseIterable {
     case show          // ⌘F — the find bar
     case showReplace   // ⌥⌘F — the find bar with its replace field
@@ -780,11 +776,10 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     // ⌘K by name. No key: her ruling named a menu and the palette, and an
     // invented chord would owe a collision sweep no ruling asked for.
     case toggleStar
-    // 13f batch 6 — W5's QUICK NOTE (her round-3 ruling, and round 14's
-    // four edges). ONE declaration behind three doors: the menu-bar extra
-    // (her round-14.1 — the summon-from-anywhere door, permission-free),
-    // ⌘⇧N, and a File-menu item. The TRUE system-wide hotkey is out of v1
-    // by her ruling (round 14.4 — ledger row W26).
+    // W5's QUICK NOTE. ONE declaration behind four doors: the menu-bar
+    // extra (clicked whatever app is frontmost), the system-wide hotkey
+    // ⌃⌥⌘N (`.systemHotKey`, `GlobalHotKey.swift`), the menu bar's File
+    // item with ⌘⇧N, and ⌘K by name.
     case quickNote
     // VX-911 (the VX-914 run, batch 4 — her ask: *"a button + an enter chord
     // … that lets you file a quicknote without entering into the quicknote —
@@ -1168,8 +1163,9 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// delete tag button rather than just two finger click") and the row's
     /// context menu (`.contextMenu`) — both open ONE confirm naming the
     /// consequence (the phone's sentence, hoisted — `TagDeletion`), because
-    /// the delete is unrecoverable (the confirmation-consistency principle;
-    /// VX-238 holds the missing restore road). Deliberately NOT `.palette`:
+    /// the delete's only way back is its one ⌥⌘Z entry, inside the session —
+    /// no Trash road (the confirmation-consistency principle; VX-238 holds
+    /// the missing restore road). Deliberately NOT `.palette`:
     /// a taxonomy delete is decided where the taxonomy is shown.
     case deleteTag
     /// VX-840 (the VX-828 run, batch E — her ask: *"delete every tag that's

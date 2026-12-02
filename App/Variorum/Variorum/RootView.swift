@@ -2,9 +2,9 @@
 //  RootView.swift
 //  Variorum
 //
-//  Root chrome (reworked Phase 13, B2): the FINAL sidebar (Shelf · Library
-//  · Pool · Blocks — R44) + the selected traversal in the detail pane,
-//  voiced through the token layer. The shelf is HOME. Cross-feature
+//  Root chrome: the sidebar (Bookcase · Library · Pool · Snippets ·
+//  Archived — AppSpec §12) + the selected traversal in the detail pane,
+//  voiced through the token layer. The Bookcase is HOME. Cross-feature
 //  routing lives HERE, in composition — plus the shell router's adoption
 //  (⌘N/⌘J/⌘K arrive from the menu bar) and the ⌘K palette (R15).
 //
@@ -106,8 +106,6 @@ struct RootView: View {
     // MAJOR-2: it is `ShellRouter.blockLanding` now — same per-window scope,
     // but on the object every navigation door already speaks to, so the
     // "a navigation expires the park" rule has one home and one pin.)
-    /// 13f W10b: the released original the lineage door asked to see; the
-    /// recovery surface reveals it and consumes the request.
     // (13f W20(a)'s ascent park LEFT this view at VX-292 U2, A-292-2: it is
     // `ShellRouter.pendingBookAscent` now — `pendingBookChapter`'s shape, so
     // the tour's reveal door reaches it without holding the view.)
@@ -117,7 +115,7 @@ struct RootView: View {
     /// editor UNDER THE CARET (`EditorRouter.editing`, never `active`) — and
     /// hands the sidebar
     /// a view to RENDER. The sidebar never constructs or holds the book's or
-    /// the editor's view model (CLAUDE.md's P39 refinement); this composition
+    /// the editor's view model (CLAUDE.md, Architecture); this composition
     /// is what keeps that true.
     ///
     /// Per WINDOW by construction: `RootView` is the window (13f batch 5b),
@@ -345,14 +343,13 @@ struct RootView: View {
             }
             .sharedBackgroundVisibility(.hidden)
         }
-        // 13g L4 (WT-4): *"i don't even konw if we need that empty whitespace
-        // that says Variorum at the top - let's try getting rid of it."*
-        // MEASURED (the Debug build, captured and zoomed): the word she sees
-        // is the WINDOW TITLE, drawn in a band across the top of the detail
-        // pane — NOT the sidebar `Section` header the plan named, which
-        // renders nothing at all on macOS 26. Removing the title takes the
-        // band's only content away; `.ignoresSafeArea` above takes the band
-        // itself. A TRY, per her word — one modifier to put back.
+        // WT-4: the word across the top of the detail pane is the WINDOW
+        // TITLE, drawn in a band (MEASURED — the sidebar `Section` header
+        // renders nothing at all on macOS 26). Removing the title takes the
+        // word and its divider, so the pane's own chrome is the topmost thing
+        // in the detail; the shell's `.windowToolbarStyle(.unifiedCompact)`
+        // keeps the toolbar row short (`VariorumApp` records the two
+        // attempts measured and rejected, `.ignoresSafeArea` among them).
         .toolbar(removing: .title)
         // 13s-b U2 — the tour's cards over the whole window (never a dim —
         // R-13s-12) and its spotlight in every door's environment (nil, and

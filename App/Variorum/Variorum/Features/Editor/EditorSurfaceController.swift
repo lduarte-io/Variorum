@@ -11,25 +11,20 @@
 //  full-document TK2 surface from store state funnels through here —
 //  projections and structural results alike.
 //
-//  Composition (the recorded seam, unchanged in meaning):
+//  Composition:
 //  - `EditorViewModel` remains the STORAGE OWNER: composition,
-//    crystallization (verbatim), decoration/badge geometry, and the
+//    crystallization, decoration/badge geometry, and the
 //    `viewText`/`programmaticReplace`/`setBlockAttribute` plumbing stay
-//    there (the 1a call — the storage owner keeps its plumbing). This
-//    controller reaches the storage ONLY through the model's narrow seam
-//    primitives (`setSurfaceContent`, `applySeamEdit`, `adoptRewrite`,
-//    `holdTailIdleClock`, `awaitMintSettle`) and its read surface.
+//    there. This controller reaches the storage ONLY through the model's
+//    narrow seam primitives (`setSurfaceContent`, `applySeamEdit`,
+//    `adoptRewrite`, `programmaticReplace`, `holdTailIdleClock`,
+//    `awaitMintSettle`) and its read surface.
 //  - `EditorProjectionEngine` (1a) still holds the projection DECISION
 //    (`EditorProjectionPolicy`) and the ledger; the model's
 //    `applyProjection` executes verdicts by calling the executors here.
 //  - Feature-side by design, NEVER the shared Registry layer:
 //    storage-coupled code stays with the feature (the Stage 1b judgment
 //    call #1 / Stage 1 closeout seam, built).
-//
-//  Behavior parity is the batch contract: every body below is the
-//  EditorViewModel original verbatim, modulo `model.` receiver prefixes
-//  and the seam primitives; every existing pin runs unmodified through
-//  the model's forwarding surface.
 //
 //  Lifetime: the model owns this controller strongly; the back-reference
 //  is `unowned`. Every entry point is invoked through the model's
@@ -287,7 +282,7 @@ final class EditorSurfaceController {
     /// editor for a structural result. The store leads — the surface is
     /// never pre-written optimistically; the rewrite renders the operation's
     /// known outcome, and the observation's later arrival is our own echo
-    /// (`surfaceMatches` skips it).
+    /// (`EditorProjectionPolicy`'s `.adoptEcho` arm adopts it).
     func applyStructural(
         _ plan: StructuralGesturePlanner.Plan, ceremony: Bool = false
     ) async {
@@ -2648,10 +2643,9 @@ final class EditorSurfaceController {
             model.refuseFeedback("Select the text to delete in every take first.")
             return
         }
-        // No tail: the open tail is not a block yet. ONE tiling walk (13u1
-        // UNIT 1 — the same accessor-in-a-loop class as `planVisibleTakeEdit`
-        // above, on the "Delete in Every Take" road; unnamed by the sweep,
-        // found by its own completion rule).
+        // No tail: the open tail is not a block yet. ONE tiling walk
+        // (`entryRanges()`, never the O(i) accessor once per entry — the
+        // accessor-in-a-loop class `EditorSeamCostTests` sweeps).
         let entries = model.index.entries
         let ranges = model.index.entryRanges()
         var touched: [Int] = []

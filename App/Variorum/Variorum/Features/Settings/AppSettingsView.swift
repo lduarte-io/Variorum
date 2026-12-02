@@ -24,14 +24,13 @@
 //
 //  What is here now: a LEADING PANE LIST beside a detail column, with the
 //  search field at the list's head. The pane list is chosen over more tabs
-//  for three reasons, all of them hers: nine panes cannot fit a tab bar;
-//  the search needs a home and this is where macOS puts one; and the
-//  reference artifact's grammar (`notes/plans/pre-13u-mockups/
-//  blocks-and-snippets.html`, her *"actual guide"*) is solid geometric
-//  lines and calm cards, which is a list and a hairline. **Row 59 dies by
-//  construction**: General stays SHORT (six catalog rows, the two short
-//  dials at its top — the caps are pinned), so the appearance choice is
-//  on screen the moment Settings opens.
+//  for three reasons: the panes (`SettingsPane`) cannot fit a tab bar; the
+//  search needs a home and this is where macOS puts one; and the reference
+//  artifact's grammar (`notes/plans/pre-13u-mockups/
+//  blocks-and-snippets.html`) is solid geometric lines and calm cards, which
+//  is a list and a hairline. General stays SHORT (at most seven rows — the
+//  cap is pinned in `SettingsShapeTests`), so the appearance choice is on
+//  screen the moment Settings opens.
 //
 //  The panes, the catalog and the search brain are `SettingsShape.swift`;
 //  this file composes them.
@@ -591,10 +590,9 @@ private struct SettingsResultsPane: View {
 
 /// The three appearance dials and how the app talks back — everything here
 /// is about the WHOLE app rather than one surface. Deliberately the SHORT
-/// pane: **KnownIssues row 59** (the 18j appearance control below the fold)
-/// is a fold that existed because fifteen controls shared one pane, and the
-/// cure is that this one stays short — six catalog rows, pinned, with
-/// the two short dials at the top.
+/// pane: the appearance control once sat below the fold because fifteen
+/// controls shared one pane, and the cure is that this one stays short — at
+/// most seven rows, pinned (`SettingsShapeTests`).
 private struct GeneralPane: View {
     let theme: ThemeStore
     let session: AppSession
@@ -721,10 +719,9 @@ private struct EditorSettingsPane: View {
     /// UserDefaults, the takes-density class — deliberately not the synced
     /// setting table this batch; recorded).
     @AppStorage("writeHoverHandles") private var writeHoverHandles = true
-    /// 13c 1E (memo Q3, option E — PROVISIONAL, QUESTIONS #39): the
-    /// phantom fix's KILL SWITCH. Default ON so she can feel it before
-    /// ruling on the posture; LOCAL like the hover-handle setting (this is
-    /// one Mac's editor behaviour, not document semantics).
+    /// The phantom fix's KILL SWITCH (QUESTIONS #39). Default ON; LOCAL
+    /// like the hover-handle setting (this is one Mac's editor behaviour,
+    /// not document semantics).
     @AppStorage(LongBlockLayout.settingKey) private var longBlockLayout = true
     /// 13d batch 4 (A23): the paragraph-gap choice. LOCAL like its two
     /// neighbours above — one Mac's editor look, not document semantics,

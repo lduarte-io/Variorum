@@ -2,15 +2,14 @@
 //  ReferencePanel.swift
 //  Variorum
 //
-//  Phase 11b, Step B3 — the reference panel (AppSpec §7, §12): per-post
-//  sources beside the draft. PDFs render in PDFKit (page memory via
-//  `view_state`; selected text DRAGS OUT and lands through the editor's
-//  ordinary drop path — bulk entry, NO lineage edge: a reference is not a
-//  block, so `derived_from` is impossible without a new edge class —
-//  PROVISIONAL, QUESTIONS #20); other files render in Quick Look; URLs in
-//  a read-only web pane or externally. EPUB/annotations/citations stay
-//  permanently out of scope (the knowledge base this app refuses to be).
-//  Functional, unstyled (Phase 13 owns beauty).
+//  The reference panel (AppSpec §7, §12): per-post sources beside the
+//  draft. PDFs render in PDFKit (page memory via `view_state`; selected
+//  text DRAGS OUT and lands through the editor's ordinary drop path — bulk
+//  entry, NO lineage edge: a reference is not a block, so `derived_from` is
+//  impossible without a new edge class — QUESTIONS #20); other files render
+//  in Quick Look; URLs in a read-only web pane or externally.
+//  EPUB/annotations/citations stay permanently out of scope (the knowledge
+//  base this app refuses to be).
 //
 
 import AppKit
@@ -177,7 +176,7 @@ private struct ReferencePreview: View {
 /// PDFKit pane: page memory rides `view_state`; PDFView's built-in text
 /// selection supports dragging OUT — the landing is the editor's ordinary
 /// drop path (bulk entry / content edit), a gesture-style copy with NO
-/// lineage edge (PROVISIONAL — QUESTIONS #20).
+/// lineage edge (QUESTIONS #20).
 private struct PDFPane: NSViewRepresentable {
     let url: URL
     let initialPage: Int?

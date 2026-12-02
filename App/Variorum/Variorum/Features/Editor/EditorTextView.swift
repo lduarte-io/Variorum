@@ -22,8 +22,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// verdict isn't the tail, per Phase 7's MAJOR-3 fix).
     private(set) var isPasting = false
 
-    /// 13d batch 4 (A15, ruled option B — rider 3): TRUE only while a
-    /// SHIFT-Return keystroke's own text insertion is running, and while
+    /// TRUE only while a SHIFT-Return keystroke's own text insertion is
+    /// running, while the list door's continuation newline takes the soft
+    /// road at the document's end (so it never opens the tail), and while
     /// the model deliberately re-plays one. Never sticky: the only writer
     /// is `withSoftNewline`, whose `defer` clears it on every path — the
     /// exact shape `isPasting` already uses on this class.
@@ -34,9 +35,10 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// told apart is the key event itself.
     private(set) var isSoftNewline = false
 
-    /// Runs `body` with the soft-newline flag raised. The keystroke path
-    /// uses it; so does the model's deliberate re-play after a B2 mint,
-    /// which must reach the same verdict the keystroke would have.
+    /// Runs `body` with the soft-newline flag raised. The keystroke path and
+    /// the list door's end-of-document continuation use it; so does the
+    /// model's deliberate re-play after a B2 mint, which must reach the same
+    /// verdict the keystroke would have.
     func withSoftNewline<T>(_ body: () -> T) -> T {
         isSoftNewline = true
         defer { isSoftNewline = false }

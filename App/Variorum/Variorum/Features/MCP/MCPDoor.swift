@@ -2,9 +2,11 @@
 //  MCPDoor.swift
 //  Variorum (MAC ONLY)
 //
-//  13n-b U1 — THE MCP DOOR's app-side owner (A-8): one per app (the app
-//  delegate holds it, the `crashReports` reason), attached to the open store
-//  at ready and detached at lock and quit. It runs the server iff the
+//  THE MCP DOOR's app-side owner: one per app (the app delegate holds it,
+//  the `crashReports` reason), attached to the open store at ready. A lock
+//  SUSPENDS it — the listener keeps listening and every connection lives on
+//  (VX-818) — and the unlock resumes it; the library closing and the quit
+//  detach it. It runs the server iff the
 //  Settings ▸ MCP toggle (the grants store's `server` switch, A-6) is ON and a
 //  store is attached — and never inside a test process. It holds no rule: the
 //  grants are rows the pure rule reads per call, and every act here is an
@@ -441,11 +443,13 @@ final class MCPDoor {
         if trailDial != snapshot.trailDial { trailDial = snapshot.trailDial }
     }
 
-    /// The store is closing (lock, quit): stop the server — the socket is
-    /// unlinked, every session hung up — and let the store go. VX-394: each
-    /// connection it ends is said as the library's closing (the lock road has
-    /// already written those lines, before the store closed —
-    /// `recordLibraryClosing`; the host never says one twice).
+    /// The store is closing on a road the server does not survive (another
+    /// library opening in its place, an unnamed road — `macLockTeardown`), or
+    /// a lock met a host that was not running (`detachForLock`): stop the
+    /// server — the socket is unlinked, every session hung up — and let the
+    /// store go. VX-394: each connection it ends is said as the library's
+    /// closing (the closing road has already written those lines, before the
+    /// store closed — `recordLibraryClosing`; the host never says one twice).
     func detach() {
         detach(ending: .libraryClosed)
     }

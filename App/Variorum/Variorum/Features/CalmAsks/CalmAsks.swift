@@ -36,8 +36,8 @@
 //  still open it takes its day, so the backup ask lands "at least one day
 //  after the update ask was shown", as written.
 //
-//  THE NUMBERS ARE PROVISIONAL — QUESTIONS #180 (3rd day, 5th day, 2 minutes,
-//  20 seconds, 7 days), tunable from beta use. A walk build may move the day
+//  THE NUMBERS — QUESTIONS #180 (3rd day, 5th day, 2 minutes, 20 seconds,
+//  7 days) — are one struct, tunable from use. A walk build may move the day
 //  counter by the CONTAINER-PATH `defaults write` (the keys below; the walk
 //  sheet carries the commands) — the shipped numbers are never shortened.
 //
@@ -47,7 +47,7 @@ import Foundation
 import GRDB
 import VariorumCore
 
-// MARK: - The numbers (PROVISIONAL — QUESTIONS #180)
+// MARK: - The numbers (QUESTIONS #180)
 
 nonisolated struct CalmAskNumbers: Equatable, Sendable {
     /// The update ask's first day of use.

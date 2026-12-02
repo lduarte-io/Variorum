@@ -121,13 +121,14 @@ final class LibraryViewModel {
         }
     }
 
-    /// The notebook rule's Mac door: "today's entry" creates OR opens (the
-    /// operations layer decides — one entry per calendar day), and — Phase
-    /// 13 B3, R50 — ensures the DAILY JOURNAL BOOK holds it (created +
-    /// pinned + designated on first use; the journal lives on the shelf as
-    /// ordinary membership). A finished/full daily book never wedges the
-    /// door: the entry still opens and the NOTE speaks (round 2, MAJOR 2 —
-    /// surfaced through `lastError`, the overlay that exists without an
+    /// The notebook rule's Mac door: "today's entry" opens the day's FIRST
+    /// entry, or creates one when the day has none (the operations layer
+    /// decides; several entries a day are legal — the Journal's New Entry
+    /// door mints the rest, VX-797), and ensures the DAILY JOURNAL BOOK
+    /// holds it (created + starred + designated on first use; the journal
+    /// lives on the shelf as ordinary membership). A finished/full daily
+    /// book never wedges the door: the entry still opens and the NOTE speaks
+    /// (surfaced through `lastError`, the overlay that exists without an
     /// editor). `day` is injectable for tests.
     func openJournalEntry(day: String? = nil) async -> String? {
         do {
