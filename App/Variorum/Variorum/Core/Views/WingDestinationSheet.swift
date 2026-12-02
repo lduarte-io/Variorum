@@ -97,8 +97,8 @@ nonisolated enum WingPaletteDoors {
 
     /// Whether ⌘K lists `id` for these facts: any act outside the three,
     /// always; the three, where the registry says they act — and the book's
-    /// row, where the Bookcase row's own door would draw (never the daily
-    /// Journal: `WingBookMoveDoor.drawn`, the ONE rule, shared).
+    /// row, where the Bookcase row's own door would draw (`WingBookMoveDoor.drawn`,
+    /// the ONE rule, shared: every book, the daily Journal included — VX-435).
     static func lists(_ id: CapabilityID, _ facts: Facts) -> Bool {
         guard contextListed.contains(id) else { return true }
         guard CapabilityRegistry.isEnabled(id, in: facts.context) else { return false }
