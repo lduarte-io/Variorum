@@ -52,14 +52,13 @@ public struct SyncTable: Equatable, Sendable {
 public enum SyncSchema {
     /// The client's schema-lockstep marker, checked against the mirror's
     /// `sync_meta` marker at each round's start; any mismatch refuses the
-    /// round, outbox intact and cursor unmoved. 16 is the VX-1085 lanes and
-    /// tag-colour event (`Server/supabase/19_vx1085_lanes.sql`). The marker
-    /// moves at every lockstep event — whenever a client on the old marker
-    /// and one on the new must not exchange rows: a new synced column an old
-    /// client's whole-row CAS push would null, or a change in what existing
-    /// wire bytes mean. SyncSpec §12 carries every event's record. **Bump
+    /// round, outbox intact and cursor unmoved. The marker moves at every
+    /// lockstep event — whenever a client on the old marker and one on the
+    /// new must not exchange rows: a new synced table an old client has no
+    /// home for, a new column an old client's whole-row CAS push would null,
+    /// or a change in what existing wire bytes mean (SyncSpec §12). **Bump
     /// this constant together with the mirror file's marker** — the DDL pin
-    /// (`AuthRLSDDLTests`) fails the build if they drift.
+    /// (`AuthRLSDDLTests`) fails the suite if they drift.
     public static let lockstepVersion = 16
     /// The synced tables, in FK-dependency-friendly apply order: parents
     /// before children wherever the graph is acyclic. (`container`⇄`block`⇄

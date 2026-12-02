@@ -45,8 +45,9 @@ public actor SyncScheduler {
         /// cursor held at the stall point), so without this reader a
         /// permanently jammed cursor would present as a clean, successful
         /// round forever — the system saying "fine" under a one-way
-        /// divergence, which in a sync engine is worse than the fault. True when the last completed round's pull truncated at
-        /// a row whose referents have not arrived; a transient straggler
+        /// divergence, which in a sync engine is worse than the fault.
+        /// True when the last completed round's pull truncated at a row
+        /// whose referents have not arrived; a transient straggler
         /// self-heals and the next clean round flips it back.
         public var pullStalled = false
         /// The push half's twin (`PushReport.deferred`): rows left
