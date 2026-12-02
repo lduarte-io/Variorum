@@ -337,3 +337,22 @@ Landed as: VX-1161 (Umbrella, High, Todo — the canon doc pass, with the cold-r
 | FL12 | NIT | `SyncStatusViews.swift:7-9`: the new cross-platform clause names no pin — name one if it exists, else drop the platform clause |
 | FL13 | NIT | Ragged reflows: `Operations+Variant:203`, `Operations+MCPWrites:24`, `Operations+MCPDuplicate:9`, `ShelfQueries:48`, `Operations+ReadingConversion:236,294`, `Operations+Deletion:92`, `EditorViewModel:369`, `EditorView:1105`, `MCPDoor:9` |
 | FL14 | — | (reserved) |
+
+## Unit F — fix pass (ladder round 1's accepted findings; the resumed F1 implementer, on the run branch)
+
+Scope: comments and test display-names only, on the merged tree; every site re-verified against the live code before its edit. FL4 and FL6 were the orchestrator's record fixes (already landed in `aac9e5bc6`).
+
+| Finding | State |
+|---|---|
+| FL1 quiet-occasion ordinals (+ the @Suite name, + F1-5's record line) | NOT-STARTED |
+| FL2 `smartMatchSQL` / `decodeSpec` docs | NOT-STARTED |
+| FL3 EditorSurfaceController seam doc | NOT-STARTED |
+| FL5 the same-class sweeps (§14 pointers, "creates and pins", StoreFailureView) | NOT-STARTED |
+| FL7 ThemeStore's pin | NOT-STARTED |
+| FL8 SmartQuerySpec "read and author" | NOT-STARTED |
+| FL9 P-849-1 standardized | NOT-STARTED |
+| FL10 Container's gathering vocabulary | NOT-STARTED |
+| FL11 BookStateDoors legacy row | NOT-STARTED |
+| FL12 SyncStatusViews platform clause | NOT-STARTED |
+| FL13 ragged reflows | NOT-STARTED |
+| Verification: `swift build --build-tests`, `swift test list` (Core 4401 / MCP 768), `xcodebuild … build` | NOT-STARTED |
