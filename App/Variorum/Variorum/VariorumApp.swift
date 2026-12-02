@@ -198,16 +198,17 @@ struct VariorumApp: App {
                         // ready (this task re-runs after every adoption's
                         // reopen), BEFORE the services guard so a re-ready
                         // always re-reads the marker.
-                        // 13n-b U1 (A-8): the MCP door follows the open
-                        // store — EVERY ready, before the services guard
-                        // (an adoption's reopen re-readies with the services
-                        // standing, and the door must not keep watching the
-                        // old writer); idempotent per session, so a window
-                        // re-appearing never drops a live connection. It
-                        // serves iff its toggle is ON and stops at lock and
-                        // quit. 13n-b U2 (R-13nb-6): the store's path rides
-                        // in so an adopted library's restore hold lands the
-                        // server OFF before it could start (ledger row 10).
+                        // The MCP door follows the open store — EVERY ready,
+                        // before the services guard (an adoption's reopen
+                        // re-readies with the services standing, and the door
+                        // must not keep watching the old writer); idempotent
+                        // per session, so a window re-appearing never drops a
+                        // live connection. It serves iff its toggle is ON; a
+                        // lock suspends it with its connections alive (VX-818);
+                        // the library closing and the quit stop it. The
+                        // store's path rides in so an adopted library's
+                        // restore hold lands the server OFF before it could
+                        // start (R-13nb-6).
                         appDelegate.mcp.attach(
                             session: session, storeURL: bootstrap.liveStoreURL, windows: windows)
                         // VX-306 U2: the new road's receipts (rule 1's restore, the offer's *Use it*, the
@@ -293,13 +294,13 @@ struct VariorumApp: App {
                         // the open tail and a pending cross-block compound
                         // were dropped by the registry-only shape (see
                         // MacWillLock.swift).
-                        // VX-394 (VX-348 U5): each live MCP connection's end is
-                        // said while the store is still open; 13n-b U1 (A-8): a
-                        // locked library serves no one — the door detaches after
-                        // the services stop. VX-548 batch 2b: composed in ONE
-                        // named, pinnable place (`macLockTeardown`).
-                        // VX-818 (A-809-21): the teardown reads which road runs it — the lock and a
-                        // re-keying reopen keep the MCP server, every other road tears it down as before.
+                        // The MCP door's half, composed in ONE named, pinnable
+                        // place (`macLockTeardown`), reads which road runs it:
+                        // the lock and a re-keying reopen SUSPEND the server
+                        // while the store is still open and keep it held, its
+                        // connections alive (VX-818); every other road says
+                        // each live connection's end while the store is still
+                        // open and detaches the door after the services stop.
                         bootstrap.onWillLock = macLockTeardown(
                             session: session, door: appDelegate.mcp, bootstrap: bootstrap
                         ) {
@@ -485,10 +486,9 @@ struct VariorumApp: App {
         .defaultSize(width: 340, height: 260)
         .windowLevel(.floating)
         .windowResizability(.contentSize)
-        // Her round-14.1 ruling: YES to the menu-bar icon — the
-        // summon-from-anywhere door, and the permission-free one (the true
-        // system-wide hotkey is out of v1 by her round-14.4 ruling; ledger
-        // row W26). It opens the same one pad the other two doors do.
+        // The menu-bar icon — a summon-from-anywhere door, clicked whatever
+        // app is frontmost. It opens the same one pad the quick note's other
+        // doors do (⌃⌥⌘N, File with ⌘⇧N, ⌘K).
         MenuBarExtra(QuickNoteCopy.verb, systemImage: "square.and.pencil") {
             QuickNoteMenuBarContent()
         }

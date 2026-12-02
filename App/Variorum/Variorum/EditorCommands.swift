@@ -543,10 +543,9 @@ struct EditorCommands: Commands {
             // sweep no ruling asked for (batch 4's precedent).
             Button("New Window") { openWindow(id: Self.mainWindowGroupID) }
                 .disabled(session == nil)
-            // 13f batch 6 (W5) — the quick note's File-menu door, one of the
-            // three her round-14.1 ruling names (the menu-bar extra and
-            // ⌘⇧N are the others). ONE declaration renders all three.
-            // 13e E14: through the ONE summon line the other three doors use.
+            // The quick note's File-menu door with ⌘⇧N (W5) — one of the
+            // four doors its ONE declaration renders, all through the ONE
+            // summon line (`QuickNoteSummon`).
             Button(verb(.quickNote)) { QuickNoteSummon.summon { openWindow(id: $0) } }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
                 .disabled(session == nil)
