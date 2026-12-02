@@ -2,38 +2,21 @@
 //  SidebarLayout.swift
 //  Variorum (Mac) — Core/Views (the shared Mac-chrome home)
 //
-//  A pure layout brain — a `nonisolated enum` of constants and pure
-//  functions over `Foundation` alone — read by the shared chrome
-//  (`Core/Views/SidebarNoteBox`) as well as by features, which is why it
-//  lives in the shared Mac-chrome home: a brain read beyond one feature
-//  moves UP, and a feature is never reached down into (CLAUDE.md,
-//  Architecture).
+//  The sidebar column's DECISIONS as pure functions — a `nonisolated enum`
+//  of constants and pure functions over `Foundation` alone (the bottom
+//  bar's `CommitBar.usesTwoRows` precedent: a threshold the view consults,
+//  pinnable without a window). It lives in the shared Mac-chrome home
+//  because shared chrome (`SidebarNoteBox`) reads it as well as features
+//  (CLAUDE.md, Architecture).
 //
-//  The Act 10 correction round, batch A (rows 2 + 3) — the sidebar column's
-//  DECISIONS, as pure functions (the bottom bar's `CommitBar.usesTwoRows`
-//  precedent: a threshold the view consults, pinnable without a window).
-//
-//  ── WHAT SHE SAID, AND WHAT WAS MEASURED ────────────────────────────────
-//  *"the tabs used to be right below the modes, and the tab spacing has
-//  gotten less generous. It's more compressed now than it was and honestly
-//  a bit hard to read now."* Measured on the dev build before any code
-//  moved (the AX tree): the five areas AND the eight-mode rail were 32 pt
-//  List rows — unchanged since before Act 10 — while the OPEN strip's rows,
-//  which Act 10 item 9 moved out of the List into a bottom rail, had
-//  become ~21 pt (4 pt padding, a 19 pt floor, 1 pt spacing). Her "tabs"
-//  are the open notes (her own browser-tabs word, the round-7 ruling), and
-//  they had lost the List's pitch. So the rule below gives EVERY row of the
-//  column one generous pitch, and compresses only when the column is too
-//  short for it — never by default.
-//
-//  ── WHY A FUNCTION OF THE COLUMN'S HEIGHT AND THE ROW COUNT ─────────────
-//  A fixed pixel threshold would compress a sidebar with three rows in a
-//  short window that had room for them, or refuse to compress twenty rows
-//  in a window that had not. The honest question is "does the generous
-//  layout fit?", so that is the function: rows × the generous pitch + the
-//  column's fixed chrome, against the height the column actually has. An
-//  unmeasured column (height 0, the first pass before geometry lands) never
-//  compresses — the bar's own third pin, so the column does not flash
+//  EVERY row of the column gets one generous pitch, and the column
+//  compresses only when it is too short for it — never by default. The
+//  test is a function of the column's height and the row count, never a
+//  fixed pixel threshold (which would compress three rows in a short window
+//  that had room, or refuse to compress twenty in one that had not): rows ×
+//  the generous pitch + the column's fixed chrome, against the height the
+//  column actually has. An unmeasured column (height 0, the first pass
+//  before geometry lands) never compresses, so the column does not flash
 //  compact while mounting.
 //
 
@@ -41,8 +24,7 @@ import Foundation
 
 nonisolated enum SidebarLayout {
     /// The generous row — the pitch the mockup's `.sb-row` grammar gives
-    /// (5 px padding around a 13 pt line) rounded to the List's own feel;
-    /// what her "tabs" had before Act 10 moved them out of the List.
+    /// (5 px padding around a 13 pt line) rounded to the List's own feel.
     static let generousRowHeight: CGFloat = 30
     /// The compact row — only under a column that cannot hold the
     /// generous layout; still a whole 13 pt line with air, never a squeeze.
@@ -62,16 +44,11 @@ nonisolated enum SidebarLayout {
 
     // MARK: - The column's grammar (the mockup's `.sb-group` / `.sb-row`)
     //
-    // **They live HERE since the 18d ladder's MINOR-7.** They were private
-    // to `SidebarView`; batch 1 un-private'd two of them so the note box —
-    // which lives in `Core/Views/`, the shared-chrome home — could land its
-    // contents on the column's one left edge. That inverts the placement
-    // rule's direction: components move UP into the shared home, and the
-    // shared home must never reach DOWN into a feature for numbers (a
-    // Library edit could then move a shared component silently). This
-    // layout brain is where the fit math already lives and what the box
-    // already reads (`groupHeaderHeight`, `railGroupHeight`), so the three
-    // numbers move here and both readers ask the same place.
+    // They live HERE, not in `SidebarView`: the note box (shared chrome,
+    // `Core/Views/`) lands its contents on the column's one left edge, and
+    // the shared home must never reach DOWN into a feature for numbers (a
+    // feature edit could then move a shared component silently). Both
+    // readers ask this one place.
 
     /// The mockup's `.sb-group`: 12 pt of side padding around its rows.
     static let groupPadding: CGFloat = 12
@@ -79,19 +56,17 @@ nonisolated enum SidebarLayout {
     static let rowPadding: CGFloat = 8
     /// **The column's content edge** — where a row's words (and a header's)
     /// land: the group's side padding plus the row's. VX-218: the bottom
-    /// status family (protection + sync rows) sits on it too, so its words
-    /// line up with everything above them instead of hugging the window's
-    /// rounded corner.
+    /// status family (the sync row) sits on it too, so its words line up with
+    /// everything above them instead of hugging the window's rounded corner.
     static let contentInset: CGFloat = groupPadding + rowPadding
-    /// Row 13 (17o batch d): the air between a group header's words and the
-    /// first row's wash under them.
+    /// The air between a group header's words and the first row's wash
+    /// under them.
     static let headerAir: CGFloat = 6
 
     static let topPadding: CGFloat = 14
-    /// 17o batch d (ledger row 13): the header ROW's pitch. It was 22 with
-    /// the words bottom-aligned and nothing under them, which is how the
-    /// header came to touch the first row's wash; it is the column's own
-    /// generous pitch now, with `headerAir` below the words.
+    /// The header ROW's pitch: the column's own generous pitch, with
+    /// `headerAir` below the words (so the header never touches the first
+    /// row's wash).
     /// **The fit math reads THIS**, so the header's height and the height
     /// the column budgets for it can never drift apart — the drift would be
     /// silent (a column that fails to compress when it should).
@@ -106,8 +81,8 @@ nonisolated enum SidebarLayout {
     }
 
     /// **THE ONE MEASUREMENT the "this note" rail and the note BOX share**
-    /// (18d batch 1, her U-10: the box is *"measured to take up the same
-    /// amount of room"* as the rail). The rail draws a header over its mode
+    /// (U-10: the box takes the same room as the rail). The rail draws a
+    /// header over its mode
     /// rows and nothing else, so its group is exactly that arithmetic — and
     /// the box takes it as a fixed frame, which is what keeps the Open strip
     /// below from moving between a note and a book, or between the box's
@@ -115,33 +90,20 @@ nonisolated enum SidebarLayout {
     ///
     /// It is a FUNCTION of the drawn row height, not a constant, because the
     /// column compresses (`rowHeight`) — a constant would hold at the
-    /// generous pitch and lie in a short window, which is the silent drift
-    /// row 13 fixed one layer down. `SidebarGeometry.railGroupHeight` (DEBUG)
-    /// publishes what the rail actually drew, and the box publishes what IT
-    /// drew, so the pin compares two measured rectangles rather than trusting
-    /// this line.
+    /// generous pitch and lie in a short window, the silent-drift class
+    /// `groupHeaderHeight` guards one layer down.
+    /// `SidebarGeometry.railGroupHeight` (DEBUG) publishes what the rail
+    /// actually drew, and the box publishes what IT drew, so the pin compares
+    /// two measured rectangles rather than trusting this line.
     static func railGroupHeight(rowHeight: CGFloat, railRows: Int) -> CGFloat {
         groupHeaderHeight + CGFloat(railRows) * rowHeight
     }
 
     /// How many rows **STARRED** shows before it scrolls in place (13u2 item
-    /// 10 — her words: *"I'm fine with where starred items are on the mac but
-    /// make sure in 13u that it says that starred items should only show up
-    /// to like 7 items and then it should start scrolling"*; placement
-    /// unchanged, a bounded-list fix only).
-    ///
-    /// **VX-285 SPLIT THE CONSTANT** (the VX-283 run, U1). It was ONE constant
-    /// for two sections — Starred and the Open strip (Act 10 item 9's ruled
-    /// window, *"the starred precedent's ~7"*) — so the two could not drift.
-    /// Her VX-285 ask is that they now DIFFER, and on purpose: *"Open tabs
-    /// should extend the full height of the screen that they can (until the
-    /// synced portion of the bottom row starts, wherever that is)"*, while
-    /// Starred keeps its ~7 in her own words above. So this window is
-    /// Starred's alone; the Open list's height is `openListMaxHeight` below.
-    /// The `scrollingSection…` names stay (Starred is the one scrolling
-    /// section with a window), and the strip's `openStripWindow` /
-    /// `openStripMaxHeight` names are GONE rather than left answering 7 —
-    /// a name still reading seven would be the old cap, lying.
+    /// 10). Starred's alone: the Open list extends as far as the column
+    /// allows (`openListMaxHeight`, VX-285), so the two sections deliberately
+    /// differ. The `scrollingSection…` names are Starred's — the one
+    /// scrolling section with a fixed window.
     static let scrollingSectionWindow = 7
 
     /// Whether the column compresses its rows: true only when the
@@ -172,19 +134,13 @@ nonisolated enum SidebarLayout {
         min(rows, scrollingSectionWindow)
     }
 
-    // MARK: - The Open list's height (VX-285 — the VX-283 run, U1)
+    // MARK: - The Open list's height (VX-285)
     //
-    // Her words (2026-10-13): *"I don't like that the open tabs cut off like
-    // this - they should extend further down if there's the space for it
-    // (though they should always stop before the syncing area begins."*
-    //
-    // The traced mechanism the old shape had: the strip's scroll view was
-    // capped at `rowHeight × 7.5` (225 pt at the generous pitch) whatever
-    // the window, so a tall window left the outer last-resort scroll's
-    // unused room standing empty below an eighth row clipped mid-text. The
-    // sync footer is OUTSIDE that outer scroll (`SidebarView`'s `bottom`,
-    // composed by `RootView.statusRows`), so "stop before the syncing area"
-    // is exactly "stop at the bottom of the outer scroll's visible height".
+    // The list extends as far down as the column allows and always stops
+    // before the syncing area. The column's bottom family sits OUTSIDE the
+    // outer last-resort scroll (`SidebarView`'s `bottom`, composed by
+    // `RootView.statusRows`), so "stop before the syncing area" is exactly
+    // "stop at the bottom of the outer scroll's visible height".
     //
     // So the list's tallest form is the room left under it: the outer
     // scroll's VISIBLE height, less where the list's top sits in the
@@ -199,10 +155,9 @@ nonisolated enum SidebarLayout {
 
     /// The Open list's FLOOR, in rows: in a window too short to give it this
     /// much, the list takes this anyway and the outer last-resort scroll
-    /// carries the rest (the record's "short windows fall back to the outer
-    /// scroll"). Three rows and the half row that says there is more —
-    /// Starred's own "visibly shows there is more" idiom. PROVISIONAL
-    /// (P-U1-4): the record says "a few rows" and names no number.
+    /// carries the rest. Three rows and the half row that says there is more
+    /// (Starred's "visibly shows there is more" idiom). PROVISIONAL (P-U1-4 —
+    /// "a few rows", no number ruled).
     static let openListFloorRows: CGFloat = 3.5
 
     /// **The Open list's tallest form** (VX-285): the room between where it
@@ -224,8 +179,7 @@ nonisolated enum SidebarLayout {
         return max((visibleHeight - listTop - bottomPadding).rounded(.down), floor)
     }
 
-    /// **Do the Open list's rows fit its tallest form?** (VX-285 — the old
-    /// `count <= 7` switch, which only ever asked about the old window.)
+    /// **Do the Open list's rows fit its tallest form?**
     /// True ⇒ the list hugs its rows; false ⇒ it takes `maxHeight` and
     /// scrolls in place.
     static func openListRowsFit(rows: Int, rowHeight: CGFloat, maxHeight: CGFloat) -> Bool {
@@ -234,12 +188,11 @@ nonisolated enum SidebarLayout {
 
     /// How many of the Open list's rows the column's FIT TEST counts — the
     /// question of whether the whole column draws at the generous or the
-    /// compact pitch. **Seven, deliberately UNCHANGED by VX-285:** her ask
-    /// moves how far the list may grow, not when the column compresses, so
-    /// the compression thresholds read exactly as they did before the split.
-    /// (Counting the list at its floor instead would keep the generous pitch
-    /// in more short windows, with fewer rows showing — a different trade,
-    /// and not one she asked for.)
+    /// compact pitch. **Seven, deliberately, and independent of the list's
+    /// height:** how far the list may grow (VX-285) does not move when the
+    /// column compresses. (Counting the list at its floor instead would keep
+    /// the generous pitch in more short windows, with fewer rows showing — a
+    /// different trade, and not one she asked for.)
     static let openListFitRows = 7
 
     /// The Open strip's rows in the fit test, capped at `openListFitRows`.
@@ -250,27 +203,26 @@ nonisolated enum SidebarLayout {
     /// The whole column's row count, for the fit test. **Starred is capped
     /// at its window too (13u2 item 10):** an eighth starred note scrolls
     /// inside the section, so it must not push the whole column into the
-    /// compact pitch — which is exactly what an uncapped count did.
+    /// compact pitch (an uncapped count would).
     static func rowCount(starred: Int, areas: Int, rail: Int, openNotes: Int, aiSection: Int = 0) -> Int {
         scrollingSectionRowsCounted(rows: starred)
             + areas + rail + openStripRowsCounted(openNotes: openNotes)
             + aiSectionRowsCounted(rows: aiSection)
     }
 
-    // MARK: - The AI section (VX-679 — the VX-809 run, batch 5; her R-679)
+    // MARK: - The AI section (VX-679)
     //
-    // Her refinement: *"a NEW sidebar section of its own, NOT under Open — it
-    // lives near the sidebar's BOTTOM, about three rows reserved for it
-    // (scrolling within when more), and the whole section is GONE when there
-    // are no requests."* It sits OUTSIDE the outer last-resort scroll, just
-    // above the sync footer, so the Open list's tallest form (measured —
-    // `openListMaxHeight`) stops above it by construction. The column's fit
-    // test counts it as one more headed group with its rows capped at the
-    // window, exactly as Starred is counted (an eighth row scrolls inside, it
-    // never pushes the column to the compact pitch).
+    // A sidebar section of its own, never under Open: near the column's
+    // BOTTOM, about three rows reserved (scrolling within when more), and
+    // GONE when there are no requests. It sits OUTSIDE the outer last-resort
+    // scroll, just above the sync footer, so the Open list's tallest form
+    // (measured — `openListMaxHeight`) stops above it by construction. The
+    // column's fit test counts it as one more headed group with its rows
+    // capped at the window, exactly as Starred is counted (an extra row
+    // scrolls inside; it never pushes the column to the compact pitch).
 
-    /// How many rows the AI section shows before it scrolls in place — her
-    /// "about three rows reserved".
+    /// How many rows the AI section shows before it scrolls in place (about
+    /// three rows reserved).
     static let aiSectionWindow = 3
 
     /// The section's tallest form: one header and the window, plus half a row
@@ -298,16 +250,14 @@ nonisolated enum SidebarLayout {
         min(rows, aiSectionWindow)
     }
 
-    // MARK: - The column's one transition beat (U1b — the orchestrator's ruling on P-U1b-5)
+    // MARK: - The column's one transition beat
 
     /// **The rail's transition, in seconds — named ONCE.** The "this note"
-    /// rail and the note box arrive and leave on it (row 24's sidebar half:
-    /// *"nothing on the left ever snaps"* — `SidebarView`'s two `.animation`
-    /// modifiers read it), and the scrolling sections' second reveal waits
-    /// past it (`transitionSettle`). It was a literal 0.22 at both modifiers;
-    /// a settle hard-coded beside them would drift silently the day the
-    /// motion's duration changed (`SidebarTransitionBeatTests` pins both
-    /// halves).
+    /// rail and the note box arrive and leave on it (nothing on the left
+    /// ever snaps — `SidebarView`'s two `.animation` modifiers read it), and
+    /// the scrolling sections' second reveal waits past it
+    /// (`transitionSettle`). Named once so a settle can never drift from the
+    /// motion's duration (`SidebarTransitionBeatTests` pins both halves).
     static let railTransition: TimeInterval = 0.22
 
     /// The margin a section waits past `railTransition` before it asks its
@@ -316,40 +266,34 @@ nonisolated enum SidebarLayout {
     static let transitionSettleMargin: TimeInterval = 0.08
 
     /// **When a scrolling section asks its reveal again** — strictly after the
-    /// rail's transition (U1b's stage window: a reveal resolved mid-transition
-    /// rested short; P-U1b-5, ruled (a)).
+    /// rail's transition: a reveal resolved mid-transition rests short
+    /// (P-U1b-5).
     static var transitionSettle: TimeInterval { railTransition + transitionSettleMargin }
 
-    // MARK: - A scrolling section's window (U1b — F-1 and F-2, the VX-283 run)
+    // MARK: - A scrolling section's window
     //
     // The two scrolling sections (Starred, the Open list) answer two
     // questions from ONE reading of their scroll view — where its visible
     // window sits over its rows — and both answers are pure:
     //
-    // F-2 (the orchestrator's eye on U1's walk, PROVISIONAL P-U1-6): a
-    // scrolled section sliced its partial row through the letters right under
-    // its header — a hard clip that read unfinished. Each edge now FADES over
-    // about half a row, and only where content lies beyond it: the top only
-    // once scrolled down, the bottom only while more lies below. **U1d, her
-    // ruling on the memo (*"The fade, reshaped"*):** the depth no longer grows
-    // with the content beyond (a few-point fade read as a slice — the re-walk's
-    // O-2); it is the full half row whenever more lies beyond, its STRENGTH
-    // eases in with the content beyond instead, and it is never fully solid at
-    // the very edge (`edgeFadeCap` — O-3's empty band).
+    // THE FADES (P-U1-6): a scrolled section's partial row would otherwise be
+    // sliced through its letters right under its header. Each edge FADES over
+    // a half row, and only where content lies beyond it: the top only once
+    // scrolled down, the bottom only while more lies below. The depth is the
+    // full half row whenever more lies beyond; its STRENGTH eases in with the
+    // content beyond, and it is never fully solid at the very edge
+    // (`edgeFadeCap`).
     //
-    // F-1 (the walker's O-1): the note she had just opened could sit with its
-    // highlighted row cut at the list's bottom edge. The traced mechanism (the
-    // U1b record): the reveal was ONE minimal `scrollTo` per newest note,
-    // issued against whatever viewport stood when it ran — and the Open
-    // list's viewport is a function of measurements that land a pass later
-    // (`openListMaxHeight`'s two, the rail arriving, the column's pitch
-    // flipping 30 ↔ 24 under the rail's transition), while returning to the note
-    // she was already in never revealed at all (its recency did not change).
-    // So the reveal is a decision over the window as it NOW stands — an exact
-    // content offset, landed through the section's proxy, re-asked on every
-    // input axis (P-U1b-6; on EVERY viewport reading since P-U1c-1,
-    // `readingAsk`) — and since F-2 fades the edges, "in view" means clear of
-    // the fades too.
+    // THE REVEAL: the note she just opened must never sit with its
+    // highlighted row cut at the list's edge. The Open list's viewport is a
+    // function of measurements that land a pass later (`openListMaxHeight`'s
+    // two, the rail arriving, the column's pitch flipping 30 ↔ 24 under the
+    // rail's transition), and returning to the note she was already in
+    // changes no recency — so a one-shot `scrollTo` against whatever viewport
+    // stands when it runs is wrong. The reveal is a decision over the window
+    // as it NOW stands — an exact content offset, landed through the
+    // section's proxy, re-asked on every viewport reading (`readingAsk`) —
+    // and since the edges fade, "in view" means clear of the fades too.
 
     /// A scrolling section's visible window over its rows, in the scroll
     /// content's space: the visible top, the visible height, the content's
@@ -363,25 +307,23 @@ nonisolated enum SidebarLayout {
         var isMeasured: Bool { viewport > 0 }
     }
 
-    /// ONE edge's fade (U1d — her ruling on the memo, *"The fade, reshaped"*):
-    /// how deep it reaches into the window, and how STRONG it is. The overlay
+    /// ONE edge's fade: how deep it reaches into the window, and how STRONG it is. The overlay
     /// paints the room from `opacity` at the very edge down to nothing `depth`
     /// points in.
     nonisolated struct EdgeFade: Equatable, Sendable {
         /// 0 where nothing lies beyond the edge; otherwise the FULL half row —
-        /// never a few-point fade (the re-walk's O-2: a shallow fade read as a
-        /// slice through the letters).
+        /// never a few-point fade (a shallow fade reads as a slice through the
+        /// letters).
         var depth: CGFloat
         /// 0…1 — eased with the content beyond the edge, so the fade arrives
-        /// gradually instead of popping in (it is the STRENGTH that eases now,
-        /// never the depth) — whole once the row's text padding lies beyond
-        /// (P-U1e-1).
+        /// gradually instead of popping in (the STRENGTH eases, never the
+        /// depth) — whole once the row's text padding lies beyond (P-U1e-1).
         var strength: CGFloat
 
         /// The opacity at the very edge: the strength under the cap, so the
         /// fade is never fully solid and a hint of the partial row always shows
-        /// (the re-walk's O-3: a partial row under a solid outer half left an
-        /// empty band with no "there is more").
+        /// (a partial row under a solid outer half leaves an empty band with no
+        /// "there is more").
         var opacity: CGFloat { strength * SidebarLayout.edgeFadeCap }
 
         static let none = EdgeFade(depth: 0, strength: 0)
@@ -396,35 +338,34 @@ nonisolated enum SidebarLayout {
         static let none = EdgeFades(top: .none, bottom: .none)
     }
 
-    /// F-2's full depth, in rows: *"about half a row"* (P-U1-6) — and since
-    /// U1d, her words: *"always half a row deep when there's more beyond"*.
+    /// The fade's full depth, in rows: half a row whenever more lies beyond
+    /// (P-U1-6).
     static let edgeFadeRows: CGFloat = 0.5
 
-    /// F-2's full depth at the drawn pitch.
+    /// The fade's full depth at the drawn pitch.
     static func edgeFadeDepth(rowHeight: CGFloat) -> CGFloat {
         rowHeight * edgeFadeRows
     }
 
-    /// **The fade's cap** — the most it ever covers at the very edge (U1d, her
-    /// ruling: *"never fully solid so a hint of the next row always shows"*).
-    /// PROVISIONAL (P-U1d-3): chosen by eye from offscreen renders of the
-    /// shallow-overflow and partial-row states in both voices and both
-    /// appearances — the U1d record carries the comparison and the reason.
+    /// **The fade's cap** — the most it ever covers at the very edge: never
+    /// fully solid, so a hint of the next row always shows. PROVISIONAL
+    /// (P-U1d-3): chosen by eye from offscreen renders of the shallow-overflow
+    /// and partial-row states in both voices and both appearances.
     static let edgeFadeCap: CGFloat = 0.8
 
     /// Below half a point, an edge does not fade (a rounding hair of content
     /// beyond an edge is not "more").
     private static let fadeSlack: CGFloat = 0.5
 
-    /// **The sidebar row's text LINE, in points — MEASURED** (P-U1e-1, the
-    /// orchestrator's ruling on U1d's re-walk, the VX-283 run). Both voices'
+    /// **The sidebar row's text LINE, in points — MEASURED** (P-U1e-1). Both
+    /// voices'
     /// row title is a 13-pt system font (Study: `.system(size: 13)`; Terminal:
     /// the same size, monospaced), whose line box is 16 pt in either
     /// (`NSLayoutManager.defaultLineHeight` 16.0; ascender 12.57, descender
     /// 2.74, no leading — the same for both designs), centred in the row by
     /// `rowChrome`. So a row's text padding — above the line and below it — is
     /// `(rowHeight − 16) / 2`: 7 pt at the generous pitch, 4 at the compact.
-    /// Measured offscreen at P-U1e-1 (the U2 record): the first INK sits 7.25–
+    /// Measured offscreen: the first INK sits 7.25–
     /// 7.5 pt above a 30-pt row's bottom (the descenders of "export: it's all
     /// yours") and 4.25–4.5 above a 24-pt row's, 9.25–10.5 / 6.25–7.5 below
     /// their tops (both voices, regular and semibold) — never inside the
@@ -434,19 +375,17 @@ nonisolated enum SidebarLayout {
     /// **How far beyond an edge the fade takes to reach full strength**
     /// (P-U1e-1, PROVISIONAL): the row's own text padding at the drawn pitch —
     /// so by the time an edge's clip can reach a row's ink, the fade over it
-    /// stands at full strength (its cap). It was the half row (U1d's P-U1d-2),
-    /// 12–15 pt — longer than the padding (4–7 pt), so between the two the clip
-    /// cut ink under a weak fade (the re-walk's R4 at 7–9 pt short:
-    /// "export: it's all yours" sliced through its descenders). Never below a
-    /// point (no division by a hair).
+    /// stands at full strength (its cap). A longer ramp — the half row, 12–15
+    /// pt, against a 4–7 pt padding — lets the clip cut ink under a weak
+    /// fade. Never below a point (no division by a hair).
     static func edgeFadeRampDistance(rowHeight: CGFloat) -> CGFloat {
         max(1, (rowHeight - rowTextLineHeight) / 2)
     }
 
-    /// **F-2, reshaped at U1d — which edges fade, how deep and how strong.**
+    /// **Which edges fade, how deep and how strong.**
     /// An edge with more than the slack beyond it fades the FULL `depth`
     /// (half a row); its strength is the content beyond it over the RAMP —
-    /// since P-U1e-1 the row's text padding (`edgeFadeRampDistance`), read
+    /// the row's text padding (`edgeFadeRampDistance`), read
     /// from the pitch the depth is half of unless a ramp is given — capped at
     /// 1: the fade eases in over the first few points of scroll (never a pop)
     /// and stands whole before the clip can reach ink. A window that holds all
@@ -462,11 +401,10 @@ nonisolated enum SidebarLayout {
         return EdgeFades(top: fade(above), bottom: fade(below))
     }
 
-    /// **F-1 — the reveal, as an EXACT content offset** (the orchestrator's
-    /// ruling P-U1b-6, after U1b's re-run: the anchor-fraction road it
-    /// replaces resolved the row through the lazy stack's own idea of where it
-    /// sat, which goes stale while the pitch flips — the Starred pin rested
-    /// 2 pt short). Row `row` of `rows`, each `rowHeight` tall, the first at
+    /// **The reveal, as an EXACT content offset** (P-U1b-6) — never an anchor
+    /// fraction, which resolves the row through the lazy stack's own idea of
+    /// where it sits and goes stale while the pitch flips. Row `row` of `rows`,
+    /// each `rowHeight` tall, the first at
     /// the content's top: nil when it already stands wholly in the window AND
     /// clear of both fades, or nothing is measured yet; otherwise the content
     /// offset that lands it one fade's depth inside the edge it was beyond
@@ -474,7 +412,7 @@ nonisolated enum SidebarLayout {
     /// fade), clamped to what the window as read can scroll to. A second
     /// reveal from its own result moves nothing (pinned).
     ///
-    /// **The bound on that fixed point** (the VX-283 ladder's R1-3): it holds
+    /// **The bound on that fixed point**: it holds
     /// at every viewport of at least `rowHeight + 2 × depth − fadeSlack` (two
     /// rows less half a point, the depth being the half row: 59.5 pt at 30,
     /// 47.5 at 24), and at a window no taller than one row (the arm that
@@ -514,17 +452,14 @@ nonisolated enum SidebarLayout {
         return min(max(wanted, 0), limit)
     }
 
-    // MARK: - What one reading asks of the reveal (U1c — P-U1c-1, the VX-283 run)
+    // MARK: - What one reading asks of the reveal
     //
-    // The traced mechanism (U1c — the probe and the mounted rig agree): the
-    // rail's implicit animation delivers a section's viewport change as a
+    // The rail's implicit animation delivers a section's viewport change as a
     // stream of per-frame readings, its top held, and the content's change in
-    // ONE step at the commit. The trigger used to re-ask only when one
-    // reading's viewport stepped more than half a point from the PREVIOUS
-    // reading — so an ease's slow tail, every step below that, shrank the
-    // viewport under an offset nothing moved again, and the current row ended
-    // the beat cut by the tail's sum (1–2 pt in the mounted rig, 15 at a fine
-    // cadence), until the settled backstop landed it 0.30 s later.
+    // ONE step at the commit. So ANY viewport change re-asks, however small:
+    // a threshold against the previous reading lets an ease's slow tail (every
+    // step below it) shrink the viewport under an offset nothing moves again,
+    // leaving the current row cut by the tail's sum (P-U1c-1).
 
     /// What one reading of a scrolling section asks of its reveal.
     nonisolated enum ReadingAsk: Equatable, Sendable {
@@ -535,7 +470,7 @@ nonisolated enum SidebarLayout {
         /// so reveal NOW from this reading, however small the step (P-U1c-1).
         /// A reading arrives on every frame and the last one at the settled
         /// height, so this lands the row exactly when the motion ends; it
-        /// schedules no settled check (the orchestrator's sub-call 2).
+        /// schedules no settled check.
         case revealNow
         /// The content height changed under an unchanged row count — the
         /// pitch flip's own signal (P-U1b-6) — a DISCRETE request: reveal now
@@ -553,23 +488,17 @@ nonisolated enum SidebarLayout {
         return .none
     }
 
-    // MARK: - Follow, not every change (U1d — her ruling on the memo, R6)
+    // MARK: - Follow, not every change (R6)
     //
-    // Her words (2026-10-15, the question tool): the list keeps the current
-    // note in view *"Only on your next act"* — after an open, ⇧⌘W, ✕, Close
-    // All or back/forward; *"once you scroll by hand it stays where you put it
-    // until your next one of those; resizing the window never pulls it back."*
-    //
-    // The traced defect (the re-walk's R6 — three pull-backs with no input):
-    // U1b/U1c's reveal had no idea of HER scroll beyond "an offset-only reading
-    // asks nothing" (`readingAsk`), so ANY later reading that moved the
-    // viewport or the content — a resize (P-U1b-2 re-revealed on purpose), or
-    // whatever moved them in the re-walk with no input (not identified, and it
-    // need not be: the class is every such reading) — and any pitch change
-    // re-asked, and the reveal snapped the list back to the current row. So the section
-    // now FOLLOWS explicitly: a discrete act starts following, a hand scroll
-    // stops it, and while it is stopped no reading, pitch change or settled
-    // check may reveal.
+    // The list keeps the current note in view only on her next act — an
+    // open, ⇧⌘W, ✕, Close All or back/forward; once she scrolls by hand it
+    // stays where she put it until her next one of those, and resizing the
+    // window never pulls it back. A reveal that knew nothing of HER scroll
+    // beyond "an offset-only reading asks nothing" (`readingAsk`) would snap
+    // the list back on any later reading that moves the viewport or the
+    // content, and on any pitch change. So the section FOLLOWS explicitly: a
+    // discrete act starts following, a hand scroll stops it, and while it is
+    // stopped no reading, pitch change or settled check may reveal.
 
     /// A scrolling section's follow state — a PURE model fed three kinds of
     /// input: a discrete ACT (the current row changing; the section's first
@@ -600,13 +529,10 @@ nonisolated enum SidebarLayout {
 
     // MARK: - VX-589 — the Open list, less what Starred already shows
 
-    /// **"Hide starred notes from Open"** (VX-589, the VX-439 run, A-439-10 —
-    /// her notes, 2026-10-20: *"ability to not see in Open what is already in
-    /// Starred"* · *"a setting where you could choose to not have items that
-    /// are starred show in the Open tabs. i'm noticing a lot of duplication
-    /// there"*). A LOCAL preference (this Mac — the Open list is per-device
-    /// view state, like appearance), default OFF, in Settings ▸ General ▸
-    /// Open notes beside its kindred "Keep open notes across launches".
+    /// **"Hide starred notes from Open"** (VX-589). A LOCAL preference (this
+    /// Mac — the Open list is per-device view state, like appearance),
+    /// default OFF, in Settings ▸ General ▸ Open notes beside its kindred
+    /// "Keep open notes across launches".
     nonisolated enum OpenListStarredFilter {
         static let settingKey = "openListHidesStarred"
 
@@ -623,43 +549,21 @@ nonisolated enum SidebarLayout {
         }
     }
 
-    // MARK: - The Open list's drop (U2 — VX-288, the light version; the VX-283 run)
+    // MARK: - The Open list's drop (VX-288, VX-424)
     //
-    // Her words (2026-10-13): *"the dragging between open notes in there needs
-    // to be smoother - it should be as smooth as the editor drag with a nice
-    // little line showing as you hover and a nice fit / snap into place because
-    // right now it feels janky to use."* Her ruling on the shape: the light
-    // version first (the system drag kept).
-    //
-    // The traced jank (the U2 record): each row was its own drop target and
-    // every drop landed in the GAP BEFORE the row it was released on (`toOffset:
-    // target`, the onMove convention's pre-move gap) — with nothing drawn while
-    // she dragged, no settle, and no slot after the last row at all.
-    //
-    // **U2d (the orchestrator's P-U2d-1 — F2, the book navigator's road on
-    // MAIN's own per-row API).** No synthetic road reaches a drop in the sidebar,
-    // on main either (the U2c main-build control), so the drop stays on the
-    // API her hands have used: each row a classic `dropDestination(…isTargeted:)`.
-    // The TARGETED row named the slot before it — main's own landing — and drew
-    // the line at its top; the end zone names the last slot. U2's half-row
-    // refinement (a pointer's half of the row deciding) needed a location while
-    // hovering that only the macOS 26 session form offers, and that form was
-    // never offered a real drag (U2b/U2c's traces): it went.
-    //
-    // **VX-424 (the VX-439 run, A-439-15) — the half row is back, on main's road.**
-    // Her report: *"sometimes the drag … lifts a card-styled drag image of the
-    // note's name and the drop does nothing"*, and *"it happens trying to move it
-    // up as well"*. The traced mechanism (the record's instrument over this rule):
-    // a row named only the slot BEFORE it, so the row right below the dragged one
-    // named the dragged row's own lower gap — dragging DOWN by one could never
-    // land — and every up-drag landed on the hovered row's top whichever half the
-    // pointer was in. The fix keeps the API her hands have used (a classic
-    // per-target `dropDestination(…isTargeted:)`) and gives each row TWO targets,
-    // its upper half naming the slot before it and its lower half the slot after
-    // it (`OpenListRowHalves`) — no location while hovering is needed, because
-    // the half IS the target. The two halves of one boundary (a row's lower half,
-    // the next row's upper half) name the SAME slot, so the line never jumps
-    // between them.
+    // The drop rides the API her hands use — a classic per-target
+    // `dropDestination(…isTargeted:)` on each row (no synthetic road reaches
+    // a drop in the sidebar, and the macOS 26 session form that offers a
+    // location while hovering is never offered a real drag). Each row
+    // carries TWO targets: its upper half names the slot before it and its
+    // lower half the slot after it (`OpenListRowHalves`) — no hover location
+    // is needed, because the half IS the target. The two halves of one
+    // boundary (a row's lower half, the next row's upper half) name the SAME
+    // slot, so the line never jumps between them. A row naming only the slot
+    // BEFORE it could never land a drag DOWN by one (the row below the
+    // dragged one would name the dragged row's own lower gap), and every
+    // up-drag would land on the hovered row's top whichever half the pointer
+    // was in. The end zone names the last slot.
 
     /// The Open list's drop, as pure decisions over the list's rows (each
     /// `rowHeight` tall, the first at the content's top — the same row model the
@@ -682,8 +586,8 @@ nonisolated enum SidebarLayout {
         static let lineThickness: CGFloat = 2
 
         /// The end zone's tallest form above the column's bottom padding — the
-        /// book navigator's own 28-pt end zone (`BookView`'s precedent; 13f
-        /// W11a's lesson: 14 pt was "nothing").
+        /// book navigator's own 28-pt end zone (`BookView`'s precedent: 14 pt
+        /// is too small to find).
         static let endZoneMaxHeight: CGFloat = 28
 
         /// **The gap a target names**, 0…rows: a row's upper half the gap
@@ -738,7 +642,7 @@ nonisolated enum SidebarLayout {
         /// **VX-589 — a slot among the DRAWN rows, as a slot in the STRIP.**
         /// With "Hide starred notes from Open" on, the list draws the strip
         /// less its starred notes, while the strip itself — its order, its
-        /// ⌘⇧n keys, closing — is untouched (A-439-10: display only). The line
+        /// ⌘⇧n keys, closing — is untouched (display only). The line
         /// and the drop's "own place" are judged among the rows she SEES
         /// (nil there — no line was drawn, so nothing moves); the landing then
         /// names the strip slot right before the drawn row at that slot, or
