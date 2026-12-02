@@ -1950,9 +1950,9 @@ final class EditorSurfaceController {
         /// result (counts the surface could otherwise only re-derive from a
         /// projection read taken beside the write). Spoken by
         /// `runStructural` once the rewrite lands; nil for every door that
-        /// speaks its own fixed line, which is all of them before 13e.
+        /// speaks its own fixed line.
         var note: String? = nil
-        /// 18i: a note that reports NOTHING HAPPENED is a refusal, not a
+        /// A note that reports NOTHING HAPPENED is a refusal, not a
         /// receipt — she must see it whatever her confirmations setting
         /// says (P-2). A plain `Bool` and not the centre's `Kind` because
         /// this value is built inside the runner's nonisolated closure.
@@ -1960,17 +1960,17 @@ final class EditorSurfaceController {
         var noteIsRefusal = false
     }
 
-    // MARK: - Phase 11, A9: the boundary-fluidity package (committed scope)
+    // MARK: - The boundary-fluidity package (A9)
 
     /// The guided cross-block Make Block's confirm state (the ratified
     /// flow: confirm → adjust the neighbor edges → compound divide/divide/
     /// merge under ONE undo entry).
     struct CrossBlockMakeState: Identifiable, Equatable {
         /// One divided edge's plan-time snapshot — the CONFIRM's
-        /// compare-and-set input (review round 1, MINOR 5: the alert is a
-        /// human-scale window; plan-time cuts must never land on a buffer
-        /// that moved under it — the W ceremony's drift class, closed with
-        /// the sibling compounds' CAS instead of a re-derive).
+        /// compare-and-set input (the alert is a human-scale window;
+        /// plan-time cuts must never land on a buffer that moved under it —
+        /// the W ceremony's drift class, closed with the sibling compounds'
+        /// CAS instead of a re-derive).
         struct EdgeSnapshot: Equatable {
             let variantID: String
             let text: String
@@ -2006,13 +2006,13 @@ final class EditorSurfaceController {
         pendingCrossBlockTask = Task { @MainActor [weak self] in
             if let previous { await previous.value }
             await body()
-            // Round 3, NIT (post-cap): "pending" means pending — the
-            // completed handle clears (unless a chained schedule replaced
-            // it), so finalizeWork's guard and the quit fast-path read
-            // true state instead of a stale completed Task.
+            // "Pending" means pending — the completed handle clears (unless
+            // a chained schedule replaced it), so finalizeWork's guard and
+            // the quit fast-path read true state instead of a stale
+            // completed Task.
             if let self, self.pendingCrossBlockToken == token {
                 self.pendingCrossBlockTask = nil
-                // 18c ladder round 2, R2-1: the chain just emptied — the
+                // The chain just emptied — the
                 // keys stashed for whatever it carried (a typed Return's
                 // act; a compound a replayed key scheduled) drain now, on
                 // the surface every queued act has landed on. A key the
@@ -2023,15 +2023,13 @@ final class EditorSurfaceController {
         }
     }
 
-    /// **THE ONE DRAIN RULE for deferred keystrokes (18c ladder round 2,
-    /// R2-1): the surface is IDLE** — no structural flight is up and no
-    /// keystroke compound is queued. Called from a flight's `defer` and from
-    /// the compound chain's tail; whichever of the two finds the surface
-    /// idle drains and the other declines, so a replay can never land on a
-    /// disabled surface, nor ahead of an act still waiting its turn behind a
-    /// compound the drain itself scheduled (`EditorTextView.
-    /// beginDeferringKeystrokes` carries the whole story, and the round-1
-    /// generation token this replaces).
+    /// **THE ONE DRAIN RULE for deferred keystrokes: the surface is IDLE** —
+    /// no structural flight is up and no keystroke compound is queued. Called
+    /// from a flight's `defer` and from the compound chain's tail; whichever
+    /// of the two finds the surface idle drains and the other declines, so a
+    /// replay can never land on a disabled surface, nor ahead of an act still
+    /// waiting its turn behind a compound the drain itself scheduled
+    /// (`EditorTextView.isDeferringKeystrokes` carries the whole story).
     func replayDeferredKeystrokesIfIdle() {
         guard !structuralInFlight, pendingCrossBlockTask == nil else { return }
         model.textView?.replayDeferredKeystrokes()
@@ -2044,7 +2042,7 @@ final class EditorSurfaceController {
     /// through the one structural door (full re-render — a deliberate
     /// multi-block act, the mergeChain precedent).
     ///
-    /// FANNED divided edges (the #10 sitting ruling, 2026-07-13):
+    /// FANNED divided edges (#10):
     /// AUTO-PROCEED when the edge's cut maps UNIQUELY into every active
     /// take (CutPropagation — the same seeds the W ceremony uses); the
     /// edge divides through `divideW` with the mapped cuts, so the
@@ -2057,7 +2055,7 @@ final class EditorSurfaceController {
         crossBlockMakeConfirm = nil
         let firstIndex = state.entryIndices.lowerBound
         let lastIndex = state.entryIndices.upperBound
-        // IDENTITY guard (round 2, MINOR 3): the alert is a human-scale
+        // IDENTITY guard: the alert is a human-scale
         // window and nothing suppresses projection adoption under it — a
         // remote structural change can SHIFT entry indices, re-addressing
         // every plan-time position (and the shifted-length
@@ -2073,13 +2071,12 @@ final class EditorSurfaceController {
                 + "reselect and try again.")
             return
         }
-        // PLAN-TIME lengths (round 3, MINOR — post-cap fix): the
-        // boundary-vs-interior cut classification must come from the
-        // snapshots the plan froze, never from confirm-time lengths — a
-        // remote edit crossing the cut length under the open alert would
-        // otherwise RECLASSIFY the edge (skipping both its CAS and its
-        // divide: a silently wrong-SHAPE compound; the round-1/round-2
-        // guards' residual corner). With plan-time lengths a drifted edge
+        // PLAN-TIME lengths: the boundary-vs-interior cut classification
+        // must come from the snapshots the plan froze, never from
+        // confirm-time lengths — a remote edit crossing the cut length under
+        // the open alert would otherwise RECLASSIFY the edge (skipping both
+        // its CAS and its divide: a silently wrong-SHAPE compound, the
+        // identity guard's residual corner). With plan-time lengths a drifted edge
         // always enters the interior branch, where the existing CAS
         // refuses the whole compound before any row changes.
         let firstLength = state.firstEdge.map { ($0.text as NSString).length }
