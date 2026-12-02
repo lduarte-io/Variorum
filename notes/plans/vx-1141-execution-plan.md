@@ -113,7 +113,7 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 | Group | Findings | State |
 |---|---|---|
 | F-a SyncEngine | L1 (the no-row arm states its reach — an earlier `.purged` outcome in the same chunk ran `deleteLocal` over the family, outbox entry included — and the at-rest reason), L12 (the header's "deterministic" → the VX-969 caveat), L13 (`:148` reflowed) | DONE (this commit) |
-| F-b the device identity + the `SyncRow` overload | L2, L10, L13 (`SyncEncryption.swift:175`) | NOT-STARTED |
+| F-b the device identity + the `SyncRow` overload | L2, L10, L13 (`SyncEncryption.swift:175`) | DONE (this commit) — L2: `deviceIdentity`'s doc carries the adjudicated wording ("this device", DeviceMemory rule 21, `DeviceFacts.thisMacsSection`, the act-in-flight adoption until the settle — `Executor`'s `takeFreshDeviceIDAfterTheSettle`, both symbols grep-confirmed); SyncEngine's `pullRound` comment says "this device's" and `resyncReinitialize` says the record is a local-only table inside the store, so the three agree. L10: the `SyncRow` overload is marked tests-only (both engine call sites pass `SyncPulledRow`); not deleted (VX-1158). L13: reflowed |
 | F-c Persistence | L3 (+ the S9 row corrected), L4, L9 | NOT-STARTED |
 | F-d Sync docs | L5, L6, L8, L13 (`SyncScheduler.swift:48`) | NOT-STARTED |
 | F-e tests | L11, L13 (`KeyProofGateTests.swift:12`) | NOT-STARTED |

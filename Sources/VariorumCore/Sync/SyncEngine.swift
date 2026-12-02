@@ -629,8 +629,9 @@ public struct SyncEngine: Sendable {
         // Keys first (Phase 14b): absent/locked keys refuse the round
         // before any network contact — outbox intact, cursor unmoved.
         let crypto = try roundCrypto()
-        // The device identity, read through the same provider (this Mac's
-        // protection-record section — `SyncKeyProviding.deviceIdentity`).
+        // The device identity, read through the same provider (this
+        // device's protection-record section — `SyncKeyProviding
+        // .deviceIdentity`).
         // No identity ⇒ the same visible refusal as absent keys.
         let deviceID = try roundDeviceIdentity()
         // 13y UNIT B: the pull half's own signer (one per round half).
@@ -964,9 +965,10 @@ public struct SyncEngine: Sendable {
     ///    `server_seq` itself is NEVER reset — SyncSpec §9);
     ///  - EVERY row enqueued into the outbox.
     ///
-    /// The device identity is untouched: it lives in the local-only
-    /// protection record (`SyncKeyProviding.deviceIdentity`), never in a
-    /// synced table, so re-initialization neither spares nor resets it.
+    /// The device identity is untouched: it lives in the protection record
+    /// — a local-only table inside the store (`SyncKeyProviding
+    /// .deviceIdentity`) — never in a synced table, so re-initialization
+    /// neither spares nor resets it.
     public func resyncReinitialize() async throws {
         try await database.write { db in
             for table in SyncSchema.tables {

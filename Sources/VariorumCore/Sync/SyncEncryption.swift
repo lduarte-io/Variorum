@@ -86,13 +86,15 @@ public protocol SyncKeyProviding: Sendable {
 
     /// THIS DEVICE'S IDENTITY for this library's sync — the `device_id` the
     /// pull's `for_device` carries (the server's `device_cursor`, the purge
-    /// horizon's substrate). It is the device ID of this Mac's section in
-    /// the protection record — the one this Mac remembers for the library
-    /// (CastleRules rules 21, 23; `DeviceFacts.thisMacsSection`) — never a
-    /// store-file value: a copy opened on a machine that does not remember
-    /// the library gets a new device ID, so a copy is never the original
-    /// device. Throw to signal no identity (the engine refuses the round
-    /// exactly as for absent keys).
+    /// horizon's substrate). It is the ID of this device's section in the
+    /// protection record, chosen by what this device remembers for the
+    /// library (DeviceMemory, rule 21; `DeviceFacts.thisMacsSection`) —
+    /// never by the store's bytes alone: a copy opened where the library is
+    /// not remembered gets a new device ID, except that a plan beside the
+    /// library naming a section with an act in flight is adopted until the
+    /// settle (`Executor`; `takeFreshDeviceIDAfterTheSettle`). Throw to
+    /// signal no identity (the engine refuses the round exactly as for
+    /// absent keys).
     func deviceIdentity() throws -> String
 }
 
@@ -169,10 +171,10 @@ struct SyncPayloadCrypto: Sendable {
         return sealed
     }
 
-    /// Wire payload → plaintext row, BEFORE any inland logic sees it. The
-    /// engine opens every arriving row — the pull window and a push-reject's
-    /// `current` — through the `SyncPulledRow` overload below; this one
-    /// serves row-level checks. The policy (no plaintext mode): a non-`e1:` value arriving
+    /// Wire payload → plaintext row, BEFORE any inland logic sees it.
+    /// Tests only: both engine call sites pass a `SyncPulledRow` (the pull
+    /// window and a push-reject's `current`) and open through the overload
+    /// below. The policy (no plaintext mode): a non-`e1:` value arriving
     /// in an encrypted-classified column refuses the whole round with a
     /// typed error naming table/row — wipe-and-repush (R-2) guarantees this
     /// never fires in practice, so firing signals a real fault: fail
