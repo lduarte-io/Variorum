@@ -2,21 +2,17 @@ import Dependencies
 import Foundation
 import GRDB
 
-// THE MCP DOOR's WRITE ACTS (13n-b U2 — the SUGGEST and WRITE NEW rungs of
-// R-13n-4; the paper trail of R-13n-6). A connected client's writes are
-// ORDINARY OPERATIONS: each act below is the operations layer's own work (the
-// same fan, comment, lens, mint, application and membership roads her doors
-// use), wrapped so that it registers exactly ONE structural-undo entry
-// labeled with THE CLIENT'S NAME — her words, carried: "undoing AI writing …
-// in a single command." The server decides WHETHER a client may act (the
-// pure grant rule, per call); these ops decide nothing about clients — they
-// are the acts, each with its exact-row inverse and redo.
-//
-// **Why every act registers here, including the ones her own doors do not**
-// (a comment, a tag, a lens, a book — AppSpec §9's exclusion class): R-13n-6
-// rules that EVERY MCP write registers structural undo, so ⌥⌘Z walks an AI
-// session back one act at a time. Her own gestures keep their own undo
-// posture unchanged — these are separate entry points (P-13nb-U2-4).
+// THE MCP DOOR's WRITE ACTS. A connected client's writes are ORDINARY
+// OPERATIONS: each act is the operations layer's own work (the same fan,
+// comment, lens, mint, application and membership roads her doors use),
+// wrapped so it registers exactly ONE structural-undo entry labeled with THE
+// CLIENT'S NAME — even where her own gesture registers none (a comment, a
+// tag, a lens, a book), so ⌥⌘Z walks an AI session back one act at a time
+// (R-13n-6). Her own gestures keep their own undo posture: these are separate
+// entry points. The server decides WHETHER a client may act (the pure grant
+// rule, per call); these ops decide nothing about clients. A `(_ db: …)`
+// overload is its act's row work inside a caller's transaction, so a batch
+// door or a compound runs the SAME body.
 //
 // **What the SUGGEST acts can touch, by construction** (the verification
 // bar's heart — R-13n-4's "PROVABLY cannot modify an existing take", pinned
@@ -30,72 +26,62 @@ import GRDB
 // Inverse/redo doctrine (`Operations+UndoInverses`'): exact rows from the
 // do-time ids, never a re-run; resolvable refusals THROW and keep the entry
 // (a sealed note, a take she has since chosen); divergence is QUIET (a row
-// already gone stays gone, a row already back stays).
+// already gone stays gone, a row already back stays); a redo re-applies only
+// over what its own undo left — the row dead on the undo's own stamp, or back
+// where the undo put it (VX-246).
 extension Operations {
-    /// The acts the door can take, for their undo labels. The words are the
-    /// app's voice (P-13n-1's boundary — the label is an app-wide face) and
-    /// sweepable at 13s-a (PROVISIONAL, P-13nb-U2-5): "Undo claude-code's
-    /// take" in the Edit menu, "Undid: claude-code's take" as the receipt.
+    /// The acts the door can take, for their undo labels: "Undo
+    /// claude-code's take" in the Edit menu, "Undid: claude-code's take" as
+    /// the receipt (`undoLabel(client:)`). The label is an app-wide face, so
+    /// the words are the app's voice — PROVISIONAL as a family, waiting on
+    /// her wording pass (VX-234). Each act is ONE entry per landed act unless
+    /// its line says otherwise; the lines name the wire acts they label.
     public enum MCPWriteAct: String, Sendable, CaseIterable {
         case take, comment, lens, note, importNote = "import", importBook = "book import", tag, book
         case bookAdd = "add to a book"
-        // 13n-b U3 — the edit rung's acts and the chapter (write new).
+        // The edit rung's acts and the chapter (write new).
         case chapter
         case edit, divide, merge, move, delete
         case blockName = "block name"
-        // 13n-b U4 — the carriage's acts (P-13nb-U4: the words extend
-        // P-13nb-U2-5's family, 13s-a sweepable).
+        // The carriage's acts.
         case putBack = "put back"
         case version
         case entryDate = "date"
         case filing = "chapter filing"
         case bookRule = "book rule"
-        // 13n-c U6 — the per-item note move across wings (VX-160; brief §10's
-        // U1: "Undo claude-code's wing move").
+        // The per-item note move across wings.
         case wingMove = "wing move"
-        // VX-168 U2 — the edit rung's deliberate acts: VX-169's `save_commit`
-        // (a commit — append-only, I5: it registers NO undo entry, exactly as
-        // her own ⌘S registers none — R-13n-6's "exactly as her gestures do")
-        // and VX-174's `choose_take` / `adopt_lens` (R-MERGE-1: pointer moves,
-        // ONE undo entry each). Words P-13nb-U2-5's family, 13s-a sweepable.
+        // `save_commit` registers NO undo entry (a commit is append-only,
+        // I5, exactly as her own ⌘S registers none — `isUndoable`);
+        // `choose_take` and `adopt_lens` are pointer moves, ONE entry each.
         case commit
         case choice = "take choice"
         case lensAdoption = "lens adoption"
-        // VX-184 U3 — VX-173's batch doors (`add_takes`, `add_comments`): ONE
-        // entry per batch, its label plural ("Undo claude-code's takes"); the
-        // receipt counts the batch's items (`MCPWriteReceipt.count`).
+        // The batch doors (`add_takes`, `add_comments`): ONE entry per batch,
+        // its label plural; the receipt counts the batch's items
+        // (`MCPWriteReceipt.count`).
         case takes, comments
-        // VX-336 U5b — VX-255's `insert_blocks` (write new at the note's end,
-        // edit anywhere): ONE entry per call, its label plural ("Undo
-        // claude-code's blocks" — the takes batch's twin); the receipt counts
-        // the blocks (`MCPWriteReceipt.count`).
+        // `insert_blocks` (write new at the note's end, edit anywhere): ONE
+        // entry per call, its label plural; the receipt counts the blocks.
         case blocks
-        // VX-336 U6a — VX-311's `duplicate_note` (her Duplicate on the
-        // wire): ONE entry ("Undo claude-code's duplicate"); the receipt
-        // names the copy and opens it (PROVISIONAL words, her copy pass).
+        // `duplicate_note` (her Duplicate on the wire): the receipt names
+        // the copy and opens it.
         case duplicate
-        // VX-765 (the VX-771 run) — her Copy to Wing on the wire
-        // (`copy_note_to_wing`): ONE entry ("Undo claude-code's wing copy");
-        // the receipt names the destination wing and opens the copy
-        // (PROVISIONAL words, her copy pass).
+        // `copy_note_to_wing` (her Copy to Wing on the wire): the receipt
+        // names the destination wing and opens the copy.
         case wingCopy = "wing copy"
-        // VX-184 U3 — VX-188's suggest-rung delete of a client's OWN comment
-        // ("Undo claude-code's comment deletion").
+        // The suggest rung's delete of a client's OWN comment.
         case commentDelete = "comment deletion"
-        // VX-184 U3 — VX-190's edit-rung un-tag ("Undo claude-code's tag removal").
+        // The edit rung's un-tag.
         case untag = "tag removal"
-        // VX-184 U3 — VX-187's named-pair version link ("Undo claude-code's version link").
+        // `link_versions`' named-pair version link, and `unlink_versions`,
+        // its opposite (one link taken back by the id `link_versions`
+        // answered).
         case versionLink = "version link"
-        // VX-943 (the VX-915 run, batch 6) — `unlink_versions`, its opposite:
-        // ONE link taken back by the id link_versions answered ("Undo
-        // claude-code's version link removal" — `untag`'s "tag removal"
-        // family). PROVISIONAL words, her copy pass.
         case versionUnlink = "version link removal"
-        // VX-184 U4 — VX-195's edit parity inside a note (R-VX184-1): every act
-        // ONE client-named entry (P-13nb-U2-4; the record's call 1). A block's
-        // LAST take deleted rides `.delete` — `delete_block`'s own entry and
-        // words, the receipt's detail saying why (R-VX184-1). PROVISIONAL words
-        // (P-U4-WORDS), 13s-a sweepable.
+        // Edit parity inside a note (R-VX184-1). A block's LAST take deleted
+        // rides `.delete` — `delete_block`'s own entry and words, the
+        // receipt's detail saying why.
         case commentEdit = "comment edit"
         case commentRestore = "comment restore"
         case takeDelete = "take deletion"
@@ -108,10 +94,8 @@ extension Operations {
         case commitRename = "commit name"
         case noteTitle = "note title"
         case lensDelete = "lens deletion"
-        // VX-184 U5 — VX-196's edit parity across the library (R-VX184-1): every
-        // act ONE client-named entry (P-VX196-1). An OWNED book's removal reads
-        // "release" — her door's own word (§20). PROVISIONAL words
-        // (P-U5-WORDS), 13s-a sweepable.
+        // Edit parity across the library (R-VX184-1). An OWNED book's
+        // removal reads "release" — her door's own word.
         case bookName = "book name"
         case bookFinish = "finish"
         case bookReopen = "reopen"
@@ -127,53 +111,36 @@ extension Operations {
         case noteDelete = "note deletion"
         case noteArchive = "note archiving"
         case noteUnarchive = "note unarchiving"
-        // VX-596 — her star on the wire (her ruling 2026-10-27: "let's add the
-        // star over the wire"): ONE entry per landed act, as every write
-        // ("Undo claude-code's star" / "Undo claude-code's unstar" — her
-        // door's own verbs, `StarCopy`). PROVISIONAL words, her copy pass.
+        // The star on the wire, in her door's own verbs (`StarCopy`).
         case star, unstar
-        // VX-639 — a gathering takes a book's own acts at edit (her RB-7
-        // ruling, 2026-10-28: book parity, the rule staying hers): ONE entry
-        // per landed act, in words that say what it was ("Undo claude-code's
-        // gathering name"). PROVISIONAL words, the VX-648 record's bundle.
+        // A gathering takes a book's own acts at edit (book parity, the rule
+        // staying hers), in words that say what it was.
         case gatheringName = "gathering name"
         case gatheringArchive = "gathering archiving"
         case gatheringUnarchive = "gathering unarchiving"
         case gatheringDelete = "gathering deletion"
-        // VX-769 (the VX-771 run, batch 3 — R-771-B): a gathering MINTED at
-        // write new — `book`'s twin, in a gathering's words ("Undo
-        // claude-code's gathering"). PROVISIONAL words, her copy pass.
+        // A gathering MINTED at write new — `book`'s twin, in a gathering's
+        // words.
         case gathering
-        // VX-813 (the VX-809 run, batch 2 — R-813): a book's ORDER set on the
-        // wire (`set_book_order`) — ONE entry per landed act ("Undo
-        // claude-code's book order"), a gathering's in its own words (VX-639's
-        // pair). `.bookOrder` is taken — it is `move_note_in_book`'s "move in a
-        // book". PROVISIONAL words, her copy pass.
+        // A book's ORDER set on the wire (`set_book_order`), a gathering's in
+        // its own words. `.bookOrder` is taken — it is `move_note_in_book`'s
+        // "move in a book".
         case bookSort = "book order"
         case gatheringSort = "gathering order"
-        // VX-807 (the VX-809 run, batch 2 — R-807; A-809-14 = P-809-3 (a)): a
-        // whole book moved to another wing (`move_book_to_wing`) — ONE entry
-        // wrapping her undo-less door, `wingMove`'s lifted ("Undo claude-code's
-        // book wing move"). PROVISIONAL words, her copy pass.
+        // A whole book moved to another wing (`move_book_to_wing`) — ONE
+        // entry wrapping her undo-less door.
         case bookWingMove = "book wing move"
-        // VX-812 (the VX-809 run, batch 3 — R-812): one note's tag A → tag B
-        // (`replace_tag`'s item) — ONE entry per note ("Undo claude-code's tag
-        // replacement"). PROVISIONAL words, her copy pass.
+        // One note's tag A → tag B (`replace_tag`'s item) — ONE entry per
+        // note.
         case tagReplace = "tag replacement"
-        // VX-811 (the VX-808 run, Unit B2): one note proposed to a book's
-        // Arrivals (`propose_notes_to_book`'s item) — ONE entry per landed item
-        // ("Undo claude-code's proposal"). PROVISIONAL words, her copy pass.
+        // One note proposed to a book's Arrivals (`propose_notes_to_book`'s
+        // item) — ONE entry per landed item.
         case proposal
-        // VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes
-        // replaced whole on the wire (`set_gathering_lanes` — "Undo
-        // claude-code's gathering lanes"), and one note moved between them
-        // (`move_note_to_lane` — her drag's act, "Undo claude-code's lane
-        // move"). PROVISIONAL words, her copy pass.
+        // A gathering's lanes replaced whole (`set_gathering_lanes`), and one
+        // note moved between them (`move_note_to_lane` — her drag's act).
         case gatheringLanes = "gathering lanes"
         case laneMove = "lane move"
-        // VX-1050 (the VX-1085 run, batch 6 — her ruling at the Nov 24
-        // sitting): a tag and its subtree renamed on the wire (`rename_tag` —
-        // "Undo claude-code's tag rename"). PROVISIONAL words, her copy pass.
+        // A tag and its subtree renamed on the wire (`rename_tag`).
         case tagRename = "tag rename"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
@@ -186,13 +153,11 @@ extension Operations {
     }
 
     /// Where a minted note lands: inside a book (a member at its end, in the
-    /// book's wing) or bookless in a wing (the Pool of that wing) — or, since
-    /// VX-549, INTO A GATHERING: bookless in the gathering's wing, wearing the
-    /// tags its rule needs so it assembles in (her sitting 2026-10-27: "write_new
-    /// mints the note bookless in the wing and applies the rule's tags so it
-    /// assembles in" — her own door `newPostInGathering`'s shape) and, since
-    /// VX-596 put the star on the wire, born STARRED where only a star gets it
-    /// in (`Queries.gatheringWireMintOutcome` — RB-1, PROVISIONAL).
+    /// book's wing) or bookless in a wing (the Pool of that wing) — or INTO A
+    /// GATHERING: bookless in the gathering's wing, wearing the tags its rule
+    /// needs so it assembles in (her own door `newPostInGathering`'s shape),
+    /// and born STARRED where only a star gets it in
+    /// (`Queries.gatheringWireMintOutcome` — RB-1, PROVISIONAL).
     public enum MCPNoteDestination: Equatable, Sendable {
         case book(String)
         case wing(String)
@@ -217,9 +182,9 @@ extension Operations {
             try insertSuggestedTake(db, blockID: blockID, text: text, label: label)
         }
         let takeID = take.id
-        // VX-246 U2: the redo revives the take only on the stamp its own undo
-        // wrote (the F1 shape) — a take that died since on another stamp (her
-        // delete after a Put back, a sync tombstone) is not the undo's.
+        // The redo revives the take only on the stamp its own undo wrote — a
+        // take that died since on another stamp (her delete after a Put back,
+        // a sync tombstone) is not the undo's.
         let undoneOn = LockIsolated<String?>(nil)
         undoStack?.register(
             label: undoLabel,
@@ -232,10 +197,10 @@ extension Operations {
         return take
     }
 
-    /// `addTake`'s row work inside the caller's transaction (VX-184 U3 —
-    /// extracted byte-for-byte so `addTakes`, the batch door, lands each of
-    /// its takes through the SAME body): one take at the block's fan END,
-    /// parentless, unlocked, labeled `label` (nil/blank = unlabeled).
+    /// `addTake`'s row work inside the caller's transaction (the batch door,
+    /// `addTakes`, lands each of its takes through it): one take at the
+    /// block's fan END, parentless, unlocked, labeled `label` (nil/blank =
+    /// unlabeled).
     func insertSuggestedTake(_ db: Database, blockID: String, text: String, label: String?) throws -> Variant {
         _ = try liveBlock(db, blockID)
         try ensurePlacementUnlocked(db, blockID: blockID)
@@ -253,13 +218,13 @@ extension Operations {
         return take
     }
 
-    /// Returns the stamp it tombstoned on — nil when already gone (VX-246 U2).
+    /// Returns the stamp it tombstoned on — nil when already gone.
     func revertAddedTake(_ takeID: String) throws -> String? {
         try database.write { db in try revertAddedTake(db, takeID) }
     }
 
-    /// `revertAddedTake`'s body inside the caller's transaction (VX-184 U3 —
-    /// the batch's ONE inverse walks every take back in one transaction).
+    /// `revertAddedTake`'s body inside the caller's transaction (the batch's
+    /// ONE inverse walks every take back in one transaction).
     @discardableResult
     func revertAddedTake(_ db: Database, _ takeID: String) throws -> String? {
         guard var take = try Variant.fetchOne(db, key: takeID), take.deletedAt == nil
@@ -280,12 +245,12 @@ extension Operations {
     }
 
     /// Revives the take only while it is dead on `stamp` — the stamp its own
-    /// undo wrote (VX-246 U2); returns whether it did.
+    /// undo wrote; returns whether it did.
     func reapplyAddedTake(_ takeID: String, undoneOn stamp: String?) throws -> Bool {
         try database.write { db in try reapplyAddedTake(db, takeID, undoneOn: stamp) }
     }
 
-    /// `reapplyAddedTake`'s body inside the caller's transaction (VX-184 U3).
+    /// `reapplyAddedTake`'s body inside the caller's transaction.
     @discardableResult
     func reapplyAddedTake(_ db: Database, _ takeID: String, undoneOn stamp: String?) throws -> Bool {
         guard let stamp,
@@ -307,8 +272,7 @@ extension Operations {
     /// blank text), with the undo entry: the comment tombstoned (it stays on
     /// the block's deleted-comments surface), the redo flipping it back.
     ///
-    /// VX-184 U3 (VX-188, R-VX188-1): `author` — the client, as it names
-    /// itself — is put on file as the comment's writer in the SAME transaction
+    /// `author` — the client, as it names itself — is put on file as the comment's writer in the SAME transaction
     /// (`mcp_comment_author`, local-only), so the suggest rung's
     /// `delete_comment` can later know the comment as the client's own. The
     /// record outlives an undo (it is a fact of who wrote it).
@@ -322,7 +286,7 @@ extension Operations {
             return comment
         }
         let commentID = comment.id
-        // VX-246 U2: the stamp-keyed revive (`addTake`'s reason).
+        // The stamp-keyed revive (`addTake`'s reason).
         let undoneOn = LockIsolated<String?>(nil)
         undoStack?.register(
             label: undoLabel,
@@ -335,12 +299,12 @@ extension Operations {
         return comment
     }
 
-    /// Returns the stamp it tombstoned on — nil when already gone (VX-246 U2).
+    /// Returns the stamp it tombstoned on — nil when already gone.
     func revertAddedComment(_ commentID: String) throws -> String? {
         try database.write { db in try revertAddedComment(db, commentID) }
     }
 
-    /// `revertAddedComment`'s body inside the caller's transaction (VX-184 U3).
+    /// `revertAddedComment`'s body inside the caller's transaction.
     @discardableResult
     func revertAddedComment(_ db: Database, _ commentID: String) throws -> String? {
         guard var comment = try BlockComment.fetchOne(db, key: commentID), comment.deletedAt == nil
@@ -354,12 +318,12 @@ extension Operations {
     }
 
     /// Revives the comment only while it is dead on `stamp` — the stamp its
-    /// own undo wrote (VX-246 U2); returns whether it did.
+    /// own undo wrote; returns whether it did.
     func reapplyAddedComment(_ commentID: String, undoneOn stamp: String?) throws -> Bool {
         try database.write { db in try reapplyAddedComment(db, commentID, undoneOn: stamp) }
     }
 
-    /// `reapplyAddedComment`'s body inside the caller's transaction (VX-184 U3).
+    /// `reapplyAddedComment`'s body inside the caller's transaction.
     @discardableResult
     func reapplyAddedComment(_ db: Database, _ commentID: String, undoneOn stamp: String?) throws -> Bool {
         guard let stamp,
@@ -371,9 +335,9 @@ extension Operations {
         comment.deletedAt = nil
         comment.updatedAt = date.now
         try comment.update(db)
-        // VX-179: the redo is a REVIVE road for a comment, and a comment
-        // the undo tombstoned can be given "Delete forever…" in the fold
-        // before ⇧⌥⌘Z — so the B1 belt rides here exactly as it does on
+        // The redo is a REVIVE road for a comment, and a comment the undo
+        // tombstoned can be given "Delete forever…" in the fold before
+        // ⇧⌥⌘Z — so the purge-intent void rides here exactly as it does on
         // `reapplyAddedTake` and `restoreBlockComment`.
         try voidPurgeIntents(db, table: "block_comment", rowID: commentID)
         return true
@@ -446,8 +410,8 @@ extension Operations {
         return try database.write { db in try reviveSavedLens(db, lensID, undoneOn: stamp) }
     }
 
-    /// `revertSavedLens`' body inside the caller's transaction (VX-168 U2 —
-    /// the lens adoption's undo tombstones its preservation lens in the SAME
+    /// `revertSavedLens`' body inside the caller's transaction (the lens
+    /// adoption's undo tombstones its preservation lens in the SAME
     /// transaction as its pointers).
     func tombstoneSavedLens(_ db: Database, _ lensID: String) throws -> String? {
         guard var lens = try Lens.fetchOne(db, key: lensID), lens.deletedAt == nil else { return nil }
@@ -458,7 +422,7 @@ extension Operations {
         return DateFormatter.variorumISO8601.string(from: now)
     }
 
-    /// `reapplySavedLens`' body inside the caller's transaction (VX-168 U2).
+    /// `reapplySavedLens`' body inside the caller's transaction.
     @discardableResult
     func reviveSavedLens(_ db: Database, _ lensID: String, undoneOn stamp: String) throws -> Bool {
         guard var lens = try Lens.fetchOne(db, key: lensID),
@@ -487,18 +451,17 @@ extension Operations {
     /// reads exactly as hers would pasted); an empty text mints an empty
     /// note (⌘N's shape). Lands per `destination`; ONE undo entry.
     ///
-    /// `entryDate` (13n-b U3 — R-13nb-26 (b), her words: *"agents should be
-    /// able to set the date on a note"*): the minted note's date, `yyyy-MM-dd`
-    /// (a malformed key refuses `invalidEntryDate` and mints nothing), set in
+    /// `entryDate` (R-13nb-26 (b)): the minted note's date, `yyyy-MM-dd` (a
+    /// malformed key refuses `invalidEntryDate` and mints nothing), set in
     /// the same transaction.
     ///
-    /// `section` (VX-252 — VX-336 U5b D2): file the new membership under that
+    /// `section`: file the new membership under that
     /// CHAPTER of the destination book in the same transaction — a live section
     /// of THAT book (`sectionNotFound` / `sectionNotInReading`, checked before
     /// anything is minted; a wing destination has no chapter). The note's ONE
     /// undo entry takes the filing with it, and the redo returns it filed.
     ///
-    /// `tags` (VX-814 — the VX-809 run, batch 3): tag PATHS the note is born
+    /// `tags`: tag PATHS the note is born
     /// wearing, in the same transaction — the document HEADER's road exactly
     /// (`applyDocumentTags`: each path read by `TagPath.segments`, adopted-else-
     /// minted in the note's wing by R-13ia-1's one rule — the capture
@@ -506,10 +469,10 @@ extension Operations {
     /// — and applied through the ONE application road, so every living book
     /// hears the birth: seat or bell per `IntakeDecision`, after the destination
     /// book's own membership and outflow and a gathering's rule tags, as a
-    /// header's do). `[]` (the default) tags nothing — every pre-VX-814 caller
-    /// byte-unchanged. The answer's `tagIDs` lead with them in the given order,
-    /// each once (VX-361's rule, `mintedNoteTags`). The ONE undo entry is the
-    /// mint's: the inverse tombstones the note, and its applications die with it.
+    /// header's do). `[]` (the default) tags nothing. The answer's `tagIDs`
+    /// lead with them in the given order, each once (`mintedNoteTags`' rule).
+    /// The ONE undo entry is the mint's: the inverse tombstones the note, and
+    /// its applications die with it.
     @discardableResult
     public func createNote(
         title: String?, text: String, entryDate: String? = nil, in destination: MCPNoteDestination,
@@ -531,7 +494,7 @@ extension Operations {
         }
     }
 
-    // MARK: - WRITE NEW: a note from the wire document (13n-b U3)
+    // MARK: - WRITE NEW: a note from the wire document
 
     /// One block of a STRUCTURED note — the wire-document subset (R-13nb-11
     /// G-2): its shown text (multi-paragraph welcome — a blank line inside it
@@ -549,23 +512,20 @@ extension Operations {
         }
     }
 
-    /// **`create_note`'s structured payload** (R-13nb-11 G-2 + R-13nb-26
-    /// (b)): the note minted through the SAME road as a Level 0 import
+    /// **`create_note`'s structured payload** (R-13nb-11 G-2): the note minted through the SAME road as a Level 0 import
     /// (`mintDocument` — each block's text chosen AND default, its takes at
     /// the fan's end unchosen with their labels, touch without churn), with
     /// what the text format cannot carry set in the same transaction: each
     /// block's NAME and the note's ENTRY DATE. Lands per `destination`
     /// exactly as `createNote`; ONE undo entry (the minted note, whole).
     ///
-    /// VX-168 U3 (VX-171 — R-VX171-2, her word, door-only): a take whose text
-    /// is EMPTY mints a BLANK take at its place in the fan — a legal take (the
-    /// Mac's own blank-take gesture), the one a lens points at to show the
-    /// block as an empty line. Until this unit it was silently DROPPED (the
-    /// format's rule, P-13nb-U3-9's "empty-text takes drop" — superseded at
-    /// this door only; the file doors keep it).
+    /// A take whose text is EMPTY mints a BLANK take at its place in the fan
+    /// (R-VX171-2) — a legal take (the Mac's own blank-take gesture), the one
+    /// a lens points at to show the block as an empty line. This door only:
+    /// the file doors keep the format's rule that empty-text takes drop.
     ///
-    /// `section` (VX-252): `createNote`'s — the chapter of the destination book.
-    /// `tags` (VX-814): `createNote`'s — the header road, exactly.
+    /// `section`: `createNote`'s — the chapter of the destination book.
+    /// `tags`: `createNote`'s — the header road, exactly.
     @discardableResult
     public func createStructuredNote(
         title: String?, entryDate: String?, blocks: [MCPNoteBlock],
@@ -591,7 +551,7 @@ extension Operations {
         }
     }
 
-    /// The day key's boundary is the op's own (Phase 9b — `setEntryDate`,
+    /// The day key's boundary is the ops' own (`setEntryDate`,
     /// `createOrOpenJournalEntry`): canonical `yyyy-MM-dd` or a refusal that
     /// rolls the whole mint back, never a permissive door.
     private func stampEntryDate(_ db: Database, _ entryDate: String?, on postID: String) throws {
@@ -607,7 +567,7 @@ extension Operations {
     /// (a book's member at its end — the hand-add's choke point, its gates
     /// and outflow riding — or bookless in a wing). ONE undo entry.
     ///
-    /// `section` (VX-566 — the VX-620 run, batch 3): `createNote`'s exactly —
+    /// `section`: `createNote`'s exactly —
     /// the chapter of the destination BOOK the membership is filed under, in
     /// the same transaction and the same undo entry; checked before the mint
     /// (`sectionNotFound` / `sectionNotInReading`), a wing or a gathering
@@ -621,11 +581,11 @@ extension Operations {
             undoLabel: undoLabel, section: section, document: { _ in named }, destination: { destination })
     }
 
-    /// `finish` (13n-b U3): what the format cannot carry (block names, the
+    /// `finish`: what the format cannot carry (block names, the
     /// entry date), written on the minted rows in the SAME transaction,
     /// before the note joins a book (so the hand-add's gates see the note
     /// as it will stand).
-    /// `section` (VX-252): the chapter of the destination BOOK the membership
+    /// `section`: the chapter of the destination BOOK the membership
     /// is filed under — her New Note in a Book's order (`newPostInReading`):
     /// the book's gates, then the chapter, checked BEFORE the mint; the pointer
     /// rides the membership row the hand-add wrote, in this transaction.
@@ -663,14 +623,13 @@ extension Operations {
                 try requireLiveWing(db, id)
                 wing = id
             case .gathering(let id):
-                // VX-549 — her door's refuse-before-mint (`newPostInGathering`):
-                // the ONE planner decides what the note must wear BEFORE
-                // anything is minted; its refusal is her door's own sentence
-                // (`GatheringMint.Blocker.reason`). VX-596 (RB-1, PROVISIONAL):
-                // tags first, as VX-549 built it, and the STAR only where the
-                // rule needs one (`gatheringWireMintOutcome`) — the refusal
-                // VX-549 spoke there ("…only the author can star one.") is
-                // retired: the note is born starred. A gathering holds no chapters.
+                // Her door's refuse-before-mint (`newPostInGathering`): the
+                // ONE planner decides what the note must wear BEFORE anything
+                // is minted; its refusal is her door's own sentence
+                // (`GatheringMint.Blocker.reason`). Tags first, and the STAR
+                // only where the rule needs one (`gatheringWireMintOutcome` —
+                // RB-1, PROVISIONAL): the note is born starred. A gathering
+                // holds no chapters.
                 let reading = try liveReading(db, id)
                 guard reading.kind == .gathering else {
                     throw OperationError.wrongReadingKind(id: id, expected: .gathering)
@@ -696,11 +655,10 @@ extension Operations {
                     _ = try liveTag(db, tagID)
                     try insertPostTag(db, tagID: tagID, postID: minted.post.id, now: now)
                 }
-                // VX-596 — the star the rule needs, right after its tags (her
-                // door's order, `newPostInGathering`): the ONE star write, so
-                // intake hears it as when she stars; her door's arm exactly
-                // (P-13id-U2-1 — "a mint must never fail on a star"; no cap
-                // since VX-643).
+                // The star the rule needs, right after its tags (her door's
+                // order, `newPostInGathering`): the ONE star write, so intake
+                // hears it as when she stars; a mint never fails on a star
+                // (P-13id-U2-1).
                 if gathering.plan.star {
                     try writeStar(db, .post(minted.post.id), starred: true)
                 }
@@ -743,19 +701,19 @@ extension Operations {
         return result
     }
 
-    /// **VX-361 — every tag the minted note wears when the act lands** (the
-    /// VX-336 run record's U9 D1 + F-1 (a), PROVISIONAL P-VX361-1): the
+    /// **Every tag the minted note wears when the act lands** (PROVISIONAL
+    /// P-VX361-1): the
     /// header's tags in header order — one the book's outflow also applied is
     /// listed once, at its header place — then the rest in the destination
     /// book's OUTFLOW order (`autoTagIDs`), and last (a belt: nothing else in
     /// this act tags the note — intake SEATS, it never applies an outflow) any
     /// other by path. Read inside the act's transaction from the note's own
     /// live applications: ∝ what this act applied, never the corpus (P1), and
-    /// never a read after the commit (no race — U5b's D1).
+    /// never a read after the commit (no race).
     ///
-    /// VX-371 (VX-383 U2): shared with `duplicate_note`, whose "header" is the
-    /// tags its copy was APPLIED from the source (application order) — so the
-    /// two answers list a note's tags by ONE rule (P-VX361-1's shape).
+    /// Shared with `duplicate_note`, whose "header" is the tags its copy was
+    /// APPLIED from the source (application order) — so the two answers list
+    /// a note's tags by ONE rule.
     func mintedNoteTags(
         _ db: Database, postID: String, header: [String], outflow: [String]
     ) throws -> [(id: String, path: String)] {
@@ -786,7 +744,7 @@ extension Operations {
     /// `importBook`'s act (a new unshelved book in `wingId`, chapters and
     /// seated notes, the E13 name guard) with its ONE entry relabeled for the
     /// client — the bulk door that undoes in a single press (R-13n-6).
-    /// VX-363: `namesCountedBy` — the readings the name guard counts (the wire
+    /// `namesCountedBy` — the readings the name guard counts (the wire
     /// passes the ones the client can READ, VX-259's rule); nil counts every
     /// reading.
     @discardableResult
@@ -807,9 +765,9 @@ extension Operations {
     /// hears the tag decides by it, exactly as when she tags). Refuses a path
     /// naming nothing (`invalidTagName`) and a tag already applied
     /// (`alreadyTagged`). ONE undo entry: the APPLICATION tombstoned — the
-    /// un-tag road, a non-event for intake (§19: removing a tag never evicts;
-    /// a seat the tagging caused stays, PROVISIONAL P-13nb-U2-6), and a tag
-    /// the act minted stays as vocabulary (13n-a's precedent, AppSpec §9).
+    /// un-tag road, a non-event for intake (removing a tag never evicts; a
+    /// seat the tagging caused stays, PROVISIONAL P-13nb-U2-6), and a tag the
+    /// act minted stays as vocabulary (AppSpec §9).
     @discardableResult
     public func applyTagPath(_ path: String, toPost postID: String, undoLabel: String) throws -> PostTag {
         let application: PostTag = try database.write { db in
@@ -827,9 +785,9 @@ extension Operations {
             return try insertPostTag(db, tagID: tag.id, postID: postID, now: date.now)
         }
         let applicationID = application.id
-        // VX-246 U2: the redo revives the application only on the stamp its
-        // own undo wrote — her un-tag since tombstoned the very row on HER
-        // stamp, and that is not the undo's to bring back.
+        // The redo revives the application only on the stamp its own undo
+        // wrote — her un-tag since tombstoned the very row on HER stamp, and
+        // that is not the undo's to bring back.
         let undoneOn = LockIsolated<String?>(nil)
         undoStack?.register(
             label: undoLabel,
@@ -842,7 +800,7 @@ extension Operations {
         return application
     }
 
-    // MARK: - EDIT: a tag removed (VX-184 U3 — VX-190)
+    // MARK: - EDIT: a tag removed
 
     /// What `removeTagForClient` took off.
     public struct MCPTagRemoval: Equatable, Sendable {
@@ -850,7 +808,7 @@ extension Operations {
         public let tagID: String
         /// The tag's path as the library stores it.
         public let path: String
-        /// VX-764 (R-771-A (a)): the LIVING books that collect by this tag and
+        /// The LIVING books that collect by this tag and
         /// still hold the note as a member once it lands — un-tagging is a
         /// non-event, so each keeps it (`livingBooksHolding`, read inside the
         /// act's transaction, in the order the note joined them). Every id;
@@ -864,7 +822,7 @@ extension Operations {
     /// is `tagNotApplied`, the same answer as a tag the note doesn't wear; a
     /// path with no segment is `invalidTagName`); then `removeTag`'s own row
     /// body (`removePostTagApplication`) — the application tombstoned, the
-    /// tag kept as vocabulary, NO intake (un-tag is a non-event, §19). Tags
+    /// tag kept as vocabulary, NO intake (un-tag is a non-event). Tags
     /// stay free under a seal, as her own un-tag does. ONE undo entry,
     /// `undoLabel`: the inverse revives the very application (`apply_tag`'s
     /// redo body — an exact-row revival is no applying act, so it seats
@@ -887,13 +845,13 @@ extension Operations {
             let applicationID = try removePostTagApplication(db, tagID: tagID, postID: postID)
             let removedAt = try String.fetchOne(
                 db, sql: "SELECT deleted_at FROM post_tag WHERE id = ?", arguments: [applicationID])
-            // VX-764: what the un-tag leaves the note in — a read, ∝ its memberships.
+            // What the un-tag leaves the note in — a read, ∝ its memberships.
             let stillIn = try livingBooksHolding(db, postID: postID, collectingBy: tagID)
             return (MCPTagRemoval(applicationID: applicationID, tagID: tagID, path: normalized, stillInBookIDs: stillIn),
                     removedAt)
         }
         let applicationID = removal.applicationID
-        // VX-246 U2 — the mirror of `applyTagPath`'s entry: the undo revives
+        // The mirror of `applyTagPath`'s entry: the undo revives
         // the application only while it is dead on the stamp the act (then
         // each redo) wrote; the redo re-removes it and records its own stamp.
         let removedOn = LockIsolated(removedAt)
@@ -909,7 +867,7 @@ extension Operations {
     }
 
     /// Tombstones the live application; returns the stamp it wrote — nil
-    /// when the row was already dead (VX-246 U2: a quiet half).
+    /// when the row was already dead (a quiet half).
     func revertAppliedTag(_ applicationID: String) throws -> String? {
         try database.write { db in
             let stamp = DateFormatter.variorumISO8601.string(from: date.now)
@@ -921,7 +879,7 @@ extension Operations {
     }
 
     /// Revives the application only while it is dead on `stamp` — the
-    /// stamp its partner half wrote (VX-246 U2); returns whether it did.
+    /// stamp its partner half wrote; returns whether it did.
     @discardableResult
     func reapplyAppliedTag(_ applicationID: String, undoneOn stamp: String?) throws -> Bool {
         guard let stamp else { return false }
@@ -956,15 +914,14 @@ extension Operations {
     /// tombstoned (memberships filed since die with it on its stamp and come
     /// back with it — `revertImportedBook`'s body over no notes), the redo
     /// reviving exactly that stamp.
-    /// VX-259: `namesCountedBy` — the readings the guard counts (the wire
-    /// passes the ones the client can READ — her ruling: an accidental
-    /// duplicate is fine, an oracle is not); nil counts every reading.
-    /// VX-813 (the VX-809 run, batch 2 — R-813's "an order option on
-    /// create_book"): `order` — the book is BORN in that order (her
-    /// `setReadingSort`'s two columns on the new row, in the same transaction
-    /// and the same undo entry: the inverse tombstones the book, its order
-    /// with it). A new book is never finished, so her op's one refusal cannot
-    /// arise; nil keeps the column defaults (manual, ascending), byte-unchanged.
+    /// `namesCountedBy` — the readings the guard counts (the wire passes the
+    /// ones the client can READ: an accidental duplicate is fine, an oracle
+    /// is not — VX-259); nil counts every reading. `order` — the book is BORN
+    /// in that order (her `setReadingSort`'s two columns on the new row, in
+    /// the same transaction and the same undo entry: the inverse tombstones
+    /// the book, its order with it). A new book is never finished, so her
+    /// op's one refusal cannot arise; nil keeps the column defaults (manual,
+    /// ascending).
     @discardableResult
     public func createBook(
         named name: String, inWing wingId: String, undoLabel: String, namesCountedBy reach: BookNameReach? = nil,
@@ -1007,7 +964,7 @@ extension Operations {
     /// seated goes back to waiting where it waited. The book's outflow tags
     /// stay (removing from a book never untags). Redo: the same row back.
     ///
-    /// **`section` (13n-b U3 — R-13nb-11 G-1):** file the new membership
+    /// **`section` (R-13nb-11 G-1):** file the new membership
     /// under that CHAPTER in the same transaction — a live section of THIS
     /// book (`assignPostToSection`'s checks: `sectionNotFound` /
     /// `sectionNotInReading`); the entry's exact rows carry it, so undo
@@ -1019,21 +976,20 @@ extension Operations {
         try addNoteToBookForClient(postID, book: bookID, section: sectionID, undoLabel: undoLabel).membership
     }
 
-    /// **What `add_note_to_book` landed** (VX-365 — RUN VX-548 batch 2a; the
-    /// VX-336 U9 record's OWED 4): the membership, and EVERY tag the note
-    /// wears once the act lands — VX-361's one rule (`mintedNoteTags`,
-    /// P-VX361-1's shape): the note's own tags first, in the order they were
+    /// **What `add_note_to_book` landed**: the membership, and EVERY tag the
+    /// note wears once the act lands — `mintedNoteTags`' one rule: the note's
+    /// own tags first, in the order they were
     /// applied (read BEFORE the add), then the book's OUTFLOW in its order
     /// (the hand-add's `applyAutoTag`), each listed once at its first place;
     /// `tagPaths` parallel. Read inside the act's transaction — ∝ the note's
-    /// own applications, never a read after the commit (U5b's D1: no race).
+    /// own applications, never a read after the commit (no race).
     public struct MCPBookAdd: Equatable, Sendable {
         public let membership: ReadingPost
         public let tagIDs: [String]
         public let tagPaths: [String]
     }
 
-    /// `addNoteToBook`'s act with its answered facts (VX-365) — the SAME body
+    /// `addNoteToBook`'s act with its answered facts — the SAME body
     /// and the SAME one undo entry; `addNoteToBook` is this act's membership.
     @discardableResult
     public func addNoteToBookForClient(
@@ -1068,7 +1024,7 @@ extension Operations {
             return (membership, prior, worn)
         }
         let landed = membership
-        // VX-246 U2: the redo re-applies only over what its undo left — the
+        // The redo re-applies only over what its undo left — the
         // row back at the door as `prior` (the seat case), or dead on the
         // undo's own stamp (a fresh membership). Her dismissal at the door,
         // or a tombstone on another stamp, since the undo is hers to keep.
@@ -1086,7 +1042,7 @@ extension Operations {
 
     /// The inverse of `addNoteToBook`'s act: a fresh membership is
     /// tombstoned; a seated arrival goes back to waiting as `prior` left it.
-    /// Returns what it did, for the redo (VX-246 U2): the stamp it tombstoned
+    /// Returns what it did, for the redo: the stamp it tombstoned
     /// a fresh membership on, `""` when it demoted a seat back to the door,
     /// nil when it found nothing of the act's to undo (quiet).
     func revertAddedMembership(_ landed: ReadingPost, waitingAs prior: ReadingPost?) throws -> String? {
@@ -1111,7 +1067,7 @@ extension Operations {
     }
 
     /// The re-apply of `addNoteToBook`'s act, exact-row.
-    /// Keyed on what its undo did (VX-246 U2): a fresh membership revives
+    /// Keyed on what its undo did: a fresh membership revives
     /// only while it is dead on the undo's own stamp (`undoneOn`); a seat
     /// re-seats only while the row still waits at the door exactly as the
     /// undo left it (live, `prior`'s status). Anything else since — her
