@@ -377,11 +377,11 @@ The H1 implementer's (branch `vx-1141-h1`, worktree `~/dev/variorum-vx-1141-h1`,
 | H1-6 EditorFind | DONE |
 | H1-7 EditorTextView | DONE |
 | H1-8 TakesArticleScroll | DONE |
-| H1-9 EditorSurfaceController | NOT-STARTED |
+| H1-9 EditorSurfaceController | IN-PROGRESS — lines 1–690 (header through the U-6 mark) done and pushed; the rest next |
 | H1-10 EditorViewModel | NOT-STARTED |
-| TEXTKIT2_NOTES §3 entries + §5 index | NOT-STARTED |
-| `MobileEditorTextView.swift:960` | NOT-STARTED |
-| Mac build (`xcodebuild … build`) + `swiftc -parse` the phone file + whole-branch comment-only filter | NOT-STARTED |
+| TEXTKIT2_NOTES §3 entries + §5 index | DONE for the files so far (the three §3 entries; the §5 table's 35 rows) — rows for the rest of ESC/EVM get appended as tagged |
+| `MobileEditorTextView.swift:960` | DONE — the stale "six live acts" now points at `MobileKeyboardBar`'s `restingActLabels` / `formattingRowLabels`; `swiftc -parse` exit 0 |
+| Mac build (`xcodebuild … build`) + `swiftc -parse` the phone file + whole-branch comment-only filter | INTERIM: BUILD SUCCEEDED (exit 0) on the tree through ESC part 1; the final build + filter run at the end (PENDING) |
 
 **Per-file ledger:** (filled per piece — comment lines before → after · flagged canon-bearing passages · TK tags added)
 
