@@ -19,9 +19,8 @@ import Foundation
 ///   rule edited): the gap's matches route through Arrivals — "gap =
 ///   judgment" (§4).
 ///
-/// The owned arms (§6) are part of the table now and pinned headlessly; no
-/// door can mint an owned book until 13i-c, so nothing user-visible reaches
-/// them yet.
+/// The owned arms (§6) are part of the table, pinned headlessly, and live —
+/// a book becomes owned through `Operations.setReadingOwned`.
 public enum IntakeDecision {
     public enum Occasion: Equatable, Sendable {
         case event

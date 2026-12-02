@@ -199,7 +199,7 @@ public enum Tour {
     }
 
     /// The store's facts about ONE note — the note the current step is
-    /// interested in (`noteOfInterest`): the candidate at step 11, then the
+    /// interested in (`noteOfInterest`): the candidate at step 13, then the
     /// note of her own for the leg.
     public struct NoteFacts: Equatable, Sendable {
         public var noteID: String
@@ -277,8 +277,8 @@ public enum Tour {
         /// A book's sidebar note box is LIVE — the "edit here" door took.
         public var bookNoteLive: Bool
         /// A book's sidebar note box HOLDS a note (selected or live) — the
-        /// "edit here" door exists (F-U2-W-3: the fresh-store walk reached
-        /// step 10 in a book whose box was empty, so the beat had no ring).
+        /// "edit here" door exists (F-U2-W-3: a fresh-store walk reached the
+        /// box beat in a book whose box was empty, so the beat had no ring).
         public var bookNoteSelected: Bool
         /// Facts about `noteOfInterest` (nil until the store answered).
         public var note: NoteFacts?
@@ -335,7 +335,7 @@ public enum Tour {
         public internal(set) var tourNoteID: String?
         /// The block she made a take of (step 5).
         public internal(set) var tourBlockID: String?
-        /// The note of her own (step 11).
+        /// The note of her own (step 13).
         public internal(set) var ownNoteID: String?
         /// The tour's close has been reached — the first closing card, or the
         /// end card when both asks are skipped (VX-735: the moment the end card
@@ -361,7 +361,8 @@ public enum Tour {
         var flipBlockID: String?
         /// The place before the latest report — for "arrived from".
         var previousPlace: Place?
-        /// The note box's liveness before the latest report — step 10's edge.
+        /// The note box's liveness before the latest report — step 11's
+        /// third beat's edge (`.downAndUp`).
         var previousBookNoteLive: Bool
         /// **An ARRIVAL waiting to be judged** (VX-292 R-292-11 — the
         /// tutorial wins by driving): set at every step's entry and whenever
@@ -573,8 +574,8 @@ public enum Tour {
     /// of the card — the tolerance rule). Bounded by the step count.
     ///
     /// `freshReport`: whether the facts JUST arrived. The two edge checks
-    /// (step 10's "the box went live", "she went down from the book", and the
-    /// leg's "she left Snippets") count only on the report that carried the
+    /// (step 11's third beat — "the box went live" or "she went down from the
+    /// book" — and the leg's "she left Snippets") count only on the report that carried the
     /// edge — a "next" pressed later must not find a stale one.
     static func settle(_ state: inout State, _ effects: inout [Effect], freshReport: Bool) {
         for _ in 0..<Step.allCases.count {
@@ -768,7 +769,7 @@ public enum Tour {
         }
     }
 
-    /// Step 11's note: a note she opened that is BOOKLESS (the quick entry's
+    /// Step 13's note: a note she opened that is BOOKLESS (the quick entry's
     /// note waits in the Pool — the card's own sentence) and is not the
     /// toured story. A journal entry (Today's Entry — the assessment's B2
     /// hazard) lives in the daily Journal, so it is never taken for hers.
@@ -948,7 +949,7 @@ public enum Tour {
     }
 
     /// The note whose store facts the current step needs (the app observes
-    /// exactly this one): at step 11 the note she is in — is it bookless? —
+    /// exactly this one): at step 13 the note she is in — is it bookless? —
     /// and for the leg, the note of her own.
     public static func noteOfInterest(_ state: State) -> String? {
         switch state.step {
@@ -1105,7 +1106,7 @@ public enum Tour {
             return [[.sidebarMode(.compare)]]
         case .upToBook:
             // VX-292 U3 — the book arc's first beat (R-292-10; it reworks
-            // step 9's climb): the book icon. In the book the card describes
+            // the earlier climb step): the book icon. In the book the card describes
             // what she sees and waits for her next; nothing to ring there.
             switch facts.place {
             case .book: return []
@@ -1129,7 +1130,7 @@ public enum Tour {
                 // only while the box holds a note. An empty box — the walked
                 // direct-road Index arrived unselected — rings the toured
                 // note's own Index row instead (her verified recovery), the
-                // Index tab behind it: step 9's own group shape.
+                // Index tab behind it.
                 if facts.bookNoteSelected { return [[.noteBoxEditHere]] }
                 return [(state.tourNoteID.map { [Anchor.indexNoteRow($0)] } ?? [])
                         + [.bookModeTab(.index)]]
