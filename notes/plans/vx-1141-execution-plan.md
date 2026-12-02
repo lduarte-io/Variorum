@@ -369,3 +369,4 @@ The H2 implementer's (branch `vx-1141-h2`, worktree `~/dev/variorum-vx-1141-h2`,
 | File | Comment lines before → after | Flagged canon-bearing passages | State |
 |---|---|---|---|
 | (record opened) | — | — | DONE (this commit) |
+| `RootView.swift` | 811 → 729 | none — the leftover done: the three tombstones gone, the first's live rule kept as one present sentence (every Bookcase mount asks focus through the quick entry's never-stealing road and stands down while the tour runs — `ShelfView` `autofocus: true`, `standsDown: tourRunning`, re-read); the R5-5 crash guard, DETACHED from `paneRow` when the note-box section was inserted, re-attached above `paneRow` under its MARK (its NavigationSplitView-specific trace generalized — the shell is `ShellSplit` now); the shell-confirm block's "still NSAlerts" claim re-verified (`confirmDiscardingUndo`, `promptEmoji`) | DONE (this commit) |
