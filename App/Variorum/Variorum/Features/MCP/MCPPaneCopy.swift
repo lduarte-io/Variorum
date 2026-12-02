@@ -99,10 +99,9 @@ nonisolated enum MCPPaneCopy {
         + "left off. Fully off hides the list. This changes only the list \u{2014} an ask to show you "
         + "something still lands the way \u{201C}\(showDialTitle)\u{201D} says."
 
-    // MARK: - The AI pair's switch (VX-934 — her ruling, #269; PROVISIONAL words
-    // F-934-B, flagged for her wording bundle — NOT her quoted words, as she
-    // asked; sentence case; settings-class wording: "client", never "AI"
-    // (VX-272); no provider (O-4))
+    // MARK: - The AI pair's switch (VX-934; the words are F-934-B, the
+    // QUESTIONS #273 bundle's; sentence case; settings-class wording:
+    // "client", never "AI" (VX-272); no provider (O-4))
 
     /// The switch's row title — the catalog's (`mcpAIMarks`) and the toggle's.
     /// "Private" is the mark's own name (the Private row, the Private mark),
@@ -516,7 +515,7 @@ nonisolated enum MCPPaneCopy {
             default: return "listing notes"
             }
         case "read_note": return "reading \(at)"
-        // VX-827 U1 — VX-817 (PROVISIONAL words, the run's bundle #264).
+        // VX-817 — the words are the QUESTIONS #266 bundle's.
         case "list_note_lineage": return "reading the lineage of \(at)"
         case "export_note": return "exporting \(at)"
         case "search": return "searching"
@@ -677,7 +676,7 @@ nonisolated enum MCPPaneCopy {
             default: return "listed its shared notes" + times
             }
         case "read_note": return "read \(at)" + times
-        // VX-827 U1 — VX-817 (PROVISIONAL words, the run's bundle #264).
+        // VX-817 — the words are the QUESTIONS #266 bundle's.
         case "list_note_lineage": return "read the lineage of \(at)" + times
         case "export_note": return "exported \(at)" + times
         case "search": return "searched" + times

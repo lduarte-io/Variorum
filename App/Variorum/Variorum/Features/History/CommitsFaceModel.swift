@@ -107,7 +107,7 @@ nonisolated enum CommitsFaceCopy {
 
     /// A relative's text brought back onto the block you came from
     /// (`bringBackFromLineage`) — the shipped same-block receipt's shape,
-    /// naming WHERE it landed. PROVISIONAL words (#264).
+    /// naming WHERE it landed. The words are the QUESTIONS #266 bundle's.
     static func broughtBackFromLineage(label: String?) -> String {
         guard let label else {
             return "Brought back as a take on this block \u{2014} it's the last take in its fan."

@@ -33,8 +33,8 @@ import GRDB  // AsyncValueObservation iteration
 import Observation
 import VariorumCore
 
-/// **THE LINEAGE FACE's WORDS, ONE HOME** (PROVISIONAL — her wording pass,
-/// #264; drawn from the two explorations' rows).
+/// **THE LINEAGE FACE's WORDS, ONE HOME** (the QUESTIONS #266 bundle's;
+/// drawn from the two explorations' rows).
 nonisolated enum LineageFaceCopy {
     static let crumb = "lineage"
     static let family = "family \u{B7} older above"
@@ -129,7 +129,7 @@ nonisolated enum LineageFaceCopy {
 extension WingCopy {
     /// A lineage member living in ANOTHER wing — named with its wing and
     /// nothing more (#166(e)'s lineage line, the Compare board's sentence's
-    /// twin). PROVISIONAL words (#264).
+    /// twin). The words are the QUESTIONS #266 bundle's.
     nonisolated static func lineageElsewhere(_ wing: String) -> String {
         "in another library \u{2014} the wing \u{201C}\(wing)\u{201D}"
     }
