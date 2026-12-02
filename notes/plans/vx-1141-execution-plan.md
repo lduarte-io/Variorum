@@ -1,5 +1,23 @@
 # VX-1141 — The comment pass: execution plan and run record
 
+**STATUS: CLOSED 2026-12-02** (the overnight run under her mandate; the PR is named in FOR A LATER READER below).
+
+## FOR A LATER READER
+
+**The mechanism as settled.** Comment rot lives in prose nothing checks: comments were amended by APPENDING under superseded sentences, never corrected in place, so history accreted as false present-tense claims (~80 confirmed stale sites; the worst cluster `Sync/`'s retired rotation era documented live over dead code). Pointers never rot (204/204 resolved). The cure is the practice, now canon: CLAUDE.md "Comments in code (VX-1141)" — correct in place, one home per rule, no history markers, test oracles and measured TK2/AppKit docs always necessary — plus a final pre-merge comment pass in both phase skills and a falsified-comments belt line in REVIEW_PROMPT.
+
+**The run as built (one pointer per piece).** NO BEHAVIOR CHANGED — every unit byte-compared stripped by the orchestrator, re-proved independently by the final reviewer (12 of 183 Swift files differ outside comments, each a sanctioned deletion/rename). Unit S: Sync/+Persistence corrections, the rotation-era dead road deleted whole ("Unit S — LIVE STATUS"). Unit F (three implementers): the ~95 correctness sites, StringsWorkbook deleted, VX-1029/VX-744 folded in ("Unit F1–F3"). Unit H (three + two continuations): the history strip, −3,762 whole-line comments run-wide, 44+12 TK tags with the TEXTKIT2_NOTES §5 re-check index ("Unit H1–H3", "H1b/H2b"). Closeout: canon reconciled to code ("Closeout" steps 1–2; the churn line per VX-991's RULED reconcile), drafts A–E landed, five pointer cards (the two in-app ones excluded from the app target — QUESTIONS #290).
+
+**Her rulings** are verbatim in "Her rulings (2026-12-01…)", "HER OVERNIGHT RULINGS" and the kickoff bullets; the merge was PRE-APPROVED ("i am pre-approving the merge").
+
+**The evidence that matters.** Listings Core 4401 · MCP 768; the final ladder: round 1 (Fable, whole diff) 0 B/1 M/4 m/2 n, round 2 (fresh Fable) 0/0/0/1 NIT — closed at two rounds ("FINAL ROUND"); THE GATE: Mac 6,748/1,182 with 14 known (main's), 0 failed after the landing-class re-run alone; phone 1,335/239 passed, 6 known (main's) ("THE GATE"). `Tools/canon-size` at close: **150,538/150,000 (−538) — her triage line (VX-419); VX-1161 resolves it by design.** MOBILE PARITY: nothing mobile-visible (comments only).
+
+**Open items.** QUESTIONS #289 (the fanned-middle rule's canon home, PROVISIONAL (b)) · #290 (the pbxproj card exception, PROVISIONAL (a)) · the canon-size crossing (VX-1161's pass, kicked off the same night) · residual tickets VX-1158 · VX-1159 · VX-1160 (+ VX-1142, kept out per her no-riders word) · seen-not-touched: SampleLibraryDedupe's ~two dozen other ladder ids (Sync/ was never on the strip list) and Operations+Variant:828's "(author decision 2026-07-06)" date.
+
+Everything below is the night's working record, kept verbatim.
+
+---
+
 **KICKOFF (for a fresh session).** This is the run record for VX-1141 (Umbrella, the comment pass). The work orders are the verified stale-comment ledgers in `notes/plans/vx-1141-comment-survey.md` (the five reports; every site carries file:line, the comment's claim and the code's reality). This run changes **no user-visible behavior**: comments corrected in place, dead code deleted, tests renamed, process docs amended. Branch `vx-1141-comment-pass`, worktree `~/dev/variorum-vx-1141`, one PR. Orchestrator: Fable (the survey session). `notes/SessionResiliencyProtocol.md` binds every session; implementers keep LIVE STATUS in this file, commit per piece, push after every commit.
 
 **Her rulings (2026-12-01, this session, verbatim where quoted):**
@@ -644,4 +662,4 @@ Cross-model flow: each finding re-verified against the code by this implementer 
 ## THE GATE (step 5 — HELD stage claim 'vx-1141-orchestrator', claimed 2026-12-02 02:00, quiet machine, load ~2)
 
 - **Leg 1, the whole Mac target** (tip 413ffd623, fresh DerivedData/vx1141-gate): `✘ Test run with 6748 tests in 1182 suites failed after 3221.013 seconds with 15 issues (including 14 known issues)` — the 14 known are main's baseline (VX-1110's gate); the ONE new failure was `BookMintLandingTests.aMintPressedInTheIndexTurnsToTheOutlineAndArrivesLive` (a live-caret landing assertion, the landing class that flakes under whole-run load; this run is proven no-behavior). Re-run ALONE on the same build under the same claim (the VX-1110 G-1 precedent): `✔ Test run with 3 tests in 1 suite passed after 2.264 seconds`. **The Mac leg reads: 6,748 / 1,182, 14 known (main's), 0 failed after the re-run.** Count delta vs VX-1110's 6,699: main's growth since (the VX-1085/VM-260-era merges); StringsWorkbook's 32 never ran in this target (an SPM tool target); Unit S's 2 deliberate deletions included.
-- **Leg 2, the whole phone target**: RUNNING — fresh iPhone 17 Pro on iOS 26.2 (`vx1141-gate`), the intelligencetasksd disable attempted (an iOS-27 cure, harmless here), five-minute settle honored, `build-for-testing` then `test-without-building`, the device shut down and deleted after. Baseline: 1,335 / 239 with main's 6 known.
+- **Leg 2, the whole phone target**: GREEN — fresh iPhone 17 Pro on iOS 26.2 (`vx1141-gate`, UDID 0B4FC096), the intelligencetasksd disable attempted (an iOS-27 cure; 26.2 answered with a deprecation warning, harmless), `build-for-testing` OK, the five-minute settle honored (load 3.21 at start): `Test run with 1335 tests in 239 suites passed after 930.683 seconds with 6 known issues` — main's baseline exactly (VX-1110's gate: 1,335/239, 6 known). The device shut down and deleted. **THE GATE IS GREEN; the stage released.**
