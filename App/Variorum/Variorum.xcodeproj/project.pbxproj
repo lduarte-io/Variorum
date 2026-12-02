@@ -80,6 +80,17 @@
 		E19B00012F00000000000B01 /* CopiedRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopiedRow.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E1C271BF2FFC30000084BEA6 /* Exceptions for "Variorum" folder in "Variorum" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Features/Editor/CLAUDE.md,
+				Features/MCP/CLAUDE.md,
+			);
+			target = E1C271872FFC2F420084BEA6 /* Variorum */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E1AC00092F0000000000CC09 /* VariorumMCPShim */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -88,6 +99,9 @@
 		};
 		E1C2718A2FFC2F420084BEA6 /* Variorum */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E1C271BF2FFC30000084BEA6 /* Exceptions for "Variorum" folder in "Variorum" target */,
+			);
 			path = Variorum;
 			sourceTree = "<group>";
 		};
