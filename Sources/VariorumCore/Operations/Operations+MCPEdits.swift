@@ -60,8 +60,8 @@ extension Operations {
         ("before \(client)'s edit", "after \(client)'s edit")
     }
 
-    /// **`edit_take`'s act — THE EIGHTH QUIET AUTO-COMMIT OCCASION**
-    /// (R-13n-7, insurance-class: always on, never governed by
+    /// **`edit_take`'s act — an INSURANCE quiet auto-commit occasion**
+    /// (R-13n-7: always on, never governed by
     /// `savepoint_cadence`). ONE transaction: the caller's guard first; the
     /// take must be editable (live, active, unlocked, not under a seal —
     /// `editableVariant`'s refusals) and its buffer must still read EXACTLY
@@ -76,7 +76,7 @@ extension Operations {
     /// commit, no entry.
     ///
     /// ONE undo entry, `undoLabel`: the buffer back to its pre-edit text
-    /// (the fourth occasion insures a buffer she edited since), the redo the
+    /// (the structural-undo occasion insures a buffer she edited since), the redo the
     /// edit again — exact pre-images, never a re-run. The bracketing commits
     /// stay: commits are append-only (I5), and the history of what an AI did
     /// and she undid is hers to keep.

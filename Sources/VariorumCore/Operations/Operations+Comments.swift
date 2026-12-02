@@ -2,10 +2,10 @@ import Dependencies
 import Foundation
 import GRDB
 
-// Block comments (Phase 13, Step A1 — v1_8; author-decided 2026-07-17,
-// AppSpec §14 items 6/9): working notes on a BLOCK, never per-take. CRUD +
-// the resurrection door — deleted comments are recoverable by design
-// ("the feature shouldn't be excessively skimpy").
+// Block comments (v1_8 — `notes/AppSpecDeltaArchive.md`, the 2026-07-17
+// author-intake delta, items (6) and (9)): working notes on a BLOCK, never
+// per-take. CRUD + the resurrection door — deleted comments are recoverable
+// by design.
 //
 // SEAL POSTURE (PROVISIONAL, Phase 13 — logged in notes/QUESTIONS.md):
 // comment writes REFUSE under a sealed post, per the ratified

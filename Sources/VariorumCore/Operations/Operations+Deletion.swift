@@ -88,8 +88,8 @@ extension Operations {
     /// A tombstone FLIP, never a re-mint: `label`, `fan_position`,
     /// `parent_variant_id`, `working_text` and `status` all come back exactly
     /// as they were, and the take's `commit_point` rows — which never carried
-    /// a tombstone (AppSpec §14 item 4: there is deliberately no
-    /// variant→commit_point cascade) — are reachable again the moment the
+    /// a tombstone (`notes/AppSpecRecord.md` §14, resolution 4: there is
+    /// deliberately no variant→commit_point cascade) — are reachable again the moment the
     /// take is.
     ///
     /// **`default_variant_id` is deliberately NOT re-pointed.** `deleteVariant`

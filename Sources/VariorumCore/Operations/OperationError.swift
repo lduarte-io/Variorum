@@ -367,8 +367,8 @@ public enum OperationError: Error, Equatable, Sendable {
     /// full-delete door must never exist in a note context, her rider).
     case purgeTargetNotDeleted(table: String, id: String)
     /// `requestPurge` was handed a table the purge design does not name
-    /// (the memo's roots: container / reading / block / variant, plus
-    /// commit_point for pruning). A programmer-error class, refused loudly.
+    /// (`Operations.purgeableTables`). A programmer-error class, refused
+    /// loudly.
     case unsupportedPurgeTarget(table: String)
     /// **Deliberate ⌘S commits are NEVER pruned, in either mode** (her
     /// round-9 ruling) — the op-level belt behind `SavepointPruning`'s

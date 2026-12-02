@@ -1,22 +1,21 @@
 import Dependencies
 import Foundation
 
-/// Session-scoped, in-memory undo for STRUCTURAL operations only (AppSpec §9,
-/// author decision 2026-07-04). Registered this phase: deleteBlock,
-/// deleteVariant, archiveVariant, moveBlock, reorder; Phase 3 registers
-/// divide/merge/extract/poolDragCopy. Excluded by design: text editing
-/// (command-Z stays NSTextView's per-buffer undo, never interleaved),
-/// commits (append-only; restore IS the feature), locks and tags (trivially
-/// re-toggled). Never persisted — the deliberate cheap/nightmare line.
+/// Session-scoped, in-memory undo for STRUCTURAL operations only; the
+/// registered set is AppSpec §9's "Structural undo and redo". Excluded by
+/// design: text editing (command-Z stays NSTextView's per-buffer undo, never
+/// interleaved), commits (append-only; restore IS the feature), locks and her
+/// own tag applications (trivially re-toggled) — while deleting tags
+/// registers, `moveNoteToLane` is the stated exception over the tags it
+/// moves, and every MCP-door write registers one entry naming its client.
+/// Never persisted — the deliberate cheap/nightmare line.
 ///
 /// Each forward operation registers its inverse when it runs, capturing
 /// pre-images (positions, default pointers) at do-time. Undo emits ordinary
 /// operations — writes flow through the ops layer and the outbox like any
 /// other, so sync never knows undo exists.
 ///
-/// REDO (Phase 13c, batch 1B — author item A10: "a 'redo' command to be
-/// able to undo my structural undos for when that was an accident").
-/// Structural redo ONLY: ⌘Z stays NSTextView's per-buffer text undo and the
+/// REDO (author item A10). Structural redo ONLY: ⌘Z stays NSTextView's per-buffer text undo and the
 /// two stacks never interleave (AppSpec §9, ratified). Session-scoped and
 /// in-memory like the undo stack — never persisted. The shape:
 ///
@@ -280,8 +279,9 @@ public final class UndoStack: @unchecked Sendable {
     }
 
     /// Runs `body` with registrations COLLECTED into one compound entry
-    /// (Phase 9, the composed middle-span gesture — AppSpec §14's ratified
-    /// "two divides as ONE undoable action"). Composition only: the
+    /// (the composed middle-span gesture — two divides as ONE undoable
+    /// action; `notes/AppSpecDeltaArchive.md`, the 2026-07-06
+    /// forward-planning delta). Composition only: the
     /// compound's inverse runs the collected inverses newest-first, exactly
     /// as separate undos would; no new inverse logic exists. Compounds
     /// don't nest (nothing needs to; debug asserts via precondition).

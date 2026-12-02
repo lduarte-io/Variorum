@@ -1,9 +1,9 @@
 import Foundation
 import GRDB
 
-/// A working note on a BLOCK (Phase 13, v1_8 — author-decided 2026-07-17,
-/// AppSpec §14 items 6/9): "take 1 is what I prefer, but I like the
-/// conclusion in take 2 more." Deliberately block-level, never per-take
+/// A working note on a BLOCK (v1_8 — `notes/AppSpecDeltaArchive.md`, the
+/// 2026-07-17 author-intake delta, items (6) and (9)), such as which take's
+/// conclusion she prefers. Deliberately block-level, never per-take
 /// (her explicit boundary), and deliberately its own table — multiple
 /// comments per block, no natural key, no uniqueness; display order is
 /// `(created_at, id)`.

@@ -1358,20 +1358,20 @@ public struct SearchSnippetSegment: Equatable, Sendable {
 }
 
 extension SearchSnippetSegment {
-    /// **The words a landing arms the find bar with** (VX-86 — her report:
-    /// *"only the first word of what you searched is filled in"*; the
+    /// **The words a landing arms the find bar with** (VX-86; the
     /// provisional call D-3, `notes/plans/fixes/vx-83-search-followup.md`).
     ///
     /// FTS5 marks EACH matched term's occurrence as its own run, so
     /// "sherlock holmes" over "…Sherlock Holmes…" arrives as
-    /// `[Sherlock][ ][Holmes]` — and the landing used to take the first run
-    /// alone. The needle is the snippet's first CONTIGUOUS matched span:
-    /// matched runs separated only by horizontal whitespace coalesce, as
-    /// written ("Sherlock Holmes" — case and spacing preserved, so the find
-    /// bar's literal search meets the text); a gap holding anything else —
-    /// punctuation, another word, a NEWLINE (I4 content; the find bar holds
-    /// one line) — ends the span, so scattered terms keep the first run (the
-    /// bar cannot hold a disjunction). nil when nothing is marked.
+    /// `[Sherlock][ ][Holmes]`. The needle is the snippet's first CONTIGUOUS
+    /// matched span: matched runs separated only by a span gap (`isSpanGap`
+    /// — horizontal whitespace of any length, or a separator of at most two
+    /// characters such as "-" or ", ") coalesce, as written ("Sherlock
+    /// Holmes" — case and spacing preserved, so the find bar's literal search
+    /// meets the text); any other gap — another word, longer punctuation, a
+    /// NEWLINE (I4 content; the find bar holds one line) — ends the span, so
+    /// scattered terms keep the first run (the bar cannot hold a
+    /// disjunction). nil when nothing is marked.
     ///
     /// One pure home so the phone's search face lands the same words.
     public static func firstMatchedSpan(_ segments: [SearchSnippetSegment]) -> String? {

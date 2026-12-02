@@ -84,21 +84,19 @@ extension Queries {
         }
     }
 
-    /// The v1 smart-reading predicate vocabulary (PROVISIONAL, Phase 4) —
-    /// deliberately the smallest useful set: tag paths, profile, entry-date
-    /// range. Stored as JSON in `reading.query_spec`; unknown keys are
-    /// ignored (extensible later without migration).
+    /// The v1 rule vocabulary — LEGACY: `reading.query_spec` has stored the
+    /// v2 grammar (`RuleGrammar`) since 13i-a. This type survives to READ v1
+    /// encodings — the v1_18 migration's conversion and the write choke
+    /// point's v1-draft normalization (`Operations.normalizedRuleSpec`).
+    /// Deliberately the smallest useful set: tag paths, profile, entry-date
+    /// range; unknown keys are ignored (old vocabularies decode unchanged).
     ///
-    /// Semantics: conditions AND across fields; `tags` matches ANY of the
-    /// listed paths with subtree semantics (a post tagged at or under any
-    /// path); `tagsAll` (Phase 13, A1 — ruling R30's AND-joined tag
-    /// promotion) requires EVERY listed path to match, subtree semantics
-    /// each — the additive vocabulary extension the promote-tags-to-book
-    /// gesture implies. A NULL/absent spec matches all posts (no
-    /// constraints — plain predicate semantics); a *malformed* spec
-    /// assembles empty (fail closed on corrupt data, never crash); unknown
-    /// keys are ignored (the ratified v1 rule — old vocabularies decode
-    /// unchanged, no migration).
+    /// v1 semantics (what the conversion to v2 preserves): conditions AND
+    /// across fields; `tags` matches ANY of the listed paths with subtree
+    /// semantics (a post tagged at or under any path); `tagsAll` (R30's
+    /// AND-joined tag promotion) requires EVERY listed path to match,
+    /// subtree semantics each. A NULL rule is not this type's question: a
+    /// gathering with no rule assembles EMPTY (R-13ic-4).
     public struct SmartQuerySpec: Codable, Equatable, Sendable {
         public var tags: [String]?
         /// AND-of-tags (R30): every path must match. nil/empty = no

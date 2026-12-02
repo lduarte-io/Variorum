@@ -1,9 +1,9 @@
 import Foundation
 import GRDB
 
-// Export projections (Phase 11b, Step B1 — the shapes ratified 2026-07-06,
-// AppSpec §14's forward-planning delta; bulk export added 2026-07-07, the
-// no-lock-in principle: "their work is always theirs to download").
+// Export projections (`notes/AppSpecDeltaArchive.md`, the 2026-07-06
+// forward-planning delta for the shapes and the 2026-07-07 delta for bulk
+// export — the no-lock-in principle: her work is always hers to download).
 //
 // Exports are ONE-WAY projections of the rendered text — never a second
 // source of truth, never re-imported as truth, and NO export path writes a
