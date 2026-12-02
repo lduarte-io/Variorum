@@ -691,8 +691,8 @@ extension SampleCopyClassifier {
             // every device, since commit_point syncs. Counting those made
             // "both pristine" unreachable in any real store (two Sherlock
             // books forever, silently). Only her deliberate ⌘S is her hand.
-            // 13i-d U7 (F-U7-1): applications of the reserved path AND of
-            // the declared seed paths are the SEEDER's hands — everything
+            // Applications of the reserved path AND of the declared seed
+            // paths (`seedTagPaths`) are the SEEDER's hands — everything
             // else on a shipped note is hers (the field's doc carries the
             // accepted residual).
             let seedAuthoredIDs = ([reservedTagID ?? ""] + seedTagIDs.sorted())
