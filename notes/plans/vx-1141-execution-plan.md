@@ -108,6 +108,17 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 
 **Self-assessment.** Behavior: every non-deletion Sources edit is comment-only (checked by diffing non-comment lines per file — none); the deletions removed code with zero production callers, each proven by grep before the cut and again at the end across Sources/App/Tests/Tools. Wire: unchanged — `sync_reencrypt` was dropped server-side by artifact 17, and no remaining RPC, DTO or marker changed. Tests: two deleted (both tested only the removed re-encryption road); four trimmed in place without changing what the remaining assertions pin; the fake keeps its completion-guard predicate privately, so the stopped rotation pins behave exactly as before. Judgment calls the reviewers should weigh: (1) S2b's rename of the protocol (the brief says delete `SyncRotationTransport`; VX-329 keeps its horizon read on a transport protocol) — one revertible commit; (2) S7's rule states the meaning-change case beside the plan's whole-row-CAS case; (3) E20 and Persistence's three "today's road" sites fixed though the plan named only E1–E16 and Sync/; (4) same-claim sites fixed in passing in the files already open (listed per piece). Weakest spots: the device-identity sentence (E2) leans on `DeviceFacts.thisMacsSection` and CastleRules 21/23 as read today — a custody reviewer should confirm "a copy opened elsewhere gets a new device ID" is the intended reading; and the App target was not compiled.
 
+**Round-1 fix pass (the implementer's; L1–L13 as accepted, L7 the orchestrator's at closeout):**
+
+| Group | Findings | State |
+|---|---|---|
+| F-a SyncEngine | L1 (the no-row arm states its reach — an earlier `.purged` outcome in the same chunk ran `deleteLocal` over the family, outbox entry included — and the at-rest reason), L12 (the header's "deterministic" → the VX-969 caveat), L13 (`:148` reflowed) | DONE (this commit) |
+| F-b the device identity + the `SyncRow` overload | L2, L10, L13 (`SyncEncryption.swift:175`) | NOT-STARTED |
+| F-c Persistence | L3 (+ the S9 row corrected), L4, L9 | NOT-STARTED |
+| F-d Sync docs | L5, L6, L8, L13 (`SyncScheduler.swift:48`) | NOT-STARTED |
+| F-e tests | L11, L13 (`KeyProofGateTests.swift:12`) | NOT-STARTED |
+| F-f whole core suite | counts must stay 4401 / 768 / 32 | NOT-STARTED |
+
 ## Unit S — ladder round 1 (two Opus cold reviewers, her run-scoped cast; reviewed range 4cecf4751…369f9a6ae)
 
 Both reviews: **0 BLOCKER · 0 MAJOR.** Both independently re-verified the clean bill's load-bearing claims: the diff is comment-only apart from the named deletions and the S2b rename; zero references remain to any deleted symbol (the surviving `sync_reencrypt` mentions are SQL-text pins on artifacts still in the repo); artifact 17 truly drops the rotation arms, so the marker docs' "the deployed body never raises it" is true; the stopped Crypto/+App deletions were the right call (VX-1158); the S2b rename is defensible (VX-329 keeps the horizon read on the transport protocol); exactly two tests left, both of the deleted road; the touched suites green on this HEAD (A: 142/142 across 7 suites; B: 168/168 across 9).

@@ -3,8 +3,8 @@ import Foundation
 import GRDB
 
 /// The push/pull engine (SyncSpec §4–5). The transport is a dumb CAS +
-/// changefeed; every bit of merge intelligence lives here, client-side,
-/// deterministic.
+/// changefeed; every bit of merge intelligence lives here, client-side (the
+/// seq-ranked repairs can rank differently across devices — VX-969).
 ///
 /// The standing discipline (the Phase 1 trap, SyncSpec §4): **every write
 /// the engine makes on its own behalf runs in apply mode** — a bare
@@ -145,8 +145,9 @@ public struct SyncEngine: Sendable {
     }
 
     /// VX-314's gate, FIRST in the round-entry refusal cascade (before
-    /// keys): the signed-in account against the library's bound account. A mismatch refuses `SyncError.accountMismatch` —
-    /// outbox intact, cursor unmoved, before any network contact.
+    /// keys): the signed-in account against the library's bound account. A
+    /// mismatch refuses `SyncError.accountMismatch` — outbox intact, cursor
+    /// unmoved, before any network contact.
     private func refuseIfAccountMismatched() async throws {
         guard let binding = accountBinding else { return }
         guard let bound = await binding.boundAccount(),
@@ -336,12 +337,15 @@ public struct SyncEngine: Sendable {
                             guard let table = SyncSchema.table(named: pushed.table),
                                   let local = try SyncRow.fetch(db, table: table, rowID: pushed.rowID)
                             else {
-                                // An outbox entry with no row cannot arise in
-                                // production: the purge is the one road that
-                                // physically deletes a synced row, and it
-                                // deletes the row's outbox entry in the same
-                                // transaction (`PurgeFamily.deleteLocal`).
-                                // Leave it for the next drain.
+                                // The row is gone: an earlier `.purged`
+                                // outcome in this chunk ran
+                                // `PurgeFamily.deleteLocal` over its family,
+                                // which took its outbox entry in the same
+                                // transaction, so nothing is left to drain.
+                                // At rest an outbox entry never outlives its
+                                // row — the purge is the one physical delete
+                                // of a synced row and clears the outbox with
+                                // it.
                                 result.deferred += 1
                                 continue
                             }
