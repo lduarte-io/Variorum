@@ -272,10 +272,11 @@ extension Operations {
     /// blank text), with the undo entry: the comment tombstoned (it stays on
     /// the block's deleted-comments surface), the redo flipping it back.
     ///
-    /// `author` — the client, as it names itself — is put on file as the comment's writer in the SAME transaction
-    /// (`mcp_comment_author`, local-only), so the suggest rung's
-    /// `delete_comment` can later know the comment as the client's own. The
-    /// record outlives an undo (it is a fact of who wrote it).
+    /// `author` — the client, as it names itself — is put on file as the
+    /// comment's writer in the SAME transaction (`mcp_comment_author`,
+    /// local-only), so the suggest rung's `delete_comment` can later know the
+    /// comment as the client's own. The record outlives an undo (it is a fact
+    /// of who wrote it).
     @discardableResult
     public func addComment(
         toBlock blockID: String, text: String, author client: String, undoLabel: String
@@ -512,12 +513,13 @@ extension Operations {
         }
     }
 
-    /// **`create_note`'s structured payload** (R-13nb-11 G-2): the note minted through the SAME road as a Level 0 import
-    /// (`mintDocument` — each block's text chosen AND default, its takes at
-    /// the fan's end unchosen with their labels, touch without churn), with
-    /// what the text format cannot carry set in the same transaction: each
-    /// block's NAME and the note's ENTRY DATE. Lands per `destination`
-    /// exactly as `createNote`; ONE undo entry (the minted note, whole).
+    /// **`create_note`'s structured payload** (R-13nb-11 G-2): the note minted
+    /// through the SAME road as a Level 0 import (`mintDocument` — each block's
+    /// text chosen AND default, its takes at the fan's end unchosen with their
+    /// labels, touch without churn), with what the text format cannot carry set
+    /// in the same transaction: each block's NAME and the note's ENTRY DATE.
+    /// Lands per `destination` exactly as `createNote`; ONE undo entry (the
+    /// minted note, whole).
     ///
     /// A take whose text is EMPTY mints a BLANK take at its place in the fan
     /// (R-VX171-2) — a legal take (the Mac's own blank-take gesture), the one

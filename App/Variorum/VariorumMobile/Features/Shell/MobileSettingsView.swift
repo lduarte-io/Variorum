@@ -295,9 +295,10 @@ struct MobileSettingsView: View {
                 SyncStatusRow(services: services)
                     .environment(\.sharedPageStyle, SharedPageStyle(tokens: tokens))
                     // The row gets NO Protection door here (VM-27): its keys-locked and not-yet faces would draw their
-                    // own *Protection…* door directly above the standing row below — one gate (`protectionDoor`) feeding
-                    // both, so the sheet would say the word twice. The standing row is the one door: it is on this sheet whenever the row's door could be, and in
-                    // every other state too. A doored paused state says its sentence alone (the face's P-2 arm).
+                    // own *Protection…* door directly above the standing row below — one gate (`protectionDoor`)
+                    // feeding both, so the sheet would say the word twice. The standing row is the one door: it is on
+                    // this sheet whenever the row's door could be, and in every other state too. A doored paused state
+                    // says its sentence alone (the face's P-2 arm).
                     .environment(\.protectionPaneDoor, nil)
                     .frame(
                         maxWidth: .infinity, minHeight: PhoneMetrics.RowHeight.accessory,
