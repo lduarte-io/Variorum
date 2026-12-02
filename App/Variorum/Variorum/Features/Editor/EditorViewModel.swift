@@ -2652,12 +2652,10 @@ final class EditorViewModel {
             textLeft: textView.proseLeft, textRight: textView.proseRight)
     }
 
-    // MARK: - A restore says where it landed (VX-431, the VX-440 run)
+    // MARK: - A restore says where it landed (VX-431)
 
     /// **A Block History restore's landing, parked until this surface SHOWS
-    /// the restored words** (`RestoreLanding` — the plan's Batch 2 design,
-    /// item 4; her words: *"briefly highlight at least where it starts"*).
-    /// The restore's projection reaches this editor on its own delivery, and
+    /// the restored words** (`RestoreLanding`). The restore's projection reaches this editor on its own delivery, and
     /// until it has rewritten the block the line at the block's start is the
     /// OLD words' line — so the landing waits, and is spent at the settle hop
     /// after that rewrite (or at once, when the words are already shown: a
@@ -2691,7 +2689,7 @@ final class EditorViewModel {
     /// switch's own rule — `restCaretLineInTheBand`), and the line washed with
     /// the arrival flash's face through the decor layer's sink — an OVERLAY,
     /// never a rendering attribute (P-8; TEXTKIT2 §3). Only the block's FIRST
-    /// line is washed: her "at least where it starts", and the one line this
+    /// line is washed: where the restored words start, and the one line this
     /// road can measure without forcing layout away from the viewport (a
     /// long block's end is exactly the mid-document layout TEXTKIT2 §3's
     /// VX-246 finding forbids). NOT governed by the mode-switch flash setting,
@@ -2730,25 +2728,22 @@ final class EditorViewModel {
         arrivalFlashSink?(lineFlashRect(span, textView: textView), appearance.tokens)
     }
 
-    /// The bare arrival's landing offset (rows 39/49): this post's current
-    /// block — the fact as it stood BEFORE the arrival's own fill — when the
-    /// index knows it, else 0. Pure over the index.
+    /// The bare arrival's landing offset: this post's current block — the
+    /// fact as it stood BEFORE the arrival's own fill — when the index knows
+    /// it, else 0. Pure over the index.
     ///
-    /// **17o batch b (her ruling U-20):** the landing is the block's start
-    /// PLUS the remembered caret offset — *"when you are within a block and
-    /// then click go to write, you also end up with your caret at the start
-    /// of the block rather than where you were within it, which is annoying
-    /// on long blocks"*. The offset is clamped to the block's CURRENT length,
-    /// because the block may have shrunk since she left it (another take
-    /// chosen, a sync arrival), and a landing past its end would put her in
-    /// the next block — the one thing worse than the start. No offset (a
-    /// surface that holds no caret) is the block's start, exactly as before.
+    /// **The landing is the block's start PLUS the remembered caret offset**
+    /// (U-20). The offset is clamped to the block's CURRENT length, because
+    /// the block may have shrunk since she left it (another take chosen, a
+    /// sync arrival), and a landing past its end would put her in the next
+    /// block — the one thing worse than the start. No offset (a surface that
+    /// holds no caret) is the block's start.
     func bareArrivalLanding(fact: FocusedBlock?) -> Int {
         rememberedArrivalLanding(fact: fact) ?? 0
     }
 
-    /// The same brain, read for WHETHER the landing is remembered at all
-    /// (ledger row 47). `bareArrivalLanding` folds two different situations
+    /// The same brain, read for WHETHER the landing is remembered at all.
+    /// `bareArrivalLanding` folds two different situations
     /// into the number 0 — "her caret was at the note's very start" and
     /// "this note remembers nothing, so land at the start" — and the reveal
     /// has to tell them apart: the first is a place she left and the second
@@ -2791,8 +2786,7 @@ final class EditorViewModel {
         textView.setSelectedRange(NSRange(location: location, length: length))
         textView.window?.makeFirstResponder(textView)
         updateCaretContext()
-        // 17o batch b (row 20's class, one door over): the fire-and-DO landing
-        // placed the caret and never revealed it either — a follow-up gesture
+        // The fire-and-DO landing reveals its caret too — a follow-up gesture
         // that runs off-screen is a gesture she cannot see happen.
         revealLanding(location, textView: textView)
         guard let followUp = intent.followUp else { return }
@@ -2822,11 +2816,11 @@ final class EditorViewModel {
         }
     }
 
-    /// 13j J4/J4b: which DOOR the act came from. The plan is identical for
-    /// an act and its ceremony twin — the planner is pure over the surface
-    /// and answers only "this block/pair carries a fan"; the ruling that
-    /// changed is what the fanned branch DOES, so the door travels beside
-    /// the command rather than inside it.
+    /// Which DOOR the act came from (J4/J4b). The plan is identical for an
+    /// act and its ceremony twin — the planner is pure over the surface and
+    /// answers only "this block/pair carries a fan"; what differs is what the
+    /// fanned branch DOES, so the door travels beside the command rather
+    /// than inside it.
     nonisolated static func requestsCeremony(_ act: StructuralAct) -> Bool {
         switch act {
         case .divideWithCeremony, .mergeWithCeremony: true
@@ -2834,17 +2828,16 @@ final class EditorViewModel {
         }
     }
 
-    /// 13b 4D (N28/S4-13) — insert-below's Write half, forwarded (the
-    /// machinery lives in `EditorSurfaceController`, the one structural
-    /// door): an empty block mints under the caret block and the caret
-    /// lands in it.
+    /// Insert-below's Write half (S4-13), forwarded (the machinery lives in
+    /// `EditorSurfaceController`, the one structural door): an empty block
+    /// mints under the caret block and the caret lands in it.
     func insertBlockBelowCaret() async {
         await structural.insertBlockBelowCaret()
     }
 
-    /// 18c batch 3 (her U-6) — the two Write-bar doors onto the newline
-    /// repair, forwarded (the machinery lives in `EditorSurfaceController`,
-    /// the one structural door).
+    /// The two Write-bar doors onto the newline repair (U-6), forwarded (the
+    /// machinery lives in `EditorSurfaceController`, the one structural
+    /// door).
     func splitEveryNewlineIntoBlocks() async {
         await structural.splitEveryNewlineIntoBlocks()
     }
@@ -2867,8 +2860,8 @@ final class EditorViewModel {
         direct("Caret at the end — typing here starts a new block.")
     }
 
-    // MARK: - The W ceremony — forwards (the state machine lives in
-    // `EditorSurfaceController`, 13b Stage 3, N10)
+    // MARK: - The W ceremony — forwards (the state machine is
+    // `DivideWCeremony`, hosted by `EditorSurfaceController`)
 
     func toggleWTake(_ takeID: String) {
         structural.toggleWTake(takeID)
@@ -2883,8 +2876,8 @@ final class EditorViewModel {
         structural.cancelDivideW()
     }
 
-    /// The ceremony object the sheet is parameterized on (13d Batch 3):
-    /// Write's mount hands this over instead of the whole view model.
+    /// The ceremony object the sheet is parameterized on: Write's mount
+    /// hands this over instead of the whole view model.
     var divideWCeremonyController: DivideWCeremony {
         structural.ceremony
     }
@@ -2893,8 +2886,8 @@ final class EditorViewModel {
         await structural.confirmDivideWCeremony()
     }
 
-    // MARK: - The merge ceremony — forwards (13b Stage 4, Batch 4B; the
-    // state machine lives in `EditorSurfaceController`, the W's pattern)
+    // MARK: - The merge ceremony — forwards (the state machine lives in
+    // `EditorSurfaceController`)
 
     func pairMergeTakes(firstID: String, secondID: String) {
         structural.pairMergeTakes(firstID: firstID, secondID: secondID)
@@ -2904,7 +2897,7 @@ final class EditorViewModel {
         structural.removeMergePairing(pairingID)
     }
 
-    /// 18f batch 1 (U-5/U-16): the merge row's forward.
+    /// The merge row's forward (U-5/U-16).
     func setMergeArrangement(_ arrangement: MergeArrangement) {
         structural.setMergeArrangement(arrangement)
     }
@@ -2932,33 +2925,31 @@ final class EditorViewModel {
 
     /// Context-menu items for the text view — the second door, same brain:
     /// each item's enablement is a fresh planner verdict at menu-build time.
-    /// The registry ids Write's context menu renders (13b 1b — walk-
-    /// asserted against the contextMenu door set's Write half).
+    /// The registry ids Write's context menu renders (walk-asserted against
+    /// the contextMenu door set's Write half).
     nonisolated static let contextMenuCapabilities: [CapabilityID] = [
         .divide, .extract, .makeBlock, .merge, .deleteInEveryTake, .showTakes,
-        // 13j J4/J4b: the two ceremony doors — her round-4 binding names the
-        // block context menu explicitly, beside the Block menu and ⌘K.
+        // The two ceremony doors (J4/J4b) — the block context menu carries
+        // them beside the Block menu and ⌘K.
         .divideWithCeremony, .mergeWithCeremony,
-        // 13j (her round-7 ruling): block archive — the Block menu's twin.
+        // Block archive — the Block menu's twin.
         .archiveBlock,
-        // The post-13l polish round, ledger row 4(c): archive's OWN twin,
-        // which this menu had been missing while carrying archive.
+        // Delete Block — archive's own twin, beside it.
         .deleteBlock,
         .showOriginBlock,  // 13f W10b — rendered only where an origin exists
         .callout,  // 13k K6 — the submenu this surface inserts beside Format
-        // 13e E2 (A17) — rendered only while blocks are picked
+        // Rendered only while blocks are picked.
         .deleteSelectedBlocks,
-        // 13u4 UNIT C2 (her item 9, R-13u4-4) — rendered ONLY where the
-        // selection lies inside one block (P-2: a cross-block selection is
-        // not this gesture, so the row does not appear there). The
-        // `.showOriginBlock` / `.deleteSelectedBlocks` per-target shape.
+        // Rendered ONLY where the selection lies inside one block
+        // (R-13u4-4; P-2: a cross-block selection is not this gesture, so
+        // the row does not appear there). The `.showOriginBlock` /
+        // `.deleteSelectedBlocks` per-target shape.
         .moveSelectionToTake,
     ]
 
     func contextMenuItems() -> [EditorTextView.StructuralMenuItem] {
         guard textView != nil else { return [] }
-        // Doors fire and speak (author 2026-07-09, superseding the
-        // disabled-door posture): items stay enabled; a refused invocation
+        // Doors fire and speak: items stay enabled; a refused invocation
         // surfaces its RefusalCopy through the one planning door instead of
         // being silently swallowed. The planner verdict still drives the
         // button bar's dimming (`gestureAvailability`).
@@ -2970,20 +2961,15 @@ final class EditorViewModel {
                 self?.performGesture(command, ceremony: ceremony)
             }
         }
-        // 13j J4/J4b: the two ceremony rows sit beside their twins, rendered
+        // The two ceremony rows (J4/J4b) sit beside their twins, rendered
         // unconditionally like every other structural row on THIS menu — the
-        // 2026-07-09 fire-and-speak posture recorded above governs it (Merge
-        // renders with no seam in reach, Extract with no selection), and the
-        // ceremony's own honest refusal is what a wrong target gets. Their
-        // titles carry the chord because this menu is where a summoned door
-        // is most likely to be met for the first time.
-        // 13u4 UNIT S1 (her item 7): the four PLAIN rows take their titles
-        // from the registry too. They were hard-coded literals beside the two
-        // chorded ceremony rows, so this menu said "Merge choosing takes…
-        // (⌥⌘⇧M)" directly under a silent "Merge Blocks" — which teaches the
-        // opposite of what the registry declares. Their words are unchanged
-        // (the registry's verbs ARE these four strings); what is new is the
-        // chord the one formatter appends.
+        // fire-and-speak posture above governs it (Merge renders with no seam
+        // in reach, Extract with no selection), and the ceremony's own honest
+        // refusal is what a wrong target gets. Their titles carry the chord
+        // because this menu is where a summoned door is most likely to be met
+        // for the first time. The four PLAIN rows take their titles — and
+        // their chords — from the registry too, so no row here is silent
+        // about a chord the registry declares.
         var items = [
             item(CapabilityRegistry.capability(.divide).menuTitle(), .divideAtCursor),
             item(CapabilityRegistry.capability(.divideWithCeremony).menuTitle(),
@@ -2994,35 +2980,32 @@ final class EditorViewModel {
             item(CapabilityRegistry.capability(.merge).menuTitle(), .mergeBlocks),
             item(CapabilityRegistry.capability(.mergeWithCeremony).menuTitle(),
                  .mergeBlocks, ceremony: true),
-            // #11b (the sitting ruling, 2026-07-13): the deliberate, NAMED
-            // command — not a planner gesture (it edits takes, not
-            // structure); fire-and-speak like every door.
+            // #11b: the deliberate, NAMED command — not a planner gesture
+            // (it edits takes, not structure); fire-and-speak like every
+            // door.
             .init(title: "Delete in Every Take", enabled: true) { [weak self] in
                 Task { await self?.deleteInEveryTake() }
             },
             .init(title: "Show Takes", enabled: true) { [weak self] in
                 self?.openCaretFan()
             },
-            // 13j (her round-7 ruling): the third verb, beside the two it
-            // has to be told apart from. Rendered unconditionally like every
-            // other structural row on THIS menu (the 2026-07-09
-            // fire-and-speak posture); a caret outside a block gets the
-            // door's own honest sentence.
+            // Archive: the third verb, beside the two it has to be told
+            // apart from. Rendered unconditionally like every other
+            // structural row on THIS menu (fire-and-speak); a caret outside
+            // a block gets the door's own honest sentence.
             .init(title: CapabilityRegistry.capability(.archiveBlock).menuTitle(),
                   enabled: true) { [weak self] in
                 Task { await self?.archiveCaretBlock() }
             },
         ]
-        // 13e E2 (her A17): the delete door for a ⌘-click selection,
-        // rendered only where it can act — with at least one block picked
-        // (the `.showOriginBlock` per-target shape below, P-2). The count is
-        // in the row's words so the menu says how much it will remove.
+        // The delete door for a ⌘-click selection, rendered only where it
+        // can act — with at least one block picked (the `.showOriginBlock`
+        // per-target shape below, P-2). The count is in the row's words so
+        // the menu says how much it will remove.
         //
-        // **The post-13l polish round, ledger row 4(c):** the CARET block's
-        // own delete row joins it, because this menu carried **Archive
-        // Block** with no delete beside it — the two verbs that exist to be
-        // told apart, one of them missing from the door you reach by
-        // right-clicking the block itself.
+        // The CARET block's own delete row is its alternative, so **Archive
+        // Block** never stands on this menu without a delete beside it — the
+        // two verbs exist to be told apart.
         //
         // Exactly ONE of the two renders, and which one is not a style call:
         // with a single block picked, `deleteVerb(picked: 1)` is the STRING
@@ -3044,9 +3027,9 @@ final class EditorViewModel {
                 Task { await self?.deleteSelectedBlocks() }
             })
         }
-        // 13u4 UNIT C2 (her item 9, R-13u4-4): rendered ONLY where the
-        // selection lies inside ONE block with a take to move a span out of
-        // — the `.showOriginBlock` per-target shape below, P-2. A
+        // Rendered ONLY where the selection lies inside ONE block with a
+        // take to move a span out of (R-13u4-4) — the `.showOriginBlock`
+        // per-target shape below, P-2. A
         // cross-block selection is a DIFFERENT gesture's population (Make
         // Block from Selection), so the row is absent there rather than
         // present-and-refusing. The verdict is the act's own brain's, asked
@@ -3060,11 +3043,10 @@ final class EditorViewModel {
                 Task { await self?.moveSelectionToNewTake() }
             })
         }
-        // 13f W10b: the lineage door, rendered ONLY on a block whose own
-        // `derived_from` edge points at a live, unplaced original (P-2 — a
-        // door that could never act is not rendered at all). Ordinary blocks
-        // see the menu exactly as before. 13j J3: the row says WHICH act
-        // released it — her ruled wording ("See original from divide…").
+        // The lineage door, rendered ONLY on a block whose own `derived_from`
+        // edge points at a live, unplaced original (P-2 — a door that could
+        // never act is not rendered at all). The row says WHICH act released
+        // it ("See original from divide…").
         if let origin = caretBlockOrigin {
             items.append(.init(
                 title: OriginPeekCopy.doorVerb(op: origin.originOp), enabled: true
@@ -3078,33 +3060,10 @@ final class EditorViewModel {
     /// Fire-and-DO (P-2): show the released original — the ⌘K row's body and
     /// the context row's alike.
     ///
-    /// **The door's history, because the record is the argument.** 13f W10b
-    /// broadcast a signal the shell turned into a navigation to Library →
-    /// Archived & Deleted → Unplaced blocks; her round-2 ruling removed that
-    /// room ("what is that cursed table of lost hopes and dreams?"), so batch
-    /// 2 repointed the door at the note's OWN tray. 13j J3 gave it a read-only
-    /// PEEK of the original itself, with Put back and Open this note's tray.
-    ///
-    /// **The post-13l polish round is its third and last landing** (ledger row
-    /// 17, and it is the honest end of the sequence): the peek is ABSORBED
-    /// into the Block History pane's came-from region, which answers the same
-    /// question with two things the peek could not manage —
-    ///
-    /// · **it shows ALL of them.** The peek took `.first` of an array whose
-    ///   own doc says a merge releases both sources, so the 13l walk found a
-    ///   door promising "the original" and showing one of two (P-3); and
-    /// · **its "Open this note's tray" is no longer a sheet over a sheet.**
-    ///   The pane is a side panel, so the tray takes the SAME column (the
-    ///   architect's adjudication 3 — dissolved, not moved).
-    ///
-    /// The act keeps its name, its verb and its two summoned doors; what
-    /// changed is where it lands.
-    ///
-    /// **VX-801 (VX-827 U3b — G2's ruling):** the door lands on the LINEAGE
-    /// face with the ORIGINAL selected — its takes and commits in the pane and
-    /// rail, Put back on its header — through the history doors' own road
-    /// (the detail's full pane, this model's sheet where no detail is). The
-    /// Block History panel it used to open is retired whole.
+    /// The door lands on the history pane's LINEAGE face with the ORIGINAL
+    /// selected (VX-801) — its takes and commits in the pane and rail, Put
+    /// back on its header — through the history doors' own road: the
+    /// detail's full pane, else this model's sheet where no detail is.
     func revealCaretBlockOrigin() {
         guard let origin = caretBlockOrigin else {
             refuse(OriginPeekCopy.noOriginHere)
@@ -3121,14 +3080,13 @@ final class EditorViewModel {
         blockHistoryRequest = request
     }
 
-    /// 13j J2: the tray sheet's pending target (`EditorView` presents it).
+    /// The tray sheet's pending target (`EditorView` presents it).
     var trayRequest: TrayRequest?
 
     /// **A door onto this note's tray.**
     ///
-    /// Since her C1 ruling (the post-13l polish round, ledger row 9) the
-    /// tray's home is the post detail's SIDE PANEL, so this asks the router
-    /// first — one panel, wherever the door is. The sheet survives as the
+    /// The tray's home is the post detail's SIDE PANEL (C1), so this asks
+    /// the router first — one panel, wherever the door is. The sheet survives as the
     /// FALLBACK, and it is not vestigial: this editor is also composed where
     /// there is no post detail and therefore no inspector (the scraps
     /// editor's own hosts, the book-inline form), and a door that cannot act
@@ -3159,28 +3117,24 @@ final class EditorViewModel {
             makeBlock: enabled(.makeBlockFromSelection),
             merge: enabled(.mergeBlocks),
             takes: caretBlockID != nil,
-            // 13u4 UNIT C2: its own brain, for the reason stated there —
-            // this act moves no block boundary, so it is not one of the
-            // structural planner's verdicts.
+            // Its own brain: this act moves no block boundary, so it is not
+            // one of the structural planner's verdicts.
             moveToTake: SpanToTakeGesture.plan(selection: selection, index: index) != nil)
         if fresh != gestureAvailability {
             gestureAvailability = fresh
         }
     }
 
-    /// Internal (was private) since N10: the controller's passive hints
-    /// (fanned extract, merged fans) ride the same self-clearing line.
-    ///
-    /// **A DIRECTION, and now named one** (13u2 UNIT E — row 56, step 1;
-    /// it was `directTransiently`): its one caller's words are *"finish
-    /// Divide choosing takes, then run Make Block from Selection again"* —
-    /// nothing was refused, and she must see it, which is exactly what the
-    /// always-shown class means.
+    /// **A DIRECTION on the self-clearing line** (internal: the controller
+    /// speaks it). Its one caller's words are *"finish Divide choosing
+    /// takes, then run Make Block from Selection again"* — nothing was
+    /// refused, and she must see it, which is exactly what the always-shown
+    /// class means. The controller's passive hints are receipts (below).
     func directTransiently(_ message: String) {
         showTransient(message, kind: .refusal)
     }
 
-    /// 18i: the same self-clearing line, delivered as a RECEIPT — the
+    /// The same self-clearing line, delivered as a RECEIPT — the
     /// passive after-the-fact notes (a fanned extract's other takes, the
     /// takes that stayed with a released block). Its refusal-class twin
     /// above carries the one message that is a DIRECTION, not a report:
@@ -3199,19 +3153,16 @@ final class EditorViewModel {
         }
     }
 
-    // MARK: - Post lifecycle faces (Phase 10 Step 8)
+    // MARK: - Post lifecycle faces
 
-    /// The seal toggle (`lockPost`/`unlockPost` — brief item 4): sealing
-    /// runs the FULL teardown contract first — flush, await any mint in
-    /// flight, mint the residual open tail (`finalizeWork`) — so the seal
-    /// freezes exactly what the surface shows (review round 1, MAJOR 1:
-    /// the flush-only version left an open tail permanently unmintable
-    /// under the seal — every later mint path hits the locked-container
-    /// refusal, and the text existed nowhere in the store; "type the last
-    /// line, click Seal" is the natural gesture, so the Phase 7
-    /// "seconds-wide-rare" premise did not cover a same-surface seal
-    /// button. The lock doctrine everywhere else is "the guard insures
-    /// exactly what it protects").
+    /// The seal toggle (`lockPost`/`unlockPost`): sealing runs the FULL
+    /// teardown contract first — flush, await any mint in flight, mint the
+    /// residual open tail (`finalizeWork`) — so the seal freezes exactly what
+    /// the surface shows. An open tail left unminted under the seal would be
+    /// permanently unmintable (every later mint path hits the
+    /// locked-container refusal) and its text would exist nowhere in the
+    /// store; "type the last line, click Seal" is the natural gesture, and
+    /// the guard insures exactly what it protects.
     func toggleSeal() {
         Task {
             do {
@@ -3236,10 +3187,10 @@ final class EditorViewModel {
         }
     }
 
-    /// 13b 4D (N34 — S4-14/S4-21): the one_block face's Write half — a
-    /// door over the Phase-1 machinery (`setSegmentationDefault`, Phase 2;
-    /// NO semantics change: `one_block` is entry-wide — typing and paste —
-    /// by the model's standing meaning). ON ⇒ per-post nil (inherit the
+    /// The one_block face's Write half (S4-14/S4-21) — a door over
+    /// `setSegmentationDefault` (NO semantics change: `one_block` is
+    /// entry-wide — typing and paste — by the model's standing meaning).
+    /// ON ⇒ per-post nil (inherit the
     /// global default, paragraph); OFF ⇒ `.oneBlock`. The header
     /// observation refreshes `effectiveSegmentation`, so the chip and the
     /// crystallization mode follow. Allowed under seal (the container-row
@@ -3250,16 +3201,15 @@ final class EditorViewModel {
             try await session.runner.run { [postID] ops in
                 try ops.setSegmentationDefault(postID, segmentation: mint ? nil : .oneBlock)
             }
-            // 13d batch 4 (A16): read the EFFECTIVE mode back before
-            // speaking — turning ON writes per-post nil, and under a global
-            // one_block that still doesn't mint, so `mintOnNote` would lie.
-            // A direct read (not `header`, whose observation may not have
-            // delivered yet), bounded by one container.
+            // Read the EFFECTIVE mode back before speaking (A16) — turning
+            // ON writes per-post nil, and under a global one_block that
+            // still doesn't mint, so `mintOnNote` would lie. A direct read
+            // (not `header`, whose observation may not have delivered yet),
+            // bounded by one container.
             let effective = try? await session.database.read { [postID] db in
                 try Queries.containerHeader(db, containerID: postID)?.effectiveSegmentation
             }
-            // 18i: a RECEIPT — the toggle landed, and this says what it
-            // means. Her images 6/7 are this sentence.
+            // A RECEIPT — the toggle landed, and this says what it means.
             showReceipt(SegmentationFaceCopy.note(
                 asked: mint,
                 effectivelyMints: (effective ?? nil) != .oneBlock))
@@ -3268,7 +3218,7 @@ final class EditorViewModel {
         }
     }
 
-    /// 13b 4F (N36 — S4-28.1): the per-post word target's Write half. The
+    /// The per-post word target's Write half (S4-28.1). The
     /// observed header carries the stored value back into the bar's face
     /// (the setter's write stamps `updated_at`, so the header observation
     /// delivers). Refusals — the sealed post's PROVISIONAL refuse among
