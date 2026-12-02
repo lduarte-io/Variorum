@@ -97,7 +97,7 @@ struct BookNameGuardTests {
 
     /// **The operations themselves are byte-unchanged** — the guard is a door
     /// rule, never an invariant. The seeders, `shelveInDailyJournalBook`'s
-    /// create-and-pin ("it NEVER throws", AppSpec §9) and the sync apply path
+    /// create-and-star ("it NEVER throws", AppSpec §9) and the sync apply path
     /// all mint through these, and a name refusal there would break them.
     @Test func createAndRenameStillAcceptDuplicateNamesThemselves() throws {
         try withOperations { ops, db in

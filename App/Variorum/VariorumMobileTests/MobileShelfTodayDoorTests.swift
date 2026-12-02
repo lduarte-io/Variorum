@@ -97,7 +97,7 @@ struct MobileShelfTodayDoorTests {
 
     /// **The open consequence, answered.** No books at all — the state a
     /// fresh account or a cleared shelf shows — and the door is still
-    /// there and still works. (`shelveInDailyJournalBook` creates and pins
+    /// there and still works. (`shelveInDailyJournalBook` creates and stars
     /// the Journal when none is designated, AppSpec §9, so pressing it is
     /// also how a shelf gets its Journal back — by her asking, never by
     /// the app putting furniture back.)

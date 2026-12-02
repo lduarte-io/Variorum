@@ -3,11 +3,10 @@
 //  Variorum
 //
 //  The recovery surface for a failed store open (KnownIssues
-//  "AppDatabase.liveValue failure UX"). Functional and unstyled (Phase 13
-//  owns beauty): what failed, where the file lives, and three ways out.
-//  (VX-329 U1: the 13p sidecar-present unlock road beside it — today's key
-//  file's wraps through today's lobby — left with today's road; the
-//  protection road's own lobby is every unlock's one door.)
+//  "AppDatabase.liveValue failure UX"). Functional and deliberately
+//  unstyled — the recovery surface: what failed, where the file lives, and
+//  three ways out. Unlocking is not this view's: the protection road's own
+//  lobby is every unlock's one door (VX-329).
 //
 
 import AppKit
