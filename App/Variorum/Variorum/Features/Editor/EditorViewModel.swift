@@ -1729,10 +1729,11 @@ final class EditorViewModel {
     /// that item was the block's LAST line, the newline the continuation
     /// typed one keystroke earlier goes with it, so ⏎⏎ after a list ends
     /// the block at its last item exactly as ⏎ ends a prose paragraph, and
-    /// no blank last line is left behind. Only the continuation's OWN newline is retracted: the line
-    /// before it must itself be a list line (a continuation always follows
-    /// one), so a blank line she typed above the item (U-19 (2)) is never
-    /// touched, and an item mid-block keeps the seam's k−1 spacing (A11).
+    /// no blank last line is left behind. Only the continuation's OWN
+    /// newline is retracted: the line before it must itself be a list line
+    /// (a continuation always follows one), so a blank line she typed above
+    /// the item (U-19 (2)) is never touched, and an item mid-block keeps the
+    /// seam's k−1 spacing (A11).
     /// Why: U-1 moves the caret into a new block, which would leave that
     /// line behind as a leftover, where the plain list exit keeps the caret
     /// ON it. **Chip ON only** (the guard sits in `runTypedReturn`, ahead of
@@ -2655,9 +2656,10 @@ final class EditorViewModel {
     // MARK: - A restore says where it landed (VX-431)
 
     /// **A Block History restore's landing, parked until this surface SHOWS
-    /// the restored words** (`RestoreLanding`). The restore's projection reaches this editor on its own delivery, and
-    /// until it has rewritten the block the line at the block's start is the
-    /// OLD words' line — so the landing waits, and is spent at the settle hop
+    /// the restored words** (`RestoreLanding`). The restore's projection
+    /// reaches this editor on its own delivery, and until it has rewritten
+    /// the block the line at the block's start is the OLD words' line — so
+    /// the landing waits, and is spent at the settle hop
     /// after that rewrite (or at once, when the words are already shown: a
     /// restore of the text the take already held). Dropped past
     /// `RestoreLanding.patience`, or the moment she types (a landing never
@@ -3509,9 +3511,10 @@ final class EditorViewModel {
         blockHistoryRequest = request
     }
 
-    /// **THE VERSIONS DOOR.** Asks the router first — one pane wherever the door is pressed — and
-    /// falls back to its own sheet where no post detail is mounted, which is
-    /// `requestBlockHistory`'s shape and its reason.
+    /// **THE VERSIONS DOOR.** Asks the router first — one pane wherever the
+    /// door is pressed — and falls back to its own sheet where no post
+    /// detail is mounted, which is `requestBlockHistory`'s shape and its
+    /// reason.
     func requestNoteVersions() {
         if session.commandRouter.requestNoteVersions(postID: postID) { return }
         versionsRequested = true
@@ -3656,10 +3659,10 @@ final class EditorViewModel {
     /// which AppKit posts after every input-road edit — a typed letter, a
     /// forward-delete that leaves the caret still — and on every caret move,
     /// with the selection already landed (measured — `storageDidEdit`'s tag;
-    /// that report sees the pre-edit one). While her caret sits between the space she just typed
-    /// and a closing marker (`*hello |*`), that line reads with the closer
-    /// still counting; when the caret leaves, the line it honoured is
-    /// re-read caret-blind. The O(1) gate makes every other caret move free,
+    /// that report sees the pre-edit one). While her caret sits between the
+    /// space she just typed and a closing marker (`*hello |*`), that line
+    /// reads with the closer still counting; when the caret leaves, the line
+    /// it honoured is re-read caret-blind. The O(1) gate makes every other caret move free,
     /// and a settle restyles at most two LINES (P1). Attributes only: no
     /// character, no block identity, nothing registered with text undo.
     func settleMarkdownCaret() {
