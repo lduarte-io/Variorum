@@ -40,12 +40,12 @@ extension Queries {
     }
 
     /// The live books with membership + chapter counts, by name — the
-    /// shelf's observed listing (pin/journal ordering is the view model's
-    /// presentation call over `shelfPins`).
+    /// shelf's observed listing. Any order beyond name (stars, shelves, her
+    /// order) is the board's presentation call (`BookcaseBoard`).
     ///
     /// **13i-d U1:** `wingID` scopes the listing to ONE wing — the Bookcase
-    /// is a wing's surface (the sitting record §9); nil keeps the shipped
-    /// all-wings read (the phone's shelf, untouched this phase). Each row
+    /// is a wing's surface (the sitting record §9); nil reads every wing.
+    /// Each row
     /// also carries its pending-ARRIVAL count, read from `reading_post`
     /// ALONE — and that is a P1 decision, not an economy: this listing rides
     /// a HELD observation, and `autosave` rewrites the `container` row whole
