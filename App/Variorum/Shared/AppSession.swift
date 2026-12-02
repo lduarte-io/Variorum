@@ -210,15 +210,10 @@ final class AppSession {
         for task in localPurgeSweeps.values { task.cancel() }
     }
     /// The session-scoped structural undo stack (AppSpec §9) — in-memory,
-    /// never persisted. (On the Mac it wires to the Edit menu; the phone
-    /// registers entries where its structural doors do — divide, merge,
-    /// delete, the takes browser's archive/delete-variant, the chip's
-    /// diverge — and, since mobile round 2's M20, HAS a door of its own:
-    /// a receipt-based undo. **13l L-d corrects "with no undo UI yet",**
-    /// which this line still said after that shipped; what the phone has
-    /// no door for is REDO, and that is a mobile batch's, not a fact about
-    /// this stack. C2 ladder R1-4/R2-N1 had already corrected the older
-    /// "no structural ops on mobile" claim.)
+    /// never persisted. Both platforms register entries where their
+    /// structural doors do; the Mac reaches it through the Edit menu, the
+    /// phone through `MobileUndoDoor`'s undo and redo doors (pinned by
+    /// `MobileUndoDoorTests`).
     let undoStack: UndoStack
     let operations: Operations
     /// Serial off-main executor for every operations-layer write (P2), and

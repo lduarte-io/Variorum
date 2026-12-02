@@ -463,8 +463,9 @@ struct SyncReconciliationProbeTests {
 
     // MARK: - 17d P8: the purge-window mirror orphan (ledger row 6 — THE RUN)
 
-    /// **17d P8, RUN AND REPRODUCED** (the entry's own rule: reproducing it
-    /// IS the red-on-old pin). The verifier's deterministic construction:
+    /// **The purge-window mirror orphan and its heal** — the heal's
+    /// red-on-old pin (RUN B ledger row 9). The verifier's deterministic
+    /// construction:
     ///
     ///  1. note N converged on Mac A and phone B, both cursors recorded;
     ///  2. B (offline) creates block X inside N — X's rows exist ONLY on B;
@@ -483,16 +484,19 @@ struct SyncReconciliationProbeTests {
     ///
     /// REPRODUCTION FACTS (asserted green — the mechanism's record):
     /// A's next pull stalls (`foreignKeysSatisfiable` → stopIndex
-    /// truncation), the cursor holds, and it NEVER heals — the ledger
-    /// reconciliation cannot name X, B's reconcile drops X locally on B but
-    /// never from the mirror, and every later write B makes lands ABOVE the
-    /// orphan, so A integrates NOTHING from the account ever again: the
-    /// permanent one-way inbound jam, silent under P31.
+    /// truncation) and the cursor holds; pulls and ledger reconciles alone
+    /// never clear it — the reconciliation cannot name X, B's reconcile
+    /// drops X locally on B but never from the mirror, and every later
+    /// write B makes lands ABOVE the orphan, so on that road A integrates
+    /// nothing from the account again: a one-way inbound jam, silent under
+    /// P31.
     ///
-    /// THE DESIRED CONTRACT (`withKnownIssue`-wrapped, citing RUN B ledger
-    /// row 9 — B2 unwraps this as its red-on-old pin): a bounded number of
-    /// rounds + ledger reconciles after the release must clear the jam.
-    @Test func p8AHeldPushAcrossThePurgeWindowJamsThePullForever() async throws {
+    /// THE CONTRACT: bounded production rounds through `SyncScheduler`
+    /// clear the jam — its stalled report hands the stall to
+    /// `PurgeJanitor.healPurgeOrphan`, which completes the family's purge
+    /// (the orphan leaves the mirror and the ledger names it), and B's
+    /// later writes reach A again.
+    @Test func p8AHeldPushAcrossThePurgeWindowStallsThePullUntilTheOrphanHealClearsIt() async throws {
         let (a, b, server) = try pair()
         let (noteID, _, _): (String, String, String) = try a.with { ops, _ in
             let note = try ops.createPost(title: "doomed", profile: .generic)
@@ -547,7 +551,7 @@ struct SyncReconciliationProbeTests {
         // Precisely observed: block X and variant VX apply (their FK
         // closures resolve within the batch — the cursor advances past
         // them), then PX truncates the batch and the cursor holds just
-        // below it, forever.
+        // below it.
         let jammed = try await a.pull()
         #expect(jammed.stalled, "the FK walk cannot satisfy the orphan — the batch truncates")
         #expect(try a.db.fetchInt(
@@ -555,9 +559,10 @@ struct SyncReconciliationProbeTests {
             "the orphaned placement never applies")
         let held = jammed.newCursor
 
-        // Nothing heals it: A's ledger reconcile names nothing A still
-        // holds; B's reconcile drops X locally on B but never from the
-        // mirror; and every later write B makes lands ABOVE the orphan.
+        // Pulls and reconciles alone never heal it: A's ledger reconcile
+        // names nothing A still holds; B's reconcile drops X locally on B
+        // but never from the mirror; and every later write B makes lands
+        // ABOVE the orphan.
         _ = try await reconcile(a, server)
         _ = try await reconcile(b, server)
         #expect(try b.db.fetchInt("SELECT COUNT(*) FROM block WHERE id = ?", [blockX]) == 0,
@@ -574,14 +579,12 @@ struct SyncReconciliationProbeTests {
             "one-way: B's fresh note can never reach A")
         _ = variantX
 
-        // THE HEAL (RUN B ledger row 9 — B1's wrapped desired contract,
-        // UNWRAPPED at B2 Phase 2 as the red-on-old pin): bounded
-        // PRODUCTION rounds clear the jam. The scheduler's stalled report
-        // hands the stall's identity to the janitor's ledger-verified
-        // orphan heal — the missing referent is proven purged (its ledger
-        // entry can never be satisfied by a future arrival), the stalled
-        // TOMBSTONE completes its family's purge through the EXISTING
-        // RPCs, and the cursor proceeds.
+        // THE HEAL: bounded PRODUCTION rounds clear the jam. The
+        // scheduler's stalled report hands the stall's identity to the
+        // janitor's ledger-verified orphan heal — the missing referent is
+        // proven purged (its ledger entry can never be satisfied by a
+        // future arrival), the stalled TOMBSTONE completes its family's
+        // purge through the EXISTING RPCs, and the cursor proceeds.
         let scheduler = SyncScheduler(
             engine: a.engine(),
             janitor: PurgeJanitor(transport: server, keyProvider: a.keyProvider))
@@ -612,9 +615,9 @@ struct SyncReconciliationProbeTests {
     /// server's changefeed refuses to serve rows younger than the band
     /// (`visibilityHorizon`) — A pulls and sweeps inside the band, the
     /// clock advances, the orphan surfaces. Same jam, the timing window
-    /// production actually has (~2 s on the real mirror). Wrapped citing
-    /// the same ledger row.
-    @Test func p8TheVisibilityBandVariantJamsTheSameWay() async throws {
+    /// production actually has (~2 s on the real mirror), and the same
+    /// heal.
+    @Test func p8TheVisibilityBandVariantStallsAndHealsTheSameWay() async throws {
         let band: Int64 = 5
         let server = FakeSyncServer(visibilityHorizon: band)
         let a = try SyncClient(name: "A", prefix: "AA", transport: server)
@@ -672,8 +675,7 @@ struct SyncReconciliationProbeTests {
         #expect(still.stalled && still.newCursor == held,
                 "the cursor holds at the stall point across rounds")
 
-        // THE HEAL (row 9 — the band variant's wrap, UNWRAPPED the same
-        // way): the same scheduler road clears the same jam.
+        // THE HEAL: the same scheduler road clears the same jam.
         let scheduler = SyncScheduler(
             engine: a.engine(),
             janitor: PurgeJanitor(transport: server, keyProvider: a.keyProvider))

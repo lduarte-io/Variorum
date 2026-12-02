@@ -2,12 +2,11 @@
 //  SyncStatusViews.swift
 //  Variorum (shared: Mac + Mobile)
 //
-//  Phase 8, Step 6 — the one-row functional sync status surface (SyncSpec
-//  §10's "sync status indicator" scope, nothing more). Phase 9c, Step 5:
-//  the paste-in form is DELETED — the row's door is the
-//  sign-in surface (AccountView), and an unconfigured row means signed
-//  out, not credential-less. Views render state and send actions only;
-//  functional and unstyled (Phase 13 owns beauty).
+//  The one-row sync status surface (SyncSpec §10's "sync status indicator"
+//  scope, nothing more); its sign-in door opens the Account sheet
+//  (`AccountView`). Views render state and send actions only. The phone's
+//  arm wears the voice through `sharedPageStyle`; the Mac's draws in
+//  system caption type.
 //
 //  Phase 14b CROSSOVER ROUND (CF-14/15/16): the row's doors are now PURE
 //  DATA (`SyncRowFace`) and the view renders exactly what the face says —

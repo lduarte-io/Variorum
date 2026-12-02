@@ -4,7 +4,7 @@
 //
 //  The recovery surface for a failed store open — the iOS twin of the Mac's
 //  StoreFailureView (no Finder/quit affordances here). Functional and
-//  unstyled (Phase 13 owns beauty).
+//  deliberately unstyled — the recovery surface.
 //
 
 import SwiftUI

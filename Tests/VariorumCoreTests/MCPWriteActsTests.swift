@@ -9,7 +9,8 @@ import Testing
 // rungs; R-13n-6's paper trail): exact state transitions, and for EVERY act
 // one undo entry labeled with the client's name whose inverse and redo
 // round-trip the same rows. (Who may act is the server's per-call rule —
-// `MCPServerTests`; the suggest PROOF is `MCPSuggestProofTests`.)
+// `MCPServerTests`; the suggest PROOF is
+// `MCPWriteServerTests.aSuggestGrantProvablyCannotModifyAnExistingTake`.)
 
 @Suite("13n-b U2 — the MCP write acts and their undo (R-13n-6)")
 struct MCPWriteActsTests {

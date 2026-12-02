@@ -2,13 +2,13 @@
 //  MobileEditorViewModel.swift
 //  VariorumMobile
 //
-//  Mobile Stage 1, batch 1 (M1): the continuous Write-true editor's model —
-//  the Mac `EditorViewModel`'s wiring in miniature, composing the SHARED
-//  identity brain (`BlockRangeIndex`, `EditorDocument` core,
-//  `CrystallizationPlanner`/`Reconciler`, `EditorSurfaceLedger`,
-//  `EditorProjectionPolicy` — Shared/EditorBrain) over one `NSTextStorage`.
-//  Structural gestures, takes UI, markdown, and find are LATER batches; the
-//  refusals those absences produce speak (P-2), never sit silent.
+//  The continuous Write-true editor's model — the Mac `EditorViewModel`'s
+//  wiring in miniature, composing the SHARED identity brain
+//  (`BlockRangeIndex`, `EditorDocument` core, `CrystallizationPlanner`/
+//  `Reconciler`, `EditorSurfaceLedger`, `EditorProjectionPolicy` —
+//  Shared/EditorBrain) over one `NSTextStorage`. Takes, the takes browser,
+//  comments, the structural doors, the block menu, block history and the
+//  undo door are sibling controllers it composes and only routes to.
 //
 //  THE iOS IDENTITY RULE (Stage 0 memo item 3 + obligation 1): iOS strips
 //  custom attributes from EVERY insertion path (typing, autocorrect via
