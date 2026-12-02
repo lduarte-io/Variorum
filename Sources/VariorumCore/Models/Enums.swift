@@ -90,33 +90,30 @@ public enum FanStyle: String, Codable, Sendable, CaseIterable, DatabaseValueConv
 /// voices, tokens AND idioms, the Terminal voice leading and the Study
 /// voice — the Phase 11 mockups' look — switchable; hold at exactly two,
 /// R12). Stored in the synced `setting` table under 'theme_voice'
-/// (document semantics, the fan_style class). The voice carries the token
-/// set AND the idiom slots — the app-side theme layer resolves both;
+/// (document semantics, the fan_style class) — the Mac's look; the phone
+/// keeps its own voice on the device and this row never moves it (VM-247,
+/// pinned by `MobilePhoneOwnLookFenceTests`). The voice carries the
+/// token set AND the idiom slots — the app-side theme layer resolves both;
 /// nothing here stores rendering.
 public enum ThemeVoice: String, Codable, Sendable, CaseIterable, DatabaseValueConvertible {
     case terminal
     case study
 }
 
-/// **THE COLOUR PALETTE, LAYERED UNDER THE VOICE** (the 2026-09-12
-/// use-report round, 18g — her rulings R-Q6 · R-Q11 · R-Q13, from the
-/// report: *"I need basic color themes that also update the lightly
-/// colored text like (this note) and commit. I want at least lavender,
-/// mint green, pink, blue, a pastel set. and maybe the ability to choose
-/// the hex code of your default theme (should recolor the tan panels
-/// basically) and the text that is going on top of those panels."*).
+/// **THE COLOUR PALETTE, LAYERED UNDER THE VOICE** (18g — her rulings
+/// R-Q6 · R-Q11 · R-Q13).
 ///
 /// **A palette is NOT a third voice — R1/R12 hold at exactly two.** The
 /// voice keeps everything that makes it a voice: its type (Study's serif,
 /// Terminal's mono), its idioms (the `›` marker, `~/` path grammar, the
 /// lowercased chrome, the blinking block cursor), and every token the
 /// palette does not name. What a palette replaces is one derived FAMILY of
-/// colours — the room (her "tan panels"), the wash, the accent (her
-/// "lightly colored text like (this note) and commit"), the take tint and
-/// its hairline — computed from one or two seed hues by ONE pure rule in
-/// the app layer (`PaletteDerivation`). R1's *"never a palette swap"* was
-/// about a voice being MORE than colours; a palette UNDER a voice keeps
-/// that exactly true.
+/// colours — the room (the panels), the wash, the accent (the lightly
+/// coloured text, such as a commit's), the take tint and its hairline —
+/// computed from one or two seed hues by ONE pure rule in the app layer
+/// (`PaletteDerivation`). R1 (a voice is never a palette swap) was about a
+/// voice being MORE than colours; a palette UNDER a voice keeps that
+/// exactly true.
 ///
 /// **Core knows the NAMES; the app knows the colours.** There is no hex in
 /// this file on purpose: a seed pair and its intensity are design data that
@@ -124,12 +121,14 @@ public enum ThemeVoice: String, Codable, Sendable, CaseIterable, DatabaseValueCo
 /// enum token for the reason below.
 ///
 /// Stored in the synced `setting` table under `theme_palette` (document
-/// semantics, the `theme_voice`/`fan_style` class — the same store looks
-/// the same on every device; her R-Q6 asks for it synced). **E2EE-clean by
-/// construction:** one enum token, never prose, so `setting.value`'s PLAIN
-/// classification and its column-fenced disclosure promise (AppSpec §7, the
-/// 14b ladder's R1-9) hold unchanged. No schema, no migration, no SyncSpec
-/// §12 lockstep event — a `setting` key is upsert-only.
+/// semantics, the `theme_voice`/`fan_style` class — R-Q6 asks for it
+/// synced) — the Mac's look; the phone keeps its own palette on the device
+/// and this row never moves it (VM-247, pinned by
+/// `MobilePhoneOwnLookFenceTests`). **E2EE-clean by construction:** one enum
+/// token, never prose, so `setting.value`'s PLAIN classification and its
+/// column-fenced disclosure promise (AppSpec §7) hold unchanged. No schema,
+/// no migration, no SyncSpec §12 lockstep event — a `setting` key is
+/// upsert-only.
 ///
 /// `custom` reads its seeds from `theme_tint` (the room) and, optionally,
 /// `theme_accent_tint` (the accent) — six hex digits each, validated by the
