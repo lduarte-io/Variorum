@@ -46,7 +46,7 @@ final class ImportModel {
     private(set) var lastReportIsRefusal = false
 
     /// Plain-prose files only — the pipeline treats contents verbatim
-    /// (headings stay Markdown in block text, AppSpec §14.8; nothing is
+    /// (headings stay Markdown in block text, AppSpec §6; nothing is
     /// parsed). Anything else is skipped with a visible note.
     /// Nonisolated: the detached file reader filters by it.
     nonisolated static let importableExtensions: Set<String> = ["md", "markdown", "txt", "text"]

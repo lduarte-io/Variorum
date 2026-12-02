@@ -5,7 +5,8 @@ import Testing
 @testable import VariorumCore
 
 /// Phase 13, Step A1 — migration v1_11 `reading.word_target` (bounded-length
-/// notebooks in words, §14 item 10) + the first `max_posts` setter (the
+/// notebooks in words — item (10) of `notes/AppSpecDeltaArchive.md`'s
+/// 2026-07-17 author-intake delta) + the first `max_posts` setter (the
 /// column shipped v1 with no face at all).
 @Suite("Reading extents (Phase 13, A1 — v1_11)")
 struct ReadingExtentTests {

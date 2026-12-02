@@ -433,7 +433,8 @@ struct ShelfView: View {
             mint { await readings.create(
                 name: name.isEmpty ? "Untitled" : name, kind: .book, shelfId: $0) }
         case .journalBook:
-            // §14 item 10's "starting a 'new' journal as a separate notebook".
+            // A journal as a separate notebook — item (10) of the 2026-07-17
+            // author-intake delta, `notes/AppSpecDeltaArchive.md`.
             mint { await readings.create(
                 name: name.isEmpty ? "Untitled Journal" : name,
                 kind: .book, profile: Queries.journalTraitProfile,

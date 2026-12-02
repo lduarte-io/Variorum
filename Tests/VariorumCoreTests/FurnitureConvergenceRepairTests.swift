@@ -232,7 +232,8 @@ struct JournalKeeperRepairTests {
 
     /// **RED ON OLD (F6, BLOCKER):** the product deliberately mints
     /// additional journal-profile notebooks — the Mac Shelf's "Create
-    /// Journal Book" (§14 item 10's separate notebook) and the phone's
+    /// Journal Book" (the separate notebook of the 2026-07-17 intake's item
+    /// (10)) and the phone's
     /// `.journal` kind — and the old profile-only predicate merged them into
     /// the Journal on the next batch touching a reading. Single-device users
     /// too: the changefeed echoes the device's own accepted `reading` rows,

@@ -2,8 +2,8 @@
 //  BlockTOCView.swift
 //  Variorum
 //
-//  Phase 11, Step A6 — the collapsible block-TOC (AppSpec §14's 2026-07-07
-//  delta; §12's view list): one row per block — the explicit name where
+//  Phase 11, Step A6 — the collapsible block-TOC (`notes/AppSpecDeltaArchive.md`,
+//  the 2026-07-07 block-names delta; §12's view list): one row per block — the explicit name where
 //  set, else the first sentence DERIVED AT READ TIME (never stored); a row
 //  expands into the read-cheap tier and exactly ONE expanded block
 //  upgrades to the live editor on click (P3's split, reused — the same

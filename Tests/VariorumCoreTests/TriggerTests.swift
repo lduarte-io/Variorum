@@ -382,7 +382,7 @@ struct TriggerCoverageTests {
         let db = try AppDatabase.inMemory()
         let cascades = try triggerNames(db).filter { $0.hasPrefix("cascade_") }
         #expect(cascades == [
-            // v1_core (AppSpec §14.4's enumerated set)
+            // v1_core (the set enumerated at `notes/AppSpecRulingsArchive.md` §14 item 4)
             "cascade_block_tombstone",
             "cascade_container_tombstone",
             "cascade_reading_tombstone",

@@ -34,7 +34,7 @@ public struct SyncTable: Equatable, Sendable {
     public let encryptedColumns: Set<String>
     /// Whether the table carries `deleted_at`. `setting` is upsert-only and
     /// never tombstones; `commit_point` has no tombstone column by design
-    /// (unreachable once its variant dies; AppSpec §14.4).
+    /// (unreachable once its variant dies; AppSpec §6).
     public let hasTombstone: Bool
 
     init(_ name: String, primaryKey: String = "id",

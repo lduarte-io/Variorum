@@ -2,8 +2,8 @@
 //  CommentsPanel.swift
 //  Variorum
 //
-//  Phase 13, C1 — the block's comments panel (R7 + the §14 items 6/9
-//  letter): every comment face (margin card, inline strip, count badge,
+//  Phase 13, C1 — the block's comments panel (R7 + items (6)/(9) of the
+//  2026-07-17 author-intake delta, `notes/AppSpecDeltaArchive.md`): every comment face (margin card, inline strip, count badge,
 //  Block menu) opens here. Working notes on a BLOCK, never per-take; CRUD
 //  through the Stage A operations; and the DELETED section — visible and
 //  resurrectable ("the feature shouldn't be excessively skimpy").

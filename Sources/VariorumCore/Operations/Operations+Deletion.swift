@@ -88,9 +88,8 @@ extension Operations {
     /// A tombstone FLIP, never a re-mint: `label`, `fan_position`,
     /// `parent_variant_id`, `working_text` and `status` all come back exactly
     /// as they were, and the take's `commit_point` rows — which never carried
-    /// a tombstone (`notes/AppSpecRecord.md` §14, resolution 4: there is
-    /// deliberately no variant→commit_point cascade) — are reachable again the moment the
-    /// take is.
+    /// a tombstone (AppSpec §6: there is deliberately no variant→commit_point
+    /// cascade) — are reachable again the moment the take is.
     ///
     /// **`default_variant_id` is deliberately NOT re-pointed.** `deleteVariant`
     /// captured `wasDefault` at do-time so its UNDO could put the pointer
