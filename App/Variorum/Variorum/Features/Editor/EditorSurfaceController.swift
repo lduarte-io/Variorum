@@ -703,14 +703,14 @@ final class EditorSurfaceController {
     }
 
     /// **J4b's road: the carry-all merge.** ONE pairing of the two displayed
-    /// takes plus every other active take carried whole, composed from this
-    /// app's own `mergeCeremony` — zero core change, and the instant no-fan
-    /// merge above stays byte-unchanged behind its own threshold.
+    /// takes plus every other active take carried whole, composed from
+    /// `mergeCeremony` — no core operation of its own; the instant no-fan
+    /// merge stays behind its own threshold.
     ///
     /// `leadingDisplayedID` / `trailingDisplayedID`: the pair to join. Nil
     /// (⌘⇧M, the seam) = whatever the surface shows at act time; the sheet's
-    /// preset road passes the takes it SHOWED as the pair (18f ladder round
-    /// 2, R2-2), so what she was shown is what joins.
+    /// preset road passes the takes it SHOWED as the pair, so what she was
+    /// shown is what joins.
     @discardableResult
     private func runCarryAllMerge(
         leadingID: String, trailingID: String,
@@ -729,9 +729,8 @@ final class EditorSurfaceController {
             return false
         }
         guard fans.leading.count > 1 || fans.trailing.count > 1 else {
-            // The store says unfanned — the instant merge, byte-unchanged
-            // (⌘⇧M's own answer for an unfanned pair, P27's road one branch
-            // over).
+            // The store says unfanned — the instant merge (⌘⇧M's own answer
+            // for an unfanned pair, P27).
             return await runInstantMerge(leadingID: leadingID, trailingID: trailingID)
         }
         guard let composition = CarryAllMerge.compose(
@@ -745,9 +744,9 @@ final class EditorSurfaceController {
             model.refuse(FannedDefaultsCopy.takesChangedMerge)
             return false
         }
-        // By id, at act time (R1-2) — the length that places the caret at
-        // the join must be the trailing block's, not whatever entry the
-        // open-time index pointed at.
+        // By id, at act time (`entryIndex(of:)`) — the length that places
+        // the caret at the join must be the trailing block's, not whatever
+        // entry the open-time index pointed at.
         guard let trailingIndex = entryIndex(of: trailingID) else {
             model.refuse(FannedDefaultsCopy.blocksChangedMerge)
             return false
@@ -769,12 +768,11 @@ final class EditorSurfaceController {
         }
     }
 
-    /// The N-way chain (author 2026-07-09, superseding the binary rule) — a
-    /// left-to-right run of binary merges under ONE undo entry
-    /// (`withCompound`, the Make Block pattern), now with **carry-all
+    /// The N-way chain — a left-to-right run of binary merges under ONE undo
+    /// entry (`withCompound`, the Make Block pattern), with **carry-all
     /// links**: a link whose either side carries a fan composes through
     /// `mergeCeremony` exactly as the pair road does, and an unfanned link
-    /// keeps `merge` byte-unchanged. A deliberate multi-block act takes the
+    /// takes plain `merge`. A deliberate multi-block act takes the
     /// full-render door (seam nil).
     ///
     /// The chain's fans are read ONCE, from the store, before the compound:
@@ -783,13 +781,13 @@ final class EditorSurfaceController {
     /// consequence, recorded rather than discovered: a carried take rides
     /// whole and never receives the other blocks' text, so in a chain the
     /// alternates end up standing alone beside a fully-joined chosen take —
-    /// the pair road's own consequence, applied twice ("quick to delete").
+    /// the pair road's own consequence, applied twice.
     ///
     /// `displayed`: the shown take per block. Nil (⌘⇧M and the bulk doors) =
     /// whatever the surface shows at act time; the SHEET passes the ids its
-    /// list marks (13u3 UNIT G, R3-5 — R2-2's pattern on `runCarryAllMerge`).
+    /// list marks (`runCarryAllMerge`'s pattern).
     ///
-    /// **What `displayed` binds, said exactly (13u3 ladder round 1, R1-5):**
+    /// **What `displayed` binds, said exactly:**
     /// only the CARRY-ALL road consumes it (`CarryAllMerge.compose` — which
     /// take seeds each join, which ride whole). The PLAIN road
     /// (`bringEveryTake: false`) joins through `ops.merge`, which resolves
@@ -806,8 +804,8 @@ final class EditorSurfaceController {
         blockIDs: [String], bringEveryTake: Bool = true,
         displayed displayedOverride: [String: String?]? = nil
     ) async -> Bool {
-        // By id, at act time (R1-2): the run's leading block, wherever the
-        // surface tiles it now.
+        // By id, at act time: the run's leading block, wherever the surface
+        // tiles it now.
         guard let first = blockIDs.first, let leadingIndex = entryIndex(of: first) else {
             model.refuse(FannedDefaultsCopy.blocksChangedMerge)
             return false
@@ -836,12 +834,11 @@ final class EditorSurfaceController {
             uniqueKeysWithValues: model.index.entries
                 .filter { blockIDs.contains($0.blockID) }
                 .map { ($0.blockID, $0.variantID) })
-        // A5 (ladder A round 1): validate BEFORE the compound — a fanned
-        // link whose displayed take vanished under the gesture used to fall
-        // to plain `merge` inside it, folding that fan to lineage with no
-        // speech. The whole run refuses up front (nothing touched), the
-        // pair road's own words.
-        // The A5 validation is the CARRY-ALL road's: the plain road joins the
+        // Validate BEFORE the compound: a fanned link whose displayed take
+        // vanished under the gesture would otherwise fall to plain `merge`
+        // inside it, folding that fan to lineage with no speech. The whole
+        // run refuses up front (nothing touched), the pair road's own words.
+        // The validation is the CARRY-ALL road's: the plain road joins the
         // shown takes and depends on no displayed-take resolution, so gating
         // it on this would refuse a race it cannot suffer.
         if bringEveryTake, !CarryAllMerge.chainComposes(
@@ -871,7 +868,7 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - Insert block below (13b Stage 4, 4D — N28/S4-13)
+    // MARK: - Insert block below (S4-13)
 
     /// The Write half of the insert-below act: an EMPTY block mints right
     /// under the caret block (`newBlock(at: .after(...))` — the ops layer's
@@ -896,16 +893,13 @@ final class EditorSurfaceController {
     }
 
     /// **The one body behind BOTH doors onto "an empty block beside this
-    /// one"** — ⌘⇧⏎'s menu act above and U-1's typed Return below (the
-    /// standing rule from 13e/13j: two doors on one act share the body or
-    /// they drift).
+    /// one"** — ⌘⇧⏎'s menu act above and U-1's typed Return below (two
+    /// doors on one act share the body or they drift).
     ///
-    /// **The seam is stated, and that is the P1 half of 18c batch 2.** An
-    /// insert used to re-render the whole surface from the store (`seam:
-    /// nil`), which was free while this was a menu gesture and would not be
-    /// once every paragraph break travels it: a full `materialize` +
-    /// `setSurfaceContent` per Return is cost ∝ document, exactly what P1
-    /// forbids for a keystroke. The seam vocabulary describes SURFACE
+    /// **The seam is stated (P1).** A full re-render from the store (`seam:
+    /// nil` — a full `materialize` + `setSurfaceContent`) per Return would be
+    /// cost ∝ document, exactly what P1 forbids for a keystroke, and every
+    /// paragraph break travels this body. The seam vocabulary describes SURFACE
     /// SHAPE, not which operation ran, and both shapes here already exist
     /// in it as their degenerate cases — an empty block after entry i is a
     /// divide whose second half is empty; an empty block before it is a
@@ -919,8 +913,8 @@ final class EditorSurfaceController {
     /// just started"); ABOVE leaves it in the text block, which is what
     /// "push this paragraph down" means (§5.1).
     ///
-    /// **`retracting` is the list exit's newline (VX-655 — R1-3's
-    /// retraction, landed INSIDE this flight).** The flight's flush has
+    /// **`retracting` is the list exit's newline (VX-655), retracted INSIDE
+    /// this flight.** The flight's flush has
     /// stored the surface as it stands — the continuation's newline still on
     /// it — and the op body then writes the take WITHOUT it, ahead of the
     /// mint, in the same serialized runner body: the take's own guards
@@ -930,8 +924,7 @@ final class EditorSurfaceController {
     /// one storage edit that lands the empty block turns the newline still on
     /// screen INTO its separator. Store and surface agree at the landing, and
     /// the line never leaves the screen. `.below` only (an exit's caret sits
-    /// at the block's end); nil ⇒ the mint alone, byte-unchanged — ⌘⇧⏎ never
-    /// passes one.
+    /// at the block's end); nil ⇒ the mint alone — ⌘⇧⏎ never passes one.
     @discardableResult
     func insertEmptyBlock(
         edge: TypedReturn.Edge, entryIndex i: Int, blockID: String,
@@ -962,7 +955,7 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - 18c batch 2 (U-1): the typed Return's act
+    // MARK: - The typed Return's act (U-1)
 
     /// Schedules U-1's act for the next main-actor turn through the
     /// deferred-keystroke seam below. The seam's NAME is the class it was
@@ -985,32 +978,25 @@ final class EditorSurfaceController {
     /// **The dispatch — and it re-derives.** The key answered "mine?" a turn
     /// ago against the surface as it then was; the act reads the decision
     /// again HERE, so a second Return pressed inside the first one's flight
-    /// acts on the block the first one made (⏎⏎ = a new block, then nothing
-    /// — never two blocks from one intent, never a divide at an offset that
-    /// has moved). Nothing here edits a row: every arm dispatches to a door
-    /// that already runs through `runStructural`, and every refusal — a
-    /// sealed note, a locked take, a gap slot — is that door's own, spoken
-    /// in its own words. (A block with no interior word edge used to be the
-    /// fourth; since VX-806 a caret inside its one word pushes it down.)
+    /// acts on the block the first one made (⏎⏎ in an empty block chains a
+    /// second empty block below the first — R-13u4-2 — never a divide at an
+    /// offset that has moved). Nothing here edits a row: every arm dispatches
+    /// to a door that already runs through `runStructural`, and every refusal
+    /// — a sealed note, a locked take, a gap slot — is that door's own,
+    /// spoken in its own words.
     private func runTypedReturnAct(listExitBlockID: String? = nil) async {
-        // 18c ladder round 2, R2-1: NO replay here. Whatever road the act
-        // takes — a flight, a spoken refusal, the empty block's no-op, a
-        // `.content` re-derivation — the keys stashed since the CLAIM drain
-        // from the ONE idle gate (`replayDeferredKeystrokesIfIdle`), which
-        // the compound chain's tail runs once this act was the last thing
-        // queued and nothing is in flight. (Round 1 replayed here for the
-        // claim's own generation; a compound queued AHEAD of this act by a
-        // replayed seam ⌫ drained the act's keys first — see the gate.)
+        // NO replay here. Whatever road the act takes — a flight, a spoken
+        // refusal, a `.content` re-derivation — the keys stashed since the
+        // CLAIM drain from the ONE idle gate (`replayDeferredKeystrokesIfIdle`),
+        // which the compound chain's tail runs once this act was the last
+        // thing queued and nothing is in flight (`EditorTextView
+        // .isDeferringKeystrokes` says why a per-act replay would drain the
+        // act's keys early).
         switch model.typedReturnAct() {
         case .content:
             // Re-derived to `.content`: the surface moved under the claim (a
             // replayed key, a flight's landing) and this keystroke is not
             // the gesture after all. Consumed, deliberately not spoken.
-            //
-            // **`.nothing` RETIRED here with the brain's own arm (R-13u4-2,
-            // 13u4 UNIT E1):** the empty block's no-op is superseded — that
-            // caret now mints through `insertEmptyBlock` below, like every
-            // other end-of-block caret, and chains.
             return
         case .divideAtCaret:
             await invokeGesture(.divideAtCursor)
@@ -1027,7 +1013,7 @@ final class EditorSurfaceController {
             if closingEmptyTail { model.closeEmptyTailSeparator() }
             // VX-655: the list exit's newline is read HERE, for the exit's
             // own block, and retracted inside the flight below — never on
-            // the surface ahead of it (R1-3's retraction, re-ordered).
+            // the surface ahead of it.
             let retraction = listExitBlockID == blockID && edge == .below && !closingEmptyTail
                 ? model.listContinuationRetraction(entryIndex: entryIndex, blockID: blockID)
                 : nil
@@ -1036,17 +1022,17 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - Take ↔ block structure (13e batch 3 — her A20/A21, AR-1)
+    // MARK: - Take ↔ block structure (A20/A21, AR-1)
 
-    /// **Her A20's Write half**: the take the caret is in leaves the fan and
+    /// **A20's Write half**: the take the caret is in leaves the fan and
     /// becomes its own block directly below. Runs through `runStructural`
     /// like every structural gesture (one flight, flush first, store-led
     /// rewrite, caret by identity) and lands the caret in the NEW block —
     /// the insert-below handover, exactly.
     ///
     /// The op archives the original on its block (AR-1), so the receipt says
-    /// where it went: a door that quietly removes a take from a fan and does
-    /// not say it is recoverable is the class R118/P-2 retired.
+    /// where it went: a door that removes a take from a fan says it is
+    /// recoverable (P-2).
     func moveCaretTakeIntoBlockBelow() async {
         guard let blockID = model.caretBlockID, let variantID = model.caretVariantID else {
             model.refuseFeedback(model.index.entries.isEmpty
@@ -1066,7 +1052,7 @@ final class EditorSurfaceController {
         }
     }
 
-    /// **Her A21's second half (the A45 repair), Write side**: every other
+    /// **A21's second half (the A45 repair), Write side**: every other
     /// take of the caret block becomes its own block below it, in fan order.
     /// The caret stays in the block it was in — which still shows exactly
     /// what it showed (AR-1(c)).
@@ -1091,10 +1077,9 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - Delete block (13c batch 1B — A8)
+    // MARK: - Delete block (A8)
 
-    /// The Write half of the delete-block act (her A8: "I don't seem to
-    /// have the ability to delete / archive empty blocks?"). Runs through
+    /// The Write half of the delete-block act. Runs through
     /// `runStructural` like every structural gesture — one flight, flush
     /// first, store-led rewrite (seam nil: no seam vocabulary describes a
     /// removal), caret by identity. A sealed post refuses through the op,
@@ -1105,9 +1090,6 @@ final class EditorSurfaceController {
     /// blockless post is an explicitly-modelled state — it is what a fresh
     /// post is (`BlockRangeIndex`: "When there are no entries the tail IS
     /// the document"). The block is undoable (⌥⌘Z) and redoable (⇧⌥⌘Z).
-    /// *(13j J8(a): this comment used to add "and waits in the post's
-    /// deleted-blocks tray" — the tray has no face until batch 2 builds it,
-    /// and the receipt now says only what is true.)*
     func deleteCaretBlock() async {
         guard let blockID = model.caretBlockID,
               let index = model.index.entries.firstIndex(where: { $0.blockID == blockID })
@@ -1119,21 +1101,20 @@ final class EditorSurfaceController {
                 : "Put the caret in a block first — this removes the block you're in.")
             return
         }
-        // 13j J8(a): the ONE shared receipt (see `BlockSelectionCopy`).
-        // Ledger row 4(a): the road depends on WHAT this pane is over — the
-        // scraps editor composes this same controller on a pool container,
-        // and the note-bar tray it used to name is not there.
+        // The ONE shared receipt (`BlockSelectionCopy`). The road it names
+        // depends on WHAT this pane is over — the scraps editor composes this
+        // same controller on a pool container, where there is no note-bar
+        // tray.
         await runDeleteBlock(
             blockID, entryIndex: index,
             note: BlockSelectionCopy.deletedNote(1, home: homeKind))
     }
 
     /// The container this pane is over. The header is observed, so this costs
-    /// nothing; `.post` while it is still loading, which is what every
-    /// receipt said before this existed.
+    /// nothing; `.post` while it is still loading.
     private var homeKind: ContainerKind { model.header?.kind ?? .post }
 
-    /// **ARCHIVE the caret block** (13j, her round-7 ruling): the block
+    /// **ARCHIVE the caret block** (13j): the block
     /// leaves the note KEPT — its placement is released, `archived_at` is
     /// stamped, and it waits in the note's tray with no countdown. Delete's
     /// twin in every other respect: the same caret landing, the same
@@ -1153,15 +1134,14 @@ final class EditorSurfaceController {
             return StructuralOutcome(
                 caretBlockID: landing.blockID, caretOffset: landing.offset, seam: nil)
         }
-        // The post-13l polish round (batch 1's deferred item): the road this
-        // names depends on WHAT this pane is over — the same read the delete
-        // receipt takes, one act up.
+        // The road this names depends on WHAT this pane is over — the same
+        // read the delete receipt takes.
         if landed { model.showReceipt(BlockSelectionCopy.archivedNote(home: homeKind)) }
     }
 
     /// The delete-block body behind the menu/bar act above. (A7's
-    /// empty-block backspace has had its own one-transaction body since 13c
-    /// R3-1, and its own caret landing since VX-290 — `runEmptyBlockDeletion`.)
+    /// empty-block backspace has its own one-transaction body and its own
+    /// caret landing — `runEmptyBlockDeletion`.)
     private func runDeleteBlock(_ blockID: String, entryIndex: Int, note: String) async {
         let landing = caretLandingAfterRemoving(entryIndex)
         let landed = await runStructural { ops in
@@ -1175,19 +1155,17 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - Delete SELECTED blocks (13e batch 4 — E2, her A17)
+    // MARK: - Delete SELECTED blocks (E2, A17)
 
-    /// **Her A17, built: "delete several blocks at the same time from a post
-    /// - highlighting all of the blocks perhaps? block highlight instead of
-    /// text highlight across blocks?"**
+    /// **Several blocks deleted at once (A17).**
     ///
-    /// Write's half. The blocks are the ones she ⌘-clicked (the highlight is
-    /// literally her word for it); the act is the STANDING unrestricted
+    /// Write's half. The blocks are the ones she ⌘-clicked; the act is the
+    /// STANDING unrestricted
     /// `deleteBlock` per block (QUESTIONS #33(a) — the block goes, whatever
     /// it holds), and all of them run under ONE `withCompound` entry so a
     /// multi-delete is ONE mistake to reverse. Every leg registers a redo, so
-    /// the compound is redoable too (13c A10's rule: a compound is redoable
-    /// exactly when every leg is).
+    /// the compound is redoable too (a compound is redoable exactly when
+    /// every leg is).
     ///
     /// **No partial acts.** The compound is the guarantee, not a pre-check: a
     /// sealed post refuses at the first leg through the operation itself
@@ -1199,8 +1177,8 @@ final class EditorSurfaceController {
     /// `blockNotFound` words, which this act is the first door to make
     /// reachable). A picked block that merely MOVED to another unsealed
     /// note is live and is deleted where it now lives, counted by the
-    /// success receipt (#60(c) — the pick names the block, not its address;
-    /// ladder round 2, R2-1, correcting this comment's earlier claim).
+    /// success receipt (QUESTIONS #60(c) — the pick names the block, not its
+    /// address).
     ///
     /// The order is read from the STORE inside `runStructural`'s flight
     /// (which flushes first): the surface's index names WHICH blocks, the
@@ -1214,11 +1192,9 @@ final class EditorSurfaceController {
         if await runBlockDeleteCompound(picked) { model.clearBlockSelection() }
     }
 
-    /// THE delete compound, one body, two doors (13j J9 made it two): the
-    /// ⌘-click pick above, and a whole-block text selection + Delete below.
-    /// Her J9 ruling is literally *"routes to the batch-4 delete compound"* —
-    /// so the second door runs this body rather than a second copy of it, and
-    /// the two can never drift on the label, the compound, or the receipt.
+    /// THE delete compound, one body, two doors: the ⌘-click pick above, and
+    /// a whole-block text selection + Delete below (J9) — one body, so the
+    /// two can never drift on the label, the compound, or the receipt.
     private func runBlockDeleteCompound(_ blockIDs: [String]) async -> Bool {
         let landing = caretLandingAfterRemoving(blockIDs)
         let stack = model.session.undoStack
@@ -1229,21 +1205,17 @@ final class EditorSurfaceController {
             return StructuralOutcome(
                 caretBlockID: landing.blockID, caretOffset: landing.offset, seam: nil)
         }
-        // **13j batch 7 — the STRANDING sentence reaches this door too.**
-        // Traced while writing the deletion chapter: her round-8b ruling says
-        // the delete that strands a preserved original names it in its own
-        // receipt, and batch 6 wired that into the two SINGLE-block doors
-        // (`runDeleteBlock` here, `deleteFocusedBlock` on the board) — but
-        // not into the compound, which is the door most likely to strand one:
-        // picking a divide's two successors together and deleting them is
-        // exactly how a family's last live descendant goes. The receipt moved
-        // out of `StructuralOutcome.note` for the same reason its single-block
-        // sibling speaks after the flight: the store must be asked whether
-        // anything was stranded, and that answer only exists once the delete
-        // has landed.
+        // **The STRANDING sentence:** a delete that strands a preserved
+        // original names it in its own receipt — on every delete door, and
+        // this compound is the one most likely to strand one (picking a
+        // divide's two successors together and deleting them is exactly how
+        // a family's last live descendant goes). The receipt is spoken after
+        // the flight, never as `StructuralOutcome.note`: the store must be
+        // asked whether anything was stranded, and that answer only exists
+        // once the delete has landed.
         if landed {
-            // Ledger row 4(a): the same home-aware road as the single-block
-            // door — the compound is reachable from the scraps editor too.
+            // The same home-aware road as the single-block door — the
+            // compound is reachable from the scraps editor too.
             model.showReceipt(
                 BlockSelectionCopy.deletedNote(blockIDs.count, home: homeKind)
                 + (await StrandedOriginals.note(
@@ -1252,22 +1224,19 @@ final class EditorSurfaceController {
         return landed
     }
 
-    // MARK: - J9 (13j batch 1): a whole-block selection + Delete
+    // MARK: - A whole-block selection + Delete (J9)
 
-    /// **Her J9, built.** Her report, verbatim: *"what kind of writing app
-    /// won't let you delete a paragraph? there's not even a take on it right
-    /// now"* — and her ruling: a selection covering exactly N whole blocks
-    /// (N ≥ 1) plus Delete routes to the 13e batch-4 delete compound, ONE
-    /// ⌥⌘Z-undoable entry, and the text-edit road never refuses that intent
-    /// again. Partial-block selections keep today's behaviour.
+    /// **J9.** A selection covering exactly N whole blocks (N ≥ 1) plus
+    /// Delete routes to the delete compound — ONE ⌥⌘Z-undoable entry; the
+    /// text-edit road never refuses that intent. Partial-block selections
+    /// take the text-edit road.
     ///
     /// The plan is PURELY GEOMETRIC on purpose — which blocks does the span
-    /// cover whole? — and carries no content guards at all. That is the
-    /// 13c R3-1 lesson applied rather than re-learned: a plan-time guard
-    /// reading `model.slots` is an enablement hint, never an authorization,
-    /// because the projection is deliberately frozen for the length of a
-    /// typing burst. The authorization is `deleteBlock`'s own — the STANDING
-    /// unrestricted door (QUESTIONS #33(a), her ruling: the block goes,
+    /// cover whole? — and carries no content guards at all: a plan-time
+    /// guard reading `model.slots` is an enablement hint, never an
+    /// authorization, because the projection is deliberately frozen for the
+    /// length of a typing burst. The authorization is `deleteBlock`'s own —
+    /// the STANDING unrestricted door (QUESTIONS #33(a): the block goes,
     /// whatever it holds), which is exactly the act the ⌘-click multi-delete
     /// already performs on fanned blocks. A sealed note refuses at the first
     /// leg through the operation itself (P-2), with nothing deleted.
@@ -1275,12 +1244,9 @@ final class EditorSurfaceController {
         let blockIDs: [String]
     }
 
-    /// The rule moved to the shared brain at mobile round 2, batch 1b
-    /// (`BlockRangeIndex.wholeBlockDeletion` — R18 ≡ M11, the phone's face
-    /// for this same capability): delete-never-type-over plus the geometry,
-    /// one home, two platforms. This door is now the Mac's face on it, and
-    /// the pins below are unchanged — which is the proof the hoist moved
-    /// nothing but the address.
+    /// The rule lives in the shared brain (`BlockRangeIndex.wholeBlockDeletion`
+    /// — R18 ≡ M11): delete-never-type-over plus the geometry, one home, two
+    /// platforms. This door is the Mac's face on it.
     func planWholeBlockDeletion(range: NSRange, replacement: String) -> WholeBlockDeletion? {
         guard let blockIDs = model.index.wholeBlockDeletion(
             covering: range, replacement: replacement)
@@ -1293,15 +1259,10 @@ final class EditorSurfaceController {
     }
 
     /// Where the caret goes when a whole SET of blocks leaves — the rule
-    /// now lives in the shared brain beside the geometry it reads
-    /// (`BlockRangeIndex.caretLandingAfterRemoving(_:)`, hoisted at mobile
-    /// round 2 batch 1b so the phone's face inherits it). This stays as the
-    /// controller's spelling of it.
-    ///
-    /// *(Its single-INDEX sibling below is deliberately untouched: it serves
-    /// Mac-only doors — delete/archive-caret-block — and the phone has no
-    /// consumer for it, so hoisting it would be a Mac refactor riding a mobile
-    /// batch. Recorded rather than done.)*
+    /// lives in the shared brain beside the geometry it reads
+    /// (`BlockRangeIndex.caretLandingAfterRemoving(_:)`); this is the
+    /// controller's spelling of it. Its single-INDEX sibling below serves
+    /// Mac-only doors (delete/archive-caret-block) and stays here.
     private func caretLandingAfterRemoving(
         _ blockIDs: [String]
     ) -> (blockID: String, offset: Int) {
@@ -1315,8 +1276,8 @@ final class EditorSurfaceController {
     /// the fresh-post re-render put it, which is the honest answer and a
     /// harmless no-op in `applyStructuralResult`.
     ///
-    /// The Delete Block and archive doors' rule, and theirs alone since
-    /// VX-290: A7's seam carve lands where the deleted line break was
+    /// The Delete Block and archive doors' rule, and theirs alone: A7's seam
+    /// carve lands where the deleted line break was
     /// (`caretLanding(afterCarving:)`), which this helper cannot know — it is
     /// told which entry leaves, never which side of a separator it sat on.
     private func caretLandingAfterRemoving(_ i: Int) -> (blockID: String, offset: Int) {
@@ -1326,7 +1287,7 @@ final class EditorSurfaceController {
         return (entries[i].blockID, 0)
     }
 
-    // MARK: - The merge ceremony (13b Stage 4, Batch 4B — S4-23, ruled)
+    // MARK: - The merge ceremony (S4-23)
 
     /// The merge ceremony's ONE sheet: both blocks' takes side by side,
     /// ＋ pairings placed by hand, carry checkboxes, stay-behind default —
