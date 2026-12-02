@@ -2343,20 +2343,21 @@ final class EditorViewModel {
     /// three settings that move `EditorDocument.baseAttributes` and so make
     /// `applyVoiceChrome` re-write the whole storage.
     ///
-    /// **The mechanism it answers, measured (the UNIT F2 record's seven-step
-    /// trace).** A re-font changes the geometry under a scroll offset that
-    /// AppKit keeps in PIXELS — the Phase 6 spike's own hazard, which this
-    /// app already answers on the WIDTH axis (`ScrollAnchorController`
-    /// captures the top visible LOCATION and restores it through
-    /// `JumpPrimitive`) and had never answered on this one. Two things follow
-    /// from that, and only the second one photographs: in EVERY direction the
-    /// text under her viewport moves, and in the SHRINKING direction the old
-    /// offset can exceed the shortened document's maximum — at which point
-    /// the clip is clamped to the bottom, and because the document carries a
+    /// TK(macOS 26; pin: RefontViewportTests.herFixtureGestureLeavesThePageDrawn)
+    /// **The mechanism it answers, measured.** A re-font changes the geometry
+    /// under a scroll offset that AppKit keeps in PIXELS — the same hazard
+    /// this app answers on the WIDTH axis (`ScrollAnchorController` captures
+    /// the top visible LOCATION and restores it through `JumpPrimitive`), and
+    /// this answers on the font axis. Two things follow from that, and only
+    /// the second one photographs: in EVERY direction the text under her
+    /// viewport moves, and in the SHRINKING direction the old offset can
+    /// exceed the shortened document's maximum — at which point the clip is
+    /// clamped to the bottom, and because the document carries a
     /// viewport-page of TYPEWRITER ROOM below its last line, "the bottom"
     /// means "the last line at the very top and a page of blank". Measured on
     /// a 212-block note: 305.5 pt of prose in the viewport before, **11.0 pt**
-    /// after. It never self-heals, because a clamp is a legitimate position.
+    /// after (the pin's red). It never self-heals, because a clamp is a
+    /// legitimate position.
     ///
     /// **Why the restore is PARKED and not performed here.** It is the
     /// `revealLanding` rule, for the reason `revealLanding` states: at this
@@ -2365,7 +2366,7 @@ final class EditorViewModel {
     /// range — is still the OLD document's. The settle hop is the first turn
     /// on which the geometry is the new one, and it is where every other
     /// landing on this surface is already spent. Deferring also keeps this
-    /// road clear of the 13u3 ladder's R1-1 rule by construction: no
+    /// road clear of `storageDidEdit`'s rule by construction: no
     /// layout-forcing query runs inside a storage-edit transaction, because
     /// the capture happens BEFORE the write and the restore a turn AFTER it.
     ///
@@ -2374,29 +2375,27 @@ final class EditorViewModel {
     /// on `.editedCharacters`) and no hop would ever be armed. These are the
     /// width-reflow road's own two lines (`onWidthReflow`), for its own
     /// stated reason — and the badges and decorations this surface draws get
-    /// the same post-layout refresh a reflow gives them, which they did not
-    /// have across a re-font either.
+    /// the same post-layout refresh a reflow gives them.
     ///
-    /// **What it deliberately does not do.** It never moves the CARET (⌘↑ is
-    /// the symptom's healer, not the fix's shape — pinned), it never runs for
-    /// a colour-only chrome change (18g's R1-1 carve: a palette or an
-    /// appearance moves no base attribute, so there is no reflow to survive —
-    /// pinned), and it is inert on the CONTAINED editors, which own no scroll
-    /// view: the book/spread/pool surface scrolls inside its host and has no
-    /// viewport of its own to keep, exactly as `parkAnchorRestore` and
-    /// `revealLanding` already rule. A viewport resting in the typewriter
-    /// room has no top visible location at all (`topVisibleOffset` answers
-    /// nil there — the A22 batch-5 measurement), and then there is nothing to
-    /// keep and nothing is parked; the clamp leaves her at the end, which is
-    /// where she was.
+    /// **What it deliberately does not do.** It never moves the CARET
+    /// (pinned), it never runs for a colour-only chrome change (a palette or
+    /// an appearance moves no base attribute, so there is no reflow to
+    /// survive — pinned), and it is inert on the CONTAINED editors, which
+    /// own no scroll view: the book/spread/pool surface scrolls inside its
+    /// host and has no viewport of its own to keep, exactly as
+    /// `parkAnchorRestore` and `revealLanding` already rule. A viewport whose
+    /// top edge sits BELOW the last line has no top visible location
+    /// (`topVisibleOffset` answers nil — `placeBelowTheLastLine` carries the
+    /// measurement), and then there is nothing to keep and nothing is parked;
+    /// the clamp leaves her at the end, which is where she was.
     func keepingReadingPosition(acrossRefont isRefont: Bool, _ apply: () -> Void) {
         guard isRefont, scrollView != nil else {
             apply()
             return
         }
-        // 18l U0b: the place, not only the line — a page resting in its top
-        // air keeps it across the re-font (`ReadingAnchor.reflowLandingInset`;
-        // everywhere else the line lands at the top exactly as before).
+        // The place, not only the line — a page resting in its top air
+        // keeps it across the re-font (`ReadingAnchor.reflowLandingInset`;
+        // everywhere else the line lands at the top).
         let anchor = readingAnchor()
         apply()
         overlayGeometryGeneration &+= 1
@@ -2421,7 +2420,7 @@ final class EditorViewModel {
 
     private func consumePendingReveal(deliveredBy generation: Int) {
         guard let offset = pendingRevealOffset else { return }
-        // R1-5: a stale hop LEAVES the park — the honest one is guaranteed
+        // A stale hop LEAVES the park — the honest one is guaranteed
         // (the bump that parked it is undelivered, so the next display pass
         // schedules it).
         guard generation >= pendingRevealGeneration else { return }
@@ -2430,13 +2429,13 @@ final class EditorViewModel {
         pendingRevealKind = .plain  // the kind dies with its park
         guard let textView, let scrollView,
               textView.selectedRange().location == offset else { return }
-        // 18l-c U8 (b): a MODE SWITCH's reveal is #98(a) resolved and then
-        // BANDED — the caret's line rests inside the comfort band (the top
-        // air, never flush; two lines of room below) — one landing, never a
-        // second jump after this one. VX-85 (D-4): a SEARCH landing's reveal
-        // is banded too (the `.banded` kind its find seed parked) — the band
-        // read against the bar-adjusted viewport, so the match rests BELOW
-        // the find bar the landing showed.
+        // A MODE SWITCH's reveal is #98(a) resolved and then BANDED — the
+        // caret's line rests inside the comfort band (the top air, never
+        // flush; two lines of room below) — one landing, never a second jump
+        // after this one. VX-85: a SEARCH landing's reveal is banded too (the
+        // `.banded` kind its find seed parked) — the band read against the
+        // bar-adjusted viewport, so the match rests BELOW the find bar the
+        // landing showed.
         if pendingModeSwitchArrival != nil || kind == .banded {
             restCaretLineInTheBand(offset, textView: textView, scrollView: scrollView)
             return
@@ -2446,9 +2445,9 @@ final class EditorViewModel {
         // REVEAL means make visible, never "move". (Without this a bare
         // arrival would haul the caret's line to the viewport top on every
         // ⌘2-then-⌘1, a lurch nobody asked for.)
-        // The ladder's R1-11: the WHOLE line — top and bottom — with the
-        // 1-pt slack kept, so a line flush with an edge still counts as
-        // shown and a line clipped by more than that is revealed.
+        // The WHOLE line — top and bottom — with a 1-pt slack, so a line
+        // flush with an edge still counts as shown and a line clipped by
+        // more than that is revealed.
         if let span = JumpPrimitive.lineSpan(ofOffset: offset, in: textView) {
             let visible = scrollView.contentView.bounds
             if span.top >= Double(visible.minY) - 1, span.bottom <= Double(visible.maxY) + 1 {
@@ -2458,7 +2457,7 @@ final class EditorViewModel {
         JumpPrimitive.jump(toOffset: offset, textView: textView, scrollView: scrollView)
     }
 
-    // MARK: - The mode switch's viewport carry (13u2b UNIT 3)
+    // MARK: - The mode switch's viewport carry
 
     /// The registration behind the probe below; nil for the inline editors.
     @ObservationIgnored private var placeProbeToken: UUID?
@@ -2493,7 +2492,7 @@ final class EditorViewModel {
     }
 
     /// The APPLY half's park. Like the reveal and the anchor restore it waits
-    /// for the N14 settle hop, and for exactly their reason: at the moment an
+    /// for the settle hop, and for exactly their reason: at the moment an
     /// arrival runs, the text view's frame is still the pre-fill height, so
     /// any scroll computed here clamps a couple of dozen points down.
     ///
@@ -2537,10 +2536,10 @@ final class EditorViewModel {
             fraction: placement.fraction,
             blockHeight: max(1, last.bottom - first.top),
             viewportHeight: Double(scrollView.contentView.bounds.height))
-        // 18l-c U8 (b): the carried block rests inside the comfort band — a
-        // carry at the viewport's extreme edge (a block that was flush with,
-        // or cut by, the edge in the mode she left) rests at the band's edge
-        // instead; a mid-band carry is EXACT (the clamp returns it unchanged).
+        // The carried block rests inside the comfort band — a carry at the
+        // viewport's extreme edge (a block that was flush with, or cut by,
+        // the edge in the mode she left) rests at the band's edge instead; a
+        // mid-band carry is EXACT (the clamp returns it unchanged).
         if pendingModeSwitchArrival != nil {
             inset = Double(writeBand(textView).clamp(
                 top: CGFloat(inset), height: CGFloat(max(1, last.bottom - first.top)),
@@ -2554,8 +2553,8 @@ final class EditorViewModel {
         JumpPrimitive.jump(
             toOffset: range.location, textView: textView, scrollView: scrollView,
             landingInset: inset)
-        // 18l-c U8 (b): …and the caret's line, banded (#116(c)'s caret-wins
-        // for a block taller than the band, with the band's edges).
+        // …and the caret's line, banded (#116(c)'s caret-wins for a block
+        // taller than the band, with the band's edges).
         if let caret, pendingModeSwitchArrival != nil {
             restCaretLineInTheBand(caret, textView: textView, scrollView: scrollView)
             return
@@ -2569,7 +2568,7 @@ final class EditorViewModel {
         }
     }
 
-    // MARK: - The mode switch's COMFORT BAND and ARRIVAL FLASH (18l-c U8)
+    // MARK: - The mode switch's COMFORT BAND and ARRIVAL FLASH
 
     /// A MODE SWITCH's bare arrival, parked for the settle hop: the caret it
     /// landed and the geometry generation it parked under. While it is set the
@@ -2590,12 +2589,12 @@ final class EditorViewModel {
     /// (#98(a) resolved, then banded) — one `JumpPrimitive` jump, and none when
     /// the line already rests there.
     ///
-    /// **VX-85 — the band is read against the BAR-ADJUSTED viewport** (D-4):
-    /// a shown find bar overlays the clip's top (measured on 27.0 — the clip
+    /// **VX-85 — the band is read against the BAR-ADJUSTED viewport:** a
+    /// shown find bar overlays the clip's top (measured —
+    /// `JumpPrimitive.findBarInsets` carries the fact and its tag: the clip
     /// keeps its frame and says so in its `contentInsets`), so the viewport a
-    /// line can be SEEN in starts at the bar's bottom edge
-    /// (`JumpPrimitive.findBarInsets` — zero with no bar, where this is the
-    /// 18l-c rule byte for byte).
+    /// line can be SEEN in starts at the bar's bottom edge (zero insets with
+    /// no bar, where this is the plain band rule).
     private func restCaretLineInTheBand(
         _ offset: Int, textView: NSTextView, scrollView: NSScrollView
     ) {
@@ -2612,7 +2611,7 @@ final class EditorViewModel {
             landingInset: Double(rest) + bar.top)
     }
 
-    /// **The arrival flash's sink** (18l-c U8 (a)) — the decor layer's
+    /// **The arrival flash's sink** — the decor layer's
     /// `BlockDecorOverlayController` installs it; the model hands it the rect
     /// to flash (the caret's line across the prose column, the block
     /// highlight's own geometry) and the tokens to flash it in.
@@ -4595,13 +4594,17 @@ final class EditorViewModel {
             inPageTopAir: top < Double(textView.textContainerOrigin.y))
     }
 
-    /// **The page resting in the typewriter room, as a place** (18l U0c). Below
-    /// the last line there is no reading line (`topVisibleOffset` answers nil —
-    /// the A22 batch-5 measurement), so the page she leaves there is kept as
-    /// the LAST line and how far ABOVE the viewport's top edge it sat (a
-    /// negative inset). `JumpPrimitive` resolves the document's end to that
-    /// line (17o b's R2-1), so the exact restore puts the clip back in the room
-    /// where she left it. One single-fragment layout (P1).
+    /// **The page resting in the typewriter room, as a place.**
+    ///
+    /// TK(macOS 26; pin: none)
+    /// With the viewport's top edge BELOW the last line there is no reading
+    /// line: `textLayoutFragment(for:)` finds no fragment for a point past
+    /// the last one, so `topVisibleOffset` answers nil (measured: nil at
+    /// every such depth). So the page she leaves there is kept as the LAST
+    /// line and how far ABOVE the viewport's top edge it sat (a negative
+    /// inset). `JumpPrimitive` resolves the document's end to that line, so
+    /// the exact restore puts the clip back in the room where she left it.
+    /// One single-fragment layout (P1).
     func placeBelowTheLastLine() -> ReadingAnchor? {
         guard loaded, let textView, let scrollView,
               let line = JumpPrimitive.lineSpan(ofOffset: index.documentLength, in: textView)
