@@ -56,10 +56,10 @@ public enum BoundaryScanCount {
 ///
 /// **Where a boundary sits:** at the START of the following unit — after the
 /// separator run, not before it. The raw first half of a boundary cut
-/// therefore carries the seam whitespace, and `seamTrimmedHalves` drops it:
-/// separators are re-created by the rendering join, never stored (the
-/// SegmentationRules doctrine). `0` and the text's end are always boundaries;
-/// internal boundaries require content on both sides.
+/// therefore carries the seam whitespace; `seamTrimmedHalves` trims it and
+/// keeps k−1 of the seam's k newlines on the first half, because the
+/// rendering join re-creates the last (ruling A11). `0` and the text's end
+/// are always boundaries; internal boundaries require content on both sides.
 ///
 /// Sentence detection mirrors `SegmentationRules`' coarse scanner exactly
 /// (terminator run + trailing closers + whitespace; a newline always ends a
@@ -110,15 +110,6 @@ public enum BoundarySnapping {
         }
         return set.sorted()
     }
-
-    // (17f/P45: a plain nearest-boundary `snap(_:in:granularity:)` lived here
-    // until the S4-22 cut redesign replaced it with `settle` — and then
-    // outlived it by two years' worth of phases with ZERO production callers
-    // on either platform, kept green by its own tests alone while `divide`'s
-    // op doc still named it as the boundary contract. The two genuinely
-    // disagree wherever a strong boundary sits within `settlePull`, so a
-    // session reading that doc learned a rule no door enforces. Removed with
-    // the doc corrected; `settle` below is the one snap brain.)
 
     // MARK: - The gentle settle (13b Stage 4, S4-22 ruling 1)
 

@@ -116,8 +116,8 @@ The F1 implementer's (branch `vx-1141-f1`, worktree `~/dev/variorum-vx-1141-f1`)
 | Piece | State |
 |---|---|
 | F1-0 record opened + baseline | DONE (this commit) |
-| F1-1 Operations+Structural (sites 1, 2, 3a, the VX-357/snap lines touched) | NOT-STARTED |
-| F1-2 Domain/BoundarySnapping (site 3b, 19c) | NOT-STARTED |
+| F1-1 Operations+Structural (sites 1, 2, 3a) | DONE (this commit) — site 1: `divideDuplicating` is the divide sheet's "copy takes to both" preset, the fanned default is keep-on-top (re-verified: its only callers are the Mac's `runDivideDuplicating` and `TakesViewModel`; the phone composes `KeepOnTopDivide`; AppSpec §9); the 2026-08-03 date, her quote and the "dormant until 13j" sentence out with it. Site 2: `mintFanBlock`'s forward parent is reachable because `reorderTake` ships (`Operations+Variant`). Site 3a: the file header states the A11 seam rule (k−1 newlines kept on the first half). Same claim, same file: `divide`'s doc said the halves are "whitespace-trimmed" — now names `seamTrimmedHalves` and A11; its "(17f/P45: this line used to name…)" line out |
+| F1-2 Domain/BoundarySnapping (sites 3b, 19c) | DONE (this commit) — 3b: the header's "separators … never stored" now states A11 (the file's own `seamTrimmedHalves` doc, re-read); 19c: the eulogy for the deleted `snap` (a tombstone, its "two years' worth of phases" false) deleted whole — the header already names `settle` the one snap brain |
 | F1-3 Operations+Container (sites 4, 5, 19b) | NOT-STARTED |
 | F1-4 Operations+Variant (sites 6, 7, 8a, VX-1029's P-849-1 line) | NOT-STARTED |
 | F1-5 quiet-occasion ordinals elsewhere (8b–d: NoteVersions, MCPEdits, SpanToTake) | NOT-STARTED |

@@ -9,9 +9,10 @@ import GRDB
 // carry `derived_from` edges back to their ancestors.
 //
 // Offsets and spans are UTF-16 code units (TextKit 2's unit) and must land on
-// grapheme-cluster boundaries — `BoundarySnapping` owns the convention. Cut
-// seams are whitespace-trimmed (separators are re-created by the rendering
-// join, never stored — the SegmentationRules doctrine).
+// grapheme-cluster boundaries — `BoundarySnapping` owns the convention. A
+// cut's seam whitespace is trimmed, except that k newlines at the seam keep
+// k−1 on the first half; the rendering join re-creates the last (ruling A11,
+// `BoundarySnapping.seamTrimmedHalves`).
 extension Operations {
     // MARK: - The rendered variant (the shared answer to "which text?")
 
@@ -166,15 +167,14 @@ extension Operations {
     /// fresh block C is minted for the second half, placed immediately
     /// after, with a `derived_from`/'divide' edge. Requires exactly one live
     /// active variant — a fanned block refuses toward the W ceremony
-    /// (`divideW`). `cut` is a UTF-16 offset into the rendered text; the
-    /// halves are whitespace-trimmed at the seam. Boundary discipline is
+    /// (`divideW`). `cut` is a UTF-16 offset into the rendered text, halved
+    /// by `BoundarySnapping.seamTrimmedHalves` (the seam trimmed, k−1 of its
+    /// k newlines kept on the first half — ruling A11). Boundary discipline is
     /// deliberately the editor's contract — `BoundarySnapping.settle`, the one
     /// snap brain every shipped door consults (S4-22's ruled cut rule: word
     /// edges are free, sentence ends and newlines pull a little); the
     /// operation checks well-formedness only (bounds, grapheme alignment,
     /// non-empty halves), never that the cut sits on a sentence mark.
-    /// *(17f/P45: this line used to name a `snap` function with no production
-    /// callers — a contract no door enforced.)*
     /// Note the documented
     /// restoreCommit behavior: a commit predating this cut still holds the
     /// full text, and restoring it resurrects both halves into the source's
@@ -482,7 +482,7 @@ extension Operations {
             releasedPlacementID: context.placement.id)
     }
 
-    // MARK: - Divide, duplicate shape (the fanned DEFAULT — Q-M2, author ruling 2026-08-03)
+    // MARK: - Divide, duplicate shape (the "copy takes to both" preset)
 
     public struct DivideDuplicatingResult: Equatable, Sendable {
         /// B — the displayed take's first half leading its fan, every other
@@ -494,19 +494,13 @@ extension Operations {
         public let releasedPlacementID: String
     }
 
-    /// **The duplicate-shape divide — the ruled DEFAULT for dividing a
-    /// fanned block** (author, 2026-08-03 at the mobile v1 gate sitting,
-    /// Q-M2; her words are the spec, recorded verbatim in
-    /// `notes/plans/mobile-app-plan.md`'s gate record): the DISPLAYED take
-    /// is cut at `cut`; its first half seeds B, its second half seeds C;
-    /// **every OTHER active take is duplicated WHOLE onto BOTH successors**
-    /// — no `CutPropagation`, no unique-match gate, no ceremony. "It
-    /// sidesteps smart divide rules entirely - the takes that you aren't
-    /// dividing are just duplicated, one per each block." The extra takes
-    /// are hers to delete — quicker than a ceremony, and nothing is ever
-    /// hunted for. The phone's fanned divide door calls this; the Mac's
-    /// door keeps opening the W ceremony until Phase 13j wires its switch
-    /// (the operation is deliberately DORMANT for the Mac until then).
+    /// **The duplicate-shape divide — the divide sheet's "copy takes to
+    /// both" preset** (AppSpec §9 `divideDuplicating`; the fanned default is
+    /// keep-on-top, `KeepOnTopDivide`): the DISPLAYED take is cut at `cut`;
+    /// its first half seeds B, its second half seeds C; **every OTHER active
+    /// take is duplicated WHOLE onto BOTH successors** — no
+    /// `CutPropagation`, no unique-match gate, no ceremony. The extra takes
+    /// are hers to delete, and nothing is ever hunted for.
     ///
     /// Composition with the standing rules (the W resolution byte-intact):
     /// A is **preserved whole** and released to lineage — placement
@@ -1288,13 +1282,11 @@ extension Operations {
     /// set (the poolDragCopy pre-assigned-ID shape, `Operations+Pool`):
     /// every variant's ID is assigned up front and entry `i`'s parent
     /// resolves from that map, so the remap is ORDER-FREE — a parent may
-    /// sit at ANY index. A parent at a LATER index is impossible through
-    /// today's ops (`branchVariant` appends children after their parents)
-    /// but reachable the day reorder-takes makes `fan_position` mutable
-    /// (13e, PL-1); its pointer lands in a second pass AFTER every row
-    /// exists, because the immediate FK refuses a forward reference at
-    /// insert time. A self- or out-of-range index reads as parentless
-    /// (the outside-the-set rule).
+    /// sit at ANY index. A parent at a LATER index is reachable because
+    /// `reorderTake` makes `fan_position` mutable; its pointer lands in a
+    /// second pass AFTER every row exists, because the immediate FK refuses
+    /// a forward reference at insert time. A self- or out-of-range index
+    /// reads as parentless (the outside-the-set rule).
     func mintFanBlock(
         _ db: Database, texts: [String], in containerID: String, position: String,
         defaultIndex: Int, chosenIndex: Int?, presentation: String? = nil,
