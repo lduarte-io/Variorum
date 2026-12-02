@@ -1,7 +1,8 @@
 #!/bin/bash
 # ambient — the stage coordinator's door to Ambient (VX-997). Ambient (the living pixel scenes that play
-# on the Pro's built-in screen while the coordinator holds the stage) is its own app in its own repo,
-# at ~/dev/ambient; this script holds none of it. It finds that repo's command road,
+# on the Pro's built-in screen while the coordinator holds the stage) is its own open-source app —
+# github.com/lduarte-io/ambient (public since VX-1140), cloned at ~/dev/ambient; this script holds none
+# of it. It finds that repo's command road,
 # $AMBIENT_HOME/bin/ambient (AMBIENT_HOME defaults to ~/dev/ambient), and execs it with the same
 # arguments, so these keep working from here exactly as the coordinator types them:
 #
