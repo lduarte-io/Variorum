@@ -1299,29 +1299,27 @@ final class EditorSurfaceController {
     struct MergeCeremonyState: Equatable, Identifiable {
         let firstBlockID: String
         let secondBlockID: String
-        /// **The whole RUN** (18f batch 1, her U-16): two ids for a pair,
-        /// three or more when a selection covered a run. A run offers exactly
-        /// two arrangements and never the pairing surface, so `firstTakes` /
-        /// `secondTakes` / `pairings` stay empty on that arm and the pair's
-        /// whole state machine below is untouched by it.
+        /// **The whole RUN** (U-16): two ids for a pair, three or more when a
+        /// selection covered a run. A run offers exactly two arrangements and
+        /// never the pairing surface, so `firstTakes` / `secondTakes` /
+        /// `pairings` stay empty on that arm and the pair's whole state
+        /// machine below is untouched by it. No open-time entry indices are
+        /// kept: a sheet sits open while the surface re-tiles, so every road
+        /// resolves its entries by block id at act time.
         var blockIDs: [String]
-        // (`entryIndices` — the run's OPEN-time entry indices, kept for the
-        // confirm roads' caret arithmetic — left this state at the 18f ladder,
-        // R1-2: a sheet sits open while the surface re-tiles, so every road
-        // now resolves its entries by block id at act time.)
         /// Live active takes across the run BEYOND the shown one per block —
         /// what "bring every take" would bring. Read at open; the sentence's
         /// only input.
         var otherTakes: Int
-        /// **The run's blocks, for the sheet to SHOW** (18f batch 2, mockup
-        /// figure B's amendment: over a run *"the columns become one list of
-        /// the run's blocks with their shown takes marked"*). DISPLAY ONLY and
-        /// additive — every confirm road reads the store afresh and none of
-        /// them looks at this; it exists so the run's sheet can show what it
-        /// is about to join instead of only counting it.
+        /// **The run's blocks, for the sheet to SHOW** — over a run the
+        /// columns become one list of the run's blocks with their shown takes
+        /// marked. DISPLAY ONLY — the confirm roads read the store afresh;
+        /// it exists so the run's sheet can show what it is about to join
+        /// instead of only counting it (the drift check compares against it —
+        /// `MergeRunBlock`).
         var runBlocks: [MergeRunBlock]
         /// Which of U-5/U-16's options the row is on. `bringEveryTake` on
-        /// open — her J4b default, so ⏎ still reproduces the everyday merge.
+        /// open — the J4b default, so ⏎ still reproduces the everyday merge.
         var arrangement: MergeArrangement
         /// The rendered take of each side at open time — the default
         /// pre-pairing's parts (S4-23 ruling 4: ⏎ = today's exact outcome
@@ -1335,16 +1333,14 @@ final class EditorSurfaceController {
         /// chosen rule's fallback reads it).
         var pairings: [MergePairingDraft]
 
-        /// **EVERY field, NO defaults — deliberately** (18f ladder round 2,
-        /// R2-1, the implementer's rider adopted). Batch 1 added `blockIDs`,
-        /// `otherTakes`, `runBlocks` and `arrangement` with property defaults
-        /// and updated two of the three construction sites; Swift's memberwise
-        /// init let the third (`refreshMergeCeremony`) omit all four SILENTLY
-        /// — no diagnostic — so a drift refresh under "Pair by hand…" flipped
-        /// the sheet to "Bring every take", emptied the run's ids (and with
-        /// them R1-2's presence guard) and said "There are no other takes to
-        /// bring" about a fanned pair. With this initializer a construction
-        /// site that forgets a field fails to compile instead.
+        /// **EVERY field, NO defaults — deliberately.** With property defaults,
+        /// Swift's memberwise init lets a construction site (the drift
+        /// refresh, `refreshMergeCeremony`) omit fields SILENTLY — no
+        /// diagnostic — and a refresh under "Pair by hand…" would flip the
+        /// sheet to "Bring every take", empty the run's ids (and with them the
+        /// presence guard) and say "There are no other takes to bring" about a
+        /// fanned pair. With this initializer a construction site that forgets
+        /// a field fails to compile instead.
         init(
             firstBlockID: String, secondBlockID: String, blockIDs: [String],
             otherTakes: Int, runBlocks: [MergeRunBlock], arrangement: MergeArrangement,
@@ -1372,11 +1368,9 @@ final class EditorSurfaceController {
             MergeArrangement.offered(blocks: max(2, blockIDs.count))
         }
         /// The pair's canon join on the two SHOWN takes' stored texts — what
-        /// both preset roads will actually join with (18f ladder R1-12).
-        /// Since R-13u4-3 the canon rule IS the door rule, so the sentence
-        /// says "join on a new line"; the former `.space` fallback for an
-        /// unresolvable pair is gone because the rule answers the same for
-        /// any texts, empty ones included.
+        /// both preset roads will actually join with. The canon rule IS the
+        /// door rule (R-13u4-3), so the sentence says "join on a new line",
+        /// and the rule answers the same for any texts, empty ones included.
         var canonJoin: MergeJoin {
             let head = firstTakes.first { $0.id == firstRenderedID }?.variant.workingText ?? ""
             let tail = secondTakes.first { $0.id == secondRenderedID }?.variant.workingText ?? ""
@@ -1426,18 +1420,17 @@ final class EditorSurfaceController {
         var canConfirm: Bool { confirmBlocker == nil }
     }
 
-    /// One block of a RUN, as the sheet shows it (18f batch 2): the take that
-    /// is currently shown there, and how many takes the block carries.
+    /// One block of a RUN, as the sheet shows it: the take that is currently
+    /// shown there, and how many takes the block carries.
     ///
-    /// **`shownVariantID` joined it at 13u3 UNIT G (the 18f ladder's R3-5).**
-    /// The row used to carry TEXT and no id, which is what left the run arm
-    /// with no drift check to run: the list showed a take, both confirm roads
-    /// resolved the shown takes afresh at act time, and a re-point landed
-    /// under the open sheet joined a take the list never showed. With the id
-    /// here the row IS the comparison — read in the same store read as the
-    /// fans, compared against that same read before the chain runs, and handed
-    /// to `runMergeChain` as its `displayed` so what she was shown is what
-    /// joins (R2-2's pattern on the pair, on the rarer surface).
+    /// **`shownVariantID` is the run's drift check.** Text alone would leave
+    /// the run arm nothing to compare: the confirm roads resolve the shown
+    /// takes afresh at act time, and a re-point landed under the open sheet
+    /// would join a take the list never showed. With the id the row IS the
+    /// comparison — read in the same store read as the fans, compared
+    /// against that same read before the chain runs, and handed to
+    /// `runMergeChain` as its `displayed` so what she was shown is what joins
+    /// (the pair's pattern, on the rarer surface).
     struct MergeRunBlock: Equatable, Identifiable {
         let blockID: String
         /// The take the block renders — the STORE's answer, never the
@@ -1467,15 +1460,11 @@ final class EditorSurfaceController {
     /// first so every take's stored text — what the sheet shows and the op
     /// will join — matches the surface. No rows are touched by opening.
     ///
-    /// **This read IS ⌥⌘⇧M's authorization** (18o U3, KnownIssues row 79):
-    /// the threshold rule reads truth, not the projection. Fanned → the
-    /// sheet; unfanned → the door's ruled refusal
-    /// (`FannedDefaultsCopy.mergeCeremonyNeedsAFan`), NEVER the instant
-    /// merge. The instant fallthrough that stood here dates from 13b 4B,
-    /// when ⌘⇧M itself opened this sheet and an unfanned pair's instant
-    /// merge was that door's everyday answer; since 13j J4b the sheet is
-    /// ⌥⌘⇧M's alone, and a ceremony door that merges on its own is the
-    /// defect, not the fallback.
+    /// **This read IS ⌥⌘⇧M's authorization:** the threshold rule reads
+    /// truth, not the projection. Fanned → the sheet; unfanned → the door's
+    /// ruled refusal (`FannedDefaultsCopy.mergeCeremonyNeedsAFan`), NEVER the
+    /// instant merge — the sheet is ⌥⌘⇧M's alone, and a ceremony door that
+    /// merges on its own is a defect, not a fallback.
     private func openMergeCeremony(leadingID: String, trailingID: String) async {
         await model.autosave.flushNow()
         guard !model.autosave.isDirty else {
@@ -1483,16 +1472,14 @@ final class EditorSurfaceController {
             return
         }
         do {
-            // The threshold read, shared with the seam keystroke since 13d
-            // batch 2 — ONE fan rule, one place (#34's point 2) — and, since
-            // 13u3 UNIT G (the 18f ladder's R3-6), the shown pair rides in the
-            // SAME read. The ids used to come from the projection while the
-            // drift check compared the store, so opening inside the
-            // sub-delivery window (a re-point landed, the surface not yet
-            // caught up) made the first ⏎ refresh and say "the takes changed
-            // while the sheet was open" about a change that predated the open.
-            // The raise's rule — the store is the one truth both confirm roads
-            // act on, the projection only lags it — applied at open too.
+            // The threshold read, shared with the seam keystroke — ONE fan
+            // rule, one place (#34's point 2) — and the shown pair rides in
+            // the SAME read. Ids taken from the projection while the drift
+            // check compares the store would, inside the sub-delivery window
+            // (a re-point landed, the surface not yet caught up), make the
+            // first ⏎ refresh and say "the takes changed while the sheet was
+            // open" about a change that predated the open. The store is the
+            // one truth both confirm roads act on; the projection only lags it.
             let (firstFan, secondFan, rendered) = try await liveActiveFansAndRendered(
                 leadingID, trailingID)
             guard firstFan.count > 1 || secondFan.count > 1 else {
@@ -1512,11 +1499,10 @@ final class EditorSurfaceController {
                 secondTakes: secondFan.map { MergeTake(variant: $0) },
                 pairings: [])
             // The default pre-pairing: the two RENDERED takes, joined by
-            // the remembered choice or the canon rule. Precision (ladder
-            // round 1, NIT-4): confirming immediately reproduces today's
-            // exact outcome in a FRESH session — no join memory set; once
-            // a session memory exists the pre-pair joins by the MEMORY,
-            // not canon (ruling 3's letter).
+            // the remembered choice or the canon rule. Precisely: confirming
+            // immediately reproduces the instant merge's outcome in a FRESH
+            // session — no join memory set; once a session memory exists the
+            // pre-pair joins by the MEMORY, not canon (ruling 3's letter).
             state.pairings = prePairing(
                 firstFan: firstFan, secondFan: secondFan, rendered: rendered)
             mergeCeremony = state
@@ -1525,14 +1511,13 @@ final class EditorSurfaceController {
         }
     }
 
-    /// **The default pre-pairing, in ONE place** (S4-23 ruling 4: ⏎ = today's
-    /// exact outcome when no session join memory is set; a remembered join
-    /// seeds the pre-pair instead — ruling 3's letter). Hoisted at 13u3 UNIT G
-    /// (the 18f ladder's R3-7) because the REFRESH owes the same seed: under a
-    /// preset the pre-pair is invisible, so an open-time pre-pair used to
-    /// survive a shown-pair refresh by liveness alone and "Pair by hand…"
-    /// afterwards offered the pair the sheet no longer marked. Two expressions
-    /// of one rule is exactly what that costs; this is the one expression.
+    /// **The default pre-pairing, in ONE place** (S4-23 ruling 4: ⏎ = the
+    /// instant merge's outcome when no session join memory is set; a
+    /// remembered join seeds the pre-pair instead — ruling 3's letter). The
+    /// open AND the refresh call it: under a preset the pre-pair is
+    /// invisible, so an open-time pre-pair surviving a shown-pair refresh by
+    /// liveness alone would make "Pair by hand…" afterwards offer a pair the
+    /// sheet no longer marks. One rule, one expression.
     private func prePairing(
         firstFan: [Variant], secondFan: [Variant], rendered: (first: String?, second: String?)
     ) -> [MergePairingDraft] {
@@ -1546,8 +1531,8 @@ final class EditorSurfaceController {
     }
 
     /// **U-16's two-option door over a RUN of three or more.** No columns,
-    /// no pairing, no per-take state — the sheet asks the one question her
-    /// ruling names and the confirm runs the chain either way. Opening
+    /// no pairing, no per-take state — the sheet asks the one question U-16
+    /// names and the confirm runs the chain either way. Opening
     /// touches no rows (the ceremony's standing contract), and the fans are
     /// read from the STORE for the sentence's count exactly as every fanned
     /// road on this surface reads them.
@@ -1582,10 +1567,10 @@ final class EditorSurfaceController {
     }
 
     /// The run sheet's ONE store read — the fans, the count under the
-    /// sentence, and each block's shown take, all from one snapshot (13u3
-    /// UNIT G). Open builds the list from it; the confirm compares against it.
-    /// Two reads for one question is how the open-time lag window was born on
-    /// the pair (R3-6), so the run gets one from the start.
+    /// sentence, and each block's shown take, all from one snapshot. Open
+    /// builds the list from it; the confirm compares against it. Two reads
+    /// for one question open a lag window (the pair's open-time read says
+    /// why).
     private struct RunRead {
         let blocks: [MergeRunBlock]
         let otherTakes: Int
@@ -1599,14 +1584,13 @@ final class EditorSurfaceController {
                 fans[id] = try Queries.blockFan(db, blockID: id)
                     .filter { $0.deletedAt == nil && $0.status == .active }
             }
-            // R3-9's reader: the rendered take of exactly these blocks, at the
-            // cost of these blocks — `renderPost` would have loaded the whole
-            // note's texts to answer it.
+            // The rendered take of exactly these blocks, at the cost of these
+            // blocks — `renderPost` would load the whole note's texts to
+            // answer it.
             return (fans, try Queries.renderedVariantIDs(db, blockIDs: blockIDs))
         }
-        // The run's blocks as the sheet SHOWS them (18f batch 2, figure B's
-        // amendment): the shown take named by the STORE, its text taken from
-        // the same fans the count came from.
+        // The run's blocks as the sheet SHOWS them: the shown take named by
+        // the STORE, its text taken from the same fans the count came from.
         let blocks = blockIDs.map { id -> MergeRunBlock in
             let fan = fans[id] ?? []
             let shownID = rendered[id]
@@ -1620,8 +1604,7 @@ final class EditorSurfaceController {
             otherTakes: blockIDs.reduce(0) { $0 + max(0, (fans[$1]?.count ?? 1) - 1) })
     }
 
-    /// Switches the merge row. Nothing is written — the sheet has touched no
-    /// rows since 13b 4B and still doesn't.
+    /// Switches the merge row. Nothing is written — the sheet touches no rows.
     func setMergeArrangement(_ arrangement: MergeArrangement) {
         guard var state = mergeCeremony,
               state.offeredArrangements.contains(arrangement),
