@@ -423,7 +423,7 @@ struct NoteVersionsTests {
     /// invisible. PROMOTE takes the seal off — and one edit afterwards then
     /// destroyed the moment's own text with nothing to restore and nothing in
     /// the Trash. This is the sealing-a-post occasion (`lockPost`'s own
-    /// helper, called because the mint seals), not a seventh occasion.
+    /// helper, called because the mint seals), not an occasion of its own.
     @Test func aMomentsTakesAreInsuredAtBirthSoPromoteCannotDestroyThem() throws {
         try withOperations { ops, db in
             let note = try ops.createPost(title: "the note")

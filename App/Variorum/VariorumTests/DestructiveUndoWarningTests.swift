@@ -2,11 +2,11 @@
 //  DestructiveUndoWarningTests.swift
 //  VariorumTests
 //
-//  13d batch 5 — **A12, the destructive-undo warning** (author ruling, the
-//  2026-07-28 sitting), at exactly her definition: the confirm fires ONLY
-//  when the undo would discard text edited since the operation — the case
-//  the fourth quiet auto-commit occasion insures — and every other
-//  structural undo stays silent. Redo is untouched.
+//  **A12, the destructive-undo warning** (author ruling), at exactly her
+//  definition: the confirm fires ONLY when the undo would discard text
+//  edited since the operation — the case the structural-undo quiet
+//  auto-commit occasion insures — and every other structural undo stays
+//  silent. Redo is untouched.
 //
 //  The core half (which undos are in the class) is pinned in
 //  `UndoStackTests`; these are the DOOR's pins: it asks, it obeys the
@@ -91,8 +91,8 @@ struct DestructiveUndoWarningTests {
             #expect(try h.storeSlots().compactMap(\.text) == ["First sentence. Second one."])
             #expect(h.session.undoStack.depth == 0)
             #expect(h.session.status.spoken?.text.contains("Undid") == true)
-            // The set-aside writing is one restore away — the fourth quiet
-            // auto-commit occasion, unchanged by the warning.
+            // The set-aside writing is one restore away — the structural-undo
+            // quiet auto-commit occasion, unchanged by the warning.
             let commits = try await h.database.read { db in
                 try String.fetchAll(db, sql: "SELECT text FROM commit_point")
             }

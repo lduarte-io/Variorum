@@ -6,8 +6,8 @@
 //  Her 13j words are the whole reason it matters: *"unless you've been
 //  remembering to commit version history is kind of weak right now."*
 //
-//  13j built the ANSWER — `AppSession.savepointOnLeaving`, the sixth quiet
-//  auto-commit occasion — and put it deliberately OUTSIDE the
+//  13j built the ANSWER — `AppSession.savepointOnLeaving`, the leaving
+//  occasion (a cadence quiet auto-commit) — and put it deliberately OUTSIDE the
 //  `#if os(macOS)` fence so a second platform would owe a HOOK, never a
 //  rule. The parity inventory then verified the hook did not exist: **zero
 //  call sites in `VariorumMobile/`.**

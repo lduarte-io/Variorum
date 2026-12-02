@@ -135,8 +135,8 @@ struct SpanToTakeTests {
         }
     }
 
-    /// The standing dedupe (`isDirty`) — the five quiet occasions before this
-    /// one share it. Nil does NOT mean "nothing to restore": the take's own
+    /// The standing dedupe (`isDirty`) — every quiet occasion shares it. Nil
+    /// does NOT mean "nothing to restore": the take's own
     /// last savepoint already holds the pre-move text byte-for-byte.
     @Test func aTakeAlreadySavedAtItsCurrentTextWritesNoSecondSavepoint() throws {
         try withOperations { ops, db in
@@ -384,7 +384,7 @@ struct SpanToTakeTests {
         }
     }
 
-    /// The A12 class, and the FOURTH quiet occasion behind it: an undo whose
+    /// The A12 class, and the structural-undo quiet occasion behind it: an undo whose
     /// restore would overwrite text she typed since the move insures it
     /// first, and the warning can be ASKED before the act.
     @Test func anUndoThatWouldOverwriteNewerTextInsuresItFirst() throws {

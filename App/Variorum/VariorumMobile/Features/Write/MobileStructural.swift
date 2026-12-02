@@ -804,8 +804,8 @@ final class MobileStructuralController {
     /// re-deciding them: blocks the selection covers WHOLE go to the
     /// Trash/tray, the surviving ends take their chosen takes' edits, the
     /// ends join only mid-paragraph and only with no fan on either, a locked
-    /// take refuses the whole gesture, and the seventh quiet auto-commit
-    /// occasion lands first. What is NOT built here is the phone's FACE for
+    /// take refuses the whole gesture, and the cross-block edit's quiet
+    /// auto-commit occasion lands first. What is NOT built here is the phone's FACE for
     /// it — a receipt naming where every block went (the Mac's
     /// `CrossBlockEditCopy`) and its own walk. That is the mobile project's,
     /// recorded in the 13u1 closeout's parity row rather than guessed at

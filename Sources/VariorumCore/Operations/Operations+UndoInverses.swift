@@ -327,11 +327,10 @@ extension Operations {
                     dirty: try isDirty(db, variant)) {
                     // The buffer diverged after the structural op and the
                     // restore is about to overwrite it: insure first — the
-                    // fourth quiet auto-commit occasion, mirroring
+                    // structural-undo quiet auto-commit occasion, mirroring
                     // lockVariant/lockPost/long-idle (the ratified doctrine:
                     // a quiet commit insures exactly what an operation is
-                    // about to make unreachable). Phase 3 review finding;
-                    // on the closeout ratify list.
+                    // about to make unreachable).
                     _ = try insertCommit(db, variant: variant, kind: .auto, message: nil, now: now)
                 }
                 variant.workingText = preImage.text
@@ -398,8 +397,8 @@ extension Operations {
     ///
     /// Insurance rides here too (the quiet-auto-commit doctrine): a buffer
     /// the author edited since the UNDO is about to be overwritten by the
-    /// post-op text, so it is committed first — the same fourth-occasion
-    /// reasoning that guards `revertStructural`, applied to the other
+    /// post-op text, so it is committed first — the same structural-undo
+    /// occasion's reasoning that guards `revertStructural`, applied to the other
     /// direction.
     ///
     /// `rearchivingTakes` is 13e batch 3's mirror (E5/E6b): redo puts the

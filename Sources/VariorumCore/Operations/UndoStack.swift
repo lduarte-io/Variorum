@@ -387,13 +387,12 @@ public final class UndoStack: @unchecked Sendable {
         }
     }
 
-    /// **A12 (author ruling, 13d sitting 2026-07-28): what the next undo
-    /// would DISCARD** — nil when it would discard nothing, which is every
-    /// case but one. The one: an undo whose buffer restore would overwrite
-    /// text edited since the operation (the fourth quiet auto-commit
-    /// occasion's own condition, `Operations.wouldInsure`). Her ruling was
-    /// exactly this class and no wider: *"every other structural undo stays
-    /// silent"*.
+    /// **A12: what the next undo would DISCARD** — nil when it would discard
+    /// nothing, which is every case but one. The one: an undo whose buffer
+    /// restore would overwrite text edited since the operation (the
+    /// structural-undo quiet occasion's own condition,
+    /// `Operations.wouldInsure`). A12 is exactly this class and no wider:
+    /// every other structural undo stays silent.
     ///
     /// Asked at the door, against the store as it is NOW — an entry sitting
     /// on the stack becomes warnable the moment she edits the buffer and

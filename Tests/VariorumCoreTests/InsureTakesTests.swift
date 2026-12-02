@@ -4,15 +4,14 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-/// **THE SEVENTH QUIET AUTO-COMMIT OCCASION** (13u1 UNIT 2) — the author's
-/// own insurance idea, adopted verbatim into item 5's design sketch: *"a
-/// quiet auto-commit of the affected takes' state RIGHT BEFORE a multi-block
-/// edit"*, and *"doubly right here because the gesture mixes the text-undo
-/// and structural-undo worlds"*.
+/// **THE CROSS-BLOCK EDIT'S QUIET AUTO-COMMIT OCCASION** (13u1 UNIT 2) — the
+/// author's own insurance idea: a quiet auto-commit of the affected takes'
+/// state right before a multi-block edit, because the gesture mixes the
+/// text-undo and structural-undo worlds (`Operations.insureTakes`).
 ///
 /// These pins hold the OCCASION's contract, which is the half a face cannot
 /// keep for itself: what it commits, what it skips, and what it refuses.
-@Suite("The seventh quiet auto-commit occasion (13u item 5)")
+@Suite("The cross-block edit's quiet auto-commit occasion (13u item 5)")
 struct InsureTakesTests {
 
     /// The occasion itself: a take about to be edited by a compound leaves a
@@ -40,8 +39,8 @@ struct InsureTakesTests {
         }
     }
 
-    /// Deduped against the take's OWN last commit — the five occasions before
-    /// it share this rule (`isDirty`), and a gesture must not stack identical
+    /// Deduped against the take's OWN last commit — every quiet occasion
+    /// shares this rule (`isDirty`), and a gesture must not stack identical
     /// savepoints on a take nobody has touched.
     @Test func aTakeAlreadySavedAtItsCurrentTextWritesNothing() throws {
         try withOperations { ops, db in
