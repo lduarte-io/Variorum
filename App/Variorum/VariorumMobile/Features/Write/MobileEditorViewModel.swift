@@ -944,12 +944,12 @@ final class MobileEditorViewModel {
     /// never `setAttributes` — the block-ID projection is untouched), and
     /// the markdown face re-derives fresh with the new palette. O(open
     /// note) — the same cost class as opening the note, spent only at a
-    /// deliberate settings flip, never a keystroke (recorded).
+    /// deliberate settings flip, never a keystroke.
     func applyVoiceChange() {
         defer {
             textView?.applyVoiceChrome()
             textView?.canaryCheckpointAfterMutation()
-            // S2: the takes chrome restyles from the new voice's face —
+            // The takes chrome restyles from the new voice's face —
             // and an open browser sheet re-renders in the new voice too.
             textView?.refreshChrome()
             textView?.takesBrowserView?.render()
@@ -1013,8 +1013,7 @@ final class MobileEditorViewModel {
         case .fullRender:
             renderFull(new, preserveTail: true)
         case .refetchFresh:
-            // Deliveries are SIGNALS (S3 ladder, MAJOR 3 — the retired
-            // Phase 8 clean-instant guarantee restored): a value fetched
+            // Deliveries are SIGNALS: a value fetched
             // before the flush that just settled would regress surface +
             // ledger to pre-flush bytes. Hold the marker and settle by
             // the ONE fresh-read path — the fresh value comes back as
@@ -1022,7 +1021,7 @@ final class MobileEditorViewModel {
             pendingProjection = new
             applyPendingIfClean()
         }
-        // VM-2: a fence still waiting for its flight's surface to settle
+        // A fence still waiting for its flight's surface to settle
         // drops at the first projection that leaves the page holding the
         // store — checked on the next turn, never from inside this apply.
         // The drain only REPORTS (refuse-and-say: nothing is held or
@@ -1038,7 +1037,7 @@ final class MobileEditorViewModel {
 
     /// Full materialization through the shared core with the phone's base
     /// attributes. Caret restores by TEXT location (never px — obligation
-    /// 3); batch 1 has no scroll anchoring at all.
+    /// 3); this road does no scroll anchoring.
     private func renderFull(_ new: [Queries.RenderedBlock], preserveTail: Bool) {
         guard let storage else { return }
         let tail: String?
@@ -1052,8 +1051,7 @@ final class MobileEditorViewModel {
         let caret = textView?.selectedRange
         let (attributed, newIndex) = EditorDocument.materializeCore(
             new, tail: tail, base: MobileEditorStyle.baseAttributes)
-        // Batch 2 (M11): the markdown face at the one full-materialization
-        // door — the Mac `EditorDocument.materialize` forward's exact shape.
+        // The markdown face (M11) at the one full-materialization door — the Mac `EditorDocument.materialize` forward's exact shape.
         // ATTRIBUTES ONLY; the index still tiles the bytes exactly.
         MarkdownFace.style(
             attributed, base: MobileEditorStyle.baseFont,
@@ -1061,8 +1059,8 @@ final class MobileEditorViewModel {
         suppressEditProcessing = true
         storage.setAttributedString(attributed)
         suppressEditProcessing = false
-        // The tiling the gate last answered against is gone (round 2, the
-        // crash fix): disarm STRUCTURALLY here rather than leaning on the
+        // The tiling the gate last answered against is gone: disarm
+        // STRUCTURALLY here rather than leaning on the
         // consume-time predicate alone.
         pendingEdit = nil
         bulkPending = false  // armed BESIDE it; it goes with it (NIT 4)
@@ -1085,13 +1083,11 @@ final class MobileEditorViewModel {
     /// last-to-first so earlier ranges stay valid (the Mac executor's
     /// shape).
     ///
-    /// **Cost, stated honestly (13u1 UNIT 1 — P17's phone half, the Mac
-    /// twin's wording mirrored).** The STORAGE WRITES are ∝ the changed
-    /// blocks; the COMPARISON is ∝ the note's text. What was wrong beyond
-    /// the wording was the tiling walk: this asked `index.range(ofEntryAt:)`
-    /// once per slot and that accessor walks from zero, so the loop cost
-    /// Σi ≈ N²/2 in the BLOCK COUNT — P1's one prohibition, on the main
-    /// actor. The tiling is now read ONCE. The ranges stay correct across
+    /// **Cost, stated honestly (P17).** The STORAGE WRITES are ∝ the changed
+    /// blocks; the COMPARISON is ∝ the note's text. The tiling is read ONCE
+    /// (`entryRanges()`): asking `index.range(ofEntryAt:)` per slot walks
+    /// from zero each time, Σi ≈ N²/2 in the BLOCK COUNT — P1's one
+    /// prohibition, on the main actor. The ranges stay correct across
     /// the descending loop for the same reason it descends at all:
     /// replacing slot `j` cannot move the prefix sum of any entry below it.
     private func applyDifferential(_ new: [Queries.RenderedBlock]) {
@@ -1118,15 +1114,14 @@ final class MobileEditorViewModel {
         auditIdentityProjection()
         // TEXTKIT2_NOTES §4 practice 3: every road that writes storage checks
         // the fallback canary at the mutation, not at the next keystroke or
-        // the ≤30 s tick. This was the one storage-writing road on the phone
-        // still missing it (round-2 ladder round 2, NIT 3) — `renderFull`,
-        // `programmaticReplace`'s callers and the take-swap door all check.
+        // the ≤30 s tick — as `renderFull`, `programmaticReplace`'s callers
+        // and the take-swap door do.
         textView?.canaryCheckpointAfterMutation()
         layOutChrome()
     }
 
-    /// **The projection road's one whole-document chrome pass** (VM-69 —
-    /// counted, so a pin can hold how many an open asks for).
+    /// **The projection road's one whole-document chrome pass** (counted,
+    /// so a pin can hold how many an open asks for).
     private func layOutChrome() {
         projectionChromePasses += 1
         chromeLaidOutByApply = true
@@ -1134,13 +1129,13 @@ final class MobileEditorViewModel {
     }
 
     /// Set by every `layOutChrome`; `ingest` clears it before its apply and
-    /// reads it after (VM-69 — the chrome once).
+    /// reads it after (the chrome once).
     @ObservationIgnored private var chromeLaidOutByApply = false
 
     /// **Is a projection still waiting?** A fact on the model rather than a
-    /// private field a pin cannot see — the Mac's 17b P36 fact, its phone
-    /// twin (18m U2, F-2): a branch that decides whether an external change
-    /// ever reaches the surface should be checkable.
+    /// private field a pin cannot see (the Mac carries the twin fact): a
+    /// branch that decides whether an external change ever reaches the
+    /// surface should be checkable.
     var hasDeferredProjection: Bool { pendingProjection != nil }
 
     /// A deferred delivery settles by a FRESH read — the deferred value was
@@ -1148,14 +1143,13 @@ final class MobileEditorViewModel {
     /// transiently revert the edited block (the Mac's exact posture).
     func applyPendingIfClean() {
         guard !autosave.isDirty, !mintInFlight, pendingProjection != nil else { return }
-        // **18m U2, F-2 — the phone twin of 17b P36: hold the marker while
-        // the re-read runs.** The two guards below both put a value BACK on
-        // their failure paths; the read-failure arm returned bare, so a
-        // thrown read — a lock closing the keyed store while a settle is in
-        // flight (`StoreLockedError`) — dropped the deferred marker and
-        // nothing re-armed it: an externally-changed projection (a
+        // **Hold the marker while the re-read runs.** The two guards below
+        // both put a value BACK on their failure paths, and so does the
+        // read-failure arm: a thrown read — a lock closing the keyed store
+        // while a settle is in flight (`StoreLockedError`) — must not drop
+        // the deferred marker, or an externally-changed projection (a
         // sync-arrived conflict take, a chosen-take flip from another
-        // surface) then waited on a FURTHER store write.
+        // surface) would wait on a FURTHER store write.
         let deferred = pendingProjection
         pendingProjection = nil
         let generation = storeWriteGeneration
@@ -1167,7 +1161,7 @@ final class MobileEditorViewModel {
                 // The re-read failed: restore the marker, exactly as the two
                 // guards below do with theirs. The value is a stale
                 // photograph, so what this buys is the RETRY — the next
-                // clean moment re-reads (the Mac's P36 line, twinned).
+                // clean moment re-reads.
                 pendingProjection = deferred
                 return
             }
@@ -1177,7 +1171,7 @@ final class MobileEditorViewModel {
             }
             guard generation == storeWriteGeneration else {
                 // A settle landed DURING the read (the value may predate
-                // its writes — MAJOR 3's fence): re-signal; the loop
+                // its writes): re-signal; the loop
                 // converges the moment the store goes quiet.
                 pendingProjection = fresh.slots
                 applyPendingIfClean()
@@ -1187,7 +1181,7 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - Takes routing (S2 batch 1 — the thin half; the brain is `takes`)
+    // MARK: - Takes routing (the thin half; the brain is `takes`)
 
     /// The slot bookkeeping for one block, as displayed (post-overlay).
     func slot(for blockID: String) -> Queries.RenderedBlock? {
@@ -1202,15 +1196,14 @@ final class MobileEditorViewModel {
         ledger.textByVariant[variantID]
     }
 
-    /// The status voice for sibling objects' refusals (the takes ✓ door;
-    /// S2 batch 2 widened it to optional so a verb's SUCCESS clears the
-    /// previous refusal — the Mac `run()`'s clearing posture).
+    /// The status voice for sibling objects' refusals (the takes ✓ door).
+    /// Optional, so a verb's SUCCESS clears the previous refusal (the Mac
+    /// `run()`'s clearing posture).
     ///
-    /// **VM-61 — and it speaks on the phone's ONE line.** `line` is the
-    /// message's class, decided by the door (`MobileLine.Class`; a bare call
-    /// is a refusal — the class every one of this funnel's ~100 bare writers
-    /// carries, the Mac forwarder's own default); the masthead no longer
-    /// draws this slot, the shell's line does.
+    /// **It speaks on the phone's ONE line** (VM-61): `line` is the message's
+    /// class, decided by the door (`MobileLine.Class`; a bare call is a
+    /// refusal — the class this funnel's bare writers carry, the Mac
+    /// forwarder's own default); the shell's line draws it, not the masthead.
     func report(
         _ message: String?, action: StatusAction? = nil, line: MobileLine.Class = .refusal
     ) {
@@ -1222,24 +1215,19 @@ final class MobileEditorViewModel {
     // MARK: - The pending-text contract
 
     /// **ONE declared act, ONE contract, however many doors** — the Takes
-    /// board's rule, HOISTED here at round 2 batch 2. It was already
-    /// living in two places (`lockNote` and
-    /// `MobileStructuralController.flushPendingText`) with the sentence
-    /// written out twice; the copy door would have made three, which is
-    /// the copy-drift class MobileSoul §3 names. Both former homes now
-    /// call this.
+    /// board's rule: every phone door that writes through an op or reads the
+    /// store calls this (`MobileStructuralController.flushPendingText`
+    /// forwards here), so the contract has one home (MobileSoul §3's
+    /// copy-drift class).
     ///
     /// Why every door needs it: pending SURFACE bytes must reach the store
     /// BEFORE a door that writes through an op (the op validates against
     /// text she cannot see) or READS the store (the read hands back a note
-    /// missing her last seconds — the standing Mac defect, KnownIssues
-    /// "Copy doors read the store past a dirty buffer"). It speaks its own
-    /// refusal, so callers may simply `guard`.
+    /// missing her last seconds). It speaks its own refusal, so callers may
+    /// simply `guard`.
     ///
-    /// *(A forward since the VM-5 whole-round pass, MINOR 4: the sentence's
-    /// one home is `OpsRefusalCopy.unsavedChanges`, because the shared
-    /// `VersionActs` speaks it too and a second phone-visible literal would
-    /// be this file's own drift class. The name stays so every pin rides.)*
+    /// A forward: the sentence's one home is `OpsRefusalCopy.unsavedChanges`,
+    /// because the shared `VersionActs` speaks it too.
     static let unsavedChangesRefusal = OpsRefusalCopy.unsavedChanges
 
     @discardableResult
@@ -1249,12 +1237,11 @@ final class MobileEditorViewModel {
             report(Self.unsavedChangesRefusal)
             return false
         }
-        // VM-2: a structural door calls this before it plans against the page
-        // (a divide snaps its cut in the page's text, a span act plans over
+        // A structural door calls this before it plans against the page (a
+        // divide snaps its cut in the page's text, a span act plans over
         // it). If the flight's storage belt withheld an edit while this flush
-        // was suspended, the page holds bytes the store never saw — before
-        // the belt, that edit would have dirtied the buffer and refused the
-        // door here. Re-read the page instead, so the plan is made against
+        // was suspended, the page holds bytes the store never saw. Re-read
+        // the page, so the plan is made against
         // the store's text; the withheld bytes are spoken for as the fence
         // drops. Only ever true inside a flight.
         if flightFence.isUp, forceFullRender {
@@ -1263,20 +1250,20 @@ final class MobileEditorViewModel {
         return true
     }
 
-    // MARK: - VM-2: the keystroke fence around a structural flight
+    // MARK: - The keystroke fence around a structural flight
 
-    /// **The window this closes** (the VM-5 pass's MAJOR 1, measured there
-    /// as probe 2; the record `notes/plans/fixes/vm-64-timing-and-lags.md`
-    /// batch 2). Every structural door — `MobileStructuralController`'s and
+    /// **The window this closes** (`notes/plans/fixes/vm-64-timing-and-lags.md`).
+    /// Every structural door — `MobileStructuralController`'s and
     /// the structural undo/redo door's (`MobileUndoDoor`) — flushes and then
     /// SUSPENDS (its fan read, the operation, its settle's read) while the
     /// page and `index` still show the note as it was. An edit landing there
     /// routes against the old tiling; `recordAutosave` records the WHOLE old
-    /// block text; the door's own settle flushes it after the operation. Since
-    /// VX-683 B that write RESCUES rather than clobbering (the op's real
-    /// result becomes a spurious `'conflict'` take), so a divide still reads
-    /// its moved half twice, an extract its span twice, an undo reverses
-    /// itself, and a merge leaves her prose in a released source's take.
+    /// block text; the door's own settle flushes it after the operation.
+    /// That write RESCUES rather than clobbering (the op's real result
+    /// becomes a spurious `'conflict'` take), so without the fence a divide
+    /// reads its moved half twice, an extract its span twice, an undo
+    /// reverses itself, and a merge leaves her prose in a released source's
+    /// take.
     ///
     /// **The fence — REFUSE AND SAY** (`StructuralFlightFence` carries the
     /// why: her keyboard asks the gate BEFORE it inserts, so a key cannot be
@@ -1352,8 +1339,8 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - Find in note (parity C4b item 3 — the ⌘F family's phone
-    // face: the system find navigator on the Write surface)
+    // MARK: - Find in note (the ⌘F family's phone face: the system find
+    // navigator on the Write surface)
 
     /// Presents the system find navigator over this note (find only —
     /// the surface declines text replacement structurally; the
@@ -1364,11 +1351,10 @@ final class MobileEditorViewModel {
         textView?.findInteraction?.presentFindNavigator(showingReplace: false)
     }
 
-    // MARK: - Copy the whole note (round 2 batch 2 — M3 ≡ R6)
+    // MARK: - Copy the whole note (M3 ≡ R6)
 
-    /// **Her ask, verbatim: *"I also need a button added at the top that
-    /// allows me to copy everything i've written in a particular note."***
-    /// The masthead's ⧉ is the door; `MobileNoteClipboard` owns the shape,
+    /// **Copy everything written in the note.** The masthead's ⧉ is the
+    /// door; `MobileNoteClipboard` owns the shape,
     /// the words, and the pasteboard (its header carries the reasoning —
     /// the projection IS the `.md` export, title excluded).
     ///
@@ -1377,8 +1363,7 @@ final class MobileEditorViewModel {
     /// 1. **It flushes first.** A copy READS the store, and the surface is
     ///    deliberately buffer-authoritative while dirty — copying without
     ///    the flush hands her a note missing the last seconds of typing
-    ///    (the standing Mac defect this app must not re-open; KnownIssues,
-    ///    "Copy doors read the store past a dirty buffer"). The shared
+    ///    (the copy family's class, `AppSession.runCopying`). The shared
     ///    contract speaks its own refusal, so a failed flush copies
     ///    NOTHING and says why, rather than quietly copying stale prose.
     /// 2. **It carries the open tail**, which no store read can supply
@@ -1407,11 +1392,11 @@ final class MobileEditorViewModel {
         }
     }
 
-    /// **M23 ≡ R15 — what this surface is DISPLAYING, block by block.**
+    /// **What this surface is DISPLAYING, block by block** (M23 ≡ R15: copy
+    /// follows what is on the screen).
     ///
-    /// Her ruling: *"copy should follow what's on the screen."* This is the
-    /// ruled SHAPE of it — **ask the surface what it is displaying**, never
-    /// a second selection-derivation rule (§31). There is no derivation
+    /// **Ask the surface what it is displaying**, never a second
+    /// selection-derivation rule. There is no derivation
     /// here to get wrong: `slots` IS the display. A peek (and a lens
     /// activation, which drives the same primitive) swaps the slot's variant
     /// and text inside `MobileTakesController.overlay(_:)` BEFORE the VM
@@ -1419,7 +1404,7 @@ final class MobileEditorViewModel {
     /// displayed take.
     ///
     /// **EMPTY when nothing is peeked, and that is load-bearing:** the copy
-    /// door then takes the road that shipped, byte for byte — the surface's
+    /// door then takes the store's chosen road — the surface's
     /// own `peeks` dictionary is the cheap, exact answer to "is anything on
     /// screen other than the store's chosen", so the no-lens case needs no
     /// proof beyond it.
