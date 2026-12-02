@@ -1,6 +1,6 @@
 # VX-1141 — The comment pass: execution plan and run record
 
-**STATUS: CLOSED 2026-12-02** (the overnight run under her mandate; the PR is named in FOR A LATER READER below).
+**STATUS: CLOSED 2026-12-02** (the overnight run under her mandate; PR #51).
 
 ## FOR A LATER READER
 
