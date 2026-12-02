@@ -2,38 +2,13 @@
 //  AppSettingsView.swift
 //  Variorum
 //
-//  Phase 13, B2 — the Settings window: APPEARANCE (the B1 global settings
-//  — voice R1, seams R42, editing indicator R14/R22, inline comments R7,
-//  follow-the-scroll R25, fan style) and TAGS (R52 — tag management's real
-//  home: "if it's not in the sidebar it still needs to be somewhere":
-//  create, adjust hierarchy, rename, delete; ⌘K-reachable; in-context
-//  editing everywhere stands beside it). Promote-tag(s)-to-book (R30/R37)
-//  lives here too — the manager is where you look at tags.
-//
-//  **13u4 UNIT S1 — THE SHAPE CHANGED (her items 4 and 6).** Her words:
-//  *"the settings menu could probably be broken up a little more - an
-//  overall one, then maybe tabs on text editing shortcuts, window /
-//  reshaping shortcuts, etc."* and *"simple text search within the settings
-//  menu - it's too hard to find how to make a callout."*
-//
-//  What was here: ONE `TabView` of five tabs, whose first tab was a single
-//  `Form` holding FIVE sections and fifteen controls. That is why the 18j
-//  appearance control sat below the fold at the shipped 560×460 size
-//  (KnownIssues row 59, her own owner assignment) — a pane that long has a
-//  fold wherever you put the window.
-//
-//  What is here now: a LEADING PANE LIST beside a detail column, with the
-//  search field at the list's head. The pane list is chosen over more tabs
-//  for three reasons: the panes (`SettingsPane`) cannot fit a tab bar; the
-//  search needs a home and this is where macOS puts one; and the reference
-//  artifact's grammar (`notes/plans/pre-13u-mockups/
-//  blocks-and-snippets.html`) is solid geometric lines and calm cards, which
-//  is a list and a hairline. General stays SHORT (at most seven rows — the
-//  cap is pinned in `SettingsShapeTests`), so the appearance choice is on
-//  screen the moment Settings opens.
-//
-//  The panes, the catalog and the search brain are `SettingsShape.swift`;
-//  this file composes them.
+//  The Settings window: a LEADING PANE LIST, the search field at its head,
+//  beside a detail column. The panes (`SettingsPane`), the catalog and the
+//  search brain are `SettingsShape.swift`; this file composes them. A pane
+//  list, not a tab bar: the panes cannot fit one, and the search needs a
+//  home — where macOS puts one. General stays SHORT (at most seven rows,
+//  pinned in `SettingsShapeTests`), so the appearance choice is on screen
+//  the moment Settings opens. Tags is tag management's home (R52).
 //
 
 import GRDB  // AsyncValueObservation iteration (the ThemeStore pattern)
@@ -42,48 +17,48 @@ import VariorumCore
 
 struct AppSettingsView: View {
     let session: AppSession
-    /// 13l Act 4: the Data Safety pane reads the backup scheduler and the
+    /// The Data Safety pane reads the backup scheduler and the
     /// sync session. Optional for the same reason `RootView`'s is — the
     /// Settings scene can open before the main window's composition has run,
     /// and the pane says so honestly rather than rendering dashes.
     let services: AppServices?
-    /// The bootstrap's protection controller — VX-329 U1: its road arms only (the Settings pane request a crossing's
+    /// The bootstrap's protection controller (VX-329): its road arms only (the Settings pane request a crossing's
     /// reopen adopts; the Protection pane renders where one exists). Optional like `services`.
     let protection: ProtectionController?
-    /// 18j (her R-Q12): the app's ONE appearance owner (`NSApp.appearance`
+    /// The app's ONE appearance owner (R-Q12; `NSApp.appearance`
     /// at the root — `AppearanceChoice.swift`). Optional like `services`
     /// and `protection`: a host that composes this pane without the app
     /// delegate (a preview, a pin) gets the row's door hidden rather than a
     /// second owner minted beside the real one.
     let appearance: AppearanceController?
-    /// 13r U3-A: the app's ONE update channel — General's "Check for updates
+    /// The app's ONE update channel — General's "Check for updates
     /// automatically" maps onto Sparkle's own setting through it. Rendered
     /// only where the channel is LIVE (P-2: never in a Debug build).
     let updates: UpdateChannel?
-    /// 13r U3-B: the app's ONE crash-reporting owner — Settings ▸
+    /// The app's ONE crash-reporting owner — Settings ▸
     /// Diagnostics reads and calls it. Optional like `protection`: a host
     /// without the app delegate (a preview, a pin) gets no Diagnostics pane
     /// rather than a second owner minted beside the real one (P-2).
     let crashReports: CrashReporting?
-    /// 13n-b U1: the app's ONE MCP door owner (the app delegate's). nil
+    /// The app's ONE MCP door owner (the app delegate's). nil
     /// hosts render no MCP pane (P-2).
     let mcp: MCPDoor?
     @State private var theme: ThemeStore
     @State private var tags: TagsViewModel
-    /// The pane on screen. Her "overall one" opens.
+    /// The pane on screen; General opens.
     @State private var pane: SettingsPane = .general
-    /// Item 4's field. Session-lived and nothing else — no storage, nothing
+    /// The search field. Session-lived and nothing else — no storage, nothing
     /// synced, gone when the window closes.
     @State private var query = ""
     @Environment(\.colorScheme) private var scheme
 
-    /// 13x F1 (R1-MAJOR): Data Safety's hand-off twin (Settings' own
+    /// Data Safety's hand-off twin (Settings' own
     /// presenter behind it). nil hosts render no door.
     let handOffDoor: (() -> Void)?
-    /// VX-306 U2: the road's open library faces (nil while no library is open on it) —
+    /// VX-306: the road's open library faces (nil while no library is open on it) —
     /// the Protection pane's one *Set a passphrase…* row reads it.
     let roadStanding: RoadStandingModel?
-    /// VX-306 U3: the road's Restore list (nil while none stands) — Data Safety's rows read it.
+    /// VX-306: the road's Restore list (nil while none stands) — Data Safety's rows read it.
     let roadDoors: RoadDoorsHost?
 
     init(
@@ -96,9 +71,8 @@ struct AppSettingsView: View {
         handOffDoor: (() -> Void)? = nil,
         roadStanding: RoadStandingModel? = nil,
         roadDoors: RoadDoorsHost? = nil,
-        // VX-838 (the VX-828 run, batch E): the Tags pane's model, injectable so
-        // a pin can hold the one it mounts (batch D's ruled `model:` seam,
-        // ruling 8). Production passes nothing — the window makes its own.
+        // VX-838: the Tags pane's model, injectable so a pin can hold the one
+        // it mounts. Production passes nothing — the window makes its own.
         tags: TagsViewModel? = nil
     ) {
         self.session = session
@@ -121,17 +95,14 @@ struct AppSettingsView: View {
     /// walk's own shape (`CommitBar.renderedCapabilities`, P-1: declared ⇔
     /// rendered), one layer down. Without it the catalog could name a
     /// control no pane shows, and the search would send her to a pane that
-    /// does not hold the thing it promised: the same drift her item 7
-    /// reports one menu over, arriving through the search instead.
+    /// does not hold the thing it promised.
     ///
     /// The panes composed from other files (`Tags`, `Protection`, `Data
     /// Safety`, `Diagnostics`, `Acknowledgments`) carry ONE catalog row each
     /// — the pane itself (Diagnostics': its one toggle), so it can be found by
-    /// name — and that row is what these entries say.
-    ///
-    /// VX-309 U2 — VX-453: the Protection pane also renders the account
-    /// section (`RoadAccountSection`, its row `"account"`). VX-329: one road,
-    /// one map.
+    /// name — and that row is what these entries say. The Protection pane
+    /// also renders the account section (`RoadAccountSection`, its row
+    /// `"account"` — VX-453).
     static let rowIDsRendered: [SettingsPane: [String]] = {
         var rendered = paneRowIDs
         rendered[.protection, default: []].append(SettingsCatalog.accountRow.id)
@@ -143,8 +114,7 @@ struct AppSettingsView: View {
         // VX-589: + "hideStarredFromOpen", the Open notes section's second toggle.
         .general: ["voice", "palette", "appearance", "receipts", "keepOpenNotes", "hideStarredFromOpen",
                    "updates"],
-        // VX-934 (her ruling, #269 — "move it out of MCP back to where it was"):
-        // "ownershipBadges" is back in its pre-VX-905 place, beside its twin.
+        // VX-934: "ownershipBadges" sits here, beside its twin.
         .editor: ["seams", "indicator", "inlineComments", "paragraphGap",
                   "arrivalFlash", "ownershipBadges", "hideOwnedDefault",
                   "hoverHandles", "spellcheck", "longBlocks"],
@@ -152,19 +122,16 @@ struct AppSettingsView: View {
         .writing: ["segmentation", "cadence", "pruning"],
         .shortcuts: [],
         .tags: ["tagManager"],
-        // 13n-c U4: Waiting renders while an ask waits (the catalog row says so).
-        // VX-281 U1: the open book renders in the Shared with AI tab, and a
-        // search finding it opens the pane on that tab (`MCPPaneTab.holding`).
-        // VX-281 ladder R1-4: the Connect tab's section ("Connect a client"),
-        // where a search for the setup's words lands. Ladder R2-3: the Clients
-        // tab (its label is the row's title), where "client"/"clients" land.
-        // VX-676: the show dial sits above the tabs, beside the server switch.
-        // VX-903 (the VX-914 run, batch 1): VX-874's trail dial directly under the
-        // show dial, above the tabs (drawn while a client is approved).
-        // VX-934 (her ruling, #269): the AI pair's switch (the shared icon and
-        // the Private eye) at the pane's FOOT, under whichever tab shows, where
-        // VX-905's badge row stood — drawn once the library has ever had a
-        // client (the sharing face's fact; nothing above the tabs grows).
+        // The MCP pane's rows: Waiting renders while an ask waits; the open
+        // book renders in the Shared with AI tab, and a search finding it
+        // opens the pane on that tab (`MCPPaneTab.holding`); a search for the
+        // setup's words lands on the Connect tab's section ("Connect a
+        // client"), and "client"/"clients" on the Clients tab (its label is
+        // the row's title). The show dial (VX-676) and the trail dial under
+        // it (VX-874, drawn while a client is approved) sit above the tabs,
+        // beside the server switch; the AI pair's switch (the shared icon and
+        // the Private eye — VX-934) sits at the pane's FOOT, under whichever
+        // tab shows, drawn once the library has ever had a client.
         .mcp: ["mcpServer", "mcpShowDial", "mcpTrailDial", "mcpWaiting", "mcpConnect", "mcpClients", "mcpOpenBook",
                "mcpAIMarks"],
         .protection: ["protection"],
@@ -176,7 +143,7 @@ struct AppSettingsView: View {
 
     /// The panes this window can show. Protection is dropped where no
     /// controller exists (a preview, a pin) rather than rendered empty —
-    /// P-2's letter, which the old `TabView` already applied to that tab.
+    /// P-2's letter.
     private var panes: [SettingsPane] {
         SettingsPane.allCases.filter {
             ($0 != .protection || protection != nil)
@@ -187,28 +154,23 @@ struct AppSettingsView: View {
 
     // MARK: - The window's geometry (VX-225)
     //
-    // Her report: "sometimes the text that says Variorum Settings bleeds over
-    // the top in this weird way" — on her Mac the window title ("Variorum
-    // Settings", leading-aligned after the traffic lights on Tahoe) runs a
-    // few points past the leading column's edge while the titlebar's backing
-    // stops at that edge. WHY her titlebar backing stops there is UNEXPLAINED
-    // (it never reproduced on the dev build); her ruling, verbatim: "why
-    // don't we just make the pane on the left a little wider? the overlap is
-    // always the same amount and it's not big. that would make the issue
-    // invisible since we can't find out why it's happening." So the column
-    // clears the title (≈200 pt from the window's edge, measured) with the
-    // traffic-light-to-title gap to spare, and the WINDOW grows by exactly
-    // that delta so the detail column — where every pane was laid out —
-    // keeps its width. Pinned by `SettingsTitleClearanceTests`.
+    // The leading column clears the window title ("Variorum Settings",
+    // leading-aligned after the traffic lights — ≈200 pt from the window's
+    // edge, measured) with the traffic-light-to-title gap to spare: on her
+    // Mac the title ran a few points past a narrower column's edge while the
+    // titlebar's backing stopped there (why is unexplained — it never
+    // reproduced on the dev build), and a column that clears it makes that
+    // invisible. The WINDOW grows by exactly that delta, so the detail column
+    // — where every pane was laid out — keeps its width. Pinned by
+    // `SettingsTitleClearanceTests`.
     //
     // DEBUG RESIDUAL (by design — never a reason to reopen VX-225): the Debug
     // build is titled "Variorum Dev Settings", which ends ≈228 pt — past this
-    // 224-pt column. That is a Debug-only artifact of the longer dev title;
-    // the column is sized for the Release title she runs every day.
+    // 224-pt column. The column is sized for the Release title.
 
-    /// The leading column (search + pane list). Was 196.
+    /// The leading column (search + pane list).
     static let sidebarWidth: CGFloat = 224
-    /// The detail column — unchanged by VX-225 (720 − 196 − the hairline).
+    /// The detail column — the width every pane was laid out at (720 − 196 − the hairline).
     static let detailWidth: CGFloat = 523
     /// The window's content: the column, the 1-pt hairline, the detail.
     static let contentSize = CGSize(width: sidebarWidth + 1 + detailWidth, height: 520)
@@ -226,20 +188,19 @@ struct AppSettingsView: View {
         .frame(width: Self.contentSize.width, height: Self.contentSize.height)
         .background(tokens.room)
         // Every voiced modifier inside Settings (`alarmVoice()` and its
-        // siblings) reads the store from the environment and otherwise
-        // falls back — so the panes have been painting in the FALLBACK
-        // voice since they were written. One line, and Protection's and
-        // Data Safety's refusals finally wear the voice she chose.
+        // siblings) reads the store from the environment and otherwise falls
+        // back to the fallback voice — this one line is what makes the panes
+        // wear the voice she chose.
         .environment(theme)
         .tint(tokens.accent)
         .task { await theme.start() }
-        // VX-838 (the VX-828 run, batch E — R-828-2: the pane FOLLOWS the app's
-        // wing live). Keyed on the wing, RootView's own idiom for the same
-        // model: a plain `.task` ran once per window, pinned to the wing open
-        // at the time, so a wing switch left Settings ▸ Tags on the old wing's
-        // vocabulary (and a root tag minted there landed, unseen, in the new).
+        // The pane FOLLOWS the app's wing live (R-828-2). Keyed on the wing,
+        // RootView's own idiom for the same model: a plain `.task` would run
+        // once per window, pinned to the wing open at the time, leaving
+        // Settings ▸ Tags on the old wing's vocabulary (and a root tag minted
+        // there landing, unseen, in the new).
         .task(id: session.wing.currentID) { await tags.start() }
-        // 13n-c U4 — ⌥⌘, (MCP Settings…): the pane OPENS at MCP — on a fresh
+        // ⌥⌘, (MCP Settings…): the pane OPENS at MCP — on a fresh
         // window (appear) and on a window already up (the request changing).
         .onAppear { adoptMCPRequest() }
         .onChange(of: mcp?.settingsRequest) { _, _ in adoptMCPRequest() }
@@ -248,8 +209,8 @@ struct AppSettingsView: View {
         // on a window already up (the request changing).
         .onAppear { adoptProtectionRequest() }
         .onChange(of: protection?.settingsRequest) { _, _ in adoptProtectionRequest() }
-        // VX-292 U3 (R-292-8) — the tour's Settings stop: the pane OPENS at
-        // General, on a fresh window and on one already up.
+        // The tour's Settings stop (R-292-8): the pane OPENS at General, on a
+        // fresh window and on one already up.
         .onAppear { adoptGeneralRequest() }
         .onChange(of: session.commandRouter.generalSettingsRequest) { _, _ in adoptGeneralRequest() }
     }
@@ -385,7 +346,7 @@ struct AppSettingsView: View {
             } else {
                 SettingsResultsPane(
                     tokens: tokens, query: query,
-                    // VX-309 U2 — VX-453: the account section's row only where the Protection pane renders that section.
+                    // VX-453: the account section's row only where the Protection pane renders that section.
                     accountSection: roadStanding?.account != nil,
                     // VX-590: the MCP pane's Shared with AI tab only once the library has had a client
                     // (VX-934: and the AI pair's switch at its foot, on the same fact).
@@ -394,7 +355,7 @@ struct AppSettingsView: View {
                     mcpTrailDial: mcp.map { MCPPane.drawsTrailDial($0.snapshot) } ?? true,
                     onOpen: { finding in
                         query = ""
-                        // VX-281 U1: the MCP pane is in tabs — a finding whose
+                        // The MCP pane is in tabs — a finding whose
                         // row lives behind one (the open book) opens it there.
                         if finding.pane == .mcp, let tab = MCPPaneTab.holding(findingLead: finding.lead) {
                             mcp?.paneTab = tab
@@ -407,9 +368,9 @@ struct AppSettingsView: View {
     }
 
     /// **The pane's title** — the pane's own name, except Tags, which NAMES the
-    /// wing its list is (VX-838, R-828-2: "Tags — in ‹wing›"; the root bug was
-    /// a wing-scoped list that never said which wing it was). The name is the
-    /// MODEL's — read with the list it titles, never re-derived here.
+    /// wing its list is (VX-838: "Tags — in ‹wing›" — a wing-scoped list says
+    /// which wing it is). The name is the MODEL's — read with the list it
+    /// titles, never re-derived here.
     nonisolated static func title(of pane: SettingsPane, tagsWingName: String) -> String {
         pane == .tags ? TagManagerCopy.title(wingName: tagsWingName) : pane.title
     }
@@ -421,8 +382,8 @@ struct AppSettingsView: View {
                 .font(tokens.heading)
                 .foregroundStyle(tokens.ink)
                 .lineLimit(1)
-            // An empty blurb renders nothing — General, by her 2026-10-13
-            // ruling, is the one pane without a subtitle.
+            // An empty blurb renders nothing — General is the one pane
+            // without a subtitle.
             let subtitle = query.isEmpty
                 ? pane.blurb
                 : "Settings, keyboard shortcuts and the app's own words — all three."
@@ -459,46 +420,45 @@ struct AppSettingsView: View {
                 ProtectionPane(services: services, roadStanding: roadStanding)
             }
         case .dataSafety:
-            // 13l Act 4 (ledger row 12): backups, their freshness, and what
-            // restoring one does — including to things that were deleted.
-            // 13x U2: + the Restore from Backup rows (QB's second door).
+            // Backups, their freshness, and what restoring one does —
+            // including to things that were deleted — and the Restore from
+            // Backup rows.
             DataSafetyPane(
                 services: services, handOffDoor: handOffDoor, roadDoors: roadDoors, roadStanding: roadStanding)
         case .diagnostics:
-            // 13r U3-B (R-13r-5; the architect's Option A): the crash-report
-            // opt-in at the head, the received reports verbatim under it.
+            // The crash-report opt-in at the head, the received reports
+            // verbatim under it (R-13r-5).
             if let crashReports {
                 DiagnosticsPane(crashReports: crashReports)
             }
         case .mcp:
-            // 13n-b U1: the MCP door's pane — the app's ONE door owner, handed
+            // The MCP door's pane — the app's ONE door owner, handed
             // down like `crashReports` (P-1: its acts render from the registry).
             if let mcp {
-                // The VX-914 gate round: the pane's DEBUG geometry oracle reports
-                // under this window's session (`MCPPaneGeometry`; a no-op outside DEBUG).
+                // The pane's DEBUG geometry oracle reports under this window's
+                // session (`MCPPaneGeometry`; a no-op outside DEBUG).
                 MCPPane(door: mcp)
                     .debugProbeScope(session)
             }
         case .acknowledgments:
-            // 13p Batch 1 (R13p-11's attribution obligation): the Zetetic
-            // copyright line, the SQLCipher license text, and the
-            // dependency notices — user-accessible, functional over polish.
+            // The attribution obligation (R13p-11): the Zetetic copyright
+            // line, the SQLCipher license text, and the dependency notices —
+            // user-accessible, functional over polish.
             AcknowledgmentsPane()
         }
     }
 }
 
-// MARK: - The search results (her item 4)
+// MARK: - The search results
 
 /// The detail column while the field has words in it. A result names its
 /// PANE, so the answer teaches where the thing lives as well as what it is
-/// — and a shortcut or a dictionary word answers without going anywhere,
-/// which is the whole point of *"it's too hard to find how to make a
-/// callout"*: the answer to that is a chord, not a setting.
+/// — and a shortcut or a dictionary word answers without going anywhere:
+/// "how do I make a callout" is answered by a chord, not a setting.
 private struct SettingsResultsPane: View {
     let tokens: VoiceTokens
     let query: String
-    /// VX-309 U2 — VX-453: whether the Protection pane renders the account section.
+    /// VX-453: whether the Protection pane renders the account section.
     let accountSection: Bool
     /// VX-590: whether Settings ▸ MCP shows its sharing face (Shared with AI and the open book inside it;
     /// VX-934: and the AI pair's switch at the pane's foot).
@@ -523,9 +483,9 @@ private struct SettingsResultsPane: View {
                         .font(tokens.small)
                         .foregroundStyle(tokens.muted)
                         // P-8, per site and deliberate: this is PROSE, and a
-                        // sentence whose own point falls off the end is row
-                        // 63's defect (`CalmSectionHeader`'s own note says
-                        // the same). `nil` is the decision, not the default.
+                        // sentence whose own point falls off the end is a
+                        // defect (`CalmSectionHeader`'s own note says the
+                        // same). `nil` is the decision, not the default.
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
@@ -586,13 +546,12 @@ private struct SettingsResultsPane: View {
     }
 }
 
-// MARK: - General (her "overall one")
+// MARK: - General
 
 /// The three appearance dials and how the app talks back — everything here
 /// is about the WHOLE app rather than one surface. Deliberately the SHORT
-/// pane: the appearance control once sat below the fold because fifteen
-/// controls shared one pane, and the cure is that this one stays short — at
-/// most seven rows, pinned (`SettingsShapeTests`).
+/// pane, so nothing here sits below the fold — at most seven rows, pinned
+/// (`SettingsShapeTests`).
 private struct GeneralPane: View {
     let theme: ThemeStore
     let session: AppSession
@@ -602,15 +561,15 @@ private struct GeneralPane: View {
     /// UserDefaults, the writeHoverHandles class) — the strip is one
     /// window's chrome on one machine; the ids never sync.
     @AppStorage(OpenNotesMemory.settingKey) private var keepOpenNotes = true
-    /// VX-589 (A-439-10): "Hide starred notes from Open" — LOCAL like its
+    /// VX-589: "Hide starred notes from Open" — LOCAL like its
     /// neighbour (the Open list is this Mac's view state), default OFF.
     @AppStorage(SidebarLayout.OpenListStarredFilter.settingKey) private var hideStarredFromOpen = false
 
     var body: some View {
         Form {
-            // Her 2026-10-13 General rulings: the control reads "Theme" (the
-            // catalog's title), no explanation beneath it, and the "Voice"
-            // section header goes with the caption so "Theme" reads once.
+            // The control reads "Theme" (the catalog's title), with no
+            // explanation beneath it and no "Voice" section header, so "Theme"
+            // reads once.
             Section {
                 Picker(SettingsCatalog.title("voice"), selection: Binding(
                     get: { theme.settings.voice },
@@ -620,37 +579,24 @@ private struct GeneralPane: View {
                 }
                 .pickerStyle(.segmented)
             }
-            // 18j (her R-Q12): the light/dark choice, the third of the three
-            // appearance dials.
-            //
-            // **13u4 UNIT S1 — KnownIssues row 59 (hers: *"you can add the
-            // fold issue to 13u4"*).** Splitting the pane was NOT enough and
-            // the walk is what said so: the palette row is five swatch rows
-            // and two paragraphs tall, so with it still between the voice
-            // and this, "Light & dark" was STILL under the fold at the
-            // shipped window size — a shorter pane with the same order has
-            // the same fold. So the order changes: the two SHORT dials sit
-            // at the top where they are on screen the moment Settings
-            // opens, and the palette — by far the tallest control in the
-            // app's settings — follows them.
-            //
-            // 18g's recorded worry (a section added above pushes the
-            // palette's custom-hex refusal further out of sight) is
-            // answered rather than ignored: what sits above the palette now
-            // is two pickers and two short paragraphs, where before it was
-            // the whole of the old Appearance tab.
+            // The light/dark choice (R-Q12). ORDER IS LOAD-BEARING: the two
+            // SHORT dials (Theme, Light & dark) sit at the top, on screen the
+            // moment Settings opens, and the palette — five swatch rows and
+            // two paragraphs, by far the tallest control in the app's
+            // settings — follows them; with the palette between them, "Light
+            // & dark" falls under the fold at the shipped window size. What
+            // sits above the palette is two pickers and two short paragraphs,
+            // so its custom-hex refusal stays in reach.
             if let appearance {
                 AppearanceChoiceRow(appearance: appearance)
             }
-            // 18g (her R-Q6/R-Q11/R-Q13): the palette layers UNDER the
-            // voice, and reads that way — it is the third thing on the
-            // pane, below both dials it modifies. Its own file: a feature
-            // that arrives as fifty lines inside a pane is how a pane
-            // becomes a god file.
+            // The palette layers UNDER the voice (R-Q6), and reads that way —
+            // the third thing on the pane, below both dials it modifies. Its
+            // own file, so a pane never grows into a god file.
             Section {
                 PaletteSettingsRow(session: session, theme: theme)
             }
-            // 18i (her R-Q5): its OWN section, because it is neither a look
+            // Its OWN section (R-Q5), because it is neither a look
             // of the writing surface nor a habit of the document — it is how
             // the app talks back, everywhere. Synced like the Writing pane's
             // settings, so the same act confirms the same way on every
@@ -663,37 +609,33 @@ private struct GeneralPane: View {
                         Text(ReceiptStyleCopy.label(style)).tag(style)
                     }
                 }
-                // Her 2026-10-13 ruling: ONE direct paragraph, the refusal
-                // sentence folded in (ReceiptStyleCopy.help carries both).
+                // ONE direct paragraph, the refusal sentence folded in
+                // (`ReceiptStyleCopy.help` carries both).
                 Text(ReceiptStyleCopy.help)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // VX-139 (her ask, pulled into VX-143 at her word): the Open
+            // VX-139: the Open
             // strip across launches. Beside Confirmations rather than on a
             // writing pane — it is how the app OPENS, not how a note behaves.
             Section("Open notes") {
                 Toggle(SettingsCatalog.title("keepOpenNotes"), isOn: $keepOpenNotes)
-                // VX-589 (her 10-20 notes: "a setting where you could choose to
-                // not have items that are starred show in the Open tabs"): the
-                // sidebar's kindred toggle, in its section.
+                // VX-589: the sidebar's kindred toggle, in its section.
                 Toggle(SettingsCatalog.title("hideStarredFromOpen"), isOn: $hideStarredFromOpen)
-                // Her 2026-10-13 ruling: the one line beneath.
+                // The one line beneath.
                 Text("This Mac only.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // 13r U3-A — THE CALM-ASKS CADENCE's rule 4: the update ask is
-            // always answerable here, without the popup. The checkbox IS
-            // Sparkle's own setting; touching it answers the question, so the
-            // ask retires for good. Only where a live channel can act (P-2).
-            // Her 2026-10-13 ruling: no text beneath the toggle. The
-            // calm-asks machinery is untouched — the checkbox IS Sparkle's
-            // setting, so touching it still answers the ask for good.
+            // THE CALM-ASKS CADENCE's rule 4: the update ask is always
+            // answerable here, without the popup. The checkbox IS Sparkle's
+            // own setting; touching it answers the question, so the ask
+            // retires for good. Only where a live channel can act (P-2); no
+            // text beneath the toggle.
             if let updates, updates.isLive {
                 Section(UpdateSettingsCopy.section) {
                     Toggle(SettingsCatalog.title("updates"), isOn: Binding(
@@ -707,27 +649,27 @@ private struct GeneralPane: View {
     }
 }
 
-// MARK: - Editor (her "text editing" pane)
+// MARK: - Editor
 
 /// How the writing surface looks and behaves. Everything here is LOCAL to
-/// this Mac except the three that were always synced (seams, the editing
-/// indicator, inline comments), which say so in their own help.
+/// this Mac except the settings in the synced `setting` table — seams, the
+/// editing indicator, inline comments, the arrival flash, the badge switch
+/// and the hide-owned default — which say so in their own help.
 private struct EditorSettingsPane: View {
     let theme: ThemeStore
-    /// 13b 4D (S4-19, her ruling): hover-revealed drag handles in Write —
-    /// default ON; OFF = the fully clean surface. LOCAL (this Mac's
-    /// UserDefaults, the takes-density class — deliberately not the synced
-    /// setting table this batch; recorded).
+    /// Hover-revealed drag handles in Write (S4-19) — default ON; OFF = the
+    /// fully clean surface. LOCAL (this Mac's UserDefaults, the takes-density
+    /// class — deliberately not the synced setting table).
     @AppStorage("writeHoverHandles") private var writeHoverHandles = true
     /// The phantom fix's KILL SWITCH (QUESTIONS #39). Default ON; LOCAL
     /// like the hover-handle setting (this is one Mac's editor behaviour,
     /// not document semantics).
     @AppStorage(LongBlockLayout.settingKey) private var longBlockLayout = true
-    /// 13d batch 4 (A23): the paragraph-gap choice. LOCAL like its two
+    /// The paragraph-gap choice (A23). LOCAL like its two
     /// neighbours above — one Mac's editor look, not document semantics,
     /// and stored nowhere in the schema (no export byte moves).
     @AppStorage(ParagraphGap.settingKey) private var paragraphGap = ParagraphGap.standard
-    /// 13d batch 4 (A24): spellcheck level, coarse by TEXTKIT2 §3's warning.
+    /// Spellcheck level, coarse by TEXTKIT2 §3's warning.
     @AppStorage(SpellcheckLevel.settingKey) private var spellcheck = SpellcheckLevel.off
 
     var body: some View {
@@ -746,10 +688,9 @@ private struct EditorSettingsPane: View {
                 Toggle(SettingsCatalog.title("inlineComments"), isOn: Binding(
                     get: { theme.settings.inlineComments },
                     set: { theme.setInlineComments($0) }))
-                // 13d batch 4 (A23): the paragraph gap. Pure presentation
-                // over the 2026-07-12 ruling's presentation half — uniform
-                // and per-PARAGRAPH, never per-seam (§12: boundaries stay
-                // invisible at rest).
+                // The paragraph gap: pure presentation — uniform and
+                // per-PARAGRAPH, never per-seam (boundaries stay invisible at
+                // rest).
                 Picker(SettingsCatalog.title("paragraphGap"), selection: $paragraphGap) {
                     Text("Standard").tag(ParagraphGap.standard)
                     Text("A blank line's worth").tag(ParagraphGap.paragraphTall)
@@ -760,7 +701,7 @@ private struct EditorSettingsPane: View {
                     .lineLimit(6)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // 18l-c U8 (her R-18l-7): the mode switch's arrival flash. Synced,
+            // The mode switch's arrival flash (R-18l-7). Synced,
             // like the three above it — the same switch on every device.
             Section("Switching modes") {
                 Toggle(SettingsCatalog.title("arrivalFlash"), isOn: Binding(
@@ -772,12 +713,10 @@ private struct EditorSettingsPane: View {
                     .lineLimit(6)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // 13i-c U4 (the sitting record §6): the badge family's one switch
-            // and the hide-owned global default — synced, like the flash.
-            // VX-934 (her ruling, #269 — "move it out of MCP back to where it
-            // was"): the badge switch is back here as it stood before VX-905,
-            // governing the BOOK marks only (the Private eye and the shared
-            // icon have their own switch at Settings ▸ MCP's foot — `MCPPane`).
+            // The badge family's one switch and the hide-owned global
+            // default — synced, like the flash. The badge switch governs the
+            // BOOK marks only (VX-934); the Private eye and the shared icon
+            // have their own switch at Settings ▸ MCP's foot (`MCPPane`).
             Section(OwnershipSettingsCopy.section) {
                 Toggle(SettingsCatalog.title("ownershipBadges"), isOn: Binding(
                     get: { theme.settings.ownershipBadges },
@@ -803,7 +742,7 @@ private struct EditorSettingsPane: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(6)
                     .fixedSize(horizontal: false, vertical: true)
-                // 13d batch 4 (A24): coarse by design — TEXTKIT2 §3 records
+                // Coarse by design — TEXTKIT2 §3 records
                 // continuous checking + the completion popover crashing
                 // NSTextView, so three levels and no finer.
                 Picker(SettingsCatalog.title("spellcheck"), selection: $spellcheck) {
@@ -833,9 +772,8 @@ private struct EditorSettingsPane: View {
 
 /// Two controls, and that is on purpose. A takes-shaped question ("where do
 /// I change how takes open?") gets a pane with the word on it rather than a
-/// row buried in a fifteen-control Editor pane — which is the whole
-/// complaint item 6 is about. (PROVISIONAL, QUESTIONS #131: folding these
-/// two back under Editor is one `case` away.)
+/// row buried in the Editor pane. (PROVISIONAL — QUESTIONS #131: folding
+/// these two back under Editor is one `case` away.)
 private struct TakesSettingsPane: View {
     let theme: ThemeStore
 
@@ -869,24 +807,23 @@ private struct TakesSettingsPane: View {
 
 private struct WritingSettingsPane: View {
     let session: AppSession
-    /// 13d batch 4 (A16): the DOCUMENT-GLOBAL segmentation default — synced,
+    /// The DOCUMENT-GLOBAL segmentation default — synced,
     /// because it changes what entry DOES to the store rather than how one
     /// Mac looks.
     @State private var defaultSegmentation: Segmentation = .paragraph
     @State private var segmentationNote: String?
-    /// 13j J11: the ONE cadence setting — synced document semantics, exactly
+    /// The ONE cadence setting — synced document semantics, exactly
     /// like the segmentation default beside it.
     @State private var savepointCadence: SavepointCadence = .everySession
     @State private var cadenceNote: String?
-    /// 13j batch 6b (round 9): history pruning — synced like the cadence.
+    /// History pruning — synced like the cadence.
     @State private var historyPruning: HistoryPruning = .standard
     @State private var pruningNote: String?
 
     var body: some View {
         Form {
-            // 13d batch 4 (A16 — N34's deferred GLOBAL half): document
-            // semantics, so it is SYNCED, and it says so. Per-post settings
-            // still win where they are set.
+            // Document semantics, so it is SYNCED, and it says so. Per-post
+            // settings still win where they are set.
             Section("Typing") {
                 Picker(SettingsCatalog.title("segmentation"), selection: Binding(
                     get: { defaultSegmentation },
@@ -908,7 +845,7 @@ private struct WritingSettingsPane: View {
                 }
             }
             Section("Commits") {
-                // 13j J11 (her round-1 ruling): the ONE cadence setting.
+                // The ONE cadence setting.
                 // SYNCED like segmentation above it, and for the same reason
                 // — it is a habit of the document, not a look of this Mac.
                 Picker(SettingsCatalog.title("cadence"), selection: Binding(
@@ -938,9 +875,9 @@ private struct WritingSettingsPane: View {
                         .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                // 13j batch 6b (her round-9 ruling): history PRUNING —
-                // one row beside the cadence it exists because of. Synced
-                // like it, and "Never means never on every device".
+                // History PRUNING — one row beside the cadence it exists
+                // because of. Synced like it: "Never" means never on every
+                // device.
                 Picker(SettingsCatalog.title("pruning"), selection: Binding(
                     get: { historyPruning },
                     set: { setHistoryPruning($0) })) {
@@ -976,7 +913,7 @@ private struct WritingSettingsPane: View {
                 }
             } catch {}
         }
-        // 13j J11: the same bounded observation for the cadence, so a change
+        // The same bounded observation for the cadence, so a change
         // made on another device shows here and the picker never drifts.
         .task {
             do {
@@ -987,7 +924,6 @@ private struct WritingSettingsPane: View {
                 }
             } catch {}
         }
-        // 13j batch 6b: and for the pruning setting, the same shape.
         .task {
             do {
                 for try await value in session.database.observe({ db in
@@ -1011,14 +947,13 @@ private struct WritingSettingsPane: View {
             do {
                 try await session.runner.run { try $0.setDefaultSegmentation(segmentation) }
             } catch {
-                // Readable words, never the raw enum dump (the R1-3 class —
-                // 13d cold review, F-9).
+                // Readable words, never the raw enum dump.
                 segmentationNote = OpsRefusalCopy.message(for: error)
             }
         }
     }
 
-    /// 13j J11 — the same shape as its neighbour: the write goes through the
+    /// The same shape as its neighbour: the write goes through the
     /// runner, and the observation above carries the new value back, so the
     /// picker never holds an optimistic guess.
     private func setSavepointCadence(_ cadence: SavepointCadence) {
@@ -1033,7 +968,7 @@ private struct WritingSettingsPane: View {
         }
     }
 
-    /// 13j batch 6b — the pruning setter, its neighbours' exact shape.
+    /// The pruning setter, its neighbours' exact shape.
     private func setHistoryPruning(_ pruning: HistoryPruning) {
         guard pruning != historyPruning else { return }
         pruningNote = nil
@@ -1047,18 +982,15 @@ private struct WritingSettingsPane: View {
     }
 }
 
-// MARK: - Shortcuts (her "text editing shortcuts, window / reshaping shortcuts")
+// MARK: - Shortcuts
 
 /// The keyboard map, in Settings — **the same grouped list the ⌘/ helper
 /// shows**, read from `HelperView.groups` rather than copied, because two
-/// copies of a list is two lists (and that one is the registry's own since
-/// VX-572 — `ShortcutCatalog`, its chords read from the declarations). Its
-/// face stays this pane's cards (PROVISIONAL P-572-4); the ⌘/ tab is the
-/// searchable, folded one.
-///
-/// Her item 5's other half lands here: *"how are things unindented? that's
-/// further proof that I need a better formatting shortcut menu."* The
-/// Formatting group names every door, keyed and keyless alike.
+/// copies of a list is two lists (that one is the registry's own —
+/// `ShortcutCatalog`, its chords read from the declarations). Its face
+/// stays this pane's cards (PROVISIONAL P-572-4); the ⌘/ tab is the
+/// searchable, folded one. The Formatting group names every door, keyed
+/// and keyless alike.
 private struct ShortcutsSettingsPane: View {
     let tokens: VoiceTokens
 
@@ -1119,10 +1051,10 @@ private struct ShortcutsSettingsPane: View {
 // MARK: - The tag manager (R52)
 
 struct TagManagerPane: View {
-    /// VX-221 — the pane's declared doors (P-1): the delete act's two — the
-    /// row's visible trash and its context row — walked by the registry
-    /// tests. (Create and rename stay the recorded gap.) VX-840: + the
-    /// unused-tags sweep's door in the pane's foot.
+    /// The pane's declared doors (P-1), walked by the registry tests: the
+    /// delete act's two (the row's visible trash and its context row), the
+    /// unused-tags sweep's door in the pane's foot (VX-840), and each row's
+    /// colour door (VX-1109). Create and rename are not declared here.
     static let surfaceCapabilities: [CapabilityID] = [.deleteTag, .deleteUnusedTags, .setTagColor]
     static let contextMenuCapabilities: [CapabilityID] = [.deleteTag]
 
@@ -1154,8 +1086,8 @@ struct TagManagerPane: View {
         case refusal(String)
     }
 
-    /// **VX-840 — the door is drawn only while it could act** (P-2; batch D's
-    /// ruling 6 — count 0 ⇒ not rendered): the wing holds an unused tag.
+    /// **VX-840 — the door is drawn only while it could act** (P-2 — count
+    /// 0 ⇒ not rendered): the wing holds an unused tag.
     nonisolated static func showsSweepDoor(unusedCount: Int) -> Bool {
         unusedCount > 0
     }
@@ -1192,14 +1124,13 @@ struct TagManagerPane: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        // VX-1109 (her R-1085-4): the tag's colour door — its
+                        // VX-1109: the tag's colour door — its
                         // swatch opens the family and "none"; a pick writes
                         // this ONE row (`TagColorDoor`).
                         TagColorDoor(tag: tag) { color in
                             Task { await tags.setTagColor(tag.id, color) }
                         }
-                        // VX-221 (her "more obvious delete tag button rather
-                        // than just two finger click"): the act's visible door
+                        // VX-221: the act's visible door
                         // on every row — quiet, always there; it opens the
                         // same confirm as the context row.
                         Button {
@@ -1224,8 +1155,7 @@ struct TagManagerPane: View {
                         }
                         Divider()
                         // VX-221: the same act's second door — the same
-                        // confirm (it deleted on the click before; her
-                        // ratification #VX221-a).
+                        // confirm.
                         Button(CapabilityRegistry.capability(.deleteTag).verb, role: .destructive) {
                             deleteTarget = tag
                         }
@@ -1241,8 +1171,7 @@ struct TagManagerPane: View {
                     nameField = ""
                     newTagSheet = true
                 }
-                // VX-840 (her "delete every tag that's not on a note
-                // currently"): the sweep's door, counting what it lists, drawn
+                // VX-840: the sweep's door, counting what it lists, drawn
                 // only while the wing has an unused tag (P-2). It opens the
                 // sheet; the sheet's button is the confirm.
                 if Self.showsSweepDoor(unusedCount: tags.unused.count) {
@@ -1255,9 +1184,8 @@ struct TagManagerPane: View {
                 }
                 Spacer()
                 // R30/R37: promote one or SEVERAL tags to a saved GATHERING —
-                // AND-joined or OR-joined; the tags stay on the posts. 13i-d
-                // U6 (a): the door names what it mints (it was "Promote to
-                // Book…", minting a gathering — "smart" retired, §1/§14).
+                // AND-joined or OR-joined; the tags stay on the posts. The
+                // door names what it mints.
                 Button("Make a Gathering…") { promote = tags.gatheringRequest() }
                     .disabled(tags.gatheringChecks.isEmpty)
             }
@@ -1332,11 +1260,10 @@ struct TagManagerPane: View {
             }
             Button("Cancel", role: .cancel) {}
         }
-        // VX-221 — the delete act's ONE confirm, for both its doors. The
-        // consequence is the phone's sentence, hoisted (`TagDeletion`): the
-        // subtree goes too, and every note loses those tags. (VX-247: the act
-        // is undoable now — "Undo Delete Tag", ⌥⌘Z — so the confirm no longer
-        // says nothing undoes it; R-VX381-A3.)
+        // The delete act's ONE confirm, for both its doors. The consequence is
+        // the phone's sentence, hoisted (`TagDeletion`): the subtree goes too,
+        // and every note loses those tags. The act is undoable — "Undo Delete
+        // Tag", ⌥⌘Z (VX-247) — so the confirm never says nothing undoes it.
         .alert(
             TagDeletion.confirmTitle,
             isPresented: Binding(
@@ -1359,7 +1286,7 @@ struct TagManagerPane: View {
     }
 }
 
-/// **VX-840 — the sweep's sheet** (the fork's ruling Q-E3 (i)): every unused
+/// **VX-840 — the sweep's sheet**: every unused
 /// tag of the wing, indented as the manager indents, all checked, the boxes
 /// LINKED to `deleteTag`'s subtree reality (`UnusedTagSelection`). Its
 /// destructive button IS the one confirm — it names the checked count — and
@@ -1466,7 +1393,7 @@ struct PromoteTagsSheet: View {
             : Queries.SmartQuerySpec(tags: paths)
     }
 
-    /// **The sheet's mint** (VX-889: hoisted from `promote()` so a pin reaches
+    /// **The sheet's mint** (its own function so a pin reaches
     /// the door's real body). It mints IN THE WING THE PANE SHOWED at the
     /// door's press (`request.wingID`, the list's own `shownWing`) — the row
     /// lands on that wing's Bookcase and the rule's paths resolve against that
@@ -1483,11 +1410,9 @@ struct PromoteTagsSheet: View {
         let wing = request.wingID
         let querySpec = try spec(paths: request.paths, joinAll: all).encodedJSON()
         return try await session.runner.run { ops in
-            // 13e E13 — this is a book-CREATING door with a free-text
-            // name, so it carries the same guard the shelf's does
-            // (her round-3 ruling). Inside the runner closure with
-            // the mint, for that guard's own reason.
-            // VX-816: of the wing the mint lands in — the same `wing`.
+            // A book-CREATING door with a free-text name carries the same
+            // guard the shelf's does, inside the runner closure with the mint
+            // — of the wing the mint lands in, the same `wing` (VX-816).
             try ops.assertBookNameIsFree(bookName, inWing: wing)
             return try ops.createReading(
                 name: bookName, kind: .gathering, querySpec: querySpec, wingId: wing)
@@ -1504,19 +1429,18 @@ struct PromoteTagsSheet: View {
                 dismiss()
             } catch {
                 // …and speaks the ops layer's refusal in the app's words
-                // rather than dumping the raw enum (the R93 class; this door
-                // was the last book-naming one still doing it).
+                // rather than dumping the raw enum (the R93 class).
                 self.error = OpsRefusalCopy.message(for: error)
             }
         }
     }
 }
 
-// MARK: - Acknowledgments (13p Batch 1 — R13p-11's attribution obligation)
+// MARK: - Acknowledgments (R13p-11's attribution obligation)
 
 /// The dependency notices, verbatim from their checkouts — Zetetic's
 /// copyright line and SQLCipher license lead, per the ruling. Functional
-/// and honest is the bar here; 13s owns any voice pass over the intro line.
+/// and honest is the bar here.
 private struct AcknowledgmentsPane: View {
     var body: some View {
         ScrollView {
