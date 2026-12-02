@@ -3,8 +3,9 @@ import GRDB
 /// Trigger ownership (the dividing line; OverallModel §9):
 ///
 /// **Triggers own exactly three things**: downward tombstone propagation and
-/// sync-outbox capture (this file), and the derived search-index capture
-/// (`SearchIndex.swift` — mechanical text mirroring, zero domain knowledge).
+/// sync-outbox capture (here and in the migrations that add later tables),
+/// and the derived search-index capture (`SearchIndex.swift` — mechanical
+/// text mirroring, zero domain knowledge).
 /// The first two must fire no matter which layer produced a write (the
 /// operations layer, another cascade, or remote apply), which is exactly
 /// what app-level code cannot guarantee (SyncSpec §3).
