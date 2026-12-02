@@ -2,7 +2,7 @@
 //  LongBlockLayout.swift
 //  Variorum
 //
-//  Phase 13c, Batch 1E — the PHANTOM FIX (memo option E, PROVISIONAL).
+//  The PHANTOM FIX (memo option E).
 //  `notes/plans/phase-13c-memo-block-extent.md` Part 2 / Q3.
 //
 //  ── What it is ────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@
 //      the layout, so a second call is pure waste AND the symptom of a
 //      trigger bug — the pin is the guard against exactly that.
 //   3. A KILL SWITCH (`settingKey`), default on, so the author can turn it
-//      off having FELT it. Q3 stays hers.
+//      off.
 //   4. A size FLOOR (`minBlockUTF16Length`) — an ordinary post of ordinary
 //      blocks performs ZERO layout calls, ever. The calm default costs
 //      nothing (the `refreshDecorations` doctrine).
@@ -58,9 +58,8 @@
 //  surfaces measure honestly already (`PaneMeasurement` lays out first —
 //  1C's finding).
 //
-//  PROVISIONAL in full: QUESTIONS #39. The memo's Q3 posture call is the
-//  author's, and this exists so she rules having felt it rather than from
-//  a table of numbers.
+//  Kept as shipped — default on, the cap and floor as derived, the kill
+//  switch stays (QUESTIONS #39).
 //
 
 import AppKit
@@ -298,8 +297,7 @@ struct LongBlockLayoutState {
 // MARK: - The driver
 
 extension EditorViewModel {
-    /// The kill switch (default ON — she must be able to feel it before
-    /// ruling on Q3).
+    /// The kill switch (default ON; absent ⇒ ON — QUESTIONS #39).
     var longBlockLayoutEnabled: Bool {
         longBlockLayout.defaults.object(forKey: LongBlockLayout.settingKey) as? Bool ?? true
     }
@@ -307,7 +305,7 @@ extension EditorViewModel {
     /// The container width this surface currently lays out against — the
     /// quantity a re-layout is keyed on, because it is what TK2's layout
     /// actually depends on. Derived from the view rather than read off the
-    /// container so it tracks the dynamic gutter (`updateGutters`) exactly;
+    /// container so it tracks the prose gutter's inset (`applyProseGutter`) exactly;
     /// rounded, so sub-pixel jitter is not a new width.
     var longBlockLayoutWidth: CGFloat {
         guard let textView else { return 0 }

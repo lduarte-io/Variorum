@@ -114,7 +114,7 @@ The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corr
 | Piece | State |
 |---|---|
 | F2-0 record opened | DONE (this commit) |
-| F2-1 editor seam: Report 3 #1–#7 | NOT-STARTED |
+| F2-1 editor seam: Report 3 #1–#7 | DONE (this commit) — comment-only diff checked |
 | F2-2 Takes / Book / Library / ReadTier / Sidebar / Find: Report 3 #8–#16 | NOT-STARTED |
 | F2-3 PROVISIONAL labels: Report 3 #17 (+ #2's QUESTIONS #39) | NOT-STARTED |
 | F2-4 Registry / VariorumApp / RootView / MCP: Report 4 #1–#10 + the three softer drifts | NOT-STARTED |
@@ -122,3 +122,11 @@ The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corr
 | F2-6 Mac app build (`xcodebuild … build`) | NOT-STARTED — PENDING |
 
 **Per-site ledger:** (filled per piece)
+
+- R3 #1 `JumpPrimitive.swift:7-8` — FIXED (F2-1). Re-verified: seven forced-layout sites in the target (`EditorTextView:1186`, `JumpPrimitive:243`/`:398`, `LongBlockLayout:390`, `PaneSurface:135`, `ReadTierClickPlace:188`/`:217`); "the only ensureLayout this target ever performs" → the forced layout stays bounded to the one fragment (P1).
+- R3 #2 `LongBlockLayout.swift:5`, `:46-47`, `:61-63`, `:301-302` — FIXED (F2-1). QUESTIONS #39 reads ANSWERED (KEEP AS SHIPPED — default on, cap/floor as derived, the kill switch stays); the four PROVISIONAL / "she must feel it before ruling on Q3" sentences now state the kept posture with #39 as the one pointer; the batch id in the title line stripped.
+- R3 #3 `LongBlockLayout.swift:310` — FIXED (F2-1). `updateGutters` exists nowhere in code; the inset's one writer is `EditorTextView.applyProseGutter` (ProseGutter) — the doc names it.
+- R3 #4 `EditorTextView.swift:25-29` — FIXED (F2-1). Three raisers re-verified (`:97` the keystroke, `:218` the list door's end-of-document continuation, `EditorViewModel:1692` the re-play); the doc names all three; the batch/rider id stripped. Same-claim in passing: `withSoftNewline`'s doc (`:37-39`) listed two users — now three.
+- R3 #5 `EditorSurfaceController.swift:14-32` — FIXED (F2-1). The controller calls `model.programmaticReplace` (`:136`), absent from the "ONLY through" list — added; the move-era "every body below is the EditorViewModel original verbatim" parity paragraph deleted (the file is 3,342 lines past the move; Lifetime's forwarder paragraph already states what holds); "(verbatim)", "(the 1a call …)", "(the recorded seam, unchanged in meaning)" stripped from the touched bullet.
+- R3 #6 `EditorSurfaceController.swift:290` — FIXED (F2-1). `surfaceMatches` defined nowhere; the echo is `EditorProjectionPolicy.decide`'s `matchesSurface` → `.adoptEcho` arm (`Shared/EditorBrain/EditorProjectionEngine.swift:153`) — named.
+- R3 #7 `EditorSurfaceController.swift:2652` — FIXED (F2-1). `planVisibleTakeEdit` defined nowhere (retired into the cross-block compound, `EditorSeamCostTests:261`); the comment names the walk (`entryRanges()`) and the class `EditorSeamCostTests` sweeps; the unit id and the "unnamed by the sweep" history stripped.

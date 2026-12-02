@@ -5,7 +5,7 @@
 //  THE scroll-to-location primitive (accepted Phase 6 memo, surface 3): the
 //  bounded hybrid jump — scroll to a proportional estimate, force layout of
 //  the ONE target fragment (`.ensuresLayout` on a single enumeration — the
-//  only ensureLayout this target ever performs, per P1), correct the scroll
+//  forced layout stays bounded to that fragment, per P1), correct the scroll
 //  offset, ≤6 iterations. Measured pixel-exact at ~7 ms flat from 50k to
 //  200k words.
 //
