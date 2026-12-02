@@ -240,7 +240,7 @@ public protocol SyncPullCountTransport: Sendable {
 /// `SyncPurgeTransport` precedent): the real transport and the fake server
 /// conform; the wrapper transports that feed engines never carry a door no
 /// round calls. Same doctrine: REQUIRED methods, no defaults.
-public protocol SyncRotationTransport: Sendable {
+public protocol SyncVisibilityHorizonTransport: Sendable {
     /// The server's A5 visibility horizon, in milliseconds — the value
     /// `sync_visibility_horizon_ms()` serves (the SAME function derives
     /// `sync_pull`'s filter, so the served value and the enforced value

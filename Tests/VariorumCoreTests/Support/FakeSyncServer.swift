@@ -102,7 +102,7 @@ import Foundation
 /// with the suite key world's corpus key id AND proof hash — the fake twin
 /// of "setup wrote the vault before any round ran"); `connection(as:)`
 /// hands out per-account transports for the multi-tenant suites.
-actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, SyncPullCountTransport {
+actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTransport, SyncPullCountTransport {
     private struct StoredRow {
         var row: SyncRow          // payload; row.syncVersion == current version
         var serverSeq: Int64      // stamped on every accepted change
@@ -224,17 +224,13 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
     /// but stay invisible until `commitHeldPushes()` — one in-flight
     /// transaction later transactions commit around.
     private var holdingNextPush = false
-    /// 13y (12's `sync_visibility_horizon_ms()` twin — the R-13y-4 fork's
-    /// Shape 1): the SERVED horizon, in milliseconds — what the rotation
-    /// walk's production road fetches and derives its wait from. Defaults
-    /// to the deployed constant (2000); SETTABLE (`setServedVisibility
-    /// HorizonMillis`) so the derivation pin can observe wait = served +
-    /// margin for an arbitrary value. Deliberately independent of
+    /// The SERVED horizon, in milliseconds — `sync_visibility_horizon_ms()`'s
+    /// twin, the deployed constant. Deliberately independent of
     /// `visibilityHorizon` above: the fake's ENFORCED window runs on the
     /// logical tick clock (tests advance it by hand), while the served
     /// value is a wire fact — the mirror's one-function coupling is the
     /// DDL pins' to prove, not this emulation's.
-    private var servedVisibilityHorizonMillis: Int64 = 2000
+    private let servedVisibilityHorizonMillis: Int64 = 2000
 
     /// The mirror's deployed lockstep marker (SyncSpec §12). Defaults to
     /// the client's current version — a fake models an in-lockstep server
@@ -264,13 +260,7 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
         deployedLockstepVersion = version
     }
 
-    /// 13y: set the SERVED horizon (see `servedVisibilityHorizonMillis`).
-    func setServedVisibilityHorizonMillis(_ millis: Int64) {
-        servedVisibilityHorizonMillis = millis
-    }
-
-    /// 13y (`SyncRotationTransport`): the served A5 horizon — the fake
-    /// twin of `sync_visibility_horizon_ms()`.
+    /// `SyncVisibilityHorizonTransport`: the served A5 horizon.
     func visibilityHorizonMillis() async throws -> Int64 {
         servedVisibilityHorizonMillis
     }
@@ -1111,7 +1101,7 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
 /// A device's authenticated handle on the fake server: the same transport
 /// protocol, bound to one account — the fake twin of the JWT the real
 /// transport carries per call.
-struct FakeSyncServerConnection: SyncTransport, SyncPurgeTransport, SyncRotationTransport, SyncPullCountTransport {
+struct FakeSyncServerConnection: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTransport, SyncPullCountTransport {
     let server: FakeSyncServer
     let userID: String
 

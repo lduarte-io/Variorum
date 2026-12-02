@@ -26,7 +26,7 @@ import Foundation
 /// only wire mapping and HTTP plumbing. The integration pass against the
 /// real Supabase project is an **author-assist gate** (account, project,
 /// and session are hers).
-public struct SupabaseTransport: SyncTransport, SyncPurgeTransport, SyncRotationTransport, SyncPullCountTransport {
+public struct SupabaseTransport: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTransport, SyncPullCountTransport {
     public struct Configuration: Sendable {
         /// `https://<project>.supabase.co`
         public let projectURL: URL
@@ -195,7 +195,7 @@ public struct SupabaseTransport: SyncTransport, SyncPurgeTransport, SyncRotation
         return remaining
     }
 
-    // MARK: - SyncRotationTransport
+    // MARK: - SyncVisibilityHorizonTransport
 
     /// The served A5 horizon: `sync_visibility_horizon_ms()` is a zero-arg
     /// RPC returning a bare bigint on `sync_schema_version()`'s exact shape.
