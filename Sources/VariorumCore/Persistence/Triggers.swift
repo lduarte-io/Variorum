@@ -1,11 +1,13 @@
 import GRDB
 
-/// Trigger ownership (the dividing line, decided in the Phase 1 plan):
+/// Trigger ownership (the dividing line; OverallModel §9):
 ///
-/// **Triggers own** downward tombstone propagation and sync-outbox capture —
-/// they must fire no matter which layer produced a write (the operations
-/// layer, another cascade, or remote apply), which is exactly what app-level
-/// code cannot guarantee (SyncSpec §3).
+/// **Triggers own exactly three things**: downward tombstone propagation and
+/// sync-outbox capture (this file), and the derived search-index capture
+/// (`SearchIndex.swift` — mechanical text mirroring, zero domain knowledge).
+/// The first two must fire no matter which layer produced a write (the
+/// operations layer, another cascade, or remote apply), which is exactly
+/// what app-level code cannot guarantee (SyncSpec §3).
 ///
 /// **The operations layer owns** semantic side-effects: `last_container_id`,
 /// `default_variant_id` reassignment, and all timestamps — there are no
@@ -31,7 +33,7 @@ func createV1Triggers(_ db: Database) throws {
 private func createTombstoneCascades(_ db: Database) throws {
     // block tombstoned → its live variants, its placement, its edges (either
     // side), its block tags. (commit_point has no tombstone column: it is
-    // unreachable once its variant is dead; physical cleanup is Phase 12 GC.)
+    // unreachable once its variant is dead; physical cleanup is the purge.)
     try db.execute(sql: """
         CREATE TRIGGER cascade_block_tombstone
         AFTER UPDATE OF deleted_at ON block
