@@ -235,23 +235,21 @@ extension Operations {
     /// since been deleted can always be taken off — it used to refuse
     /// `readingNotFound` forever.
     ///
-    /// **13i-d U2 ACT 0 — A PIN IS A STAR** (F-U1-2 (A), ruled: "`setShelfPinned`
-    /// routes through the same write"): this door IS `setStarred(.reading)` —
-    /// both stores, the self-heal. The phone's "Pin to Shelf Top" keeps its
-    /// words until its catch-up and writes the same truth.
+    /// **13i-d U2 ACT 0 — A PIN IS A STAR** (F-U1-2 (A)): this door IS
+    /// `setStarred(.reading)` — both stores, the self-heal.
     public func setShelfPinned(_ readingID: String, pinned: Bool) throws {
         try setStarred(.reading(readingID), starred: pinned)
     }
 
     /// The pin write at db level, so a caller already inside a write
     /// transaction shares the ONE implementation instead of copying it
-    /// (13d batch 5 — the daily book's create-and-pin ensure; the
-    /// Quicknotes mint). An in-transaction caller has just inserted the
-    /// reading it is pinning (live by then).
+    /// (the daily Journal's create-and-star ensure; the Quicknotes mint).
+    /// An in-transaction caller has just inserted the reading it is starring
+    /// (live by then).
     ///
     /// **13i-d U2 ACT 0:** it routes through the ONE star write — both
     /// stores (her R-13id-5 keeps the daily Journal and Quicknotes BORN
-    /// STARRED). The name survives until 13i-d's vocabulary sweep.
+    /// STARRED); only the function's name still says "pin".
     func setShelfPinned(_ db: Database, _ readingID: String, pinned: Bool) throws {
         try writeStar(db, .reading(readingID), starred: pinned)
     }
