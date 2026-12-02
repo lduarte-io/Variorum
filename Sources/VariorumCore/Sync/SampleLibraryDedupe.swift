@@ -683,7 +683,7 @@ extension SampleCopyClassifier {
             // Engagement the seed never produces: another book's membership,
             // a tag beyond the reserved one, a block tag, a comment, a
             // MANUAL savepoint, a reference. `kind = 'manual'` is
-            // load-bearing (the ladder's F5): the six quiet AUTO occasions
+            // load-bearing (the ladder's F5): the quiet AUTO occasions
             // (OverallModel §3 — leaving a note, the idle backstop, the
             // seals, …) are insurance the system mints on its own, and
             // `isDirty` reads a never-committed seeded take as dirty, so
