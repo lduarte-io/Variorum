@@ -627,8 +627,8 @@ Cross-model flow: each finding re-verified against the code by this implementer 
 | FR1 AppSpec §9 churn line | DONE (this commit) — AGREED; the sets re-derived op by op from `Operations/` (registerTextChange = churn+touch; touchContainer = touch only; neither = no stamp); "pinned by their suites" dropped (deleteBlock's no-stamp has no pin) |
 | FR2 SyncSpec §7 header | DONE (this commit) — AGREED; the three arms re-read in `Repairs.swift` (each cites VX-969 at its seq rank) |
 | FR3 SyncSpec §3 column count | DONE (this commit) — AGREED; no count claimed, the registry (`SyncTable.encryptedColumns`, read in `SyncSchema.swift`) named as the list |
-| FR4 SyncSpec §7 keeper lead | NEXT |
-| FR7 SyncSpec §10 GC clause | pending |
+| FR4 SyncSpec §7 keeper lead | DONE (this commit) — AGREED; the lead now states the marker predicate (`kind='book' AND profile='daily'`, read in `Queries.isDailyJournalMintShape` — the name leg unread), F6's name-keyed interim kept as the history it is, and the #85(a) corner sentence put in the past tense so the bullet agrees with its own successor paragraph (kept whole) |
+| FR7 SyncSpec §10 GC clause | NEXT |
 | FR5a ESC:45 ceremony doc | pending |
 | FR5b EditorViewModel's 13 trailing ids | pending |
 | FR6 sanity pass on 629ba6446 + the :694 twin | pending |
