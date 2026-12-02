@@ -3226,13 +3226,13 @@ final class TakesViewModel {
 
     /// The board's own restore (no production caller today — the History &
     /// Lineage surface's Commits face is the Mac's restore door). **P-849-1
-    /// (PROVISIONAL — the VX-849 run, batch 3):** her restore doors flush her
-    /// pending typing FIRST and insure what they replace — this door ran on the
-    /// bare runner, so a restore under her pending typing was answered by her
-    /// own late autosave, which found the row changed and rescued the RESTORED
-    /// words as a `'conflict'` card (her own act undone by her keystrokes). The
-    /// board's flush contract (`flushPendingText`, the structural doors'),
-    /// then the insured restore; the ring-end (VX-664) makes a live pane adopt.
+    /// (QUESTIONS #274):** her restore doors flush her pending typing FIRST
+    /// and insure what they replace — on the bare runner, a restore under her
+    /// pending typing would be answered by her own late autosave, which finds
+    /// the row changed and rescues the RESTORED words as a `'conflict'` card
+    /// (her own act undone by her keystrokes). The board's flush contract
+    /// (`flushPendingText`, the structural doors'), then the insured restore;
+    /// the ring-end (VX-664) makes a live pane adopt.
     func restoreCommit(_ commit: CommitPoint) async {
         guard await flushPendingText() else { return }
         await run { ops in
