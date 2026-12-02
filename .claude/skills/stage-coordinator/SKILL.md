@@ -180,7 +180,8 @@ hard-stopped), make sure it cleaned up, and finish what it missed:
 
 ## Traps the 2026-10-27/28/29 windows taught (check every result line against them)
 - **Executed counts or no verdict.** `-only-testing` silently drops FILE names
-  (`TutorialBooksChapterTests` is a file holding two types), and the list must be a zsh ARRAY.
+  (`TutorialBooksChapterTests` is a file holding two types; `BookArchiveFacesTests` a file holding
+  three), and the list must be a zsh ARRAY.
   "Executed 0" with TEST EXECUTE SUCCEEDED is no verdict. On the simulator, a back-to-back boot can
   refuse the launch (SpringBoard "Busy / failed preflight", 0 executed): a fresh boot plus a settle
   recovers it.
@@ -234,6 +235,30 @@ hard-stopped), make sure it cleaned up, and finish what it missed:
   release and the taker's claim. A bridge claim comes before any investigation.
 - **"Quiet" means:** freeze the other sessions' headless work by message, get the confirmation, and
   name in the GO whatever cannot be paused.
+
+## Lessons the 2026-11-29 window taught (`notes/handoffs/coordinator-2026-11-29-handoff.md`; accepted at her 2026-12-01 sitting)
+- **Never put the walk guard's literal pattern in any command line while a walk may run.** Write
+  `/Applications/[V]ariorum.app/Contents/MacOS` — the bracket form cannot match itself. `guard.sh`'s
+  `pgrep -f` reads YOUR watcher, probe or pipeline as her app running. This binds watchers, pgrep
+  checks and sessions' own pipelines alike (the nov29 watcher and vx-1085's own pipeline each
+  tripped it once).
+- **"Restarting after unexpected exit" in an xcodebuild log means a missing verdict.** The merged
+  "N tests, 1 issue" line over-claims: the crashed test got no verdict and the counts were merged
+  across launches. Read the per-launch verdict lines and count the new `.ips` reports before
+  accepting a tier as green.
+- **`git checkout <commit> -- <file>` STAGES the file.** A file-level revert restores clean with
+  `git restore --staged --worktree <file>`.
+- **Captures folders need their per-effort `.gitignore` line.** At every walk release, run
+  `git status --porcelain` on the worktree: an untracked-not-ignored screens folder at the root of
+  a PUBLIC repo is one `git add -A` from publishing.
+- **Sessions' `mcp__variorum__*` tools reach her REAL app's door whenever that app is open** (each
+  session spawns `/Applications/Variorum.app/Contents/MacOS/variorum-mcp`). Name it in every walk
+  GO while her app runs: the rule is never an `mcp__variorum__*` call — the Debug door only.
+- **After a Sparkle install, her app is left running** (Install and Relaunch), which blocks walks
+  and can burn CPU idle. If walks are planned, ask her at her last word of the night whether to
+  quit it.
+- **Land the pre-merge release-prep commit before the gate READY**, so the gate tree and the claim
+  line never cross (the VX-1036 pattern; nov29 had to amend a gate tree mid-window).
 
 ## Ambient, the stage ambient (VX-458, VX-997)
 `Tools/ambient on|off|status|next|log` puts Ambient on the built-in screen while you hold the stage and
