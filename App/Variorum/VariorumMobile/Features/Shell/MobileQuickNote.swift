@@ -122,8 +122,9 @@ enum MobileQuickNoteCopy {
         switch error {
         case .lockedPost:
             // The ONE sealed-note sentence in the phone's own door words —
-            // composed, never a literal of this box's. Reachable when a seal lands by sync while the box
-            // holds the note it minted: the flush refuses, the text stays.
+            // composed, never a literal of this box's. Reachable when a seal
+            // lands by sync while the box holds the note it minted: the flush
+            // refuses, the text stays.
             return SealedNoteCopy.sentence(act: "keep writing", words: .phone)
         case .lockedVariant:
             return "This take is locked, so it can't take new text."
@@ -214,9 +215,10 @@ final class MobileQuickNoteModel {
     /// Bumped every time the box actually FILES a note and lets go. The
     /// face drops the keyboard on it: a tab switch files the box while the
     /// field is still first responder on a shelf now behind the Library, so
-    /// the keyboard would stay up over a box nobody can see. A `saveState == .idle` reading would
-    /// not do: deleting back to an empty box is also idle, and dropping
-    /// the keyboard while she is still typing is worse than the bug.
+    /// the keyboard would stay up over a box nobody can see. A `saveState ==
+    /// .idle` reading would not do: deleting back to an empty box is also idle,
+    /// and dropping the keyboard while she is still typing is worse than the
+    /// bug.
     private(set) var handOffCount = 0
 
     /// **Whether the box has the caret** — the box is one line until she
@@ -427,8 +429,9 @@ final class MobileQuickNoteModel {
     /// SQLite, with no undo entry and no `commit_point` to restore from.
     ///
     /// The rule: **apply the part of the change that fell in the owned
-    /// tail; refuse the part that reached into the frozen prefix.** Decomposing old→new by its common edges says exactly which
-    /// characters of the old tail the change touched, so:
+    /// tail; refuse the part that reached into the frozen prefix.** Decomposing
+    /// old→new by its common edges says exactly which characters of the old
+    /// tail the change touched, so:
     ///
     /// · a typo fixed inside the prefix leaves the tail untouched — the box
     ///   restores the whole text (prefix AND tail) and says why;
@@ -894,16 +897,13 @@ final class MobileQuickNoteModel {
         cancelMintClock()
         guard let session else { return postID }
 
-        // **Q3 — AN EMPTIED BOX MUST NOT LEAVE A LIVE, EMPTY, UNTITLED
-        // NOTE.** She typed a word (which mints a real note), deleted it,
-        // and left: nothing tombstoned the note, so a blank date-titled
-        // row sat in her library permanently. A5-3 disclosed *"an
-        // abandoned one-word note"*; it never sanctioned a note with no
-        // content at all, which is precisely the case where she withdrew
-        // everything she typed.
+        // **AN EMPTIED BOX MUST NOT LEAVE A LIVE, EMPTY, UNTITLED NOTE**
+        // (Q3). A typed word mints a real note; if she deletes it and leaves,
+        // the note must not stay behind as a blank date-titled row. (A5-3
+        // accepts an abandoned one-word note, never a note with no content.)
         //
-        // It composes the note's OWN delete road (`deleteContainer`, the
-        // door batch 4 shipped) — never a second deletion rule — so the
+        // It composes the note's OWN delete road (`deleteContainer`) —
+        // never a second deletion rule — so the
         // note moves to the Trash on the ordinary 30-day clock and the
         // purge janitor ends it like any other.
         //
@@ -916,22 +916,20 @@ final class MobileQuickNoteModel {
         // of hers is at stake here: the note this could fail to remove is
         // empty by construction.
         //
-        // **AND THE GATE IS OWNERSHIP, NEVER `postID`** (4.5a fix round,
-        // MAJOR 1 — the inverse of the fix A1-19 had just made, and each
-        // was correct alone). `adopt` sets `postID` before the
-        // `frozenPrefix` guard, so A1-19's refusal arm exits with a note
-        // holding several real paragraphs and a box owning none of them;
-        // from there an emptied box + a leaving deleted prose the box had
-        // never held a character of. `ownsTheWholeNote` is what makes
+        // **AND THE GATE IS OWNERSHIP, NEVER `postID`.** `adopt` sets
+        // `postID` before the `frozenPrefix` guard, so A1-19's refusal arm
+        // exits with a note holding several real paragraphs and a box owning
+        // none of them; gated on `postID`, an emptied box and a leaving would
+        // delete prose the box never held a character of. `ownsTheWholeNote`
+        // is what makes
         // *"empty by construction"* true rather than assumed. An unowned
         // note simply falls through to the ordinary road below: it keeps
         // every paragraph and the box lets go of it.
         //
-        // **The hand-off is announced** (MAJOR 3): the withdrawal reset the
-        // box and returned `nil`, so `handOffCount` never bumped and the
-        // face kept the keyboard up — over the Library, after a tab switch,
-        // on a shelf nobody could see. Letting go is letting go, whichever
-        // road it takes.
+        // **The hand-off is announced:** the withdrawal resets the box and
+        // returns `nil`, so without the bump the face would keep the
+        // keyboard up — over the Library, after a tab switch, on a shelf
+        // nobody can see. Letting go is letting go, whichever road it takes.
         if let postID, !mints, ownsTheWholeNote {
             await session.flushEveryOpenPost()
             _ = try? await session.runner.run { ops in
@@ -948,33 +946,30 @@ final class MobileQuickNoteModel {
             // box, so the box keeps it — and keeps `lastError`, which
             // `mintNow`'s failure roads have just set.
             //
-            // **AND SOMETHING TRIES AGAIN** (4.5a fix round, MINOR 9). The
-            // refusal copy promises *"try again in a moment"*, and until
-            // now nothing did: `file()` had already cancelled the mint
-            // clock, so text refused because the device locked mid-round
-            // sat in an in-memory box with no scheduled retry — and a
-            // suspended app can be terminated. Re-arming the clock makes
-            // the promise true. Bounded by construction: `mintNow` cancels
-            // the clock as it runs, so a refusal buys exactly one retry,
-            // never a spin — and the ordinary re-arm on her next keystroke
-            // is unchanged.
+            // **AND SOMETHING TRIES AGAIN.** The refusal copy promises *"try
+            // again in a moment"*, and `file()` has already cancelled the
+            // mint clock, so without the re-arm text refused because the
+            // device locked mid-round would sit in an in-memory box with no
+            // scheduled retry — and a suspended app can be terminated.
+            // Re-arming the clock makes the promise true. Bounded by
+            // construction: `mintNow` cancels the clock as it runs, so a
+            // refusal buys exactly one retry, never a spin — and the ordinary
+            // re-arm on her next keystroke still applies.
             armMintClock()
-            // **AND THE CARET GOES, THOUGH THE TEXT STAYS** (the R28 round
-            // 2 review's R2-2). `reset()` is what drops focus on the roads
-            // that clear the box — and this road deliberately does NOT
-            // clear it, so until now a refused leaving left the keyboard
-            // standing over the Library, above an invisible box holding
-            // un-filed text and an error she could not see: the sweep's
-            // finding-6 symptom, arriving from a state its fix never
-            // reached. A leaving is a leaving of the SHELF SURFACE, focus
-            // included; her text and its reason are still here when she
-            // comes back to the Shelf.
+            // **AND THE CARET GOES, THOUGH THE TEXT STAYS.** `reset()` drops
+            // focus on the roads that clear the box, and this road
+            // deliberately does NOT clear it — so without dropping focus
+            // here a refused leaving would leave the keyboard standing over
+            // the Library, above an invisible box holding un-filed text and
+            // an error she cannot see. A leaving is a leaving of the SHELF
+            // SURFACE, focus included; her text and its reason are still here
+            // when she comes back to the Shelf.
             //
-            // Accepted, recorded consequence: `open()` shares this body, so
-            // a ⏎ (or open-door) press whose mint is refused now drops the
-            // keyboard too. It is the same honest reading — the gesture
-            // asked to leave the box for the note and could not — and the
-            // error it leaves on screen is the thing worth looking at.
+            // Accepted consequence: `open()` shares this body, so a ⏎ (or
+            // open-door) press whose mint is refused drops the keyboard too. It
+            // is the same honest reading — the gesture asked to leave the box
+            // for the note and could not — and the error it leaves on screen is
+            // the thing worth looking at.
             setFocused(false)
             return nil
         }
@@ -985,11 +980,11 @@ final class MobileQuickNoteModel {
         // A5-5: the shared savepoint op at the hand-off — one line,
         // exactly what the Mac pad does at its filing. A captured thought
         // whose note no pane ever opened would otherwise carry no history
-        // at all. (The phone's GENERAL on-leaving funnel stays
-        // PL-11(e)/M6's; this is the box's own call.)
+        // at all. (This is the box's own call, beside the phone's general
+        // on-leaving funnel.)
         await session.savepointOnLeaving(minted)
         guard autosave?.isDirty != true else {
-            // Q2's other half, same class and the same one-line guard: the
+            // The other half of Q2, same class and the same one-line guard: the
             // note exists, but the store REFUSED the keystrokes that
             // followed the mint (a seal that landed mid-typing) and
             // `flushNow` put them back into `pending`. They exist only in
@@ -999,7 +994,7 @@ final class MobileQuickNoteModel {
             // still holding.
             //
             // The caret goes here too, and for the same reason as the
-            // refused-mint road above (R2-2): the box keeps her keystrokes
+            // refused-mint road above: the box keeps her keystrokes
             // and the coordinator's error, and neither is worth a keyboard
             // standing over the tab she moved to.
             setFocused(false)
@@ -1013,30 +1008,25 @@ final class MobileQuickNoteModel {
 
     /// Back to an empty box, owning nothing.
     ///
-    /// **AND WITHOUT THE CARET** (the Fable sweep's finding 6, 2026-08-30 —
-    /// the verdict §62 item 3 deliberately left to fresh eyes). A box that
-    /// was FOCUSED BUT NEVER MINTED takes `file()`'s first guard — `reset()`
-    /// and out, no hand-off, nothing announced — and `handOffCount` is the
-    /// only signal the face drops the keyboard on. So tap the box, type
-    /// nothing, tap Library, and the keyboard stood over the Library on a
-    /// shelf nobody could see: the same visible symptom as §59's MAJOR 3,
-    /// from a different state. (The tab bar really is reachable with the
-    /// keyboard up — batch 5's own keyboard-avoidance finding lifts it onto
-    /// the keyboard — so this is an ordinary gesture, not a corner.)
+    /// **AND WITHOUT THE CARET.** A box that was FOCUSED BUT NEVER MINTED
+    /// takes `file()`'s first guard — `reset()` and out, no hand-off,
+    /// nothing announced — so `handOffCount` cannot be the keyboard's
+    /// signal there: tap the box, type nothing, tap Library, and the
+    /// keyboard would stand over the Library on a shelf nobody can see.
+    /// (The tab bar is reachable with the keyboard up — keyboard avoidance
+    /// lifts it onto the keyboard — so this is an ordinary gesture, not a
+    /// corner.)
     ///
-    /// **The fix is at the FOCUS seam, never at the counter.** The shipped
-    /// `handOffCount == 0` contract is RIGHT — nothing was handed off, and
+    /// **The rule lives at the FOCUS seam, never at the counter.**
+    /// `handOffCount == 0` is RIGHT there — nothing was handed off, and
     /// bumping it would make the box claim a filing it never made. What is
     /// true instead is that a leaving is a leaving of the SHELF SURFACE,
     /// focus included: `reset()` runs on every road the box lets go by (the
     /// never-minted empty box, the withdrawal, the completed hand-off), so
     /// the caret goes with it here, and the face releases first responder
-    /// when the model says the box no longer holds it.
-    ///
-    /// *(R2-2, the fix diff's own cold review: the two REFUSAL roads out of
-    /// `file()` never reach here — by design, since Q2 keeps her text — so
-    /// they drop focus themselves at the point they return. The rule is the
-    /// same rule; only the road that carries it differs.)*
+    /// when the model says the box no longer holds it. The two REFUSAL roads
+    /// out of `file()` never reach here — by design, since Q2 keeps her text
+    /// — so they drop focus themselves at the point they return.
     private func reset() {
         cancelMintClock()
         setFocused(false)
@@ -1046,10 +1036,10 @@ final class MobileQuickNoteModel {
         restoreTask = nil
         if let settleToken { autosave?.stopObserving(settleToken) }
         settleToken = nil
-        // **13l L-d — hand the coordinator back.** The box took one per
-        // CAPTURE and the session had no way to let go, so a day of jotting
-        // left a coordinator per jot for `flushEveryOpenPost` to walk at
-        // every filing and every background flush. Releasing is safe here by
+        // **Hand the coordinator back.** The box takes one per CAPTURE, so
+        // without the release a day of jotting would leave a coordinator per
+        // jot for `flushEveryOpenPost` to walk at every filing and every
+        // background flush. Releasing is safe here by
         // construction and safe in the session by guard: this runs only on a
         // completed hand-off or a withdrawal, both of which have just
         // flushed, and `releaseAutosave` keeps any coordinator that still
@@ -1070,36 +1060,30 @@ final class MobileQuickNoteModel {
 
 // MARK: - The face
 
-/// A5-6: a FIXED row outside the shelf's books scroller — it never
-/// scrolls away. **No autofocus**, a deliberate divergence from the Mac
-/// shelf's R102 behaviour: raising a keyboard on every phone launch is
-/// hostile.
-///
-/// **Round 2, batch 5 — R27:** the box is now the shelf's MAIN AREA, and
-/// it sits BELOW the bounded books region rather than above it (her
-/// ruling: *"that's where I want the writing a note to go, so that
-/// there's a good amount of space"*). `writingHeight` is the region the
+/// **The box is the shelf's MAIN AREA** (R27), BELOW the bounded books
+/// region and outside its scroller — it never scrolls away (A5-6). **No
+/// autofocus**, a deliberate divergence from the Mac shelf's R102
+/// behaviour: raising a keyboard on every phone launch is hostile.
+/// `writingHeight` is the region the
 /// shelf's own layout brain ruled for it; the field grows into that room
 /// and then scrolls inside itself. **⏎ is unchanged** (A5-1) — the box
 /// still holds ONE wrapped paragraph, so this is about WRAPPING, never
 /// about holding several paragraphs.
 ///
-/// **Her 2026-08-30 refinement — TWO SHAPES:** *"the box should be one
-/// line until you click into it."* At rest it is a single line anchored
-/// at the shelf's bottom, and the books have the room; on focus it opens
-/// into the ruled region. **On blur it collapses again, WITH TEXT STILL
-/// IN IT** — implemented literally, because her sentence is about focus
-/// and not about emptiness, because the text is already durable (the mint
-/// clock has fired, or leaving the shelf files it), and because a box
-/// that stayed open whenever it held something would make the shelf's
-/// layout depend on invisible state. The saved indicator and the
-/// `open ↵` door stay visible in the collapsed row, so nothing about the
-/// note goes quiet. *(PROVISIONAL — the alternative reading, "collapse
-/// only when empty", is defensible too and is recorded for her.)*
+/// **TWO SHAPES:** one line until she clicks into it. At rest it is a
+/// single line anchored at the shelf's bottom, and the books have the
+/// room; on focus it opens into the ruled region. **On blur it collapses
+/// again, WITH TEXT STILL IN IT** — the rule is about focus, not
+/// emptiness: the text is already durable (the mint clock has fired, or
+/// leaving the shelf files it), and a box that stayed open whenever it
+/// held something would make the shelf's layout depend on invisible
+/// state. The saved indicator and the `open ↵` door stay visible in the
+/// collapsed row, so nothing about the note goes quiet. (PROVISIONAL — the
+/// alternative, "collapse only when empty", is defensible too.)
 struct MobileQuickNoteBox: View {
     @Bindable var model: MobileQuickNoteModel
     let tokens: VoiceTokens
-    /// VM-48: the box types in the note body, which follows the text size.
+    /// The box types in the note body, which follows the text size.
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The ruled writing region (`MobileShelfLayout.split`). `nil` keeps
     /// the compact five-line box — the shape every other host would get.
@@ -1112,15 +1096,15 @@ struct MobileQuickNoteBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             field
-            // Q8: the row reads `visibleState`, not `saveState` — an
-            // emptied box has nothing to be honest about, and the indicator
-            // + the open door go with the text rather than sitting over a
-            // *"just start typing"* placeholder claiming `✓ saved`.
+            // The row reads `visibleState`, not `saveState` — an emptied box
+            // has nothing to be honest about, and the indicator and the open
+            // door go with the text rather than sitting over the placeholder
+            // claiming `✓ saved`.
             if let indicator = MobileQuickNoteCopy.indicator(model.visibleState) {
                 statusRow(indicator)
             }
             if let note = model.boundaryNote {
-                // Q1's hold, spoken. Deliberately NOT the red slot:
+                // The boundary hold, spoken. Deliberately NOT the red slot:
                 // nothing failed and nothing was lost — the box simply
                 // cannot restructure a real note.
                 Text(tokens.chromeLabel(note))
@@ -1129,7 +1113,7 @@ struct MobileQuickNoteBox: View {
                     .lineLimit(3)
                     .accessibilityLabel(note)
             }
-            // VM-61: a refused filing speaks on the shell's one line; her
+            // A refused filing speaks on the shell's one line; her
             // words stay in the box.
         }
         .padding(.horizontal, 20)
@@ -1138,8 +1122,8 @@ struct MobileQuickNoteBox: View {
             // VM-65: the timing layer's "tap the box" — waiting for a keyboard
             // only when one is not already up.
             if isFocused { AppTiming.boxFocused(keyboardAlreadyUp: MobileTiming.keyboardIsUp) }
-            // Her 2026-08-30 ruling needs the SHELF to know: the two
-            // regions are sized from this, so focus has to leave the box.
+            // The SHELF needs to know: the two regions are sized from this,
+            // so focus has to leave the box.
             model.setFocused(isFocused)
         }
         .onChange(of: model.handOffCount) { _, _ in
@@ -1147,9 +1131,9 @@ struct MobileQuickNoteBox: View {
             focused = false
         }
         .onChange(of: model.isFocused) { _, wants in
-            // The other direction of the same seam (the Fable sweep's
-            // finding 6): the model can also say the box has let go of the
-            // caret — which `reset()` now does on EVERY road out, including
+            // The other direction of the same seam: the model can also say
+            // the box has let go of the caret — which `reset()` does on EVERY
+            // road out, including
             // the never-minted empty box that announces no hand-off at all.
             // Only the drop is honoured: raising the keyboard is always the
             // user's own act, never a model's.
@@ -1160,12 +1144,12 @@ struct MobileQuickNoteBox: View {
         }
     }
 
-    /// R27: how far the field may wrap before it scrolls inside itself.
+    /// How far the field may wrap before it scrolls inside itself (R27).
     /// Derived from the ruled region, so the box fills its area on a big
     /// phone and cannot overflow it on a small one (or with the keyboard
-    /// up, which is the same arithmetic on a smaller region — §53 row 6).
+    /// up, which is the same arithmetic on a smaller region).
     ///
-    /// **AT REST IT IS ONE** (her 2026-08-30 ruling). See `collapsed`.
+    /// **AT REST IT IS ONE** — see `collapsed`.
     private var lineCap: Int {
         if collapsed { return 1 }
         guard let writingHeight else { return 5 }
@@ -1175,12 +1159,12 @@ struct MobileQuickNoteBox: View {
                 voice: tokens.voice, typeSize: typeSize))
     }
 
-    /// Her ruling: *"the box should be one line until you click into it."*
+    /// One line until she clicks into it.
     ///
-    /// **Hosted WITHOUT a ruled region the box keeps its old five-line
-    /// shape** (`writingHeight == nil`) — nothing but the shelf asks for
-    /// the two-state behaviour, and the standalone hosts in
-    /// `MobileQuickNoteTests` must keep testing what they were written for.
+    /// **Hosted WITHOUT a ruled region the box keeps the five-line shape**
+    /// (`writingHeight == nil`) — nothing but the shelf asks for the
+    /// two-state behaviour, and the standalone hosts in
+    /// `MobileQuickNoteTests` keep testing the five-line box.
     private var collapsed: Bool {
         writingHeight != nil && !model.isFocused
     }
@@ -1188,7 +1172,7 @@ struct MobileQuickNoteBox: View {
     private var field: some View {
         ZStack(alignment: .topLeading) {
             if model.text.isEmpty {
-                // The hint's fit rule (W-024): the longest of its own
+                // The hint's fit rule: the longest of its own
                 // cuts that fits the box's line.
                 ViewThatFits(in: .horizontal) {
                     hintLine(MobileQuickNoteCopy.hintFits[0])
@@ -1199,8 +1183,8 @@ struct MobileQuickNoteBox: View {
             }
             TextField("", text: $model.text, axis: .vertical)
                 .textFieldStyle(.plain)
-                // VM-48: the typed text is the note body, on the box's own
-                // 24 pt line (sheet §E).
+                // The typed text is the note body, on the box's own 24 pt
+                // line.
                 .phoneType(.noteBody, tokens, linePitch: MobileShelfLayout.quickEntryLineHeight)
                 .foregroundStyle(tokens.ink)
                 .focused($focused)
@@ -1208,11 +1192,10 @@ struct MobileQuickNoteBox: View {
                 .submitLabel(.return)
                 // **The FIELD takes the ruled room, not merely the box
                 // around it** (R27). Measured: with the height on the
-                // enclosing box instead, the field's own frame stayed one
-                // line tall at the top of a tall box — which reads as a
-                // one-line field in a big empty rectangle, and is not
-                // *"enough room that you can type in that for about half
-                // the phone screen"*. Putting it here also makes the whole
+                // enclosing box instead, the field's own frame stays one line
+                // tall at the top of a tall box — a one-line field in a big
+                // empty rectangle, not room to type in. Putting it here also
+                // makes the whole
                 // area the field's own hit target, so a tap anywhere lands
                 // the caret rather than merely raising the keyboard.
                 .frame(
@@ -1222,8 +1205,8 @@ struct MobileQuickNoteBox: View {
                 .accessibilityHint("Type a note here. It saves itself. Return opens it in the editor.")
         }
         // The dashed box OCCUPIES the ruled area rather than hugging the
-        // text: her *"a good amount of space"* is a visible invitation,
-        // and the whole of it is tappable to focus.
+        // text: the room is a visible invitation, and the whole of it is
+        // tappable to focus.
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -1279,7 +1262,7 @@ struct MobileQuickNoteBox: View {
     }
 }
 
-// MARK: - The box's line at the current text size (VM-48, W-024)
+// MARK: - The box's line at the current text size (VM-48)
 
 extension MobileShelfLayout {
     /// One line of the box's text at a text size: the sheet's 24 pt line,
