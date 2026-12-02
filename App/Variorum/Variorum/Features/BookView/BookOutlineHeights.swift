@@ -2,49 +2,42 @@
 //  BookOutlineHeights.swift
 //  Variorum
 //
-//  **Phase 13u2b UNIT 1 — the book Outline's answer to "what is this row
-//  tall", and how it gets better.** The arithmetic is the pure
-//  `BookHeightManifest` / `BookOutlineHeightModel` (`Surface/`); this is the
-//  part that has to touch the world: it measures the voice's type once per
-//  width, and it LEARNS — every row that renders real content reports its
-//  height, and the column believes what it saw over anything it modelled.
-//
-//  **Why learning is the whole trick.** A modelled card height is a guess
-//  about fonts, paddings and wrapping; a measured one is what the column
-//  actually drew. The Outline realizes a screenful of rows within the first
-//  frames of a book opening, so by the time she clicks a far chapter — her
-//  gesture is *"open the book, click a chapter"* — the model has already
-//  been replaced by measurements for every shape on screen. What is left
-//  modelled is the first frame of the first book of the session, and that is
-//  the one case a landing does not happen in.
-//
-//  **Learning is by ROW and by SHAPE.** A row's own measurement is the truth
-//  about that row. A SHAPE's measurement — a chapter heading; a card whose
-//  preview wraps to N lines — is the truth about every row that looks like
-//  it, because those rows differ in nothing that changes their height. One
-//  realized chapter heading therefore tells the column what all 13 of
-//  Sherlock's chapter headings are tall, before any of them is drawn.
-//
-//  **Everything is per WIDTH and per VOICE, and nothing survives either
-//  moving** — a card wraps differently at another measure, and Study's 16-pt
-//  Iowan is not Terminal's 14-pt monospace. The stamp is the same shape
-//  `SurfaceSizeMemory.Record` carries, and for the same reason. **And per the
-//  book's TAGS SWITCH** (the VX-1036 ladder's R1-1): a card's header holds its
-//  pills when the book shows tags, so nothing learned survives the switch
-//  moving either (`tagsShown`, with the residual it leaves).
-//
-//  Not observed, deliberately: it is written at GEOMETRY cadence (every
-//  report while a column loads) and read at a row's own body — an observed
-//  property here would re-render the book per report, which is the 7 Hz loop
-//  row 53 already paid for once. The one thing views DO observe is the
-//  column's width (`BookViewModel.outlineContentWidth`), which changes when
-//  the window does and not otherwise.
+//  The book Outline's answer to "what is this row tall", and how it gets
+//  better. The arithmetic is the pure `BookHeightManifest` /
+//  `BookOutlineHeightModel` (`Surface/`); this part touches the world: it
+//  measures the voice's type once per width and LEARNS each row's height
+//  from what renders. Invariant: everything is per WIDTH, VOICE and the
+//  book's TAGS SWITCH, and nothing learned survives one moving. Not
+//  observed, deliberately: it is written at GEOMETRY cadence and read at a
+//  row's own body, so an observed property would re-render the book per
+//  report (a 7 Hz loop); views observe only the column's width
+//  (`BookViewModel.outlineContentWidth`). Record: 13u2b Unit 1.
 //
 
 import AppKit
 import Foundation
 import VariorumCore
 
+/// **Why learning is the whole trick.** A modelled card height is a guess
+/// about fonts, paddings and wrapping; a measured one is what the column
+/// actually drew. The Outline realizes a screenful of rows within the first
+/// frames of a book opening, so by the time she clicks a far chapter the
+/// model has already been replaced by measurements for every shape on
+/// screen. What is left modelled is the first frame of the first book of the
+/// session, and that is the one case a landing does not happen in.
+///
+/// **Learning is by ROW and by SHAPE.** A row's own measurement is the truth
+/// about that row. A SHAPE's measurement — a chapter heading; a card whose
+/// preview wraps to N lines — is the truth about every row that looks like
+/// it, because those rows differ in nothing that changes their height. One
+/// realized chapter heading therefore tells the column what all of a book's
+/// chapter headings are tall, before any of them is drawn.
+///
+/// **Per width, voice and tags switch** — a card wraps differently at
+/// another measure, Study's 16-pt Iowan is not Terminal's 14-pt monospace,
+/// and a card's header holds its pills when the book shows tags
+/// (`tagsShown`, with the residual it leaves). The stamp is the same shape
+/// `SurfaceSizeMemory.Record` carries, and for the same reason.
 @MainActor
 final class BookOutlineHeights {
     typealias Shape = BookOutlineHeightModel.Shape
@@ -56,7 +49,7 @@ final class BookOutlineHeights {
     private var stamp = ""
     private(set) var width: CGFloat = 0
     /// **The book's tags switch** (VX-1038 — hidden · other tags · all tags)
-    /// these answers stand at — the VX-1036 ladder's R1-1. A card's HEADER
+    /// these answers stand at. A card's HEADER
     /// holds its pills under a shown position (beside the title, wrapping
     /// there, or on their own row under a title that fills the line —
     /// `BookCardHeaderPlan`), so a card measured under one position is not
@@ -81,15 +74,14 @@ final class BookOutlineHeights {
     /// SHAPE it was wearing at the time**, because a row's height is a fact
     /// about its shape and not only about its id.
     ///
-    /// Found on this unit's own walk, by the landing story's `expanded=2
-    /// derived=1` line: a note's anchor is `page-<id>` whether it is a card
-    /// or an open story, so a note measured at 103 pt as a CARD kept that
-    /// height in the manifest after she opened it — a 20,000-pt story
-    /// standing at a card's height in the column's arithmetic, and
-    /// `isExactAbove` answering Y about it. (The COLUMN was never wrong: an
-    /// expanded row's placeholder comes from `outlineSurfaceHeight`, not from
-    /// here. What was wrong was the manifest's offsets and its own account of
-    /// how exact it is — which is the thing a landing decides on.)
+    /// A note's anchor is `page-<id>` whether it is a card or an open story,
+    /// so keyed by id alone a note measured at 103 pt as a CARD would keep
+    /// that height after she opens it — a 20,000-pt story standing at a
+    /// card's height in the manifest's offsets, and `isExactAbove` answering
+    /// Y about it. (The COLUMN's placeholder for an expanded row comes from
+    /// `outlineSurfaceHeight`, not from here; what the shape key protects is
+    /// the manifest's offsets and its own account of how exact it is — the
+    /// thing a landing decides on.)
     private var measured: [String: (shape: Shape, height: CGFloat)] = [:]
     /// What each SHAPE reported — a heading, a card of N preview lines.
     private var byShape: [Shape: CGFloat] = [:]
@@ -100,7 +92,7 @@ final class BookOutlineHeights {
     /// type and dropping what was learned elsewhere. Idempotent: the same
     /// width, voice and tags position re-stamps nothing.
     ///
-    /// `tags` — the book's tags switch (R1-1), when the caller is the one
+    /// `tags` — the book's tags switch, when the caller is the one
     /// that knows it moved; nil (the width's and the voice's roads) keeps the
     /// position in force.
     ///
@@ -241,14 +233,14 @@ final class BookOutlineHeights {
 }
 
 #if DEBUG
-/// 13u2b UNIT 1's P1 pin support: how many times the Outline ran the LENGTHS
+/// P1 pin support: how many times the Outline ran the LENGTHS
 /// query. A book opened and read with everything collapsed must never run it
 /// at all — a card's height has nothing to do with its note's length — and a
 /// book whose stories are opened runs it ONCE (the read is cached for the
 /// book, beside the flow's).
 ///
-/// **Keyed by the BOOK** (the 18d batch-3 rule, and `DebugProbeScope`'s own
-/// reason): Swift Testing runs suites in parallel, so a counter that says
+/// **Keyed by the BOOK** (`DebugProbeScope`'s reason): Swift Testing runs
+/// suites in parallel, so a counter that says
 /// "the Outline" rather than "MY Outline" is a pin that can go red because
 /// someone else opened a book.
 @MainActor
