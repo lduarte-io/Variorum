@@ -2,64 +2,15 @@
 //  LongBlockLayout.swift
 //  Variorum
 //
-//  The PHANTOM FIX (memo option E).
+//  The PHANTOM FIX (memo option E): when the detail editor's viewport is
+//  looking at — or about to reach — a long block whose height TK2 has only
+//  ESTIMATED, lay out THAT ONE BLOCK'S OWN TEXT RANGE, once, so its
+//  over-guess (space that is not there) collapses. Pieces: the pure planner
+//  (`LongBlockLayout`), the per-surface state (`LongBlockLayoutState`), the
+//  driver (an `EditorViewModel` extension). Invariant: cost ∝ the block on
+//  screen (P1) — the TRIGGER is the danger, so four guards bound it
+//  structurally (the planner's doc).
 //  `notes/plans/phase-13c-memo-block-extent.md` Part 2 / Q3.
-//
-//  ── What it is ────────────────────────────────────────────────────────
-//  TextKit 2 lays out only what it must and GUESSES the height of every
-//  paragraph it has not laid out (TEXTKIT2 §2; AppSpec §15 risk 2). A
-//  Variorum block is always its own paragraph (R26/R33), so ONE very long
-//  block is ONE very large guess — batch 1A measured a 3,000-word block
-//  reporting 4,964 pt while estimated against 4,597 pt once laid out: 367
-//  pt (~21 lines) of space that is not there, which vanishes when you
-//  scroll onto it and returns when you scroll away. That is the author's
-//  A3/A4/A41 report, and batch 1C proved (real mouse events, real windows)
-//  that the space belongs to the editor and behaves correctly — there is
-//  no click bug behind it. Removing the phantom is the only remedy.
-//
-//  So: when the viewport is looking at — or is about to reach — a block
-//  whose layout TK2 has only estimated, ask for layout of THAT ONE
-//  BLOCK'S OWN TEXT RANGE, once. Its over-guess collapses. Batch 1C
-//  measured the cost and the persistence:
-//
-//      1,000 w → 1.27 ms (180 pt removed) · 3,000 w → 2.90 ms (537 pt)
-//     12,000 w → 11.52 ms (2,169 pt)      · 25,000 w → 20.06 ms (4,549 pt)
-//
-//  Per-word cost is FLAT-TO-IMPROVING in block size, and TK2 does not
-//  discard the layout — so this is once per block per surface, never a
-//  treadmill.
-//
-//  ── What it is NOT, and why the discipline below is not optional ──────
-//  It is not document-scale layout. P1 binds cost to "what's on screen and
-//  what's being edited"; laying out the block the viewport is looking at
-//  is exactly that, and full-document layout (105 ms @ 50k words, Phase 6
-//  spike) is what P1 bans. **The cost is not the danger — the TRIGGER is.**
-//  A once-per-block 3 ms is nothing; the same call firing repeatedly is a
-//  real P1 problem. Four guards make the bound structural rather than
-//  hoped-for:
-//
-//   1. A hard block-size CAP (`maxBlockUTF16Length`) — above it, skip and
-//      record. Reasoning on the constant itself.
-//   2. At most ONCE per block per surface (`handled`), pinned. TK2 keeps
-//      the layout, so a second call is pure waste AND the symptom of a
-//      trigger bug — the pin is the guard against exactly that.
-//   3. A KILL SWITCH (`settingKey`), default on, so the author can turn it
-//      off.
-//   4. A size FLOOR (`minBlockUTF16Length`) — an ordinary post of ordinary
-//      blocks performs ZERO layout calls, ever. The calm default costs
-//      nothing (the `refreshDecorations` doctrine).
-//
-//  Plus: ONE block per pass (a pass can never exceed the cap's cost), the
-//  work runs after scrolling SETTLES rather than during it, and the whole
-//  thing is scoped to the DETAIL editor — the surface that owns a viewport
-//  smaller than its document. The inline/book editor is sized to content
-//  by its wrapper, so "the block the viewport is looking at" would mean
-//  every block, which is the document-scale work P1 forbids; and the pane
-//  surfaces measure honestly already (`PaneMeasurement` lays out first —
-//  1C's finding).
-//
-//  Kept as shipped — default on, the cap and floor as derived, the kill
-//  switch stays (QUESTIONS #39).
 //
 
 import AppKit
@@ -67,6 +18,48 @@ import Foundation
 
 // MARK: - The pure planner
 
+/// TK(macOS 26.4.1; pin: LongBlockLayoutHostedTests.aPassCollapsesThePhantomOfALongBlock)
+/// **What it is.** TextKit 2 lays out only what it must and GUESSES the
+/// height of every paragraph it has not laid out (TEXTKIT2 §2; AppSpec §15
+/// risk 2). A Variorum block is always its own paragraph (R26/R33), so ONE
+/// very long block is ONE very large guess — measured, a 3,000-word block
+/// reporting 4,964 pt while estimated against 4,597 pt once laid out: 367 pt
+/// (~21 lines) of space that is not there, which vanishes when you scroll
+/// onto it and returns when you scroll away. The space belongs to the editor
+/// and behaves correctly (no click bug behind it — measured with real mouse
+/// events in real windows), so removing the phantom is the only remedy.
+/// The phantom a layout removes, measured: 180 pt at 1,000 words, 537 at
+/// 3,000, 2,169 at 12,000, 4,549 at 25,000. Per-word cost is
+/// FLAT-TO-IMPROVING in block size (the table at `maxBlockUTF16Length`), and
+/// TK2 does not discard the layout across scroll travel — so this is once
+/// per block per surface, never a treadmill.
+///
+/// **What it is NOT, and why the discipline is not optional.** It is not
+/// document-scale layout. P1 binds cost to "what's on screen and what's
+/// being edited"; laying out the block the viewport is looking at is exactly
+/// that, and full-document layout (105 ms @ 50k words, Phase 6 spike) is
+/// what P1 bans. **The cost is not the danger — the TRIGGER is.** A
+/// once-per-block 3 ms is nothing; the same call firing repeatedly is a real
+/// P1 problem. Four guards make the bound structural rather than hoped-for:
+///
+///  1. A hard block-size CAP (`maxBlockUTF16Length`) — above it, skip and
+///     record. Reasoning on the constant itself.
+///  2. At most ONCE per block per surface per width (`handled`), pinned. TK2
+///     keeps the layout, so a second call is pure waste AND the symptom of a
+///     trigger bug — the pin is the guard against exactly that.
+///  3. A KILL SWITCH (`settingKey`), default on, so the author can turn it
+///     off.
+///  4. A size FLOOR (`minBlockUTF16Length`) — an ordinary post of ordinary
+///     blocks performs ZERO layout calls, ever. The calm default costs
+///     nothing (the `refreshDecorations` doctrine).
+///
+/// Plus: ONE block per pass (a pass can never exceed the cap's cost), the
+/// work runs after scrolling SETTLES rather than during it, and the whole
+/// thing is scoped to the DETAIL editor — the surface that owns a viewport
+/// smaller than its document. The inline/book editor is sized to content by
+/// its wrapper, so "the block the viewport is looking at" would mean every
+/// block, which is the document-scale work P1 forbids; and the pane surfaces
+/// measure honestly already (`PaneMeasurement` lays out first).
 nonisolated enum LongBlockLayout {
     /// The kill switch's UserDefaults key (LOCAL to this Mac — the
     /// `writeHoverHandles` class, deliberately not the synced `setting`
@@ -77,7 +70,8 @@ nonisolated enum LongBlockLayout {
     /// **The hard cap, in UTF-16 units of one block's text.** Above it the
     /// block is skipped and recorded — never a hitch the author would feel.
     ///
-    /// Derivation, from batch 1C's measured table converted onto the axis
+    /// Derivation, from the measured cost table (13c 1C; ms per block laid
+    /// out) converted onto the axis
     /// this code can actually check for free. The measurement corpus's
     /// words are `"longword\(i % 97)"` joined by single spaces = 10.897
     /// UTF-16 units per word, so:
@@ -93,23 +87,20 @@ nonisolated enum LongBlockLayout {
     /// **half a 60 Hz frame (8.3 ms)** — half a frame so the same runloop
     /// turn has room for everything else. 8.3 ÷ 0.117 ≈ 71,000 units;
     /// rounded down to 64,000, whose predicted worst case is **7.5 ms**
-    /// (≈5.7 ms at the measured mid-range rate). The architect's own note —
-    /// "20 ms at 25,000 words is already past a frame budget" — is honoured
-    /// with ~4× of room.
+    /// (≈5.7 ms at the measured mid-range rate).
     ///
     /// **The numbers were measured in a Debug build, and that buys NO extra
-    /// margin** (13c Stage 1 ladder, R1-5 — the first cut claimed it did).
-    /// `ensureLayout` runs inside the system TextKit binary, which is the
+    /// margin.** `ensureLayout` runs inside the system TextKit binary, which is the
     /// same code in both configurations, and no app code runs in that path
     /// (this target installs no layout-manager or content-storage
     /// delegate). So the Debug measurement is simply THE measurement; the
     /// cap stands on the half-frame budget alone, which is margin enough
     /// and is the only claim the evidence supports.
     ///
-    /// In her prose (~5.5 UTF-16 units per word with spaces) the cap is
-    /// roughly **11,600 words in a SINGLE block** — orders of magnitude
-    /// past the long pasted message she reported, so the cap is generous
-    /// exactly where it matters and hard where it would hurt.
+    /// In ordinary prose (~5.5 UTF-16 units per word with spaces) the cap is
+    /// roughly **11,600 words in a SINGLE block** — orders of magnitude past
+    /// a long pasted message, so the cap is generous exactly where it
+    /// matters and hard where it would hurt.
     ///
     /// Why UTF-16 units and not words: the length is already in
     /// `BlockRangeIndex.Entry`, so the check costs nothing. Counting words
@@ -118,8 +109,8 @@ nonisolated enum LongBlockLayout {
     static let maxBlockUTF16Length = 64_000
 
     /// **The floor.** Below it a block's over-estimate is a few points and
-    /// the errors of neighbouring short blocks mostly cancel (1A: "the
-    /// size of the problem is set by your single longest block"), so
+    /// the errors of neighbouring short blocks mostly cancel (the size of
+    /// the problem is set by the single longest block), so
     /// laying it out buys nothing. ~2,000 units ≈ a long paragraph (~350
     /// words), whose layout is ~0.25 ms. The real work this constant does
     /// is on the TRIGGER: an ordinary post of ordinary blocks produces
@@ -227,21 +218,17 @@ struct LongBlockLayoutState {
     /// at.** A block is eligible again only at a width it has not been
     /// handled at.
     ///
-    /// **Why a width and not a flag — the batch measured it, and the
-    /// architect ruled on it (2026-07-26).** 1C found that TK2 keeps a
-    /// block's layout across scroll travel, and the brief's "at most once
-    /// per block per session" was written on that basis. A **WIDTH REFLOW
-    /// is not the same**: measured this batch, a laid-out 3,000-word block
-    /// goes straight back to ESTIMATED when the column narrows (7,300 pt →
-    /// 11,492 pt guessed, a *worse* over-guess than it started with). Under
-    /// the literal once-per-session rule the phantom therefore returned on
-    /// her first sidebar toggle and was never corrected again — a fix that
-    /// silently stops working. The architect's ruling, recorded because the
-    /// reasoning matters more than the outcome: the rule's purpose was
-    /// never the word "session", it was to stop the same work being redone
-    /// **wastefully**, and re-laying out a block whose layout TK2 has
-    /// genuinely thrown away is the same bounded work for a NEW STATE, not
-    /// waste. New information, same principle.
+    /// TK(macOS 26.4.1; pin: LongBlockLayoutHostedTests.theSameBlockIsNeverLaidOutTwiceAtOneWidth)
+    /// **Why a width and not a flag.** TK2 keeps a block's layout across
+    /// scroll travel, but a **WIDTH REFLOW** does not: measured, a laid-out
+    /// 3,000-word block goes straight back to ESTIMATED when the column
+    /// narrows (7,300 pt → 11,492 pt guessed, a *worse* over-guess than it
+    /// started with). A once-per-block flag would let the phantom return on
+    /// the first sidebar toggle and never be corrected again — a fix that
+    /// silently stops working. The rule's purpose is to stop the same work
+    /// being redone **wastefully**, and re-laying out a block whose layout
+    /// TK2 has genuinely thrown away is the same bounded work for a NEW
+    /// STATE, not waste.
     ///
     /// **What still bounds it, so this is not a widening of the trigger:**
     ///
@@ -253,14 +240,14 @@ struct LongBlockLayoutState {
     ///    drag emits a continuous stream of widths; the debounce below
     ///    (already the scroll path's) coalesces every one of them into a
     ///    single pass after the drag stops. Pinned
-    ///    (`aWidthDragProducesOnePassAtTheSettledWidth…`) — this is the
-    ///    guard on the failure the ruling explicitly worried about;
-    ///  · everything else is unchanged: the cap, the floor, one block per
+    ///    (`aWidthDragProducesOnePassAtTheSettledWidthNotOnePerSample`);
+    ///  · the rest holds as for any pass: the cap, the floor, one block per
     ///    pass, the reach bounds, detail-editor-only, the kill switch.
     ///
-    /// Termination still holds: within one width, the map only grows, so
+    /// Termination holds: within one width, the map only grows, so
     /// each pass consumes one block from a shrinking set.
     ///
+    /// TK(macOS 26.4.1; pin: none)
     /// A block EDITED after being laid out is deliberately not revisited:
     /// editing means the caret is in it, and typing lays it out anyway
     /// (measured — an insertion leaves it `layoutAvailable`).
@@ -324,9 +311,8 @@ extension EditorViewModel {
     /// **The debounce is what makes the width axis safe.** A divider drag
     /// emits a continuous stream of widths, each re-arming this and
     /// cancelling the last, so exactly ONE pass runs — after the drag
-    /// stops — never one per sample. That is the architect's hard
-    /// requirement on the 2026-07-26 ruling, and it is the existing scroll
-    /// machinery reused rather than a second timer.
+    /// stops — never one per sample. It is the existing scroll machinery
+    /// reused rather than a second timer.
     func considerLongBlockLayout() {
         longBlockLayout.task?.cancel()
         guard longBlockLayoutEnabled, scrollView != nil else { return }
@@ -388,9 +374,9 @@ extension EditorViewModel {
         layoutManager.ensureLayout(for: range)
         longBlockLayout.layoutsRun += 1
 
-        // THE REFRESH NUDGE — 1C's measured caveat: the scroll extent does
-        // NOT shrink synchronously with the layout call. Measured this
-        // batch, on the real thing rather than assumed:
+        // TK(macOS 26.4.1; pin: LongBlockLayoutHostedTests.thePassAsksForTheRefreshItNeeds)
+        // THE REFRESH NUDGE: the scroll extent does NOT shrink synchronously
+        // with the layout call. Measured on the real thing:
         //
         //   · a DISPLAY pass does nothing (9,063 pt before, 9,063 after
         //     `window.display()` + runloop turns) — `needsDisplay` is the
@@ -431,7 +417,7 @@ extension EditorViewModel {
     /// screenful below. Mirrors `refreshDecorations`' cost model exactly —
     /// a cheap array walk over the index, ONE fragment lookup per entry in
     /// the window, hard-bounded, and no `ensureLayout` anywhere (options
-    /// `[]` reads the estimate without forcing it — 1C's pinned idiom).
+    /// `[]` reads the estimate without forcing it).
     private func longBlockCandidates(
         textView: EditorTextView,
         scrollView: NSScrollView,
@@ -440,8 +426,7 @@ extension EditorViewModel {
     ) -> [LongBlockLayout.Candidate] {
         let visible = scrollView.contentView.bounds
         // TK2 fragment geometry is CONTAINER-relative; the viewport is
-        // VIEW-relative (`BlockTint.viewRect`'s mapping, inverted — the 1A
-        // traced class).
+        // VIEW-relative (`BlockTint.viewRect`'s mapping, inverted).
         let origin = textView.textContainerOrigin
         let top = visible.minY - origin.y
         let bottom = visible.maxY - origin.y
