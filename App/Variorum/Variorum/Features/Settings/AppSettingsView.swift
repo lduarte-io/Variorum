@@ -721,10 +721,9 @@ private struct EditorSettingsPane: View {
     /// UserDefaults, the takes-density class — deliberately not the synced
     /// setting table this batch; recorded).
     @AppStorage("writeHoverHandles") private var writeHoverHandles = true
-    /// 13c 1E (memo Q3, option E — PROVISIONAL, QUESTIONS #39): the
-    /// phantom fix's KILL SWITCH. Default ON so she can feel it before
-    /// ruling on the posture; LOCAL like the hover-handle setting (this is
-    /// one Mac's editor behaviour, not document semantics).
+    /// The phantom fix's KILL SWITCH (QUESTIONS #39). Default ON; LOCAL
+    /// like the hover-handle setting (this is one Mac's editor behaviour,
+    /// not document semantics).
     @AppStorage(LongBlockLayout.settingKey) private var longBlockLayout = true
     /// 13d batch 4 (A23): the paragraph-gap choice. LOCAL like its two
     /// neighbours above — one Mac's editor look, not document semantics,

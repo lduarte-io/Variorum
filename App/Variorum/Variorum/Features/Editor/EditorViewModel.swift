@@ -365,8 +365,8 @@ final class EditorViewModel {
     var differentialOracleMisses: Int { structural.differentialOracleMisses }
     /// Clears a transient hint (the fanned-extract hint) after a beat.
     @ObservationIgnored private var hintClearTask: Task<Void, Never>?
-    /// 13c 1E (memo Q3, option E — PROVISIONAL, QUESTIONS #39): the
-    /// phantom fix's per-surface state. The whole concern — the cap, the
+    /// The phantom fix's per-surface state (QUESTIONS #39). The whole
+    /// concern — the cap, the
     /// once-per-block bound, the kill switch, the scan — lives in
     /// `LongBlockLayout.swift`; this is its one stored home.
     @ObservationIgnored var longBlockLayout = LongBlockLayoutState()

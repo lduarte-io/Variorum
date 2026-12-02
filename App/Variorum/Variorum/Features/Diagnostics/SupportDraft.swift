@@ -91,7 +91,7 @@ nonisolated struct SupportDraft: Equatable, Sendable {
     /// The fallback twin when no mail app can take an attachment (a
     /// `mailto:` cannot carry one — Apple's QA1018): the same draft without
     /// it, naming the file she attaches by hand (Variorum shows it to her in
-    /// Finder). PROVISIONAL — QUESTIONS #181.
+    /// Finder). QUESTIONS #181(b).
     func attachingByHand() -> SupportDraft {
         guard let attachment else { return self }
         let name = attachment.lastPathComponent
