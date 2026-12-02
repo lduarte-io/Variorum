@@ -1015,7 +1015,7 @@ final class EditorViewModel {
         // STRUCTURALLY at the ONE rewrite door rather than leaning on the
         // consume-time predicate alone.
         pendingEdit = nil
-        bulkPending = false  // armed BESIDE it; it goes with it (NIT 4)
+        bulkPending = false  // armed BESIDE it; it goes with it
         self.index = index
         self.slots = slots
         adoptSurfaceTextMap(slots)
@@ -1533,11 +1533,11 @@ final class EditorViewModel {
     }
 
     private func desyncRecovery() {
-        desyncRecoveryCount += 1  // the Step 8 soak asserts this stays 0
+        desyncRecoveryCount += 1  // GestureSoakTests asserts this stays 0
         EditorAssertionSeam.fire("editor surface desynced from the block index")
         forceFullRender = true
         pendingEdit = nil
-        bulkPending = false  // armed BESIDE it; it goes with it (NIT 4)
+        bulkPending = false  // armed BESIDE it; it goes with it
         Task { [weak self] in
             guard let self else { return }
             await autosave.flushNow()
@@ -2290,7 +2290,7 @@ final class EditorViewModel {
     /// The landing waiting for the post-layout settle (above). Cleared the
     /// moment it is spent, and abandoned if the caret has since moved — a
     /// second jump must never yank her away from a place she chose.
-    @ObservationIgnored private(set) var pendingRevealOffset: Int?  // read by the R1-5 pin
+    @ObservationIgnored private(set) var pendingRevealOffset: Int?  // read by LandingOffsetTests' stale-hop pin
     /// The generation the park was made under — a settle hop for an OLDER
     /// generation is not the one the park is waiting for.
     @ObservationIgnored private var pendingRevealGeneration = 0
@@ -2333,7 +2333,7 @@ final class EditorViewModel {
         pendingAnchorGeneration = overlayGeometryGeneration
     }
 
-    @ObservationIgnored private(set) var pendingAnchorRestore: Int?  // read by the RAISE-M1 pins' kin
+    @ObservationIgnored private(set) var pendingAnchorRestore: Int?  // read by RefontViewportTests' failure trace
     @ObservationIgnored private var pendingAnchorInset: Double = 0
     @ObservationIgnored private var pendingAnchorGeneration = 0
 
@@ -2408,10 +2408,10 @@ final class EditorViewModel {
 
     private func consumePendingAnchorRestore(deliveredBy generation: Int) {
         guard let offset = pendingAnchorRestore else { return }
-        guard generation >= pendingAnchorGeneration else { return }  // a stale hop leaves it (R1-5's rule)
+        guard generation >= pendingAnchorGeneration else { return }  // a stale hop leaves it
         let landingInset = pendingAnchorInset
         pendingAnchorRestore = nil
-        pendingAnchorInset = 0  // the inset dies with its park (round-1 NIT-1)
+        pendingAnchorInset = 0  // the inset dies with its park
         guard let textView, let scrollView else { return }
         JumpPrimitive.jump(
             toOffset: min(offset, max(0, index.documentLength)),
@@ -2523,7 +2523,7 @@ final class EditorViewModel {
     /// caret she is about to type at is worse than one that moves the page.
     private func consumePendingCarriedPlacement(deliveredBy generation: Int) {
         guard let placement = pendingCarriedPlacement else { return }
-        guard generation >= pendingCarriedGeneration else { return }  // a stale hop leaves it (R1-5's rule)
+        guard generation >= pendingCarriedGeneration else { return }  // a stale hop leaves it
         pendingCarriedPlacement = nil
         guard let textView, let scrollView,
               let i = index.entries.firstIndex(where: { $0.blockID == placement.blockID })
@@ -2547,7 +2547,7 @@ final class EditorViewModel {
                 viewport: scrollView.contentView.bounds.height))
         }
         pendingAnchorRestore = nil
-        pendingAnchorInset = 0  // the inset dies with its park (round-1 NIT-1)
+        pendingAnchorInset = 0  // the inset dies with its park
         let caret = pendingRevealOffset
         pendingRevealOffset = nil
         pendingRevealKind = .plain  // the kind dies with its park (VX-85)
@@ -2629,7 +2629,7 @@ final class EditorViewModel {
     /// flashes — her setting permitting (R-18l-7: default ON).
     private func consumeModeSwitchArrival(deliveredBy generation: Int) {
         guard let arrival = pendingModeSwitchArrival,
-              generation >= arrival.generation else { return }   // R1-5's rule
+              generation >= arrival.generation else { return }   // a stale hop leaves it
         pendingModeSwitchArrival = nil
         guard appearance.arrivalFlash, let textView,
               let span = JumpPrimitive.lineSpan(ofOffset: textView.selectedRange().location, in: textView)
@@ -2938,8 +2938,8 @@ final class EditorViewModel {
         .archiveBlock,
         // Delete Block — archive's own twin, beside it.
         .deleteBlock,
-        .showOriginBlock,  // 13f W10b — rendered only where an origin exists
-        .callout,  // 13k K6 — the submenu this surface inserts beside Format
+        .showOriginBlock,  // rendered only where an origin exists
+        .callout,  // the submenu this surface inserts beside Format
         // Rendered only while blocks are picked.
         .deleteSelectedBlocks,
         // Rendered ONLY where the selection lies inside one block
@@ -4326,7 +4326,7 @@ final class EditorViewModel {
     /// the COUNT is the Mac's own (a DECLARED instrument — the phone's echo
     /// pin counts full renders instead).
     func viewText(_ range: NSRange) -> String {
-        surfaceTextReads += 1  // the Step 1 echo pin counts these
+        surfaceTextReads += 1  // EditorSessionTests' echo pin counts these
         return EditorSurfaceStorage.text(of: textView?.textStorage, in: range)
     }
 
