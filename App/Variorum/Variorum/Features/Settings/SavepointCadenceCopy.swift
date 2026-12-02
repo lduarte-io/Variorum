@@ -2,17 +2,17 @@
 //  SavepointCadenceCopy.swift
 //  Variorum (Mac)
 //
-//  Phase 13j, J11 — the words of the ONE cadence setting (her sitting-round-1
-//  ruling: *"a single enum-valued setting… Not full knobs; not settingless"*).
+//  The words of the ONE cadence setting (J11).
 //
 //  **The help copy's job is to not overclaim.** The setting governs exactly
-//  two occasions; three others — sealing a note, locking a take with unsaved
-//  changes, and a structural undo about to overwrite an edited buffer —
-//  insure text that is about to become unreachable (OverallModel §3) and
-//  stay on in every mode. (A fourth, the Fragments-bridge landing, left with
-//  the bridge on 2026-09-04.) A setting called "Only when I
-//  commit" that left those unsaid would be read as "nothing else writes
-//  savepoints", which is the J8 copy-truth defect exactly.
+//  two occasions; the insurance occasions — sealing a note, locking a take
+//  with unsaved changes, a structural undo about to overwrite an edited
+//  buffer, a cross-block edit about to overwrite the takes it edits
+//  (`insureTakes`), moving a span to a new take, a restore about to replace
+//  a buffer's words, and the MCP door's `edit_take` bracket — insure text
+//  and stay on in every mode (OverallModel §3; AppSpec §9). A setting called
+//  "Only when I commit" that left those unsaid would be read as "nothing
+//  else writes savepoints", which is the J8 copy-truth defect exactly.
 //
 
 import Foundation

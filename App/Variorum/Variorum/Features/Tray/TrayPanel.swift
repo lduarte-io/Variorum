@@ -18,41 +18,39 @@
 //  the block was, for her, gone. That is a findability defect, and this is
 //  the door that ends it: it lives in the note's own chrome.
 //
-//  ── THE TWO SECTIONS (her round-2 ruling) ────────────────────────────────
-//  She chose the visible distinction over one flat list:
+//  ── THE TWO VIEWS (U-9 — `TrayView`, `Features/Tray/TrayFilter.swift`) ──
+//  One panel, one snapshot, two views chosen from:
 //
-//    · **Deleted** — blocks individually deleted FROM this note.
-//    · **Preserved originals** — blocks a divide-W or a merge kept WHOLE and
-//      released to lineage. They were never deleted; they are just standing
-//      to one side. Round 2 removed the global "Unplaced blocks" listing
-//      (J6) and made this section their home.
+//    · **Leaving** — everything of this note on the 30-day Trash clock:
+//      blocks deleted from it, takes deleted on their own, and the stranded
+//      originals riding their family's countdown. These rows wear the
+//      countdown.
+//    · **Archived** — this note's archived blocks: kept, no clock, so they
+//      never wear one.
 //
-//  ONE verb per row either way — **Put back** — because from where she is
-//  standing the two rows answer the same question, and two verbs for one
-//  intent is the confusion this phase exists to kill.
+//  Originals kept whole and NOT on a clock are not leaving anything; their
+//  home is Block History, never here.
 //
-//  ── WHAT THE TWO PUT BACKS ACTUALLY DO (and how they differ) ─────────────
+//  ONE verb per row — **Put back** — because from where she is standing the
+//  rows answer the same question, and two verbs for one intent is the
+//  confusion this surface exists to kill.
+//
+//  ── WHAT EACH PUT BACK DOES ──────────────────────────────────────────────
 //  A DELETED block goes through `restoreBlock`, which flips the tombstone
 //  (with its exact-stamp cascade victims) AND the placement row that deletion
 //  took down — so the block comes back WHERE IT WAS, in its own fractional
-//  position, and Put back lands it exactly where ⌥⌘Z does. (Batch 2 shipped
-//  this row against the op as it then stood, which minted a fresh placement
-//  at the note's end; the architect's F2 ruling aligned the op to the restore
-//  family's exact-row religion in batch 3, and the receipt reads the op's own
-//  answer rather than assuming either landing — a released-then-deleted block
-//  has no row to revive and still lands at the end.)
+//  position, and Put back lands it exactly where ⌥⌘Z does. The receipt reads
+//  the op's own answer rather than assuming the landing: a
+//  released-then-deleted block has no row to revive and lands at the end.
+//  An ARCHIVED block goes through `unarchiveBlock`; a deleted TAKE through
+//  `restoreVariant`.
 //
-//  A PRESERVED ORIGINAL goes through `placeBlock` — the W-reversibility
-//  primitive, exactly as the ceremony's own "reversible by re-pointing at A"
-//  promises — landing immediately after its LAST live successor in this
-//  note, or at the note's end when none survives. That landing is composed
-//  HERE, at the face, from a fresh read at act time; no operation's
-//  semantics change for it.
-//
-//  ── NO COUNTDOWN HERE, DELIBERATELY ──────────────────────────────────────
-//  The 30-day Trash clock is J1's, batch 6. Showing "N days left" before the
-//  clock exists would be exactly the class of copy J8 is about. This batch
-//  shows WHEN something went, which is true today.
+//  A STRANDED ORIGINAL goes through `placeBlock` (`PreservedOriginPutBack`) —
+//  the W-reversibility primitive, exactly as the ceremony's own "reversible
+//  by re-pointing at A" promises — landing immediately after its LAST live
+//  successor in this note, or at the note's end when none survives. That
+//  landing is composed at the face, from a fresh read at act time; no
+//  operation's semantics change for it.
 //
 //  Read-cheap tier only (P3): rows are plain text. Nothing in a tray is ever
 //  a live editor.

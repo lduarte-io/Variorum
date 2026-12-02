@@ -24,14 +24,13 @@
 //
 //  What is here now: a LEADING PANE LIST beside a detail column, with the
 //  search field at the list's head. The pane list is chosen over more tabs
-//  for three reasons, all of them hers: nine panes cannot fit a tab bar;
-//  the search needs a home and this is where macOS puts one; and the
-//  reference artifact's grammar (`notes/plans/pre-13u-mockups/
-//  blocks-and-snippets.html`, her *"actual guide"*) is solid geometric
-//  lines and calm cards, which is a list and a hairline. **Row 59 dies by
-//  construction**: General stays SHORT (six catalog rows, the two short
-//  dials at its top — the caps are pinned), so the appearance choice is
-//  on screen the moment Settings opens.
+//  for three reasons: the panes (`SettingsPane`) cannot fit a tab bar; the
+//  search needs a home and this is where macOS puts one; and the reference
+//  artifact's grammar (`notes/plans/pre-13u-mockups/
+//  blocks-and-snippets.html`) is solid geometric lines and calm cards, which
+//  is a list and a hairline. General stays SHORT (at most seven rows — the
+//  cap is pinned in `SettingsShapeTests`), so the appearance choice is on
+//  screen the moment Settings opens.
 //
 //  The panes, the catalog and the search brain are `SettingsShape.swift`;
 //  this file composes them.
@@ -591,10 +590,9 @@ private struct SettingsResultsPane: View {
 
 /// The three appearance dials and how the app talks back — everything here
 /// is about the WHOLE app rather than one surface. Deliberately the SHORT
-/// pane: **KnownIssues row 59** (the 18j appearance control below the fold)
-/// is a fold that existed because fifteen controls shared one pane, and the
-/// cure is that this one stays short — six catalog rows, pinned, with
-/// the two short dials at the top.
+/// pane: the appearance control once sat below the fold because fifteen
+/// controls shared one pane, and the cure is that this one stays short — at
+/// most seven rows, pinned (`SettingsShapeTests`).
 private struct GeneralPane: View {
     let theme: ThemeStore
     let session: AppSession

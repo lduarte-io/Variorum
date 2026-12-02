@@ -2,18 +2,14 @@
 //  MintGatheringSheet.swift
 //  Variorum
 //
-//  13i-c U3 — THE MINT DOOR REQUIRES A RULE (her post-close ruling 1 and
-//  kickoff ruling R-13ic-4: "I just don't think that a rule-less gathering
-//  makes sense"; F-U1-2). The shelf's "Create Smart Book" door opens THIS
-//  sheet: the name and the rule, drafted inline with the rule editor's own
-//  tree (`RuleTreeEditor` — one face for one grammar), and Create disabled
-//  until the rule has a term. It mints through the shelf's creation road
+//  THE MINT DOOR REQUIRES A RULE (R-13ic-4). The Bookcase's "Create
+//  Gathering…" door (the New Book sheet) opens THIS sheet: the name and the
+//  rule, drafted inline with the rule editor's own tree (`RuleTreeEditor` —
+//  one face for one grammar), and Create disabled until the rule has a term.
+//  It mints through the shelf's creation road
 //  (`ReadingsViewModel.create(querySpec:)` — the duplicate-name guard inside
 //  its runner closure), and the operation's `gatheringRequiresRule` guard
 //  stands behind the disabled button.
-//
-//  Its "smart book" wording stays until 13i-d's vocabulary sweep (the plan's
-//  U3 brief allows it; the U3 RECORD says so).
 //
 
 import SwiftUI
