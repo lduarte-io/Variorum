@@ -2,60 +2,16 @@
 //  TakesArticleScroll.swift
 //  Variorum
 //
-//  13u2 UNIT E — **the `TakesArticleScroll` split**
-//  (`KnownIssuesAndTechDebt` row 51, owed THREE times: named at the 17p
-//  batch-a ladder's R1-6, declined at the 17q ladder's R1-3, and handed to
-//  this phase by 13u1).
-//
-//  WHAT THIS IS: the Takes ARTICLE COLUMN's scroll brain — the landing (which
-//  row the column is asked to reveal, and which door asked), the reveal
-//  arithmetic, the per-mount scroll MEMORY and its one-shot restore, the
-//  hold that keeps a restore aimed at one absolute place through SwiftUI's
-//  later re-resolution passes, and the row-frame bookkeeping all three read.
-//  It grew to 876 of `TakesBoardLayout`'s 1,302 lines across three rounds
-//  (17p batch a, 17q, and 17q's own ladder), which is what made the row's
-//  own completeness argument hard to hold: the ONE thing in that file that
-//  is not "session-only view geometry a board renders from" was two thirds
-//  of it.
-//
-//  **THE SPLIT IS A MOVE, NOT A CHANGE** (the 3C parity pattern, which this
-//  codebase uses for every hoist): every pre-move name stays reachable at its
-//  old address — `TakesBoardLayout` holds one of these and forwards every
-//  property, method, static and nested type — so **not one test was edited**,
-//  and a zero-test-edit suite is the proof that an address moved and a
-//  behaviour did not. The region moved with NO edits to its bodies: it had no
-//  code dependency on the rest of `TakesBoardLayout` at all (verified symbol
-//  by symbol before the move), which is itself the argument that it was
-//  always a separate thing.
-//
-//  **Observation is preserved by construction.** This is its own `@Observable`
-//  class held as a plain `let`, and the forwards are computed properties — so
-//  a view reading `layout.articleLanding` registers `article.articleLanding`
-//  exactly as it registered the stored property before. The
-//  `@ObservationIgnored` markers rode across unchanged, which matters: several
-//  of these are deliberately untracked (the aim counters, the geometry
-//  snapshots) because a view must not re-render on a settling pass.
-//
-//  **The per-mount constant rode too.** `articleLastCurrentRow` is a fact
-//  about the PREVIOUS showing, snapshotted at construction and never moved
-//  (17q piece 6, her ruling R-Q21) — it is read only by this brain, so it
-//  lives here now and `TakesBoardLayout` forwards it.
-//
-//  **18l-b UNIT U2 — the LANDING half adopts the ONE landing authority**
-//  (`Surface/LandingAuthority.swift`, policy `.takesArticle`; the charter's
-//  U2 bullet, `notes/plans/post-13u-health-rounds.md` KICKOFF 2). The
-//  reveal's pure arithmetic moved to the authority's side as the
-//  `.minimalReveal` aim kind (`Surface/LandingAim.swift`; the old names here
-//  are typealiases and forwards), and each landing is WATCHED from its first
-//  decided step: reports re-arm a quiet interval, corrections come from
-//  quiet, the watchdog ends what cannot arrive, the landing ends when it has
-//  settled, and the content-free signpost files (`landing
-//  surface=TakesArticle …`). **The RESTORE half is byte-preserved** —
-//  `ArticlePlace`, `ArticleRestore`, `consumeArticleGeometry`,
-//  `restoreStep`, the `.holding` machinery, the 24-aim budget,
-//  `articleLastCurrentRow` — her rulings R-Q20/R-Q21 are its contract; the
-//  watch reaches her scroll through `articleGeometryArrived`, a door in
-//  front of the unchanged decision.
+//  The Takes ARTICLE COLUMN's scroll brain: the LANDING (which row the column
+//  is asked to reveal, and which door asked — watched by the one landing
+//  authority, `Surface/LandingAuthority.swift`, policy `.takesArticle`), the
+//  reveal decision (`LandingAim.MinimalReveal`, and the entry kind's comfort
+//  band), the per-mount scroll MEMORY and its one-shot RESTORE with the hold
+//  that keeps it aimed through SwiftUI's re-resolution passes (R-Q20/R-Q21 are
+//  its contract), and the row-frame bookkeeping they all read.
+//  `TakesBoardLayout` holds one (`article`) and forwards its names; the
+//  deliberately untracked state (aim counters, geometry snapshots) is
+//  `@ObservationIgnored` because a view must not re-render on a settling pass.
 //
 
 import CoreGraphics
@@ -69,8 +25,7 @@ import VariorumCore
 final class TakesArticleScroll {
     /// **The block that was CURRENT when this board was LAST SHOWN** — its
     /// row's `placementID`, snapshotted from the session at construction
-    /// (`EditorRouter.takesArticleCurrentRows`) and never moved after (17q
-    /// piece 6, her ruling R-Q21).
+    /// (`EditorRouter.takesArticleCurrentRows`) and never moved after (R-Q21).
     ///
     /// **A per-mount CONSTANT on purpose.** The value is a fact about the
     /// PREVIOUS showing, and this mount overwrites the session's copy within
@@ -80,24 +35,23 @@ final class TakesArticleScroll {
     /// the NEXT mount's snapshot; this one is this mount's question.
     @ObservationIgnored let articleLastCurrentRow: String?
 
-    /// **18l-b U2 — THE ONE LANDING AUTHORITY WATCHES THIS COLUMN'S LANDINGS**
+    /// **THE ONE LANDING AUTHORITY WATCHES THIS COLUMN'S LANDINGS**
     /// (`Surface/LandingAuthority.swift`, policy `.takesArticle`, surface
     /// `TakesArticle`). The article's own step machine still decides every
-    /// AIM — which row, which edge, whether the restore has settled, her
+    /// AIM — which row, which edge, whether the restore has settled,
     /// R-Q20/R-Q21 — and hands the landing to the watch at its FIRST decided
     /// step (`articleLandingStep`); from there the watch owns what happens
     /// between aims: a report re-arms a quiet interval instead of spending an
-    /// aim (`articleLandingReport` — the article's old per-report re-aim spent
-    /// its whole 64-aim bound in ~70 ms inside one layout storm), a
-    /// correction is issued from quiet (`articleLandingCorrections`, spent
-    /// through the same step), the watchdog ends a landing that cannot
-    /// arrive, her hand hands it over, and the landing ENDS when it has
-    /// settled — filing the content-free signpost her Console never had from
-    /// Takes. The watch is `@ObservationIgnored` machinery: nothing renders
-    /// from it.
+    /// aim (`articleLandingReport` — a per-report re-aim spends the whole
+    /// 64-aim bound in ~70 ms inside one layout storm), a correction is
+    /// issued from quiet (`articleLandingCorrections`, spent through the same
+    /// step), the watchdog ends a landing that cannot arrive, her hand hands
+    /// it over, and the landing ENDS when it has settled — filing the
+    /// content-free signpost. The watch is `@ObservationIgnored` machinery:
+    /// nothing renders from it.
     @ObservationIgnored private let watch: LandingAuthority
-    /// The watch's verbose DEBUG story, per board (never a process-global:
-    /// KnownIssues row 53's class). Empty in Release — nothing writes it.
+    /// The watch's verbose DEBUG story, per board (never a process-global, so
+    /// a pin reads its own board's). Empty in Release — nothing writes it.
     @ObservationIgnored let landingStory: TakesLandingStory
 
     init(lastCurrentRow: String? = nil) {
@@ -113,16 +67,14 @@ final class TakesArticleScroll {
         watch.onArrived = { [weak self] anchor in self?.watchedLandingArrived(anchor) }
     }
 
-    // MARK: - 18l-c U8 — the mode switch's COMFORT BAND and ARRIVAL FLASH
+    // MARK: - The mode switch's COMFORT BAND and ARRIVAL FLASH (18l-c U8)
     //         (the ENTRY kind only — clicks, blooms and find steps keep R-Q1's
-    //         shipped reveal and never flash)
+    //         minimal reveal and never flash)
 
-    /// **THE ARTICLE'S RESTING TOP AIR — one named constant** (KnownIssues row
-    /// 94's remedy sketch: *"the head edge's reveal anchor consults the
-    /// column's resting top inset (one named constant)"*). The column's own
-    /// top padding (`TakesBoardView`'s article pads its rows by exactly this),
-    /// so row 1 at rest sits this far below the viewport's top — the 17p R1-1
-    /// fact that "the TOP is a place of its own". The comfort band's top edge.
+    /// **THE ARTICLE'S RESTING TOP AIR — one named constant.** The column's
+    /// own top padding (`TakesBoardView`'s article pads its rows by exactly
+    /// this), so row 1 at rest sits this far below the viewport's top — "the
+    /// TOP is a place of its own" (`ArticlePlace`). The comfort band's top edge.
     nonisolated static let articleTopAir: CGFloat = 18
 
     /// **The band an ENTRY (mode-switch) landing rests its row in** — the
@@ -138,7 +90,7 @@ final class TakesArticleScroll {
     private var landingIsBanded: Bool { articleLanding != nil && articleLandingKind == .entry }
 
     /// The reveal DECISION for the pending landing: the band's for an entry,
-    /// R-Q1's for every other kind (byte-unchanged).
+    /// R-Q1's for every other kind.
     private func landingDecision(_ frame: CGRect?) -> ArticleReveal {
         landingIsBanded
             ? entryBand.revealDecision(rowFrame: frame, viewport: articleViewportHeight)
@@ -149,14 +101,14 @@ final class TakesArticleScroll {
     /// the moment it performs a `.reveal` step. For an entry landing whose row
     /// the column has REALIZED, the unit point that rests it at the band's edge
     /// (`ComfortBand.revealAnchorY`, from its measured height — exact). For a
-    /// row not yet realized, the shipped edge anchor: exact whatever the row's
+    /// row not yet realized, the plain edge anchor: exact whatever the row's
     /// height (SwiftUI places it with its own measure), and the band follows
     /// at once from the row's real height when it reports at that edge
-    /// (`bandedSecondAim`). Measured at U8: an anchor computed from an
-    /// ESTIMATED height (the realized rows' mean — a lone 28-pt placeholder at
-    /// the first step) put a 220-pt row 6 pt into the top air and cost a
+    /// (`bandedSecondAim`). Measured: an anchor computed from an ESTIMATED
+    /// height (the realized rows' mean — a lone 28-pt placeholder at the
+    /// first step) put a 220-pt row 6 pt into the top air and cost a
     /// correction hop. Every other kind — and a row too tall for the band —
-    /// keeps the shipped edge anchor.
+    /// keeps the plain edge anchor.
     func revealAnchor(for rowID: String, _ edge: ArticleRevealAim) -> UnitPoint {
         guard landingIsBanded, articleLanding == rowID,
               let height = articleRowFrames[rowID]?.height,
@@ -165,19 +117,17 @@ final class TakesArticleScroll {
         return UnitPoint(x: 0.5, y: y)
     }
 
-    /// **Is an UNREPORTED row on the page at rest?** — the 17p R1-1 fact ("the
-    /// TOP is a place of its own"), stated as evidence: at the page's rest
-    /// (offset 0) the viewport shows everything from the article's top air
-    /// down, so a row that comes BEFORE a realized row sitting on screen at or
-    /// below the top air is on screen too, whatever its height. Measured at U8:
-    /// an entry landing's first step, with ONE placeholder row realized and its
-    /// target not yet reported, "revealed" rows that were on the page at rest —
-    /// the first block (KnownIssues row 94's own sighting: the `.top` anchor ate
-    /// the air; under the band, a 6-pt miss and a hop) and the third (the page
-    /// hauled 90 pt). The evidence is the realized rows' frames, never the
-    /// offset alone: a geometry the page cannot have (any realized row above the
-    /// top air while at rest) proves nothing and the shipped direction rule
-    /// decides.
+    /// **Is an UNREPORTED row on the page at rest?** — "the TOP is a place of
+    /// its own", stated as evidence: at the page's rest (offset 0) the
+    /// viewport shows everything from the article's top air down, so a row
+    /// that comes BEFORE a realized row sitting on screen at or below the top
+    /// air is on screen too, whatever its height. Without this, an entry
+    /// landing's first step — ONE placeholder row realized, its target not
+    /// yet reported — "reveals" rows already on the page at rest (measured:
+    /// the first block, a 6-pt miss and a hop; the third, the page hauled
+    /// 90 pt). The evidence is the realized rows' frames, never the offset
+    /// alone: a geometry the page cannot have (any realized row above the top
+    /// air while at rest) proves nothing and the direction rule decides.
     private func isOnTheRestingPage(_ landing: String, order: [String]) -> Bool {
         guard (lastArticleGeometry?.offset ?? .infinity) <= 0.5, articleViewportHeight > 0,
               let index = order.firstIndex(of: landing),
@@ -192,38 +142,40 @@ final class TakesArticleScroll {
     }
 
     /// **The band's second aim, pending** — set when a banded reveal aims an
-    /// UNREALIZED row at the shipped edge; the row's first report AT that edge
+    /// UNREALIZED row at the plain edge; the row's first report AT that edge
     /// (its real height now known) spends one more aim that rests it in the
     /// band (`articleLandingReport`) — the same layout storm, not a quiet
     /// interval later, so the landing reads as one motion.
     @ObservationIgnored private var bandedSecondAim: ArticleRevealAim?
 
-    // MARK: - VX-756 — the entry landing re-aims where the COLUMN re-estimated
+    // MARK: - The entry landing re-aims where the COLUMN re-estimated (VX-756)
 
-    /// **VX-756 — the column's content height the pending landing last JUDGED
-    /// at** (aimed at, or handed to the watch at). A report that arrives at a
+    /// **The column's content height the pending landing last JUDGED at**
+    /// (aimed at, or handed to the watch at). A report that arrives at a
     /// DIFFERENT content height says the lazy column re-estimated under the
     /// landing since — the one event that earns a re-aim inside the storm
     /// (`reaimWhereTheColumnReEstimated`). Reset per landing.
     @ObservationIgnored private var landingJudgedContent: CGFloat?
-    /// VX-756: how many in-storm re-aims this landing may still spend — the
+    /// How many in-storm re-aims this landing may still spend — the
     /// RESTORE's own pocket (`articleRestoreAttempts`), for the restore's own
     /// reason: the restore converges by exactly this cadence on this column.
     @ObservationIgnored private var landingStormAimsLeft = articleRestoreAttempts
-    /// VX-756: the content height at which the landing's TARGET row last
-    /// reported a moved frame. The geometry hook runs BEFORE the rows report
-    /// (the 17q ladder's R1-1), so a frame reported at the column's current
-    /// content height is this pass's evidence; an older one is the previous
-    /// pass's, and a realized row is never re-aimed on it.
+    /// The content height at which the landing's TARGET row last reported a
+    /// moved frame. The geometry hook runs BEFORE the rows report
+    /// (`articleRowFramesMoved` carries the measurement), so a frame reported
+    /// at the column's current content height is this pass's evidence; an
+    /// older one is the previous pass's, and a realized row is never re-aimed
+    /// on it.
     @ObservationIgnored private var landingTargetFrameContent: CGFloat?
-    /// **VX-770 W2 — the report in hand is the landing's TARGET's own, of a
-    /// frame that just moved** (set by `noteArticleRowFrame`, read and cleared
+    /// TK(macOS 27.0.1; pin: TakesLateRemeasureReaimTests.aLateGrowthHerRowReportsFirstIsReaimedAtHerRowsReport)
+    /// **The report in hand is the landing's TARGET's own, of a frame that
+    /// just moved** (VX-770 W2; set by `noteArticleRowFrame`, read and cleared
     /// by the very next `articleLandingReport` — the view runs the two
     /// back-to-back for one row). That frame IS this pass's, whatever the
     /// column has reported yet: a growth SwiftUI lays out itself (margin grid's
     /// deferred card heights) reports the ROW first and the column's content
     /// height after — or, coalesced, not at all — so the content stamp above
-    /// cannot vouch for it (the run record's THE W2 CYCLE).
+    /// cannot vouch for it.
     @ObservationIgnored private var landingTargetJustMoved = false
 
     /// **Which edge a reveal reaches for.** A banded row that FITS the band
