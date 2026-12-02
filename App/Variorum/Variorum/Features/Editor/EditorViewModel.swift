@@ -2,25 +2,16 @@
 //  EditorViewModel.swift
 //  Variorum
 //
-//  The editor conductor (Phase 7 Steps 2–6): renders the post projection
-//  into one live TK2 surface (author-confirmed: one live NSTextView per
-//  focused post), routes every edit through BlockRangeIndex (live identity —
-//  AppSpec §15 risk 1), autosaves through Operations, executes tail
-//  crystallization, and fronts commit/fan/restore gestures. No business
-//  rules live here: the operations layer enforces; this class holds
-//  projections, routes edits, and sends operations.
-//
-//  Buffer-vs-observation rule (plan Step 4): while an autosave is pending or
-//  a mint is in flight the buffer is authoritative — projections defer until
-//  clean, then apply. Our own autosave echo is detected by comparing the
-//  incoming projection against the live surface and skipped without a view
-//  edit. Sync conflicts arrive as new variants, never buffer clobbers (S5).
-//
-//  13b Stage 3 (N10 — the recorded one-seam move): the gesture-execution
-//  band and the projection executors live in `EditorSurfaceController`;
-//  this class remains the STORAGE OWNER (composition, crystallization,
-//  decoration/badge geometry, the surface plumbing) and forwards the
-//  band's surface so every call site and pin reads unchanged.
+//  The editor conductor: renders the post projection into one live TK2
+//  surface (one live NSTextView per focused post), routes every edit through
+//  BlockRangeIndex (live identity — AppSpec §15 risk 1), autosaves through
+//  Operations, executes tail crystallization, and is the STORAGE OWNER
+//  (composition, decoration/badge geometry, the surface plumbing); the
+//  gesture band and the projection executors are `EditorSurfaceController`'s.
+//  No business rules here. Invariant: while an autosave is pending or a mint
+//  is in flight the buffer is authoritative — projections defer until clean,
+//  then apply; our own echo is skipped without a view edit; sync conflicts
+//  arrive as new variants, never buffer clobbers (S5).
 //
 
 import AppKit
@@ -41,7 +32,7 @@ final class EditorViewModel {
         self.session = session
         self.postID = postID
         self.forwarder = StatusForwarder(session.status)
-        // 13b 1a (N3): the ONE per-post coordinator — shared with every
+        // The ONE per-post coordinator (N3) — shared with every
         // other surface editing this post (takes panel, TOC), so two
         // debounced pipelines can never race a stale flush over a newer
         // one. Callbacks are multicast observers (a shared coordinator has
@@ -57,7 +48,7 @@ final class EditorViewModel {
 
     @ObservationIgnored private var autosaveToken: UUID?
 
-    /// **18k C1 — the ONE release for the ONE acquisition in `init`.** The
+    /// **The ONE release for the ONE acquisition in `init`.** The
     /// instance's death is the only point that runs exactly once per
     /// acquisition: SwiftUI builds this model eagerly in its view's `init`
     /// (`State(initialValue:)` evaluates its argument on EVERY re-init and
@@ -70,9 +61,8 @@ final class EditorViewModel {
     isolated deinit {
         session.releaseAutosave(forPost: postID)
     }
-    /// The store-write freshness generation (mobile S3 ladder, MAJOR 3 —
-    /// the retired Phase 8 VM's `readGeneration` fence restored): bumped
-    /// whenever OUR writes settle (flush settle, mint finish), so a fresh
+    /// The store-write freshness generation: bumped whenever OUR writes
+    /// settle (flush settle, mint finish), so a fresh
     /// read that STRADDLED a settle is re-signaled instead of adopted.
     @ObservationIgnored private var storeWriteGeneration = 0
 
@@ -81,22 +71,20 @@ final class EditorViewModel {
     private(set) var header: Queries.ContainerHeader?
     private(set) var canaryMessage: String?
     /// The editor's transient outcome line. PRESENTATION is the shell's
-    /// StatusCenter (13b 1b, AD-14 — one placement, one auto-dismiss
-    /// policy); the property remains the tested truth and forwards on set.
+    /// StatusCenter (AD-14 — one placement, one auto-dismiss policy); the
+    /// property remains the tested truth and forwards on set.
     ///
-    /// **18i (her R-Q5): the forward carries a KIND** — the class the NEXT
-    /// write delivers, named by the door that is writing (`showReceipt` /
+    /// **The forward carries a KIND (R-Q5)** — the class the NEXT write
+    /// delivers, named by the door that is writing (`showReceipt` /
     /// `showTransientReceipt` say receipt; everything else is a refusal),
-    /// and RESET after each delivery — so the ~25 bare `statusMessage = …`
-    /// assignments in this file and its controller, every one of them a
-    /// refusal or an error, keep behaving exactly as they did without a
-    /// single edit. The rule and the reason live ONCE, in `StatusForwarder`
-    /// beside the centre (J30); four view models forward this way.
+    /// and RESET after each delivery, so a bare `statusMessage = …` write
+    /// delivers a refusal. The rule and the reason live ONCE, in
+    /// `StatusForwarder` beside the centre (J30).
     private(set) var statusMessage: String? {
         didSet { forwarder.deliver(statusMessage) }
     }
 
-    /// The one home for the forward's rule (18i — J30).
+    /// The one home for the forward's rule (J30).
     @ObservationIgnored private var forwarder: StatusForwarder
 
     /// The ONE write that names its class; every door below goes through it.
@@ -4120,33 +4108,30 @@ final class EditorViewModel {
     /// either surface: unlaid-out blocks simply have no badge until laid out
     /// (scrolled to, in Write; the remeasure's walk, inline — P1).
     ///
-    /// **VX-230 (Run VX-246 U4) — a fragment's frame is a POSITION only once
-    /// TextKit 2 has laid it out.** Measured on macOS 27.0 (the run record's
-    /// U4 trace): a fragment TK2 has not laid out reports a `.zero` frame in
-    /// the `.none` state — cold, below the viewport, and EVERY fragment after
-    /// a width change until the next layout — and a `.zero` rect at the
-    /// container origin `intersects` any viewport holding that point. This
-    /// pass read the frame with no state check, so every fanned block TK2
-    /// had not laid out was badged at the container's origin — block 1's
-    /// place — and the translucent badges stacked into her black disc (and
-    /// U1's "⑂2" on a one-take block 1). So: a badge only from a fragment in
-    /// `.layoutAvailable` (the house's own laid-out predicate —
-    /// `LongBlockLayout`'s candidates read exactly it); anything else is no
-    /// position, and the block waits for its layout.
+    /// TK(macOS 27.0; pin: FanBadgePlacementTests.textKitReportsAnUnlaidFragmentAsZeroAndAZeroRectIntersects)
+    /// **A fragment's frame is a POSITION only once TextKit 2 has laid it
+    /// out (VX-230).** Measured: a fragment TK2 has not laid out reports a
+    /// `.zero` frame in the `.none` state — cold, below the viewport, and
+    /// EVERY fragment after a width change until the next layout — and a
+    /// `.zero` rect at the container origin `intersects` any viewport holding
+    /// that point. Read with no state check, every fanned block TK2 had not
+    /// laid out would be badged at the container's origin — block 1's place —
+    /// the translucent badges stacking into a black disc. So: a badge only
+    /// from a fragment in `.layoutAvailable` (the house's own laid-out
+    /// predicate — `LongBlockLayout`'s candidates read exactly it); anything
+    /// else is no position, and the block waits for its layout.
     ///
-    /// **The INLINE surface (VX-246 U4b — U4's first cut here, CORRECTED by
-    /// measurement; the run record's U4b UNIT RECORD, bare-rig probes 5–9 on
-    /// macOS 27.0).** The book/spread/pool editor (no scroll view of its own)
-    /// badges the WHOLE post by design. U4 made this read force layout
-    /// (`.ensuresLayout`) and kept clipping to `textView.bounds`. Both were
-    /// wrong, for two measured reasons:
-    /// - **A read that forces layout from mid-document POISONS the layout.** It
+    /// **The INLINE surface (VX-246 U4b).** The book/spread/pool editor (no
+    /// scroll view of its own) badges the WHOLE post by design, and two
+    /// measured facts shape the read:
+    /// - TK(macOS 27.0; pin: FanBadgePlacementTests.textKitPlacesAFragmentLaidOutAheadOfItsPredecessorsOffItsSettledPlace)
+    ///   **A read that forces layout from mid-document POISONS the layout.** It
     ///   lays the fanned blocks out AHEAD of their unlaid predecessors, at
     ///   estimated offsets, and the remeasure's whole walk after it does not
-    ///   re-position them. The badges and the reported height then sat up to
-    ///   1,662 pt off the settled layout, until the next viewport pass (the
-    ///   settle net's heal) moved every fragment home and nothing re-read the
-    ///   badges. So this read never forces layout on either surface.
+    ///   re-position them: badges and the reported height sit up to 1,662 pt
+    ///   off the settled layout, until the next viewport pass (the settle
+    ///   net's heal) moves every fragment home. So this read never forces
+    ///   layout on either surface.
     ///   `InlineEditorSurface.Coordinator.remeasure` re-runs this pass right
     ///   after its whole walk, the heal's included, so the inline pass always
     ///   meets a post that is laid out, and laid out where it settles.
@@ -4160,18 +4145,18 @@ final class EditorViewModel {
     ///   ("whole-post overlay work is the accepted inline cost model") made
     ///   literal; the decoration pass's region is unchanged (VX-327's).
     ///
-    /// **VX-729 (Run VX-736 B3) — on Write's detail editor, a pass that reads
-    /// AHEAD of its settle makes the settle CERTAIN.** Her report: choose a
-    /// take in Write's take panel and the block's ⑂2 vanished, the block still
-    /// fanned. The take flip is a differential rewrite, and the executors read
-    /// this pass synchronously right after their storage edit, when TextKit 2
-    /// has the replaced paragraph unlaid (`.none`, a `.zero` frame — measured
-    /// on macOS 27.0.1), so the rule above rightly skips it and the overlay
-    /// takes the button down. The re-read is owed to the N14 settle hop, and
-    /// that hop's only trigger is the text view's OWN display pass, which TK2
-    /// never runs for a storage edit that keeps the text view's frame
-    /// (TEXTKIT2_NOTES §3, the 27.0.1 entry): a flip in a short note, or to a
-    /// take of the same line count, left the badge down until a scroll. So a
+    /// TK(macOS 27.0.1; pin: TakeChoiceBadgeTests.aTakeChosenInWritesPanelKeepsItsBadge)
+    /// **On Write's detail editor, a pass that reads AHEAD of its settle
+    /// makes the settle CERTAIN (VX-729).** A take flip is a differential
+    /// rewrite, and the executors read this pass synchronously right after
+    /// their storage edit, when TextKit 2 has the replaced paragraph unlaid
+    /// (`.none`, a `.zero` frame — measured), so the rule above rightly skips
+    /// it and the overlay takes the ⑂ button down. The re-read is owed to the
+    /// N14 settle hop, and that hop's only trigger is the text view's OWN
+    /// display pass, which TK2 never runs for a storage edit that keeps the
+    /// text view's frame (TEXTKIT2_NOTES §3, the 27.0.1 entry): a flip in a
+    /// short note, or to a take of the same line count, would leave the badge
+    /// down until a scroll. So a
     /// pass that runs while the overlay generation is undelivered (a storage
     /// edit, an attach, a reflow or a restyle not yet followed by its post-
     /// layout hop), on a note that holds a fan, asks for the next display pass
@@ -4182,9 +4167,8 @@ final class EditorViewModel {
     /// generation on pre-layout frames. It terminates: the hop marks its
     /// generation delivered BEFORE it calls this pass, so that read asks for
     /// nothing. The inline surface is left out: its badges follow its own
-    /// remeasure walk (VX-246 U4b), and a display per keystroke there would buy
-    /// nothing. Pinned: `TakeChoiceBadgeTests`; the sweep table is the run
-    /// record's B3 RECORD.
+    /// remeasure walk, and a display per keystroke there would buy nothing.
+    /// Pinned: `TakeChoiceBadgeTests`.
     func refreshBadges() {
         defer { refreshDecorations() }  // the decor layer rides every badge
                                         // refresh trigger (scroll, layout,
@@ -4202,13 +4186,12 @@ final class EditorViewModel {
         // buttons live in the view.
         let origin = textView.textContainerOrigin
         var result: [BlockBadge] = []
-        // ONE tiling walk (13u1 UNIT 1 — the O(N²) class): the badge pass
-        // asked the accessor once per FANNED slot, and the accessor walks
-        // from zero, so a note with many fans paid O(fans × blocks) on a
+        // ONE tiling walk (the O(N²) class): the accessor walks from zero,
+        // so asking it once per FANNED slot would cost O(fans × blocks) on a
         // pass that re-runs on every scroll and every projection.
         let ranges = index.entryRanges()
-        // VX-246 U4b: the inline surface's region is the whole post (the doc
-        // above) — no clip to a frame SwiftUI may not have grown yet.
+        // The inline surface's region is the whole post (the doc above) —
+        // no clip to a frame SwiftUI may not have grown yet.
         let wholePost = scrollView == nil
         var holdsFan = false
         for (i, slot) in slots.enumerated() where slot.hasFan {
@@ -4219,8 +4202,8 @@ final class EditorViewModel {
                 contentManager.documentRange.location, offsetBy: range.location)
             else { continue }
             var frame: CGRect?
-            // Never `.ensuresLayout` (U4b: a forced read from mid-document
-            // poisons the layout the remeasure then walks — the doc above).
+            // Never `.ensuresLayout` (a forced read from mid-document poisons
+            // the layout the remeasure then walks — the doc above).
             layoutManager.enumerateTextLayoutFragments(from: location, options: []) { fragment in
                 // VX-230: not laid out ⇒ not a position (a `.zero` frame or a
                 // TK2 estimate) — no badge until its layout lands.
