@@ -616,3 +616,20 @@ Editable."`) with its pin (`aHeldEditNeverStrandsTheFieldOnTextTheNoteDoesNotHol
 | FR7 | NIT | SyncSpec §10 "Not yet: … GC (with sync horizon)" | Phase-scoped history framing keeps the stale GC clause | ACCEPTED → fix pass: one clause, the phase-scoped framing kept |
 
 Cast note (the reviewer's own): this round is Unit H's FIRST cold review — the per-unit opus round was folded into this whole-run round by the resume map — so H was read at first-round depth. Red-on-old pins N/A throughout (doc/comment-truth class; the run's no-behavior rule).
+
+### Final-round fix pass — LIVE STATUS (the fix-pass implementer's; kept current per commit)
+
+Cross-model flow: each finding re-verified against the code by this implementer before any edit (agree → apply; dispute → hold with evidence). Comment and canon text only; zero behavior.
+
+| Piece | State |
+|---|---|
+| Record opened | DONE (this commit) |
+| FR1 AppSpec §9 churn line | NEXT |
+| FR2 SyncSpec §7 header | pending |
+| FR3 SyncSpec §3 column count | pending |
+| FR4 SyncSpec §7 keeper lead | pending |
+| FR7 SyncSpec §10 GC clause | pending |
+| FR5a ESC:45 ceremony doc | pending |
+| FR5b EditorViewModel's 13 trailing ids | pending |
+| FR6 sanity pass on 629ba6446 + the :694 twin | pending |
+| Verification (swift build · xcodebuild build · stripped comparison · SampleLibraryDedupe suite) | pending |
