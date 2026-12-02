@@ -2132,10 +2132,10 @@ final class EditorSurfaceController {
         let frozenEdgeChecks = edgeChecks
         _ = await runStructural { ops in
             try stack.withCompound(label: "Make Block", operations: ops) {
-                // COMPARE-AND-SET across the alert's human-scale window
-                // (round 1, MINOR 5): an edge buffer that moved since the
-                // plan refuses the WHOLE compound before any row changes —
-                // never a silently wrong-position split.
+                // COMPARE-AND-SET across the alert's human-scale window: an
+                // edge buffer that moved since the plan refuses the WHOLE
+                // compound before any row changes — never a silently
+                // wrong-position split.
                 _ = try ops.editTakesAtomically(frozenEdgeChecks, undoLabel: "Make Block")
                 var pieces: [String] = []
                 if state.startCut > 0, state.startCut < firstLength {
@@ -2172,15 +2172,13 @@ final class EditorSurfaceController {
                 }
                 var mergedID = pieces[0]
                 for next in pieces.dropFirst() {
-                    // R-13u4-3's DOOR class, stated (13u4 UNIT E3): Make
-                    // Block is a deliberate gesture behind a confirm, and
-                    // its whole promise is that the SPAN she selected
-                    // becomes one block — her ruling's own sentence ("all
-                    // newlines within the selected portion part of a single
-                    // block"). So the pieces join with the rendering join
+                    // R-13u4-3's DOOR class: Make Block is a deliberate
+                    // gesture behind a confirm, and its whole promise is that
+                    // the SPAN she selected — every newline in it — becomes
+                    // one block. So the pieces join with the rendering join
                     // and the minted block reads byte-identical to the
-                    // selection; under the old space join a span crossing a
-                    // paragraph break came back with the break replaced.
+                    // selection; a space join would replace every paragraph
+                    // break the span crossed.
                     mergedID = try ops.merge(mergedID, next).block.id
                 }
                 return StructuralOutcome(caretBlockID: mergedID, caretOffset: 0, seam: nil)
@@ -2228,32 +2226,27 @@ final class EditorSurfaceController {
         }
     }
 
-    /// A cross-block DESTRUCTIVE EDIT on single-variant blocks (the
-    /// author's ratified 2026-07-09 direction — "a cross-seam delete just
-    /// works"): the refused keystroke becomes a MERGE-THEN-EDIT compound.
-    /// Nil = not eligible — a FANNED span takes the VISIBLE-TAKE edit
-    /// instead (the #11a sitting ruling, 2026-07-13); locked/gap/tail
-    /// spans keep the speaking refusal.
+    /// A cross-block DESTRUCTIVE EDIT ("a cross-seam delete just works"): the
+    /// refused keystroke becomes the cross-block compound — every span,
+    /// fanned or not (item 5; its rules at the MARK below). Nil = not
+    /// eligible — locked/gap/tail spans keep the speaking refusal.
     ///
     /// **The type and both halves of the act live in
-    /// `Shared/EditorBrain/CrossBlockCompound`** — hoisted at mobile round 2,
-    /// batch 3 (M22) and REBUILT to her item 5 rulings at 13u1 UNIT 2, where
-    /// the phone inherits them instead of copying them (MobileSoul §3). The
-    /// name survives here because it is what this controller's callers and
-    /// pins have always said.
+    /// `Shared/EditorBrain/CrossBlockCompound`**, where the phone inherits
+    /// them instead of copying them (MobileSoul §3). The name here is what
+    /// this controller's callers and pins say.
     typealias CrossBlockEdit = CrossBlockCompound.Plan
 
-    /// A7 (13c 1B): the narrow carve out of the cross-block refusal — a
+    /// A7: the narrow carve out of the cross-block refusal — a
     /// backspace/forward-delete of the ONE separator beside an EMPTY block
     /// deletes that block instead of refusing.
     ///
-    /// **The PLAN — its four ENABLEMENT guards and the why of each — moved to
-    /// the shared brain at 18m U1** (`SeamCarvePlan.emptyBlockDeletion`,
-    /// `Shared/EditorBrain/EditorEditRoute.swift`, ruled (c1)), so the ONE
-    /// cross-block route can decide purely over its facts and the phone's
-    /// future carve inherits it (KnownIssues row 51). The name and this
-    /// forward stay so every caller and pin reads unchanged (the 3C proof);
-    /// the AUTHORIZATION and the road stay here, in `runEmptyBlockDeletion`.
+    /// **The PLAN — its four ENABLEMENT guards and the why of each — lives in
+    /// the shared brain** (`SeamCarvePlan.emptyBlockDeletion`,
+    /// `Shared/EditorBrain/EditorEditRoute.swift`), so the ONE cross-block
+    /// route can decide purely over its facts and a phone carve can inherit
+    /// it. This forward is the name callers and pins use; the AUTHORIZATION
+    /// and the road stay here, in `runEmptyBlockDeletion`.
     typealias EmptyBlockDeletion = SeamCarvePlan.EmptyBlockDeletion
 
     func planEmptyBlockDeletion(range: NSRange, replacement: String) -> EmptyBlockDeletion? {
@@ -2267,16 +2260,12 @@ final class EditorSurfaceController {
     /// (`BlockDeletionPrecondition.emptyWithNothingUnshown`), so exactly one
     /// undo entry lands: "Delete Block".
     ///
-    /// 13c Stage 1 ladder, R3-1/R3-3: this used to verify only the TEXT,
-    /// through an `editTakesAtomically` with an unchanged buffer, in a
-    /// transaction of its own — which left the fan/archive/comment guards
-    /// standing on `model.slots`, an array the projection engine
-    /// deliberately freezes while the buffer is dirty or a flight is up. A
-    /// comment landing during a typing burst was therefore invisible to
-    /// them, and the block (and its note) went. The plan-time guards (the
-    /// shared `SeamCarvePlan`'s since 18m U1) stay as the ENABLEMENT layer —
-    /// fail fast, don't refuse noisily — but the authorization is the
-    /// operation's now, where it cannot be a snapshot.
+    /// The authorization is the operation's, where it cannot be a snapshot:
+    /// guards standing on `model.slots` — an array the projection engine
+    /// deliberately freezes while the buffer is dirty or a flight is up —
+    /// would miss a comment landing during a typing burst, and the block
+    /// (and its note) would go. The plan-time guards (`SeamCarvePlan`'s)
+    /// stay as the ENABLEMENT layer — fail fast, don't refuse noisily.
     func runEmptyBlockDeletion(_ plan: EmptyBlockDeletion) async {
         let landing = caretLanding(afterCarving: plan)
         let landed = await runStructural { ops in
@@ -2292,12 +2281,12 @@ final class EditorSurfaceController {
     }
 
     /// **VX-290 — the carve's caret lands where the deleted line break was**
-    /// (her report, the ruling; the plan names which side survived —
-    /// `SeamCarvePlan.EmptyBlockDeletion.Landing`). Before this the carve
-    /// borrowed the Delete Block door's "start of the block below", which put
-    /// the caret on the line the carved block had occupied, so each further ⌫
-    /// — a deferred fast press included, which replays at this landing —
-    /// carved the next block down. The END offset is the survivor's length
+    /// (the plan names which side survived —
+    /// `SeamCarvePlan.EmptyBlockDeletion.Landing`). The Delete Block door's
+    /// "start of the block below" would put the caret on the line the carved
+    /// block had occupied, so each further ⌫ — a deferred fast press
+    /// included, which replays at this landing — would carve the next block
+    /// down. The END offset is the survivor's length
     /// as the surface holds it now, read at this call as the doors read
     /// theirs: a key that reached the survivor before this turn stays behind
     /// the caret.
@@ -2313,16 +2302,15 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - #34 (13d batch 2): backspace at a TEXTED seam
+    // MARK: - Backspace at a TEXTED seam (#34)
 
-    /// The pair a seam keystroke would join — and her #34 ruling's PLAN
-    /// (geometry + liveness only; the fan is `runSeamMerge`'s store read,
-    /// below). **Moved to the shared brain at 18m U1**
-    /// (`SeamCarvePlan.textedSeamMerge`, `Shared/EditorBrain/EditorEditRoute
-    /// .swift`, ruled (c1)) with the ruling's full text — the precedence at a
-    /// deleted separator, why the plan never decides the fan, why locked
-    /// takes do not refuse. The name and this forward stay so every caller
-    /// and pin reads unchanged (the 3C proof).
+    /// The pair a seam keystroke would join — #34's PLAN (geometry +
+    /// liveness only; the fan is `runSeamMerge`'s store read, below). It
+    /// lives in the shared brain (`SeamCarvePlan.textedSeamMerge`,
+    /// `Shared/EditorBrain/EditorEditRoute.swift`) with the rule's full text
+    /// — the precedence at a deleted separator, why the plan never decides
+    /// the fan, why locked takes do not refuse. This forward is the name
+    /// callers and pins use.
     typealias SeamMerge = SeamCarvePlan.SeamMerge
 
     func planSeamMerge(range: NSRange, replacement: String) -> SeamMerge? {
@@ -2349,9 +2337,9 @@ final class EditorSurfaceController {
         let landed = await runInstantMerge(
             leadingID: plan.leadingBlockID, trailingID: plan.trailingBlockID,
             // R-13u4-3's DELETE class: this is a keystroke that removed the
-            // separator, so the join stays what it has always been. The
-            // ruling's rendering join belongs to the doors — here it would
-            // put back the exact byte the keystroke deleted.
+            // separator, so it keeps the delete keystrokes' own join. The
+            // rendering join belongs to the doors — here it would put back
+            // the exact byte the keystroke deleted.
             joining: .deleteKeystroke)
         if landed {
             // Load-bearing, not chatter (A7's carve set the shape): a
@@ -2362,14 +2350,10 @@ final class EditorSurfaceController {
         }
     }
 
-    /// Names the fan and points at the doors that can fold it deliberately.
-    ///
-    /// **13j J4b updated the second sentence, and only that.** #34's ruling
-    /// stands verbatim — a keystroke won't fold a fan away — but ⌘⇧M no
-    /// longer pairs takes by hand: it CARRIES them all (her 2026-08-09
-    /// ruling), and the hand-pairing lives behind ⌥⌘⇧M. Copy that names a
-    /// behaviour the app no longer has is the J8 defect class, so the line
-    /// names both roads and what each one does.
+    /// Names the fan and points at the doors that can fold it deliberately:
+    /// a keystroke won't fold a fan away (#34), ⌘⇧M CARRIES every take
+    /// (J4b), and the hand-pairing lives behind ⌥⌘⇧M — the line names both
+    /// roads and what each one does.
     static func seamFanRefusal(leading: Int, trailing: Int) -> String {
         let subject: String
         switch (leading > 1, trailing > 1) {
@@ -2377,15 +2361,15 @@ final class EditorSurfaceController {
         case (true, false): subject = "The block above has takes"
         default: subject = "The block below has takes"
         }
-        // A2 (ladder A round 1): the roads sentence comes from the ONE home
-        // both fan-fold refusals share — see `FannedDefaultsCopy.fanFoldRoads`.
+        // The roads sentence comes from the ONE home both fan-fold refusals
+        // share — `FannedDefaultsCopy.fanFoldRoads`.
         return subject
             + " — backspace won't fold a fan away. " + FannedDefaultsCopy.fanFoldRoads
     }
 
-    /// The merge ceremony's threshold read, shared by the ⌘⇧M door and the
-    /// seam keystroke (S4-23 ruling 4): a merge is INSTANT when neither side
-    /// carries a live ACTIVE fan and opens the ceremony when either does.
+    /// The fan threshold read, shared by the ⌘⇧M door and the seam keystroke:
+    /// a merge is INSTANT when neither side carries a live ACTIVE fan; when
+    /// either does, ⌘⇧M carries every take and the seam keystroke refuses.
     /// From the store — never `model.slots`, which is deliberately stale
     /// while the editor is busy.
     private func liveActiveFans(
@@ -2400,9 +2384,9 @@ final class EditorSurfaceController {
     }
 
     /// The same read plus **which take each side RENDERS** — the pair sheet's
-    /// one snapshot (13u3 UNIT G; R3-6 at open, R3-9's reader for the ids).
-    /// Open builds the sheet from it and the drift check compares against it,
-    /// so the two can never be answering different questions; and the ids come
+    /// one snapshot. Open builds the sheet from it and the drift check
+    /// compares against it, so the two can never be answering different
+    /// questions; and the ids come
     /// from `Queries.renderedVariantIDs`, whose rule is pinned equal to
     /// `renderPost`'s and `Operations.renderedVariant`'s, at the cost of the
     /// TWO blocks named rather than the note around them.
@@ -2423,15 +2407,13 @@ final class EditorSurfaceController {
         }
     }
 
-    /// **The Mac's face on the shared cross-block compound** (her item 5,
-    /// 13u1 UNIT 2). The plan is GEOMETRY plus the two fences the surface
-    /// itself can answer — it takes NO fan arity, deliberately: the fan
-    /// question decides whether the ends JOIN, and a decision read from
-    /// `model.slots` would be read from an array the projection engine
-    /// freezes for the length of a typing burst. That is U-1's whole finding
-    /// (item 8's first), and its correctness half is a law rather than a
-    /// preference: **never authorize from stale state.** `runCrossBlockEdit`
-    /// asks the STORE instead.
+    /// **The Mac's face on the shared cross-block compound** (item 5). The
+    /// plan is GEOMETRY plus the two fences the surface itself can answer —
+    /// it takes NO fan arity, deliberately: the fan question decides whether
+    /// the ends JOIN, and a decision read from `model.slots` would be read
+    /// from an array the projection engine freezes for the length of a
+    /// typing burst. **Never authorize from stale state:**
+    /// `runCrossBlockEdit` asks the STORE instead.
     func planCrossBlockEdit(range: NSRange, replacement: String) -> CrossBlockEdit? {
         CrossBlockCompound.plan(
             replacing: range, with: replacement,
@@ -2445,18 +2427,18 @@ final class EditorSurfaceController {
     /// rulings are `CrossBlockCompound.apply`'s, so the phone runs the same
     /// rule rather than a second copy of it.
     ///
-    /// **The fan read is SYNCHRONOUS and inside the flight** (U-1's
-    /// correctness half): `runStructural` has already flushed the buffer and
+    /// **The fan read is SYNCHRONOUS and inside the flight:** `runStructural`
+    /// has already flushed the buffer and
     /// holds the one-flight latch, and the body runs on the serialized
     /// operations runner — so this read sits as close to the merge as a read
     /// outside its transaction can. The remaining window is the recorded
     /// ms-window sync-apply residual, the W drift check's class, and it is
     /// strictly narrower than the projection's whole typing burst.
-    /// **The receipt rides `StructuralOutcome.note`** — 18i's one structural
+    /// **The receipt rides `StructuralOutcome.note`** — the one structural
     /// receipt seam — because it is built from what the compound ACTUALLY
     /// did (how many blocks went to the Trash; whether the ends really
-    /// joined), which only exists inside the flight. Her legibility mandate
-    /// is exactly this: *receipts name where every block went.*
+    /// joined), which only exists inside the flight: receipts name where
+    /// every block went.
     func runCrossBlockEdit(_ edit: CrossBlockEdit) async {
         let stack = model.session.undoStack
         let database = model.session.database
@@ -2477,26 +2459,16 @@ final class EditorSurfaceController {
         }
     }
 
-    // MARK: - Phase 11, A9 — the #11 sitting rulings (2026-07-13)
+    // MARK: - The cross-block rules (#11, item 5)
 
-    // **#11a's VISIBLE-TAKE cross-block edit RETIRED at 13u1 UNIT 2**, and
-    // what it ruled is kept rather than dropped.
-    //
-    // It was the plain gesture's everyday behaviour on a FANNED span: each
-    // touched block's visible take lost exactly its piece, and fan, seam and
-    // block structure stayed untouched — *two blocks, NOT a join; the fan
-    // hangs on the seam.* Item 5's compound now answers every cross-block
-    // span, fanned or not, and it carries #11a's rule forward at the ENDS:
-    // a fanned surviving end takes its chosen take's edit and NOTHING else,
-    // and a fan on either end suppresses the join (read from the store, not
-    // from the projection).
-    //
-    // **What deliberately CHANGED, because she ruled it** (master plan item
-    // 5): a FANNED MIDDLE block — one the selection covers WHOLE — now
-    // deletes whole to the Trash/tray, *"recoverable, family intact"*, where
-    // #11a emptied its shown take and left a blank block with a fan hanging
-    // on it. That is the one place this supersedes the 2026-07-13 ruling,
-    // and it supersedes it in her own words.
+    // Item 5's compound (`CrossBlockCompound`) answers every cross-block
+    // span, fanned or not. At the ENDS it carries #11a's rule: a fanned
+    // surviving end takes its chosen take's edit and NOTHING else, and a fan
+    // on either end suppresses the join (read from the store, not from the
+    // projection). A FANNED MIDDLE block — one the selection covers WHOLE —
+    // deletes whole to the Trash/tray, recoverable, family intact (item 5
+    // supersedes #11a there, which emptied its shown take and left a blank
+    // block with a fan hanging on it).
 
     /// #11b — "Delete in Every Take": the deliberate, NAMED command. The
     /// selection's per-block piece (the visible take's text) is located in
@@ -2539,9 +2511,8 @@ final class EditorSurfaceController {
         var targets: [Target] = []
         for i in touched {
             guard let variantID = entries[i].variantID, entries[i].editable else {
-                // 13j J8(b): this guard KNOWS which of the two it hit — a
-                // gap slot or a locked take — so it says which, instead of
-                // borrowing a line that listed both plus a third.
+                // This guard KNOWS which of the two it hit — a gap slot or a
+                // locked take — so it says which.
                 model.refuseFeedback(CrossBlockRefusal.message(
                     for: entries[i].variantID == nil ? .unsyncedBlock : .lockedTake))
                 return
