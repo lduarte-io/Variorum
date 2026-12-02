@@ -4012,9 +4012,8 @@ final class EditorViewModel {
             return
         }
         let visible = viewportBounds(of: textView)
-        // Same container→view conversion as the tint (the Step 8 traced
-        // mechanism): fragment frames are container-relative; the badge
-        // buttons live in the view.
+        // The container→view conversion: fragment frames are
+        // container-relative; the badge buttons live in the view.
         let origin = textView.textContainerOrigin
         var result: [BlockBadge] = []
         // ONE tiling walk (the O(N²) class): the accessor walks from zero,
@@ -4064,45 +4063,37 @@ final class EditorViewModel {
         }
     }
 
-    /// A freshly-wired BADGE host gets the CURRENT badges (Stage 2 ladder
-    /// round 2, R2-B — the starved-host class's LAST field): both editor
-    /// representables build fresh `BadgeOverlayController`s over
-    /// possibly-loaded models, `refreshBadges` gates on `result !=
-    /// badges`, and nothing resets `badges` at attach — a fully-visible
-    /// short post would never produce the change that un-starves the
-    /// overlay. Wiring is a delivery, symmetric with the decor twin above
-    /// and the read tier's `pushOverlaysToSinks`.
+    /// A freshly-wired BADGE host gets the CURRENT badges (the starved-host
+    /// class): both editor representables build fresh
+    /// `BadgeOverlayController`s over possibly-loaded models,
+    /// `refreshBadges` gates on `result != badges`, and nothing resets
+    /// `badges` at attach — a fully-visible short post would never produce
+    /// the change that un-starves the overlay. Wiring is a delivery,
+    /// symmetric with the decor twin below and the read tier's
+    /// `pushOverlaysToSinks`.
     func pushBadgesToSink() {
         badgeSink?(badges)
     }
 
-    /// A freshly-wired overlay host gets the CURRENT decorations (Stage 2
-    /// walk fix — the starved-host class): the mount order can compute a
-    /// decoration state BEFORE the sink exists (`attach` precedes the
-    /// coordinator's `install`, and the model may already be loaded), and
-    /// the `lastDecorState` equality gate then starves the new host until
-    /// the next REAL change — callouts/seams/handles blank on an ordinary
-    /// mount, timing-dependent. Re-arming the gate before refreshing makes
-    /// wiring itself a delivery.
-    // (13u3 UNIT A1: `proseColumnDidChange` is RETIRED here. It existed for
-    //  17p batch b's decoration lane — a decoration moving this surface's
-    //  prose column under a fixed frame. No decoration can move the column
-    //  now (`ProseGutter`: it is a pure function of the view's width), and
-    //  the case that remains — the frame moved — is `onWidthReflow`, which
-    //  bumps the same generation and runs the same hop.)
-
+    /// A freshly-wired overlay host gets the CURRENT decorations (the
+    /// starved-host class): the mount order can compute a decoration state
+    /// BEFORE the sink exists (`attach` precedes the coordinator's
+    /// `install`, and the model may already be loaded), and the
+    /// `lastDecorState` equality gate then starves the new host until the
+    /// next REAL change — callouts/seams/handles blank on an ordinary mount,
+    /// timing-dependent. Re-arming the gate before refreshing makes wiring
+    /// itself a delivery.
     func pushDecorationsToSink() {
         lastDecorState = BlockDecor.State()
         refreshDecorations()
     }
 
-    /// Phase 13 C1 — the decoration pass: per-block geometry for the
-    /// visible region + the decoration context, emitted to the overlay
-    /// controller. Viewport-proportional exactly like the 9d tint walk it
-    /// supersedes: the visible character window (the `topVisibleOffset`
-    /// fragment idiom, both edges) prunes the entry walk to on-screen
-    /// entries; each visible entry costs two single-fragment lookups
-    /// (first and last fragment frames). When nothing is decorated (seams
+    /// The decoration pass: per-block geometry for the visible region + the
+    /// decoration context, emitted to the overlay controller.
+    /// Viewport-proportional: the visible character window (the
+    /// `topVisibleOffset` fragment idiom, both edges) prunes the entry walk
+    /// to on-screen entries; each visible entry costs two single-fragment
+    /// lookups (first and last fragment frames). When nothing is decorated (seams
     /// off, indicator off, no callouts, no comments) the walk is skipped
     /// entirely — the calm default costs nothing.
     func refreshDecorations() {
@@ -4116,20 +4107,18 @@ final class EditorViewModel {
             || appearance.indicator != .off
             || !presentationsByBlock.isEmpty
             || !commentsByBlock.isEmpty
-            // 13e E2: a block selection needs frames like any other
-            // decoration — without this arm the calm default (seams off,
-            // indicator off, no callouts, no comments) skips the walk and
-            // the highlight never draws, which is the silent-selection
-            // class: she would be picking blocks with nothing to see.
+            // A block selection needs frames like any other decoration —
+            // without this arm the calm default (seams off, indicator off,
+            // no callouts, no comments) skips the walk and the highlight
+            // never draws, which is the silent-selection class: she would be
+            // picking blocks with nothing to see.
             || !blockSelection.isEmpty
-            // 13e E7: so does a POINTER IN THE SURFACE. The hover faces —
-            // the drag handle (13b 4D, S4-19) and the new margin comment
-            // invitation — resolve the hovered block against these frames,
-            // so on a calm page they had nothing to resolve against and
-            // NEITHER could ever appear: hovering a plain post revealed no
-            // handle at all, working exactly as built and invisible in the
-            // one state it was built for (the E2 silent-selection class,
-            // one affordance over). Cost stays P1-shaped: the walk is
+            // So does a POINTER IN THE SURFACE. The hover faces — the drag
+            // handle (S4-19) and the margin comment invitation — resolve the
+            // hovered block against these frames, so without this arm a
+            // calm page gives them nothing to resolve against and NEITHER
+            // could ever appear (the silent-selection class, one affordance
+            // over). Cost stays P1-shaped: the walk is
             // viewport-proportional, it runs only while she is pointing at
             // the surface, and it stops the moment the pointer leaves.
             || pointerInEditor
@@ -4142,7 +4131,7 @@ final class EditorViewModel {
             return
         }
         #if DEBUG
-        // The R1-1 oracle: everything below this line forces layout
+        // The transaction oracle: everything below this line forces layout
         // (`textLayoutFragment(for:)`, `enumerateTextLayoutFragments`), and
         // inside the storage-edit transaction that is the sampled spin's
         // precondition. Counted, never fatal — the pin reads it.
@@ -4152,8 +4141,7 @@ final class EditorViewModel {
         let docStart = contentManager.documentRange.location
         // TK2 fragment geometry is CONTAINER-relative; the viewport and the
         // overlay views are VIEW-relative — the container sits at the inset
-        // origin (the traced Step 8 mis-registration: this conversion was
-        // missing in both directions).
+        // origin, and the conversion runs in both directions.
         let origin = textView.textContainerOrigin
 
         func offsetAt(y viewY: CGFloat) -> Int? {
@@ -4167,7 +4155,7 @@ final class EditorViewModel {
         let windowEnd = offsetAt(y: visible.maxY - 1)
             .map { min($0 + 1024, index.documentLength) } ?? index.documentLength
 
-        // 13c 1A (A40): the fragment's TEXT rect, not its frame — TK2 folds
+        // The fragment's TEXT rect, not its frame (A40) — TK2 folds
         // the uniform per-paragraph gap into `layoutFragmentFrame`, and a
         // decoration drawn from that claims space belonging to neither
         // block (`BlockDecor.textBottom` carries the traced mechanism).
@@ -4191,8 +4179,7 @@ final class EditorViewModel {
             guard let first = fragmentFrame(atOffset: location),
                   let last = fragmentFrame(atOffset: max(location, location + entry.length - 1))
             else { continue }
-            // Container→view conversion at the ONE pure mapping (the
-            // Step 8 fix; red-on-old pinned).
+            // Container→view conversion at the ONE pure mapping (pinned).
             let frame = BlockTint.viewRect(
                 containerTop: min(first.minY, last.minY),
                 containerBottom: max(first.maxY, last.maxY),
@@ -4210,21 +4197,17 @@ final class EditorViewModel {
             selectedBlockIDs: blockSelection.picked,
             presentations: presentationsByBlock,
             comments: commentsByBlock,
-            // 17p batch b (rows 5–6): ONE derivation for the prose column
-            // (`EditorTextView.proseLeft`/`proseRight`). On a symmetric
-            // surface both are IDENTICAL to the arithmetic that stood here —
-            // `textContainerOrigin.x == textContainerInset.width`, and the
-            // trailing inset IS that same number — so every shipped
-            // decoration geometry is unchanged by identity. The contained
-            // editor's insets become ASYMMETRIC while its decoration lane is
-            // reserved, and only the one derivation can be right then.
+            // ONE derivation for the prose column
+            // (`EditorTextView.proseLeft`/`proseRight` — the placed column
+            // when `ProseGutter` places it), so the decorations and the text
+            // can never disagree about where the prose stands.
             textLeft: textView.proseLeft,
             textRight: textView.proseRight,
             viewWidth: textView.bounds.width,
             entryCount: index.entries.count))
     }
 
-    // MARK: - Comments + callouts + block reorder (Phase 13, C1)
+    // MARK: - Comments + callouts + block reorder
 
     /// The comments panel door (R7's faces all route here).
     func openComments(blockID: String) {
@@ -4240,7 +4223,7 @@ final class EditorViewModel {
         openComments(blockID: caretBlockID)
     }
 
-    /// The routed callout door's Write half (13c R2-2 — A13(a)): the
+    /// The routed callout door's Write half (A13(a)): the
     /// caret block's frame, through the ONE transform every surface shares
     /// (`CalloutEditRule`), applied inside `updateBlockPresentation`'s own
     /// transaction so the stored frame is the truth — never the projection
@@ -4261,8 +4244,8 @@ final class EditorViewModel {
         }
     }
 
-    /// **13e E6 (her A21's clipboard half)** — the caret block's whole fan on
-    /// the clipboard, through the ONE brain the boards' door uses
+    /// **The caret block's whole fan on the clipboard** (A21's clipboard
+    /// half), through the ONE brain the boards' door uses
     /// (`TakeClipboard`), so no surface copies different bytes or speaks a
     /// different sentence (R118). Flushes first: the projection reads the
     /// store, and this editor's buffer is normally a debounce ahead of it.
@@ -4282,9 +4265,9 @@ final class EditorViewModel {
         outcome.isRefusal ? refuse(outcome.message) : showReceipt(outcome.message)
     }
 
-    /// Sets/clears the caret block's callout frame (R16/R27). Kept as the
-    /// named colour door the Phase 13 pins drive; the routed door above is
-    /// the one the menu and the boards use.
+    /// Sets/clears the caret block's callout frame (R16/R27) — the named
+    /// colour door the pins drive; the routed door above is the one the menu
+    /// and the boards use.
     func setCaretCallout(color: String?) async {
         await applyCallout(.color(color))
     }
@@ -4323,24 +4306,22 @@ final class EditorViewModel {
     /// scroll view's clip bounds for the detail editor (whose
     /// ScrollAnchorController re-runs the overlays on every scroll), else
     /// the WHOLE surface for the inline book-view editor. Inline
-    /// deliberately does NOT prune to `visibleRect` (review round 1,
-    /// MINOR 5): nothing re-fires the overlays when the CONTAINER scrolls,
-    /// so viewport-pruned spans went stale — a fanned block scrolled into
-    /// view showed no badge and tint stripes stopped at the attach-time
-    /// viewport. Whole-post overlay work is the accepted inline cost model
-    /// (the inline surface is laid out to content already; fans are rare;
-    /// tint is an explicit mode) and makes staleness impossible instead of
-    /// adding observers on SwiftUI's internal clip view.
+    /// deliberately does NOT prune to `visibleRect`: nothing re-fires the
+    /// overlays when the CONTAINER scrolls, so viewport-pruned overlays
+    /// would go stale — a fanned block scrolled into view would show no
+    /// badge. Whole-post overlay work is the accepted inline cost model (the
+    /// inline surface is laid out to content already; fans are rare) and
+    /// makes staleness impossible instead of adding observers on SwiftUI's
+    /// internal clip view.
     private func viewportBounds(of textView: EditorTextView) -> CGRect {
         if let scrollView { return scrollView.contentView.bounds }
         return textView.bounds
     }
 
-    /// Internal (was private) since N10: the surface controller reads
-    /// entry texts through the one counted extraction door.
-    /// 18m U2: the read itself is the shared storage door; the COUNT is the
-    /// Mac's own (a DECLARED instrument — the phone's echo pin counts full
-    /// renders instead).
+    /// Internal: the surface controller reads entry texts through the one
+    /// counted extraction door. The read itself is the shared storage door;
+    /// the COUNT is the Mac's own (a DECLARED instrument — the phone's echo
+    /// pin counts full renders instead).
     func viewText(_ range: NSRange) -> String {
         surfaceTextReads += 1  // the Step 1 echo pin counts these
         return EditorSurfaceStorage.text(of: textView?.textStorage, in: range)
@@ -4354,34 +4335,32 @@ final class EditorViewModel {
         crystallizer.setText(viewText(range))
     }
 
-    /// Internal (was private) since N10: the controller's differential
-    /// executor replaces slot texts through this one mutating door.
+    /// Internal: the controller's differential executor replaces slot texts
+    /// through this one mutating door.
     func programmaticReplace(
         _ range: NSRange, with newText: String, blockID: String?,
         caretToEndIfWasAtEnd: Bool = false
     ) {
         guard let textView, let storage = textView.textStorage else { return }
-        // Recover-not-crash (round 2 NIT, defense-in-depth): the read-side
-        // siblings (`viewText`, `setBlockAttribute`) clamp against
-        // `storage.length`, but this is the one path that MUTATES — an
-        // out-of-tiling range raises an NSRangeException Swift cannot
-        // catch. The live route here was a geometry desync (closed by the
-        // round-2 non-seam guard); should any future path regress, heal
-        // from the store instead of crashing.
+        // Recover-not-crash (defense-in-depth): the read-side siblings
+        // (`viewText`, `setBlockAttribute`) clamp against `storage.length`,
+        // but this is the one path that MUTATES — an out-of-tiling range
+        // raises an NSRangeException Swift cannot catch. Should any path
+        // reach here with one, heal from the store instead of crashing.
         guard range.location >= 0, range.upperBound <= storage.length else {
             desyncRecovery()
             return
         }
         let caretWasAtEnd = textView.selectedRange().location >= storage.length
         suppressEditProcessing = true
-        // 18m U2: the storage transaction is the shared door. **Rider F-3:**
-        // the base reset clears the replaced span's markdown face, so the
-        // face over those lines is re-derived inside the same transaction —
-        // the span-bounded, attributes-only restyle `applySeamEdit` already
-        // runs (and the phone's twin always did). Before this, a heading
-        // written through this door — the mint's tail normalization, the
-        // differential road's take flips and restored savepoints — landed
-        // unfaced until its line was next edited (`ProgrammaticReplaceFaceTests`).
+        // The storage transaction is the shared door. The base reset clears
+        // the replaced span's markdown face, so the face over those lines is
+        // re-derived inside the same transaction — the span-bounded,
+        // attributes-only restyle `applySeamEdit` runs (the phone's twin
+        // does the same). Without it a heading written through this door —
+        // the mint's tail normalization, the differential road's take flips
+        // and restored savepoints — would land unfaced until its line was
+        // next edited (`ProgrammaticReplaceFaceTests`).
         EditorSurfaceStorage.replace(
             range, with: newText, blockID: blockID, in: storage,
             base: EditorDocument.baseAttributes,
@@ -4396,7 +4375,7 @@ final class EditorViewModel {
         EditorSurfaceStorage.setBlockID(blockID, over: range, in: textView?.textStorage)
     }
 
-    // MARK: - Scroll anchoring (Step 7; the memo's obligation)
+    // MARK: - Scroll anchoring (the TK2 memo's obligation)
 
     func topVisibleOffset() -> Int? {
         guard let textView, let scrollView, loaded,
@@ -4454,7 +4433,7 @@ final class EditorViewModel {
         return fragmentStart + lines[i].characterRange.location
     }
 
-    /// 18k C6b: a paragraph with no text on it — a blank line. Stops at the
+    /// A paragraph with no text on it — a blank line. Stops at the
     /// first visible character, so a long paragraph costs what its leading
     /// whitespace costs (this runs on every scroll through the anchor).
     private static func isBlankParagraph(_ fragment: NSTextLayoutFragment) -> Bool {
@@ -4464,7 +4443,7 @@ final class EditorViewModel {
             .location == NSNotFound
     }
 
-    /// 18k C6b: the start of the first paragraph with text AFTER `fragment`
+    /// The start of the first paragraph with text AFTER `fragment`
     /// whose top is above `limit` (the viewport's bottom, in container
     /// coordinates) — nil when there is none. No `.ensuresLayout`: every
     /// fragment it can accept is on screen, so already laid out.
@@ -4487,21 +4466,20 @@ final class EditorViewModel {
         return found
     }
 
-    /// The OFFSET-ONLY restore — since 18l U0b a one-line delegate to
-    /// `restoreReadingAnchor` (a zero inset outside the top air lands the
-    /// same `jump(landingInset: 0)` this always made), kept as the PINS'
-    /// seam: the anchor-family suites replay captured offsets through here,
-    /// and the delegate means they exercise the PRODUCTION restore's
-    /// arithmetic rather than a sibling copy (the U0b ladder's MINOR-2
-    /// drift hazard — a future edit to `restoreReadingAnchor` must move
-    /// these pins with it). Production code captures `readingAnchor()` and
+    /// The OFFSET-ONLY restore — a one-line delegate to
+    /// `restoreReadingAnchor` (a zero inset outside the top air lands a
+    /// `jump(landingInset: 0)`), kept as the PINS' seam: the anchor-family
+    /// suites replay captured offsets through here, and the delegate means
+    /// they exercise the PRODUCTION restore's arithmetic rather than a
+    /// sibling copy (a future edit to `restoreReadingAnchor` must move these
+    /// pins with it). Production code captures `readingAnchor()` and
     /// restores the place; nothing in the app calls this.
     func restoreTopVisibleOffset(_ offset: Int) {
         restoreReadingAnchor(ReadingAnchor(offset: offset, inset: 0, inPageTopAir: false))
     }
 
-    /// **The reading position WITH ITS PLACE** (18l U0b — `ReadingAnchor`
-    /// carries the why): the line `topVisibleOffset` names, how far below the
+    /// **The reading position WITH ITS PLACE** (`ReadingAnchor` carries the
+    /// why): the line `topVisibleOffset` names, how far below the
     /// viewport's top edge it sat, and whether the edge was in the page's own
     /// top air. One single-fragment layout of a line already on screen (the
     /// `lineSpan` idiom — P1); nil when `topVisibleOffset` is (`lineSpan` of
@@ -4592,7 +4570,7 @@ final class EditorViewModel {
     }
 
     #if DEBUG
-    /// The keeper's WITNESS (the β1 counter's shape): how many times it found an
+    /// The keeper's WITNESS: how many times it found an
     /// untouched line moved and put it back — zero on every settled-geometry act.
     @ObservationIgnored private(set) var untouchedLineRestores = 0
     #endif
@@ -4602,12 +4580,6 @@ final class EditorViewModel {
     /// **REFUSE — nothing happened, and this says why.** Always shown,
     /// under every setting (P-2: a door that could not act must deliver the
     /// real refusal).
-    ///
-    /// *(13u2 UNIT E — KnownIssues row 56, step 1: this door was
-    /// `refuse`, a name that said nothing about its class across ~46
-    /// call sites, which is how the 18i ladder's J42/J43 found eight Write
-    /// doors reporting ACTS through it. Zero behaviour — the body is
-    /// unchanged.)*
     func refuse(_ message: String) {
         setStatusMessage(message, kind: .refusal)
     }
@@ -4615,13 +4587,13 @@ final class EditorViewModel {
     /// **DIRECT — a direction she must see, though nothing was refused.**
     /// The same always-shown class as `refuse` (that is what her setting
     /// does NOT govern), with a name that does not tell a reader something
-    /// failed when nothing did. `StatusCenter.Kind.refusal`'s own doc always
-    /// carried this distinction; 13u2 UNIT E gave it a door.
+    /// failed when nothing did (`StatusCenter.Kind.refusal`'s own doc
+    /// carries the distinction).
     func direct(_ message: String) {
         setStatusMessage(message, kind: .refusal)
     }
 
-    /// **A RECEIPT** (18i — her R-Q5): an act LANDED and this says what.
+    /// **A RECEIPT** (R-Q5): an act LANDED and this says what.
     /// Where it shows is her setting's answer (`StatusCenter.receiptStyle`);
     /// the words are untouched. Its twins `refuse` and `direct` stay the
     /// always-show doors, which is why `speakUndoHint` below deliberately
@@ -4630,12 +4602,11 @@ final class EditorViewModel {
         setStatusMessage(message, kind: .receipt)
     }
 
-    /// **13j J7 — the sign at the junction.** Speaks only when the text stack
-    /// is empty AND the structural one is not (`EditorUndoHint` holds the
-    /// rule); a `refuse`, never a `refuseFeedback`, because nothing was
-    /// refused — the keystroke was passed straight through to AppKit and the
-    /// line is a direction, not a beep. (13u2 UNIT E: it says `direct` now,
-    /// which is what this comment had to say in prose before.)
+    /// **The sign at the junction (J7).** Speaks only when the text stack is
+    /// empty AND the structural one is not (`EditorUndoHint` holds the
+    /// rule); `direct`, never `refuseFeedback`, because nothing was refused
+    /// — the keystroke was passed straight through to AppKit and the line is
+    /// a direction, not a beep.
     func speakUndoHint(_ chord: EditorUndoHint.Chord) {
         let manager = textView?.undoManager
         let textStackHasEntries = chord == .undo
@@ -4650,17 +4621,17 @@ final class EditorViewModel {
         direct(line)
     }
 
-    /// Internal (was private) since N10: the controller's refusals speak
-    /// through the model's one voice.
+    /// Internal: the controller's refusals speak through the model's one
+    /// voice.
     func refuseFeedback(_ message: String) {
         statusMessage = message
         NSSound.beep()
     }
 
-    /// Internal (was private) since N10: the controller's compounds reuse
-    /// the refusal copy. **18m U3 (ruling G):** the gate's vocabulary is ONE
-    /// shared brain now (`OpsRefusalCopy.gateMessage`); this forward supplies
-    /// the Mac's two platform pieces — its locked-take line and its fan roads.
+    /// Internal: the controller's compounds reuse the refusal copy. The
+    /// gate's vocabulary is ONE shared brain (`OpsRefusalCopy.gateMessage`,
+    /// ruling G); this forward supplies the Mac's two platform pieces — its
+    /// locked-take line and its fan roads.
     func message(for refusal: BlockRangeIndex.Refusal) -> String {
         OpsRefusalCopy.gateMessage(
             for: refusal,
@@ -4672,19 +4643,16 @@ final class EditorViewModel {
     /// road instead — `MobileEditorViewModel.lockedTakeRefusal`).
     static let lockedTakeGateRefusal = "This take is locked — branch it or unlock it to edit."
 
-    /// Internal (was private) since N10: the controller's op errors land
-    /// in the model's status line.
+    /// Internal: the controller's op errors land in the model's status line.
     func showOperationError(_ error: Error) {
-        // 18m U3: Write's private refusal switch (`operationMessage`) is
-        // DELETED onto the ONE refusal table — it disagreed with the table on
-        // the sealed-note sentence and four other cases, and held words no
-        // other door had. The table (Shared/OpsRefusalTable.swift, through
-        // the Mac half's `message(for:)`) now speaks for every Mac door.
+        // The ONE refusal table (Shared/OpsRefusalTable.swift, through the
+        // Mac half's `message(for:)`) speaks for every Mac door — no
+        // per-surface refusal switch.
         statusMessage = OpsRefusalCopy.message(for: error)
     }
 }
 
-// MARK: - 18m U2: the crystallizer's host (the band's doors — nothing more)
+// MARK: - The crystallizer's host (the band's doors — nothing more)
 
 /// **The Mac's side of `TailCrystallizerHost`** — each member is the one
 /// line the band needs (the protocol names which band function asks for it),
@@ -4705,7 +4673,7 @@ extension EditorViewModel: TailCrystallizerHost {
     }
 
     /// The same road `storageDidEdit` takes when the index's other four
-    /// mutators refuse (VM-5, MINOR 4).
+    /// mutators refuse.
     func recoverFromRefusedIndexMutation() {
         desyncRecovery()
     }
@@ -4760,9 +4728,9 @@ extension EditorViewModel: TailCrystallizerHost {
     }
 
     /// DECLARED: this platform's structural flight rewrites the surface
-    /// itself, bypassing the projection policy, so it holds the tail (Phase
-    /// 9 review round 1, MAJOR — `TailCrystallizerHost`'s doc has the whole
-    /// reason and the phone's opposite answer).
+    /// itself, bypassing the projection policy, so it holds the tail
+    /// (`TailCrystallizerHost`'s doc has the whole reason and the phone's
+    /// opposite answer).
     var holdsTailForStructuralFlight: Bool { structuralInFlight }
 
     /// DECLARED: the Mac's observed caret context republishes once the
@@ -4773,9 +4741,9 @@ extension EditorViewModel: TailCrystallizerHost {
 }
 
 /// Pure predicate behind the pre-split warning (tested in the app bundle).
-/// Since parity C4a the brain lives in core (`Queries.commitPredatesSplit`
-/// — the phone's history face reads it too; MobileSoul §3's one-brain
-/// rule); this enum delegates, byte-identical in behavior.
+/// The brain lives in core (`Queries.commitPredatesSplit` — the phone's
+/// history face reads it too; MobileSoul §3's one-brain rule); this enum
+/// delegates.
 nonisolated enum CommitRules {
     static func predatesSplit(commitDate: Date, splitDates: [Date]) -> Bool {
         Queries.commitPredatesSplit(commitDate: commitDate, splitDates: splitDates)
