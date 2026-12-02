@@ -4358,16 +4358,14 @@ nonisolated struct OutlineScrollFacts: Equatable, Sendable {
             insetBottom: geometry.contentInsets.bottom)
     }
 
-    /// The TRACE WALK's measured fact (2026-10-27, the record's §TRACE WALK):
-    /// at the page's true bottom the RAW offset stops at exactly
-    /// content − container (1983 = 2792 − 809 on the walked book) while the
-    /// 40-pt bottom inset — the app's bottom bar — reports in
-    /// `ScrollGeometry.contentInsets` without ever becoming scrollable room
-    /// on macOS. So `travel` is the REACHABLE maximum of the derived offset,
-    /// and `insetBottom` deliberately plays no part (it is a parameter so the
-    /// geometry init hands over the whole fact set and the revert recipe is
-    /// one edit). The inset-extended travel left the end clamp 40 pt out of
-    /// reach forever — walk 4's dead clamp.
+    /// The measured fact: at the page's true bottom the RAW offset stops at
+    /// exactly content − container (1983 = 2792 − 809 on the walked book)
+    /// while the 40-pt bottom inset — the app's bottom bar — reports in
+    /// `ScrollGeometry.contentInsets` without ever becoming scrollable room on
+    /// macOS. So `travel` is the REACHABLE maximum of the derived offset, and
+    /// `insetBottom` deliberately plays no part (a parameter so the geometry
+    /// init hands over the whole fact set): an inset-extended travel would
+    /// leave the end clamp 40 pt out of reach forever.
     init(rawOffset: CGFloat, contentHeight: CGFloat, containerHeight: CGFloat,
          insetTop: CGFloat, insetBottom: CGFloat) {
         self.contentHeight = contentHeight
@@ -4381,17 +4379,16 @@ nonisolated struct OutlineScrollFacts: Equatable, Sendable {
 // ▸ Scroll's flow.)
 
 private extension View {
-    /// An Outline row's landing anchor, at the LAZY STACK's level: the id
-    /// the scroll reader lands on, and the geometry report the landing
-    /// converges on (`BookView.outlineAnchorMoved`). At the row, not inside
-    /// it — an unrealized lazy row's inner views do not exist yet, so an id
-    /// on the card or the header was invisible to `scrollTo` until the row
-    /// happened to be on screen (row 47's "the page did not move").
+    /// An Outline row's landing anchor, at the ROW's level: the id the
+    /// scroll reader lands on, and the geometry report the landing converges
+    /// on (`BookView.outlineAnchorMoved`). At the row, not inside it — an
+    /// unrealized row's inner views do not exist yet, so an id on the card or
+    /// the header would be invisible to `scrollTo` until the row happened to
+    /// be on screen.
     ///
-    /// **13u2b UNIT 1:** this is now the EXPANDED rows' anchor only — a small
-    /// row carries the same report inside `OutlineRunRow`, where one
-    /// observation serves the landing, the height learning and the near/far
-    /// decision at once.
+    /// This is the EXPANDED rows' anchor only — a small row carries the same
+    /// report inside `OutlineRunRow`, where one observation serves the
+    /// landing, the height learning and the near/far decision at once.
     func outlineAnchor(_ id: String, in book: BookView, _ proxy: ScrollViewProxy) -> some View {
         self
             .id(id)
@@ -4404,20 +4401,18 @@ private extension View {
     }
 }
 
-/// **One small row of Outline's column (13u2b UNIT 1): real near the
-/// viewport, a manifest-height placeholder far from it — and its landing
-/// anchor either way.**
+/// **One small row of Outline's column: real near the viewport, a
+/// manifest-height placeholder far from it — and its landing anchor
+/// either way.**
 ///
-/// This is the row-53 virtualization the expanded notes have shipped since
-/// the Act 10 correction round, extended downward to the headings and cards,
-/// and it is here for a measured reason rather than for symmetry. The runs
-/// used to be `LazyVStack`s, and a lazy container answers "how tall is a row
-/// I have not realized" with the AVERAGE of the ones it has — so arriving at
-/// a landing target de-realized the rows above it, the column shrank ~70 pt
-/// above the target, and the page slid off the thing it had just landed on
-/// (the plan's UNIT 1 RECORD has the trace and the probe: thirteen hops, four
-/// seconds, and `top = 0` is not a fixpoint of such a column). A height the
-/// column ASSERTS cannot do that.
+/// The expanded notes' self-virtualization, extended downward to the
+/// headings and cards, for a measured reason rather than for symmetry: a
+/// lazy container answers "how tall is a row I have not realized" with
+/// the AVERAGE of the ones it has — so arriving at a landing target
+/// de-realizes the rows above it, the column shrinks ~70 pt above the
+/// target, and the page slides off the thing it had just landed on
+/// (measured: thirteen hops, four seconds; `top = 0` is not a fixpoint of
+/// such a column). A height the column ASSERTS cannot do that.
 ///
 /// **What it is NOT:** it is not the closed "one row scale per lazy run"
 /// road. The expanded notes — and therefore the ONE live editor — keep their
@@ -4471,35 +4466,34 @@ private struct OutlineRunRow<Content: View>: View {
     }
 }
 
-/// One post in Outline: batch 12's card until it is deliberately expanded,
-/// and then its prose (read-cheap, or THE one live editor when focused).
+/// One post in Outline: a card until it is deliberately expanded, and
+/// then its prose (read-cheap, or THE one live editor when focused).
 ///
-/// Her #43(a) ruling (13d batch 1) put the CARD back as the default here —
-/// 2A's open-by-default was PROVISIONAL and she overturned it; `expand` is
-/// the deliberate act (the model tracks the EXPANDED set). Either way it is
-/// pure view state — never in-place text folding inside a live TK2 editor
-/// (TEXTKIT2 §3; AppSpec §12).
+/// The CARD is the default (QUESTIONS #43(a)); `expand` is the deliberate
+/// act (the model tracks the EXPANDED set). Either way it is pure view
+/// state — never in-place text folding inside a live TK2 editor (TEXTKIT2
+/// §3; AppSpec §12).
 ///
-/// 13b 3E (D1): expansion + focus live on the MODEL — ONE authority. The
-/// focused post is expanded because `focus` insists, and `collapse`
-/// releases focus, so the old force-expand disjunct is gone.
+/// Expansion + focus live on the MODEL — ONE authority. The focused post
+/// is expanded because `focus` insists, and `collapse` releases focus, so
+/// the two can never disagree.
 private struct OutlinePostRow: View {
     let session: AppSession
     let model: BookViewModel
     let structure: BookStructureModel
     let entry: Queries.ReadingEntry
     let tokens: VoiceTokens
-    /// 13u3 UNIT A1: the Outline's prose placement, handed down from the
+    /// The Outline's prose placement, handed down from the
     /// pane that knows its own width (`BookView.outlineGutter`).
     let gutter: ProseGutter
-    /// 13i-c U4 (§6): the badge this row wears, or nil — decided by the book
+    /// The badge this row wears, or nil — decided by the book
     /// (`BookView.ownershipBadge`), drawn beside the title.
     let badge: OwnershipBadgeFace.Badge?
     /// VX-303: the book's ONE open door (`BookView.openInWrite`) — this row's
     /// expanded header, its collapsed card's body and that card's "open ↗"
     /// all call it with the row's note.
     let onOpenInWrite: (String) -> Void
-    /// VX-802 (A-878-1): the note-title menu's asks (hosted by the book) and
+    /// VX-802: the note-title menu's asks (hosted by the book) and
     /// its roads beyond the book — the header's and the card's right-click.
     let noteDoors: BookNoteTitleDoors
     let noteRoads: BookNoteRoads
@@ -4564,7 +4558,7 @@ private struct OutlinePostRow: View {
     /// row nears the viewport.
     private static let unmeasuredSurfaceHeight: CGFloat = 800
 
-    /// 13f W11: this row's drop indicator (a chapter or a post is hovering).
+    /// This row's drop indicator (a chapter or a post is hovering).
     @State private var dropTargeted = false
 
     /// VX-75: whether the live editor mounted in this row has drawn its note
@@ -4584,38 +4578,31 @@ private struct OutlinePostRow: View {
     @State private var readShowing = false
 
     /// The card's preview — **the BOOK's, in hand before this row's first
-    /// frame** (13u2 UNIT A2, item 18). It used to be this row's own `@State`,
-    /// filled by a `.task` that rendered the WHOLE note; the card therefore
-    /// grew from 46 pt to 103 pt whenever that read happened to return, which
-    /// on the real Sherlock book meant 854 pt of column drift AFTER a landing
-    /// had already arrived — her *"stutter … once I've already arrived"* and
-    /// the second, separate hop that followed it. The model primes every
-    /// entry's opening words in one bounded read as the entries arrive
-    /// (`BookViewModel.adopt`), so there is no moment at which this row knows
-    /// less than it will know.
+    /// frame**: the model primes every entry's opening words in one bounded
+    /// read as the entries arrive (`BookViewModel.adopt`), so there is no
+    /// moment at which this row knows less than it will know. A row that
+    /// fetched its own preview would grow from 46 pt to 103 pt whenever that
+    /// read returned — 854 pt of column drift on the real Sherlock book, AFTER
+    /// a landing had already arrived.
     private var excerpt: String { model.cardPreview(entry.postID) }
 
     var body: some View {
         Group {
             if model.isExpanded(entry.postID) {
-                // ONE expanded shape for both states (VX-75). The focused
-                // note's live editor and the read-cheap surface used to be two
-                // separate branches, so focusing dismantled the read surface
-                // at once while the editor was still born empty — every frame
-                // until its first projection showed a blank row (her "whole
-                // screen text disappears"). In one ZStack the read surface
-                // keeps its identity across the focus flip and is released
-                // only once the editor has drawn the note at its real height.
-                // P-3 holds: the read surface is never live, and there is
-                // still exactly one live editor.
+                // ONE expanded shape for both states (VX-75): in one ZStack the read
+                // surface keeps its identity across the focus flip and is released only
+                // once the editor has drawn the note at its real height — two separate
+                // branches would dismantle the read surface at once while the editor is
+                // still born empty, a blank row every frame until its first projection.
+                // P-3 holds: the read surface is never live, and there is still exactly
+                // one live editor.
                 let isLive = model.liveFocusedPostID == entry.postID
                 VStack(alignment: .leading, spacing: 6) {
-                    // The HEADER is the handle, not the prose: an expanded
-                    // post shows a text surface, and a drag over it would
-                    // fight selection. 18d batch 1 (U-10/U-17): the focused
-                    // note's editor renders NO bar here — its doors are in the
-                    // sidebar's note box — so the row is the prose at Write's
-                    // measure and nothing else.
+                    // The HEADER is the handle, not the prose: an expanded post shows a
+                    // text surface, and a drag over it would fight selection. The focused
+                    // note's editor renders NO bar here — its doors are in the sidebar's
+                    // note box — so the row is the prose at Write's measure and nothing
+                    // else.
                     postHeader
                         .bookDropRow(self, targeted: $dropTargeted, tokens: tokens)
                         .frame(maxWidth: BookView.proseColumn, alignment: .leading)
@@ -4644,8 +4631,7 @@ private struct OutlinePostRow: View {
                                             model.focus(entry.postID, caret: offset)
                                         },
                                         onBadgeTap: { blockID in
-                                            // Interpretation 1 (PROVISIONAL): focus
-                                            // FIRST, then the fan panel opens on the
+                                            // Focus FIRST (PROVISIONAL), then the fan panel opens on the
                                             // one live surface.
                                             model.focus(entry.postID, fanBlock: blockID)
                                         },
@@ -4655,20 +4641,17 @@ private struct OutlinePostRow: View {
                                 .onAppear { materialized() }
                                 .onDisappear { readShowing = false }
                             }
-                            // VX-82: `isLive` alone unmounted the editor the
-                            // instant focus left, while the fresh read surface
-                            // above was still empty — a reserved-height blank
-                            // beat ∝ the story (her "that pause is noticable").
-                            // The editor now lingers — visible, no hit testing,
-                            // never first responder — until that surface has
-                            // drawn the note (`readShowing`), the exact mirror
-                            // of the forward swap's hold. A re-click during the
-                            // beat finds it still mounted: instant return.
+                            // VX-82: the editor lingers after focus leaves — visible, no hit
+                            // testing, never first responder — until the fresh read surface above
+                            // has drawn the note (`readShowing`), the exact mirror of the forward
+                            // swap's hold; `isLive` alone would unmount it while that surface is
+                            // still empty, a reserved-height blank beat ∝ the story. A re-click
+                            // during the beat finds it still mounted: instant return.
                             if isLive || (liveShowing && !readShowing) {
                                 StableSurface(
                                     known: model.rememberedSurfaceSize(entry.postID),
                                     followsShrinks: true,
-                                    // 18d batch 4 (U-12): the settle is the ONE
+                                    // The settle is the ONE
                                     // occasion this note's remembered length
                                     // reaches the disk — the memory itself takes
                                     // every geometry report, and a live editor
@@ -4712,18 +4695,7 @@ private struct OutlinePostRow: View {
                     .onAppear { materialized() }
             }
         }
-        // (13u2 UNIT A2 — THE PER-ROW READ IS GONE. What stood here was a
-        //  `.task` that rendered the WHOLE note to get the card's forty
-        //  words, once per realized row, keyed so that a row collapsing later
-        //  re-read. Ladder R1-10 had already narrowed it to collapsed rows
-        //  because "expand all" on Sherlock otherwise read twelve full
-        //  stories for nothing rendered — the narrowing was right and the
-        //  read was still the wrong shape twice over: it cost ∝ the note's
-        //  text (0.24 → 16 ms as a note grows; the bounded read is a flat
-        //  0.16), and it delivered the card's HEIGHT late, which is item 18.
-        //  The book now primes every entry's opening in ONE bounded read as
-        //  the entries arrive, and the freshness the task's id used to buy —
-        //  a re-read when a note closes — rides `BookViewModel.collapse`.)
+
     }
 
     /// The far expanded row's stand-in: exactly the surface's remembered
@@ -4751,23 +4723,17 @@ private struct OutlinePostRow: View {
         Color.clear.frame(height: model.outlineSurfaceHeight(entry.postID))
     }
 
-    /// 13c 2A's virtualization count (`BookOutlineMaterialization`): a row
-    /// counts when it renders REAL content — a card, or an expanded note's
-    /// text surface — never a far row's placeholder (row 53 moved the count
-    /// from the row's init: expanded rows now stand outside the lazy
-    /// containers, so the init runs for every one of them; the P3 fact the
-    /// pin guards is how many SURFACES exist).
+    /// The virtualization count (`BookOutlineMaterialization`): a row counts
+    /// when it renders REAL content — a card, or an expanded note's text
+    /// surface — never a far row's placeholder (not at the row's init, which
+    /// runs for every row; the P3 fact the pin guards is how many SURFACES
+    /// exist).
     private func materialized() {
         #if DEBUG
         BookOutlineMaterialization.count += 1
         #endif
     }
 
-    // (The gutter's details view RETIRED at 18d batch 1 with the gutter
-    //  itself — U-17. The takes fact it carried is a fact about a NOTE, and
-    //  the note box's second state says it for whichever note the book is
-    //  pointing at, beside its words, its blocks and its two stamps. One
-    //  place, more facts, and no rail reserved down the right of every card.)
 
     /// **VX-1037 (L-5, R-1036-6) — the one quiet "also:" mark**: in a laned
     /// gathering, the LATER lanes this note also matches (the assembly's own
@@ -4786,7 +4752,7 @@ private struct OutlinePostRow: View {
         }
     }
 
-    /// 13f W11 — the row's own drag/drop contract, shared by both forms
+    /// The row's own drag/drop contract, shared by both forms
     /// (collapsed card and expanded header) through `bookDropRow`.
     fileprivate var dragPayload: String {
         // VX-1037: a laned gathering also records the note in flight, so the
@@ -4805,18 +4771,17 @@ private struct OutlinePostRow: View {
             entries: model.entries, viewOrder: model.viewOrder)
     }
 
-    /// The post's heading in the book's own voice (13c 2A): the title reads
+    /// The post's heading in the book's own voice: the title reads
     /// as a title; the doors — collapse, and out into the full editor —
     /// recede to quiet chrome beside it, because this is a page she writes
     /// on, not a catalog row.
     private var postHeader: some View {
-        // VX-1038 (T-1, the round-2 mockup's frame 1): ONE header line — the
-        // title and its doors lead; the note's pills trail at the far right,
-        // wrapping there when many, or taking their own row under a title that
-        // fills the line (`BookCardHeaderLine`).
+        // ONE header line (VX-1038) — the title and its doors lead; the note's
+        // pills trail at the far right, wrapping there when many, or taking
+        // their own row under a title that fills the line (`BookCardHeaderLine`).
         BookCardHeaderLine(ownRowIndent: Self.titleIndent) {
             HStack(spacing: 6) {
-                // 13b 3E (D1): the ONE collapse door — it releases focus too,
+                // The ONE collapse door — it releases focus too,
                 // so collapsing the post you're typing in actually collapses it.
                 // VX-291: the card's ▸ and this ▾ are ONE control (the 22-pt
                 // target, grown outward).
@@ -4848,7 +4813,7 @@ private struct OutlinePostRow: View {
                         .lineLimit(1)
                         .fixedSize()
                 }
-                // Sitting 9 batch 7: the door OUT of the book into the post's
+                // The door OUT of the book into the post's
                 // full editor (modes, takes, lenses — everything). VX-303: the
                 // book's ONE open door, carrying her place in this note.
                 Button(tokens.chromeLabel("open ↗")) { onOpenInWrite(entry.postID) }
@@ -4863,9 +4828,8 @@ private struct OutlinePostRow: View {
         .padding(.top, 10)
         // VX-1080: the pointer on the header claims the ticker for its title.
         .onHover { ticker?.pointer(entry.postID, isOn: $0) }
-        // (The `page-<id>` landing anchor moved to the ROW, at the lazy
-        // stack's level — `BookView.outlineAnchor`; the correction round.)
-        // VX-802 (A-878-1): the note-title menu.
+        // The note-title menu (VX-802); the `page-<id>` landing anchor is the
+        // ROW's (`BookView.outlineAnchor`).
         .contextMenu {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID, title: entry.displayTitle,
@@ -4874,15 +4838,10 @@ private struct OutlinePostRow: View {
         }
     }
 
-    // (postBody's two branches were inlined into `body` at wave 2c — the
-    // focused branch is still THE one live editor, P3 by construction (a
-    // single focused id via `liveFocusedPostID`, 13f batch 4's mount rule);
-    // its bar now rides the gutter through `barPlacement: .side`.)
 
-    /// The collapsed card (batch 12's ruling — and, since her #43(a) ruling
-    /// at the 13c walk, this surface's DEFAULT form again). 13b 3E
-    /// (N22): the card BODY opens the post in the full editor; the ▸
-    /// disclosure unfolds it in place. Each target does what it looks like.
+    /// The collapsed card — this surface's DEFAULT form (QUESTIONS #43(a)).
+    /// The card BODY opens the post in the full editor; the ▸ disclosure
+    /// unfolds it in place. Each target does what it looks like.
     private var collapsedPostCard: some View {
         // VX-303: the card's body is the book's ONE open door too. A collapsed
         // card's note is never the live one (focus implies expansion), so this
@@ -4897,10 +4856,9 @@ private struct OutlinePostRow: View {
                 // that fills the line — `BookCardHeaderLine`).
                 BookCardHeaderLine(ownRowIndent: Self.titleIndent) {
                     HStack(spacing: 6) {
-                        // VX-291 (her "that one little triangle could stand to
-                        // just be a bit bigger"): a 22-pt target grown OUTWARD —
-                        // the card lays out what it always did, so its learned
-                        // height holds, and a near miss no longer opens the note.
+                        // A 22-pt target grown OUTWARD (VX-291) — the card lays out what it
+                        // always did, so its learned height holds, and a near miss no longer
+                        // opens the note.
                         BookFoldDisclosure(
                             tokens: tokens, folded: true,
                             help: "Unfold this note in place — write in it right here",
@@ -4922,7 +4880,7 @@ private struct OutlinePostRow: View {
                                 .lineLimit(1)
                                 .fixedSize()
                         }
-                        // 13i-c U4 (§6): the badge family, beside the title.
+                        // The badge family, beside the title.
                         if let badge {
                             // P-8: a one-line label, as the header's badge.
                             OwnershipBadgeView(tokens: tokens, badge: badge, postID: entry.postID)
@@ -4941,11 +4899,9 @@ private struct OutlinePostRow: View {
                 }
                 // The "+" field's suggestions hang over the excerpt below.
                 .zIndex(1)
-                // Wave 2c (W8-5): the excerpt stays on the card, and the
-                // note's facts are not under it. They were in the details
-                // gutter to the right until 18d batch 1 retired it (U-17);
-                // the sidebar's note box carries them now, for whichever
-                // note the book is pointing at.
+                // The excerpt stays on the card, and the note's facts are not under it:
+                // the sidebar's note box carries them, for whichever note the book is
+                // pointing at.
                 if !excerpt.isEmpty {
                     Text(excerpt)
                         .font(tokens.body)
@@ -4965,24 +4921,24 @@ private struct OutlinePostRow: View {
         .buttonStyle(.plain)
         // VX-1080: the pointer on the card claims the ticker for its title.
         .onHover { ticker?.pointer(entry.postID, isOn: $0) }
-        // 13i-c U4 walk (W-2): the card's hover carries its badge's sentence.
+        // The card's hover carries its badge's sentence.
         .help(OwnershipBadgeCopy.rowHelp(
             "Click to open this note in the full editor; ▸ unfolds it here", badge: badge))
-        // VX-802 (A-878-1): the note-title menu.
+        // VX-802: the note-title menu.
         .contextMenu {
             BookNoteTitleMenu(
                 structure: structure, postID: entry.postID, title: entry.displayTitle,
                 pinned: entry.pinned, doors: noteDoors, roads: noteRoads,
                 currentLane: BookStructureModel.destination(of: entry))
         }
-        // 13s-b U2: step 3 points at the first story's card (the card's body
+        // Step 3 points at the first story's card (the card's body
         // IS the door into the note's own page).
         .tourAnchor(.outlineCard(entry.postID), cornerRadius: 10)
     }
 }
 
 private extension View {
-    /// 13f W11 — one modifier, both of an outline row's forms: the row drags
+    /// One modifier, both of an outline row's forms: the row drags
     /// (its post) and receives (a chapter snapping to the nearest boundary,
     /// or another post filing into this one's chapter). The insertion bar is
     /// the same grammar the chapter drag has used since R19.
