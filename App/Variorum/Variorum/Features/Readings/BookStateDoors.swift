@@ -76,7 +76,8 @@ nonisolated struct BookStateFacts: Equatable, Sendable {
 ///   on a finished/sealed book with the op's words").
 /// - **A GATHERING HAS NO FINISH** (P-13ic-U3-2; the shelf menu and the
 ///   settings sheet read this one table): an open gathering renders no state
-///   door at all; one ALREADY finished renders Reopen alone, as its way out.
+///   door at all; one ALREADY finished (a legacy row) renders Reopen alone,
+///   as its way out.
 ///   The operations refuse a gathering's finish too (`lockReading` →
 ///   `wrongReadingKind`, AppSpec §9).
 nonisolated enum BookStateDoorSet {

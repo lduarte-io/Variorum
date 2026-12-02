@@ -198,10 +198,9 @@ extension Operations {
     /// pre-split text and restoring it resurrects both halves into this
     /// buffer — coherent under "coarse, not forensic"; the editor warns.
     ///
-    /// **`insuringBuffer` — HER restore, insured** (P-849-1, ratified; the
-    /// record `notes/plans/fixes/vx-849-typed-over-rescue.md`). Her doors
-    /// flush her pending typing first,
-    /// so the take's buffer holds what she last typed — and a restore then
+    /// **`insuringBuffer` — HER restore, insured** (P-849-1 — QUESTIONS
+    /// #274). Her doors flush her pending typing first, so the take's
+    /// buffer holds what she last typed — and a restore then
     /// overwrites it: whatever she typed since her latest savepoint becomes
     /// unreachable (no ⌘Z road crosses an operation). With `true`, inside this
     /// ONE transaction and after the take's guards (a locked take, a sealed

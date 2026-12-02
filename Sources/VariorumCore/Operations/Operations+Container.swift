@@ -183,12 +183,11 @@ extension Operations {
         case bookFinished
         /// The daily book is at its `max_posts` cap.
         case bookAtCapacity
-        /// A SMART book is designated as the daily journal — smart readings
-        /// have no `reading_post` rows and cannot take memberships at all
-        /// (13c Stage 1 ladder, R1-3: this is the refusal an author can
-        /// actually cause AND fix, so it is modelled like its siblings
-        /// rather than falling into the residual bucket, where it rendered
-        /// as `wrongReadingKind(id: "8F3C-…", expected: …)` in front of her).
+        /// A GATHERING is designated as the daily journal — a gathering holds
+        /// no `reading_post` rows and cannot take memberships at all. This is
+        /// a refusal an author can actually cause AND fix, so it is modelled
+        /// like its siblings rather than falling into the residual bucket,
+        /// where it would render as a raw `wrongReadingKind` dump.
         case wrongKind
         /// Any other refusal — races (the book or the post died between the
         /// read and the write) and store failures. Carries a short human
@@ -221,7 +220,7 @@ extension Operations {
     ///
     /// - **NEVER THROWS, so it can never block a mint.** It returns what
     ///   happened; the caller words it, so a finished book, a full book, a
-    ///   smart book, a failed creation and any unexpected error all report
+    ///   gathering, a failed creation and any unexpected error all report
     ///   rather than propagate.
     /// - **Never re-shelves what she took off the shelf.** ANY membership
     ///   row for the pair — live or tombstoned — means the pair is already
@@ -233,7 +232,7 @@ extension Operations {
     ///   existed find their way onto the shelf.
     ///
     /// What creation does NOT do: it never replaces a book she designated.
-    /// A FINISHED, FULL or SMART daily book keeps its own status and its own
+    /// A FINISHED, FULL or GATHERING daily book keeps its own status and its own
     /// wording — those are her deliberate states (the bounded-notebook
     /// flow's expected end among them), and answering them by minting a
     /// second Journal beside the first would be inventing product behavior.

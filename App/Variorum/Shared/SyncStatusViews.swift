@@ -6,7 +6,8 @@
 //  scope, nothing more); its sign-in door opens the Account sheet
 //  (`AccountView`). Views render state and send actions only. The phone's
 //  arm wears the voice through `sharedPageStyle`; the Mac's draws in
-//  system caption type.
+//  system caption type (the one-seam law — the Mac can never be handed the
+//  style, pinned by `SharedPageStyleTests` and `MobileSharedPageStyleTests`).
 //
 //  Phase 14b CROSSOVER ROUND (CF-14/15/16): the row's doors are now PURE
 //  DATA (`SyncRowFace`) and the view renders exactly what the face says —

@@ -779,7 +779,7 @@ final class CommitsFaceModel {
         status = nil
         await session.flushExistingAutosave(forPost: postID)
         do {
-            // P-849-1 (QUESTIONS #274): her typing flushed above, the
+            // P-849-1 — QUESTIONS #274: her typing flushed above, the
             // restore keeps ONE quiet savepoint of the words
             // it is about to replace — whatever she typed since her last
             // savepoint stays reachable (OverallModel §3's insurance).

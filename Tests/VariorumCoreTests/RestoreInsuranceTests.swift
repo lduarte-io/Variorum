@@ -4,7 +4,7 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-/// **P-849-1 — her restore, INSURED** (QUESTIONS #274).
+/// **Her restore, INSURED** (P-849-1 — QUESTIONS #274).
 ///
 /// `restoreCommit(_:commitID:insuringBuffer: true)`: inside the restore's ONE
 /// transaction, when the restore will change the take's text AND the take's

@@ -2,7 +2,7 @@
 //  RestoreFlushFirstInsuranceTests.swift
 //  VariorumTests
 //
-//  P-849-1 (QUESTIONS #274): HER OWN restore doors
+//  P-849-1 — QUESTIONS #274: HER OWN restore doors
 //  flush her pending typing FIRST, keep ONE quiet `kind='auto'` savepoint of the
 //  words the restore is about to replace, then act — and the ring-end (VX-664)
 //  makes a live pane adopt the restored words. A deliberate act of hers then

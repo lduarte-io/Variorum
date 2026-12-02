@@ -3225,8 +3225,8 @@ final class TakesViewModel {
     }
 
     /// The board's own restore (no production caller today — the History &
-    /// Lineage surface's Commits face is the Mac's restore door). **P-849-1
-    /// (QUESTIONS #274):** her restore doors flush her pending typing FIRST
+    /// Lineage surface's Commits face is the Mac's restore door). **P-849-1 —
+    /// QUESTIONS #274:** her restore doors flush her pending typing FIRST
     /// and insure what they replace — on the bare runner, a restore under her
     /// pending typing would be answered by her own late autosave, which finds
     /// the row changed and rescues the RESTORED words as a `'conflict'` card

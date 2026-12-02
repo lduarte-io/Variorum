@@ -12,7 +12,8 @@
 //  this one store. The Mac wears them as they land; the phone lays its own
 //  look — voice, palette, ground, size — over them and never writes the
 //  library's (`MobileShellRouter.settings`, VM-247; pinned by
-//  `MobilePhoneOwnLookFenceTests`). The Mac-only adoptions — the editor typography
+//  `MobilePhoneOwnLookTests.everyLookChoiceWritesNoSettingRowAndMovesTheFace`).
+//  The Mac-only adoptions — the editor typography
 //  (`EditorTypography`) and the receipt style its toast placement reads
 //  (P-55-1) — sit behind the platform check in `start()`.
 //
