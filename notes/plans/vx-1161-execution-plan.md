@@ -32,9 +32,9 @@
 | ↳ 3. Slim §7's essays where they repeat the DDL or OperationContracts (DDL statements untouched) | DONE (9b4947d15) — four essays slimmed (listed below); every other `>` block and inline comment kept, each carrying a rule found nowhere else |
 | ↳ 4. CLAUDE.md's explicitly-read list + both skills' preflight lists | DONE (ce9aaea9c) — the brief's lines, plus three one-phrase coherence edits recorded below as a resolved ambiguity |
 | ↳ 5. The master plan IN-FLIGHT row; the completeness self-check; `Tools/canon-size` | DONE (ef7b23a56) — the row added; the self-check: 77 archived §9 lines, 76 verbatim in the new §9 or OperationContracts, the 1 other the recorded rewording; **canon-size 124,678 / 150,000 (headroom 25,322)** — from 150,538 (−538) |
-| The Fable completeness round | NOT-STARTED |
-| The orchestrator's full read | NOT-STARTED |
-| Canon-size + ledgers + PR (HELD) | NOT-STARTED |
+| The Fable completeness round | DONE — 0/0/0/2 NIT; both NITs disposed (0829044a6; VX-1163); record below |
+| The orchestrator's full read | DONE — record below |
+| Canon-size + ledgers + PR (HELD) | DONE — 124,676/150,000 (+25,324); the PR opened and HELD for her §9 read |
 
 ## The implementer's record (Opus, 2026-12-02)
 
@@ -73,3 +73,11 @@ Considered and KEPT (each states something the DDL and OperationContracts do not
 - 87 code files cite "AppSpec §9"; every cited operation still has its §9 line (the coverage check: every operation the archived §9 names in bold is named again, the retired `applyBridgeLanding` excepted), so no code pointer dangles.
 
 **Branch scope check:** `git diff origin/main --stat` lists only `notes/` (AppSpec, AppSpecRecord, the two archives, DetailedPlanForPhases, OperationContracts, this plan), CLAUDE.md and the two SKILL.md files.
+
+## THE LADDER — the completeness round (ONE fresh fable-reviewer, main..HEAD; her ruled review)
+
+**Verdict: 0 BLOCKER · 0 MAJOR · 0 MINOR · 2 NIT — no further round earned.** All five charges verified mechanically and independently (the oracle's own integrity first: the archived edition byte-identical to main's AppSpec). Completeness BOTH directions: all 77 archived §9 lines present whitespace-normalized-verbatim in (new §9 ∪ OperationContracts) but the one recorded lockPost rewording; the reverse direction shows OperationContracts carries ONLY archived text plus the three recorded connective pieces; the occasions bullet has ONE home. The conventions block (the VX-991/VX-1141 churn line included) byte-identical; all ~50 one-liners true against their verbatim-verified contracts; every internal and cross-file pointer resolves (OverallModel §3/§2/§7 and §12 traced — two resolve with one extra hop through the detail-home line, judged acceptable). All four §7 cuts alive elsewhere; the cascade-victim refusal correctly KEPT. The PROVISIONAL (b) ENDORSED on its merits (the hygiene rule must textually bind the new file; the skills' preflight citation would otherwise dangle) — stays PROVISIONAL for her. NIT 1 (the Book-archive one-liner's temporal misparse) FIXED by the implementer at 0829044a6 — "auto-ingestion pauses and explicit adds land" — orchestrator line-checked, one word, exactly the call. NIT 2 (notes/README.md stale — her public copy) ROUTED: VX-1163 (Needs Lillian, under VX-1162).
+
+**The orchestrator's own full read (the ruled second check): DONE.** OperationContracts read whole (the archived text faithfully re-homed; both recorded rewordings sound; the header right); the new §9 read whole (conventions byte-identical; the one-liners true); every §7 cut traced through the implementer's cut ledger to a surviving home (the `(created_at, id)` ordering rule KEPT at the DDL's essay); the CLAUDE.md and skills deltas read line by line (sibling-worded, additive, inside her rulings); the PROVISIONAL (b) independently endorsed before the reviewer's verdict arrived.
+
+**Canon-size at close: 124,676 / 150,000 (headroom +25,324)** — from 150,538 (−538) before the pass. The PR is OPENED AND HELD for her morning §9 read (her ruling gates it, not permissions).
