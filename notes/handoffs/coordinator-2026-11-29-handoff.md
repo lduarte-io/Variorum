@@ -2,6 +2,8 @@
 
 **Window CLOSED 2026-11-29 23:25 MST.** One effort ran: VX-1085, Lanes in gatherings. It merged (PR #46) and closed (PR #47) with nothing further owed. The stage is released (FREE), Ambient is off, and no worktree is left but `~/dev/variorum` on main `78d8fbae5`.
 
+> **HANDLED 2026-12-01 (her sitting).** The process notes were accepted into the stage-coordinator skill (`29e463ae6`). VX-1132 rides VX-1151, the pre-1.7 polish run that now gates the deploy and 1.7 (checklist item 2). The MCP rail (item 6) landed as a Pro-only deny of `mcp__variorum__*` in `.claude/settings.local.json` — per-machine, the Air deliberately untouched. The leftovers (item 7): the 15 DerivedData folders and the 11-25 walk run folder are deleted; the Books-Low seating became VX-1151's membership.
+
 ## Her checklist
 
 1. **Your real store and app: untouched all night.**
