@@ -121,30 +121,6 @@ let package = Package(
         // store only through TODAY's key file. Its brain,
         // Crypto/VaultBootstrap.swift, followed with its suite at VX-329's
         // ladder round 1: with the shell gone it had no caller.)
-        // BRANCH-ONLY (`tools/strings-workbook`, never merges — issue #7's
-        // branch rule; issue #5): the App Strings workbook generator. The
-        // parser, the tier plan and the ops-driven mint live in ONE library
-        // so the tests cover the real logic. Never linked into any app.
-        // Record: notes/plans/strings-workbook-record.md. VX-329 U1: its
-        // executable — the headless road onto her store through TODAY's key
-        // file (`StoreUnlock`) — was deleted with today's road (VX-406).
-        .target(
-            name: "StringsWorkbook",
-            dependencies: [
-                "VariorumCore",
-                .product(name: "GRDB", package: "GRDB.swift"),
-                .product(name: "Dependencies", package: "swift-dependencies"),
-            ],
-            path: "Tools/StringsWorkbook/Sources"
-        ),
-        .testTarget(
-            name: "StringsWorkbookTests",
-            dependencies: [
-                "StringsWorkbook", "VariorumCore",
-                .product(name: "GRDB", package: "GRDB.swift"),
-            ],
-            path: "Tools/StringsWorkbook/Tests"
-        ),
         // 13n-b (A-1): THE MCP DOOR's server — transport · session · grant
         // authority · tool projections (P-9: never one god server object).
         // The grants substrate itself (tables, operations, the pure grant
