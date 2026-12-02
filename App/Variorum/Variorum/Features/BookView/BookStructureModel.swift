@@ -64,9 +64,9 @@ final class BookStructureModel {
     ///
     /// `.flow` is the DEFAULT, deliberately: R2's ratified behavior is that a
     /// finished book *opens into the reading flow*, and a sub-mode default of
-    /// `.pages` would silently change what she has been opening into for two
-    /// phases. PROVISIONAL — QUESTIONS #45(e). Session/view state, never
-    /// persisted (the collapse-set class, #43(b)/#44(a)).
+    /// `.pages` would silently change what she opens into (QUESTIONS
+    /// #45(e)). Session/view state, never persisted (the collapse-set class,
+    /// #43(b)/#44(a)).
     enum ReadForm: String, CaseIterable { case flow, pages }
     var readForm: ReadForm = .flow
 

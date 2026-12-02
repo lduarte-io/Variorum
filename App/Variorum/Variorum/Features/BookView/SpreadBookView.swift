@@ -214,8 +214,7 @@ struct SpreadBookView: View {
                 Divider().frame(height: 14).overlay(tokens.line)
                 // A44 — the page you write in shows Write, or the takes
                 // stack. ONE control for the spread: the forms are what the
-                // VIEW offers (her sentence), not a property of a post.
-                // PROVISIONAL, QUESTIONS #44(a).
+                // VIEW offers, not a property of a post (QUESTIONS #44(a)).
                 Picker("", selection: Binding(
                     get: { model.spreadForm },
                     set: { model.spreadForm = $0 })) {

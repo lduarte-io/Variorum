@@ -1058,8 +1058,8 @@ struct BookIndexView<Masthead: View>: View {
             badge: ownershipBadge(entry.postID),
             selected: selectedPostID == entry.postID,
             onSelect: {
-                // **A COLUMN CLICK IS NAVIGATION** (13u2 UNIT B, her item 19 —
-                // PROVISIONAL, QUESTIONS #110; the note surface's twin rule).
+                // **A COLUMN CLICK IS NAVIGATION** (QUESTIONS #110(b); the
+                // note surface's twin rule).
                 // A row naming a DIFFERENT note than the live pane's releases
                 // the ring, so the column's mark and the editing cursor can
                 // never point at two different notes.

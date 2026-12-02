@@ -115,8 +115,9 @@ The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corr
 |---|---|
 | F2-0 record opened | DONE (this commit) |
 | F2-1 editor seam: Report 3 #1–#7 | DONE (5d45dac69) — comment-only diff checked |
-| F2-2 Takes / Book / Library / ReadTier / Sidebar / Find: Report 3 #8–#16 | DONE (this commit) — comment-only diff checked |
-| F2-3 PROVISIONAL labels: Report 3 #17 (+ #2's QUESTIONS #39) | NOT-STARTED |
+| F2-2 Takes / Book / Library / ReadTier / Sidebar / Find: Report 3 #8–#16 | DONE (6e6af09e6) — comment-only diff checked |
+| F2-3 PROVISIONAL labels: Report 3 #17's five sites (#2's #39 rode F2-1) | DONE (this commit) — comment-only diff checked |
+| F2-3b the remaining PROVISIONAL-with-a-QUESTIONS-number labels in `App/Variorum/Variorum/` (48 lines, 25 numbers at the count) — each number re-read; answered ⇒ label goes, open ⇒ label stays | NOT-STARTED |
 | F2-4 Registry / VariorumApp / RootView / MCP: Report 4 #1–#10 + the three softer drifts | NOT-STARTED |
 | F2-5 Readings / Settings / Tray / Workspace: Report 4 #11–#16 | NOT-STARTED |
 | F2-6 Mac app build (`xcodebuild … build`) | NOT-STARTED — PENDING |
@@ -139,3 +140,4 @@ The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corr
 - R3 #14 `SidebarLayout.swift:5-18` — FIXED (F2-2). Re-verified: ten code consumers beyond SidebarNoteBox/SidebarView plus 13 test files; the stale inventory and the hoist story replaced by why the brain lives in Core/Views (read by shared chrome AND features; CLAUDE.md's placement rule).
 - R3 #15 `SidebarLayout.swift:51-72`, `:113` — FIXED (F2-2). `SidebarView.headedGroupCount` (`:362-365`) counts four groups (the AI section since VX-679); `fixedChromeHeight` is the three-group value (tests read it) — the doc now says "THREE headed groups" for the constant and "up to four" for the fit test; the "used to spell the sum out" ladder paragraph collapsed into the one load-bearing line naming its pin (`ShellChromeTests.theChromeCountsOnlyTheHeadedGroupsPresent`). `chromeHeight`'s doc: "of the four headed groups".
 - R3 #16 `EditorFind.swift:5-10` — FIXED (F2-2). `replaceAllInEveryTake` exists (Capability/CapabilityRegistry) and the Library's body search shipped; the header names both as present; her verbatim quote and the round/batch id stripped.
+- R3 #17 (five sites) — FIXED (F2-3). QUESTIONS re-read: #45 "ANSWERED — (b) RATIFIED … (e) RATIFIED as shipped at the 13d sitting"; #44 "(a) … RATIFIED as shipped at the 13d sitting"; #110 "→ RULED 2026-09-15 … (b) RATIFIED". `BookStructureModel.swift:68` (#45(e)), `PagedReadModel.swift:20-21` (#45(b)), `SpreadBookView.swift:218` (#44(a)), `ReadModeView.swift:192-199` and `BookIndexView.swift:1061-1062` (#110 → #110(b), the column-click clause) — the PROVISIONAL label dropped, the number kept as the one pointer; in the touched blocks the unit ids, "for two phases" and the verbatim quotes stripped (ReadModeView's two quotes restated as the rule they make).
