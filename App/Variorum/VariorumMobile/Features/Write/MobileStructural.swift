@@ -49,9 +49,9 @@
 //  Every door FLUSHES FIRST (the Takes board's `prepareDivide` contract:
 //  the op validates against the store and the cut was placed against
 //  what she sees — after the flush those are the same text) and settle
-//  through the VM's one fresh-read door. Structural UNDO stays Mac-side
-//  in v1 (recorded deliberate absence): divide and merge are reversible
-//  pointer moves the Mac's ⌥⌘Z and lineage doors recover.
+//  through the VM's one fresh-read door. A door that lands reports with
+//  the receipt's Undo (the VM's `report` with `action: .undo`, routed by
+//  `MobileUndoDoor`; pinned by `MobileUndoDoorTests`).
 //
 
 import Foundation
