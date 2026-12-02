@@ -1,26 +1,12 @@
 import Foundation
 
-/// **THE CAPTURE MICROSYNTAX'S GRAMMAR, IN CORE** (13n-a — the Variorum
-/// document format's header line; R-13n-8: "the shipped Alternates sections
-/// plus the capture microsyntax (`{t:"…"}`, `{#tag}`)").
+/// **THE CAPTURE MICROSYNTAX'S GRAMMAR** — the brace grammar of R-13u4-1,
+/// in core so the Variorum document format's header line (R-13n-8) reads by
+/// the SAME rule her capture boxes file by. This is its one home: the app's
+/// `CaptureMicrosyntax.parse` delegates here. The tokens' ACTS (applying a tag
+/// after the mint) stay app-side, where the session and the refusal copy live.
 ///
-/// This is the brace grammar of her ruling R-13u4-1 (13u4 item 2), MOVED here
-/// byte-for-byte from the app's `Shared/CaptureMicrosyntax.swift` so the core
-/// package — which cannot see the app target — can read a document's header
-/// line by the SAME rule her capture boxes file by. The app's
-/// `CaptureMicrosyntax.parse` now delegates here (the forked-brains rule:
-/// one rule, one home; the app's capture suites pin the move — a zero-edit
-/// run of them is the proof the move changed an address, not a behaviour).
-/// The tokens' ACTS (applying a tag after the mint) stay app-side, where the
-/// session and the refusal copy live.
-///
-/// THE RULE (stated in full on the app's `CaptureMicrosyntax.parse`, which
-/// keeps the long-form narrative): rule 0 reads foreign line endings first;
-/// only `{#…}` and `{t:"…"}` parse (the `t` case-insensitive, the title's
-/// quotes straight or curly); a token lives on ONE line; an empty value or a
-/// tag holding a brace is malformed and passes through byte-intact; a token
-/// takes its own seam whitespace with it; a line that held nothing but tokens
-/// goes with them; text with no `{` passes through byte-identical.
+/// THE RULE (0–6), with its reasons, is stated once, on `parse`.
 public enum CaptureTokens {
     /// What a capture turns out to be: the text that becomes the note, and
     /// the tokens that were taken out of it.
@@ -54,7 +40,48 @@ public enum CaptureTokens {
         public var foundToken: Bool
     }
 
-    /// The whole-capture parse (the app's capture doors' rule).
+    /// The whole-capture parse — the app's capture doors' rule. THE RULE,
+    /// stated so a reader never has to infer it from the code:
+    ///
+    /// 0. **Line endings are read first:** `"\r\n"` and a bare `"\r"` are
+    ///    `"\n"` before any rule below runs —
+    ///    `SegmentationRules.normalizedLineEndings`, the segmenter's own
+    ///    reading and `PlainPaste` rule 1's. `"\r\n"` is ONE Swift `Character`
+    ///    that is not `"\n"`, so without this a capture pasted from a Windows
+    ///    (or classic-Mac) source is a single "line" to rules 2 and 5: an
+    ///    unclosed `{#` scans across its line breaks — and, opening the
+    ///    capture, could swallow it whole into a tag path — and a token-only
+    ///    line keeps its break, a blank paragraph downstream. U+2028, U+2029
+    ///    and U+0085 stay CONTENT, as everywhere in the block-boundary family
+    ///    (`NewlineSplitting`'s doc).
+    /// 1. **Only two shapes parse**, and only with their opener spelled
+    ///    exactly: `{#` … `}` and `{t:"` … `"}` (the `t` is read
+    ///    case-insensitively — PROVISIONAL #127(b) — because iOS capitalizes
+    ///    the first letter of a capture; and the title's quotes may be
+    ///    straight or CURLY, because the capture boxes substitute them as she
+    ///    types — `isQuote`). Anything else that happens to contain a brace
+    ///    is TEXT.
+    /// 2. **A token lives on ONE line.** The scan for a closing brace never
+    ///    crosses a newline, so an unclosed `{#` cannot swallow the rest of
+    ///    the capture.
+    /// 3. **A token's value must be non-empty after trimming, and a tag's
+    ///    may not contain a brace.** `{#}`, `{t:""}` and `{#a{#b` are
+    ///    malformed and pass through BYTE-INTACT — a token that cannot do
+    ///    its job stays visible rather than vanishing silently.
+    /// 4. **A token takes its own seam whitespace with it** (PROVISIONAL
+    ///    #127(c)): the horizontal whitespace immediately before it goes,
+    ///    unless the token opens its line, in which case the whitespace
+    ///    immediately after it goes instead — so `Had a dream {#dream}`
+    ///    files as `Had a dream` and `{#dream} Had a dream` as
+    ///    `Had a dream`, with her own indentation untouched either way.
+    /// 5. **A line that held nothing but tokens goes with them**, its
+    ///    newline included — otherwise a title token on its own line would
+    ///    leave a blank paragraph at the top of every note captured that
+    ///    way (`bulkSegments` stores the blank line as content).
+    /// 6. **Text with no `{` passes through BYTE-IDENTICAL** apart from rule
+    ///    0's line endings, and so does text whose braces all turn out to be
+    ///    malformed — the capture is hers, and the app does not tidy it
+    ///    (`PlainPaste`'s own doctrine).
     public static func parse(_ raw: String) -> Capture {
         // Rule 0 — every rule below is about LINES, so the lines are read
         // first, by the segmenter's own rule.
@@ -177,7 +204,8 @@ public enum CaptureTokens {
     }
 
     /// Straight or curly — the capture boxes substitute quotes as she types
-    /// (13u4 UNIT C1's measured finding; the app file keeps the narrative).
+    /// (measured on the boxes), so `"` · `“` · `”` are all accepted, opener
+    /// and closer independently.
     static func isQuote(_ character: Character) -> Bool {
         character == "\"" || character == "\u{201C}" || character == "\u{201D}"
     }
