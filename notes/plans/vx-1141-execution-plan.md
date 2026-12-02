@@ -68,8 +68,29 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 | Piece | State |
 |---|---|
 | Plan + in-flight row | DONE (this commit) |
-| Unit S | NOT-STARTED — briefed next |
+| Unit S | IN-PROGRESS — see "Unit S — LIVE STATUS" below |
 | Unit F (F1 · F2 · F3) | NOT-STARTED |
 | Unit H | NOT-STARTED |
 | Ladders | NOT-STARTED |
 | Closeout | NOT-STARTED — churn ruling PENDING (VX-991) |
+
+### Unit S — LIVE STATUS (the implementer's; kept current per commit)
+
+**The deletion gate, run at kickoff (grep over `Sources/` + `App/`, non-test references outside the symbol's own definition):**
+- PASS (deletable): `SyncError.outboxNotEmpty` (definition + its description arm only) · `SyncRotationTransport.reencrypt` + `SyncReencryptOutcome` + the Supabase implementation and its DTOs (definitions/conformances only) · `SyncSchema.tablesCarryingCiphertext` / `rowCarriesCiphertext` (definitions only).
+- FAIL — STOPPED, not deleted, reported: `RotationInProgress` (constructed by `Crypto/VaultEnrollment.swift`'s `DeviceKeyMaterial.rotation` / `.syncKeys`) · `SyncEncryptionKeys.rotation` (passed by `App/Variorum/Shared/Protection/NewRoadSyncKeyProvider.swift:55`, `rotation: nil`, and by `DeviceKeyMaterial.syncKeys`) · `keyMaterial(forServerSeq:)` (called on every pulled row by `SyncPayloadCrypto.decryptFromWire(_: SyncPulledRow)`; dead only because the field above is nil in production) · `SyncServerRefusalMarker.rotationInProgress` / `.rotationRowsRemain` (classified by `Crypto/KeyVaultClient.swift:389-390`). Every one of these reaches custody-class code outside Unit S's directories (`Crypto/`, an App protection file the headless build cannot compile); their deletion belongs to a Crypto/+App rotation sweep under the custody review rule. Their docs are corrected here to the present truth instead.
+- KEPT by record: `visibilityHorizonMillis()` (the protocol's other member) — VX-329's record keeps it "on the transport protocol as the served A5 value's one client-visible authority" (`notes/plans/vx-329-release-switch.md:1895`); with `reencrypt` gone the protocol is renamed for what it carries (a pure rename, its own commit, flagged for the reviewers).
+
+| Piece | State |
+|---|---|
+| S0 baseline test listing (`swift test list`, pre-change) | IN-PROGRESS |
+| S1 delete `SyncError.outboxNotEmpty` + E6 | NOT-STARTED |
+| S2 delete `reencrypt` + DTOs + tests; rename the horizon protocol; E4 | NOT-STARTED |
+| S3 delete `tablesCarryingCiphertext` / `rowCarriesCiphertext` (+ test-side twin); E5 | NOT-STARTED |
+| S4 SyncEncryption.swift E1–E3 (the STOPPED cluster's docs told true) | NOT-STARTED |
+| S5 Repairs.swift E8–E11 (seq-ranked arms: VX-969, never "deterministic") | NOT-STARTED |
+| S6 SyncEngine / PurgeJanitor E12–E14 | NOT-STARTED |
+| S7 SyncSchema `lockstepVersion` doc trim (E7) | NOT-STARTED |
+| S8 Persistence E15–E16 | NOT-STARTED |
+| S9 "today's road" sweep across Sync/ | NOT-STARTED |
+| S10 whole core suite + record close | NOT-STARTED |
