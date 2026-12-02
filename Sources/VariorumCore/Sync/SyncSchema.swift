@@ -453,38 +453,6 @@ public enum SyncSchema {
         byName[name]
     }
 
-    /// pre-13x ladder round 1, F1 (BLOCKER-1): the tables that CARRY
-    /// CIPHERTEXT — at least one encrypted-classified column. The rotation's
-    /// completion guard (`key_vault_update`'s clearing arm, the fake's
-    /// twin, the Mac emulation) counts rows of THESE tables only below the
-    /// rotation seq: an all-plain row under the "previous key" is under no
-    /// key at all (the seam returns a plain-table row untouched), so its
-    /// visibility inside the A5 window must never hold a completion
-    /// hostage; a ciphertext row left below the seq is the wedged
-    /// changefeed. The maintenance SQL's list is pinned equal to this one
-    /// (`AuthRLSDDLTests`).
-    public static var tablesCarryingCiphertext: [SyncTable] {
-        tables.filter { !$0.encryptedColumns.isEmpty }
-    }
-
-    /// F1 (the coordinator's refinement — "is there a guarantee the horizon
-    /// always clears?"): whether ONE ROW carries ciphertext — at least one
-    /// of its table's encrypted columns is NOT NULL (an `e1:` value). A row
-    /// of an encrypted table whose encrypted columns are all NULL (a block
-    /// with no name and no presentation) is under no key: the seam opens it
-    /// untouched under either key, so the completion guard never counts it
-    /// — the guard counts exactly the rows the walk must re-seal, which are
-    /// a subset of the rows the walk re-stamps (it re-stamps every row
-    /// below the seq, this one included). The maintenance SQL's per-table
-    /// predicate (`t.<col> is not null or …`) is this function's letter.
-    public static func rowCarriesCiphertext(_ row: SyncRow) -> Bool {
-        guard let table = table(named: row.table) else { return false }
-        return table.encryptedColumns.contains { column in
-            if case .text? = row.columns[column] { return true }
-            return false
-        }
-    }
-
     // MARK: Column catalog (the payload-to-SQL injection guard)
 
     private static let catalogLock = NSLock()
@@ -634,21 +602,19 @@ public enum SyncServerRefusalMarker {
     /// absent / malformed) — a session without the master key gets
     /// nothing from the mirror. Surfaces as `SyncError.keyProofRefused`.
     public static let keyProofRequired = "VARIORUM_KEY_PROOF_REQUIRED"
-    /// pre-13x (decision 32 — one rotation at a time): `key_vault_update`
-    /// was asked to set a DIFFERENT previous corpus key while one stands.
+    /// The pre-17 `key_vault_update`'s one-rotation-at-a-time refusal.
+    /// Artifact 17 removed every rotation arm, so the deployed body never
+    /// raises it; `KeyVaultClient` still classifies it.
     public static let rotationInProgress = "VARIORUM_ROTATION_IN_PROGRESS"
     /// pre-13x: `key_vault_update` found no vault row for the caller.
     public static let vaultAbsent = "VARIORUM_VAULT_ABSENT"
     /// pre-13x: `key_vault_update`'s revision CAS matched zero rows — the
     /// vault moved under the caller (ladder R1-2, now inside the RPC).
     public static let vaultRevisionConflict = "VARIORUM_VAULT_REVISION_CONFLICT"
-    /// pre-13x ladder round 1, F1 (BLOCKER-1): `key_vault_update` was asked
-    /// to CLEAR the previous corpus key while a row of the caller's
-    /// partition in a table that carries ciphertext still sits BELOW the
-    /// rotation seq — a straggler the A5 visibility window hid from the
-    /// walk. Completion is "no row of mine below it" (decision 31): the
-    /// server refuses, the client re-walks. Deployed by the maintenance
-    /// artifact `maintenance/pre13x-ladder-rotation-clearing-guard.sql`.
+    /// The pre-17 `key_vault_update`'s completion-guard refusal (clearing
+    /// a previous corpus key while a ciphertext row sat below the rotation
+    /// seq). Artifact 17 removed every rotation arm, so the deployed body
+    /// never raises it; `KeyVaultClient` still classifies it.
     public static let rotationRowsRemain = "VARIORUM_ROTATION_ROWS_REMAIN"
     /// 13y UNIT B (the ruled memo §3): the account holds no Vault-held
     /// per-request proof secret yet — raised BEFORE any nonce is consumed,

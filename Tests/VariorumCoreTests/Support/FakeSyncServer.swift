@@ -887,21 +887,23 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTr
         return VaultUpdateReceipt(revision: account.vault.revision, rotationStartedSeq: nextSeq)
     }
 
-    /// The guard's count: rows that CARRY CIPHERTEXT (`SyncSchema
-    /// .rowCarriesCiphertext` — at least one encrypted column not null; the
-    /// SQL's per-table `is not null` predicate is pinned equal to the
-    /// registry's columns) with a seq below the rotation seq, in one
-    /// partition. A row with every encrypted column NULL never counts.
+    /// The guard's count: rows that CARRY CIPHERTEXT (at least one of the
+    /// table's encrypted columns not null — the SQL's per-table `is not
+    /// null` predicate, pinned equal to the registry's columns) with a seq
+    /// below the rotation seq, in one partition. A row with every encrypted
+    /// column NULL never counts.
     private func rowsBelow(_ seq: Int64, in account: Account) -> Int {
         account.tables.values.reduce(0) { count, rows in
-            count + rows.values.filter { $0.serverSeq < seq && SyncSchema.rowCarriesCiphertext($0.row) }.count
+            count + rows.values.filter { $0.serverSeq < seq && Self.carriesCiphertext($0.row) }.count
         }
     }
 
-    /// Test inspection (F1): how many ciphertext-carrying rows of an
-    /// account still sit below a seq — what the guard would count.
-    func ciphertextRowsBelow(_ seq: Int64, for userID: String = FakeSyncServer.defaultUserID) -> Int {
-        accounts[userID].map { rowsBelow(seq, in: $0) } ?? 0
+    private static func carriesCiphertext(_ row: SyncRow) -> Bool {
+        guard let table = SyncSchema.table(named: row.table) else { return false }
+        return table.encryptedColumns.contains { column in
+            if case .text? = row.columns[column] { return true }
+            return false
+        }
     }
 
     // MARK: The purge surface, tenant-scoped (10's three RPC bodies' twins)
