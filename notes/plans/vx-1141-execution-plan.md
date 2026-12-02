@@ -369,7 +369,7 @@ The H3 implementer's (branch `vx-1141-h3`, worktree `~/dev/variorum-vx-1141-h3`,
 | Piece | State |
 |---|---|
 | H3-0 record opened | DONE (this commit) |
-| H3-1 BoundarySnapping | NOT-STARTED |
+| H3-1 BoundarySnapping | DONE (this commit) — comment lines −34/+26 (net −8). The deleted-`snap` eulogy was already gone (F1). Stripped: the scan counter's QoL-round quote and "learned by being wrong first" story (both design points and their reasons KEPT), "Phases 7/9", "13b Stage 4" tags, `settlePull`'s "(18o U1, 17e P34 — this doc used to say…)", `wordStart`'s verbatim report (VX-806 kept), the A11 sitting narrative and the 2026-07-12/#12 provenance (the k−1 rule and its code homes KEPT). Pin re-checked: `BoundarySnappingTests.aStrongBoundaryExactlySettlePullEarlierTakesAnExactPlacement`. Flagged: none |
 | H3-2 Operations+Structural | NOT-STARTED |
 | H3-3 Operations+Container | NOT-STARTED |
 | H3-4 Operations+MCPWrites | NOT-STARTED |

@@ -1,27 +1,23 @@
 import Foundation
 #if DEBUG
-/// **DEBUG-only: how many full-text boundary scans have run ON THIS THREAD**
-/// (QoL round 2026-07-29, L1 — her report: *"the take divider isn't working
-/// properly — on a long block, i get the spinning rainbow circle"*).
+/// **DEBUG-only: how many full-text boundary scans have run ON THIS THREAD.**
 ///
 /// A scan is O(the take's text) and allocates: `sentenceBoundaries` builds an
-/// `Array(text)` plus an offsets array before walking it. The divide
-/// ceremony's sheet was running one PER SLOT per body pass, and ~2 per
-/// candidate per drag sample, which is the beachball. The bound is pinned by
-/// test now.
+/// `Array(text)` plus an offsets array before walking it. A sheet that scans
+/// per slot per body pass, or per candidate per drag sample, beachballs on a
+/// long block; the bound is pinned by test.
 ///
-/// **Two design points, both learned by being wrong first.**
+/// **Two design points.**
 ///
 /// 1. The counter lives HERE, on the scanner, not on an app-side wrapper —
 ///    the shipped code calls `boundaries` directly, so a wrapper's counter
-///    would read zero on the pre-fix code and every bound pin would be hollow.
-/// 2. It is THREAD-LOCAL, not global. A global counter was written first and
-///    its own instrument pin caught it immediately: suites run in parallel and
-///    other tests scan on other threads, so the count was already wrong by 1
-///    within three calls. Thread-local also sharpens what the pins can claim —
-///    "the render path performs no scans" becomes literally checkable on the
-///    thread the render happens on, and work deliberately moved OFF the main
-///    thread is visibly not counted there.
+///    would miss every direct call and every bound pin would be hollow.
+/// 2. It is THREAD-LOCAL, not global: suites run in parallel and other tests
+///    scan on other threads, so a global count is wrong within a few calls.
+///    Thread-local also sharpens what the pins can claim — "the render path
+///    performs no scans" is literally checkable on the thread the render
+///    happens on, and work deliberately moved OFF the main thread is visibly
+///    not counted there.
 ///
 /// Standing environment law: DEBUG oracles exist only under the configuration
 /// named exactly "Debug" — never add a custom one.
@@ -48,7 +44,7 @@ public enum BoundaryScanCount {
 /// OverallModel §7) — pure functions over one variant's text, no GRDB.
 ///
 /// **Offset convention: UTF-16 code units.** TextKit 2 reports ranges as
-/// `NSRange` (UTF-16), so the editor (Phases 7/9) hands offsets straight to
+/// `NSRange` (UTF-16), so the editor hands offsets straight to
 /// these functions and to the operations layer without translation. Every
 /// offset is validated to land on a grapheme-cluster boundary — a cut can
 /// never split an emoji, a flag, or a combining sequence; an unaligned offset
@@ -65,7 +61,7 @@ public enum BoundaryScanCount {
 /// (terminator run + trailing closers + whitespace; a newline always ends a
 /// sentence): deliberately not smarter — coarse, not forensic.
 ///
-/// **The word rule (13b Stage 4, the ruled cut redesign — S4-22):** cuts may
+/// **The word rule (S4-22):** cuts may
 /// land between ANY two words and at newlines. `.word` granularity is the
 /// legal-cut set (a superset of `.sentence`, which supersets `.paragraph`),
 /// and `settle(_:in:among:)` is the one snap brain: word edges are free,
@@ -111,15 +107,14 @@ public enum BoundarySnapping {
         return set.sorted()
     }
 
-    // MARK: - The gentle settle (13b Stage 4, S4-22 ruling 1)
+    // MARK: - The gentle settle (S4-22 ruling 1)
 
     /// How many UTF-16 units of extra reach a sentence end or newline gets
     /// when a cut settles ("pull a little" — deliberately small: about a
     /// terminator-plus-space's width, so the common landings stay easy).
     ///
-    /// **It CAN override an exact placement, in one configuration only**
-    /// (18o U1, 17e P34 — this doc used to say an exact placement always
-    /// wins): a strong boundary exactly `settlePull` units EARLIER than an
+    /// **It CAN override an exact placement, in one configuration only:**
+    /// a strong boundary exactly `settlePull` units EARLIER than an
     /// exact word edge also scores zero after the pull, and `settle`'s tie
     /// goes to the earlier position — so a cut placed right after a
     /// one-letter word that opens a sentence or paragraph (". I ", ". A ",
@@ -155,9 +150,8 @@ public enum BoundarySnapping {
     // MARK: - The word a caret sits inside (VX-806)
 
     /// **The start of the word a caret sits INSIDE** — the typed Return's
-    /// cut (VX-806; her report, 2026-11-04: *"normally when you try to make
-    /// a newline in the middle of a word, it just moves the whole word
-    /// down"*). `nil` when `offset` is not strictly inside a word: at either
+    /// cut, which moves the whole word down (VX-806). `nil` when `offset` is
+    /// not strictly inside a word: at either
     /// text edge, at a word's edge (whitespace on either side of it), or
     /// splitting a grapheme cluster.
     ///
@@ -174,7 +168,7 @@ public enum BoundarySnapping {
     /// legal cut, so a caret late in a word lands at the NEXT word's start
     /// and the word stays behind; and a one-letter sentence opener exactly
     /// `settlePull` earlier wins an exact tie (#161), carrying that letter
-    /// down too. Her sentence is about the word the caret is in, so this is
+    /// down too. The Return moves the word the caret is in, so this is
     /// the FLOOR of the legal set, not its nearest member. Cost: one scan,
     /// O(the text) — `settle`'s own.
     public static func wordStart(enclosing offset: Int, in text: String) -> Int? {
@@ -216,12 +210,10 @@ public enum BoundarySnapping {
     /// around the cut was all whitespace) — the operations layer refuses
     /// those cuts.
     ///
-    /// **The blank line belongs to the FIRST half (author ruling, 13d
-    /// sitting 2026-07-28 — ledger A11).** Her report: dividing on an empty
-    /// line put the blank line NOWHERE. The seam run's newlines are not the
-    /// separator alone — they are the author's spacing, and the standing
-    /// ownership rule (the 2026-07-12 spacing ruling, QUESTIONS #12 option
-    /// (a); `SegmentationRules.bulkSegments` / `crystallizedBoundary`) says
+    /// **The blank line belongs to the FIRST half (ruling A11).** The seam
+    /// run's newlines are not the separator alone — they are the author's
+    /// spacing, and the standing ownership rule
+    /// (`SegmentationRules.bulkSegments` / `crystallizedBoundary`) says
     /// where they live: **k newlines between two pieces store k−1 trailing
     /// newlines on the preceding piece**, because the editor's single-`"\n"`
     /// separator re-creates the last. So `"para1\n\npara2"` cut at the blank
@@ -324,8 +316,8 @@ public enum BoundarySnapping {
     }
 
     /// Offsets where a word starts after ANY whitespace run with content
-    /// before it — the ruled cut rule's grid (S4-22). The paragraph scanner
-    /// generalized: the separator run no longer needs a newline. Offsets
+    /// before it — the ruled cut rule's grid (S4-22). The paragraph scanner's
+    /// shape, with a separator run that needs no newline. Offsets
     /// accumulate per grapheme cluster, so every boundary is grapheme-
     /// aligned by construction (the word-edge floor can never split an
     /// emoji any more than it splits a word).
