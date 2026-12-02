@@ -2,46 +2,16 @@
 //  MobileQuickNote.swift
 //  VariorumMobile
 //
-//  Mobile Round 2, batch 3b — THE HOME-SCREEN QUICK NOTE (ledger M5, her
-//  ruling R5: *"in the 'quick note' box on the home screen, if the user
-//  just closes the app, their note should still be saved! it should have
-//  generous instant saving so that even if they forget to hit enter or
-//  press the button to edit it fully, it's still saved and it should show
-//  a little icon when saved."*)
-//
-//  The Mac's `QuickEntryBar` is the surface she praised and this is its
-//  phone edition — with ONE inversion that is the whole point of her
-//  ruling: **the Mac bar keeps nothing until ⏎; this box mints first and
-//  edits after.** The architect's rulings A5-1…A5-8 (`notes/plans/
-//  mobile-round-2.md` §11) are the build spec; the mechanism survey they
-//  rule over is `mobile-round-2-quicknote-survey.md`.
-//
-//  · **A5-2 — ONE BLOCK, minted through `Operations.importPost`.** Same
-//    cost as `newBlock` and strictly better: newline-free typing yields
-//    exactly one block, while a pre-mint PASTE of several paragraphs
-//    segments correctly for free (AppSpec's bulk-entry rule, honoured
-//    rather than special-cased). After the mint the box owns the LAST
-//    minted block's variant and autosaves it like any note.
-//  · **A5-3 — the mint clock.** The first NON-WHITESPACE character arms a
-//    ~1 s clock; FOUR occasions mint early (⏎ · the open door · the app
-//    backgrounding · navigating away). The early-mint occasions are the
-//    load-bearing half — they are what make her sentence true instead of
-//    true-after-a-second.
-//  · **A5-6 — a fixed row under the path line**, outside the ScrollView,
-//    and **NO AUTOFOCUS** (a keyboard on every launch is hostile; the
-//    phone's home screen is also a place she reads).
-//  · **A5-7 — three states** (typing → saving → saved) present from the
-//    first non-whitespace character, spoken for VoiceOver, and NEVER
-//    mentioning sync: this indicator can honestly claim only "on this
-//    iPhone" (offline is the phone's normal; the sync row owns that
-//    state).
-//
-//  **P3 is not engaged here**, exactly as the Mac pad's own header
-//  reasons: a SwiftUI `TextField` mounts no TK2 surface, carries no
-//  `BlockRangeIndex`, and is not a `MobileEditorViewModel`, so it never
-//  takes the pen from the one live editor. The Library tab already ships
-//  a `TextField` on an identically-composed "no live editor here"
-//  surface.
+//  THE HOME-SCREEN QUICK NOTE (M5, R5): what she types is saved even if she
+//  never presses ⏎ — so, unlike the Mac's `QuickEntryBar` (which keeps
+//  nothing until ⏎), this box MINTS FIRST AND EDITS AFTER: the note is minted
+//  through `Operations.importPost` (a pasted capture segments as bulk entry),
+//  then the box autosaves the last minted block like any note. The first
+//  non-whitespace character arms a ~1 s mint clock; ⏎, the open door, the app
+//  backgrounding and navigating away mint early. No autofocus; the saved mark
+//  claims "on this iPhone", never sync. P3 is not engaged: a SwiftUI
+//  `TextField` mounts no TK2 surface and never takes the pen from the one
+//  live editor. The build spec: `notes/plans/mobile-round-2.md` §11.
 //
 
 import SwiftUI
@@ -55,12 +25,11 @@ enum MobileQuickNoteCopy {
     /// A5-1's, and it is the reason no newline can be typed here).
     static let hint = "new note — just start typing · ⏎ opens it"
 
-    /// **The hint's fit rule** (VM-48, W-024): at the note body's size the
-    /// whole hint no longer fits one line on every phone, so the box shows
+    /// **The hint's fit rule** (VM-48): at the note body's size the whole
+    /// hint does not fit one line on every phone, so the box shows
     /// the longest of these that fits — the hint itself, then its own first
     /// clause, then its first words. No new words: each is the hint cut at
-    /// one of its own separators. PROVISIONAL (P-47-6): her wording pass,
-    /// and the capture box's rebuild (SW-3/SW-4), may replace the hint.
+    /// one of its own separators. PROVISIONAL (P-47-6).
     static let hintFits: [String] = [
         hint,
         String(hint.components(separatedBy: " · ")[0]),
@@ -74,32 +43,29 @@ enum MobileQuickNoteCopy {
     /// its doc comment names this very feature).
     static let undoLabel = "Quick Note"
 
-    /// **What the box says when it holds at the boundary** (4.5a, Q1). A
+    /// **What the box says when it holds at the boundary.** A
     /// multi-paragraph capture's earlier paragraphs are REAL BLOCKS of a
     /// real note; editing them is a structural act a capture box does not
-    /// perform. The hold used to be silent, which made the revert of her
-    /// keystrokes a second defect beside the data loss — so the box says
-    /// where that edit lives instead. PROVISIONAL copy (13s owns her
-    /// voice).
+    /// perform. The hold is spoken, never silent — a silent revert of her
+    /// keystrokes would read as a defect — so the box says where that edit
+    /// lives. PROVISIONAL copy.
     static let boundaryHold =
         "earlier paragraphs live in the note — tap open ↵ to edit them"
 
     /// **What the box says when the note was SAVED but the box lost its
-    /// place in it** (17b P14). `importPost` committed — the words are in
+    /// place in it.** `importPost` committed — the words are in
     /// SQLite — and only the follow-up read failed (the store closing
     /// under an `AppBootstrap.lock()` is the credible cause), so the box
-    /// can no longer name the variant it would autosave into. The truth
-    /// worth saying is therefore the opposite of the old message: nothing
-    /// is lost, and editing continues in the note. Same channel and same
-    /// shape as `boundaryHold`, for the same reason. PROVISIONAL copy
-    /// (13s owns her voice).
+    /// cannot name the variant it would autosave into. The truth worth
+    /// saying: nothing is lost, and editing continues in the note. Same
+    /// channel and same shape as `boundaryHold`, for the same reason.
+    /// PROVISIONAL copy.
     static let handoffHold =
         "this note is saved — tap open ↵ to keep writing in it"
 
     /// The indicator's face. `nil` before the first non-whitespace
     /// character — the row does not render at all until there is something
-    /// to be honest about (A5-7's "present from the first non-whitespace
-    /// character").
+    /// to be honest about (A5-7).
     static func indicator(_ state: MobileQuickNoteModel.SaveState) -> String? {
         switch state {
         case .idle: return nil
@@ -123,32 +89,21 @@ enum MobileQuickNoteCopy {
         }
     }
 
-    /// **A refusal in her words, not the enum's** (4.5a, Q7 — the raw
-    /// `\(error)` dump this used to be). Q2's fix is what lets any of these
-    /// sentences promise *"your text is still here"*: a leaving that fails
-    /// no longer clears the box.
+    /// **A refusal in her words, not the enum's.** A leaving that fails never
+    /// clears the box (Q2), which is what lets these sentences promise
+    /// *"your text is still here"* — and the rule the arms keep is: **no
+    /// refusal here is ever reached by a road that discarded her text.**
+    /// Two arms make no such promise, deliberately: `.lockedVariant` is a
+    /// refusal about the DESTINATION, and `.emptyImport` is about an empty
+    /// box — reassuring either about text it is not holding would be noise.
     ///
-    /// *(4.5a fix round, NIT 13 — this used to say EVERY sentence carries
-    /// that promise, and two of its own arms do not: `.lockedVariant` and
-    /// `.emptyImport` say nothing of the kind, deliberately. A locked take
-    /// is a refusal about the DESTINATION, and "there's nothing to save
-    /// yet" is about an empty box — reassuring either one about text it is
-    /// not holding would be noise. The rule the arms actually keep is the
-    /// one now stated: **no refusal here is ever reached by a road that
-    /// discarded her text.**)*
-    ///
-    /// PROVISIONAL copy (13s owns her voice). **If 4.5b hoists a shared
-    /// refusal vocabulary (A1-18 — three deletion homes today), these
-    /// sentences join it rather than becoming a fourth home.** *(The seal
-    /// arm JOINED it at the VM-5 whole-round pass, MINOR 3: 18m U3 built the
-    /// one sealed-note sentence (`SealedNoteCopy`, QUESTIONS #159 (a)), and
-    /// this arm still spoke the Mac's "sealed … Unseal it" — a door no phone
-    /// screen has; the phone's button is Lock Note / Unlock Note.)*
+    /// PROVISIONAL copy. Where a shared refusal vocabulary covers an arm,
+    /// the arm speaks it rather than a literal of its own — the seal arm
+    /// speaks the ONE sealed-note sentence (`SealedNoteCopy`) in the phone's
+    /// door words (Lock Note / Unlock Note; no phone screen has an Unseal).
     static func refusal(_ error: Error) -> String {
-        // **13p Batch 4, item (i) — RATIFIED by the author** (*"i think
-        // that's fine on demanding unlock first, if a user wants to set
-        // the app to force unlock on every open"*): under the demanded
-        // at-open modes, capture DEMANDS UNLOCK. The lobby normally makes
+        // **Under the demanded at-open modes, capture DEMANDS UNLOCK** (13p
+        // item (i), ratified). The lobby normally makes
         // that structural — while it is up there is no shell, so there is
         // no box to type in — and this sentence covers the one reachable
         // seam, the re-lock landing on a box whose mint had already been
@@ -167,8 +122,7 @@ enum MobileQuickNoteCopy {
         switch error {
         case .lockedPost:
             // The ONE sealed-note sentence in the phone's own door words —
-            // composed, never a literal of this box's (VM-5 whole-round pass,
-            // MINOR 3). Reachable when a seal lands by sync while the box
+            // composed, never a literal of this box's. Reachable when a seal lands by sync while the box
             // holds the note it minted: the flush refuses, the text stays.
             return SealedNoteCopy.sentence(act: "keep writing", words: .phone)
         case .lockedVariant:
@@ -199,9 +153,9 @@ final class MobileQuickNoteModel {
     ///   not render.
     /// - `typing` — typed text that is not in the store and has no write
     ///   under way. Two occasions: the pre-mint quiet window, and a
-    ///   refusal that left the coordinator dirty (the survey's honesty
-    ///   trap — a settle-driven icon must stay un-saved on a refusal
-    ///   rather than settle optimistically).
+    ///   refusal that left the coordinator dirty (a settle-driven icon
+    ///   must stay un-saved on a refusal rather than settle
+    ///   optimistically).
     /// - `saving` — a write is in flight or scheduled (the mint running, or
     ///   an autosave inside its debounce).
     /// - `saved` — everything in the box is committed to SQLite. Durable
@@ -230,24 +184,24 @@ final class MobileQuickNoteModel {
 
     private(set) var saveState: SaveState = .idle
 
-    /// What the STATUS ROW shows — deliberately not `saveState` (4.5a, Q8).
+    /// What the STATUS ROW shows — deliberately not `saveState`.
     ///
-    /// A5-7 puts the indicator on screen *"from the first non-whitespace
-    /// character"*, and that rule reads in both directions: an emptied box
-    /// has nothing to be honest about. Before this, deleting a minted
-    /// capture back to nothing left the box rendering THREE contradictory
-    /// faces at once — the *"just start typing"* placeholder, a `✓ saved`
-    /// indicator, and an `open ↵` door that (since Q3) deletes the note
-    /// rather than opening it. The row now goes with the text.
+    /// A5-7 puts the indicator on screen from the first non-whitespace
+    /// character, and that rule reads in both directions: an emptied box
+    /// has nothing to be honest about. Reading `saveState` would leave an
+    /// emptied box rendering THREE contradictory faces at once — the
+    /// placeholder, a `✓ saved` indicator, and an `open ↵` door that
+    /// deletes the note rather than opening it (Q3). The row goes with the
+    /// text.
     var visibleState: SaveState { mints ? saveState : .idle }
 
-    /// VM-61: every value this slot holds is a refusal, so it speaks on the
-    /// phone's one line as it is set (nil says nothing); the box no longer
-    /// draws it — her words stay in the box either way.
+    /// Every value this slot holds is a refusal, so it speaks on the
+    /// phone's one line as it is set (nil says nothing; VM-61); the box does
+    /// not draw it — her words stay in the box either way.
     private(set) var lastError: String? {
         didSet { if let session { MobileLine.refuse(lastError, session: session) } }
     }
-    /// The box holding at a boundary it cannot cross (Q1) — a quiet note,
+    /// The box holding at a boundary it cannot cross — a quiet note,
     /// never the red error slot: nothing failed, and nothing was lost.
     /// Cleared by the next change the box CAN take, and by a reset.
     private(set) var boundaryNote: String?
@@ -258,16 +212,15 @@ final class MobileQuickNoteModel {
     /// job and the model stays testable without a closure.
     private(set) var pendingOpen: String?
     /// Bumped every time the box actually FILES a note and lets go. The
-    /// face drops the keyboard on it — found by driving the real surface:
-    /// a tab switch files the box, but the field is still first responder
-    /// on a shelf that is now behind the Library, so the keyboard stayed
-    /// up over a box nobody can see. A `saveState == .idle` reading would
+    /// face drops the keyboard on it: a tab switch files the box while the
+    /// field is still first responder on a shelf now behind the Library, so
+    /// the keyboard would stay up over a box nobody can see. A `saveState == .idle` reading would
     /// not do: deleting back to an empty box is also idle, and dropping
     /// the keyboard while she is still typing is worse than the bug.
     private(set) var handOffCount = 0
 
-    /// **Whether the box has the caret** — her 2026-08-30 ruling, *"the box
-    /// should be one line until you click into it"*, made reachable.
+    /// **Whether the box has the caret** — the box is one line until she
+    /// clicks into it.
     ///
     /// This is view state on a view model, deliberately and with a reason:
     /// the SHELF sizes its two regions from it, and a `@FocusState` lives
@@ -295,7 +248,7 @@ final class MobileQuickNoteModel {
     /// The tail as last handed to the autosave coordinator (the charDelta
     /// baseline).
     @ObservationIgnored private var lastRecordedTail = ""
-    /// VX-683 B: the text the box's next edit is built on, as the STORE holds
+    /// The text the box's next edit is built on, as the STORE holds
     /// it — the owned block's stored text at adoption (the box's own tail can
     /// differ from it by the import's normalization), then each tail handed to
     /// the coordinator. The autosave's snapshot.
@@ -314,8 +267,8 @@ final class MobileQuickNoteModel {
     // MARK: Injected clocks (production defaults; tests drive them)
 
     /// A5-3's number. Deliberately NOT the editor's 2 s idle clock: that
-    /// one governs text which is ALREADY durable, and hers is *"generous
-    /// instant saving"*.
+    /// one governs text which is ALREADY durable; this one governs text
+    /// that is not saved at all yet.
     @ObservationIgnored var mintDelay: Duration = .milliseconds(1000)
     @ObservationIgnored var sleep: @Sendable (Duration) async throws -> Void = {
         try await Task.sleep(for: $0)
@@ -326,9 +279,8 @@ final class MobileQuickNoteModel {
     @ObservationIgnored var autosaveDebounce: Duration = .milliseconds(500)
     @ObservationIgnored var autosaveSleep: (@Sendable (Duration) async throws -> Void)?
 
-    /// **17b P14 — the mint's follow-up read, as a seam.** The endorsed
-    /// defaulted-seam pattern (`QuickNotePad.mint`'s own words, adopted
-    /// from `QuickEntryModel`): production never sets this, and a THROWN
+    /// **The mint's follow-up read, as a seam.** The defaulted-seam pattern
+    /// (`QuickNotePad.mint`'s): production never sets this, and a THROWN
     /// read is otherwise unreachable from a test without breaking the
     /// store underneath a live app — which is exactly the state this
     /// item's defect lives in.
@@ -356,12 +308,12 @@ final class MobileQuickNoteModel {
 
     var mints: Bool { MobileQuickNoteModel.mints(text) }
 
-    /// **Does the box own EVERY character of the note it points at?**
-    /// (4.5a fix round, MAJOR 1 — the gate the withdrawal arm reads.)
+    /// **Does the box own EVERY character of the note it points at?** (The
+    /// gate the withdrawal arm reads.)
     ///
     /// `postID != nil` answers a different question — *"is there a note"* —
-    /// and the two came apart the moment A1-19 shipped: `adopt` sets
-    /// `postID` BEFORE the `frozenPrefix` guard, so its refusal arm exits
+    /// and the two come apart: `adopt` sets `postID` BEFORE the
+    /// `frozenPrefix` guard, so its refusal arm (A1-19) exits
     /// with **a note that holds several real paragraphs and a box that owns
     /// none of them.** Withdrawing on `postID` from that state tombstones
     /// her prose. Ownership is the honest predicate, and it is two facts:
@@ -391,11 +343,10 @@ final class MobileQuickNoteModel {
     /// which is exact for a keystroke and honest for an autocorrect
     /// replacement (where a length diff alone would report zero).
     ///
-    /// **Deliberately local, not hoisted (M-C weighed):** the Mac has no
-    /// mint-as-you-type surface, so there is no second implementation for
-    /// this to fork from. If the Mac's bar ever adopts this shape (the
-    /// survey §8 records the question), this is the function that moves to
-    /// `Shared/`.
+    /// **Deliberately local, not hoisted:** the Mac has no mint-as-you-type
+    /// surface, so there is no second implementation for this to fork from.
+    /// If the Mac's bar ever adopts this shape, this is the function that
+    /// moves to `Shared/`.
     nonisolated static func charDelta(from old: String, to new: String) -> Int {
         let before = Array(old)
         let after = Array(new)
@@ -435,12 +386,11 @@ final class MobileQuickNoteModel {
     /// is that a pre-mint PASTE of several paragraphs segments correctly,
     /// so newlines that ARRIVE IN BULK must survive.
     ///
-    /// **The test is on what was INSERTED, never on the length delta**
-    /// (4.5a, Q6). The old rule required `new.count == old.count + 1`, so
-    /// ⏎ over a SELECTION — which replaces the selected run with one
-    /// newline and usually SHRINKS the text — was not recognised at all,
-    /// and a literal newline landed in the box where A5-1 says one can
-    /// never exist. Exactly one inserted newline is the return key
+    /// **The test is on what was INSERTED, never on the length delta:** ⏎
+    /// over a SELECTION replaces the selected run with one newline and
+    /// usually SHRINKS the text, so a length rule would miss it and let a
+    /// literal newline land in the box where A5-1 says one can never
+    /// exist. Exactly one inserted newline is the return key
     /// whatever it replaced; anything longer is a paste and keeps every
     /// newline it carries.
     nonisolated static func isTypedReturn(from old: String, to new: String) -> Bool {
@@ -451,7 +401,7 @@ final class MobileQuickNoteModel {
         return inserted.count == 1 && inserted.first == "\n"
     }
 
-    // MARK: - The boundary rule (Q1's brain)
+    // MARK: - The boundary rule
 
     /// What one owned-block change MEANS. Pure, so the rule that decides
     /// whether her prose survives is testable without a store.
@@ -465,32 +415,25 @@ final class MobileQuickNoteModel {
         var heldAtBoundary: Bool
     }
 
-    /// **THE FIX FOR THE DEFECT THAT DESTROYED HER PROSE** (4.5a, Q1 —
-    /// traced independently by two cold reads).
+    /// **THE BOUNDARY RULE — what keeps her prose.**
     ///
     /// The box owns the LAST minted block; `frozenPrefix` is everything
-    /// ahead of it, so the invariant is `text == frozenPrefix + tail`. The
-    /// shipped clamp fired whenever `hasPrefix` failed, wrote back the
-    /// PREFIX ALONE, and then derived the tail from the just-clamped
-    /// text — which is `""`. The next flush wrote that empty string into
-    /// the owned variant.
+    /// ahead of it, so the invariant is `text == frozenPrefix + tail`.
+    /// **Any edit inside the frozen prefix falsifies `hasPrefix`** — a typo
+    /// fixed in the FIRST paragraph of a pasted capture, not only a delete
+    /// back through the tail — so a clamp that wrote back the prefix alone
+    /// and derived the tail from the clamped text would write `""` into the
+    /// owned variant: the SECOND paragraph erased from the box and from
+    /// SQLite, with no undo entry and no `commit_point` to restore from.
     ///
-    /// The shipped comment (and the only pin) asserted the road was
-    /// *"only reachable after… she has deleted back through the whole owned
-    /// tail"*. **Any edit inside the frozen prefix falsifies `hasPrefix`
-    /// just as well** — so fixing a typo in the FIRST paragraph of a pasted
-    /// capture erased the SECOND one from the box and from SQLite, with no
-    /// undo entry and no `commit_point` to restore from.
-    ///
-    /// The rule that replaces it: **apply the part of the change that fell
-    /// in the owned tail; refuse the part that reached into the frozen
-    /// prefix.** Decomposing old→new by its common edges says exactly which
+    /// The rule: **apply the part of the change that fell in the owned
+    /// tail; refuse the part that reached into the frozen prefix.** Decomposing old→new by its common edges says exactly which
     /// characters of the old tail the change touched, so:
     ///
     /// · a typo fixed inside the prefix leaves the tail untouched — the box
     ///   restores the whole text (prefix AND tail) and says why;
     /// · deleting back through the tail and into the prefix keeps the
-    ///   surviving tail — `""` in the shipped pin's case, which is why the
+    ///   surviving tail — `""` when the whole tail went, which is why the
     ///   store still hears the emptied tail and the box and the note never
     ///   diverge;
     /// · anything INSERTED by a change that crossed the boundary is
