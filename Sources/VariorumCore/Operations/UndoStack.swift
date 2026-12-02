@@ -1,22 +1,21 @@
 import Dependencies
 import Foundation
 
-/// Session-scoped, in-memory undo for STRUCTURAL operations only (AppSpec §9,
-/// author decision 2026-07-04). Registered this phase: deleteBlock,
-/// deleteVariant, archiveVariant, moveBlock, reorder; Phase 3 registers
-/// divide/merge/extract/poolDragCopy. Excluded by design: text editing
-/// (command-Z stays NSTextView's per-buffer undo, never interleaved),
-/// commits (append-only; restore IS the feature), locks and tags (trivially
-/// re-toggled). Never persisted — the deliberate cheap/nightmare line.
+/// Session-scoped, in-memory undo for STRUCTURAL operations only; the
+/// registered set is AppSpec §9's "Structural undo and redo". Excluded by
+/// design: text editing (command-Z stays NSTextView's per-buffer undo, never
+/// interleaved), commits (append-only; restore IS the feature), locks and her
+/// own tag applications (trivially re-toggled) — while deleting tags
+/// registers, `moveNoteToLane` is the stated exception over the tags it
+/// moves, and every MCP-door write registers one entry naming its client.
+/// Never persisted — the deliberate cheap/nightmare line.
 ///
 /// Each forward operation registers its inverse when it runs, capturing
 /// pre-images (positions, default pointers) at do-time. Undo emits ordinary
 /// operations — writes flow through the ops layer and the outbox like any
 /// other, so sync never knows undo exists.
 ///
-/// REDO (Phase 13c, batch 1B — author item A10: "a 'redo' command to be
-/// able to undo my structural undos for when that was an accident").
-/// Structural redo ONLY: ⌘Z stays NSTextView's per-buffer text undo and the
+/// REDO (author item A10). Structural redo ONLY: ⌘Z stays NSTextView's per-buffer text undo and the
 /// two stacks never interleave (AppSpec §9, ratified). Session-scoped and
 /// in-memory like the undo stack — never persisted. The shape:
 ///
