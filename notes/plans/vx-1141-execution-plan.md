@@ -106,3 +106,26 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 **Found dead, not on the list, untouched (for the same owner):** `SyncEngine.pullToHead` (tests only — and with it the only thrower of `SyncError.pullStalled`), `RekeyRecencyProbe` (tests only), and `visibilityHorizonMillis()` (no caller, KEPT by VX-329's record). Out of Unit S's tree: `App/Variorum/VariorumTests/SyncStalledRowTests.swift:9` still names `BridgeScheduler`.
 
 **Self-assessment.** Behavior: every non-deletion Sources edit is comment-only (checked by diffing non-comment lines per file — none); the deletions removed code with zero production callers, each proven by grep before the cut and again at the end across Sources/App/Tests/Tools. Wire: unchanged — `sync_reencrypt` was dropped server-side by artifact 17, and no remaining RPC, DTO or marker changed. Tests: two deleted (both tested only the removed re-encryption road); four trimmed in place without changing what the remaining assertions pin; the fake keeps its completion-guard predicate privately, so the stopped rotation pins behave exactly as before. Judgment calls the reviewers should weigh: (1) S2b's rename of the protocol (the brief says delete `SyncRotationTransport`; VX-329 keeps its horizon read on a transport protocol) — one revertible commit; (2) S7's rule states the meaning-change case beside the plan's whole-row-CAS case; (3) E20 and Persistence's three "today's road" sites fixed though the plan named only E1–E16 and Sync/; (4) same-claim sites fixed in passing in the files already open (listed per piece). Weakest spots: the device-identity sentence (E2) leans on `DeviceFacts.thisMacsSection` and CastleRules 21/23 as read today — a custody reviewer should confirm "a copy opened elsewhere gets a new device ID" is the intended reading; and the App target was not compiled.
+
+### Unit F3 — LIVE STATUS (the F3 implementer's; kept current per commit)
+
+**NOT DONE / NOT MINE (read first):** VX-1029 is on the plan's F3 line but not in this implementer's brief — not touched; its sites are located below under FLAGGED. No `Sources/` or `App/Variorum/Variorum/` line is touched by this unit (F1's and F2's).
+
+Scope: Report 5's sites 1–10 (re-verified against the live code before each edit), the defect-named pins in `SyncReconciliationProbeTests`, the StringsWorkbook deletion (her ruling), VX-744's two test suites, the dangling `BridgeScheduler` names. Comments, the one deletion and the renames only.
+
+| Piece | State |
+|---|---|
+| F3-0 record opened; pre-change `swift test list` baseline | IN-PROGRESS |
+| F3-1 site 1 — `AppSession.undoStack` doc (the phone HAS a redo door) | NOT-STARTED |
+| F3-2 site 2 — `ThemeStore` header (the phone lays its own look over the library's settings, VM-247) | NOT-STARTED |
+| F3-3 site 3 — `MobileStructural` header (its doors offer Undo) | NOT-STARTED |
+| F3-4 site 4 — `MobileKeyboardBar` header (resting Aa · ⑂ · ⋯, the eleven-act strip) | NOT-STARTED |
+| F3-5 site 5 — `MobileEditorViewModel` header ("LATER batches" are composed) | NOT-STARTED |
+| F3-6 site 6 + the defect-named pins — `SyncReconciliationProbeTests` rename + doc | NOT-STARTED |
+| F3-7 site 7 — `ProtectionWords` dangling `confirmLeavesCastle` | NOT-STARTED |
+| F3-8 site 8 — `words-guard.swift` line-number pointers → symbol names | NOT-STARTED |
+| F3-9 site 9 — StringsWorkbook DELETED (Package.swift targets + `Tools/StringsWorkbook/`) | NOT-STARTED — gate PASSED at kickoff: `git grep` over every tracked file outside the folder and `notes/` finds only Package.swift's own block |
+| F3-10 site 10 — "Phase 13 owns beauty" (SyncStatusViews, MobileStoreFailureView) | NOT-STARTED |
+| F3-11 VX-744 — the stale 1240-pt default docs (StatusToastPlacementTests, LibraryControlsFlowTests) | NOT-STARTED |
+| F3-12 the dangling `BridgeScheduler` (SyncStalledRowTests:9 + SyncSchedulerTests:264) | NOT-STARTED |
+| F3-13 verification — `swift build` + `swift test` whole package; `xcodebuild build-for-testing` | NOT-STARTED |
