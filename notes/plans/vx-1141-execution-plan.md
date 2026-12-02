@@ -417,7 +417,7 @@ Scope: `EditorViewModel.swift`'s general history strip (comments only; the heade
 | Piece | State |
 |---|---|
 | H1b-0 record opened | DONE (this commit) |
-| H1b-1 lines 1–~470 (composition, observable state, internals) | NOT-STARTED |
+| H1b-1 lines 1–~470 (composition, observable state, internals) | DONE (this commit) — batch/phase/ladder ids out (N3, 13e E2/E7/E9, 13f W10b, 13j J3, 9d, Phase 9/10/13 C1, 13b Stage 3/4, 18m U2, 3C, 13l L-a, 13o U2, QoL batch 3, m-2, RAISE-M1, the post-13l ledger rows), her two quotes, the `commitList` and `FanPanelState` tombstones; STALE CLAIMS CORRECTED: both ceremony docs said any divide/merge on a fan routes to the sheet (they open from Divide/Merge choosing takes…; the defaults run instantly — `EditorSurfaceController` :272–278), "the third one-shot" (four seeds now), "the four above" (five flags), "the once-per-block bound" (once per block per WIDTH — `LongBlockLayout` :47). 2,351 → 2,325 |
 | H1b-2 … (region by region to the end of the file) | NOT-STARTED |
 | H1b-T the seven TK tags + §5 rows | NOT-STARTED |
 | H1b-V build + filter + record close | NOT-STARTED |

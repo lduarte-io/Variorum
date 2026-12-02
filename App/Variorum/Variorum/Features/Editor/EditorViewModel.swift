@@ -32,11 +32,11 @@ final class EditorViewModel {
         self.session = session
         self.postID = postID
         self.forwarder = StatusForwarder(session.status)
-        // The ONE per-post coordinator (N3) — shared with every
-        // other surface editing this post (takes panel, TOC), so two
-        // debounced pipelines can never race a stale flush over a newer
-        // one. Callbacks are multicast observers (a shared coordinator has
-        // several listeners); removed at teardown.
+        // The ONE per-post coordinator — shared with every other surface
+        // editing this post (takes panel, TOC), so two debounced pipelines
+        // can never race a stale flush over a newer one. Callbacks are
+        // multicast observers (a shared coordinator has several listeners);
+        // removed at teardown.
         self.autosave = session.autosave(forPost: postID)
         autosaveToken = autosave.observe(
             onError: { [weak self] error in self?.showOperationError(error) },
@@ -94,23 +94,22 @@ final class EditorViewModel {
     }
     private(set) var caretBlockID: String?
     private(set) var caretVariantID: String?
-    /// **13e E2 (her A17) — the BLOCK selection.** Observed, because the
-    /// banner and the highlight both render from it. Session-only view
-    /// state, exactly like the Takes board's (it is the same
-    /// `BlockSelection` brain): nothing here is persisted, projected or
-    /// synced.
+    /// **The BLOCK selection.** Observed, because the banner and the
+    /// highlight both render from it. Session-only view state, exactly like
+    /// the Takes board's (it is the same `BlockSelection` brain): nothing
+    /// here is persisted, projected or synced.
     private(set) var blockSelection = BlockSelection()
-    /// 13f W10b — blockID → its RELEASED originals (live, unplaced), from
+    /// blockID → its RELEASED originals (live, unplaced), from
     /// `Queries.unplacedOrigins`. Empty for an ordinary post; the lineage
-    /// door reads it synchronously at menu-build time. 13j J3: the values
-    /// carry the act and the date, because the ruled row says WHICH act
-    /// released the original and a menu builder cannot ask the store.
+    /// door reads it synchronously at menu-build time. The values carry the
+    /// act and the date, because the door's row names WHICH act released
+    /// the original and a menu builder cannot ask the store.
     private(set) var unplacedOriginsByBlock: [String: [Queries.UnplacedOrigin]] = [:]
-    /// 9d — the caret block's user-facing number (1-based, current order,
+    /// The caret block's user-facing number (1-based, current order,
     /// derived at read time, never stored) and the post's block count.
     private(set) var caretOrdinal: Int?
     private(set) var blockCount = 0
-    /// 9d — word counts for the status bar: the caret block's, and the
+    /// Word counts for the status bar: the caret block's, and the
     /// selection's when one exists.
     private(set) var caretBlockWordCount: Int?
     /// **VX-441 — Write's find readout** ("2 of 15"): the selected match's
@@ -119,60 +118,52 @@ final class EditorViewModel {
     /// count, never text.
     private(set) var findReadout: String?
     private(set) var selectionWordCount: Int?
-    /// Phase 13 C1 (R11 — word-count prominence): the post's total,
-    /// maintained INCREMENTALLY (per-variant cache in the LEDGER; only
-    /// changed texts re-enumerate — cost ∝ the edit, the P1 unit; the
-    /// caret block's live count adjusts the total between projections).
+    /// The post's total word count (R11), maintained INCREMENTALLY
+    /// (per-variant cache in the LEDGER; only changed texts re-enumerate —
+    /// cost ∝ the edit, the P1 unit; the caret block's live count adjusts
+    /// the total between projections).
     private(set) var postWordCount: Int?
     /// Fan badges for on-screen fanned blocks (document coordinates).
     private(set) var badges: [BlockBadge] = []
     /// The block whose fan panel is open (nil = closed).
     var fanPanel: FanPanelState?
-    /// **THE BLOCK HISTORY PANE'S PENDING TARGET** (the post-13l polish
-    /// round, ledger row 17 — G2). Its NAMED home is the post detail's
-    /// inspector, reached through the router; this is the FALLBACK sheet, and
-    /// it is not vestigial for `trayRequest`'s exact reason: this editor is
-    /// also composed where no post detail exists (the scraps hosts, the book
-    /// spread's inline form), and a door that cannot act in its context is a
-    /// door that should not have been rendered (P-2).
-    ///
-    /// *(What this replaces: `commitList` + `pendingRestore` + `blockPast` —
-    /// the caret take's savepoint strip, its pre-split confirm, and the
-    /// block's past region, three pieces of state for two faces that showed
-    /// parts of one block's time. The pane owns all of it now, in ONE model
-    /// with ONE observation, which is what makes "the pane is the one home"
-    /// a fact about the code rather than a claim in a comment.)*
+    /// **THE BLOCK HISTORY PANE'S PENDING TARGET.** Its NAMED home is the
+    /// post detail's inspector, reached through the router; this is the
+    /// FALLBACK sheet, and it is not vestigial for `trayRequest`'s exact
+    /// reason: this editor is also composed where no post detail exists (the
+    /// scraps hosts, the book spread's inline form), and a door that cannot
+    /// act in its context is a door that should not have been rendered
+    /// (P-2). The pane owns the whole of a block's time — the caret take's
+    /// savepoints and the block's past — in ONE model with ONE observation.
     var blockHistoryRequest: BlockHistoryRequest?
-    /// **THE VERSIONS PANE'S PENDING REQUEST** (the post-13l polish round,
-    /// ledger rows 16/23). Its named home is the post detail's inspector,
-    /// reached through the router; this is the FALLBACK sheet, for the reason
-    /// its two neighbours have one — this editor is also composed where no
-    /// post detail exists.
+    /// **THE VERSIONS PANE'S PENDING REQUEST.** Its named home is the post
+    /// detail's inspector, reached through the router; this is the FALLBACK
+    /// sheet, for the reason its two neighbours have one — this editor is
+    /// also composed where no post detail exists.
     var versionsRequested = false
-    /// **THE COMMIT DOOR'S PENDING NAME** (13u3 UNIT D — item 14: *"an
-    /// optional name at the manual-commit door, enter-to-skip keeps ⌘S
-    /// instant"*). Non-nil while the field is up; the bar presents it at the
-    /// commit door. **VX-347:** the presenter decides what leaving it means
-    /// (`SavepointNameLeaving` — every leave but ⎋ files), so a host that
-    /// lets go of its ask while the field is up is LEAVING it, not cancelling.
+    /// **THE COMMIT DOOR'S PENDING NAME** — the optional name at the
+    /// manual-commit door. Non-nil while the field is up; the bar presents
+    /// it at the commit door. **VX-347:** the presenter decides what leaving
+    /// it means (`SavepointNameLeaving` — every leave but ⎋ files), so a host
+    /// that lets go of its ask while the field is up is LEAVING it, not
+    /// cancelling.
     var savepointAsk: SavepointNameAsk?
     /// Numbers each ⌘S and files each field once (VX-347's fix leg).
     @ObservationIgnored private var savepointLedger = SavepointAskLedger()
-    /// Per-command gesture enablement (Phase 9) — recomputed on every caret/
-    /// selection change from THE planner, so the menu bar, context menu, and
-    /// shortcuts all read one brain's verdicts.
+    /// Per-command gesture enablement — recomputed on every caret/selection
+    /// change from THE planner, so the menu bar, context menu, and shortcuts
+    /// all read one brain's verdicts.
     private(set) var gestureAvailability = GestureAvailability()
-    /// A divide invoked on a fanned block routes here: the W ceremony's ONE
-    /// sheet (contract item 3) — state OWNED by the surface controller
-    /// (13b Stage 3, N10); forwarded so every view binding and pin reads
-    /// unchanged.
+    /// The W ceremony's ONE sheet ("Divide choosing takes…") — state OWNED
+    /// by the surface controller; forwarded so view bindings and pins read
+    /// it here.
     var divideWCeremony: DivideWCeremonyState? {
         get { structural.divideWCeremony }
         set { structural.divideWCeremony = newValue }
     }
-    /// The merge ceremony's ONE sheet (13b Stage 4, Batch 4B — the W's
-    /// mirror, S4-23): a merge landing on a fanned pair routes here.
-    /// State OWNED by the surface controller; forwarded like the W's.
+    /// The merge ceremony's ONE sheet ("Merge choosing takes…" — the W's
+    /// mirror, S4-23). State OWNED by the surface controller; forwarded like
+    /// the W's.
     var mergeCeremony: MergeCeremonyState? {
         get { structural.mergeCeremony }
         set { structural.mergeCeremony = newValue }
@@ -183,21 +174,20 @@ final class EditorViewModel {
         var extract = false
         var makeBlock = false
         var merge = false
-        /// The fan door (9d): available wherever the caret is in a block —
-        /// ANY arity (the badge stays fan-only; the door must not be).
+        /// The fan door: available wherever the caret is in a block — ANY
+        /// arity (the badge stays fan-only; the door must not be).
         var takes = false
-        /// 13u4 UNIT C2 (her item 9, R-13u4-4): the selection lies inside
-        /// ONE block that has a take to move a span out of. Unlike the four
-        /// above this drives RENDERING, not dimming (P-2 — a cross-block
-        /// selection is not this gesture, so its doors do not appear there);
-        /// the verdict is `SpanToTakeGesture.plan`'s, the same one the act
-        /// consults.
+        /// The selection lies inside ONE block that has a take to move a
+        /// span out of (R-13u4-4). Unlike the flags above this drives
+        /// RENDERING, not dimming (P-2 — a cross-block selection is not this
+        /// gesture, so its doors do not appear there); the verdict is
+        /// `SpanToTakeGesture.plan`'s, the same one the act consults.
         var moveToTake = false
     }
 
-    // The gesture band's state types moved to the surface controller
-    // (13b Stage 3, N10); typealiases keep every `EditorViewModel.X`
-    // reference — views (DivideWSheet, EditorView) and pins — unchanged.
+    // The gesture band's state types live on the surface controller; these
+    // typealiases let views (DivideWSheet, EditorView) and pins name them
+    // as `EditorViewModel.X`.
     typealias DivideWCeremonyState = EditorSurfaceController.DivideWCeremonyState
     typealias WTake = EditorSurfaceController.WTake
     typealias MergeCeremonyState = EditorSurfaceController.MergeCeremonyState
@@ -215,24 +205,22 @@ final class EditorViewModel {
     }
 
     /// The AppKit badge overlay renders through this (overlay views, never
-    /// rendering attributes — memo obligation).
+    /// rendering attributes — TEXTKIT2_NOTES §3).
     @ObservationIgnored var badgeSink: (([BlockBadge]) -> Void)?
 
-    /// Phase 13 C1 — the decoration overlay feed (seams R6/R42, the
-    /// editing indicator R14/R22, callouts R16/R17, comment faces R7, drag
-    /// handles R19). The model computes visible-block geometry + context;
+    /// The decoration overlay feed: seams, the editing indicator, callouts,
+    /// comment faces, drag handles (`notes/plans/phase-13-ui-design.md`).
+    /// The model computes visible-block geometry + context;
     /// `BlockDecorOverlayController` renders. Same overlay doctrine as the
     /// badges: views over the text, NEVER rendering attributes (TEXTKIT2
-    /// §3 — the flaky path). Supersedes the 9d tint spans — that look is
-    /// RETIRED (R6: "we shouldn't have all the blocks as different
-    /// colors"); its toggle's face became seam visibility.
+    /// §3 — the flaky path).
     @ObservationIgnored var decorSink: ((BlockDecor.State) -> Void)?
     @ObservationIgnored private var lastDecorState = BlockDecor.State()
     /// Theme context, pushed by the View (models never read environments).
     var appearance = EditorAppearance() {
         didSet { if oldValue != appearance { refreshDecorations() } }
     }
-    /// 13e E7: whether the pointer is inside this surface, reported by the
+    /// Whether the pointer is inside this surface, reported by the
     /// decoration controller's hover tracker. It is a DECORATION INPUT, not
     /// UI state anything renders directly: the hover faces need block
     /// geometry to resolve against, and `refreshDecorations`' gate skips the
@@ -255,9 +243,7 @@ final class EditorViewModel {
 
     /// Which block the takes sheet is open on — nothing more. The sheet
     /// (`WriteTakesPanel`) drives every act through its own `TakesViewModel`
-    /// and reads only `blockID`, so the `variants`/`chosenVariantID` fields
-    /// this once carried were written on every open and read nowhere
-    /// (17f/P43 — retired with the store read that filled them).
+    /// and reads only `blockID`.
     struct FanPanelState: Equatable, Identifiable {
         let blockID: String
         var id: String { blockID }
@@ -267,40 +253,35 @@ final class EditorViewModel {
 
     @ObservationIgnored private(set) var index = BlockRangeIndex(entries: [], tailLength: nil)
     @ObservationIgnored private(set) var slots: [Queries.RenderedBlock] = [] {
-        // 13e E2: the block selection is pruned wherever the surface adopts
-        // a fresh projection — a `didSet` rather than a call at each of the
-        // two adoption sites, because a THIRD site added later would
-        // otherwise silently reopen the ghost-selection class (batch 2's
-        // pruning lesson, made structural).
+        // The block selection is pruned wherever the surface adopts a fresh
+        // projection — a `didSet` rather than a call at each of the two
+        // adoption sites, because a THIRD site added later would otherwise
+        // silently reopen the ghost-selection class.
         didSet { pruneBlockSelection() }
     }
-    /// **18m U2 — type-time crystallization's conductor, SHARED** (`Shared/
+    /// **Type-time crystallization's conductor, SHARED** (`Shared/
     /// EditorBrain/TailCrystallizer.swift`): it owns the open tail's text,
     /// the mint flight and the idle clock; this model owns it (a downward
     /// reference only) and passes ITSELF per call as the crystallizer's host
-    /// (the conformance at the end of this file). The pre-move names below
-    /// are forwards, so every caller and pin reads unchanged (3C).
+    /// (the conformance at the end of this file). The names below forward
+    /// to it, so callers and pins read them here.
     @ObservationIgnored private let crystallizer = TailCrystallizer()
-    /// The open tail's text (the crystallizer's; read-only here, as before).
+    /// The open tail's text (the crystallizer's; read-only here).
     var tailText: String { crystallizer.text }
     @ObservationIgnored private(set) weak var textView: EditorTextView?
     @ObservationIgnored private(set) weak var scrollView: NSScrollView?
     @ObservationIgnored let autosave: AutosaveCoordinator
     @ObservationIgnored private let canary = FallbackCanary()
-    /// The gate's approved edit, BOUND to what it approved (mobile round 2,
-    /// batch 1 — `ArmedEdit`'s doc comment carries the mechanism). This was
-    /// a bare `Verdict?`: an identity with no range, no document length and
-    /// no expiry, consumed by whatever edit reached storage next. The crash
-    /// that class produces has only been OBSERVED on iOS, but the shape is
-    /// this file's line for line and it is shared-brain bookkeeping — the
-    /// Mac survived on three accidents (AppKit's near-1:1 typing contract,
-    /// cross-block spans answered by compounds rather than left to storage,
-    /// and `EditorFind`'s hand-written 1:1 discipline around the ONE AppKit
-    /// road that does coalesce), not on a guarantee. Latent, not prevented;
-    /// fixed here in the same change (M-B).
+    /// The gate's approved edit, BOUND to what it approved (its range, the
+    /// document length, the replacement's length), so it is consumed only
+    /// by the edit it describes — never by whatever reaches storage next
+    /// (`ArmedEdit`'s doc carries the mechanism). The unbound shape's crash
+    /// has been observed only on iOS, but this is the same shared-brain
+    /// bookkeeping, and the Mac's 1:1 typing is AppKit's habit, not a
+    /// guarantee: AppKit's Replace All coalesces (`EditorFind`).
     @ObservationIgnored private var pendingEdit: ArmedEdit?
     @ObservationIgnored private var suppressEditProcessing = false
-    /// One mint batch in flight (the crystallizer's; read-only here, as before).
+    /// One mint batch in flight (the crystallizer's; read-only here).
     var mintInFlight: Bool { crystallizer.mintInFlight }
     private var mintTask: Task<Void, Never>? { crystallizer.mintTask }
     @ObservationIgnored private var bulkPending = false
@@ -308,44 +289,39 @@ final class EditorViewModel {
     @ObservationIgnored private var forceFullRender = false
     /// `private(set)`: `EditorSurfaceController.renderFull` reads it to tell
     /// the COLD mount (the initial render — the frame is still the pre-fill
-    /// height) from a warm re-render (the ladder's round 2, RAISE-M1).
+    /// height) from a warm re-render.
     @ObservationIgnored private(set) var loaded = false
-    /// The store→surface rewrite door (13b Stage 3, N10): the structural
-    /// gesture-execution band + the projection executors live in
-    /// `EditorSurfaceController` — a sibling under the Editor feature,
-    /// never the shared Registry layer (storage-coupled code stays
-    /// feature-side). This class remains the storage owner; the controller
-    /// reaches the storage only through the seam primitives below. Lazy so
-    /// the composition can reference `self`.
+    /// The store→surface rewrite door: the structural gesture-execution
+    /// band + the projection executors live in `EditorSurfaceController` —
+    /// a sibling under the Editor feature, never the shared Registry layer
+    /// (storage-coupled code stays feature-side). This class is the storage
+    /// owner; the controller reaches the storage only through the seam
+    /// primitives below. Lazy so the composition can reference `self`.
     @ObservationIgnored private(set) lazy var structural = EditorSurfaceController(model: self)
 
-    /// One structural gesture lands at a time (Phase 9) — the flight flag
-    /// is the controller's; forwarded so pins stage mid-flight
-    /// interleavings unchanged.
+    /// One structural gesture lands at a time — the flight flag is the
+    /// controller's; forwarded so pins can stage mid-flight interleavings.
     var structuralInFlight: Bool { structural.structuralInFlight }
-    /// Times `desyncRecovery` has fired this session — the Step 8 soak
-    /// asserts ZERO (store == index == surface through every interleaving).
+    /// Times `desyncRecovery` has fired this session — the soak asserts
+    /// ZERO (store == index == surface through every interleaving).
     @ObservationIgnored private(set) var desyncRecoveryCount = 0
     /// Times the DEBUG identity audit found the attribute projection
-    /// disagreeing with the index (13l L-a — the phone's counter, arriving
-    /// on the Mac with the hoisted walk). Its meaning is the same as
-    /// `desyncRecoveryCount`'s: zero, always, and any other value is a bug
-    /// the pins are entitled to fail on.
+    /// disagreeing with the index (the phone's counter, shared with the
+    /// hoisted walk). Its meaning is the same as `desyncRecoveryCount`'s:
+    /// zero, always, and any other value is a bug the pins are entitled to
+    /// fail on.
     @ObservationIgnored private(set) var identityAuditFailures = 0
     /// **VX-296 — which line the markdown face last styled honouring the
     /// caret** (the shared `MarkdownCaretRescue.Ledger`). Noted at every
     /// character edit (`storageDidEdit`'s top) and settled at every
     /// selection change (`settleMarkdownCaret`).
     @ObservationIgnored private var markdownCaret = MarkdownCaretRescue.Ledger()
-    /// The surface-text truth per variant + word-count cache — the
-    /// LEDGER (13b 1a, T3 slice: the echo-detection map moved into
-    /// `EditorSurfaceLedger`, pure and unit-tested; the semantics are the
-    /// Phase 10 Step 1 fix's, unchanged — echo detection never reads the
-    /// surface).
+    /// The surface-text truth per variant + word-count cache — the LEDGER
+    /// (`EditorSurfaceLedger`, pure and unit-tested). Echo detection never
+    /// reads the surface.
     @ObservationIgnored private var ledger = EditorSurfaceLedger()
     /// Surface text extractions (`viewText` calls), test-visible: the echo
-    /// pin asserts a projection echo performs ZERO of these (red on the old
-    /// per-slot-extraction path).
+    /// pin asserts a projection echo performs ZERO of these.
     @ObservationIgnored private(set) var surfaceTextReads = 0
     /// Times the differential-apply DEBUG oracle found the surface diverged
     /// from the store projection — the soak asserts ZERO. The counter is
@@ -354,17 +330,17 @@ final class EditorViewModel {
     /// Clears a transient hint (the fanned-extract hint) after a beat.
     @ObservationIgnored private var hintClearTask: Task<Void, Never>?
     /// The phantom fix's per-surface state (QUESTIONS #39). The whole
-    /// concern — the cap, the once-per-block bound, the kill switch, the
-    /// scan — lives in `LongBlockLayout.swift`; this is its one stored home.
+    /// concern — the cap, the once-per-block-per-width bound, the kill
+    /// switch, the scan — lives in `LongBlockLayout.swift`; this is its one
+    /// stored home.
     @ObservationIgnored var longBlockLayout = LongBlockLayoutState()
-    /// One-shot seeds applied at the first render after attach (Phase 10
-    /// Step 3 — focus handoff): the read-tier click's caret offset (the
-    /// read surface and the editor render the SAME materialization, so the
-    /// offset transfers), and the badge tap's focus-then-fan block
-    /// (interpretation 1: focus FIRST, then the fan panel opens on the one
-    /// live surface).
+    /// One-shot seeds applied at the first render after attach (the focus
+    /// handoff): the read-tier click's caret offset (the read surface and
+    /// the editor render the SAME materialization, so the offset
+    /// transfers), and the badge tap's focus-then-fan block (focus FIRST,
+    /// then the fan panel opens on the one live surface).
     @ObservationIgnored var pendingCaretSeed: Int?
-    /// **VX-382 ladder R1-2 — whether `pendingCaretSeed` is HER place.** A
+    /// **Whether `pendingCaretSeed` is HER place (VX-382).** A
     /// book's read-cheap click hands its offset (`BookViewModel.focus(_:caret:)`);
     /// a bare focus hands the note's start (0). Both land inside the mount's
     /// placement bracket (`applyProjection`), which keeps a mount's own
@@ -380,14 +356,13 @@ final class EditorViewModel {
     /// longer holds leaves `pendingCaretSeed` standing.
     @ObservationIgnored var pendingCaretBlockSeed: FocusedBlock?
     @ObservationIgnored var pendingFanSeed: String?
-    /// **13o U2 — the third one-shot: the FIND seed** (land-at-match, D6): a
-    /// search passage's matched words, applied after the caret seed lands —
-    /// the match selected and the find bar armed (`EditorFindSeed`).
+    /// **The FIND seed** (land-at-match, D6): a search passage's matched
+    /// words, applied after the caret seed lands — the match selected and
+    /// the find bar armed (`EditorFindSeed`).
     @ObservationIgnored var pendingFindSeed: EditorFindSeed?
 
-    // Idle-mint (author decision 2026-07-06): the clock is the shared
-    // crystallizer's since 18m U2 — these are its forwards (3C), the debounce
-    // and the injectable sleep pins set exactly as before.
+    // Idle-mint: the clock is the shared crystallizer's — these forward its
+    // debounce and the injectable sleep that pins set.
     var tailIdleDebounce: Duration {
         get { crystallizer.idleDebounce }
         set { crystallizer.idleDebounce = newValue }
@@ -397,12 +372,12 @@ final class EditorViewModel {
         get { crystallizer.idleSleep }
         set { crystallizer.idleSleep = newValue }
     }
-    /// QoL batch 3 (L6): the deferred find-replace application (we are inside
+    /// The deferred find-replace application (we are inside
     /// AppKit's finder call when the gate runs — rewriting storage there would
     /// be re-entrant). Exposed so tests can await it deterministically, the
     /// `pendingCrossBlockTask` precedent.
     @ObservationIgnored var findReplaceTask: Task<Void, Never>?
-    /// 13e E9: the takes-aware replace's ONE-SHOT arming — true only
+    /// The takes-aware replace's ONE-SHOT arming — true only
     /// between "Replace All in Every Take" being pressed and the finder's
     /// client question arriving (a synchronous window, M5). Never a mode:
     /// a scope she cannot see the state of would make an ordinary Replace
@@ -415,12 +390,11 @@ final class EditorViewModel {
     @ObservationIgnored var findReadoutNeedle: @MainActor () -> FindReadout.Needle? = {
         FindReadout.pasteboardNeedle()
     }
-    /// VX-441 (the VX-439 ladder's m-2): the count's ONE walk of the note — a
-    /// pin hands a counting one.
+    /// VX-441: the count's ONE walk of the note — a pin hands a counting one.
     @ObservationIgnored var findReadoutScan: (FindReadout.Needle, String) -> [NSRange] = {
         FindReadout.ranges(of: $0, in: $1)
     }
-    /// The count's cache (m-2): the matches of one needle at one text
+    /// The count's cache: the matches of one needle at one text
     /// generation, so a find step never re-walks the note.
     @ObservationIgnored private var findMatchCache: FindReadout.MatchCache?
     /// The text's generation for the find readout's cache — bumped on EVERY
@@ -437,8 +411,8 @@ final class EditorViewModel {
     /// count's walk of the note runs only past `FindReadout.face`'s cheap gates
     /// (the bar up, a non-empty selection that IS the finder's words), and then
     /// once per (words, text generation) — a step reads the cached matches
-    /// (m-2: a find step is not itself a whole-note walk, so the readout must
-    /// not make it one) — never on a keystroke (P1). Writes only when the words
+    /// (a find step is not itself a whole-note walk, so the readout must not
+    /// make it one) — never on a keystroke (P1). Writes only when the words
     /// change.
     func refreshFindReadout() {
         let next: String?
@@ -457,7 +431,7 @@ final class EditorViewModel {
 
     /// `scrollView` is the editor's OWN scroll view (the detail editor) —
     /// nil for the inline book-view editor, which lives inside the
-    /// container's scroll (Phase 10 Step 3): viewport reads then come from
+    /// container's scroll: viewport reads then come from
     /// the view's `visibleRect`, and per-editor scroll anchoring/jumping
     /// stands down (the container owns scroll position).
     func attach(textView: EditorTextView, scrollView: NSScrollView?) {
