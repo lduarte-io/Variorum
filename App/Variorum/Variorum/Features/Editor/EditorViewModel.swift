@@ -1119,26 +1119,26 @@ final class EditorViewModel {
             return false
         }
         guard let replacement else { return true } // attribute-only
-        // 13d batch 4 (A15, ruled option B): a SOFT newline — ⇧⏎ — never
-        // opens the tail. `replacementIsSingleNewline` has exactly ONE
-        // consumer (the open-tail gesture), so withholding it here is the
-        // whole of B1: at the exact document end the verdict falls through
-        // containment to `.block(last)` and the newline becomes the last
-        // block's content, caret inside it. Every other context is
-        // unchanged by construction — mid-block, tail-interior and
-        // `one_block` never consult the parameter at all.
+        // A SOFT newline — ⇧⏎ — never opens the tail (A15).
+        // `replacementIsSingleNewline` has exactly ONE consumer (the
+        // open-tail gesture), so withholding it here is the whole rule: at
+        // the exact document end the verdict falls through containment to
+        // `.block(last)` and the newline becomes the last block's content,
+        // caret inside it. Every other context is unchanged by construction
+        // — mid-block, tail-interior and `one_block` never consult the
+        // parameter at all.
         let softNewline = replacement == "\n" && textView?.isSoftNewline == true
         let verdict = index.verdict(
             replacing: range,
             replacementIsSingleNewline: replacement == "\n" && !softNewline,
             segmentation: header?.effectiveSegmentation ?? .paragraph)
-        // B2: inside an OPEN tail there is no block to stay in yet, so the
-        // tail becomes one first — the ratified idle-mint, fired ~2 s early
-        // (her ruling accepts the keystroke-visible boundary) — and the
-        // newline then lands in the block that just became, AT THE
-        // KEYSTROKE'S OWN OFFSET (13d cold review F-1: the mint changes no
-        // surface byte, so the caret's position survives it — a mid-tail
-        // ⇧⏎ lands its newline at the caret, never at the document end).
+        // Inside an OPEN tail there is no block to stay in yet, so the tail
+        // becomes one first — the idle-mint, fired early (the
+        // keystroke-visible boundary is accepted) — and the newline then
+        // lands in the block that just became, AT THE KEYSTROKE'S OWN OFFSET
+        // (the mint changes no surface byte, so the caret's position
+        // survives it — a mid-tail ⇧⏎ lands its newline at the caret, never
+        // at the document end).
         // A tail with nothing mintable (the never-mints whitespace class)
         // takes the ordinary path below, where the leading-run attachment
         // already makes a tail newline the preceding block's content.
@@ -1150,39 +1150,37 @@ final class EditorViewModel {
             return false
         }
         switch verdict {
-        // NIT 4 (round-2 ladder round 2): `bulkPending` is armed BESIDE the
-        // verdict off this same call, so every road that drops the arming
-        // drops the intent with it — NIT 8's doctrine applied consistently
-        // rather than only where a bug was traced, and the phone's exact
-        // shape (M-B). The two sites that deliberately do NOT clear it are
-        // named at their own lines: the consume road (clears only when the
-        // arming is DECLINED) and `finishCrystallization` (a
+        // `bulkPending` is armed BESIDE the verdict off this same call, so
+        // every road that drops the arming drops the intent with it (the
+        // phone's exact shape). The two sites that deliberately do NOT clear
+        // it are named at their own lines: the consume road (clears only
+        // when the arming is DECLINED) and `finishCrystallization` (a
         // paste-during-mint's intent is carried across the flight on
         // purpose).
         case .refuse(.indexDesync):
             // The index no longer describes the storage: recover from the
-            // store instead of crashing (review round 1, MINOR 7).
+            // store instead of crashing.
             pendingEdit = nil
             bulkPending = false
             desyncRecovery()
             return false
         case .refuse(.crossesBlockBoundary):
-            // Phase 11, A9: the keystroke is refused HERE (the storage must
-            // not half-apply it) and whichever road claims it reproduces its
-            // exact intent through the structural door — or, for #109's
-            // clamp, through the ONE ordinary input door. **13u1 UNIT 2 —
-            // her item 5:** a cross-block edit is the ordinary gesture now;
-            // only a sealed note (above, before any plan runs) and a LOCKED
-            // take anywhere in the run still refuse (R-13u-1), plus the
-            // standing gap and tail fences, which are not about the gesture.
+            // The keystroke is refused HERE (the storage must not half-apply
+            // it) and whichever road claims it reproduces its exact intent
+            // through the structural door — or, for #109's clamp, through
+            // the ONE ordinary input door. A cross-block edit is the
+            // ordinary gesture: only a sealed note (above, before any plan
+            // runs) and a LOCKED take anywhere in the run refuse (R-13u-1),
+            // plus the standing gap and tail fences, which are not about the
+            // gesture.
             //
-            // **18m U1: WHICH road answers is ONE pure decision** —
+            // **WHICH road answers is ONE pure decision** —
             // `EditorEditRoute.route` walks the Mac's DECLARED arm list
             // (`Self.routeArms`) in its ruled order and stops at the first
-            // claim. Every arm's ruling — the find fence as the safety core,
-            // A7 and #34 owning the lone separator, J9 above the clamp and the
-            // compound in her stated order — lives at `EditorEditRoute.Arm`
-            // now, pinned as data (`EditorEditRouteTableTests`).
+            // claim. Every arm's rule — the find fence as the safety core,
+            // A7 and #34 owning the lone separator, J9 above the clamp, the
+            // compound last — lives at `EditorEditRoute.Arm`, pinned as data
+            // (`EditorEditRouteTableTests`).
             pendingEdit = nil
             bulkPending = false
             performCrossBlockRoute(
@@ -1202,7 +1200,7 @@ final class EditorViewModel {
         default:
             // Bulk entry is a TAIL concept only: a paste routed into an
             // existing block is a content edit of that block, and a refused
-            // paste must not arm anything (review round 1, MAJOR 3).
+            // paste must not arm anything.
             if case .tail = verdict, textView?.isPasting == true {
                 bulkPending = true
             }
@@ -1213,20 +1211,18 @@ final class EditorViewModel {
         }
     }
 
-    // MARK: - 18m U1: the Mac's face on the ONE cross-block route
+    // MARK: - The Mac's face on the ONE cross-block route
 
     /// The Mac's DECLARED cross-block ladder (`EditorEditRoute.macArms` —
     /// pinned as this platform's list, so the gate can never quietly walk
     /// another one).
     static let routeArms = EditorEditRoute.macArms
 
-    /// Maps the route's answer onto the road and the words the Mac has
-    /// always had — and RE-DERIVES NOTHING (the ruling's condition 3): no
-    /// second guard lives here; each executor keeps its own store-time
-    /// re-checks (A7's `.emptyWithNothingUnshown`, #34's store fan read, the
-    /// compound's CAS and fan read), byte-untouched. Every claiming road
-    /// runs on the next main-actor turn through the one chained schedule,
-    /// exactly as before.
+    /// Maps the route's answer onto the Mac's road and words — and
+    /// RE-DERIVES NOTHING: no second guard lives here; each executor keeps
+    /// its own store-time re-checks (A7's `.emptyWithNothingUnshown`, #34's
+    /// store fan read, the compound's CAS and fan read). Every claiming road
+    /// runs on the next main-actor turn through the one chained schedule.
     private func performCrossBlockRoute(_ route: EditorEditRoute.Route, range: NSRange) {
         switch route {
         case .refuseFindReplace:
@@ -1261,7 +1257,7 @@ final class EditorViewModel {
             // (pinned). Swift's exhaustiveness still asks: DEBUG stops the
             // world on the impossible state; Release — where the seam's
             // default handler is a no-op — says exactly what the Mac says
-            // today when every declared arm declines.
+            // when every declared arm declines.
             EditorAssertionSeam.fire("the cross-block route answered an arm the Mac does not declare")
             refuseFeedback(CrossBlockRefusal.message(range: range, index: index, slots: slots))
         }
@@ -1271,25 +1267,26 @@ final class EditorViewModel {
     /// characters only). `editedRange` is the NEW characters' range; the old
     /// length is `editedRange.length - delta`.
     func storageDidEdit(_ editedRange: NSRange, changeInLength delta: Int) {
-        // 13u3 ladder round 1, R1-1: this method IS the storage's edit
-        // transaction (`didProcessEditing` calls it before the edit closes),
-        // and a layout-forcing geometry query in here is TEXTKIT2 §2's own
+        // This method IS the storage's edit transaction
+        // (`didProcessEditing` calls it before the edit closes), and a
+        // layout-forcing geometry query in here is TEXTKIT2 §2's own
         // estimation hazard — sampled once for real as a whole-app spin in
-        // `_estimatedTextLocationForVerticalOffset` (the UNIT B record's
-        // frames). The flag is what `updateCaretContext`'s indicator arm
+        // `_estimatedTextLocationForVerticalOffset`. The flag is what
+        // `updateCaretContext`'s indicator arm
         // consults to defer its decoration refresh onto the settle hop this
         // same method arms one line below.
         enterStorageEditTransaction()
         defer { exitStorageEditTransaction() }
-        // N14: EVERY storage character edit dirties overlay geometry — the
+        // EVERY storage character edit dirties overlay geometry — the
         // suppressed programmatic writes included (renderFull's
         // setSurfaceContent is exactly the cold-mount path). The refresh
         // itself waits for the layout pass that consumes the edit
         // (`overlayLayoutDidSettle`), never runs against pre-layout frames.
         overlayGeometryGeneration &+= 1
-        // VX-441 (the VX-439 ladder's m-2): EVERY character edit is a new text
-        // for the find readout's cached count (an integer; no text is read).
+        // VX-441: EVERY character edit is a new text for the find readout's
+        // cached count (an integer; no text is read).
         findTextGeneration &+= 1
+        // TK(macOS 27; pin: none)
         // VX-296: EVERY character edit moves the markdown face's caret claim
         // with the text (the suppressed programmatic writes included — each
         // re-derives its own lines caret-blind) and marks it for the next
@@ -1302,23 +1299,20 @@ final class EditorViewModel {
                 location: editedRange.location, length: max(0, editedRange.length - delta)),
             newLength: editedRange.length)
         guard !suppressEditProcessing else { return }
-        // THE BINDING (mobile round 2, batch 1 — the shared crash fix): the
-        // gate's answer is consumed ONLY while it still describes the edit
-        // that arrived; anything else falls through to `fallbackVerdict`,
-        // which recomputes against the pre-edit index. The Mac's exposure is
-        // narrower than iOS's and stayed un-triggered on accidents rather
-        // than guarantees — AppKit's near-1:1 typing contract, cross-block
-        // spans answered by compounds instead of left to storage,
-        // `EditorSurfaceDelegate`'s multi-range gate refusing outright, and
-        // `EditorFind`'s hand-written 1:1 discipline around the ONE AppKit
-        // road that does coalesce. Any of the arm-then-hand-off sites
-        // (`MarkdownActs.apply`, `toggleCheckbox`,
-        // `insertNewlineContinuingLists`, `deleteWithoutNewline`) is one
-        // refactor away from separating an arming from its
-        // `replaceCharacters`; the binding makes that harmless. `binds` adds
-        // the CONTENT check `.openTail` needs to `describes`' geometry (VM-5
-        // stability pass, MAJOR 2 — the shared binding's hole, so both
-        // consumers collect the guard at once).
+        // THE BINDING: the gate's answer is consumed ONLY while it still
+        // describes the edit that arrived; anything else falls through to
+        // `fallbackVerdict`, which recomputes against the pre-edit index. The
+        // Mac's exposure is narrower than iOS's — AppKit's near-1:1 typing,
+        // cross-block spans answered by compounds instead of left to
+        // storage, `EditorSurfaceDelegate`'s multi-range gate refusing
+        // outright, and `EditorFind`'s 1:1 discipline around the ONE AppKit
+        // road that does coalesce — but none of those is a guarantee: any of
+        // the arm-then-hand-off sites (`MarkdownActs.apply`,
+        // `toggleCheckbox`, `insertNewlineContinuingLists`,
+        // `deleteWithoutNewline`) is one refactor away from separating an
+        // arming from its `replaceCharacters`, and the binding makes that
+        // harmless. `binds` adds the CONTENT check `.openTail` needs to
+        // `describes`' geometry (shared, so both platforms carry it).
         let armed = pendingEdit
         pendingEdit = nil
         let bound = armed.flatMap {
@@ -1328,14 +1322,11 @@ final class EditorViewModel {
                 landedText: { viewText($0) }) ? $0 : nil
         }
         if armed != nil, bound == nil {
-            // M13's Mac twin (round-2 ladder round 1, MINOR 5): the paste's
-            // bulk-entry intent is armed BESIDE the verdict, off the same
-            // gate call, so a discarded arming takes it along. Otherwise
-            // the flag outlives the edit that never became the paste it
-            // described and the next crystallization mints `.bulk` instead
-            // of `.typing`. The finding traced the phone; the shape here is
-            // line for line the same, and a latent twin is what the whole
-            // batch-1 Mac verdict was about.
+            // The paste's bulk-entry intent is armed BESIDE the verdict, off
+            // the same gate call, so a discarded arming takes it along.
+            // Otherwise the flag outlives the edit that never became the
+            // paste it described and the next crystallization mints `.bulk`
+            // instead of `.typing` (the phone's shape, line for line).
             bulkPending = false
         }
         let verdict = bound?.verdict ?? fallbackVerdict(editedRange: editedRange, delta: delta)
@@ -1350,20 +1341,19 @@ final class EditorViewModel {
                 desyncRecovery()
                 return
             }
-            // CLAMPED, and the clamp is the fix (13l L-a — found by the
-            // identity audit on its first Mac run; see `stampProjection`).
-            // One walk for both consumers: the range is the entry's, and
-            // `recordAutosave` needs exactly the same one.
+            // CLAMPED to the entry (see `stampProjection`). One walk for
+            // both consumers: the range is the entry's, and `recordAutosave`
+            // needs exactly the same one.
             let entryRange = index.range(ofEntryAt: i)
             stampProjection(index.entries[i].blockID, reported: editedRange, within: entryRange)
             recordAutosave(
                 entryIndex: i, entryRange: entryRange,
                 editedRange: editedRange, delta: delta,
-                // 13u1 UNIT 1 (the sweep's P24 + P25): the GATE's exact
-                // cost where the gate answered — the other half of the
-                // clamp rule applied one line above. Nil only where the
-                // arming did not bind (a system path outside the policed
-                // ones), which is exactly where the report is all there is.
+                // The GATE's exact cost where the gate answered — the other
+                // half of the clamp rule applied one line above. Nil only
+                // where the arming did not bind (a system path outside the
+                // policed ones), which is exactly where the report is all
+                // there is.
                 exactCost: bound?.exactCost)
         case .tail:
             guard index.applyTailEdit(lengthDelta: delta) else {
@@ -1395,17 +1385,17 @@ final class EditorViewModel {
             desyncRecovery()
             return
         }
-        // 13g batch 2 (L7, F-2): the markdown face follows the keystroke,
-        // scoped to the LINES the edit touched — P1's letter, pinned by
-        // `MarkdownScanCount`. Attribute-only, so it moves no byte and
+        // The markdown face follows the keystroke, scoped to the LINES the
+        // edit touched — P1's letter, pinned by `MarkdownScanCount`.
+        // Attribute-only, so it moves no byte and
         // registers nothing with NSTextView's undo; and the delegate's
         // `.editedCharacters` guard means these attribute edits cannot
         // re-enter here.
         if let storage = textView?.textStorage {
             MarkdownStyling.restyle(storage, range: editedRange)
         }
-        // 13l L-a: the per-keystroke oracle, at the end of the road the
-        // corruption class travels (the phone's own call site, mirrored).
+        // The per-keystroke oracle, at the end of the road the corruption
+        // class travels (the phone's own call site, mirrored).
         auditIdentityProjection()
         updateCaretContext()
     }
