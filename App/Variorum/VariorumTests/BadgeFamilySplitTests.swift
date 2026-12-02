@@ -174,8 +174,9 @@ struct BadgeFamilySplitTests {
                 let text = try String(contentsOf: app.appendingPathComponent(window), encoding: .utf8)
                 #expect(text.contains("aiMarksOn: theme.settings.aiMarks,"), "\(window) hands the switch to its road")
             }
-            // The theme store lives in `Shared/Theme/` since VM-51's hoist (the VM-47
-            // run, batch 3 — the phone wears the library's look through it too).
+            // The theme store lives in `Shared/Theme/`: both platforms observe the library's
+            // settings through it; the phone lays its own look over them and never writes them
+            // (`MobilePhoneOwnLookTests.everyLookChoiceWritesNoSettingRowAndMovesTheFace`).
             let shared = app.deletingLastPathComponent().appendingPathComponent("Shared")
             let store = try String(
                 contentsOf: shared.appendingPathComponent("Theme/ThemeStore.swift"), encoding: .utf8)
