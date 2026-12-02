@@ -1449,35 +1449,32 @@ final class EditorViewModel {
         return NSRange(location: separator, length: tail.upperBound - separator)
     }
 
-    /// **The churn cost is the EDIT's, never the REPORT's** (13u1 UNIT 1 —
-    /// the 2026-08-30 sweep's P24 + P25, one mechanism found by two lenses).
+    /// **The churn cost is the EDIT's, never the REPORT's.**
     ///
     /// `container.last_major_revision_at` exists so that *fixing one typo
     /// never reshuffles the library* (CoreDescription pillar 7; the math is
-    /// AppSpec §10). This derived its cost from the RAW `NSTextStorage`
-    /// edited-range report — and macOS 26's attribute fixing WIDENS that
-    /// report to the paragraph's end INCLUDING the terminator, which this
-    /// repo measures and pins two files away
-    /// (`IdentityProjectionAuditTests.appKitWidensAnInsertionsReportedRangeToTheParagraph`:
-    /// one character at offset 2 of "Alpha" reports `{2, 5}`). So a single
-    /// typed character recorded **nine** — `(5 − 1) + 5` — and in general
-    /// ≈ 2 × the distance from the caret to the paragraph's end. Measured
-    /// here too: a 4-for-2 replacement recorded 8.
+    /// AppSpec §10). The RAW `NSTextStorage` edited-range report cannot
+    /// carry that cost: macOS 26's attribute fixing WIDENS the report to
+    /// the paragraph's end INCLUDING the terminator (pinned:
+    /// `MacIdentityAuditWiringTests.appKitWidensAnInsertionsReportedRangeToTheParagraph`
+    /// — one character at offset 2 of "Alpha" reports `{2, 5}`), so
+    /// report-derived arithmetic records a single typed character as
+    /// **nine** — `(5 − 1) + 5` — and in general ≈ 2 × the distance from
+    /// the caret to the paragraph's end (measured here too: a 4-for-2
+    /// replacement records 8).
     ///
-    /// 13l applied TEXTKIT2_NOTES §3's rule — *clamp to the VERDICT's range,
-    /// never the report's* — to `stampProjection` and not to this
-    /// arithmetic. `exactCost` is the same rule at the same seam: the gate
-    /// knew `range.length + replacementLength` before anything reached
-    /// storage, and the value was hoisted for both platforms at mobile round
-    /// 2 with only the phone ever reading it.
+    /// `exactCost` is TEXTKIT2_NOTES §3's rule — *clamp to the VERDICT's
+    /// range, never the report's* — applied to this arithmetic as
+    /// `stampProjection` applies it to the attribute: the gate knew
+    /// `range.length + replacementLength` before anything reached storage.
     ///
     /// **`exactCost` is nil only when the arming did not BIND** — a system
     /// path outside the policed ones, where `fallbackVerdict` recomputes and
-    /// the report genuinely is all there is. The old arithmetic stays as
-    /// that fallback, unchanged and now honestly scoped.
+    /// the report genuinely is all there is; the report arithmetic is that
+    /// fallback.
     ///
-    /// Pinned by `EditorChurnCostTests` (three pins, red on old: 9 vs 1,
-    /// 8 vs 6, and a stamped major revision after three typo keystrokes).
+    /// Pinned by `EditorChurnCostTests` (9 vs 1, 8 vs 6, and a stamped
+    /// major revision after three typo keystrokes).
     private func recordAutosave(
         entryIndex: Int, entryRange: NSRange, editedRange: NSRange, delta: Int,
         exactCost: Int?
@@ -1488,13 +1485,13 @@ final class EditorViewModel {
             return
         }
         let text = viewText(entryRange)
-        // VX-683 B: what this edit was built on — the ledger's text for the
+        // VX-683: what this edit was built on — the ledger's text for the
         // take BEFORE it records the edit (the last adopted projection, or her
         // own text already handed to the coordinator). Rides the autosave as
         // its snapshot, so a row changed under her since is rescued.
         let basedOn = ledger.textByVariant[variantID]
-        // The edited block's surface truth, for echo detection (Step 1):
-        // this extraction is O(the edited block) and already paid for the
+        // The edited block's surface truth, for echo detection: this
+        // extraction is O(the edited block) and already paid for the
         // autosave itself.
         ledger.recordEdit(variantID: variantID, text: text)
         let oldLength = editedRange.length - delta
@@ -1504,7 +1501,7 @@ final class EditorViewModel {
             basedOn: basedOn)
     }
 
-    // MARK: - The DEBUG identity audit (13l L-a — the phone's oracle, hoisted)
+    // MARK: - The DEBUG identity audit (the phone's oracle, shared)
 
     /// Runs the shared walk and, on a disagreement, counts it and fires the
     /// honest road's debug voice.
@@ -1514,8 +1511,8 @@ final class EditorViewModel {
     /// exists for: `documentLength == storage.length` compares TOTALS,
     /// which a mis-routed ZERO-NET edit leaves agreeing, and
     /// `desyncRecoveryCount` counts edits the router REFUSED, which is
-    /// precisely what a mis-routed edit is not. The mobile round reproduced
-    /// that shape against this view model — the gate's approval consumed by
+    /// precisely what a mis-routed edit is not. That shape has been
+    /// reproduced against this view model — the gate's approval consumed by
     /// a transaction landing one block over, block 1's ID stamped across
     /// block 2's characters, and `recordAutosave` writing the wrong text to
     /// the store through the ledger — with `desyncRecoveryCount == 0` and
@@ -1525,8 +1522,8 @@ final class EditorViewModel {
     /// DEBUG-only and O(blocks): it runs at the per-keystroke road's end
     /// and at every door that replaces the tiling.
     ///
-    /// 18m U2: the consumer is the shared `IdentityProjectionAudit.audit`;
-    /// the storage accessor and the counter are this platform's.
+    /// The consumer is the shared `IdentityProjectionAudit.audit`; the
+    /// storage accessor and the counter are this platform's.
     func auditIdentityProjection() {
         #if DEBUG
         IdentityProjectionAudit.audit(index: index, storage: textView?.textStorage) {
@@ -1554,45 +1551,43 @@ final class EditorViewModel {
 
     // MARK: - Crystallization (AppSpec §7 segmentation trigger)
     //
-    // **18m U2: the band's BODIES live in the shared `TailCrystallizer`**
+    // **The band's BODIES live in the shared `TailCrystallizer`**
     // (`Shared/EditorBrain/TailCrystallizer.swift` — the idle clock, the
-    // mint flight, the leading-run attachment, the reconcile-and-apply, with
-    // the rulings that shaped each). What stays here is this platform's:
-    // the forwards every caller and pin reads (3C), the ⇧⏎ tail arm below
-    // (DECLARED — the phone has no soft newline), and the host conformance at
-    // the end of this file (its DECLARED arms: the structural-flight hold and
-    // the caret-context republish).
+    // mint flight, the leading-run attachment, the reconcile-and-apply).
+    // What stays here is this platform's: the forwards callers and pins
+    // read, the ⇧⏎ tail arm below (DECLARED — the phone has no soft
+    // newline), and the host conformance at the end of this file (its
+    // DECLARED arms: the structural-flight hold and the caret-context
+    // republish).
 
-    /// Re-arms the idle-mint clock after tail activity (author decision
-    /// 2026-07-06). Internal (was private) since N10: the controller's flight
-    /// exit re-arms it.
+    /// Re-arms the idle-mint clock after tail activity. Internal: the
+    /// controller's flight exit re-arms it.
     func armTailIdleMint() {
         crystallizer.armIdleMint(host: self)
     }
 
-    /// Whether the open tail holds anything the ratified rules would mint —
-    /// the SAME guard `idleMintTail` and `finalizeWork` apply (a
-    /// whitespace-only tail never mints). Read by A15's B2 fork so the two
-    /// can never disagree about what "mintable" means.
+    /// Whether the open tail holds anything the mint rules would mint — the
+    /// SAME guard `idleMintTail` and `finalizeWork` apply (a whitespace-only
+    /// tail never mints). Read by the ⇧⏎ tail fork so the two can never
+    /// disagree about what "mintable" means.
     var mintableTail: Bool {
         crystallizer.isMintable(host: self)
     }
 
-    /// 13d batch 4 (A15, ruled option B, rider 1): ⇧⏎ inside an open tail.
+    /// ⇧⏎ inside an open tail (A15).
     ///
-    /// The mint is `idleMintTail()` ITSELF — the very call the 2 s clock
-    /// makes — never a re-implementation, so the whole ratified mint story
-    /// rides free and stays pinned where it always was: the trailing
-    /// partial paragraph is included, a whitespace-only tail never mints,
-    /// the in-flight/marked-text skips still apply, and resumed typing
-    /// extends the result. Then the newline is re-played AT THE
-    /// KEYSTROKE'S OWN OFFSET through the ORDINARY editing path with the
-    /// soft flag raised, so it reaches exactly the verdict the keystroke
-    /// would have reached had the tail not been in the way — the mint
-    /// converts the tail to a block without moving a surface byte, so the
-    /// caret's offset survives it (13d cold review F-1: re-playing at the
-    /// document END instead displaced a mid-tail ⇧⏎'s newline — and her
-    /// caret — past everything she had typed after it).
+    /// The mint is `idleMintTail()` ITSELF — the very call the idle clock
+    /// makes — never a re-implementation, so the whole mint contract rides
+    /// free and stays pinned where it is: the trailing partial paragraph is
+    /// included, a whitespace-only tail never mints, the in-flight/
+    /// marked-text skips still apply, and resumed typing extends the
+    /// result. Then the newline is re-played AT THE KEYSTROKE'S OWN OFFSET
+    /// through the ORDINARY editing path with the soft flag raised, so it
+    /// reaches exactly the verdict the keystroke would have reached had the
+    /// tail not been in the way — the mint converts the tail to a block
+    /// without moving a surface byte, so the caret's offset survives it
+    /// (re-playing at the document END would displace a mid-tail ⇧⏎'s
+    /// newline — and her caret — past everything she had typed after it).
     ///
     /// Where the mint closed the tail that verdict is `.block(…)` and the
     /// newline is block content immediately, at the caret. Where the mint
@@ -1602,11 +1597,10 @@ final class EditorViewModel {
     /// it into the preceding block instead; both roads end with the
     /// newline as block content, which is the contract.
     ///
-    /// The one degradation, recorded rather than papered over (wording
-    /// corrected at the 13d cold review, F-7): if `idleMintTail` SKIPS
-    /// this tick (a structural gesture in flight, or an IME composition
-    /// open — it re-arms the clock instead), the re-play finds the tail
-    /// still open and mintable and RE-ENTERS the B2 fork, so the newline
+    /// The one degradation: if `idleMintTail` SKIPS this tick (a structural
+    /// gesture in flight, or an IME composition open — it re-arms the clock
+    /// instead), the re-play finds the tail still open and mintable and
+    /// RE-ENTERS the tail fork, so the newline
     /// is re-scheduled — a bounded retry chained through the cross-block
     /// compound queue that lands the moment the mint stops skipping,
     /// never a plain-⏎ tail insertion. Rare, self-terminating, and the
@@ -1627,8 +1621,8 @@ final class EditorViewModel {
     }
 
     /// The idle-mint itself — internal so tests can fire it deterministically.
-    /// Typing granularity is paragraph in EVERY mode (author ruling): the
-    /// whole tail mints, trailing partial paragraph included, tail closes.
+    /// Typing granularity is paragraph in EVERY mode: the whole tail mints,
+    /// trailing partial paragraph included, tail closes.
     func idleMintTail() {
         crystallizer.idleMintTail(host: self)
     }
@@ -1645,7 +1639,7 @@ final class EditorViewModel {
         crystallizer.finishMint(minted, kind: kind, host: self)
     }
 
-    // MARK: - Structural gestures (Phase 9)
+    // MARK: - Structural gestures
 
     /// The planner's snapshot of the live surface. `textAt` reads the view
     /// (the buffer is authoritative while dirty), lazily — enablement costs
@@ -1663,7 +1657,7 @@ final class EditorViewModel {
             })
     }
 
-    // MARK: - 18c batch 2 (U-1): the Return key makes a block, anywhere
+    // MARK: - The Return key makes a block, anywhere (U-1)
 
     /// The typed Return's act over the LIVE surface — the pure decision
     /// (`TypedReturn.act`) with this model's caret, tiling, chip and text.
@@ -1688,33 +1682,32 @@ final class EditorViewModel {
     /// Returns compose instead of racing — and it RE-DERIVES the decision
     /// there against the surface the previous one left behind.
     func runTypedReturn(afterListExit: Bool = false) -> Bool {
-        // 18c ladder round 2, R2-2: DECIDE, THEN ACT. The chip's answer is
-        // read once, before anything touches the surface — under `one_block`
-        // the key is content again (U-19 (3)) and the exit is 13k K5's,
-        // unchanged: the lead goes and she stays on the empty line. The
-        // exit's retraction (`listContinuationRetraction`) exists because
-        // U-1 moves the caret INTO a new block and orphans that line; under
-        // the chip nothing moves her, so retracting there deleted the line
-        // she stood on and left ⏎ unable to end a list at all (`"- one\n- "`
-        // ⇄ `"- one"`, forever — every journal note, which seeds
-        // `one_block`). **Since VX-655 nothing mutates at the claim at all:**
-        // the retraction rides the act's own flight (see
+        // DECIDE, THEN ACT. The chip's answer is read once, before anything
+        // touches the surface — under `one_block` the key is content again
+        // (U-19 (3)) and the list exit is the plain one: the lead goes and
+        // she stays on the empty line. The exit's retraction
+        // (`listContinuationRetraction`) exists because U-1 moves the caret
+        // INTO a new block and orphans that line; under `one_block` nothing
+        // moves her, so retracting there would delete the line she stood on
+        // and leave ⏎ unable to end a list at all (`"- one\n- "` ⇄
+        // `"- one"`, forever). Nothing mutates at the claim (VX-655): the
+        // retraction rides the act's own flight (see
         // `listContinuationRetraction`), so the claim decides against the
         // unretracted surface — which answers the same act, because "at the
         // end" ignores trailing whitespace (the newline is whitespace).
         guard header?.effectiveSegmentation != .oneBlock else { return false }
         let act = typedReturnAct()
         guard act != .content else { return false }
-        // 18c ladder round 1, R1-2: from this claim until the act has
-        // landed, every key event is stashed and replayed at the landed
-        // caret — the claim-to-turn gap would otherwise put a character
-        // into the block the caret is about to leave, and the flight itself
-        // would drop it against the disabled surface.
+        // From this claim until the act has landed, every key event is
+        // stashed and replayed at the landed caret — the claim-to-turn gap
+        // would otherwise put a character into the block the caret is about
+        // to leave, and the flight itself would drop it against the
+        // disabled surface.
         textView?.beginDeferringKeystrokes()
         // VX-655: the exit NAMES its block, so the act retracts there and
-        // nowhere else — a click between this claim and the act's turn (the
-        // R2-4 residual: clicks are never deferred) cannot hand the
-        // retraction a different block's trailing newline.
+        // nowhere else — a click between this claim and the act's turn
+        // (clicks are never deferred) cannot hand the retraction a different
+        // block's trailing newline.
         var listExitBlockID: String?
         if afterListExit,
            case .emptyBlock(edge: .below, entryIndex: _, let blockID, closingEmptyTail: false) = act {
@@ -1731,29 +1724,26 @@ final class EditorViewModel {
         let retractedText: String
     }
 
-    /// **18c ladder round 1, R1-3 (PROVISIONAL — QUESTIONS #94):** when an
+    /// **The list exit's newline (PROVISIONAL — QUESTIONS #94):** when an
     /// EMPTY list item's ⏎ has just retracted its lead (`.exitList`) and
     /// that item was the block's LAST line, the newline the continuation
     /// typed one keystroke earlier goes with it, so ⏎⏎ after a list ends
     /// the block at its last item exactly as ⏎ ends a prose paragraph, and
-    /// no blank last line is left behind. Only the continuation's OWN
-    /// newline is retracted: the line before it must itself be a list line
-    /// (a continuation always follows one), so a blank line she typed above
-    /// the item (U-19 (2)) is never touched, and an item mid-block keeps the
-    /// seam's k−1 spacing (A11). A RESTORATION of the gesture's pre-U-1
-    /// shape, not a new behaviour: K5 left the caret ON that line, where
-    /// prose continued in the same block; U-1 moves it into a new block,
-    /// which is what turned the line into a leftover. **Chip ON only**
-    /// (round 2, R2-2 — the guard sits in `runTypedReturn`, ahead of the
-    /// act).
+    /// no blank last line is left behind. Only the continuation's OWN newline is retracted: the line
+    /// before it must itself be a list line (a continuation always follows
+    /// one), so a blank line she typed above the item (U-19 (2)) is never
+    /// touched, and an item mid-block keeps the seam's k−1 spacing (A11).
+    /// Why: U-1 moves the caret into a new block, which would leave that
+    /// line behind as a leftover, where the plain list exit keeps the caret
+    /// ON it. **Chip ON only** (the guard sits in `runTypedReturn`, ahead of
+    /// the act).
     ///
-    /// **VX-655 — the retraction lands INSIDE the flight, never ahead of it.**
-    /// It used to be an ordinary surface deletion at the CLAIM, one
-    /// main-actor turn (or a second, on a busy writer) before the empty
-    /// block that replaces the line could land — the line vanished and came
-    /// back (VX-649's trace, `notes/plans/fixes/vx-648-launch-week.md`).
-    /// This is now a pure READ of the live surface at the act's own turn,
-    /// for the act's own block (`entryIndex`/`blockID` — the act is
+    /// **The retraction lands INSIDE the flight, never ahead of it
+    /// (VX-655).** A surface deletion at the CLAIM would land one main-actor
+    /// turn (or two, on a busy writer) before the empty block that replaces
+    /// the line — the line would vanish and come back. This is a pure READ
+    /// of the live surface at the act's own turn, for the act's own block
+    /// (`entryIndex`/`blockID` — the act is
     /// `.emptyBlock(edge: .below)` there by construction: the caret sits at
     /// the block's end behind a newline, which is trailing whitespace). The
     /// flight writes the retracted text to the store beside the mint
@@ -1762,14 +1752,12 @@ final class EditorViewModel {
     /// the new block — the same bytes, in the turn the block lands, so the
     /// line she was on simply becomes the block. nil ⇒ nothing to retract.
     ///
-    /// **The undo story is #94's, whole.** The retraction was never a
-    /// structural act and is not one now: ⌥⌘Z takes back the "New Block"
-    /// and the list block keeps ending at its last item, exactly as before.
-    /// What changed is the TEXT stack, and only by subtraction: the
-    /// retraction is no longer a text-undo registration at all (it is a
-    /// store write inside the flight), so R2-3's named gap — two text-undo
-    /// registrations for one keystroke — is gone; the exit's lead deletion
-    /// remains the one, and the flight's rewrite clears it exactly as ever.
+    /// **The undo story is #94's, whole.** The retraction is not a
+    /// structural act: ⌥⌘Z takes back the "New Block" and the list block
+    /// keeps ending at its last item. Nor is it a text-undo registration (it
+    /// is a store write inside the flight), so the keystroke registers ONE
+    /// text undo — the exit's lead deletion — which the flight's rewrite
+    /// clears.
     func listContinuationRetraction(entryIndex i: Int, blockID: String) -> ListExitRetraction? {
         guard let textView, i >= 0, i < index.entries.count,
               index.entries[i].blockID == blockID,
@@ -1794,14 +1782,14 @@ final class EditorViewModel {
             variantID: variantID, retractedText: text.substring(to: text.length - 1))
     }
 
-    /// **18c ladder R1-1 — the ONE tail-opening predicate, asked before a
-    /// newline lands.** `BlockRangeIndex.verdict`'s own answer for a single
-    /// plain newline at the caret: TRUE exactly when that newline would be
-    /// the ratified open-tail gesture (the document end, no tail, a
-    /// segmenting note). The list door consults it so its continuation can
-    /// take the soft road there instead of opening the tail U-1 retired
-    /// from the key; asking the verdict rather than restating its condition
-    /// keeps the door and the verdict one rule.
+    /// **The ONE tail-opening predicate, asked before a newline lands.**
+    /// `BlockRangeIndex.verdict`'s own answer for a single plain newline at
+    /// the caret: TRUE exactly when that newline would be the open-tail
+    /// gesture (the document end, no tail, a segmenting note). The list door
+    /// consults it so its continuation can take the soft road there instead
+    /// of opening the tail the Return key no longer opens (U-1); asking the
+    /// verdict rather than restating its condition keeps the door and the
+    /// verdict one rule.
     func typedNewlineWouldOpenTail() -> Bool {
         guard let textView else { return false }
         let selection = textView.selectedRange()
@@ -1830,10 +1818,10 @@ final class EditorViewModel {
     /// block text is touched, only the render artifact goes", and no store
     /// write happens because the tail was never a block).
     ///
-    /// This is the trap §4.1 of the use-report round traced: the idle mint
-    /// leaves an empty tail open, the tail road plans nothing over `""`, and
-    /// a Return there produced her "several new lines". U-1's act closes it
-    /// and mints the block instead. The shape is `MarkdownActs`'
+    /// Why: the idle mint leaves an empty tail open and the tail road plans
+    /// nothing over `""`, so a Return there would type newline after
+    /// newline; U-1's act closes it and mints the block instead. The shape
+    /// is `MarkdownActs`'
     /// `deleteWithoutNewline`: `shouldChangeText` → `replaceCharacters` →
     /// `didChangeText`, so the index, autosave and every refusal see an
     /// ordinary edit with no new refusal code.
@@ -1846,11 +1834,11 @@ final class EditorViewModel {
         OrdinaryInputEdit.apply("", over: range, in: textView)
     }
 
-    // MARK: - #109's SHAPE (i): clamp and EDIT (13u2 UNIT C)
+    // MARK: - #109's SHAPE (i): clamp and EDIT
 
     typealias ClampedInBlockEdit = CrossBlockCompound.InBlockEdit
 
-    /// Her #109 ruling's shape (i): a span touching only ONE block's
+    /// #109's shape (i): a span touching only ONE block's
     /// characters plus the separator at one end. The selection clamps to that
     /// block's text and the gesture becomes an ORDINARY in-block edit; the
     /// break she selected stands (R-13u-2's own consequence).
@@ -1869,10 +1857,8 @@ final class EditorViewModel {
     /// ONE input door, `OrdinaryInputEdit`): the index bookkeeping, the
     /// autosave arming, every existing refusal AND **⌘Z's ordinary text
     /// undo** all work unchanged. Routing it through a structural compound
-    /// would have registered an ⌥⌘Z entry and cleared the text-undo stack for
-    /// what is, after the clamp, a plain deletion inside one paragraph — the
-    /// *"headache compared to using a different editor"* her item 5 exists to
-    /// end.
+    /// would register an ⌥⌘Z entry and clear the text-undo stack for what
+    /// is, after the clamp, a plain deletion inside one paragraph.
     ///
     /// **It runs on the NEXT main-actor turn** (the caller schedules it on
     /// the same chain the cross-block compound uses): the keystroke itself
@@ -1911,8 +1897,8 @@ final class EditorViewModel {
     func extractSelection() { performGesture(.extractSelection) }
     func makeBlockFromSelection() { performGesture(.makeBlockFromSelection) }
     func mergeBlocks() { performGesture(.mergeBlocks) }
-    // 18f batch 1 (U-4): the two SUMMONED doors, so the bottom bar's block ▾
-    // rows land the same act ⌥⌘⇧D / ⌥⌘⇧M land — one body, however many doors.
+    // The two SUMMONED doors (U-4), so the bottom bar's block ▾ rows land
+    // the same act ⌥⌘⇧D / ⌥⌘⇧M land — one body, however many doors.
     func divideAtCursorWithCeremony() { performGesture(.divideAtCursor, ceremony: true) }
     func mergeBlocksWithCeremony() { performGesture(.mergeBlocks, ceremony: true) }
 
@@ -1922,13 +1908,12 @@ final class EditorViewModel {
         Task { await invokeGesture(command, ceremony: ceremony) }
     }
 
-    // ——— The gesture-execution band lives in `EditorSurfaceController`
-    // (13b Stage 3, N10 — moved TOGETHER with the projection executors,
-    // the recorded one-seam move); these forwards keep every door, view,
-    // and pin call site reading unchanged. ———
+    // ——— The gesture-execution band lives in `EditorSurfaceController`,
+    // beside the projection executors; these forwards let doors, views and
+    // pins call it here. ———
 
     /// Plans against the CURRENT selection and applies (the controller's).
-    /// `ceremony` (13j J4/J4b) names the DOOR, not a plan shape.
+    /// `ceremony` names the DOOR, not a plan shape (J4/J4b).
     func invokeGesture(
         _ command: StructuralGesturePlanner.Command, ceremony: Bool = false
     ) async {
@@ -1943,17 +1928,17 @@ final class EditorViewModel {
         await structural.applyStructural(plan, ceremony: ceremony)
     }
 
-    // MARK: - Phase 11, A9: the boundary-fluidity package — forwards
-    // (execution in `EditorSurfaceController`, 13b Stage 3, N10)
+    // MARK: - The boundary-fluidity package (A9) — forwards
+    // (execution in `EditorSurfaceController`)
 
     var crossBlockMakeConfirm: CrossBlockMakeState? {
         get { structural.crossBlockMakeConfirm }
         set { structural.crossBlockMakeConfirm = newValue }
     }
 
-    /// The deferred keystroke-compound's handle (#11a/merge-then-edit) —
-    /// the controller's; forwarded so `finalizeWork`'s guard, the quit
-    /// fast-path, and the harness quiescence loops read unchanged.
+    /// The deferred keystroke-compound's handle — the controller's;
+    /// forwarded so `finalizeWork`'s guard, the quit fast-path, and the
+    /// harness quiescence loops read it here.
     var pendingCrossBlockTask: Task<Void, Never>? { structural.pendingCrossBlockTask }
 
     private func scheduleCrossBlockCompound(_ body: @escaping @MainActor () async -> Void) {
@@ -1972,7 +1957,7 @@ final class EditorViewModel {
         structural.planCrossBlockEdit(range: range, replacement: replacement)
     }
 
-    // MARK: - 13c 1B (A7/A8) — the empty-block carve + the delete door
+    // MARK: - The empty-block carve + the delete door (A7/A8)
 
     typealias EmptyBlockDeletion = EditorSurfaceController.EmptyBlockDeletion
 
@@ -1989,17 +1974,18 @@ final class EditorViewModel {
         await structural.deleteCaretBlock()
     }
 
-    /// 13j's Write door (her round-7 ruling): archive the caret block.
+    /// Write's archive door: archive the caret block.
     func archiveCaretBlock() async {
         await structural.archiveCaretBlock()
     }
 
-    /// 13e E2's Write door (her A17): every ⌘-clicked block, one undo entry.
+    /// Write's door for the block selection: every ⌘-clicked block, one
+    /// undo entry.
     func deleteSelectedBlocks() async {
         await structural.deleteSelectedBlocks()
     }
 
-    // MARK: - 13j J9 — a whole-block selection + Delete, forwards
+    // MARK: - A whole-block selection + Delete (J9), forwards
 
     typealias WholeBlockDeletion = EditorSurfaceController.WholeBlockDeletion
 
@@ -2011,7 +1997,7 @@ final class EditorViewModel {
         await structural.runWholeBlockDeletion(plan)
     }
 
-    // MARK: - 13e batch 3 (her A20/A21) — take ↔ block, forwards
+    // MARK: - Take ↔ block (A20/A21), forwards
 
     func moveCaretTakeIntoBlockBelow() async {
         await structural.moveCaretTakeIntoBlockBelow()
@@ -2021,7 +2007,7 @@ final class EditorViewModel {
         await structural.turnCaretBlockTakesIntoBlocks()
     }
 
-    // MARK: - 13d batch 2 (#34) — backspace at a texted seam
+    // MARK: - Backspace at a texted seam (#34)
 
     typealias SeamMerge = EditorSurfaceController.SeamMerge
 
@@ -2038,36 +2024,33 @@ final class EditorViewModel {
         await structural.runCrossBlockEdit(edit)
     }
 
-    // MARK: - Phase 11, A9 — the #11 sitting rulings — forwards
-    // (execution in `EditorSurfaceController`, 13b Stage 3, N10)
-    //
-    // #11a's visible-take road retired at 13u1 UNIT 2 — the compound above
-    // answers every cross-block span and carries #11a's rule at the ends
-    // (see `EditorSurfaceController`'s note where the road stood).
+    // MARK: - The #11 rulings — forwards
+    // (execution in `EditorSurfaceController`; the cross-block compound
+    // above answers every cross-block span and carries #11a's rule at its
+    // ends)
 
     /// #11b — "Delete in Every Take" (the controller's; the deliberate,
-    /// NAMED command — apply-and-report, her ruling).
+    /// NAMED command — apply-and-report).
     func deleteInEveryTake() async {
         await structural.deleteInEveryTake()
     }
 
-    /// 13u4 UNIT C2 (her item 9, R-13u4-4) — the selected span leaves the
-    /// take it is in and becomes a take of its own on the same block (the
-    /// controller's; one operation, one undo entry).
+    /// The selected span leaves the take it is in and becomes a take of its
+    /// own on the same block (R-13u4-4; the controller's; one operation, one
+    /// undo entry).
     func moveSelectionToNewTake() async {
         await structural.moveSelectionToNewTake()
     }
 
     // `StructuralSeam` lives beside its pure consumer in
-    // StructuralSeamEdit.swift (review round 1, MINOR 5). `runStructural`,
-    // the structural rewrite paths, and the DEBUG oracle live in
-    // `EditorSurfaceController` (13b Stage 3, N10).
+    // StructuralSeamEdit.swift. `runStructural`, the structural rewrite
+    // paths, and the DEBUG oracle live in `EditorSurfaceController`.
 
-    /// Applies the one-shot focus-handoff seeds after the first render
-    /// (Step 3): caret placement from the read-tier click, then the
-    /// focus-then-fan panel where a badge tap drove the focus. Answers
-    /// whether the caret seed it placed was HER click's place (VX-382 ladder
-    /// R1-2 — `pendingCaretSeedIsHers`).
+    /// Applies the one-shot focus-handoff seeds after the first render:
+    /// caret placement from the read-tier click, then the focus-then-fan
+    /// panel where a badge tap drove the focus. Answers whether the caret
+    /// seed it placed was HER click's place (VX-382 —
+    /// `pendingCaretSeedIsHers`).
     private func applyFocusSeeds(arrivalFact: FocusedBlock? = nil) -> Bool {
         var caretClaimed = false
         var seedWasHers = false
