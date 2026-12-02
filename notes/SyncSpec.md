@@ -69,7 +69,7 @@ Debounced/periodic: read outbox → load current rows → send `{table, row, bas
 
 ## 7. Constraint-violation repairs (each live-unique index gets a rule)
 
-Concurrent offline writes can produce two *live* rows that violate a partial unique index when they meet. Apply-time repairs, all deterministic:
+Concurrent offline writes can produce two *live* rows that violate a partial unique index when they meet. Apply-time repairs, all deterministic except the three seq-ranked arms below — I2's move/move race and the two I10 races, whose rank reads each device's own `sync_row_seq` (VX-969):
 
 - **`container_block.block_id` (I2, move/move race):** the row with the higher `server_seq` wins (later intent); the other placement is tombstoned locally (and the repair pushes). Seq-ranked: it reads §3's `sync_row_seq`, and devices holding different seqs for the same rows can stand different winners until VX-969 closes that gap.
 - **`tag.path` (duplicate creation):** keep the row with the lexically smaller `id`; re-point the duplicate's `post_tag`/`block_tag` rows to the keeper; tombstone the duplicate. *(13i-a, R-13ia-1: the identity is **`(wing_id, path)`** — the tag vocabulary is per-wing, so identical paths in two wings are legal twins the repair never touches; the arrival-order twin (`repointApplicationUnderDeadDuplicateTag`) keys the same way. The record: `notes/plans/phase-13i-a-schema-event.md` §5.)*
