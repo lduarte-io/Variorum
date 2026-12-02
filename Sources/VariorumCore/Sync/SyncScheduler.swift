@@ -40,15 +40,12 @@ public actor SyncScheduler {
         public var lastErrorIsOffline = false
         /// Outbox rows still owed to the server after the last round.
         public var pendingPushCount = 0
-        /// RUN B B2 row 12 (17d P31): the pull's straggler-stall signal,
-        /// read from the round's own report — the
-        /// `BridgeScheduler.status.stalled` precedent, applied here at
-        /// last. A stalled pull RETURNS NORMALLY (`PullReport.stalled`,
-        /// cursor held at the stall point), so without a production
-        /// reader a permanently jammed cursor presented as a clean,
-        /// successful round forever — the system saying "fine" under a
-        /// one-way divergence, which in a sync engine is worse than the
-        /// fault. True when the last completed round's pull truncated at
+        /// The pull's straggler-stall signal, read from the round's own
+        /// report. A stalled pull RETURNS NORMALLY (`PullReport.stalled`,
+        /// cursor held at the stall point), so without this reader a
+        /// permanently jammed cursor would present as a clean, successful
+        /// round forever — the system saying "fine" under a one-way
+        /// divergence, which in a sync engine is worse than the fault. True when the last completed round's pull truncated at
         /// a row whose referents have not arrived; a transient straggler
         /// self-heals and the next clean round flips it back.
         public var pullStalled = false
@@ -337,10 +334,9 @@ public actor SyncScheduler {
             // answers the sweep cadence's hour — no second read per round.
             let now = date.now
             status.lastSuccessAt = now
-            // Row 12 (17d P31): the reports' honesty signals reach the
-            // status surface — assigned on the success branch only (the
-            // BridgeScheduler precedent: a thrown round learned nothing
-            // about them, so the previous values stand).
+            // The reports' honesty signals reach the status surface —
+            // assigned on the success branch only: a thrown round learned
+            // nothing about them, so the previous values stand.
             status.pullStalled = pullReport.stalled
             status.pushDeferredCount = pushReport.deferred
             if let janitor {
