@@ -20,8 +20,7 @@ import GRDB
 /// cannot see. Each closure answers nil freely (unbound, signed out, or
 /// simply unknown); only a double answer that DISAGREES refuses a round.
 public struct SyncAccountBinding: Sendable {
-    /// The library's bound account (the protection record's; today's road
-    /// never wires this — Release behavior byte-unchanged until VX-329).
+    /// The library's bound account (the protection record's).
     public var boundAccount: @Sendable () async -> String?
     /// The signed-in account (the auth session's user).
     public var signedInAccount: @Sendable () async -> String?
@@ -72,10 +71,9 @@ public struct SyncEngine: Sendable {
     public let transport: any SyncTransport
     /// The E2EE key seam (Phase 14b): each round half asks the provider
     /// once and seals/opens every payload with the answer. The default is
-    /// the UNENROLLED provider — post-14b there is no plaintext mode, so an
-    /// engine nobody wired keys into refuses every round visibly (the
-    /// designed pre-enrollment state; batch 3's enrollment flow installs
-    /// the Keychain-backed provider).
+    /// the UNENROLLED provider — there is no plaintext mode, so an engine
+    /// nobody wired keys into refuses every round visibly; the app wires
+    /// the protection core's provider (`NewRoadSyncKeyProvider`).
     public let keyProvider: any SyncKeyProviding
     /// Rows per push chunk (transport granularity). The abuse guard's
     /// per-call cap is ten of these (`AbuseGuardTests` pins the relation).
@@ -146,9 +144,8 @@ public struct SyncEngine: Sendable {
         self.applyProfile = applyProfile
     }
 
-    /// VX-314's gate, in the round-entry refusal cascade (after the re-key
-    /// check, before keys): the signed-in account against the library's
-    /// bound account. A mismatch refuses `SyncError.accountMismatch` —
+    /// VX-314's gate, FIRST in the round-entry refusal cascade (before
+    /// keys): the signed-in account against the library's bound account. A mismatch refuses `SyncError.accountMismatch` —
     /// outbox intact, cursor unmoved, before any network contact.
     private func refuseIfAccountMismatched() async throws {
         guard let binding = accountBinding else { return }
@@ -226,7 +223,7 @@ public struct SyncEngine: Sendable {
     }
 
     /// The push half. `context` (VX-1110 B2) is the scheduler's round context — given one, the half skips its own
-    /// schema check and signs with the round's signer; `nil` (every other caller) is today's road, byte for byte.
+    /// schema check and signs with the round's signer; `nil` (every other caller) makes its own check and signer.
     func push(context: SyncRoundContext?) async throws -> PushReport {
         // The library's account, not whoever is signed in (VX-314): a
         // mismatched sign-in refuses before keys say anything — the bound
@@ -340,8 +337,11 @@ public struct SyncEngine: Sendable {
                                   let local = try SyncRow.fetch(db, table: table, rowID: pushed.rowID)
                             else {
                                 // An outbox entry with no row cannot arise in
-                                // production (rows are never physically
-                                // deleted); leave it for the next drain.
+                                // production: the purge is the one road that
+                                // physically deletes a synced row, and it
+                                // deletes the row's outbox entry in the same
+                                // transaction (`PurgeFamily.deleteLocal`).
+                                // Leave it for the next drain.
                                 result.deferred += 1
                                 continue
                             }
@@ -560,7 +560,7 @@ public struct SyncEngine: Sendable {
     }
 
     /// The pull half under the scheduler's round context (VX-1110 B2): the same body, its schema check and signer
-    /// the round's. `pull(progress:)` and `pullToHead` pass none — today's road.
+    /// the round's. `pull(progress:)` and `pullToHead` pass none and make their own.
     func pull(
         progress: (@Sendable (SyncProgress) -> Void)?, context: SyncRoundContext?
     ) async throws -> PullReport {
@@ -585,7 +585,7 @@ public struct SyncEngine: Sendable {
     }
 
     /// A half's signer: the round context's when one is given (its key id checked against this half's own key read;
-    /// no schema check — the context made it), else today's: the §12 check, then a signer of the half's own.
+    /// no schema check — the context made it), else the §12 check, then a signer of the half's own.
     private func roundSigner(
         _ crypto: SyncPayloadCrypto, context: SyncRoundContext?
     ) async throws -> SyncChallengeSigner {
@@ -614,9 +614,7 @@ public struct SyncEngine: Sendable {
         return count.map { Int(clamping: $0) }
     }
 
-    /// The pull's body (`pull()` and `pullToHead` share it; the rotation
-    /// marker guard that once sat between them left with today's road —
-    /// VX-329 L1, nothing writes the marker any more).
+    /// The pull's body (`pull()` and `pullToHead` share it).
     private func pullRound(
         progress: (@Sendable (SyncProgress) -> Void)?, context: SyncRoundContext?
     ) async throws -> PullReport {
@@ -627,10 +625,9 @@ public struct SyncEngine: Sendable {
         // Keys first (Phase 14b): absent/locked keys refuse the round
         // before any network contact — outbox intact, cursor unmoved.
         let crypto = try roundCrypto()
-        // pre-13x 1a: the device identity rides the sync-key custody item,
-        // read through the same provider (never the store file — a copy of
-        // the library is writing, not a device). No custody ⇒ no identity ⇒
-        // the same visible refusal as absent keys.
+        // The device identity, read through the same provider (this Mac's
+        // protection-record section — `SyncKeyProviding.deviceIdentity`).
+        // No identity ⇒ the same visible refusal as absent keys.
         let deviceID = try roundDeviceIdentity()
         // 13y UNIT B: the pull half's own signer (one per round half).
         // VX-1110 B2: under the scheduler, the round's (its schema check
@@ -959,13 +956,13 @@ public struct SyncEngine: Sendable {
     ///    insert against an empty mirror);
     ///  - `sync_row_seq` cleared (no row has a server seq anymore — repair
     ///    ranking starts over, SyncSpec §3);
-    ///  - the pull cursor cleared (the next pull reads from 0; the global
+    ///  - the pull cursor cleared (the next pull reads from 0; the account's
     ///    `server_seq` itself is NEVER reset — SyncSpec §9);
     ///  - EVERY row enqueued into the outbox.
     ///
-    /// Nothing key-shaped and nothing identity-shaped lives in the file
-    /// (pre-13x 1a): the device identity rides the sync-key custody item,
-    /// so re-initialization has nothing of it to spare or to reset.
+    /// The device identity is untouched: it lives in the local-only
+    /// protection record (`SyncKeyProviding.deviceIdentity`), never in a
+    /// synced table, so re-initialization neither spares nor resets it.
     public func resyncReinitialize() async throws {
         try await database.write { db in
             for table in SyncSchema.tables {
@@ -1123,9 +1120,8 @@ public struct SyncEngine: Sendable {
             arguments: [String(seq)])
     }
 
-    /// pre-13x 1a: the round's device identity, from the provider (the
-    /// custody item), mapped to the keys refusal exactly as `roundCrypto`
-    /// maps absent keys — a locked or copied library has neither.
+    /// The round's device identity, from the provider, mapped to the keys
+    /// refusal exactly as `roundCrypto` maps absent keys.
     func roundDeviceIdentity() throws -> String {
         do {
             return try keyProvider.deviceIdentity()
