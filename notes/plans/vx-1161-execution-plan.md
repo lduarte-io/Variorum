@@ -1,6 +1,6 @@
 # VX-1161 — The canon doc pass: execution plan and run record
 
-**STATUS: OPEN (2026-12-02, the overnight kickoff at her word; the PR is HELD for her morning §9 read — her ruling, never permissions).**
+**STATUS: BUILT AND REVIEWED, PR #52 HELD (2026-12-02 overnight) — her morning §9 read gates the merge (her ruling, never permissions); the closeout ledgers are on the branch and ride the PR.**
 
 **KICKOFF (for a fresh session).** VX-1161 (Umbrella, High) moves AppSpec §9's per-operation detail into a new explicitly-read canon file, `notes/OperationContracts.md`, so the auto-loaded set shrinks (the §12/SurfaceContracts precedent). Branch `vx-1161-canon-doc-pass`, worktree `~/dev/variorum-vx-1161`, off main at 1fde016ec (VX-1141's merge — this pass REQUIRES the comment rule and the reconciled canon, both in). One PR, HELD for her. `notes/SessionResiliencyProtocol.md` binds every session; the implementer keeps LIVE STATUS here, commits per piece, pushes after each.
 
