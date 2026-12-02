@@ -3228,8 +3228,8 @@ final class EditorViewModel {
             try await session.runner.run { [postID] ops in
                 try ops.setPostWordTarget(postID, wordTarget: target)
             }
-            // J43: the target landed (the board's twin has always been a
-            // receipt — one act, one class).
+            // J43: the target landed — a receipt, like the board's twin
+            // (one act, one class).
             showReceipt(target.map(WordTargetFaceCopy.setNote)
                 ?? WordTargetFaceCopy.clearNote)
         } catch {
@@ -3237,8 +3237,8 @@ final class EditorViewModel {
         }
     }
 
-    /// Mac-side entry-date editing (brief item 5 — `setEntryDate`'s first
-    /// Mac face; the ops-boundary day-key guard enforces canon).
+    /// Mac-side entry-date editing (`setEntryDate`'s Mac face; the
+    /// ops-boundary day-key guard enforces canon).
     func updateEntryDate(_ day: String?) async {
         do {
             try await session.runner.run { [postID] ops in
@@ -3250,7 +3250,7 @@ final class EditorViewModel {
         }
     }
 
-    // MARK: - Pool drops (Phase 10 Step 7)
+    // MARK: - Pool drops
 
     /// A pool block dropped onto this editor: EXACTLY `poolDragCopy` —
     /// copy + lineage, never shared ownership (the pool's one export
@@ -3265,7 +3265,7 @@ final class EditorViewModel {
         let post = postID
         Task { [session] in
             do {
-                // 13e E10's sweep: `poolDragCopy` reads the SOURCE block's
+                // `poolDragCopy` reads the SOURCE block's
                 // `working_text` rows, so a scrap dragged in while its own
                 // editor still holds a pending buffer copies stale text —
                 // the copy-door class, one container over. The source's
@@ -3305,7 +3305,7 @@ final class EditorViewModel {
         return .end
     }
 
-    // MARK: - The block selection (13e E2 — her A17)
+    // MARK: - The block selection
 
     /// The picked blocks in the POST's order — what the banner counts and
     /// what the delete door walks (through a fresh STORE read; this order is
@@ -3349,7 +3349,7 @@ final class EditorViewModel {
 
     /// The caret's place BY IDENTITY — the block it stands in and its
     /// UTF-16 offset inside that block — so a full re-render can put it
-    /// back where it was (rows 39/49). Nil with no surface, an empty index,
+    /// back where it was. Nil with no surface, an empty index,
     /// or a caret in the open tail (which has no block yet).
     func caretIdentity() -> (blockID: String, offset: Int)? {
         guard let textView, !index.entries.isEmpty else { return nil }
@@ -3377,23 +3377,23 @@ final class EditorViewModel {
         return nil
     }
 
-    // MARK: - Commit + history (Step 5)
+    // MARK: - Commit + history
 
-    /// **⌘S AND THE COMMIT BUTTON — the door** (13u3 UNIT D, item 14).
+    /// **⌘S AND THE COMMIT BUTTON — the door.**
     ///
     /// The door SUMMONS the name field instead of writing the savepoint
-    /// itself, and **VX-347** (her ruling, superseding #121(b)): every way of
-    /// leaving that field but ⎋ files the commit — ⏎, a click away, the host
-    /// or window going, ⌘S again — named or not; ⎋ alone is "don't save".
+    /// itself, and every way of leaving that field but ⎋ files the commit
+    /// (VX-347) — ⏎, a click away, the host or window going, ⌘S again —
+    /// named or not; ⎋ alone is "don't save".
     /// Where the caret can commit nothing the door refuses HERE, before a
     /// field opens over a gesture that cannot land (P-2).
     func commitCaretVariant() {
         askSavepointName()
     }
 
-    /// The no-caret refusal, ONE literal for the door and the filer (13u3
-    /// ladder round 2 — the R2-1 class one guard up: two hand-kept copies of
-    /// a sentence that must match are one typo from diverging).
+    /// The no-caret refusal, ONE literal for the door and the filer: two
+    /// hand-kept copies of a sentence that must match are one typo from
+    /// diverging.
     private static let noCaretToCommit = "Place the caret in a block to commit."
 
     func askSavepointName() {
@@ -3407,23 +3407,20 @@ final class EditorViewModel {
             refuse(Self.noCaretToCommit)
             return
         }
-        // 13u3 ladder round 1, R1-3 (P-2's letter): a SEALED note's ⌘S used
-        // to refuse at the keypress; the door must not open a field over a
-        // gesture the filer will refuse.
+        // A SEALED note's ⌘S refuses at the keypress (P-2's letter): the
+        // door must not open a field over a gesture the filer will refuse.
         //
-        // **THE FILER'S OWN SENTENCE, deliberately** (round 2, R2-1). This
-        // door is the one seal refusal in Write whose GESTURE has two refusal
-        // moments — here, or at the op after ⏎ when the seal landed under a
-        // stale `header` (the fail-open this guard deliberately leaves to the
-        // filer) — so the two moments must speak identically: this door asks
-        // the filer's voice for its words. **18m U3:** that voice IS the
-        // refusal table now (Write's private switch was deleted onto it, and
-        // the seal converged on ONE sentence — R2-1's objection to the
-        // registry's old takes-worded line is gone with that line). The two
-        // gesture-worded siblings ("…unseal it to edit." / "…unseal it to
-        // add to it.") are NOT this rule's: their doors consume the gesture
-        // outright, so each names its act. The equality pin
-        // (`writesDoorAndFilerSpeakOneSealSentence`) holds this door alone.
+        // **THE FILER'S OWN SENTENCE, deliberately.** This door is the one
+        // seal refusal in Write whose GESTURE has two refusal moments — here,
+        // or at the op after ⏎ when the seal landed under a stale `header`
+        // (the fail-open this guard deliberately leaves to the filer) — so
+        // the two moments must speak identically: this door asks the filer's
+        // voice for its words, the refusal table (`OpsRefusalCopy`), whose
+        // seal is ONE sentence. The two gesture-worded siblings ("…unseal it
+        // to edit." / "…unseal it to add to it.") are NOT this rule's: their
+        // doors consume the gesture outright, so each names its act. The
+        // equality pin (`writesDoorAndFilerSpeakOneSealSentence`) holds this
+        // door alone.
         guard header?.locked != true else {
             refuse(OpsRefusalCopy.message(for: OperationError.lockedPost(id: postID)))
             return
@@ -3459,17 +3456,15 @@ final class EditorViewModel {
         await commitTake(variantID, named: name)
     }
 
-    /// The filing itself — unchanged in every respect but the optional name
-    /// it carries and the take it is told (the flush-then-commit ordering
-    /// and the refusal road are byte-identical, which is why the shipped
-    /// pins on this road ride unmodified).
+    /// The filing itself: flush, then commit the take it is told, with the
+    /// optional name; a refusal speaks through the operation-error road.
     private func commitTake(_ variantID: String, named name: String?) async {
         await autosave.flushNow()
         do {
             _ = try await session.runner.run { ops in
                 try ops.commit(variantID, kind: .manual, message: name)
             }
-            // 18i: the savepoint landed — a receipt. The named form says the
+            // The savepoint landed — a receipt. The named form says the
             // name back, because the name is the news.
             showReceipt(name.map(SavepointNameCopy.filed) ?? "Committed.")
         } catch {
@@ -3477,17 +3472,17 @@ final class EditorViewModel {
         }
     }
 
-    /// **THE BLOCK HISTORY DOOR** (the post-13l polish round, ledger row 17;
-    /// since VX-801 / VX-827 U3a it opens the COMMITS FACE — the detail's full
-    /// pane through the router, this model's sheet where no detail is).
+    /// **THE BLOCK HISTORY DOOR** — it opens the COMMITS FACE (VX-801): the
+    /// detail's full pane through the router, this model's sheet where no
+    /// detail is.
     ///
     /// It asks the router first — one face, wherever the door is pressed —
     /// and falls back to its own sheet where no post detail is mounted, which
     /// is `requestNoteTray`'s shape and its reason.
     ///
-    /// The request carries the FOCUSED take as well as the block: her ruling
-    /// sections every take's savepoint run with *"the focused take's
-    /// expanded"*, and the caret is the only thing that knows which that is.
+    /// The request carries the FOCUSED take as well as the block: the face
+    /// sections every take's savepoint run with the focused take's expanded,
+    /// and the caret is the only thing that knows which that is.
     func requestBlockHistory() {
         guard let blockID = caretBlockID else {
             refuse(CapabilityRegistry.capability(.showBlockHistory).unavailableNote)
@@ -3499,7 +3494,7 @@ final class EditorViewModel {
         blockHistoryRequest = request
     }
 
-    /// **block ▾'s LINEAGE row** (VX-801, VX-827 U3b): the same surface as
+    /// **block ▾'s LINEAGE row** (VX-801): the same surface as
     /// the history door, opened on its Lineage face — the router first, this
     /// model's sheet where no detail is (`requestBlockHistory`'s road).
     func requestBlockLineage() {
@@ -3514,8 +3509,7 @@ final class EditorViewModel {
         blockHistoryRequest = request
     }
 
-    /// **THE VERSIONS DOOR** (the post-13l polish round, ledger rows 16/23).
-    /// Asks the router first — one pane wherever the door is pressed — and
+    /// **THE VERSIONS DOOR.** Asks the router first — one pane wherever the door is pressed — and
     /// falls back to its own sheet where no post detail is mounted, which is
     /// `requestBlockHistory`'s shape and its reason.
     func requestNoteVersions() {
@@ -3528,23 +3522,20 @@ final class EditorViewModel {
     /// it is not the moment she asked for.
     func saveNoteVersion() async {
         do {
-            // FOUND ON THE ROUND-2 WALK (18i): the moment LANDED, so this is
-            // a RECEIPT and her setting governs it — the board's twin
-            // (`TakesViewModel.saveNoteVersion`) has always classed it that
-            // way, and this arm's `refuse` kept ⌘⇧S toasting over Write
-            // and the book's inline editor under the default she chose to
-            // stop the toasting. The J38 class, other direction.
+            // The moment LANDED, so this is a RECEIPT and her receipt
+            // setting governs it — as the board's twin
+            // (`TakesViewModel.saveNoteVersion`) classes it; a `refuse`
+            // here would toast over Write under the quiet default.
             showReceipt(try await VersionActs.save(session: session, postID: postID))
         } catch {
             refuse(VersionActs.words(error, seal: .mac))
         }
     }
 
-    // MARK: - Fan (Step 6)
+    // MARK: - Fan
 
-    /// The fan door for ANY block (9d — closes the first-branch
-    /// chicken-and-egg: the badge opens fans, but only fanned blocks have a
-    /// badge, so a block's FIRST branch had no door at all).
+    /// The fan door for ANY block: the badge opens fans, but only fanned
+    /// blocks have a badge, so a block's FIRST branch needs this door.
     func openCaretFan() {
         guard let blockID = caretBlockID else {
             refuse("Place the caret in a block to see its takes.")
@@ -3553,17 +3544,15 @@ final class EditorViewModel {
         openFan(blockID: blockID)
     }
 
-    /// Opens the takes sheet on a block. Synchronous since 17f/P43: the fan
-    /// itself is read by `WriteTakesPanel`'s own `TakesViewModel`, so the
-    /// async `Queries.blockFan` read this used to perform on every open fed
-    /// nothing but two unread fields.
+    /// Opens the takes sheet on a block — synchronously: the fan itself is
+    /// read by `WriteTakesPanel`'s own `TakesViewModel`.
     func openFan(blockID: String) {
         fanPanel = FanPanelState(blockID: blockID)
     }
 
-    // MARK: - Caret take shortcuts (Sitting 9, R73/R90 — the keyboard
-    // family in Write: mint on the block you're in; minting never chooses
-    // except the explicit power variant)
+    // MARK: - Caret take shortcuts (R73/R90 — the keyboard family in Write:
+    // mint on the block you're in; minting never chooses except the
+    // explicit power variant)
 
     func mintCaretTake(blank: Bool, asChosen: Bool = false) {
         guard let blockID = caretBlockID else {
@@ -3598,7 +3587,7 @@ final class EditorViewModel {
         }
     }
 
-    /// ⌘⇧L from Write (Sitting 9): the post's current choices become a
+    /// ⌘⇧L from Write: the post's current choices become a
     /// named lens — an explicit pick per renderable slot (the elevate door
     /// without leaving the page).
     func saveCurrentChoicesAsLens(named name: String) {
@@ -3632,8 +3621,8 @@ final class EditorViewModel {
                 try await session.runner.run { ops in
                     try ops.archiveVariant(variantID)
                 }
-                // NIT-4 (Stage 3 ladder round 1): the road copy names the
-                // NEAREST road — Write's own takes panel keeps the archived
+                // The road copy names the NEAREST road — Write's own takes
+                // panel keeps the archived
                 // list (the tutorial's "keeping takes safe" lesson teaches
                 // both roads; the Takes-board siblings name theirs).
                 // J43: it was archived (the board's twin is a receipt).
@@ -3660,22 +3649,14 @@ final class EditorViewModel {
         textView.scrollRangeToVisible(NSRange(location: range.location, length: 0))
     }
 
-    // (17f/P43: `fanAction` + `enum FanAction` lived here — eight operations
-    // dispatched from a panel retired at Sitting 9 (R87). Their only caller
-    // in the tree was a test that had to hand-construct a `FanPanelState` no
-    // UI road can produce; the live takes acts are `WriteTakesPanel` →
-    // `TakesViewModel`, and the editor's own refusal wording is pinned
-    // through a live door — `archiveCaretTake` in `EditorSessionTests`.)
-
     // MARK: - Caret + badges
 
-    /// **VX-296 — the markdown face honours her caret** (her ruling on the
-    /// ticket: fix (a), "your fix is good"). Runs on EVERY selection change
-    /// (`EditorSurfaceDelegate.textViewDidChangeSelection`), which AppKit
-    /// posts after every input-road edit — a typed letter, a forward-delete
-    /// that leaves the caret still — and on every caret move, with the
-    /// selection already landed (measured; `storageDidEdit` sees the
-    /// pre-edit one). While her caret sits between the space she just typed
+    /// **VX-296 — the markdown face honours her caret.** Runs on EVERY
+    /// selection change (`EditorSurfaceDelegate.textViewDidChangeSelection`),
+    /// which AppKit posts after every input-road edit — a typed letter, a
+    /// forward-delete that leaves the caret still — and on every caret move,
+    /// with the selection already landed (measured — `storageDidEdit`'s tag;
+    /// that report sees the pre-edit one). While her caret sits between the space she just typed
     /// and a closing marker (`*hello |*`), that line reads with the closer
     /// still counting; when the caret leaves, the line it honoured is
     /// re-read caret-blind. The O(1) gate makes every other caret move free,
@@ -3686,15 +3667,15 @@ final class EditorViewModel {
         let restyled = MarkdownStyling.settleCaret(
             &markdownCaret, selection: holdsCaret(textView) ? textView.selectedRange() : nil,
             in: storage)
-        // VX-282 R1-2: a settle writes ATTRIBUTES only, yet in a proportional
+        // VX-282: a settle writes ATTRIBUTES only, yet in a proportional
         // voice an italic toggled on or off re-wraps its paragraph (Study's
         // Iowan italic is ~14 % narrower than its roman) and moves every block
         // below it — a geometry event with no character edit, so the overlay
-        // generation must hear it (N14's inputs: the storage's characters, the
-        // attach, a width reflow — and now a settle that restyled). Delivery
-        // rides N14's own road: the next display pass reports through
-        // `viewWillDraw` → `overlayLayoutDidSettle`, whose hop lands after the
-        // pass that laid the restyled line out. The pass is made CERTAIN here
+        // generation must hear it (one of its inputs — the layout-settle
+        // trigger's doc lists them). Delivery rides the settle's own road:
+        // the next display pass reports through `viewWillDraw` →
+        // `overlayLayoutDidSettle`, whose hop lands after the pass that laid
+        // the restyled line out. The pass is made CERTAIN here
         // (`needsDisplay` — the line a caret LEFT may be off screen above the
         // viewport, moving visible text with no glyph of its own to draw;
         // one viewport redraw per restyling settle, which only a caret's
@@ -3703,30 +3684,30 @@ final class EditorViewModel {
         // a direct hop can run BEFORE the layout pass that consumes the
         // restyle — a note opening with its remembered caret at a rescue point
         // — reading pre-layout frames and spending the generation, so the
-        // pass's own report then delivers nothing: N14's cold-mount class.
+        // pass's own report then delivers nothing: the cold-mount class.
         if restyled {
             overlayGeometryGeneration &+= 1
             textView.needsDisplay = true
         }
     }
 
-    /// VX-282 R1-7: does this surface hold a caret of hers? A non-editable
+    /// VX-282: does this surface hold a caret of hers? A non-editable
     /// Write — a SEALED note, selectable but never typed in, no caret drawn —
     /// holds none, so its selection is never honoured (the live pane's rule:
     /// `PaneSurface`'s settle hands no selection while the pane reads). The
     /// structural flight's few-ms fence is NOT the note's editability: the act
     /// lands the caret INSIDE the flight (`applyStructuralResult`) and the
     /// fence lifts after it with no selection change of its own, so during a
-    /// flight the NOTE decides (round 2, F-2 — a seal adopted mid-flight makes
-    /// the landing honour nothing; an unsealed note's landing at a rescue point
-    /// is honoured, as before).
+    /// flight the NOTE decides (a seal adopted mid-flight makes the landing
+    /// honour nothing; an unsealed note's landing at a rescue point is
+    /// honoured).
     private func holdsCaret(_ textView: NSTextView) -> Bool {
         structuralInFlight ? noteIsEditable : textView.isEditable
     }
 
     func updateCaretContext() {
         guard let textView else { return }
-        // 18d batch 1: THIS is the editor under the caret — the fact the
+        // THIS is the editor under the caret — the fact the
         // sidebar's note box builds its bar from (`EditorRouter.editing`,
         // whose comment has the measured reason it is not `active`).
         // Assigned only on a change, so a caret walking inside one block
@@ -3743,15 +3724,15 @@ final class EditorViewModel {
         caretOrdinal = nil
         caretBlockWordCount = nil
         blockCount = index.entries.count
-        // 17o batch b (U-20): where the caret sits INSIDE its block — what
-        // every door into Write lands at when she comes back.
+        // Where the caret sits INSIDE its block (U-20) — what every door
+        // into Write lands at when she comes back.
         var caretOffsetInBlock: Int?
         for (i, entry) in index.entries.enumerated() {
             if caret >= location, caret <= location + entry.length {
                 caretBlockID = entry.blockID
                 caretVariantID = entry.variantID
                 caretOffsetInBlock = caret - location
-                // 9d: the user-facing block number — derived from current
+                // The user-facing block number — derived from current
                 // order at read time, never stored (the stable ID remains
                 // the identity; this is a handle for a human).
                 caretOrdinal = i + 1
@@ -3797,13 +3778,12 @@ final class EditorViewModel {
         // it is on and the caret changed blocks (the decor pass is
         // viewport-bounded; off costs nothing).
         //
-        // **NEVER SYNCHRONOUSLY INSIDE THE STORAGE'S EDIT TRANSACTION**
-        // (13u3 ladder round 1, R1-1). `refreshDecorations` opens with a
-        // layout-FORCING fragment query (`textLayoutFragment(for:)`), and
-        // run from `storageDidEdit` — i.e. inside `processEditing`, against
-        // storage whose edit is not laid out — that is TEXTKIT2 §2's
-        // estimation class, sampled once as a permanent 99% spin
-        // (`_estimatedTextLocationForVerticalOffset`, the UNIT B record).
+        // **NEVER SYNCHRONOUSLY INSIDE THE STORAGE'S EDIT TRANSACTION.**
+        // `refreshDecorations` opens with a layout-FORCING fragment query
+        // (`textLayoutFragment(for:)`), and run from `storageDidEdit` — i.e.
+        // inside `processEditing`, against storage whose edit is not laid
+        // out — that is TEXTKIT2 §2's estimation class, sampled once as a
+        // permanent 99% spin (`_estimatedTextLocationForVerticalOffset`).
         // The sibling road on the same notification already hops for
         // exactly this reason (`EditorView`'s re-measure observer: "geometry
         // reads must wait for it to close"). Deferring costs nothing here:
@@ -3811,14 +3791,13 @@ final class EditorViewModel {
         // the settle hop (`overlayLayoutDidSettle`, armed by the edit's own
         // draw pass) delivers `refreshBadges` → `refreshDecorations` against
         // laid-out frames one turn later — the latency every edit-driven
-        // decoration on this surface already has (N14's design). The
-        // selection-change road (arrow keys — no edit transaction) keeps the
-        // synchronous refresh.
+        // decoration on this surface already has. The selection-change road
+        // (arrow keys — no edit transaction) keeps the synchronous refresh.
         if appearance.indicator != .off, caretBlockID != previousCaretBlock {
             if inStorageEditTransaction {
-                // Deferred onto the settle hop (R1-1) — and WITNESSED (S-1):
-                // the pin asserts this branch fired, not only that the
-                // forcing walk did not.
+                // Deferred onto the settle hop — and WITNESSED: the pin
+                // asserts this branch fired, not only that the forcing walk
+                // did not.
                 #if DEBUG
                 deferredIndicatorRefreshes += 1
                 #endif
@@ -3826,14 +3805,13 @@ final class EditorViewModel {
                 refreshDecorations()
             }
         }
-        // Ledger row 33 — the Block History pane's jump door reads this fact.
-        // 17o batch b (her ruling U-20): the report now rides EVERY caret
-        // move, not only a block change, because the OFFSET is what a door
-        // into Write lands at and an offset stale by one paragraph of typing
-        // is the defect. The row-33 cheapness is unmoved and is now the
-        // router's: it keeps the offset `@ObservationIgnored` beside the
-        // observed identity, so a caret walking inside one paragraph still
-        // wakes nobody (`CommandRouter.focusedBlock`).
+        // The Block History pane's jump door reads this fact. The report
+        // rides EVERY caret move, not only a block change (U-20), because
+        // the OFFSET is what a door into Write lands at, and an offset stale
+        // by one paragraph of typing lands her in the wrong place. It stays
+        // cheap in the router: the offset is kept `@ObservationIgnored`
+        // beside the observed identity, so a caret walking inside one
+        // paragraph wakes nobody (`CommandRouter.focusedBlock`).
         // VX-303 (R-U1a-1): this editor brackets its mount's own placements
         // (`applyProjection`'s initialRender arm), so a report for a note no
         // detail shows — the book's inline editor — may feed that note's
@@ -3843,28 +3821,26 @@ final class EditorViewModel {
             utf16Offset: caretOffsetInBlock, remembersOtherNotes: true)
     }
 
-    // MARK: - The overlay layout-settle trigger (N14, 13b Stage 3F)
+    // MARK: - The overlay layout-settle trigger
 
-    /// THE COLD-MOUNT CLASS, traced: every mount/edit-time overlay refresh
-    /// (attach → renderFull → `refreshBadges`, applyChrome, the clip's
-    /// mount-time bounds change) runs BEFORE TK2's first viewport layout —
-    /// fragment enumeration over un-laid storage returns collapsed/estimate
-    /// frames, so every ⑂ badge lands on one top anchor and the decor walk
-    /// computes garbage. The only post-layout refreshes were user scrolls
-    /// and the saved-anchor `JumpPrimitive` jump (which forces layout) —
-    /// which is exactly why a WARM model (saved anchor) healed and a COLD
-    /// model (post's first open since launch) stayed collapsed, and why a
-    /// mid-document choose (differential replace + pre-layout refresh)
-    /// neither caused nor healed it. The fix: the surface reports each
-    /// display pass (`EditorTextView.viewWillDraw`), and the model re-runs
-    /// the overlay family ONCE per storage generation, on the next runloop
-    /// turn — after the pass that laid the edited storage out. The
-    /// equality gates then deliver real frames; an already-correct refresh
-    /// is a cheap no-op. The generation's INPUTS (the class axis, completed
-    /// at the Stage 3 ladder's MINOR-2): storage content (every character
-    /// edit), surface attach, and — since the round-1 fix — surface WIDTH
-    /// (a reflow re-lays every fragment with no storage edit; the inline
-    /// book-view editor has no scroll-view resize coverage of its own).
+    /// THE COLD-MOUNT CLASS: every mount/edit-time overlay refresh (attach →
+    /// renderFull → `refreshBadges`, applyChrome, the clip's mount-time
+    /// bounds change) runs BEFORE TK2's first viewport layout — fragment
+    /// enumeration over un-laid storage returns collapsed/estimate frames,
+    /// so every ⑂ badge would land on one top anchor and the decor walk
+    /// would compute garbage; and nothing after the mount refreshes
+    /// post-layout but a user scroll or a layout-forcing jump. So the
+    /// surface reports each display pass (`EditorTextView.viewWillDraw`),
+    /// and the model re-runs the overlay family ONCE per storage
+    /// generation, on the next runloop turn — after the pass that laid the
+    /// edited storage out. The equality gates then deliver real frames; an
+    /// already-correct refresh is a cheap no-op. The generation's INPUTS:
+    /// storage content (every character edit), surface attach, surface
+    /// WIDTH (a reflow re-lays every fragment with no storage edit; the
+    /// inline book-view editor has no scroll-view resize coverage of its
+    /// own), and the two attribute-only geometry events — a re-font
+    /// (`keepingReadingPosition`) and a caret settle that restyled
+    /// (`settleMarkdownCaret`).
     @ObservationIgnored private(set) var overlayGeometryGeneration = 0
     @ObservationIgnored private var overlayGenerationDelivered = -1
     @ObservationIgnored private var overlaySettleScheduled = false
@@ -3872,40 +3848,39 @@ final class EditorViewModel {
     /// **TRUE WHILE `storageDidEdit` IS ON THE STACK** — i.e. inside
     /// `NSTextStorage.processEditing`, where the edit is not laid out and a
     /// layout-forcing geometry query is TEXTKIT2 §2's estimation hazard
-    /// (13u3 ladder round 1, R1-1; the sampled deleteBackward spin). The
-    /// caret arm in `updateCaretContext` consults it to defer the indicator's
-    /// decoration refresh onto the settle hop.
+    /// (the sampled deleteBackward spin). The caret arm in
+    /// `updateCaretContext` consults it to defer the indicator's decoration
+    /// refresh onto the settle hop.
     ///
-    /// A DEPTH, not a Bool (the sanity pass's S-3): today `storageDidEdit`
-    /// cannot re-enter — one production caller, non-`async`, its inner
-    /// attribute-only restyle filtered by the delegate's `.editedCharacters`
-    /// guard, `desyncRecovery` deferring its re-render into a Task — but a
-    /// Bool encodes that premise silently, and if a future road ever DID
-    /// re-enter, an inner frame's `defer` would drop the flag while the
-    /// outer frame was still inside `processEditing`, reopening the exact
-    /// hole R1-1 closed. A counter cannot be got wrong that way.
+    /// A DEPTH, not a Bool: `storageDidEdit` cannot re-enter today — one
+    /// production caller, non-`async`, its inner attribute-only restyle
+    /// filtered by the delegate's `.editedCharacters` guard, `desyncRecovery`
+    /// deferring its re-render into a Task — but a Bool encodes that premise
+    /// silently, and if a future road ever DID re-enter, an inner frame's
+    /// `defer` would drop the flag while the outer frame was still inside
+    /// `processEditing`, reopening the very hole the flag closes. A counter
+    /// cannot be got wrong that way.
     private var inStorageEditTransaction: Bool { storageEditDepth > 0 }
     @ObservationIgnored private var storageEditDepth = 0
 
-    /// The one writer (`storageDidEdit`'s entry/exit) — and since the round-2
-    /// ladder (R2-2) the claim is a COMPILER fact, not a doc line: the pair
-    /// and the flag are `private` (file-scoped), so no second site can bump
-    /// the depth ad hoc. A stray `enter` would suppress the indicator
-    /// refresh forever; a stray `exit` would drive the depth negative and
-    /// un-suppress mid-transaction — R1-1's hole, reopened in the one state
-    /// it exists to close.
+    /// The one writer (`storageDidEdit`'s entry/exit) — a COMPILER fact, not
+    /// a doc line: the pair and the flag are `private` (file-scoped), so no
+    /// second site can bump the depth ad hoc. A stray `enter` would suppress
+    /// the indicator refresh forever; a stray `exit` would drive the depth
+    /// negative and un-suppress mid-transaction — the hole, reopened in the
+    /// one state it exists to close.
     private func enterStorageEditTransaction() { storageEditDepth += 1 }
     private func exitStorageEditTransaction() { storageEditDepth -= 1 }
 
     #if DEBUG
-    /// **The R1-1 oracle:** how many times the decoration pass's
+    /// **The transaction oracle:** how many times the decoration pass's
     /// layout-forcing walk ran while the storage-edit transaction was open.
     /// Any count above zero is the spin's precondition, reintroduced; the
     /// pin (`EditorDecorTransactionTests`) holds it at zero through the real
     /// delegate pipeline.
     @ObservationIgnored private(set) var decorLayoutQueriesInEditTransaction = 0
 
-    /// **The WITNESS beside the absence (the sanity pass's S-1):** how many
+    /// **The WITNESS beside the absence:** how many
     /// times the indicator arm fired inside the transaction and was
     /// DEFERRED. The zero above is equally true when the arm was never
     /// reached — an AppKit ordering fact TEXTKIT2 §5 says to re-verify per
@@ -3914,8 +3889,8 @@ final class EditorViewModel {
     @ObservationIgnored private(set) var deferredIndicatorRefreshes = 0
     #endif
 
-    /// Internal (not private) so the ladder's R1-5 pin can schedule a hop
-    /// for one generation and deliver a projection under the next.
+    /// Internal (not private) so a pin can schedule a hop for one
+    /// generation and deliver a projection under the next.
     func overlayLayoutDidSettle() {
         guard overlayGenerationDelivered != overlayGeometryGeneration,
               !overlaySettleScheduled else { return }
@@ -3927,20 +3902,19 @@ final class EditorViewModel {
             guard let self else { return }
             overlaySettleScheduled = false
             overlayGenerationDelivered = generation
-            // 17o batch b (row 20): the arriving landing's second, exact jump
-            // — this hop is the first moment the document's frame is honest
-            // (for the generation this hop saw — R1-5). Round 2, RAISE-M1:
-            // the session anchor lands FIRST, so the reveal's guard judges
-            // "already on screen" against the view she left.
-            // 13u2b UNIT 3: the mode switch's carry lands FIRST and, when it
-            // fires, stands the other two down — it is the newer fact than
-            // either (the session anchor is where Write stood last time; the
-            // reveal's rule is "the line at the top", which is the very policy
-            // clash the carry exists to end).
+            // The arriving landing's second, exact jump — this hop is the
+            // first moment the document's frame is honest (for the
+            // generation this hop saw). The mode switch's carry lands FIRST
+            // and, when it fires, stands the other two down — it is the
+            // newer fact than either (the session anchor is where Write stood
+            // last time; the reveal's rule is "the line at the top", the very
+            // policy clash the carry exists to end). Then the session anchor,
+            // so the reveal's guard judges "already on screen" against the
+            // view she left; then the reveal.
             consumePendingCarriedPlacement(deliveredBy: generation)
             consumePendingAnchorRestore(deliveredBy: generation)
             consumePendingReveal(deliveredBy: generation)
-            // 18l-c U8 (a): a mode switch's landing has rested — its caret's
+            // A mode switch's landing has rested — its caret's
             // line flashes now, never before the page is where it will stay.
             consumeModeSwitchArrival(deliveredBy: generation)
             // VX-431: a restore's landing waiting for its words to be shown
@@ -3950,7 +3924,7 @@ final class EditorViewModel {
             // A generation bumped between schedule and run re-arms on its
             // own draw pass — delivered records what this refresh SAW.
             refreshBadges()
-            // 13c 1E: the post-layout settle is also the "the viewport is
+            // The post-layout settle is also the "the viewport is
             // looking somewhere new" event for a post that just OPENED (or
             // whose storage changed) — without it the phantom fix would
             // need a scroll to notice anything. Debounced and bounded; see
