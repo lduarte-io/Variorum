@@ -369,11 +369,27 @@ The H1 implementer's (branch `vx-1141-h1`, worktree `~/dev/variorum-vx-1141-h1`,
 | Piece | State |
 |---|---|
 | H1-0 record opened | DONE (this commit) |
-| Per-file strip + tags | NOT-STARTED |
+| H1-1 JumpPrimitive | DONE (167b18e69) |
+| H1-2 LongBlockLayout | DONE (this commit's predecessor chain — see the ledger) |
+| H1-3 BookOutlineHeights | DONE |
+| H1-4 EditorEditRouting | DONE |
+| H1-5 TypedReturn | DONE |
+| H1-6 EditorFind | DONE |
+| H1-7 EditorTextView | NOT-STARTED |
+| H1-8 TakesArticleScroll | NOT-STARTED |
+| H1-9 EditorSurfaceController | NOT-STARTED |
+| H1-10 EditorViewModel | NOT-STARTED |
 | TEXTKIT2_NOTES §3 entries + §5 index | NOT-STARTED |
 | `MobileEditorTextView.swift:960` | NOT-STARTED |
 | Mac build (`xcodebuild … build`) + `swiftc -parse` the phone file + whole-branch comment-only filter | NOT-STARTED |
 
 **Per-file ledger:** (filled per piece — comment lines before → after · flagged canon-bearing passages · TK tags added)
+
+- `JumpPrimitive` — 219 → 206 lines (−1,001 B). Tags 5: `TK(macOS 27.0; pin: TK2Spike.scrub)` (relocateViewport banned) · `TK(macOS 26; pin: LandingOffsetTests.aBareArrivalAtTheNotesEndTheViewportAlreadyShowsDoesNotScrollThePage)` (no fragment from the end location) · `TK(macOS 27.0; pin: LibrarySearchLandingTests.aMatchInTheNotesFirstLineIsNotHiddenUnderTheBar)` (the find bar's clip insets) · `TK(macOS 27.0; pin: JumpViewportLayoutTests.aJumpWhoseOwnLayoutGrowsTheDocumentStillLandsItsLine)` (the stale range) · `TK(macOS 27.0; pin: JumpViewportLayoutTests.aJumpIntoEstimatedGeometryLandsItsLineAtTheViewportTop)` (layoutViewport moves the clip). Flags: none.
+- `LongBlockLayout` — 285 → 270 (−649 B). The 58-line header → 9 lines; its mechanism (A) moved whole onto the planner enum's doc; the header's cost table folded into the cap's (the phantom sizes kept as one sentence). Tags 4, all macOS 26.4.1 (the 13c memo's measurement OS): the phantom (`LongBlockLayoutHostedTests.aPassCollapsesThePhantomOfALongBlock`), the width reflow discarding layout (`…theSameBlockIsNeverLaidOutTwiceAtOneWidth`), the refresh nudge (`…thePassAsksForTheRefreshItNeeds`), an insertion leaves `layoutAvailable` (pin: none). Flags: none.
+- `BookOutlineHeights` — 155 → 147 (−573 B). Header 38 → 10 lines (the why-learning rationale onto the class doc). No TK facts. Flags: none.
+- `EditorEditRouting` — 197 → 193 (−561 B). Tags 4: `TK(iOS 26.6; pin: none)` (UIKit's composed deleteBackward — crash-stack evidence), `TK(macOS 26; pin: MacIdentityAuditWiringTests.appKitWidensAnInsertionsReportedRangeToTheParagraph)` + `TK(iOS 26.2; pin: MobileUnarmedEditRoutingTests.anUnarmedEditWhoseReportIsWidenedPastItsBlockRoutesToItsBlock)` (the report widening, `exactCost`), the iOS widening again at `describes`' not-policed paragraph. Flags: none.
+- `TypedReturn` — 172 → 119 (−3,528 B). Her four quotes, the retired-case tombstone and the ladder narrative out; every rule kept — checked against AppSpec §7's Return-key paragraph (U-1, U-19, R-13u4-2, VX-806 all present there) and QUESTIONS #92(c)/#94. No TK facts. Flags: none.
+- `EditorFind` — 238 → 241 (−200 B; the moved block gained doc-comment framing). Header → 8 lines; M1b, M1 and the safety core moved onto `gateFindReplace`'s doc (M1b's ONE home). The safety core's "MERGES the blocks … the ratified 2026-07-09 merge-then-edit" corrected to today's road (`planCrossBlockEdit` is the cross-block compound, which restructures). Tags 4: M1b (`TK(macOS 26.5.2; pin: FindReplaceMeasurementTests.m1b_howTheApprovedReplacementsReachTheStorage)`), M1 (`…m1m2_appKitAsksOneBatchedQuestionAndOurDelegateAnswersIt`), M5 the synchronous finder call (`TK(macOS 26.5.2; pin: none)` — printed, not asserted, by the m1b measurement), the empty range set (`TK(macOS 26.5.x; pin: TakesFindReplaceTests.theActSpeaksWhenThereIsNothingToReplace)`). Flags: none.
 
 **Flagged for the orchestrator's canon work:** (filled as found)
