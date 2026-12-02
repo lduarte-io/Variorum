@@ -2,19 +2,11 @@
 //  LibraryCatalogModel.swift
 //  Variorum
 //
-//  The Library catalog's MODEL, extracted from `LibraryCatalogView.swift`
-//  (18h ladder round 1, R1-6 — the letter's own review focus F-0 / the
-//  constitution's P-9, applied to the letter itself: the view file had
-//  reached 1,509 lines with ~250 of them this model, and both 18h batches
-//  grew it while their file headers said the opposite).
-//
-//  A MECHANICAL move, byte-identical: not one line of this body changed in
-//  the extraction, and no test changed either — which is the parity proof
-//  (the 3C pattern). What it holds is unchanged too: the listing's query
-//  state (scope · mode · sort · the day), the ⌘-click pick and its ordering,
-//  the info panel's subject, and the bounded per-listing reads (tag chips,
-//  note cards). The VIEW is `LibraryCatalogView.swift`; the sort's and the
-//  day's own faces are `LibraryTimeFace.swift` and `LibraryDayFilter.swift`.
+//  The Library catalog's MODEL: the listing's query state (scope · mode ·
+//  sort · the day), the ⌘-click pick and its ordering, the info panel's
+//  subject, and the bounded per-listing reads (tag chips, note cards). The
+//  VIEW is `LibraryCatalogView.swift`; the sort's and the day's own faces
+//  are `LibraryTimeFace.swift` and `LibraryDayFilter.swift`.
 //
 
 import Foundation
@@ -68,19 +60,12 @@ final class LibraryCatalogModel {
 
     // MARK: - The view and the scope switch each other (17y B-WALK W-2)
 
-    /// **Her two rulings, the walk of 2026-10-05:** the Cards view renders
-    /// NOTES only, so a scope reading "All" over it claims books the screen
-    /// never shows — "the other selector should automatically switch from
-    /// 'All' to 'Notes' in that case", and "if someone clicks on all from
-    /// inside card view, move them off the card view". **GENERALIZED at
-    /// librarywalkpolish round 1 (MINOR-5) and RULED by her (R-LWP-6's
-    /// amendment, ~23:00: "yes, generalized change is fine to work with"):**
-    /// the All-only first build left Cards over Books or Blocks saying "No
-    /// notes match" over a full library — the same dishonest state, reachable
-    /// two ways. Pure, both halves: picking Cards moves ANY scope to Notes;
-    /// picking any scope but Notes while in Cards moves the view to List.
-    /// List and the Timeline are untouched; leaving Cards never moves the
-    /// scope back.
+    /// The Cards view renders NOTES only, so a scope over it that claims
+    /// anything else (All, Books, Blocks) would say "No notes match" over a
+    /// full library. Pure, both halves: picking Cards moves ANY scope to
+    /// Notes; picking any scope but Notes while in Cards moves the view to
+    /// List (R-LWP-6). List and the Timeline are untouched; leaving Cards
+    /// never moves the scope back.
     nonisolated static func scope(afterPicking mode: Mode, from scope: Scope) -> Scope {
         mode == .notes ? .posts : scope
     }
@@ -161,12 +146,6 @@ final class LibraryCatalogModel {
     /// field can act there — a door that cannot act is not rendered (P-2).
     /// A rule on the model rather than an `if` buried in the header, so a
     /// pin can hold it (P-1's own doctrine: gating is data).
-    ///
-    /// *(It was minted as `showsSortDoor` in 18h batch 1 and kept as a
-    /// forwarder when batch 2 widened it. The ladder's R1-13 retired that:
-    /// the 3C parity pattern exists for pins a batch must not touch, and both
-    /// names were minted by the SAME letter — two names for one rule with no
-    /// distinction between them is the drift the letter should not ship.)*
     var showsCatalogControls: Bool { mode != .timeline }
 
     // MARK: - The day filter (18h batch 2, her row 11 — ruling R-Q8)
@@ -180,7 +159,7 @@ final class LibraryCatalogModel {
     /// reopened tomorrow still narrowed to yesterday — with most of her notes
     /// invisible — is the invisible-state hazard, not a convenience.
     ///
-    /// **13o U2 — the door grew its RANGE** (her R-13o-13, `when ▾` → on a
+    /// **The door's RANGE** (R-13o-13, `when ▾` → on a
     /// day… · between days… · any day): the armed value is a run of days,
     /// first through last inclusive; one day is a run of one.
     private(set) var editedRange: LibraryDayRange?
@@ -565,34 +544,29 @@ final class LibraryCatalogModel {
     }
 
     /// **The view mode changed** — everything the LISTING owns that the new
-    /// mode cannot show goes with it. The pick, as it always has (a mode that
-    /// draws no selection must not hold one), and now the DAY: the Timeline
-    /// runs its own listing, so its door is not drawn, and an armed day left
-    /// behind there kept the scope picker disabled with the only control that
-    /// could clear it off screen (the ladder's R1-11).
+    /// mode cannot show goes with it: the pick (a mode that draws no
+    /// selection must not hold one) and the DAY (the Timeline runs its own
+    /// listing, so its door is not drawn, and an armed day left behind there
+    /// would keep the scope picker disabled with the only control that could
+    /// clear it off screen). One door the view calls, rather than two calls a
+    /// future mode could forget one of.
     ///
-    /// One door the view calls, rather than two calls a future mode could
-    /// forget one of.
+    /// **The caller RE-READS when it cleared the day**: clearing `editedOn`
+    /// changes what the listing should show, and nothing else on a mode
+    /// change re-runs `search()` — without the re-read, coming back to List
+    /// would draw the DAY's notes under a header reading `on day…` with the
+    /// scope picker live again, the invisible-state hazard one step down.
     ///
-    /// **And the caller RE-READS when it cleared the day** (the ladder's
-    /// R2-1 — a regression of the first version of this fix): clearing
-    /// `editedOn` changes what the listing should show, and nothing else on a
-    /// mode change re-runs `search()`. Without the re-read, coming back to
-    /// List drew the DAY's notes under a header reading `on day…` with the
-    /// scope picker live again — the same invisible-state hazard one step
-    /// down, and the kind that repairs itself on the next keystroke so it
-    /// reads as "notes went missing" rather than as a filter.
-    ///
-    /// **SYNCHRONOUS, and it RETURNS whether a re-read is owed** (the 18h
-    /// ladder's R3-1, 17q): making this `async` to fold the re-read in also
-    /// deferred `clearSelection()` off the update in which the mode changed
-    /// — a `Task {}` body cannot run before the current synchronous update
-    /// completes — so the destructive bulk bar and the info panel, neither of
-    /// them mode-gated, could draw for a frame in a mode that shows no
-    /// selection: exactly what `clearSelection`'s own doc forbids. The
-    /// model's convention (write here, the caller spawns the read) therefore
-    /// does NOT bend: the answer tells the caller whether to spawn it, which
-    /// is the one thing an `onChange` could not work out for itself.
+    /// **SYNCHRONOUS, and it RETURNS whether a re-read is owed**: an `async`
+    /// version folding the re-read in would defer `clearSelection()` off the
+    /// update in which the mode changed — a `Task {}` body cannot run before
+    /// the current synchronous update completes — so the destructive bulk bar
+    /// and the info panel, neither of them mode-gated, could draw for a frame
+    /// in a mode that shows no selection: exactly what `clearSelection`'s own
+    /// doc forbids. The model's convention (write here, the caller spawns the
+    /// read) therefore does NOT bend: the answer tells the caller whether to
+    /// spawn it, which is the one thing an `onChange` could not work out for
+    /// itself.
     func modeChanged() -> Bool {
         clearSelection()
         // VX-823: a mode switch ends the return mark (P-828-12) and starts the
@@ -617,18 +591,14 @@ final class LibraryCatalogModel {
         if let anchor = selectionAnchor, postIDs.contains(anchor) { selectionAnchor = nil }
     }
 
-    /// **Keep the pick to what the list is SHOWING** (13l, the end-of-phase
-    /// ladder's R2-2 — `clearSelection`'s own standard, applied on the other
-    /// road that changes what is on screen).
-    ///
-    /// The pick outlived its listing: `search()` re-reads `hits` on every
-    /// typed query and scope change, and nothing touched `selectedPosts`. A
-    /// note picked under one query stayed picked under the next, where its
-    /// row is not drawn — so the bulk bar (`selectedPosts.count > 1`) could
-    /// stand over notes nothing on screen highlights, the Tag/Untag menus
-    /// would act on `Array(selectedPosts)` including them, and the counts in
-    /// all three labels could disagree with the delete button's own
-    /// `selectedNotesInListOrder` ("Delete 5 notes…" deleting 2).
+    /// **Keep the pick to what the list is SHOWING** — `clearSelection`'s
+    /// own standard, applied on the other road that changes what is on
+    /// screen. `search()` re-reads `hits` on every typed query and scope
+    /// change; a pick left over from one query, its row not drawn under the
+    /// next, would put the bulk bar over notes nothing on screen highlights,
+    /// let the Tag/Untag menus act on them, and let the labels' counts
+    /// disagree with the delete button's own `selectedNotesInListOrder`
+    /// ("Delete 5 notes…" deleting 2).
     ///
     /// **Pruned, not cleared.** Clearing on every `search()` would be the
     /// simpler line and the wrong one: `search()` also re-runs after a bulk
@@ -702,15 +672,11 @@ final class LibraryCatalogModel {
         // A remembered value the enum does not PARSE (a hand-edited plist,
         // an older build's key) reads as the shipped default.
         //
-        // Narrowed at the ladder's R2-10, because the sentence used to claim
-        // more than the code does: it promised the list could never be "in a
-        // shape no menu row matches", and `"last_major_revision"` parses
-        // fine while `LibrarySortFace.offered` does not list it — so a plist
-        // carrying it would leave the door reading *last meaningful edit ·
-        // newest first* with no ✓ on any row (that word changed at R2-4,
-        // which restored the phone's own for the case no ruling names). Only a hand edit reaches that (nothing in the
-        // app writes it), which is why this is a sentence and not a guard;
-        // validating against `offered` on read is the one line if it ever
+        // Only a hand edit reaches a value that parses but no menu row offers
+        // (`"last_major_revision"` parses while `LibrarySortFace.offered` does
+        // not list it — the door would read with no ✓ on any row); nothing in
+        // the app writes it, which is why this is a sentence and not a guard.
+        // Validating against `offered` on read is the one line if it ever
         // stops being hypothetical.
         sort = defaults.string(forKey: Self.sortKey)
             .flatMap(Queries.LibrarySort.init(rawValue:)) ?? .lastTouched
@@ -754,16 +720,13 @@ final class LibraryCatalogModel {
         await read(noteDepth: noteDepth, groupDepth: groupDepth, startingOver: false)
     }
 
-    /// **VX-384 (the VX-348 run, U4) — the one-shot listing FOLLOWS the held
-    /// one** (`LibraryViewModel.listingMoves` — VX-231's road, the Bookcase's
-    /// `followHeldMove` one surface over). Her report (VX-383's walk W1): a
-    /// note duplicated from a List row's own menu spoke its receipt and the
-    /// Bookcase's counts moved, but the List kept its rows until she left the
-    /// Library and came back — this listing is a one-shot `search()` answer,
-    /// re-asked only by its own doors, a wing, a mode and the deleted-notes
-    /// signal, and the row menu's mint re-asked none of them. Now any change
-    /// in WHICH notes the wing holds re-asks it in place (`refresh` — her
-    /// scroll and pages kept), from any door.
+    /// **The one-shot listing FOLLOWS the held one** (VX-384 —
+    /// `LibraryViewModel.listingMoves`, VX-231's road, the Bookcase's
+    /// `followHeldMove` one surface over). This listing is a one-shot
+    /// `search()` answer, re-asked only by its own doors, a wing, a mode and
+    /// the deleted-notes signal; any change in WHICH notes the wing holds —
+    /// from any door, a row menu's mint included — re-asks it in place
+    /// (`refresh` — her scroll and pages kept).
     ///
     /// SINGLE-FLIGHT, never inside the observation's own turn: a move landing
     /// while a re-read runs asks for exactly one more after it. ∝ the listed
@@ -922,22 +885,20 @@ final class LibraryCatalogModel {
     /// **One read, every arm the scope shows** — and only those: a scope
     /// that draws no notes reads none.
     ///
-    /// **13o U2 — the field's question decides the road** (D1): words are
-    /// the SEARCH STATE (the answer sheet, `LibrarySearchModel.listing` —
-    /// the books it names, its note groups' heads as the notes); no question
-    /// at all is the shipped listing, unnarrowed.
+    /// **The field's question decides the road** (D1): words are the SEARCH
+    /// STATE (the answer sheet, `LibrarySearchModel.listing` — the books it
+    /// names, its note groups' heads as the notes); no question at all is the
+    /// shipped listing, unnarrowed.
     ///
-    /// **VX-84a — a `#tag` typed WITHOUT words NARROWS THE LIBRARY** (her
-    /// report: *"searching a tag is not revealing the notes tagged that at
-    /// all"*; the provisional call D-1, superseding P-13o-U2-6): the
-    /// catalog's OWN listing — the Books section still the tag's ASSOCIATED
-    /// books (13o U3's join, unchanged), the NOTES the tag names (post-level,
-    /// its subtree; paged, in the sort door's order — nothing was ranked, so
-    /// nothing is fabricated), and in the Blocks scope the BLOCKS it names by
-    /// their own (block-level) tags. Every narrowing is the ONE composer's
-    /// text-less road (`SearchComposer.listingNarrowing`), so an armed day,
-    /// a book-state facet and the archived facet compose with the tag
-    /// exactly as they do with words. The band keeps its chips and counts.
+    /// **A `#tag` typed WITHOUT words NARROWS THE LIBRARY** (VX-84a, D-1):
+    /// the catalog's OWN listing — the Books section still the tag's
+    /// ASSOCIATED books, the NOTES the tag names (post-level, its subtree;
+    /// paged, in the sort door's order — nothing was ranked, so nothing is
+    /// fabricated), and in the Blocks scope the BLOCKS it names by their own
+    /// (block-level) tags. Every narrowing is the ONE composer's text-less
+    /// road (`SearchComposer.listingNarrowing`), so an armed day, a
+    /// book-state facet and the archived facet compose with the tag exactly
+    /// as they do with words. The band keeps its chips and counts.
     nonisolated static func listing(
         _ db: Database, question: LibrarySearchQuestion?, scope: Scope,
         sort: Queries.LibrarySort, direction: SortDirection, day: DayBounds?, wing: String,
@@ -1010,12 +971,9 @@ final class LibraryCatalogModel {
     nonisolated static let restInterval = Duration.milliseconds(200)
     /// The largest page the listing grows to (`nextPageSize`).
     nonisolated static let maxPageSize = 1_280
-    // **The block cap DIED at 13o U2** (R-13o-9, her words: *"block / scrap 40
-    // cap should not exist - the 40 cap with no escape is terrible"*):
-    // `blockCap`, `truncatedKinds`, `listingIsTruncated` and the truncation
-    // line they spoke through are gone. Named blocks and scraps are found by
-    // the search state's composer and page like the notes — every "all N ›"
-    // a real road — so no listing in the Library is capped any more.
+    // No listing in the Library is capped (R-13o-9): named blocks and scraps
+    // are found by the search state's composer and page like the notes —
+    // every "all N ›" a real road.
 
     /// Trim each kind to the page and say WHICH kinds were over.
     /// `nil` = uncapped (the day's answer), which is never truncated.
@@ -1067,18 +1025,15 @@ final class LibraryCatalogModel {
         }
     }
 
-    /// 13g R5-6: the note cards' read-time extras. Costs NOTHING outside
-    /// `.notes` mode (a mode she is not in must not pay for it), and inside
-    /// it costs two grouped reads over the hits already on screen — the
+    /// The note cards' read-time extras (R5-6). Costs NOTHING outside the
+    /// modes that draw them (a mode she is not in must not pay for it), and
+    /// inside them two grouped reads over the hits already on screen — the
     /// `loadTagChips` shape exactly, generation guard included, because a
-    /// second suspension point can otherwise land a stale query's cards
-    /// (the round-3 MINOR that taught this file the rule).
-    /// **13u3 UNIT B widened it to the List mode** — her item 4: an untitled
-    /// row leads with the note's own first words, so the List mode needs
-    /// those words too. It asks for LESS than the Notes mode does, and the
-    /// plan says how much (`LibraryCardRead.plan`): only the rows that would
-    /// otherwise be a bare date, and never the book memberships, which that
-    /// row does not draw. A library of named notes pays nothing.
+    /// second suspension point can otherwise land a stale query's cards. The
+    /// List mode asks for LESS than the Notes mode (`LibraryCardRead.plan`):
+    /// only the rows that would otherwise be a bare date (an untitled row
+    /// leads with the note's own first words), never the book memberships,
+    /// which that row does not draw. A library of named notes pays nothing.
     func loadNoteCards(for postIDs: [String], generation: Int) async {
         let plan = LibraryCardRead.plan(mode: mode, hits: noteHits)
         // The passed ids remain the listing's own (the generation's subject);
