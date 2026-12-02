@@ -1669,11 +1669,11 @@ final class EditorSurfaceController {
         mergeCeremony = nil
     }
 
-    /// **The confirm DISPATCHER** (18f batch 1): the row chose the road.
+    /// **The confirm DISPATCHER:** the row chose the road.
     /// "Bring every take" and "only the shown ones" are the surface's own
     /// standing roads — the carry-all and the plain merge, pair or chain —
     /// each of which flushes, reads the store, guards and speaks for itself;
-    /// "pair by hand" is the shipped S4-23 confirm below, byte-unchanged. The
+    /// "pair by hand" is the S4-23 confirm below. The
     /// sheet dismisses only when the act LANDED, on every road.
     func confirmMergeCeremony() async {
         guard let state = mergeCeremony, state.canConfirm else { return }
@@ -1684,15 +1684,13 @@ final class EditorSurfaceController {
             return
         }
         guard state.arrangement == .pairByHand else {
-            // 18f ladder R1-2: the sheet may have sat open while the surface
-            // re-tiled under it (the pairing road's drift class, one level
-            // up). The roads below resolve every entry BY BLOCK ID at act
-            // time; a block no longer on the surface dismisses the sheet in
-            // the refresh road's own voice, rows untouched — the same answer
-            // `refreshMergeCeremony` gives when a side dissolves.
-            // Non-vacuous by construction (18f ladder round 2, R2-1): an
-            // EMPTY `blockIDs` must refuse too, never pass — the refreshed
-            // state used to arrive here with none and this guard said yes.
+            // The sheet may have sat open while the surface re-tiled under it
+            // (the pairing road's drift class, one level up). The roads below
+            // resolve every entry BY BLOCK ID at act time; a block no longer
+            // on the surface dismisses the sheet in the refresh road's own
+            // voice, rows untouched — the same answer `refreshMergeCeremony`
+            // gives when a side dissolves. Non-vacuous by construction: an
+            // EMPTY `blockIDs` must refuse too, never pass.
             guard !state.blockIDs.isEmpty,
                   state.blockIDs.allSatisfy({ entryIndex(of: $0) != nil })
             else {
@@ -1700,25 +1698,20 @@ final class EditorSurfaceController {
                 model.refuse(FannedDefaultsCopy.blocksChangedMerge)
                 return
             }
-            // The preset roads confirm what the sheet SHOWED (18f ladder round
-            // 2, R2-2): the same drift check the pairing branch runs, widened
-            // to the shown takes — a chosen re-point under the open sheet
-            // refreshes it onto what the blocks show now, for her to review,
-            // instead of joining takes she was never shown.
-            //
-            // **The `if !state.isRun` fence retired at 13u3 UNIT G (R3-5).**
-            // It rested on "a run's sheet marks a list of blocks, not a pair",
-            // which figure B's amendment had already made false — the run's
-            // list shows each block's shown take over its text, and both run
-            // roads resolve those takes at act time. The check runs on every
-            // preset road now; `refreshMergeSheetIfDrifted` dispatches to the
-            // pair's arm or the run's.
+            // The preset roads confirm what the sheet SHOWED: the same drift
+            // check the pairing branch runs, widened to the shown takes — a
+            // chosen re-point under the open sheet refreshes it onto what the
+            // blocks show now, for her to review, instead of joining takes she
+            // was never shown. It runs on every preset road, pair or run (the
+            // run's list shows each block's shown take, and both run roads
+            // resolve those takes at act time); `refreshMergeSheetIfDrifted`
+            // dispatches to the pair's arm or the run's.
             guard await refreshMergeSheetIfDrifted(state) == .current else { return }
             let bringEvery = state.arrangement == .bringEveryTake
             let landed: Bool
             if state.isRun {
-                // The ids the LIST marks are the run's `displayed` (R2-2's
-                // pattern on `runCarryAllMerge`) — so the carry-all seeds from
+                // The ids the LIST marks are the run's `displayed`
+                // (`runCarryAllMerge`'s pattern) — so the carry-all seeds from
                 // what she was shown rather than from a projection that only
                 // ever lags the store.
                 landed = await runMergeChain(
@@ -1763,9 +1756,8 @@ final class EditorSurfaceController {
             let result = try ops.mergeCeremony(
                 state.firstBlockID, state.secondBlockID,
                 pairings: pairings, carries: carries)
-            // seam nil: ceremonial acts re-render fully from the store —
-            // the permanent shape (author, 2026-07-07); caret at the
-            // merged block's start (the W confirm's precedent).
+            // seam nil: ceremonial acts re-render fully from the store;
+            // caret at the merged block's start (the W confirm's precedent).
             return StructuralOutcome(
                 caretBlockID: result.block.id, caretOffset: 0, seam: nil)
         }
@@ -1785,9 +1777,9 @@ final class EditorSurfaceController {
         }
     }
 
-    /// The ceremony's lineage-road speech (the instant path keeps its
-    /// "visible takes" copy verbatim — this is the pairing wording of the
-    /// same promise; the road survives on BOTH paths).
+    /// The ceremony's lineage-road speech (the instant path's copy says
+    /// "visible takes"; this is the pairing wording of the same promise —
+    /// the road is named on BOTH paths).
     private func speakAboutStayBehindTakes(_ count: Int) {
         guard count > 0 else { return }
         model.showTransientReceipt(
@@ -1801,23 +1793,20 @@ final class EditorSurfaceController {
     private enum MergeSheetDrift { case current, refreshed, failed }
 
     /// **The PAIR sheet's ONE drift check, both branches** (the W confirm's
-    /// discipline; widened at the 18f ladder round 2, R2-2). The sheet may
-    /// have sat open while a sync round landed — a take's text, the fan's
-    /// size, OR which take a block SHOWS. Any of the three refreshes the
-    /// ceremony onto the current store (pairings and carries kept by
-    /// identity, the shown pair re-marked) and the author reviews again;
-    /// nothing is joined from what she wasn't shown. Before this the pairing
-    /// branch checked texts and count, the preset branches checked nothing,
-    /// and a pure chosen re-point — every text and count unchanged — escaped
-    /// both.
+    /// discipline). The sheet may have sat open while a sync round landed —
+    /// a take's text, the fan's size, OR which take a block SHOWS. Any of the
+    /// three refreshes the ceremony onto the current store (pairings and
+    /// carries kept by identity, the shown pair re-marked) and the author
+    /// reviews again; nothing is joined from what she wasn't shown. A pure
+    /// chosen re-point — every text and count unchanged — is drift too.
     ///
-    /// **The shown pair is read from the STORE, in the same read as the fans**
-    /// (the implementer's round-2 raise): "Only the two shown" joins through
-    /// `ops.merge`, which resolves each side from the store's chosen, and the
-    /// projection only ever LAGS the store — so a re-point landed in the store
-    /// and not yet adopted by the surface passed a projection-side compare and
-    /// joined a take the sheet never showed. One resolution rule
-    /// (`Queries.renderPost`, pinned equivalent to `Operations.renderedVariant`),
+    /// **The shown pair is read from the STORE, in the same read as the
+    /// fans:** "Only the two shown" joins through `ops.merge`, which resolves
+    /// each side from the store's chosen, and the projection only ever LAGS
+    /// the store — so a re-point landed in the store and not yet adopted by
+    /// the surface would pass a projection-side compare and join a take the
+    /// sheet never showed. One resolution rule (`Queries.renderedVariantIDs`,
+    /// pinned equal to `renderPost`'s and `Operations.renderedVariant`'s),
     /// one truth for both roads.
     private func refreshMergeSheetIfDrifted(_ state: MergeCeremonyState) async -> MergeSheetDrift {
         state.isRun
@@ -1825,16 +1814,13 @@ final class EditorSurfaceController {
             : await refreshMergePairIfDrifted(state)
     }
 
-    /// **The RUN's drift check** (13u3 UNIT G — the 18f ladder's R3-5; the
-    /// pair arm's promise on the rarer surface). Round 2 fenced the check to a
-    /// pair on the reading that *"a run's sheet marks a list of blocks, not a
-    /// pair"* — true of the sheet it was written against, and false since
-    /// figure B's amendment made the list SHOW each block's shown take over
-    /// its text. Both run roads resolve the shown takes at act time (the plain
+    /// **The RUN's drift check** — the pair arm's promise on the rarer
+    /// surface. The run's list SHOWS each block's shown take over its text,
+    /// and both run roads resolve the shown takes at act time (the plain
     /// chain through `ops.merge`, i.e. the store's chosen; the carry-all
-    /// through `displayed`), so a re-point landed under the open sheet joined
-    /// a take the list never showed, and `mergedChain`'s receipt then said
-    /// *"the takes you were looking at joined"*.
+    /// through `displayed`), so without this a re-point landed under the open
+    /// sheet would join a take the list never showed, and `mergedChain`'s
+    /// receipt would say the takes she was looking at joined.
     ///
     /// The comparison is the whole row — shown id, shown TEXT and take count,
     /// which are the pair arm's own three arms (a take's text, the fan's size,
@@ -1869,11 +1855,9 @@ final class EditorSurfaceController {
 
     private func refreshMergePairIfDrifted(_ state: MergeCeremonyState) async -> MergeSheetDrift {
         do {
-            // R3-9: the two ids come from the two-block reader now, in the
-            // same read as the fans. `Queries.renderPost` answered this by
-            // loading every slot's rendered TEXT of the whole note — inside
-            // the app's cost model, but ∝ the note where ∝ the pair was
-            // available, on a deliberate confirm.
+            // The two ids come from the two-block reader, in the same read as
+            // the fans — ∝ the pair, where `Queries.renderPost` would load
+            // every slot's rendered TEXT of the whole note.
             let (firstFan, secondFan, rendered) = try await liveActiveFansAndRendered(
                 state.firstBlockID, state.secondBlockID)
             let snapshot = Dictionary(uniqueKeysWithValues:
@@ -1896,8 +1880,8 @@ final class EditorSurfaceController {
     /// Rebuilds the ceremony over the CURRENT fans: carries survive by
     /// take identity, pairings survive where BOTH sides still live, joins
     /// are kept (the author chose them), previews re-derive from the new
-    /// texts, and the shown pair is re-marked from the STORE's rendered takes
-    /// (R2-2; the raise). The author reviews and confirms again — nothing is
+    /// texts, and the shown pair is re-marked from the STORE's rendered
+    /// takes. The author reviews and confirms again — nothing is
     /// joined from a drifted snapshot.
     private func refreshMergeCeremony(
         from state: MergeCeremonyState, firstFan: [Variant], secondFan: [Variant],
@@ -1915,9 +1899,9 @@ final class EditorSurfaceController {
         }
         let carried = Set(state.carriedIDs)
         // The row she chose, the run's ids and the sheet's identity SURVIVE
-        // the refresh (18f ladder round 2, R2-1 — the divide refresh's own
-        // rule, `DivideWCeremony.refresh`, applied here at last); the count
-        // is re-read off the fresh fans, since that is what changed.
+        // the refresh (the divide refresh's own rule,
+        // `DivideWCeremony.refresh`); the count is re-read off the fresh
+        // fans, since that is what changed.
         var next = MergeCeremonyState(
             firstBlockID: state.firstBlockID, secondBlockID: state.secondBlockID,
             blockIDs: state.blockIDs,
@@ -1930,7 +1914,7 @@ final class EditorSurfaceController {
             secondTakes: secondFan.map { MergeTake(variant: $0, carried: carried.contains($0.id)) },
             pairings: [])
         if state.arrangement == .pairByHand {
-            // HERS survive by identity, where both sides still live (R2-1).
+            // HERS survive by identity, where both sides still live.
             let firstIDs = Set(firstFan.map(\.id))
             let secondIDs = Set(secondFan.map(\.id))
             next.pairings = state.pairings.filter {
@@ -1938,19 +1922,16 @@ final class EditorSurfaceController {
             }
         } else {
             // **Under a PRESET the pre-pair is invisible** — the preview
-            // columns mark the shown pair — so the open-time pre-pair used to
-            // survive this refresh by liveness alone while the marking moved
-            // (18f ladder R3-7). Pick "Pair by hand…" afterwards and the
-            // Pairings section offered head ＋ tail, the pair the sheet no
-            // longer marks, so S4-23 ruling 4's "⏎ reproduces the instant
-            // outcome" stopped holding after a refresh. It re-seeds from the
-            // freshly-read shown pair, exactly as opening does — one rule,
-            // `prePairing`.
+            // columns mark the shown pair — so it re-seeds from the
+            // freshly-read shown pair, exactly as opening does (`prePairing`):
+            // surviving by liveness alone would leave "Pair by hand…"
+            // afterwards offering a pair the sheet no longer marks, and S4-23
+            // ruling 4's "⏎ reproduces the instant outcome" would stop holding.
             next.pairings = prePairing(
                 firstFan: firstFan, secondFan: secondFan, rendered: rendered)
         }
         mergeCeremony = next
-        // A DIRECTION (row 56's class, named): the sheet REFRESHED itself —
+        // A DIRECTION: the sheet REFRESHED itself —
         // nothing was refused, and she must see that her pairings moved.
         model.direct(state.arrangement == .pairByHand
             ? "The takes changed while the sheet was open — review the pairings before merging."
@@ -1960,13 +1941,12 @@ final class EditorSurfaceController {
     /// What a structural operation reports back to the rewrite path: where
     /// the caret belongs (by identity) and the op's known seam shape — the
     /// differential strategy's input. `seam == nil` means full re-render
-    /// (the W ceremony's confirm; author decision 2026-07-07: ceremonial
-    /// acts rebuild from the store, permanently).
+    /// (the W ceremony's confirm — ceremonial acts rebuild from the store).
     struct StructuralOutcome: Sendable {
         let caretBlockID: String
         let caretOffset: Int
         let seam: StructuralSeam?
-        /// 13e batch 3: a receipt built INSIDE the flight from the op's own
+        /// A receipt built INSIDE the flight from the op's own
         /// result (counts the surface could otherwise only re-derive from a
         /// projection read taken beside the write). Spoken by
         /// `runStructural` once the rewrite lands; nil for every door that
