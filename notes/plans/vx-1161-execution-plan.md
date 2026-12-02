@@ -26,7 +26,12 @@
 | Piece | State |
 |---|---|
 | Worktree + archives (first act) | DONE (orchestrator) — 055578359 |
-| OperationContracts mint + §9 slim + §7 essays + CLAUDE.md + skills | NOT-STARTED (the implementer's) |
+| OperationContracts mint + §9 slim + §7 essays + CLAUDE.md + skills | IN-PROGRESS (the implementer, Opus, 2026-12-02) — broken into the pieces below |
+| ↳ 1. Mint `notes/OperationContracts.md` (§9's detail verbatim, §9's own subsections) | NOT-STARTED — generated from the archived edition's §9 lines byte-for-byte; connective edits listed under "The implementer's record" |
+| ↳ 2. Slim AppSpec §9 in place (preamble + conventions byte-identical, the occasions list whole, one line per operation, the detail home named once at the top) | NOT-STARTED |
+| ↳ 3. Slim §7's essays where they repeat the DDL or OperationContracts (DDL statements untouched) | NOT-STARTED |
+| ↳ 4. CLAUDE.md's explicitly-read list + both skills' preflight lists | NOT-STARTED |
+| ↳ 5. The master plan IN-FLIGHT row; the completeness self-check; `Tools/canon-size` | NOT-STARTED |
 | The Fable completeness round | NOT-STARTED |
 | The orchestrator's full read | NOT-STARTED |
 | Canon-size + ledgers + PR (HELD) | NOT-STARTED |
