@@ -110,7 +110,7 @@ These repairs are ordinary domain operations (tested like any operation), run in
 ## 10. What ships at the sync phase (and what doesn't)
 
 Ships: mirrored Postgres schema + seq/CAS functions (author assist: Supabase project setup); push/pull engine in `VariorumCore/Sync`; apply mode + repairs; conflict-as-variant; engine tests that run **two in-memory client databases against a fake in-process server** (no network needed for the correctness suite), plus one integration pass against real Supabase.
-Not yet: accounts/RLS/multi-tenant (accounts phase), GC (with sync horizon), any UI beyond a sync status indicator.
+Not yet: accounts/RLS/multi-tenant (accounts phase), the tombstone purge (Phase 13j's horizon design — §9), any UI beyond a sync status indicator.
 
 ## 11. Invariant restated
 
