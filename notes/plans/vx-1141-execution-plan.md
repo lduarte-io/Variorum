@@ -407,3 +407,17 @@ The H1 implementer's (branch `vx-1141-h1`, worktree `~/dev/variorum-vx-1141-h1`,
 **Self-assessment.** Behavior: none — the whole-branch filter shows only comment and blank lines changed (one trailing `// VX-756` on a code line was briefly removed and restored before commit, so no code line differs). The A layer was kept: every measurement, cost argument and pin-naming coupling survives, several moved rather than cut (LongBlockLayout's and EditorFind's headers onto the declarations they explain; M1b's one home at `gateFindReplace`, EditorTextView points; TakesArticleScroll's re-resolution measurement given one home). Rewritten factual claims were re-verified against the code; eleven STALE claims found and corrected along the way (listed per file above — the ESC fork/chain/visible-take/renderPost/returns-false set, EditorTextView's `options: []` clearance doc, EditorFind's merge-then-edit safety core, LongBlockLayout's "once per block per surface", JumpPrimitive's `topVisibleOffset` "answers the block's start", the phone's six live acts). Judgment calls for the reviewer: (1) tags extend to SwiftUI lazy-column and UIKit facts (the TEXTKIT2 §3 harness-fact class already does); (2) `pin: none` is written where no test asserts the fact (four tags), each with its evidence named in §5; (3) version labels without a point number (`macOS 26`, `26.5.x`) where the record dates the measurement but names no point release — never guessed finer; (4) a header's A-layer mechanism was MOVED onto the declaration it explains when the ten-line header rule and the keep-the-A-layer rule collided (LongBlockLayout, EditorFind, BookOutlineHeights, ESC's lifetime contract). Weakest spots: the `EditorViewModel` strip is partial (first line); the SwiftUI facts' pins pin consequences, not the platform behaviour itself (named so in §5 where it matters).
 
 **Flagged for the orchestrator's canon work:** none — every history passage that carried a rule or exception was rewritten with the rule kept in place (none was deleted); the one canon-adjacent note: `EditorSurfaceController`'s cross-block MARK keeps item 5's fanned-middle rule and names its supersession of #11a in code; check that AppSpec §9 / SurfaceContracts carry the fanned-middle-deletes-whole rule if the closeout wants it in canon.
+
+### H1b continuation — LIVE STATUS (the H1b implementer's; kept current per commit)
+
+**NOT DONE (read first):** IN PROGRESS — nothing finished yet beyond this record.
+
+Scope: `EditorViewModel.swift`'s general history strip (comments only; the header, the eight TK blocks and noise examples #5/#8 are H1's and are not reworked) + the seven measured-but-untagged sites listed in H1's first line, tagged `TK(<OS> <version>; pin: …)`, and their rows in `notes/TEXTKIT2_NOTES.md` §5. Base `2e43bf44f`; baseline 2,351 comment lines · 164,557 comment bytes (`grep -E '^\s*//'`). Verification: BUILD only (`xcodebuild -scheme Variorum -destination 'platform=macOS' build`), plus the comment-only filter against the base.
+
+| Piece | State |
+|---|---|
+| H1b-0 record opened | DONE (this commit) |
+| H1b-1 lines 1–~470 (composition, observable state, internals) | NOT-STARTED |
+| H1b-2 … (region by region to the end of the file) | NOT-STARTED |
+| H1b-T the seven TK tags + §5 rows | NOT-STARTED |
+| H1b-V build + filter + record close | NOT-STARTED |
