@@ -106,3 +106,19 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 **Found dead, not on the list, untouched (for the same owner):** `SyncEngine.pullToHead` (tests only — and with it the only thrower of `SyncError.pullStalled`), `RekeyRecencyProbe` (tests only), and `visibilityHorizonMillis()` (no caller, KEPT by VX-329's record). Out of Unit S's tree: `App/Variorum/VariorumTests/SyncStalledRowTests.swift:9` still names `BridgeScheduler`.
 
 **Self-assessment.** Behavior: every non-deletion Sources edit is comment-only (checked by diffing non-comment lines per file — none); the deletions removed code with zero production callers, each proven by grep before the cut and again at the end across Sources/App/Tests/Tools. Wire: unchanged — `sync_reencrypt` was dropped server-side by artifact 17, and no remaining RPC, DTO or marker changed. Tests: two deleted (both tested only the removed re-encryption road); four trimmed in place without changing what the remaining assertions pin; the fake keeps its completion-guard predicate privately, so the stopped rotation pins behave exactly as before. Judgment calls the reviewers should weigh: (1) S2b's rename of the protocol (the brief says delete `SyncRotationTransport`; VX-329 keeps its horizon read on a transport protocol) — one revertible commit; (2) S7's rule states the meaning-change case beside the plan's whole-row-CAS case; (3) E20 and Persistence's three "today's road" sites fixed though the plan named only E1–E16 and Sync/; (4) same-claim sites fixed in passing in the files already open (listed per piece). Weakest spots: the device-identity sentence (E2) leans on `DeviceFacts.thisMacsSection` and CastleRules 21/23 as read today — a custody reviewer should confirm "a copy opened elsewhere gets a new device ID" is the intended reading; and the App target was not compiled.
+
+## Unit F2 — LIVE STATUS
+
+The F2 implementer's record (the Mac app, `App/Variorum/Variorum/`, comment corrections only; branch `vx-1141-f2`). Every site re-verified against the live code before its edit; a site that does not re-confirm is SKIPPED and says why. Read first: this file, the survey's Reports 3 and 4, SessionResiliencyProtocol, MCPSpec (in full, before Features/MCP/).
+
+| Piece | State |
+|---|---|
+| F2-0 record opened | DONE (this commit) |
+| F2-1 editor seam: Report 3 #1–#7 | NOT-STARTED |
+| F2-2 Takes / Book / Library / ReadTier / Sidebar / Find: Report 3 #8–#16 | NOT-STARTED |
+| F2-3 PROVISIONAL labels: Report 3 #17 (+ #2's QUESTIONS #39) | NOT-STARTED |
+| F2-4 Registry / VariorumApp / RootView / MCP: Report 4 #1–#10 + the three softer drifts | NOT-STARTED |
+| F2-5 Readings / Settings / Tray / Workspace: Report 4 #11–#16 | NOT-STARTED |
+| F2-6 Mac app build (`xcodebuild … build`) | NOT-STARTED — PENDING |
+
+**Per-site ledger:** (filled per piece)
