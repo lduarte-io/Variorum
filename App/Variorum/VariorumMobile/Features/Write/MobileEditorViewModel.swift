@@ -1434,8 +1434,8 @@ final class MobileEditorViewModel {
         return viewText(range)
     }
 
-    // MARK: - The block list's jump (parity C4b item 5 — the in-note
-    // block list's tap: "tap jumps the editor there")
+    // MARK: - The block list's jump (the in-note block list's tap jumps
+    // the editor there)
 
     /// Places the caret at the block's start and scrolls its first line
     /// near the viewport's top. The geometry rides
@@ -1465,10 +1465,8 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - The note seal (parity round Stage A batch A1, item 4 — her
-    // ruling verbatim: "i do think that you should be able to unlock a
-    // note and lock it on mobile"; the sealed refusals lose their Mac
-    // redirect in the same batch, the no-redirect principle)
+    // MARK: - The note seal (lock and unlock on the phone; the sealed
+    // refusals carry no Mac redirect — the no-redirect principle)
 
     /// Seals the note through the core's `lockPost` (which auto-commits
     /// dirty STORE buffers first — I6's consequence-not-equivalence).
@@ -1489,11 +1487,10 @@ final class MobileEditorViewModel {
         await setSeal(locked: false)
     }
 
-    // MARK: - Rename note (parity C2 — note metadata, "full app
-    // functionality"; the masthead title is the door)
+    // MARK: - Rename note (note metadata; the masthead title is the door)
 
     /// Renames the note through the core's `renameContainer`. A blank
-    /// (or whitespace) title stores NIL — the ⌘N semantics (13g R6-3, no
+    /// (or whitespace) title stores NIL — the ⌘N semantics (R6-3, no
     /// stored placeholder; the display title falls back to the derived
     /// brain). Legal under the seal BY DESIGN (AppSpec §9's letter: the
     /// seal is content-level — the post "may still be … retitled").
@@ -1516,17 +1513,14 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - Delete the note (round 2, batch 4 — PR1)
+    // MARK: - Delete the note (PR1)
 
-    /// **The phone could not delete a note. At all, from anywhere.** The
-    /// parity inventory's headline finding: `deleteContainer` appeared in
-    /// `VariorumMobile/` exactly once, inside the tutorial seeder's own
-    /// cleanup. This is the door, and the masthead's ⋯ sheet + the Library
-    /// row's long-press are its two faces.
+    /// **The open note's delete door** — the note ⋯ sheet's
+    /// (`MobileNoteActions`); the Library row's long-press has its own
+    /// (`MobileLibraryViewModel.confirmDeleteNote`).
     ///
     /// **Move to Trash, and it says so.** The tombstone is recoverable for
-    /// `TrashWindow.days` through the phone's own Trash (batch 4's other
-    /// half) — so the confirm names the destination and the clock rather
+    /// `TrashWindow.days` through the phone's own Trash — so the confirm names the destination and the clock rather
     /// than promising or threatening anything it cannot keep (J8's bar).
     ///
     /// **Flush FIRST, like every structural door.** `deleteContainer`
@@ -1558,8 +1552,8 @@ final class MobileEditorViewModel {
         }
     }
 
-    /// **SAVE A VERSION — the whole note's moment** (batch 6c; the note ⋯
-    /// sheet's row, ⌘⇧S's phone twin).
+    /// **SAVE A VERSION — the whole note's moment** (the note ⋯ sheet's row,
+    /// ⌘⇧S's phone twin).
     ///
     /// The DECISION layer is shared (`Shared/VersionActs.swift`) and it is
     /// what makes the flush non-optional: a moment saved while a keystroke
@@ -1578,30 +1572,19 @@ final class MobileEditorViewModel {
     /// The delete door's confirm words — the shared deletion vocabulary, so
     /// the phone and the Mac cannot describe one clock two ways.
     ///
-    /// **13l Act 2 (ledger item 3): HOISTED, and these are forwarders.** They
-    /// were born here with a comment saying they were *"born shared because
-    /// the phone built the doors first and the Mac's 13l work will want the
-    /// same words"* — and the Mac cannot import a `VariorumMobile` file, so
-    /// the Mac's note-delete doors would have had to re-write every one of
-    /// them. The words live in `Shared/RecoveryCopy.swift` now; the names stay
-    /// here so this file's own pins ride unmodified (the 3C parity pattern).
+    /// **Forwarders.** The words live in `Shared/RecoveryCopy.swift`, where
+    /// both platforms' delete doors read them (the Mac cannot import a
+    /// `VariorumMobile` file); the names stay here for this file's pins.
     static let deleteNoteTitle = RecoveryCopy.deleteNoteTitle
     static var deleteNoteConfirmTitle: String { RecoveryCopy.deleteNoteConfirmTitle }
     static var deleteNoteConfirmDetail: String { RecoveryCopy.deleteNoteConfirmDetail }
 
-    /// **THE REFUSAL FORWARDS TOO** (4.5c-phone item 4 — A1-18's 4.5c share,
-    /// and the LAST `String(describing:)` fallback in this door's family).
-    ///
-    /// `DeletionRefusal` was built at 4.5b to be the one home for the deletion
-    /// story's refusals, precisely because three private tables each covered a
-    /// different subset of `OperationError` and each fell through to a bare
-    /// enum dump — so one refused act read three ways depending on the door.
-    /// This was the third table. Its ONE mapped case (`containerNotFound` →
-    /// *"That note is already gone."*) is byte-identical there, so nothing she
-    /// has already seen changes; what changes is everything the `default` used
-    /// to dump — `lockedPost` and the whole "already back" family now speak,
-    /// and a case none of them anticipated arrives as a sentence — the shared
-    /// table's, else the one plain fallback (VM-62: never the technical name).
+    /// **THE REFUSAL FORWARDS TOO.** `DeletionRefusal` is the one home for
+    /// the deletion story's refusals: private tables each covering a
+    /// different subset of `OperationError` would read one refused act
+    /// several ways depending on the door, each falling through to a bare
+    /// enum dump. Every case speaks a sentence — the shared table's, else
+    /// the one plain fallback (VM-62: never the technical name).
     ///
     /// `act: .delete` is passed explicitly: the same `OperationError` wants
     /// different words at a delete door and a put-back door, which is why
@@ -1633,8 +1616,7 @@ final class MobileEditorViewModel {
         }
     }
 
-    // MARK: - Entry date (parity C2 — her mid-chain sitting, item 4:
-    // "entry date crosses"; the note-metadata family's last member)
+    // MARK: - Entry date (note metadata)
 
     /// The malformed-day refusal (refuse-and-KEEP — the ExtentInput
     /// parallel: a typo must never silently clear a stored date). Pinned
@@ -1647,7 +1629,7 @@ final class MobileEditorViewModel {
     /// is legitimate, the op's own letter); a malformed day is refused by
     /// the op (`invalidEntryDate` — the belt) and spoken in phone words.
     /// Like rename, this is container METADATA (the retitle class): the
-    /// op accepts it under the seal on both platforms — recorded, pinned.
+    /// op accepts it under the seal on both platforms.
     func setEntryDate(_ raw: String?) async {
         let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
         let stored = (trimmed?.isEmpty ?? true) ? nil : trimmed
@@ -1697,10 +1679,9 @@ final class MobileEditorViewModel {
     }
 
     /// EVERY block's current surface range, from ONE index walk —
-    /// O(entries) total (parity B3, FB2-1's cost half): the chrome
-    /// controllers read a range per decorated block per pass, and
-    /// per-block `rangeOfBlock` is an O(entries) scan, so the old
-    /// decorated×entries per-tick cost was real milliseconds at 100k.
+    /// O(entries) total: the chrome controllers read a range per decorated
+    /// block per pass, and per-block `rangeOfBlock` is an O(entries) scan,
+    /// so decorated×entries per tick would be real milliseconds at 100k.
     /// Block IDs are unique on the surface by I2 (one live placement),
     /// so the dictionary is exact.
     func blockRangesByID() -> [String: NSRange] {
@@ -1713,7 +1694,7 @@ final class MobileEditorViewModel {
         return ranges
     }
 
-    // MARK: - Takes browser routing (S2 batch 2 — thin; the brain is `takesBrowser`)
+    // MARK: - Takes browser routing (thin; the brain is `takesBrowser`)
 
     /// The block "at" a caret or menu location, boundary-tolerant: a caret
     /// sitting at a block's very END rests ON the separator position, so
@@ -1731,7 +1712,7 @@ final class MobileEditorViewModel {
         takesBrowser.open(blockID: blockID)
     }
 
-    /// The comments sheet's doors (the ⋯ menu, the ●n marker) — S4.
+    /// The comments sheet's doors (the ⋯ menu, the ●n marker).
     func openComments(blockID: String) {
         comments.open(blockID: blockID)
     }
@@ -1743,7 +1724,7 @@ final class MobileEditorViewModel {
     }
 
     /// The bar's ⑂: the caret's block, or an honest refusal — the open
-    /// tail is not yet a block (PROVISIONAL wording, recorded).
+    /// tail is not yet a block (PROVISIONAL wording).
     func openTakesBrowserAtCaret() {
         let caret = textView?.selectedRange.location ?? 0
         guard let blockID = blockIDNearOffset(caret) else {
@@ -1766,10 +1747,10 @@ final class MobileEditorViewModel {
     }
 
     /// A browser-card edit lands in the ONE ledger + autosave the page
-    /// uses (batch 1's variant-routed pattern) — the sheet and the page
+    /// uses (the variant-routed pattern) — the sheet and the page
     /// can never disagree about a take's bytes.
     ///
-    /// `basedOn` (VX-683 B): the text the card showed right before this edit
+    /// `basedOn`: the text the card showed right before this edit
     /// — the autosave's snapshot (`AutosaveCoordinator.record`; both production
     /// callers pass it, nil = unguarded, the coordinator's own default).
     func recordTakeEdit(variantID: String, text: String, charDelta: Int, basedOn: String? = nil) {
@@ -1796,17 +1777,15 @@ final class MobileEditorViewModel {
             // replay at stale offsets (the differential's own posture).
             textView?.undoManager?.removeAllActions()
         }
-        // **B45-2 — the slot write is BY IDENTITY, never by the index's own
-        // index.** `i` indexes `index.entries`, and the two arrays really do
-        // diverge: `finishMint` APPENDS to the index (`index.crystallize`)
-        // and never assigns `slots`, so throughout a crystallization window
-        // `entries` outruns `slots` and `slots[i]` is an out-of-range TRAP
-        // for any freshly minted block. Nothing reaches here for such a
-        // block today only because both takes-controller callers guard on
-        // `slot(for:)`, which searches `slots` — a CALLER-SIDE ACCIDENT, not
-        // an invariant, and batch 7's reorder-takes door walks into exactly
-        // this room (the stability survey's own words: *"a takes door on a
-        // fresh mint makes `slots[i]` an out-of-range trap"*).
+        // **The slot write is BY IDENTITY, never by the index's own index.**
+        // `i` indexes `index.entries`, and the two arrays really do diverge:
+        // `finishMint` APPENDS to the index (`index.crystallize`) and never
+        // assigns `slots`, so throughout a crystallization window `entries`
+        // outruns `slots` and `slots[i]` is an out-of-range TRAP for any
+        // freshly minted block. The takes-controller callers guard on
+        // `slot(for:)`, which searches `slots` — a CALLER-SIDE guard, not an
+        // invariant: a takes door on a fresh mint (the reorder-takes door is
+        // one) would walk straight into the trap.
         //
         // A block the projection has not echoed back yet simply has no slot
         // bookkeeping to update — the next projection brings it, which is
@@ -1826,13 +1805,12 @@ final class MobileEditorViewModel {
             length: (newText as NSString).length,
             editable: !slot.isGap && !slot.variantLocked)
         index = BlockRangeIndex(entries: entries, tailLength: index.tailLength)
-        // The FOURTH index-replacement door gets the structural disarm the
-        // other three have (round-2 ladder round 1, NIT 8). A take flip to
-        // an EQUAL-LENGTH take leaves `documentLength` unchanged, so the
-        // consume-time guard cannot see that the tiling moved — and the
-        // fix's own doctrine is "clear the arming wherever the index is
-        // replaced", which is cheaper to keep than an explanation of why
-        // one door is different.
+        // Every index-replacement door disarms structurally, this one too: a
+        // take flip to an EQUAL-LENGTH take leaves `documentLength`
+        // unchanged, so the consume-time guard cannot see that the tiling
+        // moved — and the doctrine is "clear the arming wherever the index is
+        // replaced", which is cheaper to keep than an explanation of why one
+        // door is different.
         pendingEdit = nil
         bulkPending = false  // armed BESIDE it; it goes with it (NIT 4)
         // The ledger learns what the surface now shows for the DISPLAYED
@@ -1860,10 +1838,10 @@ final class MobileEditorViewModel {
             range: range,
             replacementLength: (replacement as NSString?)?.length ?? -1)
         guard !suppressEditProcessing else { return true }
-        // The liveness belt (S3 ladder BLOCKER): a stood-down surface is
+        // The liveness belt: a stood-down surface is
         // read-tier — resigned and uneditable already; this refusal is the
         // third guard for whatever slips past both (PROVISIONAL wording).
-        // **THE TOMBSTONE BELT** (item 2), and it is FIRST of the three on
+        // **THE TOMBSTONE BELT**, and it is FIRST of the three on
         // purpose — the ORDER here decides which true sentence she reads.
         //
         // The authority stands a surface down when it refuses the pen over a
@@ -1873,8 +1851,7 @@ final class MobileEditorViewModel {
         // it, the more specific truth wins, and it is the one with a road in
         // it.
         //
-        // Its position above the SEAL is not a constraint at all, and the
-        // comment that claimed one is corrected here (round-1 NIT 9): a gone
+        // Its position above the SEAL is not a constraint at all: a gone
         // note has a nil `header`, so `header?.locked == true` is false
         // whatever the order — the seal belt could never speak for it.
         //
@@ -1895,7 +1872,7 @@ final class MobileEditorViewModel {
             return false
         }
         guard let replacement else { return true } // attribute-only
-        // **VM-2 — THE FLIGHT BELT.** A structural flight is landing: the
+        // **THE FLIGHT BELT.** A structural flight is landing: the
         // page still shows the note as it was, so an edit approved here
         // would record a whole block the operation is rewriting. Every edit
         // the gate is asked about is refused — her typed keys and ⌫ (her
@@ -1915,11 +1892,10 @@ final class MobileEditorViewModel {
             replacementIsSingleNewline: replacement == "\n",
             segmentation: header?.effectiveSegmentation ?? .paragraph)
         switch verdict {
-        // NIT 4 (round-2 ladder round 2): `bulkPending` is armed BESIDE the
-        // verdict off this same call, so every road that drops the arming
-        // drops the intent with it — the doctrine NIT 8 was ruled on,
-        // applied consistently rather than only where a bug was traced. The
-        // two `pendingEdit = nil` sites that deliberately do NOT clear it
+        // **The armed-beside rule (NIT 4, the lines' tag):** `bulkPending` is
+        // armed BESIDE the verdict off this same call, so every road that
+        // drops the arming drops the intent with it — the clear-the-arming
+        // doctrine, applied everywhere. The two `pendingEdit = nil` sites that deliberately do NOT clear it
         // are named at their own lines: the consume road (which clears it
         // only when the arming is DECLINED — a bound arming's paste must
         // keep its semantics) and `finishCrystallization` (where a
