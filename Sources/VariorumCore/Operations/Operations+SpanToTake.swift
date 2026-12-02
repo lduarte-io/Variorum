@@ -24,8 +24,8 @@ extension Operations {
     /// had to be written.
     ///
     /// `insuranceSavepoint` is nil when the take's buffer already MATCHED its
-    /// latest savepoint (the standing `isDirty` dedupe the five quiet
-    /// occasions before this one share). **Her cover holds in both branches,
+    /// latest savepoint (the standing `isDirty` dedupe every quiet occasion
+    /// shares). **Her cover holds in both branches,
     /// and that is why the dedupe is safe here:** either this op wrote the
     /// pre-move text as a savepoint, or the take's last savepoint already
     /// held it byte-for-byte. A face may report the moment it saved; it must
@@ -166,6 +166,16 @@ extension Operations {
 
     // MARK: - The entry's two halves (exact-row, from the SAME do-time images)
 
+    /// Which of the entry's two parts a half changed (VX-246 U2), and the
+    /// stamp an undo tombstoned the minted take on.
+    struct SpanParts: Sendable {
+        var text: Bool
+        var mint: Bool
+        var mintStamp: String?
+
+        var changed: Bool { text || mint }
+    }
+
     /// The inverse: the span comes home to the buffer it left, and the take
     /// it minted is tombstoned. ONE transaction, so the two can never
     /// half-apply.
@@ -179,20 +189,10 @@ extension Operations {
     /// deleted stays deleted, and a buffer already back at the pre-image
     /// writes nothing.
     ///
-    /// The buffer restore carries the FOURTH quiet occasion's insurance
+    /// The buffer restore carries the structural-undo occasion's insurance
     /// (`wouldInsure`), exactly as `revertStructural`'s does: text she typed
     /// into the source take since the move is committed before it is
     /// overwritten.
-    /// Which of the entry's two parts a half changed (VX-246 U2), and the
-    /// stamp an undo tombstoned the minted take on.
-    struct SpanParts: Sendable {
-        var text: Bool
-        var mint: Bool
-        var mintStamp: String?
-
-        var changed: Bool { text || mint }
-    }
-
     func revertSpanToNewTake(
         mintedTakeID: String, preImage: TextPreImage, only: SpanParts
     ) throws -> SpanParts {
