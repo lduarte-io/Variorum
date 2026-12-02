@@ -442,8 +442,8 @@ final class EditorViewModel {
         (scrollView as? TypewriterScrollView)?.onFindBarVisibilityChange = { [weak self] in
             self?.refreshFindReadout()
         }
-        // 13u2b UNIT 3: the DETAIL editor answers "where is the carried block
-        // on your screen?" when a mode switch asks. The inline book/pool
+        // The DETAIL editor answers "where is the carried block on your
+        // screen?" when a mode switch asks. The inline book/pool
         // editor does not — it scrolls inside its host's scroll view and owns
         // no viewport of its own (the `revealLanding` rule, one door over).
         if scrollView != nil, placeProbeToken == nil {
@@ -451,13 +451,13 @@ final class EditorViewModel {
                 [weak self] in self?.carriedBlockPlace()
             }
         }
-        // N14: a fresh surface is a fresh geometry world — whatever the
-        // overlays computed against the old one is stale until this view's
-        // first layout pass delivers real frames.
+        // A fresh surface is a fresh geometry world — whatever the overlays
+        // computed against the old one is stale until this view's first
+        // layout pass delivers real frames.
         overlayGeometryGeneration &+= 1
         textView.onLayoutSettle = { [weak self] in self?.overlayLayoutDidSettle() }
-        // MINOR-2 (Stage 3 ladder round 1): a width reflow is a geometry
-        // event with NO storage edit — and TK2's lazy invalidation means
+        // A width reflow is a geometry event with NO storage edit — and
+        // TK2's lazy invalidation means
         // no display pass is guaranteed to report it either, so the width
         // handler both bumps the generation AND schedules the same
         // coalesced delivery directly (the delivered/scheduled guards
@@ -472,8 +472,8 @@ final class EditorViewModel {
         canary.onFire = { [weak self] message in self?.canaryMessage = message }
         canary.arm(for: textView)
         textView.onCommitShortcut = { [weak self] in self?.commitCaretVariant() }
-        // 13e E2 (her A17): ⌘-click picks a block, ⌘⇧-click extends the run,
-        // an ordinary click puts the selection down. Wired HERE rather than
+        // ⌘-click picks a block, ⌘⇧-click extends the run, an ordinary click
+        // puts the selection down. Wired HERE rather than
         // in each `NSViewRepresentable` because the model owns the surface
         // from this point — one wiring for the detail editor, the inline
         // book/spread/pool editor, and every harness that attaches a real
@@ -483,15 +483,15 @@ final class EditorViewModel {
             self?.pickBlock(atOffset: offset, extending: extending) ?? false
         }
         textView.onPlainClick = { [weak self] in self?.clearBlockSelection() }
-        // 18c batch 2 (her U-1): the Return key's act. Wired HERE for the
-        // reason the block pick above states — the model owns the surface
-        // from this point, so the detail editor, the inline book editor and
-        // every harness that attaches a real text view get ONE wiring.
+        // The Return key's act (U-1). Wired HERE for the reason the block
+        // pick above states — the model owns the surface from this point, so
+        // the detail editor, the inline book editor and every harness that
+        // attaches a real text view get ONE wiring.
         textView.onTypedReturn = { [weak self] afterListExit in
             self?.runTypedReturn(afterListExit: afterListExit) ?? false
         }
-        // 18c ladder R1-1: the list door's continuation asks before its
-        // newline lands whether that newline would open the tail.
+        // The list door's continuation asks before its newline lands
+        // whether that newline would open the tail.
         textView.onNewlineWouldOpenTail = { [weak self] in
             self?.typedNewlineWouldOpenTail() ?? false
         }
@@ -500,11 +500,11 @@ final class EditorViewModel {
         textView.onLineBreakIsBlockSeam = { [weak self] lineBreak in
             self?.lineBreakIsBlockSeam(lineBreak) ?? false
         }
-        // 13j J7 (her ruling): ⌘Z / ⌘⇧Z with nothing left in the TEXT stack
-        // point at the structural one — spoken, never a key stolen.
+        // ⌘Z / ⌘⇧Z with nothing left in the TEXT stack point at the
+        // structural one — spoken, never a key stolen.
         textView.onTextUndoUnavailable = { [weak self] in self?.speakUndoHint(.undo) }
         textView.onTextRedoUnavailable = { [weak self] in self?.speakUndoHint(.redo) }
-        // QoL batch 3 (L6): the find bar's replacements arrive here. Only the
+        // The find bar's replacements arrive here. Only the
         // editor that owns a scroll view has a bar at all, so the hook is
         // wired only there — the inline book/spread/pool editor never sees a
         // finder, and leaving it nil says so.
@@ -514,7 +514,7 @@ final class EditorViewModel {
             }
         }
         textView.structuralMenuItems = { [weak self] in self?.contextMenuItems() ?? [] }
-        // 13k K6: the right-click callout door. It runs the SAME
+        // The right-click callout door. It runs the SAME
         // `applyCallout` the routed menu-bar command runs — the caret block's
         // frame, through `updateBlockPresentation` — so there is one
         // transform and one refusal, and the rows come from the one
@@ -526,26 +526,23 @@ final class EditorViewModel {
             }
         }
         session.editorRouter.active = self
-        // **AND AGAIN WHEN THIS VIEW REACHES THE SCREEN** (13u2 UNIT B —
-        // KnownIssues row 49). `active` means "the last text view to attach",
-        // and in the book's Outline that is the wrong object: SwiftUI
-        // realizes the focused note's `InlineEditorSurface` twice (~40 ms
-        // apart, two models, no `dismantleNSView`), so the SECOND — a
-        // projection-less orphan whose view never enters a window — held
-        // `active` for as long as the note stayed focused, and the quit and
-        // lock doors asked IT to `finalizeWork()`. A shadow has no pending
-        // text, so it answered nil and the door believed there was nothing to
-        // await: the note's OPEN TAIL, whose crystallization only
-        // `finalizeWork()` performs, could be lost to a quit inside the idle
-        // interval.
+        // **AND AGAIN WHEN THIS VIEW REACHES THE SCREEN.** `active` means
+        // "the last text view to attach", and in the book's Outline that is
+        // the wrong object: SwiftUI realizes the focused note's
+        // `InlineEditorSurface` twice (~40 ms apart, two models, no
+        // `dismantleNSView`), and the SECOND is a projection-less orphan
+        // whose view never enters a window (measured —
+        // `EditorTextView.onWindowChange`). Holding `active`, it would be
+        // asked to `finalizeWork()` by the quit and lock doors; a shadow has
+        // no pending text, answers nil, and the note's OPEN TAIL — which only
+        // `finalizeWork()` crystallizes — could be lost to a quit inside the
+        // idle interval.
         //
-        // The claim on window entry corrects it without changing what
-        // `attach` does for anybody: the real view reaches the window a few
-        // milliseconds later and takes `active` back, and the orphan — window
-        // nil at +0.05 s, +0.5 s and +2 s, measured — can never take it
-        // again. A view leaving its window does NOT relinquish (teardown is
-        // the one door that clears `active`, unchanged), so a re-parent or a
-        // window close cannot blank the router behind a live editor's back.
+        // The claim on window entry: the real view reaches the window a few
+        // milliseconds later and takes `active` back, and the orphan can
+        // never take it. A view leaving its window does NOT relinquish
+        // (teardown is the one door that clears `active`), so a re-parent or
+        // a window close cannot blank the router behind a live editor's back.
         textView.onWindowChange = { [weak self, weak textView] in
             guard let self, let textView, textView.window != nil else { return }
             session.editorRouter.active = self
@@ -567,7 +564,7 @@ final class EditorViewModel {
         }
     }
 
-    /// 13f W10b: blockID → the RELEASED originals it was derived from. Read
+    /// blockID → the RELEASED originals it was derived from. Read
     /// as a MAP, live, exactly like presentations and comments — a menu
     /// builder runs synchronously and must never touch the store (P2), and
     /// the fact changes on structural writes the surface already observes.
@@ -629,8 +626,8 @@ final class EditorViewModel {
     }
 
     /// The released original the caret block's own `derived_from` edge points
-    /// at, when it has one that is live and unplaced (13f W10b). Deterministic
-    /// (the query sorts) and nil for every ordinary block, which is what keeps
+    /// at, when it has one that is live and unplaced. Deterministic (the
+    /// query sorts) and nil for every ordinary block, which is what keeps
     /// the door off ordinary blocks.
     var caretBlockOrigin: Queries.UnplacedOrigin? {
         guard let caretBlockID else { return nil }
@@ -638,18 +635,18 @@ final class EditorViewModel {
     }
 
     /// The same fact as an id, for callers that only need to know THAT there
-    /// is one (the pre-13j shape, kept so nothing has to unwrap to ask).
+    /// is one.
     var caretBlockOriginID: String? { caretBlockOrigin?.blockID }
 
     /// Teardown: persist what only the editor knows (open tail, scroll
-    /// anchor), then let go. The open tail crystallizes on idle (author
-    /// decision 2026-07-06) and again here as the backstop, so nothing
-    /// typed is ever lost to a post switch or window close. Returns the
-    /// finalize task (nil when nothing was pending) so handoff callers and
-    /// tests can await text safety deterministically (Phase 10 Step 3).
+    /// anchor), then let go. The open tail crystallizes on idle and again
+    /// here as the backstop, so nothing typed is ever lost to a post switch
+    /// or window close. Returns the finalize task (nil when nothing was
+    /// pending) so handoff callers and tests can await text safety
+    /// deterministically.
     @discardableResult
     func teardown() -> Task<Void, Never>? {
-        // 18l U0c: the page she leaves, WITH ITS PLACE (`EditorRouter.scrollPlaces`
+        // The page she leaves, WITH ITS PLACE (`EditorRouter.scrollPlaces`
         // — a re-open restores it exactly). Only a loaded full-document editor
         // speaks for the page: a surface torn down before its first render (a
         // detail opening in another mode mounts Write for a beat) or an inline
@@ -661,8 +658,8 @@ final class EditorViewModel {
         if loaded, scrollView != nil {
             session.editorRouter.scrollPlaces[postID] = readingAnchor() ?? placeBelowTheLastLine()
         }
-        // 13u2b UNIT 3: the probe goes with the surface whose geometry it
-        // reads (a torn-down editor has no viewport to answer about).
+        // The probe goes with the surface whose geometry it reads (a
+        // torn-down editor has no viewport to answer about).
         if let placeProbeToken {
             session.commandRouter.unregisterBlockPlaceProbe(placeProbeToken)
             self.placeProbeToken = nil
@@ -673,9 +670,9 @@ final class EditorViewModel {
         if session.editorRouter.editing === self {
             session.editorRouter.editing = nil
         }
-        // 13u2 UNIT B: and the window-entry claim goes with the teardown — a
-        // model that has let go must not re-take `active` if its view is
-        // re-parented on the way out.
+        // And the window-entry claim goes with the teardown — a model that
+        // has let go must not re-take `active` if its view is re-parented on
+        // the way out.
         textView?.onWindowChange = nil
         // VX-656: the editor's typing history ends with the surface (the
         // dismantle's `EditorSurfaceDelegate.endUndoHistory` is the exact
@@ -687,8 +684,8 @@ final class EditorViewModel {
             manager.removeAllActions()
         }
         canary.disarm()
-        // 13c 1E: the phantom fix's debounce dies with the surface it was
-        // measuring (its geometry world goes with the text view).
+        // The phantom fix's debounce dies with the surface it was measuring
+        // (its geometry world goes with the text view).
         longBlockLayout.task?.cancel()
         // The shared coordinator outlives this surface — detach the
         // observers (finalizeWork below still flushes it directly).
@@ -700,8 +697,8 @@ final class EditorViewModel {
     }
 
     /// Flushes the buffer, waits out any in-flight mint (so its
-    /// reconciliation runs — review round 1, MINOR 5), then crystallizes
-    /// whatever open tail remains. Holds `self` strongly: the view model
+    /// reconciliation runs), then crystallizes whatever open tail
+    /// remains. Holds `self` strongly: the view model
     /// stays alive until its text is safe, even across a post switch.
     /// A refusal (a post sealed remotely while a tail was open) is
     /// surfaced, never silently dropped; the text stays in the buffer for
@@ -711,69 +708,59 @@ final class EditorViewModel {
     func finalizeWork() -> Task<Void, Never>? {
         crystallizer.cancelIdleClock()
         let hasTailText = hasOpenTail && !tailText.allSatisfy(\.isWhitespace)
-        // Round 2, MINOR 4: a scheduled cross-block compound is pending
-        // WORK the dirty flags cannot see (its triggering keystroke was
-        // REFUSED, so nothing is dirty) — quit/teardown must let it land
-        // or the gesture is silently un-applied.
-        // **AND A MENU FLIGHT IS PENDING WORK TOO** (13u1 UNIT 2 —
-        // `KnownIssuesAndTechDebt.md`'s row named at UNIT 1's close, which
-        // traced it and deliberately did not fold it into the chain fix:
-        // widening the guard changes what the quit door WAITS FOR, which is
-        // door semantics rather than a loop, and the flight and the compound
-        // are one subject here). A divide, merge or ceremony launched from a
-        // MENU arms no compound handle and dirties nothing — its keystroke
-        // was never refused because there was no keystroke — so all four
-        // doors read three flags that are all false and reply "done" while
-        // the operation is still in the writer queue. Older than U-1 and
-        // older than the deferred-keystroke seam.
+        // A scheduled cross-block compound is pending WORK the dirty flags
+        // cannot see (its triggering keystroke was REFUSED, so nothing is
+        // dirty) — quit/teardown must let it land or the gesture is silently
+        // un-applied.
+        // **AND A MENU FLIGHT IS PENDING WORK TOO.** A divide, merge or
+        // ceremony launched from a MENU arms no compound handle and dirties
+        // nothing — there was no keystroke to refuse — so without
+        // `structuralInFlight` all four doors would read three false flags
+        // and reply "done" while the operation is still in the writer queue.
         guard autosave.isDirty || mintInFlight || hasTailText
             || pendingCrossBlockTask != nil || structuralInFlight
         else { return nil }
         return Task { // strong self, deliberately
-            // **AWAIT THE WHOLE CHAIN, not one link of it** (13u1 UNIT 1 —
-            // the 18c ladder's R3-1, recorded at that ladder's cap and owned
-            // here). This captured the handle ONCE: under the deferred-
-            // keystroke seam a stashed ⏎ or seam ⌫ replayed by the awaited
-            // task's TAIL schedules a NEW compound and re-populates the
-            // handle, so ⏎ x ⏎ y ⌘Q returned with the second act unstarted
-            // and `y` still in `deferredKeyEvents` — keys ending with the
-            // process, against 18c's own doctrine that nothing typed can be
-            // permanently lost. The harness's `flush()` has looped for
-            // exactly this reason since 18c; the production doors had not.
+            // **AWAIT THE WHOLE CHAIN, not one link of it.** Under the
+            // deferred-keystroke seam a stashed ⏎ or seam ⌫ replayed by the
+            // awaited task's TAIL schedules a NEW compound and re-populates
+            // the handle, so capturing the handle ONCE would return with
+            // ⏎ x ⏎ y ⌘Q's second act unstarted and `y` still in
+            // `deferredKeyEvents` — keys ending with the process, against the
+            // doctrine that nothing typed can be permanently lost (the
+            // harness's `flush()` loops for the same reason).
             //
             // All four doors — quit, lock, seal, teardown — inherit the
             // await through the one call.
             //
-            // **THE MENU FLIGHT** (13u1 UNIT 2). A keystroke-born compound
-            // has a Task handle to await; a menu-born one has only the
-            // one-flight latch, so this waits on the latch the way the mint
-            // loop below waits on `mintInFlight` — the same shape, for the
-            // same reason, in the same method. What is unknown without it is
-            // not the OPERATION (one transaction through the runner; the
-            // store is truth and a half-written structural op is not a state
-            // the operations layer can commit) but the flight's own
-            // post-landing bookkeeping: the caret landing, the deferred
-            // projection, the stash drain. It yields rather than spinning,
-            // and it converges because `runStructural`'s `defer` clears the
-            // latch on every road, throw included.
+            // **THE MENU FLIGHT.** A keystroke-born compound has a Task
+            // handle to await; a menu-born one has only the one-flight
+            // latch, so this waits on the latch the way the mint loop below
+            // waits on `mintInFlight` — the same shape, for the same reason,
+            // in the same method. What is unknown without it is not the
+            // OPERATION (one transaction through the runner; the store is
+            // truth and a half-written structural op is not a state the
+            // operations layer can commit) but the flight's own post-landing
+            // bookkeeping: the caret landing, the deferred projection, the
+            // stash drain. It yields rather than spinning, and it converges
+            // because `runStructural`'s `defer` clears the latch on every
+            // road, throw included.
             //
-            // **AND THE TWO WAITS ARE ONE LOOP** (13u1 ladder, round 1 —
-            // the composition of the two fixes above). Waiting the chain
-            // and THEN the latch left a back-edge unhandled: a menu-born
-            // flight's `defer` clears the latch and then DRAINS the stash
-            // in the same main-actor slice, and a replayed ⏎ schedules a
-            // compound — re-populating a handle the chain check had already
-            // found nil. The door then proceeded, and its own `flushNow`
-            // RACED the forged act's flight: the act's dirty-guard refused
-            // ("Unsaved changes couldn't be written…") and the typed ⏎ was
-            // swallowed — measured, y ⏎ z during a menu flight read "yz" in
-            // one block. At quit the same race ends the process over an
-            // unstarted act; at teardown the forged body's `[weak self]`
-            // makes it a no-op outright. So each wait re-asks the other
-            // until BOTH are quiet. `awaited` keeps round 3's belt without
-            // its loop hazard: a completed handle nothing cleared (a
-            // torn-down controller) is remembered rather than re-awaited,
-            // so the loop can never spin on it.
+            // **AND THE TWO WAITS ARE ONE LOOP.** Waiting the chain and
+            // THEN the latch leaves a back-edge: a menu-born flight's
+            // `defer` clears the latch and then DRAINS the stash in the same
+            // main-actor slice, and a replayed ⏎ schedules a compound —
+            // re-populating a handle the chain check already found nil. The
+            // door would then proceed, and its own `flushNow` would RACE the
+            // forged act's flight: the act's dirty-guard refuses ("Unsaved
+            // changes couldn't be written…") and the typed ⏎ is swallowed —
+            // measured, y ⏎ z during a menu flight read "yz" in one block.
+            // At quit the same race ends the process over an unstarted act;
+            // at teardown the forged body's `[weak self]` makes it a no-op
+            // outright. So each wait re-asks the other until BOTH are quiet.
+            // `awaited` remembers a completed handle nothing cleared (a
+            // torn-down controller) rather than re-awaiting it, so the loop
+            // can never spin on it.
             var awaited: Task<Void, Never>?
             while true {
                 if let pending = self.pendingCrossBlockTask, pending != awaited {
@@ -797,7 +784,7 @@ final class EditorViewModel {
                 }
             }
             // Mint the residual tail with TYPING granularity (paragraph in
-            // every mode — author ruling; the trailing partial included).
+            // every mode, the trailing partial included).
             let tail = self.hasOpenTail ? self.tailText : ""
             guard !tail.allSatisfy(\.isWhitespace) else { return }
             let mode = self.header?.effectiveSegmentation ?? .paragraph
@@ -805,15 +792,15 @@ final class EditorViewModel {
             guard let plan = CrystallizationPlanner.plan(kind, tail: tail) else { return }
             let post = self.postID
             do {
-                // 18m U2: the ONE mint body (R-13u-3's no-undo exception
-                // lives there, once).
+                // The ONE mint body (R-13u-3's no-undo exception lives
+                // there, once).
                 let minted = try await self.session.runner.run { ops in
                     try TailCrystallizer.mintBlocks(plan, in: post, ops: ops)
                 }
                 // Keeps index/view/bookkeeping consistent when the editor
                 // is still alive (quit path); harmless after a post switch.
                 self.finishMint(minted, kind: kind)
-                // The quit belt (round 2, MINOR): finishMint's leading-run
+                // The quit belt: finishMint's leading-run
                 // attachment records into the 500 ms autosave debounce, and
                 // the app delegate replies terminateNow right after this
                 // task — a record left pending dies with the process and
@@ -843,15 +830,14 @@ final class EditorViewModel {
         let wasNoteEditable = noteIsEditable
         header = value
         // The structural flight's non-editable fence must hold for the
-        // WHOLE flight (review round 1, MINOR 2): the op's own touch stamp
-        // triggers a header delivery, and letting it re-enable editing
-        // reopens the flush→op keystroke window the fence exists to close.
-        // The flight's defer re-derives editability from the freshest
-        // header at flight end.
+        // WHOLE flight: the op's own touch stamp triggers a header delivery,
+        // and letting it re-enable editing reopens the flush→op keystroke
+        // window the fence exists to close. The flight's defer re-derives
+        // editability from the freshest header at flight end.
         if !structuralInFlight {
             textView?.isEditable = noteIsEditable
         }
-        // VX-282 R1-7 (+ round 2, F-2): the caret's honour follows the NOTE's
+        // VX-282: the caret's honour follows the NOTE's
         // editability — a note SEALED while her caret sits at a rescue point
         // re-reads that line caret-blind (no caret is drawn on a sealed page),
         // and unsealed it honours the caret where it still stands. Keyed on
@@ -873,7 +859,7 @@ final class EditorViewModel {
         do {
             for try await value in session.database.observePost(postID) {
                 // A delivery is a SIGNAL, never surface-rewrite authority
-                // (mobile S3 ladder, MAJOR 3 — shared mechanism).
+                // (the mechanism is shared with the phone).
                 applyProjection(value, fromDelivery: true)
             }
         } catch is CancellationError {
@@ -885,8 +871,8 @@ final class EditorViewModel {
     // MARK: - Projection → surface
 
     /// Internal so tests can drive projections without the observation.
-    /// The DECISION lives in `EditorProjectionPolicy` (13b 1a — the
-    /// precedence order is pinned as pure code); this executes it.
+    /// The DECISION lives in `EditorProjectionPolicy` (the precedence order
+    /// is pinned as pure code); this executes it.
     func applyProjection(_ new: [Queries.RenderedBlock], fromDelivery: Bool = false) {
         guard textView != nil else {
             pendingProjection = new
@@ -895,11 +881,10 @@ final class EditorViewModel {
         let decision = EditorProjectionPolicy.decide(
             loaded: loaded,
             // The buffer is authoritative while dirty; defer until clean.
-            // A structural flight defers too (round 3 NIT): a delivery
-            // rewriting the surface mid-flight is geometry-safe
-            // post-round-2 but would clear text-undo and double-rewrite
-            // under the gesture — the flight's exit applies the deferred
-            // value through the settle machinery.
+            // A structural flight defers too: a delivery rewriting the
+            // surface mid-flight is geometry-safe but would clear text-undo
+            // and double-rewrite under the gesture — the flight's exit
+            // applies the deferred value through the settle machinery.
             busy: autosave.isDirty || mintInFlight || structuralInFlight,
             forceFull: forceFullRender,
             delivery: fromDelivery,
@@ -909,11 +894,10 @@ final class EditorViewModel {
         case .initialRender:
             // First render: there is no local tail yet — the pre-load
             // index is a placeholder, never a tail to preserve. WHERE SHE
-            // WAS is read BEFORE the fill (rows 39/49): the fill parks the
-            // insertion point at the document's end and reports THAT as the
-            // caret's block, so a landing that read the fact afterwards
-            // would honor its own fill's side effect (the first cut did —
-            // and landed at the last block's start).
+            // WAS is read BEFORE the fill: the fill parks the insertion
+            // point at the document's end and reports THAT as the caret's
+            // block, so a landing that read the fact afterwards would honor
+            // its own fill's side effect and land at the last block's start.
             let arrivalFact = session.commandRouter.focusedBlock
             // VX-303 (R-U1a-1's guard): the fill's END and the focus seeds are
             // the MOUNT placing the caret, not her — bracketed so a note that
@@ -925,8 +909,8 @@ final class EditorViewModel {
                 loaded = true
                 seedWasHers = applyFocusSeeds(arrivalFact: arrivalFact)
             }
-            // VX-382 ladder R1-2: …except a CLICK's seed, which IS her place —
-            // reported again, outside the bracket.
+            // …except a CLICK's seed, which IS her place — reported again,
+            // outside the bracket (VX-382).
             if seedWasHers { updateCaretContext() }
         case .deferUntilClean:
             pendingProjection = new
@@ -944,12 +928,11 @@ final class EditorViewModel {
         case .fullRender:
             structural.renderFull(new, preserveTail: true)
         case .refetchFresh:
-            // Deliveries are SIGNALS (mobile S3 ladder, MAJOR 3 — the
-            // retired Phase 8 clean-instant guarantee restored): a value
-            // fetched before the flush that just settled would regress
-            // surface + ledger to pre-flush bytes. Hold the marker and
-            // settle by the ONE fresh-read path — the fresh value comes
-            // back as non-delivery and takes the render arms above.
+            // Deliveries are SIGNALS: a value fetched before the flush that
+            // just settled would regress surface + ledger to pre-flush
+            // bytes. Hold the marker and settle by the ONE fresh-read path —
+            // the fresh value comes back as non-delivery and takes the
+            // render arms above.
             pendingProjection = new
             applyPendingIfClean()
         }
@@ -971,11 +954,12 @@ final class EditorViewModel {
     }
 
     // The projection EXECUTORS (`renderFull` / `applyDifferential`) live in
-    // `EditorSurfaceController` (13b Stage 3, N10 — moved TOGETHER with the
-    // gesture band, the recorded one-seam move). The controller writes the
-    // storage and the tiling truth ONLY through the seam primitives below.
+    // `EditorSurfaceController`, beside the gesture band. The controller
+    // writes the storage and the tiling truth ONLY through this model's seam
+    // primitives: the three below, `programmaticReplace` (Surface plumbing)
+    // and `closeEmptyTailSeparator` (the Return key's section).
 
-    // MARK: - The controller's storage seam (13b Stage 3, N10)
+    // MARK: - The controller's storage seam
 
     /// Whole-surface replacement with edit processing suppressed — the
     /// full-render primitive (the storage owner keeps its plumbing).
@@ -1007,7 +991,7 @@ final class EditorViewModel {
                 storage.removeAttribute(EditorDocument.blockIDAttribute, range: run.range)
             }
         }
-        // 13g batch 2 (L7): the `setAttributes` above resets the replaced span
+        // The `setAttributes` above resets the replaced span
         // to base, so the markdown face over those lines is re-derived here.
         // Attributes only — the seam edit's own bytes are already in place and
         // are not touched.
@@ -1022,25 +1006,24 @@ final class EditorViewModel {
 
     /// The controller's ONE write door for the tiling truth: index + slots
     /// (+ the tail where a full render sets it), with the surface-text
-    /// ledger adopted in the same breath — the original executors' exact
-    /// write order. `tailText: nil` leaves the tail untouched (the
-    /// differential paths).
+    /// ledger adopted in the same breath, in this order. `tailText: nil`
+    /// leaves the tail untouched (the differential paths).
     func adoptRewrite(
         index: BlockRangeIndex, slots: [Queries.RenderedBlock], tailText: String?
     ) {
-        // The tiling the gate last answered against is gone (mobile round 2,
-        // the crash fix): disarm STRUCTURALLY at the ONE rewrite door rather
-        // than leaning on the consume-time predicate alone.
+        // The tiling the gate last answered against is gone: disarm
+        // STRUCTURALLY at the ONE rewrite door rather than leaning on the
+        // consume-time predicate alone.
         pendingEdit = nil
         bulkPending = false  // armed BESIDE it; it goes with it (NIT 4)
         self.index = index
         self.slots = slots
         adoptSurfaceTextMap(slots)
         if let tailText { crystallizer.setText(tailText) }
-        // 13l L-a: the ONE tiling-write door, so the phone's three
-        // index-replacement call sites (full render, differential, take
-        // flip) are covered here by one line — every executor writes the
-        // storage BEFORE it adopts, so the projection is settled by now.
+        // The ONE tiling-write door (full render, differential, differential
+        // structural), so one line audits every index replacement — every
+        // executor writes the storage BEFORE it adopts, so the projection is
+        // settled by now.
         auditIdentityProjection()
         // TK(macOS 27.0.1; pin: RestoreLandingRewriteHopTests.aLandingTakenBeforeAFrameConstantRewriteLandsWhenTheWordsArrive)
         // VX-668: a restore's landing PARKED because the page did not show
@@ -1067,36 +1050,34 @@ final class EditorViewModel {
 
     /// Awaits an in-flight crystallization mint's reconciliation (the
     /// pre-rewrite fence — its tail bookkeeping must not land on a
-    /// rewritten surface). 18m U2: the shared crystallizer's.
+    /// rewritten surface). The shared crystallizer's.
     func awaitMintSettle() async {
         await crystallizer.awaitMintSettle()
     }
 
-    /// Internal (was private) since N10: the controller's flight exit and
-    /// rewrite paths settle deferred projections through it.
-    /// **17b P36 — is a projection still waiting?** A fact on the model
-    /// rather than a private field a pin cannot see, for the reason the
-    /// house style already gives elsewhere: a branch that decides whether
-    /// an external change ever reaches the surface should be checkable.
+    /// **Is a projection still waiting?** A fact on the model rather than a
+    /// private field a pin cannot see: a branch that decides whether an
+    /// external change ever reaches the surface should be checkable.
     var hasDeferredProjection: Bool { pendingProjection != nil }
 
+    /// Internal: the controller's flight exit and rewrite paths settle
+    /// deferred projections through it.
     func applyPendingIfClean() {
         guard !autosave.isDirty, !mintInFlight, !structuralInFlight,
               pendingProjection != nil else { return }
-        // **17b P36: hold the marker while the re-read runs.** The two
-        // guards below both put a value BACK on their failure paths; this
-        // method's own read-failure arm returned bare, so a thrown read —
-        // the plausible trigger being a re-lock closing the keyed store
-        // while a settle is in flight (`StoreLockedError`) — dropped the
-        // deferred marker and nothing re-armed it. The externally-changed
+        // **Hold the marker while the re-read runs.** Every failure path
+        // below puts a value BACK, the read's own included: a thrown read
+        // (the plausible trigger, a re-lock closing the keyed store while a
+        // settle is in flight — `StoreLockedError`) that dropped the marker
+        // would leave nothing to re-arm it, and the externally-changed
         // projection (a sync-applied conflict take, a chosen-variant flip
-        // from another surface) then waited on the next ValueObservation
+        // from another surface) would wait on the next ValueObservation
         // delivery, which only fires on a FURTHER store change.
         let deferred = pendingProjection
         pendingProjection = nil
         // The deferred value was fetched BEFORE the flush that just landed —
         // applying it as-is would transiently revert the actively edited
-        // block to its pre-flush text (review round 1, MAJOR 2). Re-fetch:
+        // block to its pre-flush text. Re-fetch:
         // the fresh projection includes our flush, so the echo check passes
         // and only genuinely external changes touch the view.
         let generation = storeWriteGeneration
@@ -1106,7 +1087,7 @@ final class EditorViewModel {
                 try Queries.renderPost($0, containerID: postID)
             }) else {
                 // The re-read failed: restore the marker, exactly as the two
-                // guards below do with theirs (17b P36). The value is a
+                // guards below do with theirs. The value is a
                 // stale photograph, so what this buys is the RETRY — the
                 // next clean moment re-reads instead of the surface sitting
                 // on pre-change content until some later write happens.
@@ -1119,7 +1100,7 @@ final class EditorViewModel {
             }
             guard generation == storeWriteGeneration else {
                 // A settle landed DURING the read (the value may predate
-                // its writes — MAJOR 3's fence): re-signal; the loop
+                // its writes): re-signal; the loop
                 // converges the moment the store goes quiet.
                 pendingProjection = fresh
                 applyPendingIfClean()
