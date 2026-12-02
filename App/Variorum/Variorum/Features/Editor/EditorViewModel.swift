@@ -1068,17 +1068,18 @@ final class EditorViewModel {
         // flip) are covered here by one line — every executor writes the
         // storage BEFORE it adopts, so the projection is settled by now.
         auditIdentityProjection()
-        // VX-668 (the VX-677 run, F-1): a restore's landing PARKED because the
-        // page did not show its words yet is asked again only at the settle
-        // hop after the rewrite that brings them — and that hop is armed by
-        // the text view's OWN display pass (`viewWillDraw`). TextKit 2 draws
-        // its text in its own subviews: a rewrite that leaves the text view's
-        // frame where it was (a short note, floored at the page — the walk's)
-        // never displays the text view itself (measured, macOS 27.0.1), so
-        // the landing waited forever. The rewrite makes that pass CERTAIN
-        // while a landing waits — VX-282 R1-2's road (`settleMarkdownCaret`),
-        // never a direct hop, which could run before the pass lays the words
-        // out. Nothing parked, nothing armed.
+        // TK(macOS 27.0.1; pin: RestoreLandingRewriteHopTests.aLandingTakenBeforeAFrameConstantRewriteLandsWhenTheWordsArrive)
+        // VX-668: a restore's landing PARKED because the page did not show
+        // its words yet is asked again only at the settle hop after the
+        // rewrite that brings them — and that hop is armed by the text
+        // view's OWN display pass (`viewWillDraw`). TextKit 2 draws its text
+        // in its own subviews: a rewrite that leaves the text view's frame
+        // where it was (a short note, floored at the page) never displays
+        // the text view itself (measured), so the landing would wait
+        // forever. The rewrite makes that pass CERTAIN while a landing waits
+        // — `settleMarkdownCaret`'s road, never a direct hop, which could
+        // run before the pass lays the words out. Nothing parked, nothing
+        // armed.
         if parkedRestoreLanding != nil {
             textView?.needsDisplay = true
         }
@@ -1469,21 +1470,20 @@ final class EditorViewModel {
     /// **The projection is a PROJECTION, and the report is a hint about
     /// WHERE — never a licence over WHAT** (13l L-a).
     ///
-    /// MEASURED on macOS 26 (the pin `aKeystrokeNeverStampsItsSeparator`):
-    /// `NSTextStorage` attribute fixing WIDENS the reported edited range to
-    /// the whole paragraph *including its terminator* — a one-character
-    /// insertion at offset 2 of "Alpha\n…" reports `{2, 5}`. Stamping the
-    /// block's ID over that report therefore wrote the block's identity onto
+    /// TK(macOS 26; pin: MacIdentityAuditWiringTests.aKeystrokeNeverStampsItsSeparator)
+    /// Measured: `NSTextStorage` attribute fixing WIDENS the reported edited
+    /// range to the whole paragraph *including its terminator* — a
+    /// one-character insertion at offset 2 of "Alpha\n…" reports `{2, 5}`
+    /// (whether it widens depends on the paragraph-style object's identity —
+    /// TEXTKIT2_NOTES §3, 18k C8 — and the clamp holds either way). Stamping
+    /// the block's ID over that report would write the block's identity onto
     /// the SEPARATOR after it, on every keystroke in every non-last block,
     /// silently breaking the doctrine `EditorDocumentCore` states as holding
     /// "by construction": *the separator is owned by NEITHER neighbour, and
     /// attribute ownership and range math therefore agree.*
-    ///
-    /// (The round-2 crash trace recorded "AppKit does not widen" from the
-    /// insertion cases it measured; this is the same measurement taken at a
-    /// paragraph END, where it does. `ArmedEdit.describes` was already right
-    /// not to police the report's EXTENT — this is the other half of that
-    /// same fact, at the site that consumes the extent.)
+    /// `ArmedEdit.describes` does not police the report's EXTENT for the
+    /// same reason — this is the other half of that fact, at the site that
+    /// consumes the extent.
     ///
     /// Nothing legitimate is lost by clamping: a `.block(i)` verdict MEANS
     /// the edit is owned entirely by entry `i`, so any part of the report
@@ -3912,16 +3912,16 @@ final class EditorViewModel {
         // The live buffer's caret-block count keeps the post TOTAL current
         // between projections (R11).
         //
+        // TK(macOS 27.0.1; pin: WriteWordCountFlipTests.flippingATakeTwiceKeepsTheNotesWordCountTrue)
         // **NEVER FROM INSIDE A PROGRAMMATIC SURFACE WRITE (VX-739).** AppKit
         // moves the caret and posts the selection change INSIDE a storage
-        // transaction (measured, macOS 27.0.1: a take flip's "" → 14
-        // characters at the caret moves it 0 → 14 before `endEditing`
-        // returns), so this runs while `index` still tiles the text BEFORE the
-        // write: the caret resolves onto a NEIGHBOUR's entry and its count is
-        // taken over a misaligned range — and the ledger's text-keyed cache
-        // then keeps that wrong count through every later adopt, because the
-        // neighbour's own text never changed (her "12w in note" for 11 after a
-        // second flip, one high from then on). Every write primitive raises
+        // transaction (measured: a take flip's "" → 14 characters at the
+        // caret moves it 0 → 14 before `endEditing` returns), so this would
+        // run while `index` still tiles the text BEFORE the write: the caret
+        // resolves onto a NEIGHBOUR's entry and its count is taken over a
+        // misaligned range — and the ledger's text-keyed cache then keeps
+        // that wrong count through every later adopt, because the
+        // neighbour's own text never changed. Every write primitive raises
         // `suppressEditProcessing`; the rewrite's executor adopts the new
         // tiling and calls this again itself, and `adopt` counts every changed
         // text — so the live arm loses nothing it exists for (typing's
@@ -4573,12 +4573,11 @@ final class EditorViewModel {
               let contentManager = layoutManager.textContentManager
         else { return nil }
         let top = scrollView.contentView.bounds.origin.y
-        // 13c 1A: `textLayoutFragment(for:)` takes a TEXT-CONTAINER point —
-        // measured, not assumed (an inset-height Y error picked the block
-        // BELOW the one at the viewport top at every scroll position). The
-        // decoration pass already converted here; this site did not. Same
-        // container↔view class as the Phase 10 mis-registration, one site
-        // over.
+        // `textLayoutFragment(for:)` takes a TEXT-CONTAINER point — measured,
+        // not assumed (an inset-height Y error picks the block BELOW the one
+        // at the viewport top at every scroll position). The same
+        // container↔view conversion the decoration pass and `JumpPrimitive`
+        // apply.
         let origin = textView.textContainerOrigin
         let point = CGPoint(x: 4, y: top + 1 - origin.y)
         guard let fragment = layoutManager.textLayoutFragment(for: point) else { return nil }
@@ -4586,27 +4585,26 @@ final class EditorViewModel {
             from: contentManager.documentRange.location,
             to: fragment.rangeInElement.location)
         // A block taller than the viewport is ONE fragment, so the
-        // fragment's start IS the block's start — anchoring there threw the
-        // reader back to the top of the block on every width reflow (A4).
+        // fragment's start IS the block's start — anchoring there would throw
+        // the reader back to the top of the block on every width reflow.
         // Resolve to the LINE at the viewport top instead (`FragmentLines`).
         let lines = fragment.textLineFragments
         let localY = point.y - fragment.layoutFragmentFrame.minY
-        // 18k C6b (the held walks' W-4): the line she is reading is the first
-        // one whose LETTERS are still on screen — its baseline at or below
-        // the probe — in a paragraph that has text. The capture used to name
-        // whatever line's BOX the probe hit, and a layout fragment's box runs
-        // past its last line through the paragraph's trailing spacing: an
-        // edge in the gap between two paragraphs named the PREVIOUS
-        // paragraph's last line, and a note with a blank line between
-        // paragraphs (every sample-library story — bulk entry keeps that line
-        // as content) named the blank line. The restore then put that line at
-        // the top and hers a line lower. The same holds for an edge that cuts
-        // a line below its baseline, where only descenders are left on screen
-        // (the fix's own walk, Study at the end of a note — PROVISIONAL,
-        // QUESTIONS #147). A line cut above its baseline is still hers.
-        // Bounded by the viewport and laid-out fragments (P1); when nothing
-        // readable follows inside the viewport (a note's end, a page of blank
-        // lines) the old answer stands.
+        // TK(macOS 27.0; pin: RefontGapTopTests.theCaptureAtAGapTopNamesHerLine)
+        // The line she is reading is the first one whose LETTERS are still on
+        // screen — its baseline at or below the probe — in a paragraph that
+        // has text (18k C6b). A layout fragment's box runs past its last line
+        // through the paragraph's trailing spacing, so naming whatever line's
+        // BOX the probe hit would name, for an edge in the gap between two
+        // paragraphs, the PREVIOUS paragraph's last line — or, in a note with
+        // a blank line between paragraphs (every sample-library story — bulk
+        // entry keeps that line as content), the blank line — and the restore
+        // would put that line at the top and hers a line lower. The same
+        // holds for an edge that cuts a line below its baseline, where only
+        // descenders are left on screen (PROVISIONAL, QUESTIONS #147). A line
+        // cut above its baseline is still hers. Bounded by the viewport and
+        // laid-out fragments (P1); when nothing readable follows inside the
+        // viewport (a note's end, a page of blank lines) the box's line stands.
         if !Self.isBlankParagraph(fragment),
            let i = FragmentLines.readingLineIndex(
             atLocalY: localY,
@@ -4716,11 +4714,12 @@ final class EditorViewModel {
         refreshBadges()
     }
 
-    /// **The differential road's KEEPER — 18l-b U-B5, KnownIssues row 88** (her
-    /// B5: ⏎ right after a ⌘↓ landing moved the page — measured +438.8 and
-    /// +662.4 pt on the full Study recipe, the new caret block off-screen below).
+    /// TK(macOS 27.0; pin: WriteFloatingViewportTests.aTailReturnOnAFloatingViewportLeavesTheLinesAboveItStill)
+    /// **The differential road's KEEPER (18l-b U-B5).** Measured without it:
+    /// ⏎ right after a ⌘↓ landing moved the page +438.8 and +662.4 pt on the
+    /// full Study recipe, the new caret block off-screen below.
     ///
-    /// The differential structural rewrite (author decision 2026-07-07) has no
+    /// The differential structural rewrite has no
     /// restore step because "untouched text never moves" — true while TextKit
     /// keeps laid-out geometry where it laid it out. It does not, when the
     /// viewport's laid-out island FLOATS on estimates (a full re-render threw
