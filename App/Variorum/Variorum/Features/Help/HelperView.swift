@@ -4,7 +4,8 @@
 //
 //  Taste-checkpoint fix round (Sitting 9, R73/R91): "a little keyboard
 //  shortcut helper … and a dictionary tab" — the legibility mandate's
-//  concrete face (§14 item 11). Two tabs: SHORTCUTS (grouped, complete —
+//  concrete face (item (11) of the 2026-07-17 author-intake delta,
+//  `notes/AppSpecDeltaArchive.md`). Two tabs: SHORTCUTS (grouped, complete —
 //  every shortcut is also a menu item, R93) and DICTIONARY (every word the
 //  app uses, one or two plain sentences each, her ratified vocabulary
 //  sentence at the top as the map). Reached via ⌘/, the Help menu, and the

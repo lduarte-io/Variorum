@@ -21,7 +21,7 @@ import GRDB
 //
 //   1. **the saved moments on their live takes** — every ⌘S she pressed and
 //      every quiet savepoint the app took, unreachable the instant the block
-//      is tombstoned (`commit_point` has no `deleted_at`; §14 item 4) and
+//      is tombstoned (`commit_point` has no `deleted_at`; AppSpec §6) and
 //      physically removed when the janitor executes the intent. The version of
 //      NOW holds ONE fresh insurance savepoint per copied take (the seal's own
 //      occasion, `mintNoteVersion`) — the text of that instant, never her run

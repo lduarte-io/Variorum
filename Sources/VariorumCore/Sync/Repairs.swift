@@ -20,9 +20,9 @@ struct TouchedRows {
     /// Rows arriving in this batch already tombstoned — their tombstones are
     /// server-known, so direction 1 need not re-push them.
     var arrivingDeadIDs: [String: Set<String>] = [:]
-    /// Applied `reading` rows — the firing scope of the two FURNITURE
-    /// convergence repairs (pre-13u Act 0): the Journal keeper and the
-    /// sample-library dedupe both check only when a batch touched a book.
+    /// Applied `reading` rows — a firing occasion of the Journal keeper, the
+    /// sample-library dedupe, the seeded-furniture fold and OWNED
+    /// exclusivity (each repair's own guard names its other occasions).
     var readingIDs: Set<String> = []
     /// Applied `container` rows — the seeded-furniture fold's note/pool
     /// occasion (17y B-DEDUPE): a reserved-titled container landing is the
@@ -75,8 +75,8 @@ struct TouchedRows {
 
 /// Apply-time repairs (SyncSpec §7): concurrent offline writes can produce
 /// two *live* rows that violate a live-unique index when they meet. The dumb
-/// server accepted both; the client resolves them deterministically, at
-/// apply time, and **every repair write enqueues its outbox row explicitly**
+/// server accepted both; the client resolves them at apply time, and
+/// **every repair write enqueues its outbox row explicitly**
 /// (the triggers are muted inside apply — a forgotten enqueue means silent
 /// divergence).
 ///
@@ -557,7 +557,9 @@ extension SyncEngine {
     /// I2 move/move race: two live placements for one block. The one with
     /// the **higher server_seq wins** (later intent; a row the server never
     /// accepted ranks 0); the loser is tombstoned locally and the repair
-    /// pushes. Deterministic on every device because seq is global.
+    /// pushes. Seq-ranked, so NOT guaranteed to agree across devices: each
+    /// ranks by its own `sync_row_seq` knowledge, and two devices that know
+    /// different seqs for the same rows can stand different winners (VX-969).
     private func repairPlacementCollision(
         _ db: Database, _ row: SyncRow, serverSeq: Int64, touched: inout TouchedRows
     ) throws -> SyncRow {
@@ -576,9 +578,9 @@ extension SyncEngine {
         for rival in rivals {
             let rivalID: String = rival["id"]
             let rivalSeq = try knownSeq(db, table: "container_block", rowID: rivalID)
-            // Global seq never ties; ties are only possible at 0 vs 0, which
-            // cannot happen (the incoming row has a real seq) — the id
-            // tiebreak is pure paranoia for determinism.
+            // Seqs never tie within one account (each is granted once); a
+            // tie is possible only at 0 vs 0, which cannot happen here (the
+            // incoming row has a real seq) — the id tiebreak is a belt.
             let incomingWins = serverSeq != rivalSeq ? serverSeq > rivalSeq : row.rowID > rivalID
             if incomingWins {
                 try db.execute(
@@ -769,9 +771,11 @@ extension SyncEngine {
 
         // I10 double-tombstone race: a live block left with zero live active
         // variants. Resurrect the tombstoned variant with the highest
-        // server_seq — deterministic on every device — status active, label
-        // 'rescued' (resurrection over block-deletion: both devices wanted
-        // the block alive with SOME text; SyncSpec §7).
+        // server_seq, status active, label 'rescued' (resurrection over
+        // block-deletion: both devices wanted the block alive with SOME
+        // text; SyncSpec §7). Seq-ranked, so two devices whose
+        // `sync_row_seq` knowledge differs can rescue different variants
+        // (VX-969).
         for blockID in candidateBlocks {
             let blockLive = try Bool.fetchOne(
                 db,
@@ -814,11 +818,10 @@ extension SyncEngine {
                     ORDER BY COALESCE(s.server_seq, 0) DESC, v.id DESC LIMIT 1
                     """,
                 arguments: [blockID]) {
-                // PROVISIONAL: the archive/archive race (each device archived
-                // a different last-active variant) is the same I10 hole by a
-                // different door; SyncSpec §7 defines only the tombstone
-                // variant. Same doctrine applied: deterministic rescue,
-                // never a dead block. Logged in notes/QUESTIONS.md.
+                // The archive/archive race (each device archived a different
+                // last-active variant) — the same I10 hole by another door,
+                // the same doctrine: rescue, never a dead block (SyncSpec §7).
+                // Seq-ranked like the arm above (VX-969).
                 try db.execute(
                     sql: "UPDATE variant SET status = 'active', label = 'rescued', updated_at = ? WHERE id = ?",
                     arguments: [stamp, archived])
@@ -914,10 +917,9 @@ extension SyncEngine {
             repairs += 1
         }
 
-        // The two FURNITURE convergence repairs (pre-13u Act 0): each fires
-        // only when the batch touched a book — one small indexed check per
-        // fired batch, then real work only in the once-per-store-life event
-        // of two independently-seeded copies actually meeting.
+        // The daily-Journal keeper: fired by a book or the designation
+        // setting landing — one small indexed check per fired batch, then
+        // real work only when two independently minted Journals meet.
         var keeperMovedPosts = touched.journalKeeperMovedPostIDs
         if !touched.readingIDs.isEmpty || touched.dailyDesignationTouched {
             let converged = try convergeDailyJournalDuplicates(db, touched: touched)
@@ -1141,12 +1143,10 @@ extension SyncEngine {
     /// DESIGNATION converges to the keeper wherever it named a loser.
     ///
     /// The predicate is `Queries.dailyJournalBookCandidates` over the one
-    /// pure function `Queries.isDailyJournalMintShape` — curated + the
-    /// journal profile + the daily mint's default NAME under `BookNaming`'s
-    /// key (narrowed at the ladder's F6: profile alone merged the deliberate
-    /// second notebooks the Shelf and the phone mint on purpose; see that
-    /// function's doc for the reasoning and the recorded renamed-keeper
-    /// corner).
+    /// pure function `Queries.isDailyJournalMintShape` — a live book wearing
+    /// the `'daily'` marker. Names are never keys, so a renamed Journal
+    /// converges with a fresh mint (that function's doc carries why the
+    /// marker suffices).
     ///
     /// What deliberately does NOT move, the tag.path class ("worst case a
     /// lost rename, never corruption"): the loser's row metadata (a custom

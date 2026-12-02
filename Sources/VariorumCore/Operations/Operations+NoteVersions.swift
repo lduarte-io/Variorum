@@ -22,30 +22,26 @@ extension Operations {
     ///   is the classifier — `Queries.noteVersions` lists exactly this, and
     ///   `Queries.archivedPosts` excludes exactly this, so a note with fifteen
     ///   moments never drowns the Archived surface (V1);
-    /// - **born sealed** is the freeze (V4b, from her seventh-sitting question
-    ///   *"can archived notes be edited?"* — yes, archive is visibility, so a
+    /// - **born sealed** is the freeze (V4b: archive is visibility, so a
     ///   moment that must not drift needs the seal, which already refuses
     ///   edits, commits and pointer changes) — **and the seal insures what it
-    ///   protects** (the ladder's LR1-2): one quiet auto commit per copied
+    ///   protects**: one quiet auto commit per copied
     ///   take, AppSpec §9's `lockPost` occasion applied, so a promoted moment
     ///   is never one edit away from being unrecoverable;
     /// - **no title mutation** (V6): the listing shows the DATE by derived
     ///   display, and the copy's own title is never touched.
     ///
     /// **The copy carries NO `entry_date`, and that is the V3 MUST-PIN.** The
-    /// notebook rule's day lookup (`canonicalJournalEntry`) reads every LIVE
-    /// journal-profile container with an `entry_date`, and a day with more
-    /// than one is the converged double-create case every day door then has
-    /// to pick from (the retired Fragments bridge's day scan PAUSED such a
-    /// day outright — the pin's original reason, 2026-08-24; the pin stands
-    /// on the notebook rule alone). `copyPost` copies `entry_date` verbatim, so
-    /// without this line saving a version of a journal entry would silently
-    /// stop that day pushing. Dropping the date is the honest fix as well as
-    /// the safe one: **a saved moment is not a day.** The day belongs to the
-    /// live note, the notebook rule allows exactly one entry per day, and the
-    /// listing dates a version by when it was SAVED. It also survives PROMOTE
-    /// correctly — a promoted version becomes a first-class note that does not
-    /// claim a day another note already holds.
+    /// notebook rule's day lookup (`Queries.canonicalJournalEntry`) reads
+    /// every LIVE journal-profile container with that `entry_date`, archived
+    /// ones included (ranked last). `copyPost` copies `entry_date` verbatim,
+    /// so without this line a saved version of a journal entry would be one
+    /// more dated entry the day's lookup must rank — and one it could open
+    /// once the live entries are gone. Dropping the date is the honest fix as
+    /// well as the safe one: **a saved moment is not a day.** The day belongs
+    /// to the live note, and the listing dates a version by when it was
+    /// SAVED. It also survives PROMOTE correctly — a promoted version becomes
+    /// a first-class note that does not claim a day another note already holds.
     ///
     /// Refuses a blockless note (`postHasNoBlocks`, `copyPost`'s own guard —
     /// there is no moment to save yet). A SEALED note may be saved: reading is
@@ -75,11 +71,11 @@ extension Operations {
         version.lockedAt = version.createdAt
         version.entryDate = nil  // V3 — see the door's comment above
         version.updatedAt = version.createdAt
-        // **THE SEAL INSURES WHAT IT PROTECTS** (the ladder's LR1-2) —
-        // AppSpec §9's ruled doctrine, APPLIED rather than re-invented. This
-        // is `lockPost`'s own helper, called for `lockPost`'s own reason: the
-        // line below seals the copy, and sealing a post auto-commits its
-        // dirty buffers first. Not a seventh quiet occasion — the same one.
+        // **THE SEAL INSURES WHAT IT PROTECTS** — AppSpec §9's ruled
+        // doctrine, APPLIED rather than re-invented. This is `lockPost`'s
+        // own helper, called for `lockPost`'s own reason: the line below
+        // seals the copy, and sealing a post auto-commits its dirty buffers
+        // first. Not a quiet occasion of its own — the seal's.
         //
         // It matters because a COPY carries no commits (the pool-drag rule,
         // and right): a moment's takes were born with zero savepoints, which

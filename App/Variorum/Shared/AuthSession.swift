@@ -2,50 +2,16 @@
 //  AuthSession.swift
 //  Variorum (shared: Mac + Mobile)
 //
-//  Phase 9c, Step 1 built this sign-in core: the app's Supabase Auth
-//  sessions over plain REST (no SDK — the hand-rolled transport doctrine),
-//  persisted in the Keychain, refreshed single-flight, and vended to the
-//  transports through the Step 2 `UserSessionProviding` seam.
-//
-//  Phase 14a, batch 1 RE-AIMS it (sitting round 0h: the suite account
-//  lives on the VARIORUM project itself): the app's sign-in door is the
-//  DIRECT password grant against its own project — "the 9c AuthSession
-//  password grant, re-aimed". The delegated custom-provider flow (PKCE,
-//  the browser hop, the authorize/exchange doors, the captured provider
-//  token pair) is retired wholesale from this file. (It returned at 14d
-//  for the Fragments bridge's delegated road into the Fragments project,
-//  and left again with the bridge on 2026-09-04 — pre-13x batch 0b,
-//  archived at tag `archive/fragments-bridge-2026-09-04`.)
-//
-//  Refresh failures surface and KEEP the session: a transient network error
-//  must not destroy a signed-in state (the scheduler's offline posture
-//  handles the failed round); only `signOut()` clears. A permanently-dead
-//  refresh token therefore shows as a persistent, visible sync error until
-//  the author signs in again — fail-visible, never fail-destructive.
-//
-//  Phase 13e, batch 9 (ladder round B, B-1) — THE LAZY LOAD, the fix the
-//  KnownIssues "Windowless launch" row promised. The 14b gate morning
-//  captured a live windowless launch with `sample`: the MAIN thread sat
-//  inside `AppServices.init` → `AuthSession.init` →
-//  `KeychainAuthStorage.load` → `SecItemCopyMatching` → `ClientSession
-//  ::decrypt` → `mach_msg`, waiting on securityd while no window existed
-//  yet. The persisted session is therefore read at FIRST USE now
-//  (`ensureLoadedFromStore`), never during construction — and first use is
-//  always inside this ACTOR, whose executor is never the main thread, so
-//  the hop cannot block the UI however long securityd takes. Nothing else
-//  moves: the load is still one synchronous read with no suspension point,
-//  so no caller can interleave between "read the Keychain" and "adopt what
-//  it held" (see `ensureLoadedFromStore`'s note on why that matters).
-//
-//  VX-329 U3 — VX-423: ONE INSTANCE PER PROCESS. The refresh token ROTATES
-//  (every refresh spends the token presented and returns a new one; GoTrue
-//  answers a spent one with `refresh_token_already_used` and revokes the
-//  family), and this actor reads the stored session once and single-flights
-//  its refresh within ITSELF only — so a second instance over the same
-//  stored session refreshes from a stale copy and burns the account's
-//  session. The product mints exactly one, `AppBootstrap.auth`, and hands it
-//  to every consumer (the services, the protection road's vault leaf); the
-//  composition pin (`OneRefreshAuthorityCompositionTests`) counts the mints.
+//  The app's Supabase Auth session over plain REST (no SDK): the direct
+//  password grant against the Variorum project, persisted in the Keychain,
+//  refreshed single-flight, vended through the `UserSessionProviding` seam.
+//  Refresh failures surface and KEEP the session — only `signOut()` clears
+//  (fail-visible, never fail-destructive). The persisted session is read at
+//  FIRST USE, on this actor, never at construction: a launch-time Keychain
+//  read on the main thread can wait on securityd with no window up. ONE
+//  INSTANCE PER PROCESS (`AppBootstrap.auth`): the refresh token ROTATES (a
+//  spent one revokes its family), so a second instance refreshing from a stale
+//  copy burns the account's session (pin: `OneRefreshAuthorityCompositionTests`).
 //
 
 import Foundation
@@ -57,7 +23,7 @@ import VariorumCore
 nonisolated struct AuthConfiguration: Sendable {
     /// `https://<project>.supabase.co`
     var projectURL: URL
-    /// The publishable API key (post-04-flip it grants nothing by itself).
+    /// The publishable API key (it grants nothing by itself).
     var apiKey: String
 
     init(projectURL: URL, apiKey: String) {
@@ -79,18 +45,17 @@ nonisolated struct AuthTokens: Codable, Equatable, Sendable {
 }
 
 /// Persistence seam (tests inject in-memory; production is the Keychain
-/// under keys DISTINCT from the retired Phase 8 paste-in's).
+/// under keys DISTINCT from the retired paste-in's).
 nonisolated struct AuthTokensStore: Sendable {
     var load: @Sendable () -> AuthTokens?
     var save: @Sendable (AuthTokens) -> Void
     var clear: @Sendable () -> Void
 
-    /// One Keychain item per session home (the `service` parameter; the
-    /// retired bridge's Fragments-project session had its own — see
-    /// `LegacyPasteInCleanup`) AND per STORE VARIANT (`scope` — pre-13x 2c,
-    /// corner 47: the item's ACCOUNT carries the scope, so a dev-store
-    /// build never adopts the real store's session). REQUIRED, no default:
-    /// a defaulted real scope would be corner 47 itself.
+    /// One Keychain item per session home (the `service` parameter) AND per
+    /// STORE VARIANT (`scope` — corner 47: the item's ACCOUNT carries the
+    /// scope, so a dev-store build never adopts the real store's session).
+    /// REQUIRED, no default: a defaulted real scope would be corner 47
+    /// itself.
     static func keychain(
         service: String = KeychainAuthStorage.variorumService, scope: String
     ) -> AuthTokensStore {
@@ -119,56 +84,54 @@ nonisolated struct AuthTokensStore: Sendable {
     }
 }
 
-/// The Keychain half — same Sec* pattern as the Phase 8 store, NEW service
-/// so retirement of the paste-in (Step 5) could delete the old item without
-/// touching this one.
+/// The Keychain half — its own service, so the retired paste-in's item can
+/// be deleted without touching this one.
 ///
-/// **pre-13x batch 1a — DEVICE-BOUND (the postures design §1.13 / §3.1 "the
-/// session … the data-protection Keychain, `ThisDeviceOnly` — a cloned Mac
-/// signs in again").** The session lives in the DATA-PROTECTION keychain
-/// under the `session-bound` account with `WhenUnlockedThisDeviceOnly` IN
-/// FORCE (the 13p-fix R1-2 fact: `kSecAttrAccessible` is inert on macOS
-/// without `kSecUseDataProtectionKeychain`), so Migration Assistant and
-/// Time Machine no longer carry a signed-in session to other hardware — a
-/// migrated Mac signs in again (recorded, not a bug). The 9c-era
-/// file-based item under `session` migrates by the store key's own TN3137
-/// road: read legacy → re-add bound → VERIFY through the production read →
-/// delete legacy; idempotent, crash-tolerant (a lingering legacy copy is
+/// **DEVICE-BOUND (the postures design §1.13 / §3.1: a cloned Mac signs in
+/// again).** The session lives in the DATA-PROTECTION keychain under the
+/// `session-bound` account with `WhenUnlockedThisDeviceOnly` IN FORCE
+/// (`kSecAttrAccessible` is inert on macOS without
+/// `kSecUseDataProtectionKeychain`), so Migration Assistant and Time Machine
+/// do not carry a signed-in session to other hardware — a migrated Mac signs
+/// in again (recorded, not a bug). The legacy file-based item under
+/// `session` migrates by the store key's own TN3137 road: read legacy →
+/// re-add bound → VERIFY through the production read → delete legacy;
+/// idempotent, crash-tolerant (a lingering legacy copy is
 /// swept at the next bound hit, once per service per process), and the
-/// tokens are returned even when the move is refused. `AfterFirstUnlock`
-/// gave way to `WhenUnlocked…`: a background round after reboot-then-lock
-/// is a refused round (the design's own "a locked device never syncs").
+/// tokens are returned even when the move is refused. `WhenUnlocked…`, not
+/// `AfterFirstUnlock`: a background round after reboot-then-lock is a
+/// refused round (a locked device never syncs).
 ///
-/// **pre-13x batch 2c — THE iOS KEYCHAIN FENCE (the postures design's corner
-/// 47, found by Q3's early run).** On iOS the Debug (dev) and Release builds
-/// share the bundle id and ONE keychain, and the session's account was
-/// SCOPE-LESS — so the dev build signed in as the author, fetched her vault
-/// and migrated her real master into the dev store's custody. The account
-/// now carries the STORE-VARIANT scope (`<scope>-session-bound`, exactly the
-/// store-key and sync-custody families' own fence): the REAL scope reads the
-/// unscoped `session-bound` (1a's DP item) and the unscoped `session` (9c's
-/// file-based item) ONCE and migrates each by the same TN3137 road; a DEV
-/// scope never reads, saves over, or deletes either — it starts signed out.
+/// **THE iOS KEYCHAIN FENCE (the postures design's corner 47).** On iOS the
+/// Debug (dev) and Release builds share the bundle id and ONE keychain, so a
+/// scope-less session account would let the dev build sign in as the author,
+/// fetch her vault and migrate her real master into the dev store's custody.
+/// The account carries the STORE-VARIANT scope (`<scope>-session-bound`,
+/// exactly the store-key and sync-custody families' own fence): the REAL
+/// scope reads the unscoped `session-bound` (the DP item) and the unscoped
+/// `session` (the legacy file-based item) ONCE and migrates each by the same
+/// TN3137 road; a DEV scope never reads, saves over, or deletes either — it
+/// starts signed out.
 nonisolated enum KeychainAuthStorage {
     /// The Variorum-project session's home.
     static let variorumService = "io.lduarte.Variorum.auth"
-    /// The LEGACY account name (the 9c-era file-based item) — internal so
+    /// The LEGACY account name (the file-based item) — internal so
     /// `LegacyPasteInCleanup` names the retired Fragments item by the same
-    /// constant (round-1 NIT-2: two copies of one identity string would let
-    /// a drift turn the delete into a silent no-op).
+    /// constant (two copies of one identity string would let a drift turn
+    /// the delete into a silent no-op).
     static let account = "session"
-    /// The 1a BOUND account — UNSCOPED, the corner-47 item: read by the REAL
+    /// The UNSCOPED bound account, the corner-47 item: read by the REAL
     /// scope for migration only, then released. Distinct from the legacy
-    /// file-based one on purpose (the store-key family's measured lesson: a
-    /// plain DP item under a SHARED account is matched by a no-flag delete,
-    /// so the legacy sweep would destroy the bound item it just verified).
+    /// file-based one on purpose (measured on the store-key family: a plain
+    /// DP item under a SHARED account is matched by a no-flag delete, so the
+    /// legacy sweep would destroy the bound item it just verified).
     static let unscopedBoundAccount = "session-bound"
     /// The one scope whose session may be inherited from the unscoped
     /// items — the installed Release build's store (`AppDatabase
     /// .StoreVariant.real`). Every other scope is fenced.
     static let realScope = AppDatabase.StoreVariant.real.rawValue
 
-    /// The BOUND account, PER SCOPE (pre-13x 2c): `<scope>-session-bound`.
+    /// The BOUND account, PER SCOPE: `<scope>-session-bound`.
     static func boundAccount(scope: String) -> String { "\(scope)-session-bound" }
 
     /// Whether `scope` may read and retire the unscoped items — the real
@@ -201,9 +164,9 @@ nonisolated enum KeychainAuthStorage {
         return true
     }
 
-    /// Released = gone from every shape this scope owns, or never there
-    /// (17h R3-5's semantics; a lingering unscoped session would be exactly
-    /// the copy the binding — and the fence — exist to end). A dev scope
+    /// Released = gone from every shape this scope owns, or never there (a
+    /// lingering unscoped session would be exactly the copy the binding —
+    /// and the fence — exist to end). A dev scope
     /// clears only its own item.
     @discardableResult
     static func clear(service: String, scope: String) -> Bool {
@@ -273,8 +236,8 @@ nonisolated enum KeychainAuthStorage {
     }
 
     /// ONE builder for every account this storage names: the scoped bound
-    /// item and the unscoped 1a item are DP-resident; the 9c file-based
-    /// item is not (its query carries no marker — matching it is what
+    /// item and the unscoped bound item are DP-resident; the legacy
+    /// file-based item is not (its query carries no marker — matching it is what
     /// migrating it needs).
     private static func query(service: String, account: String, dataProtection: Bool) -> [String: Any] {
         let base: [String: Any] = [
@@ -299,32 +262,28 @@ nonisolated enum KeychainAuthStorage {
     }
 }
 
-/// The Phase 8 paste-in's Keychain item (its store type was deleted at
-/// Phase 9c Step 5) and, since the bridge's 2026-09-04 retirement, the
-/// retired Fragments-project session item: cleared on TWO occasions — every
-/// REAL-STORE sign-in (the paste-in's original occasion) and every
-/// REAL-STORE `AppServices.start()`, both off-main through the one private
-/// `runRetiredCredentialSweep()` (the retirement's round-1 fix, MINOR-1: a
-/// persisted session adopted at launch never routes through the sign-in
-/// occasion, and a user who never signs out again would otherwise keep the
-/// bridge's cross-project refresh token in the login keychain forever; its
-/// round-3 finding 1 made the sign-in occasion gated + off-main too, at
-/// pre-13x batch 1a).
+/// Two retired Keychain items — the old paste-in's and the retired
+/// Fragments-project session's — cleared on TWO occasions: every REAL-STORE
+/// sign-in and every REAL-STORE `AppServices.start()`, both off-main through
+/// the one private `runRetiredCredentialSweep()` (a persisted session adopted
+/// at launch never routes through the sign-in occasion, so without the start
+/// occasion a user who never signs out again would keep the bridge's
+/// cross-project refresh token in the login keychain forever).
 /// A LOCAL clear only: the Fragments project's session is NOT revoked
 /// server-side by this — Supabase refresh tokens never expire on their own,
 /// they are only ever consumed or revoked — so it stays valid until she
-/// signs out of Fragments globally or the Fragments agent revokes it (the
-/// carry item asks; QUESTIONS #89). No Variorum client presents it. This is
+/// signs out of Fragments globally or the Fragments agent revokes it
+/// (QUESTIONS #89). No Variorum client presents it. This is
 /// the ONE remaining reference to either old service string — pinned by
 /// the retirement walk in `Phase9cAuthWiringTests`.
 nonisolated enum LegacyPasteInCleanup {
     static let retiredService = "io.lduarte.Variorum.sync"
-    /// The retired bridge's Fragments-project session home (2026-09-04).
+    /// The retired bridge's Fragments-project session home.
     static let retiredFragmentsService = "io.lduarte.Variorum.fragments-auth"
 
     static func clear() {
-        // The paste-in's item carried its own account name ("supabase",
-        // the Phase 8 store); the Fragments item was a `KeychainAuthStorage`
+        // The paste-in's item carries its own account name ("supabase");
+        // the Fragments item was a `KeychainAuthStorage`
         // session, so it carries that storage's one account constant.
         for (service, account) in [
             (retiredService, "supabase"),
@@ -349,7 +308,7 @@ nonisolated enum AuthSessionError: Error, Equatable, Sendable {
     case malformedResponse(String)
 }
 
-/// Phase 14c batch 3 (L8): what a sign-up produced. Supabase answers the
+/// What a sign-up produced. Supabase answers the
 /// signup endpoint two ways — a FULL token response when email
 /// confirmations are off (the session adopts, exactly as sign-in), or a
 /// session-less user body when a confirmation email went out (sign-in
@@ -370,7 +329,7 @@ actor AuthSession: UserSessionProviding {
     private let expiryMargin: TimeInterval
 
     private var tokens: AuthTokens?
-    /// 13e batch 9 (B-1): has the persisted session been consulted (or
+    /// Has the persisted session been consulted (or
     /// superseded by an adopt/sign-out)? The lazy load's whole bookkeeping.
     private var storeLoaded = false
     /// Single-flight: concurrent refresh demands coalesce onto one request.
@@ -392,17 +351,16 @@ actor AuthSession: UserSessionProviding {
         self.now = now
         let session = URLSession.shared
         self.http = http ?? { try await session.data(for: $0) }
-        // 13e batch 9 (B-1): the Keychain read that used to happen HERE now
-        // happens at first use — see the type's header and
-        // `ensureLoadedFromStore`. Construction touches no Keychain at all.
+        // Construction touches no Keychain at all: the persisted session is
+        // read at first use (`ensureLoadedFromStore`).
     }
 
     // MARK: State
 
-    /// 13e batch 9 (B-1): the persisted session, read once, at first use.
+    /// The persisted session, read once, at first use.
     ///
     /// SYNCHRONOUS on purpose. The load runs on the actor's executor (never
-    /// the main thread — that is the whole fix), and keeping it free of any
+    /// the main thread — that is the point), and keeping it free of any
     /// suspension point means no `adopt`/`signOut` can interleave between
     /// the Keychain read and the adoption of what it returned: a stale
     /// persisted session can never overwrite a live one, without a single
@@ -432,11 +390,11 @@ actor AuthSession: UserSessionProviding {
         onChange = handler
     }
 
-    // MARK: The sign-in door (Phase 14a: the direct password grant)
+    // MARK: The sign-in door (the direct password grant)
 
     /// `POST /auth/v1/token?grant_type=password` — THE sign-in door.
     /// The Variorum session signs in with the suite email+password against
-    /// its own project (round 0h). Only the resulting session persists,
+    /// its own project. Only the resulting session persists,
     /// never the password.
     func signInWithPassword(email: String, password: String) async throws {
         let response = try await tokenRequest(
@@ -454,15 +412,13 @@ actor AuthSession: UserSessionProviding {
         adopt(adopted)
     }
 
-    /// `POST /auth/v1/signup` — THE account-creation door (Phase 14c,
-    /// THE DESIGN 6): the same seam and project as sign-in. While the
-    /// signups toggle is OFF (the corpus guard — it flips only as the
-    /// gate's deliberate act), the server refuses with the
-    /// signups-disabled body and this throws `endpointFailure` for the
-    /// surface to classify honestly. On success: an autoconfirm response
-    /// IS a token response — adopt it (signed in, exactly as the
-    /// password grant); a session-less body means the confirmation email
-    /// went out and sign-in completes after the link. Only a resulting
+    /// `POST /auth/v1/signup` — THE account-creation door: the same seam and
+    /// project as sign-in. While the project's signups toggle is OFF, the
+    /// server refuses with the signups-disabled body and this throws
+    /// `endpointFailure` for the surface to classify honestly. On success:
+    /// an autoconfirm response IS a token response — adopt it (signed in,
+    /// exactly as the password grant); a session-less body means the
+    /// confirmation email went out and sign-in completes after the link. Only a resulting
     /// session ever persists, never the password.
     func signUp(email: String, password: String) async throws -> SignUpOutcome {
         var request = URLRequest(
@@ -499,7 +455,7 @@ actor AuthSession: UserSessionProviding {
     /// The injectable entry (tests; any future door): adopt a ready-made
     /// token set as the signed-in session.
     func adopt(_ newTokens: AuthTokens) {
-        // 13e batch 9 (B-1): an adopt SUPERSEDES whatever the Keychain held,
+        // An adopt SUPERSEDES whatever the Keychain held,
         // so the lazy load has nothing left to do — and must never run later
         // and overwrite this with the older item.
         storeLoaded = true
@@ -508,10 +464,10 @@ actor AuthSession: UserSessionProviding {
         onChange?(newTokens)
     }
 
-    /// pre-13x 3b (decision 20; corner 38): the logout endpoint's scope —
-    /// `local` revokes THIS session; `global` revokes every session of the
-    /// account (the mitigation for a stolen password or session; an access
-    /// token already issued lives to its expiry — accepted by her).
+    /// The logout endpoint's scope (decision 20) — `local` revokes THIS
+    /// session; `global` revokes every session of the account (the
+    /// mitigation for a stolen password or session; an access token already
+    /// issued lives to its expiry — accepted).
     nonisolated enum SignOutScope: String, Sendable {
         case local
         case global
@@ -520,9 +476,8 @@ actor AuthSession: UserSessionProviding {
     /// Best-effort server-side logout, unconditional local clear. The only
     /// path that destroys a session. `scope: .global` = Sign Out Everywhere.
     func signOut(scope: SignOutScope = .local) async {
-        // 13e batch 9 (B-1): a sign-out before anything read the store must
-        // still log the PERSISTED session out server-side — so consult it
-        // first, exactly as the eager load used to guarantee.
+        // A sign-out before anything read the store must still log the
+        // PERSISTED session out server-side — so consult it first.
         ensureLoadedFromStore()
         if let tokens {
             _ = try? await http(Self.logoutRequest(
@@ -551,7 +506,7 @@ actor AuthSession: UserSessionProviding {
         return request
     }
 
-    // MARK: pre-13x 3b — the account password's fresh re-authentication (decision 16)
+    // MARK: The account password's fresh re-authentication (decision 16)
 
     /// Whether `password` is the signed-in account's password — the password
     /// grant against the account's email, its outcome DISCARDED: the fresh
@@ -582,7 +537,7 @@ actor AuthSession: UserSessionProviding {
         }
     }
 
-    /// 13y ladder R1 (F-R3) — the truncate road's FRESH-GRANT supplier.
+    /// The truncate road's FRESH-GRANT supplier.
     /// Unlike `verifyPassword` (which discards AND revokes the grant, because
     /// the deletion door needs only a yes/no and must not re-fire the sign-in
     /// wiring mid-deletion), this RETURNS the fresh session so the truncate
@@ -591,9 +546,10 @@ actor AuthSession: UserSessionProviding {
     /// server's 10-minute re-auth window (12 §7e) reads as fresh. The STANDING
     /// session is untouched (the grant is never adopted into it), and the
     /// returned `revoke` best-effort logs the grant out afterward so no
-    /// adopted-but-unused token lingers (`verifyPassword`'s discipline, kept).
-    /// This is the supplier a future truncate composition passes as
-    /// `AccountLifecycleClient(reauthentication:)`.
+    /// adopted-but-unused token lingers (`verifyPassword`'s discipline). Its
+    /// consumer is a truncate composition's
+    /// `AccountLifecycleClient(reauthentication:)`; no production road
+    /// composes one.
     func reauthenticatedGrant(_ password: String) async throws -> ReauthenticatedSession {
         ensureLoadedFromStore()
         guard let email = tokens?.email, !email.isEmpty else {
@@ -616,7 +572,7 @@ actor AuthSession: UserSessionProviding {
             })
     }
 
-    // MARK: UserSessionProviding (the Step 2 seam)
+    // MARK: UserSessionProviding
 
     func currentSession() async throws -> UserSession {
         ensureLoadedFromStore()  // 13e batch 9 (B-1): first use, first read
@@ -638,9 +594,9 @@ actor AuthSession: UserSessionProviding {
     private func refresh() async throws -> AuthTokens {
         ensureLoadedFromStore()  // 13e batch 9 (B-1): first use, first read
         if let inFlight = refreshTask {
-            // Review round 2 (NIT): waiters run the same post-await
-            // re-check as the leader — a sign-out landing mid-refresh must
-            // not hand a signed-out caller a session. Adoption happens
+            // Waiters run the same post-await re-check as the leader — a
+            // sign-out landing mid-refresh must not hand a signed-out caller
+            // a session. Adoption happens
             // INSIDE the shared task (below), so a waiter always observes
             // post-adoption state; returning the LIVE tokens also covers a
             // superseding sign-in (whatever is current wins).
@@ -659,7 +615,7 @@ actor AuthSession: UserSessionProviding {
     /// guards, all inside the single-flight task so every awaiter observes
     /// a settled outcome.
     ///
-    /// Review round 1 (MINOR): the HTTP await releases the actor, so a
+    /// The HTTP await releases the actor, so a
     /// sign-out (or a whole new sign-in) can interleave before the result
     /// lands. Adopting it unconditionally would RESURRECT a signed-out
     /// session — UI and sync torn down while the Keychain holds live

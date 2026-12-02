@@ -93,7 +93,7 @@ struct AuthRLSDDLTests {
     /// a table left with none dropped.
     private static func rotationEraCiphertextRegistry() -> [String: Set<String>] {
         var registry: [String: Set<String>] = [:]
-        for table in SyncSchema.tablesCarryingCiphertext {
+        for table in SyncSchema.tables where !table.encryptedColumns.isEmpty {
             let era = table.encryptedColumns.subtracting(encryptedColumnsBornAfterRotation[table.name] ?? [])
             if !era.isEmpty { registry[table.name] = era }
         }
@@ -2315,14 +2315,12 @@ struct AuthRLSDDLTests {
 
     /// F1 (BLOCKER-1) — THE GUARD'S COLUMN MAP IS THE REGISTRY'S: the
     /// overlay's `ciphertext_columns` jsonb EQUALS, table by table, the
-    /// registry's `encryptedColumns` for every table that has any (`SyncSchema
-    /// .tablesCarryingCiphertext`) — never an all-plain table (which would
-    /// make the guard refuse a completion over rows under no key), never a
-    /// ciphertext table or column missing (which would let a straggler
-    /// through), never an extra column (which would count plain values as
-    /// ciphertext). The predicate — at least one of those columns NOT NULL —
-    /// is `SyncSchema.rowCarriesCiphertext`'s letter. A future encrypted
-    /// column fails HERE.
+    /// registry's `encryptedColumns` for every table that has any — never an
+    /// all-plain table (which would make the guard refuse a completion over
+    /// rows under no key), never a ciphertext table or column missing (which
+    /// would let a straggler through), never an extra column (which would
+    /// count plain values as ciphertext). The predicate is at least one of
+    /// those columns NOT NULL.
     @Test func theClearingGuardCountsExactlyTheTablesThatCarryCiphertext() throws {
         let overlay = Self.strippingComments(try Self.sqlFile(Self.ladderOverlayFile))
         let open = try #require(overlay.range(of: "ciphertext_columns constant jsonb := '"))
@@ -2358,15 +2356,6 @@ struct AuthRLSDDLTests {
         for table in plain {
             #expect(listed[table] == nil, "\(table) carries no ciphertext and must not hold a completion")
         }
-        // The client predicate agrees with the map: a row with every encrypted
-        // column NULL carries no ciphertext; one `e1:` value does.
-        let blank = SyncRow(table: "block", rowID: "b", columns: ["id": .text("b"), "name": .null, "presentation": .null], syncVersion: 0)
-        #expect(!SyncSchema.rowCarriesCiphertext(blank))
-        var named = blank
-        named.columns["name"] = .text("e1:sealed")
-        #expect(SyncSchema.rowCarriesCiphertext(named))
-        #expect(!SyncSchema.rowCarriesCiphertext(SyncRow(table: "edge", rowID: "e", columns: ["id": .text("e"), "type": .text("derived_from")], syncVersion: 0)),
-                "a plain table's row never carries ciphertext")
     }
 
     /// Ownership + the demotion posture: every data function (the six

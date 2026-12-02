@@ -165,7 +165,7 @@ struct MobileShellTests {
     }
 
     /// The mint is NEVER blocked by shelving; with no daily book
-    /// designated the shared door CREATES AND PINS the Journal book (the
+    /// designated the shared door CREATES AND STARS the Journal book (the
     /// author's 13d #37(iii) ruling); and every reportable outcome names
     /// a PHONE road (parity C2 — inventory #8/#9/#10's sanctioned pin
     /// flips: the book-details surface holds finish/reopen and the daily

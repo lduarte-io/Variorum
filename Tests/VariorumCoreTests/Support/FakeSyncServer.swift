@@ -14,9 +14,9 @@ import Foundation
 /// PHASE 13Y — PER-TENANT SEQUENCING (12's semantics, mirrored EXACTLY):
 ///  - every mint draws from the CALLING account's own counter
 ///    (`nextTenantSeq` — `next_tenant_seq(for_tenant)`'s twin), at all three
-///    of 12's mint sites: the accept stamp (push + reencrypt — the
-///    trigger's road), `executePurge`'s granted ledger seq, and
-///    `keyVaultUpdate`'s rotation-begin seq;
+///    of 12's mint sites: the accept stamp (push — the trigger's road),
+///    `executePurge`'s granted ledger seq, and `keyVaultUpdate`'s
+///    rotation-begin seq;
 ///  - THE FLOOR (12's F-S1 initialization, lazily): an account's FIRST
 ///    mint reads the GREATEST seq its partition already carries — data
 ///    rows, device cursors, ledger entries, a standing rotation seq — so
@@ -93,9 +93,6 @@ import Foundation
 ///    the SQL's row locks: a push either wholly precedes the vault write
 ///    (and its seqs sit BELOW the rotation seq) or wholly follows it (and
 ///    is refused by the new proof) — never interleaves (decision 31);
-///  - **`reencrypt`** (the `sync_reencrypt` twin): per row, the payload is
-///    replaced where the version matches — a FRESH seq, the version KEPT;
-///    else `skipped` with the current version;
 ///  - **the gated truncate** (`account_data_truncate`'s twin): the right key
 ///    id WITHOUT the proof deletes nothing;
 ///  - **`purgeAccount` stays session-only** — deletion is mandated and loud.
@@ -105,7 +102,7 @@ import Foundation
 /// with the suite key world's corpus key id AND proof hash — the fake twin
 /// of "setup wrote the vault before any round ran"); `connection(as:)`
 /// hands out per-account transports for the multi-tenant suites.
-actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, SyncPullCountTransport {
+actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTransport, SyncPullCountTransport {
     private struct StoredRow {
         var row: SyncRow          // payload; row.syncVersion == current version
         var serverSeq: Int64      // stamped on every accepted change
@@ -227,17 +224,13 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
     /// but stay invisible until `commitHeldPushes()` — one in-flight
     /// transaction later transactions commit around.
     private var holdingNextPush = false
-    /// 13y (12's `sync_visibility_horizon_ms()` twin — the R-13y-4 fork's
-    /// Shape 1): the SERVED horizon, in milliseconds — what the rotation
-    /// walk's production road fetches and derives its wait from. Defaults
-    /// to the deployed constant (2000); SETTABLE (`setServedVisibility
-    /// HorizonMillis`) so the derivation pin can observe wait = served +
-    /// margin for an arbitrary value. Deliberately independent of
+    /// The SERVED horizon, in milliseconds — `sync_visibility_horizon_ms()`'s
+    /// twin, the deployed constant. Deliberately independent of
     /// `visibilityHorizon` above: the fake's ENFORCED window runs on the
     /// logical tick clock (tests advance it by hand), while the served
     /// value is a wire fact — the mirror's one-function coupling is the
     /// DDL pins' to prove, not this emulation's.
-    private var servedVisibilityHorizonMillis: Int64 = 2000
+    private let servedVisibilityHorizonMillis: Int64 = 2000
 
     /// The mirror's deployed lockstep marker (SyncSpec §12). Defaults to
     /// the client's current version — a fake models an in-lockstep server
@@ -267,13 +260,7 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
         deployedLockstepVersion = version
     }
 
-    /// 13y: set the SERVED horizon (see `servedVisibilityHorizonMillis`).
-    func setServedVisibilityHorizonMillis(_ millis: Int64) {
-        servedVisibilityHorizonMillis = millis
-    }
-
-    /// 13y (`SyncRotationTransport`): the served A5 horizon — the fake
-    /// twin of `sync_visibility_horizon_ms()`.
+    /// `SyncVisibilityHorizonTransport`: the served A5 horizon.
     func visibilityHorizonMillis() async throws -> Int64 {
         servedVisibilityHorizonMillis
     }
@@ -425,12 +412,6 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
 
     func executePurge(_ rows: [SyncPurgeTarget], activeKeyID: String, keyProof: SyncKeyProof) throws -> Int64 {
         try executePurge(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: Self.defaultUserID)
-    }
-
-    // MARK: SyncRotationTransport (default account)
-
-    func reencrypt(_ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) throws -> [SyncReencryptOutcome] {
-        try reencrypt(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: Self.defaultUserID)
     }
 
     // MARK: The tenant-scoped halves (the RPC bodies' fake twins)
@@ -801,36 +782,6 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
                 .count)
     }
 
-    // MARK: pre-13x — the rotation's write (the `sync_reencrypt` twin)
-
-    /// Per row: the payload replaced where the version matches — a FRESH
-    /// seq (above the rotation seq), the version KEPT; a moved or absent
-    /// row `skipped` with the server's current version. The push posture
-    /// (the gate + the owner guard); own partition only.
-    func reencrypt(
-        _ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof, as userID: String
-    ) throws -> [SyncReencryptOutcome] {
-        // NO quota, deliberately (memo §4): a rotation rewrites the
-        // whole corpus by design.
-        _ = try gatedAccount(userID, activeKeyID: activeKeyID, keyProof: keyProof, rpc: "sync_reencrypt")
-        try requireOwnerStamps(rows, as: userID)
-        return try rows.map { incoming in
-            guard let current = accounts[userID]?.tables[incoming.table]?[incoming.rowID] else {
-                return .skipped(currentVersion: nil)
-            }
-            guard current.row.syncVersion == incoming.syncVersion else {
-                return .skipped(currentVersion: current.row.syncVersion)
-            }
-            // The bytes swapped, the version KEPT (never bumped), a fresh
-            // seq stamped — from the caller's own counter (13y).
-            let granted = nextTenantSeq(for: userID)
-            accounts[userID]!.tables[incoming.table, default: [:]][incoming.rowID] =
-                StoredRow(row: try normalized(incoming), serverSeq: granted,
-                          writtenAt: clock, committed: true)
-            return .replaced(serverSeq: granted)
-        }
-    }
-
     // MARK: pre-13x — the ONE vault write road (the `key_vault_update` twin)
 
     /// What the RPC returns: the new revision and the rotation seq (nil
@@ -936,21 +887,23 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
         return VaultUpdateReceipt(revision: account.vault.revision, rotationStartedSeq: nextSeq)
     }
 
-    /// The guard's count: rows that CARRY CIPHERTEXT (`SyncSchema
-    /// .rowCarriesCiphertext` — at least one encrypted column not null; the
-    /// SQL's per-table `is not null` predicate is pinned equal to the
-    /// registry's columns) with a seq below the rotation seq, in one
-    /// partition. A row with every encrypted column NULL never counts.
+    /// The guard's count: rows that CARRY CIPHERTEXT (at least one of the
+    /// table's encrypted columns not null — the SQL's per-table `is not
+    /// null` predicate, pinned equal to the registry's columns) with a seq
+    /// below the rotation seq, in one partition. A row with every encrypted
+    /// column NULL never counts.
     private func rowsBelow(_ seq: Int64, in account: Account) -> Int {
         account.tables.values.reduce(0) { count, rows in
-            count + rows.values.filter { $0.serverSeq < seq && SyncSchema.rowCarriesCiphertext($0.row) }.count
+            count + rows.values.filter { $0.serverSeq < seq && Self.carriesCiphertext($0.row) }.count
         }
     }
 
-    /// Test inspection (F1): how many ciphertext-carrying rows of an
-    /// account still sit below a seq — what the guard would count.
-    func ciphertextRowsBelow(_ seq: Int64, for userID: String = FakeSyncServer.defaultUserID) -> Int {
-        accounts[userID].map { rowsBelow(seq, in: $0) } ?? 0
+    private static func carriesCiphertext(_ row: SyncRow) -> Bool {
+        guard let table = SyncSchema.table(named: row.table) else { return false }
+        return table.encryptedColumns.contains { column in
+            if case .text? = row.columns[column] { return true }
+            return false
+        }
     }
 
     // MARK: The purge surface, tenant-scoped (10's three RPC bodies' twins)
@@ -1150,7 +1103,7 @@ actor FakeSyncServer: SyncTransport, SyncPurgeTransport, SyncRotationTransport, 
 /// A device's authenticated handle on the fake server: the same transport
 /// protocol, bound to one account — the fake twin of the JWT the real
 /// transport carries per call.
-struct FakeSyncServerConnection: SyncTransport, SyncPurgeTransport, SyncRotationTransport, SyncPullCountTransport {
+struct FakeSyncServerConnection: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTransport, SyncPullCountTransport {
     let server: FakeSyncServer
     let userID: String
 
@@ -1191,10 +1144,6 @@ struct FakeSyncServerConnection: SyncTransport, SyncPurgeTransport, SyncRotation
 
     func executePurge(_ rows: [SyncPurgeTarget], activeKeyID: String, keyProof: SyncKeyProof) async throws -> Int64 {
         try await server.executePurge(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: userID)
-    }
-
-    func reencrypt(_ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) async throws -> [SyncReencryptOutcome] {
-        try await server.reencrypt(rows, activeKeyID: activeKeyID, keyProof: keyProof, as: userID)
     }
 
     func visibilityHorizonMillis() async throws -> Int64 {

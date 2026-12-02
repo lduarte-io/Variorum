@@ -15,8 +15,8 @@
 //  like basic text."*
 //
 //  This is the SECOND named exception to the ratified cross-block
-//  destructive-edit refusal (AppSpec §14, 2026-07-06 Phase 6 closeout
-//  delta). A7's empty-block carve (13c 1B) is the first, and this suite
+//  destructive-edit refusal (`notes/AppSpecDeltaArchive.md`, the 2026-07-06
+//  Phase 6 closeout delta). A7's empty-block carve (13c 1B) is the first, and this suite
 //  keeps the two honest about each other: the carve's authorization is
 //  *"there is no text to lose"* and it must not widen (its cannot-widen
 //  pins live in `BlockDeletionAndRedoTests` and run unchanged); this one's

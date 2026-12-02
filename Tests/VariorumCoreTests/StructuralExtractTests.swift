@@ -303,9 +303,9 @@ struct StructuralExtractTests {
     @Test func extractUndoInsuresADivergedBufferBeforeRestoring() throws {
         // The inverse restores the do-time pre-image — but a buffer edited
         // AFTER the extract is about to be overwritten, so undo appends one
-        // quiet auto commit first (the fourth insurance occasion, mirroring
-        // lockVariant/lockPost/long-idle; Phase 3 review finding, on the
-        // closeout ratify list). Nothing the author typed is unreachable.
+        // quiet auto commit first (the structural-undo insurance occasion,
+        // mirroring lockVariant/lockPost/long-idle). Nothing the author typed
+        // is unreachable.
         let stack = UndoStack()
         try withOperations { _, db in
             let ops = Operations(undoStack: stack)

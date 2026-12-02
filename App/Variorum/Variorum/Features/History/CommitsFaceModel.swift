@@ -107,7 +107,7 @@ nonisolated enum CommitsFaceCopy {
 
     /// A relative's text brought back onto the block you came from
     /// (`bringBackFromLineage`) — the shipped same-block receipt's shape,
-    /// naming WHERE it landed. PROVISIONAL words (#264).
+    /// naming WHERE it landed. The words are the QUESTIONS #266 bundle's.
     static func broughtBackFromLineage(label: String?) -> String {
         guard let label else {
             return "Brought back as a take on this block \u{2014} it's the last take in its fan."
@@ -779,8 +779,8 @@ final class CommitsFaceModel {
         status = nil
         await session.flushExistingAutosave(forPost: postID)
         do {
-            // P-849-1 (PROVISIONAL — the VX-849 run, batch 3): her typing
-            // flushed above, the restore keeps ONE quiet savepoint of the words
+            // P-849-1 — QUESTIONS #274: her typing flushed above, the
+            // restore keeps ONE quiet savepoint of the words
             // it is about to replace — whatever she typed since her last
             // savepoint stays reachable (OverallModel §3's insurance).
             try await session.runner.run { ops in

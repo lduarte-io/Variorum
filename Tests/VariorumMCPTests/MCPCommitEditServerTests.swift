@@ -11,7 +11,7 @@ import Testing
 // VX-184 U4 — VX-195, THE COMMITS FAMILY at EDIT (R-VX184-1): `restore_commit`
 // — her `restoreCommit`, INSURED first (a quiet commit of the text it replaces,
 // "before ‹client›'s restore", and one of the restored text, "after …" — the
-// eighth occasion's bracket; both stay when her ⌥⌘Z walks the restore back) —
+// MCP door's insurance bracket; both stay when her ⌥⌘Z walks the restore back) —
 // and `rename_commit` — her `renameCommitPoint` exactly (nil clears, the
 // same name writes nothing, the seal checked first, a locked take allowed —
 // QUESTIONS #121), the message as given. ONE client-named undo entry each.

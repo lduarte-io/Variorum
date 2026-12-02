@@ -430,7 +430,7 @@ struct CrossBlockCompoundTests {
         }
     }
 
-    // MARK: - The SEVENTH quiet auto-commit occasion
+    // MARK: - The cross-block edit's quiet auto-commit occasion
 
     /// **Her own insurance idea, at the gesture it was invented for**: a
     /// quiet savepoint of every take the compound will EDIT, landing before

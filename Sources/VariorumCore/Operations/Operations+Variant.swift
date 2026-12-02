@@ -198,10 +198,9 @@ extension Operations {
     /// pre-split text and restoring it resurrects both halves into this
     /// buffer — coherent under "coarse, not forensic"; the editor warns.
     ///
-    /// **`insuringBuffer` — HER restore, insured** (PROVISIONAL P-849-1, the
-    /// VX-849 run, batch 3; the record `notes/plans/fixes/
-    /// vx-849-typed-over-rescue.md`). Her doors flush her pending typing first,
-    /// so the take's buffer holds what she last typed — and a restore then
+    /// **`insuringBuffer` — HER restore, insured** (P-849-1 —
+    /// QUESTIONS #274). Her doors flush her pending typing first, so the
+    /// take's buffer holds what she last typed — and a restore then
     /// overwrites it: whatever she typed since her latest savepoint becomes
     /// unreachable (no ⌘Z road crosses an operation). With `true`, inside this
     /// ONE transaction and after the take's guards (a locked take, a sealed
@@ -212,7 +211,7 @@ extension Operations {
     /// quiet kind (the MCP door's bracket names its own pair and is untouched: it
     /// calls `restoreCommitRows` inside its own insurance). The insurance
     /// doctrine of OverallModel §3 — insure exactly what an act is about to make
-    /// unreachable. Default `false`: the restore exactly as before. Touch and
+    /// unreachable. Default `false`: no insurance savepoint. Touch and
     /// churn are the restore's own (an auto savepoint writes neither); no undo
     /// entry (the restore registers none). Pinned: `RestoreInsuranceTests`.
     public func restoreCommit(
@@ -262,7 +261,8 @@ extension Operations {
     /// the long-idle insurance (author-approved). "Dirty" = the buffer
     /// differs from the variant's latest commit, or has never been committed
     /// and is non-empty. Idempotent: a second call finds nothing dirty. Idle
-    /// *detection* (the 24h clock) is the caller's job at the app phase.
+    /// *detection* (the `idle_commit_hours` clock, default 2 h —
+    /// `Queries.idleCommitHours`) is the caller's job.
     /// Locked variants are skipped (lockVariant already insured them); a
     /// locked post refuses — lock forbids new commits. Pools are accepted
     /// deliberately (the spec names posts as the case that matters, but a
@@ -271,9 +271,9 @@ extension Operations {
     /// **13j J11:** one of the two CADENCE occasions, so it obeys
     /// `savepoint_cadence` — "Only when I commit" turns it off. The gate is
     /// here rather than in the scheduler so the rule cannot be missed by a
-    /// second caller; the insurance occasions (`lockPost`, `lockVariant`,
-    /// structural-undo divergence) share
-    /// `autoCommitDirtyVariants` BELOW this gate and are untouched by it.
+    /// second caller, and `autoCommitDirtyVariants` sits BELOW it because
+    /// callers outside the cadence share that body (sealing a post insures
+    /// through it) and must never be turned off by the setting.
     @discardableResult
     public func idleAutoCommit(_ containerID: String) throws -> [CommitPoint] {
         try database.write { db in
@@ -284,13 +284,11 @@ extension Operations {
         }
     }
 
-    /// **THE SIXTH QUIET AUTO-COMMIT OCCASION** (Phase 13j, J11 — her
-    /// sitting-round-1 ruling: *"every editing session that changed a note
-    /// leaves one quiet savepoint (`kind:'auto'`) per edited take at
-    /// close/leave"*, after her report that *"I haven't been seeing auto
-    /// commits in the history"*). The app calls it when a container stops
-    /// being the open one — a note navigated away from, a window closed, the
-    /// app quit, a quick note filed.
+    /// **THE LEAVING OCCASION — a CADENCE quiet auto-commit** (13j J11;
+    /// AppSpec §9 "Quiet auto-commits"): one quiet savepoint
+    /// (`kind:'auto'`) per edited take when a note stops being shown. The app
+    /// calls it when a container stops being the open one — a note navigated
+    /// away from, a window closed, the app quit, a quick note filed.
     ///
     /// The BODY is `idleAutoCommit`'s, deliberately: same dedupe (a take
     /// whose buffer already matches its latest commit writes nothing), same
@@ -376,15 +374,13 @@ extension Operations {
         }
     }
 
-    /// **THE SEVENTH QUIET AUTO-COMMIT OCCASION** — the author's own
-    /// insurance idea, adopted into item 5's design sketch verbatim: *"a
-    /// quiet auto-commit of the affected takes' state RIGHT BEFORE a
-    /// multi-block edit"* (master plan `### 13u` item 5; built at 13u1
-    /// UNIT 2 with the cross-block compound it insures).
+    /// **THE CROSS-BLOCK EDIT — an INSURANCE quiet auto-commit occasion**
+    /// (AppSpec §9 "Quiet auto-commits"): a quiet auto-commit of the affected
+    /// takes' state right before a multi-block edit.
     ///
-    /// **Why this occasion and not one of the six** (the doctrine is
-    /// unchanged — *insure exactly what an operation is about to make
-    /// unreachable*, OverallModel §3): a cross-block gesture MIXES the
+    /// **Why it is its own occasion** (the doctrine — *insure exactly what
+    /// an operation is about to make unreachable*, OverallModel §3): a
+    /// cross-block gesture MIXES the
     /// text-undo and structural-undo worlds, which never interleave by
     /// design. The structural rewrite that lands the compound CLEARS the
     /// text stack (stale offsets after a seam moved are the corruption
@@ -403,7 +399,7 @@ extension Operations {
     /// not here for the same reason — the standing merge preserves both
     /// sources whole, and the History came-from door is one button back.
     ///
-    /// Same body as the five before it: `kind: .auto`, deduped against the
+    /// Same body as the other quiet occasions: `kind: .auto`, deduped against the
     /// take's own last commit (`isDirty`), locked takes skipped (a lock
     /// already insured its buffer — `lockVariant`'s own occasion), and one
     /// transaction. **NOT governed by `savepoint_cadence`:** like `lockPost`,
@@ -585,8 +581,8 @@ extension Operations {
     ///
     /// Mirrors `reorder`'s shape deliberately (`Operations+Placement`), so
     /// the two orderings cannot drift:
-    /// - **no touch, no churn.** `reorder` stamps neither, and AppSpec §9's
-    ///   touch-list names divide-W, merge and poolDragCopy — not reordering.
+    /// - **no touch, no churn.** `reorder` stamps neither — AppSpec §9's
+    ///   conventions: pure re-orderings neither churn nor touch.
     ///   Rearranging the fan is not working on the prose, and it must never
     ///   reshuffle the library's meaningful sort.
     /// - **the SEAL refuses** (`ensurePlacementUnlocked`): a sealed post

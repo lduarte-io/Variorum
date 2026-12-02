@@ -18,9 +18,9 @@
 //  toast over a quick-entry band — the ticket's statement.
 //
 //  THE PINS: the rule itself, pure (`StatusToastPlacement.bottomInset`); and
-//  the shell MOUNTED (`RootView`, a 1240-pt-wide window — the app's default
-//  width) with a refusal up, the toast's card read against every kept-clear
-//  band in one space (`StatusToastOracle`, `.global`): on the Bookcase and
+//  the shell MOUNTED (`RootView` in a 1240 × 800 window) with a refusal up,
+//  the toast's card read against every kept-clear band in one space
+//  (`StatusToastOracle`, `.global`): on the Bookcase and
 //  on the Library the card sits just ABOVE the band at the band's own
 //  centre; on a note (no band) it rests where it always has.
 //

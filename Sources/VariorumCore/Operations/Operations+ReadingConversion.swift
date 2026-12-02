@@ -76,12 +76,6 @@ extension Operations {
     /// stays on the row, so the bound book is a LIVING book: it keeps
     /// collecting (the sitting record §14.6).
     ///
-    /// *(Ladder F-R1-5: the `keepCollecting`/`collectingName` parameters and
-    /// the "(collecting)" sibling they minted are RETIRED — the sibling's
-    /// reason was N38 shape A's "the converted book stops collecting", which
-    /// §14.6 superseded; a reachable dead door that double-collected. The
-    /// deliberate sibling road is the SPAWN door.)*
-    ///
     /// - `order` *(13c K6 review, K2)*: the A31 view-order override the
     ///   caller's surface is currently LOOKING through, if any. "The order
     ///   she is looking at" stopped being synonymous with the stored sort
@@ -105,9 +99,9 @@ extension Operations {
     ///   `max_posts`, so a capped smart book materializes exactly the posts
     ///   it was displaying. What-you-see-is-what-you-keep, and it is also
     ///   the only reading that cannot mint a book born over its own cap.
-    /// - **`query_spec` stays on the row as provenance.** Curated assembly
-    ///   ignores it; keeping it means the fresh-smart-book offer still works
-    ///   later, and nothing she wrote is thrown away.
+    /// - **`query_spec` stays on the row, so the bound book keeps
+    ///   collecting**: intake reads a book's rule (`intakeSweep`), and
+    ///   nothing she wrote is thrown away.
     /// - **`grouping_tag_id` stays too, and keeps working**: curated
     ///   assembly honors a grouping tag whenever the book has no live
     ///   chapters, so the tag-derived sections she was reading SURVIVE the
@@ -231,24 +225,24 @@ extension Operations {
                     preImage)
             }
 
-        // Structural undo (AppSpec §9): conversion mints N rows, changes a
-        // book's kind, and may mint a whole second book — materially more
+        // Structural undo (AppSpec §9): conversion mints N rows (and a
+        // chapter per lane) and changes a book's kind — materially more
         // than the `addPostToReading` class that deliberately registers
         // nothing, and there is no "convert back" door to hand-reverse it
         // with (memo Q5's lean is that curated → smart should not exist).
         // Both halves ride the SAME do-time ids, so undo↔redo ping-pongs
         // without re-deriving membership (13c 1B's redo contract).
         //
-        // P-13ib-6 (13i-b U3 — the architect's ruling): the inverse takes
-        // EVERY live row standing on the book at the revert, not only the
-        // do-time mints (a bound book keeps collecting, so intake's seats and
-        // her hand-adds stand there too, and a gathering holds nothing). Those
-        // rows exist only at UNDO time, so the inverse hands them to the redo
-        // through this box — still exact-row (the same ids come back), never
-        // a re-run. Each entry carries the row's UNDO-time STATUS beside its
-        // id (ladder F-R1-1: the revert flips its rows to the dismissal
-        // class, so the redo must restore what each row WAS — a member
-        // returns a member, a waiting arrival returns waiting).
+        // P-13ib-6: the inverse takes EVERY live row standing on the book at
+        // the revert, not only the do-time mints (a bound book keeps
+        // collecting, so intake's seats and her hand-adds stand there too,
+        // and a gathering holds nothing). Those rows exist only at UNDO time,
+        // so the inverse hands them to the redo through this box — still
+        // exact-row (the same ids come back), never a re-run. Each entry
+        // carries the row's UNDO-time STATUS beside its id (the revert flips
+        // its rows to the dismissal class, so the redo must restore what each
+        // row WAS — a member returns a member, a waiting arrival returns
+        // waiting).
         // VX-246 U2: the box also carries the stamp the revert tombstoned
         // the rows on, so the redo revives only rows still dead on it; the
         // revert answers whether it changed anything (a book already deleted
@@ -272,47 +266,6 @@ extension Operations {
 
     // MARK: - The two halves of the undo entry
 
-    /// Inverse of `convertSmartReadingToCurated` (the BIND): restore `kind`
-    /// + the stored sort pair from the do-time pre-images — and **tombstone
-    /// EVERY live row standing on the book**, on one stamp (P-13ib-6, 13i-b U3 — the architect's
-    /// ruling, PROVISIONAL): a gathering holds nothing (the sitting record §1),
-    /// and since 13i-b U1 a bound book keeps collecting, so rows the bind
-    /// never minted stand there by the time an undo comes — intake's seats,
-    /// a waiting ARRIVAL, her hand-adds alike. *(This replaced "tombstone only
-    /// what the conversion minted — a row she added by hand is hers", which
-    /// left those rows live on a gathering: invisible in its assembly but
-    /// counted as membership by the Pool exclusion and `readingsContaining`.)*
-    /// Their notes keep showing wherever the rule matches them.
-    ///
-    /// **The taken rows rank as the DISMISSAL class** (ladder round 1
-    /// F-R1-1 — the architect's ruling, PROVISIONAL, bundled beside
-    /// P-13ib-U3-3): each row this revert takes flips to `status='arrival'`
-    /// AS it tombstones, one write per row. A member-class tombstone means
-    /// "removed for good" under U1's table, and an un-bind says "I take back
-    /// the binding," never "these notes never belong" — her ratified U1-1
-    /// ground ("if there's a new tag on there, i might want it to come in").
-    /// So after a RE-BIND, a fresh applying act on a residue pair rings the
-    /// bell again (an arrival, never an auto-seat) instead of permanent
-    /// silence, and the bind sheet's keeps-collecting promise survives the
-    /// round trip. A member she REMOVED BY HAND before the undo was already
-    /// tombstoned and is untouched here — its member-class tombstone stands,
-    /// removed stays out, exactly as ratified. *(Recorded, not built — the
-    /// bundle carries both: the remove→re-add-by-hand→undo corner, where the
-    /// OLDER member tombstone still outranks this flip in `intakePairState`;
-    /// and the cross-device race where one device's un-bind flips a row
-    /// another device hand-removed — server-wins CAS keeps one, and the
-    /// worst case is her removal ranked as a dismissal: the note rings again
-    /// as an ARRIVAL on a fresh act, never auto-seated. Self-limiting; no
-    /// repair — zero `Sync/` stands.)*
-    ///
-    /// Returns `(id, undo-time status)` per taken row, in book order, so the
-    /// REDO revives exactly those rows AS WHAT THEY WERE (exact-row —
-    /// AppSpec §9; ids and statuses both survive the round trip).
-    ///
-    /// Refusal buckets, the standing ones: a book deleted meanwhile ⇒
-    /// obsolete, quiet, nothing taken (its cascade already took the rows); a
-    /// book FINISHED meanwhile ⇒ throws, so the entry stays on the stack for
-    /// retry after un-finishing.
     /// What the revert did (VX-246 U2): the rows it took, each with its
     /// undo-time status, and the stamp it tombstoned them on.
     struct SmartConversionUndone: Sendable {
@@ -324,8 +277,46 @@ extension Operations {
         var sections: [String] = []
     }
 
-    /// Returns what it did — nil when it changed nothing (the book gone, or
-    /// already the gathering it was with no row standing).
+    /// Inverse of `convertSmartReadingToCurated` (the BIND): restore `kind`
+    /// + the stored sort pair from the do-time pre-images — and **tombstone
+    /// EVERY live row standing on the book**, on one stamp (P-13ib-6,
+    /// PROVISIONAL — QUESTIONS #168): a gathering holds nothing (the sitting
+    /// record §1), and a bound book keeps collecting, so rows the bind
+    /// never minted stand there by the time an undo comes — intake's seats,
+    /// a waiting ARRIVAL, her hand-adds alike. Their notes keep showing
+    /// wherever the rule matches them.
+    ///
+    /// **The taken rows rank as the DISMISSAL class** (PROVISIONAL, bundled
+    /// beside P-13ib-U3-3): each row this revert takes flips to
+    /// `status='arrival'` AS it tombstones, one write per row. A
+    /// member-class tombstone means "removed for good" under U1's table, and
+    /// an un-bind says "I take back the binding," never "these notes never
+    /// belong" — her ratified U1-1 ground. So after a RE-BIND, a fresh
+    /// applying act on a residue pair rings the bell again (an arrival, never
+    /// an auto-seat) instead of permanent silence, and the bind sheet's
+    /// keeps-collecting promise survives the round trip. A member she
+    /// REMOVED BY HAND before the undo was already tombstoned and is
+    /// untouched here — its member-class tombstone stands,
+    /// removed stays out, exactly as ratified. *(Recorded, not built — the
+    /// bundle carries both: the remove→re-add-by-hand→undo corner, where the
+    /// OLDER member tombstone still outranks this flip in `intakePairState`;
+    /// and the cross-device race where one device's un-bind flips a row
+    /// another device hand-removed — server-wins CAS keeps one, and the
+    /// worst case is her removal ranked as a dismissal: the note rings again
+    /// as an ARRIVAL on a fresh act, never auto-seated. Self-limiting; no
+    /// repair — zero `Sync/` stands.)*
+    ///
+    /// Returns what it did — each taken row's id with its undo-time status,
+    /// in book order, the stamp, and the chapters taken on that stamp — so
+    /// the REDO revives exactly those rows AS WHAT THEY WERE (exact-row —
+    /// AppSpec §9; ids and statuses both survive the round trip); nil when
+    /// it changed nothing (the book gone, or already the gathering it was
+    /// with no row standing).
+    ///
+    /// Refusal buckets, the standing ones: a book deleted meanwhile ⇒
+    /// obsolete, quiet, nothing taken (its cascade already took the rows); a
+    /// book FINISHED meanwhile ⇒ throws, so the entry stays on the stack for
+    /// retry after un-finishing.
     @discardableResult
     func revertSmartConversion(
         readingID: String,

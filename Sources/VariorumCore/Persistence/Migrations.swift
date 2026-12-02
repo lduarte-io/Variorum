@@ -176,10 +176,10 @@ extension AppDatabase {
                 """)
             try createOutboxCaptureTriggers(db, table: "canvas_layout", pk: "id")
         }
-        // Phase 11, Step A1 (author-adopted 2026-07-07, AppSpec §14's
-        // block-TOC delta): the optional per-block NAME — a handle on a
+        // Phase 11, Step A1 (`notes/AppSpecDeltaArchive.md`, the 2026-07-07
+        // block-names delta): the optional per-block NAME — a handle on a
         // prose block, block-identity-level (I2 makes that unambiguous),
-        // deliberately distinct from headings-in-text (§14.8). Additive
+        // deliberately distinct from headings-in-text (AppSpec §6). Additive
         // nullable column; plain metadata under sync (CAS, no uniqueness,
         // no repair rule); an unnamed block's TOC row derives its first
         // sentence AT READ TIME (never stored — the no-denormalization
@@ -265,8 +265,8 @@ extension AppDatabase {
             try createOutboxCaptureTriggers(db, table: "lens", pk: "id")
             try createOutboxCaptureTriggers(db, table: "lens_choice", pk: "id")
         }
-        // Phase 13, Step A1 (author-decided 2026-07-17, AppSpec §14 items
-        // 6/9; sitting rulings R7/R27 context): BLOCK COMMENTS — working
+        // Phase 13, Step A1 (items (6)/(9) of `notes/AppSpecDeltaArchive.md`'s
+        // 2026-07-17 author-intake delta; sitting rulings R7/R27 context): BLOCK COMMENTS — working
         // notes on a BLOCK, deliberately never per-take (her words: per-take
         // comments "would become absolutely insane"). Their own TABLE
         // (multiple per block), tombstoned like every synced row, with
@@ -370,7 +370,8 @@ extension AppDatabase {
                 """)
             try createOutboxCaptureTriggers(db, table: "reading_section", pk: "id")
         }
-        // Phase 13, Step A1 (AppSpec §14 item 10 — bounded-length notebooks;
+        // Phase 13, Step A1 (item (10) of `notes/AppSpecDeltaArchive.md`'s
+        // 2026-07-17 author-intake delta — bounded-length notebooks;
         // R38's bounded thread: "declare a length at start; at its end,
         // extend or start a new notebook — she'd like WORDS as a unit"):
         // `reading.word_target`, the words-based sibling of `max_posts`.

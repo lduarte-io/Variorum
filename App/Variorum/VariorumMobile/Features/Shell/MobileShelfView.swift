@@ -430,7 +430,7 @@ struct MobileShelfView<TabBar: View>: View {
     }
 
     /// The same door as its own row, for the states in which no shelf row
-    /// can carry the badge. `shelveInDailyJournalBook` creates and pins
+    /// can carry the badge. `shelveInDailyJournalBook` creates and stars
     /// the Journal book when none is designated (AppSpec §9, her 13d
     /// #37(iii) ruling), so pressing this is also how a shelf that lost
     /// its Journal gets one back — deliberately, by her asking.

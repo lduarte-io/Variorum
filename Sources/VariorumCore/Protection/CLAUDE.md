@@ -1,0 +1,1 @@
+Read `notes/CastleRules.md` IN FULL before touching anything here, custody/keychain code, a Castle face, or any sentence about encryption, backups, the twelve words, the passphrase or the Apple road. Where the rules and a plan differ, the rules win. The Castle design is frozen — fixes live in acts, doors and words.

@@ -4,9 +4,9 @@
 //
 //  13n-b U1 — SETTINGS ▸ MCP, the resting shape (mockups §1–§2 as amended by
 //  R-13n-5/10 and R-13nb-5): the server toggle with its status, the
-//  CONNECTION REQUESTS (Approve… / Deny), the CLIENTS, SHARED PLACES ("Shared
-//  with AI" until 13n-c U2's VX-272), the
-//  OPEN BOOK switch, and CONNECT A CLIENT ("Copy setup command"). Each list
+//  CONNECTION REQUESTS (Approve… / Deny), the CLIENTS, SHARED WITH AI (the
+//  shared places), the OPEN BOOK switch, and CONNECT A CLIENT ("Copy setup
+//  command"). Each list
 //  shows a few rows and an "all N ›" road into the whole list — never one
 //  growing pile (R-13n-10). The pane holds no rule: it renders `MCPDoor`'s
 //  snapshot and calls its acts; every door renders its verb from the registry

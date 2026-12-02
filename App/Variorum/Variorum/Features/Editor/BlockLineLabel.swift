@@ -8,7 +8,8 @@
 //
 //  The ORDINAL machinery is 9d's and is untouched: the number is derived at
 //  read time from the current order, and `block.id` remains the identity
-//  (AppSpec §14's 2026-07-09 delta). Only the rendered STRING changes — and
+//  (`notes/AppSpecDeltaArchive.md`, the 2026-07-09 first-hands-on-session
+//  delta). Only the rendered STRING changes — and
 //  it changes in ONE place, because two bottom bars render it (Write's
 //  `CommitBar`, Takes' `TakesBottomBar`) and a label she reads in both must
 //  not be able to drift between them.

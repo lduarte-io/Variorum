@@ -35,7 +35,7 @@ struct MCPEditActsTests {
         }
     }
 
-    // MARK: - edit_take: the eighth occasion
+    // MARK: - edit_take: its insurance bracket occasion
 
     @Test func anEditLandsBracketedByTheNamedCommitsAndUndoesInOne() throws {
         try withUndo { ops, stack, db in

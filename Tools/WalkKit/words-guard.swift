@@ -8,9 +8,9 @@
 //
 // VX-623 D-5: capturing EVERY window of the pid (Settings and its sheets included) would catch the twelve-words look
 // if a step stopped while it was on screen, so a capture is withheld whenever this says so. The matcher and the
-// markers are VX-502's Castle-walk guard (Tools/WalkKit/castle-walk-lib.zsh `wk_words_guard_build`, live-proven), its
-// markers re-read from the CURRENT code: ProtectionWords.wordsLookWrittenDown "I've written them down" (:694),
-// .wordsLookWarning "These words won't be shown again." (:696), .wordsLookShow "Show my twelve words" (:679).
+// markers are VX-502's Castle-walk guard (Tools/WalkKit/castle-walk-lib.zsh `wk_words_guard_build`); the markers are
+// the strings of ProtectionWords.wordsLookWrittenDown "I've written them down", .wordsLookWarning "These words won't
+// be shown again." and .wordsLookShow "Show my twelve words".
 //
 // FAIL-CLOSED (the ladder's round-1 MAJOR, notes/plans/fixes/vx-623-ladder-round1.md): before it, every non-success AX
 // answer folded into "nothing here", so a dead, hung or non-GUI pid printed "ok" having inspected nothing — and walk-cap

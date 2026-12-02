@@ -4,7 +4,8 @@ import Testing
 @testable import VariorumCore
 
 /// Phase 11b, Step B1 — the export projections against the ratified shapes
-/// (AppSpec §14 forward-planning delta 2026-07-06; bulk export 2026-07-07;
+/// (`notes/AppSpecDeltaArchive.md`: the 2026-07-06 forward-planning delta;
+/// bulk export 2026-07-07;
 /// the 2026-07-12 conditional join). Exports are one-way projections: the
 /// suite also pins that NO export path writes a row (review focus 2).
 @Suite("Export projections (Phase 11b, B1)")

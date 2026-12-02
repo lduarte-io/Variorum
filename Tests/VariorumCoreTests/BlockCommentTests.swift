@@ -5,7 +5,8 @@ import Testing
 @testable import VariorumCore
 
 /// Phase 13, Step A1 — migration v1_8 `block_comment`: working notes on a
-/// block (author-decided 2026-07-17; AppSpec §14 items 6/9). Multiple per
+/// block (items (6) and (9) of `notes/AppSpecDeltaArchive.md`'s 2026-07-17
+/// author-intake delta). Multiple per
 /// block, NO uniqueness, tombstoned, resurrectable — never skimpy.
 @Suite("Block comments (Phase 13, A1 — v1_8)")
 struct BlockCommentTests {

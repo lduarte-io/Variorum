@@ -18,15 +18,15 @@ import GRDB
 // through `withStagedRead`, on our own copy, so the picked folder is only
 // ever read.
 //
-// VX-329 U1 — THE RELEASE SWITCH: today's key-file READERS left with today's
-// road (rule 26 — stores and copies from before this design are neither
-// migrated nor handled). This design's pair (a store with its format-3 key
-// file) is the new road's to recognise (`PickedCopy`, which decodes it); the
-// classifier serves only the HONEST WORDS for everything else, and so it
-// still NAMES — by file name, reading no byte of it — a key file beside an
-// encrypted store: `.encryptedLibrary` says "a key file is there" (this
-// build's own name, or one an older Variorum wrote), so the refusal never
-// claims a copy is keyless when it is not (the plan's §6 OPEN DESIGN NOTE).
+// Stores and copies from before this design are recognised and set aside,
+// never read (rule 26). This design's pair (a store with its format-3 key
+// file) is the protection road's to recognise (`PickedCopy`, which decodes
+// it); the classifier serves only the HONEST WORDS for everything else, and
+// so it still NAMES — by file name, reading no byte of it — a key file
+// beside an encrypted store: `.encryptedLibrary` says "a key file is there"
+// (this build's own name, or one an older Variorum wrote), so the refusal
+// never claims a copy is keyless when it is not (the plan's §6 OPEN DESIGN
+// NOTE).
 // `.bareStoreWithoutKeyFile` is reserved for an encrypted store with NO
 // key-file-shaped name beside it.
 

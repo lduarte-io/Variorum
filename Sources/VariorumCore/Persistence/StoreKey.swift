@@ -81,11 +81,9 @@ public struct RedactedKeyedStatementError: Error, CustomStringConvertible, Local
     public init(description: String) { self.description = description }
 }
 
-/// Persistence seam for the store key handed to `AppDatabase.openStore`. VX-329 U1: the device-Keychain custody that
-/// lived here (today's per-store-id `StoreKeyKeychain` family — custody named by library ID, rule 26's retired road)
-/// was deleted with today's road; the app opens every library with the key the protection core already holds
-/// (`.inMemory(initial:)`), and tests inject in-memory doubles that NEVER touch the real Keychain (the default
-/// test-context custody below guarantees it).
+/// Persistence seam for the store key handed to `AppDatabase.openStore`. The app opens every library with the key the
+/// protection core already holds (`.inMemory(initial:)`); the package's live value holds nothing, and tests inject
+/// in-memory doubles that NEVER touch the real Keychain (the default test-context custody below guarantees it).
 public struct StoreKeyCustody: Sendable {
     /// The held key, or nil when none is held (the open path refuses rather than guesses).
     public var load: @Sendable () -> StoreKey?

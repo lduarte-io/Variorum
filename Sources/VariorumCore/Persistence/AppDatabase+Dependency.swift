@@ -92,14 +92,15 @@ extension AppDatabase {
     /// Opens (creating parent folders as needed) with the typed failure the
     /// shell renders. Every thrown error is a `StoreOpenError`.
     ///
-    /// Phase 13p (whole-store encryption): this is the KEYED open — the one
-    /// road the app, the restore drill, and 13x's adoption door all take.
-    /// The store key comes from `custody` (nil = the injected
-    /// `\.storeKeyCustody` dependency — the real device Keychain in the
-    /// app, an in-memory process key under test): a fresh store MINTS a key
-    /// into custody and is born encrypted; an encrypted store whose custody
-    /// holds no key REFUSES honestly (never minting a key that could not
-    /// open it — Batch 2's recovery roads are what re-derive one).
+    /// The KEYED open — the app's road open takes it
+    /// (`AppBootstrap.openOnTheRoad`), and so does the package's `liveValue`.
+    /// The store key comes from `custody`: the app passes
+    /// `.inMemory(initial:)` holding the key the protection core holds; nil
+    /// means the injected `\.storeKeyCustody` dependency (an in-memory
+    /// process key under test; the package's live value holds nothing). A
+    /// fresh store MINTS a key into custody and is born encrypted; an
+    /// encrypted store whose custody holds no key REFUSES honestly (never
+    /// minting a key that could not open it).
     public static func openStore(
         at url: URL, custody: StoreKeyCustody? = nil
     ) throws -> AppDatabase {

@@ -3,7 +3,7 @@
 //  VariorumTests (Mac)
 //
 //  VX-175 (the VX-283 run, U3 — P-U3-2 as RULED, 2026-10-15): at the app's
-//  own 1240-pt default window with the info panel open, the Library's
+//  default window with the info panel open, the Library's
 //  controls row (search · scope · mode · sort ▾ · when ▾) was wider than the
 //  list column — the search field squeezed to a sliver and the panel pushed
 //  off the window's right edge (the 13n-c walk's F-R1-1: ≈92 pt Study, ≈136
@@ -20,7 +20,7 @@
 //
 //  THE PINS: the rule, pure (guards — the HStack's own distribution, the
 //  decision, both arrangements); and a GEOMETRY ORACLE — the real catalog
-//  mounted at the default window's library width (1240 − the 210-pt sidebar
+//  mounted at the default window's library width (1270 − the 240-pt sidebar
 //  − its seam = 1029 pt) with the panel open, both voices: the panel stays
 //  inside the window, the row inside the list column, the field at least
 //  its own prompt's width. RED ON OLD by behavioural revert **R-L**
@@ -31,7 +31,7 @@
 //  **U3b — P-U3-5, the orchestrator's ruling on the walk's W2** (F-1: typing
 //  with the panel open collapsed the row to one line, the field a ~57-pt
 //  sliver and the relevance label wrapped onto three lines; F-2: Terminal's
-//  closed row at 1240 flipped on incidental state). THE MECHANISM: the
+//  closed row at the default window flipped on incidental state). THE MECHANISM: the
 //  decision read the field's IDEAL — its cell's size, the typed text's width
 //  once she types (211.5 → 40.5 pt in Terminal, measured offscreen) — and the
 //  relevance label carried no line limit. THE RULED FIX: the decision reads
@@ -242,7 +242,7 @@ struct LibraryControlsFlowRuleTests {
     /// **GUARD (U3c, P-U3c-1) — the default window's answer at the in-app
     /// widths.** With the pickers rigid, the rule's thresholds are ≈977 pt of
     /// row (Terminal) and ≈891 (Study) — exactly 977.0 and 890.5 with the
-    /// floor's half-point slack — so the 1240-pt default with a 210-pt sidebar
+    /// floor's half-point slack — so the 1270-pt default with a 240-pt sidebar
     /// (row 981) is ONE line closed in both voices (Terminal by ≈4 pt) and two
     /// lines open (631); the old band's rooms (Terminal 950, Study 860) are
     /// two lines; and the decision never flips back above its threshold. A

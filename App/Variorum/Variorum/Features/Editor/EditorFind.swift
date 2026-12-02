@@ -2,59 +2,14 @@
 //  EditorFind.swift
 //  Variorum
 //
-//  IN-POST FIND & REPLACE (QoL round 2026-07-29, batch 3 — her **L6**:
-//  *"i also realized that we need to ship some kind of text find and replace
-//  … at least of the chosen text, because i noticed myself reaching for that
-//  and not having it"*). Her ruling scoped v1 to the post you are in, acting
-//  on the chosen (rendered) takes as ordinary edits; the takes-aware replace
-//  and whole-library body search are recorded future scope (owner 13e).
-//
-//  ── WHY THIS FILE EXISTS AT ALL, i.e. why find & replace is not just
-//     `usesFindBar = true` ────────────────────────────────────────────────
-//
-//  Two measured facts (the batch's step-1 measurements, on macOS 26.5.2):
-//
-//  **M1b — AppKit applies Replace All as ONE COALESCED STORAGE
-//  TRANSACTION.** Three matches across three blocks produced exactly one
-//  `didProcessEditing` with `editedRange = {4, 48}` and `changeInLength = 0`
-//  — a single edited range spanning both block seams. Our pipeline routes a
-//  storage edit by asking the index which BLOCK owns the edited range
-//  (`fallbackVerdict`), so a multi-block range resolves to
-//  `.refuse(.crossesBlockBoundary)` and lands in `desyncRecovery()`. The
-//  first cut of that measurement wired the real model in and the process
-//  died with *"Fatal error: editor surface desynced from the block index"*.
-//  So "let the replacements ride the ordinary pipeline one at a time" is not
-//  something AppKit will do for us — there are no per-range storage edits to
-//  ride.
-//
-//  **M1 — the gate is BATCHED.** Replace All asks ONE question about ALL its
-//  ranges (`shouldChangeTextInRanges:` with three ranges, zero single-range
-//  calls). A single boolean cannot apply some and refuse others, which is
-//  why the ruled shape for a partly-blocked Replace All is ALL-OR-NOTHING:
-//  partial application is not merely undesirable here, it is unreachable.
-//
-//  So this file does the only honest thing: it answers the finder's own
-//  client question with NO — nothing AppKit applies — and then re-drives the
-//  author's intent through the editor's ORDINARY input path,
-//  `insertText(_:replacementRange:)`, once per match, LAST MATCH FIRST so
-//  the earlier offsets stay valid (the reason the SDK header gives for its
-//  own reverse ordering). Each of those is indistinguishable from typing:
-//  the delegate is consulted, the verdict routes, `BlockRangeIndex` updates,
-//  autosave and churn record, NSTextView registers undo. Nothing is written
-//  to the store by this file, and no operation is added to `Operations/` —
-//  her L6 ruling's letter.
-//
-//  ── THE SAFETY CORE ──────────────────────────────────────────────────────
-//
-//  A match that spans an inter-block separator must NOT be replaced. On the
-//  shipped editor a cross-block edit with a replacement does not refuse: it
-//  routes to `planCrossBlockEdit`, which MERGES the blocks and then applies
-//  the edit to the merged buffer (the ratified 2026-07-09 merge-then-edit).
-//  That contract was made for a deliberate hand-made selection; nothing ever
-//  ratified it for a machine-driven sweep, and a Replace All that silently
-//  restructured her post would be the worst kind of surprise. So every range
-//  is checked BEFORE anything is applied, and `isFindReplacing` guards the
-//  application itself so a race cannot turn a replacement into a merge.
+//  IN-POST FIND & REPLACE (L6): scoped to the post you are in, acting on the
+//  chosen (rendered) takes as ordinary edits. The takes-aware replace is its
+//  own act (`replaceAllInEveryTake`); whole-library body search is the
+//  Library's one search. Pieces: `FindReplaceGate` (the gate's pure half and
+//  its words), `TakesReplacePlan` (the takes-aware rule), the editor's find
+//  doors (`performFind`, `gateFindReplace`, `applyFindReplace`). Why this is
+//  not just `usesFindBar = true` — AppKit's measured Replace All shape, and
+//  the cross-block safety core — is `gateFindReplace`'s doc.
 //
 
 import AppKit
@@ -72,12 +27,12 @@ nonisolated enum FindReplaceGate {
         case crossesBlockBoundary
         case lockedTake
         case unsyncedBlock
-        /// Cold review F-6: `.indexDesync` must not wear the cross-boundary
-        /// copy (nor its ⌘⇧M advice — merging is the wrong way out of a
-        /// desync; recovery re-renders from the store on its own).
+        /// `.indexDesync` must not wear the cross-boundary copy (nor its ⌘⇧M
+        /// advice — merging is the wrong way out of a desync; recovery
+        /// re-renders from the store on its own).
         case editorResyncing
-        /// Cold review F-6: the open-tail verdicts (`.openTail`/`.closeTail`)
-        /// are about the paragraph still being written, not a block seam.
+        /// The open-tail verdicts (`.openTail`/`.closeTail`) are about the
+        /// paragraph still being written, not a block seam.
         case stillFormingParagraph
     }
 
@@ -92,8 +47,8 @@ nonisolated enum FindReplaceGate {
 
     /// The single-match refusal — one match, one honest reason, and the way
     /// out named (⌘⇧M is the merge gesture the boundary case points at —
-    /// and ONLY that case: F-6, a desync or a still-forming paragraph must
-    /// never be advised into a merge).
+    /// and ONLY that case: a desync or a still-forming paragraph must never
+    /// be advised into a merge).
     static func refusal(single blocker: Blocker) -> String {
         switch blocker {
         case .crossesBlockBoundary:
@@ -115,13 +70,13 @@ nonisolated enum FindReplaceGate {
         count == 1 ? "Replaced 1 match." : "Replaced \(count) matches."
     }
 
-    // MARK: - 13e E9 — the takes-aware half's words
+    // MARK: - The takes-aware half's words
 
-    /// The APPLY-AND-REPORT line (the `deleteInEveryTake` shape, which is
-    /// the KnownIssues row's ruled aligned shape): what landed, in how many
-    /// takes, and every take that was skipped WITH its reason — never
-    /// silently. `moved` carries the substring valve's count, in the same
-    /// one voice, so nothing is reported by a message another overwrites.
+    /// The APPLY-AND-REPORT line (the `deleteInEveryTake` shape): what
+    /// landed, in how many takes, and every take that was skipped WITH its
+    /// reason — never silently. `moved` carries the substring valve's count,
+    /// in the same one voice, so nothing is reported by a message another
+    /// overwrites.
     static func replacedInEveryTake(
         replacements: Int, takes: Int, skipped: [String], moved: Int
     ) -> String {
@@ -158,7 +113,7 @@ nonisolated enum FindReplaceGate {
         "Nothing to replace — open Find and Replace (⌥⌘F) and type what to find "
         + "and what to replace it with."
 
-    /// **The apply-time completion, ONE voice (cold review F-1 + F-7):** when
+    /// **The apply-time completion, ONE voice:** when
     /// everything approved was applied it says so; when some approved matches
     /// could no longer be applied — the text MOVED in the deferred window
     /// (the substring valve), or the door refused where they now land (the
@@ -195,13 +150,13 @@ nonisolated enum FindReplaceGate {
     }
 }
 
-// MARK: - 13e E9 — the takes-aware replace, as a pure rule
+// MARK: - The takes-aware replace, as a pure rule
 
 /// One approved find-bar match, carried from the gate to whichever road
 /// applies it: the surface path (ordinary typing, chosen text only) or the
 /// takes path. `expected` is the SUBSTRING VALVE's captured text — a range
-/// is applied only if it still holds what the finder matched (F-1's rule,
-/// now shared by both roads rather than living inside one of them).
+/// is applied only if it still holds what the finder matched (one rule,
+/// shared by both roads).
 struct FindReplaceItem: Equatable, Sendable {
     let range: NSRange
     let replacement: String
@@ -224,8 +179,8 @@ struct FindReplaceItem: Equatable, Sendable {
 ///   it — a UNIQUE occurrence is replaced, and an ambiguous one is SKIPPED
 ///   AND REPORTED rather than guessed at.
 ///
-/// Nothing here reads or writes markdown syntax specially: under 13g's F-1
-/// the stored text IS the markdown, so a replacement is ordinary content
+/// Nothing here reads or writes markdown syntax specially: the stored text
+/// IS the markdown (13g), so a replacement is ordinary content
 /// and the spans re-scan themselves afterwards (display == stored is
 /// untouched — this rule never invents syntax and never strips it).
 nonisolated enum TakesReplacePlan {
@@ -344,10 +299,10 @@ nonisolated enum TakesReplacePlan {
     }
 }
 
-// (13o U2: the FIND SEED — `EditorFindSeed` and its pure `FindSeedLanding` —
-// lives in `Shared/SearchLanding.swift`, beside the landing value it rides
-// with; the editor's half of land-at-match is `EditorViewModel.applyFindSeed`,
-// which runs this file's `performFind`.)
+// (The FIND SEED — `EditorFindSeed` and its pure `FindSeedLanding` — lives in
+// `Shared/SearchLanding.swift`, beside the landing value it rides with; the
+// editor's half of land-at-match is `EditorViewModel.applyFindSeed`, which
+// runs this file's `performFind`.)
 
 // MARK: - The editor's find doors
 
@@ -360,8 +315,9 @@ extension EditorViewModel {
     @discardableResult
     func performFind(_ action: FindAction) -> Bool {
         guard let textView, scrollView != nil else { return false }
-        // 13e E9: the takes scope is ARMED for exactly one finder call, not
-        // held as a mode. AppKit's finder call is synchronous (M5), so the
+        // TK(macOS 26.5.2; pin: none)
+        // The takes scope is ARMED for exactly one finder call, not held as
+        // a mode. AppKit's finder call is synchronous (M5, measured), so the
         // flag is consumed by `gateFindReplace` within this call or not at
         // all — and "not at all" means the finder had nothing to replace
         // (no search string, no bar), which the door then SAYS rather than
@@ -373,7 +329,7 @@ extension EditorViewModel {
             // the text view is not editable, so AppKit's finder may never
             // reach the client question at all — and a door that answered
             // "nothing to find" when the truth is "this note is sealed"
-            // would be the lecture-shaped refusal P-2 retired.
+            // would be a lecture-shaped refusal (P-2).
             guard header?.locked != true else {
                 refuseFeedback(SealedNoteCopy.sentence(act: "edit", words: .mac))
                 return true
@@ -392,9 +348,54 @@ extension EditorViewModel {
 
     /// The finder's replace gate — called from `EditorTextView`'s client
     /// method, which has already told AppKit NO. Everything from here is ours.
+    ///
+    /// **Why find & replace is not just `usesFindBar = true`** — two
+    /// measured facts:
+    ///
+    /// TK(macOS 26.5.2; pin: FindReplaceMeasurementTests.m1b_howTheApprovedReplacementsReachTheStorage)
+    /// **M1b — AppKit applies Replace All as ONE COALESCED STORAGE
+    /// TRANSACTION.** Three matches across three blocks produce exactly one
+    /// `didProcessEditing` with `editedRange = {4, 48}` and
+    /// `changeInLength = 0` — a single edited range spanning both block
+    /// seams. The pipeline routes a storage edit by asking the index which
+    /// BLOCK owns the edited range (`fallbackVerdict`), so a multi-block range
+    /// resolves to `.refuse(.crossesBlockBoundary)` and lands in
+    /// `desyncRecovery()` (wired into the real model, the measurement's
+    /// process died with *"Fatal error: editor surface desynced from the
+    /// block index"*). So "let the replacements ride the ordinary pipeline
+    /// one at a time" is not something AppKit will do — there are no
+    /// per-range storage edits to ride.
+    ///
+    /// TK(macOS 26.5.2; pin: FindReplaceMeasurementTests.m1m2_appKitAsksOneBatchedQuestionAndOurDelegateAnswersIt)
+    /// **M1 — the gate is BATCHED.** Replace All asks ONE question about ALL
+    /// its ranges (`shouldChangeTextInRanges:` with three ranges, zero
+    /// single-range calls). A single boolean cannot apply some and refuse
+    /// others, which is why the ruled shape for a partly-blocked Replace All
+    /// is ALL-OR-NOTHING: partial application is not merely undesirable
+    /// here, it is unreachable.
+    ///
+    /// So the finder's own client question is answered NO — nothing AppKit
+    /// applies — and the author's intent is re-driven through the editor's
+    /// ORDINARY input path, once per match, LAST MATCH FIRST so the earlier
+    /// offsets stay valid (the reason the SDK header gives for its own
+    /// reverse ordering). Each of those is indistinguishable from typing:
+    /// the delegate is consulted, the verdict routes, `BlockRangeIndex`
+    /// updates, autosave and churn record, NSTextView registers undo.
+    /// Nothing is written to the store by this file, and no operation is
+    /// added to `Operations/` (L6).
+    ///
+    /// **THE SAFETY CORE.** A match that spans an inter-block separator must
+    /// NOT be replaced. A cross-block edit with a replacement does not
+    /// refuse: it routes to `planCrossBlockEdit`, the cross-block compound,
+    /// which RESTRUCTURES the note. That contract is for a deliberate
+    /// hand-made selection, never a machine-driven sweep — a Replace All that
+    /// silently restructured her post would be the worst kind of surprise.
+    /// So every range is checked BEFORE anything is applied, and
+    /// `isFindReplacing` guards the application itself so a race cannot turn
+    /// a replacement into a restructure.
     func gateFindReplace(ranges: [NSRange], strings: [String]) {
         guard let textView else { return }
-        // 13e E9: consumed HERE, before any early return, so a refusal
+        // Consumed HERE, before any early return, so a refusal
         // clears the arming too — the door's own "nothing to replace" line
         // must not fire on top of a refusal that already spoke.
         let takesScope = takesScopeArmed
@@ -404,10 +405,11 @@ extension EditorViewModel {
             return
         }
         guard !ranges.isEmpty else {
-            // 13e E9: the ordinary bar buttons stay silent here (she is
-            // looking straight at the bar that found nothing), but a MENU
-            // act that was deliberately chosen must not do nothing silently
-            // — measured: AppKit calls its client with an empty range set
+            // TK(macOS 26.5.x; pin: TakesFindReplaceTests.theActSpeaksWhenThereIsNothingToReplace)
+            // The ordinary bar buttons stay silent here (she is looking
+            // straight at the bar that found nothing), but a MENU act that
+            // was deliberately chosen must not do nothing silently —
+            // measured: AppKit calls its client with an empty range set
             // rather than skipping the call, so this is the road the
             // "nothing to replace" line actually travels, and
             // `performFind`'s still-armed check is the belt behind it.
@@ -430,7 +432,7 @@ extension EditorViewModel {
             case .block:
                 continue
             case .tail:
-                // 13e E9: the TAKES road has one blocker the surface road
+                // The TAKES road has one blocker the surface road
                 // does not. A match in the open tail sits in text that is
                 // not a block yet, so it has no variant row to carry into
                 // other takes — and the takes road writes through the
@@ -447,11 +449,11 @@ extension EditorViewModel {
             case .refuse(.crossesBlockBoundary):
                 blockers.append(.crossesBlockBoundary)
             case .refuse(.indexDesync):
-                // F-6: a desync is not a boundary — its copy must not
-                // recommend a merge.
+                // A desync is not a boundary — its copy must not recommend a
+                // merge.
                 blockers.append(.editorResyncing)
             case .openTail, .closeTail:
-                // F-6: the tail verdicts are about the paragraph still
+                // The tail verdicts are about the paragraph still
                 // being written. (`.openTail` needs a zero-length newline
                 // insertion, unreachable from a replace — kept for the
                 // compiler's exhaustiveness, honest if it ever fires.)
@@ -473,10 +475,10 @@ extension EditorViewModel {
         // `shouldChangeText` defers its cross-block compounds: refuse now,
         // reproduce the exact intent on the next turn.
         //
-        // **The substring VALVE (cold review F-1, MAJOR):** capture what each
-        // approved range MATCHES right now. The R-A race proves text can move
-        // in the deferred window (any already-queued main-actor work runs
-        // first), and a bounds check alone would let a drifted-but-in-block
+        // **The substring VALVE:** capture what each approved range MATCHES
+        // right now. Text can move in the deferred window (any
+        // already-queued main-actor work runs first), and a bounds check
+        // alone would let a drifted-but-in-block
         // range replace whatever sits at those offsets NOW — silent
         // wrong-text replacement. A range is applied only if it still holds
         // the text the finder matched; otherwise it is SKIPPED AND COUNTED.
@@ -492,7 +494,7 @@ extension EditorViewModel {
                 expected: range.upperBound <= snapshot.length
                     ? snapshot.substring(with: range) : nil)
         }
-        // 13e E9: the SCOPE fork, and the only one — everything above (the
+        // The SCOPE fork, and the only one — everything above (the
         // seal, the flight fence, the per-range verdicts, the all-or-nothing
         // refusal, the valve's captured substrings) is shared, so the two
         // roads can never disagree about what a match is or when a gesture
@@ -520,7 +522,7 @@ extension EditorViewModel {
     /// LAST MATCH FIRST, so every earlier offset is still valid — under ONE
     /// undo group, so a Replace All undoes as the single act she performed.
     ///
-    /// **Two layers of protection against the deferred window (F-1):** the
+    /// **Two layers of protection against the deferred window:** the
     /// substring VALVE — a range is applied only if it still holds the exact
     /// text the finder matched at gate time (a drifted range is skipped and
     /// counted, never applied to whatever sits there now) — and, behind it,
@@ -545,10 +547,10 @@ extension EditorViewModel {
                 moved += 1
                 continue
             }
-            // 13u1 UNIT 1 (item 7): the ONE input-path door, with the find
-            // bar's own `withFindReplace` bracket as a PARAMETER rather than
-            // an exemption — so the gate and the mutation can no longer be
-            // separated here either, and "one input path" needs no footnote.
+            // The ONE input-path door, with the find bar's own
+            // `withFindReplace` bracket as a PARAMETER rather than an
+            // exemption — so the gate and the mutation cannot be separated
+            // here either.
             guard OrdinaryInputEdit.apply(
                 item.replacement, over: item.range, in: textView, underFindReplace: true)
             else {
@@ -558,12 +560,11 @@ extension EditorViewModel {
             applied += 1
         }
         manager?.endUndoGrouping()
-        // ONE voice (F-7): the final line carries the whole outcome —
-        // any mid-loop belt refusal is deliberately superseded by it.
-        // J43, the split-by-outcome pair: a replace that replaced something
-        // is a RECEIPT (its takes-aware twin at
-        // `EditorSurfaceController.replaceInEveryTake` already is one); a run
-        // that applied NOTHING reports a no-op and always shows (P-2).
+        // ONE voice: the final line carries the whole outcome — any
+        // mid-loop belt refusal is deliberately superseded by it. A replace
+        // that replaced something is a RECEIPT (as is its takes-aware twin,
+        // `EditorSurfaceController.replaceInEveryTake`); a run that applied
+        // NOTHING is a refusal and always shows (P-2).
         let line = FindReplaceGate.completion(
             applied: applied, moved: moved, blocked: blocked)
         applied > 0 ? showReceipt(line) : refuse(line)
@@ -581,7 +582,7 @@ extension FindAction {
         case .next: .nextMatch
         case .previous: .previousMatch
         case .useSelection: .setSearchString
-        // 13e E9: the SAME finder action as an ordinary Replace All — the
+        // The SAME finder action as an ordinary Replace All — the
         // act is a scope, not a second search. What differs is that the
         // model is armed when the finder asks its client question.
         case .replaceAllInEveryTake: .replaceAll

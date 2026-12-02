@@ -92,11 +92,10 @@ struct JournalEntryTests {
         }
     }
 
-    /// The mobile date picker formats through `JournalDay.dayString`
-    /// (EntryEditorView / EntryListViewModel) — verified by TEST, not
-    /// assumption (the plan's Step 6): every dayString output passes the
-    /// validation gate, across paddings, year edges, leap days, and
-    /// non-UTC calendars.
+    /// The phone's Today door formats her calendar day through
+    /// `JournalDay.dayString` (`MobileTodayDoor.open`) — verified by TEST,
+    /// not assumption: every dayString output passes the validation gate,
+    /// across paddings, year edges, leap days, and non-UTC calendars.
     @Test func dayStringOutputAlwaysPassesTheValidationGate() {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!

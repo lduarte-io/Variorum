@@ -5,7 +5,8 @@ import Testing
 @testable import VariorumCore
 
 /// Phase 11, Step A1 — migration v1_6 (`block.name`) and `setBlockName`.
-/// The name is a block-identity-level HANDLE (AppSpec §14, 2026-07-07):
+/// The name is a block-identity-level HANDLE (`notes/AppSpecDeltaArchive.md`,
+/// the 2026-07-07 block-names delta):
 /// plain metadata under sync, never copied, never derived-and-stored.
 @Suite("block.name & setBlockName (Phase 11, A1)")
 struct BlockNameTests {

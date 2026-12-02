@@ -916,14 +916,10 @@ public struct PurgeJanitor: Sendable {
     /// round on true (the feed no longer carries the orphan, so the
     /// cursor proceeds).
     public func healPurgeOrphan(_ stall: SyncEngine.PullStall) async throws -> Bool {
-        // 1. The ruled narrowing FIRST — two struct-field reads (LADDER R1
-        // F-R5: the scheduler hands EVERY stalled clean round here, and the
-        // common §5 transient class paid the preflight's schemaVersion RPC
-        // per round for a refusal these two lines decide; a live-row stall
-        // now costs zero network). The degenerate difference — a live
-        // stall under a set rotation marker refuses by `false` here where
-        // it refused by throw before — is unreachable in production: the
-        // round's own pull refuses on the marker before any stall exists.
+        // 1. The narrowing FIRST — two struct-field reads: the scheduler
+        // hands EVERY stalled clean round here, so a live-row stall (the
+        // common §5 transient class) is refused before the preflight's
+        // schemaVersion RPC and costs zero network.
         guard let stamp = stall.tombstoneStamp else { return false }
         guard !stall.missingReferents.isEmpty else { return false }
 

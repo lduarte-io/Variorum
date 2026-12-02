@@ -84,21 +84,21 @@ extension Queries {
         }
     }
 
-    /// The v1 smart-reading predicate vocabulary (PROVISIONAL, Phase 4) —
-    /// deliberately the smallest useful set: tag paths, profile, entry-date
-    /// range. Stored as JSON in `reading.query_spec`; unknown keys are
-    /// ignored (extensible later without migration).
+    /// The v1 rule vocabulary — LEGACY: `reading.query_spec` has stored the
+    /// v2 grammar (`RuleGrammar`) since 13i-a. This type survives to AUTHOR
+    /// and READ v1 drafts: two doors still build one (the tag manager's
+    /// Promote to Book, the phone's create-book), the write choke point
+    /// converts it to v2 (`Operations.normalizedRuleSpec`), and the v1_18
+    /// migration read the stored v1 rules the same way.
+    /// Deliberately the smallest useful set: tag paths, profile, entry-date
+    /// range; unknown keys are ignored (old vocabularies decode unchanged).
     ///
-    /// Semantics: conditions AND across fields; `tags` matches ANY of the
-    /// listed paths with subtree semantics (a post tagged at or under any
-    /// path); `tagsAll` (Phase 13, A1 — ruling R30's AND-joined tag
-    /// promotion) requires EVERY listed path to match, subtree semantics
-    /// each — the additive vocabulary extension the promote-tags-to-book
-    /// gesture implies. A NULL/absent spec matches all posts (no
-    /// constraints — plain predicate semantics); a *malformed* spec
-    /// assembles empty (fail closed on corrupt data, never crash); unknown
-    /// keys are ignored (the ratified v1 rule — old vocabularies decode
-    /// unchanged, no migration).
+    /// v1 semantics (what the conversion to v2 preserves): conditions AND
+    /// across fields; `tags` matches ANY of the listed paths with subtree
+    /// semantics (a post tagged at or under any path); `tagsAll` (R30's
+    /// AND-joined tag promotion) requires EVERY listed path to match,
+    /// subtree semantics each. A NULL rule is not this type's question: a
+    /// gathering with no rule assembles EMPTY (R-13ic-4).
     public struct SmartQuerySpec: Codable, Equatable, Sendable {
         public var tags: [String]?
         /// AND-of-tags (R30): every path must match. nil/empty = no
@@ -706,14 +706,12 @@ extension Queries {
         return "(\(column) IS NULL), \(column) \(direction), c.id \(direction)"
     }
 
-    /// LEGACY (pre-v1_18) spec decoding. Production storage is v2
-    /// (`RuleGrammar`) since 13i-a; this survives as the v1_18 migration's
-    /// reader. (Two DOORS still hand the write choke point a v1 draft — the
-    /// tag manager's Promote to Book and the phone's create-book — and the
-    /// operation converts it to v2 at the write; the rule EDITOR no longer
-    /// does, since 13i-b U3.)
+    /// LEGACY (pre-v1_18) spec decoding — DEAD: no caller remains (the v1_18
+    /// migration and the write choke point decode `SmartQuerySpec`
+    /// directly); VX-1159 deletes it. Production storage is v2
+    /// (`RuleGrammar`) since 13i-a.
     static func decodeSpec(_ json: String?) -> SmartQuerySpec? {
-        guard let json else { return SmartQuerySpec() }  // no spec = no constraints
+        guard let json else { return SmartQuerySpec() }
         return try? JSONDecoder().decode(SmartQuerySpec.self, from: Data(json.utf8))
     }
 
@@ -929,13 +927,11 @@ extension Queries {
         }
     }
 
-    /// The smart predicate's SQL half over a `container c` scope — ONE
-    /// implementation shared by reading assembly, the Pool, and the
-    /// membership chip (Stage B review round 2, MAJOR 3: derived membership
-    /// must be visible to the drainage surfaces — R29/R30's purpose). The
-    /// caller supplies the ambient scoping (live/unarchived/kind); this
-    /// returns only the SPEC's own conditions, ANDed. An empty spec returns
-    /// no conditions (matches all posts — the ratified NULL-spec rule).
+    /// The v1 spec's SQL half over a `container c` scope — DEAD: no caller
+    /// remains since `ruleMatchSQL` (13i-a) became the one predicate the
+    /// assembly, the Pool and the chip share; VX-1159 deletes it. It returns
+    /// only the SPEC's own conditions, ANDed; the caller supplied the
+    /// ambient scoping (live/unarchived/kind).
     static func smartMatchSQL(
         _ spec: SmartQuerySpec
     ) -> (conditions: [String], arguments: [(any DatabaseValueConvertible)?]) {

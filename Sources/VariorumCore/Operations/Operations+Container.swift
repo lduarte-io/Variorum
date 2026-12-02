@@ -6,14 +6,11 @@ import GRDB
 // here — the trigger chain owns the cascade (placements → blocks → variants,
 // edges, tags, references, memberships).
 extension Operations {
-    /// Day keys are canonical "yyyy-MM-dd" or nothing (Phase 9b review
-    /// round 2, MINOR 2 — this op was the REMAINING permissive door after
-    /// Step 6 closed `setEntryDate`): a malformed key mints a live entry
-    /// invisible to its own day (`createOrOpenJournalEntry` never finds
-    /// it). The ops boundary is the
-    /// enforcement line (Phase 8 round 2's rationale).
+    /// Day keys are canonical "yyyy-MM-dd" or nothing: a malformed key mints
+    /// a live entry invisible to its own day (`createOrOpenJournalEntry`
+    /// never finds it). The ops boundary is the enforcement line.
     ///
-    /// `wingId` (13i-d U5, additive — '' = Home, every existing caller): the
+    /// `wingId` ('' = Home): the
     /// note is born in the wing the author is standing in (the Mac's ⌘N and
     /// toolbar door pass the current wing — §9: a wing is a separate
     /// library, so what she makes there lives there). A wing that is not live
@@ -35,68 +32,66 @@ extension Operations {
         }
     }
 
-    /// The notebook rule (author, 2026-07-07; Phase 8): ⌘J's day door opens
-    /// the day's entry — "today's entry" for a date that already has a live
-    /// journal entry OPENS it instead of minting. Enforced here, at the
-    /// operations level, deliberately NOT as a DB unique index (no new
-    /// sync-repair class): an offline same-day double-create converges to two
-    /// visible entries on that day's page.
-    ///
-    /// **VX-797 (the VX-805 run) — several entries a day are legal.** The
-    /// Journal's own New Entry door and ⌥⌘N mint a FRESH entry every press
-    /// (`newJournalEntry`); this door stays open-today and opens the day's
-    /// FIRST entry — the Journal's earliest member that day, else the
-    /// notebook shape (`Queries.canonicalJournalEntry`'s two tiers,
-    /// PROVISIONAL P-805-C1).
-    ///
-    /// When more than one entry carries the date (several entries, or that
-    /// converged race), preference is **unarchived first, then earliest
-    /// `(created_at, id)`**
-    /// — deterministic on every device (`archived_at` is converged metadata).
-    /// The live-first tier matters when the author archived one half of a
-    /// converged double-create: "Today" must open the entry the day's page
-    /// shows, never a list-invisible archived sibling (review round 1). An
-    /// archived entry still opens when it is ALL the day has — archive is
-    /// kept-out-of-view, not gone, and opening it beats minting the
-    /// same-day duplicate the notebook rule exists to prevent.
+    /// What `createOrOpenJournalEntry` did: the day's entry, and whether it
+    /// was minted.
     public struct JournalEntryResult: Equatable, Sendable {
         public let container: Container
         /// False when the notebook rule opened an existing entry.
         public let created: Bool
     }
 
+    /// The notebook rule: ⌘J's day door opens the day's entry — "today's
+    /// entry" for a date that already has a live journal entry OPENS it
+    /// instead of minting. Enforced here, at the operations level,
+    /// deliberately NOT as a DB unique index (no new sync-repair class): an
+    /// offline same-day double-create converges to two visible entries on
+    /// that day's page.
     ///
-    /// `standingWing` (VX-435 — the VX-805 run): the wing the author is
-    /// standing in when she presses the door (the Mac's ⌘J / Today's Entry
-    /// pass the app's one wing; '' = Home, every other caller). The day's
-    /// entry lives BESIDE the daily Journal — in the live Journal's wing,
-    /// wherever it has been moved (`journalEntryWing`) — and only when no
-    /// Journal lives does the standing wing decide, so the entry and the
-    /// fresh Journal `shelveInDailyJournalBook` then mints land together
-    /// where she stands (her ruling: "A fresh ⌘J mint when no Journal lives:
-    /// the wing you're standing in").
+    /// **Several entries a day are legal (VX-797).** The Journal's own New
+    /// Entry door and ⌥⌘N mint a FRESH entry every press
+    /// (`newJournalEntry`); this door stays open-today and opens the day's
+    /// FIRST entry — the Journal's earliest member that day, else the
+    /// notebook shape (`Queries.canonicalJournalEntry`'s two tiers,
+    /// P-805-C1).
+    ///
+    /// When more than one entry carries the date (several entries, or that
+    /// converged race), preference is **unarchived first, then earliest
+    /// `(created_at, id)`** — deterministic on every device (`archived_at`
+    /// is converged metadata). The live-first tier matters when the author
+    /// archived one half of a converged double-create: "Today" must open the
+    /// entry the day's page shows, never a list-invisible archived sibling.
+    /// An archived entry still opens when it is ALL the day has — archive is
+    /// kept-out-of-view, not gone, and opening it beats minting the
+    /// same-day duplicate the notebook rule exists to prevent.
+    ///
+    /// `standingWing` (VX-435): the wing the author is standing in when she
+    /// presses the door (the Mac's ⌘J / Today's Entry pass the app's one
+    /// wing; '' = Home, every other caller). The day's entry lives BESIDE
+    /// the daily Journal — in the live Journal's wing, wherever it has been
+    /// moved (`journalEntryWing`) — and only when no Journal lives does the
+    /// standing wing decide, so the entry and the fresh Journal
+    /// `shelveInDailyJournalBook` then mints land together where she stands.
     @discardableResult
     public func createOrOpenJournalEntry(
         entryDate: String, standingWing: String = ""
     ) throws -> JournalEntryResult {
-        // Well-formedness at the operations boundary (review round 2): a
-        // malformed key ("2026-7-7") would create a live entry invisible to
-        // the canonical "2026-07-07" — two irreconcilable "same-day" pages
-        // and broken lexicographic ordering. This op is the door EXTERNAL
-        // day keys arrive through (the phone's capture; historically the
-        // Fragments bridge, retired 2026-09-04).
+        // Well-formedness at the operations boundary: a malformed key
+        // ("2026-7-7") would create a live entry invisible to the canonical
+        // "2026-07-07" — two irreconcilable "same-day" pages and broken
+        // lexicographic ordering. Every day-key caller arrives through this
+        // op (⌘J, the phone's Today door).
         guard JournalDay.isValid(entryDate) else {
             throw OperationError.invalidEntryDate(entryDate)
         }
         return try database.write { db in
             let wing = try journalEntryWing(db, standingWing: standingWing)
             // ONE preference implementation, shared with every door that
-            // opens a day by key (round 2, NIT 5).
+            // opens a day by key.
             if let existing = try Queries.canonicalJournalEntry(db, day: entryDate, wingID: wing) {
                 return JournalEntryResult(container: existing, created: false)
             }
-            // The day's entry is born BESIDE its Journal (13i-d U5's rule,
-            // generalized by VX-435: the Journal's wing, not Home).
+            // The day's entry is born BESIDE its Journal (VX-435: the
+            // Journal's wing, not Home).
             let created = try insertPost(
                 db, title: nil, profile: .journal, entryDate: entryDate, wingId: wing)
             return JournalEntryResult(container: created, created: true)
@@ -123,11 +118,10 @@ extension Operations {
         public let shelving: DailyBookShelving
     }
 
-    /// **THE JOURNAL'S NEW ENTRY** (VX-797 — the VX-805 run; her ruling: "the
-    /// deliberate new-note doors in the Journal (New Entry, ⌥⌘N in the focused
-    /// book) mint a fresh entry dated today … several entries per day are
-    /// legal"). Mints a FRESH entry every call — never the day's existing one
-    /// (that is ⌘J's open-today, `createOrOpenJournalEntry`) — in exactly the
+    /// **THE JOURNAL'S NEW ENTRY** (VX-797) — the Journal's New Entry and
+    /// ⌥⌘N in the focused book. Mints a FRESH entry every call — never the
+    /// day's existing one (that is ⌘J's open-today,
+    /// `createOrOpenJournalEntry`) — in exactly the
     /// day shape ⌘J mints (`profile = 'journal'`, `entry_date`, no title, no
     /// segmentation override — VX-799), BESIDE the Journal
     /// (`journalEntryWing`: the live Journal's effective wing, else the
@@ -137,12 +131,12 @@ extension Operations {
     /// **Filed through the SAME gate ⌘J's entry is** — `shelveInDailyJournalBook`,
     /// its ensure (a Journal minted where she stands when none lives), its
     /// comes-back (an archived Journal returns, as when a day arrives —
-    /// PROVISIONAL P-805-C3) and its pair-decided law, untouched: a fresh entry
-    /// has no pair row, so it files as ordinary membership at the end,
-    /// unsectioned, the outflow riding (the hand-add's choke point).
+    /// P-805-C3) and its pair-decided law: a fresh entry has no pair row, so
+    /// it files as ordinary membership at the end, unsectioned, the outflow
+    /// riding (the hand-add's choke point).
     ///
-    /// **REFUSE BEFORE MINT** (PROVISIONAL P-805-C2 — the mint doctrine of every
-    /// other book door, `newPostInReading`'s and ⌥⌘N's declared refusals): a
+    /// **REFUSE BEFORE MINT** (P-805-C2 — the mint doctrine of every other
+    /// book door, `newPostInReading`'s and ⌥⌘N's declared refusals): a
     /// live Journal that cannot take a note — FINISHED (sealed included),
     /// FULL — throws its add refusal (`lockedReading`, `readingAtCapacity`)
     /// from inside the mint's own transaction and mints nothing, so a press
@@ -183,19 +177,17 @@ extension Operations {
         case bookFinished
         /// The daily book is at its `max_posts` cap.
         case bookAtCapacity
-        /// A SMART book is designated as the daily journal — smart readings
-        /// have no `reading_post` rows and cannot take memberships at all
-        /// (13c Stage 1 ladder, R1-3: this is the refusal an author can
-        /// actually cause AND fix, so it is modelled like its siblings
-        /// rather than falling into the residual bucket, where it rendered
-        /// as `wrongReadingKind(id: "8F3C-…", expected: …)` in front of her).
+        /// A GATHERING is designated as the daily journal — a gathering holds
+        /// no `reading_post` rows and cannot take memberships at all. This is
+        /// a refusal an author can actually cause AND fix, so it is modelled
+        /// like its siblings rather than falling into the residual bucket,
+        /// where it would render as a raw `wrongReadingKind` dump.
         case wrongKind
         /// Any other refusal — races (the book or the post died between the
         /// read and the write) and store failures. Carries a short human
         /// phrase, never an error dump (see `residualReason`).
         case refused(String)
-        /// 13i-c U2 (the sitting record §6: "`shelveInDailyJournalBook` (an
-        /// owned-elsewhere note bells, never throws)"): the ownership table
+        /// The ownership bell, never a throw: the ownership table
         /// would not let the entry in as a plain member — the Journal is
         /// plain and another book OWNS the entry, or the Journal is OWNED and
         /// the entry lives in other books — so it WAITS AT THE JOURNAL'S DOOR
@@ -205,42 +197,24 @@ extension Operations {
         case waitingAtDoor(readingID: String)
     }
 
-    /// **THE SECOND HALF OF THE DAILY DOOR** (Phase 13c, batch 1D — ledger
-    /// A1). The day's entry belongs on the shelf: `JournalBooks.openToday`
-    /// (⌘J / "Today's Entry") has always done create-or-open AND
-    /// `addPostToReading` into the designated daily book — ordinary
-    /// membership, R50's letter. Every OTHER door that mints the day's entry
-    /// called only the first half, so the entries they made arrived in NO
-    /// book, and "posts in no book" is exactly what the Pool surface lists
-    /// (R29) — the author's report, verbatim: *"fragments journal did sync
-    /// and appear, but not in the journal book, just appeared in the pool."*
+    /// **THE SECOND HALF OF THE DAILY DOOR** (AppSpec §9
+    /// `shelveInDailyJournalBook`): the day's entry joins the daily Journal as
+    /// ordinary membership. It is the one filing body the day-entry doors
+    /// share (`newJournalEntry` among them), so no door can drift into
+    /// leaving an entry bookless — and bookless notes are what the Pool lists.
     ///
-    /// This is that half, made shared so the class cannot recur one door at
-    /// a time. Callers: the phone's capture door
-    /// (`EntryListViewModel.open(on:)`) and ⌘J / "Today's Entry"
-    /// (`JournalBooks.openToday`); the retired Fragments bridge's landing
-    /// half was the third door until 2026-09-04.
+    /// **The ENSURE is whole here (QUESTIONS #37, option (iii)).** With no
+    /// daily journal book designated — or a designation dangling at a
+    /// deleted book, which reads the same way — this door creates and stars
+    /// the Journal book (`insertDailyJournalBook`), and ⌘J delegates its whole
+    /// ensure here.
     ///
-    /// **The ENSURE is whole here (author ruling, 13d sitting 2026-07-28 —
-    /// QUESTIONS #37 OVERTURNED to option (iii); her words: "the fragments
-    /// entries should arrive as part of Journal").** With no daily journal
-    /// book designated — or a designation dangling at a deleted book, which
-    /// reads the same way — this door now CREATES AND PINS the Journal book
-    /// exactly as ⌘J's first press always did, and ⌘J delegates its whole
-    /// ensure here. The superseded shape (create-and-pin at the ⌘J door
-    /// only, every other door landing bookless and saying so) was a
-    /// PROVISIONAL, and its reasoning — "minting a book on her shelf is an
-    /// act only a button press she pressed may take" — is the half she
-    /// overturned: a Fragments day IS a journal entry, and the journal is
-    /// where it belongs whichever door carried it.
+    /// Three rules, each deliberate:
     ///
-    /// Three rules, each deliberate and each UNCHANGED by that ruling:
-    ///
-    /// - **NEVER THROWS, so it can never block a mint or a landing.** It
-    ///   returns what happened; the caller words it. "Nothing typed in
-    ///   either app can be permanently lost" outranks tidiness, so a
-    ///   finished book, a full book, a smart book, a failed creation and
-    ///   any unexpected error all report rather than propagate.
+    /// - **NEVER THROWS, so it can never block a mint.** It returns what
+    ///   happened; the caller words it, so a finished book, a full book, a
+    ///   gathering, a failed creation and any unexpected error all report
+    ///   rather than propagate.
     /// - **Never re-shelves what she took off the shelf.** ANY membership
     ///   row for the pair — live or tombstoned — means the pair is already
     ///   decided, so a headless round can never undo a deliberate
@@ -251,7 +225,7 @@ extension Operations {
     ///   existed find their way onto the shelf.
     ///
     /// What creation does NOT do: it never replaces a book she designated.
-    /// A FINISHED, FULL or SMART daily book keeps its own status and its own
+    /// A FINISHED, FULL or GATHERING daily book keeps its own status and its own
     /// wording — those are her deliberate states (the bounded-notebook
     /// flow's expected end among them), and answering them by minting a
     /// second Journal beside the first would be inventing product behavior.
@@ -262,9 +236,7 @@ extension Operations {
             // round after the first). Only its absence opens a write, and
             // that write re-reads inside the writer — GRDB serializes
             // writers, so two doors racing the very first entry cannot mint
-            // two Journal books (the same hazard the Stage B review's
-            // read-inside-the-runner fix closed for ⌘J, closed here at the
-            // one place all four doors now share).
+            // two Journal books.
             let plan: (bookID: String, decided: Bool)
             if let existing = try database.read({ try Self.shelvingPlan($0, postID: postID) }) {
                 plan = existing
@@ -283,15 +255,11 @@ extension Operations {
                 }
             }
             guard !plan.decided else {
-                // HER POST-CLOSE RULING (2026-10-03, the plan's addendum —
-                // "I think it's fine for it to unarchive when you command
-                // J"): the daily door un-archives on EVERY press, a decided
-                // pair included — the comes-back decoupled from the filing.
-                // The pair itself stays decided (nothing re-files; the
-                // never-re-shelve rule untouched), so a deliberate removal
-                // is never undone while the Journal still returns. This
-                // supersedes P-13ie-U1-12's decided arm ("a decided pair
-                // brings nothing back").
+                // The daily door un-archives on EVERY press, a decided pair
+                // included — the comes-back decoupled from the filing. The
+                // pair itself stays decided (nothing re-files; the
+                // never-re-shelve rule holds), so a deliberate removal is
+                // never undone while the Journal still returns.
                 try database.write { db in
                     if let book = try Reading.fetchOne(db, key: plan.bookID),
                        book.deletedAt == nil, book.archivedAt != nil {
@@ -300,19 +268,17 @@ extension Operations {
                 }
                 return .alreadyDecided
             }
-            // 13i-e — THE COMES-BACK (the sitting record §10: "the daily
-            // Journal can be archived, never deleted; it returns when a day
-            // arrives"; the identity memo §5 edge 5). ONE write: an ARCHIVED
-            // Journal (the derived read finds it — archived is live) is
-            // un-archived through `unarchiveReading`'s own body FIRST — its
-            // exact-stamp entries return, its catch-up runs — and then the
-            // day's entry is filed inside a SAVEPOINT, so a REFUSED filing
-            // (finished, full, an ownership bell, another wing) rolls back the
-            // filing alone: the day arrived, so the Journal comes back either
-            // way, and the bell rings at a door she can see (PROVISIONAL
-            // P-13ie-U1-12, its decided arm superseded by her post-close
-            // ruling above). A DEAD Journal is not found and mints fresh, as
-            // before.
+            // THE COMES-BACK: an archived Journal returns when a day
+            // arrives. ONE write: an ARCHIVED Journal (the derived read finds
+            // it — archived is live) is un-archived through
+            // `unarchiveReading`'s own body FIRST — its exact-stamp entries
+            // return, its catch-up runs — and then the day's entry is filed
+            // inside a SAVEPOINT, so a REFUSED filing (finished, full, an
+            // ownership bell, another wing) rolls back the filing alone: the
+            // day arrived, so the Journal comes back either way, and the bell
+            // rings at a door she can see (PROVISIONAL P-13ie-U1-12; its
+            // decided arm is the branch above). A DEAD Journal is not found
+            // and mints fresh.
             let refusal: OperationError? = try database.write { db -> OperationError? in
                 if let book = try Reading.fetchOne(db, key: plan.bookID),
                    book.deletedAt == nil, book.archivedAt != nil {
@@ -342,8 +308,8 @@ extension Operations {
             return .wrongKind
         } catch let OperationError.noteOwnedElsewhere(_, readingID, _),
                 let OperationError.noteMemberedElsewhere(_, readingID, _) {
-            // 13i-c U2 — the bell, never a throw (§6): the pair is rung at
-            // the door unless something decided it meanwhile.
+            // The bell, never a throw: the pair is rung at the door unless
+            // something decided it meanwhile.
             do {
                 return try bellAtDailyDoor(postID: postID, readingID: readingID)
                     ? .waitingAtDoor(readingID: readingID) : .alreadyDecided
@@ -355,20 +321,14 @@ extension Operations {
         }
     }
 
-    /// The name a freshly created daily journal book takes (13d batch 5:
-    /// the constant moves here with the creation it names — the Mac's
-    /// `JournalBooks` forwards to it so the two can never drift).
-    /// **Lowercased at 13s-b U1b (R-13s-36/38, her words: "if field notes
-    /// is lower case, and adventures of sherlock holmes is lower case,
-    /// then journal and quicknotes should also default to lowercase" ·
-    /// "that's fine for it only changing the defaults for fresh mints"):**
-    /// FRESH MINTS ONLY by construction — this constant is read at the
-    /// mint (`insertDailyJournalBook`, the phone's starter journal) and as
-    /// a storeless display fallback; no writer renames an existing book,
-    /// the daily designation derives from the `'daily'` MARKER (never the
-    /// name — 13i-a dropped the name leg), and the keeper repair keys the
-    /// same marker, so an installed base's "Journal" converges exactly as
-    /// before.
+    /// The name a freshly created daily journal book takes; the Mac's
+    /// `JournalBooks` forwards to it so the two can never drift. Lowercase
+    /// (R-13s-36), and FRESH MINTS ONLY by construction: this constant is
+    /// read at the mint (`insertDailyJournalBook`, the phone's starter
+    /// journal) and as a storeless display fallback; no writer renames an
+    /// existing book, and the daily designation and the keeper repair both
+    /// key the `'daily'` MARKER, never the name — so an existing "Journal"
+    /// keeps its name and converges as any Journal does.
     public static let defaultDailyJournalBookName = "journal"
 
     /// The shelving question, asked once: which book is designated, and is
@@ -391,13 +351,13 @@ extension Operations {
         return (bookID, decided)
     }
 
-    /// Creates, designates and pins the daily journal book — the ⌘J door's
-    /// long-standing first-press shape, moved here whole by the author's
-    /// #37(iii) ruling. Same reading (curated, `profile: "journal"`, sorted
-    /// by `entry_date` ascending), same designation, same shelf pin; all
-    /// three in the CALLER's transaction so a partial state cannot exist.
+    /// Creates, designates and stars the daily journal book: a book wearing
+    /// the `'daily'` marker (`Queries.dailyJournalBookProfile`) sorted by
+    /// `entry_date` descending, designated, and born starred
+    /// (`setShelfPinned` is the one star write); all three in the CALLER's
+    /// transaction so a partial state cannot exist.
     ///
-    /// `wingID` (VX-435 — the VX-805 run; 13i-d U5's Home-only rule retired):
+    /// `wingID` (VX-435):
     /// the Journal is born in the wing the author stands in — one Journal per
     /// store, movable to any wing afterwards (`moveReadingToWing`), its
     /// entries beside it (`journalEntryWing`).
@@ -407,7 +367,7 @@ extension Operations {
             id: newID(), ownerId: currentOwnerID(),
             name: Self.defaultDailyJournalBookName, kind: .book,
             // The shared mint-mark: the Journal-keeper repair's predicate
-            // filters on exactly this constant (pre-13u Act 0).
+            // filters on exactly this constant.
             profile: Queries.dailyJournalBookProfile, sortField: .entryDate, sortDir: .desc,
             wingId: wingID,
             createdAt: now, updatedAt: now)
@@ -417,13 +377,10 @@ extension Operations {
         return book
     }
 
-    /// The residual bucket's wording (13c Stage 1 ladder, R1-3). Its
-    /// callers put this string in front of the author — the phone's capture
-    /// note (and, until 2026-09-04, the retired bridge's status row) — and
-    /// raw `String(describing:)` on
-    /// an `OperationError` renders its associated values: row ids and
-    /// fully-qualified enum case paths. The same batch retired exactly that
-    /// pattern in `ShellActions`; this is the same fix at the source.
+    /// The residual bucket's wording. Its callers put this string in front
+    /// of the author, and raw `String(describing:)` on an `OperationError`
+    /// renders its associated values — row ids and fully-qualified enum case
+    /// paths — so the wording is decided here, at the source.
     ///
     /// What can reach here after the named cases above are races (the
     /// designated book or the entry died between the read and the write)
@@ -443,19 +400,18 @@ extension Operations {
         }
     }
 
-    /// The shared mint behind `createPost`, `createOrOpenJournalEntry`,
-    /// and `importPost` (internal, one shape — Phase 11b).
+    /// The one shared post mint (internal, one shape) behind every op that
+    /// creates a note.
     func insertPost(
         _ db: Database, title: String?, profile: Profile?, entryDate: String?,
         wingId: String = ""
     ) throws -> Container {
         let now = date.now
         // VX-357 — the row-level guarantee: a title never stores a U+0000.
-        // VX-799 (the VX-805 run): a journal entry segments like any other
-        // note — no profile seeds a per-post override, so every mint inherits
-        // the global `default_segmentation` (her ask 2026-11-04, superseding
-        // the original "one day, one block" seed). The one_block face stays a
-        // per-note choice (the Write/Takes chip, `setSegmentationDefault`).
+        // VX-799: no profile seeds a per-post segmentation override, so
+        // every mint — a journal entry included — inherits the global
+        // `default_segmentation`. The one_block face stays a per-note choice
+        // (the Write/Takes chip, `setSegmentationDefault`).
         let post = Container(
             id: newID(), ownerId: currentOwnerID(), kind: .post, title: StoredText.stripped(title),
             profile: profile, entryDate: entryDate, wingId: wingId,
@@ -464,13 +420,10 @@ extension Operations {
         return post
     }
 
-    /// **VX-799's one-time clearing pass** (her sitting ruling, 2026-11-04:
-    /// clear the stored `one_block` override on EXISTING journal entries too —
-    /// *"i don't think it matters that much"*). Until VX-799 every
-    /// journal-profile mint stamped `segmentation_default = 'one_block'`
-    /// (`insertPost`'s retired seed); this clears that override on every LIVE
-    /// journal-profile post still carrying it, so each inherits the global
-    /// default like any other note.
+    /// **VX-799's one-time clearing pass.** Journal-profile mints once
+    /// stamped `segmentation_default = 'one_block'` (a retired seed); this
+    /// clears that override on every LIVE journal-profile post still
+    /// carrying it, so each inherits the global default like any other note.
     ///
     /// Exactly the class, nothing else: `kind = 'post' AND profile = 'journal'
     /// AND segmentation_default = 'one_block' AND deleted_at IS NULL` —
@@ -532,12 +485,10 @@ extension Operations {
         try updateLiveContainer(id) { $0.title = title }
     }
 
-    /// Day keys are canonical "yyyy-MM-dd" or nothing (Phase 9b, Step 6 —
-    /// closing the KnownIssues row): this op was the one permissive door to
-    /// a malformed key, which the notebook rule's open-by-date would then
-    /// never find — a live entry
-    /// invisible to its own day. `nil` stays allowed (un-dating a post is
-    /// legitimate); the same boundary `createOrOpenJournalEntry` enforces.
+    /// Day keys are canonical "yyyy-MM-dd" or nothing: the notebook rule's
+    /// open-by-date never finds a malformed key — a live entry invisible to
+    /// its own day. `nil` stays allowed (un-dating a post is legitimate);
+    /// the same boundary `createOrOpenJournalEntry` enforces.
     public func setEntryDate(_ id: String, entryDate: String?) throws {
         if let entryDate, !JournalDay.isValid(entryDate) {
             throw OperationError.invalidEntryDate(entryDate)
@@ -545,9 +496,8 @@ extension Operations {
         try updateLiveContainer(id) { $0.entryDate = entryDate }
     }
 
-    /// **"Shift date a day earlier"** (VX-587 — her 10-20 note: "shortcut to
-    /// make a dated entry one day earlier would be nice", late-night journaling
-    /// backfill; R-805-3). Moves the note's `entry_date` `days` calendar days
+    /// **"Shift date a day earlier"** (VX-587, R-805-3 — late-night
+    /// journaling backfill). Moves the note's `entry_date` `days` calendar days
     /// (`JournalDay.shifted` — the door passes −1) and returns the new day.
     ///
     /// `setEntryDate`'s own road and posture, in ONE transaction that reads the
@@ -582,19 +532,16 @@ extension Operations {
     }
 
     /// Sets (or clears, with nil) the per-POST words-based extent TARGET
-    /// (13b Stage 4, v1_12 — S4-28.1/N36; the `setReadingWordTarget` twin).
-    /// Display/progress semantics only, never an add/type-time refusal —
-    /// word counts change with every edit, so nothing gates on them.
-    /// Non-positive targets refuse; a no-op set writes nothing (the
-    /// identity-level class — no touch, no churn, `updated_at` unmoved).
-    /// PROVISIONAL (13b 4F judgment call — the seal posture): a SEALED
-    /// post refuses, mirroring the reading extent setters' refuse-under-
-    /// locked rule ("extending a finished notebook is un-finishing it
-    /// first" — a sealed post is marked complete, and its writing goal is
-    /// part of what "complete" froze). The alternative reading — the N34
-    /// container-row-metadata-allowed class (title/date/profile/
-    /// segmentation stay editable under seal) — is one guard-line away;
-    /// recorded in the 4F batch record for the author's walk.
+    /// (v1_12; the `setReadingWordTarget` twin). Display/progress semantics
+    /// only, never an add/type-time refusal — word counts change with every
+    /// edit, so nothing gates on them. Non-positive targets refuse; a no-op
+    /// set writes nothing (the identity-level class — no touch, no churn,
+    /// `updated_at` unmoved). PROVISIONAL (the seal posture): a SEALED post
+    /// refuses, mirroring the reading extent setters' refuse-under-locked
+    /// rule — a sealed post is marked complete, and its writing goal is part
+    /// of what "complete" froze. The alternative — the container-row
+    /// metadata class (title/date/profile/segmentation stay editable under
+    /// seal) — is one guard-line away.
     public func setPostWordTarget(_ id: String, wordTarget: Int?) throws {
         try database.write { db in
             var post = try livePost(db, id)
@@ -636,10 +583,9 @@ extension Operations {
         }
     }
 
-    /// `archiveContainer`'s row work inside a caller's transaction (VX-184
-    /// U5 — `archive_note`): `updateLiveContainer(id, now:)`'s body with the
-    /// archive's one mutation, byte-identical (the clock read stays the
-    /// door's, before the write, exactly as it was).
+    /// `archiveContainer`'s row work inside a caller's transaction (the MCP
+    /// door's `archive_note` shares it); the clock read stays the door's,
+    /// before the write.
     func archiveContainerRow(_ db: Database, _ id: String, now: Date) throws {
         var container = try liveContainer(db, id)
         container.archivedAt = now
@@ -647,8 +593,8 @@ extension Operations {
         try container.update(db)
     }
 
-    /// `unarchiveContainer`'s row work inside a caller's transaction (VX-184
-    /// U5 — `unarchive_note`), byte-identical.
+    /// `unarchiveContainer`'s row work inside a caller's transaction (the
+    /// MCP door's `unarchive_note` shares it).
     func unarchiveContainerRow(_ db: Database, _ id: String) throws {
         var container = try liveContainer(db, id)
         container.archivedAt = nil
@@ -660,37 +606,32 @@ extension Operations {
     /// singly-owned blocks, those blocks' variants/edges/block_tags, plus the
     /// container's reading memberships, post tags, and references.
     ///
-    /// **AND ITS SAVED VERSIONS GO WITH IT** (the post-13l polish round,
-    /// ledger row 23 — V2, ratified: *"I agree it should auto delete versions
-    /// and not ask for a confirmation dialog"*). Her own question had the
-    /// recursive answer: **versions ARE the note's past, and a thing's past
-    /// goes where the thing goes** — the Google-Docs intuition (delete the
-    /// doc, its history goes), and it dissolves the orphaned-version hole
-    /// rather than papering over it. They ride the SAME 30-day clock, row in
-    /// the Trash under their note's group, and come back with it.
+    /// **AND ITS SAVED VERSIONS GO WITH IT** (V2 — no confirmation asked):
+    /// **versions ARE the note's past, and a thing's past goes where the
+    /// thing goes** — delete the doc, its history goes, so no version is ever
+    /// orphaned. They ride the SAME 30-day clock, row in the Trash under
+    /// their note's group, and come back with it.
     ///
     /// **It lives HERE, in the operation, and not in a door**, because a note
-    /// is deleted through five of them (the `note ▾` menus, the Library rows,
-    /// the Pool rows, ⌘-click multi-select, and a redo's re-apply). A rule
-    /// that any one of them could forget is a rule that gets forgotten.
+    /// is deleted through many doors (the `note ▾` menus, the Library and
+    /// Pool rows, multi-select, a redo's re-apply …). A rule that any one of
+    /// them could forget is a rule that gets forgotten.
     ///
     /// **ONE clock read for the whole compound**: the versions carry the
     /// note's EXACT `deleted_at`, which is what lets `restoreContainer`
     /// recognise them as its cascade victims and lets an independently-deleted
-    /// version stay dead (the 13l exact-stamp doctrine).
-    /// **AND IT CLEARS THE REDO FUTURE** (17b P6, RUN A batch A1): removing
-    /// a note's whole content is a new structural act, and AppSpec §9's rule
-    /// has no exception for the recovery-door class that registers nothing.
-    /// Without it a redo could revive a block from the abandoned timeline
-    /// into a tombstoned note, or refuse on a cascade-tombstoned take and
-    /// wedge the session's stack. It runs after the write, so a refusal
-    /// leaves the future as it found it. (13j's doctrine — the Trash is the
-    /// recovery door, not structural undo — is untouched: this gives
-    /// `deleteContainer` no inverse, it only stops an abandoned one.)
-    /// Like `register`, it runs OUTSIDE the transaction: a future compound
-    /// that composed this op as a leg and then rolled back would still have
-    /// cleared the future — the recorded R1-10 class (13c Stage 1), accepted;
-    /// no caller composes it today (ladder round 1, hazard note).
+    /// version stay dead (the exact-stamp doctrine).
+    /// **AND IT CLEARS THE REDO FUTURE**: removing a note's whole content is
+    /// a new structural act, and AppSpec §9's rule has no exception for the
+    /// recovery-door class that registers nothing. Without it a redo could
+    /// revive a block from the abandoned timeline into a tombstoned note, or
+    /// refuse on a cascade-tombstoned take and wedge the session's stack. It
+    /// runs after the write, so a refusal leaves the future as it found it.
+    /// (The Trash stays the recovery door, not structural undo: this gives
+    /// `deleteContainer` no inverse, it only stops an abandoned one.) Like
+    /// `register`, it runs OUTSIDE the transaction: a compound that composed
+    /// this op as a leg and then rolled back would still have cleared the
+    /// future — an accepted hazard (the R1-10 class); no caller composes it.
     public func deleteContainer(_ id: String) throws {
         try database.write { db in
             try tombstoneNoteFamily(db, id: id, now: date.now)
@@ -699,9 +640,8 @@ extension Operations {
     }
 
     /// The `deleteContainer` body — the note and its saved versions on ONE
-    /// stamp — shared with `deleteReadingWithNotes` (13i-c U2), whose notes
-    /// go to the Trash exactly as this door sends one ("versions ride, as
-    /// that door's letter says" — the 13i-c plan §6).
+    /// stamp — shared with `deleteReadingWithNotes`, whose notes go to the
+    /// Trash exactly as this door sends one, versions riding.
     func tombstoneNoteFamily(_ db: Database, id: String, now: Date) throws {
         var container = try liveContainer(db, id)
         for versionID in try Queries.noteVersionIDs(db, of: id) {
@@ -717,8 +657,8 @@ extension Operations {
         try container.update(db)
     }
 
-    /// Undo a `deleteContainer` (author decision 2026-07-05: deleted posts
-    /// must be recoverable): clear the container's tombstone and every
+    /// Undo a `deleteContainer` (deleted posts are recoverable): clear the
+    /// container's tombstone and every
     /// cascade victim stamped with its exact `deleted_at` — placements,
     /// their singly-owned blocks (and those blocks' variants/edges/tags via
     /// the shared flip helper), reading memberships, post tags, references.
@@ -726,9 +666,8 @@ extension Operations {
     /// do memberships/applications whose reading or tag died in the
     /// meantime (a live pointer under a dead parent helps nobody).
     ///
-    /// **AND ITS VERSIONS COME BACK WITH IT** (the post-13l polish round,
-    /// ledger row 23 — V2's other half, and the exact-stamp story it asked
-    /// the round to design). A saved version is a separate CONTAINER, so it
+    /// **AND ITS VERSIONS COME BACK WITH IT** (V2's other half). A saved
+    /// version is a separate CONTAINER, so it
     /// is not reachable through the placement cascade the body below walks;
     /// it is identified instead by the classifier plus the note's exact
     /// `deleted_at`, and then restored through this very body — its own
@@ -739,12 +678,11 @@ extension Operations {
     /// earlier carries a different stamp, and so does one deleted after the
     /// note. Both are ordinary Trash rows with their own Put back.
     ///
-    /// **13i-c U2 — and OWNERSHIP holds after it** (the 13i-c plan §4 row 8):
-    /// the note's revived memberships pass through
-    /// `enforceOwnershipAfterRevival` in this transaction — a note that came
-    /// back into an owned book AND another (added elsewhere while it lay in
-    /// the Trash) keeps its earliest membership, the later one bells or goes,
-    /// R2's shape applied locally.
+    /// **And OWNERSHIP holds after it**: the note's revived memberships pass
+    /// through `enforceOwnershipAfterRevival` in this transaction — a note
+    /// that came back into an owned book AND another (added elsewhere while
+    /// it lay in the Trash) keeps its earliest membership, the later one
+    /// bells or goes (AppSpec §9's revival pass).
     public func restoreContainer(_ id: String) throws {
         try database.write { db in
             try restoreNoteFamily(db, id: id)
@@ -754,7 +692,7 @@ extension Operations {
 
     /// The `restoreContainer` body — the note and the versions that died with
     /// it, exact-stamp — shared with `restoreReading`'s return-WHOLE half
-    /// (13i-c U2: a book deleted with its notes brings them back first).
+    /// (a book deleted with its notes brings them back first).
     func restoreNoteFamily(_ db: Database, id: String) throws {
         let stamp = try Container.fetchOne(db, key: id)?.deletedAt
             .map { DateFormatter.variorumISO8601.string(from: $0) }
@@ -791,7 +729,7 @@ extension Operations {
 
             container.deletedAt = nil
             container.updatedAt = now
-            // 13i-d U5 — RE-HOME on Put back (PROVISIONAL P-13id-U5-2): a note
+            // RE-HOME on Put back (PROVISIONAL P-13id-U5-2): a note
             // whose wing was deleted while it lay in the Trash (it listed in
             // HOME's Trash by the dangling-wing rule) comes back as an
             // ordinary HOME note, never a permanently dangling one.
@@ -799,15 +737,15 @@ extension Operations {
                 container.wingId = ""
             }
             try container.update(db)
-            // 13j ladder B (B1): a restored row voids any live intent
-            // naming it — a leftover intent must never claim it later.
+            // A restored row voids any live intent naming it — a leftover
+            // intent must never claim it later.
             // Cascade-revived blocks carry no intents of their own (an
             // intent is minted per TRASH ROW, and a cascade victim never
             // lists there), so voiding the container's is the whole job.
             try voidPurgeIntents(db, table: "container", rowID: id)
 
-            // Phase 11 (review round 1, MAJOR): the container's LENSES
-            // revive by the exact-stamp contract — BEFORE the block flips
+            // The container's LENSES revive by the exact-stamp contract —
+            // BEFORE the block flips
             // below, so each block's cascade flip sees live lenses when it
             // revives that block's picks (the lens-live guard). A lens
             // deleted independently (different stamp) stays dead, and so
@@ -842,25 +780,23 @@ extension Operations {
                     arguments: [nowStamp, blockID])
                 try flipBlockCascadeTombstones(db, blockID: blockID, stamp: stamp, now: now)
             }
-            // 13i-c U2 (PROVISIONAL P-13ic-U2-6 — found by the ownership
-            // soak): a membership revives into a SEALED book only when the
-            // note is itself sealed. A note that lay in the Trash while its
-            // book was sealed was never part of that edition; reviving it
-            // there would put an editable note inside a book whose text is
-            // immutable — the door's own answer (a sealed book refuses every
-            // add) is that it comes back OUTSIDE the edition.
+            // A membership revives into a SEALED book only when the note is
+            // itself sealed (PROVISIONAL P-13ic-U2-6). A note that lay in the
+            // Trash while its book was sealed was never part of that edition;
+            // reviving it there would put an editable note inside a book
+            // whose text is immutable — the door's own answer (a sealed book
+            // refuses every add) is that it comes back OUTSIDE the edition.
             //
-            // A FINISHED (not sealed) book takes its membership back — KEPT AS
-            // SHIPPED by her ruling R-13id-3 (13i-d kickoff, 2026-10-02;
-            // KnownIssues row 109, ratified-documented): a restore returns
-            // what was there — the membership existed before the delete, so
-            // the table of contents gains nothing new — and the finish freeze
-            // keeps binding NEW adds (her doors), never recovery. (The same
+            // A FINISHED (not sealed) book takes its membership back
+            // (R-13id-3): a restore returns what was there — the membership
+            // existed before the delete, so the table of contents gains
+            // nothing new — and the finish freeze keeps binding NEW adds
+            // (her doors), never recovery. (The same
             // exact-stamp letter revives a waiting ARRIVAL row with its note;
             // `dismissArrival` stays legal on a finished book — its door.)
             //
-            // 13i-d U5b (F-U5b-1, PROVISIONAL P-13id-U5b-5): and only into a
-            // book of the note's OWN wing, read AFTER the re-home above — a
+            // And only into a book of the note's OWN wing (PROVISIONAL
+            // P-13id-U5b-5), read AFTER the re-home above — a
             // book never spans wings (§9), so a book that moved to another
             // wing while the note lay in the Trash does not take it back (the
             // row stays decided-dead: "rows whose story diverged stay as they
@@ -891,8 +827,8 @@ extension Operations {
                     WHERE container_id = ? AND deleted_at = ?
                     """,
                 arguments: [nowStamp, id, stamp])
-            // Round 2, MINOR 2 (the departed-block corner of the round-1
-            // MAJOR): the container cascade stamps canvas rows and lens
+            // The departed-block corner: the container cascade stamps
+            // canvas rows and lens
             // picks for blocks that DEPARTED before the delete too (their
             // rows stay live by design — the remembered position; the
             // inert pick), and those blocks are never in the per-block

@@ -390,18 +390,22 @@ extension Operations {
     /// record's call 6, P-VX195-4). ONE transaction: the caller's guard first;
     /// the commit's take must be editable (`editableVariant`: live, active,
     /// unlocked, unsealed); a take already reading the commit's words writes
-    /// nothing. Then the eighth occasion's bracket around her row work: a
+    /// nothing. Then the MCP door's insurance bracket (`edit_take`'s shape)
+    /// around her row work: a
     /// `kind='auto'` commit "before <client>'s restore" of the text it is
     /// about to replace (deduped — none when the take's last commit holds it),
     /// `restoreCommitRows` (her body — the churn hers exactly), and "after
     /// <client>'s restore" of the restored text, stamped one millisecond later
-    /// so the history reads before → after. Her own road writes no savepoint
-    /// (it flushes her editor's pending keystrokes first — and since VX-275 so
-    /// does the wire's door, before this act's turn, so the "before" commit
-    /// holds what she last typed); the client's insures what would otherwise be reachable only by
+    /// so the history reads before → after. Her own road keeps one unnamed
+    /// quiet savepoint instead (`restoreCommit(…, insuringBuffer:)`, P-849-1 —
+    /// QUESTIONS #274), after flushing her editor's pending keystrokes — and
+    /// since VX-275 the wire's door flushes too, before this act's turn, so
+    /// the "before" commit holds what she last typed; the client's bracket
+    /// insures what would otherwise be reachable only by
     /// ⌥⌘Z while the session lives. ONE entry: the buffer back to its
-    /// pre-restore text (the fourth occasion insures a buffer she edited
-    /// since), the redo the restore again — exact pre-images. The brackets stay.
+    /// pre-restore text (the structural-undo occasion insures a buffer she
+    /// edited since), the redo the restore again — exact pre-images. The
+    /// brackets stay.
     @discardableResult
     public func restoreCommitForClient(
         _ commitID: String, client: String, undoLabel: String, guardedBy guardian: WriteGuard? = nil

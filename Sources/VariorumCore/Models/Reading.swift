@@ -11,19 +11,23 @@ public struct Reading: VariorumRecord {
     public var ownerId: String?
     public var name: String
     public var kind: ReadingKind
-    /// 'journal' | 'book' | 'collection' — informal vocabulary, deliberately
-    /// un-CHECKed (unlike `Container.profile`).
+    /// 'journal' (the trait) | 'book' | 'collection' | 'daily' (THE daily
+    /// Journal's marker) | 'daily_deleted' (dead rows only — her delete's
+    /// mark) — informal vocabulary, deliberately un-CHECKed (unlike
+    /// `Container.profile`); AppSpec §7.
     public var profile: String?
     public var sortField: SortField
     public var sortDir: SortDirection
     /// Section the book by a hierarchical tag root.
     public var groupingTagId: String?
-    /// JSON predicate for smart readings.
+    /// The v2 rule (`RuleGrammar`): a gathering's assembly and a living
+    /// book's intake; NULL = no rule (AppSpec §7).
     public var querySpec: String?
     /// Extent constraint (e.g. a fixed-length journal).
     public var maxPosts: Int?
-    /// The words-based extent TARGET (Phase 13, v1_11 — bounded-length
-    /// notebooks, §14 item 10). Display/progress semantics only: never an
+    /// The words-based extent TARGET (v1_11 — bounded-length notebooks,
+    /// `notes/AppSpecDeltaArchive.md`'s 2026-07-17 author-intake delta, item
+    /// (10)). Display/progress semantics only: never an
     /// add-time refusal (edits change word counts; membership can't
     /// enforce them). nil = unbounded.
     public var wordTarget: Int?

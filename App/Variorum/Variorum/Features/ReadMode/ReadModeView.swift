@@ -189,15 +189,13 @@ struct ReadModeView: View {
                     showsCount: face == .edit,
                     columnTarget: $columnTarget,
                     onSelect: { blockID in
-                        // **A COLUMN CLICK IS NAVIGATION** (13u2 UNIT B, her
-                        // item 19 — PROVISIONAL, QUESTIONS #110). Her two
-                        // clauses only agree if the index highlight and the
-                        // editing cursor can never name different blocks:
-                        // clicking a row *"will also highlight the block on
-                        // the right, which I do think is helpful"*, and *"the
-                        // index highlight should follow where your editing
-                        // cursor is"*. So a row click that names a DIFFERENT
-                        // block than the live one releases the ring — the
+                        // **A COLUMN CLICK IS NAVIGATION** (QUESTIONS
+                        // #110(b)). A row click highlights its block, and the
+                        // index highlight follows the editing cursor — both
+                        // hold only if the index highlight and the editing
+                        // cursor can never name different blocks. So a row
+                        // click that names a DIFFERENT block than the live
+                        // one releases the ring — the
                         // pane's text lands through the one coordinator, the
                         // clicked block wears the selection wash, and nothing
                         // is being edited until she clicks into it. Clicking

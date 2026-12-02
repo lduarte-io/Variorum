@@ -257,10 +257,10 @@ struct VariorumMobileApp: App {
             // foreground). **The quick note now survives that too**: a
             // leaving whose mint the store refuses KEEPS her text and its
             // reason rather than clearing the box (4.5a, Q2).
-            // PR7 (round 2 batch 4): backgrounding is the phone's ⌘Q, so
+            // PR7: backgrounding is the phone's ⌘Q, so
             // it is a LEAVING — every open note gets its quiet savepoint
             // through the ONE shared entry (`AppSession.savepointOnLeaving`,
-            // 13j J11's sixth auto-commit occasion). The session is read
+            // 13j J11's leaving occasion). The session is read
             // here rather than held, because the scene handler is outside
             // the bootstrap's switch.
             var savepoint: (@MainActor (String) async -> Void)?

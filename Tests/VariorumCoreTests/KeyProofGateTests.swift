@@ -7,12 +7,11 @@ import Testing
 
 /// pre-13x batch 1b — THE KEY PROOF GATE + THE ROTATION SEQ against the
 /// fake server (the design's §3.10, decisions 12 / 31 / 32; §12's "The key
-/// proof", "The rotation seq", "One rotation at a time", "Version-neutral
-/// re-encryption", "The read RPCs and the insert arm", "The vault's
-/// table-level write road is CLOSED" pins). The fake enforces exactly what
-/// `11_pre13x_postures.sql` enforces (the DDL pins hold the SQL's letter;
-/// the live deploy's probes prove the mirror) — every pin below reads as a
-/// sentence about the RPCs' behaviour.
+/// proof", "The rotation seq", "One rotation at a time", "The read RPCs
+/// and the insert arm", "The vault's table-level write road is CLOSED"
+/// pins). The fake enforces exactly what `11_pre13x_postures.sql` enforces
+/// (the DDL pins hold the SQL's letter; the live deploy's probes prove the
+/// mirror) — every pin below reads as a sentence about the RPCs' behaviour.
 ///
 /// RED-ON-OLD: the "without the proof" pins go red when the fake's proof
 /// gate is reverted (the emulation of the SQL's `sync_key_proof_check`);
@@ -98,11 +97,6 @@ struct KeyProofGateTests {
         }
         await #expect(throws: SyncError.keyProofRefused, "truncate") {
             try await server.truncateAccount(world.userID, activeKeyID: keyID, keyProof: await wrongPair("account_data_truncate"), reauth: .freshGrant)
-        }
-        await #expect(throws: SyncError.keyProofRefused, "re-encrypt") {
-            _ = try await server.reencrypt(
-                [containerRow(id: "c1", title: "e1:y", base: 1)], activeKeyID: keyID,
-                keyProof: await wrongPair("sync_reencrypt"))
         }
         await #expect(throws: KeyVaultClientError.keyProofRefused, "the vault update") {
             try await world.client.updateVault(
@@ -534,145 +528,6 @@ struct KeyProofGateTests {
             _ = try SyncPayloadCrypto(keys: previous).decryptFromWire(
                 SyncPulledRow(row: try seam.encryptForWire(plain), serverSeq: 3))
         }
-    }
-
-    /// VERSION-NEUTRAL RE-ENCRYPTION (decision 6) end to end: a corpus
-    /// authored and synced under the old key; a device with OFFLINE edits;
-    /// a rotation; the walk re-encrypts every row below the seq (the seam
-    /// opening them under the previous key by the seq rule); every
-    /// version is UNBUMPED, every re-encrypted row sits ABOVE the seq under
-    /// the new key and the old key opens nothing; a row whose version MOVED
-    /// is SKIPPED with the current version; the device that follows pushes
-    /// its offline edits with a CLEAN CAS — ZERO conflict variants — and
-    /// the fleet converges; a follower re-downloads the corpus and applies
-    /// it seq-recorded; completion clears the key and the seq together.
-    @Test func reencryptionIsVersionNeutralAndADeviceWithOfflineEditsConvergesWithZeroConflicts() async throws {
-        let server = FakeSyncServer()
-        let a = try SyncClient(name: "A", prefix: "AA", transport: server)
-        let b = try SyncClient(name: "B", prefix: "BB", transport: server, clockOffset: 977, seed: 2)
-        let old = SyncTestKeys.keys
-
-        // A corpus under the old key, both devices at head. Three rows: two
-        // B edits offline; one A edits AFTER the rotation, between the
-        // walk's pull and its send — the skip arm's exact window.
-        let (postID, variantA, variantB, variantC): (String, String, String, String) = try a.with { ops, _ in
-            let post = try ops.createPost(title: "before the rotation", profile: .blog)
-            let first = try ops.newBlock(in: post.id, text: "Old-key prose, first block.", at: .end).variant.id
-            let second = try ops.newBlock(in: post.id, text: "Old-key prose, second block.", at: .end).variant.id
-            let third = try ops.newBlock(in: post.id, text: "Old-key prose, third block.", at: .end).variant.id
-            return (post.id, first, second, third)
-        }
-        try await syncToQuiescence(a, b, server: server)
-
-        // B edits OFFLINE (two rows), then loses the network.
-        try b.with { ops, _ in
-            try ops.autosave(variantA, text: "Old-key prose, first block — B's offline edit.", charDelta: 20)
-            try ops.autosave(variantB, text: "Old-key prose, second block — B's offline edit.", charDelta: 20)
-        }
-        #expect(try b.outboxCount() >= 2)
-
-        // THE ROTATION on A: the vault write (the old proof authorizes),
-        // then the walk with the new keys + the previous key under the seq
-        // rule — PULLED and re-sealed first…
-        let world = try await RotationDrill.beginRotation(on: server, previous: old, oldProof: old.keyProof)
-        a.keyProvider = FixedSyncKeyProvider(keys: world.keys)
-        let resealed = try await RotationDrill.pullBelow(on: server, keys: world.keys)
-        #expect(resealed.contains { $0.rowID == variantC })
-        // …and in the window between the pull and the send, A edits ONE
-        // row under the NEW keys: its version moves, so the walk's send
-        // must SKIP it (it is already under the new key, above the seq).
-        try a.with { ops, _ in
-            try ops.autosave(variantC, text: "Third block, edited by A after the rotation.", charDelta: 10)
-        }
-        _ = try await a.push()
-        let movedVersion = try #require(await server.currentRow(table: "variant", rowID: variantC)?.syncVersion)
-        let versionsBeforeSend = Dictionary(uniqueKeysWithValues: await server.storedRowsWithSeqs().map {
-            ("\($0.row.table)/\($0.row.rowID)", $0.row.syncVersion)
-        })
-
-        let outcomes = try await RotationDrill.send(resealed, on: server, keys: world.keys)
-        #expect(outcomes.count == resealed.count)
-        // The rows whose version MOVED between the pull and the send: the
-        // edited take AND its note (the autosave touched the container's
-        // `last_touched_at`) — exactly those are skipped, each with its
-        // current version; every other row is replaced.
-        let skipped = zip(resealed, outcomes).compactMap { row, outcome -> (String, Int)? in
-            if case .skipped(let version) = outcome { return (row.rowID, version ?? -1) } else { return nil }
-        }
-        #expect(Set(skipped.map(\.0)) == [variantC, postID], "exactly the moved rows are skipped")
-        #expect(skipped.allSatisfy { $0.1 == movedVersion }, "each with its CURRENT version — the caller pulls and retries")
-        #expect(outcomes.filter { if case .replaced = $0 { return true } else { return false } }.count
-                == outcomes.count - skipped.count)
-
-        // Every row now sits ABOVE the seq, under the NEW key only, with
-        // its version EXACTLY what it was before the send — the walk bumps
-        // nothing.
-        let seam = SyncPayloadCrypto(keys: world.completedKeys)
-        let oldSeam = SyncPayloadCrypto(keys: old)
-        for stored in await server.storedRowsWithSeqs() {
-            let key = "\(stored.row.table)/\(stored.row.rowID)"
-            #expect(stored.serverSeq > world.rotationStartedSeq, "\(key) re-stamped above the rotation seq")
-            #expect(stored.row.syncVersion == versionsBeforeSend[key], "\(key): the version is UNBUMPED by re-encryption")
-            #expect((try? seam.decryptFromWire(stored)) != nil, "\(key) opens under the NEW key")
-            guard let table = SyncSchema.table(named: stored.row.table),
-                  table.encryptedColumns.contains(where: {
-                      if case .text? = stored.row.columns[$0] { return true } else { return false }
-                  })
-            else { continue }
-            #expect((try? oldSeam.decryptFromWire(stored)) == nil, "\(key): the OLD key opens nothing after the walk")
-        }
-        // The walk's rows are the whole pre-rotation corpus: the walk did
-        // re-encrypt (the pin isn't vacuous).
-        #expect(resealed.count >= 6)
-
-        // B FOLLOWS (types the passphrase once — here: adopts the new keys
-        // with the previous key under the seq rule) and pushes its OFFLINE
-        // edits: their rows' versions are UNBUMPED, so the CAS is CLEAN on
-        // both — ZERO conflict variants; then the fleet converges. (The
-        // container row's `last_touched_at` did move under A's edit — a
-        // metadata CAS rebase, never a take.)
-        b.keyProvider = FixedSyncKeyProvider(keys: world.keys)
-        let pushed = try await b.push()
-        #expect(pushed.accepted >= 2, "B's two offline take edits CAS cleanly")
-        try await syncToQuiescence(a, b, server: server)
-        #expect(try a.syncedDump() == b.syncedDump(), "the fleet converges through the rotation")
-        for client in [a, b] {
-            #expect(try client.db.fetchInt(
-                "SELECT COUNT(*) FROM variant WHERE label = 'conflict' AND deleted_at IS NULL") == 0,
-                "\(client.name): ZERO conflict variants — a rotation never rejects an offline edit")
-        }
-        #expect(try a.db.fetchString(
-            "SELECT working_text FROM variant WHERE id = ?", [variantA])
-            == "Old-key prose, first block — B's offline edit.", "B's offline edit landed, unclobbered")
-        #expect(try b.db.fetchString(
-            "SELECT working_text FROM variant WHERE id = ?", [variantC])
-            == "Third block, edited by A after the rotation.", "A's post-rotation edit reached B")
-
-        // A FOLLOWER (a third device, fresh, at cursor 0 — a new device
-        // enrolled mid-rotation or a device that was away) re-downloads
-        // the corpus once, seq-recorded, applying it whole under the new
-        // key; its store equals the others'.
-        let c = try SyncClient(name: "C", prefix: "CC", transport: server, clockOffset: 313, seed: 3)
-        c.keyProvider = FixedSyncKeyProvider(keys: world.keys)
-        let report = try await c.pull()
-        #expect(report.applied > 0 && !report.stalled)
-        try await syncToQuiescence(a, c, server: server)
-        #expect(try c.syncedDump() == a.syncedDump())
-
-        // COMPLETION: no row of the account remains below the seq — the
-        // clearing write NULLs the previous key AND the seq together.
-        let remaining = await server.storedRowsWithSeqs().filter { $0.serverSeq < world.rotationStartedSeq }
-        #expect(remaining.isEmpty, "nothing of the account is left under the previous key")
-        let revision = try #require(await server.vaultRow()?.revision)
-        try await RotationDrill.complete(on: server, world: world, expectedRevision: revision)
-        let row = try #require(await server.vaultRow())
-        #expect(row.previousCorpusKey == nil && row.previousCorpusKeyID == nil && row.rotationStartedSeq == nil,
-                "cleared together — the key, its id and the seq")
-        // The completed world (no previous key) still reads everything.
-        a.keyProvider = FixedSyncKeyProvider(keys: world.completedKeys)
-        b.keyProvider = FixedSyncKeyProvider(keys: world.completedKeys)
-        try a.with { ops, _ in _ = try ops.createPost(title: "after completion", profile: .blog) }
-        try await syncToQuiescence(a, b, server: server)
     }
 
     /// The push-reject's `current` row opens by the SAME seq rule — a

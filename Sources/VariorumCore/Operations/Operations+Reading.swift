@@ -1011,8 +1011,7 @@ extension Operations {
         }
     }
 
-    /// **THE DUPLICATE-BOOK-NAME DOOR GUARD** (Phase 13e, E13 — her
-    /// kickoff-sitting round-3 ruling: *REFUSE at the door*).
+    /// **THE DUPLICATE-BOOK-NAME DOOR GUARD** (E13: refuse at the door).
     ///
     /// Throws `duplicateBookName` when a LIVE reading already wears this name
     /// under `BookNaming`'s rule (ends-trimmed, case-folded), carrying that
@@ -1024,28 +1023,23 @@ extension Operations {
     /// `createReading` and `renameReading` stay byte-unchanged on purpose.
     /// Three callers must never refuse for a name reason: the seeders (the
     /// tutorial book, the mobile fixtures), `shelveInDailyJournalBook`'s
-    /// create-and-pin (AppSpec §9 — "it NEVER throws"), and the sync apply
+    /// create-and-star (AppSpec §9 — "it NEVER throws"), and the sync apply
     /// path, which lands whatever another device wrote. Her ruling is about
     /// what a DOOR does when she types a name, which is exactly the scope of
     /// an assert a door calls (the `assertReadingAcceptsPosts` precedent
     /// above: the same shape, for the same reason — a door refusing BEFORE
     /// it mints anything).
     ///
-    /// ── WHAT COUNTS AS "LIVE" ────────────────────────────────────────────
-    /// `deleted_at IS NULL`, and nothing narrower. A FINISHED (locked) book
-    /// counts: it is on the shelf, in the palette and on every note card, so
-    /// a second book wearing its name is exactly the confusion her ruling is
-    /// about. A DELETED book does not — her words, "archived/deleted books
-    /// don't count" — so a name is free again the moment its book is gone
-    /// (recovering that book via `restoreReading` can therefore re-create the
+    /// ── WHAT COUNTS ──────────────────────────────────────────────────────
+    /// A live, UNARCHIVED reading of the target's wing (`deleted_at IS NULL
+    /// AND archived_at IS NULL`, plus the wing scope below). A FINISHED
+    /// (locked) book counts: it is on the shelf, in the palette and on every
+    /// note card, so a second book wearing its name is exactly the confusion
+    /// her ruling is about. A DELETED or ARCHIVED book does not, so a name is
+    /// free again the moment its book is gone or archived — recovering that
+    /// book (`restoreReading`, an unarchive) can therefore re-create the
     /// collision; the offline-race tolerance covers it, and no repair rule
-    /// exists to invent).
-    ///
-    /// **13i-e — and an ARCHIVED book does not count either** — the other
-    /// half of her words, which had nothing to bite on until books could be
-    /// archived (QUESTIONS' 13e batch-1 entry (a): "books have no archive").
-    /// An unarchive can re-create a collision exactly as a Put back can; the
-    /// same tolerance covers it (PROVISIONAL P-13ie-U1-11).
+    /// exists to invent (PROVISIONAL P-13ie-U1-11).
     ///
     /// ── COST ─────────────────────────────────────────────────────────────
     /// One indexless scan of the `reading` table — bounded by the number of

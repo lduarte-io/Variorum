@@ -15,41 +15,43 @@ import VariorumCore
 @MainActor
 final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface {
     /// Set while a bulk-entry-classed insertion is being applied — a
-    /// clipboard PASTE or a text DROP (author-ratified contract item 7,
-    /// Phase 9: a drop into the open tail is bulk entry exactly like paste —
-    /// segments on entry, closes the tail; a drop into an existing block is
-    /// a content edit at the drop point, I4 — the flag arms nothing when the
-    /// verdict isn't the tail, per Phase 7's MAJOR-3 fix).
+    /// clipboard PASTE or a text DROP (contract item 7: a drop into the open
+    /// tail is bulk entry exactly like paste — segments on entry, closes the
+    /// tail; a drop into an existing block is a content edit at the drop
+    /// point, I4 — the flag arms nothing when the verdict isn't the tail).
     private(set) var isPasting = false
 
-    /// 13d batch 4 (A15, ruled option B — rider 3): TRUE only while a
-    /// SHIFT-Return keystroke's own text insertion is running, and while
+    /// TRUE only while a SHIFT-Return keystroke's own text insertion is
+    /// running, while the list door's continuation newline takes the soft
+    /// road at the document's end (so it never opens the tail), and while
     /// the model deliberately re-plays one. Never sticky: the only writer
     /// is `withSoftNewline`, whose `defer` clears it on every path — the
     /// exact shape `isPasting` already uses on this class.
     ///
+    /// TK(macOS 26; pin: ReturnKeyTraceTests.shiftReturnDispatchesInsertNewlineExactlyAsReturnDoes)
     /// It exists because AppKit gives ⇧⏎ NO binding of its own: both keys
     /// dispatch `insertNewline:` and both type a plain LF (traced and
     /// pinned in `ReturnKeyTraceTests`), so the ONLY place the two can be
     /// told apart is the key event itself.
     private(set) var isSoftNewline = false
 
-    /// Runs `body` with the soft-newline flag raised. The keystroke path
-    /// uses it; so does the model's deliberate re-play after a B2 mint,
-    /// which must reach the same verdict the keystroke would have.
+    /// Runs `body` with the soft-newline flag raised. The keystroke path and
+    /// the list door's end-of-document continuation use it; so does the
+    /// model's deliberate re-play after a B2 mint, which must reach the same
+    /// verdict the keystroke would have.
     func withSoftNewline<T>(_ body: () -> T) -> T {
         isSoftNewline = true
         defer { isSoftNewline = false }
         return body()
     }
 
-    /// **Act 10 item 11 — TRUE only while a CLICK's programmatic edit is
-    /// being applied** (the checkbox toggle). `didChangeText` consults it
-    /// before running β1's caret clearance: the clearance follows the caret
-    /// while she TYPES, but a click's edit lands wherever the click did —
-    /// with the caret still at the end of the note, following it scrolled
-    /// the view to the absolute bottom (her report; the traced mechanism and
-    /// the pin are `CheckboxScrollTests`). Same never-sticky shape as
+    /// **TRUE only while a CLICK's programmatic edit is being applied** (the
+    /// checkbox toggle). `didChangeText` consults it before running β1's
+    /// caret clearance: the clearance follows the caret while she TYPES, but
+    /// a click's edit lands wherever the click did — with the caret still at
+    /// the end of the note, following it would scroll the view to the
+    /// absolute bottom (the traced mechanism and the pin are
+    /// `CheckboxScrollTests`). Same never-sticky shape as
     /// `isSoftNewline`/`isPasting`: the single writer's `defer` clears it on
     /// every path.
     private(set) var suppressesCaretFollow = false
@@ -67,13 +69,12 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// none of them are this gesture.
     ///
     /// The mask is the four modifiers that DISTINGUISH gestures, not the
-    /// whole device-independent word (13d cold review, F-2): AppKit sets
-    /// `.capsLock` on every key event while caps lock is LATCHED and
-    /// `.numericPad`/`.function` on every keypad key — state and hardware
-    /// flags, not meaning. Testing for exactly-shift across the whole word
-    /// made ⇧⏎ silently not-the-gesture with caps lock on (the tail opened
-    /// as if plain ⏎ — a ruled gesture reading as a dead key), and made
-    /// the keypad-Enter arm below unreachable from real hardware.
+    /// whole device-independent word: AppKit sets `.capsLock` on every key
+    /// event while caps lock is LATCHED and `.numericPad`/`.function` on
+    /// every keypad key — state and hardware flags, not meaning. Testing for
+    /// exactly-shift across the whole word would make ⇧⏎ silently
+    /// not-the-gesture with caps lock on, and the keypad-Enter arm below
+    /// unreachable from real hardware.
     nonisolated static func isSoftNewlineKey(_ event: NSEvent) -> Bool {
         let meaningful: NSEvent.ModifierFlags = [.shift, .command, .control, .option]
         guard event.modifierFlags.intersection(meaningful) == .shift
@@ -83,9 +84,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     }
 
     override func keyDown(with event: NSEvent) {
-        // 18c ladder round 1, R1-2: a key pressed while a structural act
-        // is pending or landing is kept, never handed to a surface that
-        // would discard it (see `beginDeferringKeystrokes`).
+        // A key pressed while a structural act is pending or landing is
+        // kept, never handed to a surface that would discard it (see
+        // `isDeferringKeystrokes`).
         if isDeferringKeystrokes {
             deferredKeyEvents.append(event)
             return
@@ -97,16 +98,15 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         withSoftNewline { super.keyDown(with: event) }
     }
 
-    // MARK: - 18c ladder round 1, R1-2: keystrokes during a flight are deferred, never dropped
+    // MARK: - Keystrokes during a flight are deferred, never dropped
 
     /// TRUE while a structural flight is landing, or a typed Return's act
     /// is still waiting for its turn. `keyDown` then stashes every key
     /// event instead of handing it to AppKit — which, against the surface a
     /// flight disables, DISCARDS it (a silent drop on the app's hottest
-    /// key, now that ⏎ is a structural act: the 18c ladder's R1-2) and, in
-    /// the gap between the key's claim and the act's own turn, would land
-    /// it in the block the caret is about to leave (a silent MISPLACEMENT —
-    /// the implementer's rider on the same finding). Armed at the claim
+    /// key, now that ⏎ is a structural act) and, in the gap between the
+    /// key's claim and the act's own turn, would land it in the block the
+    /// caret is about to leave (a silent MISPLACEMENT). Armed at the claim
     /// (`EditorViewModel.runTypedReturn`) and at every flight's start
     /// (`EditorSurfaceController.runStructural`); cleared and REPLAYED once
     /// the surface is IDLE again, so a character lands at the landed caret —
@@ -114,30 +114,25 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// a typed one. Key equivalents route through `performKeyEquivalent`
     /// and never come this way. Never sticky: the one clearer is the replay.
     ///
-    /// **WHEN the stash drains is not this view's to decide** (18c ladder
-    /// round 2, R2-1). It has exactly one owner —
-    /// `EditorSurfaceController.replayDeferredKeystrokesIfIdle()` — and one
-    /// rule: no structural flight is up AND no keystroke compound is queued
-    /// (`pendingCrossBlockTask == nil`). Round 1 drained at the end of the
-    /// NEWEST arming (a generation token), which answered "has a newer
-    /// flight begun" and not "is anything still queued": a seam ⌫ replayed
-    /// inside a drain schedules its compound, the ⏎ behind it claims an act
-    /// queued BEHIND that compound, and the compound's own flight then
-    /// drained the keys typed after the ⏎ before the ⏎ had acted — ⏎ ⌫ ⏎ x
-    /// on `alpha` read `["alphax", ""]`. The generation went with the rule
-    /// it implemented: two answers to one question living side by side is
-    /// how this seam earned its second finding, and the idle gate subsumes
+    /// **WHEN the stash drains is not this view's to decide.** It has exactly
+    /// one owner — `EditorSurfaceController.replayDeferredKeystrokesIfIdle()`
+    /// — and one rule: no structural flight is up AND no keystroke compound
+    /// is queued (`pendingCrossBlockTask == nil`). "Idle", not "no newer
+    /// flight has begun": a seam ⌫ replayed inside a drain schedules its
+    /// compound, the ⏎ behind it claims an act queued BEHIND that compound,
+    /// and a drain keyed to the newest arming would let the compound's own
+    /// flight drain the keys typed after the ⏎ before the ⏎ had acted
+    /// (⏎ ⌫ ⏎ x on `alpha` reading `["alphax", ""]`). The idle gate subsumes
     /// the newest-arming one (a newer flight is never idle).
     ///
-    /// **Two residuals, stated (R2-4):** a CLICK during a flight moves the
-    /// caret at once (`isSelectable` stays true — she can scroll and select
-    /// while a flight lands) while the keys wait, so the replayed keys land
-    /// at the clicked position: the order of a key and a click inverts,
-    /// never a drop. And input that arrives as `insertText:` with no key
-    /// event — dictation, Services, an accessibility insert — is still
-    /// discarded by the disabled surface exactly as before R1-2; the stash
-    /// is `keyDown`-scoped by construction (stashing at `insertText:` would
-    /// swallow the replay itself and every programmatic edit). Third, KEY
+    /// **Residuals, stated:** a CLICK during a flight moves the caret at once
+    /// (`isSelectable` stays true — she can scroll and select while a flight
+    /// lands) while the keys wait, so the replayed keys land at the clicked
+    /// position: the order of a key and a click inverts, never a drop. Input
+    /// that arrives as `insertText:` with no key event — dictation, Services,
+    /// an accessibility insert — is discarded by the disabled surface; the
+    /// stash is `keyDown`-scoped by construction (stashing at `insertText:`
+    /// would swallow the replay itself and every programmatic edit). KEY
     /// EQUIVALENTS (⌘V, ⌘Z, the menu chords) route through
     /// `performKeyEquivalent`, never `keyDown`, so they are neither stashed
     /// nor replayed — a ⌘V during a flight acts (or is refused) at once,
@@ -163,16 +158,15 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         for event in events { keyDown(with: event) }
     }
 
-    /// **13k K5 — ⏎ continues a list.** The keystroke itself is untouched:
-    /// `super.insertNewline` runs exactly as it always did (so `one_block`'s
+    /// **⏎ continues a list (13k K5).** The keystroke itself is untouched:
+    /// `super.insertNewline` runs as for any key (so `one_block`'s
     /// newlines-don't-mint, the idle-mint and every refusal see the same
     /// single `"\n"`), and the lead is a second ordinary insertion
     /// afterwards — see `MarkdownActs.insertNewlineContinuingLists`.
-    /// **One exception since the 18c ladder (round 1, R1-1):** at the exact
-    /// document end that plain newline was the ratified OPEN-TAIL gesture,
-    /// and it stayed reachable through this door after U-1 retired it from
-    /// the key — a list typed at a note's end went into the tail and
-    /// crystallized one block per item. The continuation now asks the model
+    /// **One exception:** at the exact document end a plain newline would
+    /// OPEN THE TAIL (the gesture U-1 retired from the key), so a list typed
+    /// at a note's end would go into the tail and crystallize one block per
+    /// item. The continuation asks the model
     /// whether its newline would open the tail (`onNewlineWouldOpenTail` —
     /// `BlockRangeIndex.verdict`'s own answer) and, where it would, types it
     /// through the soft road instead, so the newline is the last block's
@@ -184,17 +178,15 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// **⇧⏎ is excluded, deliberately.** A15 ruled it a DIFFERENT gesture (a
     /// newline that always lands inside a real block), it is the one AppKit
     /// cannot tell apart on its own, and a soft break inside a list item is
-    /// exactly where a second bullet would be wrong. Its behaviour stays
-    /// byte-identical.
+    /// exactly where a second bullet would be wrong. It skips the list door
+    /// entirely (the guard below).
     ///
-    /// **18c batch 2 (U-1) — and now the key MAKES A BLOCK.** Her ruling:
-    /// *"I want it to work on newlines even when you're in the middle of
-    /// write."* The decision (`TypedReturn.act`) is taken HERE, before any
-    /// byte moves, from the caret's block and offset; where it claims the
-    /// key no newline is typed at all and the act runs through the ordinary
-    /// structural doors. Where it does not — ⇧⏎, the chip off, a selection,
-    /// a note still all tail, a caret in a tail with text in it — `super`
-    /// runs and the keystroke is exactly the key it has always been.
+    /// **The key MAKES A BLOCK (U-1).** The decision (`TypedReturn.act`) is
+    /// taken HERE, before any byte moves, from the caret's block and offset;
+    /// where it claims the key no newline is typed at all and the act runs
+    /// through the ordinary structural doors. Where it does not
+    /// (`TypedReturn.Act.content`), `super` runs and the keystroke is the
+    /// plain key.
     ///
     /// **Order of the two intercepts, pinned:** 13k's list door runs FIRST
     /// and keeps the key wherever it acts (inside a list ⏎ continues it,
@@ -211,9 +203,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
             // Only where the list door had nothing to say (its own arms
             // already own the key, and a bullet's ⏎ must never restructure).
             if case .ordinary = list, self.claimTypedReturn() { return }
-            // 18c ladder R1-1: a continuation's newline never opens the
-            // tail — at the document end it takes the soft road and stays
-            // in the block (see the K5 note above).
+            // A continuation's newline never opens the tail — at the
+            // document end it takes the soft road and stays in the block
+            // (see the K5 note above).
             if case .continueList = list, self.onNewlineWouldOpenTail?() == true {
                 self.withSoftNewline { super.insertNewline(sender) }
                 return
@@ -221,20 +213,20 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
             super.insertNewline(sender)
         }
         // The exit says so: the act retracts the continuation's own newline
-        // (18c ladder R1-3, PROVISIONAL #94) — inside its structural flight
-        // since VX-655, never on the surface at this claim.
+        // (PROVISIONAL #94) — inside its structural flight (VX-655), never
+        // on the surface at this claim.
         if case .exitList = list { _ = claimTypedReturn(afterListExit: true) }
     }
 
     /// **U-1's act, claimed at the key** — set by `EditorViewModel.attach`;
     /// nil (a bare surface, a harness that attaches no model) means the key
-    /// is never claimed and every existing behaviour stands. The argument
+    /// is never claimed. The argument
     /// is TRUE when the list door has just retracted an empty item's lead
     /// (`.exitList`) — the one composition in which the key arrives with a
     /// newline of the door's own making behind the caret.
     var onTypedReturn: ((_ afterListExit: Bool) -> Bool)?
 
-    /// **18c ladder R1-1:** TRUE when a plain newline typed at the caret
+    /// TRUE when a plain newline typed at the caret
     /// would OPEN THE TAIL — set by `EditorViewModel.attach`; nil means "it
     /// would not" (a bare surface has no tail to open). Asked by the list
     /// door before its continuation's newline lands, and answered by
@@ -252,10 +244,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         return onTypedReturn?(afterListExit) ?? false
     }
 
-    /// **13k K8 — Tab indents a list line, ⇧Tab outdents it** (her ruling +
-    /// sitting Q3). Outside a list line — and that includes a selection no
-    /// list line touches — `super` runs and the key is byte-for-byte what it
-    /// has always been, because `MarkdownActs.indentLists` acts ONLY when the
+    /// **Tab indents a list line, ⇧Tab outdents it (13k K8).** Outside a list
+    /// line — and that includes a selection no list line touches — `super`
+    /// runs untouched, because `MarkdownActs.indentLists` acts ONLY when the
     /// plan is non-empty.
     override func insertTab(_ sender: Any?) {
         MarkdownActs.indentLists(MarkdownEditing.Act.indent, in: self) { super.insertTab(sender) }
@@ -265,9 +256,8 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         MarkdownActs.indentLists(MarkdownEditing.Act.outdent, in: self) { super.insertBacktab(sender) }
     }
 
-    /// **VX-1076 — ⌥⌫ and ⌥⌦ never take a word from another line** (her
-    /// report: the fourth ⌥⌫ on an emptied checklist item took the line
-    /// above's last word). The ONE rule both surfaces wire
+    /// **⌥⌫ and ⌥⌦ never take a word from another line (VX-1076).** The ONE
+    /// rule both surfaces wire
     /// (`Surface/WordDelete.swift` carries the measured mechanism): where the
     /// system's range stays on the caret's line `super` runs untouched;
     /// otherwise the press takes the line's own marker/spaces, or at its edge
@@ -291,7 +281,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// carves read); nil — a bare surface — means no line break is one.
     var onLineBreakIsBlockSeam: ((NSRange) -> Bool)?
 
-    /// **Act 10 item 12 — typed arrows.** The keystroke itself is untouched
+    /// **Typed arrows.** The keystroke itself is untouched
     /// (`super` runs first, so routing, crystallization and every refusal
     /// see exactly the character she typed); the substitution is a SECOND
     /// ordinary edit afterwards, the K5 lead-insertion shape. The decision
@@ -304,18 +294,18 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         MarkdownActs.substituteTypedArrow(afterTyping: string, in: self)
     }
 
-    /// **QoL batch 3 (L6) — TRUE only while a FIND-BAR replacement is being
-    /// applied**, and only ever by `EditorFind`'s own application loop. Never
-    /// sticky: the single writer is `withFindReplace`, whose `defer` clears it
-    /// on every path — the exact shape `isPasting` and `isSoftNewline` already
-    /// use on this class.
+    /// **TRUE only while a FIND-BAR replacement is being applied** (L6), and
+    /// only ever by `EditorFind`'s own application loop. Never sticky: the
+    /// single writer is `withFindReplace`, whose `defer` clears it on every
+    /// path — the exact shape `isPasting` and `isSoftNewline` already use on
+    /// this class.
     ///
     /// It exists for ONE decision: a cross-block edit with a replacement does
-    /// not refuse on this editor — it routes to `planCrossBlockEdit`, which
-    /// MERGES the blocks (the ratified 2026-07-09 merge-then-edit, made for a
+    /// not refuse on this editor — it routes to `planCrossBlockEdit`, the
+    /// cross-block compound, which restructures the note (made for a
     /// deliberate hand-made selection). A find-driven replacement must never
     /// restructure her post, so under this flag the cross-block arm speaks
-    /// instead of planning.
+    /// instead of planning (`EditorEditRoute.Arm.findReplaceFence`).
     private(set) var isFindReplacing = false
 
     func withFindReplace<T>(_ body: () -> T) -> T {
@@ -331,6 +321,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// **`NSTextFinderClient.shouldReplaceCharactersInRanges:withStrings:`,
     /// answered NO — always — and deliberately.**
     ///
+    /// TK(macOS 26.5.2; pin: FindReplaceMeasurementTests.m2b_whichClientSelectorsTheTextViewAnswers)
     /// `NSTextView` implements this selector privately and declares no
     /// `NSTextFinderClient` conformance, so there is no visible method to
     /// override and no `super` to call; this implementation shadows the
@@ -342,12 +333,12 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// > returns NO, then the characters in the given ranges will not be
     /// > replaced."* — `NSTextFinder.h`
     ///
-    /// We say NO because MEASUREMENT (M1b, 26.5.2) showed AppKit applies an
-    /// approved Replace All as ONE coalesced storage transaction spanning
-    /// every match — `{4, 48}` across two block seams for three matches —
-    /// which our block-routed pipeline can only read as a desync (it crashed
-    /// the measurement outright). The replacements are re-driven one at a
-    /// time by `EditorFind`, through the same path typing takes.
+    /// We say NO because AppKit applies an approved Replace All as ONE
+    /// coalesced storage transaction spanning every match, which the
+    /// block-routed pipeline can only read as a desync — the measurement
+    /// (M1b) is at `EditorViewModel.gateFindReplace`. The replacements are
+    /// re-driven one at a time by `EditorFind`, through the same path typing
+    /// takes.
     @objc(shouldReplaceCharactersInRanges:withStrings:)
     func shouldReplaceCharactersForFinder(_ ranges: [NSValue], with strings: [String]) -> Bool {
         onFindReplace?(ranges.map(\.rangeValue), strings)
@@ -357,7 +348,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// ⌘S — commit the caret block's variant (AppSpec §9 commit shortcut).
     var onCommitShortcut: (() -> Void)?
 
-    /// **13e E2 (her A17) — the block PICK.** `(offset, extending) -> claimed`:
+    /// **The block PICK (13e E2).** `(offset, extending) -> claimed`:
     /// the document offset the click landed at, and whether ⇧ was held
     /// (extend the run) rather than not (toggle this block). Returning false
     /// declines the click — which is what a click past the last block does,
@@ -365,18 +356,18 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// gesture worth eating a caret move for.
     var onBlockPick: ((Int, Bool) -> Bool)?
 
-    /// 13e E2: an unmodified click — the surface's cue that the block
-    /// selection is over.
+    /// An unmodified click — the surface's cue that the block selection is
+    /// over.
     var onPlainClick: (() -> Void)?
 
-    /// **THIS VIEW IS ON SCREEN** (13u2 UNIT B — KnownIssues row 49's fix).
-    /// Fires whenever the view's window membership changes; the model asks
-    /// `window != nil` itself, because "moved to a window" and "moved OUT of
-    /// one" come through the same AppKit door.
+    /// **THIS VIEW IS ON SCREEN** (13u2 UNIT B). Fires whenever the view's
+    /// window membership changes; the model asks `window != nil` itself,
+    /// because "moved to a window" and "moved OUT of one" come through the
+    /// same AppKit door.
     ///
-    /// Why it exists — MEASURED, not assumed (the UNIT B RECORD has the
-    /// trace): in the book's Outline, SwiftUI realizes the focused note's
-    /// `InlineEditorSurface` TWICE, ~40 ms apart, each with its own
+    /// TK(macOS 26; pin: EditorRouterActiveTests.anOrphanViewNeverClaimsActive)
+    /// Why it exists, measured: in the book's Outline, SwiftUI realizes the
+    /// focused note's `InlineEditorSurface` TWICE, ~40 ms apart, each with its own
     /// `EditorViewModel`, and it never dismantles the first. The second view
     /// is an ORPHAN — measured at +0.05 s, +0.5 s and +2 s after its mount:
     /// `window == nil` every time, `index.entries` empty forever, while the
@@ -402,14 +393,13 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// into one post-pass overlay refresh per storage generation.
     var onLayoutSettle: (() -> Void)?
 
-    /// N14's WIDTH axis (13b Stage 3 ladder round 1, MINOR-2): a width
-    /// change reflows every fragment with NO storage edit — the third
-    /// geometry-generation input beside storage content and attach. The
-    /// model bumps the overlay generation here so the next display pass's
-    /// settle delivery reads post-reflow frames; without it the inline
-    /// (book-view) editor's badges/decor sat at pre-reflow positions after
-    /// a column resize (the detail editor's resize coverage is
-    /// scrollView-only).
+    /// N14's WIDTH axis: a width change reflows every fragment with NO
+    /// storage edit — the third geometry-generation input beside storage
+    /// content and attach. The model bumps the overlay generation here so
+    /// the next display pass's settle delivery reads post-reflow frames;
+    /// without it the inline (book-view) editor's badges/decor would sit at
+    /// pre-reflow positions after a column resize (the detail editor's
+    /// resize coverage is scrollView-only).
     var onWidthReflow: (() -> Void)?
 
     override func viewWillDraw() {
@@ -417,17 +407,13 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         onLayoutSettle?()
     }
 
-    // MARK: - The prose gutter (13u3 UNIT A1 — her R-13u-9 / item 20)
+    // MARK: - The prose gutter (R-13u-9)
 
     /// **THIS SURFACE'S HORIZONTAL PLACEMENT — the ONE rule**
     /// (`Surface/ProseGutter.swift`, whose doc carries the whole design and
     /// the per-host proofs). Write's full editor holds `.write`; the
-    /// contained (book) editor holds whatever its host hands it. It replaces
-    /// BOTH of this class's former horizontal authorities — `maxColumnWidth`
-    /// + `updateGutters` (Write's centring rule) and 17p batch b's
-    /// `DecorLaneReservation` (the decoration lane she reversed) — so the
-    /// "two writers of one inset" precondition that used to stand here has
-    /// nothing left to guard: there is one writer, and no decoration can
+    /// contained (book) editor holds whatever its host hands it. It is the
+    /// ONE writer of this class's horizontal inset, and no decoration can
     /// reach it.
     var proseGutter: ProseGutter = .contained {
         didSet {
@@ -462,9 +448,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         return NSPoint(x: placement.originX, y: super.textContainerOrigin.y)
     }
 
-    /// **THE PROSE COLUMN, in this view's own space — ONE derivation**, and
-    /// since 13u3 a pure function of the view's width: no decoration can
-    /// move either edge (the memo's one law, made structural).
+    /// **THE PROSE COLUMN, in this view's own space — ONE derivation**, a
+    /// pure function of the view's width: no decoration can move either edge
+    /// (the memo's one law, made structural).
     var proseLeft: CGFloat { textContainerOrigin.x }
 
     var proseRight: CGFloat {
@@ -473,19 +459,18 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
             : bounds.width - textContainerInset.width
     }
 
-    /// **TYPEWRITER ROOM — A22, rebuilt (QoL round 2026-07-29, L5).** The
-    /// scroll allowance she should be able to scroll into below her last line,
-    /// carried ON THE DOCUMENT rather than as a clip-view allowance. Zero for
-    /// every other surface (the inline/book editors and the pane surfaces),
-    /// which keeps their frame path byte-identical.
+    /// **TYPEWRITER ROOM (A22).** The scroll allowance she should be able to
+    /// scroll into below her last line, carried ON THE DOCUMENT rather than
+    /// as a clip-view allowance. Zero for every other surface (the
+    /// inline/book editors and the pane surfaces), whose frame path is then
+    /// the plain one.
     ///
     /// Why it lives on the document view: every limit `NSScrollView` computes
     /// — the scroller's knob, the elastic edge, the discrete-wheel clamp,
     /// `scrollToEndOfDocument:`, `JumpPrimitive.maxScroll`, the scroll
     /// anchor's restore — is derived from the DOCUMENT RECT, which comes from
-    /// this view's frame. The shipped `NSClipView.constrainBoundsRect`
-    /// allowance moved none of them, so the room existed and half the ways in
-    /// could not see it. See `TypewriterScrollView` for the whole story.
+    /// this view's frame; a clip-view allowance moves none of them
+    /// (`TypewriterScrollView`'s doc carries the mechanism history).
     var typewriterRoom: CGFloat = 0 {
         didSet {
             guard typewriterRoom != oldValue else { return }
@@ -498,12 +483,11 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// room can be re-applied (or removed) without compounding on itself.
     private var proposedHeight: CGFloat = 0
 
+    /// TK(macOS 26.5.2; pin: TypewriterRoomReachabilityTests.theRoomNeverSwallowsAShortPostsText)
     /// The height we last SET. AppKit hands the current frame size back to
     /// `setFrameSize` on some passes, and mistaking our own output for a fresh
-    /// proposal made the room compound once per pass — measured: a two-line
-    /// post reached a 1,007 pt frame (500 → 548 → 1,007) instead of 548, which
-    /// is what left `theRoomNeverSwallowsAShortPostsText` red after the second
-    /// cut of this fix.
+    /// proposal makes the room compound once per pass — measured: a two-line
+    /// post reached a 1,007 pt frame (500 → 548 → 1,007) instead of 548.
     private var appliedHeight: CGFloat = 0
 
     override func setFrameSize(_ newSize: NSSize) {
@@ -515,7 +499,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     }
 
     private func applyFrameHeight(width: CGFloat) {
-        // Roomless surfaces take exactly the path they always took.
+        // Roomless surfaces take the plain path.
         guard typewriterRoom > 0 else {
             let widthChanged = width != frame.size.width
             super.setFrameSize(NSSize(width: width, height: proposedHeight))
@@ -539,28 +523,27 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     }
 
     /// **The bottom of her LAST LINE**, in this view's own coordinates —
-    /// which is what her ruling measures the room from ("about one
-    /// viewport-page of scrollable allowance below the last line"), and the
-    /// arithmetic the two failing pins forced.
+    /// which is what the room is measured from (about one viewport-page of
+    /// scrollable allowance below the last line).
     ///
+    /// TK(macOS 26.5.2; pin: TypewriterRoomReachabilityTests)
     /// Two measured facts decide the two cases:
     ///
     /// - **The tall case: AppKit's own proposed height is the honest one, and
     ///   `usageBoundsForTextContainer` is NOT.** On a 120-paragraph corpus the
     ///   usage bounds read 686 pt SHORT of the drawn text (2,235 + insets vs a
     ///   last line drawn at 2,897) because TK2 accounts un-laid-out fragments
-    ///   differently. Measuring from usage would have put the room *inside*
-    ///   the text and granted none. So: the frame AppKit asked for, less the
-    ///   bottom container inset, which is exactly the drawn bottom (2,921 − 24
-    ///   = 2,897, measured equal).
+    ///   differently. Measuring from usage would put the room *inside* the
+    ///   text and grant none. So: the frame AppKit asked for, less the bottom
+    ///   container inset, which is exactly the drawn bottom (2,921 − 24 =
+    ///   2,897, measured equal).
     /// - **The floored case: the frame says nothing at all.**
     ///   `isVerticallyResizable` floors the frame at the viewport, so a
-    ///   three-line entry's frame is a page tall. The shipped mechanism
-    ///   inherited that floor and would have scrolled her three lines 412 pt
-    ///   off the top — "room that has swallowed the text", judgment call 7's
-    ///   own forbidden outcome (measured RED). A floored post is shorter than
-    ///   a page and therefore fully laid out, so the usage bounds ARE honest
-    ///   there; the top inset puts them in view space.
+    ///   three-line entry's frame is a page tall, and a room measured from it
+    ///   scrolls her three lines 412 pt off the top — room that has swallowed
+    ///   the text (measured). A floored post is shorter than a page and
+    ///   therefore fully laid out, so the usage bounds ARE honest there; the
+    ///   top inset puts them in view space.
     ///
     /// The tall case never reads the usage bounds, so no keystroke and no
     /// layout pass pays for layout anywhere (P1) — and `PhantomSpaceTests`'
@@ -581,24 +564,24 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     ///
     /// Needed because the floored case above depends on the CLIP's height, and
     /// the clip is not its final size on the first passes of a mount — an
-    /// early pass read a stale viewport, took the tall branch, and nothing
-    /// re-proposed afterwards, so a short post kept a frame a page too tall
-    /// (this is what left `theRoomNeverSwallowsAShortPostsText` red after the
-    /// first cut of the fix). The scroll view calls this from its own layout;
-    /// the change-gate makes a stable pass free.
+    /// early pass can read a stale viewport and take the tall branch, and
+    /// nothing re-proposes afterwards, so without this a short post keeps a
+    /// frame a page too tall (`theRoomNeverSwallowsAShortPostsText`). The
+    /// scroll view calls this from its own layout; the change-gate makes a
+    /// stable pass free.
     func reapplyTypewriterRoom() {
         guard typewriterRoom > 0 else { return }
         if proposedHeight <= 0 { proposedHeight = frame.height }
         applyFrameHeight(width: frame.width)
     }
 
-    /// **β1 (HER RULING, 2026-07-29 — "Yes — keep ~2 lines").** Typing keeps
+    /// **β1.** Typing keeps
     /// about two lines of air below the caret instead of pinning its line to
     /// the viewport's bottom edge. `didChangeText` is the honest hook: it
     /// fires for typing, paste and delete but NOT for clicks or arrow keys,
     /// so a click near the bottom of the page never makes the view jump.
     override func didChangeText() {
-        // Cold review F-8 (pin-confirmed red): a content change RETIRES the
+        // A content change RETIRES the
         // own-output echo filter. `appliedHeight` exists to suppress AppKit
         // handing our own room-inclusive output back BETWEEN edits (the
         // measured compounding); after an edit, a proposal that happens to
@@ -610,16 +593,16 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         // differing heights in practice, which the filter admits anyway.)
         appliedHeight = 0
         super.didChangeText()
-        // Act 10 item 11: a CLICK's edit (the checkbox toggle) never drags
-        // the view to the caret — β1's clearance is typing's alone.
+        // A CLICK's edit (the checkbox toggle) never drags the view to the
+        // caret — β1's clearance is typing's alone.
         guard !suppressesCaretFollow else { return }
         (enclosingScrollView as? TypewriterScrollView)?.keepCaretClearance(in: self)
     }
 
     /// The pool-drag pasteboard type (Phase 10 Step 7): the payload is the
     /// pool block's ID and NOTHING else — the text copy happens inside
-    /// `poolDragCopy`, the one deliberate operation (review focus 6: no
-    /// text copy outside the op).
+    /// `poolDragCopy`, the one deliberate operation (no text copy outside
+    /// the op).
     nonisolated static let poolBlockType = NSPasteboard.PasteboardType("io.lduarte.variorum.poolblock")
 
     /// A pool drop: (blockID, insertion offset UTF-16, includeFan). Returns
@@ -643,37 +626,31 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         return super.draggingUpdated(sender)
     }
 
-    /// **13f W12 — the drop's missing gate, and the whole of her "dragging a
-    /// standalone block into a post is just not working".**
+    /// TK(macOS 26.5.2; pin: PoolDragTests.theWholeAppKitDropSequenceReachesThePoolBranch)
+    /// **The drop's gate (13f W12).** AppKit's destination sequence is
+    /// `draggingEntered` → `draggingUpdated` → **`prepareForDragOperation`** →
+    /// `performDragOperation`, and a `false` from the third step ENDS it:
+    /// `performDragOperation` is never sent. `NSTextView`'s own implementation
+    /// answers **false** for a pasteboard carrying only `poolBlockType`
+    /// (measured: entered/updated = `.copy`, prepare = `false`), so without
+    /// this override the pool branch is unreachable through a real drag: copy
+    /// cursor all the way in, then nothing.
     ///
-    /// AppKit's destination sequence is `draggingEntered` → `draggingUpdated`
-    /// → **`prepareForDragOperation`** → `performDragOperation`, and a `false`
-    /// from the third step ENDS it: `performDragOperation` is never sent. This
-    /// class answered `.copy` from the first two (so the drag looked droppable
-    /// the whole way) and routed the pool branch in the fourth — but never
-    /// overrode the third, and `NSTextView`'s own implementation answers
-    /// **false** for a pasteboard carrying only `poolBlockType` (measured on
-    /// macOS 26.5.2: entered/updated = `.copy`, prepare = `false`). So the pool
-    /// branch was unreachable through a real drag: copy cursor all the way in,
-    /// then nothing — exactly her report.
-    ///
-    /// Why the shipped suite was green over it: every pool-drag pin drove
-    /// `performDragOperation` (or `model.poolDrop`) directly, skipping the gate
-    /// AppKit does not skip. The batch-1 rule restated — *a pin for a feature
-    /// reached by input must be driven through an input path* — so the new pin
-    /// runs the whole four-step sequence.
+    /// A pin that drives `performDragOperation` (or `model.poolDrop`) directly
+    /// skips the gate AppKit does not skip — a pin for a feature reached by
+    /// input must be driven through an input path, so this one's runs the
+    /// whole four-step sequence.
     override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
         if poolBlockID(on: sender.draggingPasteboard) != nil { return true }
         return super.prepareForDragOperation(sender)
     }
 
     /// Text drops route through the same bulk-entry flag as paste
-    /// (contract item 7 — resolves Phase 7's deferred PROVISIONAL as the
-    /// author decided 2026-07-06). AppKit plumbing only: the routing lives
+    /// (contract item 7). AppKit plumbing only: the routing lives
     /// in the flag + the verdict, tested through the seam paste shares.
     /// A POOL drop (Phase 10 Step 7) routes to `onPoolDrop` instead — the
     /// insertion offset comes from the drop point; holding ⌥ carries the
-    /// whole fan (`includeFan` — the plan's at-build-time call: a modifier).
+    /// whole fan (`includeFan`).
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         if let blockID = poolBlockID(on: sender.draggingPasteboard), let onPoolDrop {
             let point = convert(sender.draggingLocation, from: nil)
@@ -695,7 +672,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
 
     var structuralMenuItems: (() -> [StructuralMenuItem])?
 
-    /// 13k K6 — the CALLOUT submenu's route out of this surface. The view
+    /// The CALLOUT submenu's route out of this surface (13k K6). The view
     /// model supplies it (it owns the caret block and the routed dispatch);
     /// nil ⇒ no callout rows, which is the state before an editor is
     /// attached.
@@ -704,13 +681,12 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     override func menu(for event: NSEvent) -> NSMenu? {
         let inherited = super.menu(for: event)
         let items = structuralMenuItems?() ?? []
-        // 13g batch 3 (L8): the formatting door, rendered only where the
-        // surface can be edited (P-2). Built by `MarkdownActs` so this menu
-        // and the panes' offer exactly the same rows.
+        // The formatting door (L8), rendered only where the surface can be
+        // edited (P-2). Built by `MarkdownActs` so this menu and the panes'
+        // offer exactly the same rows.
         let format = MarkdownActs.formatMenuItem(for: self)
-        // 13k K6: the callout door, beside Format — where she went looking
-        // for it. Same routed transform as the menu bar's, same words
-        // (`CalloutMenu` declares them once).
+        // The callout door, beside Format. Same routed transform as the
+        // menu bar's, same words (`CalloutMenu` declares them once).
         let callout = calloutMenuItem?()
         guard !items.isEmpty || format != nil || callout != nil else { return inherited }
         let menu = inherited ?? NSMenu()
@@ -738,7 +714,7 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         return menu
     }
 
-    /// **L9's checkbox click (13g batch 3).** Asked BEFORE `super`, because
+    /// **The checkbox click (L9).** Asked BEFORE `super`, because
     /// `super.mouseDown` runs AppKit's selection-tracking loop and there is
     /// no "after" in which to decline; it answers no unless the click landed
     /// strictly inside a box's three characters, so an ordinary caret click
@@ -750,27 +726,25 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
                at: convert(event.locationInWindow, from: nil), in: self) {
             return
         }
-        // 13g batch 4 (L10): ⌘-click follows a link. Asked before `super`
-        // for the same reason the checkbox is, and consumed only when a link
-        // actually opened — an inert address falls through to the ordinary
-        // click it looked like.
+        // ⌘-click follows a link (L10). Asked before `super` for the same
+        // reason the checkbox is, and consumed only when a link actually
+        // opened — an inert address falls through to the ordinary click it
+        // looked like.
         if MarkdownActs.isLinkClick(event),
            MarkdownActs.openLink(
                at: convert(event.locationInWindow, from: nil), in: self) {
             return
         }
-        // 13e E2 (her A17: *"block highlight instead of text highlight
-        // across blocks"*): ⌘-click PICKS the block under the pointer, and
-        // ⌘⇧-click extends the run. Asked AFTER the link door — 13g L10's
-        // ruling owns ⌘-click where a link sits, exactly as it does on the
-        // panes (the batch-2 precedent, one rule on both text surface kinds)
-        // — and BEFORE `super`, because a claimed chord must not also move
-        // the caret: picking blocks is not writing in one.
+        // ⌘-click PICKS the block under the pointer (13e E2), and ⌘⇧-click
+        // extends the run. Asked AFTER the link door — L10 owns ⌘-click
+        // where a link sits, exactly as it does on the panes (one rule on
+        // both text surface kinds) — and BEFORE `super`, because a claimed
+        // chord must not also move the caret: picking blocks is not writing
+        // in one.
         //
         // ⇧ ALONE is deliberately untouched: it extends the TEXT selection,
-        // which is the very gesture her ask contrasts with, and stealing it
-        // to mean "extend the block run" would take away the thing block
-        // selection exists beside.
+        // which is the very gesture block picking stands beside, and stealing
+        // it to mean "extend the block run" would take that away.
         if event.clickCount == 1, event.modifierFlags.contains(.command),
            let onBlockPick {
             let point = convert(event.locationInWindow, from: nil)
@@ -780,15 +754,15 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
                 return
             }
         }
-        // VX-592 (the tester: *"when I try to drag a highlight from where my cursor
-        // is currently typing, it doesn't work"*): the panes' VX-429 mechanism,
-        // on this surface too — overriding `mouseDown` puts the editor on
-        // AppKit's classic road, where a settled caret covers the character
-        // after it and a held press there drags the EMPTY selection. The same
-        // one rule, before `super` (`Surface/CaretPress.swift`).
+        // TK(macOS 27.0.1; pin: EditorCaretPressTests)
+        // VX-592: the panes' VX-429 mechanism, on this surface too —
+        // overriding `mouseDown` puts the editor on AppKit's classic road,
+        // where a settled caret covers the character after it and a held
+        // press there drags the EMPTY selection. The same one rule, before
+        // `super` (`Surface/CaretPress.swift` carries the measurement).
         CaretPress.clearPressedCharacter(in: self, for: event)
         super.mouseDown(with: event)
-        // 13e E2: an ORDINARY click puts the selection down — she is writing
+        // An ORDINARY click puts the selection down — she is writing
         // again, not picking. The banner's "clear" is the deliberate door;
         // this is the one that keeps a forgotten highlight from following
         // her around the note.
@@ -801,11 +775,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         withPasteFlag { pasteAsPlainText(sender) } // plain text: never import foreign styling
     }
 
-    /// **13u2 item 11 — ⇧⌘V, "Paste Without Line Breaks."** Her ask:
-    /// *"i want a way to paste without new lines … it's a quality of life
-    /// issue."* The RULE is `PlainPaste.flattened` in `Shared/`, so the
-    /// phone's own door will consume the same one; this is the Mac's hand
-    /// on it.
+    /// **⇧⌘V, "Paste Without Line Breaks" (13u2 item 11).** The RULE is
+    /// `PlainPaste.flattened` in `Shared/`, one rule for both platforms'
+    /// doors; this is the Mac's hand on it.
     ///
     /// It lands through `insertText(_:replacementRange:)` — the same door an
     /// ordinary paste uses — INSIDE the paste flag, so a drop into the open
@@ -827,12 +799,11 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         return body()
     }
 
-    /// **13j J7 — her ruling, verbatim:** *"if a user is spamming command z, i
-    /// think it should prompt them to do a structural undo if it's not doing a
-    /// regular undo."*
+    /// **The undo hint (13j J7):** when ⌘Z can no longer undo text, the
+    /// model may point at a structural change ⌥⌘Z would undo.
     ///
-    /// The two stacks stay canon-separate (2026-07-04: ⌘Z is text undo, ⌥⌘Z
-    /// is structural, and they never interleave) — this is a SIGN at the
+    /// The two stacks stay separate (⌘Z is text undo, ⌥⌘Z is structural,
+    /// and they never interleave — OverallModel §3) — this is a SIGN at the
     /// junction, not a bridge across it. Fired when the text stack has nothing
     /// left; the model decides whether there is a structural change worth
     /// pointing at, and speaks or stays quiet.
@@ -866,15 +837,15 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
             onCommitShortcut()
             return true
         }
-        // J7. **The key is NEVER consumed** — this arm falls through to
+        // **The hint's key is NEVER consumed** — this arm falls through to
         // `super` on every path, so ⌘Z that CAN undo text still does, and the
         // hint is the only thing added where it could not. The
         // first-responder gate keeps a split window's second editor quiet:
         // `performKeyEquivalent` walks the whole hierarchy, so without it one
-        // press would speak from an editor she is not in — and since VX-656
-        // each editor answers its OWN history (`EditorSurfaceDelegate.
-        // undoHistory`), so the unfocused one would speak about a stack ⌘Z
-        // never reaches. (A view with no window is a harness's, and it is by
+        // press would speak from an editor she is not in — and each editor
+        // answers its OWN history (`EditorSurfaceDelegate.undoHistory`,
+        // VX-656), so the unfocused one would speak about a stack ⌘Z never
+        // reaches. (A view with no window is a harness's, and it is by
         // definition the one being driven.)
         if let chord = Self.undoHintChord(for: event),
            window == nil || window?.firstResponder === self {
@@ -890,16 +861,16 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
     /// Builds the spike-proven editor stack. The precondition is the TK2
     /// opt-in guarantee; the canary guards the rest of the session.
     ///
-    /// 13d batch 5 (A22): the scroll view is a `TypewriterScrollView`, so
-    /// Write's full-document editor always carries about a viewport-page of
-    /// room below the last line. The inline editor deliberately does NOT —
-    /// it has no scroll view of its own (it lives in the book view's), and
-    /// her ask and the A47b story are both about the POST editor.
+    /// The scroll view is a `TypewriterScrollView` (A22), so Write's
+    /// full-document editor always carries about a viewport-page of room
+    /// below the last line. The inline editor deliberately does NOT — it has
+    /// no scroll view of its own (it lives in the book view's), and the room
+    /// is the POST editor's.
     static func makeEditor() -> (scrollView: NSScrollView, textView: EditorTextView) {
         let textView = EditorTextView(usingTextLayoutManager: true)
         precondition(textView.textLayoutManager != nil, "TK2 opt-in failed at construction")
 
-        // R9 (Phase 13 C1): generous top air + the centered bounded column
+        // R9: generous top air + the centered bounded column
         // (the horizontal inset is dynamic — `ProseGutter.write`).
         textView.textContainerInset = NSSize(width: EditorTypography.minGutter, height: 24)
         textView.proseGutter = .write
@@ -920,9 +891,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         textView.textContainer?.size = NSSize(
             width: 0, height: CGFloat.greatestFiniteMagnitude)
         textView.font = EditorDocument.baseFont
-        // The uniform paragraph gap (2026-07-12 ruling, presentation
-        // half): typed text carries the same style every surface write
-        // applies — one look, stored nowhere.
+        // The uniform paragraph gap (presentation half): typed text carries
+        // the same style every surface write applies — one look, stored
+        // nowhere.
         textView.defaultParagraphStyle = EditorDocument.baseParagraphStyle
         textView.typingAttributes = EditorDocument.baseAttributes
         // Substitutions rewrite text behind the caret; keep the surface
@@ -931,18 +902,16 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
-        // Spell checking: 13d batch 4 (A24) makes the level a setting. The
-        // DEFAULT is byte-identical to what shipped here before — both flags
-        // off, spelling reachable via Edit ▸ Spelling and Grammar — so a
-        // Mac that never opens Settings behaves exactly as it did.
+        // Spell checking is a setting (A24); the DEFAULT is both flags off,
+        // spelling reachable via Edit ▸ Spelling and Grammar.
         SpellcheckLevel.current.apply(to: textView)
-        // QoL batch 3 (L6): in-post find & replace. The bar lives in the
+        // In-post find & replace (L6). The bar lives in the
         // ENCLOSING SCROLL VIEW (`NSScrollView` is an
         // `NSTextFinderBarContainer`), which is why only this editor gets it:
         // `makeInlineEditor` below has no scroll view of its own, and the
         // book/spread scroll view it sits inside is not its to hang a bar in.
         //
-        // Incremental searching stays OFF in v1 (ruled): live match
+        // Incremental searching stays OFF (ruled): live match
         // highlighting is the per-range rendering-attributes family
         // TEXTKIT2_NOTES §3 flags as unreliable, and it is the one part of the
         // find UI the Phase 6 spike never exercised. A named, revisitable
@@ -972,11 +941,10 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         textView.textContainerInset = NSSize(
             width: EditorTypography.inlineSurfaceInset,
             height: EditorTypography.inlineSurfaceInset)
-        // 13u3 UNIT A1: a CONTAINED editor's placement is its HOST's to
-        // choose (`InlineEditorSurface`'s `gutter`), because only the host
-        // knows what whitespace it is handing the frame. Born `.contained` —
-        // the shipped 8 pt each side — so a host that hands it nothing
-        // behaves exactly as it always did.
+        // A CONTAINED editor's placement is its HOST's to choose
+        // (`InlineEditorSurface`'s `gutter`), because only the host knows
+        // what whitespace it is handing the frame. Born `.contained` — 8 pt
+        // each side — for a host that hands it nothing.
         textView.proseGutter = .contained
         textView.isEditable = true
         textView.isSelectable = true
@@ -990,9 +958,9 @@ final class EditorTextView: NSTextView, MarkdownFormattable, ProseGutterSurface 
         textView.textContainer?.size = NSSize(
             width: 0, height: CGFloat.greatestFiniteMagnitude)
         textView.font = EditorDocument.baseFont
-        // The uniform paragraph gap (2026-07-12 ruling, presentation
-        // half): typed text carries the same style every surface write
-        // applies — one look, stored nowhere.
+        // The uniform paragraph gap (presentation half): typed text carries
+        // the same style every surface write applies — one look, stored
+        // nowhere.
         textView.defaultParagraphStyle = EditorDocument.baseParagraphStyle
         textView.typingAttributes = EditorDocument.baseAttributes
         textView.isAutomaticQuoteSubstitutionEnabled = false
@@ -1015,45 +983,37 @@ enum TypewriterCaretClearance {
 }
 #endif
 
-/// **TYPEWRITER ROOM — A22 (author ruling, 13d sitting 2026-07-28), on its
-/// THIRD mechanism (QoL round 2026-07-29, L5).**
-/// Her ask, from the A47b sitting: *let me scroll into a page of empty space
-/// so I can keep typing high on the screen.* She had been building that room
-/// BY HAND out of typed newlines at the end of a post — which the ratified
-/// edge rules never store (a whitespace-only open tail never mints), so it
-/// looked durable and silently evaporated. Her ruling settled both halves:
-/// the trimming rules STAY exactly as ratified, and the room is the real
-/// answer — ALWAYS ON, no setting.
+/// **TYPEWRITER ROOM (A22): a page of empty scroll space below the last
+/// line, so she can keep typing high on the screen** — ALWAYS ON, no
+/// setting. Typed newlines at a note's end never build it: the edge-trimming
+/// rules stay as ratified (a whitespace-only open tail never mints), and the
+/// room is the real answer.
 ///
 /// **The room is ALLOWANCE, never content:** zero bytes stored, zero text
 /// written, `renderedText` and export byte-untouched, and the
 /// ratified edge-trimming rules unchanged. It is scroll extent, not paper —
 /// pinned as such.
 ///
+/// TK(macOS 26.5.2; pin: TypewriterRoomReachabilityTests.theRealScrollPathsMeasured)
 /// **THE MECHANISM HISTORY, kept because each choice failed differently and a
 /// future session would otherwise "simplify" back into one of them.**
 ///
-/// 1. `NSScrollView.contentInsets.bottom` (13d batch 5, built first) measured
-///    ideally — clip height unchanged (400.0 → 400.0), scroll range extended
-///    by exactly the room (2406.5 → 2700.5), and the scroller reflecting it
-///    (knobProportion 0.1425 → 0.1290). **It broke clicking into her own
-///    text:** everything below the top ~17 pt of the viewport hit-tested to an
-///    AppKit backdrop at depths where her prose was VISIBLY DRAWN. 13c 1C's
-///    dead-strip tripwire caught it at 483 pt.
-/// 2. `NSClipView.constrainBoundsRect` (13d batch 5, shipped) fixed the hit
-///    testing and kept the range — **but it widened only the CLIP's permitted
-///    origin, and every limit AppKit computes comes from the DOCUMENT RECT,
-///    which it never moved.** So the room existed and several ways in could
-///    not see it. Her report — *"i still am not seeing the whitespace at the
-///    bottom"* — is what that felt like. Measured, 2026-07-29 (the batch-5
-///    record's claim that the room "is reached by ordinary scrolling — wheel,
-///    trackpad, keyboard" had never been measured):
+/// 1. `NSScrollView.contentInsets.bottom` measured ideally — clip height
+///    unchanged (400.0 → 400.0), scroll range extended by exactly the room
+///    (2406.5 → 2700.5), and the scroller reflecting it (knobProportion
+///    0.1425 → 0.1290). **It broke clicking into her own text:** everything
+///    below the top ~17 pt of the viewport hit-tested to an AppKit backdrop
+///    at depths where her prose was VISIBLY DRAWN (13c 1C's dead-strip
+///    tripwire caught it at 483 pt).
+/// 2. `NSClipView.constrainBoundsRect` fixed the hit testing and kept the
+///    range — **but it widened only the CLIP's permitted origin, and every
+///    limit AppKit computes comes from the DOCUMENT RECT, which it never
+///    moved.** So the room existed and several ways in could not see it.
+///    Measured:
 ///      · ⇟ `scrollPageDown:` and a synthesized wheel DID reach it (origin
 ///        2,904 = frame 2,921 + room 483 − viewport 500, exactly);
 ///      · ⌘↓ `scrollToEndOfDocument:` did NOT (30 pt of air, not 483);
-///      · the scroller knob did NOT (documentRect 2,235 = the text alone) —
-///        recorded at batch 5 as an accepted cost, and the likeliest door she
-///        was actually using;
+///      · the scroller knob did NOT (documentRect 2,235 = the text alone);
 ///      · `JumpPrimitive.maxScroll` did NOT (a jump to the last block landed
 ///        1,431 units short of its top);
 ///      · the scroll anchor did NOT — `topVisibleOffset()` answered **nil**
@@ -1061,19 +1021,16 @@ enum TypewriterCaretClearance {
 ///      · a short post's room was measured from a viewport-FLOORED document,
 ///        so a full scroll carried three lines of text 412 pt off the top;
 ///      · the trackpad's elastic snap-back could not be synthesized in this
-///        host and remains an honestly untested path (batch 5's mouse-down
-///        class).
+///        host and remains an honestly untested path.
 /// 3. **GROW THE DOCUMENT (this one).** The room rides on
 ///    `EditorTextView.typewriterRoom`, i.e. on the document view's own frame,
 ///    measured from where the TEXT ends. Then the room is ordinary scrollable
 ///    extent: the knob covers it, the elastic edge is not involved at all,
 ///    every clamp and reveal and jump and anchor is honest by construction
-///    rather than by a patch per path, and the `hitTest`/`mouseDown` claims
-///    this class used to need are GONE — a click in the room is an ordinary
-///    click past the last line, which `NSTextView` answers with
-///    `characterIndexForInsertion`, i.e. the end of the text. That is her
-///    ruling's second half, delivered by AppKit (and already the measured
-///    behaviour of the phantom — 13c 1C).
+///    rather than by a patch per path, and no `hitTest`/`mouseDown` claim is
+///    needed — a click in the room is an ordinary click past the last line,
+///    which `NSTextView` answers with `characterIndexForInsertion`, i.e. the
+///    end of the text, delivered by AppKit.
 ///
 /// **Recorded consequences** (stated, not hidden): a post shorter than the
 /// page now has genuinely more scroll extent than page, so its scroller can
@@ -1101,8 +1058,7 @@ final class TypewriterScrollView: NSScrollView {
         }
     }
 
-    /// How many lines of air β1 keeps below the caret while she types (HER
-    /// ruling, 2026-07-29: *"Yes — keep ~2 lines"*).
+    /// How many lines of air β1 keeps below the caret while she types.
     static let caretClearanceLines: CGFloat = 2
 
     /// The room the document currently carries, in points.
@@ -1137,21 +1093,22 @@ final class TypewriterScrollView: NSScrollView {
         textView.typewriterRoom = room
     }
 
-    /// **β1 (HER RULING, 2026-07-29 — "Yes — keep ~2 lines").** Keeps about
-    /// two lines of air below the caret's line while she types.
+    /// **β1.** Keeps about two lines of air below the caret's line while she
+    /// types.
     ///
-    /// **Why this needed building at all, measured:** a minimal reveal leaves
-    /// ZERO scroll clearance. The 30 pt that sits below her last line on the
-    /// shipped build is fixed geometry — the container's bottom inset (24 pt)
-    /// plus AppKit's own ~6 pt strip — not air the reveal chose. So the
-    /// clearance is asked for on top of that inset, and it is only reachable
-    /// because the room is now real scroll extent.
+    /// TK(macOS 26.5.2; pin: TypewriterRoomReachabilityTests.typingNearTheBottomKeepsAboutTwoLinesOfAirBelowTheCaret)
+    /// **Why this needs building at all, measured:** a minimal reveal leaves
+    /// ZERO scroll clearance. The 30 pt below her last line is fixed
+    /// geometry — the container's bottom inset (24 pt) plus AppKit's own
+    /// ~6 pt strip — not air the reveal chose. So the clearance is asked for
+    /// on top of that inset, and it is only reachable because the room is
+    /// real scroll extent.
     ///
     /// Only ever scrolls DOWN, never up: an upward caret move is the reveal's
     /// business, and yanking the page toward the caret would be a second
-    /// scrolling authority. Reads the caret fragment's ALREADY-AVAILABLE
-    /// layout (`options: []`) and bails when TK2 has only estimated it, so no
-    /// keystroke ever pays for layout (P1).
+    /// scrolling authority. Lays out only the caret's ONE fragment — layout
+    /// the next display pass owes anyway (the read below says why it must
+    /// force) — so no keystroke pays for more than that (P1).
     func keepCaretClearance(in textView: NSTextView) {
         guard typewriterRoomEnabled, typewriterRoom > 0,
               let layoutManager = textView.textLayoutManager,
@@ -1160,10 +1117,10 @@ final class TypewriterScrollView: NSScrollView {
         let caret = textView.selectedRange().location
         // The fragment lookup starts one unit INSIDE the document when the
         // caret sits at its very end: enumerating from the end location yields
-        // no fragment at all, which is precisely where she types, and it is why
-        // the first cut of this clearance never once ran (measured: applied 0
-        // times). The line resolution below still uses the real caret offset —
-        // `FragmentLines` answers the last line for an offset past its ranges.
+        // no fragment at all (`JumpPrimitive.lineSpan` carries the
+        // measurement), and the end is precisely where she types. The line
+        // resolution below still uses the real caret offset — `FragmentLines`
+        // answers the last line for an offset past its ranges.
         let docLength = contentManager.offset(
             from: contentManager.documentRange.location,
             to: contentManager.documentRange.endLocation)
@@ -1174,14 +1131,15 @@ final class TypewriterScrollView: NSScrollView {
         else { return }
 
         var lineBottom: CGFloat?
-        // `.ensuresLayout` over the ONE caret fragment. `options: []` was
-        // tried first and never produced a geometry: at `didChangeText` time
-        // the just-edited fragment's layout is INVALID, so its state is not
-        // `.layoutAvailable` and the clearance bailed every time (measured:
-        // entered 1, noFragment 1, applied 0). This is the `JumpPrimitive`
-        // idiom — a single fragment, the one she is looking at — and it pulls
-        // forward layout AppKit must redo on the next display pass anyway, so
-        // it adds no work that was not already owed (P1).
+        // TK(macOS 26.5.2; pin: TypewriterRoomReachabilityTests.typingNearTheBottomKeepsAboutTwoLinesOfAirBelowTheCaret)
+        // `.ensuresLayout` over the ONE caret fragment, never `options: []`:
+        // at `didChangeText` time the just-edited fragment's layout is
+        // INVALID, so its state is not `.layoutAvailable` and an unforced
+        // read never produces a geometry (measured: entered 1, noFragment 1,
+        // applied 0). This is the `JumpPrimitive` idiom — a single fragment,
+        // the one she is looking at — and it pulls forward layout AppKit must
+        // redo on the next display pass anyway, so it adds no work that was
+        // not already owed (P1).
         layoutManager.enumerateTextLayoutFragments(
             from: location, options: [.ensuresLayout]
         ) { fragment in
@@ -1203,8 +1161,8 @@ final class TypewriterScrollView: NSScrollView {
         guard let lineBottom else { return }
 
         // Fragment geometry is TEXT-CONTAINER-relative; the scroll offset is
-        // VIEW-relative (the 13c 1A conversion lesson — the same one
-        // `topVisibleOffset` and `JumpPrimitive` learned).
+        // VIEW-relative (the same conversion `topVisibleOffset` and
+        // `JumpPrimitive` apply).
         let inView = lineBottom + textView.textContainerOrigin.y
         let line = TypewriterRoom.lineHeight(of: EditorDocument.baseFont)
         let wanted = inView + textView.textContainerInset.height
@@ -1220,7 +1178,7 @@ final class TypewriterScrollView: NSScrollView {
 
 /// The room's arithmetic, pure (so the rule is pinned, not just observed).
 nonisolated enum TypewriterRoom {
-    /// About one viewport-page (her words), **less one line of prose** — so
+    /// About one viewport-page, **less one line of prose** — so
     /// at the very bottom of the scroll the last line of her text sits at
     /// the top of the window rather than one pixel above it. Without that
     /// subtraction the maximum scroll puts the text entirely out of view,

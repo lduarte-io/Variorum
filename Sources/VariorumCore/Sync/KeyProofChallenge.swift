@@ -3,11 +3,12 @@ import Foundation
 /// 13y UNIT B (the ruled memo §3) — THE CHALLENGE SIGNER: what turns the
 /// device's proof MATERIAL into one PER-REQUEST proof per gated RPC call.
 ///
-/// One signer serves one round (the engine mints one per push()/pull(); the
-/// janitor one per sweep; the rotation walk one per walk): it fetches a
-/// nonce batch once (`sync_challenge(8)`), consumes one nonce per call, and
-/// owns the TWO recovery roads the memo rules — both bounded, so a round
-/// can never wedge (memo §7 edge 2):
+/// One signer serves one round: under the scheduler, the round context's
+/// signer serves the ledger pre-pass, the pull, the push and the sweep
+/// (`SyncRoundContext`); a standalone push, pull or sweep mints its own. It
+/// fetches a nonce batch once (`sync_challenge(8)`), consumes one nonce per
+/// call, and owns the TWO recovery roads the memo rules — both bounded, so a
+/// round can never wedge (memo §7 edge 2):
 ///
 ///  - **stale-challenge → fetch-fresh-retry-ONCE**: an unknown, consumed or
 ///    expired nonce refuses typed server-side; the signer drops its stash,

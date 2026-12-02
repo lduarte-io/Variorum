@@ -9,9 +9,10 @@ import GRDB
 // carry `derived_from` edges back to their ancestors.
 //
 // Offsets and spans are UTF-16 code units (TextKit 2's unit) and must land on
-// grapheme-cluster boundaries — `BoundarySnapping` owns the convention. Cut
-// seams are whitespace-trimmed (separators are re-created by the rendering
-// join, never stored — the SegmentationRules doctrine).
+// grapheme-cluster boundaries — `BoundarySnapping` owns the convention. A
+// cut's seam whitespace is trimmed, except that k newlines at the seam keep
+// k−1 on the first half; the rendering join re-creates the last (ruling A11,
+// `BoundarySnapping.seamTrimmedHalves`).
 extension Operations {
     // MARK: - The rendered variant (the shared answer to "which text?")
 
@@ -59,7 +60,7 @@ extension Operations {
     /// edge. The source keeps its identity and its entire fan untouched — so
     /// extracting from a *fanned* block edits only the rendered variant, and
     /// the other variants keep their own copy of the span (documented
-    /// behavior, review #10; the editor may hint). A middle span refuses:
+    /// behavior; the editor may hint). A middle span refuses:
     /// that's a divide. `span` is UTF-16 offsets into the rendered text.
     /// Boundary discipline (sentence/paragraph snapping, OverallModel §7) is
     /// deliberately the editor's contract — the operation checks
@@ -73,27 +74,26 @@ extension Operations {
                 try ensureEditable(context.rendered)
                 let text = context.rendered.workingText
                 // The span's shape, and its GRAPHEME ALIGNMENT — the halves
-                // below are taken by UTF-16 offset now (13f W24), so the
-                // range's own validation is what keeps a cut off the middle
-                // of an emoji. Kept as a check, not a binding.
+                // below are taken by UTF-16 offset, so the range's own
+                // validation is what keeps a cut off the middle of an emoji.
+                // Kept as a check, not a binding.
                 guard let kind = BoundarySnapping.extractableSpan(span, in: text),
                       BoundarySnapping.graphemeRange(span, in: text) != nil
                 else { throw OperationError.spanNotExtractable(blockID: blockID) }
 
-                // 13f W24 (her round-12 ruling: WIDEN A11 TO EXTRACT).
-                // Extract's seam is a seam like any other, so it consults the
-                // ONE seam-trim brain instead of trimming both sides away:
-                // **the piece BEFORE the seam owns the blank line**, exactly
-                // as a divide's first half does. The span's inner edge IS the
-                // cut, so `seamTrimmedHalves` expresses extract with no second
+                // A11 covers extract (13f W24): extract's seam is a seam like
+                // any other, so it consults the ONE seam-trim brain instead
+                // of trimming both sides away: **the piece BEFORE the seam
+                // owns the blank line**, exactly as a divide's first half
+                // does. The span's inner edge IS the cut, so
+                // `seamTrimmedHalves` expresses extract with no second
                 // implementation — and its guards are already satisfied here
                 // (`extractableSpan` proves content on the far side, so the
                 // cut is interior; `graphemeRange` proves alignment).
                 //
                 // The OUTER edges keep their standing treatment — the span
-                // trims both of its own ends as before, the source's far edge
-                // is untouched as before — so the only byte that moves is the
-                // seam's, which is the ruling.
+                // trims both of its own ends, the source's far edge is
+                // untouched — so the only byte A11 moves is the seam's.
                 let spanText: String
                 let remainder: String
                 let insertAt: InsertPosition
@@ -125,10 +125,9 @@ extension Operations {
                     presentation: context.block.presentation, now: now)
                 let edge = try insertLineageEdge(
                     db, from: minted.block.id, to: blockID, originOp: "extract", now: now)
-                // Phase 13 (A2) travel: the source keeps its comments; the
-                // minted half gets COPIES (the ratified duplicate-onto-
-                // successors direction). The undo inverse needs nothing new
-                // — tombstoning the minted block cascades to its copies.
+                // Travel (A2): the source keeps its comments; the minted
+                // half gets COPIES. The undo inverse needs nothing new —
+                // tombstoning the minted block cascades to its copies.
                 try copyLiveComments(db, from: blockID, to: minted.block.id, now: now)
                 try registerTextChange(
                     db, blockID: blockID, charDelta: text.count - remainder.count,
@@ -166,21 +165,20 @@ extension Operations {
     /// fresh block C is minted for the second half, placed immediately
     /// after, with a `derived_from`/'divide' edge. Requires exactly one live
     /// active variant — a fanned block refuses toward the W ceremony
-    /// (`divideW`). `cut` is a UTF-16 offset into the rendered text; the
-    /// halves are whitespace-trimmed at the seam. Boundary discipline is
+    /// (`divideW`). `cut` is a UTF-16 offset into the rendered text, halved
+    /// by `BoundarySnapping.seamTrimmedHalves` (the seam trimmed, k−1 of its
+    /// k newlines kept on the first half — ruling A11). Boundary discipline is
     /// deliberately the editor's contract — `BoundarySnapping.settle`, the one
     /// snap brain every shipped door consults (S4-22's ruled cut rule: word
     /// edges are free, sentence ends and newlines pull a little); the
     /// operation checks well-formedness only (bounds, grapheme alignment,
     /// non-empty halves), never that the cut sits on a sentence mark.
-    /// *(17f/P45: this line used to name a `snap` function with no production
-    /// callers — a contract no door enforced.)*
-    /// Note the documented
-    /// restoreCommit behavior: a commit predating this cut still holds the
-    /// full text, and restoring it resurrects both halves into the source's
-    /// buffer while C sits next door (AppSpec §9; the editor warns, Phase 7).
-    /// `guardedBy` (13n-b U3): the caller's in-transaction precondition
-    /// (`WriteGuard`), run before any row is read; nil on her doors.
+    /// Note the documented restoreCommit behavior: a commit predating this
+    /// cut still holds the full text, and restoring it resurrects both
+    /// halves into the source's buffer while C sits next door (AppSpec §9;
+    /// the editor warns). `guardedBy`: the caller's in-transaction
+    /// precondition (`WriteGuard`), run before any row is read; nil on her
+    /// doors.
     @discardableResult
     public func divide(_ blockID: String, cut: Int, guardedBy guardian: WriteGuard? = nil) throws -> DivideResult {
         let (result, sourcePreImage): (DivideResult, TextPreImage) =
@@ -197,12 +195,11 @@ extension Operations {
         return result
     }
 
-    /// `divide`'s ROWS, inside a caller's transaction (18c batch 3 — the 3C
-    /// parity refactor). `divide` above is this plus its undo registration;
-    /// `splitBlockAtNewlines` composes several of these into ONE transaction
-    /// and ONE undo entry, which is only possible if the body is separable
-    /// from the `database.write` that wraps it. Behaviour is byte-unchanged —
-    /// the whole body moved, nothing in it did.
+    /// `divide`'s ROWS, inside a caller's transaction. `divide` above is
+    /// this plus its undo registration; `splitBlockAtNewlines` composes
+    /// several of these into ONE transaction and ONE undo entry, which is
+    /// only possible if the body is separable from the `database.write`
+    /// that wraps it.
     func divideRows(
         _ db: Database, blockID: String, cut: Int
     ) throws -> (result: DivideResult, preImage: TextPreImage) {
@@ -236,8 +233,8 @@ extension Operations {
             presentation: context.block.presentation, now: now)
         let edge = try insertLineageEdge(
             db, from: minted.block.id, to: blockID, originOp: "divide", now: now)
-        // Phase 13 (A2) travel: both halves were the block's content
-        // — A keeps its comments, C gets copies.
+        // Travel (A2): both halves were the block's content — A keeps
+        // its comments, C gets copies.
         try copyLiveComments(db, from: blockID, to: minted.block.id, now: now)
         try registerTextChange(
             db, blockID: blockID, charDelta: text.count - halves.first.count,
@@ -275,8 +272,8 @@ extension Operations {
         public let second: FanHalf
         /// ALL marked source variants in fan order. A split take appears in
         /// both halves' `sourceVariantIDs`; a parked take in exactly one —
-        /// the per-half arrays carry the correspondence since parking
-        /// (13b Stage 4) made the two fans independently sized.
+        /// the per-half arrays carry the correspondence because parking
+        /// makes the two fans independently sized.
         public let markedSourceIDs: [String]
         /// A's released placement row (the pre-image undo flips back live).
         public let releasedPlacementID: String
@@ -300,32 +297,29 @@ extension Operations {
     /// of in-place — the editor picks the gesture, the op doesn't
     /// second-guess.
     ///
-    /// **Parking (13b Stage 4, S4-22 ruling 2):** a cut at a take's very
-    /// END means the take doesn't split — ALL of it rides into B, verbatim
-    /// (no seam exists, so nothing is trimmed; trailing newlines are
-    /// meaningful stored spacing), and C's fan simply omits it. A cut at
-    /// the very START is the mirror: the whole take rides into C. Every
-    /// non-empty take therefore always has a legal placement — the single-
-    /// sentence dead end is gone in both directions. Two guards ride the
+    /// **Parking (S4-22 ruling 2):** a cut at a take's very END means the
+    /// take doesn't split — ALL of it rides into B, verbatim (no seam
+    /// exists, so nothing is trimmed; trailing newlines are meaningful
+    /// stored spacing), and C's fan simply omits it. A cut at the very
+    /// START is the mirror: the whole take rides into C. Every non-empty
+    /// take therefore always has a legal placement. Two guards ride the
     /// semantics: an EMPTY take's cut refuses (`invalidCut` — 0 and the
     /// end coincide, so which block gets the blank would be a guess), and
     /// every-take-parked-at-one-end refuses (`divideSideWouldBeEmpty` —
     /// the other successor would violate I10 at birth). **A parked take
-    /// KEEPS ITS NAME** (18c batch 1): a whole-take ride carries its label
-    /// exactly as `divideDuplicating`'s duplicates and `mergeCeremony`'s
-    /// carries do — the same rule, stated once for every ride in §9. The
-    /// CUT HALVES stay unlabeled and parentless, as they always have: they
-    /// are fresh texts, not rides.
+    /// KEEPS ITS NAME**: a whole-take ride carries its label exactly as
+    /// `divideDuplicating`'s duplicates and `mergeCeremony`'s carries do —
+    /// the same rule, stated once for every ride in §9. The CUT HALVES
+    /// mint unlabeled and parentless: they are fresh texts, not rides.
     ///
     /// **`displayedVariantID` — who anchors each side's chosen/default**
-    /// (18c batch 1, the keep-on-top default; QUESTIONS #91, PROVISIONAL).
-    /// By default the anchor is A's RENDERED take, which is right for the
-    /// ceremony — its sheet opens on what the block shows. A caller that
-    /// knows the author was working in a DIFFERENT take (the Takes board's
-    /// caret sits in any take's pane; the phone's peek displays a take that
-    /// is not the chosen one) names it here, and each successor then shows
-    /// that take's contribution where it has one — which is what today's
-    /// fanned default (`divideDuplicating`) has always guaranteed, and what
+    /// (QUESTIONS #91, PROVISIONAL). By default the anchor is A's RENDERED
+    /// take, which is right for the ceremony — its sheet opens on what the
+    /// block shows. A caller that knows the author was working in a
+    /// DIFFERENT take (the Takes board's caret sits in any take's pane; the
+    /// phone's peek displays a take that is not the chosen one) names it
+    /// here, and each successor then shows that take's contribution where
+    /// it has one — the guarantee `divideDuplicating` gives too, and what
     /// keeps a keep-on-top divide from leaving B rendering another take
     /// whole beside C's tail of the divided one. Nil, or an id that is not
     /// among `cuts`, keeps `context.rendered` byte-for-byte.
@@ -339,10 +333,9 @@ extension Operations {
             return try divideWRows(
                 db, blockID: blockID, cuts: cuts, displayedVariantID: displayedVariantID)
         }
-        // The label is the summoned door's own name (U-4, 2026-09-06; renamed
-        // at the 18f ladder, R1-9): every OTHER caller wraps this op in a
-        // compound labelled "Divide", so this is what the Edit menu reads
-        // after "Divide choosing takes…" alone.
+        // The label is the summoned door's own name (U-4): every OTHER
+        // caller wraps this op in a compound labelled "Divide", so this is
+        // what the Edit menu reads after "Divide choosing takes…" alone.
         registerStructuralEntry(
             label: "Divide choosing takes",
             minting: [
@@ -353,11 +346,10 @@ extension Operations {
         return result
     }
 
-    /// `divideW`'s ROWS, inside a caller's transaction (18c batch 3 — the
-    /// same 3C parity refactor as `divideRows`, for the same reason: the
-    /// newline repair opens a fanned block with THIS and then splits the
-    /// second successor in place, and "one transaction per block" means the
-    /// two must share one. Behaviour byte-unchanged.
+    /// `divideW`'s ROWS, inside a caller's transaction, separable for the
+    /// same reason as `divideRows`: the newline repair opens a fanned block
+    /// with THIS and then splits the second successor in place, and "one
+    /// transaction per block" means the two must share one.
     func divideWRows(
         _ db: Database, blockID: String, cuts: [String: Int],
         displayedVariantID: String? = nil
@@ -419,7 +411,7 @@ extension Operations {
         // Release A's placement; A itself is preserved whole. The
         // release stamps last_container_id like deleteBlock does — a
         // released block deleted later must still know its last home
-        // (tray + restoreBlock semantics; Phase 3 review finding).
+        // (tray + restoreBlock semantics).
         var released = context.placement
         released.deletedAt = now
         released.updatedAt = now
@@ -465,8 +457,8 @@ extension Operations {
                 labels: side.map(\.label), now: now)
             let edge = try insertLineageEdge(
                 db, from: minted.block.id, to: blockID, originOp: "divide", now: now)
-            // Phase 13 (A2) travel: the W's copies land on BOTH
-            // successors; A — preserved whole — keeps its originals.
+            // Travel (A2): the W's copies land on BOTH successors; A —
+            // preserved whole — keeps its originals.
             try copyLiveComments(db, from: blockID, to: minted.block.id, now: now)
             successors.append(FanHalf(
                 block: minted.block, variants: minted.variants,
@@ -482,7 +474,7 @@ extension Operations {
             releasedPlacementID: context.placement.id)
     }
 
-    // MARK: - Divide, duplicate shape (the fanned DEFAULT — Q-M2, author ruling 2026-08-03)
+    // MARK: - Divide, duplicate shape (the "copy takes to both" preset)
 
     public struct DivideDuplicatingResult: Equatable, Sendable {
         /// B — the displayed take's first half leading its fan, every other
@@ -494,19 +486,13 @@ extension Operations {
         public let releasedPlacementID: String
     }
 
-    /// **The duplicate-shape divide — the ruled DEFAULT for dividing a
-    /// fanned block** (author, 2026-08-03 at the mobile v1 gate sitting,
-    /// Q-M2; her words are the spec, recorded verbatim in
-    /// `notes/plans/mobile-app-plan.md`'s gate record): the DISPLAYED take
-    /// is cut at `cut`; its first half seeds B, its second half seeds C;
-    /// **every OTHER active take is duplicated WHOLE onto BOTH successors**
-    /// — no `CutPropagation`, no unique-match gate, no ceremony. "It
-    /// sidesteps smart divide rules entirely - the takes that you aren't
-    /// dividing are just duplicated, one per each block." The extra takes
-    /// are hers to delete — quicker than a ceremony, and nothing is ever
-    /// hunted for. The phone's fanned divide door calls this; the Mac's
-    /// door keeps opening the W ceremony until Phase 13j wires its switch
-    /// (the operation is deliberately DORMANT for the Mac until then).
+    /// **The duplicate-shape divide — the divide sheet's "copy takes to
+    /// both" preset** (AppSpec §9 `divideDuplicating`; the fanned default is
+    /// keep-on-top, `KeepOnTopDivide`): the DISPLAYED take is cut at `cut`;
+    /// its first half seeds B, its second half seeds C; **every OTHER active
+    /// take is duplicated WHOLE onto BOTH successors** — no
+    /// `CutPropagation`, no unique-match gate, no ceremony. The extra takes
+    /// are hers to delete, and nothing is ever hunted for.
     ///
     /// Composition with the standing rules (the W resolution byte-intact):
     /// A is **preserved whole** and released to lineage — placement
@@ -533,12 +519,12 @@ extension Operations {
     /// The cut is a UTF-16 offset into the DISPLAYED take's text, halved by
     /// the ONE cut brain (`BoundarySnapping.seamTrimmedHalves`; snapping is
     /// the editor's contract, as in `divide`). A cut at the very start or
-    /// end refuses (`invalidCut` — her "valid divider" condition; there is
-    /// NO parking here, that is the ceremony's vocabulary). An unfanned
-    /// block is accepted deliberately (the divideW precedent: the editor
-    /// picks the gesture, the op doesn't second-guess) and degenerates to a
-    /// divide with release-A semantics and no duplicates — PROVISIONAL,
-    /// recorded in the A2 batch record.
+    /// end refuses (`invalidCut`; there is NO parking here, that is the
+    /// ceremony's vocabulary). An unfanned block is accepted deliberately
+    /// (the divideW precedent: the editor picks the gesture, the op doesn't
+    /// second-guess) and degenerates to a divide with release-A semantics
+    /// and no duplicates — PROVISIONAL PA2-1
+    /// (`notes/plans/mobile-parity-round.md`).
     @discardableResult
     public func divideDuplicating(
         _ blockID: String, displayedVariantID: String, cut: Int
@@ -557,9 +543,9 @@ extension Operations {
                 throw OperationError.archivedVariant(id: displayedVariantID)
             }
 
-            // Her "valid divider": the cut must leave two non-empty halves
-            // of the displayed take. Start/end cuts refuse — nothing to
-            // divide, unchanged from plain divide.
+            // A valid divider: the cut must leave two non-empty halves of
+            // the displayed take. Start/end cuts refuse — nothing to
+            // divide, as in plain divide.
             guard let halves = BoundarySnapping.seamTrimmedHalves(
                     displayed.workingText, cutAtUTF16: cut),
                   !halves.first.isEmpty, !halves.second.isEmpty
@@ -622,8 +608,8 @@ extension Operations {
                     parentIndices: [nil] + duplicateParents, now: now)
                 let edge = try insertLineageEdge(
                     db, from: minted.block.id, to: blockID, originOp: "divide", now: now)
-                // Phase 13 (A2) travel: copies to BOTH successors; A —
-                // preserved whole — keeps the originals.
+                // Travel (A2): copies to BOTH successors; A — preserved
+                // whole — keeps the originals.
                 try copyLiveComments(db, from: blockID, to: minted.block.id, now: now)
                 successors.append(FanHalf(
                     block: minted.block, variants: minted.variants,
@@ -647,7 +633,7 @@ extension Operations {
         return result
     }
 
-    // MARK: - Split at newlines (the repair — U-6, 2026-09-06)
+    // MARK: - Split at newlines (the repair — U-6)
 
     public struct SplitAtNewlinesResult: Equatable, Sendable {
         /// The blocks the source became, in reading order. Exactly
@@ -655,15 +641,14 @@ extension Operations {
         /// which writes nothing at all.
         public let blockIDs: [String]
         /// How many OTHER takes rode WHOLE onto the first block (the
-        /// keep-on-top arm; 0 for a single-take block). *"The top paragraph
-        /// is a block with all the takes"* — her words.
+        /// keep-on-top arm; 0 for a single-take block).
         public let takesKeptOnTop: Int
         /// Live active takes that could not park and stayed on the released
         /// original in lineage: an EMPTY take has no legal cut at all
         /// (`divideW` refuses it as `invalidCut`), so it keeps the archived
-        /// takes company on A. Counted, never swallowed — a take that
-        /// stopped following the block she split is exactly what the J8
-        /// copy-truth doctrine says a receipt must be able to name.
+        /// takes company on A. Counted, never swallowed — a receipt must be
+        /// able to name a take that stopped following the block she split
+        /// (the J8 copy-truth doctrine).
         public let takesLeftBehind: Int
 
         public init(blockIDs: [String], takesKeptOnTop: Int, takesLeftBehind: Int) {
@@ -677,15 +662,10 @@ extension Operations {
         public var blocksMade: Int { blockIDs.count }
     }
 
-    /// **"Make every newline a block" — the repair** (author ruling **U-6**,
-    /// 2026-09-06, the use-report round's 18c; her words: *"a 'make all
-    /// newlines blocks' button… that automatically just leaves any take at
-    /// the top paragraph of its block (aka, if you had a multi paragraph
-    /// block now the top paragraph is a block with all the takes)"*). Her
-    /// reason: a note written with the newlines chip OFF is one block per
-    /// several paragraphs, and repairing it by hand was *"a lot of divides to
-    /// run"* — and, under the superseded duplicate default, deleting an extra
-    /// take between each.
+    /// **"Make every newline a block" — the repair** (U-6). A note written
+    /// with the newlines chip OFF is one block per several paragraphs; this
+    /// divides it at every paragraph break in one gesture, and every take
+    /// stays on the top paragraph's block.
     ///
     /// **ONE transaction, ONE undo entry per block.** The breaks come from
     /// the block's DISPLAYED take (`NewlineSplitting.breaks`, U-19 (4)'s list
@@ -698,15 +678,16 @@ extension Operations {
     ///   were and only the later paragraphs are minted.
     /// - **Fanned block:** the FIRST break is a keep-on-top `divideW` — the
     ///   displayed take cut there, every other take parked at its END
-    ///   (`KeepOnTopDivide`, the same brain the three divide doors compose
-    ///   through) — so B is paragraph 1 carrying every take, and C is the
-    ///   rest as one take; C then splits in place at the remaining breaks. A
-    ///   is released to lineage PRESERVED WHOLE, exactly as any W does.
+    ///   (`KeepOnTopDivide`, the same brain every keep-on-top divide door
+    ///   composes through) — so B is paragraph 1 carrying every take, and C
+    ///   is the rest as one take; C then splits in place at the remaining
+    ///   breaks. A is released to lineage PRESERVED WHOLE, exactly as any W
+    ///   does.
     ///
     /// **Her spacing survives.** The seam trim is the ONE cut brain's
     /// (`BoundarySnapping.seamTrimmedHalves`), so a run of k newlines leaves
     /// k−1 on the preceding block and the rendering join re-creates the last
-    /// — her A11 ruling, and the page reads byte-identically after the
+    /// — ruling A11, and the page reads byte-identically after the
     /// repair. This is deliberately NOT a re-segmentation: splitting at a
     /// blank line here does exactly what dividing there by hand does, because
     /// it IS dividing there.
@@ -788,7 +769,7 @@ extension Operations {
 
         guard !landing.result.isNoOp else { return landing.result }
         // ONE entry for the whole block, both halves from the SAME do-time
-        // pre-images (the 13c rule — `redo:` is required, never defaulted).
+        // pre-images (`redo:` is required, never defaulted).
         // Order matters and `revertStructural` already has it right: the
         // buffers go back BEFORE the mints are tombstoned, so every minted
         // block is back at its birth text when its tombstone lands and none
@@ -825,21 +806,17 @@ extension Operations {
     /// AppSpec §9: combining two adjacent blocks mints a fresh block A'
     /// whose one variant is `rendered(first)` joined to `rendered(second)`.
     ///
-    /// **WHICH join is `joining`'s answer — author ruling R-13u4-3,
-    /// 2026-09-20** (13u4 UNIT E3; SUPERSEDES the 2026-07-06 single-space
-    /// join). Every merge DOOR (`.door`, the default) makes the RENDERING
-    /// join — `top + "\n" + bottom`, byte-exact, no trimming, no
-    /// conditionals — so the page reads byte-identical before and after the
-    /// merge, and a run of blocks merged together keeps every newline
-    /// inside it (her words: *"it should just make all newlines within the
-    /// selected portion part of a single block"*). The two DELETE roads
+    /// **WHICH join is `joining`'s answer (R-13u4-3).** Every merge DOOR
+    /// (`.door`, the default) makes the RENDERING join — `top + "\n" +
+    /// bottom`, byte-exact, no trimming, no conditionals — so the page reads
+    /// byte-identical before and after the merge, and a run of blocks merged
+    /// together keeps every newline inside it. The two DELETE roads
     /// (`.deleteKeystroke`: the seam carve, the cross-block compound's
-    /// edge-join) keep the shipped space-unless-edged join, because a
-    /// delete that produced the newline it just removed would visibly do
-    /// nothing. The consequence, stated: dividing at a PARAGRAPH break and
-    /// merging back now round-trips byte-exactly, while a MID-SENTENCE cut
-    /// comes back with a newline (the ceremony's per-pairing `space` is the
-    /// road back).
+    /// edge-join) keep the space-unless-edged join, because a delete that
+    /// produced the newline it just removed would visibly do nothing. The
+    /// consequence, stated: dividing at a PARAGRAPH break and merging back
+    /// round-trips byte-exactly, while a MID-SENTENCE cut comes back with a
+    /// newline (the ceremony's per-pairing `space` is the road back).
     ///
     /// Fans are NOT cartesian-producted: A' gets exactly one variant. Both
     /// sources release their placements and remain live as lineage
@@ -899,15 +876,15 @@ extension Operations {
 
             let head = first.rendered.workingText
             let tail = second.rendered.workingText
-            // The join, through the ONE join brain (13b 4B; R-13u4-3 gave it
-            // its two rules). Resolved HERE — inside the transaction, on the
+            // The join, through the ONE join brain (`MergeJoinRule`,
+            // R-13u4-3). Resolved HERE — inside the transaction, on the
             // store's rendered texts — so no caller can decide it from a
             // projection that only ever lags the store.
             let joined = joining.join(head: head, tail: tail).joined(head, tail)
-            // Phase 13 (A2): A' keeps the frame only when BOTH sources
-            // agree on it (both-nil included) — merging a callout with
-            // plain prose mints a plain block rather than silently picking
-            // a side (PROVISIONAL, QUESTIONS bundle).
+            // A' keeps the frame only when BOTH sources agree on it
+            // (both-nil included) — merging a callout with plain prose
+            // mints a plain block rather than silently picking a side
+            // (QUESTIONS #24(c)).
             let presentation = first.block.presentation == second.block.presentation
                 ? first.block.presentation : nil
             let minted = try mintFanBlock(
@@ -918,9 +895,9 @@ extension Operations {
                 db, from: minted.block.id, to: firstBlockID, originOp: "merge", now: now)
             let secondEdge = try insertLineageEdge(
                 db, from: minted.block.id, to: secondBlockID, originOp: "merge", now: now)
-            // Phase 13 (A2) travel: A' carries BOTH sides' notes (copies
-            // preserve created_at, so the merged list reads chronologically
-            // across both sources); B and C keep their originals as lineage.
+            // Travel (A2): A' carries BOTH sides' notes (copies preserve
+            // created_at, so the merged list reads chronologically across
+            // both sources); B and C keep their originals as lineage.
             try copyLiveComments(db, from: firstBlockID, to: minted.block.id, now: now)
             try copyLiveComments(db, from: secondBlockID, to: minted.block.id, now: now)
             try touchContainer(db, containerID, now: now)
@@ -938,12 +915,12 @@ extension Operations {
         return result
     }
 
-    // MARK: - The merge ceremony (13b Stage 4, Batch 4B — S4-23, ruled)
+    // MARK: - The merge ceremony (S4-23)
 
     /// One hand-placed ＋ pairing: the merged block gets a take that is the
     /// first block's take joined with the second block's take. `join` is
     /// explicit — the sheet resolves the door default
-    /// (`MergeJoinRule.door`, a newline since R-13u4-3) or the author's
+    /// (`MergeJoinRule.door`, a newline — R-13u4-3) or the author's
     /// three-way choice; the operation never guesses.
     public struct MergePairing: Equatable, Sendable {
         /// A take of the FIRST (earlier-placed) block.
@@ -961,8 +938,8 @@ extension Operations {
 
     public struct MergeCeremonyResult: Equatable, Sendable {
         /// Where each minted take came from — index-aligned with `variants`
-        /// (the 4A `sourceVariantIDs` precedent: correspondence arrays over
-        /// positional promises).
+        /// (correspondence arrays over positional promises, as
+        /// `FanHalf.sourceVariantIDs`).
         public enum TakeSource: Equatable, Sendable {
             case pairing(firstVariantID: String, secondVariantID: String)
             case carried(variantID: String)
@@ -986,16 +963,15 @@ extension Operations {
         public let releasedSecondPlacementID: String
     }
 
-    /// The merge CEREMONY's operation (the ruled addendum,
-    /// `notes/plans/phase-13b-memo-merge.md` — S4-23 ruling 1, her canon
-    /// extension of AppSpec §9 / OverallModel §7): a ceremony merge mints
+    /// The merge CEREMONY's operation (S4-23 ruling 1,
+    /// `notes/plans/phase-13b-memo-merge.md`): a ceremony merge mints
     /// ONE take per hand-placed ＋ pairing (left-half + right-half joined
     /// per the pairing's explicit join) PLUS each carried take whole
     /// (unjoined, its label riding along), all on ONE fresh merged block
     /// standing where the pair stood. NOTHING is cartesian-producted —
     /// pairing is choosing by hand, so divide-then-merge round-trips whole
     /// when you pair 1+1 and 2+2. Unpaired, uncarried takes stay with the
-    /// released sources in lineage — today's rule, now visible and chosen.
+    /// released sources in lineage.
     ///
     /// Everything else composes with `merge` byte-identically: adjacency
     /// required, both placements released with `last_container_id` stamped
@@ -1004,7 +980,7 @@ extension Operations {
     /// both sides, presentation kept only when both sources agree, the post
     /// touched without reshuffling, ONE undo entry restoring the sources
     /// whole. Locked takes pair/carry fine — their buffers are COPIED,
-    /// never edited. The instant no-fan `merge` is untouched.
+    /// never edited. The instant no-fan door is `merge`.
     ///
     /// Chosen/default on the merged block (the recorded rule): the take
     /// minted from the pairing of the two RENDERED takes when that pairing
@@ -1153,8 +1129,8 @@ extension Operations {
             }
             let defaultIndex = renderedPairing ?? 0
 
-            // Phase 13 (A2): A' keeps the frame only when BOTH sources
-            // agree on it (both-nil included) — merge's exact rule.
+            // A' keeps the frame only when BOTH sources agree on it
+            // (both-nil included) — merge's exact rule.
             let presentation = first.block.presentation == second.block.presentation
                 ? first.block.presentation : nil
             let minted = try mintFanBlock(
@@ -1165,8 +1141,8 @@ extension Operations {
                 db, from: minted.block.id, to: firstBlockID, originOp: "merge", now: now)
             let secondEdge = try insertLineageEdge(
                 db, from: minted.block.id, to: secondBlockID, originOp: "merge", now: now)
-            // Phase 13 (A2) travel: A' carries BOTH sides' notes (merge's
-            // exact rule); the sources keep their originals as lineage.
+            // Travel (A2): A' carries BOTH sides' notes (merge's exact
+            // rule); the sources keep their originals as lineage.
             try copyLiveComments(db, from: firstBlockID, to: minted.block.id, now: now)
             try copyLiveComments(db, from: secondBlockID, to: minted.block.id, now: now)
             try touchContainer(db, containerID, now: now)
@@ -1230,12 +1206,11 @@ extension Operations {
     /// row set, shared by the structural ops (which add lineage on top).
     /// The block↔variant FK circle resolves by inserting the block with a
     /// NULL default first, then pointing it at the freshly inserted variant.
-    /// `presentation` is the Phase 13 travel half: a structural successor
-    /// inherits its source's callout frame (nil for brand-new blocks).
-    /// `label` is 13e batch 3's (E5/E6b): a take that rides WHOLE into a
-    /// block keeps its name — the merge-carry precedent, where a carried
-    /// take keeps its label because the name is part of the take it rides in
-    /// on. Every other caller mints unlabeled, exactly as before.
+    /// `presentation` is the travel half: a structural successor inherits
+    /// its source's callout frame (nil for brand-new blocks). `label`: a
+    /// take that rides WHOLE into a block keeps its name — the name is part
+    /// of the take it rides in on (the merge-carry rule). Every other caller
+    /// mints unlabeled.
     func mintBlock(
         _ db: Database, text: String, in containerID: String,
         at insert: InsertPosition, presentation: String? = nil,
@@ -1276,25 +1251,23 @@ extension Operations {
 
     /// A fresh block carrying a whole fan (divide-W's successors, merge's
     /// single-variant result, the merge ceremony's paired+carried fan, the
-    /// duplicate-shape divide's successors): one
-    /// variant per text, fresh fan positions
-    /// preserving the given order, parentless by default (block-level edges
-    /// carry the lineage; the variant parent tree never crosses blocks),
-    /// placed at an exact position. Lineage edges are the caller's — their
-    /// count and ancestors differ per operation. `labels`, when given, rides
-    /// index-aligned with `texts` (13b 4B: a carried take keeps its label —
-    /// the name is part of the take it rides in on; pairings mint unlabeled).
+    /// duplicate-shape divide's successors): one variant per text, fresh fan
+    /// positions preserving the given order, parentless by default
+    /// (block-level edges carry the lineage; the variant parent tree never
+    /// crosses blocks), placed at an exact position. Lineage edges are the
+    /// caller's — their count and ancestors differ per operation. `labels`,
+    /// when given, rides index-aligned with `texts` (a carried take keeps its
+    /// label — the name is part of the take it rides in on; pairings mint
+    /// unlabeled).
     /// `parentIndices`, when given, remaps a parent tree INSIDE the minted
     /// set (the poolDragCopy pre-assigned-ID shape, `Operations+Pool`):
     /// every variant's ID is assigned up front and entry `i`'s parent
     /// resolves from that map, so the remap is ORDER-FREE — a parent may
-    /// sit at ANY index. A parent at a LATER index is impossible through
-    /// today's ops (`branchVariant` appends children after their parents)
-    /// but reachable the day reorder-takes makes `fan_position` mutable
-    /// (13e, PL-1); its pointer lands in a second pass AFTER every row
-    /// exists, because the immediate FK refuses a forward reference at
-    /// insert time. A self- or out-of-range index reads as parentless
-    /// (the outside-the-set rule).
+    /// sit at ANY index. A parent at a LATER index is reachable because
+    /// `reorderTake` makes `fan_position` mutable; its pointer lands in a
+    /// second pass AFTER every row exists, because the immediate FK refuses
+    /// a forward reference at insert time. A self- or out-of-range index
+    /// reads as parentless (the outside-the-set rule).
     func mintFanBlock(
         _ db: Database, texts: [String], in containerID: String, position: String,
         defaultIndex: Int, chosenIndex: Int?, presentation: String? = nil,

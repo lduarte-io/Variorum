@@ -435,10 +435,10 @@ struct UndoStackTests {
 
     // MARK: A12 — the destructive-undo warning's INPUT (13d batch 5)
     //
-    // The author's ruling, 2026-07-28: warn ONLY when the undo would discard
-    // text edited since the operation — the fourth quiet auto-commit
-    // occasion's own class — and stay silent for every other structural
-    // undo. These pins hold both halves of that "only".
+    // The author's ruling (A12): warn ONLY when the undo would discard text
+    // edited since the operation — the structural-undo quiet occasion's own
+    // class — and stay silent for every other structural undo. These pins
+    // hold both halves of that "only".
 
     @Test func theWarningFiresExactlyOnTheInsuranceClass() throws {
         try withOperations { _, _ in
@@ -535,7 +535,7 @@ struct UndoStackTests {
     }
 
     /// The warning is a QUESTION, never a gate: the undo itself is unchanged
-    /// and still insures what it overwrites (the fourth occasion), so a
+    /// and still insures what it overwrites (the structural-undo occasion), so a
     /// door that skipped the ask can lose nothing.
     @Test func theWarningNeverChangesWhatTheUndoDoes() throws {
         try withOperations { ops, db in

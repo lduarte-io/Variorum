@@ -345,12 +345,10 @@ func performBackgroundFlush(
     }
     await quickNote?.fileOnLeaving()
     await editors.flushAll()
-    // **THE SAVEPOINT LEG (round 2 batch 4 — PR7).** *"unless you've been
-    // remembering to commit version history is kind of weak right now"* —
-    // her 13j words. 13j's answer was `AppSession.savepointOnLeaving`, the
-    // sixth quiet auto-commit occasion; it sits deliberately OUTSIDE the
-    // `#if os(macOS)` fence so a second platform owes a hook, never a
-    // rule. The phone had zero call sites until now.
+    // **THE SAVEPOINT LEG (PR7).** `AppSession.savepointOnLeaving` is the
+    // leaving occasion's one entry (a cadence quiet auto-commit); it sits
+    // deliberately OUTSIDE the `#if os(macOS)` fence so a second platform
+    // owes a hook, never a rule.
     //
     // **On iOS, backgrounding IS ⌘Q** (MobileSoul §5.1: the app dies
     // without warning), so this is the leaving that matters most — and it

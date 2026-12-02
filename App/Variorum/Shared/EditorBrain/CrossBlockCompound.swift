@@ -37,8 +37,8 @@
 //     never of the editor's projection, which is deliberately held stale
 //     while the buffer is dirty (the 13c R3-1 doctrine: a plan-time guard
 //     reading a projection is an ENABLEMENT hint, never an authorization).
-//  5. **The SEVENTH quiet auto-commit occasion lands first** — her own
-//     insurance idea: a quiet savepoint of every take this compound will
+//  5. **The cross-block edit's quiet auto-commit occasion lands first** —
+//     her own insurance idea: a quiet savepoint of every take this compound will
 //     EDIT, before a single row changes (`Operations.insureTakes`).
 //  6. **Refusals shrink to the genuinely impossible:** a sealed note (the
 //     gate refuses before any plan runs) and a LOCKED take anywhere in the
@@ -293,7 +293,7 @@ nonisolated enum CrossBlockCompound {
         let caretBlockID: String
         let caretOffset: Int
 
-        /// The takes this compound will EDIT — the seventh quiet
+        /// The takes this compound will EDIT — the cross-block edit's quiet
         /// auto-commit occasion's exact input (the blocks it DELETES are not
         /// here on purpose: `deleteBlock` preserves them whole and Put back
         /// is real, so nothing on them becomes unreachable).
@@ -504,8 +504,8 @@ nonisolated enum CrossBlockCompound {
     /// Blocks workbench's bulk bar already speaks. The order is the whole
     /// design and every step is load-bearing:
     ///
-    /// 1. **INSURE** the takes about to be edited (the seventh quiet
-    ///    auto-commit occasion, her own idea). First, so that a compound
+    /// 1. **INSURE** the takes about to be edited (the cross-block edit's
+    ///    quiet auto-commit occasion, her own idea). First, so that a compound
     ///    that then refuses has still left the savepoint behind — insurance
     ///    that a failure can cancel is not insurance.
     /// 2. **COMPARE-AND-SET** the surviving ends against their plan-time
@@ -535,7 +535,7 @@ nonisolated enum CrossBlockCompound {
         undoStack: UndoStack,
         liveActiveTakeCount: (String) throws -> Int
     ) throws -> Outcome {
-        // 1 — the seventh occasion, OUTSIDE the compound deliberately:
+        // 1 — the insurance occasion, OUTSIDE the compound deliberately:
         // commits are append-only and register no undo entry, and insurance
         // that unwinds with the act it was insuring against protects
         // nothing.

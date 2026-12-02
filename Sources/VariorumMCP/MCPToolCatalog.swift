@@ -1779,7 +1779,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// Her restore, INSURED first (the eighth occasion's bracket).
+    /// Her restore, INSURED first (the door's before/after savepoint bracket).
     static let restoreCommit = MCPToolDeclaration(
         name: "restore_commit", rung: .edit, title: "Restore a commit",
         description: """

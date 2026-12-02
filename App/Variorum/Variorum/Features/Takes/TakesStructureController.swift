@@ -341,9 +341,9 @@ final class TakesStructureController {
     func runStructuralDoor(_ act: StructuralAct) {
         switch act {
         case .divide, .divideWithCeremony:
-            // 13j J4: BOTH divide doors act natively here — the duplicating
-            // default and the ceremony sheet alike (the sheet has mounted on
-            // this board since 13d Batch 3, so there is nothing to carry).
+            // BOTH divide doors act natively here — the keep-on-top default
+            // and the ceremony sheet alike (the sheet mounts on this board,
+            // so there is nothing to carry).
             let ceremony = act == .divideWithCeremony
             // The Task captures the MODEL strongly — the pre-move shape,
             // and load-bearing rather than stylistic: before A-2 this
@@ -361,20 +361,21 @@ final class TakesStructureController {
         }
     }
 
-    /// A9, verbatim: *"i desperately need divide in takes mode"* — divide
-    /// WITHOUT leaving Takes. An unfanned block takes a plain divide at the
-    /// pane caret; a fanned block opens the take ceremony right here, its
+    /// Divide WITHOUT leaving Takes. An unfanned block takes a plain divide
+    /// at the pane caret; a fanned block takes the keep-on-top divide, or —
+    /// through the ceremony door — opens the take ceremony right here, its
     /// cut seeded from the take the caret is actually in.
     ///
     /// The verdict is `StructuralGesturePlanner`'s — the SAME brain Write's
     /// door consults, handed a single-entry world over the take the caret
     /// sits in. The seal refusal, the gap refusal, the locked-take refusal
     /// and the S4-22 word-rule snap all come back from it, byte-identical
-    /// to Write's (pinned as such: `theTakesPlanAndWritesPlanAgree`).
+    /// to Write's (the one-brain pin:
+    /// `TakesDivideTests.theTakesWorldAndWritesWorldPlanAlike`).
     ///
-    /// 13j J4: `ceremony` names the door — ⌘⇧D on a fanned block now runs
-    /// the DUPLICATING divide (her Q-M2 shape), and ⌥⌘⇧D opens the sheet
-    /// this door has always opened. The plan is the same either way.
+    /// `ceremony` names the door — ⌘⇧D on a fanned block runs the
+    /// keep-on-top divide (U-2), and ⌥⌘⇧D opens the ceremony sheet. The
+    /// plan is the same either way.
     func divideFocused(ceremony: Bool = false) async {
         guard !model.structuralInFlight else {
             model.refuse("Another structural change is still landing.")

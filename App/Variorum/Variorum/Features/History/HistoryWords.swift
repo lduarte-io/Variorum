@@ -56,8 +56,8 @@ nonisolated extension BlockHistoryPath {
 /// (block ▾ ▸ Lineage, or "lineage ›" on its history). One home, so every
 /// sentence that names the place follows it (the `TrayPath.originalsPath`
 /// argument, made good a third time). The phone's Block History still has its
-/// Came from region (`BlockHistoryPath.cameFromPath`). PROVISIONAL words
-/// (#264).
+/// Came from region (`BlockHistoryPath.cameFromPath`). The words are the
+/// QUESTIONS #266 bundle's.
 nonisolated enum BlockLineagePath {
     /// The surface's name (the registry verb's noun).
     static let name = "Block Lineage"

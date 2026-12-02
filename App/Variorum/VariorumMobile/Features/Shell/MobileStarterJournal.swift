@@ -68,7 +68,7 @@
 //     read stale (AppSpec's `deleteBlock` precondition doctrine — a
 //     precondition evaluated inside the write's transaction), and it is
 //     what makes Today's Entry racing the furniture safe: `shelveInDaily
-//     JournalBook` creates and pins the Journal book itself, so whichever
+//     JournalBook` creates and stars the Journal book itself, so whichever
 //     turn runs first, exactly one Journal book exists after both.
 //
 //  **The honest residual, recorded rather than papered over:** a user who
@@ -264,7 +264,7 @@ enum MobileStarterJournal {
     /// **Returns nil when a book already exists by the time the turn runs**
     /// — guard 3's live half, read INSIDE the write it authorizes rather
     /// than before it. The occasion that makes this real is Today's Entry:
-    /// `shelveInDailyJournalBook` creates and pins the Journal book itself
+    /// `shelveInDailyJournalBook` creates and stars the Journal book itself
     /// (AppSpec §9), so her very first act can be a door that mints the
     /// same book this one would. The runner is serial, so one of the two
     /// turns sees the other's book and declines — and exactly one Journal

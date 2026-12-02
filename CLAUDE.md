@@ -23,6 +23,9 @@ If code conflicts with the spec, align to the spec or propose a deliberate spec 
 ## Product principles
 OverallModel §1–6 (loaded above) is the text: the block is the atomic unit, rows-as-truth through the operations API, mutation ephemeral and permanence append-only, coarse not forensic, cost ∝ viewport. Invariants I1–I10, P1–P3, S1–S5 are enforced by pure domain rules and DB constraints, never by views; relaxing one is an author-only call.
 
+## Comments in code (VX-1141)
+A comment states what is true NOW and why it must stay so, plus at most one pointer (a ruling id, QUESTIONS number or `notes/` path). Correct in place — never append an amendment under a superseded sentence. Never in code: dates, her verbatim words, ladder/round/batch ids, tombstones for deleted code, status words (cite the number; status lives in QUESTIONS), counts or caller inventories no pin derives, line-number pointers, cross-platform absence claims without a named pin, future tense about plans. One home per rule — canon or the pure rule's doc; every other site points. Test ORACLE explanations and measured TK2/AppKit mechanism docs are always necessary and never stripped. Retiring a mechanism includes a repo-wide comment grep of its vocabulary at that effort's closeout. (Record: `notes/plans/vx-1141-execution-plan.md`.)
+
 ## Architecture
 SwiftUI + Observation + swift-dependencies (no TCA); the editor core is a TextKit 2 `NSTextView`; SwiftUI does all chrome.
 - One feature = one self-contained module under `App/Features/`, composed at the app level (`RootView`). Cross-feature interaction routes through parent composition; the prohibition binds STATE AND OWNERSHIP, never rendering — a feature never constructs, holds or calls a sibling's view model (that destroys testability), while rendering a sibling's view is legal. A view consumed by two features moves to the shared home (`Core/Views/` Mac-only, `App/Variorum/Shared/` cross-platform) at the next touch.

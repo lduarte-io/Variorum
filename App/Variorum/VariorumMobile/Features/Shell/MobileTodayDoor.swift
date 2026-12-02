@@ -5,10 +5,10 @@
 //  Mobile Stage 3, batch 1 — Today's Entry (M7): create-or-open THE day's
 //  entry (the notebook rule, `createOrOpenJournalEntry`) plus the SHARED
 //  daily-book shelving half (`Operations.shelveInDailyJournalBook` — the
-//  one implementation all four doors share since 13c batch 1D + the 13d
-//  #37(iii) ruling: it CREATES AND PINS the Journal book when none is
-//  designated, never blocks the mint, and never re-shelves a membership
-//  she removed). Both halves run in ONE runner closure — the Mac
+//  one implementation the day-entry doors share, QUESTIONS #37 (iii): it
+//  CREATES AND STARS the Journal book when none is designated, never
+//  blocks the mint, and never re-shelves a membership she removed). Both
+//  halves run in ONE runner closure — the Mac
 //  `JournalBooks.openToday` composition, the phone's edition.
 //
 //  Since parity C2 the wordings point at the PHONE'S OWN doors (the
@@ -54,7 +54,7 @@ enum MobileTodayDoor {
         // Act 0 (R-pre13u-1): a door that put content in the store says so.
         // Announce and move on — nothing here awaits what it starts. This
         // door in particular can beat the furniture to the Journal book
-        // (`shelveInDailyJournalBook` creates and pins one itself), which
+        // (`shelveInDailyJournalBook` creates and stars one itself), which
         // is why the starter Journal's mint re-checks inside its own turn.
         session.noteFirstWrite()
         return Outcome(postID: opened.postID, note: shelvingNote(opened.shelving))

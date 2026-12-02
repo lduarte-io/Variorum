@@ -40,20 +40,20 @@ extension Queries {
     }
 
     /// The live books with membership + chapter counts, by name — the
-    /// shelf's observed listing (pin/journal ordering is the view model's
-    /// presentation call over `shelfPins`).
+    /// shelf's observed listing. Any order beyond name (stars, shelves, her
+    /// order) is the board's presentation call (`BookcaseBoard`).
     ///
     /// **13i-d U1:** `wingID` scopes the listing to ONE wing — the Bookcase
-    /// is a wing's surface (the sitting record §9); nil keeps the shipped
-    /// all-wings read (the phone's shelf, untouched this phase). Each row
-    /// also carries its pending-ARRIVAL count, read from `reading_post`
-    /// ALONE — and that is a P1 decision, not an economy: this listing rides
-    /// a HELD observation, and `autosave` rewrites the `container` row whole
-    /// (`Container.update`), so a statement that read any `container` column
-    /// would wake the Bookcase at keystroke rate. Counting the rows alone
-    /// also counts an ARCHIVED waiter — which is exactly the 13i-d U4 ruling
-    /// (#169(a)(2): archived waiters show at the door, marked); a deleted
-    /// note's arrival rows died with it (the container tombstone cascade).
+    /// is a wing's surface (the sitting record §9); nil reads every wing.
+    /// Each row also carries its pending-ARRIVAL count, read from
+    /// `reading_post` ALONE — and that is a P1 decision, not an economy:
+    /// this listing rides a HELD observation, and `autosave` rewrites the
+    /// `container` row whole (`Container.update`), so a statement that read
+    /// any `container` column would wake the Bookcase at keystroke rate.
+    /// Counting the rows alone also counts an ARCHIVED waiter — which is
+    /// exactly the 13i-d U4 ruling (#169(a)(2): archived waiters show at the
+    /// door, marked); a deleted note's arrival rows died with it (the
+    /// container tombstone cascade).
     public static func bookshelf(_ db: Database, wingID: String? = nil) throws -> [ShelfBook] {
         let readings = try bookcaseReadings(db, wingID: wingID)
         guard !readings.isEmpty else { return [] }
@@ -756,7 +756,7 @@ extension Queries {
     /// still have to choose to deliberately create a smart book"*).
     ///
     /// `readingsContaining`'s per-post probe, generalised from ONE post to
-    /// the rows already on screen — same predicate (`smartMatchSQL`, the one
+    /// the rows already on screen — same predicate (`ruleMatchSQL`, the one
     /// implementation the assembly, the Pool and the chip share), same
     /// ambient-view rule (an ARCHIVED post matches no smart book), same
     /// fail-closed handling of a malformed spec (skipped, never crash).

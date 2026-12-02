@@ -239,10 +239,9 @@ struct ContainerOperationsTests {
 
     // MARK: The daily journal book's ensure (13d batch 5 — QUESTIONS #37(iii))
     //
-    // The author's ruling, 2026-07-28: *"the fragments entries should arrive
-    // as part of Journal"*. The ensure half — create-and-pin included — now
-    // lives HERE, in the door all four surfaces share, so the ⌘J door has no
-    // creation residue of its own.
+    // The ensure half — create-and-star included — lives HERE, in the one
+    // filing body the day-entry doors share, so the ⌘J door has no creation
+    // residue of its own.
 
     @Test func shelvingCreatesDesignatesAndPinsTheJournalBookOnFirstUse() throws {
         try withOperations { ops, db in

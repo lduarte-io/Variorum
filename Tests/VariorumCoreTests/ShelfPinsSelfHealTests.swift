@@ -103,7 +103,7 @@ struct ShelfPinsSelfHealTests {
     }
 
     /// The in-transaction pinners (the daily Journal's and the quick-note
-    /// book's create-and-pin ensures) pin a reading inserted in the SAME
+    /// book's create-and-star ensures) pin a reading inserted in the SAME
     /// transaction — live by then, so the heal keeps it, and heals the rest.
     @Test func anInTransactionEnsurePinsItsFreshBookAndHealsTheRest() throws {
         try withOperations { ops, db in

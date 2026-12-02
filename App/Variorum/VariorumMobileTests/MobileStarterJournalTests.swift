@@ -348,7 +348,7 @@ struct MobileStarterJournalTests {
     // MARK: The live guard, read inside the mint's own turn
 
     /// **TODAY'S ENTRY CAN BEAT THE FURNITURE TO THE JOURNAL BOOK.**
-    /// `shelveInDailyJournalBook` creates and pins the daily book itself
+    /// `shelveInDailyJournalBook` creates and stars the daily book itself
     /// (AppSpec §9), so her very first act can mint exactly the book this
     /// seeder would — after the launch verdict was taken, and while the
     /// occasion is in flight. The verdict cannot see that; the guard inside

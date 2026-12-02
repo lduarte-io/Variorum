@@ -17,11 +17,10 @@
 //  3. **Where a POST begins, a page begins.** A post never starts halfway
 //     down a page, so pagination is anchored per post and a correction can
 //     never reflow a page the reader has already been shown. The alternative
-//     (posts flowing into one another) is the brief's stated lean and is
-//     recorded as PROVISIONAL — QUESTIONS #45(b) — with the reason it was
-//     not taken: it makes every page after a corrected estimate reflow, and
-//     computing it honestly means measuring the whole chapter up front,
-//     which is the P1-banned shape.
+//     (posts flowing into one another) is not taken (QUESTIONS #45(b)): it
+//     makes every page after a corrected estimate reflow, and computing it
+//     honestly means measuring the whole chapter up front, which is the
+//     P1-banned shape.
 //
 
 import AppKit

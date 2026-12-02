@@ -3,12 +3,11 @@
 //  VariorumTests
 //
 //  RUN B B2 row 12 (17d P31) — the FACE half of the stall's production
-//  reader: a permanently stalled pull cursor used to render "Synced <time>"
-//  forever (the idle row), a green light under a one-way inbound jam. The
+//  reader: a permanently stalled pull cursor must never render as "Synced
+//  <time>" (the idle row), a green light under a one-way inbound jam. The
 //  scheduler half (`Status.pullStalled` / `Status.pushDeferredCount`, read
-//  from the rounds' own reports — the `BridgeScheduler.status.stalled`
-//  precedent) is pinned in core (`SyncSchedulerTests`); these pins hold the
-//  row's presentation to the same honesty.
+//  from the rounds' own reports) is pinned in core (`SyncSchedulerTests`);
+//  these pins hold the row's presentation to the same honesty.
 //
 
 import Testing

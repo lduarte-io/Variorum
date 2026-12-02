@@ -260,8 +260,7 @@ struct SchedulerRetirementTests {
     /// unsatisfiable and RETURNS NORMALLY with `report.stalled = true` and
     /// the cursor held — a designed, graceful state the scheduler then
     /// discarded, so a permanently jammed cursor (the P8 orphan class)
-    /// reported "Synced just now" forever while integrating nothing. The
-    /// `BridgeScheduler.status.stalled` precedent, applied here.
+    /// reported "Synced just now" forever while integrating nothing.
     @Test func aStalledPullStopsReportingACleanRoundAsFine() async throws {
         let server = FakeSyncServer()
         let a = try SyncClient(name: "A", prefix: "AA", transport: server)

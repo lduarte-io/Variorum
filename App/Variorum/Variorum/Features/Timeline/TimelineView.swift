@@ -2,23 +2,14 @@
 //  TimelineView.swift
 //  Variorum
 //
-//  The timeline view (Phase 10 Step 6 — AppSpec §12): the Phase 4 keyset
-//  pages rendered under their RATIFIED strict-stamp semantics — a timeline
-//  keyed on a stamp lists ONLY rows carrying it (an undated post is not on
-//  the entry-date timeline); the `library` lens is the show-everything
-//  total surface (missing stamps COALESCE to created_at). Pagination is
-//  keyset: a page costs the page, wherever it sits (P1) — "Load more"
-//  continues from the cursor. Item affordance: open-in-editor only
-//  (interpretation 2, PROVISIONAL).
-//
-//  **13u4 UNIT S2 — it wears the VOICE now** (`KnownIssuesAndTechDebt`
-//  row 54, found by 18j's dark sweep and re-seen in Study at its ladder:
-//  *"the same dates are monospaced in List and sans in Timeline"*). It was
-//  the last "functional, unstyled" listing in the Library — system fonts,
-//  system ink tiers, and the RAW stored stamp column printed beside the
-//  other modes' worded ones. Now: `VoiceTokens` for every size and ink, and
-//  `TimeStampFace` for every stamp, which is the 18h ladder's R3-2 rule
-//  (one note's time, one grammar) met a third time, one mode over.
+//  The timeline view: keyset pages under the strict-stamp semantics — a
+//  timeline keyed on a stamp lists ONLY rows carrying it (an undated post
+//  is not on the entry-date timeline); the `library` lens is the total
+//  surface (missing stamps COALESCE to created_at). A page costs the page,
+//  wherever it sits (P1); "Load more" continues from the cursor. Item
+//  affordance: open-in-editor only (PROVISIONAL). It wears the voice —
+//  `VoiceTokens` for every size and ink, `TimeStampFace` for every stamp
+//  (one note's time, one grammar).
 //
 
 import Foundation
@@ -36,7 +27,7 @@ final class TimelineViewModel {
         case library = "All notes"
         var id: String { rawValue }
 
-        /// **Which Library sort this lens IS** (13u4 UNIT S2 — row 54).
+        /// **Which Library sort this lens IS.**
         /// The rows' stamps are worded by the one brain, and *which* stamp
         /// a row is showing is a rule the Library already owns
         /// (`LibrarySortFace.stampSubject`) — so this lens says which sort
@@ -63,8 +54,8 @@ final class TimelineViewModel {
     private(set) var items: [Queries.TimelineItem] = []
     private(set) var exhausted = false
     private(set) var lastError: String?
-    /// **VX-268 — who reaches each row's note now** (the ONE icon on the
-    /// Timeline's rows — the ticket names Timeline): `Queries.mcpNoteReaches`,
+    /// **Who reaches each row's note now** (VX-268 — the ONE icon on the
+    /// rows): `Queries.mcpNoteReaches`,
     /// HELD over the near window (`reachIDs`); a row outside it keeps its last
     /// answer until she scrolls back (the Library's own rule).
     private(set) var reach: [String: [MCPPlaceReach]] = [:]
@@ -74,7 +65,7 @@ final class TimelineViewModel {
     /// (`reachIDs`) — drawn only while a client is approved (R-878-K3).
     private(set) var privateMarks: [String: Queries.PrivateMark] = [:]
 
-    /// **VX-281 ladder R1-1 — the near window** (`NearWindow`, the Library's
+    /// **The near window** (`NearWindow`, the Library's
     /// own rule, over this list's 50-row pages): the pages around the rows on
     /// screen. Only a page boundary moves it.
     private(set) var nearPages: ClosedRange<Int> = 0...1
@@ -87,13 +78,13 @@ final class TimelineViewModel {
         self.session = session
     }
 
-    /// **VX-281 ladder R1-1 — the rows whose reach the view HOLDS** (its
-    /// `.task(id:)` reads this): the near window's rows — the pages around
-    /// what is on screen, never every page she has loaded. U2 held them ALL,
-    /// and the read touches `container` (rewritten at autosave rate), so each
-    /// "Load More" grew a batch that re-ran on every keystroke's save while the
-    /// Timeline stood beside an editor — the P1 shape `AppDatabase.observe`
-    /// forbids ("a held observation's fetch must itself be viewport-shaped").
+    /// **The rows whose reach the view HOLDS** (its `.task(id:)` reads this):
+    /// the near window's rows — the pages around what is on screen, never
+    /// every page she has loaded. The read touches `container` (rewritten at
+    /// autosave rate), so holding every loaded page would grow a batch with
+    /// each "Load More" that re-runs on every keystroke's save while the
+    /// Timeline stands beside an editor — the P1 shape `AppDatabase.observe`
+    /// forbids (a held observation's fetch must itself be viewport-shaped).
     var reachIDs: [String] {
         let start = nearPages.lowerBound * pageSize
         let end = min(items.count, (nearPages.upperBound + 1) * pageSize)
@@ -230,8 +221,8 @@ struct TimelineView: View {
     var now: Date = Date()
     @State private var model: TimelineViewModel
 
-    /// The voice (13u4 UNIT S2 — `KnownIssuesAndTechDebt` row 54). The
-    /// `LibraryCatalogView` shape: optional environment, the leading
+    /// The voice, in the `LibraryCatalogView` shape: optional environment,
+    /// the leading
     /// voice's tokens as the fallback, so a test host without a store still
     /// renders.
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
@@ -245,8 +236,8 @@ struct TimelineView: View {
         self.init(session: session, model: TimelineViewModel(session: session), now: now, openPost: openPost)
     }
 
-    /// The pins' seam (VX-281 ladder R1-1/R1-5): a model the harness drives
-    /// by hand — the `LibraryCatalogView` shape.
+    /// The pins' seam: a model the harness drives by hand — the
+    /// `LibraryCatalogView` shape.
     init(
         session: AppSession, model: TimelineViewModel, now: Date = Date(),
         openPost: @escaping (String) -> Void
@@ -278,8 +269,8 @@ struct TimelineView: View {
                         row(item)
                     }
                     .buttonStyle(.plain)
-                    // VX-281 R1-1: the rows on screen move the reach window
-                    // (the Library's near window, `NearWindow`).
+                    // The rows on screen move the reach window (the Library's
+                    // near window, `NearWindow`).
                     .onAppear { model.rowAppeared(item.postID) }
                     .onDisappear { model.rowDisappeared(item.postID) }
                 }
@@ -302,23 +293,18 @@ struct TimelineView: View {
         }
         .background(tokens.surface)
         .task { await model.reload() }
-        // VX-268: who reaches the rows — held over the near window (VX-281
-        // R1-1), re-aimed only when the window crosses a page.
+        // VX-268: who reaches the rows — held over the near window,
+        // re-aimed only when the window crosses a page.
         .task(id: model.reachIDs) { await model.holdReach(model.reachIDs) }
         // VX-831: the same window's Private marks.
         .task(id: model.reachIDs) { await model.holdPrivateMarks(model.reachIDs) }
     }
 
-    /// **A timeline row, in the voice's own type** (row 54): the same
-    /// monospace the List mode's rows wear in Terminal and the same serif
-    /// they wear in Study, where this list used the system sans and read as
-    /// a different app.
-    ///
-    /// …and the same WORDS: the stamps go through `TimeStampFace`, the one
-    /// brain, where this list printed the RAW stored column — a
-    /// `2026-09-20T05:11:42.318Z` beside the Library's *"edited today 1:33
-    /// PM"*. That is the 18h ladder's own R3-2 finding (one note's time in
-    /// two grammars), met a third time, one mode over.
+    /// **A timeline row, in the voice's own type**: the same monospace the
+    /// List mode's rows wear in Terminal and the same serif they wear in
+    /// Study — and the same WORDS: the stamps go through `TimeStampFace`, the
+    /// one brain, never the RAW stored column (one note's time, one grammar —
+    /// R3-2).
     @ViewBuilder private func row(_ item: Queries.TimelineItem) -> some View {
         let subject = model.lens.stampSubject
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -344,8 +330,8 @@ struct TimelineView: View {
                     .font(tokens.small)
                     .foregroundStyle(tokens.muted)
                     .lineLimit(1)
-                    // VX-351 (her R-VX348-3): the stated day hovers its whole
-                    // fact too — the List row's beside-the-title day's rule.
+                    // VX-351: the stated day hovers its whole fact too — the
+                    // List row's beside-the-title day's rule.
                     .help(TimeStampFace.tooltip(.dated, day: item.entryDate) ?? day)
             }
             Spacer(minLength: 4)

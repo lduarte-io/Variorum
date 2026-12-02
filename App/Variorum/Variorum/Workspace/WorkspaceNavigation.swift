@@ -10,12 +10,12 @@
 //
 //  Two standing constraints shape the types more than anything else:
 //
-//  - **The free-tiling rider** (her sitting ruling, round 2: *"two panes is
-//    the right choice for v1, but … make sure the architecture isn't going
-//    down a road closed to [free tiling]"*). History is therefore a
-//    DICTIONARY keyed by `PaneID` from day one — never a pair of stacks,
-//    never "left/right". Today exactly one pane exists; a split, a third
-//    pane, or free tiling adds keys and changes nothing else.
+//  - **The free-tiling rider** (two panes — `WorkspaceModel.maximumPanes`
+//    — with no road closed to free tiling). History is therefore a
+//    DICTIONARY keyed by `PaneID` — never a pair of stacks, never
+//    "left/right". The split's second pane mints its own key
+//    (`WorkspaceModel.openBeside`, `pane-N`); a third pane, or free tiling,
+//    adds keys and changes nothing else.
 //  - **View state, and only view state.** IDs only — never a copy of
 //    persisted text (the standing state rule); never synced. Closing an
 //    open-note row closes a ROW: nothing is deleted, archived, or written.

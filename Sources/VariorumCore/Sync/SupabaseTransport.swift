@@ -26,7 +26,7 @@ import Foundation
 /// only wire mapping and HTTP plumbing. The integration pass against the
 /// real Supabase project is an **author-assist gate** (account, project,
 /// and session are hers).
-public struct SupabaseTransport: SyncTransport, SyncPurgeTransport, SyncRotationTransport, SyncPullCountTransport {
+public struct SupabaseTransport: SyncTransport, SyncPurgeTransport, SyncVisibilityHorizonTransport, SyncPullCountTransport {
     public struct Configuration: Sendable {
         /// `https://<project>.supabase.co`
         public let projectURL: URL
@@ -195,28 +195,11 @@ public struct SupabaseTransport: SyncTransport, SyncPurgeTransport, SyncRotation
         return remaining
     }
 
-    // MARK: - SyncRotationTransport (pre-13x — 11_pre13x_postures.sql)
+    // MARK: - SyncVisibilityHorizonTransport
 
-    public func reencrypt(_ rows: [SyncRow], activeKeyID: String, keyProof: SyncKeyProof) async throws -> [SyncReencryptOutcome] {
-        let data = try await rpc(
-            "sync_reencrypt",
-            body: ReencryptRequest(
-                rows: rows.map(ReencryptItem.init), activeKeyID: activeKeyID,
-                keyProof: keyProof.proof, challenge: keyProof.challenge))
-        let results = try JSONDecoder().decode([ReencryptResult].self, from: data)
-        guard results.count == rows.count else {
-            throw SupabaseTransportError.mismatchedResultCount(
-                pushed: rows.count, returned: results.count)
-        }
-        return try results.map { try $0.outcome() }
-    }
-
-    /// Phase 13y (12 — the R-13y-4 fork's Shape 1): the served A5 horizon.
-    /// `sync_visibility_horizon_ms()` is a zero-arg RPC returning a bare
-    /// bigint on `sync_schema_version()`'s exact shape; the walk derives
-    /// its production wait from the answer. Ordinary RPC posture (401
-    /// refresh-and-retry, non-2xx classified) — a marker mismatch refuses
-    /// the round before any walk runs, so no 404 arm is owed here.
+    /// The served A5 horizon: `sync_visibility_horizon_ms()` is a zero-arg
+    /// RPC returning a bare bigint on `sync_schema_version()`'s exact shape.
+    /// Ordinary RPC posture (401 refresh-and-retry, non-2xx classified).
     public func visibilityHorizonMillis() async throws -> Int64 {
         let data = try await rpc("sync_visibility_horizon_ms", body: EmptyRPCRequest())
         let body = String(data: data, encoding: .utf8)?
@@ -527,72 +510,6 @@ struct PurgeExecuteRequest: Encodable {
         case activeKeyID = "active_key_id"
         case keyProof = "key_proof"
         case challenge
-    }
-}
-
-// pre-13x — the re-encryption RPC's wire DTOs (11_pre13x_postures.sql:
-// `sync_reencrypt(rows jsonb, active_key_id text, key_proof text)`; each
-// item `{table, row_id, expected_version, columns}`; each result
-// `{status: replaced|skipped, server_seq?, current_version?}`).
-
-struct ReencryptItem: Encodable {
-    let table: String
-    let rowID: String
-    /// The version the caller pulled the row at — the CAS.
-    let expectedVersion: Int
-    let columns: [String: SyncValue]
-
-    enum CodingKeys: String, CodingKey {
-        case table
-        case rowID = "row_id"
-        case expectedVersion = "expected_version"
-        case columns
-    }
-
-    init(row: SyncRow) {
-        self.table = row.table
-        self.rowID = row.rowID
-        self.expectedVersion = row.syncVersion
-        self.columns = row.columns
-    }
-}
-
-struct ReencryptRequest: Encodable {
-    let rows: [ReencryptItem]
-    let activeKeyID: String
-    let keyProof: String
-    let challenge: String
-    enum CodingKeys: String, CodingKey {
-        case rows
-        case activeKeyID = "active_key_id"
-        case keyProof = "key_proof"
-        case challenge
-    }
-}
-
-struct ReencryptResult: Decodable {
-    let status: String
-    let serverSeq: Int64?
-    let currentVersion: Int?
-
-    enum CodingKeys: String, CodingKey {
-        case status
-        case serverSeq = "server_seq"
-        case currentVersion = "current_version"
-    }
-
-    func outcome() throws -> SyncReencryptOutcome {
-        switch status {
-        case "replaced":
-            guard let serverSeq else {
-                throw SupabaseTransportError.malformedResult("replaced without server_seq")
-            }
-            return .replaced(serverSeq: serverSeq)
-        case "skipped":
-            return .skipped(currentVersion: currentVersion)
-        default:
-            throw SupabaseTransportError.malformedResult("unknown status '\(status)'")
-        }
     }
 }
 

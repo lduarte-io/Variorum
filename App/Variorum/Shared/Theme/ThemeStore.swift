@@ -8,16 +8,14 @@
 //  operations runner like every write. Views take the store from the
 //  environment and never hold literal colors.
 //
-//  VM-51 (the VM-47 run, batch 3 — QUESTIONS #199's deferred hoist): MOVED
-//  here from the Mac's `Theme/` so the phone wears the library's voice and
-//  palette through the same store (her LK-1/LK-2: voice and palette follow
-//  the synced library; light or dark stays each device's own). A move, not a
-//  rewrite: the observation, the resolver road and every setter are the
-//  Mac's, byte for byte. The two adoptions that are the Mac's alone — the
-//  editor typography (`EditorTypography`, Mac-only) and the receipt style
-//  (the status seam is both platforms' since VM-61, but only the Mac's
-//  placement reads `receipt_style` — the phone never does, P-55-1) — stay
-//  where they were, behind the platform check.
+//  Shared (VM-51): both platforms observe the library's settings through
+//  this one store. The Mac wears them as they land; the phone lays its own
+//  look — voice, palette, ground, size — over them and never writes the
+//  library's (`MobileShellRouter.settings`, VM-247; pinned by
+//  `MobilePhoneOwnLookTests.everyLookChoiceWritesNoSettingRowAndMovesTheFace`).
+//  The Mac-only adoptions — the editor typography
+//  (`EditorTypography`) and the receipt style its toast placement reads
+//  (P-55-1) — sit behind the platform check in `start()`.
 //
 
 import Foundation

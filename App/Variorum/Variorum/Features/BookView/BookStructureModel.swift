@@ -2,13 +2,11 @@
 //  BookStructureModel.swift
 //  Variorum
 //
-//  Phase 13, B3 — the book's STRUCTURE model: real chapters (R28/R50 —
-//  reading_section rows + reading_post.section_id), the view mode (Book /
-//  Read — R2's reading flow; a finished book opens into Read), the book
-//  settings passthroughs, and the journal-book "New Entry" door (R50's
-//  binding: ordinary membership; the ONE-ENTRY-PER-DAY rule stays the
-//  DAILY journal door's — untouchable, and untouched: only the designated
-//  daily book routes through create-or-open).
+//  The book's STRUCTURE model: real chapters (R28 — `reading_section` rows
+//  + `reading_post.section_id`), a gathering's lanes, the view mode (a
+//  finished book opens into Read — R2), the drag-and-drop resolution over
+//  chapters, pins and lanes, the book settings passthroughs, and the
+//  journal book's "New Entry" door (ordinary membership — R50).
 //
 
 import Foundation
@@ -22,59 +20,34 @@ final class BookStructureModel {
     @ObservationIgnored let session: AppSession
     let readingID: String
 
-    /// The book's three modes. 13c Batch 2A (her 2026-07-23/24 direction):
-    /// the picker reads **Outline · Book · Read**, and the cases are named
-    /// for what each surface IS rather than for what it was called before:
+    /// The book's modes — the cases live on `BookViewMode`, so the mode
+    /// row's pure facts compile on their own; this name forwards.
     ///
-    /// - `.outline` — the continuous vertical scroll, now the book's
-    ///   WRITING surface (A39: "literally looks like write mode but has the
-    ///   chapter headings and the posts are collapsible"). This was `.book`.
-    /// - `.spread` — the picker's **"Book"**: the two-up spread where each
-    ///   page is a whole scrollable POST. Today it is 13b 4F's single-page
-    ///   Kindle view; Batch 2B makes it two-up. This was `.pages`.
-    /// - `.read` — the reading flow (Batch 2C pairs it with true
-    ///   pagination). Unchanged.
-    ///
-    /// **Why `.spread` and not `.book`** (Batch 2A judgment call 1): the
-    /// picker's "Book" now names the surface the old `.book` case did NOT
-    /// name, so reusing the identifier would let every stale reference —
-    /// in code, in a rebased branch, in a future session reading an older
-    /// batch record — compile silently against the wrong surface. Renaming
-    /// BOTH cases out of the collision makes every stale reference a
-    /// compile error instead.
-    /// - `.index` — the index-like book view (pre-13u Act 10 wave 2c, item
-    ///   18 / W8-5 — her ruling: "there should ALSO be an index like view").
-    ///   The note Index mode's sibling at book scale: a standing column of
-    ///   chapters and notes beside a scroll-synced rendered pane. While it
-    ///   is active the minimal navigator steps aside (her reconciliation
-    ///   question, answered: the index IS the outline pane grown up; the
-    ///   minimal pane stays beside the other modes — two grains, deliberate).
-    ///
-    /// (The VX-1036 run, batch 3: the cases live on `BookViewMode`, hoisted so
-    /// the mode row's pure facts compile on their own; this name forwards.)
+    /// **`.spread` is the picker's "Book"**, never a case named `.book`: an
+    /// earlier `.book` case named a different surface (today's `.outline`),
+    /// and renaming both out of the collision makes every stale reference a
+    /// compile error instead of a silent wrong surface.
     typealias ViewMode = BookViewMode
 
-    /// READ's two faces (13c Batch 2C — her 2026-07-23/24 direction: Read is
-    /// "the Apple-Books/Kindle PAIR of modes").
+    /// READ's two faces.
     ///
-    /// - `.flow` — the vertical infinite scroll (`ReadingFlowView`), which is
-    ///   what Read has always been.
+    /// - `.flow` — the vertical infinite scroll (`ReadingFlowView`).
     /// - `.pages` — TRUE BOOK PAGINATION: a two-page spread of identical
     ///   fixed pages with the text flowing across them (`PagedReadView`).
     ///
     /// `.flow` is the DEFAULT, deliberately: R2's ratified behavior is that a
     /// finished book *opens into the reading flow*, and a sub-mode default of
-    /// `.pages` would silently change what she has been opening into for two
-    /// phases. PROVISIONAL — QUESTIONS #45(e). Session/view state, never
-    /// persisted (the collapse-set class, #43(b)/#44(a)).
+    /// `.pages` would silently change what she opens into (QUESTIONS
+    /// #45(e)). Session/view state, never persisted (the collapse-set class,
+    /// #43(b)/#44(a)).
     enum ReadForm: String, CaseIterable { case flow, pages }
     var readForm: ReadForm = .flow
 
     private(set) var reading: Reading?
     private(set) var sections: [ReadingSection] = []
     /// Non-empty when a chapter can be restored — the recovery door must
-    /// exist even when NO section rows remain to hang a menu off (round 2,
-    /// MINOR: deleting the only chapter made restoreSection unreachable).
+    /// exist even when NO section rows remain to hang a menu off (deleting
+    /// the only chapter must not make restoreSection unreachable).
     private(set) var deletedSections: [ReadingSection] = []
     private(set) var assignments: [String: String] = [:]
     /// VX-217 — the gathering note door's state (nil on a book, and until
@@ -163,7 +136,7 @@ final class BookStructureModel {
         }
     }
 
-    /// **VX-292 U2 (A-292-1's arm) — a door NAMED this book's mode before
+    /// **A door NAMED this book's mode before
     /// its first row landed.** The seed above runs once, at the first
     /// observed row, and a finished book seeds READ (R2) — so a mode named
     /// while the book is still arriving (the tour's step-3 ascent, which
@@ -180,13 +153,13 @@ final class BookStructureModel {
 
     /// R2: a FINISHED book is nothing but the text — it opens into the
     /// reading flow; a working book opens into OUTLINE, which is where the
-    /// book is written (13c 2A, A39).
+    /// book is written.
     nonisolated static func defaultMode(for reading: Reading) -> ViewMode {
         reading.locked ? .read : .outline
     }
 
-    /// Chapters apply to curated books; smart/stamp-sorted books keep the
-    /// Phase 4 tag-path headers.
+    /// Chapters apply to books; gatherings keep their tag-path (or lane)
+    /// headers.
     var chaptersActive: Bool {
         guard let reading else { return false }
         return reading.kind == .book && !sections.isEmpty
@@ -195,7 +168,7 @@ final class BookStructureModel {
     /// The grouped presentation (pure, pinned): chapters in (position, id)
     /// order, each with its member entries in the reading's own entry
     /// order; UNFILED entries last under a nil group (a chapter is an
-    /// organization; stragglers trail — recorded call).
+    /// organization; stragglers trail — QUESTIONS #26(b)).
     nonisolated static func grouped(
         entries: [Queries.ReadingEntry],
         sections: [ReadingSection],
@@ -224,7 +197,7 @@ final class BookStructureModel {
         Self.grouped(entries: entries, sections: sections, assignments: assignments)
     }
 
-    // MARK: - VX-1037 — lanes (a gathering's own shape; L-1, L-4)
+    // MARK: - Lanes (a gathering's own shape — VX-1037)
 
     /// A GATHERING with lanes: its surfaces draw lane headings where a
     /// chapter's stand. A book's kept lanes value is never read (the
@@ -311,8 +284,8 @@ final class BookStructureModel {
             : grouped(entries: entries)
     }
 
-    /// **VX-645 (A-648-8) — the chapter a note stands in, as `grouped` draws
-    /// it**: its assigned chapter while chapters are active and that chapter is
+    /// **The chapter a note stands in, as `grouped` draws it** (VX-645):
+    /// its assigned chapter while chapters are active and that chapter is
     /// live, else nil (unfiled, a flat book, a gathering's tag-path heading).
     /// O(chapters) — the navigator's discrete pages (Read ▸ Pages, the spread)
     /// name their viewed note's chapter by it without building the rows.
@@ -323,7 +296,7 @@ final class BookStructureModel {
         return sectionID
     }
 
-    // MARK: - Chapter CRUD (R28; movable chapters — sitting 2)
+    // MARK: - Chapter CRUD (R28)
 
     func createChapter(named name: String) async {
         await run { try $0.createSection(in: self.readingID, name: name) }
@@ -346,7 +319,7 @@ final class BookStructureModel {
     }
 
     /// Move a chapter one slot up/down (the movable-chapters gesture; the
-    /// polished drag bar is Stage C's — R19).
+    /// drag is `moveChapter(_:before:)` — R19).
     func moveChapter(_ sectionID: String, up: Bool) async {
         guard let index = sections.firstIndex(where: { $0.id == sectionID }) else { return }
         let target: Operations.InsertPosition
@@ -360,7 +333,7 @@ final class BookStructureModel {
         await run { try $0.reorderSection(sectionID, to: target) }
     }
 
-    /// R19's polished gesture (Stage C): drop a dragged chapter BEFORE
+    /// R19's drag: drop a dragged chapter BEFORE
     /// `targetID` (nil = the end). Foreign strings and no-op drops (the
     /// chapter's own edges) touch nothing.
     func moveChapter(_ sectionID: String, before targetID: String?) async {
@@ -383,27 +356,21 @@ final class BookStructureModel {
         await run { try $0.assignPostToSection(postID, in: self.readingID, section: sectionID) }
     }
 
-    // MARK: - Drag & drop in a chaptered book (13f W11 — her ruling)
+    // MARK: - Drag & drop in a chaptered book (W11)
 
-    /// Her W11 ruling, verbatim: *"i think we should fix the reach, but it
-    /// should also be possible to pick up a post and move it to another
-    /// chapter."*
+    /// A post can be picked up and moved to another chapter, and a chapter
+    /// reaches every slot: more drop targets, bigger ones, and a resolution
+    /// rule for the ones that are not chapter headers (a chapter's header and
+    /// the gap above it, a post row snapping to the nearest boundary, the
+    /// end). With header targets alone a chapter has no way DOWN past its
+    /// last neighbour.
     ///
-    /// Batch 1's trace found no defect in the chapter drag — the machinery is
-    /// byte-identical to the build she confirmed working — but found that a
-    /// chapter's only drop targets were another chapter's HEADER (glyph-wide,
-    /// in the body) and a 14 pt strip at the very bottom of the book. With two
-    /// chapters, moving one DOWN had no target at all unless she found that
-    /// strip. So the fix is reach: more targets, bigger targets, and a
-    /// resolution rule for the ones that are not chapter headers.
-    ///
-    /// **The semantics are UNCHANGED.** Everything below resolves to the
-    /// `moveChapter(_:before:)` / `assignPostToSection` doors that already
-    /// existed and are already pinned; nothing here decides what a drop MEANS
-    /// beyond "which existing anchor is nearest".
+    /// **The semantics are the existing doors'.** Everything below resolves
+    /// to `moveChapter(_:before:)` / `assignPostToSection`; nothing here
+    /// decides what a drop MEANS beyond "which existing anchor is nearest".
     ///
     /// The payload discriminates by prefix — the `LensesBoardView.dragPayload`
-    /// precedent — because a chaptered book now drags TWO kinds of thing over
+    /// precedent — because a chaptered book drags TWO kinds of thing over
     /// the same drop targets, and a bare id could not tell them apart. It is
     /// still one `String` transferable, so no new payload type meets the
     /// standing post/block drags.
@@ -422,9 +389,8 @@ final class BookStructureModel {
         }
 
         /// A payload from anywhere else in the app (a scrap, a catalog hit, a
-        /// lens block) decodes to nil and the drop is refused — strictly
-        /// better than the bare-id era, where a foreign string reached the
-        /// model and was rejected only by an id lookup.
+        /// lens block) decodes to nil and the drop is refused before it
+        /// reaches the model.
         static func decode(_ raw: String) -> BookDrag? {
             if raw.hasPrefix(chapterPrefix) {
                 return .chapter(String(raw.dropFirst(chapterPrefix.count)))
@@ -438,8 +404,7 @@ final class BookStructureModel {
 
     /// Where a CHAPTER was dropped.
     nonisolated enum ChapterDropSite: Equatable, Sendable {
-        /// A chapter's own header row — "before this chapter" (the shipped
-        /// meaning, unchanged).
+        /// A chapter's own header row — "before this chapter".
         case chapter(String)
         /// The gap immediately above a chapter's heading — the same meaning,
         /// with a target of its own so a chapter is reachable without hitting
@@ -497,7 +462,7 @@ final class BookStructureModel {
     nonisolated struct PostDropPlan: Equatable, Sendable {
         var sectionID: String?
         var before: String?
-        /// VX-803 (A-808-12 (g)): a PINNED note dropped among the unpinned rows
+        /// VX-803: a PINNED note dropped among the unpinned rows
         /// lands at the END of its own pinned run — after the run's last row.
         var after: String? = nil
 
@@ -528,7 +493,7 @@ final class BookStructureModel {
     /// chapter heading's drop files it at the top of ITS run there. **A drag
     /// never pins or unpins**: the pin has exactly one door. (Without this a
     /// cross-run `.before` lands wherever the target's position happens to fall
-    /// among the other run's positions — traced in the B4 record.)
+    /// among the other run's positions.)
     nonisolated static func postDropPlan(
         _ site: PostDropSite, dragged postID: String,
         groups: [(section: ReadingSection?, entries: [Queries.ReadingEntry])],
@@ -573,8 +538,8 @@ final class BookStructureModel {
         }
     }
 
-    /// **VX-803 — the hand moves' neighbour, inside the note's own PIN RUN**
-    /// (A-808-12 (g)): Move Up / Move Down (the Book Panel, Manage Notes) stop
+    /// **The hand moves' neighbour, inside the note's own PIN RUN** (VX-803):
+    /// Move Up / Move Down (the Book Panel, Manage Notes) stop
     /// at the boundary exactly as they stop at a chapter's edge — nil there, so
     /// the item does not render (P-2). `entries` is the group the note is shown
     /// in; the anchor is the op's own.
@@ -590,15 +555,14 @@ final class BookStructureModel {
         return index < ids.count - 1 ? .after(ids[index + 1]) : nil
     }
 
-    /// What a post drop RESOLVES to on the book view's own rows (17y B3
-    /// item 11 — F-B2-7, re-owned from the B2 ladder's round 1): the Book
-    /// Panel's `BookPanelBrain.DropOutcome`, mirrored with B2's two settled
+    /// What a post drop RESOLVES to on the book view's own rows: the Book
+    /// Panel's `BookPanelBrain.DropOutcome`, mirrored with its two settled
     /// orderings.
     nonisolated enum PostDropOutcome: Equatable, Sendable {
         /// Write this through the standing ops.
         case plan(PostDropPlan)
         /// Nothing to do — dropped on itself, or already where it stands (in
-        /// a stamp order: onto its immediate SHOWN successor — NIT-4's rule).
+        /// a stamp order: onto its immediate SHOWN successor).
         case nothing
         /// A note dropped to RE-PLACE it inside its own chapter (onto a
         /// sibling, or its own chapter's heading) while an OPEN book reads in
@@ -609,10 +573,10 @@ final class BookStructureModel {
         case needsManualOrder
     }
 
-    /// **THE ONE RESOLUTION every book-view post drop takes** (17y B3 item
-    /// 11): `postDropPlan`, unchanged, plus the sort gate's honest answer.
+    /// **THE ONE RESOLUTION every book-view post drop takes**:
+    /// `postDropPlan`, unchanged, plus the sort gate's honest answer.
     /// `frozen` = finished or sealed (`reading.locked` — sealing finishes
-    /// too). **The lock answers FIRST** (the B2 ladder's MAJOR-1): a frozen
+    /// too). **The lock answers FIRST**: a frozen
     /// book's plan runs as it is so the operation's own refusal speaks
     /// (reopen / unseal), because the sort advice's road — save a Manual
     /// order — is impossible there.
@@ -632,7 +596,7 @@ final class BookStructureModel {
            plan.sectionID == chapterKey(of: postID, in: groups),
            let manual = postDropPlan(site, dragged: postID, groups: groups, reposition: true),
            let anchor = manual.anchor {
-            // Already satisfied (NIT-4): onto its immediate shown successor
+            // Already satisfied: onto its immediate shown successor
             // it would land right where it stands — no placement was asked.
             // (VX-803: a pinned note's near-edge landing names its shown
             // PREDECESSOR the same way.)
@@ -692,7 +656,7 @@ final class BookStructureModel {
         (viewOrder?.field ?? reading?.sortField ?? .manual) == .manual
     }
 
-    /// The chapter drag's one door, site-shaped (13f W11a).
+    /// The chapter drag's one door, site-shaped.
     func moveChapter(
         _ sectionID: String, onto site: ChapterDropSite,
         entries: [Queries.ReadingEntry]
@@ -702,7 +666,7 @@ final class BookStructureModel {
             before: Self.chapterDropTarget(site, groups: grouped(entries: entries)))
     }
 
-    /// **ONE brain behind every drop target in a chaptered book** (13f W11):
+    /// **ONE brain behind every drop target in a chaptered book**:
     /// decode the payload, dispatch to the door that owns that KIND of drag.
     /// Each SITE says what a chapter means there and what a post means there;
     /// nothing re-derives semantics, and an undecodable payload (a scrap, a
@@ -718,19 +682,17 @@ final class BookStructureModel {
         entries: [Queries.ReadingEntry], viewOrder: Queries.ReadingOrder?
     ) -> Bool {
         guard let raw = items.first, let drag = BookDrag.decode(raw) else { return false }
-        // 13i-b U3 — THE TEACHING MOMENT (the sitting record §3, verbatim:
-        // "A hand-drag inside one is the teaching moment: 'Turn into a book
-        // to arrange by hand?'"). A gathering holds no rows, so a hand-drag
-        // in its view used to reach `assignPostToSection` and come back as
-        // "That note isn't in this book." — true, and a dead end. The answer
-        // is an OFFER on the one status seam (18i's kinds: offers always
-        // show), and its act IS the bind's confirm (P-2: fire-and-DO — the
+        // THE TEACHING MOMENT: a gathering holds no rows, so a hand-drag in
+        // its view is answered with an OFFER to bind it into a book, on the
+        // one status seam (offers always show) — never
+        // `assignPostToSection`'s true but dead-end "That note isn't in this
+        // book." The offer's act IS the bind's confirm (P-2: fire-and-DO — the
         // door opens the real sheet, with the order she is looking through).
         // Nothing is filed and nothing is written by the drag itself.
         if reading?.kind == .gathering, case .post(let postID) = drag {
-            // VX-1037 (L-6) — a LANED gathering's drop under another lane's
-            // heading (or onto a note in another lane) is the lane move, the
-            // ONE act Move to Lane ▸ runs; onto its own lane's heading a quiet
+            // A LANED gathering's drop under another lane's heading (or onto
+            // a note in another lane) is the lane move, the ONE act Move to
+            // Lane ▸ runs (VX-1037); onto its own lane's heading a quiet
             // nothing (already there); onto a note in its OWN lane the order
             // inside a lane is the gathering's, so the teaching offer stands
             // (L-3). Everywhere else in a gathering, the teaching offer.
@@ -764,7 +726,7 @@ final class BookStructureModel {
         return true
     }
 
-    /// The teaching OFFER (13i-b U3): "Turn into a book to arrange by hand?"
+    /// The teaching OFFER: "Turn into a book to arrange by hand?"
     /// — its button opens the bind confirm for this gathering. A finished
     /// gathering refuses a bind (the op's own rule), so there the honest
     /// answer is the refusal in words, never an offer that can only fail.
@@ -782,18 +744,17 @@ final class BookStructureModel {
             })
     }
 
-    /// The post drag's one door (13f W11b): assignment through the standing
+    /// The post drag's one door: assignment through the standing
     /// `assignPostToSection`, order through the standing
     /// `reorderReadingPost` — no new semantics, and a LOCKED book refuses
     /// through the operation itself, spoken (P-2; QUESTIONS #25(b)).
     ///
-    /// 17y B3 item 11 (F-B2-7): it resolves through `postDropOutcome` — a
-    /// stamp-ordered re-place inside the note's own chapter used to write
-    /// nothing and say nothing; it now refuses WITH the road (the Book
-    /// Panel's words, naming the order she is looking through — `viewOrder`
-    /// when she browses in one, else the stored order), and a drop already
-    /// satisfied stays a quiet nothing. A frozen book still answers first,
-    /// through the operation (above).
+    /// It resolves through `postDropOutcome`: a stamp-ordered re-place
+    /// inside the note's own chapter refuses WITH the road (the Book Panel's
+    /// words, naming the order she is looking through — `viewOrder` when she
+    /// browses in one, else the stored order), and a drop already satisfied
+    /// stays a quiet nothing. A frozen book still answers first, through the
+    /// operation (above).
     func filePost(
         _ postID: String, onto site: PostDropSite,
         entries: [Queries.ReadingEntry], reposition: Bool,
@@ -824,14 +785,14 @@ final class BookStructureModel {
 
     // MARK: - Book settings (the navigator's third leg — R43)
 
-    // (13i-c U3: `setFinished` RETIRED onto `BookStateDoors` — the settings
-    // sheet's STATE section and the shelf menu share ONE road for the finish
-    // pair, so Finish asks when arrivals wait (§24) and a sealed book shows
-    // no Reopen, everywhere at once.)
+    // No finish door here: the finish pair's ONE road is `BookStateDoors`
+    // (the settings sheet's STATE section and the shelf menu share it), so
+    // Finish asks when arrivals wait and a sealed book shows no Reopen,
+    // everywhere at once.
 
     func rename(to name: String) async {
-        // 13e E13 — the same guard the shelf's rename carries, at the book's
-        // own door (her round-3 ruling; `excluding` is this book's row).
+        // The same name guard the shelf's rename carries, at the book's own
+        // door (`excluding` is this book's row).
         await run {
             try $0.assertBookNameIsFree(name, excluding: self.readingID)
             try $0.renameReading(self.readingID, name: name)
@@ -846,10 +807,9 @@ final class BookStructureModel {
         await run { try $0.setReadingMaxPosts(self.readingID, maxPosts: cap) }
     }
 
-    /// SAVE the order she is browsing in as the book's own (A31's second
-    /// half — the lens grammar's "adopt": look freely, keep it when you
-    /// like it). `setReadingSort` has existed since Phase 2 and lost its
-    /// only door at Phase 13's IA rework; this is where it lives now.
+    /// SAVE the order she is browsing in as the book's own (A31 — the lens
+    /// grammar's "adopt": look freely, keep it when you like it);
+    /// `setReadingSort`'s door.
     /// Returns whether the save landed (VX-1040: the dial's receipt speaks
     /// only for a save that did — a refusal is on this model's line).
     @discardableResult
@@ -861,14 +821,12 @@ final class BookStructureModel {
         return lastError == nil
     }
 
-    // MARK: - Bind into a book (13i-b U3; the door 13c 2D shipped as "convert")
+    // MARK: - Bind into a book
 
-    /// The bind sheet's ITEM while it is up (13i-b U3) — held HERE rather than
-    /// in the view because its road is the teaching OFFER `acceptDrop` makes on
-    /// a gathering's hand-drag, which is this model's to make. (The
-    /// navigator's "+ new chapter" on a gathering was the other road until
-    /// VX-616 retired it — her ruling 2026-10-28.) The item carries its own
-    /// count (F-U2-3's fix shape).
+    /// The bind sheet's ITEM while it is up — held HERE rather than in the
+    /// view because its road is the teaching OFFER `acceptDrop` makes on a
+    /// gathering's hand-drag, which is this model's to make. The item
+    /// carries its own count.
     var bindOffer: BindOffer?
 
     /// Open the bind confirm for THIS gathering: load the offer (count
@@ -881,13 +839,12 @@ final class BookStructureModel {
     }
 
     /// Bind. Returns true on success. The same row becomes the book and keeps
-    /// collecting (the sitting record §14.6, §19.6); no "(collecting)" sibling
-    /// any more (the ruling's clause). (VX-616 retired the chapter follow-up
-    /// the navigator's "+ new chapter" on a gathering ran after a bind.)
+    /// collecting; no "(collecting)" sibling (AppSpec §9,
+    /// `convertSmartReadingToCurated`).
     ///
-    /// `order` (13c K6 review, K2): the A31 view-order override the book
-    /// view is browsing through, so the bind freezes the order she is
-    /// actually LOOKING at — the sheet's own promise. nil = the stored order.
+    /// `order`: the A31 view-order override the book view is browsing
+    /// through, so the bind freezes the order she is actually LOOKING at —
+    /// the sheet's own promise. nil = the stored order.
     func bind(
         order: Queries.ReadingOrder? = nil,
         ownedNotes: Operations.BindOwnedNotes = .leaveOut
@@ -899,7 +856,7 @@ final class BookStructureModel {
                     readingID, order: order, ownedNotes: ownedNotes)
             }
             lastError = nil
-            // 13i-c U3: the receipt names the owned-notes limb's outcome.
+            // The receipt names the owned-notes limb's outcome.
             session.status.receipt(BindCopy.bound(
                 result.reading.name, count: result.membershipIDs.count,
                 copied: result.copied.count, leftOut: result.leftOut.count,
@@ -914,55 +871,41 @@ final class BookStructureModel {
         }
     }
 
-    // MARK: - The journal-book entry door (R50, the B3 design detail)
+    // MARK: - The journal-book entry door (R50)
 
     /// "New Entry" on a journal-profile book — the foot's "+ new entry", the
     /// Outline flow's, and ⌥⌘N's act on a journal-trait book (VX-570's one
     /// mint act, `BookView.mint(.entry, …)`).
     ///
-    /// **THE DAILY BOOK MINTS A FRESH ENTRY** (VX-797 — the VX-805 run; her
-    /// ruling: "the deliberate new-note doors in the Journal (New Entry, ⌥⌘N
-    /// in the focused book) mint a fresh entry dated today … several entries
-    /// per day are legal"; ⌘J keeps open-today). `Operations.newJournalEntry`
+    /// **THE DAILY BOOK MINTS A FRESH ENTRY** (VX-797 — several entries a
+    /// day are legal; ⌘J keeps open-today). `Operations.newJournalEntry`
     /// mints ⌘J's day shape beside the Journal and files it through ⌘J's own
     /// gate (`shelveInDailyJournalBook` — the ensure, the comes-back, the
     /// pair-decided law), so its words are ⌘J's (`JournalBooks.shelvingNote`,
     /// the comes-back receipt). It REFUSES BEFORE MINTING on a finished,
-    /// sealed or full Journal (PROVISIONAL P-805-C2 — the mint doctrine below
-    /// and ⌥⌘N's declared refusals; the superseded create-or-open branch
-    /// opened the day's entry with a note instead), in the words a site that
-    /// holds the book speaks (`BookStateCopy.refusal` — a sealed Journal
+    /// sealed or full Journal (PROVISIONAL P-805-C2), in the words a site
+    /// that holds the book speaks (`BookStateCopy.refusal` — a sealed Journal
     /// names Unseal, never Reopen). Backdating stays the masthead's date chip.
     ///
-    /// OTHER journal
-    /// books (the dream journal) mint a **`.generic`** dated post and add
-    /// it to THIS book (VX-799, PROVISIONAL P-805-A1: no explicit one-block
-    /// segmentation any more — a journal entry segments like any other note,
-    /// in every journal book, the daily mint's own change at the trait's
-    /// door) — **NEVER container `profile='journal'`** (Stage B
-    /// review round 2, BLOCKER: that profile+date shape IS the daily
-    /// journal's identity — `canonicalJournalEntry` (and, then, the Fragments
-    /// bridge sweep) keyed on it, so a `.journal` dream entry became
-    /// "the day's entry" for ⌘J (and pushed/paused the bridge's day).
-    /// Journal-BOOK identity lives on `reading.profile`, not the post).
-    /// Several entries on one day stay legal in these books; the daily
-    /// rule's scope is the daily SHAPE, which these entries no longer
-    /// wear (pinned, red-on-old verified by revert).
-    /// The designation read runs INSIDE the runner (round 2, MINOR: the
-    /// pre-runner read raced).
+    /// OTHER journal books (the dream journal) mint a **`.generic`** dated
+    /// post and add it to THIS book, segmented like any other note (VX-799,
+    /// PROVISIONAL P-805-A1) — **NEVER container `profile='journal'`**: that
+    /// profile+date shape IS the daily journal's identity
+    /// (`canonicalJournalEntry` keys on it), so a `.journal` dream entry
+    /// would become "the day's entry" for ⌘J. Journal-BOOK identity lives on
+    /// `reading.profile`, not the post (pinned). The designation read runs
+    /// INSIDE the runner (a pre-runner read races).
     ///
-    /// Round 3, MINOR — the Outcome doctrine at this sibling door: the
-    /// NON-DAILY branch refuses BEFORE MINTING — `newPostInReading` gates,
-    /// mints and members in one transaction, so a concurrent lock can never
-    /// strand a stray `.generic` post in the Pool — and its refusal speaks
-    /// through the message table (the raw `String(describing:)` retired with
-    /// it). VX-797 brings the DAILY branch under the same doctrine (above).
+    /// The NON-DAILY branch refuses BEFORE MINTING too — `newPostInReading`
+    /// gates, mints and members in one transaction, so a concurrent lock can
+    /// never strand a stray `.generic` post in the Pool — and its refusal
+    /// speaks through the message table.
     ///
-    /// VX-1039 (N-2): an entry in an OTHER journal book is born where its
-    /// door stands (`placement`, as `newPost`'s). THE daily Journal's entry
+    /// An entry in an OTHER journal book is born where its door stands
+    /// (`placement`, as `newPost`'s — VX-1039). THE daily Journal's entry
     /// files through ⌘J's own gate (`newJournalEntry` →
     /// `shelveInDailyJournalBook`), untouched — its order is the entry date,
-    /// so the place is the order's (PROVISIONAL, recorded in the batch record).
+    /// so the place is the order's (PROVISIONAL).
     func newEntry(
         day: String? = nil, placedAt placement: BookMintPlacement.Placement = .end
     ) async -> String? {
@@ -1009,14 +952,12 @@ final class BookStructureModel {
                                 after: JournalBooks.dailyJournalArchiveState(database)),
                             nil)
                 }
-                // REFUSE BEFORE MINT, now structural (13i-c ladder round 1,
-                // the F-5 wing class): `newPostInReading` gates, mints and
-                // members in ONE transaction — a refusal leaves no stray
-                // post, the note is born in the BOOK's wing (§9 — a book
-                // never spans wings), and the book's outflow rides exactly
-                // as a hand-add's would. The old composite (assert →
-                // createPost → addPostToReading) minted in wing '' under a
-                // non-Home book.
+                // REFUSE BEFORE MINT, structurally: `newPostInReading` gates,
+                // mints and members in ONE transaction — a refusal leaves no
+                // stray post, the note is born in the BOOK's wing (a book
+                // never spans wings), and the book's outflow rides exactly as
+                // a hand-add's would. A composite (assert → createPost →
+                // addPostToReading) would mint in Home under a non-Home book.
                 let post = try ops.newPostInReading(
                     readingID, placedAt: placement, profile: .generic, entryDate: entryDay)
                 return (post.id, nil, nil, nil)
@@ -1027,8 +968,8 @@ final class BookStructureModel {
                 return nil
             }
             lastError = outcome.note
-            // 13i-e U2's comes-back receipt (an archived Journal returned for
-            // the fresh entry, as for ⌘J's) — the status seam's receipt kind.
+            // The comes-back receipt (an archived Journal returned for the
+            // fresh entry, as for ⌘J's) — the status seam's receipt kind.
             if let receipt = outcome.receipt {
                 session.status.receipt(receipt)
             }
@@ -1042,13 +983,13 @@ final class BookStructureModel {
         }
     }
 
-    /// Sitting 9 (R62/R75): a NEW POST born INSIDE this book — one
-    /// transaction (post + membership; refusals mint no stray), the
-    /// non-journal sibling of "+ new entry".
+    /// A NEW POST born INSIDE this book (R62) — one transaction (post +
+    /// membership; refusals mint no stray), the non-journal sibling of
+    /// "+ new entry".
     ///
-    /// VX-1039 (N-2): born where its door stands — `placement` is the pure
-    /// rule's answer (`BookMintPlacement`, read by the door at the press);
-    /// `.end` (the default) is the place every door used before it.
+    /// Born where its door stands (VX-1039) — `placement` is the pure rule's
+    /// answer (`BookMintPlacement`, read by the door at the press); `.end` is
+    /// the default.
     func newPost(placedAt placement: BookMintPlacement.Placement = .end) async -> String? {
         do {
             let readingID = readingID
@@ -1066,19 +1007,18 @@ final class BookStructureModel {
         }
     }
 
-    /// VX-217 — a NEW NOTE BORN INSIDE THIS GATHERING (option (A) + her
-    /// R-VX214-3/4): one transaction mints it wearing what the rule needs
+    /// VX-217 — a NEW NOTE BORN INSIDE THIS GATHERING:
+    /// one transaction mints it wearing what the rule needs
     /// (`newPostInGathering` — the tags, and the star where the rule asks);
     /// the receipt says what it wore (PROVISIONAL #VX217-b). A refusal is
     /// the op's own words — the same reason the greyed door's hover says —
     /// on this model's refusal line, the book door's sibling.
     ///
-    /// VX-1037 (L-7): `lane` — a mint IN that lane (a lane's own "+", or the
+    /// VX-1037: `lane` — a mint IN that lane (a lane's own "+", or the
     /// general doors on a laned gathering, which mint into the lane of the
     /// note she is on): the note is born wearing what the gathering's rule AND
     /// the lane's need, the op refusing before the mint where the two cannot
-    /// both hold (the greyed door's words). nil is the shipped mint, byte for
-    /// byte.
+    /// both hold (the greyed door's words). nil is the plain gathering mint.
     func newPostInGathering(inLane lane: Int? = nil) async -> String? {
         do {
             let readingID = readingID
@@ -1115,38 +1055,35 @@ final class BookStructureModel {
 }
 
 /// The Today's-Entry door with the R50 ensure-membership half (shared by
-/// the shelf button, ⌘J, and the palette): create-or-open THE day's entry
-/// (open-today — since VX-797 the day's FIRST entry, the Journal's earliest
-/// member that day; the Journal's own New Entry mints fresh ones,
-/// `BookStructureModel.newEntry`), then make sure a designated DAILY JOURNAL BOOK
-/// exists (created + pinned + designated on first use) and holds the
-/// entry — the journal lives on the shelf as ordinary membership (R38 +
-/// R50). PROVISIONAL shape, QUESTIONS bundle.
+/// the shelf button, ⌘J, and the palette): open THE day's entry or create it
+/// (the day's FIRST entry — the Journal's earliest member that day; the
+/// Journal's own New Entry mints fresh ones, `BookStructureModel.newEntry` —
+/// VX-797), then make sure a designated DAILY JOURNAL BOOK exists (created +
+/// starred + designated on first use) and holds the entry — the journal
+/// lives on the shelf as ordinary membership (R38 + R50; QUESTIONS #26(a)).
 enum JournalBooks {
-    /// 13d batch 5 (#37(iii)): the name lives with the CREATION, which is
-    /// now the shared core door's — this forwards so nothing drifts.
+    /// The name lives with the CREATION, the shared core door's (QUESTIONS
+    /// #37(iii)) — this forwards so nothing drifts.
     nonisolated static var defaultDailyBookName: String {
         Operations.defaultDailyJournalBookName
     }
 
     /// The door's outcome: the entry ALWAYS opens; `note` speaks when the
-    /// membership half couldn't happen (Stage B review round 2, MAJOR 2:
-    /// finishing/filling the daily book is an EXPECTED gesture in the
-    /// bounded-notebook flow — it must never wedge ⌘J into a thrown error,
-    /// and never silently).
+    /// membership half couldn't happen. Finishing or filling the daily book
+    /// is an EXPECTED gesture in the bounded-notebook flow — it must never
+    /// wedge ⌘J into a thrown error, and never silently.
     struct Outcome: Equatable {
         let postID: String
         let note: String?
-        /// 13i-e U2 (the architect's F-U1-6 ruling): a RECEIPT when the day's
-        /// filing brought an archived daily Journal back ("it returns when a
-        /// day arrives") — spoken on the status seam's receipt kind, so
-        /// `receipt_style` governs. nil otherwise.
+        /// A RECEIPT when the day's filing brought an archived daily Journal
+        /// back ("it returns when a day arrives") — spoken on the status
+        /// seam's receipt kind, so `receipt_style` governs. nil otherwise.
         var receipt: String? = nil
     }
 
     /// The derived daily Journal's id and whether it is archived — read
-    /// BEFORE and AFTER the shelving at the door (P-13ie-U1-13's shape: the
-    /// shared shelving result stays unchanged). nil when there is none.
+    /// BEFORE and AFTER the shelving at the door, so the shared shelving
+    /// result stays unchanged. nil when there is none.
     nonisolated static func dailyJournalArchiveState(
         _ database: AppDatabase
     ) -> (id: String, archived: Bool)? {
@@ -1169,9 +1106,9 @@ enum JournalBooks {
     }
 
     /// **What the daily door SAYS about its shelving** — ONE mapping for ⌘J
-    /// (`openToday`) and the daily book's own "+ new entry" (13i-c U4: the
-    /// two doors share the shelving rule, so they share its words). nil when
-    /// there is nothing to say (shelved, or the pair already decided).
+    /// (`openToday`) and the daily book's own "+ new entry" (the two doors
+    /// share the shelving rule, so they share its words). nil when there is
+    /// nothing to say (shelved, or the pair already decided).
     nonisolated static func shelvingNote(
         _ shelving: Operations.DailyBookShelving, entryID: String, bookName: String,
         database: AppDatabase
@@ -1183,8 +1120,8 @@ enum JournalBooks {
             // The daily book is FINISHED (the bounded-notebook flow's
             // expected end): the entry still opens; the note speaks and
             // points at the re-designation door. A SEALED Journal's road out
-            // is UNSEAL (13i-c ladder round 1 — Reopen refuses on a sealed
-            // book, `readingSealed`, R-13ic-3).
+            // is UNSEAL (Reopen refuses on a sealed book — `readingSealed`,
+            // R-13ic-3).
             let sealed = ((try? database.read { db -> Bool in
                 guard let id = try Queries.dailyJournalBookID(db),
                       let book = try Queries.reading(db, id: id)
@@ -1205,15 +1142,15 @@ enum JournalBooks {
                 + "it wasn't added. Extend the cap or start a new daily journal "
                 + "(Use as Daily Journal in a book's menu on the Bookcase)."
         case .wrongKind:
-            // 13i-d U6 (a): the ruled noun (§1) — a gathering holds nothing.
+            // The ruled noun — a gathering holds nothing.
             return "Today's entry opened, but “\(bookName)” is a gathering — "
                 + "it shows what its rule matches and can't hold entries. Pick a "
                 + "book with Use as Daily Journal."
         case .waitingAtDoor(let readingID):
-            // 13i-c U2 (the sitting record §6 — "an owned-elsewhere note
-            // bells, never throws"): book ownership kept the entry from
-            // joining on its own, so it waits at the Journal's door for her
-            // judgment. 13i-c U4 (F-U2-6): the note NAMES who holds it.
+            // An owned-elsewhere note bells, never throws: book ownership
+            // kept the entry from joining on its own, so it waits at the
+            // Journal's door for her judgment, and the note NAMES who holds
+            // it.
             let facts = (try? database.read { db -> (owned: Bool, others: [Queries.NoteMembership]) in
                 (try Queries.reading(db, id: readingID)?.owned ?? false,
                  try Queries.noteMemberships(db, postID: entryID, excluding: readingID))
@@ -1235,34 +1172,25 @@ enum JournalBooks {
     static func openToday(session: AppSession, day: String? = nil) async throws -> Outcome {
         let entryDay = day ?? JournalDay.dayString(from: Date())
         let database = session.database
-        // VX-435 (the VX-805 run): the wing she stands in — where the day's
-        // entry and a fresh Journal are born when NO Journal lives (her
-        // ruling: "A fresh ⌘J mint when no Journal lives: the wing you're
-        // standing in"); a living Journal's entry is born beside it, wherever
-        // it is. Opening the entry is then a wing switch like any open
-        // (`WingFollow` — the focused pane's subject).
+        // VX-435: the wing she stands in — where the day's entry and a fresh
+        // Journal are born when NO Journal lives; a living Journal's entry is
+        // born beside it, wherever it is. Opening the entry is then a wing
+        // switch like any open (`WingFollow` — the focused pane's subject).
         let standingWing = session.wing.currentID
-        // The designation read runs INSIDE the runner (round 2, MINOR:
-        // two rapid invocations both saw nil pre-runner and minted two
-        // "Journal" books).
+        // The designation read runs INSIDE the runner: two rapid invocations
+        // reading pre-runner would both see nil and mint two "Journal" books.
         return try await session.runner.run { ops in
             let entry = try ops.createOrOpenJournalEntry(
                 entryDate: entryDay, standingWing: standingWing)
-            // 13i-e U2 — read the Journal's archive state BEFORE the filing
-            // (the comes-back receipt's first half).
+            // Read the Journal's archive state BEFORE the filing (the
+            // comes-back receipt's first half).
             let before = dailyJournalArchiveState(database)
-            // The ENSURE half — CREATE-AND-PIN INCLUDED — delegates WHOLLY
-            // to the one implementation (13c Stage 1 ladder R1-4, completed
-            // by the author's 13d #37(iii) ruling). This door used to call
-            // `addPostToReading` itself and catch `alreadyInReading`, which
-            // fires on LIVE rows only — so a membership she had deliberately
-            // removed (a tombstoned row) was invisible here and ⌘J silently
-            // put the entry back on the shelf, while the bridge and the
-            // phone correctly left it alone. Then create-and-pin stayed
-            // behind as the ONE residue, on the reasoning that minting a
-            // book is a button-press-only act — which she overturned: the
-            // bridge's days belong in Journal too. So all four doors share
-            // one rule with nothing left at this one.
+            // The ENSURE half — CREATE-AND-STAR INCLUDED — delegates WHOLLY
+            // to the one implementation (`shelveInDailyJournalBook`, AppSpec
+            // §9): any row for the pair, live or tombstoned, means the pair
+            // is decided, so a membership she removed stays removed. The
+            // door never files by itself — `addPostToReading`'s
+            // `alreadyInReading` sees LIVE rows only.
             let shelving = ops.shelveInDailyJournalBook(entry.container.id)
             let bookName = (try? ops.dailyJournalBookName() ?? nil) ?? defaultDailyBookName
             return Outcome(
@@ -1275,10 +1203,9 @@ enum JournalBooks {
     }
 }
 
-/// **THE DAILY DOOR'S WAITING NOTE** (13i-c U4 — F-U2-6: the refusals carry
-/// ids, so the face names the books). The §3 plan's sentence: "Today's entry
-/// opened — it's waiting at the Journal's door, because “X” owns it." Pure,
-/// so pins read it. Wording PROVISIONAL (13s).
+/// **THE DAILY DOOR'S WAITING NOTE** (the refusals carry ids, so the face
+/// names the books): it must say the entry opened and is waiting at the
+/// Journal's door, naming who owns it. Pure, so pins read it.
 nonisolated enum JournalWaitingCopy {
     static func quoted(_ name: String) -> String { "\u{201C}\(name)\u{201D}" }
 

@@ -52,7 +52,7 @@ struct RecoveryOpsTests {
             #expect(after == before, "every column back, tombstone included")
 
             // …and its savepoints are reachable again (commit_point never
-            // carried a tombstone — AppSpec §14 item 4 — so this is a claim
+            // carried a tombstone — AppSpec §6 — so this is a claim
             // about REACHABILITY, which is what a restore actually buys).
             let history = try db.read { try Queries.commitHistory($0, variantID: second.id) }
             #expect(history.map(\.message) == ["saved"])
