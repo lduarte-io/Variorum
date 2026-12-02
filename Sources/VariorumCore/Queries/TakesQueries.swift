@@ -281,7 +281,7 @@ extension Queries {
     }
 }
 
-// MARK: - The block-TOC (Phase 11, Step A6 — AppSpec §14's 2026-07-07 delta)
+// MARK: - The block-TOC (`notes/AppSpecDeltaArchive.md`, the 2026-07-07 block-names delta)
 
 extension Queries {
     /// One TOC row: the slot's identity + the stored NAME (v1_6) + the

@@ -279,8 +279,9 @@ public final class UndoStack: @unchecked Sendable {
     }
 
     /// Runs `body` with registrations COLLECTED into one compound entry
-    /// (Phase 9, the composed middle-span gesture — AppSpec §14's ratified
-    /// "two divides as ONE undoable action"). Composition only: the
+    /// (the composed middle-span gesture — two divides as ONE undoable
+    /// action; `notes/AppSpecDeltaArchive.md`, the 2026-07-06
+    /// forward-planning delta). Composition only: the
     /// compound's inverse runs the collected inverses newest-first, exactly
     /// as separate undos would; no new inverse logic exists. Compounds
     /// don't nest (nothing needs to; debug asserts via precondition).

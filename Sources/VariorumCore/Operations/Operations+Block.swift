@@ -15,26 +15,19 @@ extension Operations {
     /// The block↔variant FK circle resolves by inserting the block with a
     /// NULL default first, then pointing it at the freshly inserted variant.
     ///
-    /// Minting text is working on the post (author decision 2026-07-07,
-    /// QUESTIONS #5 option (a) — AppSpec §14's Phase 8 checkpoint delta):
-    /// the mint stamps `last_touched_at` and feeds churn with the minted
-    /// text's length, exactly like the other text-changing ops (§10 applies
-    /// a fortiori after the 2026-07-06 structural-stamp ruling). This also
-    /// closes both of Phase 8's documented idle-sweep residual gaps: a
-    /// mint-only burst and an idle-/teardown-minted tail now re-enter the
-    /// sweep's touch window like any other edit.
-    /// **STRUCTURAL UNDO (author ruling R-13u-3, the 13u1 kickoff sitting —
-    /// a canon extension of AppSpec §9's list, hers).** Her ask, through the
-    /// `KnownIssuesAndTechDebt.md` row 18c's ladder opened: *"⌥⌘Z removes an
-    /// empty block just minted by ⏎"*. `newBlock` had registered nothing
-    /// since Phase 2 — not by ruling but by omission, harmless while the
-    /// only door onto it was ⌘⇧⏎ and newly common the moment U-1 made the
-    /// Return key mint blocks. **The inverse is a tombstone flip** (her
-    /// words), so it costs exactly what every other structural inverse
-    /// costs, and the redo is the exact-row mirror (13c A10's required
-    /// `redo:` — a mint that could not be re-applied would end the redo
-    /// future, which is the one thing a new registration must not do
-    /// silently).
+    /// Minting text is working on the post (QUESTIONS #5 option (a);
+    /// `notes/AppSpecDeltaArchive.md`, the 2026-07-07 Phase 8 checkpoint
+    /// delta): the mint stamps `last_touched_at` and feeds churn with the
+    /// minted text's length, exactly like the other text-changing ops (§10).
+    /// So a mint-only burst and an idle- or teardown-minted tail enter the
+    /// idle sweep's touch window like any other edit.
+    /// **STRUCTURAL UNDO (R-13u-3, a canon extension of AppSpec §9's list).**
+    /// ⌥⌘Z removes a block a gesture just minted (⏎ mints blocks under the
+    /// segmentation chip). **The inverse is a tombstone flip**, so it costs
+    /// exactly what every other structural inverse costs, and the redo is the
+    /// exact-row mirror (the required `redo:` — a mint that could not be
+    /// re-applied would end the redo future, which is the one thing a new
+    /// registration must not do silently).
     ///
     /// Two behaviours ride in for free, and both are the right ones because
     /// they are `revertStructural`'s own:
@@ -85,8 +78,9 @@ extension Operations {
         return result
     }
 
-    /// Sets (or clears) the block's optional name (Phase 11, v1_6 — the
-    /// block-TOC's explicit handle; AppSpec §14's 2026-07-07 delta).
+    /// Sets (or clears) the block's optional name (v1_6 — the block-TOC's
+    /// explicit handle; `notes/AppSpecDeltaArchive.md`, the 2026-07-07
+    /// block-names delta).
     /// Whitespace-only names normalize to NIL — clearing, so the TOC row
     /// falls back to the read-time first sentence. Plain metadata: no
     /// touch stamp, no churn (naming is a handle, not working on the text).
