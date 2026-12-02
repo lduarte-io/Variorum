@@ -20,7 +20,8 @@ import GRDB
 //
 // **What the SUGGEST acts can touch, by construction** (the verification
 // bar's heart — R-13n-4's "PROVABLY cannot modify an existing take", pinned
-// in `MCPSuggestProofTests`/`MCPServerTests`): `addTake` INSERTS one take at
+// by `MCPWriteServerTests.aSuggestGrantProvablyCannotModifyAnExistingTake`):
+// `addTake` INSERTS one take at
 // the fan's end (never chosen, never locked, never the default — no existing
 // row is updated); `addComment` inserts a comment row; `saveLens` inserts a
 // lens and its sparse choices (a lens is never rendering truth). None of the
@@ -69,8 +70,8 @@ extension Operations {
         // claude-code's blocks" — the takes batch's twin); the receipt counts
         // the blocks (`MCPWriteReceipt.count`).
         case blocks
-        // VX-336 U6a — VX-311's `duplicate_note` (her Duplicate as Version on
-        // the wire): ONE entry ("Undo claude-code's duplicate"); the receipt
+        // VX-336 U6a — VX-311's `duplicate_note` (her Duplicate on the
+        // wire): ONE entry ("Undo claude-code's duplicate"); the receipt
         // names the copy and opens it (PROVISIONAL words, her copy pass).
         case duplicate
         // VX-765 (the VX-771 run) — her Copy to Wing on the wire
@@ -1083,7 +1084,8 @@ extension Operations {
         return MCPBookAdd(membership: membership, tagIDs: worn.map(\.id), tagPaths: worn.map(\.path))
     }
 
-    ///
+    /// The inverse of `addNoteToBook`'s act: a fresh membership is
+    /// tombstoned; a seated arrival goes back to waiting as `prior` left it.
     /// Returns what it did, for the redo (VX-246 U2): the stamp it tombstoned
     /// a fresh membership on, `""` when it demoted a seat back to the door,
     /// nil when it found nothing of the act's to undo (quiet).
@@ -1108,7 +1110,7 @@ extension Operations {
         }
     }
 
-    ///
+    /// The re-apply of `addNoteToBook`'s act, exact-row.
     /// Keyed on what its undo did (VX-246 U2): a fresh membership revives
     /// only while it is dead on the undo's own stamp (`undoneOn`); a seat
     /// re-seats only while the row still waits at the door exactly as the
