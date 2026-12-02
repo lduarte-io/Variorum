@@ -102,7 +102,7 @@ enum TutorialSeeder {
         ]
         if teachesCanvas {
             paragraphs += [
-                // 13b 4E (N30/S4-7): the canvas package, taught whole.
+                // The canvas package, taught whole (S4-7).
                 "Canvas (\u{2318}7) scatters the blocks as sticky-note cards. They "
                 + "open in a tidy grid until you arrange them; drag a card by its "
                 + "\u{2823} header (arrangement is yours and is remembered; the "
@@ -127,20 +127,18 @@ enum TutorialSeeder {
     }
 
     /// What the confirm sheet says before a wholesale replace — plain
-    /// words, exact scope (the spoken confirm, brief decision 6; the
-    /// Stage 2 ladder's MINOR-D3/D4 accuracy pass: the copy discloses the
-    /// EXACT tag and the PLURAL name-based scope, because cleanup deletes
-    /// every same-named book and pool — a user's colliding names included,
-    /// accept-and-document per the architect's recorded call).
-    /// VX-602 (the VX-439 run): the door's own question names what it
-    /// restores — the field guide (the door reads "Restore Field Guide…").
+    /// words, exact scope: the copy discloses the EXACT tag and the PLURAL
+    /// name-based scope, because cleanup deletes every same-named book and
+    /// pool — a user's colliding names included (accept-and-document). The
+    /// door's own question names what it restores — the field guide (the
+    /// door reads "Restore Field Guide…").
     nonisolated static let replaceQuestion = "Restore the field guide?"
     /// Must name, before the press, everything the door touches: the Welcome
     /// arrangement too (it composes it), and in the ownership clause each
     /// book `SampleLibraryWelcome.ownedBooks` lists — derived from that list,
     /// so a change to the launch set can never leave the confirm
     /// under-disclosing. It never claims the classics gathering or a quick
-    /// note (the arrangement makes neither — R-13s-37). PROVISIONAL wording.
+    /// note (the arrangement makes neither — R-13s-37).
     nonisolated static let replaceDetail =
         "This replaces the tutorial with a fresh copy: every note tagged exactly "
         + "\u{201C}\(tagName)\u{201D}, every pool named \u{201C}\(scrapPoolTitle)\u{201D}, and every book "
@@ -180,9 +178,9 @@ enum TutorialSeeder {
         // the welcome chapter — the map, read before the details.
         ("welcome", ["start here", "getting around", "the workspace",
                      "three ways of working"]),
-        // 13g L12: "formatting" joins WRITING, after the two lessons that
-        // teach what a block IS — the vocabulary is about what a line of
-        // text LOOKS like, so it belongs after blocks and before takes.
+        // "formatting" sits in WRITING, after the two lessons that teach
+        // what a block IS — the vocabulary is about what a line of text LOOKS
+        // like, so it belongs after blocks and before takes.
         ("writing", ["blocks & typing", "shaping blocks", "formatting"]),
         ("takes", ["your first take", "choosing & the board", "keeping takes safe"]),
         ("structure", ["divide", "divide choosing takes", "extract & make block",
@@ -207,18 +205,14 @@ enum TutorialSeeder {
         ("where things go",
          ["the five places", "saving a moment", "what a copy carries",
           "the two exits"]),
-        // 17y B-DEDUPE (MAJOR-2): the last lesson's title follows the BUILD
-        // — Release (no Canvas after (p)) titles it "blocks"; the mint and
-        // this plan read the ONE pure function, so the shape pins stay in
-        // lockstep in both flavors.
+        // The last lesson's title follows the BUILD — Release (no Canvas)
+        // titles it "blocks"; the mint and this plan read the ONE pure
+        // function, so the shape pins stay in lockstep in both flavors.
         ("ways of looking", ["read", "lenses", "compare & versions",
                              lookingLessonContent().title]),
-        // 13i-d U7: "books & the shelf" LEFT this chapter — its content moved
-        // (swept) into the books chapter below as "a book from the inside".
-        // VX-89 (R-VX83-3 — her *"add the content to the field guide now,
-        // with whatever information a user needs for it"*): "search" JOINS,
-        // right after the lesson that teaches tags — the finder leans on
-        // them (`#tag` alone narrows the Library to the notes wearing it).
+        // "search" sits right after the lesson that teaches tags — the
+        // finder leans on them (`#tag` alone narrows the Library to the notes
+        // wearing it; VX-89).
         ("the library of things", ["comments & tags", searchLessonTitle,
                                    "pool & scraps", "export: it's all yours",
                                    "the seal"]),
@@ -254,12 +248,12 @@ enum TutorialSeeder {
         (mcpChapter, mcpLessons),
     ]
 
-    /// **13n-c U5 — the MCP chapter's name and lessons**, in one place (the
-    /// plan, the seed and `TutorialMCPChapterTests` mean the same words).
-    /// PROVISIONAL P-13nc-U5-2 (the name — "AI" and "MCP" both in it, the two
-    /// words a reader would search for; 13s-a re-voices). "how to use it" is
-    /// her ruled lesson (2026-10-11); its title and its seat before "seeing,
-    /// answering, undoing" are PROVISIONAL P-13nc-U6-9.
+    /// **The MCP chapter's name and lessons**, in one place (the plan, the
+    /// seed and `TutorialMCPChapterTests` mean the same words). The name
+    /// carries "AI" and "MCP", the two words a reader would search for
+    /// (PROVISIONAL P-13nc-U5-2); "how to use it" is a ruled lesson, its
+    /// title and its seat before "seeing, answering, undoing" PROVISIONAL
+    /// P-13nc-U6-9.
     nonisolated static let mcpChapter = "AI & the MCP door"
     nonisolated static let mcpLessons = [
         "what the door is", "connecting a client", "how much, where, how long",
@@ -282,7 +276,7 @@ enum TutorialSeeder {
 
     // MARK: - Discovery (reads — the doomed set for a wholesale replace)
 
-    /// ONE discovery per door entrance (Stage 2 ladder, MAJOR-A): the
+    /// ONE discovery per door entrance: the
     /// confirm gates on `isEmpty` — the SAME predicate as the destruction —
     /// and the SAME `Existing` flows into the replace, so what the user
     /// confirmed is exactly what dies (no second read, no TOCTOU).
@@ -303,7 +297,7 @@ enum TutorialSeeder {
             .map(\.id)
         if let tag = try Queries.allTags(db).first(where: { $0.path == tagName }) {
             existing.tagID = tag.id
-            // The EXACT tag, never the subtree (MINOR-D3): the seeder only
+            // The EXACT tag, never the subtree: the seeder only
             // ever applies `tutorial` itself — a post tagged `tutorial/…`
             // is hers, and the confirm's disclosure must stay true.
             existing.taggedPostIDs = try Queries
@@ -334,7 +328,7 @@ enum TutorialSeeder {
         try await findOrSeedReporting(session: session, confirmReplace: confirmReplace)?.bookID
     }
 
-    /// `findOrSeed` that also says whether it SEEDED (13i-d U7): the open
+    /// `findOrSeed` that also says whether it SEEDED: the open
     /// door composes the Welcome arrangement only when it minted the guide —
     /// the restore road — and never when an existing guide simply opened
     /// (opening a book is not a restore; no silent arrangement of a store).
@@ -344,11 +338,10 @@ enum TutorialSeeder {
     ) async throws -> (bookID: String, seeded: Bool)? {
         let existing = try await session.database.read { db in try discover(db) }
         if let bookID = existing.readingIDs.first { return (bookID, false) }
-        // 13u4 UNIT S3 (row 67): the confirm is ASYNC now, because the app's
-        // own answer to it is a SwiftUI `.alert` the window presents rather
-        // than an app-modal `NSAlert.runModal()`. A synchronous closure still
-        // satisfies this type, so every pin that answers `{ true }` here is
-        // untouched.
+        // The confirm is ASYNC because the app's own answer to it is a
+        // SwiftUI `.alert` the window presents rather than an app-modal
+        // `NSAlert.runModal()`. A synchronous closure still satisfies this
+        // type, so a pin may answer `{ true }` here.
         if !existing.isEmpty, await !confirmReplace() { return nil }
         return (try await restore(session: session, existing: existing), true)
     }
@@ -356,18 +349,17 @@ enum TutorialSeeder {
     /// Restore door: wholesale replace — cleanup by reserved identity,
     /// then a pristine seed. Idempotent by construction (discovery finds
     /// whatever a partial earlier run left behind). The caller passes the
-    /// SAME `Existing` its confirm disclosed (MAJOR-A).
+    /// SAME `Existing` its confirm disclosed.
     @MainActor
     @discardableResult
     static func restore(session: AppSession, existing: Existing) async throws -> String {
         try await session.runner.run { _ in
-            // MINOR-D1: the seed is not HER act — nothing here may land on
-            // the session's structural-undo stack (⌥⌘Z must never pop an
-            // inverse for an act she never performed; the twin's
-            // `duplicateAsVersion` registers one). The seeder runs through
-            // a QUIET Operations facade: the same ambient database the
-            // session's own Operations reads, the same serialized runner
-            // turn, NO undo stack.
+            // The seed is not HER act: nothing here may land on the session's
+            // structural-undo stack (⌥⌘Z must never pop an inverse for an act she
+            // never performed; the twin's `duplicateAsVersion` registers one). The
+            // seeder runs through a QUIET Operations facade: the same ambient
+            // database the session's own Operations reads, the same serialized
+            // runner turn, NO undo stack.
             let quiet = Operations(undoStack: nil)
             cleanup(ops: quiet, existing: existing)
             return try seed(ops: quiet, existingTagID: existing.tagID)
@@ -382,7 +374,7 @@ enum TutorialSeeder {
         return try await restore(session: session, existing: existing)
     }
 
-    // MARK: - The birth seed (17y B-SEED — item (q))
+    // MARK: - The birth seed
 
     /// What a fresh store's birth did about the guide. Recorded (one log
     /// line), never surfaced — furniture is silent.
@@ -396,8 +388,8 @@ enum TutorialSeeder {
         /// honoured (the seeded books' rule, `readerDeletedTheBook`'s shape).
         case deletedByTheReader
         /// Tutorial RESIDUE with no guide (notes tagged exactly `tutorial`,
-        /// the scraps pool): replacing it is the doors' CONFIRMED road
-        /// (MAJOR-A / MINOR-D5), never silent furniture's — nothing touched.
+        /// the scraps pool): replacing it is the doors' CONFIRMED road, never
+        /// silent furniture's — nothing touched.
         case residue
         /// A tutorial door holds the latch — it seeds and arranges the guide
         /// itself; the launch yields rather than racing it.
@@ -482,23 +474,21 @@ enum TutorialSeeder {
         let writing = try ops.createSection(in: book.id, name: "writing")
         let takes = try ops.createSection(in: book.id, name: "takes")
         let structure = try ops.createSection(in: book.id, name: "structure")
-        // 13j J10: the deletion chapter, between the structural acts that
-        // make blocks and the ways of looking at them.
+        // The deletion chapter, between the structural acts that make blocks
+        // and the ways of looking at them.
         let deleting = try ops.createSection(
             in: book.id, name: "deleting & getting it back")
-        // The post-13l polish round (row 19): the map, right after the chapter
-        // that raises the question.
+        // The map, right after the chapter that raises the question.
         let places = try ops.createSection(in: book.id, name: "where things go")
         let looking = try ops.createSection(in: book.id, name: "ways of looking")
         let library = try ops.createSection(in: book.id, name: "the library of things")
-        // 13i-d U7: the books chapter — the workflow's last.
+        // The books chapter — the workflow's last.
         let books = try ops.createSection(in: book.id, name: booksChapter)
-        // Phase 13p, knot 6: the privacy chapter. 13s-b triage landing
-        // (R-13s-30 / the U3 RECORD's disposition 4): MOVED LAST — safety
-        // after the workflow, the guide's closing word.
+        // The privacy chapter, after the workflow — safety, the guide's
+        // closing word (R-13s-30).
         let privacy = try ops.createSection(in: book.id, name: "keeping it private")
-        // 13n-c U5: the MCP chapter — the opt-in door, after the guide's
-        // serious close (the plan's comment says why).
+        // The MCP chapter — the opt-in door, after the guide's serious close
+        // (`plan`'s comment says why).
         let door = try ops.createSection(in: book.id, name: mcpChapter)
 
         /// One lesson: a `.generic` post inside the book, tagged, blocks in
@@ -540,10 +530,9 @@ enum TutorialSeeder {
             "Welcome to Variorum! I'm Lillian, the developer behind this app, and "
             + "I'm excited that you've downloaded it.",
 
-            // 13s-b triage landing (R-13s-30 — her “I'll add some vision upfront
-            // too”): what the app believes, in the product's own canon words
-            // (choices kept open, nothing destroyed, a family tree not a court
-            // record). VX-105: its "Welcome." went to her welcome above.
+            // What the app believes, in the product's own canon words (choices
+            // kept open, nothing destroyed, a family tree not a court record —
+            // R-13s-30); the lesson's "Welcome." is her welcome above.
             "Variorum is built on a few beliefs about writing. A "
             + "paragraph should be able to hold more than one version of itself, "
             + "side by side, for as long as you want. Nothing you write should "
@@ -552,7 +541,7 @@ enum TutorialSeeder {
             + "never your keystrokes. A family tree, not a court record. "
             + "Everything this book teaches follows from those beliefs.",
 
-            // 13i-d U7 (F-U1-5): the area is the BOOKCASE (§7).
+            // The area is the BOOKCASE.
             "This book is Variorum teaching itself with itself. You are reading "
             + "a note, inside a chapter, inside a book on your Bookcase, and "
             + "these are the same objects everything you write will live in. Each "
@@ -605,13 +594,12 @@ enum TutorialSeeder {
             + "Dictionary helper: every key the app listens for, and every word "
             + "it uses, in plain language.",
         ] + startHerePassages + [
-            // R-105-10's consequence (flagged F-3 in the ladder record): a
-            // reader on the happy path reaches this closer INSIDE the note,
-            // where the left side is the app's sidebar, not the book's chapter
-            // list — so it names where the list is and the way back (the note
-            // context bar's book glyph opens its one book at that note,
-            // `ContextBarDoors.bookClick`; "the workspace" teaches the same
-            // glyph). True from the Outline too.
+            // R-105-10's consequence: a reader on the happy path reaches this
+            // closer INSIDE the note, where the left side is the app's sidebar,
+            // not the book's chapter list — so it names where the list is and
+            // the way back (the note context bar's book glyph opens its one book
+            // at that note, `ContextBarDoors.bookClick`; "the workspace" teaches
+            // the same glyph). True from the Outline too.
             "In the book itself, the chapters are listed on the left, each an "
             + "interactive guide, and from inside a note the book glyph above the "
             + "page takes you back there, at that very note. Read in order, or "
@@ -661,14 +649,11 @@ enum TutorialSeeder {
         }
 
         _ = try lesson(welcome, "getting around", [
-            // 13i-d U7 (F-U1-5): the sidebar area is the BOOKCASE (§7).
-            // librarywalkpolish VR-122 (F-1, F-2): the sidebar has had FIVE
-            // places since the post-13l polish round added ARCHIVED
-            // (`SidebarView.areas`), and the Library's views are List · Cards
-            // · Timeline (17y (d)'s word). Words functional, 13s re-voices.
-            // VX-929 (1): the box's second filing (VX-911 — `.fileWithoutOpening`,
-            // its alternate chord), in the ⌘/ helper's phrasing; the pin reads
-            // the chord from the registry's declaration.
+            // The sidebar has FIVE places (`SidebarView.areas` — Bookcase the
+            // home), and the Library's views are List · Cards · Timeline. The
+            // box's second filing (`.fileWithoutOpening`, its alternate chord) is
+            // said in the ⌘/ helper's phrasing; the pin reads the chord from the
+            // registry's declaration (VX-929).
             "The sidebar has five places. Bookcase is home: your books, and a "
             + "dashed box that reads \u{201C}new note \u{2014} just start "
             + "typing\u{201D}. Type a first line there and \u{23CE} mints a note "
@@ -685,12 +670,10 @@ enum TutorialSeeder {
             + "note from anywhere. \u{2318}J opens today's journal entry; the "
             + "journal is its own daily notebook on the Bookcase.",
 
-            // 13b 4D (S4-20): the first-open default is WRITE now; the
-            // per-post memory is worth teaching in the same breath.
-            // 17y B-DEDUPE (the B2 ladder's MAJOR-2): the sentence DERIVES
-            // from the mode seam — the guide can never teach a mode the
-            // build lacks (Release has no Canvas after (p); the helper's
-            // own precedent). Words functional, 13s re-voices.
+            // The first-open default is WRITE (S4-20), and the per-post memory is
+            // taught in the same breath. The sentence DERIVES from the mode seam,
+            // so the guide can never teach a mode the build lacks (Release has no
+            // Canvas — the helper's own precedent).
             modeRowSentence(),
 
             "Try it now: press \u{2318}K, type \u{201C}getting\u{201D}, and "
@@ -698,10 +681,9 @@ enum TutorialSeeder {
             + "and \u{2318}1 for Write, and watch the same text wear both faces.",
         ])
 
-        // 13g L1 (WT-1): the workspace lesson — everything Phase 13f built,
-        // taught where a reader meets it. Every act named here is a shipped,
-        // registry-declared door; the ⌘/ helper's "Windows & panes" group is
-        // the same list in key form.
+        // The workspace lesson: the workspace's doors, taught where a reader
+        // meets them. Every act named here is a shipped, registry-declared door;
+        // the ⌘/ helper's "Windows & panes" group is the same list in key form.
         _ = try lesson(welcome, "the workspace", [
             "One window can show two notes at once. Right-click any note row "
             + "\u{25B8} \u{201C}Open Beside\u{201D} and it opens in a second pane "
@@ -722,9 +704,8 @@ enum TutorialSeeder {
             + "opens just that note, sidebar-less, for when one piece deserves "
             + "its own screen.",
 
-            // librarywalkpolish VR-122 (F-3): back/forward are ⌥⌘[ / ⌥⌘]
-            // since 13u4 UNIT S1 (PROVISIONAL #130 — ⌘[ / ⌘] outdent and
-            // indent); both sentences below taught the old pair.
+            // Back/forward are ⌥⌘[ / ⌥⌘] (⌘[ / ⌘] are outdent and indent —
+            // QUESTIONS #130).
             "The sidebar keeps an Open list of the notes this window has open, "
             + "in the order you opened them. \u{2318}\u{21E7}1 through "
             + "\u{2318}\u{21E7}9 jump straight to them, drag the rows to "
@@ -779,12 +760,9 @@ enum TutorialSeeder {
             + "instead.",
         ])
 
-        // 13s-b triage landing (R-13s-30; the U3 RECORD's disposition 4 — her
-        // “I'll look at moving it up, that sounds like it might be useful to move
-        // up”): “three ways of working” MOVED from the library chapter's tail
-        // to welcome's close — the map of the whole app, read before the
-        // details (“the chapters ahead teach each road in full”). It still
-        // absorbs the Phase 11 A10 modes tutorial; its practice take travels
+        // “three ways of working” closes welcome — the map of the whole app,
+        // read before the details (“the chapters ahead teach each road in full”;
+        // R-13s-30). It absorbs the modes tutorial; its practice take travels
         // with it, so the act works in this seat.
         let threeWays = try lesson(welcome, "three ways of working", [
             "Everything in this book comes down to three ways of working with "
@@ -823,8 +801,8 @@ enum TutorialSeeder {
             + "and type a few paragraphs. Each paragraph quietly becomes its own "
             + "block as you type past it. No gesture, nothing to ask for.",
 
-            // 13b 4D (N34 — S4-14): the opt-in one_block face gets a
-            // sentence where crystallization is taught.
+            // The opt-in one_block face gets a sentence where crystallization is
+            // taught (S4-14).
             "Return makes a block wherever your cursor is: at the end of a "
             + "paragraph, a new empty block below it; in the middle of one, a "
             + "divide at the cursor. Shift-Return is the newline that stays "
@@ -858,13 +836,10 @@ enum TutorialSeeder {
             + "its own block. From Takes, the app carries you to Write and does "
             + "it there.",
 
-            // 13b 4D (N28/S4-13): the insert-below door joins the direct asks.
-            // 13g L1: the KEY was stale — 13d batch 4 (A14) superseded ⌥⌘N
-            // with ⌘⇧⏎ and this lesson kept teaching the old chord. Same
-            // finding class as WT-1 (a discoverability surface that drifted
-            // out of the registry); the helper had already been corrected.
-            // librarywalkpolish VR-122 (F-5): the end-of-note row is on TAKES'
-            // block ▾ only (`TakesBottomBar`; Write's has New block below).
+            // The insert-below door joins the direct asks (S4-13), its chord the
+            // registry's (a lesson teaching a retyped chord drifts out of the
+            // registry). The end-of-note row is on TAKES' block ▾ only
+            // (`TakesBottomBar`; Write's has New block below).
             "New blocks can also be asked for directly: "
             + "\u{2318}\u{21E7}\u{23CE} (New Block Below) mints an empty block "
             + "right under the one you're in and puts your cursor in it, in Write "
@@ -889,10 +864,10 @@ enum TutorialSeeder {
             shaping.blocks[4].block.id,
             BlockPresentation(color: "blue", emoji: "\u{1F4A1}"))
 
-        // 13g L12 (F-1…F-5): FORMATTING. Every paragraph below is written in
-        // the vocabulary it teaches, so the lesson demonstrates itself the
-        // moment it is seeded — and because storage IS markdown, the prose
-        // here is literally the syntax the reader is being shown.
+        // FORMATTING. Every paragraph below is written in the vocabulary it
+        // teaches, so the lesson demonstrates itself the moment it is seeded —
+        // and because storage IS markdown, the prose here is literally the
+        // syntax the reader is being shown.
         _ = try lesson(writing, "formatting", [
             "Formatting in Variorum is **markdown**, and that is not a detail "
             + "of the implementation: it is the whole design. What you see is "
@@ -913,7 +888,7 @@ enum TutorialSeeder {
 
             "## Headings are sizes",
 
-            // librarywalkpolish VR-122 (F-6): the submenu's rows read
+            // The submenu's rows read
             // "Heading 1/2/3" (`MarkdownActs.headingRows`).
             "A line that starts with #, ## or ### is a heading. Those three, "
             + "and nothing else. Put your cursor on this line and use Format "
@@ -963,9 +938,9 @@ enum TutorialSeeder {
             "The lighthouse keeper counted the ships going out, and never once "
             + "the ships coming home.",
 
-            // librarywalkpolish VR-122 (F-7): a note opens in WRITE the first
-            // time, and there ⌘T only mints the take behind a receipt and the
-            // bar has no "+ take" — the board is where this paragraph happens.
+            // A note opens in WRITE the first time, and there ⌘T only mints the
+            // take behind a receipt and the bar has no "+ take" — the board is
+            // where this paragraph happens.
             "Press \u{2318}2 for Takes, click into that paragraph and press "
             + "\u{2318}T (or \u{FF0B} take in the bottom bar): a second take "
             + "appears beside it, born as a copy of what you were reading. "
@@ -985,9 +960,9 @@ enum TutorialSeeder {
             + "looking at; chosen is what the note is. \u{2318}\u{23CE} chooses "
             + "the take you're in; nothing else changes the note.",
 
-            // librarywalkpolish VR-122 (F-8): in Write, ⌘⏎ and ⌃⌘←/→ only open
-            // the takes panel (`EditorView.handleRouted`) — stepping, paging
-            // and the style: menu are the board's.
+            // In Write, ⌘⏎ and ⌃⌘←/→ only open the takes panel
+            // (`EditorView.handleRouted`) — stepping, paging and the style: menu are
+            // the board's.
             "The block below carries four takes of one sentence, ready for "
             + "practice. In Takes (\u{2318}2), open its fan (\u{2318}\u{21E7}T), "
             + "step through them with \u{2303}\u{2318}\u{2190} and "
@@ -995,8 +970,7 @@ enum TutorialSeeder {
 
             "The rain came in from the sea without an opinion about any of us.",
 
-            // 13b 4D (S4-24(1)/N40): the scroll+pager hybrid + the fixed
-            // strip — the prose keeps pace with the ruled behavior.
+            // The scroll+pager hybrid and the fixed strip, as ruled (S4-24(1)).
             "When a fan holds more takes than fit, the strip scrolls freely "
             + "sideways and pages: \u{25C0} 1\u{2013}2 of 4 \u{25B6}. "
             + "\u{2325}\u{2318}\u{2190} and \u{2325}\u{2318}\u{2192} turn the "
@@ -1012,17 +986,17 @@ enum TutorialSeeder {
         try take(on: fanned, "The rain came in from the sea, and the sea did not explain itself.")
 
         let keeping = try lesson(takes, "keeping takes safe", [
-            // 13s-b triage landing (R-13s-31/32): THE GUIDE'S ONE “savepoint” — the
-            // explanatory common noun defining commit at its first teach, the tour's
-            // step-4 exemplar's twin; every other savepoint in the guide says commit.
+            // THE GUIDE'S ONE “savepoint” (R-13s-31/32): the explanatory common
+            // noun defining commit at its first teach, the tour's step-4 exemplar's
+            // twin; every other savepoint in the guide says commit.
             "Everything autosaves, always. A commit is the deliberate one: "
             + "\u{2318}S keeps a savepoint of the take you're in, a version you "
             + "can always come back to, no matter what you type over it. Commits "
             + "only ever add; nothing overwrites one.",
 
-            // 13u3 UNIT D (item 14): the lesson teaches the two keys, because
-            // the door asks for a name now. The fast road is still two keys,
-            // and saying so here is what keeps ⌘S from feeling slower.
+            // The lesson teaches the two keys, because the door asks for a name;
+            // the fast road is two keys, and saying so here is what keeps ⌘S from
+            // feeling slower.
             "Try it here: click into this paragraph, change a few words, press "
             + "\u{2318}S. A small field appears: type a name for the moment, "
             + "\u{201C}before the rewrite\u{201D}, or just press \u{23CE} to save "
@@ -1043,14 +1017,10 @@ enum TutorialSeeder {
             + "(Write's takes panel keeps the same archived list, if you're over "
             + "there.)",
 
-            // 13j batch 7 (the J10 content-refresh sweep): J11 gave the app
-            // its own savepoint cadence and this lesson still described a
-            // history with nothing in it but ⌘S. The words follow
-            // `SavepointCadenceCopy` / `SavepointRuns` — the setting's own
-            // home — so the lesson and the switch cannot drift apart.
-            // 13s-b triage landing (LC-1 — U4's watch-out, P-U4-2): “the ones you
-            // made yourself”, the cadence pane's own verb (“Commits you made
-            // yourself with ⌘S”), where the draft said “took”.
+            // The words follow `SavepointCadenceCopy` / `SavepointRuns` — the
+            // setting's own home — so the lesson and the switch cannot drift apart;
+            // “the ones you made yourself” is the cadence pane's own verb (“Commits
+            // you made yourself with ⌘S”).
             "You are not the only one committing. Leaving a note (closing it, "
             + "switching away, quitting) quietly commits each take you changed "
             + "while you were in it, and a note you leave open gets a commit "
@@ -1069,8 +1039,8 @@ enum TutorialSeeder {
         // ———————————————————————————— structure ————————————————————————————
 
         _ = try lesson(structure, "divide", [
-            // 13b 4A: the ruled cut redesign (S4-22) — cuts land between
-            // any two words; sentence ends and line breaks pull gently.
+            // The cut rule (S4-22): cuts land between any two words; sentence ends
+            // and line breaks pull gently.
             "Divide cuts a block in two at your cursor: the everyday gesture "
             + "for \u{201C}this part should stand on its own so I can work on it "
             + "separately.\u{201D} The cut can land between any two words. It "
@@ -1082,9 +1052,8 @@ enum TutorialSeeder {
             + "your cursor right before this second sentence and press "
             + "\u{2318}\u{21E7}D.",
 
-            // 13j J4 (her 2026-08-03 ruling): the fanned default. Stated here
-            // because THIS is the lesson someone reads before their first
-            // divide on a block that already has takes.
+            // The fanned default, stated here because THIS is the lesson someone
+            // reads before their first divide on a block that already has takes.
             "If the block has several takes, \u{2318}\u{21E7}D still just cuts: "
             + "the take you're looking at splits across the two new blocks, and "
             + "every other take stays whole on the first block, the one you "
@@ -1105,9 +1074,9 @@ enum TutorialSeeder {
         ])
 
         let ceremony = try lesson(structure, "divide choosing takes", [
-            // 13j J4: the ceremony is SUMMONED now, not the default. Her
-            // ruling flipped ⌘⇧D on a fanned block to the duplicating shape;
-            // this lesson teaches the door that still asks take by take.
+            // The ceremony is SUMMONED, never the default (⌘⇧D on a fanned block
+            // keeps every other take whole on the first block — AppSpec §9); this
+            // lesson teaches the door that asks take by take.
             "Dividing a fanned block raises a real question: each take is a "
             + "different text, so where does each one go? \u{2318}\u{21E7}D "
             + "answers it the quick way: cut the take you're looking at, leave "
@@ -1115,7 +1084,7 @@ enum TutorialSeeder {
             + "for the choice instead. \u{2325}\u{2318}\u{21E7}D lays every take "
             + "out in one sheet and asks where they should go.",
 
-            // 13b 4A: the sheet shows every checked take at once, the ✂
+            // The sheet shows every checked take at once, the ✂
             // drags between word edges, keyboard placement, and PARKING.
             "The block below carries three takes, staged for it. Put your "
             + "cursor mid-block and press \u{2325}\u{2318}\u{21E7}D. The sheet "
@@ -1147,11 +1116,9 @@ enum TutorialSeeder {
             "At dawn the ferry crossed. The storm stayed in everyone's coat pockets, unmentioned.")
 
         _ = try lesson(structure, "extract & make block", [
-            // 13b 4A: the N18 narrowing (3F, commit a78326f) REVERSES —
-            // extract's span edges joined the ruled word rule (S4-22
-            // ruling 4), so a selection starting anywhere snaps to the
-            // nearest word edge and the late-start refusal class is gone.
-            // The prose re-widens honestly.
+            // Extract's span edges follow the word rule (S4-22): a selection
+            // starting anywhere snaps to the nearest word edge, so there is no
+            // late-start refusal to teach.
             "Extract pulls a span at a block's edge out into its own block, no "
             + "fuss at all: the source block keeps its identity and all its "
             + "takes. Select from anywhere in this paragraph to its end and press "
@@ -1172,10 +1139,8 @@ enum TutorialSeeder {
         ])
 
         let merging = try lesson(structure, "merge", [
-            // 13u4 UNIT E3 (her ruling R-13u4-3): this sentence promised a
-            // single space at the seam and a sentence cut restored exactly.
-            // The ruling made both false, so it says what merge does now —
-            // lesson and pin moved together (the standing rule).
+            // Says what merge does (the rendering join — R-13u4-3); the lesson and
+            // its pin move together.
             "Merge is divide's opposite: neighboring blocks become one. The "
             + "seam between them becomes a line break inside the merged block, so "
             + "the page reads exactly as it did. Divide at a paragraph break and "
@@ -1192,10 +1157,8 @@ enum TutorialSeeder {
             + "From Takes, Merge joins the block you're in upward, into the one "
             + "above.",
 
-            // 13b 4B (S4-23) gave merge its ceremony; 13j J4b (her
-            // 2026-08-09 ruling) made CARRY-ALL the default and left the
-            // ceremony as the summoned door — divide's story, one gesture
-            // over.
+            // Merge's default carries every take along; the ceremony (S4-23) is
+            // the summoned door — divide's story, one gesture over.
             "When either block has other takes, Merge brings them all along: "
             + "the two takes you were looking at join, and every other take rides "
             + "onto the merged block whole. Nothing is left behind to hunt for, "
@@ -1233,11 +1196,8 @@ enum TutorialSeeder {
             + "is text undo: your typing, inside the take you're editing, as in "
             + "any editor.",
 
-            // 13j batch 7 (the J10 content-refresh sweep): structural REDO
-            // shipped at 13c (A10 — her *"i desperately need a 'redo'
-            // command"*) and this lesson never learned the chord; the J7 sign
-            // at the junction is 13j's, and this is where the two stacks are
-            // introduced, so both belong here.
+            // This is where the two stacks are introduced, so structural undo, its
+            // redo chord and the junction's sign all belong here.
             "\u{2325}\u{2318}Z is structural undo: divides, merges, extracts, "
             + "moves, deletions of blocks and takes. It never touches your "
             + "typing; it restores the shape. Every structural act in this book "
@@ -1264,11 +1224,10 @@ enum TutorialSeeder {
 
         // ———————————————————— deleting & getting it back ————————————————————
         //
-        // 13j J10. Four lessons that ask the reader to DELETE things — the
-        // one act the book never encouraged before, and the one her morning
-        // report found most confusing. Every door named below is shipped and
-        // registry-declared, and `TutorialDeletionActsTests` executes each
-        // act against the seeded content.
+        // Four lessons that ask the reader to DELETE things on purpose. Every
+        // door named below is shipped and registry-declared, and
+        // `TutorialDeletionActsTests` executes each act against the seeded
+        // content.
 
         let deletingBlocks = try lesson(deleting, "deleting blocks", [
             "Deleting is meant to be easy here, because nothing you delete is "
@@ -1338,10 +1297,8 @@ enum TutorialSeeder {
             + "Trash in the Library, and in \(TrashWindow.days) days I'm gone for "
             + "real.",
 
-            // 13u3 UNIT H (the ⋯ sweep): this row was renamed by the Snippets
-            // vocabulary ruling and the sentence kept the old name, so a
-            // reader looked in the menu for a row that is not there. The row
-            // is interpolated from its own constant now.
+            // The row is interpolated from its own constant, so a rename can never
+            // leave this sentence naming a row that is not there.
             "Move me out: I'm a decent line in the wrong note. Open Blocks "
             + "(\u{2318}6), find my row, and use its \u{22EF} menu \u{25B8} "
             + "\(SnippetsCopy.moveOutRow). It opens onto your groups; pick one. I "
@@ -1396,14 +1353,9 @@ enum TutorialSeeder {
             + "in its own block\u{2019}s History, where its block and its fan are "
             + "there to make sense of it.)",
 
-            // The post-13l polish round, ledger row 12 (D2): this paragraph
-            // taught "no door inside a note ever deletes something for good",
-            // which her G5 ruling superseded IN PART — the note's own Leaving
-            // section carries Delete Now on its take rows, *"to keep the
-            // capability"* after takes left the global Trash. The rule that
-            // replaced it is the one the lesson teaches now: purge doors live
-            // in TRASH SURFACES — the Library's Trash and this note's own
-            // trash section — and never in the writing flow.
+            // Purge doors live in TRASH SURFACES — the Library's Trash and this
+            // note's own trash section (its Leaving section keeps Delete Now on its
+            // take rows) — and never in the writing flow.
             "Ending something early is deliberate, and it lives in exactly two "
             + "kinds of place: the Trash, and the \(TrayPath.leavingTab) view of "
             + "a note's own tray. Delete Now ends one row's remaining days; Empty "
@@ -1416,10 +1368,8 @@ enum TutorialSeeder {
             + "anything for good, which is why the Trash is worth visiting once "
             + "before you need it.",
 
-            // VX-292 U1 (R-292-9, amended at the vx-105 resolution): the door
-            // has read "Restore Field Guide…" since VX-602; the menu's own
-            // title is quoted from the registry, so the next rename moves
-            // the lesson with it.
+            // The menu's own title is quoted from the registry (R-292-9), so the
+            // next rename moves the lesson with it.
             "Practice, and it is safe: go to the Library, right-click this very "
             + "lesson \u{25B8} Delete, then open the Trash and Put back the row "
             + "you find there. The lesson comes back into this book, in this "
@@ -1437,11 +1387,7 @@ enum TutorialSeeder {
             + "under \(CommitsFaceCopy.lineageDoor), where it came from. "
             + "\(CommitsFaceCopy.back) returns you to the page.",
 
-            // U-2 (18c batch 1): \u{2318}\u{21E7}D keeps the other takes whole on
-            // the TOP block. This lesson and its staged take taught 13j's
-            // duplicate default until the 18f ladder's R3-2 (ledger row 44) —
-            // the U-2 sweep reached the structure chapter's ceremony lesson
-            // only, because neither text carries the word "ceremony".
+            // ⌘⇧D keeps the other takes whole on the TOP block (U-2).
             "This block has two takes. Put your cursor in the middle of it and "
             + "press \u{2318}\u{21E7}D: the take you are looking at splits across "
             + "two new blocks, and the other take stays whole on the first block. "
@@ -1458,10 +1404,9 @@ enum TutorialSeeder {
             + "the original already picked. They wait there, with no clock, for "
             + "as long as anything descended from them is alive.",
 
-            // The post-13l polish round, her A7 ruling: the per-merge message
-            // is DECLINED (*"it's annoying to see that message every time"*)
-            // and the teaching lands here instead — one sentence, in the
-            // chapter about where things go when they leave a page.
+            // Merge speaks no per-merge message (A7); the teaching lands here
+            // instead — one sentence, in the chapter about where things go when
+            // they leave a page.
             "Merging keeps its blocks the same way, and says nothing at the "
             + "time. Deliberately: a message on every join would be noise. Merge "
             + "two blocks (or select across them and delete the seam) and the "
@@ -1471,12 +1416,9 @@ enum TutorialSeeder {
             + "Nothing was deleted, so nothing "
             + "is counting down; the next chapter has you do it and find them.",
 
-            // 13u3 UNIT H: the row is named by the ROW's own title and the
-            // glyph by the menu's own constant, so a rename moves this
-            // sentence with it — and the sentence now says WHERE the menu is.
-            // It used to send a reader to "the ⋯ menu" without a place, and
-            // the surface she is most likely standing on after the takes
-            // chapter — the Takes board — had no ⋯ on its cards at all.
+            // The row is named by the ROW's own title and the glyph by the menu's
+            // own constant, so a rename moves this sentence with it; the sentence
+            // says WHERE the menu is, never a bare "the ⋯ menu".
             "Deleted takes wait in the same history, at the foot of its line of "
             + "moments, each with the days it has left. This paragraph carries a spare take for the experiment: open "
             + "its takes (\u{2318}\u{21E7}T in Write, or the Takes tab, "
@@ -1500,14 +1442,12 @@ enum TutorialSeeder {
         ])
         try take(on: past.blocks[1],
             "The other take of the dividing block: I stay whole on the first block when you press \u{2318}\u{21E7}D, and the block we came from is kept preserved.")
-        // Index 4, not 3: A7's merge sentence joined this lesson at the
-        // post-13l polish round and sits between the lineage paragraph and
-        // this one. (The walk's `theChapterIsStagedForItsActs` holds the
-        // count of fanned blocks, and `theDeletedSpareTakeWaitsInTheBlocksPast`
-        // finds this one by its prose — both caught the shift.)
-        // VX-223: the glyph is the card menu's own constant (it was a typed
-        // ⋯ beside a pin that read the constant — true only while the two
-        // happened to agree).
+        // Index 4: the merge sentence sits between the lineage paragraph and
+        // this one (the walk's `theChapterIsStagedForItsActs` holds the count
+        // of fanned blocks, and `theDeletedSpareTakeWaitsInTheBlocksPast` finds
+        // this one by its prose — both catch a shift). The glyph is the card
+        // menu's own constant (VX-223), so the pin and the prose agree by
+        // construction.
         try take(on: past.blocks[4],
             "the spare take: delete me from my own card's \(TakeCardMenuCopy.menuGlyph) menu (every take "
             + "card has one, in Takes and in Write's takes panel), then put me back "
@@ -1515,11 +1455,10 @@ enum TutorialSeeder {
 
         // ————————————————————————— where things go ——————————————————————————
         //
-        // The post-13l polish round, ledger rows 19 (G4), 26 and 27. THE MAP,
-        // and the two lessons that make it usable: the pair of keys that save
-        // the two sizes of moment, and the two exits a paragraph can take.
-        // Every place named below is a surface this round built or verified,
-        // and `TutorialWherePlacesActsTests` visits each one.
+        // THE MAP, and the two lessons that make it usable: the pair of keys
+        // that save the two sizes of moment, and the two exits a paragraph can
+        // take. Every place named below is a shipped surface, and
+        // `TutorialWherePlacesActsTests` visits each one.
 
         _ = try lesson(places, "the five places", [
             "Nothing here goes anywhere you can't find. At any moment, "
@@ -1582,10 +1521,8 @@ enum TutorialSeeder {
             + "there are five places instead of one.",
         ])
 
-        // Row 26 + row 19's savepoint half: the grain pairing IS the lesson,
-        // and the commit↔history pairing in the bottom chrome is where it is
-        // taught (her: *"making it clear where commit / that particular
-        // history by the take is, is also important"*).
+        // The grain pairing IS the lesson, taught where commit and that take's
+        // history sit together in the bottom chrome.
         let saving = try lesson(places, "saving a moment", [
             "Two keys save two different sizes of the same idea, and the pair "
             + "is worth learning together. \u{2318}S saves a moment of this take "
@@ -1609,11 +1546,10 @@ enum TutorialSeeder {
             + "whole promise of a commit here. You can always come back, "
             + "including from the coming back.",
 
-            // 13u3 UNIT E: *"every block, every take"* over-claimed by one
-            // word — a version copies the note's PLACED blocks, which is the
-            // next lesson's whole subject — and the one-way-door promise was
-            // the confirm's own (corrected there in the same batch: the WORDS
-            // come back, the history does not).
+            // Must never say "every block, every take": a version copies the
+            // note's PLACED blocks (the next lesson's whole subject); and on the way
+            // back the WORDS come back, the history does not (the confirm's own
+            // promise).
             "\u{2318}\u{21E7}S is the same idea one size up. It copies the "
             + "whole note as it stands, every paragraph on the page, every take "
             + "on them, and keeps it under \(VersionsPath.menuLabel) in the note "
@@ -1686,11 +1622,10 @@ enum TutorialSeeder {
         ])
         _ = copies
 
-        // Row 27, her eleventh-sitting mandate — TAUGHT BY DOING (her idea):
-        // the reader deletes a whole block and finds it, then makes an edit
-        // that merges two and finds the originals. Both staged blocks below
-        // are single-take deliberately: a cross-block edit joins the halves
-        // only where no fan hangs on the seam (the #11a ruling).
+        // TAUGHT BY DOING: the reader deletes a whole block and finds it, then
+        // makes an edit that merges two and finds the originals. Both staged
+        // blocks below are single-take deliberately: a cross-block edit joins
+        // the halves only where no fan hangs on the seam (the #11a ruling).
         let exits = try lesson(places, "the two exits", [
             "A paragraph can leave a page two different ways, and telling them "
             + "apart answers the question this whole chapter exists for: "
@@ -1733,12 +1668,9 @@ enum TutorialSeeder {
             + "bottom, naming where the two originals went, and this lineage is "
             + "where that line points.",
 
-            // **13u1 UNIT 2 — the FANNED CROSS-BLOCK MATRIX**, which row 27
-            // deliberately left to this phase (*"the fanned cross-block
-            // matrix is 13u's — its sitting + its own lesson update"*). Her
-            // item 5 legibility mandate is why it is here at all:
-            // *teachability is a design constraint*, and the gesture now has
-            // three answers where the lesson taught one.
+            // **The FANNED CROSS-BLOCK MATRIX**: teachability is a design
+            // constraint, and the gesture has three answers, so the lesson teaches
+            // all three.
             "One more thing, and it is the whole shape of a big selection. "
             + "Select across several paragraphs, press \u{232B}, and every block "
             + "you touched gets exactly one of two fates, decided by how much of "
@@ -1784,14 +1716,11 @@ enum TutorialSeeder {
             + "tray and onto the family's clock. The delete that does it says so "
             + "in its own receipt, while you are standing there.",
         ])
-        // The fan the matrix teaches, staged on the MIDDLE block of the
-        // EXIT THREE trio — the cell her item 5 ruling actually CHANGED: a
-        // fanned block covered WHOLE goes to the Trash with its family
-        // intact, where the older behaviour emptied the take you could see
-        // and left a blank block with a fan hanging on it.
-        // 13s-b triage landing: the staged trio reads in sentence case now
-        // (“Exit three, …”), and this prefix moved IN THE SAME COMMIT as
-        // the prose — a stale prefix would silently never mint the take.
+        // The fan the matrix teaches, staged on the MIDDLE block of the EXIT
+        // THREE trio: a fanned block covered WHOLE goes to the Trash with its
+        // family intact. The prefix below matches the staged prose (“Exit
+        // three, …”) and must move with it — a stale prefix would silently
+        // never mint the take.
         if let middle = exits.blocks.first(where: {
             $0.variant.workingText.hasPrefix("Exit three, middle")
         }) {
@@ -1800,12 +1729,9 @@ enum TutorialSeeder {
 
         // ——————————————————————————— ways of looking ———————————————————————
 
-        // pre-13u Act 10 wave 2c (item 16, W8-1) gave this chapter two
-        // modes; the Act 10 correction round (R-cor-5/7) folded them into
-        // ONE tab named Read with an in-place `edit · read` switch — taught
-        // first in this chapter, because getting around and reading are the
-        // FUNDAMENTAL ways of looking ("obviously a need, seems more
-        // fundamental").
+        // Read is ONE tab with an in-place `edit · read` switch (R-cor-5/7),
+        // taught first in this chapter because getting around and reading are
+        // the FUNDAMENTAL ways of looking.
         _ = try lesson(looking, "read", [
             "Read (\u{2318}3) is the note beside its own index, and it opens on "
             + "edit. The column on the left is the index: markdown headings "
@@ -1850,8 +1776,7 @@ enum TutorialSeeder {
             + "outgoing chosen is auto-saved as a lens named \u{201C}chosen until "
             + "(today)\u{201D}, so you can always swap back.",
         ])
-        // 13s-b triage landing: the two staged alternates in the drafts' text
-        // (the caps and dashes out; the lens and its two choices unchanged).
+        // The two staged alternates for the lens and its two choices.
         let lensAlt1 = try take(on: lenses.blocks[0],
             "A lens is a bookmark on your choices: it remembers, for every "
             + "block, which take you'd show, without moving the note an inch. "
@@ -1917,44 +1842,32 @@ enum TutorialSeeder {
         // every one of its sibling lessons. (`.none` + a hand apply would land
         // the very same rows: that apply is an applying act too.)
         let twin = try ops.duplicateAsVersion(versions.post.id, tags: .applied)
-        // A distinct title (walk finding): the copy inherits the lesson's
+        // A distinct title: the copy inherits the lesson's
         // title, and two identical rows in the ⌘K palette invite opening
         // the wrong one.
         try ops.renameContainer(twin.post.id, title: Self.twinTitle)
-        // The belt (17y B3 item (c), kept): the twin is born wearing the
-        // guide's tag, so this apply finds it already there. Tolerated ONLY
-        // for that refusal — any other refusal still aborts the seed.
+        // The belt: the twin is born wearing the guide's tag, so this apply
+        // finds it already there. Tolerated ONLY for that refusal — any other
+        // refusal still aborts the seed.
         do {
             try ops.applyTag(tagID, toPost: twin.post.id)
         } catch OperationError.alreadyTagged {}
 
-        // 17y B-DEDUPE (the B2 ladder's MAJOR-2): the lesson teaches the
-        // BUILD's modes — Release (no Canvas after (p)) gets the workbench
-        // lesson alone, its title and intro following; the Debug guide keeps
-        // the canvas teaching whole. ONE pure function carries both flavors
-        // (`lookingLessonContent`), the same seam as the helper's "canvas"
-        // dictionary entry. Words functional, 13s re-voices.
+        // The lesson teaches the BUILD's modes — Release (no Canvas) gets the
+        // workbench lesson alone, its title and intro following; the Debug
+        // guide keeps the canvas teaching whole. ONE pure function carries both
+        // flavors (`lookingLessonContent`), the same seam as the helper's
+        // "canvas" dictionary entry.
         let looking2 = Self.lookingLessonContent()
         _ = try lesson(looking, looking2.title, looking2.paragraphs)
 
         // —————————————————————————— the library of things ——————————————————
 
         let commentsTags = try lesson(library, "comments & tags", [
-            // 13b 4D (N35/S4-33): the doors she couldn't find, named where
-            // comments are taught — the bar button (both editors now) and
-            // the margin's own + door.
-            //
-            // 13e E7 keeps the promise TRUE (P-6): 13g R5-3 retired the
-            // right-hand ＋ and this sentence went on describing it, so the
-            // lesson has been one door ahead of the app since. The door is
-            // back where the margin now is — on the LEFT — and it appears
-            // when she points at a block, which the words say.
-            //
-            // librarywalkpolish VR-122 (F-12): …and 13l RETIRED that hover ＋
-            // (her 8c rider: "I need the comment + on the left removed … it's
-            // too crowded"; `BlockDecor` records it), so the promise left
-            // with the door. The margin card/badge, ⌘⇧' and both bars'
-            // comments button stay.
+            // The comment doors, named where comments are taught (S4-33): the
+            // margin card/badge, ⌘⇧' and both bars' comments button. Must never
+            // promise a hover ＋ in the margin — that door is retired (`BlockDecor`
+            // records it), and a lesson one door ahead of the app breaks P-6.
             "A comment is a working note on a block: about the writing, not in "
             + "it. \u{201C}Take 1 is better, but take 2's ending\u{2026}\u{201D} "
             + "This block carries one; it renders in the margin with a // prefix. "
@@ -1967,11 +1880,9 @@ enum TutorialSeeder {
             + "in the panel and can be brought back. The feature is deliberately "
             + "never skimpy.",
 
-            // 13i-d U7 continuation (F-U7-4 — row 85's twin): this paragraph
-            // taught tag cards "on the CONTEXT BAR" and "Fold the bar with
-            // ⌘⇧I", a fold the app retired; it now teaches the masthead's ＃
-            // field exactly as "the workspace" does. (F-U6-3 earlier: the tag
-            // door mints a GATHERING — Settings ▸ Tags' "Make a Gathering…".)
+            // Teaches the masthead's ＃ field exactly as "the workspace" does;
+            // the tag door mints a GATHERING (Settings ▸ Tags' "Make a
+            // Gathering…").
             "Tags organize notes (and blocks) without moving them: hierarchical "
             + "paths like life/goals/2024. A note wears them as little coloured "
             + "cards on its masthead's right edge. Click the \u{FF03} beside them "
@@ -1983,8 +1894,7 @@ enum TutorialSeeder {
             + "in Settings (\u{2318},), where Make a Gathering\u{2026} turns a "
             + "tag into a gathering that shows everything wearing it.",
 
-            // VX-292 U1 (R-292-9): the door's name from the registry (VX-602's
-            // "Restore Field Guide…").
+            // The door's name from the registry (R-292-9).
             "Full disclosure: every lesson note wears the "
             + "\u{201C}tutorial\u{201D} tag. That is exactly how Help \u{25B8} "
             + "\(CapabilityRegistry.capability(.restoreTutorial).verb) finds "
@@ -1996,21 +1906,14 @@ enum TutorialSeeder {
             to: commentsTags.blocks[0].block.id,
             text: "a comment lives in the margin: about the block, never inside its text")
 
-        // VX-89 — **THE FINDER'S LESSON** (her question at the 13o follow-up
-        // report: *"were search details added to the field guide?"* — they
-        // were not; R-VX83-3: *"add the content to the field guide now, with
-        // whatever information a user needs for it"*). Functional words only
-        // (the VR-122 seed-edit class — 13s re-voices the guide), written as
-        // the finder stands at the VX-83 run's close: the one field, the
-        // answer sheet, land-at-match with ⌘G, `#tag` ALONE narrowing to the
-        // tagged notes (VX-84a, R-VX83-1) and the tag offer (VX-84b), the
-        // rebuilt `when ▾` (VX-87, direction 1), `+ archived`, the book's 🔍,
-        // ⌘K's passages. Every door named here is tied to its own home by
-        // `TutorialCurrencyTests`' search pins, and the two practice acts —
+        // **THE FINDER'S LESSON** (VX-89): the one field, the answer sheet,
+        // land-at-match with ⌘G, `#tag` ALONE narrowing to the tagged notes
+        // (R-VX83-1) and the tag offer, the `when ▾` door, `+ archived`, the
+        // book's 🔍, ⌘K's passages, and ONE sentence for the `+ commits` facet
+        // — savepoint history joins the answer, each line marked "commit" with
+        // its day (R-VX83-9/10). Every door named here is tied to its own home
+        // by `TutorialCurrencyTests`' search pins, and the two practice acts —
         // `#tutorial` alone, and the practice word — are walk-asserted (P-6).
-        // VX-72 (U-B's rider, the same run's U-C): ONE sentence for the
-        // `+ commits` facet (her word, R-VX83-9) — savepoint history joins
-        // the answer, each line marked "commit" with its day (R-VX83-10).
         _ = try lesson(library, searchLessonTitle, [
             "The search field at the top of the Library is the one place to "
             + "look for anything you wrote. Type words and it searches the text "
@@ -2078,20 +1981,11 @@ enum TutorialSeeder {
             + "its own, and watch the Library become this guide.",
         ])
 
-        // 13i-d U7: "books & the shelf" MOVED — swept — into the books
-        // chapter at the end of this book ("a book from the inside" carries
-        // its chapters/views/targets paragraphs; finishing and deleting are
-        // lessons 6 and 8 there). Its last paragraph claimed a book "never
-        // owns" its notes, false since 13i-c's Owned books (lesson 1).
 
-        // **13u4 UNIT S3 — KnownIssues row 68: this chapter's prose swept
-        // against `SnippetsCopy`'s own vocabulary.** It said *"the Snippets
-        // area's pool menu switches between pools"* while the surface speaks
-        // GROUPS, and called the items SCRAPS where every UI string says
-        // SNIPPET (the pre-13u vocabulary ruling, W8-1: the scrap area speaks
-        // as Snippets, with GROUPS as the container noun; the bookless-notes
-        // POOL keeps its name, which is why the first card's "POOL (sidebar)"
-        // is untouched).
+        // **This chapter speaks `SnippetsCopy`'s own vocabulary**: the scrap
+        // area speaks as Snippets, with GROUPS as the container noun; the
+        // bookless-notes POOL keeps its name (so the first card's "POOL
+        // (sidebar)" is right).
         //
         // **The H pattern, as this suite practises it:** the prose is written
         // PLAINLY — never interpolated from the constant it means to assert,
@@ -2100,14 +1994,13 @@ enum TutorialSeeder {
         // ties every door named here to the surface's constant, so the next
         // rename makes the lesson RED rather than merely wrong.
         //
-        // Two words deliberately NOT swept, both recorded in the unit record:
-        // the CHAPTER'S TITLE (the phone's seeder holds the same string, and
-        // renaming it here alone would put the two tutorials' chapters out of
-        // step — the mobile catch-up's, on row 55's own precedent), and the
-        // seeded group's name `scrapPoolTitle`, which is a RESERVED IDENTITY
-        // the restore door's discovery filters on: renaming it would orphan
-        // every already-seeded store's group from Restore Field Guide, which is
-        // a behaviour change wearing a copy change's clothes.
+        // Two words deliberately NOT swept: the CHAPTER'S TITLE (the phone's
+        // seeder holds the same string, and renaming it here alone would put the
+        // two tutorials' chapters out of step), and the seeded group's name
+        // `scrapPoolTitle`, which is a RESERVED IDENTITY the restore door's
+        // discovery filters on: renaming it would orphan every already-seeded
+        // store's group from Restore Field Guide, which is a behaviour change
+        // wearing a copy change's clothes.
         let scraps = try lesson(library, "pool & scraps", [
             "Not everything starts as a note. The Pool (sidebar) holds notes "
             + "that belong to no book yet: drafts in waiting. Snippets (sidebar) "
@@ -2130,11 +2023,10 @@ enum TutorialSeeder {
             + "pieces out as your drafts want them. Copy out is the only "
             + "direction, so the snippets never tangle with your notes.",
 
-            // 13b 4D (N32(b)/(c) \u{2014} S4-8/S4-15): snippets are individual
-            // items; the groups-vs-tags distinction said plainly.
-            // librarywalkpolish VR-122 (F-9): the Snippets area's Canvas face
-            // is Debug-only since 17y (p) — "or on a canvas card" left (the
-            // guide teaches Canvas only through `lookingLessonContent`).
+            // Snippets are individual items; the groups-vs-tags distinction said
+            // plainly (S4-8/S4-15). No canvas card here: the Snippets area's Canvas
+            // face is Debug-only, and the guide teaches Canvas only through
+            // `lookingLessonContent`.
             "Each snippet is its own item and can wear tags: right-click a "
             + "snippet row (here, or in the side panel) and Tags\u{2026} opens "
             + "its tag sheet. Worth keeping straight: a group is a container (a "
@@ -2156,7 +2048,7 @@ enum TutorialSeeder {
             "the second take of the scrap — riding along on an \u{2325}-drag.")
 
         _ = try lesson(library, "export: it's all yours", [
-            // 13i-d U7 (F-U1-5): the book's row on the BOOKCASE carries Export.
+            // The book's row on the BOOKCASE carries Export.
             "Your work is always yours to take out. Any note exports as "
             + "Markdown or PDF from the library's right-click Export menu; a "
             + "block exports alone via File \u{25B8} Export Block as "
@@ -2170,21 +2062,15 @@ enum TutorialSeeder {
             + "every fanned block, so nothing you kept open is lost on paper. Try "
             + "it on the choosing lesson; its four rain takes all reach the page.",
 
-            // 13r U3-A — R-13r-14 (her refinement at the U3 kickoff,
-            // verbatim: *"if the user guide needs an updated backups session
-            // reflecting where you can choose a backup folder … add that."*).
-            // The guide covered backups only custody-side (the privacy
-            // chapter's "what opens a backup"); these two paragraphs say
-            // WHERE backups live on their own and teach the second-folder
-            // door, in the same words as the pane and as the offer the app
-            // makes a few days in (R-13r-12's toast, whose Set Up… opens the
-            // same choice). Every name below is the surface's own constant.
-            // Placement (the U3-A RECORD's piece 3 says why): this lesson,
-            // because export is the copy you TAKE and a backup is the copy
-            // Variorum KEEPS — the same promise, "it's all yours", from the
-            // other side; the Mac-only seeder, so the phone (which has no
-            // picked-folder road) is never told about a door it lacks.
-            // VX-309 U2: a backup is a PAIR and the second folder takes one a day (`ProtectionWords`' guide section).
+            // Where backups live and the second-folder door (R-13r-14), in the
+            // same words as the pane and as the offer the app makes a few days in
+            // (R-13r-12's toast, whose Set Up… opens the same choice); every name
+            // below is the surface's own constant. Placed in this lesson because
+            // export is the copy you TAKE and a backup is the copy Variorum KEEPS —
+            // the same promise from the other side; the Mac-only seeder, so the
+            // phone (which has no picked-folder road) is never told about a door it
+            // lacks. A backup is a PAIR and the second folder takes one a day
+            // (`ProtectionWords`' guide section).
             ProtectionWords.guideBackupsHappen,
 
             ProtectionWords.guideSecondFolderLead + " "
@@ -2217,37 +2103,29 @@ enum TutorialSeeder {
 
         // ————————————————————————— books & the bookcase —————————————————————
         //
-        // 13i-d U7 — THE BOOKS CHAPTER (the sitting record §25). Her eleven
-        // lesson sentences, kept as close to her words as the shipped
-        // surface's own words allow (the WHAT is ruled; 13s re-voices), and
-        // her five rituals as things to DO here. Written PLAINLY — never
-        // interpolated from the constants the chapter's suite ties each door
-        // to (the H pattern), so a renamed door turns a lesson red rather
-        // than merely wrong. Every sentence below is executed headless by
+        // THE BOOKS CHAPTER: her lesson sentences, kept as close to her words
+        // as the shipped surface's own words allow (the WHAT is ruled), and her
+        // rituals as things to DO here. Written PLAINLY — never interpolated
+        // from the constants the chapter's suite ties each door to (the H
+        // pattern), so a renamed door turns a lesson red rather than merely
+        // wrong. Every sentence below is executed headless by
         // `TutorialBooksChapterTests`.
 
-        // Lesson 1 + ritual R1 — the classics walk (§7/§17(b): the seeded
-        // lesson the Welcome arrangement puts on the Welcome shelf).
+        // Lesson 1 — the classics walk (the seeded lesson the Welcome
+        // arrangement puts on the Welcome shelf).
         _ = try lesson(books, "the classics walk", [
             "Three kinds of thing live on your Bookcase, and this whole chapter "
             + "rests on telling them apart. A gathering shows you every note "
             + "matching its rule; it holds nothing. A book holds its notes as "
             + "members. An owned book is the only place its notes live.",
 
-            // 17y B-DEDUPE (R-17y-8): Jekyll left the default seed, so the
-            // lesson teaches with what stands — the owned seeded book (Sherlock
-            // then; the Prince since VX-292 U1), this guide (a plain book), the
-            // classics gathering — and carries her intake's own sentence:
-            // Jekyll is one Restore press away, an example you choose. Words
-            // functional, 13s re-voices.
-            // 13s-b triage landing (R-13s-37's launch seed): the classics gathering
-            // left the fresh seed, so the gathering act is RESTAGED onto the seeded,
-            // unshelved starred notes gathering (a rule on the star) — the reader still
-            // does the thing with each of the three kinds.
-            // VX-292 U1 (R-292-1): the launch seeds the Prince since VX-633 (owned,
-            // on Welcome, its notes #classics); Sherlock is restore-only, so the
-            // owned book waiting here is the Prince. Its name is written plainly
-            // (the H pattern) and pinned from `Book.prince`.
+            // The lesson teaches with what the launch seeds — the owned seeded
+            // book (the Prince: owned, on Welcome, its notes #classics), this guide
+            // (a plain book), and the starred-notes gathering (a rule on the star)
+            // — so the reader does the thing with each of the three kinds; Jekyll
+            // and Sherlock are restore-only, Jekyll one Restore press away, an
+            // example she chooses. The Prince's name is written plainly (the H
+            // pattern) and pinned from `Book.prince`.
             "Two of the three are waiting on the Welcome shelf: this guide, a "
             + "plain book, and the prince, an owned book. "
             + "The third kind is with your unshelved books: the starred notes "
@@ -2256,21 +2134,13 @@ enum TutorialSeeder {
             + "\u{25B8} Star) and open the gathering: the note shows there "
             + "without moving anywhere. Unstar it and it leaves on its own.",
 
-            // 13s-b triage landing — two LANDING CORRECTIONS to the draft, each a
-            // claim the shipped build made false (the LANDING RECORD's LC-2/LC-3):
-            // the mark lives OUTSIDE its book (`OwnershipBadgeFace.badge` — inside,
-            // `.inBook` draws only the shared mark), and a restored Jekyll is a PLAIN
-            // book (the arrangement owns only `SampleLibraryWelcome.ownedBooks` — the
-            // Prince and a restored Sherlock, never Jekyll); the doors are named by
-            // their shipped Help titles.
-            // VX-292 U1 (R-292-1): the owned book is the Prince now, and Sherlock's
-            // door JOINED the classics doors (with the Prince in the launch it adds
-            // a classic instead of restoring the present one), so "two more" became
-            // three (PROVISIONAL P-292-3, the U1 RECORD). Sherlock's door is quoted
-            // from its REGISTRY verb, never a literal: vx-105 retitles that label
-            // (R-105-4) and the sentence must converge with it at the merge. Its
-            // grammar reads with either title ("Restore the Sample Library" today,
-            // Restore “the adventures of sherlock holmes” after vx-105).
+            // The ownership mark lives OUTSIDE its book (`OwnershipBadgeFace.badge`
+            // — inside, `.inBook` draws only the shared mark), and a restored Jekyll
+            // is a PLAIN book (the arrangement owns only
+            // `SampleLibraryWelcome.ownedBooks`); the doors are named by their
+            // shipped Help titles. Sherlock's door is quoted from its REGISTRY verb,
+            // never a literal, so the sentence follows a retitle (R-105-4); its
+            // grammar reads with either title.
             "Look closer at the prince: anywhere outside its book (the Library, "
             + "say), each of its notes wears a quiet \u{201C}owned by\u{201D} "
             + "mark naming its book. That book owns its notes. They live there "
@@ -2304,11 +2174,8 @@ enum TutorialSeeder {
             + "clicking a card opens the note in the full editor; its \u{25B8} "
             + "expands it in place, right here.",
 
-            // librarywalkpolish VR-122 (F-10): the toggle is FOUR —
-            // Outline · Index · Book · Read (`BookView.bookMasthead`; the book
-            // Index since pre-13u Act 10 wave 2c, editable in place since the
-            // correction round). Words functional, 13s re-voices. VX-1084
-            // (the VX-1036 run, batch 3): FIVE — List joins after Outline.
+            // The toggle is FIVE — Outline · List · Index · Book · Read, the mode
+            // row as shipped.
             "Five views of a book share the toggle at the top. Outline is this "
             + "scroll, and it is where a book gets written: chapter headings, "
             + "notes you can collapse, and the same editor you write a note in. "
@@ -2379,9 +2246,8 @@ enum TutorialSeeder {
             + "stays. A book's notes are members, and untagging never sends a "
             + "member away.",
 
-            // 17y B-DEDUPE (B3's F-B3-1): the door moved to the book
-            // masthead's Arrivals icon at 17y B3 (R-17y-1/2) — the lesson
-            // names the face that exists. Words functional, 13s re-voices.
+            // The door is the book masthead's Arrivals icon (R-17y-1/2) — the
+            // lesson names the face that exists.
             "A collecting book auto-adds freely; anything it can't seat on its "
             + "own waits at Arrivals, the little tray beside the book's settings "
             + "gear, for you to judge: add it, copy it in, or dismiss it. "
@@ -2418,24 +2284,20 @@ enum TutorialSeeder {
             + "in together, together.",
         ])
 
-        // Lesson 7 + ritual R5 (its drags are hers; every drag has a menu
-        // twin, named here too) + the place/finder boundary (§22/§23).
-        // librarywalkpolish F-BW-1 (round 1's MINOR-3, a PRE-0.9.2 GATE):
-        // "my order" and Send to Top/Bottom step back for 0.9.2 (VR-118, her
-        // R-LWP-4), so the lesson teaches what the release ships — the
-        // order ▾'s A–Z · last edited and the drop onto a shelf's name.
-        // Words functional; 13s re-voices; VR-120's return brings the
-        // hand-placing sentence back (`noLessonTeachesADoorThisReleaseHides`
-        // holds every lesson to the release's doors).
+        // Lesson 7 (every drag has a menu twin, named here too) and the
+        // place/finder boundary. "my order" and Send to Top/Bottom are stepped
+        // back (R-LWP-4), so the lesson teaches what ships — the order ▾'s A–Z ·
+        // last edited and the drop onto a shelf's name; the hand-placing sentence
+        // returns with those doors (`noLessonTeachesADoorThisReleaseHides` holds
+        // every lesson to the release's doors).
         _ = try lesson(books, "the bookcase", [
             "Your books live on shelves, alphabetical until you choose "
             + "otherwise. The shelves run left to right exactly as All stacks "
             + "them top to bottom. Unshelved books wait at the top until you file "
             + "them.",
 
-            // librarywalkpolish VR-122 (F-11 — the round-2 ladder's one note
-            // for this pass): the strip reads All · starred · the shelves since
-            // 17y (s) (R-17y-9's VIRTUAL shelf — no menu, never deleted).
+            // The strip reads All · starred · the shelves (the starred shelf is
+            // VIRTUAL — no menu, never deleted; R-17y-9).
             "The shelves are the strip across the top of the Bookcase: All, "
             + "then starred, then each shelf by name. Welcome is the one this "
             + "guide came on. Starred isn't a shelf you file into: it shows every "
@@ -2457,12 +2319,10 @@ enum TutorialSeeder {
             + "live there, never here.",
         ])
 
-        // Lesson 9 WHOLE — its second sentence (archive · comes back ·
-        // delete · a fresh one) re-voiced at VX-436 (the VX-805 run: the
-        // delete guard 13i-e taught here retired; PROVISIONAL WORDING
-        // P-805-B4) — + lesson 10, shown on a quick note the READER makes
-        // (13s-b triage landing: the seeded quicknote the Welcome arrangement
-        // once left in the Pool is gone from the fresh seed, R-13s-37).
+        // Lesson 9 whole — its second sentence says archive · comes back ·
+        // delete · a fresh one (the daily Journal's delete LANDS — VX-436;
+        // PROVISIONAL P-805-B4) — and lesson 10, shown on a quick note the
+        // READER makes (the fresh seed holds none — R-13s-37).
         _ = try lesson(books, "the journal & the pool", [
             "The journal is an ordinary book that is special in one way: it is "
             + "where \u{2318}J and Today's Entry file. It is made the first time "
@@ -2474,9 +2334,9 @@ enum TutorialSeeder {
             "The Pool is every note with no book. Notes that show in gatherings "
             + "tuck behind the count in its masthead; one click shows them.",
 
-            // 13s-b triage landing (R-13s-37 — the seeded quicknote left the fresh
-            // seed; Quicknotes mints at the first capture): RESTAGED — the reader
-            // MAKES the quick note (⌘⇧N) and finds it tucked in the Pool.
+            // The reader MAKES the quick note (⌘⇧N) and finds it tucked in the
+            // Pool — the fresh seed holds none, and Quicknotes mints at the first
+            // capture (R-13s-37).
             "See it happen: press \u{2318}\u{21E7}N, type a line, and close the "
             + "pad. What you wrote is kept as a note, tagged "
             + "\u{201C}quicknote\u{201D}, and the "
@@ -2489,9 +2349,9 @@ enum TutorialSeeder {
         // Lesson 11 (+ §18.6's small note: the Work is a SHELF; a wing when
         // you want true separation).
         _ = try lesson(books, "wings", [
-            // 13s-b triage landing (P-LAND-1): this block IS the New Wing prompt's
-            // sentence (`WingWords.lesson`, pinned by lesson 11) — a shipped surface's
-            // words, so its dash stays until the prompt itself is re-voiced.
+            // This block IS the New Wing prompt's sentence (`WingWords.lesson`,
+            // pinned by lesson 11) — a shipped surface's words, so its dash is the
+            // prompt's (P-LAND-1).
             "A wing is a separate library in the same app \u{2014} a different "
             + "room in the same house. Nothing crosses between wings except what "
             + "you move or copy yourself.",
@@ -2510,60 +2370,47 @@ enum TutorialSeeder {
 
         // ————————————————————————— keeping it private —————————————————————
         //
-        // VX-309 U2 — THE CHAPTER (VX-379; #235): the rules as built. Lesson 1
-        // LEADS with the four Start Here passages, verbatim (`startHerePassages`,
-        // the guide's one copy since VX-105), then what sync seals (VX-204's approved sentences) and
-        // what open means; lesson 2 the postures; lesson 3 the copies as VX-309
-        // built them. 13s-b triage landing: minted LAST (the chapter moved
-        // last; a membership's position is its mint order). VX-329: every store
-        // opens on the new road, so copy §7's two lessons (and VX-209's
-        // older-copy warning) went with today's road.
+        // THE CHAPTER, the rules as built (QUESTIONS #235): lesson 1 LEADS with
+        // the four Start Here passages, verbatim (`startHerePassages`, the
+        // guide's one copy), then what sync seals (VX-204's approved sentences)
+        // and what open means; lesson 2 the postures; lesson 3 the copies.
+        // Minted after the workflow chapters (a membership's position is its
+        // mint order).
         let keyLesson = startHerePassages + [
             ProtectionWords.guideSyncSentence + " " + ProtectionCopy.privacyServerSeesShapeSentence,
             ProtectionCopy.keystoneAccountPassword, ProtectionWords.guideOpenMeansReadable,
         ]
         _ = try lesson(privacy, ProtectionWords.guideKeyLessonTitle, keyLesson)
-        // VX-916 (PROVISIONAL P-915-B4-1): lesson 2 gains R-529-6's line and
-        // the compromise-recovery recipe after its own six paragraphs
-        // (`TutorialProtectionPassages.swift`).
+        // Lesson 2 carries R-529-6's line and the compromise-recovery recipe
+        // after its own six paragraphs (`TutorialProtectionPassages.swift`;
+        // PROVISIONAL P-915-B4-1).
         _ = try lesson(privacy, ProtectionWords.guidePosturesLessonTitle, posturesLessonParagraphs)
         _ = try lesson(privacy, ProtectionWords.guideCopiesLessonTitle, ProtectionWords.guideCopiesLesson)
 
         // ————————————————————————— AI & the MCP door ——————————————————————
         //
-        // 13n-c U5 — THE MCP CHAPTER, written against the 13n-c build (U1's
-        // fence re-key, U2's sheet, U3's share doors + icon + in-note
-        // indicator, U4's asks-wait + ⌘L, U5's setup menu). Functional words
-        // (13s-a re-voices), sentence case, written PLAINLY — never
-        // interpolated from the constants `TutorialMCPChapterTests` ties each
-        // door to (the H pattern), so a renamed door turns a lesson red. The
-        // pending-ask mark is described by its ROLE ("a small mark"), never its
-        // shape (the Stage B fix pass may change the glyph — O-1). U6 (VX-273
-        // + VX-160) adds lesson 3's fourth card: a wing grant reads the wing's
-        // gatherings, and the per-item move across wings — each pinned. Her
-        // ruled "how to use it" (the sitting's third round) seats sixth: four
-        // worked recipes, every sentence executed in its pin.
-        //
-        // VX-197 (RUN VX-336, U8b) — THE TRUTH PASS over the as-built door
-        // (the record: `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-        // U8b UNIT RECORD). Every tool VX-184, VX-246 and VX-336 added is
-        // taught in its lesson (lesson 3's steps, lesson 6's recipes, lesson
-        // 7's faces); lesson 2 re-voiced for VX-258's tab rule, its L1 parity
-        // clause kept byte-shared with `MCPPaneCopy.clientBoundary`; organization
-        // as recipes beside her four; Private, Seal and Own hers alone
-        // (R-VX184-2); 13s's voice (R-13s-22: no em dash outside a quoted
-        // surface). No page or limit number is promised (P-VX256-1 is
-        // PROVISIONAL). Seven lessons, their titles and seats unchanged.
+        // THE MCP CHAPTER, written against the door as built
+        // (`notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`). Sentence case,
+        // written PLAINLY — never interpolated from the constants
+        // `TutorialMCPChapterTests` ties each door to (the H pattern), so a
+        // renamed door turns a lesson red. The pending-ask mark is described by
+        // its ROLE ("a small mark"), never its shape (O-1). THE TRUTH-PASS RULE
+        // (VX-197): every tool the door carries is taught in its lesson (lesson
+        // 3's steps, lesson 6's recipes, lesson 7's faces). Lesson 2's L1 parity
+        // clause is byte-shared with `MCPPaneCopy.clientBoundary`; Private, Seal
+        // and Own are hers alone (R-VX184-2); no em dash outside a quoted surface
+        // (R-13s-22); no page or limit number is promised (P-VX256-1). Seven
+        // lessons; "how to use it" (worked recipes) seats sixth.
 
         _ = try lesson(door, mcpLessons[0], [
-            // 13n-c UX walk W-UX-17: "way in" said once, not twice.
+            // "way in" said once, not twice.
             "Variorum can let an AI work in your library, if you want it to. It "
             + "works through MCP, the Model Context Protocol: a standard way for AI "
             + "apps to use another app's tools. Variorum calls this connection the "
             + "door, and it stays shut until you open it. It lives on the "
             + "Mac; the phone has no door.",
 
-            // VX-197 U8b: the dash re-voiced (R-13s-22).
+
             "Open it in Settings \u{25B8} MCP (\u{2325}\u{2318}, takes you there) "
             + "with Enable the MCP server. It works only while Variorum is open, and "
             + "nothing in your library can be read through it until you share "
@@ -2572,9 +2419,9 @@ enum TutorialSeeder {
             + "that client sends its work: for most clients, the company that runs "
             + "its model.",
 
-            // VX-168 U2: a client's own commit (save_commit) is the one act
-            // ⌥⌘Z never walks back — append-only, as hers — so the promise
-            // says so (and stays true of edit_take's brackets, which stay too).
+            // A client's own commit (save_commit) is the one act ⌥⌘Z never walks
+            // back — append-only, as hers — so the promise says so (and stays true
+            // of edit_take's brackets, which stay too).
             "A client can only do what you could do yourself, through the same "
             + "acts. What it writes arrives as takes, notes and commits you can "
             + "see, and every act it takes comes back out with \u{2325}\u{2318}Z "
@@ -2587,11 +2434,9 @@ enum TutorialSeeder {
 
         _ = try lesson(door, mcpLessons[1], [
             // O-4 SETUP COPY BEGIN — the card that teaches the setup menu by its
-            // labels (the provider setup — her exclusion; the H pattern keeps it
-            // plain text, never interpolated).
-            // W-UX-17: the lesson's opening names its subject (Read shows no
-            // lesson titles). VX-197 U8b (VX-205, built at VX-281): the copy
-            // act is the code block's copy icon now, not a button.
+            // labels (the provider setup; the H pattern keeps it plain text, never
+            // interpolated). The lesson's opening names its subject (Read shows no
+            // lesson titles); the copy act is the code block's copy icon (VX-205).
             "To connect a client, open Settings \u{25B8} MCP; under Connect a "
             + "client, choose yours at the top of the setup block: Claude Code, "
             + "Codex, or Any MCP client. Then click the copy icon in the block's "
@@ -2600,16 +2445,12 @@ enum TutorialSeeder {
             + "client it is a few lines of JSON to paste into that client's MCP "
             + "settings. The pane also shows the path they all point at, because "
             + "the door is a standard MCP server: one program inside the app. "
-            // VX-619 (her C pick, 2026-10-27 — the VX-548 record's RECONNECT
-            // ERGONOMICS): a lock or a quit ends every connection by design
-            // (A-8), and each client has its own road back. Said HERE, inside the
-            // provider setup's fence, because it names Claude Code's road (O-4);
-            // the roads are the clients' documented ones (Claude Code's /mcp ▸
-            // Reconnect; a restarted client starts its servers fresh).
-            // VX-818 (the VX-809 run, batch 4 — her R-818): a LOCK keeps every
-            // connection now (each request answered that the library is locked,
-            // served again at the unlock); the quit still ends them. PROVISIONAL
-            // words (P-809-4's family, her copy pass).
+            // A quit ends every connection by design, and each client has its own
+            // road back; a LOCK keeps every connection (each request answered that
+            // the library is locked, served again at the unlock — VX-818). Said
+            // HERE, inside the provider setup's fence, because it names Claude
+            // Code's road (O-4); the roads are the clients' documented ones (Claude
+            // Code's /mcp ▸ Reconnect; a restarted client starts its servers fresh).
             + "Quitting Variorum ends every client's connection, by design. Once "
             + "it's open again, reconnect the client: in Claude Code, choose "
             + "Reconnect for it in /mcp; any client reconnects when you restart it. "
@@ -2617,7 +2458,7 @@ enum TutorialSeeder {
             + "client is told so at each request, and it carries on once you unlock.",
             // O-4 SETUP COPY END
 
-            // VX-197 U8b: where a request shows (above the tabs, VX-281), the
+            // Where a request shows (above the tabs, VX-281), the
             // tools line (an approved client can always read its own recent
             // acts — P-VX261-2), and where approved clients are listed.
             "The first time a client connects, it shows up at the top of Settings "
@@ -2626,32 +2467,25 @@ enum TutorialSeeder {
             + "something: its sheet offers a first grant, with nothing picked for "
             + "you. Until then, the one thing an approved client can do is look "
             + "back over its own recent acts. Deny turns it away. Every approved "
-            // 13n-c UX walk W-UX-4: the client row's verb is Deny… now, and it
-            // says what it takes before it does. VX-515 (the VX-548 run): its
-            // adding door is "Share a place…" now (it read "Change…").
+            // The client row's verb is Deny…, and it says what it takes before it
+            // does; its adding door is "Share a place…" (VX-515).
             + "client is listed under Clients, with Share a place\u{2026} to share more "
             + "with it and Deny\u{2026} to shut it out again, every grant it holds revoked.",
 
-            // VX-168: the sentence the setup key falsified ("Variorum can't
-            // check that name"), made true of the build — and no truer: K2's
-            // recorded non-defeat said with it. VX-198 (R-VX184-5): "so a
-            // second tool using the same name is turned away" was falsified in
-            // its turn. VX-258 (VX-246 ladder round 1, F-1): the clause says
-            // the pane's L1 clause verbatim — THE PARITY CLAUSE, byte-shared
-            // with `MCPPaneCopy.clientBoundary` (pinned). VX-197 U8b re-voices
-            // the lesson around it: the clause stands whole, and the next card
-            // says which setup is a client's own and where any other waits.
+            // THE PARITY CLAUSE: the pane's L1 clause verbatim, byte-shared with
+            // `MCPPaneCopy.clientBoundary` (pinned) — true of the build and no truer
+            // (the setup key's recorded non-defeat said with it). The next card says
+            // which setup is a client's own and where any other waits.
             "A client names itself when it connects, and the setup you copy "
             + "carries a key that ties that name to it. Running the client's own "
             + "setup again moves the name to the new key; a setup copied for any "
             + "MCP client waits for your OK before it takes a name you approved; "
             + "and a tool still using an older key, or none, is turned away.",
 
-            // VX-197 U8b — VX-258's tab rule (her ruling: "tie keys to their tab
-            // … the re-bind waits for my ok"): a tab's copy carries its client's
-            // name and re-binds with zero clicks; any other fresh key under an
-            // approved name waits in Waiting, admitted with no tools, until her
-            // Allow (the name and its grants move) or her Don't allow.
+            // VX-258's tab rule: a tab's copy carries its client's name and
+            // re-binds with zero clicks; any other fresh key under an approved name
+            // waits in Waiting, admitted with no tools, until her Allow (the name and
+            // its grants move) or her Don't allow.
             "A client's own setup is the one copied from its tab, and moving its "
             + "name takes no clicks. Any other new setup for a name you approved "
             + "waits under Waiting, above the tabs in Settings \u{25B8} MCP, as a "
@@ -2666,13 +2500,11 @@ enum TutorialSeeder {
         ])
 
         _ = try lesson(door, mcpLessons[2], [
-            // VX-197 U8b: the four steps' reach AS BUILT (VX-184 U3–U5,
-            // VX-246, VX-336 U5–U6), one card per step past Read; every act a
-            // card names is a tool at that rung (pinned against the catalog).
-            // VX-811 (the VX-808 run, Unit B5 — A-808-10's docs tail; PROVISIONAL
-            // words, her copy pass): Read also PROPOSES notes to a book
-            // (`propose_notes_to_book`, a read-rung act), each waiting at the
-            // book's Arrivals for her Add or Dismiss — never seated by the AI.
+            // The four steps' reach AS BUILT, one card per step past Read; every
+            // act a card names is a tool at that rung (pinned against the catalog).
+            // Read also PROPOSES notes to a book (`propose_notes_to_book`, a
+            // read-rung act — VX-811), each waiting at the book's Arrivals for her
+            // Add or Dismiss — never seated by the AI.
             "Each grant says how much a client may do, in four steps, each "
             + "including the ones before it. Read: it can read and search what you "
             + "shared, and propose notes to a book, where they wait at its Arrivals "
@@ -2680,14 +2512,10 @@ enum TutorialSeeder {
             + "one at a time or many at once, and save a lens; it can't change a "
             + "word you wrote.",
 
-            // VX-846 (the VX-809 run, batch 5 — R-846, PROVISIONAL P-809-6, her
-            // copy pass): the truth-pass rule (VX-197) for this run's and
-            // VX-771's write-new acts — a gathering minted on a wing
-            // (create_gathering, VX-769) and a note born wearing its tags
-            // (create_note's tags, VX-814). VX-943 (the VX-915 run, batch 6)
-            // taught the link's opposite here; VX-977 (the VX-981 run, batch 2 —
-            // her ruling on P-915-B6-1) moved unlink_versions to EDIT, so the
-            // clause moves to the Edit card below (the truth-pass rule).
+            // The truth-pass rule on the write-new acts: a gathering minted on a
+            // wing (create_gathering, VX-769) and a note born wearing its tags
+            // (create_note's tags, VX-814). Unlinking versions is an EDIT act, taught
+            // on the Edit card below (VX-977).
             "Write new: it can also make new notes, books, gatherings, chapters and "
             + "tags, file notes into books and chapters, and give a book a rule that "
             + "collects notes by tag. A note it makes can wear its tags from the "
@@ -2695,36 +2523,14 @@ enum TutorialSeeder {
             + "note to work on a copy, and link two notes as versions by naming "
             + "which paragraphs match.",
 
-            // VX-168 U2: Edit's step named the deliberate acts — choosing a
-            // take, committing one (VX-169), making a lens the note (VX-174,
-            // R-MERGE-1). VX-197 U8b: its reach as built (R-VX184-1 — "as
-            // capable as her at the keyboard"), inside a note and across the
-            // library; and the commits sentence true of take WORDS only, the
-            // first commit skipped when the latest already holds them (U4's
-            // OWED; `editTakeUnderInsurance`'s dedupe). VX-596 (her ruling
-            // 2026-10-27, "let's add the star over the wire"): the new act
-            // taught where its rung's acts are named (VX-197's truth-pass rule).
-            // VX-367 (the VX-648 run, batch 2 — VX-336's D6 row 14, her "should be
-            // done"): the eight acts the card covered only by its general sentence
-            // are named one by one — locking a take, renaming a commit, deleting a
-            // lens, naming a block, putting back from the tray, setting a note's
-            // date, restoring a deleted comment, taking a note out of a book — and
-            // VX-639's gatherings join the library's acts. PROVISIONAL words.
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): this run's
-            // edit-rung acts join the library's list — a tag swapped across a
-            // wing (replace_tag, VX-812), a book's order (set_book_order,
-            // VX-813) and a whole book moved to another wing (move_book_to_wing,
-            // VX-807). (The replace form of a take's edit, old_str/new_str, is
-            // the wire's mechanic and stays the tool description's: "change …
-            // takes" and the commit sentence below are true of both forms.)
-            // VX-977 (the VX-981 run, batch 2 — her ruling on P-915-B6-1,
-            // PROVISIONAL words): unlinking two notes as versions joins the
-            // library's list, on its rung's card (the truth-pass rule).
-            // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — PROVISIONAL words):
-            // this run's edit-rung acts join the library's list — a tag renamed
-            // (rename_tag), a gathering's lanes set and a note moved between
-            // them (set_gathering_lanes, move_note_to_lane). Stales her real
-            // store's seeded guide: Help ▸ Restore Field Guide… is hers.
+            // Edit's reach as built (R-VX184-1 — as capable as her at the
+            // keyboard), inside a note and across the library, every edit-rung act
+            // named one by one (the truth-pass rule: a new edit-rung tool joins this
+            // card). The commits sentence is true of take WORDS only — the first
+            // commit skipped when the latest already holds them
+            // (`editTakeUnderInsurance`'s dedupe) — and of both forms of a take's
+            // edit (the old_str/new_str replace is the wire's mechanic and stays the
+            // tool description's).
             "Edit: it can also do most of what you can do at the keyboard. In a "
             + "note, it can change, choose, commit, lock or unlock, archive or "
             + "delete takes, restore a commit or rename it, make a lens the note or "
@@ -2744,9 +2550,9 @@ enum TutorialSeeder {
             + "words, so you can always compare and come back. Both commits stay "
             + "even if you undo the edit.",
 
-            // VX-197 U8b — who wrote what: her label split (VX-197, the client's
-            // name only on a SUGGESTED take, in VX-267's form) and the comment
-            // rule (VX-260 — own only while its words are unchanged).
+            // Who wrote what: the client's name only on a SUGGESTED take (VX-267's
+            // form), and the comment rule (VX-260 — own only while its words are
+            // unchanged).
             "You can always see who suggested a take. A take a client adds beside "
             + "yours wears its name, then a dot and its own label if it gave one, "
             + "like \u{2039}name\u{203A} \u{00B7} english. Takes it writes into a "
@@ -2756,17 +2562,15 @@ enum TutorialSeeder {
             + "changes them, deleting that comment takes Edit, which can delete any "
             + "comment.",
 
-            // VX-197 U8b — R-VX184-2, her words: "three acts stay hers alone:
-            // Private, Seal, Own … though the AI should know about them so it
-            // can tell a user that they might want that." The advice says the
-            // same three (`MCPSession.instructions`, pinned).
+            // Three acts stay hers alone — Private, Seal, Own (R-VX184-2) — and
+            // the AI knows them so it can suggest them; the advice says the same
+            // three (`MCPSession.instructions`, pinned).
             "Three things stay yours alone, whatever you grant: marking something "
             + "Private, sealing a book, and making a book own its notes. A client "
             + "knows what each one does and may suggest one when it would help, "
             + "but only you can do it.",
 
-            // VX-549 (VX-548 batch 3 — PROVISIONAL words, her copy pass): a
-            // gathering joins the places (her sitting 2026-10-27).
+            // A gathering is one of the places (VX-549).
             "Each grant also says where: one note; one book, with its notes now and "
             + "any added to it later; one gathering, with the notes its rule gathers "
             + "now; or a whole wing and everything in it, except "
@@ -2777,13 +2581,9 @@ enum TutorialSeeder {
             + "change); until it disconnects, which ends when the client goes away "
             + "(offered while it's connected); or always, until you revoke it.",
 
-            // VX-549 — the supersession of VX-273's facts-only rule (her
-            // sitting 2026-10-27, RATIFIED: "this is the feature, routing work
-            // to an agent by each tag"). PROVISIONAL words, her copy pass.
-            // VX-596 (the ticket's wording point 5): the star clause — a rule
-            // only a star satisfies takes the client's new note starred.
-            // VX-639 (her RB-7 ruling, 2026-10-28 — PROVISIONAL words, the VX-648
-            // record's bundle): with edit, a gathering's own acts; its rule stays hers.
+            // A gathering grant routes work to an agent by tag (VX-549); a rule
+            // only a star satisfies takes the client's new note starred (VX-596);
+            // with edit, a gathering's own acts — its rule stays hers (VX-639).
             "A gathering grant follows your tags: a note is in reach the moment "
             + "it wears what the gathering's rule asks for, and out of reach when it "
             + "stops. With write new, a client can add a note to the gathering, and "
@@ -2793,9 +2593,8 @@ enum TutorialSeeder {
             + "to another wing only with edit where the note is and write new in "
             + "the wing it goes to: the note leaves its books there, its tags come "
             + "along, and \u{2325}\u{2318}Z brings it back. "
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): the book
-            // move's grants (A-809-2) and the two it never moves (A-809-16's
-            // gathering, P-809-11; R-805-5's daily Journal).
+            // The book move's grants (A-809-2) and the two it never moves (a
+            // gathering — A-809-16; the daily Journal — R-805-5).
             + "A whole book moves the same way, with edit on the book, but a "
             + "gathering and your daily Journal move only by your hand.",
 
@@ -2815,9 +2614,7 @@ enum TutorialSeeder {
             "To mark a note Private, open the note \u{25BE} menu in the bar at the "
             + "bottom of the note and choose Private \u{2014} never shared with AI. "
             + "A book has the same mark in its Book Settings, and it covers every "
-            // VX-641 (her ruling 2026-10-28: "the field guide can easily say that
-            // it says private once you have a connected thing" — PROVISIONAL
-            // words, the VX-648 record's bundle).
+            // The private marks show once an AI client has connected (VX-641).
             + "note in the book. Both appear once an AI client has connected to "
             + "this library, and always on anything already marked Private. "
             + "Other books with date-stamped entries share like "
@@ -2832,9 +2629,8 @@ enum TutorialSeeder {
             "To a client, something it can't reach looks exactly like something "
             + "that isn't there. No answer it gets tells it that a Private page or "
             + "a journal entry exists. "
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): VX-825's
-            // law for refusals (her R-825-sweep; A-809-4's hidden-cause class),
-            // said for the person: a cause beyond reach is one plain sentence.
+            // VX-825's law for refusals, said for the person: a cause beyond reach
+            // is one plain sentence (A-809-4).
             + "And when something it can't reach is why an act can't land, it "
             + "hears only that: one plain sentence that names nothing.",
         ])
@@ -2844,9 +2640,9 @@ enum TutorialSeeder {
             + "Right-click a note in the Library, or a book on the Bookcase or in "
             + "the Library, and choose Share with AI\u{2026}: the grant sheet opens "
             + "with that place already picked. \u{2318}-click several notes in the "
-            // W-UX-3/-17: the bulk doors' own place (the door is findable
-            // there); UXR1-3: they wrap onto more lines when the window is
-            // narrow, so the guide says doors, not "a row" (PROVISIONAL).
+            // The bulk doors' own place (the door is findable there); they wrap
+            // onto more lines when the window is narrow, so the guide says doors,
+            // never "a row".
             + "Library and doors appear under the controls at the top of "
             + "the list, Share 3 notes with AI\u{2026} among them (the number is how "
             + "many you picked): one grant for all of them. And a book's Book "
@@ -2860,11 +2656,9 @@ enum TutorialSeeder {
             + "no grant yet to follow, it opens the grant sheet on this note "
             + "instead.",
 
-            // 13n-c UX walk W-UX-19 (her round-8 ask): every row has Change…
-            // now — the guide says so. (UXR1-2: a row whose place is gone keeps
-            // Revoke only; the sentence speaks of the grants she can change.)
-            // VX-515 (the VX-548 run — her "how am I supposed to be able to grant
-            // multiple wings"): the tab's own add door, said where the grants are.
+            // Every row has Change… (a row whose place is gone keeps Revoke only;
+            // the sentence speaks of the grants she can change), and the tab's own
+            // add door is said where the grants are (VX-515).
             "Every grant shows in Settings \u{25B8} MCP, with Change\u{2026} to raise "
             + "or lower it and Revoke to take it back. "
             + "Share another place\u{2026} adds one beside them, so a client can reach "
@@ -2873,18 +2667,12 @@ enum TutorialSeeder {
             + "covers them all.",
         ])
 
-        // HER RULED LESSON (her sitting, 2026-10-11, third round — "We should
-        // help people with how to use AI within the note and within the app",
-        // "I want users to have ideas on how to make the app useful to them
-        // with their AI work"): worked recipes, her design-doc example first.
-        // Seated SIXTH, before "seeing, answering, undoing", so lesson 1's
-        // pointer — "The chapter's last lesson, “seeing, answering,
-        // undoing”, shows how to watch it…" (W-UX-17's words) — stays true
+        // HER RULED LESSON — how to use AI within the note and the app: worked
+        // recipes, her design-doc example first, her four leading, then three
+        // more — organization (the advice's own), a revision and a long job (no
+        // numbers). Seated SIXTH, before "seeing, answering, undoing", so
+        // lesson 1's pointer to the chapter's last lesson stays true
         // (PROVISIONAL P-13nc-U6-9 — the title and the seat).
-        // VX-197 U8b: her four lead, unchanged but for recipe 3's dash
-        // (R-13s-22); three recipes follow them — organization (the plan's
-        // "encouraged explicitly", the advice's own), a revision (VX-311 +
-        // VX-298) and a long job (VX-256 · VX-254 · VX-261, no numbers).
         _ = try lesson(door, mcpLessons[5], [
             "Say your notes for a design doc live in a book. Share that book at "
             + "Suggest and ask your AI to go through it: it can leave implementation "
@@ -2917,11 +2705,10 @@ enum TutorialSeeder {
             + "nothing by itself: notes that already match wait at the book's "
             + "Arrivals for you to let in, and notes it tags afterwards join the way "
             + "they would if you had tagged them, "
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): the truth
-            // fix A-809-11 (P-809-8) owes this sentence — a client's applying
-            // act never seats a note where membership would fence it — and the
-            // propose-then-you-delete story VX-825's remove_tag answer opens
-            // (`tag_unused_in_reach`; deleting a tag stays hers).
+            // A client's applying act never seats a note where membership would
+            // fence it (A-809-11); and the propose-then-you-delete story VX-825's
+            // remove_tag answer opens (`tag_unused_in_reach`; deleting a tag stays
+            // hers).
             + "except in a book marked Private or your daily Journal, where they "
             + "wait at Arrivals for you. When it takes a tag off and no note it can "
             + "see still wears that tag, it can suggest you delete the tag; "
@@ -2945,13 +2732,10 @@ enum TutorialSeeder {
         ])
 
         _ = try lesson(door, mcpLessons[6], [
-            // VX-197 U8b: "a book or a gathering" (VX-184 U2's carry, VX-185)
-            // and the icon's rows as built — the Library (VX-268, VX-281), the
-            // Pool, the book panel with its one-note chapter rows (VX-330), the
-            // ⌘L sheet's wings. VX-900 (F-900-D, PROVISIONAL wording, her
-            // bundle; no em dash — R-13s-22): the masthead draws while a client
-            // is approved, the server on or off (it no longer waits for "the
-            // door is open"), the lock is the closed eye since VX-831, and the
+            // "a book or a gathering" and the icon's rows as built — the Library,
+            // the Pool, the book panel with its one-note chapter rows, the ⌘L sheet's
+            // wings. The masthead draws while a client is approved, the server on or
+            // off (VX-900); the private mark is the closed eye (VX-831); the
             // server-off face is taught whole.
             "On the Bookcase, a small icon beside a book or a gathering means a "
             + "client can reach it. The same icon shows on notes, books and "
@@ -2965,7 +2749,7 @@ enum TutorialSeeder {
             + "closed eye when the note is Private. While the server is off, both "
             + "still show, greyed out.",
 
-            // VX-197 U8b — VX-261: a client's own recent acts, and the line
+            // VX-261: a client's own recent acts, and the line
             // Activity says for them (P-VX261-2).
             "Settings \u{25B8} MCP lists every client, everything shared, and, "
             + "under Activity, the calls clients made recently. A client can look "
@@ -2982,8 +2766,7 @@ enum TutorialSeeder {
             + "or Don't allow. Don't allow, or Esc, lets the ask go; the client can "
             + "ask again.",
 
-            // VX-197 U8b — link_versions' receipt opens Compare (VX-187 at
-            // VX-336 U6a).
+            // link_versions' receipt opens Compare (VX-187).
             "Whatever a client writes, a line at the bottom of the window says so, "
             + "naming the client, with Open \u{203A} to go and look (unless "
             + "Confirmations after an act is off, in Settings \u{25B8} General); "
@@ -2991,14 +2774,10 @@ enum TutorialSeeder {
             + "by side in Compare. "
             + "\u{2325}\u{2318}O (Show the AI\u{2019}s Last Change, in the Edit "
             + "menu) takes you there later, even after the line fades. "
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): the list
-            // behind ⌥⌘O (VX-679 — her R-679's section and its two doors).
-            // VX-902 (the VX-914 run, batch 1 — PROVISIONAL F-902): the heading
-            // names the client's setup where the menu names it, else MCP — said
-            // in its own sentence, no em dash (R-13s-22's chapter rule). The
-            // VX-914 ladder's N1: the heading shows the setup menu's LABEL
-            // ("From Claude Code"), not the client's own name (the row's
-            // popover and Activity keep that), so the card says the label.
+            // The list behind ⌥⌘O (VX-679): its heading names the client's setup by
+            // the setup menu's LABEL ("From Claude Code") where the menu names it,
+            // else MCP — never the client's own name (the row's popover and Activity
+            // keep that) — said in its own sentence, no em dash (R-13s-22; VX-902).
             + "Near the bottom of the sidebar, a list for each client keeps each "
             + "place that client showed you or changed this session: click a row "
             + "to go there, or the icon at its end to see what it asked or did. "
@@ -3006,15 +2785,14 @@ enum TutorialSeeder {
             + "setup menu names it. "
             + "\u{2325}\u{2318}Z takes a client's act back, one act at a time, and "
             + "the Edit menu names it after the client: Undo \u{2039}name\u{203A}'s take. "
-            // VX-846 — the list forms (VX-812, A-809-18/19): one call, an act per
-            // note, one line naming the count.
+            // The list forms (A-809-18/19): one call, an act per note, one line
+            // naming the count.
             + "When it acts on many notes in one request, each note is its own "
             + "act: the line counts them, and \u{2325}\u{2318}Z takes them back one "
             + "at a time.",
 
-            // VX-197 U8b — Compare from the wire (VX-298). VX-676 (the VX-677
-            // run — her sitting + mid-run amendment, 2026-10-28): a show LANDS
-            // AS AN OFFER by default; the dial's words are the pane's own.
+            // Compare from the wire (VX-298). A show LANDS AS AN OFFER by default;
+            // the dial's words are the pane's own (VX-676).
             "A client is told to show you something only when you ask it to, and "
             + "by default it asks first: a line pops up at the bottom of the window "
             + "naming the client and what it wants to show you, with "
