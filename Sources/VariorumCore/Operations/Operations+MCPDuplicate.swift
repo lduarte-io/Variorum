@@ -6,11 +6,11 @@ import GRDB
 // `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`, U6a D-311-1…8 and THE
 // ORCHESTRATOR'S RULINGS ON U6a's FORKS). Her ask — save the note as a version
 // and promote it — names the effect of her own Duplicate (with or without
-// Tags): the door whose copy
-// machine Compare's kinship reads (one `derived_from` edge per copied block, so
-// the copy lines up with its source row for row). Save-then-promote is NOT the
-// same result (no tags, no date, sealed commits, two acts and no undo for the
-// second — D-311-1, CONFIRMED), so the wire wraps HER op: its body
+// Tags): the door whose copy machine Compare's kinship reads (one
+// `derived_from` edge per copied block, so the copy lines up with its source
+// row for row). Save-then-promote is NOT the same result (no tags, no date,
+// sealed commits, two acts and no undo for the second — D-311-1, CONFIRMED),
+// so the wire wraps HER op: its body
 // (`duplicateAsVersionBody`, extracted once so the two doors can never drift),
 // run inside ONE transaction behind the caller's `WriteGuard`, with ONE
 // client-named undo entry. Where the copy lands and what reach decides it are

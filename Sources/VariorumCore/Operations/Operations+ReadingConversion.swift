@@ -233,16 +233,16 @@ extension Operations {
         // Both halves ride the SAME do-time ids, so undo↔redo ping-pongs
         // without re-deriving membership (13c 1B's redo contract).
         //
-        // P-13ib-6: the inverse takes
-        // EVERY live row standing on the book at the revert, not only the
-        // do-time mints (a bound book keeps collecting, so intake's seats and
-        // her hand-adds stand there too, and a gathering holds nothing). Those
-        // rows exist only at UNDO time, so the inverse hands them to the redo
-        // through this box — still exact-row (the same ids come back), never
-        // a re-run. Each entry carries the row's UNDO-time STATUS beside its
-        // id (the revert flips its rows to the dismissal
-        // class, so the redo must restore what each row WAS — a member
-        // returns a member, a waiting arrival returns waiting).
+        // P-13ib-6: the inverse takes EVERY live row standing on the book at
+        // the revert, not only the do-time mints (a bound book keeps
+        // collecting, so intake's seats and her hand-adds stand there too,
+        // and a gathering holds nothing). Those rows exist only at UNDO time,
+        // so the inverse hands them to the redo through this box — still
+        // exact-row (the same ids come back), never a re-run. Each entry
+        // carries the row's UNDO-time STATUS beside its id (the revert flips
+        // its rows to the dismissal class, so the redo must restore what each
+        // row WAS — a member returns a member, a waiting arrival returns
+        // waiting).
         // VX-246 U2: the box also carries the stamp the revert tombstoned
         // the rows on, so the redo revives only rows still dead on it; the
         // revert answers whether it changed anything (a book already deleted
@@ -287,16 +287,16 @@ extension Operations {
     /// wherever the rule matches them.
     ///
     /// **The taken rows rank as the DISMISSAL class** (PROVISIONAL, bundled
-    /// beside P-13ib-U3-3): each row this revert takes flips to `status='arrival'`
-    /// AS it tombstones, one write per row. A member-class tombstone means
-    /// "removed for good" under U1's table, and an un-bind says "I take back
-    /// the binding," never "these notes never belong" — her ratified U1-1
-    /// ground.
-    /// So after a RE-BIND, a fresh applying act on a residue pair rings the
-    /// bell again (an arrival, never an auto-seat) instead of permanent
-    /// silence, and the bind sheet's keeps-collecting promise survives the
-    /// round trip. A member she REMOVED BY HAND before the undo was already
-    /// tombstoned and is untouched here — its member-class tombstone stands,
+    /// beside P-13ib-U3-3): each row this revert takes flips to
+    /// `status='arrival'` AS it tombstones, one write per row. A
+    /// member-class tombstone means "removed for good" under U1's table, and
+    /// an un-bind says "I take back the binding," never "these notes never
+    /// belong" — her ratified U1-1 ground. So after a RE-BIND, a fresh
+    /// applying act on a residue pair rings the bell again (an arrival, never
+    /// an auto-seat) instead of permanent silence, and the bind sheet's
+    /// keeps-collecting promise survives the round trip. A member she
+    /// REMOVED BY HAND before the undo was already tombstoned and is
+    /// untouched here — its member-class tombstone stands,
     /// removed stays out, exactly as ratified. *(Recorded, not built — the
     /// bundle carries both: the remove→re-add-by-hand→undo corner, where the
     /// OLDER member tombstone still outranks this flip in `intakePairState`;

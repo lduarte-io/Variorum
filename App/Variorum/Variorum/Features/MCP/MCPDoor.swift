@@ -6,9 +6,9 @@
 //  the `crashReports` reason), attached to the open store at ready. A lock
 //  SUSPENDS it — the listener keeps listening and every connection lives on
 //  (VX-818) — and the unlock resumes it; the library closing and the quit
-//  detach it. It runs the server iff the
-//  Settings ▸ MCP toggle (the grants store's `server` switch, A-6) is ON and a
-//  store is attached — and never inside a test process. It holds no rule: the
+//  detach it. It runs the server iff the Settings ▸ MCP toggle (the grants
+//  store's `server` switch, A-6) is ON and a store is attached — and never
+//  inside a test process. It holds no rule: the
 //  grants are rows the pure rule reads per call, and every act here is an
 //  operation through the session's runner (off the main thread, P2). The
 //  pane renders its `snapshot` — bounded lists (R-13n-10) observed from the

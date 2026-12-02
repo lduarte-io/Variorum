@@ -21,11 +21,11 @@ import GRDB
 // **What the SUGGEST acts can touch, by construction** (the verification
 // bar's heart — R-13n-4's "PROVABLY cannot modify an existing take", pinned
 // by `MCPWriteServerTests.aSuggestGrantProvablyCannotModifyAnExistingTake`):
-// `addTake` INSERTS one take at
-// the fan's end (never chosen, never locked, never the default — no existing
-// row is updated); `addComment` inserts a comment row; `saveLens` inserts a
-// lens and its sparse choices (a lens is never rendering truth). None of the
-// three issues an UPDATE against `variant` or `container_block`.
+// `addTake` INSERTS one take at the fan's end (never chosen, never locked,
+// never the default — no existing row is updated); `addComment` inserts a
+// comment row; `saveLens` inserts a lens and its sparse choices (a lens is
+// never rendering truth). None of the three issues an UPDATE against
+// `variant` or `container_block`.
 //
 // Inverse/redo doctrine (`Operations+UndoInverses`'): exact rows from the
 // do-time ids, never a re-run; resolvable refusals THROW and keep the entry

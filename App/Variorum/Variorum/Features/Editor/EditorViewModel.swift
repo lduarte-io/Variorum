@@ -366,9 +366,8 @@ final class EditorViewModel {
     /// Clears a transient hint (the fanned-extract hint) after a beat.
     @ObservationIgnored private var hintClearTask: Task<Void, Never>?
     /// The phantom fix's per-surface state (QUESTIONS #39). The whole
-    /// concern — the cap, the
-    /// once-per-block bound, the kill switch, the scan — lives in
-    /// `LongBlockLayout.swift`; this is its one stored home.
+    /// concern — the cap, the once-per-block bound, the kill switch, the
+    /// scan — lives in `LongBlockLayout.swift`; this is its one stored home.
     @ObservationIgnored var longBlockLayout = LongBlockLayoutState()
     /// One-shot seeds applied at the first render after attach (Phase 10
     /// Step 3 — focus handoff): the read-tier click's caret offset (the

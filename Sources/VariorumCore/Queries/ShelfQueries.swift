@@ -45,15 +45,15 @@ extension Queries {
     ///
     /// **13i-d U1:** `wingID` scopes the listing to ONE wing — the Bookcase
     /// is a wing's surface (the sitting record §9); nil reads every wing.
-    /// Each row
-    /// also carries its pending-ARRIVAL count, read from `reading_post`
-    /// ALONE — and that is a P1 decision, not an economy: this listing rides
-    /// a HELD observation, and `autosave` rewrites the `container` row whole
-    /// (`Container.update`), so a statement that read any `container` column
-    /// would wake the Bookcase at keystroke rate. Counting the rows alone
-    /// also counts an ARCHIVED waiter — which is exactly the 13i-d U4 ruling
-    /// (#169(a)(2): archived waiters show at the door, marked); a deleted
-    /// note's arrival rows died with it (the container tombstone cascade).
+    /// Each row also carries its pending-ARRIVAL count, read from
+    /// `reading_post` ALONE — and that is a P1 decision, not an economy:
+    /// this listing rides a HELD observation, and `autosave` rewrites the
+    /// `container` row whole (`Container.update`), so a statement that read
+    /// any `container` column would wake the Bookcase at keystroke rate.
+    /// Counting the rows alone also counts an ARCHIVED waiter — which is
+    /// exactly the 13i-d U4 ruling (#169(a)(2): archived waiters show at the
+    /// door, marked); a deleted note's arrival rows died with it (the
+    /// container tombstone cascade).
     public static func bookshelf(_ db: Database, wingID: String? = nil) throws -> [ShelfBook] {
         let readings = try bookcaseReadings(db, wingID: wingID)
         guard !readings.isEmpty else { return [] }

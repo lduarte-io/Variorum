@@ -1101,11 +1101,11 @@ final class ScrollAnchorController {
             stableAnchor = model.readingAnchor() ?? stableAnchor
         }
         model.refreshBadges()
-        // The phantom fix (QUESTIONS #39): the viewport moved, so a
-        // block TK2 has only ESTIMATED may now be
-        // what she is looking at. Debounced (the work lands after the
-        // scroll settles, never during it), one block per pass, once per
-        // block — `LongBlockLayout.swift` carries the bounds.
+        // The phantom fix (QUESTIONS #39): the viewport moved, so a block
+        // TK2 has only ESTIMATED may now be what she is looking at.
+        // Debounced (the work lands after the scroll settles, never during
+        // it), one block per pass, once per block — `LongBlockLayout.swift`
+        // carries the bounds.
         model.considerLongBlockLayout()
     }
 
