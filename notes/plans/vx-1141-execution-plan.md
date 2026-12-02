@@ -116,8 +116,8 @@ Scope: Report 5's sites 1–10 (re-verified against the live code before each ed
 | Piece | State |
 |---|---|
 | F3-0 record opened; pre-change `swift test list` baseline | DONE (f2432947a) — baseline 5201 listed: VariorumCoreTests 4401 · VariorumMCPTests 768 · StringsWorkbookTests 32 (= Unit S's close) |
-| F3-1 site 1 — `AppSession.undoStack` doc (the phone HAS a redo door) | DONE (this commit) — re-verified: `MobileUndoDoor.redo()`, the ⋯ sheet's `redoRow` (`MobileNoteActions`), the receipt's redo; the correction-history paragraph replaced by the present sentence, anchored to its pin `MobileUndoDoorTests` ("Mobile structural undo/redo — M20's two doors") |
-| F3-2 site 2 — `ThemeStore` header (the phone lays its own look over the library's settings, VM-247) | NOT-STARTED |
+| F3-1 site 1 — `AppSession.undoStack` doc (the phone HAS a redo door) | DONE (a24972403) — re-verified: `MobileUndoDoor.redo()`, the ⋯ sheet's `redoRow` (`MobileNoteActions`), the receipt's redo; the correction-history paragraph replaced by the present sentence, anchored to its pin `MobileUndoDoorTests` ("Mobile structural undo/redo — M20's two doors") |
+| F3-2 site 2 — `ThemeStore` header (the phone lays its own look over the library's settings, VM-247) | DONE (this commit) — re-verified: `MobileShellRouter.settings` = `look.choice.over(theme?.settings …)`, `setVoice` writes the device's look, never `theme_voice`; the VM-51 paragraph rewritten present-tense, the cross-platform claim anchored to `MobilePhoneOwnLookFenceTests` ("VM-247 — this phone's look is its own: never the library's"); the Mac-only adoptions sentence kept, pointing at `start()`'s `#if os(macOS)` |
 | F3-3 site 3 — `MobileStructural` header (its doors offer Undo) | NOT-STARTED |
 | F3-4 site 4 — `MobileKeyboardBar` header (resting Aa · ⑂ · ⋯, the eleven-act strip) | NOT-STARTED |
 | F3-5 site 5 — `MobileEditorViewModel` header ("LATER batches" are composed) | NOT-STARTED |
