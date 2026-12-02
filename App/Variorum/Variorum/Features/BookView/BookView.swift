@@ -2,54 +2,51 @@
 //  BookView.swift
 //  Variorum
 //
-//  The continuous book view (Phase 10 Step 4; reworked Phase 13 B3): the
-//  reading's posts in ONE continuous scroll with REAL CHAPTERS (R28/R50 —
-//  reading_section rows, movable, superseding tag-path headers for curated
-//  books), the terminal BOOK NAVIGATOR (R43: chapters · outline · settings;
-//  clicking a post opens it IN the current editor — the inline focus, no
-//  context jump; NO separate chapter view), and the READING FLOW mode
-//  (R2 — direction C; a finished book opens into it). Unfocused posts
-//  render read-cheap; exactly one upgrades to the live inline editor (P3).
+//  The book view: a reading's notes under its mode row — Outline · List ·
+//  Index · Book · Read (a finished book opens into Read — R2) — with REAL
+//  CHAPTERS on books (R28 — `reading_section` rows, movable) or a
+//  gathering's lanes, and the BOOK NAVIGATOR beside them (R43: clicking a
+//  note opens it IN the current editor — the inline focus, no context
+//  jump). Unfocused notes render read-cheap; exactly one upgrades to the
+//  live inline editor (P3).
 //
 
 import SwiftUI
 import VariorumCore
 
 struct BookView: View {
-    /// 13i-c U4: the navigator's and Outline's note-row CONTEXT MENUS render
-    /// the remove/release door (§20) — one act, its word the book's.
+    /// The navigator's and Outline's note-row CONTEXT MENUS render the
+    /// remove/release door — one act, its word the book's.
     static let contextMenuCapabilities: [CapabilityID] = [.removeFromBook]
-        // 13i-d U3 (F-U2-3, the adjudication after U2): the book view's OWN
-        // structure doors, declared — the note rows' "Move to Chapter ▸" and
-        // the chapter rows' "Move Chapter Up / Down" are the Book Panel's acts
-        // with a second renderer here (the drags are their twins' class).
+        // The book view's OWN structure doors — the note rows' "Move to
+        // Chapter ▸" and the chapter rows' "Move Chapter Up / Down" are the
+        // Book Panel's acts with a second renderer here (the drags are their
+        // twins' class).
         + [.fileNoteInChapter, .moveChapterUpInBook, .moveChapterDownInBook]
-        // VX-803 (A-808-12 (h)): the same note-row menus carry Pin to Top /
+        // VX-803: the same note-row menus carry Pin to Top /
         // Unpin (the note-title menu's structure group, beside Move to Chapter).
         + [.pinNoteInBook]
         // VX-1037 (L-8): a lane heading's right-click — on the page, the
         // navigator's row and the List's heading (`laneMenu`).
         + [.renameLane, .editLaneRule, .moveLaneUp, .moveLaneDown, .removeLane]
-        // VX-802 (A-878-1, PROVISIONAL D-802-1): the note-title menu's note
+        // VX-802 (PROVISIONAL D-802-1): the note-title menu's note
         // doors — the note rows' grammar (`BookNoteTitleMenu`), a further
         // renderer of each.
         + BookNoteTitleMenuTable.capabilities
-    /// 13i-d U3: the masthead's GEAR is the book's own door into its
-    /// settings sheet (the sitting record §4's "the book's ⋯ menu" — the
-    /// book's one masthead door, P-13id-U3-1), declared at last.
+    /// The masthead's GEAR is the book's own door into its settings sheet
+    /// (the book's one masthead door, P-13id-U3-1).
     static let surfaceCapabilities: [CapabilityID] = [.openBookSettings]
-        // 13o U3 — the masthead's 🔍 (R-13o-14), the search-within-a-book door.
+        // The masthead's 🔍 (R-13o-14), the search-within-a-book door.
         + [.searchThisBook]
         // VX-217 — a gathering's "+ new note" (the navigator foot and the
         // Outline flow's end — `GatheringNoteDoor`).
         + [.newNoteInGathering]
-        // VX-570 (the VX-439 run): a book's "+ new note" / "+ new entry" (the
-        // same two places) — ⌥⌘N's act, its `.surface` renderers, declared at
-        // last (they were undeclared since Sitting 9).
+        // VX-570: a book's "+ new note" / "+ new entry" (the same two places)
+        // — ⌥⌘N's act, its `.surface` renderers.
         + [.newNoteInBook]
         // VX-1039 — a chapter's own "+" on the outline page's chapter heading.
         + [.newNoteInChapter]
-        // VX-1037 (L-7) — a lane's own "+" (its page heading, its navigator
+        // VX-1037 — a lane's own "+" (its page heading, its navigator
         // row, its List heading — `LaneMintDoor`).
         + [.newNoteInLane]
         // VX-1040 — the order dial's save (a saving pick, the Save row, the
@@ -848,33 +845,13 @@ struct BookView: View {
 
     // MARK: - The navigator (R43: chapters · outline · settings)
 
-    /// The book's masthead chrome — title, the mode tabs, settings, the
-    /// order control, the finished chip. ONE definition for the navigator
-    /// AND the index column's header (wave 2c), so the two can never
-    /// disagree about what the book's header says.
-    ///
-    /// The mode control is quiet voiced WORD-TABS now, not the segmented
-    /// picker (wave 2c, the W8-2 restyle mandate — the segmented control is
-    /// exactly the dated chrome grammar the mockups retire, and its ideal
-    /// width already forced `.controlSize(.small)` at three labels; a
-    /// fourth would have re-run the b6dae25 overflow the old comment here
-    /// documented). The tabs own their line WHOLE (gear on the title line,
-    /// labels lineLimit(1) + fixedSize): the first claim that "four labels
-    /// + the gear measure under 190 pt" was falsified by the walk — the
-    /// compressed row wrapped the words mid-letter. (VX-887: the ORDER DIAL
-    /// shares the tabs' line wherever the width class says it fits —
-    /// `BookMastheadModeRow` — and drops below them where it does not; the
-    /// tabs themselves still never compress.)
-    /// **VX-804 — the open book's name, as every face of this view says it**
-    /// (the masthead, the Outline's page heading, Read ▸ Scroll's title):
+    /// **The open book's name, as every face of this view says it** (VX-804
+    /// — the masthead, the Outline's page heading, Read ▸ Scroll's title):
     /// the reading row the structure model HOLDS for the view's life
-    /// (`BookStructureModel.start()` observes `Queries.reading`), so a rename
-    /// — Book Settings', a sync's — repaints the open book in place. It used
-    /// to be `BookViewModel.readingName`, read ONCE at `start()` and never
-    /// again (the tester's "couldn't get the new name to appear until I left
-    /// that part of the app"); that copy is retired, and with it the view's
-    /// `readingName:` override, which no host passed and which would have
-    /// frozen the faces the same way. One row, one projection, one source.
+    /// (`BookStructureModel.start()` observes `Queries.reading`), so a
+    /// rename — Book Settings', a sync's — repaints the open book in place;
+    /// never a copy read once at `start()`. One row, one projection, one
+    /// source.
     private var bookName: String { Self.shownName(of: structure.reading) }
 
     /// The name a book view shows for `reading` (pure — "book" before the
@@ -898,6 +875,16 @@ struct BookView: View {
         }
     }
 
+    /// The masthead's parts — title, the mode tabs, settings, the order
+    /// control, the finished chip — ONE definition for the navigator AND the
+    /// index column's header, so the two can never disagree about what the
+    /// book's header says. The mode control is quiet voiced WORD-TABS, never
+    /// the segmented picker (the dated chrome grammar the mockups retire),
+    /// and the tabs own their line WHOLE (gear on the title line, labels
+    /// `lineLimit(1)` + `fixedSize`): a compressed row wraps the words
+    /// mid-letter. The ORDER DIAL shares the tabs' line wherever the width
+    /// class says it fits (`BookMastheadModeRow`, VX-887) and drops below
+    /// them where it does not; the tabs themselves never compress.
     @ViewBuilder private var bookMastheadParts: some View {
         // The gear rides the TITLE line (which truncates and so always
         // yields), leaving the tab row the column's whole width — in the
@@ -1684,18 +1671,16 @@ struct BookView: View {
         }
     }
 
-    /// **VX-303 — THE BOOK'S ONE OPEN DOOR.** All five "open" buttons call
-    /// this with their note: Outline's expanded header and its collapsed
-    /// card's body and "open ↗" (`OutlinePostRow`), Index's "Open in the full
-    /// editor" (`BookIndexView`), the spread page's "open ↗" (`SpreadPage`).
+    /// **THE BOOK'S ONE OPEN DOOR** (VX-303). Every "open" button calls this
+    /// with its note: Outline's expanded header and its collapsed card's body
+    /// and "open ↗" (`OutlinePostRow`), Index's "Open in the full editor"
+    /// (`BookIndexView`), the spread page's "open ↗" (`SpreadPage`).
     ///
-    /// Her ruling (2026-10-13): *"it can land in Write at the block - more
-    /// consistent and useful than the note's last used mode."* So the door
-    /// rides the shell's block-landing road (13o U3's search-hit road; `jump`
-    /// forces Write) with HER PLACE in the note — `BookOpenDoor` holds the
-    /// rule. Before, every door posted `.variorumOpenPost` with the note's id
-    /// alone: a plain note-open, which R-18l-1 lands at the note's START in
-    /// its remembered mode — a deep link that dropped its target.
+    /// It lands in Write at her block — the shell's block-landing road (the
+    /// search-hit road; `jump` forces Write) with HER PLACE in the note
+    /// (`BookOpenDoor` holds the rule) — never a plain note-open, which would
+    /// land at the note's START in its remembered mode, a deep link that
+    /// drops its target.
     ///
     /// **Her typing lands first** when a place rides the door: the landing's
     /// offset is measured in the editor's buffer, and `jump` measures the
@@ -1703,12 +1688,11 @@ struct BookView: View {
     /// before the road is taken (the doors' flush-first precedent —
     /// `divergePostForReading`'s doors, the MCP door's pre-act flush). A
     /// write ALREADY in flight when the door is pressed (the coordinator's
-    /// debounce took the batch) lands before the flush returns too — the
-    /// ladder's R1-3, CLOSED by VX-402 in the shared helper
-    /// (`AutosaveCoordinator.flushNow`) — so `jump` never measures the
-    /// pre-write store. Nothing
-    /// live ⇒ no place ⇒ the same road with no block: the plain open's place,
-    /// in WRITE all the same (R-U1a-2 — every door names the mode).
+    /// debounce took the batch) lands before the flush returns too
+    /// (`AutosaveCoordinator.flushNow`, VX-402), so `jump` never measures the
+    /// pre-write store. Nothing live ⇒ no place ⇒ the same road with no
+    /// block: the plain open's place, in WRITE all the same (R-U1a-2 — every
+    /// door names the mode).
     ///
     /// No road (a host without the shell — a pin over the book alone) does
     /// nothing, the search passage's own rule beside it; the old broadcast is
@@ -2124,50 +2108,40 @@ struct BookView: View {
         }
     }
 
-    // MARK: - Outline's landing (the Act 10 correction round, rows 9/12/14/44/47 — and row 53)
+    // MARK: - Outline's landing
     //
-    // The one programmatic-scroll mechanism Outline has. What it replaces:
-    // a view-private `scrollTarget` beside W21's model slot (two landing
-    // doors), and `withAnimation { proxy.scrollTo(…) }` toward targets in a
-    // LazyVStack. The animated form was the traced class behind her
-    // "scrolling went absolutely berserk … landed me at the end of the
-    // note" and the triage walk's livelock: an animation travels toward an
-    // ESTIMATED offset (unrealized lazy rows, and a focused inline editor
-    // whose row is 20,000 pt tall after its projection fills), rows
-    // realize under the travel, the target moves, and the animation either
-    // stops short (reproduced twice, deterministically, on the Sherlock
-    // book — a chapter click landed mid-story at the same paragraph) or
-    // retargets forever (the walk's 190 s sample: every hot frame lazy
-    // placement). The fix shape: NO animation, and a convergence on the
-    // TARGET'S MEASURED FRAME — land, read back where the anchor actually
-    // sits, and hop again while it is not at the top.
+    // The one programmatic-scroll mechanism Outline has. NO animation: an
+    // animated `scrollTo` in a LazyVStack travels toward an ESTIMATED offset
+    // (unrealized lazy rows, and a focused inline editor whose row is
+    // 20,000 pt tall after its projection fills); rows realize under the
+    // travel, the target moves, and the animation either stops short (a
+    // chapter click landing mid-story, reproduced deterministically on the
+    // Sherlock book) or retargets forever (every hot frame lazy placement).
+    // Instead the landing CONVERGES on the TARGET'S MEASURED FRAME — land,
+    // read back where the anchor actually sits, and hop again while it is
+    // not at the top.
     //
-    // Row 53 (the orchestrator's walk): the first cut of that convergence
-    // hopped at most FOUR times, each hop fired on the very next run-loop
-    // turn after a report. With two or more expanded stories in play that
-    // is not enough, twice over: (1) the rows around the target are still
-    // LOADING while the hops run — an expanded read-cheap story or a live
-    // editor realizes at 40/24 pt and grows to ~8,500 pt a beat later
-    // (its DB read, then its projection fill) — so the anchor oscillates
-    // (traced: 8517 → 470 → −80 → 269 → 200 pt, budget spent, then it
-    // drifted to 361) and the page ends inside the WRONG story; (2) a hop
-    // issued in the same burst as the report it answers scrolls against a
-    // lazy layout whose estimates have not yet absorbed the sizes that
-    // just changed, so four immediate hops can land at the same wrong
-    // offset four times (traced: 399 → 419 → 416 → 417 → 414 pt). The
-    // convergence is therefore STABILITY-driven, never count-driven: every
-    // anchor report re-arms a short quiet interval; when the interval
-    // passes with the anchor AT the top, the landing is done; when it
-    // passes with the anchor away from the top (or with no report at all —
-    // the target may have been de-realized by a shift), the landing hops
-    // ONCE, against a layout that has had the interval to settle, and
-    // waits again. Two fences bound it — a generous hop cap and a time
-    // budget (the watchdog) — so a target that will not settle stops
-    // moving the page rather than chasing it for the rest of the session.
-    // When the click also EXPANDS the target (a collapsed story opened
-    // from the navigator), the same loop lands it after its expansion has
-    // laid out: the target's own growth is downward and leaves its top
-    // where it is, and any neighbour's growth is one more report.
+    // The convergence is STABILITY-driven, never count-driven. The rows
+    // around the target are still LOADING while the hops run — an expanded
+    // read-cheap story or a live editor realizes at 40/24 pt and grows to
+    // ~8,500 pt a beat later (its DB read, then its projection fill) — so a
+    // fixed hop budget lets the anchor oscillate (8517 → 470 → −80 → 269 →
+    // 200 pt, then a drift to 361) and the page end inside the WRONG story;
+    // and a hop issued in the same burst as the report it answers scrolls
+    // against estimates that have not yet absorbed the sizes that just
+    // changed (399 → 419 → 416 → 417 → 414 pt). So every anchor report
+    // re-arms a short quiet interval; when the interval passes with the
+    // anchor AT the top, the landing is done; when it passes with the anchor
+    // away from the top (or with no report at all — the target may have been
+    // de-realized by a shift), the landing hops ONCE, against a layout that
+    // has had the interval to settle, and waits again. Two fences bound it —
+    // a generous hop cap and a time budget (the watchdog) — so a target that
+    // will not settle stops moving the page rather than chasing it for the
+    // rest of the session. When the click also EXPANDS the target (a
+    // collapsed story opened from the navigator), the same loop lands it
+    // after its expansion has laid out: the target's own growth is downward
+    // and leaves its top where it is, and any neighbour's growth is one more
+    // report.
 
     /// The Outline's own page bookkeeping — NOT render state. Nothing in the
     /// body reads it, so it lives in a reference box that `@State` merely
@@ -4422,13 +4396,8 @@ private struct NavigatorMarkProbe: ViewModifier {
 // MARK: - VX-562 / VX-724 — the Outline's pinned nav info, a bottom bar
 
 /// **The bar that stays at the foot of the Outline while the page scrolls**
-/// — her beta ask (*"the navigation info (number of chapters and notes)
-/// stays fixed at the top while scrolling"*), widened by her improvements
-/// note (*"show during scroll what # note you're in, maybe what chapter
-/// you're in"*); its FIXED half stands, and its at-the-top half she moved
-/// (VX-724, R-724-1: *"please just move it to the bottom bar of the book
-/// view, instead of the top. also, I would change it so that the
-/// information that isn't changing is to the right, separated"*).
+/// (VX-724): the position she is reading at, and the book's fixed facts to
+/// the right, separated.
 ///
 /// - **Where:** a sibling BELOW the page's scroll view (`BookView.body`'s
 ///   `.outline` stack), never inside it — the landings measure every anchor's
@@ -4439,10 +4408,10 @@ private struct NavigatorMarkProbe: ViewModifier {
 ///   one wording brain (`BookOutlineViewed.positionLine` →
 ///   `NoteBoxCopy.viewedLine`; the chapter only where chapters govern,
 ///   PROVISIONAL P-562-4), nothing at rest; TRAILING, separated, the book's
-///   count line — kind + extent at a glance (batch 12), moved out of the
-///   scrolling title block (PROVISIONAL P-562-3 — no duplication). Both
-///   halves say ONE note total (`BookOutlineViewed.bar` — ladder round 1,
-///   finding 3: the window's floor, "300+", in both). Muted, the chrome's
+///   count line — kind + extent at a glance, moved out of the scrolling
+///   title block (PROVISIONAL P-562-3 — no duplication). Both halves say
+///   ONE note total (`BookOutlineViewed.bar` — the window's floor, "300+",
+///   in both). Muted, the chrome's
 ///   small face; neither half ever wraps (P-8) — under width pressure the
 ///   POSITION wins and the counts truncate (PROVISIONAL P-724-2: the
 ///   position is the half she reads while scrolling).
@@ -4930,36 +4899,25 @@ private struct OutlinePostRow: View {
 
     /// The far expanded row's stand-in: exactly the surface's remembered
     /// height (so the column's geometry is what it will be when the row
-    /// nears), or the unmeasured fallback.
-    /// **What this reads, and what it deliberately does NOT check (18d batch
-    /// 4).** The memory is now persisted, so this — the FAR row's stand-in,
-    /// and therefore the height an expanded note holds in the first frames
-    /// after a relaunch — can stand on a record written at another window
-    /// width. It does so on purpose. The record's TYPOGRAPHY is checked for
-    /// it (`SurfaceSizeMemory.size` refuses a record stamped under another
-    /// voice, so a Study launch falls back to the unmeasured height), but its
-    /// WIDTH is not, because a placeholder is a GUESS and a note's height
-    /// measured at 696 pt is a far better guess for the same note at 500 pt
-    /// than `unmeasuredSurfaceHeight` — off by the width ratio rather than by
-    /// twenty-five times. The place a wrong width must never be believed is
-    /// the RESERVATION, and `StableSurface.reserved` refuses it there
-    /// (`stableSurfaceWidthTolerance`, ladder R1-1 — pinned twice, once on a
-    /// persisted record). The reading flow makes the same split for the same
-    /// reason through one brain (`FlowHeightEstimate.honestHeight`, R2-1 — the
-    /// rule its story row calls, and since 18l-b U4 the manifest's own
-    /// precedence over `FlowHeightEstimate.storyInput`), where it has an
-    /// estimate to fall back to and the Outline has none.
-    /// **13u2b UNIT 1 — and the ESTIMATE arm arrived here.** The order is
-    /// now remembered-at-this-width → the lengths estimate → a remembered
-    /// size from another width → the unmeasured constant
-    /// (`BookViewModel.outlineSurfaceHeight` states each step's reason). The
-    /// paragraph above still holds for the third step, which is the one it
-    /// was written about; what changed is that a width her memories were NOT
-    /// taken at now falls to an estimate built from this note's own block
-    /// lengths instead of straight to 800 pt — the case the architectural
-    /// trace measured at 20,848 pt of first-aim error. 18d's per-width
-    /// refusal in `StableSurface.reserved` is untouched: covering that case
-    /// is exactly what this arm is for.
+    /// nears), or the unmeasured fallback. The order is
+    /// remembered-at-this-width → the lengths estimate → a remembered size
+    /// from another width → the unmeasured constant
+    /// (`BookViewModel.outlineSurfaceHeight` states each step's reason): a
+    /// width her memories were not taken at falls to an estimate built from
+    /// this note's own block lengths rather than straight to 800 pt (a
+    /// 20,848-pt first-aim error, measured).
+    ///
+    /// **The third step deliberately does NOT check the record's WIDTH**
+    /// (its TYPOGRAPHY is checked — `SurfaceSizeMemory.size` refuses a record
+    /// stamped under another voice). A placeholder is a GUESS, and a note's
+    /// height measured at 696 pt is a far better guess for the same note at
+    /// 500 pt than `unmeasuredSurfaceHeight` — off by the width ratio rather
+    /// than by twenty-five times. The place a wrong width must never be
+    /// believed is the RESERVATION, and `StableSurface.reserved` refuses it
+    /// there (`stableSurfaceWidthTolerance` — pinned twice, once on a
+    /// persisted record). The reading flow makes the same split through one
+    /// brain (`FlowHeightEstimate.honestHeight`), where it has an estimate to
+    /// fall back to.
     private var surfacePlaceholder: some View {
         Color.clear.frame(height: model.outlineSurfaceHeight(entry.postID))
     }
