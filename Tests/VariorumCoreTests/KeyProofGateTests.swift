@@ -9,10 +9,9 @@ import Testing
 /// fake server (the design's §3.10, decisions 12 / 31 / 32; §12's "The key
 /// proof", "The rotation seq", "One rotation at a time", "The read RPCs
 /// and the insert arm", "The vault's table-level write road is CLOSED"
-/// pins). The fake enforces exactly what
-/// `11_pre13x_postures.sql` enforces (the DDL pins hold the SQL's letter;
-/// the live deploy's probes prove the mirror) — every pin below reads as a
-/// sentence about the RPCs' behaviour.
+/// pins). The fake enforces exactly what `11_pre13x_postures.sql` enforces
+/// (the DDL pins hold the SQL's letter; the live deploy's probes prove the
+/// mirror) — every pin below reads as a sentence about the RPCs' behaviour.
 ///
 /// RED-ON-OLD: the "without the proof" pins go red when the fake's proof
 /// gate is reverted (the emulation of the SQL's `sync_key_proof_check`);

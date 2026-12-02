@@ -14,8 +14,6 @@ enum RotationDrill {
     /// Every rotation in the drills: the NEW key world beside the OLD, with
     /// the server-assigned seq between them.
     struct RotatedWorld {
-        let newMaster: SymmetricKey
-        let newCorpusKey: SymmetricKey
         let newCorpusKeyID: String
         let rotationStartedSeq: Int64
         /// The follower's keys: the current world + the previous key under
@@ -55,8 +53,6 @@ enum RotationDrill {
                 previousCorpusKey: previous.corpusKey,
                 previousCorpusKeyID: previous.corpusKeyID,
                 startedSeq: seq))
-        return RotatedWorld(
-            newMaster: newMaster, newCorpusKey: newCorpus, newCorpusKeyID: newID,
-            rotationStartedSeq: seq, keys: keys)
+        return RotatedWorld(newCorpusKeyID: newID, rotationStartedSeq: seq, keys: keys)
     }
 }
