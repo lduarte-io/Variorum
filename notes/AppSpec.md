@@ -111,7 +111,7 @@ CREATE TABLE commit_point (
 CREATE INDEX idx_commit_variant ON commit_point(variant_id, created_at);
 CREATE INDEX idx_commit_created ON commit_point(created_at);  -- the Library day search's savepoint arm
 ```
-> Order by `(created_at, id)`, never a per-variant `seq` (a global seq collides across offline devices). Restoring loads `text` into `working_text`; committing again inserts. No `deleted_at`: commits are unreachable once their variant is tombstoned; physical cleanup is the purge design.
+> Order by `(created_at, id)`, never a per-variant `seq` (a global seq collides across offline devices).
 
 ### edge — typed block-to-block relationships
 ```sql
@@ -253,8 +253,7 @@ CREATE TABLE reading (
                                                -- array, independent of the intake rule; NULL = none; PLAIN under
                                                -- E2EE (ids only)
   archived_at     TEXT,                        -- BOOK ARCHIVE (v1_21): domain archive, kept-but-out-of-view forever
-                                               -- (never a step toward deletion); books AND gatherings; auto-ingestion
-                                               -- pauses while set, explicit adds stay open; PLAIN (a timestamp)
+                                               -- (never a step toward deletion; §9's Book archive); PLAIN (a timestamp)
   lanes           TEXT,                        -- LANES (v1_39): a gathering's ordered rule-made groups as canonical
                                                -- JSON [{name?, rule}] in the v2 grammar; NULL = none, malformed reads
                                                -- as none; gatherings only (ops enforce); ENCRYPTED under E2EE (a
@@ -322,7 +321,7 @@ CREATE TABLE reading_section (
 );
 CREATE INDEX idx_reading_section_order ON reading_section(reading_id, position);
 ```
-> A chapter is an ordered metadata row a membership points at — never a container of posts, never nested. Smart readings refuse sections (their sectioning is `grouping_tag_id`).
+> A chapter is an ordered metadata row a membership points at — never a container of posts, never nested.
 
 ### tag — hierarchical, path-style
 ```sql
@@ -392,7 +391,7 @@ CREATE TABLE block_comment (
 );
 CREATE INDEX idx_block_comment_block ON block_comment(block_id);
 ```
-> No uniqueness (no repair class). Comment `text` is metadata under sync (server-wins CAS), deliberately not S5. Deleted comments stay visible and resurrectable — until deleted forever: `block_comment` is the SIXTH purgeable kind on the purge road (tombstoned rows only; a dead block's comment refuses as a cascade victim; a sealed post refuses). Travel across structural ops is the operations layer's (§9), never a trigger's.
+> No uniqueness (no repair class). Comment `text` is metadata under sync (server-wins CAS), deliberately not S5. `block_comment` is the SIXTH purgeable kind on the purge road (a dead block's comment refuses as a cascade victim). Travel across structural ops is the operations layer's (§9), never a trigger's.
 
 ### reference — external source material attached to a post (a viewing aid, NOT a knowledge base)
 ```sql
