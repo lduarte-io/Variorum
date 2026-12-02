@@ -2,10 +2,12 @@
 //  ReadPostViewModel.swift
 //  Variorum
 //
-//  The read-cheap tier's conductor (Phase 10 Step 2 — P3's workhorse: every
-//  unfocused post renders through this, so the focused editor stays the ONE
-//  live editor). Renders `Queries.renderPost` projections into a
-//  non-editable TK2 text view per the Step 0 decision memo (candidate (b)):
+//  The read-cheap tier's conductor (P3's workhorse: a whole post shown
+//  read-only beside the ONE live editor renders through this wherever a
+//  surface mounts `ReadPostView`; other read faces — Compare's columns,
+//  Read's flowing text — have their own). Renders `Queries.renderPost`
+//  projections into a non-editable TK2 text view per the Step 0 decision
+//  memo (candidate (b)):
 //  the same `EditorDocument` materialization as the live editor — one
 //  rendering brain — with Phase 4's read semantics displayed, never
 //  re-decided (blank takes render as empty slots; gaps render as gaps and
@@ -442,12 +444,10 @@ final class ReadPostViewModel {
             caretBlockID: nil,
             presentations: presentationsByBlock,
             comments: commentsByBlock,
-            // 17p batch b (rows 5–6): ONE derivation for the prose column
-            // (`PaneTextView.proseLeft`/`proseRight`) — identical to the
-            // arithmetic that stood here on a surface with no decoration
-            // lane, and the only correct answer once this surface reserves
-            // one (the read tier is a CONTAINED surface: the walk found its
-            // badge on the words in the book Outline).
+            // ONE derivation for the prose column
+            // (`PaneTextView.proseLeft`/`proseRight` — the ProseGutter
+            // placement, a pure function of the view's width), so every
+            // decoration reads the same edges the words sit between.
             textLeft: textView.proseLeft,
             textRight: textView.proseRight,
             viewWidth: textView.bounds.width,

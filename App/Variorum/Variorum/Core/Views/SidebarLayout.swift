@@ -2,20 +2,12 @@
 //  SidebarLayout.swift
 //  Variorum (Mac) — Core/Views (the shared Mac-chrome home)
 //
-//  **HOISTED from `Features/Library/` at the 18d ladder's round-2 MINOR-4.**
-//  It is a pure layout brain — a `nonisolated enum` of constants and pure
-//  functions over `Foundation` alone — and its readers are no longer one
-//  feature's: `Core/Views/SidebarNoteBox` reads its grammar numbers, its
-//  header height and `railGroupHeight`. Round 1's MINOR-7 moved the three
-//  grammar numbers OUT of `SidebarView` into this brain, which reversed the
-//  coupling one step and left it standing: the shared-chrome home was still
-//  reading a `Features/Library/` type, which is the direction the placement
-//  rule forbids (components — and the brains they read — move UP; a feature
-//  is never reached down into). The file's address is the whole fix; not a
-//  line of it changed. **Its consumers, all same-module:**
-//  `Core/Views/SidebarNoteBox`, `Features/Library/SidebarView`, and the pins
-//  `ShellChromeTests` · `NoteBoxTests` · `NoteBoxMountTests` (plus one doc
-//  reference in `Features/BookView/BookView.swift`).
+//  A pure layout brain — a `nonisolated enum` of constants and pure
+//  functions over `Foundation` alone — read by the shared chrome
+//  (`Core/Views/SidebarNoteBox`) as well as by features, which is why it
+//  lives in the shared Mac-chrome home: a brain read beyond one feature
+//  moves UP, and a feature is never reached down into (CLAUDE.md,
+//  Architecture).
 //
 //  The Act 10 correction round, batch A (rows 2 + 3) — the sidebar column's
 //  DECISIONS, as pure functions (the bottom bar's `CommitBar.usesTwoRows`
@@ -56,27 +48,16 @@ nonisolated enum SidebarLayout {
     /// generous layout; still a whole 13 pt line with air, never a squeeze.
     static let compactRowHeight: CGFloat = 24
 
-    /// The column's fixed chrome at the generous pitch, for a column that
-    /// carries all THREE headed groups (starred · the note's rail · the Open
-    /// strip — each one `groupHeaderHeight` of header and `separatorHeight`
+    /// The column's fixed chrome at the generous pitch for THREE headed
+    /// groups (each one `groupHeaderHeight` of header and `separatorHeight`
     /// of separator): the top padding, the headers, the separators and the
     /// bottom status inset — everything that is not a row. It is
-    /// `chromeHeight(headedGroups: 3)` and nothing else, which is the point:
-    /// **the arithmetic is not restated here.** Ladder R1-12: the fit test
-    /// counts the groups ACTUALLY present (`chromeHeight(headedGroups:)`) —
-    /// a column with no starred group and no rail carries one header and one
-    /// separator, two groups' worth less, and used to compress a little early.
-    ///
-    /// 17o c/d/e ladder round 1, MINOR-2: this paragraph used to spell the
-    /// sum out — *"each a 22-pt header … = 233"* — and row 13 moved
-    /// `groupHeaderHeight` 22 → 30 (the value is 257) without it. Row 13's
-    /// own stated point is that the header's drawn height and the height the
-    /// column budgets *"can never drift apart — the drift would be silent"*;
-    /// a doc that re-types the sum is that same silent drift one layer up,
-    /// so it names the constants and lets them carry the number. The test
-    /// beside it does the same (`ShellChromeTests`
-    /// `theChromeCountsOnlyTheHeadedGroupsPresent`, rewritten at row 13 to
-    /// compute from the constants rather than a copied 41).
+    /// `chromeHeight(headedGroups: 3)` and nothing else: **the arithmetic is
+    /// not restated here**, so a doc can never drift from the constants (the
+    /// pin `ShellChromeTests.theChromeCountsOnlyTheHeadedGroupsPresent`
+    /// computes from them too). The fit test counts the groups ACTUALLY
+    /// present (`chromeHeight(headedGroups:)`) — up to four: starred · the
+    /// note's rail · the Open strip · the AI section.
     static let fixedChromeHeight: CGFloat = chromeHeight(headedGroups: 3)
 
     // MARK: - The column's grammar (the mockup's `.sb-group` / `.sb-row`)
@@ -118,7 +99,7 @@ nonisolated enum SidebarLayout {
     static let separatorHeight: CGFloat = 19
     static let bottomInset: CGFloat = 96
 
-    /// The chrome for a column carrying `headedGroups` of the three headed
+    /// The chrome for a column carrying `headedGroups` of the four headed
     /// groups (the five areas carry neither a header nor a separator).
     static func chromeHeight(headedGroups: Int) -> CGFloat {
         topPadding + CGFloat(headedGroups) * (groupHeaderHeight + separatorHeight) + bottomInset

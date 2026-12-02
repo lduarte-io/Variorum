@@ -2,7 +2,7 @@
 //  ArrivalsReviewRules.swift
 //  Variorum
 //
-//  VX-821 (the VX-808 run, Unit B3 — R-808-5) — THE REVIEW AREA'S RULES, pure
+//  VX-821 (R-808-5) — THE REVIEW AREA'S RULES, pure
 //  so pins read them (the `NoteRowSelection` lesson: a decision made inside a
 //  gesture closure is a door nothing can reach):
 //
@@ -18,9 +18,12 @@
 //  · `ArrivalsBulk` — a bulk press's outcomes and its ONE message (A-808-11:
 //    per-row acts, one message per press, choice rows named and kept, the
 //    book's refusals end the run, a row's own refusal skips the row);
-//  · `ArrivalsReviewExit` — which book navigation closes the review (a mode
+//  · `ArrivalRowFit` · `ArrivalMetaFit` · `ReviewChromeFit` — the shapes,
+//    each pure over stable widths: a waiting row inline or stacked, its
+//    why-and-since line's stamp form, the header's and bar's one line or two;
+//  · `ArrivalsReviewSignal` — which book navigation closes the review (a mode
 //    change, a note focused, a reveal or landing asked for — the review never
-//    stands over a landing she asked to see).
+//    stands over a landing she asked to see; its own seats never count).
 //
 
 import CoreGraphics
