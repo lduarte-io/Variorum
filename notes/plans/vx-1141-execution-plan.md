@@ -83,8 +83,8 @@ Per unit: implementer self-assessment → cold review → fixes → re-review pe
 
 | Piece | State |
 |---|---|
-| S0 baseline test listing (`swift test list`, pre-change) | IN-PROGRESS |
-| S1 delete `SyncError.outboxNotEmpty` + E6 | NOT-STARTED |
+| S0 baseline test listing (`swift test list`, pre-change) | DONE — VariorumCoreTests 4403 · VariorumMCPTests 768 · StringsWorkbookTests 32 (listed, not run) |
+| S1 delete `SyncError.outboxNotEmpty` + E6 | DONE (this commit) — the case and its description arm gone (grep: zero references in Sources/App/Tests); `pullStalled`, `pullToHead`, `outboxCount` docs say what is true now. Found by the way: `pullToHead` has no production caller (tests only) — not on the list, kept, flagged for the Crypto/+App sweep's owner. Verified: AccountBindingGate/SyncSchema/SyncScheduler/SyncOfflinePresentation 31/31 green |
 | S2 delete `reencrypt` + DTOs + tests; rename the horizon protocol; E4 | NOT-STARTED |
 | S3 delete `tablesCarryingCiphertext` / `rowCarriesCiphertext` (+ test-side twin); E5 | NOT-STARTED |
 | S4 SyncEncryption.swift E1–E3 (the STOPPED cluster's docs told true) | NOT-STARTED |

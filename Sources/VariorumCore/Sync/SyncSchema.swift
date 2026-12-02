@@ -749,18 +749,11 @@ public enum SyncError: Error, Equatable, Sendable {
     /// back is the FOLLOW: enter the passphrase once to pick up the new
     /// keys (the design's §7; the surface's banner is the copy file's).
     case keyProofRefused
-    /// pre-13x 2b (§4 step 1 — the named `pullToHead` primitive): the
-    /// changefeed could not be read to head because a pull kept STALLING
-    /// at a straggler (a row whose referents another device still owes).
-    /// A rotation must not begin over an incomplete picture; the outbox
-    /// and the cursor are untouched, and the next round self-heals when
-    /// the owing device drains.
+    /// `SyncEngine.pullToHead` could not read the changefeed to head: a
+    /// pull kept STALLING at a straggler (a row whose referents another
+    /// device still owes). The outbox and the cursor are untouched, and the
+    /// next round self-heals when the owing device drains.
     case pullStalled(cursor: Int64)
-    /// pre-13x 2b (§4 step 1): the outbox still holds rows — a rotation
-    /// (or a posture switch) refuses until this device's own writing has
-    /// reached the server, so nothing typed here is ever re-encrypted from
-    /// a stale copy or pushed under a key the fence then refuses.
-    case outboxNotEmpty(pending: Int)
     /// 13y UNIT B (memo §3): the account has not enrolled its per-request
     /// proof secret. The `SyncChallengeSigner` handles it TRANSPARENTLY
     /// (the one enroll road, then a retry); surfacing means enrollment
@@ -827,9 +820,6 @@ extension SyncError: CustomStringConvertible {
             return "Sync couldn't read everything from the server just now — another "
                 + "device still owes some of it (paused at \(cursor)). Nothing is lost; "
                 + "try again in a moment."
-        case .outboxNotEmpty(let pending):
-            return "This device still has \(pending) change\(pending == 1 ? "" : "s") to "
-                + "send — wait for sync to finish, then try again."
         case .deviceLeftBehindReloadRequired:
             // Her round-10 wording class, verbatim-faithful: "this phone
             // has been away a while — it will reload from your account;

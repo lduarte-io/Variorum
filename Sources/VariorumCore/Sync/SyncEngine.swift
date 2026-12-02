@@ -159,13 +159,12 @@ public struct SyncEngine: Sendable {
         throw SyncError.accountMismatch(bound: bound, signedIn: signedIn)
     }
 
-    // MARK: - pre-13x 2b: the two named primitives (the BATCH 2 brief's fact iv)
+    // MARK: - Pull to head, and the outbox's size
 
-    /// PULL TO HEAD — §4 step 1's named primitive: pull until the changefeed
-    /// is read to head, retrying a STALLED pull (a straggler whose referents
-    /// another device still owes) a bounded number of times; a pull that
-    /// never un-stalls refuses typed (`pullStalled`) with the cursor where it
-    /// holds.
+    /// PULL TO HEAD: pull until the changefeed is read to head, retrying a
+    /// STALLED pull (a straggler whose referents another device still owes)
+    /// a bounded number of times; a pull that never un-stalls refuses typed
+    /// (`pullStalled`) with the cursor where it holds.
     @discardableResult
     public func pullToHead(
         maxAttempts: Int = 6, progress: (@Sendable (SyncProgress) -> Void)? = nil
@@ -178,9 +177,7 @@ public struct SyncEngine: Sendable {
         throw SyncError.pullStalled(cursor: last.newCursor)
     }
 
-    /// The outbox's size — the "this device's writing has reached the
-    /// server" fact a rotation gates on (hoisted from the scheduler, which
-    /// reads it through this now).
+    /// The outbox's size — the scheduler's pending-push count.
     public func outboxCount() async throws -> Int {
         try await database.read { db in
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sync_outbox") ?? 0
