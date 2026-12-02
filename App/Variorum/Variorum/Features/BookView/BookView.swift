@@ -2607,13 +2607,12 @@ struct BookView: View {
         #endif
     }
 
-    /// The navigator's note-row click in Outline (the correction round,
-    /// rows 7/23/47): REVEAL the note and land in it at its first block —
-    /// through the model's one landing slot, which Outline lands whether the
-    /// card is on screen or unrealized far below (`landOutline`). The
-    /// chapter row of a one-note chapter that says the note's name (row 8)
-    /// takes this same door. Since R-cor-17 the rows go through
-    /// `BookNavigatorDoor`, whose Outline act is exactly this.
+    /// The navigator's note-row click in Outline: REVEAL the note and land in
+    /// it at its first block — through the model's one landing slot, which
+    /// Outline lands whether the card is on screen or unrealized far below
+    /// (`landOutline`). The chapter row of a one-note chapter that says the
+    /// note's name takes this same door. The rows go through
+    /// `BookNavigatorDoor` (R-cor-17), whose Outline act is exactly this.
     private func openFromNavigator(_ entry: Queries.ReadingEntry) {
         BookNavigatorDoor.openTheNote(entry, model: model, structure: structure)
     }
@@ -2627,13 +2626,11 @@ struct BookView: View {
         BookNoteStepDoor.step(direction, model: model, structure: structure, status: session.status)
     }
 
-    /// The navigator's chapter click — and, since the correction round
-    /// (row 14), the body's chapter HEADING: one act, mode by mode. In the
-    /// SPREAD it shows the chapter's first page; in paginated Read it turns
-    /// to that page; in Read ▸ Scroll it lands the flow on the chapter's
-    /// first note (before this round the click wrote Outline's private
-    /// target there and nothing consumed it — the flow never moved); in
-    /// Outline it lands the chapter heading at the top.
+    /// The navigator's chapter click — and the body's chapter HEADING: one
+    /// act, mode by mode. In the SPREAD it shows the chapter's first page; in
+    /// paginated Read it turns to that page; in Read ▸ Scroll it lands the
+    /// flow on the chapter's first note; in Outline it lands the chapter
+    /// heading at the top.
     private func navigateToChapter(_ section: ReadingSection) {
         let first = structure
             .grouped(entries: model.entries)
@@ -2643,16 +2640,15 @@ struct BookView: View {
         case .spread:
             if let first { model.showPost(first.postID) }
         case .read where structure.readForm == .pages:
-            // 13c 2C: a chapter opens at its first PAGE, without leaving Read.
+            // A chapter opens at its first PAGE, without leaving Read.
             if let first { model.focus(first.postID) }
         case .read:
             if let first { model.requestReveal(first.postID) }
         case .outline:
-            // 18d batch 1 (her U-10: the box shows *"no note selected"* when
-            // *"you've clicked out of something"*): a chapter row is a click
-            // OUT of the note — you asked for the chapter, not the note you
-            // were in — so the focus is released and the box empties. The
-            // expansion is untouched: what you unfolded stays unfolded.
+            // A chapter row is a click OUT of the note — you asked for the chapter,
+            // not the note you were in — so the focus is released and the box
+            // empties ("no note selected"). The expansion is untouched: what you
+            // unfolded stays unfolded.
             model.focus(nil)
             model.requestChapterReveal(section.id)
         case .list:
@@ -2730,7 +2726,7 @@ struct BookView: View {
             chapterNameField = section.name
             renameChapterTarget = section
         }
-        // 13i-d U3 (F-U2-3): the book view's own chapter moves join the
+        // The book view's own chapter moves join the
         // registry as the Book Panel's acts (one act, a second renderer),
         // spelled from it ("Move Chapter Up / Down"), and an edge move that
         // could never act is not drawn (P-2 — the panel's own rule).
@@ -2754,28 +2750,24 @@ struct BookView: View {
     }
 
 
-    // MARK: - OUTLINE: the book's writing surface (13c 2A — A39)
+    // MARK: - OUTLINE: the book's writing surface
     //
-    // Her words: *"i also feel like I need more of a proper 'write' mode for
-    // the whole book - like literally looks like write mode but has the
-    // chapter headings and the posts are collapsible."* And the finding that
-    // gives it weight (A45): she wanted sub-takes, refused the idea herself,
-    // and diagnosed the cause — the BOOK level had never been a writing
-    // surface, so the only natural place to compose was inside one post.
-    // So this is not a decorated list: it is Write's measure, Write's
-    // typography, chapter headings inline, and one live editor that migrates
-    // exactly as it does everywhere else (P3).
+    // A proper Write mode for the whole book: it looks like Write, with the
+    // chapter headings inline and the posts collapsible — the BOOK level as a
+    // writing surface, so composing never has to happen inside one post. Not
+    // a decorated list: Write's measure, Write's typography, and one live
+    // editor that migrates exactly as it does everywhere else (P3).
     //
     // What is NOT here, deliberately: no second liveness mechanism (the
     // focused post mounts the ONE full-document editor, `BookViewModel` is
-    // the single focus authority — 13b 3E's fold), no in-place TK2 text
-    // folding (collapse is view state — TEXTKIT2 §3; AppSpec §12), and no
-    // scrub or progress chrome at the page's foot (A6 — the jump slider and
-    // the progress bar stay banned). The one bar there is the sanctioned
-    // position bar (`OutlineBottomBar`, VX-724 R-724-1, which amends A6's
-    // reach): a sibling below the page's scroll, never an inset on it.
+    // the single focus authority), no in-place TK2 text folding (collapse is
+    // view state — TEXTKIT2 §3; AppSpec §12), and no scrub or progress chrome
+    // at the page's foot (A6 — the jump slider and the progress bar stay
+    // banned). The one bar there is the sanctioned position bar
+    // (`OutlineBottomBar`, R-724-1): a sibling below the page's scroll, never
+    // an inset on it.
 
-    /// Row 53: the column is a plain `VStack` of SEGMENTS — each run of small
+    /// The column is a plain `VStack` of SEGMENTS — each run of small
     /// rows (headings, cards) in its own `LazyVStack`, each expanded note a
     /// direct child virtualized by the row itself (`BookOutlineRows.Segment`
     /// has the trace and the reason). A lazy container never again holds
@@ -2787,25 +2779,19 @@ struct BookView: View {
                 HStack(alignment: .top, spacing: 0) {
                 clickOutMargin
                 VStack(alignment: .leading, spacing: BookOutlineHeights.rowSpacing) {
-                    // Batch 12 (her mockup reference): the book's TITLE
-                    // heads the content column, aligned with the posts —
+                    // The book's TITLE heads the content column, aligned with the posts —
                     // never floating in rail-side dead space.
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tokens.chromeLabel(bookName))
                             .bookNameProbe(.outlineTitle, readingID: readingID, name: bookName)
                             .font(tokens.title)
                             .foregroundStyle(tokens.ink)
-                        // VX-562 (P-562-3): the count line that led this row
-                        // ("book · N chapters · M notes") MOVED to the pinned
-                        // line — her "stays fixed while scrolling" — now the
-                        // bottom bar's trailing half (`OutlineBottomBar`,
-                        // VX-724). The row keeps the two doors, and its
-                        // height (the doors were already its tallest members).
+                        // The book's counts live in the pinned bottom bar (`OutlineBottomBar`;
+                        // P-562-3), not here; this row holds the two doors, at their height.
                         HStack(spacing: 8) {
-                            // Her #43(a) ruling (13d batch 1): the book opens
-                            // as CARDS and "expand all" opens it whole in one
-                            // click; "collapse all" folds it back (13b 3E D1:
-                            // it releases the focused post's editor too).
+                            // The book opens as CARDS (QUESTIONS #43(a)) and "expand all" opens
+                            // it whole in one click; "collapse all" folds it back (it releases the
+                            // focused post's editor too).
                             Button(tokens.chromeLabel("expand all")) {
                                 model.expandAll()
                             }
@@ -2833,22 +2819,18 @@ struct BookView: View {
                         Text(BookEmptyStateCopy.line(for: structure.reading))
                             .foregroundStyle(tokens.muted)
                     }
-                    // ONE flat ForEach whose identities ARE the landing
-                    // anchors (`BookOutlineRows` — the correction round): a
-                    // chapter heading, the unfiled heading, a tag-path
-                    // heading and a note are each one lazy item, so a
-                    // landing on an UNREALIZED row is reachable by the
-                    // reader (the nested-ForEach shape hid every anchor
-                    // until its row happened to be on screen).
+                    // ONE flat ForEach whose identities ARE the landing anchors
+                    // (`BookOutlineRows`): a chapter heading, the unfiled heading, a
+                    // tag-path heading and a note are each one lazy item, so a landing on an
+                    // UNREALIZED row is reachable by the reader (a nested ForEach would hide
+                    // every anchor until its row happened to be on screen).
                     ForEach(outlineSegments) { segment in
                         switch segment {
                         case .run(let rows):
-                            // 13u2b UNIT 1: a plain `VStack`, and each row
-                            // virtualizes ITSELF at a height the manifest
-                            // knows (`OutlineRunRow` carries the trace). A
-                            // lazy container's average estimate for its
-                            // unrealized rows is what moved the page out from
-                            // under a landing that had already arrived.
+                            // A plain `VStack`, and each row virtualizes ITSELF at a height the
+                            // manifest knows (`OutlineRunRow` carries the trace): a lazy
+                            // container's average estimate for its unrealized rows moves the page
+                            // out from under a landing that has already arrived.
                             VStack(alignment: .leading, spacing: BookOutlineHeights.rowSpacing) {
                                 ForEach(rows) { row in
                                     switch row {
@@ -2932,13 +2914,11 @@ struct BookView: View {
                     if structure.chaptersActive {
                         bodyChapterEndZone  // N21: drag a chapter past the last
                     }
-                    // 13o U3 (P-13o-U3-8): the window's line with its road
-                    // (the stale "windowing arrives with Phase 12" promise
-                    // retired — the road IS the windowing).
+                    // The window's line with its road (P-13o-U3-8) — the road IS the
+                    // windowing.
                     BookWindowLine(tokens: tokens, model: model)
-                    // Sitting 9 batch 6: the add-post door lives IN the
-                    // book's flow too, where writing ends — the navigator
-                    // rail's twin (R62/R75; discoverability is the point).
+                    // The add-post door lives IN the book's flow too, where writing ends —
+                    // the navigator rail's twin (R62/R75; discoverability is the point).
                     if structure.reading?.locked != true {
                         if Queries.hasJournalTrait(structure.reading?.profile) {
                             Button(tokens.chromeLabel("+ new entry")) {
@@ -2973,31 +2953,23 @@ struct BookView: View {
                         .padding(.top, 12)
                     }
                 }
-                // 13c 2A: WRITE'S OWN MEASURE, at book scale (A39's
-                // "literally looks like write mode"; R9 — margins are
-                // sacred). The detail editor centers an
-                // `EditorTypography.maxColumnWidth` prose column; both text
-                // tiers in this column (the inline editor and the read
-                // surface) carry the same 8pt container inset, so a column
-                // of maxColumn + 2×inset puts this book's prose on exactly
-                // the measure Write puts a post's on.
+                // WRITE'S OWN MEASURE, at book scale (R9 — margins are sacred). The
+                // detail editor centers an `EditorTypography.maxColumnWidth` prose
+                // column; both text tiers in this column (the inline editor and the
+                // read surface) carry the same 8pt container inset, so a column of
+                // maxColumn + 2×inset puts this book's prose on exactly the measure
+                // Write puts a post's on.
                 //
-                // **18d batch 1 — it RECENTRES** (§5.4: *"the prose recentres
-                // on the full width"*; the taste note the correction round
-                // recorded as HELD, now answered by her U-17). It was
-                // left-anchored because a 190-pt details gutter stood to its
-                // right and the pane's right edge was the gutter's; with the
-                // gutter retired, left-anchoring would leave exactly the
-                // *"bizarrely open on the right"* she reported at wave 2c.
+                // **It is CENTRED in the pane**: with no right gutter beside it,
+                // left-anchoring would leave the page bizarrely open on the right.
                 .frame(maxWidth: BookView.proseColumn, alignment: .leading)
-                // 13u2b UNIT 1: the measure the manifest's heights stand at.
-                // A card wraps differently at another width and a story
-                // reflows, so everything learned under the old one is dropped
-                // when this moves (`BookOutlineHeights.stand`). Written only
-                // on a real change (the app's one 1-pt tolerance), and on the
-                // next turn (a harmless hop, kept — `NearViewportObserver`'s
-                // doc says why it is not the state-during-update class it
-                // was once blamed on).
+                // The measure the manifest's heights stand at. A card wraps
+                // differently at another width and a story reflows, so everything
+                // learned under the old one is dropped when this moves
+                // (`BookOutlineHeights.stand`). Written only on a real change (the app's
+                // one 1-pt tolerance), and on the next turn (a harmless hop —
+                // `NearViewportObserver`'s doc says why it is not the
+                // state-during-update class).
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
                     guard abs(width - model.outlineContentWidth) > stableSurfaceWidthTolerance
                     else { return }
@@ -3010,13 +2982,10 @@ struct BookView: View {
                     BookPageScrollProbe { [box = landingBox] in box.keep.probe = $0 }
                         .frame(width: 1, height: 1)
                 }
-                // The column claims its measure BEFORE the margins flex —
-                // the same device the retired gutter's row used, and the
-                // reason it is needed here: `maxWidth` only CAPS, so three
-                // flexible children split the pane evenly and the prose
-                // landed at 374 pt against Write's 680 (caught by
-                // `outlineProseSitsOnWritesOwnMeasure`, which exists for
-                // exactly this).
+                // The column claims its measure BEFORE the margins flex: `maxWidth`
+                // only CAPS, so three flexible children would split the pane evenly and
+                // the prose would land at 374 pt against Write's 680
+                // (`outlineProseSitsOnWritesOwnMeasure` exists for exactly this).
                 .padding(.vertical, 22)
                 .layoutPriority(1)
                 clickOutMargin
@@ -3025,7 +2994,7 @@ struct BookView: View {
                 .padding(.horizontal, 20)
             }
             .coordinateSpace(name: Self.outlineSpace)
-            // 13u3 UNIT A1: the PANE's width — what the text surfaces need
+            // The PANE's width — what the text surfaces need
             // to know to absorb the whitespace beside the column.
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
                 guard abs(width - outlinePaneWidth) > stableSurfaceWidthTolerance
@@ -3065,21 +3034,17 @@ struct BookView: View {
                 #endif
                 if phase == .interacting { outlineUserScrolled() }
             }
-            // 13f W21 — OUTLINE'S LANDING. Both halves are needed and for
-            // different reasons: `onAppear` catches the arrival (this body
-            // mounts only after the mode has already changed, so the carry's
-            // request predates the view), `onChange` catches a reveal that
-            // arrives while Outline is already on screen (W20's ascent into
-            // a book that is open, the navigator's rows).
+            // OUTLINE'S LANDING. Both halves are needed and for different reasons:
+            // `onAppear` catches the arrival (this body mounts only after the mode
+            // has already changed, so the carry's request predates the view),
+            // `onChange` catches a reveal that arrives while Outline is already on
+            // screen (an ascent into a book that is open, the navigator's rows).
             //
-            // Reveal is SCROLL-TO and never an auto-expand: posts open
-            // collapsed by her #43(a) ruling, and the ROW carries the
-            // `page-<id>` anchor whichever form it wears (the correction
-            // round moved the anchor from the card/header INSIDE the row to
-            // the row itself — an id on an inner view of an unrealized lazy
-            // row is unknown to the scroll reader, which is why an off-screen
-            // note could not be revealed: row 47). The navigator's note-row
-            // click focuses AND reveals, so the arrival is unfolded by her
+            // Reveal is SCROLL-TO and never an auto-expand: posts open collapsed
+            // (QUESTIONS #43(a)), and the ROW carries the `page-<id>` anchor
+            // whichever form it wears — never an inner view, whose id on an
+            // unrealized lazy row is unknown to the scroll reader. The navigator's
+            // note-row click focuses AND reveals, so the arrival is unfolded by her
             // own act, never by the reveal.
             .onAppear {
                 landOutlineReveal(proxy)
@@ -3092,14 +3057,13 @@ struct BookView: View {
                 // rows' own first reports queue the same turn's derivation.
                 queueViewedPair()
             }
-            // Ladder R2-12 (the flow's and the Index's own line, brought here at
-            // 18l-b U4 — the health review's §1.3 item 4): a pending landing dies
-            // WITH the Outline. The authority is `BookView`'s `@State`, so a mode
-            // switch mid-landing left it alive with its check armed: it finished
-            // `DONE: settled` on the last report a second later (or aimed through
-            // the dead proxy until the watchdog filed `gave up`) — a landing, and
-            // a signpost line, for a surface already gone. Silent by the
-            // authority's own rule. Pinned: `OutlineLandingTeardownTests`.
+            // A pending landing dies WITH the Outline (the flow's and the Index's
+            // own line). The authority is `BookView`'s `@State`, so a mode switch
+            // mid-landing would leave it alive with its check armed: it would finish
+            // `DONE: settled` on the last report a second later (or aim through the
+            // dead proxy until the watchdog filed `gave up`) — a landing, and a
+            // signpost line, for a surface already gone. Silent by the authority's
+            // own rule. Pinned: `OutlineLandingTeardownTests`.
             .onDisappear {
                 landing.end()
                 // VX-96: the travel dies with the landing (`end()` is silent —
@@ -3110,7 +3074,7 @@ struct BookView: View {
             }
             .onChange(of: model.pendingReveal) { _, _ in landOutlineReveal(proxy) }
             .onChange(of: model.pendingChapterReveal) { _, _ in landOutlineReveal(proxy) }
-            // Row 73 (the correction round, batch G): a reveal that arrived
+            // A reveal that arrived
             // BEFORE the entries (an ascent into a not-yet-mounted book —
             // the Library panel's outline row, the membership chip's link)
             // stays parked, and the entries' arrival lands it.
@@ -3140,88 +3104,69 @@ struct BookView: View {
                 releaseStandingAdoption()
                 queueViewedPair()
             }
-            // **13u2b UNIT 1 — A WIDTH CHANGE KEEPS HER PLACE.** The trace
-            // measured it directly: after a settled landing, a width change
-            // alone silently relocated the page mid-story. It has to — every
-            // row's height changes with the measure, so a scroll offset
-            // kept through it points at different prose. The column re-lands
-            // on the row that was at the top, which is the only thing about
-            // the old offset worth keeping. (The FIRST report is not a
-            // change: `previous == 0` is the column arriving.)
-            //
-            // VX-1102 (her report's class sweep): FROM THE TOP of the page this
-            // road made the same move as the switch's — it put the row nearest
-            // the edge (the first chapter's heading, under the title block) AT
-            // the edge. A page at its top has nothing above its top edge, so it
-            // stays (`OutlinePlaceKeeping`); below the top, the re-land is
-            // unchanged.
+            // **A WIDTH CHANGE KEEPS HER PLACE.** Every row's height changes with
+            // the measure, so a scroll offset kept through it points at different
+            // prose (measured: a width change alone relocated a settled page
+            // mid-story). The column re-lands on the row that was at the top, which
+            // is the only thing about the old offset worth keeping. (The FIRST
+            // report is not a change: `previous == 0` is the column arriving.) At
+            // the TOP of the page nothing is above its top edge, so the page stays
+            // (`OutlinePlaceKeeping`, VX-1102); below the top, the re-land.
             .onChange(of: model.outlineContentWidth) { previous, _ in
                 guard previous > 0 else { return }
                 relandAfterRestand(.width, proxy)
             }
             // The VOICE moved: the type the heights were measured in is gone
-            // (Study's 16-pt Iowan is not Terminal's 14-pt monospace), so the
-            // column re-measures and forgets what it learned. The rows
-            // re-render anyway — the tokens are what changed. **What is OWED
-            // here and recorded UNBUILT — QUESTIONS #115(b) (13u2b ladder
-            // round 1, MINOR 2):** the width road above also RE-LANDS the row
-            // that was at the top; this road does not yet, so a voice change
-            // mid-book silently relocates the page (the same class, strictly
-            // stronger). #115(b) carries the two load-bearing guards the fix
-            // must wear (re-land only when `stand` reports movement AND no
-            // landing is in flight — `tokens` flips once at mount on a Study
-            // store) and why the pin could not be built honestly yet.
+            // (Study's 16-pt Iowan is not Terminal's 14-pt monospace), so the column
+            // re-measures and forgets what it learned. The rows re-render anyway —
+            // the tokens are what changed. **What is OWED here and recorded UNBUILT
+            // — QUESTIONS #115(b):** the width road above also RE-LANDS the row that
+            // was at the top; this road does not yet, so a voice change mid-book
+            // silently relocates the page (the same class, strictly stronger).
+            // #115(b) carries the two load-bearing guards the fix must wear (re-land
+            // only when `stand` reports movement AND no landing is in flight —
+            // `tokens` flips once at mount on a Study store) and why the pin could
+            // not be built honestly yet.
             .onChange(of: tokens) { _, _ in model.restandOutlineHeights() }
-            // The VX-1036 ladder's R1-1: the book's TAGS SWITCH is the
-            // stamp's third fact — a card's header holds its pills when the
-            // book shows tags, so a move drops what the column learned under
-            // the old position. Handed at mount too (`initial`), so a book
-            // remembered at "all tags" never learns under the default's stamp.
+            // The book's TAGS SWITCH is the stamp's third fact — a card's header
+            // holds its pills when the book shows tags, so a move drops what the
+            // column learned under the old position. Handed at mount too
+            // (`initial`), so a book remembered at "all tags" never learns under the
+            // default's stamp.
             //
-            // R2-2 — A MOVE KEEPS HER PLACE, as a width change does: every card
-            // drawn above the top gains or loses its pill row, so the offset
-            // kept through the move points at other rows. The column re-lands
-            // the row that was at the top (the width road's anchor, 13u2b
-            // UNIT 1), wearing QUESTIONS #115(b)'s two guards — only when
-            // `stand` says something moved, and never over a landing already
-            // in flight (a reveal in the same breath keeps its own target) —
+            // A MOVE KEEPS HER PLACE, as a width change does: every card drawn above
+            // the top gains or loses its pill row, so the offset kept through the
+            // move points at other rows. The column re-lands the row that was at the
+            // top (the width road's anchor), wearing QUESTIONS #115(b)'s two guards
+            // — only when `stand` says something moved, and never over a landing
+            // already in flight (a reveal in the same breath keeps its own target) —
             // and a third: only for a MOVE while the Outline shows, never the
-            // mount's `initial` call (old == new there), whose arrival is the
-            // mode switch's own landing to make.
-            //
-            // VX-1102 — her report: "changing what tags are visible scrolls me
-            // down to the first chapter." The re-land put the row nearest the
-            // top edge AT the edge, which is her place only when it was already
-            // there. Now `OutlinePlaceKeeping` decides: the page at its top, or
-            // no note above its top edge (the title block and headings never
-            // change height on a move) — the page stays exactly; otherwise the
-            // row she was reading stays where it stood ON THE PAGE.
+            // mount's `initial` call (old == new there), whose arrival is the mode
+            // switch's own landing to make. `OutlinePlaceKeeping` decides the place
+            // (VX-1102): the page at its top, or no note above its top edge (the
+            // title block and headings never change height on a move) — the page
+            // stays exactly; otherwise the row she was reading stays where it stood
+            // ON THE PAGE.
             .onChange(of: cardTags.position, initial: true) { previous, position in
                 let moved = model.outlineTagsShown(position)
                 guard moved, previous != position, !landing.isPending else { return }
                 relandAfterRestand(.tagsSwitch, proxy)
             }
-            // 13c 2A (her item A6, RULED 2026-07-24): Outline's ENTIRE
-            // bottom inset is gone — the `Slider` jump control ("it makes
-            // no sense to have a horizontal scrollbar on a vertical page")
-            // AND the progress bar above it ("it seems a bit buggy… remove
-            // it fully for now, I'll add it later if I feel inclined").
-            // If it is ever re-added, the bugginess she saw is investigated
-            // FIRST — an observed defect parked by removal, not chased.
-            // Outline ends as a clean vertical scroll + the navigator (VX-724,
-            // R-724-1: plus the position bar, a sibling BELOW this scroll —
-            // never an inset on it; the scrub/progress ban stands).
-            // The model's scrub/progress brains stay (pure, pinned): the
-            // Book spread and Read's paginated sub-mode both KEEP a bottom
-            // bar, and 2B/2C are their owners.
+            // Outline has NO bottom inset — no jump slider (a horizontal control
+            // on a vertical page) and no progress bar (A6): a clean vertical scroll
+            // + the navigator, plus the position bar, a sibling BELOW this scroll,
+            // never an inset on it (R-724-1). If a progress bar is ever re-added,
+            // the bugginess observed in it is investigated FIRST — a defect parked
+            // by removal, not chased. The model's scrub brain stays (pure, pinned —
+            // `BookViewModel.scrubIndex`): the Book spread and Read's paginated
+            // sub-mode both KEEP a bottom bar.
         }
     }
 
-    /// **The page's empty margin, and it is a DOOR** (18d batch 1, her U-10:
-    /// the box says *"no note selected"* when *"you've clicked out of
-    /// something"*). A click beside the column releases the note's focus —
-    /// the live editor comes down and flushes exactly as a collapse brings it
-    /// down — and leaves every expansion alone.
+    /// **The page's empty margin, and it is a DOOR**: a click beside the
+    /// column releases the note's focus (the box then says "no note
+    /// selected") — the live editor comes down and flushes exactly as a
+    /// collapse brings it down — and leaves every expansion alone.
     ///
     /// It is a SIBLING of the prose, never an overlay or a background: a tap
     /// layer under a live text surface would fight the caret, which is the
@@ -3235,32 +3180,28 @@ struct BookView: View {
             .onTapGesture { model.focus(nil) }
     }
 
-    /// Outline's half of W21's landing — and the chapter landing's only
-    /// consumer: put the requested note (or chapter) at the top and consume
-    /// the request. Nothing else moves — no focus, no expansion.
+    /// Outline's half of the carry's landing — and the chapter landing's
+    /// only consumer: put the requested note (or chapter) at the top and
+    /// consume the request. Nothing else moves — no focus, no expansion.
     ///
-    /// **Row 73 (the Act 10 correction round, batch G — E's trace):** this
-    /// used to CONSUME the request BEFORE checking that its note was in
-    /// `entries`; at Outline's `onAppear` the book's entries have not
-    /// arrived yet, so an ascent INTO a not-yet-mounted book (the Library
-    /// panel's outline row, the standing 13f W20 chip link — reproduced
-    /// twice in E's walk) consumed and DROPPED its reveal, and the book
-    /// opened at the top. Now a request whose note the entries have not
-    /// delivered stays PARKED; the entries' arrival (`onChange` above)
+    /// **A request whose note the entries have not delivered stays PARKED**
+    /// — at Outline's `onAppear` the book's entries have not arrived yet, so
+    /// consuming before checking would drop an ascent INTO a not-yet-mounted
+    /// book (the Library panel's outline row, the membership chip's link) and
+    /// open the book at the top; the entries' arrival (`onChange` above)
     /// lands it. A request for a note the DELIVERED entries do not hold is
-    /// foreign and is dropped as before — a stale request must never land
-    /// on a later navigation.
+    /// foreign and is dropped — a stale request must never land on a later
+    /// navigation.
     private func landOutlineReveal(_ proxy: ScrollViewProxy) {
-        // VX-304 — ONLY WHILE OUTLINE IS THE MODE. A click-over FROM Outline
-        // parks its reveal for the ARRIVING surface (W21: "the arriving
-        // surface consumes"), but this departing Outline's `onChange(of:
-        // pendingReveal)` still fires in the switch's own update — traced in
-        // the `vx-382-u1b` window: it ran with the mode already `.index` and
-        // consumed the reveal AND its block landing (`consumeReveal`), so the
-        // Index's `landOrSeed` found nothing and seeded on the focused note.
-        // The note "carried" only by that seed's accident; the block never
-        // could. Every road that lands the Outline does so with the mode
-        // already Outline (the tabs, the chapter landing's `switchMode`).
+        // ONLY WHILE OUTLINE IS THE MODE (VX-304). A click-over FROM Outline
+        // parks its reveal for the ARRIVING surface, but this departing
+        // Outline's `onChange(of: pendingReveal)` still fires in the switch's
+        // own update, with the mode already `.index` — consuming the reveal AND
+        // its block landing (`consumeReveal`) there would leave the Index's
+        // `landOrSeed` nothing, so it would seed on the focused note and the
+        // block could never carry. Every road that lands the Outline does so
+        // with the mode already Outline (the tabs, the chapter landing's
+        // `switchMode`).
         guard structure.mode == .outline else { return }
         if let sectionID = model.pendingChapterReveal {
             // VX-1037: a lane's key lands its heading as a chapter's id does.
@@ -3291,7 +3232,7 @@ struct BookView: View {
             homingOnBlock: block.map { (postID: postID, blockID: $0) })
     }
 
-    /// Row 82 (the correction round, batch G): the paged Read's paragraph
+    /// The paged Read's paragraph
     /// click is the SAME door as the flow's — the editable index at that
     /// block (its own property: the body's expression outgrew the
     /// type-checker with the closure inline).
