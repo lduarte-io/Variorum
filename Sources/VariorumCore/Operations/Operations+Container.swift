@@ -205,42 +205,24 @@ extension Operations {
         case waitingAtDoor(readingID: String)
     }
 
-    /// **THE SECOND HALF OF THE DAILY DOOR** (Phase 13c, batch 1D — ledger
-    /// A1). The day's entry belongs on the shelf: `JournalBooks.openToday`
-    /// (⌘J / "Today's Entry") has always done create-or-open AND
-    /// `addPostToReading` into the designated daily book — ordinary
-    /// membership, R50's letter. Every OTHER door that mints the day's entry
-    /// called only the first half, so the entries they made arrived in NO
-    /// book, and "posts in no book" is exactly what the Pool surface lists
-    /// (R29) — the author's report, verbatim: *"fragments journal did sync
-    /// and appear, but not in the journal book, just appeared in the pool."*
+    /// **THE SECOND HALF OF THE DAILY DOOR** (AppSpec §9
+    /// `shelveInDailyJournalBook`): the day's entry joins the daily Journal as
+    /// ordinary membership. It is the one filing body the day-entry doors
+    /// share (`newJournalEntry` among them), so no door can drift into
+    /// leaving an entry bookless — and bookless notes are what the Pool lists.
     ///
-    /// This is that half, made shared so the class cannot recur one door at
-    /// a time. Callers: the phone's capture door
-    /// (`EntryListViewModel.open(on:)`) and ⌘J / "Today's Entry"
-    /// (`JournalBooks.openToday`); the retired Fragments bridge's landing
-    /// half was the third door until 2026-09-04.
+    /// **The ENSURE is whole here (QUESTIONS #37, option (iii)).** With no
+    /// daily journal book designated — or a designation dangling at a
+    /// deleted book, which reads the same way — this door creates and stars
+    /// the Journal book (`insertDailyJournalBook`), and ⌘J delegates its whole
+    /// ensure here.
     ///
-    /// **The ENSURE is whole here (author ruling, 13d sitting 2026-07-28 —
-    /// QUESTIONS #37 OVERTURNED to option (iii); her words: "the fragments
-    /// entries should arrive as part of Journal").** With no daily journal
-    /// book designated — or a designation dangling at a deleted book, which
-    /// reads the same way — this door now CREATES AND PINS the Journal book
-    /// exactly as ⌘J's first press always did, and ⌘J delegates its whole
-    /// ensure here. The superseded shape (create-and-pin at the ⌘J door
-    /// only, every other door landing bookless and saying so) was a
-    /// PROVISIONAL, and its reasoning — "minting a book on her shelf is an
-    /// act only a button press she pressed may take" — is the half she
-    /// overturned: a Fragments day IS a journal entry, and the journal is
-    /// where it belongs whichever door carried it.
+    /// Three rules, each deliberate:
     ///
-    /// Three rules, each deliberate and each UNCHANGED by that ruling:
-    ///
-    /// - **NEVER THROWS, so it can never block a mint or a landing.** It
-    ///   returns what happened; the caller words it. "Nothing typed in
-    ///   either app can be permanently lost" outranks tidiness, so a
-    ///   finished book, a full book, a smart book, a failed creation and
-    ///   any unexpected error all report rather than propagate.
+    /// - **NEVER THROWS, so it can never block a mint.** It returns what
+    ///   happened; the caller words it, so a finished book, a full book, a
+    ///   smart book, a failed creation and any unexpected error all report
+    ///   rather than propagate.
     /// - **Never re-shelves what she took off the shelf.** ANY membership
     ///   row for the pair — live or tombstoned — means the pair is already
     ///   decided, so a headless round can never undo a deliberate
@@ -262,9 +244,7 @@ extension Operations {
             // round after the first). Only its absence opens a write, and
             // that write re-reads inside the writer — GRDB serializes
             // writers, so two doors racing the very first entry cannot mint
-            // two Journal books (the same hazard the Stage B review's
-            // read-inside-the-runner fix closed for ⌘J, closed here at the
-            // one place all four doors now share).
+            // two Journal books.
             let plan: (bookID: String, decided: Bool)
             if let existing = try database.read({ try Self.shelvingPlan($0, postID: postID) }) {
                 plan = existing
@@ -391,11 +371,11 @@ extension Operations {
         return (bookID, decided)
     }
 
-    /// Creates, designates and pins the daily journal book — the ⌘J door's
-    /// long-standing first-press shape, moved here whole by the author's
-    /// #37(iii) ruling. Same reading (curated, `profile: "journal"`, sorted
-    /// by `entry_date` ascending), same designation, same shelf pin; all
-    /// three in the CALLER's transaction so a partial state cannot exist.
+    /// Creates, designates and stars the daily journal book: a book wearing
+    /// the `'daily'` marker (`Queries.dailyJournalBookProfile`) sorted by
+    /// `entry_date` descending, designated, and born starred
+    /// (`setShelfPinned` is the one star write); all three in the CALLER's
+    /// transaction so a partial state cannot exist.
     ///
     /// `wingID` (VX-435 — the VX-805 run; 13i-d U5's Home-only rule retired):
     /// the Journal is born in the wing the author stands in — one Journal per
