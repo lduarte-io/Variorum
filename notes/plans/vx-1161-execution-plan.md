@@ -26,7 +26,7 @@
 | Piece | State |
 |---|---|
 | Worktree + archives (first act) | DONE (orchestrator) — 055578359 |
-| OperationContracts mint + §9 slim + §7 essays + CLAUDE.md + skills | IN-PROGRESS (the implementer, Opus, 2026-12-02) — broken into the pieces below |
+| OperationContracts mint + §9 slim + §7 essays + CLAUDE.md + skills | DONE (the implementer, Opus, 2026-12-02 — pieces a40ce74cc · c857f4abd · 9b4947d15 · ce9aaea9c · ef7b23a56, the record entry 1c2283719). NEXT: the Fable completeness round (the orchestrator's) |
 | ↳ 1. Mint `notes/OperationContracts.md` (§9's detail verbatim, §9's own subsections) | DONE (this commit) — generated from the archived edition's §9 lines 484–557 byte-for-byte (a throwaway scratchpad script, never in the PR); the two connective edits listed under "The implementer's record" |
 | ↳ 2. Slim AppSpec §9 in place (preamble + conventions byte-identical, the occasions list whole, one line per operation, the detail home named once at the top) | DONE (this commit) — §9 43,856 → ~18,000 bytes; preamble, all seven conventions lines and the occasions bullet asserted byte-identical to the archive; every operation the archived §9 names in bold is named again (the two absences: `allowRemoving`, a parameter, and the retired `applyBridgeLanding`, kept in OperationContracts only) |
 | ↳ 3. Slim §7's essays where they repeat the DDL or OperationContracts (DDL statements untouched) | DONE (this commit) — four essays slimmed (listed below); every other `>` block and inline comment kept, each carrying a rule found nowhere else |
@@ -65,3 +65,11 @@ Considered and KEPT (each states something the DDL and OperationContracts do not
 **`Tools/canon-size` at the implementer's close:** `26,791 CLAUDE.md · 7,812 CoreDescription · 18,765 OverallModel · 71,310 AppSpec · 124,678 total (harness limit 150,000, headroom 25,322)` — from 150,538 (headroom −538) before the pass.
 
 **The AppSpecRecord dated entry (the brief's item 6)** is appended (`## VX-1161 — the canon doc pass …`), written to the facts as of the implementer's close, with the ladder and the PR marked PENDING for the orchestrator to fill at closeout.
+
+**Seen and deliberately NOT touched (outside the brief — for the orchestrator).**
+- OverallModel's four "AppSpec §9" pointers (§2 Reading's re-pose rule, §3's occasions list, §3's structural undo/redo, §7's merge join "AppSpec §9 carries the full rule") and AppSpec §12's "(§9)" for the ceremony presets now resolve through §9's detail-home line; the occasions list is still in §9 whole, and the merge line still states the join rule (the door list is in OperationContracts). The re-pose rule itself is stated in §7's `reading_post.status` comment, kept. No edit made.
+- `notes/README.md` (the public map, beside her own note) still lists eight canon documents without OperationContracts, calls AppSpec "the schema, every operation's exact rules", and reads "skim AppSpec §9". Hers to word or a later pass's; not edited.
+- `.claude/agents/*.md` and `notes/REVIEW_PROMPT.md` name no canon-file list that needed the new file (checked by grep for SurfaceContracts).
+- 87 code files cite "AppSpec §9"; every cited operation still has its §9 line (the coverage check: every operation the archived §9 names in bold is named again, the retired `applyBridgeLanding` excepted), so no code pointer dangles.
+
+**Branch scope check:** `git diff origin/main --stat` lists only `notes/` (AppSpec, AppSpecRecord, the two archives, DetailedPlanForPhases, OperationContracts, this plan), CLAUDE.md and the two SKILL.md files.
