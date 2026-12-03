@@ -20,7 +20,7 @@
 | 6 | rider VX-1177 | `editTakesAtomically`'s contract line in `notes/OperationContracts.md` and AppSpec §9 (docs only) | DONE — checked at seam 6 | 41861b92f |
 | — | — | gate C · the closing wire walk · the ladder (every round `opus-reviewer`, R-1166-5) · the merge gate · closeout | NOT-STARTED | — |
 
-Stage windows: `vx1166-gate-a` and `vx1166-gate-b` RAN GREEN (records below). Owed: `vx1166-gate-c` (the final tip's app types), the closing wire walk, the merge gate.
+Stage windows: `vx1166-gate-a`, `-b` and `-c` RAN GREEN (records below). Owed: the closing wire walk, the merge gate.
 
 ## 1. Kickoff (2026-12-03, ~11:15–11:56 MST)
 
@@ -242,10 +242,10 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 2 | VX-1048 `move_span_to_take` | BUILT (batch 1); app pins green in gates A and B |
 | 3 | VX-1049 `take_to_block` | BUILT (batch 2); app pins green in gate B |
 | 4 | VX-159 the divide forms | BUILT (batch 3); app pins green in gate B |
-| 5 | VX-159 the merge forms | BUILT (batch 4); app pins owed in gate C |
-| 6 | The guide's MCP chapter, the canon lines, the comment pass | BUILT (batch 5); the guide's pins owed in gate C; the older markers ruled at seam 5 |
-| 7 | The closing wire walk | owed, after gate C |
-| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | owed, after the walk |
+| 5 | VX-159 the merge forms | BUILT (batch 4); app pins green in gate C |
+| 6 | The guide's MCP chapter, the canon lines, the comment pass | BUILT (batch 5); the guide's pins and the tutorial walk green in gate C; the older markers → VX-1184 (her pick) |
+| 7 | The closing wire walk | owed, after the ladder, on the final tree |
+| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | round 1 running |
 | 9 | P-1166-1…9, PB1–PB4 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
 | 10 | Handoff notes: the missing OperationContracts bullet for `takeToBlockBelow` / `takesToBlocks`; the site's MCP guide page; the real store's field-guide re-seed (lesson 3 changed); OverallModel §3's own list naming only the edit bracket | the closeout |
 | 11 | `divide_block`'s locator: today's counting rule kept everywhere, the inside-a-character and begins-there sentences where `invalidCut` spoke (AR-1166-1 as revised at SEAM 2b; P-1166-6, -7, -8) | BUILT (batch 3) |
@@ -1123,3 +1123,15 @@ Every clause is one of the OperationContracts line's, proved in the table above:
 **Its finds:** ledger rows 20 and 21. Row 20 — the structural-undo lines in three canon files say the stack covers structural operations only, while three buffer-writing operations register entries on it — is older than this run and touches OverallModel, which is hers; it goes to the handoff.
 
 **Main merged in again:** `8a3ef2235` merges `1667c1ec3` (VX-978, PR #55: two core test files, no file this run touches). Gate C's code tree (`35ff30cca`) is unchanged by it except for those two core tests, which no gate-C type runs; the merge gate runs on the final tree.
+
+## GATE C RAN — the final code tip's app-target types (2026-12-03, 16:05:50–16:07:55 MST, claim `vx-1166` by dec3's GO)
+
+In the gate tree at `35ff30cca` (all five batches, VX-1179's fix, main merged in at `ed28a8fcd`), `xcodebuild test-without-building`, DerivedData `vx1166-gate`, 24 types: the 8 MCP face types of gates A and B · `TutorialCurrencyTests` · `HelpMenuNamingTests` · the tutorial walk's 11 (`TutorialBookShapeTests` `TutorialDoorTests` `TutorialWritingActsTests` `TutorialTakesActsTests` `TutorialStructureActsTests` `TutorialLookingActsTests` `TutorialLibraryActsTests` `TutorialDeletionActsTests` `TutorialWherePlacesActsTests` `TutorialPrivacyChapterTests` `TutorialFannedMatrixTests`) · `StarTargetingTests` `StarDeclarationTests` `StarActingTests`. Two names handed over by batch 5 were file names; they were expanded to the types each file declares.
+
+**GREEN.** One launch: "Test run with 156 tests in 24 suites passed after 93.914 seconds." · `** TEST EXECUTE SUCCEEDED **` · exit 0. 24 names → 24 suites executed; no skipped line, no known issue, no "Restarting after unexpected exit"; no Variorum instance before or after; no simulator. Released and the result line sent to dec3.
+
+Every batch's app-target evidence is complete, the tutorial walk (the acceptance spine) included. Batch 6 (docs) and the merge-in of `1667c1ec3` (VX-978's two core tests) came after the tested tree and touch no file these types cover. Owed: the closing wire walk, then the merge gate on the final tree.
+
+## THE LADDER
+
+Every round a fresh `opus-reviewer` (R-1166-5), running `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = VX-1166 and no framing; the diff is `git diff origin/main...HEAD` on this branch. Findings files: `notes/plans/fixes/vx-1166-ladder-round<N>.md`. Same-model ladder: the orchestrator arbitrates disputes against the spec. A round earns the next only by a new BLOCKER or MAJOR; the cap is five.
