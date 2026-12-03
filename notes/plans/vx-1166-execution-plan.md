@@ -671,3 +671,22 @@ The run's P-1166-5 (widened), -6, -7 and -8 are built as SEAM 2b ruled. Beside t
 **Your premise check.** This brief was written from a reading of the code, not a build: where a premise is wrong, say so in your record and follow the code and the spec.
 
 **Done means:** every piece committed and pushed; piece 2's pins green and unedited; `swift test` green for every suite you touched, the whole `VariorumMCPTests` target and the Core suites over the operations you changed (counts named, skipped lines read); the app target builds for testing; your record lists the authored sentences, your provisional calls with options, the app-target types owed a staged run, and anything found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
+
+## BATCH 4 — RECORD
+
+*The implementer's working record (an `opus-implementer` session). Kept current from the first commit; the LIVE STATUS below is the truth. **Not done by this batch:** no `xcodebuild test` run (the app-target types are owed a staged run, the orchestrator's to ask of dec3); no walk (the run's closing wire walk follows batch 5); the phone target not built; `divide_block` and every other tool untouched; no canon, guide or `notes/OperationContracts.md` line (§3d, batch 5).*
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 1 | This record; the commit trailer `Part of VX-159` | DONE (this commit) |
+| 2 | The unchanged-call pins, FIRST, green on the untouched tree: today's `merge_blocks` on two single-take blocks and on a fanned pair (the whole answer byte for byte, its receipt and its one undo) and today's refusal sentences | NOT-STARTED |
+| 3 | Core: the wire body grows `takes: "shown"` and the per-pairing form (one function over an arrangement), each ONE undo entry under the client's merge label, each under a measured guard; the state-transition suite | NOT-STARTED |
+| 4 | The MCP target: declaration (`takes`, `pairings`, `carry_take_ids`), parse, perform, words, null tables, answers, two-store arms, catalog pins, server suite, a her-editor pin with its mutation check | NOT-STARTED |
+| 5 | The app's side: whatever compiles against the change; the refusal sweep's honest accounting; `xcodebuild build-for-testing`; the app-target types owed a staged run | NOT-STARTED |
+| 6 | The closing runs: every touched suite, the whole `VariorumMCPTests` target, the Core suites over the changed operations | NOT-STARTED |
+
+### Behavioural revert
+
+None in flight.
