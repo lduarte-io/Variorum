@@ -181,7 +181,7 @@ dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim na
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: preflight, worktree and branch, in-flight row on main (`8ab414842`), dec3 announced and acknowledged, her four rulings, riders seated, eleven tickets In Progress | DONE 2026-12-03 |
-| 2 | Batch 1 — her own doors land her typing first (VX-608 · VX-966 · VX-324) | BUILT at `54faf94bb`, adjudicated (BATCH 1 ADJUDICATION); the hosted window (legs A–D, the orchestrator's hands) PENDING dec3's GO; the walk rows ride the run's one acceptance walk |
+| 2 | Batch 1 — her own doors land her typing first (VX-608 · VX-966 · VX-324) | **UNIT CLOSED pending the ladder** — built at `54faf94bb`; the hosted window ran 2026-12-03 (BATCH 1 — THE WINDOW): green pass 194/23, both reverts red exactly as predicted, VX-608's ten repetitions green. Owed: the walk rows W1 · W1b · W2 at the run's acceptance walk; VX-1173 (the unit's last cell) in the next session |
 | 3 | Batch 2 — VX-1173 first (batch 1's last cell), then a pane's snapshot is what the pane knows (VX-972 · VX-968) | NOT STARTED — brief written after batch 1's window |
 | 4 | Batch 3 — the take panel's doors (VX-403 · VX-971 · VX-325 · VX-320 · VX-334) | NOT STARTED |
 | 5 | Batch 4 — the margin rail's first engagement (VX-967) | NOT STARTED — her pick first |
@@ -375,6 +375,16 @@ Verified, not trusted: eight commits `c4b831fed…1cb3e06d4` on the branch, push
 4. **The boards' Seal → VX-1173, minted and seated under VX-982.** It is this unit's class one door over (a door that freezes text without landing her typing), so the sweep is not closed without it. Batch 1's implementer ended at about 483k tokens — at the cutover guideline — so the cell goes to the NEXT fresh session as its piece 0, probe first, with batch 1's own acceptance sentence. Told to her the same turn; hers to redirect.
 5. **The window.** The hosted legs A–D run on the three prebuilt products with `test-without-building`: no edit, no build, no revert in the tree. They are the orchestrator's hands (verification), not a resumed implementer's. Leg E's rows (W1, W1b, W2) join the run's ONE acceptance walk after batch 3, as forecast to dec3. The revert legs' one false reading — a loaded host letting the real 500 ms debounce fire before the old door, a green under revert — is met by the plan's re-run rule before anything is called hollow.
 6. **Disk:** each batch leaves about 9 GB of products. A batch's revert products are deleted when its window closes green; the green product is kept until the next batch's build replaces it.
+
+### BATCH 1 — THE WINDOW (claim `vx-982`, 2026-12-03 11:58:02–12:01:21, dec3's GO; the orchestrator's hands; `test-without-building` on the three prebuilt products at `54faf94bb` — no build, no edit, no revert in the tree)
+
+**UNIT CLOSED — batch 1, pending the ladder.** Every PENDING line of the BATCH 1 RECORD above is answered here.
+
+- **Leg A, the green pass (`vx982-b1`):** "Test run with 194 tests in 23 suites passed after 38.932 seconds", TEST EXECUTE SUCCEEDED, 23 suite-pass lines, no issue. The seven new pins among them.
+- **Leg B, revert R-966 (`vx982-b1-r966`):** "Test run with 14 tests in 3 suites failed … with 16 issues" — RED exactly the three `UndoDoorFlushFirstTests`, at the predicted counts: `anUndoUnderPendingTypingKeepsHerWordsInTheSavepointAndMintsNoCard` (4) · `theSameRaceAsksTheConfirmAndACancelKeepsHerWordsSaved` (8) · `aRedoUnderPendingTypingKeepsHerWordsInTheSavepointAndMintsNoCard` (4). `DestructiveUndoWarningTests` 7/7 and `TakeDoorFlushFirstTests` 4/4 green. **VX-966's pins are red on the old door, by run.**
+- **Leg C, revert R-324 (`vx982-b1-r324`):** "Test run with 23 tests in 3 suites failed … with 14 issues" — RED exactly the four `TakeDoorFlushFirstTests`, at the predicted counts: Lock (4) · Archive (3) · Delete with Put back (4) · the panel's ⌘⇧A (3). `UndoDoorFlushFirstTests` 3/3 and `TakeCardDoorTests` 16/16 green. **All three of VX-324's doors are CONFIRMED by run; none is dismissed.** The ticket's evidence label moves from Suspected to Confirmed.
+- **Leg D, VX-608 (`vx982-b1`, `-test-iterations 10`):** `DestructiveUndoWarningTests` — every test started through "repetition 10", "Test run with 7 tests in 1 suite passed", no issue. `redoNeverAsks` held ten of ten.
+- No revert-leg green appeared, so the debounce-load re-run rule was never needed. No "Restarting after unexpected exit" in any log; zero Variorum instances before and after; no Problem Reporter; no new `.ips`; the worktree's porcelain clean. The two revert products are deleted (6.2 GB); `vx982-b1` stays until batch 2's build replaces it.
 
 ## VX-967 — THE TRACE AND HER CHOICE
 
