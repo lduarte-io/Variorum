@@ -74,27 +74,86 @@ struct MCPBookSettingsFacesTests {
     }
 
     /// The wire's one spelling of each way (`MCPBookSettingDetail`), and the
-    /// order her door sets beside the trait said when the act set it.
+    /// order her door sets beside the trait said when the act set it. The
+    /// titled sentence is longer than `MCPReceiptCopy.budget` at any title, so
+    /// the bar says its title-free twin and the trail's details popover
+    /// (`actPhrase`, no budget) says the whole of it.
     @Test func theJournalSettingsReceiptSaysWhenItSortedTheBook() {
         #expect(MCPBookSettingDetail.journalOn == "on" && MCPBookSettingDetail.journalOff == "off")
-        #expect(MCPReceiptCopy.line([receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOnSorted)])
-                == "claude-code turned date-stamped entries on in \u{201C}Days\u{201D} and sorted it by date, newest first"
-                    + undoes)
+        let sorted = receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOnSorted)
+        #expect(MCPReceiptCopy.line([sorted]) == "claude-code turned date-stamped entries on, newest first" + undoes)
+        #expect(MCPReceiptCopy.actPhrase(sorted)
+                == "turned date-stamped entries on in \u{201C}Days\u{201D} and sorted it by date, newest first")
         #expect(MCPReceiptCopy.line([receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOn),
                                       receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOff)])
                 == "claude-code changed date-stamped entries in \u{201C}Days\u{201D} 2 times" + undoes)
     }
 
+    /// The three states the wire writes — hide, show, and nil (the receipt's
+    /// detail absent: the author's default) — and the counted run, in her
+    /// registry verb's words ("Show or Hide Owned Notes").
     @Test func theHideOwnedReceiptSaysWhichWayOrTheDefault() {
         #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board", detail: MCPBookSettingDetail.hidesOwned)])
-                == "claude-code set \u{201C}Board\u{201D} to hide notes an owned book holds" + undoes)
+                == "claude-code set \u{201C}Board\u{201D} to hide owned notes" + undoes)
         #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board", detail: MCPBookSettingDetail.showsOwned)])
-                == "claude-code set \u{201C}Board\u{201D} to show notes an owned book holds" + undoes)
+                == "claude-code set \u{201C}Board\u{201D} to show owned notes" + undoes)
         #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board")])
-                == "claude-code set \u{201C}Board\u{201D} to treat notes an owned book holds as the app does" + undoes)
+                == "claude-code set \u{201C}Board\u{201D} to the default for owned notes" + undoes)
         #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board", detail: MCPBookSettingDetail.hidesOwned),
                                       receipt(.hideOwned, title: "Board")])
-                == "claude-code changed whether \u{201C}Board\u{201D} shows notes an owned book holds 2 times" + undoes)
+                == "claude-code set the owned notes of \u{201C}Board\u{201D} 2 times" + undoes)
+    }
+
+    /// **Past the bar's budget a run of ONE book-setting act keeps what it
+    /// did, its titles dropped** — never the count fallback ("made a
+    /// change"), `MCPDoorErgonomicsFacesTests`' version-link rule. The oracle:
+    /// every receipt shape the wire emits for these acts (`MCPWriteTools+
+    /// BookSettings`, `+HideOwned` — each detail value and nil, one and
+    /// counted) at a 400-character title says its title-free words within
+    /// the budget; at the boundary the longest fitting title keeps its titled
+    /// form byte for byte, one character more takes the title-free twin; a
+    /// run mixing two acts keeps the count fallback.
+    @Test func aBookSettingTooLongForTheBarKeepsWhatItDidWithoutTheTitles() {
+        func t(_ n: Int) -> String { String(repeating: "a", count: n) }
+        let long = t(400)
+        let shapes: [(Operations.MCPWriteAct, String?, String, String)] = [
+            (.noteWordTarget, "1200", "set a note's word target of 1,200 words", "set a note's word target 2 times"),
+            (.noteWordTarget, nil, "cleared a note's word target", "set a note's word target 2 times"),
+            (.bookExtent, nil, "set a book's length and extent", "set a book's length and extent 2 times"),
+            (.pin, long, "pinned a note in a book", "pinned 2 notes in a book"),
+            (.unpin, long, "unpinned a note in a book", "unpinned 2 notes in a book"),
+            (.journalSetting, MCPBookSettingDetail.journalOnSorted, "turned date-stamped entries on, newest first",
+             "changed a book's date-stamped entries 2 times"),
+            (.journalSetting, MCPBookSettingDetail.journalOn, "turned date-stamped entries on in a book",
+             "changed a book's date-stamped entries 2 times"),
+            (.journalSetting, MCPBookSettingDetail.journalOff, "turned date-stamped entries off in a book",
+             "changed a book's date-stamped entries 2 times"),
+            (.hideOwned, MCPBookSettingDetail.hidesOwned, "set a gathering to hide owned notes",
+             "set the owned notes of a gathering 2 times"),
+            (.hideOwned, MCPBookSettingDetail.showsOwned, "set a gathering to show owned notes",
+             "set the owned notes of a gathering 2 times"),
+            (.hideOwned, nil, "set a gathering to the default for owned notes",
+             "set the owned notes of a gathering 2 times"),
+        ]
+        for (act, detail, one, counted) in shapes {
+            let single = MCPReceiptCopy.line([receipt(act, title: long, detail: detail)])
+            #expect(single == "claude-code \(one)" + undoes, "\(act) \(detail ?? "nil")")
+            #expect(single.count <= MCPReceiptCopy.budget, "\(act): \(single.count)")
+            let two = MCPReceiptCopy.line([receipt(act, title: long, detail: detail),
+                                           receipt(act, title: long, detail: detail)])
+            #expect(two == "claude-code \(counted)" + undoes, "\(act) \(detail ?? "nil") counted")
+            #expect(two.count <= MCPReceiptCopy.budget, "\(act) counted: \(two.count)")
+        }
+        // The boundary, the default's sentence: a title of 10 fits (62 + 10 = 72); 11 does not.
+        let fits = MCPReceiptCopy.line([receipt(.hideOwned, title: t(10))])
+        #expect(fits == "claude-code set \u{201C}\(t(10))\u{201D} to the default for owned notes" + undoes)
+        #expect(fits.count == MCPReceiptCopy.budget, "the boundary is exact: \(fits.count)")
+        #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: t(11))])
+                == "claude-code set a gathering to the default for owned notes" + undoes)
+        // Two different acts on one book keep the count fallback.
+        #expect(MCPReceiptCopy.line([receipt(.bookExtent, title: long),
+                                      receipt(.journalSetting, title: long, detail: MCPBookSettingDetail.journalOn)])
+                == "claude-code made 2 changes" + undoes)
     }
 
     @Test func activitySaysEachActInWordsOnEachSide() {

@@ -1660,6 +1660,11 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) \(words)\(tail)"
             if short.count <= budget { return short }
         }
+        // A run of ONE book-setting act keeps what it did, its titles dropped.
+        if let words = titleFreeBookSettingPhrase(run) {
+            let short = "\(first.clientName) \(words)\(tail)"
+            if short.count <= budget { return short }
+        }
         // ONE act is "a change", never "1 changes" (pinned).
         let made = run.count == 1 ? "made a change" : "made \(run.count) changes"
         return "\(first.clientName) \(made)\(tail)"
@@ -1957,19 +1962,58 @@ nonisolated enum MCPReceiptCopy {
             guard n == 1 else { return "changed date-stamped entries in \(quoted(receipts[0].targetTitle)) \(n) times" }
             let book = quoted(receipts[0].targetTitle)
             switch receipts[0].detail {
+            // Longer than the bar holds at any title: the bar says its
+            // title-free twin, the trail's details popover says this.
             case MCPBookSettingDetail.journalOnSorted:
                 return "turned date-stamped entries on in \(book) and sorted it by date, newest first"
             case MCPBookSettingDetail.journalOn: return "turned date-stamped entries on in \(book)"
             default: return "turned date-stamped entries off in \(book)"
             }
+        // Her registry verb's words ("Show or Hide Owned Notes"), short
+        // enough that the bar says them at an everyday name.
         case .hideOwned:
             let gathering = quoted(receipts[0].targetTitle)
-            guard n == 1 else { return "changed whether \(gathering) shows notes an owned book holds \(n) times" }
+            guard n == 1 else { return "set the owned notes of \(gathering) \(n) times" }
             switch receipts[0].detail {
-            case MCPBookSettingDetail.hidesOwned: return "set \(gathering) to hide notes an owned book holds"
-            case MCPBookSettingDetail.showsOwned: return "set \(gathering) to show notes an owned book holds"
-            default: return "set \(gathering) to treat notes an owned book holds as the app does"
+            case MCPBookSettingDetail.hidesOwned: return "set \(gathering) to hide owned notes"
+            case MCPBookSettingDetail.showsOwned: return "set \(gathering) to show owned notes"
+            default: return "set \(gathering) to the default for owned notes"
             }
+        }
+    }
+
+    /// **A book setting's act without its titles**: past `budget` a run of
+    /// ONE of these acts keeps what it did — "a note", "a book", "a
+    /// gathering" in the titles' place (Open › opens the place) — rather than
+    /// the count fallback, `titleFreeVersionPhrase`'s rule; nil for every
+    /// other run.
+    private static func titleFreeBookSettingPhrase(_ run: [MCPWriteReceipt]) -> String? {
+        guard let first = run.first, run.allSatisfy({ $0.act == first.act }) else { return nil }
+        let n = run.count
+        switch first.act {
+        case .noteWordTarget:
+            guard n == 1 else { return "set a note's word target \(n) times" }
+            let words = first.detail.map { Int($0)?.formatted() ?? $0 }
+            return words.map { "set a note's word target of \($0) words" } ?? "cleared a note's word target"
+        case .bookExtent:
+            return n == 1 ? "set a book's length and extent" : "set a book's length and extent \(n) times"
+        case .pin: return n == 1 ? "pinned a note in a book" : "pinned \(n) notes in a book"
+        case .unpin: return n == 1 ? "unpinned a note in a book" : "unpinned \(n) notes in a book"
+        case .journalSetting:
+            guard n == 1 else { return "changed a book's date-stamped entries \(n) times" }
+            switch first.detail {
+            case MCPBookSettingDetail.journalOnSorted: return "turned date-stamped entries on, newest first"
+            case MCPBookSettingDetail.journalOn: return "turned date-stamped entries on in a book"
+            default: return "turned date-stamped entries off in a book"
+            }
+        case .hideOwned:
+            guard n == 1 else { return "set the owned notes of a gathering \(n) times" }
+            switch first.detail {
+            case MCPBookSettingDetail.hidesOwned: return "set a gathering to hide owned notes"
+            case MCPBookSettingDetail.showsOwned: return "set a gathering to show owned notes"
+            default: return "set a gathering to the default for owned notes"
+            }
+        default: return nil
         }
     }
 
