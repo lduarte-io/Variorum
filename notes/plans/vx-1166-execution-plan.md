@@ -486,3 +486,24 @@ Batch 1's app-target evidence is complete. Its use-shaped evidence, the closing 
 **Your premise check.** This brief was written from a reading of the code, not a build: where a premise is wrong, say so in your record and follow the code and the spec.
 
 **Done means:** every piece committed and pushed; piece 2's pins green and unedited; `swift test` green for every suite you touched, the whole `VariorumMCPTests` target and the Core suites over the operations you changed (counts named, skipped lines read); the app target builds for testing; your record lists the authored sentences, your provisional calls with options, the app-target types owed a staged run, and anything found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
+
+## BATCH 3 — RECORD
+
+*The implementer's working record (an `opus-implementer` session). **Not done by this batch (so far):** no `xcodebuild test` run (the app-target types are owed a staged run, the orchestrator's to ask of dec3); no walk (the run's closing wire walk follows batch 5); the phone target not built; `merge_blocks` untouched (batch 4); no canon, guide or `notes/OperationContracts.md` line (§3d, batch 5).*
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 1 | This record; the commit trailer `Part of VX-159` | DONE (this commit) |
+| 2 | The unchanged-call pins, FIRST, green on the untouched tree: today's `divide_block` on a single-take and a fanned block (the whole answer, byte for byte) and today's three refusal sentences | NOT-STARTED — a new suite `MCPDivideUnchangedCallServerTests` |
+| 3 | AR-1166-1: the cut read through `UniqueReplacement.locate`; a cut inside a character speaks batch 1's inside-a-character sentence (red on old, by revert) | NOT-STARTED |
+| 4 | Core: `guardedBy:` on `divideDuplicating` (default nil, first inside the transaction); her doors unchanged | NOT-STARTED |
+| 5 | Core: the wire body grows the presets (`bottom`, `both`) and the per-take form, each ONE undo entry under the client's divide label, each under a measured guard; the state-transition suite | NOT-STARTED |
+| 6 | The MCP target: declaration (`takes`, `cuts`), parse, perform, words, null tables, answers, two-store arms, catalog pins, server suite | NOT-STARTED |
+| 7 | The app's side: the refusal sweep's honest accounting; `xcodebuild build-for-testing`; the app-target types owed a staged run | NOT-STARTED |
+| 8 | The closing runs: every touched suite, the whole `VariorumMCPTests` target, the Core suites over the changed operations | NOT-STARTED |
+
+### Behavioural revert
+
+None in flight.
