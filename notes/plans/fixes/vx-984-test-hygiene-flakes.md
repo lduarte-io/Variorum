@@ -197,7 +197,7 @@ dec3's calls, 2026-12-03, as given:
 |---|---|---|
 | 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`, amended with her rulings at `d02626ee0`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03. Main `0b46e4c0e` (VX-1162's merge) merged into this branch the same day, before any unit's code |
 | 2 | Unit 0 — VX-978 on its own PR | READY TO MERGE — PR #55, tip `4172e8c94`, ladder closed at two rounds (round 2: 0 BLOCKER · 0 MAJOR); merge ask sent to dec3. Earlier:  built, evidence taken on the merged tree (`3a029b93b`); the orchestrator's adjudication recorded (A-978-1…4); round 1 DONE (1 MAJOR · 2 MINOR · 4 NIT — the teardown did not open the late-arrival park its own exit pin adds); dispositions recorded in its record; the fix pass is live; round 2 follows. Status lives in its own record. Main moved while it worked (VX-1162: merge `e5d77d30f`, ledger `0b46e4c0e`; dec3's broadcast): the implementer was told to merge main in at its next clean seam, before its final whole-package runs, so the merge ask's counts are on the merged tree. The orchestrator verifies `--is-ancestor origin/main` before the ask |
-| 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124 · VX-1182) | IN PROGRESS — a fresh opus-implementer is live (UNIT 1 BRIEF); VX-1182 waits for VX-978's merge (the order gate in the brief) |
+| 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124 · VX-1182) | IN PROGRESS — a fresh opus-implementer is live (UNIT 1 BRIEF; its record is UNIT 1 RECORD). Main merged in at `6ec46c840` (VX-978 included), so VX-1182's order gate is open; it follows VX-942 and VX-1124 |
 | 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED — the brief is written (UNIT 2 BRIEF) |
 | 5 | Unit W — the runner's width (VX-1180) | WILL RUN — unit 0's verdict: `RUNNER-QUEUE CLASS: YES` (VX-978's record, Step 1). The brief is written (UNIT W BRIEF); dec3 is told before the scheme line lands; the canon lines land at the closeout |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | NOT STARTED |
@@ -246,6 +246,25 @@ dec3's calls, 2026-12-03, as given:
 **Member 3 — VX-1182 (born at VX-978's round 1, folded here). ORDER GATE: this member starts ONLY after the orchestrator has said VX-978 is merged to main AND main has been merged into this branch — it edits the two files VX-978 changes. If that word has not come when VX-942 and VX-1124 are done, write the record, push, and end your turn with VX-1182 NOT STARTED.** `Tests/VariorumCoreTests/PurgeSweepTeardownTests.swift` borrows `HeldValues<Bool>.defaultBound` at several sites for a wait that is not an observation, and carries a private `RefillingBacklog` beside the forced backlog `ObservationLaneTests` uses. One non-generic home for the bound in `Support/` (the observation lane's own type keeps reading it, so both say the same number), and one forced-backlog helper in `Support/` both suites use. The parity proof is the same as VX-1124's: no `#expect` or `#require` changes, the two suites' count lines identical before and after. **Read VX-978's merged record first** (`notes/plans/fixes/vx-978-purge-teardown-hold.md`, THE UNIT RECORD and its round-1 sections) — that suite's timing semantics are its pins' whole point: a helper that changes WHEN a backlog refills or WHO waits on the pool changes what P-B proves. If the two backlogs differ in a way that matters, say how and keep each suite's meaning.
 
 **What you return:** VX-942's trace in a paragraph and a table · the shape taken and why · both directions' pins with their revert results · the six printed lines before and after · VX-1124's identical-or-not finding, the before/after count lines, the comment-only proof · the tip SHA · anything under FOR THE ORCHESTRATOR.
+
+### UNIT 1 RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing yet — the unit is live. No stage, no `xcodebuild`, no machine-wide load generator at any point.
+
+**Revert state: no revert in flight.** Local, uncommitted instruments: none.
+
+| Step | What | Status |
+|---|---|---|
+| M0 | Main merged in at the orchestrator's word (VX-978's merge `472e2bab5`; main `1667c1ec3`) | DONE — merge commit `6ec46c840`, pushed, no conflict. Every whole-package run below is post-merge unless it says otherwise |
+| 942-1 | VX-942's trace: what stretches the large half in a whole run and not alone | IN PROGRESS |
+| 942-2 | The shape chosen; the sampling policy lifted where a pin can drive it | NOT STARTED |
+| 942-3 | The two-direction pins and their revert | NOT STARTED |
+| 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | NOT STARTED |
+| 1124-1 | The three statement logs and SweepSkip's helpers compared; the six suites' BEFORE count line | NOT STARTED |
+| 1124-2 | The fold into `Support/` | NOT STARTED |
+| 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | NOT STARTED |
+| 1124-4 | The six suites' AFTER count line | NOT STARTED |
+| 1182 | VX-1182 — its order gate OPENED (the orchestrator's word: VX-978 merged; main merged in at M0); starts after VX-942 and VX-1124 | NOT STARTED |
 
 ### UNIT 2 BRIEF — SQLite's memory-statistics mutex, measured (VX-941)
 
