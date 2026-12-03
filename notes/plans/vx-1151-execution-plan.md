@@ -800,7 +800,7 @@ Traced: `TagsViewModel.createTag` read `session.wing.currentID`; the pane lists 
 | # | Item | Status |
 |---|---|---|
 | 1 | VX-1134 — a tag's colour on the remaining name-renderings | NOT STARTED |
-| 2 | VX-1136 — the suggestion lists' dark-mode fallback (pin first) | NOT STARTED |
+| 2 | VX-1136 — the suggestion lists' dark-mode fallback (pin first) | IN-PROGRESS — pin commit landed: both lists' row words extracted byte-identically into `TagSuggestionText` (OLD ink kept) + `VX1136SuggestionInkTests` (expected RED on this commit in its dark arms, PENDING-hosted); the fix is next |
 | 3 | VX-1157 — Delete Unused Tags names the lanes that use a checked tag | NOT STARTED |
 | 4 | VX-399 — the tag-delete confirm's undo line | NOT STARTED |
 | 5 | Batch 3's finding 2 — `TagsViewModel.message` routes `invalidTint` through the shared refusal words | NOT STARTED |

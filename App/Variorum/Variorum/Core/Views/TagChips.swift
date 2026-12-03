@@ -578,9 +578,6 @@ struct TagChipAdder: View {
 
     @State private var typed = ""
     @FocusState private var focused: Bool
-    /// VX-1109: a suggested tag with a chosen colour names itself in its ink.
-    @Environment(\.tagColorBook) private var colorBook
-    @Environment(\.colorScheme) private var scheme
 
     /// The autocomplete list — case-insensitive substring over paths, the
     /// already-applied removed, capped so the popover never grows into a
@@ -634,12 +631,7 @@ struct TagChipAdder: View {
             } else {
                 ForEach(suggestions, id: \.id) { tag in
                     Button { apply(tag.path) } label: {
-                        Text(tokens.chromeLabel(tag.path))
-                            .font(tokens.small)
-                            .foregroundStyle(
-                                TagChipTint.chosen(tag, book: colorBook, dark: scheme == .dark)
-                                    ?? TagChipColor.color(forPath: tag.path, dark: false))
-                            .lineLimit(1)
+                        TagSuggestionText(tokens: tokens, tag: tag)
                             .frame(width: 234, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -655,5 +647,25 @@ struct TagChipAdder: View {
         let trimmed = path.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         onApply(trimmed)
+    }
+}
+
+/// **A suggestion row's words** — the tag's path in its colour, drawn by both
+/// suggestion lists (this popover's and `TagInlineField`'s), so the two lists
+/// can never disagree about a row's ink.
+struct TagSuggestionText: View {
+    let tokens: VoiceTokens
+    let tag: Tag
+
+    @Environment(\.tagColorBook) private var colorBook
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Text(tokens.chromeLabel(tag.path))
+            .font(tokens.small)
+            .foregroundStyle(
+                TagChipTint.chosen(tag, book: colorBook, dark: scheme == .dark)
+                    ?? TagChipColor.color(forPath: tag.path, dark: false))
+            .lineLimit(1)
     }
 }
