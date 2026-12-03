@@ -5,15 +5,15 @@ import Testing
 
 @testable import VariorumCore
 
-// VX-1047 / VX-1048 — THE MCP DOOR's PASSAGE ACTS (the run record
-// `notes/plans/vx-1166-execution-plan.md`, §3b and BATCH 1): `extract_block`'s
-// act (`extractBlock` over her Extract) and `move_span_to_take`'s act
-// (`moveSpanToNewTakeForClient` over her "Move into a New Take") — the exact
-// rows each leaves, ONE client-named undo entry whose undo and redo land on the
-// same rows, the measured-take guard refusing a text that moved, and the
-// caller's guard running first inside the act's own transaction. Who may act
-// is the server's per-call rule (`MCPPassageActsServerTests`). Features: no
-// red-on-old owed (the acts did not exist on the wire).
+// THE MCP DOOR's PASSAGE ACTS (`notes/plans/vx-1166-execution-plan.md` §3b):
+// `extract_block`'s act (`extractBlock` over her Extract) and
+// `move_span_to_take`'s act (`moveSpanToNewTakeForClient` over her "Move into
+// a New Take") — the exact rows each leaves, ONE client-named undo entry whose
+// undo and redo land on the same rows, the measured-take guard refusing a text
+// that moved, and the caller's guard running first inside the act's own
+// transaction. Who may act is the server's per-call rule
+// (`MCPPassageActsServerTests`). Features: no red-on-old owed (the acts did
+// not exist on the wire).
 
 private struct GuardRefused: Error, Equatable {}
 

@@ -139,8 +139,10 @@ extension MCPWriteTools.EditJob {
         case .editTake(_, .replacing(_, let new)): MCPNullCharacters.count(new)
         case .name(_, let name): MCPNullCharacters.count(name)
         case .createSection(_, let name): MCPNullCharacters.count(name)
-        // `second_half_starts_with` locates the cut in the stored text.
-        case .divide, .merge, .move, .delete, .moveToWing: 0
+        // `second_half_starts_with` locates the cut in the stored text, as
+        // `starts_with`, `ends_with` and `passage` locate theirs: a locator
+        // finds what is stored and writes no text.
+        case .divide, .merge, .move, .delete, .moveToWing, .extract, .moveSpan: 0
         }
     }
 }

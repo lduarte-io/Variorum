@@ -423,7 +423,10 @@ struct MCPServerTests {
                     "set_gathering_lanes", "move_note_to_lane",
                     // VX-1050 (the VX-1085 run, batch 6 — justified edit, the
                     // ritual): a tag and its subtree renamed, at edit on its wing.
-                    "rename_tag"])
+                    "rename_tag",
+                    // VX-1047 / VX-1048 (justified edit, the ritual): a passage
+                    // made its own block, and a passage moved into a new take.
+                    "extract_block", "move_span_to_take"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])

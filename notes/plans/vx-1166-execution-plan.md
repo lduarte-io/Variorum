@@ -268,8 +268,8 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 |---|---|---|
 | 1 | This record, and the commit trailer form (`Part of VX-1047` / `Part of VX-1048`) | DONE (43dfa84f1) |
 | 2 | Core: `guardedBy:` on `extract` and `moveSpanToNewTake` (default nil, run first inside the transaction); existing pins unmodified | DONE (f04633df3) — `swift build` clean; `StructuralExtractTests`, `SpanToTakeTests`, `DivergeAndExtractSeamTests` unmodified: 50 tests in 5 suites passed, 0 skipped |
-| 3 | Core: the wire bodies (`extractBlock`, `moveSpanToNewTakeForClient`) in `Operations+MCPEdits`, the locator rule in `Domain/UniqueReplacement`, the two `MCPWriteAct` cases; the state-transition suite | DONE (this commit) — `UniqueReplacement.locate` (+2 tests in `UniqueReplacementTests`); `SpanToTakeResult.source` (additive); `MCPWriteAct.extract` ("‹client›'s extract") and `.spanMove` ("‹client›'s move into a new take"); new suite `MCPPassageActsTests` (7 tests). Runs: `MCPPassageActsTests` + `UniqueReplacementTests` 15 tests in 2 suites passed; `MCPEditActsTests`, `StructuralExtractTests`, `SpanToTakeTests`, `MCPDeliberateActsTests`, `MCPWriteActsTests`, `DivergeAndExtractSeamTests` 93 tests in 8 suites passed; 0 skipped in either. The app target does NOT compile until piece 5 (its one exhaustive switch over `MCPWriteAct`) |
-| 4 | The MCP target: declarations, parse, jobs, perform bodies, refusal words, the null tables, answers; the server suite, the two-store arms, the flush list | NOT-STARTED |
+| 3 | Core: the wire bodies (`extractBlock`, `moveSpanToNewTakeForClient`) in `Operations+MCPEdits`, the locator rule in `Domain/UniqueReplacement`, the two `MCPWriteAct` cases; the state-transition suite | DONE (f3ba337fc) — `UniqueReplacement.locate` (+2 tests in `UniqueReplacementTests`); `SpanToTakeResult.source` (additive); `MCPWriteAct.extract` ("‹client›'s extract") and `.spanMove` ("‹client›'s move into a new take"); new suite `MCPPassageActsTests` (7 tests). Runs: `MCPPassageActsTests` + `UniqueReplacementTests` 15 tests in 2 suites passed; `MCPEditActsTests`, `StructuralExtractTests`, `SpanToTakeTests`, `MCPDeliberateActsTests`, `MCPWriteActsTests`, `DivergeAndExtractSeamTests` 93 tests in 8 suites passed; 0 skipped in either. The app target does NOT compile until piece 5 (its one exhaustive switch over `MCPWriteAct`) |
+| 4 | The MCP target: declarations, parse, jobs, perform bodies, refusal words, the null tables, answers; the server suite, the two-store arms, the flush list | DONE (this commit) — `MCPToolCatalog.extractBlock` / `.moveSpanToTake` (appended to the edit list); `EditJob.extract` / `.moveSpan` (flush first: true; null characters written: 0 — locators); the new file `Sources/VariorumMCP/MCPWriteTools+Passages.swift` (parse, perform bodies, the locator diagnosis, every word); `MCPNullIdentifiers.otherKeys` += `ends_with`, `passage`, `starts_with`. Tests: new suite `MCPPassageActsServerTests` (7); two pins in `MCPHerEditorServerTests` (her typing lands first, for each act) and both tools in its flush list; five two-store arms (`MCPTwoStoreCatalogArms`); the catalog pins grown (`MCPServerTests`' edit set, `MCPWriteServerTests`' suggest proof, `MCPEditServerTests`' edit-tool set and its rung proof). Runs: `MCPPassageActsServerTests` + `MCPNullIdentifierTests` + `MCPHerEditorServerTests` 30 tests in 3 suites passed; `MCPServerTests`, `MCPWriteServerTests`, `MCPEditServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPUndeclaredArgumentsServerTests`, `MCPWireNeutralityTests`, `MCPAdviceServerTests`, `MCPNullCharacterServerTests`, `MCPSpellingNoOpServerTests`, `MCPListWingsServerTests` 86 tests in 11 suites — one failure (the edit rung's proof lacked the two tools), fixed, `MCPEditServerTests` 10 in 1 passed; 0 skipped. The whole target's run is piece 6 |
 | 5 | The app: receipt and Activity words (`Features/MCP/MCPPaneCopy.swift`), the refusal sweep's row for `spanNotExtractable`; `xcodebuild build-for-testing` | NOT-STARTED |
 | 6 | The closing runs: every touched suite, the whole `VariorumMCPTests` target, the Core suites over the changed operations | NOT-STARTED |
 
@@ -293,11 +293,30 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 
 ### Provisional calls made here
 
-(none yet beyond §3c's P-1166-1…5, built as written)
+§3c's P-1166-1…5 built as written. Beside them, each the most spec-defensible option, none gating the core:
+
+- **PB1-1 — the span move's savepoint stays unnamed**, as her door writes it (the plan names the act as her op). (a) unnamed — built; (b) named for the client, as `edit_take`'s bracket is ("before ‹client›'s move") — a message parameter on the op.
+- **PB1-2 — the receipts' Open › landings**: `extract_block` opens Write at the NEW block; `move_span_to_take` opens Takes at the block (`add_take`'s landing — the new take is a fan card). (a) as built; (b) both open Write at the block.
+- **PB1-3 — a whitespace-only passage**: `move_span_to_take` takes it (her door moves any selection; a blank take is legal at `add_take`) while `extract_block` refuses it (her Extract's op refuses a blank span). (a) as built; (b) the span move refuses it too.
+- **PB1-4 — `other_takes_untouched` counts the block's other live ACTIVE takes** (an archived take is no fan card). (a) as built; (b) archived ones too.
+- **PB1-5 — an edge inside a character** speaks the wire's own sentence on both tools (her table's `invalidCut` sentence speaks of word and sentence cuts the wire never makes, so the span move's op refusal is pre-empted the way extract's is).
 
 ### Authored sentences (for her wording pass)
 
-(PENDING — listed as each lands)
+The two descriptions and their four argument descriptions (`MCPToolCatalog.extractBlock`, `.moveSpanToTake`). The undo labels: "‹client›'s extract", "‹client›'s move into a new take". The refusals (`MCPWriteTools+Passages.swift`, verbatim with `‹arg›` for the argument named):
+
+- "Pass starts_with or ends_with, not both: the passage runs from starts_with to the end of the take, or from its start through ends_with."
+- "Pass starts_with (the passage runs from these words to the end of the block's shown take) or ends_with (from the take's start through these words)."
+- "passage is required: the exact words to move, as they stand in the take."
+- "‹arg› can't be empty: it is words quoted exactly as they stand in the take."
+- "‹arg› doesn't occur in ‹the block's shown take | the take's current text› (0 times) — it must match the stored text exactly, byte for byte (read_note with with_ids: true gives it). Nothing was written."
+- "‹arg› occurs N times in ‹…› — it must occur exactly once, so give more of the words around it. Nothing was written."
+- "‹arg› ‹begins | ends | begins or ends› inside a character (a letter and its accent, an emoji) — quote whole characters. Nothing was written."
+- "The passage from starts_with to the end of the take holds no words — only spaces or line breaks. Nothing was written." (and "The passage from the take's start through ends_with …")
+- "That passage is all of the take's words, so nothing would stay in this block — move_block moves a whole block. Nothing was written."
+- "move_span_to_take never leaves a take blank, and that passage is all of its words. For a new take holding the whole text, use add_take." (P-1166-2)
+
+The receipt and Activity words land at piece 5 (PENDING).
 
 ### App-target test types owed a staged run
 

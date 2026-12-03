@@ -33,6 +33,10 @@ extension MCPWriteTools {
         case createSection(bookID: String, name: String)
         /// 13n-c U6 — the per-item note move across wings (`MCPWriteTools+WingMove`).
         case moveToWing(noteID: String, wingID: String)
+        /// A passage of a block's shown take made its own block, and a passage
+        /// moved out of a take into a new take (`MCPWriteTools+Passages`).
+        case extract(blockID: String, edge: PassageEdge)
+        case moveSpan(takeID: String, passage: String)
 
         var tool: String {
             switch self {
@@ -44,6 +48,8 @@ extension MCPWriteTools {
             case .name: MCPToolCatalog.setBlockName.name
             case .createSection: MCPToolCatalog.createSection.name
             case .moveToWing: MCPToolCatalog.moveNoteToWing.name
+            case .extract: MCPToolCatalog.extractBlock.name
+            case .moveSpan: MCPToolCatalog.moveSpanToTake.name
             }
         }
 
@@ -58,6 +64,11 @@ extension MCPWriteTools {
             case .divide, .merge: true
             // TOMBSTONE: her take dies with the block.
             case .delete: true
+            // STRUCTURE and REWRITE: the passage is found in the STORED take
+            // and cut out of it — an extract keeps her block's identity (her
+            // old buffer would land whole over the cut), a span move rewrites
+            // her take.
+            case .extract, .moveSpan: true
             // A place, a name, a chapter, a wing: her take's text untouched,
             // her flush lands in the take she typed in.
             case .move, .name, .createSection, .moveToWing: false
@@ -201,6 +212,10 @@ extension MCPWriteTools {
                 throw ArgumentFailure(message: "wing_id is required (\"\" is Home).")
             }
             return .moveToWing(noteID: try requiredString(args, "note_id"), wingID: wingID)
+        case MCPToolCatalog.extractBlock.name:
+            return try parseExtract(args)
+        case MCPToolCatalog.moveSpanToTake.name:
+            return try parseSpanMove(args)
         default:
             return nil
         }
@@ -369,6 +384,10 @@ extension MCPWriteTools {
 
         case .moveToWing(let noteID, let wingID):
             return try performWingMove(noteID: noteID, wingID: wingID, job: job, ops: ops, clientName: clientName)
+        case .extract(let blockID, let edge):
+            return try performExtract(blockID: blockID, edge: edge, job: job, ops: ops, clientName: clientName)
+        case .moveSpan(let takeID, let passage):
+            return try performSpanMove(takeID: takeID, passage: passage, job: job, ops: ops, clientName: clientName)
         }
     }
 

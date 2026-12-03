@@ -184,6 +184,10 @@ struct MCPHerEditorServerTests {
                 ("restore_commit", ["commit_id": id]),
                 ("divide_block", ["block_id": id, "second_half_starts_with": .string("Two")]),
                 ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id")]),
+                // VX-1047 / VX-1048 (justified edit, the ritual): the passage
+                // acts cut the STORED take.
+                ("extract_block", ["block_id": id, "starts_with": .string("Two")]),
+                ("move_span_to_take", ["take_id": id, "passage": .string("Two")]),
                 ("save_commit", ["take_id": id, "message": .string("keep")]),
                 ("save_version", ["note_id": id]),
             ]
@@ -452,6 +456,55 @@ struct MCPHerEditorServerTests {
             #expect(merged.isError != true, "\(merged.text)")
             w.editor.flush()  // her debounce
             #expect(try await w.rendered(note.id) == "One.\nTwo. Typed just now.", "her words stayed in the note")
+        }
+    }
+
+    /// An extract cuts her LATEST text: the passage runs to the end of what
+    /// she typed, and nothing reads twice. Without the flush first, the act
+    /// measures the stored row and her flush then writes her whole old buffer
+    /// back over the source (the divide's text-duplication class).
+    @Test func aWireExtractCutsHerLatestTextAndNothingReadsTwice() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let note = try h.operations.createPost(title: "ch 1")
+            let block = try h.operations.newBlock(
+                in: note.id, text: "First line. Second line.", registeringUndo: false)
+            w.editor.type(block.variant.id, "First line. Second line. Her late words.")
+
+            let extracted = await w.call("extract_block", [
+                "block_id": .string(block.block.id), "starts_with": .string("Second line."),
+            ])
+            #expect(extracted.isError != true, "\(extracted.text)")
+            w.editor.flush()  // her debounce
+            let page = try await w.rendered(note.id)
+            #expect(page.components(separatedBy: "Second line.").count - 1 == 1, "read once: \(page)")
+            #expect(try await w.text(ofTake: block.variant.id) == "First line.")
+            let newTake = try #require(try w.json(extracted)["new_take_id"] as? String)
+            #expect(try await w.text(ofTake: newTake) == "Second line. Her late words.")
+        }
+    }
+
+    /// A span move reads her LATEST text: what she typed after the passage
+    /// stays in her take, and the passage leaves it once.
+    @Test func aWireSpanMoveReadsHerLatestText() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let note = try h.operations.createPost(title: "ch 1")
+            let block = try h.operations.newBlock(in: note.id, text: "Keep. Move me.", registeringUndo: false)
+            w.editor.type(block.variant.id, "Keep. Move me. And more.")
+
+            let moved = await w.call("move_span_to_take", [
+                "take_id": .string(block.variant.id), "passage": .string("Move me."),
+            ])
+            #expect(moved.isError != true, "\(moved.text)")
+            w.editor.flush()  // her debounce
+            #expect(try await w.text(ofTake: block.variant.id) == "Keep.  And more.", "exactly as quoted, once")
+            let newTake = try #require(try w.json(moved)["new_take_id"] as? String)
+            #expect(try await w.text(ofTake: newTake) == "Move me.")
         }
     }
 

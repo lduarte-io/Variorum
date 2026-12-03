@@ -190,6 +190,8 @@ enum MCPToolCatalog {
         // VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling): a tag and its
         // subtree renamed, at edit on its whole wing.
         renameTag,
+        // A passage made its own block, and a passage moved into a new take.
+        extractBlock, moveSpanToTake,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -1124,6 +1126,78 @@ enum MCPToolCatalog {
                 "second_block_id": .object(["type": "string", "description": "The block right after it."]),
             ]),
             "required": .array(["first_block_id", "second_block_id"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
+
+    /// Her Extract on the wire (`MCPWriteTools+Passages`), in the shape
+    /// R-1166-4 fixes.
+    static let extractBlock = MCPToolDeclaration(
+        name: "extract_block", rung: .edit, title: "Extract a passage into its own block",
+        description: """
+            Make a passage of one block's shown take a block of its own, right beside it — the \
+            author's Extract. Pass exactly one of: starts_with — the passage runs from these words to \
+            the END of the shown take, and the new block stands right after this one; or ends_with — \
+            the passage runs from the START of the take through these words, and the new block stands \
+            right before it. The quoted words must occur exactly once in the shown take, matched byte \
+            for byte, in its text as it stands when the extract lands (read_note with with_ids: true \
+            gives it); none, or more than one, is refused naming the count — give more of the words \
+            around them. The cut falls exactly at their edge, and whitespace at the cut is trimmed (a \
+            blank line there stays with the earlier block). A passage that is all of the take's words \
+            is refused: move_block moves a whole block. This block keeps its id and every other take — \
+            only the shown take loses the passage, and other_takes_untouched counts the takes that keep \
+            their copy. The new block is recorded as derived from this one, and the extract is one \
+            undo for the author. Returns JSON with new_block_id, new_take_id and placed ("before" or \
+            "after").
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "block_id": .object(["type": "string", "description": "The block whose shown take the passage leaves."]),
+                "starts_with": .object([
+                    "type": "string",
+                    "description": "The words the passage begins with; it runs to the end of the take (not with ends_with).",
+                ]),
+                "ends_with": .object([
+                    "type": "string",
+                    "description": "The words the passage ends with; it runs from the start of the take (not with starts_with).",
+                ]),
+            ]),
+            // R-1166-4: one locator or the other — the call door refuses both
+            // or neither in words.
+            "required": .array(["block_id"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
+
+    /// Her "Move into a New Take" on the wire (`MCPWriteTools+Passages`);
+    /// the argument's name is P-1166-1.
+    static let moveSpanToTake = MCPToolDeclaration(
+        name: "move_span_to_take", rung: .edit, title: "Move a passage into a new take",
+        description: """
+            Move a passage out of one take into a NEW take on the same block — the author's Move into \
+            a New Take. passage is the exact words to move: they must occur exactly once in the take's \
+            current text, matched byte for byte (none, or more than one, is refused naming the count — \
+            give more of the words around them); they are found in the take as it stands when the move \
+            lands, so the author's latest typing is included. They leave the take exactly as quoted, \
+            nothing trimmed, and the new take — at the end of the block's takes, unlabeled, never the \
+            one the note shows — holds them. Variorum first commits the take's words as they were \
+            (unless its latest commit already holds them — then the answer has no savepoint_commit_id), \
+            so the author can always come back; that commit stays even if the move is undone. A passage \
+            that is all of the take's words is refused: a take is never left blank (add_take makes a new \
+            take of any text). The move is one undo for the author. Returns JSON with sha256 (the take's \
+            text as it now stands), new_take_id and new_take_sha256. \(digestSentence)
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "take_id": .object(["type": "string", "description": "The take the passage leaves."]),
+                "passage": .object([
+                    "type": "string",
+                    "description": "The exact words to move, as they stand in the take — they must occur exactly once.",
+                ]),
+            ]),
+            "required": .array(["take_id", "passage"]),
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)

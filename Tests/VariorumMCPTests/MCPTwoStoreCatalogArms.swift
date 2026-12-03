@@ -313,6 +313,20 @@ extension MCPTwoStoreCatalogServerTests {
             ["block_id": s(w.workBlock1), "second_half_starts_with": s("Beta")] },
         CatalogArm(label: "divide_block · a hidden block", tool: "divide_block") { w, _ in
             ["block_id": s(w.secretBlock), "second_half_starts_with": s("words")] },
+        // VX-1047 / VX-1048: the passage acts — work's first block (its first
+        // half since the divide, "Alpha sentence.") and card's edited take; a
+        // hidden block and a hidden take answer the one shape; a locator's
+        // refusal reads only reachable text.
+        CatalogArm(label: "extract_block · work's first block, from its start", tool: "extract_block") { w, _ in
+            ["block_id": s(w.workBlock1), "ends_with": s("Alpha")] },
+        CatalogArm(label: "extract_block · a passage that is the whole take", tool: "extract_block") { w, _ in
+            ["block_id": s(w.workBlock1), "starts_with": s("sentence.")] },
+        CatalogArm(label: "extract_block · a hidden block", tool: "extract_block") { w, _ in
+            ["block_id": s(w.secretBlock), "starts_with": s("words")] },
+        CatalogArm(label: "move_span_to_take · card's take", tool: "move_span_to_take") { w, _ in
+            ["take_id": s(w.cardTake), "passage": s(", edited")] },
+        CatalogArm(label: "move_span_to_take · a hidden take", tool: "move_span_to_take") { w, _ in
+            ["take_id": s(w.secretTake), "passage": s("zebra")] },
         CatalogArm(label: "merge_blocks · a hidden block", tool: "merge_blocks") { w, _ in
             ["first_block_id": s(w.workBlock2), "second_block_id": s(w.secretBlock)] },
         CatalogArm(label: "move_block · work's last to its start", tool: "move_block") { w, _ in
