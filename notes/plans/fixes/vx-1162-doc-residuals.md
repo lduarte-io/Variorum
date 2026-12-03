@@ -2,7 +2,7 @@
 
 **Ticket: VX-1162 (Umbrella: VX-1141 residuals) · Branch: `vx-1162-doc-residuals` · Worktree: `~/dev/variorum-vx-1162` · PR: one, `VX-1162: …`**
 
-**STATUS: OPEN — kickoff 2026-12-03, /architect-phase, her sitting live; batch 1 briefing.**
+**STATUS: OPEN — 2026-12-03: batch 1 built and her approvals in; ladder round 1 CLOSED (0 BLOCKER · 0 MAJOR · 4 MINOR · 2 NIT — no further round earned); dispositions below; her F2/F3/F4 calls and the Mac gate window (dec3) remain.**
 
 ## FOR A LATER READER
 
@@ -97,9 +97,20 @@ Both post-approval edits (the §9 phrase, the README word) were typed by the orc
 
 One fresh `opus-reviewer` over the run's whole diff, `notes/REVIEW_PROMPT.md` verbatim, zero framing — after her wording approvals land. Findings and dispositions land here before any fix session sees them; cap five rounds.
 
+**ROUND 1 (opus-reviewer, the whole diff; its record `notes/plans/fixes/vx-1162-review-round-1.md`): 0 BLOCKER · 0 MAJOR · 4 MINOR · 2 NIT — no further round earned.** The reviewer independently re-ran the touched core suites (70 tests in 5 suites green) and re-verified the greps, the label fence at a zero allow-list, the copy pins and the README lines. Dispositions (the orchestrator's, same-model arbitration):
+
+- **F1 (MINOR, this record's stale lines) — FIXED by the orchestrator** (a record is the orchestrator's document): the STATUS banner updated; the closeout section's "canon deltas — none expected" corrected in place (a ruled §9 contract line landed at `096ff00a0` and is owed its AppSpecRecord narrative and run-finals mention at closeout).
+- **F2 (MINOR, VX-790 overlap) — CONFIRMED; HER CALL at the sitting:** VX-1160 + the zero allow-list did VX-790's "Archive Variant" and fence halves. Either VX-790 narrows to its three odd-form labels (Pool Copy · Convert to Book · Sample Library) by a linking comment, or the three ride this run with her wordings. Ticket acts land per her answer.
+- **F3 (MINOR, the ninth occasion) — CONFIRMED BY THE ORCHESTRATOR'S OWN READ** (`Operations+MCPNoteEdits.swift` ~:428–439: the wire's `restore_commit` writes a before auto-commit when dirty and an after at +1 ms — the edit bracket's exact shape). §9's list and MCPSpec both omit it; her "Add the phrase" for the eighth occasion was ruled before this was surfaced. HER CALL: extend §9's MCP item to name both brackets (and how MCPSpec's gap is handled).
+- **F4 (MINOR, `editTakesAtomically` has no contract line in §9/OperationContracts) — CONFIRMED; HER CALL:** ticket the missing contract line, or derive and add it in this PR.
+- **F5 (NIT, three comment-rule items in rewritten lines) — TO THE IMPLEMENTER** (the batch-1 session resumed): SavepointOnLeaveTests' "(this phase's own bar)" → the QUESTIONS #70(c) pointer; SavepointCadenceCopy's header keeps one pointer (AppSpec §9); ruleMatchSQL's ragged doc re-wrapped.
+- **F6 (NIT, the record's draft-heading residue) — DEFERRED TO CLOSEOUT** (cleaned when FOR A LATER READER is written).
+
+Also corrected from the round's report: the reviewer's "still unverified" line names `SavepointHistoryFaceTests`, which does not exist — the Mac gate set is `SavepointOnLeaveTests` + `CommitVocabularyTests` (the two suites that read the changed Settings file, by grep).
+
 ## The gate and closeout
 
-Core package suite headless; the Mac suites exercising every changed source file (grep the tests for `SavepointCadenceCopy`, the undo-label strings) under a dec3 GO; VariorumMobile needs no leg unless a grep shows the deleted symbols or the label reach it (the phone has no structural-undo doors; verify by grep, record the verdict). Her wording approvals are part of the gate. Then the standing closeout ritual: FOR A LATER READER written last; members closed on the merge; VX-1158's deferral stated in the handoff; the in-flight row retired; the run-finals line; canon deltas — none expected (no contract line changes; a Settings copy change is beneath SurfaceContracts' level of record unless the reviewer disagrees); `Tools/canon-size` run and reported; branch and worktree deleted after the merge (remote delete may need her hands — the permission classifier has been refusing it today).
+Core package suite headless; the Mac suites exercising every changed source file (grep the tests for `SavepointCadenceCopy`, the undo-label strings) under a dec3 GO; VariorumMobile needs no leg unless a grep shows the deleted symbols or the label reach it (the phone has no structural-undo doors; verify by grep, record the verdict). Her wording approvals are part of the gate. Then the standing closeout ritual: FOR A LATER READER written last; members closed on the merge; VX-1158's deferral stated in the handoff; the in-flight row retired; the run-finals line; canon deltas — the ruled AppSpec §9 insurance-list additions (`editTakesAtomically` at `096ff00a0`, plus F3's outcome), each with its pointer, their narrative appended to `notes/AppSpecRecord.md` §9 at closeout; `Tools/canon-size` run and reported; branch and worktree deleted after the merge (remote delete may need her hands — the permission classifier has been refusing it today).
 
 #### VX-1160 — "Archive Take"
 
