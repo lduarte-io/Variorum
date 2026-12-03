@@ -259,6 +259,10 @@ final class TagFoldSoak {
     private var knows: [Set<Int>] = []
     private var serverKnows: Set<Int> = []
 
+    /// `TAG_FOLD_SOAK_TRACE=2`: every device's live tags and wearings after
+    /// each step, for reading one seed's weave.
+    private let verbose = ProcessInfo.processInfo.environment["TAG_FOLD_SOAK_TRACE"] == "2"
+
     init(seed: UInt64) {
         self.seed = seed
         self.rng = SeededGenerator(seed: seed &* 0x2545_F491_4F6C_DD1D &+ 0x1151)
@@ -326,6 +330,22 @@ final class TagFoldSoak {
 
     private func say(_ device: Int, _ line: String) {
         script.append("\(clients[device].name): \(line)")
+        guard verbose else { return }
+        for client in clients {
+            let state = (try? client.db.read { db -> String in
+                let tags = try Row.fetchAll(
+                    db, sql: "SELECT id, path FROM tag WHERE deleted_at IS NULL ORDER BY path")
+                    .map { "\($0["path"] as String)=\(short($0["id"]))" }
+                let worn = try Row.fetchAll(
+                    db, sql: """
+                        SELECT post_id, tag_id, id FROM post_tag WHERE deleted_at IS NULL ORDER BY post_id, tag_id
+                        """)
+                    .map { "\(noteName($0["post_id"]))→\(short($0["tag_id"]))[\(short($0["id"]))]" }
+                let outbox = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sync_outbox") ?? 0
+                return tags.joined(separator: " ") + " | " + worn.joined(separator: " ") + " | outbox \(outbox)"
+            }) ?? "?"
+            script.append("      \(client.name) ⟶ \(state)")
+        }
     }
 
     private func short(_ id: String) -> String {
