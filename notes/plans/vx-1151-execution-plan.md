@@ -224,7 +224,7 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 
 | # | Deliverable | Status |
 |---|---|---|
-| 1 | The premise check (four premises) and the confirm pin for claim (3) | DONE (this commit) — **PREMISE 2 FAILS; the batch STOPPED here per the brief.** Premises 1 and 4 hold; premise 3 found two readers the list did not name, one of them a loss road under Rule K as specified. The confirm pin is RED (the dead-term class is real), committed armed under `withKnownIssue`. |
+| 1 | The premise check (four premises) and the confirm pin for claim (3) | DONE (`145dff363`) — **PREMISE 2 FAILS; the batch STOPPED here per the brief.** Premises 1 and 4 hold; premise 3 found two readers the list did not name, one of them a loss road under Rule K as specified. The confirm pin is RED (the dead-term class is real), committed armed under `withKnownIssue`. |
 | 2 | Rule K in `repairTagPathCollision`, every reader aligned | NOT-STARTED — STOPPED: waits on the architect's ruling on premise 2 and on the drain-order finding (premise 3 (f)) |
 | 3 | Rule C, explicit outbox rows in both arrangements | NOT-STARTED — STOPPED (same) |
 | 4 | Convergence tests (a)–(h) on the two-client fake server | NOT-STARTED — STOPPED (same) |
