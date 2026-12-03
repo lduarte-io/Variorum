@@ -192,7 +192,7 @@ dec3's calls, 2026-12-03, as given:
 |---|---|---|
 | 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03 |
 | 2 | Unit 0 — VX-978 on its own PR | IN PROGRESS — its implementer is live on `vx-978-purge-teardown-hold`; status lives in its own record |
-| 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124) | NOT STARTED — brief written before the spawn |
+| 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124) | NOT STARTED — the brief is written (UNIT 1 BRIEF); spawns after unit 0's implementer returns |
 | 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED |
 | 5 | Unit W — the runner's width | WAITS on unit 0's verdict line |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | NOT STARTED |
@@ -210,3 +210,31 @@ dec3's calls, 2026-12-03, as given:
 ## UNIT RECORDS
 
 *(Each unit's brief is written here before its spawn; its implementer opens its record beneath the brief.)*
+
+### UNIT 1 BRIEF — the perf pin measures the query, not the machine (VX-942), then VX-1110's helpers are one copy (VX-1124)
+
+**The unit.** Two members of the core test target, in this order, one session. Entirely headless: `swift build` / `swift test` only. No stage, no `xcodebuild`.
+
+**Required reading, yourself, before any code:** CLAUDE.md and the canon it loads · this record's KICKOFF, THE CAST, THE UNITS (rulings A-984-2 and A-984-3), THE CONSTITUTION, ENVIRONMENT TRAPS and this brief · `notes/SessionResiliencyProtocol.md` · `Tests/VariorumCoreTests/PerfBenchmarkTests.swift` whole, with its doc comments (they record why the budget is 1 ms and why the names say flat-OR-under-budget) · `Tests/VariorumCoreTests/Support/CorpusFactory.swift` · in `notes/plans/fixes/vx-926-test-flakes.md`: F-U3-1 and F-U3-3 and the loaded-run table above them · for VX-1124: `notes/plans/fixes/vx-1110-ladder-round1.md`'s two NITs (the one-transport assumption; the three private copies), the six `Tests/VariorumCoreTests/VX1110*Tests.swift` files, `Sources/VariorumCore/Sync/SyncRoundContext.swift`'s doc (READ ONLY), and `App/Variorum/Shared/SyncSession.swift`'s `configure`.
+
+**Member 1 — VX-942.** `timelinePageIsFlatOrUnderBudgetInCorpusSize` read 3.33× against its 3.0× ratio bound in one loaded whole-core run; alone under the same load it read 1.71×. All six pins share one sampler (`median`) and one assertion (`expectFlat`): each half is measured as twenty consecutive samples, the small corpus first, then the large.
+
+*Trace first.* Say, with numbers, what stretches the large half relative to the small one in a whole run and not alone: a contention shift between the two consecutive halves · descheduling under oversubscription · waits on a lock other suites hold (SQLite's allocator mutex is unit 2's subject — if your trace sees it, name its share and leave it). The instrument is yours; a contention forced INSIDE the test process is legal, a machine-wide load generator is not (A-984-2). Every number carries the load beside it.
+
+*The bounds do not move.* The 3.0 factor and the 1 ms budget are P1's budget; relaxing a budget is the author's call alone. This member changes HOW the two halves are sampled, never what they are held to. If your trace says the bound itself is wrong, STOP and return.
+
+*Candidate shapes, for your trace to choose among — say why for the one taken and a sentence for each not taken:* interleave the two halves sample by sample, so both see the same weather · a contention-robust estimator (the minimum or a low quantile of N; noise here is one-sided) · thread CPU time in place of wall time (these corpora are in memory) · the ticket's own two: the ratio read on quiesced sub-runs, or the benchmark marked load-sensitive for triage. A retry-until-green is not a fix.
+
+*Pins — the two-direction proof (A-984-3); the unit does not close without both.* Lift the sampling policy into something a pin can drive with synthetic bodies, then:
+- **Direction 1, the old red made deterministic:** contention injected only while the large half is measured turns the OLD sampler red, reliably, and leaves the NEW one green. Red on old by behavioral revert.
+- **Direction 2, the teeth:** a body whose cost really is proportional to the corpus (ten times the work on the large side) is RED under the new sampler — with the injected contention and without it. A pin that cannot see a real regression has been fixed by being blinded.
+- The printed line each pin leaves in the run log (the medians and which term bound) stays comparable with earlier runs: keep printing what it printed; add, do not replace.
+
+*Evidence:* the suite alone ×5 with the six printed lines kept in the record, load beside them · each pin's revert result · two whole-package runs on the unit's final tree, load recorded, the suite green in both.
+
+**Member 2 — VX-1124.** Two small things from VX-1110's cold review.
+- *The fold.* Three private copies of one statement-log instrument (`VX1110SweepSkipTests`, `VX1110LedgerGroupTests`, `VX1110FamilyScanTests`) and `VX1110SweepSkipTests`' private backdate and seq-laying helpers beside the shared `vx1110Backdate` / `vx1110LaySeqs`. One internal copy in `Tests/VariorumCoreTests/Support/`. First confirm the copies really are identical in what they capture; where one differs, say how and keep that suite's meaning. **The parity proof is zero edits to any expectation:** the diff of those suites shows helpers leaving and call sites renamed, never a changed `#expect` or `#require`, and the six suites' "Test run with N tests in M suites" lines are identical before and after (both in the record).
+- *The sentence.* At the janitor's wiring in `SyncSession.configure`: the engine and the janitor are composed on ONE transport object, because a round's challenge signer is built on the engine's transport and its nonces are spent on the janitor's calls. What is true now and why it must stay so, one pointer (`SyncRoundContext.swift`), per CLAUDE.md's comment rule. **Whole-line `//` comment lines only — no block comment, no code token, no reflow of a neighbouring code line.** This file is under `App/Variorum/Shared/`; the stage coordinator waives the phone suites at this run's gate only if the whole `Shared/` delta is comments. Put the proof in the record, command and output: `diff <(git show origin/main:App/Variorum/Shared/SyncSession.swift | grep -v '^[[:space:]]*//') <(grep -v '^[[:space:]]*//' App/Variorum/Shared/SyncSession.swift)` prints nothing.
+- Nothing under `Sources/` changes for this member. A line in `Sources/VariorumCore/Sync/` is a STOP.
+
+**What you return:** VX-942's trace in a paragraph and a table · the shape taken and why · both directions' pins with their revert results · the six printed lines before and after · VX-1124's identical-or-not finding, the before/after count lines, the comment-only proof · the tip SHA · anything under FOR THE ORCHESTRATOR.
