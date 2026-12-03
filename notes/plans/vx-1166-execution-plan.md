@@ -1045,8 +1045,8 @@ The vocabulary follows the guide's own structure chapter ("keep the takes on the
 |---|---|---|
 | 1 | This record | DONE (`786cacc4b`) |
 | 2 | `notes/OperationContracts.md`: `editTakesAtomically`'s contract under "Blocks, variants, savepoints" | DONE (`29763f26c`) — placed after `moveSpanToNewTake`'s line (why, below); verbatim and its proof below |
-| 3 | AppSpec §9: the operation's one line, same subsection | DONE (this commit) — after `moveSpanToNewTake`'s line, as in OperationContracts; verbatim and its proof below |
-| 4 | `Tools/canon-size`, its line here; the record closed | NEXT |
+| 3 | AppSpec §9: the operation's one line, same subsection | DONE (`6046c7828`) — after `moveSpanToNewTake`'s line, as in OperationContracts; verbatim and its proof below |
+| 4 | `Tools/canon-size`, its line here; the record closed | DONE (this commit) — **125,330 total (harness limit 150,000, headroom 24,670)**: CLAUDE.md 26,791 · CoreDescription 7,812 · OverallModel 18,765 · AppSpec 71,962 (+488 over batch 5's 71,474, the one line). The lines read and left, and what was found, are below |
 
 ### Where it sits, and why
 
@@ -1102,3 +1102,14 @@ After `moveSpanToNewTake`'s line in "Blocks, variants, savepoints":
 > - **editTakesAtomically(edits, undoLabel)** rewrites the buffers of any number of takes, across blocks, in one transaction, all or nothing: a take it may not edit, or one whose buffer no longer holds its `expectedText`, refuses the whole batch; each take it changes is first insured by a quiet savepoint when dirty; an edit that changes nothing writes nothing; one undo entry under the caller's label; the Mac's Delete in Every Take and Replace All in Every Take are its doors (VX-1177).
 
 Every clause is one of the OperationContracts line's, proved in the table above: "any number of takes, across blocks", "in one transaction", "all or nothing … refuses the whole batch" (the five refusals and the rollback), "insured by a quiet savepoint when dirty", "an edit that changes nothing writes nothing", "one undo entry under the caller's label", "the Mac's … are its doors". Touch, churn, the seal and the lock are left to §9's conventions, which already say them for every text-changing operation ("Text-changing operations update `container.last_touched_at` and churn", "A sealed post refuses every authoring write", "A locked take guards its buffer: edits refuse"), as the neighbouring one-liners leave them.
+
+### Lines read and left (for the architect — code and canon disagree; not changed here)
+
+1. **`notes/OperationContracts.md`, "Structural undo and redo" (`:44`).** It says structural undo covers "structural operations only" and lists them — `editTakesAtomically` is not in the list — and it says "Excluded: text editing (⌘Z stays NSTextView's)". The operation is a text edit that registers a structural-undo entry (`Operations+TakeEdits.swift:85–88`), and its Mac doors clear text undo so ⌥⌘Z is the road back (QUESTIONS #63(c), the doc at `EditorSurfaceController.swift:2690–2696`). The same line states `moveNoteToLane`'s exception to "tag applications" in its own place; this exception is unstated. The wire's `edit_take` and `restore_commit` register text entries the same way (`Operations+MCPEdits.swift:188`, `Operations+MCPNoteEdits.swift:445`) — MCPSpec says their one ⌥⌘Z entry; whether this line should name the class is the architect's call.
+2. **AppSpec §9, "Structural undo and redo" (`:520`)** — "cover structural operations only": the same reading as 1, in one line.
+3. **`notes/OverallModel.md` §3 (`:35`)** — "Structural undo … cover structural operations only … Command-Z inside a buffer is ordinary text undo; the two stacks never interleave." The operation's edits sit on the structural stack; "never interleave" still holds (the rewrite clears text undo). Its insurance list also omits the every-take occasion, but it defers to §9 for the full list ("AppSpec §9 carries the full list"), so it is not false — batch 5 flagged the same paragraph for VX-1176.
+
+### Found, not this batch's
+
+1. **`notes/SurfaceContracts.md` carries no line for either door** (no "every take" anywhere in it): Delete in Every Take's and Replace All in Every Take's per-take rules (unique match, every occurrence when the gesture covered every one, skipped takes named with their reasons, the sealed note's refusal at the door) live only in QUESTIONS #63 and the archive. The OperationContracts line names the doors and what they send; their surface contract is a SurfaceContracts line the architect may want ticketed.
+2. **`Operations+TakeEdits.swift`'s comments** break CLAUDE.md's comment rule (dates, "author, 2026-07-13", "Phase 11, Step A9", "13c 1B (A10)", "A12" at `:5–12` and `:81–84`), and the header's "Both faces ride it: the VISIBLE-TAKE cross-block edit (#11a …)" names a road 13u1 retired into the one compound (which still calls the operation for its ends). No source file was touched here; VX-1184's pass covers `Sources/VariorumMCP/` only, so this file is outside every open pass this record knows of.
