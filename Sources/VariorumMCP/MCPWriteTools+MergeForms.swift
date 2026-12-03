@@ -13,12 +13,13 @@ import VariorumCore
 /// - **each take named**: every entry in `pairings` joins one take of each
 ///   block with its own join; every id in `carry_take_ids` rides whole.
 ///
-/// A named take is judged by membership in its named block's live active fan
+/// The SECOND block's note is decided first, on every form, by the act's
+/// guard's own rule and words: nothing about a block the client cannot reach is
+/// read or composed, so hidden and missing answer alike (R-825; VX-1179). A
+/// named take is judged by membership in its named block's live active fan
 /// alone, so a take anywhere else reads exactly as an id naming nothing. The
-/// SECOND block's note is decided first, in the measuring snapshot and by the
-/// act's guard's own rule, so no entry's refusal ever reads a block the client
-/// cannot reach; the act's guard decides it again inside the act's own
-/// transaction and re-checks the measured fans and shown takes.
+/// act's guard decides both notes again inside the act's own transaction and
+/// re-checks the measured fans and shown takes.
 extension MCPWriteTools {
     enum MergePreset: String, Sendable, Equatable {
         case all, shown
@@ -155,6 +156,11 @@ extension MCPWriteTools {
         clientName: String
     ) throws -> Result<Landed, Refused> {
         try onBlock(first, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in
+            // The second block's note first, on every form, by the guard's own
+            // rule and words — before anything about it is read or composed,
+            // so a block beyond reach and one naming nothing answer alike.
+            let decision = try database.read { db in try Self.decideSecondBlock(db, second, clientName: clientName) }
+            guard decision.isAllowed else { throw Self.refused(decision, .note) }
             let guardian = guardEdit(clientName) { db in
                 [try Queries.mcpContainerOf(block: first, db), try Queries.mcpContainerOf(block: second, db)]
             }
@@ -171,16 +177,7 @@ extension MCPWriteTools {
                     first, second, arranging: .shownOnly, measured: measure, undoLabel: label, guardedBy: guardian)
                 answer = ["paired": result.paired, "carried": result.carried, "stayed_behind": result.stayedBehind]
             case .byHand(let entries, let carries):
-                // The second block's note first, by the guard's own rule and
-                // words; then both fans and shown takes, in the same snapshot.
-                let (decision, measure) = try database.read { db in
-                    let facts = try Queries.mcpNoteFacts(db, noteID: try Queries.mcpContainerOf(block: second, db) ?? "")
-                    return (MCPGrantAuthority.decide(
-                                try MCPGrantAuthority.standing(db, clientName: clientName), note: facts,
-                                rung: .edit, consumes: true),
-                            try Self.mergeMeasure(db, first, second))
-                }
-                guard decision.isAllowed else { throw Self.refused(decision, .note) }
+                let measure = try database.read { db in try Self.mergeMeasure(db, first, second) }
                 let pairings = try Self.mergePairings(entries, carries: carries, measure: measure)
                 result = try ops.mergeBlocks(
                     first, second, arranging: .byHand(pairings: pairings, carries: carries), measured: measure,
@@ -193,6 +190,16 @@ extension MCPWriteTools {
                 clientName: clientName, act: .merge, targetID: noteID, targetTitle: title,
                 show: .note(noteID: noteID, blockID: result.blockID, select: nil)))
         }
+    }
+
+    /// The second block's note at the edit rung, as the act's guard decides
+    /// it (`guardEdit`): a block placed in no live note decides on no note.
+    /// Never consumed here — the guard spends inside the act's transaction.
+    static func decideSecondBlock(_ db: Database, _ second: String, clientName: String) throws -> MCPGrantRule.Decision {
+        MCPGrantAuthority.decide(
+            try MCPGrantAuthority.standing(db, clientName: clientName),
+            note: try Queries.mcpNoteFacts(db, noteID: try Queries.mcpContainerOf(block: second, db) ?? ""),
+            rung: .edit, consumes: true)
     }
 
     /// Both blocks' live active fans and the take each shows, as one read.

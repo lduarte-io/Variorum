@@ -329,6 +329,12 @@ extension MCPTwoStoreCatalogServerTests {
             ["take_id": s(w.secretTake), "passage": s("zebra")] },
         CatalogArm(label: "merge_blocks · a hidden block", tool: "merge_blocks") { w, _ in
             ["first_block_id": s(w.workBlock2), "second_block_id": s(w.secretBlock)] },
+        // VX-1179: today's call beside a FANNED first block (card's second
+        // block) — the hidden second block is decided before the carry-all is
+        // composed, so store A's hidden block and store B's id naming nothing
+        // answer the one shape.
+        CatalogArm(label: "merge_blocks · card's fanned block with a hidden block", tool: "merge_blocks") { w, _ in
+            ["first_block_id": s(w.cardBlock2), "second_block_id": s(w.secretBlock)] },
         CatalogArm(label: "move_block · work's last to its start", tool: "move_block") { w, _ in
             ["block_id": s(w.workBlock2), "note_id": s(w.work), "at": s("start")] },
         CatalogArm(label: "move_block · a hidden block", tool: "move_block") { w, _ in ["block_id": s(w.secretBlock), "at": s("start")] },
