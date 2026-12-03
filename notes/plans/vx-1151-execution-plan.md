@@ -803,7 +803,7 @@ Traced: `TagsViewModel.createTag` read `session.wing.currentID`; the pane lists 
 | 2 | VX-1136 — the suggestion lists' dark-mode fallback (pin first) | DONE — pin `1c707add3` (both lists' row words extracted byte-identically into `TagSuggestionText`, the OLD ink kept; `VX1136SuggestionInkTests` expected RED there in its dark arms) · fix in the next commit (`TagChipTint.color` at the real appearance). Hosted run and red-on-old PENDING (the orchestrator's) |
 | 3 | VX-1157 — Delete Unused Tags names the lanes that use a checked tag | NOT STARTED |
 | 4 | VX-399 — the tag-delete confirm's undo line | NOT STARTED |
-| 5 | Batch 3's finding 2 — `TagsViewModel.message` routes `invalidTint` through the shared refusal words | NOT STARTED |
+| 5 | Batch 3's finding 2 — `TagsViewModel.message` routes `invalidTint` through the shared refusal words | IN-PROGRESS — pin `TagsRefusalWordsTests` committed against the UNCHANGED model (expected RED there: the line is "The operation was refused: invalidTint(…)"; PENDING-hosted); the fix is next |
 | 6 | VX-1134 sweep table | NOT STARTED |
 | 7 | build-for-testing ×2 (`Variorum` · `VariorumMobile`) | NOT STARTED |
 | 8 | core swift test | NOT STARTED |
