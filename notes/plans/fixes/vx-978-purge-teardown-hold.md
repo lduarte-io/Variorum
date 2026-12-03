@@ -90,7 +90,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: her ruling R-984-1, the worktree and branch, this brief | DONE 2026-12-03 |
-| 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (two pool hops named); step 1.4 DONE (`a8d13ffdd`); step 1.3 runs d1, w1, d2 recorded, w2 running; the verdict PENDING |
+| 2 | Step 1 — the trace and the verdict line | DONE (this commit) — **RUNNER-QUEUE CLASS: YES** (§ Step 1 — THE VERDICT); step 1.4 `a8d13ffdd`; step 1.3's four runs recorded; the trace instrument is removed next, never committed |
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | NOT STARTED |
 | 4 | Step 3 — the fix (the fork's answer recorded first) | IN-PROGRESS — the fork's answer recorded (NO, nothing weakened); the fix NOT STARTED (waits on the verdict and the pins) |
 | 5 | Step 4 — the class table | DONE (this commit) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
@@ -100,7 +100,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 
 ## THE UNIT RECORD (the implementer's)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything below Step 1's code reading is PENDING; nothing under `Sources/`, `App/`, `Package.swift`, `Tools/` or canon is touched (`git diff --stat origin/main...HEAD -- Sources App Package.swift` empty); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** Steps 2, 3 and 5 are PENDING; nothing under `Sources/`, `App/`, `Package.swift`, `Tools/` or canon is touched (`git diff --stat origin/main...HEAD -- Sources App Package.swift` empty); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
 
 **Reverts in flight:** none. **Uncommitted instruments in the tree (NEVER committed; a successor finding them runs `git restore --staged --worktree` on the file and deletes the new one):** the TRACE instrument — `Tests/VariorumCoreTests/PurgeSweepTeardownTests.swift` edited to release the hold on every exit (a `defer` ahead of the cleanup's) and to print monotonic `VX978TRACE` stamps, plus an untracked `Tests/VariorumCoreTests/ZZVX978TraceInstrument.swift` (the stamps' helper, the hop twin and step 1.4's forced-backlog arms, env-gated). **Runs I started that are still alive:** none.
 
@@ -117,7 +117,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | G2 | `try await block(element)` → `SerializedDatabase.execute` → `await actor.execute { … }` (`GRDB/Core/SerializedDatabase.swift`) | the reader connection's serial `DispatchQueue` | no — GCD |
 | park | `BEGIN DEFERRED` / the schema check / `collectRoots`' first `sqlite3_step` → the progress handler (N = 1) → `ReaderHold.step()` | the reader queue's thread | — |
 
-The test's side: `awaitEntered(seconds:)` is `Task.detached { entered.wait(timeout: .now() + seconds) }.value` — its 10 s deadline starts when the DETACHED BODY starts (W0, a pool hop of its own, enqueued right behind H0), not when the test asked. So under a FIFO backlog H0 and W0 start close together; H1 is then enqueued at the back of the queue and the deadline is already running — the window measures H1's wait in the runner's queue. **PENDING — the measured runs below decide the verdict.**
+The test's side: `awaitEntered(seconds:)` is `Task.detached { entered.wait(timeout: .now() + seconds) }.value` — its 10 s deadline starts when the DETACHED BODY starts (W0, a pool hop of its own, enqueued right behind H0), not when the test asked. So under a FIFO backlog H0 and W0 start close together; H1 is then enqueued at the back of the queue and the deadline is already running — the window measures H1's wait in the runner's queue. (Confirmed by the measured runs below — § THE VERDICT.)
 
 **Step 1.4 — the class made deterministic, inside ONE test process** (the instrument suite run alone, `--filter`, so the forced backlog is the process's only load; machine load avg 18–60 at the time, recorded per run below; the backlog is 50 ms `usleep` slices — pool threads held, CPU idle). Each arm: one keyed on-disk store with the eligible family, the hold planted and armed, the backlog posted, then — with no hop in between — the sweep launched exactly as `startSweep()` launches it (`Task { }` at the test task's own priority, measured 21) or at the lane's priority, and the old `awaitEntered(seconds: 10)` wait. Times are seconds from the launch on `CLOCK_UPTIME_RAW`; "hop" is the backlog's measured length (the median wait of a default-priority probe posted every 250 ms from a plain thread).
 
@@ -141,9 +141,24 @@ What the arms show: **launch → park is TWO backlog-lengths (H0 + H1) and the 1
 | d1 | default (unbounded) | 18.32 62.76 63.46 → 28.45 30.92 43.42 | 0 | 4,409 / 612 passed, 522.5 s, 5 known issues | 228.7 s · **170.317** · 4.075 (4.070) · **4.075** | 0.865 · 0.260 (0.260) · **0.260** |
 | w1 | 24 | 28.09 30.81 43.31 → 43.77 34.91 36.75 | 6 swift-frontend, 3 swift-test, 1 swiftpm-testing-helper | 4,409 / 612 passed, 628.9 s, 5 known issues | 242.0 s · **1.215** · 1.250 (1.250) · **1.250** | 0.000 · 0.009 (0.000) · **0.009** |
 | d2 | default (unbounded) | 70.48 42.54 39.46 → 33.11 33.01 35.36 | 12 swift-frontend, 1 swift-test, 1 swiftpm-testing-helper, 1 xcodebuild | 4,409 / 612 passed, 563.7 s, 5 known issues | 267.1 s · **178.761** · 7.093 (7.093) · **7.093** | 1.211 · 0.534 (0.534) · **0.534** |
-| w2 | 24 | 31.66 32.71 35.24 → PENDING | 12 swift-frontend, 1 swift-test, 1 xcodebuild | PENDING | PENDING | PENDING |
+| w2 | 24 | 31.66 32.71 35.24 → 39.98 40.45 37.49 | 12 swift-frontend, 1 swift-test, 1 xcodebuild | 4,409 / 612 passed, 553.9 s, 5 known issues | 433.9 s · **0.494** · 0.612 (0.612) · **0.612** | 0.000 · 0.000 (0.000) · **0.000** |
 
 (In every run the twin's H1 return and the sweep's park landed within 5 ms of each other — the H0→park interval IS the H1 hop; the two GCD hops cost nothing measurable. The MCP target's process ran first each time: 768 / 143 passed in 83.5 s · 76.2 s · 98.9 s. The `zsh` lines the process count also matched are other sessions' shells, not counted above.)
+
+### Step 1 — THE VERDICT
+
+**`RUNNER-QUEUE CLASS: YES`**
+
+| Evidence | Default width (unbounded) | Width 24 | What it says |
+|---|---|---|---|
+| T1's H0 (the sweep task's start), whole run | 170.317 s · 178.761 s | 1.215 s · 0.494 s | the start queues behind the whole target; width 24 collapses it (≥ 99 %) |
+| T1's H1 (= what the old 10 s deadline measured), whole run | 4.075 s · 7.093 s | 1.250 s · 0.612 s | the second hop queues behind the refilled queue; width 24 removes 69–91 % (pairing each default run with the width-24 run after it) |
+| T2's H0 · H1, whole run | 0.865 · 0.260 s / 1.211 · 0.534 s | 0.000 · 0.009 s / 0.000 · 0.000 s | later in the run the queue is shorter; the same shape |
+| Load beside them (1-min avg, start → end) | 18 → 28 · 70 → 33 | 28 → 44 · 32 → 40 | comparable — the widths alternated in one hour on the same machine |
+| The forced backlog, ONE process, CPU idle (step 1.4) | launch → park = 2 hops; W0 → park = 1 hop (2.45 s, 4.89 s, 14.43 s for hops of 2.2, 4.5, 13.6 s); at 13.6 s the 10 s wait MISSED | — | the miss is reproduced by the queue alone, with no machine load at all |
+| The lane (`.high`) under the same forced backlog | park at 0.000 s under a 4.5 s and a 13.8 s hop | — | the class's removal for this suite |
+
+**The mechanism, settled:** the sweep's road to its park crosses the cooperative pool twice — its `Task`'s start (H0) and the return from GRDB's `Pool.wait` actor to the nonisolated `Pool.get(block:)` (H1); the syntactic `await`s on the road are six, the executor switches four (H0, G1, H1, G2), the pool hops two. `awaitEntered`'s detached waiter is enqueued right behind H0 and starts with it, so the 10 s deadline opens as H0 runs and then measures H1 — a job enqueued at the back of a queue that Swift Testing's unbounded width keeps REFILLED (every running test's next hop joins the back). When H1 outlasts 10 s, the wait misses, `#require(parked)` throws, the `defer`'s `lock()` waits in `DatabasePool.close()` for the read, and the read parks moments later on a hold no one will release: the 0 %-CPU hang of every sighting. **The shares:** the queue is the hang's whole cause (the forced backlog reproduces the miss with the CPU idle; width 24 takes T1's hops from 170–179 s and 4–7 s to 0.5–1.25 s); the machine's load is the residue — about 0.5–1.25 s per hop at width 24 with 24 cases in flight on 12 cores beside six other efforts' builds — which no 10 s bound meets. (In these four runs T1's H1 stayed under 10 s, so none of them hung; the sightings were the runs where it did not.)
 
 ### Step 3 — the fork's answer (recorded BEFORE the fix is built)
 
