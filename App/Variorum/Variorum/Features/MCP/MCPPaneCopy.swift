@@ -590,6 +590,9 @@ nonisolated enum MCPPaneCopy {
         // VX-1050: a tag rename, refused at the WING (its place) or at the
         // tag (logged by its path).
         case "rename_tag": return kind == "wing" ? "renaming a tag in \(at)" : "renaming the tag \(at)"
+        // The passage acts, logged on the block or the take, titled by its note.
+        case "extract_block": return "extracting a passage in \(at)"
+        case "move_span_to_take": return "moving a passage into a new take in \(at)"
         case "move_book_to_wing": return kind == "wing" ? "moving a book to \(at)" : "moving \(at) to another wing"
         // VX-811: a proposal is TWO-SIDED (UXR1-1) — the note and the book,
         // both at read — so the line says the side that refused as itself.
@@ -738,6 +741,10 @@ nonisolated enum MCPPaneCopy {
         // VX-1050: logged on the TAG under its new path, as a renamed book is
         // logged under its new name.
         case "rename_tag": return "renamed a tag to \(at)" + times
+        // The passage acts, logged on the block or the take, titled by its note.
+        case "extract_block": return n == 1 ? "extracted a passage in \(at)" : "extracted \(n) passages in \(at)"
+        case "move_span_to_take":
+            return n == 1 ? "moved a passage into a new take in \(at)" : "moved \(n) passages into new takes in \(at)"
         // VX-813 / VX-807: a book's order; a whole book moved (logged on the
         // BOOK).
         case "set_book_order": return "set the order of \(at)" + times
@@ -1799,6 +1806,9 @@ nonisolated enum MCPReceiptCopy {
         case .tagRename:
             return n == 1 ? "renamed #\(receipts[0].detail ?? "") to #\(receipts[0].targetTitle ?? "")"
                 : "renamed a tag \(n) times"
+        // A passage made its own block, and a passage moved into a new take.
+        case .extract: return n == 1 ? "extracted a passage into its own block" : "extracted \(n) passages into blocks"
+        case .spanMove: return n == 1 ? "moved a passage into a new take" : "moved \(n) passages into new takes"
         // VX-187 — two notes made versions.
         case .versionLink:
             return n == 1

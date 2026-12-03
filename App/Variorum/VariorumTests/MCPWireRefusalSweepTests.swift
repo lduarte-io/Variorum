@@ -130,7 +130,7 @@ struct MCPWireRefusalSweepTests {
     /// **The cases no wire answer can carry as a refusal**, each with its proof
     /// (the SWEEP TABLE's U-graph, U-hand, X and C rows, verbatim in short).
     static let unspokenOnTheWire: [String: String] = [
-        // U-graph (16 since VX-549): no function a wire tool reaches throws it (the sweep's
+        // U-graph (16 since VX-1047): no function a wire tool reaches throws it (the sweep's
         // call graph, `notes/plans/fixes/vx-336-u9-sweep/callgraph-35f9cd70.json`,
         // kept in the VX-336 branch's history at `e454a8ef` and removed from main
         // at the run's closeout).
@@ -153,8 +153,11 @@ struct MCPWireRefusalSweepTests {
         "notVersionHistory": "graph: unreachable",
         "readingHasNoAutoTag": "graph: unreachable",
         "referenceNotFound": "graph: unreachable",
-        "spanNotExtractable": "graph: unreachable",
-        // U-hand (12 since VX-1050): reachable by name, proven unreachable by hand.
+        // U-hand (13 since VX-1047): reachable by name, proven unreachable by hand.
+        // (VX-1047 — A JUSTIFIED EDIT: spanNotExtractable left the graph set —
+        // extract_block reaches extract — for this one.)
+        "spanNotExtractable": "extract_block refuses every span extract would, in words, by the op's own predicate "
+            + "(BoundarySnapping) on the measured text, and its measured guard refuses a moved text first",
         // (VX-1050 — the VX-1085 run, batch 6, A JUSTIFIED EDIT: duplicateTagPath
         // left this set — rename_tag reaches it — for C below.)
         "noMarkedVariants": "divideBlock's KeepOnTopDivide always carries the shown take's cut",
@@ -203,7 +206,8 @@ struct MCPWireRefusalSweepTests {
         // VX-827 U3b (A JUSTIFIED EDIT): 17 graph since `notInLineage`.
         // VX-1085 batch 6 (A JUSTIFIED EDIT): duplicateTagPath moved from by-hand
         // to by-its-tool, and laneMoveRemovesTags joined by-its-tool.
-        #expect(Self.unspokenOnTheWire.count == 34, "17 graph + 12 by hand + 1 posture + 4 by their tool")
+        // VX-1047 (A JUSTIFIED EDIT): spanNotExtractable moved from graph to by-hand.
+        #expect(Self.unspokenOnTheWire.count == 34, "16 graph + 13 by hand + 1 posture + 4 by their tool")
         #expect(Self.unspokenOnTheWire.values.allSatisfy { !$0.isEmpty })
     }
 
