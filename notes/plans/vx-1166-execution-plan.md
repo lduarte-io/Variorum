@@ -12,7 +12,7 @@
 
 | Batch | Members | What | State | Tip |
 |---|---|---|---|---|
-| 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | NOT-STARTED — brief below | — |
+| 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | IN-PROGRESS — the batch record at this file's end | — |
 | 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | NOT-STARTED — design §3b; brief written at its spawn | — |
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | NOT-STARTED — design §3b | — |
 | 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | NOT-STARTED — design §3b | — |
@@ -257,3 +257,52 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 **Your premise check.** This brief was written from a reading of the code, not a build. Where a premise here is wrong — an operation's signature, where a table lives, what an existing guard checks — say so in your record and follow the code and the spec, not the brief.
 
 **Done means:** every piece committed and pushed; `swift test --filter` green for every suite you touched and for the whole `VariorumMCPTests` target and the Core suites that construct the operations you changed (name the counts and the skipped lines); the app target builds for testing; your record lists the authored sentences, the provisional calls you made, the app-target types owed a staged run, and anything you found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
+
+## BATCH 1 — RECORD
+
+*The implementer's working record (an `opus-implementer` session). Not yet done: everything below marked NOT-STARTED or PENDING.*
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 1 | This record, and the commit trailer form (`Part of VX-1047` / `Part of VX-1048`) | DONE (this commit) |
+| 2 | Core: `guardedBy:` on `extract` and `moveSpanToNewTake` (default nil, run first inside the transaction); existing pins unmodified | NOT-STARTED |
+| 3 | Core: the wire bodies (`extractBlock`, `moveSpanToNewTakeForClient`) in `Operations+MCPEdits`, the locator rule in `Domain/UniqueReplacement`, the two `MCPWriteAct` cases; the state-transition suite | NOT-STARTED |
+| 4 | The MCP target: declarations, parse, jobs, perform bodies, refusal words, the null tables, answers; the server suite, the two-store arms, the flush list | NOT-STARTED |
+| 5 | The app: receipt and Activity words (`Features/MCP/MCPPaneCopy.swift`), the refusal sweep's row for `spanNotExtractable`; `xcodebuild build-for-testing` | NOT-STARTED |
+| 6 | The closing runs: every touched suite, the whole `VariorumMCPTests` target, the Core suites over the changed operations | NOT-STARTED |
+
+### Premise check (the brief against the code)
+
+- `Operations.extract(_:span:)` and `Operations.moveSpanToNewTake(from:span:expectedText:)` are as the brief says; neither takes a guard today.
+- `MCPWriteReceipt` lives in `Sources/VariorumMCP/MCPWriteSupport.swift`, not `Operations+MCPWrites.swift` (which holds `MCPWriteAct`).
+- `extract`'s own undo entry is labelled "Extract" and `moveSpanToNewTake`'s "Move into a New Take" (registered directly); `registeringUndo(as:)` relabels both through `UndoStack.withCompound`, exactly as `divideBlock` relabels `divide`.
+- `spanNotExtractable` is today a "graph: unreachable" row of the app's refusal sweep (`App/Variorum/VariorumTests/MCPWireRefusalSweepTests.swift`). `extract_block` refuses every span the op would refuse, in its own words and with the op's own predicate, BEFORE the op runs, and the measured guard refuses a moved text first — so the case stays unreachable on the wire, now by hand: its row moves from the graph set to the by-hand set (17 graph → 16, 12 by hand → 13, the total 34 unchanged).
+- `moveSpanToNewTake`'s result carries the minted take and the savepoint, not the source take as it now stands; the answer's `sha256` needs it, so `SpanToTakeResult` gains `source` (additive; no caller reads a field that changed).
+- The app has ONE exhaustive switch over `MCPWriteAct` (`MCPPaneCopy.phrase`); the Activity words are string-keyed with a fallback, so they compile without words, and get them anyway.
+
+### The edges, settled on paper
+
+1. **The seam's whitespace.** `extract` halves the take with `BoundarySnapping.seamTrimmedHalves` at the passage's inner edge and trims the passage's own outer edge: whitespace at the cut is kept on neither side, except that a blank line there (k newlines → k−1) stays with the EARLIER block, whichever block that is; the source's far edge is untouched. The answer does not say so (P-VX254-1: a structural act answers ids); the description says it in one clause so a client that reads back is not surprised. Authored, listed below.
+2. **Can `extractableSpan` refuse a locator-made span that is a clean prefix or suffix?** Yes, in exactly three cases, each said in the tool's words before the op runs: (a) the locator's inner edge falls inside a character (a `.literal` byte match can begin or end inside a cluster — a combining accent, an emoji sequence); (b) the passage holds no words (only whitespace); (c) the passage is the whole take, or leaves only whitespace behind — the answer names `move_block`. Order of diagnosis: (a), (b), (c). Past those, `extractableSpan` is non-nil by construction and the tool asserts the kind it expects (prefix for `ends_with`, suffix for `starts_with`).
+3. **The locator at the take's edges.** `starts_with` found at offset 0 (or after only whitespace) and `ends_with` ending at the take's end (or before only whitespace) are the whole take — refused as (c). The other two edges are legal: `ends_with` at the very start extracts just the quoted words; `starts_with` running to the very end extracts just the quoted words.
+4. **"Blank as stored" for P-1166-2.** The remainder is the measured stored text with the passage removed; it is blank when `trimmingCharacters(in: .whitespacesAndNewlines)` leaves nothing — `edit_take`'s replace-form test (`StoredText.stripped` is the identity on stored text, which never holds U+0000). Checked in the MCP target at measure time; the op's `expectedText` precondition makes the check exact (a moved buffer refuses first).
+5. **The span move's savepoint.** It dedupes (`isDirty` against the take's last savepoint — the standing quiet-occasion rule): when the take's latest commit already holds the pre-move words, none is written and the answer omits `savepoint_commit_id` (the absent-otherwise shape); the description says the cover holds either way. The savepoint stays unnamed, as her door writes it (§3b names the act as the op); naming it for the client, as `edit_take`'s bracket is named, would be a change to the op — an observation for the architect, not built.
+6. **One locator rule.** "Exactly once, byte for byte, overlaps count" is `UniqueReplacement`'s rule (`edit_take`'s replace form). Both new locators use it through a new pure `UniqueReplacement.locate` answering the UTF-16 range of the one occurrence, so no tool re-implements the count (P-8). `divide_block`'s own `cut` is untouched (batch 3's unchanged-call pin owns it).
+
+### Provisional calls made here
+
+(none yet beyond §3c's P-1166-1…5, built as written)
+
+### Authored sentences (for her wording pass)
+
+(PENDING — listed as each lands)
+
+### App-target test types owed a staged run
+
+(PENDING)
+
+### Found, not this batch's
+
+(none yet)
