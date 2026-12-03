@@ -94,7 +94,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | DONE — R-A red exactly P-A × 4 (red, not hung) · R-B red exactly P-B 2 of 2 · restored green; `git diff` empty after each |
 | 4 | Step 3 — the fix (the fork's answer recorded first) | DONE (this commit) — the fork: NO, nothing weakened (`9cf733c6a`); the World's teardown releases first, the sweep on the lane, the event wait |
 | 5 | Step 4 — the class table | DONE (this commit) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
-| 6 | Step 5 — the evidence and the comment pass | IN-PROGRESS — the comment pass DONE (`e9d6e1fe1`); the suite alone × 5 GREEN PRE-MERGE; whole run final-1 in flight PRE-MERGE. The orchestrator's instruction (main moved — VX-1162's merge `e5d77d30f` + `0b46e4c0e`): finish final-1, then `git merge --no-edit origin/main` at a clean seam (a merge commit, never a rebase), push, write the merged SHA here, and re-take the suite alone × 5 and BOTH whole runs on the merged tree. PENDING |
+| 6 | Step 5 — the evidence and the comment pass | IN-PROGRESS — the comment pass DONE (`e9d6e1fe1`); PRE-MERGE: the suite alone × 5 GREEN and whole run final-1 GREEN (4,403 / 611). **MERGED origin/main (VX-1162: `e5d77d30f` + `0b46e4c0e`) as merge commit `efaaf47bd`** — no conflict, pushed; the branch's diff against main is still only the test file and this record. POST-MERGE: the suite alone × 5 and two whole runs PENDING |
 | 7 | The cold review (opus-reviewer) and its dispositions | NOT STARTED |
 | 8 | The PR, dec3's merge slot, the merge, the broadcast | NOT STARTED |
 
