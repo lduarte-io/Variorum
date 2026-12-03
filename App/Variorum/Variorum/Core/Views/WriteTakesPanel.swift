@@ -61,6 +61,8 @@ struct WriteTakesPanel: View {
         .unarchiveTake, .archiveTake, .labelTake, .lockTake, .deleteTake,
         // VX-594 (R-601-4): the card ⌄ menu's "New branched take".
         .newTake,
+        // The header's own "history" door (R-982-6).
+        .showBlockHistory,
     ]
 
     /// VX-154: how the panel closes itself — `EditorView` passes the sheet's
@@ -132,6 +134,17 @@ struct WriteTakesPanel: View {
                         Task { await model.fileSavepoint(pending, named: name) }
                     }
                 Spacer()
+                // The panel's own history door (R-982-6): the bars' history
+                // word stands beneath this window-modal sheet, where no click
+                // reaches it. Over the panel, for the panel's block; a block
+                // that has left the note shows the gone face and no door (P-2).
+                if slot != nil {
+                    Button(tokens.chromeLabel(BlockHistoryPath.doorLabel)) {
+                        model.requestBlockHistory(blockID: blockID)
+                    }
+                    .buttonStyle(VoicedButtonStyle(tokens: tokens))
+                    .help(BlockHistoryPath.doorHelp)
+                }
                 Button("Open Takes mode") {
                     // 13b 1b: composed routing (P-4) — and the ring lands
                     // bloomed on this block over there. A refused switch

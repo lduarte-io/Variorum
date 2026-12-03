@@ -774,9 +774,12 @@ nonisolated enum CapabilityRegistry {
         // **It is BLOCK-scoped**: named for what it is and showing the whole
         // block's time — never under a `note ▾` menu, where it would read as
         // the note's history.
+        //
+        // Write's take panel draws the same word in its header (the `.surface`
+        // door): the bars stand beneath its window-modal sheet (R-982-6).
         Capability(
             id: .showBlockHistory, verb: BlockHistoryPath.name, scope: .block,
-            doors: [.bottomBar, .palette],
+            doors: [.bottomBar, .palette, .surface],
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: "Put the caret in a block and its History shows "
                 + "that block's saved moments, its archived and deleted takes, "

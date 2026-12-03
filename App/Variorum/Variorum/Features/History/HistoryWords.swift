@@ -24,6 +24,11 @@ nonisolated extension BlockHistoryPath {
     /// write a moment · see the moments).
     static let doorLabel = "history"
 
+    /// The door's hover, on every face that draws it (both bars, the take
+    /// panel's header).
+    static let doorHelp = "Everything this block has been: each take's saved moments, "
+        + "its archived and deleted takes, and the block it came out of"
+
     /// How copy elsewhere points at the door.
     static let doorPhrase = "the history door in the note's bottom bar"
 
