@@ -400,7 +400,7 @@ Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
 
 ### BATCH 2 RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
 
-**Not done (said first; kept current):** no hosted test has RUN — every hosted pin's green and every red-by-revert cycle is PENDING the orchestrator's window (no stage, no `xcodebuild test` in this session). NO REVERT IN FLIGHT.
+**Not done (said first; kept current):** no hosted test has RUN — every hosted pin's green and every red-by-revert cycle is PENDING the orchestrator's window (no stage, no `xcodebuild test` in this session). VX-968's fix is NOT built (stopped at the brief's return point — the architect rules first). The book's Seal door (piece 0's sweep) is UNSAFE by trace and NOT built (returned). NO REVERT IN FLIGHT.
 
 **Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF, THE ROSTER, THE BATCHES, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, the BATCH 2 BRIEF, the BATCH 1 RECORD (piece 3, THE REVERTS, the WINDOW PLAN, the self-assessment), BATCH 1 ADJUDICATION, BATCH 1 — THE WINDOW; `notes/SessionResiliencyProtocol.md`; `notes/OperationContracts.md` whole; `notes/SurfaceContracts.md` "The note"; `notes/TEXTKIT2_NOTES.md` whole; `notes/plans/fixes/vx-849-typed-over-rescue.md` FOR A LATER READER, batch 3's sweep table and corners G1 · G3 · R1, THE SWEEP FIX; `notes/plans/fixes/vx-849-ladder-round1.md` (findings and concurrences).
 
@@ -411,7 +411,7 @@ Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
 | 0 | VX-1173 — the boards' Seal (`TakesViewModel.toggleSeal`): probe first, then the class sweep over every door reaching `lockPost` / `sealReading` | DONE (built; runs PENDING the window) — 0a the probe + the Unseal guard on the PRE-FIX board (`17c7abfea`, the red-on-old SHA); 0b flush-first in the seal direction + the sweep table (this commit; incremental `build-for-testing` green). Red by revert R-1173: PENDING the window. **ONE CELL STOPPED (no code): the book's Seal door is UNSAFE by trace — STOP-AND-RETURN, below** |
 | 1 | VX-972 — `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` adopt `PaneTextAuthority.shownTextIfKnown` | DONE (built; runs PENDING the window) — 1a the two pins on the PRE-FIX boards (`dfefa8eb1`, the red-on-old SHA); 1b the two adoptions (this commit; incremental `build-for-testing` green). Red by revert R-972 and G3's suites green unmodified: PENDING the window |
 | 2 | VX-968 — the ring-end confirmation's face-only race: pin first; red ⇒ STOP AND RETURN with the proposed fix | **STOPPED at the brief's return point — the corner is RED.** The pin (this commit) is deterministic and RED by trace; RED OBSERVED headless on byte copies of the two deciding files (the instrument, below); the hosted run PENDING the window (predicted RED). The proposed fix is returned to the architect, NOT built |
-| 3 | Headless `build-for-testing` (`DerivedData/vx982-b2`) · the revert products · WINDOW PLAN · self-assessment | NOT STARTED |
+| 3 | Headless `build-for-testing` (`DerivedData/vx982-b2`) · the revert products · WINDOW PLAN · self-assessment | IN-PROGRESS — the green product built at the code tip; the two reverts NAMED below (this commit) before either is applied; next: build R-1173, then R-972, each restored at once |
 
 #### Piece 0 — VX-1173: the boards' Seal (probe first)
 
@@ -468,3 +468,10 @@ Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
 - **(B) The recorded shape — a per-take landing mark in `App/Variorum/Shared/AutosaveCoordinator.swift`** (a counter bumped as each write's turn ends), read by the confirmation before its fresh read and after; changed ⇒ decline. Closes the corner too, and also declines when ANOTHER surface's write on the take lands inside the window (which would have ended the ring correctly; that write's own delivery then ends it). Costs a `Shared/` line — the phone target joins the run's gate — plus a closure on `endRing` for the five owners.
 - **(C) Leave it** (Low, face-only, data-safe by G3): the pin then becomes a recorded known issue (`withKnownIssue`) or is removed, and VX-968 closes as recorded.
 No product behavior is decided by (A) or (B): the outcome is what every non-raced ordering already gives.
+
+#### THE REVERTS, named before either is applied (both run in the WINDOW against products built headless here)
+
+The code tip is `57c5620d8`'s code (later commits are this record only). Each revert is applied to the worktree, built headless into its OWN DerivedData, and restored at once with `git restore --staged --worktree <file>` (`git diff` empty after), so the window runs `test-without-building` against a product whose code IS the reverted code and no revert sits in the tree. No pin reads a source file at run time.
+- **R-1173** — `App/Variorum/Variorum/Features/Takes/TakesViewModel.swift`: delete the three-line block in `toggleSeal()` — `        if !sealed {` / `            guard await landTypingBeforeFreezingATake() else { return }` / `        }`. Product: `App/Variorum/DerivedData/vx982-b2-r1173`.
+- **R-972** — `App/Variorum/Variorum/Features/Takes/TakesViewModel.swift` (`paneEdited`) and `App/Variorum/Variorum/Features/Canvas/CanvasViewModel.swift` (`paneEdited`): `basedOn: shown` → `basedOn: old` in each `record(…)` call. That is the old behaviour exactly: `old` = `shown ?? ""` = the old `shownText(storeText: stored ?? "")` for every input (a known snapshot is the same text; an unknown one is the fabricated `""`). Product: `App/Variorum/DerivedData/vx982-b2-r972`.
+VX-968 has no fix, so no revert: its pin runs on the GREEN product, predicted RED.
