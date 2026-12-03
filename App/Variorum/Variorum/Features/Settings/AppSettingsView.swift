@@ -1125,7 +1125,7 @@ struct TagManagerPane: View {
                             .foregroundStyle(.secondary)
                         Spacer()
                         // VX-1109: the tag's colour door — its
-                        // swatch opens the family and "none"; a pick writes
+                        // swatch opens the selector; a settled pick writes
                         // this ONE row (`TagColorDoor`).
                         TagColorDoor(tag: tag) { color in
                             Task { await tags.setTagColor(tag.id, color) }
