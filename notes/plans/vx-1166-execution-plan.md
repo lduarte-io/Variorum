@@ -1044,9 +1044,9 @@ The vocabulary follows the guide's own structure chapter ("keep the takes on the
 | # | Piece | State |
 |---|---|---|
 | 1 | This record | DONE (`786cacc4b`) |
-| 2 | `notes/OperationContracts.md`: `editTakesAtomically`'s contract under "Blocks, variants, savepoints" | DONE (this commit) — placed after `moveSpanToNewTake`'s line (why, below); verbatim and its proof below |
-| 3 | AppSpec §9: the operation's one line, same subsection | NEXT |
-| 4 | `Tools/canon-size`, its line here; the record closed | PENDING |
+| 2 | `notes/OperationContracts.md`: `editTakesAtomically`'s contract under "Blocks, variants, savepoints" | DONE (`29763f26c`) — placed after `moveSpanToNewTake`'s line (why, below); verbatim and its proof below |
+| 3 | AppSpec §9: the operation's one line, same subsection | DONE (this commit) — after `moveSpanToNewTake`'s line, as in OperationContracts; verbatim and its proof below |
+| 4 | `Tools/canon-size`, its line here; the record closed | NEXT |
 
 ### Where it sits, and why
 
@@ -1094,3 +1094,11 @@ Paths are repo-relative; `TakeEdits` = `Sources/VariorumCore/Operations/Operatio
 | the Mac's Make Block across blocks runs it as a no-op compare-and-set of its divided edges | `ESC:2123–2135` (edge checks, `newText == expectedText`, `charDelta: 0`), `:2137–2142` (first, inside the "Make Block" compound) |
 
 The archive's rulings, read for meaning only and matching the above: `notes/AppSpecDeltaArchive.md:73` (the #11 rulings — the NAMED command, unique match per take, apply-and-report) and `:109` (Replace All in Every Take, the same shape, one transaction, structural undo); QUESTIONS #63(b)–(d).
+
+### The AppSpec §9 line (verbatim)
+
+After `moveSpanToNewTake`'s line in "Blocks, variants, savepoints":
+
+> - **editTakesAtomically(edits, undoLabel)** rewrites the buffers of any number of takes, across blocks, in one transaction, all or nothing: a take it may not edit, or one whose buffer no longer holds its `expectedText`, refuses the whole batch; each take it changes is first insured by a quiet savepoint when dirty; an edit that changes nothing writes nothing; one undo entry under the caller's label; the Mac's Delete in Every Take and Replace All in Every Take are its doors (VX-1177).
+
+Every clause is one of the OperationContracts line's, proved in the table above: "any number of takes, across blocks", "in one transaction", "all or nothing … refuses the whole batch" (the five refusals and the rollback), "insured by a quiet savepoint when dirty", "an edit that changes nothing writes nothing", "one undo entry under the caller's label", "the Mac's … are its doors". Touch, churn, the seal and the lock are left to §9's conventions, which already say them for every text-changing operation ("Text-changing operations update `container.last_touched_at` and churn", "A sealed post refuses every authoring write", "A locked take guards its buffer: edits refuse"), as the neighbouring one-liners leave them.
