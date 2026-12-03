@@ -218,7 +218,7 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 
 ### BATCH 1 RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
 
-**Not done (said first; kept current):** nothing built yet. No stage, no `xcodebuild test` in this session (the window is the orchestrator's GO). NO REVERT IN FLIGHT.
+**Not done (said first; kept current):** no hosted test has RUN — every hosted pin, every red-by-revert and the walk are PENDING the window (no stage, no `xcodebuild test` in this session). REVERT R-966 BUILD STARTING (named under THE REVERTS below; the worktree is restored right after its build).
 
 **LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
 
@@ -228,7 +228,7 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 | 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | DONE (this commit) — **THE PIN, already fixed** at `c5cd4d9bc` (VX-500's REDO REGRESSION RECORD, 2026-11-04, filed under VX-539): the settle exited on `redoDepth == 1` (flipped mid-flight on the runner) and pressed the redo into the undo's still-held one-flight latch. Verified on this tree by reading; the core half shown headless by a new pin (green, below). No product change. The hosted confirmation is a WINDOW leg (PENDING) |
 | 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | DONE (built; runs PENDING the window) — 2a the three hosted pins on the PRE-FIX door (`91a8a12f9`, the red-on-old SHA); 2b the flush in both doors (this commit; `build-for-testing` green). Red by revert R-966 and the green pass: PENDING the window. MOBILE PARITY read: below |
 | 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | DONE (built; runs PENDING the window) — 3a the four probes on the PRE-FIX doors (`fc67693fb`, the red-on-old SHA); 3b flush-first at the three model doors + the sweep table (this commit; `build-for-testing` green). The trace predicts all three doors RED on old; each probe's red is PENDING the window's revert R-324 — a probe green on both sides there DISMISSES its door and its fix line comes out (the WINDOW PLAN's rule) |
-| 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · WINDOW PLAN · self-assessment | NOT-STARTED |
+| 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · the two revert products · WINDOW PLAN · self-assessment | IN-PROGRESS — the green product built at the code tip `54faf94bb`; the reverts named (this commit); next: R-966's product, R-324's product, the WINDOW PLAN, the self-assessment |
 
 #### Piece 1 — VX-608: the trace (product or pin) — verdict THE PIN, already fixed
 
@@ -289,4 +289,11 @@ The refusals are the guards' canon (AppSpec §9: a locked take guards its buffer
 
 **Listed for the orchestrator, NOT widened (a door met whose op reads `working_text` rows into something lasting with no flush):**
 - **`TakesViewModel.toggleSeal()`** — the boards' Seal: the Takes bar's Seal button (`TakesBottomBar`), and the routed `.toggleSeal` handled by `TakesBoardView` and `LensesBoardView` (so ⌘K / File ▸ Seal on a board reaches it, not `ShellActions.toggleSeal`'s flushing fallback). It runs `run { lockPost }` with no flush: `sealPost` → `autoCommitDirtyVariants` savepoints the ROWS (without her pending words), then the sealed post refuses her autosave → stranded, exactly this ticket's class one door over. Write's own seal (`EditorViewModel.toggleSeal`) flushes first. Proposed: the same flush-first at `TakesViewModel.toggleSeal`'s seal direction (a new ticket or a batch-2/3 rider — the orchestrator's call).
+
+
+#### THE REVERTS, named before either is applied (both run in the WINDOW against products built headless here)
+
+The tree is committed at `54faf94bb` (all code; later commits are this record only). Each revert is applied to the worktree, built headless into its OWN DerivedData, and restored at once with `git restore --staged --worktree <file>` (`git diff` empty after) — so the window runs `test-without-building` against a product whose code IS the reverted code, and no revert sits in the worktree during the window. None of these pins reads a source file at run time.
+- **R-966** — `App/Variorum/Variorum/Registry/ShellActions.swift`: delete the two lines `            await session.flushEveryOpenPost()` (in `structuralUndo`'s `Task` and in `structuralRedo`'s `Task`). Product: `App/Variorum/DerivedData/vx982-b1-r966`.
+- **R-324** — `App/Variorum/Variorum/Features/Takes/TakesViewModel.swift`: delete `        guard await landTypingBeforeFreezingATake() else { return }` in `archiveTake` and in `deleteTake`, and the three-line `if locked { guard … }` block in `setTakeLocked` (the helper stays, uncalled). Product: `App/Variorum/DerivedData/vx982-b1-r324`.
 
