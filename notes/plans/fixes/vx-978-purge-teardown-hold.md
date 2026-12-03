@@ -94,7 +94,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | DONE — R-A red exactly P-A × 4 (red, not hung) · R-B red exactly P-B 2 of 2 · restored green; `git diff` empty after each |
 | 4 | Step 3 — the fix (the fork's answer recorded first) | DONE (this commit) — the fork: NO, nothing weakened (`9cf733c6a`); the World's teardown releases first, the sweep on the lane, the event wait |
 | 5 | Step 4 — the class table | DONE (this commit) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
-| 6 | Step 5 — the evidence and the comment pass | NOT STARTED |
+| 6 | Step 5 — the evidence and the comment pass | IN-PROGRESS — the comment pass DONE (`e9d6e1fe1`); the suite alone × 5 GREEN; the two final whole runs PENDING |
 | 7 | The cold review (opus-reviewer) and its dispositions | NOT STARTED |
 | 8 | The PR, dec3's merge slot, the merge, the broadcast | NOT STARTED |
 
@@ -181,6 +181,13 @@ What the arms show: **launch → park is TWO backlog-lengths (H0 + H1) and the 1
 - **R-A — the old exit order** (`World.cleanUp()` without `hold.release()`; one line deleted on `f391a77ea`), predicted RED exactly P-A's four cases: **RED exactly P-A's four cases, 4 issues** — each `verdict == .letGo` failed with the witness's verdict `.hung` after its 30 s bound (`parkRequire`, `lockRequire`, `lockPollCancelled`, `closeWindowCancelled`; the parameterized test failed after 120.3 s), the hold freed by the witness each time; `aLockLanding…`, `theLockRoads…` and P-B GREEN; the run ENDED (124.0 s) — red, not hung. Restored by `git restore --staged --worktree`; `git diff` empty; the suite alone GREEN again (4 tests in 1 suite, 3.96 s).
 - **R-B — the old deadline shape** (`World.startSweep()` back to `Task {` — the creator's priority — and `awaitEntered(within:)` back to `Task.detached { blocking wait }.value` with the 10 s default; the signature kept), predicted RED exactly P-B on its ORDER expectation: **RED exactly P-B, 1 issue, 2 of 2** — `parkedAt! < probe!.startedAt → false` (the read parked AFTER the probe posted ahead of the sweep); P-B's `parked` and premise expectations GREEN; both tests and P-A's four cases GREEN; the runs ended in 8.2 s and 8.4 s (P-B 6.7 s — slow only on its revert run). Restored by `git restore --staged --worktree`; `git diff` empty.
 - **The comment pass** (the touched file only): the header's batch and status words removed and its one pointer named (`notes/plans/fixes/vx-849-typed-over-rescue.md`, the VX-855 trace); the falsified claims corrected in place (`startSweep`'s "the way the app's held sweep starts", `awaitEntered`'s "off the cooperative pool"); no pin ids, dates or round ids in code (the pins are named by their functions); the suite's oracle explanation kept whole.
+### Step 5 — the evidence (the final tree `e9d6e1fe1`; headless `swift test` only)
+
+- **The suite alone, five times** (`swift test --filter PurgeSweepTeardownTests`; with the filter SwiftPM runs only the core target's process): "Test run with 4 tests in 1 suite passed" × 5 — 3.816 s · 3.796 s · 3.797 s · 3.787 s · 3.754 s; no `skipped:` line in any (4 tests = the two tests, the parameterized exit pin with its 4 cases, the queue pin).
+- **Each pin's revert run:** R-A red exactly P-A's 4 cases, red not hung (124.0 s run) · R-B red exactly P-B, 2 of 2 (8.2 s · 8.4 s) · restored green each time (Step 2 above).
+- **Two whole-package runs at default width, with the load beside each:** PENDING.
+- **Watchdog:** every whole run polled for EXIT with a 0 %-CPU watchdog over the run's own process tree (three idle minutes ⇒ `sample` + stop by my own PID); it never fired in any of the eight whole runs. PENDING for the two final runs.
+
 ### Step 4 — the class table (`Tests/VariorumCoreTests` only; read, not run)
 
 The class: a test parks something its success path alone releases — a semaphore, a gate, a continuation, a held reader or writer — while a `defer` or cleanup can WAIT on it. The search: every file in the target using `DispatchSemaphore`, `DispatchGroup`, a checked/unsafe continuation, `NSCondition`, `AsyncStream`, or `sqlite3_progress_handler`, plus every `binding.lock()` / `close()` in a test (the two waits a teardown makes). Nothing outside this suite's file is changed.
