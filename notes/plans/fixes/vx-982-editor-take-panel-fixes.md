@@ -1,0 +1,218 @@
+# VX-982 — Umbrella: editor & take-panel fixes (the run record)
+
+Ticket: VX-982 (umbrella; the members are its sub-issues) · Branch: `vx-982-editor-take-panel-fixes` · Worktree: `~/dev/variorum-vx-982` (the Pro) · One PR, titled `VX-982: …` · Shape: `/architect-phase` · Stage coordinator: dec3 (claim name `vx-982`)
+
+**STATUS: OPEN — kicked off 2026-12-03. Read LIVE STATUS, then the batch whose row is open.**
+
+## FOR A LATER READER
+
+*(Written at the closeout from the settled facts. Until then this record is live.)*
+
+## KICKOFF (2026-12-03, author-attended)
+
+Her kickoff line: `/architect-phase VX-982 the stage-coordinator is dec3`. Her rulings came as dialog picks, no prose; each is recorded as the option she chose, in the words she was shown.
+
+- **R-982-1 — the cast: "Standing cast (Recommended)"** — "Opus implements each batch; a fresh Fable reviewer per ladder round; I orchestrate and never implement." The run is editor-seam class (pane authority, the autosave flush doors, the take panel); no `Sync/`, no custody.
+- **R-982-2 — riders: VX-324 and VX-608 ride.** VX-687 was offered and not picked; it stays where it is (see THE ROSTER's note). VX-403 rides by CLAUDE.md's next-touch rule (said in the question; she did not object).
+- **R-982-3 — VX-325, ⌘K while Write's take panel is up: "Open over the panel (Recommended)"** — "The palette shows on top of the take panel. Block and take commands act on the panel's block (the #221 rule the menu bar already follows); the nine cut/join/add verbs stay grey; opening a note or going elsewhere takes the panel away with Write. The larger build: the panel hosts the palette while it is up." (The options not picked: close the panel, then open · refuse with a line.)
+- **R-982-4 — VX-971, the take panel's bottom-bar history button: "Open over the panel (Recommended)"** — "The same History & Lineage surface opens as a sheet on top of the panel, for the panel's block; back returns to the panel with her place kept. The sheet form already exists as the fallback for hosts with no full page." (The options not picked: close the panel and open the full page · hide the door there.)
+
+Preflight, done by the orchestrator before the first spawn: CLAUDE.md and the loaded canon · the master plan's in-flight table · the workflow-transition record · the board snapshot · `notes/SessionResiliencyProtocol.md` · `notes/SurfaceContracts.md` (The app, The note) · `notes/OperationContracts.md` whole · `notes/TEXTKIT2_NOTES.md` whole · the parent records' named sections (`vx-849-typed-over-rescue.md`: FOR A LATER READER, batch 3's corners C1 · C2 · R1 · G3 and P-849-1's door enumeration, the batch 3 adjudication, THE B34-WALK WINDOW, THE SWEEP FIX; `vx-849-ladder-round1.md` R1-M1; `vx-282-editor-notes-fixes.md` § U3's mechanism and observations) · QUESTIONS #221 and #274. `notes/QUESTIONS.md` was read by section for these surfaces, not whole. `notes/MCPSpec.md` is NOT read: no operation changes in this plan — a batch that proposes a change inside `Sources/VariorumCore/Operations/` stops and returns first, and the spec is read before that ruling.
+
+Overlap, declared: `Registry/Capability*.swift` with VX-1151 (the later merger re-runs CapabilityRegistryTests and ShellChromeTests after its merge-in; dec3 names the side at the merge broadcast). VX-1162 touches an undo LABEL in `Operations/`; this run touches the undo DOORS in `Registry/ShellActions` — different files.
+
+## THE ROSTER (the sub-issue listing, read 2026-12-03 at kickoff; re-listed before the ladder)
+
+| Member | Kind · evidence · priority | What | Batch |
+|---|---|---|---|
+| VX-966 | Bug · Confirmed · Medium | The ⌥⌘Z and ⇧⌥⌘Z doors run with her typing still in the autosave debounce; the inverse rewrites the take and her pending autosave is then rescued as a `'conflict'` card | 1 |
+| VX-608 (rider) | Bug · Test-only · Low | `DestructiveUndoWarningTests.redoNeverAsks` is red on main: a structural redo after a confirmed destructive undo does not re-apply. Untraced: product or pin | 1 |
+| VX-324 (rider) | Bug · Suspected · Medium | The Takes board's Lock, Archive and Delete-take doors may not land her typing first. Probe first | 1 |
+| VX-972 | Debt · Confirmed · Low | `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` keep the fabricated-empty snapshot; adopt `PaneTextAuthority.shownTextIfKnown` | 2 |
+| VX-968 | Bug · Suspected · Low | The outside-write ring-end confirmation's face-only race (corner R1). Pin first | 2 |
+| VX-403 (rider, by rule) | Debt · Low | `WriteTakesPanel.swift` moves to the shared home at this touch | 3 |
+| VX-971 | Bug · Confirmed · Low | The take panel's history button does nothing while the panel is up — R-982-4 | 3 |
+| VX-325 | Bug · Confirmed · Low | ⌘K does not open while the take panel is up — R-982-3 | 3 |
+| VX-320 | Bug · Confirmed · Medium | File ▸ Export Block… exports Write's caret block while the panel is up | 3 |
+| VX-334 | Bug · Confirmed · Medium | ⌃⌘↑/↓ move Write's caret beneath the panel and their menu items stay live | 3 |
+| VX-967 | Bug · Suspected · Low | Margin grid with follow-the-scroll: a note's first fan re-centres the column. Trace first; the choice goes to her before any build | 4 |
+
+Notes. VX-608 was seated under VX-984 (test hygiene) before this run; it is re-seated under VX-982 at her pick. VX-687 (not picked) reports the same two doors as VX-325 and VX-971 from one walk sighting; batch 3's evidence is offered to her at the handoff as grounds to close it — it is not a member and nothing is built for it.
+
+## THE CAST
+
+R-982-1. The orchestrator (Fable) briefs, verifies, adjudicates and records, and never implements. One fresh `opus-implementer` per batch, strictly sequential, briefed by this file's named sections. The ladder: a fresh `fable-reviewer` per round over the run's whole diff, `notes/REVIEW_PROMPT.md` verbatim with zero framing; cross-model flow (the reviewer's final call, the implementer applies confirmed fixes with red-on-old pins, the next fresh reviewer re-checks; a final round's fixes get the orchestrator's line-by-line check); hard cap five rounds. Implementer and reviewer may each run at most one Sonnet subagent, read-only, for external facts only.
+
+## THE BATCHES (four, strictly sequential; one acceptance unit per implementer session)
+
+| # | The unit | Members | Evidence of its kind |
+|---|---|---|---|
+| 1 | **Her own doors land her typing first.** A deliberate act of hers at the undo, redo and take doors never acts on pre-keystroke text and never mints a `'conflict'` card | VX-608 (trace) → VX-966 → VX-324 (probe) | State-transition pins on the hosted doors, each red by behavioral revert; the gate walk's rows (type, then ⌥⌘Z inside the debounce; type, then Lock inside the debounce) |
+| 2 | **A pane's snapshot is what the pane knows.** No fabricated snapshot reaches the guarded autosave; the ring-end confirmation does not end her ring on a photograph older than her own landed write | VX-972 → VX-968 (pin first) | Pins on Takes and Canvas red by revert; VX-968's pin IS its confirm — red proceeds to a fix, green on both sides is record-only |
+| 3 | **With the take panel up, every door acts on the panel's block or is grey.** | VX-403 (the move, its own commit) → VX-971 → VX-325 → VX-320 → VX-334 | The registry walk, hosted pins, and the acceptance walk on the dev-store Debug build (use-shaped: each door pressed with the panel up, on a panel opened from another block's badge) |
+| 4 | **The margin rail's first engagement.** | VX-967 | Her pick first (the trace and options are the orchestrator's to bring); then a pin of the picked behavior and a walk capture |
+
+Sizing: four small units under one theme, each well under a phase-sized unit; within `notes/PhaseSizingGuidance.md`.
+
+Architect rulings made at planning (each built as stated; product-flavoured ones are PROVISIONAL and in HER BUNDLE):
+- **A-982-1 (VX-966): the flush sits inside the door's latch and BEFORE the warning read**, on both doors. The warning's question — would this undo discard text edited since the operation — is then asked of rows that hold her latest words, and the inverse's standing insurance savepoint keeps them. It flushes every open post with pending typing (an entry carries a label, never its rows; ∝ the notes open, P1 — the MCP door's P-VX275-1 precedent). The flush's outcome is not consulted (the Delete door's and the wire's posture); the guarded autosave stays the net beneath.
+- **A-982-2 (VX-320): Export Block under the panel exports the panel's block** — the #221 contract line, applied to a door that sits off the routed road.
+- **A-982-3 (VX-334), PROVISIONAL: ⌃⌘↑/↓ are grey while the panel is up**, as registry data, and a dispatch that bypasses the grey menu speaks the grey verbs' existing line. The alternative for her: step the PANEL to the neighbouring block (new behavior, not built).
+
+## THE CONSTITUTION (the 13b P-1…P-9 and their application notes, carried byte-verbatim from the `/architect-phase` skill; binding on every batch)
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+### Applying the constitution — precisions proven in 13b's build record (added 2026-07-22 at the author's EOL-directive review; the P-1…P-9 block above stays byte-verbatim — these bind the same way, as application notes)
+
+- **P-1's scope is the ROUTED vocabulary, grown incrementally.** The
+  registry covers acts routed through shared doors (menu bar, bottom
+  bars, take-card context menus, shortcuts, the ⌘K palette);
+  surface-local doors that already work are NOT retro-declared
+  wholesale — the registry grows to cover them as work touches them
+  (the 1b scope call, reviewer-sustained). Acts whose ONLY doors are
+  inline on cards/rows declare the `.surface` door case rather than
+  mis-filing under `.contextMenu` (the 3D precedent).
+- **P-3 keeps TWO deliberate surface kinds.** The FULL-DOCUMENT editor
+  (`EditorTextView` + `BlockRangeIndex` + crystallization/reconciler —
+  the app's riskiest, best-tested identity machinery, AppSpec §15 risk
+  1) is never absorbed into the pane surface; the PANE surface
+  (`PaneSurface`) is the one component every pane composes. Both kinds
+  consult the ONE authority (`PaneTextAuthority`) and the ONE per-post
+  autosave coordinator (`AppSession.autosave(forPost:)`). Any liveness
+  extension (cross-post editing, canvas cards) extends the authority's
+  one-live-ring contract ON the authority — never a second liveness
+  mechanism beside it.
+- **Layer placement:** storage-coupled code lives feature-side, never
+  in the shared `Registry/`/`Surface/` layers; the storage owner keeps
+  its plumbing — cross-seam moves route bytes through a few NAMED
+  internal primitives on the owner rather than exposing storage
+  internals (the 3C seam). Parity refactors keep every pre-move name
+  as computed forwards/typealiases so every existing pin compiles and
+  passes UNMODIFIED — zero test edits is the parity proof (the 3C
+  pattern).
+- **The overlay/sink delivery law (the starved-host and N14 classes,
+  each ended in 13b only after recurring adjacent):** every
+  equality-gated sink delivers its stored state AT WIRE TIME — wiring
+  is the delivery — and overlay geometry refreshes trigger on EVERY
+  input axis (storage edits, width reflows, AND the first post-layout
+  display pass); state computed before layout exists is garbage that
+  equality gates then freeze. The closing form for any recurrence of a
+  fixed class is the sweep table: instance × host/path, each cell
+  FIXED-with-named-pin or provably SAFE with the mechanism stated.
+
+This run adds: a door's reach under the take panel is DATA in the capability registry, never a per-view `if` (P-1); every door touched here fires-and-does or is not drawn (P-2); every liveness or snapshot question is asked of `PaneTextAuthority`, never re-derived by a view model (P-3); no flush or ring decision rides a broadcast (P-4).
+
+## ENVIRONMENT TRAPS (binding; every batch brief carries this section verbatim)
+
+- Work ONLY in `~/dev/variorum-vx-982` on branch `vx-982-editor-take-panel-fixes`. Never touch `~/dev/variorum` (main's checkout) or another effort's worktree. Other sessions are building on this Mac at the same time.
+- Instance checks: `pgrep -lx Variorum` and `pgrep -lf "MacOS/Variorum$"`, discriminated by PATH (the test host matches mid-run). Never quit or kill a real-store instance. No Release build, nothing into `/Applications`. Never put the literal path of her installed app's executable folder in any command line — write it with a bracket, `/Applications/[V]ariorum.app/Contents/MacOS`, so a walk guard's `pgrep -f` cannot read your own command as her app.
+- Headless work needs no stage and runs freely: `swift build` / `swift test` on the core package, and `xcodebuild build` / `build-for-testing` from `App/Variorum/` (scheme `Variorum`, destination `platform=macOS`, configuration exactly `Debug`; `-derivedDataPath DerivedData/vx982-b<N>` — gitignored, per batch). NEVER add a custom build configuration.
+- **EVERY `xcodebuild test` run and anything on screen needs a HELD stage claim, and the claim comes only through the orchestrator** (dec3 coordinates; claim name `vx-982`). An implementer never claims, never asks dec3, and never runs `xcodebuild test` until the orchestrator's message carries the GO. It prepares a WINDOW PLAN instead (below) and ends its turn; the orchestrator resumes it inside the window.
+- Hosted tests: suite-level `-only-testing` with TYPE names (never file names — a wrong name runs 0 tests silently), the list a zsh ARRAY; confirm the "Test run with N tests in M suites" line and read the `skipped:` lines; "Executed 0" is no verdict; "Restarting after unexpected exit" means a missing verdict. zsh `pipestatus` for piped exits.
+- Waiting: synchronous foreground waits only. Poll a log with a loop (`grep -q '<EXIT LINE>' <log> && break; sleep 5`), repeated past the Bash timeout; never `tail -f | grep -m1`; never `&` or `run_in_background` for a run whose result you act on. A build or test is stopped only by the PID your own command started — never `pkill` or `killall` by pattern.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commit, never bypassed); the batch record's LIVE STATUS lines from the FIRST commit, flipped in the same commit as each piece; every unverified claim marked PENDING; commit BEFORE any behavioral revert, name the revert in the record before it starts, restore with `git restore --staged --worktree <file>` and verify with `git diff` empty. Never `git checkout <commit> -- <file>` (it stages). Never `git add -A`; add by path. Never rewrite pushed history. No attribution trailer on any commit.
+- Commit messages say `Part of VX-<member>` and state the traced mechanism and the pin. The repo is PUBLIC: every commit message and note is public copy; no personal identifiers.
+- No `Sync/`, no custody or keychain line, no schema, no server in this run. A change that would touch `Sources/VariorumCore/Sync/`, `Sources/VariorumCore/Operations/`, or `App/Variorum/Shared/` is a STOP-AND-RETURN: say what and why before writing it (`Shared/` compiles into the phone target and adds the phone suites to the gate; `Operations/` is wire-called and owes an MCPSpec read).
+- Comments in code follow CLAUDE.md's comment rule (VX-1141): what is true now and why, at most one pointer; no dates, no ladder or batch ids, no "VX-982 batch 1" narration. Test oracle explanations and measured TextKit/AppKit mechanism notes are kept.
+- No subagents, except at most one Sonnet subagent, read-only, for an EXTERNAL fact. Repo reading is never delegated.
+
+**The WINDOW PLAN an implementer leaves in its batch record:** (1) the built tree's SHA and the DerivedData path; (2) the green pass — the TYPE-name array covering the new pins and every suite that exercises a changed SOURCE file (grep the tests for the changed types), with the expected totals; (3) each revert cycle — the member, the exact lines reverted, the pins predicted RED and the ones predicted to stay green, named before it runs; (4) minutes, honestly, per leg.
+
+## STAGE & COORDINATION
+
+dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim name) · READY separately, only when able to start now · GO only from dec3 with the exact claim line · RELEASE, then one result line naming every failing test, zero instances, Problem Reporter, new `.ips` count. Forecast logged with dec3 at the announce: two or three short hosted pin windows, one acceptance walk on the dev-store Debug build, the merge gate (whole Mac; the whole phone target only if `App/Variorum/Shared/` changed). For the walk: dismiss a What's New sheet after the Debug launch; no `mcp__variorum__*` call (that door is her real app's); `git status --porcelain` at release so no captures folder sits untracked. Merges serialize through dec3.
+
+## LIVE STATUS (the orchestrator flips rows; an implementer flips its own batch's lines in its own commits)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Kickoff: preflight, worktree and branch, in-flight row on main (`8ab414842`), dec3 announced and acknowledged, her four rulings, riders seated, eleven tickets In Progress | DONE 2026-12-03 |
+| 2 | Batch 1 — her own doors land her typing first (VX-608 · VX-966 · VX-324) | BRIEFED — implementer spawning |
+| 3 | Batch 2 — a pane's snapshot is what the pane knows (VX-972 · VX-968) | NOT STARTED — brief written just before its spawn |
+| 4 | Batch 3 — the take panel's doors (VX-403 · VX-971 · VX-325 · VX-320 · VX-334) | NOT STARTED |
+| 5 | Batch 4 — the margin rail's first engagement (VX-967) | NOT STARTED — her pick first |
+| 6 | The ladder (Fable) | NOT STARTED |
+| 7 | The acceptance walk · the merge gate | NOT STARTED |
+| 8 | Closeout | NOT STARTED |
+
+## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
+
+- **P-982-1 (VX-334): ⌃⌘↑/↓ grey under the take panel** (A-982-3). The alternative: the keys step the panel to the previous or next block.
+- **To know, not to rule (VX-966):** once her typing lands before the undo door asks its question, typing and then pressing ⌥⌘Z inside the half-second debounce on an entry whose undo overwrites that take meets the existing discard confirm (her A12 rule, working as written: the undo would discard text edited since the operation). Before, the confirm did not appear in that race and a `'conflict'` card did.
+- VX-967's choice (to be added when the trace is in).
+- VX-687: close on batch 3's evidence, or keep it open for a real-hands check?
+
+## BATCH 1 BRIEF — her own doors land her typing first (VX-608 trace → VX-966 → VX-324 probe)
+
+**You are the batch 1 implementer for VX-982.** One acceptance unit: a deliberate act of hers at the undo, redo and take doors never acts on pre-keystroke text and never mints a `'conflict'` card. Three members, in this order. Read before writing anything: this file's KICKOFF, THE BATCHES, THE CONSTITUTION, ENVIRONMENT TRAPS and this brief; `notes/SessionResiliencyProtocol.md`; `notes/OperationContracts.md` whole (the doors here call `commit`, `lockVariant`, `archiveVariant`, `deleteVariant` and structural undo and redo — read their lines and AppSpec §9's quiet auto-commit occasions); `notes/SurfaceContracts.md` "The note"; `notes/TEXTKIT2_NOTES.md` (the run is editor-seam class; the hosted-pin harness facts in §3 bind your pins — a run loop nested in a main-actor test runs no main-queue hop; an `await` does); `notes/plans/fixes/vx-849-typed-over-rescue.md` — its FOR A LATER READER, batch 3's corner C2 and "P-849-1's door enumeration" (search the file for those words); `notes/plans/fixes/vx-849-ladder-round1.md` R1-M1; for VX-324 `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md` (U3 UNIT RECORD → OWED 2); for VX-608 `notes/plans/fixes/vx-439-sidebar-bar-export-quick-wins.md` (the Ledger's "B2 STAGE LEG").
+
+Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file with a LIVE STATUS line per piece, commit and push it before any code.
+
+**Piece 1 — VX-608, TRACE FIRST (no fix until the mechanism is named).** `DestructiveUndoWarningTests.redoNeverAsks` was red on main on 2026-10-27 with three issues: after a confirmed destructive undo, the redo did not re-divide (`redoDepth` stayed 1, no "Redid" receipt). Read the pin, `ShellActions.structuralUndo` / `structuralRedo` (`App/Variorum/Variorum/Registry/ShellActions.swift`), the session's undo door latch, and `UndoStack`'s undo-with-insurance and redo roads in the core package. Decide by trace which it is: (a) the PRODUCT — a redo after an insured undo genuinely does not re-apply (AppSpec §9: undo and redo round-trip to the same rows; "a redo re-applies exactly what its undo un-did") — or (b) the PIN — it reads a transient (the door's work runs in a `Task`; the VX-333 class). Where the core package can show it, write a headless `swift test` that reproduces the door's sequence against `UndoStack` — that needs no stage. Outcomes: (b) → fix the pin so it awaits what it asserts, keep every assertion, explain the oracle in the test; (a) with the fix in the app target's door → build it with a red-on-old pin; **(a) with the fix inside `Sources/VariorumCore/` → STOP AND RETURN** with the mechanism and your proposed fix before writing it. If the trace needs the hosted red reproduced first, say so in your WINDOW PLAN as a "trace leg" on the untouched pin and return after it.
+
+**Piece 2 — VX-966, the undo and redo doors land her typing first (A-982-1).** Re-trace on this tree before building: `structuralUndo` and `structuralRedo` submit the warning read and the inverse (or the re-apply) while her typing may still sit in a post's `AutosaveCoordinator` debounce; the inverse rewrites the take; her pending autosave then lands with a snapshot of the pre-undo text; `Operations.autosave`'s guard finds the row changed and RESCUES — her text keeps the row and the undo's restored words become a `'conflict'` take. The design, ruled:
+- The flush runs inside the door's `Task`, after the press-time latch is taken and BEFORE `pendingUndoWarning` is read (undo) and before `redoReporting` (redo). A second press during the flush still finds the latch held and refuses in the existing words.
+- It flushes every open post that has pending typing, through the honest flush (`AutosaveCoordinator.flushNow` waits for a write in flight). `AppSession` already carries session-wide flush roads (`flushEveryOpenPost`, `flushPendingTypingBeforeRound`) — CALL one; do not edit `App/Variorum/Shared/`. If neither fits as it stands, stop and return. The outcome of the flush is not consulted.
+- Nothing else about the doors changes: the A12 confirm, the receipts and refusals, the navigate-away, the one latch.
+- Pins, hosted, red on the old door by behavioral revert (R1-M1 names the first): **(i)** undo pressed with typing pending on the take the inverse rewrites → the row holds the undo's text, her typed words are in that take's last savepoint (the standing insurance), and the block has NO `'conflict'` take; **(ii)** the same race asks A12's confirm (through the injectable `confirm:` seam) — and a declined confirm leaves her typed words on the row, saved; **(iii)** the redo twin of (i); **(iv)** a control: with nothing pending the doors behave exactly as before — the existing `DestructiveUndoWarningTests` and the undo and redo suites pass UNMODIFIED (apart from piece 1's pin, if piece 1 changes it). A headless caller in the insurance class MUST pass `confirm:` — the default runs a modal alert and a test host waits forever.
+- The phone: READ its undo door and state in your record whether it already flushes first (SurfaceContracts says its fence runs "from the act's flush"). Do not edit phone code. That line is the run's MOBILE PARITY evidence.
+
+**Piece 3 — VX-324, PROBE FIRST (Suspected).** The Takes board's Lock, Archive and Delete-take doors call their operation through `TakesViewModel.run` without flushing. Suspected: she types in a take's pane and presses that take's Lock inside the debounce → the lock's insurance commit holds the stale row, and her autosave is then refused by the locked take, so her last words are on screen and nowhere in the store. Write ONE red-first probe per door (Lock, Archive take, Delete take) on the take she is typing in: after the door, the store must hold her typed words where that door's contract keeps text (Lock: the row and the insurance savepoint; Archive: the archived take's row; Delete: the tombstoned take's row, so Put back returns them). A probe GREEN on both sides (with and without your fix) DISMISSES that door — record it, build nothing. A RED probe proceeds: flush-first at that door (the board already has `flushPendingText()`), never inside `run` itself (its no-flush is by design, for cost). Then the class sweep, as a table in your record: these three doors × every host that draws them (the Takes board, Write's take panel — its own `TakesViewModel` instance —, Lenses, Compare, Canvas, the book Index, anything else `grep` finds), each cell FIXED with its named pin or provably SAFE with the mechanism stated. Any OTHER door you meet whose operation reads `working_text` rows into something that lasts (a commit, a seal's auto-commit, a version, a copy) without a flush: LIST it in your record for the orchestrator; do not widen.
+
+**Leaving the batch.** Build headless (`build-for-testing` into `DerivedData/vx982-b1`), write your WINDOW PLAN (ENVIRONMENT TRAPS says what it holds), write your self-assessment (what you are least sure of, every PROVISIONAL reading, every stopped cell and why), commit, push, and END YOUR TURN with the one line `READY FOR WINDOW — batch 1` followed by the plan's location. Do not wait for the stage. The orchestrator obtains the GO and resumes you to run the window in the foreground, flip the PENDING lines and close the record.
+
+## UNIT RECORDS
+
