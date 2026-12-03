@@ -18,6 +18,11 @@
 //  text: the row and Lock's savepoint, the archived take, the deleted take
 //  that Put back returns.
 //
+//  The boards' Seal is the same class one door over (batch 2, piece 0): the
+//  seal's quiet savepoints are taken from the ROWS (`lockPost`), and the
+//  sealed note then refuses her autosave (`ensurePlacementUnlocked`). Unseal
+//  is never gated: it is the road that lets a refused write land.
+//
 //  ORACLE: each probe types through the board model's real edit road
 //  (`paneEdited` → the post's one coordinator, `basedOn` the pane's text) and
 //  presses the door with her words still in the real 500 ms debounce; a
@@ -93,6 +98,10 @@ struct TakeDoorFlushFirstTests {
     /// The take's row, tombstoned or not.
     private static func row(_ db: AppDatabase, _ take: String) throws -> Variant? {
         try db.read { try Variant.fetchOne($0, key: take) }
+    }
+
+    private static func isSealed(_ db: AppDatabase, _ postID: String) throws -> Bool {
+        try db.read { try Container.fetchOne($0, key: postID)?.locked == true }
     }
 
     private static func lastQuietSavepoint(_ db: AppDatabase, _ take: String) throws -> String? {
@@ -186,6 +195,52 @@ struct TakeDoorFlushFirstTests {
                     "RED ON OLD: the archived take holds the words from before she typed")
             #expect(!model.autosave.isDirty, "nothing of hers is left pending")
             #expect(model.status?.isRefusal != true)
+        }
+    }
+
+    /// **SEAL ON THE BOARD — RED ON OLD.** The Takes bar's Seal, and the routed
+    /// Seal on the Takes and Lenses boards, run this one model door. The seal's
+    /// quiet savepoint read the take's row before her words landed, then the
+    /// sealed note refused her autosave: her words were on screen and nowhere
+    /// in the store.
+    @Test func sealingTheNoteSheIsTypingInKeepsHerWordsOnTheRowAndInTheSealsSavepoint() async throws {
+        try await Self.withWorld { session, db, postID, blockID, spare in
+            let model = try await Self.board(session, postID)
+            Self.typeIntoTheSpare(model, blockID: blockID, spare: spare)
+
+            await model.toggleSeal()
+            _ = await model.flushPendingText()
+
+            #expect(try Self.isSealed(db, postID), "the seal landed")
+            #expect(try Self.row(db, spare)?.workingText == Self.typed,
+                    "RED ON OLD: the sealed take holds the words from before she typed")
+            #expect(try Self.lastQuietSavepoint(db, spare) == Self.typed,
+                    "RED ON OLD: the seal's savepoint holds the words from before she typed")
+            #expect(!model.autosave.isDirty, "nothing of hers is left pending")
+            #expect(model.status?.isRefusal != true)
+        }
+    }
+
+    /// **UNSEAL IS NEVER GATED — a guard, green on both sides.** A seal that
+    /// lands from elsewhere while she types leaves her write refused and
+    /// pending; Unseal is the road that lets it land, so it acts with that
+    /// write still pending, and her words then land on the reopened note.
+    @Test func unsealingWithARefusedWritePendingActsAndHerWordsThenLand() async throws {
+        try await Self.withWorld { session, db, postID, blockID, spare in
+            let model = try await Self.board(session, postID)
+            Self.typeIntoTheSpare(model, blockID: blockID, spare: spare)
+            try session.operations.lockPost(postID)
+            #expect(await model.flushPendingText() == false,
+                    "fixture: the note sealed elsewhere refuses her write")
+            model.adopt(try await db.read { try Queries.takesProjection($0, post: postID) })
+            #expect(model.projection.sealed, "fixture: the board knows the note is sealed")
+
+            await model.toggleSeal()
+
+            #expect(try !Self.isSealed(db, postID), "the unseal acted with her write still pending")
+            #expect(await model.flushPendingText(), "her words land on the reopened note")
+            #expect(try Self.row(db, spare)?.workingText == Self.typed)
+            #expect(!model.autosave.isDirty)
         }
     }
 }

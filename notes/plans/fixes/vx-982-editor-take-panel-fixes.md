@@ -408,7 +408,15 @@ Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
 
 | Piece | Member | Status |
 |---|---|---|
-| 0 | VX-1173 — the boards' Seal (`TakesViewModel.toggleSeal`): probe first, then the class sweep over every door reaching `lockPost` / `sealReading` | NOT STARTED |
+| 0 | VX-1173 — the boards' Seal (`TakesViewModel.toggleSeal`): probe first, then the class sweep over every door reaching `lockPost` / `sealReading` | IN-PROGRESS — 0a the probe + the Unseal guard on the PRE-FIX board (this commit; `build-for-testing` green with every batch-2 pin at the pre-fix tree). Next: 0b the flush in the seal direction + the sweep table |
 | 1 | VX-972 — `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` adopt `PaneTextAuthority.shownTextIfKnown` | NOT STARTED |
 | 2 | VX-968 — the ring-end confirmation's face-only race: pin first; red ⇒ STOP AND RETURN with the proposed fix | NOT STARTED |
 | 3 | Headless `build-for-testing` (`DerivedData/vx982-b2`) · the revert products · WINDOW PLAN · self-assessment | NOT STARTED |
+
+#### Piece 0 — VX-1173: the boards' Seal (probe first)
+
+**The trace (inputs → wrong state), on this tree.** The Takes bar's Seal (`TakesBottomBar`) and the routed `.toggleSeal` on the Takes and Lenses boards (`TakesBoardView`, `LensesBoardView` — so ⌘K and the note menus reach it on a board, never `ShellActions.toggleSeal`'s fallback) all call `TakesViewModel.toggleSeal()`, which runs `run { lockPost }` — `run` is flush-free by design. She types in a take's pane → `paneEdited` → `autosave.record(take, text, basedOn:)` (pending, the real 500 ms debounce) → she presses Seal inside it → `lockPost` → `sealPost` → `autoCommitDirtyVariants` savepoints each dirty live take from its ROW (her words are not on it) → `locked = 1`. Her debounce fires → `Operations.autosave` → `editableVariant` → `ensurePlacementUnlocked` throws `lockedPost` → the coordinator puts the entry back (keep-pending) and reports the error. Her words: on screen, in memory, NOT in the store — not on the row and not in the seal's quiet savepoint; a quit or remount drops them. The class is VX-324's, one door over. Predicted RED on the old door — NOT yet observed (hosted; the window's).
+
+**The probes (hosted; `TakeDoorFlushFirstTests`, beside batch 1's four; committed on the PRE-FIX board at piece 0a):**
+- `sealingTheNoteSheIsTypingInKeepsHerWordsOnTheRowAndInTheSealsSavepoint` — the fixture's spare take typed into (pending), `toggleSeal()`, then `flushPendingText()` to land whatever can still land → sealed, the row = her words, the take's last quiet savepoint = her words, nothing pending, no refusal. Predicted RED on old: row, savepoint, still pending, a refusal on the line (4 issues; "the seal landed" holds both sides).
+- `unsealingWithARefusedWritePendingActsAndHerWordsThenLand` — a GUARD (green on both sides): typing pending, the note sealed from elsewhere (`lockPost` direct — a remote seal mid-typing), her flush refused, the board re-adopts (sealed) → `toggleSeal()` UNSEALS with the write still pending → her flush then lands her words. Pins "Unseal is never gated" (A-982-4's Unlock reason: it is the road that lets a refused write land).
