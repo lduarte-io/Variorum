@@ -927,3 +927,18 @@ Verified, not trusted: fourteen commits `324b7f8c2…5f0105bcf`, pushed, tree cl
 ### MAIN MERGED IN, AGAIN (the orchestrator, 2026-12-03 ~16:06, no implementer live)
 
 dec3's broadcast: VX-978 merged (PR #55, `472e2bab5` + ledger `1667c1ec3`) — the purge-teardown hang's fix in two core test files, no file shared with this branch (dec3's trial merge and mine both clean). Merged into the branch; the only non-`notes/` files are those two core test files. Batch 3b and every later product build on this tree.
+
+### BATCH 3b RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** nothing is built yet. No hosted test will RUN in this session — every hosted claim is PENDING the orchestrator's window (no stage, no `xcodebuild test`). NO REVERT IN FLIGHT.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF (R-982-3, R-982-4, R-982-6), THE ROSTER, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, the BATCH 3 BRIEF (piece 4's constraints), the BATCH 3b BRIEF, the BATCH 3 RECORD (piece 1 — the history road as built; piece 2; piece 3; the WINDOW PLAN; THE WALK SCRIPT; the piece-4 PROPOSAL; the P-U3-7 table), BATCH 3 ADJUDICATION (A-982-8), BATCH 3 — THE WINDOW (the nested-suite lesson), both MAIN MERGED IN sections; `notes/SessionResiliencyProtocol.md`; `notes/SurfaceContracts.md` "The app" and "The note"; `notes/TEXTKIT2_NOTES.md` §3.
+
+**LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Piece | Member | Status |
+|---|---|---|
+| — | Record opened, required reading done | DONE (this commit) |
+| 4 | VX-325 — ⌘K opens over the take panel, built as A-982-8 rules the proposal; the seven pins | NOT-STARTED — the settled design is A-982-8 (BATCH 3 ADJUDICATION item 6) |
+| 5 | VX-971's door (R-982-6) — the panel's own "history" door in its header row; `.showBlockHistory` gains `.surface`; one pin; the walk row | NOT-STARTED — the BATCH 3b BRIEF's piece 5 |
+| 6 | Headless `build-for-testing` (`DerivedData/vx982-b3b`) · revert products · WINDOW PLAN · THE WALK SCRIPT rows · self-assessment | NOT-STARTED |
