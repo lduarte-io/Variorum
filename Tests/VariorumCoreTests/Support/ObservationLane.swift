@@ -31,8 +31,10 @@ import GRDB
 /// - Bound the wait with `HeldValues`' own bound, never a `.timeLimit`: the
 ///   test task's own resumption after the lane returns is outside it, and
 ///   Swift Testing's limit is measured across that hop too.
-/// - The lane is for HELD OBSERVATIONS whose waits carry a bound; an
-///   unbounded `next()` only waits longer under the backlog and never reds.
+/// - The lane is for BOUNDED waits on a chain the run's queue would delay —
+///   a held observation's deliveries, or a held store read's road to its
+///   park (`PurgeSweepTeardownTests`' sweep); an unbounded `next()` only
+///   waits longer under the backlog and never reds.
 func onTheObservationLane<T: Sendable>(
     _ body: @escaping @Sendable () async throws -> T
 ) async throws -> T {
