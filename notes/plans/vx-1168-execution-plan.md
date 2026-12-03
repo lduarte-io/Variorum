@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batch 1 building.** Cast: Fable orchestrates · a fresh `opus-implementer` per batch · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batch 1: two tools built, the journal and hide-owned tools building after the architect's fork rulings (A-1168-11, A-1168-12).** Cast: Fable orchestrates · a fresh `opus-implementer` per batch · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -145,7 +145,8 @@ Tool names, argument names and decisions below are ruled. Sentences are the impl
 
 **A-1168-2 · `pin_note_in_book` (VX-1054), EDIT.** `book_id`, `note_id`, `pinned` (boolean, true when omitted). The book AND the note at EDIT — `move_note_in_book`'s exact decision and guard (a pin is a book's order). A gathering the client can read hears the gathering sentence; a finished or sealed book refuses in her op's words; a note that is not a member (an arrival is not) hears `notInBookWords`. Answer `{note_id, book_id, pinned, changed}`. Undo: G-2 on `reading_post.pinned_at`; undoing an unpin restores the exact earlier stamp. Read: `list_notes(book_id)` rows carry `pinned: true` on a pinned member (G-12).
 
-**A-1168-3 · `set_book_journal` (VX-1062), EDIT.** `book_id`, `journal` (boolean, required). Decided at EDIT on the book (`onBook`). Her `setJournalTrait`: a finished book refuses in her op's words; THE daily Journal is never reached (the fence answers first), and `dailyJournalTraitIsConstitutive` is still worded or proven unreachable (G-8). A gathering the client can read hears one sentence: the journal setting is a book's. Answer `{book_id, journal, changed}`. Undo: G-2 on `profile`, restoring the exact earlier value. Read: `list_books` book rows carry `journal: true` while the trait is on (G-12). The description says what the setting does in the product's own words, read from the code, and that it rewrites no existing note. Reach (G-5): the trait is no fence key (VX-163) — pinned: a flip changes no decision for any note.
+**A-1168-3 · `set_book_journal` (VX-1062), EDIT — her Date-Stamped Entries door's act, whole (A-1168-11).** `book_id`, `journal` (boolean, required). Decided at EDIT on the book (`onBook`). `journal: true` turns the trait on AND, unless the book already sorts by entry date, sets its order to entry date, newest first — her door's own second step — in the same transaction and the same client-named entry; `journal: false` turns the trait off and leaves the order as it is. The trait already as asked answers `changed: false` with nothing written, whatever the order reads (her chip acts only when the trait changes). A finished book refuses the whole call in her op's words; THE daily Journal is never reached (the fence answers first), and `dailyJournalTraitIsConstitutive` is still worded or proven unreachable (G-8). A gathering the client can read hears one sentence: the journal setting is a book's. Answer `{book_id, journal, changed, order}` — `order` the book's order as now stored, in `set_book_order`'s spelling. Undo: G-2 in two parts, each compare-and-set — the profile restored to its exact earlier value, and the order restored only if this act changed it and the book still reads the act's order. Read: `list_books` book rows carry `journal: true` while the trait is on (G-12). The description says what the setting does in the product's own words, read from the code: the author's new notes in the book are dated entries named by their day; a note a client makes there with `create_note` is dated only when it passes `entry_date`; no existing note is rewritten. Reach (G-5): the trait is no fence key (VX-163) — pinned: a flip changes no decision for any note.
+- **The one rule's home:** "turning the trait on sets the order to entry date, newest first, unless the book already sorts by entry date" is a pure function in `Sources/VariorumCore/Domain/` with its own test, and the wire's act reads it. Her view model (`BookSettingsModel.setJournalTrait`) is NOT edited in this run — `BookSettingsSheet.swift` is VX-1151's surface today — so pointing her door at the same function is a Debt ticket filed at closeout (ledger row 18).
 
 **A-1168-4 · `set_hide_owned` (VX-1062), EDIT on the gathering's whole WING — R-1168-1.** `book_id` (the gathering's id, as every book tool names it), `hide_owned`: `true`, `false` or `null` (null follows the author's default). Decision: the gathering's WING at EDIT (`decideWing`, `guardWingEdit`) — never the gathering's own grant.
 - A client that can READ the gathering but does not hold its wing at edit hears one sentence in words: the setting is changed at edit on the gathering's whole wing, because changing it under the gathering's own grant would widen what that grant reaches; her ask is raised at edit on the wing, as `rename_tag` raises it.
@@ -153,6 +154,7 @@ Tool names, argument names and decisions below are ruled. Sentences are the impl
 - A book the client can read hears one sentence: hide-owned is a gathering's.
 - Answer `{book_id, hide_owned, changed}`. Undo: G-2 on the three-state value. Read: `list_books` gathering rows carry `hide_owned` when it is set (G-12; absent follows the default).
 - Pinned: under the gathering's own grant at edit a call writes nothing and the client's reach is unchanged; under the wing at edit a flip changes no decision of that client's for any note.
+- **The name stands (A-1168-12).** Four standing pins guard R-VX184-2 by a tool's NAME (`MCPAdviceServerTests.theAdviceSaysTheThreeActsAreTheAuthorsAlone`, and the Mac's `TutorialMCPChapterTests`, `MCPEditParityFacesTests.eachNewToolSitsOnTheEditRung`, `MCPLibraryParityFacesTests`) and refuse `owned` or `own`. Each takes ONE exact-name exemption — the tool `set_hide_owned`, never a pattern — in a justified edit that says why in the pin's own comment, and R-VX184-2 gains a pin on the ACT: across every arm of `set_hide_owned`, landed and refused, the reading's `owned`, `sealed_at` and `ai_private_at` read as before. The read key is `hide_owned`, the store's own word and her sheet's ("Show or Hide Owned Notes"). *P-1168-6, hers at the bundle:* the alternative is a tool name without the word (e.g. `set_gathering_hiding`) with the four pins untouched; not taken because the wire would then name one setting two ways.
 - *Recorded consequence (P-1168-1, hers at the bundle):* client A holding the wing at edit can turn hiding off on a gathering client B holds a grant on, and B's reach moves — the same way B's reach already moves when anyone tags a note into that gathering. Built as that standing law; the alternative is to keep hide-owned hers alone.
 
 ### Batch 2 — shelves and the wing rename
@@ -270,10 +272,10 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | VX-1051 `set_word_target`; `read_note`'s `word_target` | batch 1 | open |
-| 2 | VX-1054 `pin_note_in_book`; `pinned` on `list_notes(book_id)` | batch 1 | open |
-| 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1 | open |
-| 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1 | open |
+| 1 | VX-1051 `set_word_target`; `read_note`'s `word_target` | batch 1 | BUILT (`678f2b9e2`, her side `af0c605f3`); headless green; the Mac suites await batch 1's stage window |
+| 2 | VX-1054 `pin_note_in_book`; `pinned` on `list_notes(book_id)` | batch 1 | BUILT (`678f2b9e2`, her side `af0c605f3`); headless green; the Mac suites await batch 1's stage window |
+| 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1, second session | the core act (profile only) and the read BUILT; the tool and the order part building to A-1168-11 |
+| 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1, second session | building to A-1168-12 |
 | 5 | VX-1061 `rename_wing` | batch 2 | open |
 | 6 | VX-1060 the shelf family and `list_shelves` | batch 2 | open |
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | batch 2 | open |
@@ -286,6 +288,9 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 14 | Canon deltas, `notes/AppSpecRecord.md` entry, QUESTIONS bundle (P-1168-1…), `Tools/canon-size` | orchestrator, at closeout | open |
 | 15 | MOBILE PARITY line | orchestrator, at closeout | open — expected "nothing mobile-visible" unless the guide's chapter is shared with the phone |
 | 16 | Her real library's field guide restore after the chapter changes (hers; VX-1073's class) | her handoff | open |
+| 17 | FOUND, batch 1: the wire's `create_note` into a date-stamped book dates the note only when given `entry_date`, while her own doors there mint a dated entry named by its day | orchestrator, at closeout | to ticket (MCP, Improvement) and seat under an umbrella |
+| 18 | FOUND, batch 1: her Date-Stamped Entries door keeps its order rule in the view model; the pure rule A-1168-11 adds is its one home, and her door should read it | orchestrator, at closeout | to ticket (Books, Debt) — not built here (`BookSettingsSheet.swift` is VX-1151's surface today) |
+| 19 | P-1168-6 and batch 1's calls P-1168-B1-1…12 and wordings | QUESTIONS bundle at closeout | open |
 
 ## 10. Batch records
 
@@ -332,6 +337,13 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 **Found that the plan did not anticipate:** F-1168-B1-1 and F-1168-B1-2 above; her Length & Extent door runs its two setters as separate operations (a refusal speaks and the second still runs — `BookRowDoors.saveExtents`), while the wire's form is one transaction as A-1168-1 rules; the wire's `create_note` into a journal-trait book dates nothing unless given `entry_date` (her own doors there mint a dated entry). **The refusal case-walk (`MCPWireRefusalSweepTests`) needs no edit:** it walks `OperationError`'s cases, and this batch adds none; every case the two tools can reach is already worded (`lockedPost`, `lockedReading` — her table; `postNotInReading` — worded by the pin as `notInBookWords`) or provably unreachable on these roads yet worded anyway (`invalidExtent` — the call door's floor answers first; `wrongReadingKind` — the guard refuses a gathering first; `dailyJournalTraitIsConstitutive` — the fence answers THE daily Journal first, for the held tool).
 
 **The Mac test types for one stage window** (type names; none run here): `MCPBookSettingsFacesTests` (new) · `MCPWingFacesTests` (every tool's Activity in words) · `MCPEditParityFacesTests` and `MCPLibraryParityFacesTests` (the hers-alone name pins) · `TutorialMCPChapterTests` (the name-word pin; every act undoable but a commit) · `MCPDeliberateFacesTests` · `MCPDoorErgonomicsFacesTests` · `MCPAskAndReceiptTests` · `MCPTrailModelTests` · `MCPTrailDoorTests` · `MCPGonePlaceNamesTests` · `MCPWireRefusalSweepTests`.
+
+**The architect's rulings on the two forks (2026-12-03, recorded before any session builds them):**
+- **A-1168-11 — F-1168-B1-2 → (a): the wire mirrors her door's act whole.** R-VX184-1 measures the edit rung against what she does at the keyboard, and at her keyboard the switch sets the order too. §5's A-1168-3 carries the contract as amended, the pure rule's home and why her view model is left alone. The first session's core act (`setJournalTraitForClient`, profile only) gains the order part; its no-op call P-1168-B1-2 stands.
+- **A-1168-12 — F-1168-B1-1 → (a), tightened: the name `set_hide_owned` stands, each of the four pins takes ONE exact-name exemption, and R-VX184-2 is pinned on the act.** MCPSpec's rule is about what a road WRITES (`ai_private_at`, `sealed_at`, `owned`); the name pins are its proxy and this tool is their one false positive. An exemption by exact name keeps the proxy as tight as it was for every other tool. §5's A-1168-4 carries it; P-1168-6 puts the other road to her.
+- **Sustained as built:** P-1168-B1-1 (her bodies extracted, her suites unmodified as the parity proof) · -3 (an undo half runs her op's guard and keeps its entry over a finish) · -4 · -5 · -6 · -7 · -8 (a gathering's clear hears the gathering sentence) · -9 · -10 · -11 · -12. The wordings stay PROVISIONAL for her copy pass.
+
+**The orchestrator's verification of the first session (spot-check, 2026-12-03):** the eight commits `9f755e75e`…`3f659acb0` are on the branch and pushed, the tree clean; the diff is 22 files, +1,861 −50, no file under `Sync/`, custody or the editor seam; `MCPBookSettingsActsTests` re-run headless here: 19 of 19. The session ended at about 676k tokens of context, so the batch's remainder goes to a fresh implementer briefed from this record, not back to it. The Mac suites are unrun until the batch's stage window.
 
 ## 11. Sitting records
 
