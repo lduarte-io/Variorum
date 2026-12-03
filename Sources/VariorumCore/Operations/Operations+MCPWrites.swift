@@ -156,6 +156,13 @@ extension Operations {
         case wingRename = "wing rename"
         case bookShelf = "book shelving"
         case gatheringShelf = "gathering shelving"
+        // The shelf family: a shelf made, renamed, given or cleared its glyph,
+        // moved in its wing's strip, deleted.
+        case shelf
+        case shelfRename = "shelf rename"
+        case shelfGlyph = "shelf glyph"
+        case shelfMove = "shelf move"
+        case shelfDelete = "shelf deletion"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

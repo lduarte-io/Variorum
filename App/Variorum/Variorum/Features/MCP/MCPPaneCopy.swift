@@ -2000,7 +2000,31 @@ nonisolated enum MCPReceiptCopy {
             let reading = quoted(receipts[0].targetTitle)
             guard n == 1 else { return "changed the shelf of \(reading) \(n) times" }
             return receipts[0].detail.map { "put \(reading) on the shelf \(quoted($0))" } ?? "took \(reading) off its shelf"
+        // The shelf family, each keyed on the SHELF, its title the shelf's
+        // name (a rename's: the new one, its detail the old). A glyph's detail
+        // is the glyph (nil: cleared); a delete's count is how many books sat
+        // on the shelf, every one — her door's receipt's count.
+        case .shelf: return n == 1 ? "made the shelf \(quoted(receipts[0].targetTitle))" : "made \(n) shelves"
+        case .shelfRename:
+            return n == 1 ? "renamed the shelf \(quoted(receipts[0].detail)) to \(quoted(receipts[0].targetTitle))"
+                : "renamed a shelf \(n) times"
+        case .shelfGlyph:
+            let shelf = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "changed the glyph of \(shelf) \(n) times" }
+            return receipts[0].detail.map { "set the glyph of \(shelf) to \($0)" } ?? "cleared the glyph of \(shelf)"
+        case .shelfMove:
+            let shelf = quoted(receipts[0].targetTitle)
+            return n == 1 ? "moved the shelf \(shelf)" : "moved the shelf \(shelf) \(n) times"
+        case .shelfDelete:
+            let shelf = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "deleted the shelf \(shelf) \(n) times" }
+            return "deleted the shelf \(shelf)" + unshelvedBooks(receipts[0].count)
         }
+    }
+
+    /// What a shelf's delete left: its books, unshelved (none: nothing said).
+    private static func unshelvedBooks(_ books: Int) -> String {
+        books == 0 ? "" : " \u{2014} \(books) book\(books == 1 ? "" : "s") unshelved"
     }
 
     /// **A configuration act without its titles** — a book's settings, a

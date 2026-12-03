@@ -459,7 +459,7 @@ The other eleven types are green, the four name pins with their exemption among 
 
 | Piece | Status |
 |---|---|
-| 1 — the acts: her five shelf bodies extracted (`Operations+Shelf`), `createShelfForClient` · `renameShelfForClient` · `setShelfGlyphForClient` · `moveShelfForClient` · `deleteShelfForClient` with their compare-and-set entries (`Operations+MCPShelves`), five `MCPWriteAct` cases with their receipt phrases (so the app compiles), `MCPShelvesActsTests` extended | NOT-STARTED |
+| 1 — the acts: her five shelf bodies extracted (`Operations+Shelf`), `createShelfForClient` · `renameShelfForClient` · `setShelfGlyphForClient` · `moveShelfForClient` · `deleteShelfForClient` with their compare-and-set entries (`Operations+MCPShelves`), five `MCPWriteAct` cases with their receipt phrases (so the app compiles), `MCPShelvesActsTests` extended | DONE (this commit) — `MCPShelvesActsTests` 23 of 23; with her `BookcaseShelfTests` (the filter's matches), `WelcomeShelfTests` and `WingOperationsTests` unmodified: 58 tests in 6 suites, green. The app's compile is PENDING (piece 5's `build-for-testing`) |
 | 2 — the wire: `list_shelves` (`MCPReadTools`, `list_notes(wing_id:)`'s decision), the five tools (catalog, `ShelvesJob`, parse and dispatch, `onShelf` and `guardShelfEdit`), the argument registries, `set_book_shelf`'s description and sentence naming `list_shelves`; `MCPShelvesServerTests`, the two-store arms, the catalog pins | NOT-STARTED |
 | 3 — her side: Activity words, the receipts' title-free twins, `list_my_activity`'s rows; `MCPShelvesFacesTests` extended | NOT-STARTED |
 | 4 — the Bookcase standing on a shelf a wire `delete_shelf` removes: the finding and its pin | NOT-STARTED |
