@@ -58,9 +58,10 @@ private func awaitSignal(_ semaphore: DispatchSemaphore, within bound: Duration)
 }
 
 /// Parks a reader connection's thread inside `sqlite3_step` — once, when armed —
-/// until released. Installed as the connection's progress handler. The gate is
-/// a semaphore, so a release that lands BEFORE the read reaches its park is
-/// remembered: that read passes at once and never waits.
+/// until released. Installed as the connection's progress handler. Its parks
+/// (the gate, and the exit pin's late arrival) are semaphores, so a release
+/// that lands BEFORE the read reaches them is remembered: that read passes at
+/// once and never waits.
 private final class ReaderHold: @unchecked Sendable {
     private let lock = NSLock()
     private var armed = false
@@ -85,14 +86,19 @@ private final class ReaderHold: @unchecked Sendable {
     /// When the read parked (nil until it does).
     var parkInstant: ContinuousClock.Instant? { lock.withLock { parkedAt } }
 
-    /// The test's release: the flag first, then the gate. Idempotent — the
-    /// world's teardown calls it on every exit, after a test's own release.
+    /// The test's release: the flag first, then EVERY park the hold can make —
+    /// the late arrival (`arriveLate`) and the gate — so the world's one
+    /// teardown lets the read go wherever it stands, parked or still on its
+    /// way. Idempotent — the world's teardown calls it on every exit, after a
+    /// test's own release.
     func release() {
         let first: Bool = lock.withLock {
             defer { released = true }
             return !released
         }
-        if first { gate.signal() }
+        guard first else { return }
+        letArrive()
+        gate.signal()
     }
 
     /// Waits for the reader to be parked — an event wait under the harness's
@@ -105,7 +111,8 @@ private final class ReaderHold: @unchecked Sendable {
 
     /// For `everyExitLetsTheHeldReadGoBeforeTheTeardown` only, before the
     /// sweep starts: the read waits at its first step, BEFORE it parks, until
-    /// `letArrive()` — so its park lands after the test body has left.
+    /// `letArrive()` or the release — so its park lands after the test body
+    /// has left.
     func arriveLate() { lock.withLock { lateArrival = DispatchSemaphore(value: 0) } }
 
     /// Lets a late read (`arriveLate`) go on to its park.
@@ -187,11 +194,12 @@ struct PurgeSweepTeardownTests {
             return World(dir: dir, url: url, key: key, view: view, binding: binding, postID: postID)
         }
 
-        /// THE TEARDOWN, every test's one `defer`: the world's held read is let
-        /// go FIRST, then the store is locked. The close waits for every
-        /// in-flight read (the reader pool's barrier), so a lock under a read
-        /// still parked on the hold would never return — the order lives here,
-        /// never in a test body.
+        /// THE TEARDOWN, every test's one `defer`: the world's hold lets go of
+        /// every park it can make FIRST (`ReaderHold.release()`), then the
+        /// store is locked. The close waits for every in-flight read (the
+        /// reader pool's barrier), so a lock under a read still parked on the
+        /// hold would never return — the order lives here, never in a test
+        /// body.
         func cleanUp() {
             hold.release()
             binding.lock()
@@ -453,12 +461,12 @@ struct PurgeSweepTeardownTests {
     /// suite's hazard: `DatabasePool.close()` waits for every in-flight read,
     /// so a body that leaves with the read parked (or about to park) under a
     /// teardown that locks first never returns, and the whole run sits at 0 %
-    /// CPU. Each exit is forced (the miss's late park lands only once the lock
-    /// has begun); a witness on its own thread waits, under the harness's one
-    /// bound, for the read to be let go and the teardown to return. Red on old
-    /// (the teardown locking without letting the read go): the bound lapses —
-    /// the witness says so and frees the hold itself, so the red never hangs
-    /// the run.
+    /// CPU. Each exit is forced (the miss's late park lands after the body has
+    /// left); a witness on its own thread waits, under the harness's one bound,
+    /// for the read to be let go and the teardown to return. Red on old (the
+    /// teardown locking without letting the read go, or letting go of the gate
+    /// but not the late arrival): the bound lapses — the witness says so and
+    /// frees the hold itself, so the red never hangs the run.
     @Test(arguments: Exit.allCases)
     func everyExitLetsTheHeldReadGoBeforeTheTeardown(_ exit: Exit) async throws {
         let witness = TeardownWitness()
@@ -532,8 +540,10 @@ struct PurgeSweepTeardownTests {
 /// from the moment a body leaves, it waits — under the harness's one bound — for the
 /// held read to be let go and the teardown to return. At the bound it records
 /// the hang as its verdict and frees the hold itself, so a red never hangs the
-/// run. For the miss, it lets the late read arrive the moment the lock begins,
-/// so that park lands after the body has left.
+/// run. For `parkRequire` it also lets the late read arrive the moment the lock
+/// begins — the sightings' shape, a park landing under a lock already begun —
+/// should the teardown not have let it go first; for `arrivalRequire` it opens
+/// nothing, so only the teardown can.
 private final class TeardownWitness: @unchecked Sendable {
     enum Verdict: Equatable, Sendable {
         case letGo
