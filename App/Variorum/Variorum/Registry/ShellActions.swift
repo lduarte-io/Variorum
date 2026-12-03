@@ -172,6 +172,19 @@ struct ShellActions {
     /// await, and a press that finds it held refuses in the phone's words.
     /// It is SHARED with ⇧⌥⌘Z (`structuralRedo`), as the phone's is: a redo
     /// landing inside this gap is the same crossing one door over.
+    ///
+    /// **Her typing lands first (A-982-1), inside the latch and before the
+    /// warning read.** The warning and the inverse read `working_text` ROWS,
+    /// and inside the autosave debounce those rows do not hold what she just
+    /// typed: a door that reads first asks A12's question of the wrong words
+    /// (and answers no), the inverse insures nothing, and her pending autosave
+    /// then lands on a pre-undo snapshot and RESCUES — her words back over the
+    /// undo, the undo's words a `'conflict'` take. An entry carries a label,
+    /// never its rows, so the door cannot name the note it touches: every open
+    /// post's pending typing lands (`flushEveryOpenPost`, the MCP door's road —
+    /// ∝ the notes open, P1). Its outcome is not consulted; the guarded
+    /// autosave stays the net beneath. A press during the flush still finds
+    /// the latch held.
     func structuralUndo(confirm: ((UndoStack.PendingUndoWarning) -> Bool)? = nil) {
         guard session.beginStructuralUndoDoor() else {
             status.refuse(StructuralUndoCopy.anotherIsLanding)
@@ -180,6 +193,7 @@ struct ShellActions {
         let undoStack = session.undoStack  // Sendable; the closure must not capture the session
         Task { @MainActor in
             defer { session.endStructuralUndoDoor() }
+            await session.flushEveryOpenPost()
             do {
                 let warning = try await session.runner.run { ops in
                     undoStack.pendingUndoWarning(with: ops)
@@ -225,6 +239,10 @@ struct ShellActions {
     /// after the confirm she answered described a different one. Its own
     /// single submission reads and pops atomically, so two REDO presses were
     /// never the defect; the shared latch is the phone's rule, whole.
+    ///
+    /// Her typing lands first here too, for the undo door's reason (A-982-1):
+    /// the re-apply rewrites takes from the entry's pre-images, and its
+    /// insurance savepoint can keep only words that are on the row.
     func structuralRedo() {
         guard session.beginStructuralUndoDoor() else {
             status.refuse(StructuralUndoCopy.anotherIsLanding)
@@ -233,6 +251,7 @@ struct ShellActions {
         let undoStack = session.undoStack  // Sendable; never capture the session
         Task { @MainActor in
             defer { session.endStructuralUndoDoor() }
+            await session.flushEveryOpenPost()
             do {
                 let outcome = try await session.runner.run { ops in
                     try undoStack.redoReporting(with: ops)
