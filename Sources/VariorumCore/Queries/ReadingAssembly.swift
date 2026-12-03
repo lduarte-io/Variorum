@@ -814,11 +814,11 @@ extension Queries {
 
     /// The v2 rule's SQL half over a `container c` scope — the ONE
     /// implementation (13i-a) shared by reading assembly, the Pool, the
-    /// membership chip and the word counts. The
-    /// caller supplies ambient scoping (live/unarchived/kind) exactly as
-    /// before; this returns the WING scope (a gathering assembles within
-    /// its wing only — sitting record §9) plus the rule's own condition.
-    /// A nil term is NO RULE: wing scope only (the standing match-all).
+    /// membership chip and the word counts. The caller supplies ambient
+    /// scoping (live/unarchived/kind) exactly as before; this returns the
+    /// WING scope (a gathering assembles within its wing only — sitting
+    /// record §9) plus the rule's own condition. A nil term is NO RULE: wing
+    /// scope only (the standing match-all).
     ///
     /// `starredNoteIDs` is the star term's context (the 'starred' setting's
     /// live NOTE targets — `starredNoteIDs(_:)`; the `IN` list is the starred

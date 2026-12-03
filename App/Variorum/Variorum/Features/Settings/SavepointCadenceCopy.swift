@@ -11,7 +11,7 @@
 //  (`insureTakes`), an edit to several takes at once (`editTakesAtomically`),
 //  moving a span to a new take, a restore about to replace a buffer's
 //  words, and the MCP door's before-and-after brackets around an AI's edit
-//  — insure text and stay on in every mode (OverallModel §3; AppSpec §9).
+//  — insure text and stay on in every mode (AppSpec §9).
 //  A setting called "Only when I commit" that left those unsaid would be
 //  read as "nothing else writes savepoints", which is the J8 copy-truth
 //  defect exactly.

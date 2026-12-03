@@ -323,8 +323,8 @@ struct SavepointHistoryFaceTests {
 
     /// The cadence setting's help must NAME the insurance occasions — a
     /// setting reading as "nothing else writes savepoints" while the
-    /// insurance occasions still do is the J8 copy-truth defect (this
-    /// phase's own bar).
+    /// insurance occasions still do is the J8 copy-truth defect
+    /// (QUESTIONS #70(c)).
     @Test func theCadenceSettingsHelpNamesTheInsuranceOccasions() {
         let note = SavepointCadenceCopy.insuranceNote
         #expect(note.contains("complete"), "sealing a note")
