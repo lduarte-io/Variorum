@@ -3,8 +3,8 @@
 ## Your morning checklist
 
 1. **Merge PR #51 (VX-1141)** — only if the overnight merge attempt was denied; the attempt is recorded below. Your pre-approval ("i am pre-approving the merge") was attempted as `gh pr merge --merge`.
-2. **Read the new AppSpec §9** on VX-1161's branch — PR #52 (your ruling: your read gates that PR, not permissions). Its completeness round: 0/0/0/2 NIT, closed at one round; the record is `notes/plans/vx-1161-execution-plan.md`.
-3. **Merge PR #52 (VX-1161)** once the §9 read satisfies you.
+2. ~~Read the new AppSpec §9 on VX-1161's branch~~ — DONE 2026-12-03: you delegated the read to a Fable session against the loaded pre-pass canon ("if the canon changes look good after you've reviewed them compared to what you loaded in, I'm fine to move forward with the merge"); its verification is recorded in the plan file's STATUS and the AppSpecRecord entry.
+3. ~~Merge PR #52 (VX-1161)~~ — merged 2026-12-03 on that read (merge commit `01a83b20c`).
 4. **The VX-1151 go** — the pre-1.7 run was composed at your 2026-12-01 sitting to run after this pass.
 
 ## Canon size — YOUR TRIAGE LINE (VX-419)
