@@ -12,7 +12,7 @@
 
 - The run polishes what VX-1085 shipped, before the marker-16 deploy and the 1.7 release, which both wait for this merge.
 - Her kickoff rulings are §2 (R-1151-1…6). The roster is §1; the batches are §3; LIVE STATUS is §7; each batch's brief and record are §8.
-- One `Sync/` member (VX-1156) changes SyncSpec §7's `tag.path` rule; the run holds the one `Sync/`-custody slot by dec3's grant.
+- The one `Sync/` member (VX-1156) is HELD for her: its soak found four loss roads in the shipped `tag.path` fold (VX-1178) and the fold's redesign is her decision (`notes/plans/vx-1151/memo-tag-fold.md`). No `Sync/` line has changed. The run holds the one `Sync/`-custody slot by dec3's grant until she rules.
 - `tag.color` widens from six token names to "a default's name or a six-digit hex" inside the still-undeployed marker-16 event: no new column, no marker move.
 - Nothing merges without her word (R-1151-1).
 
@@ -160,8 +160,9 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 |---|---|---|
 | 1 | Kickoff: preflight read (SyncSpec whole · MCPSpec whole · OperationContracts whole · SurfaceContracts' app and Bookcase sections · QUESTIONS #288 · resiliency · sizing · the workflow transition · the board), rulings recorded, worktree + branch up, in-flight row pushed (`e49e38392`), riders seated, VX-1133/VX-1021 to Needs Lillian, VX-1151 In Progress | DONE 2026-12-03 |
 | 2 | dec3: the `Sync/`-custody slot GRANTED explicitly (2026-12-03), held until "nothing further owed" at the hard stop; stage forecast logged (pin runs · the walk · the gate) | DONE 2026-12-03 |
-| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | SESSION 1 DONE (`3792be787`): the premise check — premise 2 fails for the three sample-book tags, a drain-order loss road found, the dead-term class CONFIRMED (VX-1172). SESSION 2 STOPPED as briefed (`8daae0994`): the drain belt first ruled (AR-2) reopens a fixed loss, pinned; three convergence pins and two sketches landed; nothing in `Sources/` changed. THE DESIGN AS SETTLED is in §8 (the keeper, the rank-ordered drain, the paired hold, the carry, the seed stamp; sixteen edges). SESSION 3a (the soak, tests only) — IN PROGRESS; SESSION 3b (the build) follows |
-| 4 | Batch 2 — the planner's false grey (VX-1138) | NOT STARTED |
+| 2b | Main merged in at a seam (`78b01fd8b`: VX-1162's merge `e5d77d30f` and its ledger commit; dec3's trial-merge intersection was empty); the core package builds | DONE 2026-12-03 |
+| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | **HELD FOR HER.** Three sessions, each stopped by its own check as briefed (`3792be787` · `8daae0994` · `31c2f7506`); no `Sources/` line changed. Session 3a's soak found four loss roads in the SHIPPED fold (VX-1178) and showed the settled design closes one of them. The memo for her: `notes/plans/vx-1151/memo-tag-fold.md`. On the branch: the soak, the pins, two sketches |
+| 4 | Batch 2 — the planner's false grey (VX-1138) | IN PROGRESS (the brief is in §8) |
 | 5 | Batch 3 — the colour selector (VX-1150 · VX-1149 · VX-960) | NOT STARTED |
 | 6 | Batch 4 — colour on the remaining faces and the Settings words (VX-1134 · VX-1136 · VX-1157 · VX-399) | NOT STARTED |
 | 7 | Batch 5 — the lane faces (VX-1146 · VX-1147 · VX-1148 · VX-1139) | NOT STARTED |
@@ -172,12 +173,11 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 
 **Baselines (main `957c54696`, from VX-1141's gate on the same code, 2026-12-02):** whole Mac 6,748 tests / 1,182 suites with main's 14 known issues; whole phone 1,335 / 239 with 6 known; core counts are taken at batch 1's first full run and recorded here.
 
-**For her next sitting (bundled; nothing here blocks the build):**
+**For her next sitting (bundled):**
 
-1. P-1151-B1-1 — the keeper rule's mechanism: the earlier-created tag keeps, where her option's words said "a copy this device has never uploaded yields" (§8 batch 1).
-2. P-1151-B1-4 — the push sends tag rows in the keeper's own order, and holds a re-made tag behind the delete of the tag it replaces (§8, THE DESIGN AS SETTLED; it supersedes P-1151-B1-2).
-3. P-1151-B1-3 — the sample books' tags are stamped at install time, no longer on the book's publication date (§8, AR-3; VX-1171).
-4. VX-1172 — her choice: repair the dead rule, lane and outflow terms inside this run, or seat it under the sync residuals umbrella (VX-1129).
+1. **The tag fold — her design decision (the memo `notes/plans/vx-1151/memo-tag-fold.md`; VX-1178, VX-1156, VX-1171, VX-1172).** Choices A (a fold pointer, one new column riding marker 16), B (close each road without a column), C (the measured improvement now, redesign after), D (no sync change in 1.7); whether the fold is its own run; whether 1.7 waits for it. The architect recommends A, as its own run, decided before the marker-16 deploy. Batch 1 is HELD until she rules.
+2. Inside choice C only: P-1151-B1-1 (the earlier-created tag keeps, where her option's words said "a copy this device has never uploaded yields"), P-1151-B1-4 (the push sends tags in the keeper's order and holds a re-made tag behind its delete), P-1151-B1-3 (the sample books' tags stamped at install time — VX-1171).
+3. VX-1172 — the dead rule, lane and outflow terms: choice A closes it; otherwise her call where it is seated.
 
 ## 8. Batch briefs and records
 
@@ -536,7 +536,38 @@ The soak's first run on today's tree found I3 red; tuning it found I4 red too. F
 
 **PROVISIONALs:** none made. **Hosted suites OWED:** none. **The whole core package:** not run (session 3b's).
 
-#### BATCH 1, SESSION 3b — THE BUILD (written at 3a's close)
+#### BATCH 1 — HELD FOR HER (the architect's verdict on session 3a, 2026-12-03)
+
+Session 3a's record is verified against its commits (tip `31c2f7506`; `git diff ac3ddd57b -- Sources` empty; the suites it names green with their known issues) and accepted whole. **Both of its STOP conditions fired, and no session 3b is briefed.**
+
+- **The shipped fold loses tags.** On today's tree the soak is red on I3 (R1) and I4 (R2, R3), and a fourth road (R4, the crossed dedupe) is reproduced by probe. These are in the code that ships. Ticket VX-1178 (High, Needs Lillian).
+- **The settled design does not close them.** K + D + H closes R1 and the fresh-install road; R2 and R4 stay red on the prototype, and Rule C's carry adds occasions for R2. By this brief's own rule — a prototype red on I1–I4 means the design is wrong — nothing of it is built.
+- **This is now a design decision of hers, not a batch.** The fold's redesign has real alternatives (a fold pointer on the retired tag, riding the undeployed marker-16 event; closing each road without a column; landing the measured improvement and redesigning after), a scope question (its own run) and a release question (whether 1.7 waits). Her standing rule for a deep design problem is that she understands the space before any plan is built. The memo for her is `notes/plans/vx-1151/memo-tag-fold.md`.
+- **What stays on the branch:** the soak (`TagPathFoldSoakTests`, today's red map held as known issues), the convergence pins (`TagPathDrainConvergenceTests`, `TagPathFoldTermsTests`), the two sketches under `notes/plans/vx-1151/`. No `Sync/` line. P-1151-B1-1, B1-3 and B1-4 are proposals inside the memo's choice C, not built.
+- **The `Sync/`-custody slot** stays held for this effort until she rules where the fold goes; dec3 is told at that point.
+- **The run continues with batches 2–6**, which touch no `Sync/` line and do not depend on this.
+
+
+### BATCH 2 — the planner's false grey (VX-1138)
+
+**What it is.** In a laned gathering, each lane has a "+" that makes a note born in that lane. One rare lane shape greys a lane's "+" and says a new note "would file under" another lane, while a note wearing the right tags sits in that very lane. The cost is a false grey with a wrong reason, never wrong data. Her word seated it in this run; it is Low.
+
+**Required reading, in full, before any code:** `CLAUDE.md` and its loaded canon · `notes/OperationContracts.md` (the Lanes entry) · `notes/SurfaceContracts.md` — "The Bookcase and books", the "Lanes in a gathering" entry · `notes/SessionResiliencyProtocol.md` · this plan's §2, §5, §6 and this brief · `notes/plans/vx-1085-ladder-r4-opus.md` — finding **R4-F2** whole (mechanism, store probe, red-on-old pin, the reviewer's fix shapes) and review focus 2 ("The belt") · in `notes/plans/vx-1085-execution-plan.md` ONLY: FOR A LATER READER, and §9's ROUND-2, ROUND-3 and ROUND-5 fix records (the planner's musts lookahead, the scored pick, the belt — the three things this fix must not disturb). Code: `Sources/VariorumCore/Domain/GatheringMint.swift` (whole), `Sources/VariorumCore/Queries/GatheringMintQueries.swift` (the lane door's two asks), `Tests/VariorumCoreTests/` — `MintInLaneTests`, `GatheringMintPlannerTests`, `GatheringMintTests`, `LanesSoakTests`, `GatheringLaneMoveTests`.
+
+**History you must respect.** This planner took one BLOCKER and a MAJOR in each of rounds 2, 3 and 4 of the last ladder. Every earlier fix was a local patch that moved the defect. The settled law is P-1085-R2-1 (the planner plans only what a rule NEEDS, everywhere) with the belt's guarantee (never a grey or a star the walk without the decisions avoids). **A fix here that changes any plan outside the measured grey shape is out of bounds.**
+
+**The order of work:**
+
+1. **The pin FIRST.** The measured shape: gathering rule `#b OR #a OR #c`; lanes `[#a AND NOT #c, NOT #a, #c AND NOT #b]`; lane index 2's "+". Assert `gatheringMintOutcome(lane: 2)` is a plan that files in lane 2 and that `newPostInGathering(inLane: 2)` lands the note there. Red at the tip confirms (the finding recorded `.blocked(.filesUnderLane("not a"))`). GREEN means the finding is hollow at this tip: record it, build nothing, end your turn.
+2. **Trace the mechanism yourself** against the tip's code (line numbers in the finding are a week old), and write the trace into the record.
+3. **Choose the narrowest fix inside the one planner** and say why. The finding offers two: (i) `outcome` takes an acceptance predicate the belt treats like a grey, and the lane door passes "files in this lane" on its first ask; (ii) the lane door's last resort asks the walk without the decisions. Whichever you take, it must be a no-op wherever the lane door's first ask already files in its lane.
+4. **Prove the no-op by measurement, not by argument:** a sweep in the tests' own style (seeded, deterministic, bounded so it stays a unit test) over random gatherings × lanes × every lane index comparing the tip's lane-door answers before and after — every answer identical EXCEPT doors that were `filesUnderLane` greys and now plan a note that the assembly's own predicate files in that lane. Record the counts. Also extend `LanesSoakTests`' lane-set generator so it draws NOT-coupled lane sets of this shape (its invariant 7, "a lane that holds a note can take a new one", must be able to see this class).
+5. **STOP condition (the friction doctrine, P-5):** if the pin is red and neither narrow fix can be made a measured no-op elsewhere — the sweep shows any other answer moving — build nothing further. Commit the pin as a recorded known-issue expectation only if that is how the suite records known issues; otherwise leave it uncommitted in the record as text. End your turn with the measurement and your proposal. The architect rules.
+6. Red-on-old by behavioural revert; the whole core `swift test`; the planner's hosted families listed as OWED with exact type names (`GatheringCollectReceiptTests`, `LaneMoveFacesTests`, `LaneEditFacesTests`, `NewNoteInBookTests`, `BookcaseGatheringCountTests` and any other App-hosted suite that reads the planner — verify the list by grep, do not copy it).
+
+**Out of scope, stop if reached:** the wire's planner arm (`starringOnlyWhereNeeded`), the lane MOVE's planner use, P-1085-R3-1's star question, any face file.
+
+**The record:** append `#### BATCH 2 RECORD` under this brief — LIVE STATUS first, then the pin's verdict, the trace, the fix chosen and the alternative, the sweep's counts, red-on-old evidence, PROVISIONALs (`P-1151-B2-<k>`), anything found outside the batch.
 
 ## 9. THE LADDER
 
