@@ -90,9 +90,9 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: her ruling R-984-1, the worktree and branch, this brief | DONE 2026-12-03 |
-| 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (four hops named, THE UNIT RECORD § Step 1); the instrument and the measured runs PENDING |
+| 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (two pool hops named); step 1.4 DONE (`a8d13ffdd`); step 1.3 run d1 recorded, w1 running, d2/w2 PENDING; the verdict PENDING |
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | NOT STARTED |
-| 4 | Step 3 — the fix (the fork's answer recorded first) | NOT STARTED |
+| 4 | Step 3 — the fix (the fork's answer recorded first) | IN-PROGRESS — the fork's answer recorded (NO, nothing weakened); the fix NOT STARTED (waits on the verdict and the pins) |
 | 5 | Step 4 — the class table | NOT STARTED |
 | 6 | Step 5 — the evidence and the comment pass | NOT STARTED |
 | 7 | The cold review (opus-reviewer) and its dispositions | NOT STARTED |
@@ -134,6 +134,20 @@ The test's side: `awaitEntered(seconds:)` is `Task.detached { entered.wait(timeo
 
 What the arms show: **launch → park is TWO backlog-lengths (H0 + H1) and the 10-second window is exactly ONE (H1)** — H0 and W0 are enqueued back to back and start together, so the deadline starts when H0 does, and H1, enqueued after, waits a full hop at the back of the queue. A one-shot backlog cannot produce the miss (it has drained by the time H1 is enqueued); a queue that REFILLS — every running test's next hop joining the back, which is what Swift Testing's unbounded width makes of a whole-package run — produces it as soon as a hop outlasts 10 s. On the lane's priority both hops are jumped (park at 0.000 under a 13.8 s hop). W0 itself (the detached waiter, priority 21) and the test task's own resumption also wait a hop each (A4/A6: W0 at 4.5 s / 13.8 s, after the park) — harmless without a deadline on them.
 
+**Step 1.3 — whole-package `swift test`, the same tree (the trace build), interleaved default / width 24.** SwiftPM runs the two test targets as two processes (the MCP target first, then the core target); offsets are seconds from the CORE process's start (`kinfo_proc.p_starttime`), intervals on `CLOCK_UPTIME_RAW`. "Twin H1" is the instrument's twin of GRDB's `Pool.wait` hop (an actor on a serial `DispatchQueue` executor, called from a nonisolated async function, launched with the sweep): its return is H1, measured directly. "Others" = other worktrees' build/test processes alive at the launch (`pgrep`, mine excluded).
+
+| Run | Width | Load avg at start → end (1/5/15 min) | Others at start | Core run | T1: suite start offset · launch→H0 · H0→park (twin H1) · **W0→park** | T2: launch→H0 · H0→park (twin H1) · **W0→park** |
+|---|---|---|---|---|---|---|
+| d1 | default (unbounded) | 18.32 62.76 63.46 → 28.45 30.92 43.42 | 0 | 4,409 / 612 passed, 522.5 s, 5 known issues | 228.7 s · **170.317** · 4.075 (4.070) · **4.075** | 0.865 · 0.260 (0.260) · **0.260** |
+| w1 | 24 | 28.09 30.81 43.31 → PENDING | 6 swift-frontend, 3 swift-test, 1 swiftpm-testing-helper | PENDING | PENDING | PENDING |
+| d2 | default | PENDING | PENDING | PENDING | PENDING | PENDING |
+| w2 | 24 | PENDING | PENDING | PENDING | PENDING | PENDING |
+
+(d1: the twin's H1 return and the sweep's park landed 4 ms apart — the H0→park interval IS the H1 hop; the two GCD hops cost nothing measurable.)
+
+### Step 3 — the fork's answer (recorded BEFORE the fix is built)
+
+**Q: does starting the sweep at the lane's priority weaken anything the two tests pin? A: NO.** The reasons, from the trace and the code: (1) every pinned fact is about the STORE, not the task — the close waiting for the in-flight read is GRDB's reader-pool barrier (`DatabasePool.close()` inside `Pool.barrier`, which waits on the pool's dispatch group whatever the reading task's priority), the typed refusal is `StoreBinding`'s swap, and the family standing whole is the read never reaching a write; a task's priority changes only WHEN its cooperative-pool hops are dequeued (H0, H1 and the post-read resumption), never what they do; (2) test 2's cancel reaches the parked read through GRDB's `withTaskCancellationHandler` → `db.cancel()`, which is priority-independent; (3) the app's held sweep is itself an unstructured `Task { await body() }` that INHERITS its creator's priority (`AppSession.sweepLocalPurge`, from the hourly cadence task or a purge door), so the test task's `.medium` (21) was never the app's priority either — what the doc's "the way the app's held sweep starts" carries, an unstructured task the caller holds and may cancel without awaiting, is kept exactly; (4) the order the tests assert is between the store's events (the lock begins after the park; the lock returns after the release), each of which is driven by the test explicitly, never by which task runs first. So the fix proceeds.
 ## FOR THE ORCHESTRATOR
 
 *(The implementer's forks, findings and stops.)*
