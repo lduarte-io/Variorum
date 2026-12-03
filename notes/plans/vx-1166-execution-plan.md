@@ -1,0 +1,259 @@
+# VX-1166 — MCP parity, the structural acts: execution plan and running record
+
+**Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
+
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batch 1 building.**
+
+## FOR A LATER READER
+
+*(Written at the closeout, from the settled facts. Until then the LIVE STATUS table below is the truth.)*
+
+## LIVE STATUS
+
+| Batch | Members | What | State | Tip |
+|---|---|---|---|---|
+| 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | NOT-STARTED — brief below | — |
+| 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | NOT-STARTED — design §3b; brief written at its spawn | — |
+| 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | NOT-STARTED — design §3b | — |
+| 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | NOT-STARTED — design §3b | — |
+| 5 | all | the guide's MCP chapter, Activity's words, the canon lines, the final comment pass | NOT-STARTED | — |
+| — | — | the closing wire walk · the ladder · the merge gate · closeout | NOT-STARTED | — |
+
+Stage windows asked of dec3: none yet.
+
+## 1. Kickoff (2026-12-03, ~11:15–11:56 MST)
+
+**Her words at launch:** "VX-1166 the stage-coordinator is dec3".
+
+**What the umbrella is** (the ticket, her words quoted there): one of four cut from VX-1046 at her word, 2026-12-03 — "i want you to split 1046 into 4 umbrellas"; her Nov 24 ruling on the parity tickets stands for all four — "agreed, put these into todo though. they are important to get done soon." This cut is the structural editing family, the parity audit's first gap (`notes/plans/vx-981/mcp-parity-audit.md` rows 1–4 and 12).
+
+**Members — the sub-issue listing, read 2026-12-03 (the roster, never the description):** VX-1047 (extract a passage into its own block) · VX-1048 (a passage out of a take into a new take) · VX-1049 (a take, or a block's whole fan, into blocks) · VX-159 (the divide and merge presets). All Medium, Feature, MCP.
+
+**Her kickoff rulings (four dialog picks, 2026-12-03; each was the option listed first):**
+
+- **R-1166-1 — the cast.** Her pick: "Fable first, Opus after". Round 1 of the ladder is a fresh `fable-reviewer`; later rounds are a fresh `opus-reviewer` each. An `opus-implementer` builds every batch, one fresh session per batch. The orchestrator is Fable and never implements.
+- **R-1166-2 — riders.** Her pick: "None ride". Offered and not taken: VX-1135 · VX-1071 and VX-1072 · VX-1020; named as also open: VX-930 · VX-875 · VX-131 · VX-161 · VX-316.
+- **R-1166-3 — VX-159's wire shape.** Her pick: "Grow the two tools". The shape as shown to her:
+
+  ```
+  divide_block
+    block_id, second_half_starts_with
+    takes: "top" (today) | "bottom" | "both"
+    -- or, choosing per take --
+    cuts: [
+      {take_id, second_half_starts_with}    this take is cut
+      {take_id, whole_on: "first"|"second"} rides whole
+    ]
+    a take not named stays with the original
+
+  merge_blocks
+    first_block_id, second_block_id
+    takes: "all" (today) | "shown"
+    -- or, pairing by hand --
+    pairings: [
+      {first_take_id, second_take_id,
+       join: "newline" (default)|"space"|"none"}
+    ]
+    carry_take_ids: [...]   ride whole, unjoined
+  ```
+
+  The question also said, and so it binds: a call without the new arguments answers exactly as today, and cuts are addressed by quoted words (`second_half_starts_with`, exactly once), never by offsets.
+- **R-1166-4 — VX-1047's wire shape.** Her pick: "Name where it starts or ends". The shape as shown to her:
+
+  ```
+  extract_block
+    block_id
+    starts_with: "words..."
+       the passage runs from these words
+       to the END of the shown take
+    -- or --
+    ends_with: "...words"
+       the passage runs from the START
+       through these words
+
+    the quoted words must appear exactly once
+  ```
+
+**Standing from earlier sittings:** the edit rung for every act here (the audit's rung rules S and W, accepted at the Nov 24 sitting — `notes/plans/vx-1045-nov-24-sitting.md`); the twelve stated exceptions stay hers (`notes/MCPSpec.md`); Private, Seal and Own stay hers alone.
+
+**The stage coordinator is `dec3`** (announced 11:50; its answer): no `Sync/`-custody slot needed or held by this run; `UndoLabelVocabularyTests.swift` overlaps VX-1162, which merges first — after merging main in, this run re-runs that suite and whatever dec3's trial merge names; the merge gate is the whole Mac target plus a phone leg (Core `Operations/` compiles into VariorumMobile); the closing walk uses this run's Debug `variorum-mcp` shim only, never the configured `variorum` server, with the test client denied at release and the dev store's posture stated in the result line. REQUEST early with minutes; READY only when able to start at once; GO only from dec3.
+
+**Overlap check against the in-flight table:** VX-1162 (`Operations+Deletion`, `ReadingAssembly`, the undo-label tests) · VX-1151 (`Operations+Readings`, `Sync/`) · VX-982 (the registry, `Features/Takes`, the editor seam). This run's files: `Sources/VariorumMCP/`, `Operations+MCPEdits`, `Operations+MCPWrites`, `Operations+Structural`, `Operations+SpanToTake`, `Operations+TakeStructure`, the app's `Features/MCP/`, the guide's MCP chapter. One shared test file (above); no shared source file.
+
+## 2. Binding principles
+
+The 13b constitution, carried byte-verbatim from `.claude/skills/architect-phase/SKILL.md`, binding in this run. The names inside the rules (D3/D4, Stage 0/1, `TakesViewModel`) are their provenance.
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+**How they bear on this run.** P-2: a wire tool either performs the act or delivers the operations layer's real refusal in words. P-7: every new arm lands with its pins, and a call that passes no new argument is pinned byte-unchanged before the tool grows. P-8: complexity lives in the store — each tool is a thin projection of an operation that already exists; no tool re-implements a structural rule. P-1 and P-3 are untouched (no capability declaration and no text surface is expected to change; an implementer that finds one stops and reports).
+
+## 3. The design
+
+### 3a. The laws every new tool and every new form obeys
+
+Each is `notes/MCPSpec.md`'s, read in full by every implementer; the pointers name where the existing code keeps it.
+
+1. **The edit rung, decided twice.** The snapshot decision (`onNote` / `onBlock`, `spendsAfter: false`) speaks the refusal and raises the just-in-time ask. The act then runs with a `WriteGuard` (`guardEdit`) that re-decides inside the operation's OWN write transaction on rows read there, and stamps a once grant it spends in that same transaction. `MCPWriteTools+Edit.swift`'s header is the text.
+2. **One client-named undo entry per landed act**, with exact-row redo: `registeringUndo(as: label(.act))` around the operation, as `divideBlock` and `mergeBlocks` do in `Operations+MCPEdits.swift`. An undo writes back only while the rows still read the act's result, else it retires quietly (VX-276).
+3. **Her pending typing lands first.** Every act here reads a take's stored text, so every job's `flushesHerEditorFirst` is true.
+4. **Hidden is missing.** An id that is unreachable, dead, or not the kind the argument asks answers the ONE not-shared shape, byte for byte. Every answer and every refusal is a pure function of what the client can reach (R-825); each new arm joins the two-store catalog (`Tests/VariorumMCPTests/MCPTwoStoreCatalogArms.swift`).
+5. **The published schema is enforced.** `additionalProperties: false`; every argument name classified in `MCPNullIdentifiers` (VX-396) and `MCPNullCharacters` (VX-357 — a quoted locator is a locator, never stored text).
+6. **No raw Swift case and no GRDB text on the wire.** Every `OperationError` a new road can reach is worded through the one chain (`MCPWireRefusalCopy.spoken`; her doors' words live in the shared `OpsRefusalTable`), walked by `MCPWireRefusalSweepTests`.
+7. **A quoted locator must occur EXACTLY ONCE** in the stored text of the take it addresses, matched byte for byte (`.literal`). None and several each refuse in words, naming which argument and, for several, that more of the text is needed. The offset it gives is re-verified inside the act's transaction against the text it was measured on (the `expectedText` class — a moved buffer refuses as `bufferChangedSinceGesture`, never a cut in a place nobody chose). The cut falls exactly at the locator's edge: no snapping on the wire, as `divide_block` today.
+8. **Receipts, Activity and the undo label speak in words** — `MCPWriteReceipt`, `MCPPaneCopy`, `Operations.MCPWriteAct`. Authored sentences are drafted, built, and listed in the batch record for her wording pass.
+9. **A structural act answers ids, not digests** (P-VX254-1: `divide_block` and `merge_blocks` answer none). The one exception here is `move_span_to_take`, which rewrites a take's words and so answers `sha256` as `edit_take` does.
+
+### 3b. Tool by tool
+
+**`extract_block` (VX-1047 — her ⌘⇧E; R-1166-4).** Arguments: `block_id` and exactly one of `starts_with` · `ends_with`. The shown take is the block's rendered take. `starts_with`: the passage runs from the locator's first character to the take's end and the new block stands AFTER the source. `ends_with`: the passage runs from the take's start through the locator's last character and the new block stands BEFORE the source. The act is `Operations.extract(_:span:)`, which gains `guardedBy:`; the wire body (`extractBlock`, beside `divideBlock`) carries the measured-take guard `divideBlock` carries. The source block keeps its identity and its whole fan: only the shown take loses the passage, and the answer says how many other takes kept theirs. Refusals in words: both or neither locator; a locator found nowhere or more than once; a passage that is the whole take (nothing would remain — the answer names `move_block`); a cut off a character boundary; the operation's own (a sealed note, a locked shown take). Answer: `note_id`, `block_id` (the source), `new_block_id`, `new_take_id`, `placed` (`"before"` · `"after"`), `other_takes_untouched`. Undo act: a new `MCPWriteAct` case.
+
+**`move_span_to_take` (VX-1048 — her "move the selected words into a new take").** Arguments: `take_id` and `passage`, the exact words to move, which must occur exactly once in the take's stored text (law 7). The act is `Operations.moveSpanToNewTake(from:span:expectedText:)`, which gains `guardedBy:`: the quiet savepoint first, the passage leaves the take exactly as quoted, a new take on the same block holds it (fan's end, never chosen, no label). Refusals in words: the locator's two; a passage that would leave the take blank as stored (see P-1166-2); the operation's own (sealed, locked, archived or dead take). Answer: `note_id`, `block_id`, `take_id`, `sha256` (the source take's text as it now stands), `new_take_id`, `new_take_sha256`, and `savepoint_commit_id` when the savepoint was written (absent when it deduped). Undo act: a new case.
+
+**`take_to_block` (VX-1049 — her ⌥⌘⏎ and ⇧⌥⌘⏎).** Arguments: exactly one of `take_id` (that take becomes the block below its block — `takeToBlockBelow`) · `block_id` (every other take of the block becomes its own block below it, in fan order, the shown take staying — `takesToBlocks`). Both operations gain `guardedBy:`. The source takes are archived on their block with their commits, labels and locks; the new blocks carry the lineage edge. Refusals in words: both or neither argument; the operations' own (a blank take; the block's only take; an archived take; no other take with prose; a sealed note). Answer, one take: `note_id`, `block_id`, `new_block_id`, `new_take_id`, `archived_take_id`. Answer, the fan: `note_id`, `block_id`, `kept_take_id`, `blocks` (each `block_id`, `take_id`, `source_take_id`, in order), `skipped_blank_takes`. Undo act: one new case for each form.
+
+**`divide_block` grown (VX-159; R-1166-3).** Two forms, never both in one call.
+- *The preset form:* `second_half_starts_with` (the shown take's cut, as today) and `takes` — `"top"` (the default; a call without `takes` is today's call, byte for byte), `"bottom"` (the shown take is cut and every other take rides whole onto the SECOND block — `KeepOnTopDivide.compose(keepBelow:)`), `"both"` (every other take is copied whole onto both blocks — `divideDuplicating`, which gains `guardedBy:`). On a block with one take every preset is the plain divide.
+- *The per-take form:* `cuts`, a list of at least one entry, each naming a live active take of the block once — `{take_id, second_half_starts_with}` (that take is cut where the words begin, the locator read in THAT take's text) or `{take_id, whole_on: "first" | "second"}` (that take rides whole). A take not named stays with the original block, which is preserved whole in lineage. The act is `divideW` (its parking rule expresses `whole_on`; `displayedVariantID` nil keeps the rendered take as each side's anchor). Refusals in words: a mixed or empty form; an entry with both or neither of its two keys; a take named twice; a take that is not a live active take of this block (the not-shared shape where it is unreachable); an empty take named at all; every take riding to one side (`divideSideWouldBeEmpty`); a cut at a take's very start or end written as a cut (the answer names `whole_on`).
+- Answer: today's keys unchanged for today's call; each new form adds what it did in counts — `kept_below`, `copied_to_both`, or for the per-take form `cut`, `whole_on_first`, `whole_on_second`, `stayed_behind`.
+
+**`merge_blocks` grown (VX-159; R-1166-3).** Two forms, never both in one call.
+- *The preset form:* `takes` — `"all"` (the default; today's call byte for byte) or `"shown"` (only the two shown takes are joined, by a newline; every other take stays with the released sources — `mergeCeremony` with the one pairing and no carry). Where neither block has a fan both presets are the plain merge.
+- *The per-pairing form:* `pairings`, each `{first_take_id, second_take_id, join}` with `join` one of `"newline"` (the default) · `"space"` · `"none"`, and `carry_take_ids`, takes of either block that ride whole. At least one pairing or one carry. The act is `mergeCeremony`. Refusals in words: a mixed form; nothing named (`mergedBlockWouldHaveNoTake`); a take in two pairings or both paired and carried (`takePairedTwice`); a take on the wrong side or not a live active take; the operation's own (not adjacent, sealed).
+- Answer: today's keys unchanged for today's call; the new forms add `paired`, `carried`, `stayed_behind`.
+
+### 3c. PROVISIONAL calls (logged to `notes/QUESTIONS.md` at the merge)
+
+- **P-1166-1 — tool and argument names.** `extract_block`, `move_span_to_take` and `take_to_block` are the tickets' proposed names. `move_span_to_take`'s locator is named `passage`; the ticket wrote `old_str`, `edit_take`'s word for a passage that is replaced. Options: (a) `passage` — built; (b) `old_str`.
+- **P-1166-2 — a move that would leave the take blank refuses.** Her own door lets the selection be the whole take and leaves an empty take behind. On the wire `edit_take` never empties a take (R-VX171-2, a door-only rule), and this act would do the same thing by another road. Options: (a) refuse, in `edit_take`'s blank sentence adapted — built; (b) allow, as her door does.
+- **P-1166-3 — no snapping on the wire.** Her editor settles a cut onto word and sentence edges before it calls the operation; the wire's cut is exactly where the quoted words begin or end, as `divide_block` has always been. Options: (a) exact — built; (b) run the wire's cuts through `BoundarySnapping`.
+- **P-1166-4 — what the grown answers carry.** Counts only for the divide and merge forms, ids and two digests for `move_span_to_take` (§3b). Options: (a) as written — built; (b) every minted take's id in the divide and merge answers.
+- **P-1166-5 — a preset on a block with no fan is the plain act, never a refusal.**
+
+Authored sentences (descriptions, refusals, receipts, Activity lines, undo labels, the guide's lines) are provisional as a family and are listed per batch for her wording pass.
+
+### 3d. Canon and docs this run owes (batch 5 and the closeout)
+
+`notes/MCPSpec.md`: the parity passage gains the five acts; the flush-first list gains them; the digest sentence gains `move_span_to_take`; the stated-exceptions pointer stays. `notes/SurfaceContracts.md` Doors: one clause. `notes/OperationContracts.md`: the pointer clause on each operation the wire now wraps (`renameTag`'s line is the form). AppSpec §9: no line changes (a write guard is no contract change). The guide's MCP chapter, lesson 3's Edit card, names each new act (`TutorialMCPChapterTests` is its truth pin); a lesson edit stales the real store's seeded guide, whose re-seed is hers, behind the A1 rail. `MCPSession.instructions` stands at 3,061 of 3,100 characters and is not expected to change. Noted for the handoff, not this run's to write: `notes/OperationContracts.md` has no bullet for `takeToBlockBelow` / `takesToBlocks`; the public MCP guide page on the site lists the door's acts.
+
+## 4. Acceptance units and their evidence
+
+One unit is one tool family; one unit per implementer session.
+
+| Evidence | What it is | Where it runs |
+|---|---|---|
+| The state-transition suite | For each wire body in Core: the exact rows after the act (minted ids, the edge, placements, archived takes, the savepoint), undo then redo landing on the same rows, a guard refusal rolling the whole act back, a once grant spent inside the act's transaction | headless `swift test` |
+| The server suite | Through a real session (`Tests/VariorumMCPTests`, the harness client): each answer's JSON, every refusal arm's words, hidden-equals-missing byte identity, the two-store arms, the schema and null-identifier tables, the refusal sweep | headless `swift test` |
+| The unchanged-call pins (batches 3 and 4) | Before `divide_block` or `merge_blocks` grows: a pin of today's answer bytes for today's call on a single-take and a fanned block, green on the old tree, green after | headless |
+| The app pins | Whatever the app's door changes: the flush-first job list, the receipt and Activity words, the guide chapter's truth pin | `xcodebuild test`, a staged window by dec3's GO, run by the orchestrator |
+| The closing wire walk (use-shaped; closes the run's units) | A real client through the Debug shim calls every new tool and form against the dev-store Debug app while her side is watched: the receipt line and its Open ›, ⌥⌘Z naming the client and undoing the act whole, typing left pending in the take landing before the act | the stage, one claim, after batch 5 |
+
+These are features, so no red-on-old revert applies to the new arms; a pin written for a defect found on the way (an implementer's or a reviewer's) is red on the pre-fix tree, verified by revert.
+
+## 5. The batches
+
+1. **The passage acts** — `extract_block` and `move_span_to_take` (VX-1047, VX-1048): the same locator law, two operations, one guard pattern.
+2. **Takes into blocks** — `take_to_block` (VX-1049).
+3. **The divide forms** — `divide_block` grown (VX-159).
+4. **The merge forms** — `merge_blocks` grown (VX-159).
+5. **Words and canon** — the guide's MCP chapter, Activity's words where a batch left a gap, the canon lines of §3d, the final comment pass over every file the run touched (CLAUDE.md, "Comments in code").
+
+Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-1166-1), the merge gate, the closeout. Five implementer sessions, each one unit: inside the sizing guidance.
+
+## 6. Environment and checkpoint rules (carried verbatim into every brief)
+
+- Work only in `~/dev/variorum-vx-1166`, on `vx-1166-mcp-structural-acts`. Never commit from `~/dev/variorum`. Stage files by path; never `git add -A`. Never `git checkout` over uncommitted work, never rewrite history, never force-push.
+- Headless `swift build` and `swift test --filter <Name>` run freely. **Never run `xcodebuild test`:** every such run needs the stage, and only the orchestrator asks dec3 for it. `xcodebuild build-for-testing` is legal headless, from `App/Variorum/`, with `-derivedDataPath DerivedData/vx1166`. Never add a build configuration.
+- Never launch a Variorum app. Never touch `/Applications/Variorum.app`, the real store or its container, or any `mcp__variorum__*` tool.
+- The checkpoint protocol (`notes/SessionResiliencyProtocol.md`, binding from the first commit): commit per coherent piece and push after every commit; write your batch record's LIVE STATUS at the start and flip it in the same commit as each piece; claims not yet verified are marked PENDING; wait on long runs in the foreground with a polling loop (`grep -q '<exit line>' <log> && break; sleep 5`), never by ending your turn; before any behavioural revert, commit first and name the revert in the record.
+- No subagents, except at most one Sonnet at a time for an EXTERNAL fact, read-only.
+- Commits carry no trailer; each message ends `Part of VX-<member>`. The repository is public: commit messages and notes are public copy.
+- Comments say what is true now and why, with at most one pointer; no dates, no ruling narratives, no ticket status (CLAUDE.md, "Comments in code").
+- Swift Testing's "Test run with N tests" counts skipped tests; read the skipped lines before calling a gated suite run. `-only-testing` takes TYPE names. In zsh, a pipeline's status is `pipestatus`.
+- If files change under you that you did not change, another writer is in the tree: write nothing more, report, stop.
+- A design fork this plan did not settle is the architect's: return with your proposal BEFORE building that half.
+
+## 7. The ledger
+
+| # | Item | Status |
+|---|---|---|
+| 1 | VX-1047 `extract_block` | batch 1 |
+| 2 | VX-1048 `move_span_to_take` | batch 1 |
+| 3 | VX-1049 `take_to_block` | batch 2 |
+| 4 | VX-159 the divide forms | batch 3 |
+| 5 | VX-159 the merge forms | batch 4 |
+| 6 | The guide's MCP chapter, Activity's words, canon lines, the comment pass | batch 5 |
+| 7 | The closing wire walk | the orchestrator, after batch 5 |
+| 8 | The ladder (R-1166-1) | after the walk |
+| 9 | P-1166-1…5 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
+| 10 | Handoff notes: the missing OperationContracts bullet; the site's MCP guide page; the real store's guide re-seed | the closeout |
+
+## BATCH 1 — BRIEF (VX-1047 and VX-1048)
+
+**You are this run's batch 1 implementer.** Read, in full and yourself: this file's §1 (the rulings), §2, §3a, §3b's first two tools, §3c, §4 and §6; `notes/MCPSpec.md`; `notes/OperationContracts.md`; `notes/SessionResiliencyProtocol.md`. Then the code you will extend: `Sources/VariorumMCP/MCPWriteTools+Edit.swift` (whole), `MCPToolCatalog.swift`'s `editTake` and `divideBlock` declarations and its tool list, `Sources/VariorumCore/Operations/Operations+MCPEdits.swift` (`editTakeUnderInsurance`, `divideBlock`), `Operations+Structural.swift`'s `extract`, `Operations+SpanToTake.swift`, `Operations+MCPWrites.swift` (`MCPWriteAct`, the receipt types). `rename_tag` (VX-1050) is the newest tool and shows every place a new tool touches: `grep -rln "rename_tag\|renameTag" Sources App/Variorum Tests`.
+
+**Build, in this order, a commit per piece:**
+
+1. Your record section at this file's end (`## BATCH 1 — RECORD`, LIVE STATUS first), and the Linear-facing commit trailer form in every message (`Part of VX-1047` / `Part of VX-1048`).
+2. Core, its own commit: `guardedBy:` (default nil, run first inside the transaction) on `extract` and `moveSpanToNewTake`; no behaviour change for any existing caller, every existing pin green unmodified.
+3. Core: the wire bodies in `Operations+MCPEdits.swift` — `extractBlock` and the span move's — each ONE undo entry under a client-named label, with the measured-take guard (§3a law 7), plus the two new `MCPWriteAct` cases and their words; the state-transition suite of §4 for both.
+4. The MCP target: the two declarations, the parse (every form refusal said before any decision), the jobs (`flushesHerEditorFirst` true), the perform bodies, the refusal words, the null-identifier and null-character tables, the answers of §3b; the server suite of §4, the two-store arms, the refusal sweep.
+5. The app's side, only what compiles against the new cases (receipt and Activity words in `Features/MCP/`, any exhaustive switch): build it (`xcodebuild build-for-testing`, headless) and name in your record every app-target TYPE whose tests the orchestrator must run in a staged window.
+
+**The edges to settle on paper before code** (write each verdict in your record; a fork you cannot settle from the spec comes back to the architect first): what `extract` does to the seam's whitespace and whether the wire answer should say so; whether `BoundarySnapping.extractableSpan` can refuse a locator-made span that is a clean prefix or suffix, and the words for it; how the locator behaves when the quoted words straddle the take's only occurrence at offset 0 (`starts_with`) or at the end (`ends_with`); what "blank as stored" means for P-1166-2 (reuse `edit_take`'s test, `StoredText.stripped` then whitespace trimming); whether the span move's quiet savepoint dedupes and how the answer reports it.
+
+**Your premise check.** This brief was written from a reading of the code, not a build. Where a premise here is wrong — an operation's signature, where a table lives, what an existing guard checks — say so in your record and follow the code and the spec, not the brief.
+
+**Done means:** every piece committed and pushed; `swift test --filter` green for every suite you touched and for the whole `VariorumMCPTests` target and the Core suites that construct the operations you changed (name the counts and the skipped lines); the app target builds for testing; your record lists the authored sentences, the provisional calls you made, the app-target types owed a staged run, and anything you found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
