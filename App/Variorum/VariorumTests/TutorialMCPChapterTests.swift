@@ -636,7 +636,12 @@ struct TutorialMCPChapterTests {
             for act in ["marking something Private", "sealing a book", "making a book own its notes"] {
                 #expect(MCPSession.instructions.contains(act), "the advice names \u{201C}\(act)\u{201D} too (D-2)")
             }
-            for name in MCPToolFacts.toolNames {
+            // A-1168-12 (justified edit, the ritual): `set_hide_owned` is this
+            // name proxy's one exemption, by exact name — it writes a gathering's
+            // `hide_owned` display setting and no book's ownership, and R-VX184-2
+            // is pinned on that act itself
+            // (`MCPHideOwnedServerTests.everyArmLeavesOwnedSealedAndPrivateAsTheyWere`).
+            for name in MCPToolFacts.toolNames where name != "set_hide_owned" {
                 let words = Set(name.split(separator: "_").map(String.init))
                 #expect(words.isDisjoint(with: ["private", "seal", "sealed", "own", "owned", "owning"]),
                         "\(name): no tool marks Private, seals or owns")

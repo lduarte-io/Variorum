@@ -37,6 +37,7 @@ struct MCPBookSettingsFacesTests {
             (.noteWordTarget, "claude-code's word target"), (.bookExtent, "claude-code's book extent"),
             (.pin, "claude-code's pin"), (.unpin, "claude-code's unpin"),
             (.journalSetting, "claude-code's journal setting"),
+            (.hideOwned, "claude-code's owned-notes setting"),
         ]
         for (act, label) in labels {
             #expect(act.undoLabel(client: "claude-code") == label)
@@ -72,6 +73,30 @@ struct MCPBookSettingsFacesTests {
                 == "claude-code turned date-stamped entries off in \u{201C}Days\u{201D}" + undoes)
     }
 
+    /// The wire's one spelling of each way (`MCPBookSettingDetail`), and the
+    /// order her door sets beside the trait said when the act set it.
+    @Test func theJournalSettingsReceiptSaysWhenItSortedTheBook() {
+        #expect(MCPBookSettingDetail.journalOn == "on" && MCPBookSettingDetail.journalOff == "off")
+        #expect(MCPReceiptCopy.line([receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOnSorted)])
+                == "claude-code turned date-stamped entries on in \u{201C}Days\u{201D} and sorted it by date, newest first"
+                    + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOn),
+                                      receipt(.journalSetting, title: "Days", detail: MCPBookSettingDetail.journalOff)])
+                == "claude-code changed date-stamped entries in \u{201C}Days\u{201D} 2 times" + undoes)
+    }
+
+    @Test func theHideOwnedReceiptSaysWhichWayOrTheDefault() {
+        #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board", detail: MCPBookSettingDetail.hidesOwned)])
+                == "claude-code set \u{201C}Board\u{201D} to hide notes an owned book holds" + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board", detail: MCPBookSettingDetail.showsOwned)])
+                == "claude-code set \u{201C}Board\u{201D} to show notes an owned book holds" + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board")])
+                == "claude-code set \u{201C}Board\u{201D} to treat notes an owned book holds as the app does" + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.hideOwned, title: "Board", detail: MCPBookSettingDetail.hidesOwned),
+                                      receipt(.hideOwned, title: "Board")])
+                == "claude-code changed whether \u{201C}Board\u{201D} shows notes an owned book holds 2 times" + undoes)
+    }
+
     @Test func activitySaysEachActInWordsOnEachSide() {
         #expect(line("set_word_target", allowed: true, kind: "note")
                 == "a-client set the word target of \u{201C}a letter\u{201D}")
@@ -89,12 +114,28 @@ struct MCPBookSettingsFacesTests {
                 == "a-client was refused pinning or unpinning a note in \u{201C}a letter\u{201D}")
         #expect(line("pin_note_in_book", allowed: false, kind: "note")
                 == "a-client was refused pinning or unpinning \u{201C}a letter\u{201D} in a book")
+        #expect(line("set_book_journal", allowed: true, kind: "book")
+                == "a-client changed date-stamped entries in \u{201C}a letter\u{201D}")
+        #expect(line("set_book_journal", allowed: true, kind: "book", count: 2)
+                == "a-client changed date-stamped entries in \u{201C}a letter\u{201D} (2 times)")
+        #expect(line("set_book_journal", allowed: false, kind: "book")
+                == "a-client was refused changing date-stamped entries in \u{201C}a letter\u{201D}")
+        // A landed row logs the gathering; a refused one the id the client sent.
+        #expect(line("set_hide_owned", allowed: true, kind: "gathering")
+                == "a-client changed whether \u{201C}a letter\u{201D} shows notes an owned book holds")
+        #expect(line("set_hide_owned", allowed: true, kind: "gathering", count: 3)
+                == "a-client changed whether \u{201C}a letter\u{201D} shows notes an owned book holds (3 times)")
+        #expect(line("set_hide_owned", allowed: false, kind: "book")
+                == "a-client was refused changing whether \u{201C}a letter\u{201D} shows notes an owned book holds")
     }
 
     @Test func eachToolSitsOnTheEditRung() {
-        for tool in ["set_word_target", "pin_note_in_book"] {
+        for tool in ["set_word_target", "pin_note_in_book", "set_book_journal", "set_hide_owned"] {
             #expect(MCPToolFacts.rung(of: tool) == .edit, "\(tool)")
         }
         #expect(MCPToolFacts.scopes(of: "pin_note_in_book") == [.book, .wing], "move_note_in_book's scopes")
+        #expect(MCPToolFacts.scopes(of: "set_book_journal") == [.book, .wing], "a book's own grant or its wing's")
+        #expect(MCPToolFacts.scopes(of: "set_hide_owned") == [.wing],
+                "decided on the gathering's whole wing, never its own grant (R-1168-1)")
     }
 }
