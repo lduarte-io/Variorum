@@ -189,6 +189,19 @@ final class TagsViewModel {
         }
     }
 
+    /// **The lanes the sweep's tags are named by** (VX-1157) — one read of the
+    /// wing `startUnused` lists, taken when the sheet opens (a snapshot, like
+    /// its boxes). A failed read names no lane and says so on the pane's line.
+    func laneTagUses() async -> [Queries.LaneTagUse] {
+        let wingID = session.wing.currentID
+        do {
+            return try await session.database.read { try Queries.laneTagUses($0, wingID: wingID) }
+        } catch {
+            lastError = Self.message(error)
+            return []
+        }
+    }
+
     /// **The sweep's act** — `Operations.deleteUnusedTags` (ONE write, ONE
     /// stamp, ONE "Delete Unused Tags" entry; confirmed ∩ still-unused inside
     /// the write). Answers how many tags went — 0 when a race left nothing to

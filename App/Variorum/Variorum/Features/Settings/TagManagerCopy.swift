@@ -133,6 +133,50 @@ nonisolated enum TagManagerCopy {
     /// press — nothing was written.
     static let nothingLeftToDelete =
         "None of those tags are unused any more \u{2014} nothing was deleted."
+
+    // MARK: - VX-1157 — the lanes a checked tag is named by (PROVISIONAL
+    // words: P-1151-B4-2)
+
+    /// How many gatherings the sheet names by line before it counts the rest.
+    static let laneLineCap = 3
+
+    /// **The sheet's lane sentences** for the CHECKED tags: one line per live
+    /// gathering whose lanes name a checked tag, in the read's order, naming
+    /// those lanes — "Also named by the lane “monday” in “week” — the lane
+    /// will stay, empty." A lane stays when its tag goes (removing a tag never
+    /// removes a lane); it is said EMPTY only where every such lane is a
+    /// one-tag lane of a checked tag — the tag is unworn, so that lane holds
+    /// nothing now and nothing after. Past `laneLineCap` gatherings, one line
+    /// counts the rest. Pure over the snapshot and the boxes, so it follows
+    /// every box she flips.
+    static func laneLines(_ uses: [Queries.LaneTagUse], checked: Set<String>) -> [String] {
+        let named: [(gathering: String, lanes: [Queries.LaneTagUse.Lane])] = uses.compactMap { use in
+            let lanes = use.lanes.filter { !$0.tagIDs.isDisjoint(with: checked) }
+            return lanes.isEmpty ? nil : (use.gatheringName, lanes)
+        }
+        var lines: [String] = named.prefix(laneLineCap).map { entry in
+            let empty = entry.lanes.allSatisfy { $0.oneTagID.map(checked.contains) ?? false }
+            let stay = (entry.lanes.count == 1 ? "the lane will stay" : "the lanes will stay")
+                + (empty ? ", empty." : ".")
+            return "Also named by \(laneWords(entry.lanes.map(\.name))) in "
+                + "\u{201C}\(entry.gathering)\u{201D} \u{2014} \(stay)"
+        }
+        let rest = named.count - laneLineCap
+        if rest > 0 {
+            lines.append("Also named by lanes in \(rest) more \(rest == 1 ? "gathering" : "gatherings").")
+        }
+        return lines
+    }
+
+    /// The lanes, named: one or two by name, more by count.
+    private static func laneWords(_ names: [String]) -> String {
+        func quoted(_ name: String) -> String { "\u{201C}\(name)\u{201D}" }
+        switch names.count {
+        case 1: return "the lane " + quoted(names[0])
+        case 2: return "the lanes " + quoted(names[0]) + " and " + quoted(names[1])
+        default: return "\(names.count) lanes"
+        }
+    }
 }
 
 /// **VX-840 — the sheet's LINKED BOXES** (the fork's ruling Q-E3 (i)): every
