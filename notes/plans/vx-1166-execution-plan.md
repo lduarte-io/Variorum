@@ -1152,12 +1152,26 @@ One commit per fix, each ending `Part of VX-159`. Run `swift build`, the moved t
 
 ## BATCH 7 — RECORD
 
-*The implementer's working record (an `opus-implementer` session). **Not done by this batch:** no `xcodebuild test`, no walk, no app or canon file touched.*
+*The implementer's working record (an `opus-implementer` session) — DONE: both fixes committed and pushed. **Not done by this batch:** no `xcodebuild test` (the app target never called the deleted overload — `git grep -n "divideBlock("` finds no caller under `App/`), no walk, no app or canon file touched.*
 
 ### LIVE STATUS
 
 | Piece | What | State |
 |---|---|---|
-| F1 | delete `divideBlock(_:cut:shownTakeID:expectedText:undoLabel:guardedBy:)`; move its callers to `divideBlock(_:arranging: .shown(cut:others: .onTop), measuredFan:…)` | DONE (this commit) — the only callers were five calls in `Tests/VariorumCoreTests/MCPEditActsTests.swift` (the reviewer counted four; line 378's single-take leg of the composition guard is the fifth); none under `Sources/` or `App/` (`git grep -n "divideBlock("`) |
-| F7 | `liveActiveFan`'s doc comment drops "the one read" | DONE (this commit) — now "`Queries.liveActiveFan` is the read the wire measures with" (the reviewer's suggested words); the same SQL stays inline in the structural operations, untouched |
-| runs | `swift build`, `MCPEditActsTests`, `MCPDivideFormsActsTests`, `MCPDivideUnchangedCallServerTests`, the whole `VariorumMCPTests` target | PENDING |
+| F1 | delete `divideBlock(_:cut:shownTakeID:expectedText:undoLabel:guardedBy:)`; move its callers to `divideBlock(_:arranging: .shown(cut:others: .onTop), measuredFan:…)` | DONE — `86f9d8b11`. The only callers were five calls in `Tests/VariorumCoreTests/MCPEditActsTests.swift` (the reviewer counted four; the composition guard's single-take leg is the fifth); none under `Sources/` or `App/` (`git grep -n "divideBlock("`) |
+| F7 | `liveActiveFan`'s doc comment drops "the one read" | DONE — `07c48e9ec`. Now "`Queries.liveActiveFan` is the read the wire measures with" (the reviewer's suggested words); the same SQL stays inline in the structural operations, untouched |
+| runs | `swift build`, `MCPEditActsTests`, `MCPDivideFormsActsTests`, `MCPDivideUnchangedCallServerTests`, the whole `VariorumMCPTests` target | DONE — green at `07c48e9ec` (below) |
+
+### The moved tests (`MCPEditActsTests`)
+
+Each call keeps its block, cut, shown take, expected text, label and guard; the cut moves into `.shown(cut:others: .onTop)` and the fan is read by a new private helper `liveActiveFan(_:_:)` (one `Queries.liveActiveFan` read, the SQL the deleted overload's `Operations.liveActiveFan` ran) INSIDE the same expression, so in the `#expect(throws:)` legs it is read inside the closure, where the deleted overload read it. Not one assertion line changed (`git show 86f9d8b11 -- Tests/`).
+
+- `aSingleTakeDivideIsInPlaceAndAFannedOneKeepsTheOtherTakesOnTop` — three calls: the one-take in-place divide, the fanned keep-on-top divide, the stale-text refusal.
+- `aCompositionStaleAtTheActRefusesInsteadOfMisShaping` — two calls: leg (1), a bystander take growing inside the transaction; leg (2), the shown take swapped on the single-take road.
+
+### Runs (headless, the final tip `07c48e9ec`)
+
+- `swift build` — complete, exit 0; `swift build --build-tests` — complete, exit 0.
+- `swift test --skip-build --filter "MCPEditActsTests|MCPDivideFormsActsTests|MCPDivideUnchangedCallServerTests"` — **20 tests in 2 suites passed** (Core: `MCPEditActsTests` + `MCPDivideFormsActsTests`) and **3 tests in 1 suite passed** (`MCPDivideUnchangedCallServerTests`). No skipped line, no `✘`.
+- `swift test --skip-build --filter VariorumMCPTests` — **815 tests in 150 suites passed** (the reviewer's and batch 5's count). No skipped line: the ten lines matching "skip" are test NAMES (`nextLineSkipsBlankLinesUpToTheBound`, `aNotificationIsSkippedAndAPingAnsweredBeforeTheSentence`, `aSkippedCloseLineLeavesTheGenericSentence`, `aNotificationBeforeInitializeIsSkippedSilently`, `aContendedWriteLockSkipsTheLineAndNeverBlocksTheStop` — each a started and a passed line). No `✘`.
+- One build warning read: `MCPEditActsTests.swift`'s `#require` on `RuleGrammar.encode` in the chapter test is redundant — pre-existing, not this batch's lines.
