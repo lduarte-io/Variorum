@@ -610,6 +610,15 @@ nonisolated enum MCPPaneCopy {
         // a book's or gathering's shelf (logged on the reading sent).
         case "rename_wing": return "renaming \(at)"
         case "set_book_shelf": return "changing the shelf of \(at)"
+        // The shelf family: a listing and a shelf made, logged on the wing
+        // sent; every act on a shelf, on the shelf sent (titled while it
+        // resolved).
+        case "list_shelves": return "listing a wing\u{2019}s shelves"
+        case "create_shelf": return "making a shelf in \(at)"
+        case "rename_shelf": return "renaming " + shelfWords(target)
+        case "set_shelf_glyph": return "setting the glyph of " + shelfWords(target)
+        case "move_shelf": return "moving " + shelfWords(target)
+        case "delete_shelf": return "deleting " + shelfWords(target)
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -621,6 +630,12 @@ nonisolated enum MCPPaneCopy {
         case "connect_unnamed": return "connecting without a name"
         default: return "using " + spokenAct(act)
         }
+    }
+
+    /// A shelf a row names: "the shelf “X”", or "a shelf" when its title
+    /// did not resolve.
+    private static func shelfWords(_ target: String?) -> String {
+        target.map { "the shelf \($0)" } ?? "a shelf"
     }
 
     /// A tool no row words yet (a future tool), said without its underscores.
@@ -777,6 +792,17 @@ nonisolated enum MCPPaneCopy {
         // A book's or gathering's shelf, with no direction (the receipt says
         // which shelf).
         case "set_book_shelf": return "changed the shelf of \(at)" + times
+        // The shelf family. A listing on the wing; a shelf made logged on its
+        // wing under the shelf's name (a run of makes counted plainly, as a
+        // book's are); a renamed shelf under its NEW name; the rest on the
+        // shelf.
+        case "list_shelves": return "listed a wing\u{2019}s shelves" + times
+        case "create_shelf":
+            return n == 1 ? target.map { "made the shelf \($0)" } ?? "made a shelf" : "made \(n) shelves"
+        case "rename_shelf": return (target.map { "renamed a shelf to \($0)" } ?? "renamed a shelf") + times
+        case "set_shelf_glyph": return "changed the glyph of " + shelfWords(target) + times
+        case "move_shelf": return "moved " + shelfWords(target) + times
+        case "delete_shelf": return "deleted " + shelfWords(target) + times
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -2064,6 +2090,13 @@ nonisolated enum MCPReceiptCopy {
             let noun = first.act == .bookShelf ? "book" : "gathering"
             guard n == 1 else { return "changed a \(noun)'s shelf \(n) times" }
             return first.detail == nil ? "took a \(noun) off its shelf" : "put a \(noun) on a shelf"
+        case .shelf: return n == 1 ? "made a shelf" : "made \(n) shelves"
+        case .shelfRename: return n == 1 ? "renamed a shelf" : "renamed a shelf \(n) times"
+        case .shelfGlyph:
+            guard n == 1 else { return "changed a shelf's glyph \(n) times" }
+            return first.detail.map { "set a shelf's glyph to \($0)" } ?? "cleared a shelf's glyph"
+        case .shelfMove: return n == 1 ? "moved a shelf" : "moved a shelf \(n) times"
+        case .shelfDelete: return n == 1 ? "deleted a shelf" + unshelvedBooks(first.count) : "deleted a shelf \(n) times"
         default: return nil
         }
     }
