@@ -90,7 +90,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: her ruling R-984-1, the worktree and branch, this brief | DONE 2026-12-03 |
-| 2 | Step 1 — the trace and the verdict line | NOT STARTED |
+| 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (four hops named, THE UNIT RECORD § Step 1); the instrument and the measured runs PENDING |
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | NOT STARTED |
 | 4 | Step 3 — the fix (the fork's answer recorded first) | NOT STARTED |
 | 5 | Step 4 — the class table | NOT STARTED |
@@ -100,7 +100,24 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 
 ## THE UNIT RECORD (the implementer's)
 
-*(Opened by the implementer at its first commit.)*
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything below Step 1's code reading is PENDING; nothing under `Sources/`, `App/`, `Package.swift`, `Tools/` or canon is touched (`git diff --stat origin/main...HEAD -- Sources App Package.swift` empty); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
+
+**Reverts in flight:** none. **Uncommitted instruments in the tree:** none. **Runs I started that are still alive:** the worktree's first `swift build --build-tests` (headless, no test run).
+
+### Step 1 — the trace
+
+**The sweep's road from `startSweep()` to the park, read in the code (GRDB 7.11.1+sqlcipher.1 as resolved; Swift 6 language mode in both packages, no `NonisolatedNonsendingByDefault`, so a nonisolated `async` function runs on the generic executor — the cooperative pool):**
+
+| # | Step | Where it runs | A pool hop? |
+|---|---|---|---|
+| H0 | `startSweep()`'s `Task { … }` starts its body | cooperative pool, enqueued at creation at the creator's priority (the test task's) | **YES** — enqueued before `awaitEntered`'s detached waiter |
+| — | `LocalPurge.sweep()` → `sweep(afterFamily:)` → `AppDatabase.read` (async) → `DatabasePool.read` (async) → `Pool.get(block:)` → `Pool.get()` | same thread, synchronous calls between nonisolated async functions | no |
+| G1 | `Pool.get()` → `await semaphoreWaitingActor.execute { try self.get() }` (`GRDB/Utils/Pool.swift`) | the pool's `GRDB.Pool.wait` serial `DispatchQueue` (a `DispatchQueueActor`'s executor) | no — GCD |
+| **H1** | the return from that actor method to `Pool.get(block:)`, a nonisolated async function | the task switches back to the generic executor: **enqueued on the cooperative pool at the task's priority, AFTER the waiter's start was enqueued** | **YES — the one hop that lands after the 10-second window has opened** |
+| G2 | `try await block(element)` → `SerializedDatabase.execute` → `await actor.execute { … }` (`GRDB/Core/SerializedDatabase.swift`) | the reader connection's serial `DispatchQueue` | no — GCD |
+| park | `BEGIN DEFERRED` / the schema check / `collectRoots`' first `sqlite3_step` → the progress handler (N = 1) → `ReaderHold.step()` | the reader queue's thread | — |
+
+The test's side: `awaitEntered(seconds:)` is `Task.detached { entered.wait(timeout: .now() + seconds) }.value` — its 10 s deadline starts when the DETACHED BODY starts (W0, a pool hop of its own, enqueued right behind H0), not when the test asked. So under a FIFO backlog H0 and W0 start close together; H1 is then enqueued at the back of the queue and the deadline is already running — the window measures H1's wait in the runner's queue. **PENDING — the measured runs below decide the verdict.**
 
 ## FOR THE ORCHESTRATOR
 
