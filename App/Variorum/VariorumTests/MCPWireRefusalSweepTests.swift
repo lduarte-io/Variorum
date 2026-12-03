@@ -153,25 +153,22 @@ struct MCPWireRefusalSweepTests {
         "notVersionHistory": "graph: unreachable",
         "readingHasNoAutoTag": "graph: unreachable",
         "referenceNotFound": "graph: unreachable",
-        // U-hand (17 since VX-159's merge forms): reachable by name, proven unreachable by hand.
-        // (VX-1047 — A JUSTIFIED EDIT: spanNotExtractable left the graph set —
-        // extract_block reaches extract — for this one.)
+        // U-hand (18): reachable by name, proven unreachable by hand.
         "spanNotExtractable": "extract_block refuses every span extract would, in words, by the op's own predicate "
             + "(BoundarySnapping) on the measured text, and its measured guard refuses a moved text first",
         // (VX-1050 — the VX-1085 run, batch 6, A JUSTIFIED EDIT: duplicateTagPath
         // left this set — rename_tag reaches it — for C below.)
         "noMarkedVariants": "divideBlock's arrangements always carry a take: KeepOnTopDivide the shown take's cut, "
             + "and divide_block's parse refuses an empty cuts",
-        // VX-159 (A JUSTIFIED EDIT — two walked cases proven unreachable by the
-        // divide forms, `notes/plans/vx-1166-execution-plan.md` BATCH 3 — RECORD,
-        // piece 7): the wire now says each fact in its own words first.
         "divideSideWouldBeEmpty": "divide_block's parse refuses cuts that send every take whole to one side; past "
             + "it every cut entry splits its take, so both blocks are born with one",
         "invalidCut": "divide_block says both facts it stands for in the wire's words (P-1166-6, P-1166-7) and "
             + "checks them first in cuts; extract_block and move_span_to_take refuse every edge inside a character first",
-        // VX-159 (A JUSTIFIED EDIT — two walked cases proven unreachable by the
-        // merge forms, `notes/plans/vx-1166-execution-plan.md`): merge_blocks is
-        // mergeCeremony's only wire caller, and its parse says both facts first.
+        "fannedBlock": "divide_block calls the plain divide only when its measured fan holds one take, and the measured "
+            + "guard runs first in divide's transaction, refusing unless the live active fan is still exactly that "
+            + "fan (I10 keeps it from being empty); splitBlockAtNewlines, divide's other road to it, has no wire caller",
+        // merge_blocks is mergeCeremony's only wire caller, and its parse says
+        // both facts first.
         "mergedBlockWouldHaveNoTake": "merge_blocks's parse refuses a hand pairing that names no take, and the "
             + "carry-all always passes its one pairing",
         "takePairedTwice": "merge_blocks's parse refuses a take named twice across pairings and carries, and the "
@@ -221,11 +218,10 @@ struct MCPWireRefusalSweepTests {
         // VX-827 U3b (A JUSTIFIED EDIT): 17 graph since `notInLineage`.
         // VX-1085 batch 6 (A JUSTIFIED EDIT): duplicateTagPath moved from by-hand
         // to by-its-tool, and laneMoveRemovesTags joined by-its-tool.
-        // VX-1047 (A JUSTIFIED EDIT): spanNotExtractable moved from graph to by-hand.
-        // VX-159 (A JUSTIFIED EDIT): divideSideWouldBeEmpty and invalidCut moved
-        // from walked to by-hand, then mergedBlockWouldHaveNoTake and
-        // takePairedTwice.
-        #expect(Self.unspokenOnTheWire.count == 38, "16 graph + 17 by hand + 1 posture + 4 by their tool")
+        // The structural acts (A JUSTIFIED EDIT): spanNotExtractable moved from
+        // graph to by-hand; divideSideWouldBeEmpty, invalidCut, fannedBlock,
+        // mergedBlockWouldHaveNoTake and takePairedTwice from walked to by-hand.
+        #expect(Self.unspokenOnTheWire.count == 39, "16 graph + 18 by hand + 1 posture + 4 by their tool")
         #expect(Self.unspokenOnTheWire.values.allSatisfy { !$0.isEmpty })
     }
 
@@ -249,10 +245,9 @@ struct MCPWireRefusalSweepTests {
         // `OperationError` cases), and `unspokenOnTheWire` is unchanged.
         // VX-1085 batch 6 (A JUSTIFIED EDIT): laneMoveRefused is walked (the
         // planner's own reason, worded in the wire's chain and her table alike).
-        // VX-159 (A JUSTIFIED EDIT): divideSideWouldBeEmpty and invalidCut, then
-        // mergedBlockWouldHaveNoTake and takePairedTwice, are proven
+        // The structural acts (A JUSTIFIED EDIT): five walked cases are proven
         // unreachable on the wire (the by-hand set above).
-        #expect(walked == 72,
-                "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's star cap + VX-1079's lane refusal − VX-159's four")
+        #expect(walked == 71,
+                "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's star cap + VX-1079's lane refusal − the structural acts' five")
     }
 }
