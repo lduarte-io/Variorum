@@ -399,6 +399,18 @@ Scope, from the brief: `set_book_journal`'s tool with the order part of its act 
 - `theHideOwnedReceiptSaysWhichWayOrTheDefault` (two issues) — `.hideOwned` with no detail answers "claude-code made a change · ⌥⌘Z undoes" where the test expects "claude-code set “Board” to treat notes an owned book holds as the app does · ⌥⌘Z undoes"; and two `.hideOwned` receipts answer "claude-code made 2 changes · ⌥⌘Z undoes" where the test expects "claude-code changed whether “Board” shows notes an owned book holds 2 times · ⌥⌘Z undoes".
 The other eleven types are green, the four name pins with their exemption among them. No instance before or after, no crash report. **Not yet traced:** whether the receipt copy lacks these arms (then her status line would say "made a change" for these acts — a face defect) or the tests build their receipts otherwise than the door does. Session 2a traces it first, fixes the side that is wrong, and its window re-runs the suite. Ledger rows 1–4 stay open on this.
 
+### Batch 2, session 2a — batch 1's receipts, the wing rename, a book's shelf
+
+**Not done in this session (first line, by the protocol):** the session has just started; everything below is NOT-STARTED until its row flips. The shelf family (`list_shelves`, `create_shelf`, `rename_shelf`, `set_shelf_glyph`, `move_shelf`, `delete_shelf`) is session 2b's and is not built here.
+
+**LIVE STATUS** (opus-implementer, session 2a; every count is PENDING until its run lands here):
+
+| Piece | Status |
+|---|---|
+| 1 — batch 1's two red receipt tests (ledger row 13a): trace, fix, headless proof | NOT-STARTED |
+| 2 — `rename_wing` (A-1168-5, VX-1061) | NOT-STARTED |
+| 3 — `set_book_shelf` and the `shelf_id` / `shelf` read on `list_books` (A-1168-7, VX-1060) | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
