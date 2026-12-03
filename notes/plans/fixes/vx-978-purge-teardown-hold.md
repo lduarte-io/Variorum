@@ -90,10 +90,10 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: her ruling R-984-1, the worktree and branch, this brief | DONE 2026-12-03 |
-| 2 | Step 1 — the trace and the verdict line | DONE (this commit) — **RUNNER-QUEUE CLASS: YES** (§ Step 1 — THE VERDICT); step 1.4 `a8d13ffdd`; step 1.3's four runs recorded; the trace instrument is removed next, never committed |
-| 3 | Step 2 — pins P-A and P-B, red on old by revert | DONE — R-A red exactly P-A × 4 (red, not hung) · R-B red exactly P-B 2 of 2 · restored green; `git diff` empty after each |
-| 4 | Step 3 — the fix (the fork's answer recorded first) | DONE (this commit) — the fork: NO, nothing weakened (`9cf733c6a`); the World's teardown releases first, the sweep on the lane, the event wait |
-| 5 | Step 4 — the class table | DONE (this commit) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
+| 2 | Step 1 — the trace and the verdict line | DONE (`ab64bbbfe`) — **RUNNER-QUEUE CLASS: YES** (§ Step 1 — THE VERDICT); step 1.4 `a8d13ffdd`; step 1.3's four runs recorded; the trace instrument is removed next, never committed |
+| 3 | Step 2 — pins P-A and P-B, red on old by revert | DONE (pins `f391a77ea`; reverts recorded `dead234a1`, `e9d6e1fe1`) — R-A red exactly P-A × 4 (red, not hung) · R-B red exactly P-B 2 of 2 · restored green; `git diff` empty after each |
+| 4 | Step 3 — the fix (the fork's answer recorded first) | DONE (`f391a77ea`; comments `e9d6e1fe1`) — the fork: NO, nothing weakened (`9cf733c6a`); the World's teardown releases first, the sweep on the lane, the event wait |
+| 5 | Step 4 — the class table | DONE (`c2c0b7aaf`) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
 | 6 | Step 5 — the evidence and the comment pass | DONE — the comment pass `e9d6e1fe1`; PRE-MERGE: alone × 5 GREEN, final-1 GREEN (4,403 / 611). MERGED origin/main as `efaaf47bd`. POST-MERGE: alone × 5 GREEN; whole runs post-final-1 and post-final-3 GREEN in both targets; post-final-2's core GREEN, its MCP target STALLED at 0 % CPU (sampled, stopped by its own PID, two sides recorded, re-run alone GREEN 768 / 143) — FOR THE ORCHESTRATOR |
 | 7 | The cold review (opus-reviewer) and its dispositions | NOT STARTED |
 | 8 | The PR, dec3's merge slot, the merge, the broadcast | NOT STARTED |
