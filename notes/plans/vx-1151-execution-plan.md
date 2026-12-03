@@ -216,6 +216,22 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 
 **Hosted runs owed:** none expected (headless core). If you find a Mac-hosted suite that exercises this repair (`TutorialFurnitureFoldTests` is one), list it with its exact type names as OWED — the orchestrator runs it at a stage window.
 
+#### BATCH 1 RECORD
+
+*Implementer: `opus-implementer` (xhigh), session 1. No revert is in flight.*
+
+**LIVE STATUS**
+
+| # | Deliverable | Status |
+|---|---|---|
+| 1 | The premise check (four premises) and the confirm pin for claim (3) | IN-PROGRESS — reading done; verdicts being written |
+| 2 | Rule K in `repairTagPathCollision`, every reader aligned | NOT-STARTED — gated on deliverable 1 |
+| 3 | Rule C, explicit outbox rows in both arrangements | NOT-STARTED — gated on deliverable 1 |
+| 4 | Convergence tests (a)–(h) on the two-client fake server | NOT-STARTED — gated on deliverable 1 |
+| 5 | Red-on-old for K and for C, by behavioural revert | NOT-STARTED — gated on deliverable 1 |
+| 6 | `swift test`, the whole core package | NOT-STARTED |
+| 7 | Canon drafts (SyncSpec §7, OperationContracts, SyncSpec §12) in this record | NOT-STARTED |
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
