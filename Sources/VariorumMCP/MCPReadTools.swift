@@ -658,8 +658,8 @@ struct MCPReadTools: Sendable {
 
     // MARK: - list_shelves
 
-    /// **A wing's shelves, in strip order** (`notes/plans/vx-1168-execution-plan.md`,
-    /// A-1168-6). The wing is decided EXACTLY as `list_notes(wing_id:)` decides
+    /// **A wing's shelves, in strip order** (A-1168-6). The wing is decided
+    /// EXACTLY as `list_notes(wing_id:)` decides
     /// it: `decideWing` at read, NON-consuming — a once wing grant lists and is
     /// never spent by a listing, the open book reads any wing, and a wing beyond
     /// reach answers the rule's own refusal, the one not-shared shape for a
