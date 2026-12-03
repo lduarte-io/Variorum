@@ -451,6 +451,20 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **Session 2a's Mac window (2026-12-03, 15:55:34–15:56:02 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** `xcodebuild test-without-building` over thirteen types (batch 1's twelve and `MCPShelvesFacesTests`) on the bundle built at `bfd356c5b` — one launch, no restart, exit 0. `Tools/assert-tests-ran` on the bundle and the log: `executed 86 (passed 86, failed 0, expected failures 0) - skipped 0`, `VERDICT: GREEN`. Batch 1's two reds green against their fix; no instance before or after, no crash report. Batch 1 and session 2a close here.
 
+### Batch 2, session 2b — the shelf family
+
+**Not done in this session (first line, by the protocol):** the Mac suites are UNRUN (a stage window — the list at the end of this sub-section). Not touched, as briefed: `notes/MCPSpec.md`, the guide's MCP chapter, `MCPSession.instructions`, `BookSettingsSheet.swift`, the §9 ledger.
+
+**LIVE STATUS** (opus-implementer, session 2b; every count is PENDING until its run lands here):
+
+| Piece | Status |
+|---|---|
+| 1 — the acts: her five shelf bodies extracted (`Operations+Shelf`), `createShelfForClient` · `renameShelfForClient` · `setShelfGlyphForClient` · `moveShelfForClient` · `deleteShelfForClient` with their compare-and-set entries (`Operations+MCPShelves`), five `MCPWriteAct` cases with their receipt phrases (so the app compiles), `MCPShelvesActsTests` extended | NOT-STARTED |
+| 2 — the wire: `list_shelves` (`MCPReadTools`, `list_notes(wing_id:)`'s decision), the five tools (catalog, `ShelvesJob`, parse and dispatch, `onShelf` and `guardShelfEdit`), the argument registries, `set_book_shelf`'s description and sentence naming `list_shelves`; `MCPShelvesServerTests`, the two-store arms, the catalog pins | NOT-STARTED |
+| 3 — her side: Activity words, the receipts' title-free twins, `list_my_activity`'s rows; `MCPShelvesFacesTests` extended | NOT-STARTED |
+| 4 — the Bookcase standing on a shelf a wire `delete_shelf` removes: the finding and its pin | NOT-STARTED |
+| 5 — close: the whole MCP module, the touched core suites, `build-for-testing`, the Mac type list | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
