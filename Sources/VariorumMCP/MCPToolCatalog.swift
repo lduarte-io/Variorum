@@ -1238,7 +1238,7 @@ enum MCPToolCatalog {
                     "description": "The block whose other takes each become a block below it (not with take_id).",
                 ]),
             ]),
-            // §3b: one argument or the other — the call door refuses both or
+            // One argument or the other — the call door refuses both or
             // neither in words.
             "additionalProperties": false,
         ]),
