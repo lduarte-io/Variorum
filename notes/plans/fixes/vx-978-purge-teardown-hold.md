@@ -90,7 +90,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: her ruling R-984-1, the worktree and branch, this brief | DONE 2026-12-03 |
-| 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (two pool hops named); step 1.4 DONE (`a8d13ffdd`); step 1.3 run d1 recorded, w1 running, d2/w2 PENDING; the verdict PENDING |
+| 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (two pool hops named); step 1.4 DONE (`a8d13ffdd`); step 1.3 runs d1, w1, d2 recorded, w2 running; the verdict PENDING |
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | NOT STARTED |
 | 4 | Step 3 — the fix (the fork's answer recorded first) | IN-PROGRESS — the fork's answer recorded (NO, nothing weakened); the fix NOT STARTED (waits on the verdict and the pins) |
 | 5 | Step 4 — the class table | DONE (this commit) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
@@ -139,11 +139,11 @@ What the arms show: **launch → park is TWO backlog-lengths (H0 + H1) and the 1
 | Run | Width | Load avg at start → end (1/5/15 min) | Others at start | Core run | T1: suite start offset · launch→H0 · H0→park (twin H1) · **W0→park** | T2: launch→H0 · H0→park (twin H1) · **W0→park** |
 |---|---|---|---|---|---|---|
 | d1 | default (unbounded) | 18.32 62.76 63.46 → 28.45 30.92 43.42 | 0 | 4,409 / 612 passed, 522.5 s, 5 known issues | 228.7 s · **170.317** · 4.075 (4.070) · **4.075** | 0.865 · 0.260 (0.260) · **0.260** |
-| w1 | 24 | 28.09 30.81 43.31 → PENDING | 6 swift-frontend, 3 swift-test, 1 swiftpm-testing-helper | PENDING | PENDING | PENDING |
-| d2 | default | PENDING | PENDING | PENDING | PENDING | PENDING |
-| w2 | 24 | PENDING | PENDING | PENDING | PENDING | PENDING |
+| w1 | 24 | 28.09 30.81 43.31 → 43.77 34.91 36.75 | 6 swift-frontend, 3 swift-test, 1 swiftpm-testing-helper | 4,409 / 612 passed, 628.9 s, 5 known issues | 242.0 s · **1.215** · 1.250 (1.250) · **1.250** | 0.000 · 0.009 (0.000) · **0.009** |
+| d2 | default (unbounded) | 70.48 42.54 39.46 → 33.11 33.01 35.36 | 12 swift-frontend, 1 swift-test, 1 swiftpm-testing-helper, 1 xcodebuild | 4,409 / 612 passed, 563.7 s, 5 known issues | 267.1 s · **178.761** · 7.093 (7.093) · **7.093** | 1.211 · 0.534 (0.534) · **0.534** |
+| w2 | 24 | 31.66 32.71 35.24 → PENDING | 12 swift-frontend, 1 swift-test, 1 xcodebuild | PENDING | PENDING | PENDING |
 
-(d1: the twin's H1 return and the sweep's park landed 4 ms apart — the H0→park interval IS the H1 hop; the two GCD hops cost nothing measurable.)
+(In every run the twin's H1 return and the sweep's park landed within 5 ms of each other — the H0→park interval IS the H1 hop; the two GCD hops cost nothing measurable. The MCP target's process ran first each time: 768 / 143 passed in 83.5 s · 76.2 s · 98.9 s. The `zsh` lines the process count also matched are other sessions' shells, not counted above.)
 
 ### Step 3 — the fork's answer (recorded BEFORE the fix is built)
 
