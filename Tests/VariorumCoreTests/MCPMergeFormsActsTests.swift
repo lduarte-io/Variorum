@@ -6,7 +6,7 @@ import Testing
 @testable import VariorumCore
 
 // THE WIRE MERGE's ARRANGEMENTS (`notes/plans/vx-1166-execution-plan.md` §3b,
-// `merge_blocks` grown; BATCH 4 — RECORD): `mergeBlocks(_:_:arranging:measured:…)`
+// `merge_blocks` grown): `mergeBlocks(_:_:arranging:measured:…)`
 // over her merge sheet's second preset — only the two shown takes joined (the
 // plain `merge`, her door's own composition) — and the hand pairing
 // (`mergeCeremony`): the exact rows each leaves, the counts it answers, ONE

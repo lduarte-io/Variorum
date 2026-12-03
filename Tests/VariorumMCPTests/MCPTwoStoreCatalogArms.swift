@@ -343,7 +343,7 @@ extension MCPTwoStoreCatalogServerTests {
         // tray ("Gamma.", one take: the plain divide), a cuts entry naming a
         // hidden take (judged by the block's own fan alone), and a hidden block
         // in each form answering the one shape.
-        // VX-159 (batch 4 — justified edit): the second block's id is captured
+        // VX-159 (justified edit): the second block's id is captured
         // for merge_blocks' landed arm below (the answer is unchanged).
         CatalogArm(label: "divide_block · work's block, takes bottom", tool: "divide_block",
                    args: { w, _ in
@@ -357,7 +357,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "divide_block · a hidden block, cuts", tool: "divide_block") { w, _ in
             ["block_id": s(w.secretBlock),
              "cuts": .array([.object(["take_id": s(w.secretTake), "second_half_starts_with": s("words")])])] },
-        // VX-159 (batch 4): merge_blocks's two new forms — work's divided block
+        // VX-159: merge_blocks's two new forms — work's divided block
         // put back by its two shown takes (one take each: the plain merge,
         // LANDED); a pairing naming a hidden take and a carry of one, judged by
         // the named blocks' own fans; a hidden SECOND block in the hand pairing

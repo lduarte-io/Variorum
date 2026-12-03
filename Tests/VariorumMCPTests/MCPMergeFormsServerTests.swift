@@ -9,7 +9,7 @@ import Testing
 @testable import VariorumMCPSocket
 
 // `merge_blocks` GROWN, end to end over the socket (`notes/plans/vx-1166-execution-plan.md`
-// §3b and BATCH 4 — RECORD): the presets `takes: "all" | "shown"` and the hand
+// §3b): the presets `takes: "all" | "shown"` and the hand
 // pairing (`pairings`, `carry_take_ids`); each answer's JSON, the call door's
 // form refusals and the entries' own, the second block decided before any
 // entry is judged, hidden equal to missing, ONE client-named undo, the once

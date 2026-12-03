@@ -153,7 +153,7 @@ struct MCPWireRefusalSweepTests {
         "notVersionHistory": "graph: unreachable",
         "readingHasNoAutoTag": "graph: unreachable",
         "referenceNotFound": "graph: unreachable",
-        // U-hand (15 since VX-159): reachable by name, proven unreachable by hand.
+        // U-hand (17 since VX-159's merge forms): reachable by name, proven unreachable by hand.
         // (VX-1047 — A JUSTIFIED EDIT: spanNotExtractable left the graph set —
         // extract_block reaches extract — for this one.)
         "spanNotExtractable": "extract_block refuses every span extract would, in words, by the op's own predicate "
@@ -169,6 +169,13 @@ struct MCPWireRefusalSweepTests {
             + "it every cut entry splits its take, so both blocks are born with one",
         "invalidCut": "divide_block says both facts it stands for in the wire's words (P-1166-6, P-1166-7) and "
             + "checks them first in cuts; extract_block and move_span_to_take refuse every edge inside a character first",
+        // VX-159 (A JUSTIFIED EDIT — two walked cases proven unreachable by the
+        // merge forms, `notes/plans/vx-1166-execution-plan.md`): merge_blocks is
+        // mergeCeremony's only wire caller, and its parse says both facts first.
+        "mergedBlockWouldHaveNoTake": "merge_blocks's parse refuses a hand pairing that names no take, and the "
+            + "carry-all always passes its one pairing",
+        "takePairedTwice": "merge_blocks's parse refuses a take named twice across pairings and carries, and the "
+            + "carry-all's ids are distinct (two blocks' fans, the pairing's two takes never carried)",
         "cannotVersionLinkBlockToItself": "link_versions refuses sameNote first; duplicate_note links FRESH copies",
         "lensNotFound": "delete_lens / adopt_lens decide on a live lens, again first in the transaction",
         "invalidLensName": "save_lens' name is requiredText at the parse (the op's trim)",
@@ -216,8 +223,9 @@ struct MCPWireRefusalSweepTests {
         // to by-its-tool, and laneMoveRemovesTags joined by-its-tool.
         // VX-1047 (A JUSTIFIED EDIT): spanNotExtractable moved from graph to by-hand.
         // VX-159 (A JUSTIFIED EDIT): divideSideWouldBeEmpty and invalidCut moved
-        // from walked to by-hand.
-        #expect(Self.unspokenOnTheWire.count == 36, "16 graph + 15 by hand + 1 posture + 4 by their tool")
+        // from walked to by-hand, then mergedBlockWouldHaveNoTake and
+        // takePairedTwice.
+        #expect(Self.unspokenOnTheWire.count == 38, "16 graph + 17 by hand + 1 posture + 4 by their tool")
         #expect(Self.unspokenOnTheWire.values.allSatisfy { !$0.isEmpty })
     }
 
@@ -241,9 +249,10 @@ struct MCPWireRefusalSweepTests {
         // `OperationError` cases), and `unspokenOnTheWire` is unchanged.
         // VX-1085 batch 6 (A JUSTIFIED EDIT): laneMoveRefused is walked (the
         // planner's own reason, worded in the wire's chain and her table alike).
-        // VX-159 (A JUSTIFIED EDIT): divideSideWouldBeEmpty and invalidCut are
-        // proven unreachable on the wire (the by-hand set above).
-        #expect(walked == 74,
-                "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's star cap + VX-1079's lane refusal − VX-159's two")
+        // VX-159 (A JUSTIFIED EDIT): divideSideWouldBeEmpty and invalidCut, then
+        // mergedBlockWouldHaveNoTake and takePairedTwice, are proven
+        // unreachable on the wire (the by-hand set above).
+        #expect(walked == 72,
+                "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's star cap + VX-1079's lane refusal − VX-159's four")
     }
 }
