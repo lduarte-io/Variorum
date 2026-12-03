@@ -3061,6 +3061,7 @@ nonisolated enum CapabilityRegistry {
         case .showNoteVersions: id = .showNoteVersions
         case .saveNoteVersion: id = .saveNoteVersion
         case .showNoteTray: id = .showNoteTray
+        case .exportBlock: id = .exportCaretBlock
         case .find(let action):
             switch action {
             case .show: id = .findInPost

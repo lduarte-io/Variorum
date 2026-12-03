@@ -141,6 +141,10 @@ nonisolated enum RoutedCommand: Equatable, Sendable {
     /// book spread's inline note a way in at all — that pane mounts an editor
     /// with no post detail around it, so it has no masthead to carry the icon.
     case showNoteTray
+    /// File ▸ Export Block as Markdown…, asked of a surface that names its
+    /// own block (Write's take panel). Unclaimed, the door exports the block
+    /// under the caret (`ShellActions.exportCaretBlock`).
+    case exportBlock
 }
 
 // MARK: - Choreography intents (the ONE mode-switch choreography's payloads)

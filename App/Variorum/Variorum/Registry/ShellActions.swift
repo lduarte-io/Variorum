@@ -466,7 +466,14 @@ struct ShellActions {
         }
     }
 
+    /// File ▸ Export Block as Markdown…. The routed road first: a surface on
+    /// top that names its own block answers — Write's take panel exports the
+    /// block it shows, never Write's caret block beneath its sheet (A-982-2).
+    /// With none claiming it, the block she is in: the inline editors (the
+    /// book's Outline) register with the editor router and no routed handler,
+    /// so the caret road is the only one that reaches them.
     func exportCaretBlock() {
+        if router.dispatch(.exportBlock, speakingWhenUnhandled: false) { return }
         // Round-1 MINOR-3: the guard SPEAKS — enablement is attachment-
         // level (the registry), so a caret outside any block (the open
         // tail) reaches here and must never be a silent no-op.
@@ -481,29 +488,40 @@ struct ShellActions {
             return
         }
         let postID = editor.postID
-        Task { @MainActor in
-            // Default filename from the block's read-time HANDLE (name else
-            // first sentence — the A6 tocHandle, one brain).
-            let handle: String? = try? await session.database.read { db in
-                try Queries.blockTOC(db, post: postID)
-                    .first { $0.blockID == blockID }
-                    .map { Queries.tocHandle(name: $0.name, text: $0.text) }
-            }
-            guard let url = ExportPanels.saveFile(
-                defaultName: ExportModel.blockExportFileName(handle: handle),
-                type: .markdownFile) else { return }
-            let exporter = ExportModel(session: session)
-            if let markdown = await exporter.markdown(forBlock: blockID) {
-                exporter.writeMarkdown(markdown, to: url)
-            }
-            if let failure = exporter.lastError {
-                status.refuse("Export failed: \(failure)")
-            } else {
-                // J37: "Exported 0 files." wrote nothing, so nothing landed.
-                status.say(
-                    exporter.lastReport ?? "Export finished.",
-                    refusing: exporter.lastReportIsRefusal)
-            }
+        Task { await Self.exportBlock(session: session, postID: postID, blockID: blockID) }
+    }
+
+    /// **Export one block as Markdown** — every door that exports a named
+    /// block runs this: the save panel (an app-modal window of its own, so
+    /// it presents over a sheet too), the block's export, and what it says.
+    /// `destination` is the pins' seam (`NoteExport`'s): the doors pass nil
+    /// and get the save panel; a pin hands a file URL.
+    static func exportBlock(
+        session: AppSession, postID: String, blockID: String,
+        destination: ((String) -> URL?)? = nil
+    ) async {
+        // Default filename from the block's read-time HANDLE (name else
+        // first sentence — the A6 tocHandle, one brain).
+        let handle: String? = try? await session.database.read { db in
+            try Queries.blockTOC(db, post: postID)
+                .first { $0.blockID == blockID }
+                .map { Queries.tocHandle(name: $0.name, text: $0.text) }
+        }
+        let choose = destination ?? { name in
+            ExportPanels.saveFile(defaultName: name, type: .markdownFile)
+        }
+        guard let url = choose(ExportModel.blockExportFileName(handle: handle)) else { return }
+        let exporter = ExportModel(session: session)
+        if let markdown = await exporter.markdown(forBlock: blockID) {
+            exporter.writeMarkdown(markdown, to: url)
+        }
+        if let failure = exporter.lastError {
+            session.status.refuse("Export failed: \(failure)")
+        } else {
+            // J37: "Exported 0 files." wrote nothing, so nothing landed.
+            session.status.say(
+                exporter.lastReport ?? "Export finished.",
+                refusing: exporter.lastReportIsRefusal)
         }
     }
 

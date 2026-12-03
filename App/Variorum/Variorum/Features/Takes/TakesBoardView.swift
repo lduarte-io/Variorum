@@ -451,6 +451,8 @@ struct TakesBoardView: View {
             // The architect's adjudication 1: the ⌘K row onto the note's tray.
             model.requestNoteTray()
             return true
+        case .exportBlock:
+            return false  // Export Block is Write's (the registry greys it here)
         case .showNoteVersions:
             // The post-13l polish round (rows 16/23): the note's saved moments.
             model.requestNoteVersions()

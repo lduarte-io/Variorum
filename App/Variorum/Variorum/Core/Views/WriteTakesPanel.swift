@@ -354,6 +354,15 @@ struct WriteTakesPanel: View {
         case .archiveBlock:
             guard slot != nil else { return refuseBlockGone() }
             Task { await model.archiveFocusedBlock(blockID: blockID) }
+        // File ▸ Export Block: this block, never Write's caret block beneath
+        // the sheet (A-982-2).
+        case .exportBlock:
+            guard slot != nil else { return refuseBlockGone() }
+            Task {
+                await ShellActions.exportBlock(
+                    session: session, postID: postID, blockID: blockID,
+                    destination: exportDestination)
+            }
         // The verbs that cut, join or add blocks where she writes: GREY while
         // the panel is up (the registry's `outsideWritesTakesPanel`), so a
         // dispatch only reaches here by a road that bypasses the menu — and it
