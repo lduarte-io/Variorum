@@ -397,3 +397,18 @@ Verified, not trusted: eight commits `c4b831fed…1cb3e06d4` on the branch, push
 - (d) Under follow-the-scroll, always keep the rail's room in margin grid, fans or not. Nothing moves when the first fan arrives; a fan-less note then sits off-centre in that posture, against D2's "never shift for an empty reserve".
 
 Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
+
+### BATCH 2 RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** no hosted test has RUN — every hosted pin's green and every red-by-revert cycle is PENDING the orchestrator's window (no stage, no `xcodebuild test` in this session). NO REVERT IN FLIGHT.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF, THE ROSTER, THE BATCHES, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, the BATCH 2 BRIEF, the BATCH 1 RECORD (piece 3, THE REVERTS, the WINDOW PLAN, the self-assessment), BATCH 1 ADJUDICATION, BATCH 1 — THE WINDOW; `notes/SessionResiliencyProtocol.md`; `notes/OperationContracts.md` whole; `notes/SurfaceContracts.md` "The note"; `notes/TEXTKIT2_NOTES.md` whole; `notes/plans/fixes/vx-849-typed-over-rescue.md` FOR A LATER READER, batch 3's sweep table and corners G1 · G3 · R1, THE SWEEP FIX; `notes/plans/fixes/vx-849-ladder-round1.md` (findings and concurrences).
+
+**LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Piece | Member | Status |
+|---|---|---|
+| 0 | VX-1173 — the boards' Seal (`TakesViewModel.toggleSeal`): probe first, then the class sweep over every door reaching `lockPost` / `sealReading` | NOT STARTED |
+| 1 | VX-972 — `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` adopt `PaneTextAuthority.shownTextIfKnown` | NOT STARTED |
+| 2 | VX-968 — the ring-end confirmation's face-only race: pin first; red ⇒ STOP AND RETURN with the proposed fix | NOT STARTED |
+| 3 | Headless `build-for-testing` (`DerivedData/vx982-b2`) · the revert products · WINDOW PLAN · self-assessment | NOT STARTED |
