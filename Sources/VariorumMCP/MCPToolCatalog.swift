@@ -1142,8 +1142,8 @@ enum MCPToolCatalog {
             right before it. The quoted words must occur exactly once in the shown take, matched byte \
             for byte, in its text as it stands when the extract lands (read_note with with_ids: true \
             gives it); none, or more than one, is refused naming the count — give more of the words \
-            around them. The cut falls exactly at their edge, and whitespace at the cut is trimmed (a \
-            blank line there stays with the earlier block). A passage that is all of the take's words \
+            around them. The cut falls exactly at their edge; whitespace at the cut and at the passage's \
+            far end is trimmed (a blank line at the cut stays with the earlier block). A passage that is all of the take's words \
             is refused: move_block moves a whole block. This block keeps its id and every other take — \
             only the shown take loses the passage, and other_takes_untouched counts the takes that keep \
             their copy. The new block is recorded as derived from this one, and the extract is one \
