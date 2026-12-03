@@ -282,11 +282,19 @@ extension MCPWriteTools {
                     throw Refused(outcome: Outcome(text: MCPRefusalCopy.words(.notShared, .note), isError: true))
                 }
                 let cut = try Self.cut(in: shown.workingText, before: anchor)
-                let result = try ops.divideBlock(
-                    blockID, cut: cut, shownTakeID: shown.id, expectedText: shown.workingText,
-                    undoLabel: label(.divide), guardedBy: guardEdit(clientName) { db in
-                        [try Queries.mcpContainerOf(block: blockID, db)]
-                    })
+                let result: Operations.MCPDivideResult
+                do {
+                    result = try ops.divideBlock(
+                        blockID, cut: cut, shownTakeID: shown.id, expectedText: shown.workingText,
+                        undoLabel: label(.divide), guardedBy: guardEdit(clientName) { db in
+                            [try Queries.mcpContainerOf(block: blockID, db)]
+                        })
+                } catch let error as OperationError {
+                    guard case .invalidCut(let takeID, _) = error, takeID == shown.id,
+                          let words = Self.invalidCutWords(at: cut, in: shown.workingText)
+                    else { throw error }
+                    throw ArgumentFailure(message: words)
+                }
                 return ([
                     "note_id": noteID, "first_block_id": result.firstBlockID,
                     "second_block_id": result.secondBlockID, "kept_on_top": result.keptOnTop,
@@ -490,10 +498,21 @@ extension MCPWriteTools {
 
     // MARK: - The cut, addressed by text (AF-10 (c))
 
-    /// The UTF-16 offset where `anchor` begins in `text` — it must occur
-    /// EXACTLY ONCE (an LLM names the words, never counts the units), and
-    /// not at the very start (a divide needs text on both sides).
-    static func cut(in text: String, before anchor: String) throws -> Int {
+    /// Where `second_half_starts_with` stands in a take's text.
+    enum CutOccurrence: Equatable {
+        case nowhere
+        /// The one occurrence's UTF-16 offset.
+        case once(Int)
+        case several
+    }
+
+    /// **`divide_block`'s ONE counting rule for `second_half_starts_with`**,
+    /// read by the top-level locator and by every `cuts` entry's: Foundation's
+    /// literal search, stepping one character past each match, so an
+    /// occurrence beginning inside a character already matched is not counted
+    /// again. Every call that landed before the per-take form lands the same
+    /// (P-1166-8 records the byte rule the passage tools count by).
+    static func cutOccurrence(of anchor: String, in text: String) -> CutOccurrence {
         var found: [Range<String.Index>] = []
         var from = text.startIndex
         while from < text.endIndex, found.count < 2,
@@ -501,18 +520,40 @@ extension MCPWriteTools {
             found.append(range)
             from = text.index(after: range.lowerBound)
         }
-        guard let first = found.first else {
+        guard let first = found.first else { return .nowhere }
+        return found.count == 1 ? .once(first.lowerBound.utf16Offset(in: text)) : .several
+    }
+
+    static let divideBeginsThereWords = "The block already begins there — a divide needs text before the cut."
+
+    /// The UTF-16 offset where `anchor` begins in the block's shown take — it
+    /// must occur EXACTLY ONCE (an LLM names the words, never counts the
+    /// units), and not at the very start (a divide needs text on both sides).
+    static func cut(in text: String, before anchor: String) throws -> Int {
+        switch cutOccurrence(of: anchor, in: text) {
+        case .nowhere:
             throw ArgumentFailure(message:
                 "second_half_starts_with isn't in the block's shown take (read_note with with_ids: true gives its text).")
-        }
-        guard found.count == 1 else {
+        case .several:
             throw ArgumentFailure(message:
                 "second_half_starts_with appears more than once in the block's shown take — give more of it.")
+        case .once(let offset):
+            guard offset > 0 else { throw ArgumentFailure(message: divideBeginsThereWords) }
+            return offset
         }
-        let offset = first.lowerBound.utf16Offset(in: text)
-        guard offset > 0 else {
-            throw ArgumentFailure(message: "The block already begins there — a divide needs text before the cut.")
+    }
+
+    /// **What the operation's `invalidCut` on the shown take stands for on
+    /// the wire**, said in words true of it (her table's sentence speaks of a
+    /// snapping the wire never does): the quoted words begin inside a
+    /// character (P-1166-6), or only spaces and line breaks stand before them
+    /// (P-1166-7). Read only once the operation refused, so its earlier
+    /// refusals (a seal, a locked take) keep their place. Nil when neither
+    /// holds: the operation's own refusal speaks.
+    static func invalidCutWords(at cut: Int, in text: String) -> String? {
+        guard let index = BoundarySnapping.graphemeIndex(atUTF16: cut, in: text) else {
+            return insideACharacterWords("second_half_starts_with", edge: "begins")
         }
-        return offset
+        return text[..<index].allSatisfy(\.isWhitespace) ? divideBeginsThereWords : nil
     }
 }
