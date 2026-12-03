@@ -173,6 +173,8 @@ struct MCPWriteTools: Sendable {
         case renameTag(wingID: String, path: String, name: String)
         /// A book's settings and pins (`MCPWriteTools+BookSettings`).
         case bookSettings(BookSettingsJob)
+        /// The Bookcase's furniture (`MCPWriteTools+Shelves`).
+        case shelves(ShelvesJob)
 
         var tool: String {
             switch self {
@@ -206,6 +208,7 @@ struct MCPWriteTools: Sendable {
             case .moveNoteToLane: MCPToolCatalog.moveNoteToLane.name
             case .renameTag: MCPToolCatalog.renameTag.name
             case .bookSettings(let job): job.tool
+            case .shelves(let job): job.tool
             }
         }
 
@@ -286,6 +289,7 @@ struct MCPWriteTools: Sendable {
             case .renameTag:
                 false
             case .bookSettings(let job): job.flushesHerEditorFirst
+            case .shelves(let job): job.flushesHerEditorFirst
             }
         }
     }
@@ -442,6 +446,7 @@ struct MCPWriteTools: Sendable {
             if let job = try parseNoteEdit(name, args) { return .noteEdit(job) }
             if let job = try parseLibraryEdit(name, args) { return .libraryEdit(job) }
             if let job = try parseBookSettings(name, args) { return .bookSettings(job) }
+            if let job = try parseShelves(name, args) { return .shelves(job) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -829,6 +834,8 @@ struct MCPWriteTools: Sendable {
             return try performRenameTag(wingID: wingID, path: path, name: name, job: job, ops: ops, clientName: clientName)
         case .bookSettings(let settings):
             return try performBookSettings(settings, job: job, ops: ops, clientName: clientName)
+        case .shelves(let shelves):
+            return try performShelves(shelves, job: job, ops: ops, clientName: clientName)
         }
     }
 

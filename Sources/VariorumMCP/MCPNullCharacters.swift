@@ -127,6 +127,8 @@ extension MCPWriteTools.Job {
              .setStarred, .copyNoteToWing: 0
         // A book's settings and pins: numbers and flags, no text.
         case .bookSettings: 0
+        // The Bookcase's furniture: a wing's new name is prose her body strips.
+        case .shelves(let job): job.nullCharactersWritten
         }
     }
 }

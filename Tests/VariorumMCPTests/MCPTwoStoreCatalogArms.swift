@@ -26,6 +26,7 @@ extension MCPTwoStoreCatalogServerTests {
     static let arms: [CatalogArm] = readArms + suggestArms + writeNewArms + editArms + proposeArms + tailArms
         + cursorArms + lanesArms
         + bookSettingsArms
+        + shelvesArms
 
     // MARK: - READ
 

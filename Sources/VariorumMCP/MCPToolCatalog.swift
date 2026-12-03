@@ -195,6 +195,8 @@ enum MCPToolCatalog {
         // A book's journal setting; a gathering's hide-owned setting (at edit
         // on its whole wing).
         setBookJournal, setHideOwned,
+        // The Bookcase's furniture (`MCPToolCatalog+Shelves`): a wing renamed.
+        renameWing,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.

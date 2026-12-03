@@ -392,6 +392,8 @@ struct MCPWriteServerTests {
             // and the hide-owned setting aimed at her book, each refusing.
             calls.append(("set_book_journal", ["book_id": .string(book.id), "journal": .bool(true)]))
             calls.append(("set_hide_owned", ["book_id": .string(book.id), "hide_owned": .bool(true)]))
+            // VX-1168: a wing renamed, refusing (a rename is an edit on the wing).
+            calls.append(("rename_wing", ["wing_id": .string(""), "name": .string("y")]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).

@@ -46,14 +46,23 @@ extension Operations {
     /// row to rename; renaming Home was never ruled, the 13i-a §1 note).
     public func renameWing(_ id: String, to name: String) throws {
         try database.write { db in
-            var wing = try liveWingRow(db, id)
-            let trimmed = StoredText.stripped(name).trimmingCharacters(in: .whitespacesAndNewlines)  // VX-357
-            guard !trimmed.isEmpty else { throw OperationError.invalidWingName(name: name) }
-            guard wing.name != trimmed else { return }
-            wing.name = trimmed
-            wing.updatedAt = date.now
-            try wing.update(db)
+            _ = try writeWingRename(db, id, to: name)
         }
+    }
+
+    /// `renameWing`'s row work inside a caller's transaction (the MCP door's
+    /// `rename_wing` runs it under its guard). Returns whether it wrote
+    /// (false = the no-op guard held).
+    @discardableResult
+    func writeWingRename(_ db: Database, _ id: String, to name: String) throws -> Bool {
+        var wing = try liveWingRow(db, id)
+        let trimmed = StoredText.stripped(name).trimmingCharacters(in: .whitespacesAndNewlines)  // VX-357
+        guard !trimmed.isEmpty else { throw OperationError.invalidWingName(name: name) }
+        guard wing.name != trimmed else { return false }
+        wing.name = trimmed
+        wing.updatedAt = date.now
+        try wing.update(db)
+        return true
     }
 
     /// **DELETE WING — refuses unless empty** (her R-13id-2, verbatim-faithful:

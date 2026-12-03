@@ -429,7 +429,9 @@ struct MCPServerTests {
                     "set_word_target", "pin_note_in_book",
                     // VX-1168 (justified edit, the ritual): a book's journal
                     // setting and a gathering's hide-owned setting.
-                    "set_book_journal", "set_hide_owned"])
+                    "set_book_journal", "set_hide_owned",
+                    // VX-1168: a wing renamed, at edit on the wing.
+                    "rename_wing"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])
