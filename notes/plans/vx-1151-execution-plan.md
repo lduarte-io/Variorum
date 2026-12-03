@@ -35,6 +35,8 @@
 | **VX-1139** | Bug (Suspected) · Low · Books | The New Gathering sheet draws no "a lane for each tag" quick path. |
 | **VX-1132** | Bug (Confirmed) · Medium · Performance | An idle Mac app keeps a core busy while the toolbar's wing name scrolls. |
 
+**Born in the run and seated in it:** VX-1171 (the sample books' tags are stamped with the book's fixed date — batch 1, AR-3).
+
 **Riders, seated at her kickoff answer (sub-issues now):** VX-960 (Settings ▸ Tags: a new tag reads the app's wing, not the pane's — Suspected) · VX-399 (the tag-delete confirm gains the undo helper line — Wording).
 
 **Left the run at her word (R-1151-6):** VX-1133 (a dangling-wing book's bulk tagging and outflow) — Needs Lillian, with VX-1021, as the dangling-wing family. Nothing of it is built here.
@@ -158,7 +160,7 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 |---|---|---|
 | 1 | Kickoff: preflight read (SyncSpec whole · MCPSpec whole · OperationContracts whole · SurfaceContracts' app and Bookcase sections · QUESTIONS #288 · resiliency · sizing · the workflow transition · the board), rulings recorded, worktree + branch up, in-flight row pushed (`e49e38392`), riders seated, VX-1133/VX-1021 to Needs Lillian, VX-1151 In Progress | DONE 2026-12-03 |
 | 2 | dec3: the `Sync/`-custody slot GRANTED explicitly (2026-12-03), held until "nothing further owed" at the hard stop; stage forecast logged (pin runs · the walk · the gate) | DONE 2026-12-03 |
-| 3 | Batch 1 — the `tag.path` repair (VX-1156) | NOT STARTED |
+| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | SESSION 1 DONE (`3792be787`): the premise check stopped the build as briefed — premise 2 fails for the three sample-book tags, a drain-order loss road found, the dead-term class CONFIRMED by pin (VX-1172). The architect's ruling AR-1…6 is in §8. SESSION 2 (the build) — IN PROGRESS |
 | 4 | Batch 2 — the planner's false grey (VX-1138) | NOT STARTED |
 | 5 | Batch 3 — the colour selector (VX-1150 · VX-1149 · VX-960) | NOT STARTED |
 | 6 | Batch 4 — colour on the remaining faces and the Settings words (VX-1134 · VX-1136 · VX-1157 · VX-399) | NOT STARTED |
@@ -172,7 +174,10 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 
 **For her next sitting (bundled; nothing here blocks the build):**
 
-1. P-1151-B1-1 — the keeper rule's mechanism (§8 batch 1).
+1. P-1151-B1-1 — the keeper rule's mechanism: the earlier-created tag keeps, where her option's words said "a copy this device has never uploaded yields" (§8 batch 1).
+2. P-1151-B1-2 — the drain sends a tag's tombstone before a live tag row (§8, AR-2).
+3. P-1151-B1-3 — the sample books' tags are stamped at install time, no longer on the book's publication date (§8, AR-3; VX-1171).
+4. VX-1172 — her choice: repair the dead rule, lane and outflow terms inside this run, or seat it under the sync residuals umbrella (VX-1129).
 
 ## 8. Batch briefs and records
 
@@ -289,6 +294,34 @@ On premise 2, three roads:
 **Hosted suites OWED:** none for this commit. When Rule K is built, `TutorialFurnitureFoldTests` (Mac-hosted, the real-seed drift guard) is owed after it.
 
 **PROVISIONALs:** none made.
+
+#### BATCH 1 — THE ARCHITECT'S RULING ON THE PREMISE CHECK (2026-12-03; binding on session 2)
+
+Session 1's premise check is verified by the orchestrator against its commits (`06a17cfe0` · `145dff363` · `3792be787`: one test file added, nothing in `Sources/`) and accepted whole. Its report changes the build in four ways.
+
+- **AR-1 — Rule K is built as specified.** The earlier-created tag keeps, by `ownedClaimOutranks`'s comparison (`created_at` ascending as bytes, ties to the smaller `id`). Road (B) of the proposal is taken.
+- **AR-2 — the drain belt comes FIRST (P-1151-B1-2, PROVISIONAL).** Rule K removes a property the smaller-id rule had by coincidence: the keeper always reached the server first. So, inside `tag`, a push sends tombstoned rows before live rows. The `reading` drain's marked-tombstone belt (SyncSpec §7, "Three belts", (a)) is the model: the chunk is cut after the tombstones, and a rejected or deferred tag tombstone ends that drain iteration before any live tag row is sent. Session 2 adopts each clause the `reading` belt has, or records exactly why one does not apply to `tag`. The belt is its own commit, built and pinned BEFORE Rule K (it is harmless under the smaller-id rule). Its evidence: a drain-order pin of the `TheDrainOrderTests` kind, and a two-device convergence test of delete-then-recreate in BOTH id orders ending with the recreated tag live and worn on both devices — shown RED with Rule K present and the belt reverted, GREEN with both. The narrower residual session 1 named (a third device's application landing between two chunks of the repairing device's push) is recorded; a documenting test is written only if it is cheap. *Alternatives considered:* the repair consulting the staged pull for a pending tombstone of the older row (closes only the same-pull case; a push split across rounds still loses); keeping the smaller-id rule and re-pointing every term instead (does not give her "the account's tag wins", and VX-1172 holds the term repair as her choice).
+- **AR-3 — the sample books' tags are stamped at install time (VX-1171; P-1151-B1-3, PROVISIONAL).** The seeders enter this batch for this one change, as its LAST deliverable and its own commit: `SampleLibrarySeeder` mints each sample book's reserved tag outside `underClock`, so the stamp is the live clock's, like every other starter tag. Existing copies keep their historical stamps and so keep on every later join. **Premise, checked before the edit — STOP if it fails:** nothing reads that tag's `created_at` (no classifier, no manifest hash, no dedupe fact, no face, no sort). Until this lands on a device, equal stamps fall to the id and Rule C still carries the colour. *Alternative:* a tie-break ahead of the id — rejected, it invents a rank. The cost recorded for her: the tag no longer shares the book's publication date (the seeder's own comment says the three were stamped together on purpose).
+- **AR-4 — the Journal keeper's doc** that calls its rule "the `tag.path` pattern — the smaller id keeps" is corrected in place when Rule K lands. The Journal keeper's rank does not change.
+- **AR-5 — the dead-term class is CONFIRMED and is not repaired here.** Ticket VX-1172 (Needs Lillian: repair inside this run, or seat under the sync residuals umbrella). The armed pin stays as committed.
+- **AR-6 — found outside the batch:** the possible two-Prince-books outcome is unverified; the orchestrator tickets it at closeout.
+
+#### BATCH 1, SESSION 2 — THE BUILD (a fresh implementer; the brief above, the record above and this ruling are its whole context)
+
+**Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` whole · `notes/sync-postmortem-fragments.md` · `notes/SessionResiliencyProtocol.md` · this plan's §2, §5, §6, the BATCH 1 brief, the BATCH 1 RECORD (session 1's premise check — verify what you rely on, do not re-derive what it settled) and the architect's ruling above. Code: `Sync/Repairs.swift`, `Sync/SyncEngine.swift` (the drain: `precedesInDrain`, the `reading` belt, the chunking and the reject path), `Sync/Merge.swift`, `Tests/VariorumCoreTests/` — `TheDrainOrderTests`, `LanesTagColorSyncTests`, `TagPathFoldTermsTests`, the existing `tag.path` repair tests; for AR-3 only, `App/Variorum/Shared/SampleLibrary/SampleLibrarySeeder.swift` and its tests.
+
+**Deliverables, in this order, each its own commit, pushed, with LIVE STATUS flipped in the same commit (continue the BATCH 1 RECORD's table; add a "session 2" line naming yourself):**
+
+1. The drain belt and its pins (AR-2).
+2. Rule K, with the delete-then-recreate convergence test in both id orders, and the AR-4 doc correction.
+3. Rule C, explicit outbox rows in both arrangements.
+4. The brief's convergence tests (a)–(h) — (h) replaces `aColourOnTheLargerIdDuplicateIsLostWithItsRowOnBothDevices` with its opposite; add one test of equal stamps under the fixed-clock shape (two copies stamped identically: the smaller id keeps and the colour carries).
+5. Red-on-old by behavioural revert, separately for the belt (with Rule K present), for Rule K and for Rule C.
+6. The whole core `swift test`: counts, and every known or failing test by name. These counts become the run's core baseline.
+7. AR-3's seeder change with its pin (a hosted Mac test if that is where the seeder's tests live — then list its exact TYPE names as OWED; build it with `xcodebuild build-for-testing`, which needs no stage) and `xcodebuild build-for-testing` for the `VariorumMobile` scheme, since `Shared/` compiles into the phone.
+8. The canon DRAFTS in the record (never applied by you): SyncSpec §7's `tag.path` line (the keeper, the carry, the drain belt), OperationContracts' dedupe sentence in the Lanes entry, and the sentence for SyncSpec §12's HELD marker-16 entry (the marker also fences the keeper rule and its drain belt — a marker-15 build keeps the smaller id and drains by id).
+
+**STOP and report, building nothing further, if:** the `reading` belt's clauses cannot be given to `tag` without changing another table's drain; AR-3's premise fails; any change would touch another §7 repair's rank, `Server/`, custody or keychain code, or an editor-seam file.
 
 ## 9. THE LADDER
 
