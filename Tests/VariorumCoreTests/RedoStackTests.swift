@@ -347,14 +347,14 @@ struct RedoStackTests {
                 "SELECT default_variant_id FROM block WHERE id = ?", [a.block.id])
                 == second.id)
 
-            #expect(try stack.undo(with: ops) == "Archive Variant")
+            #expect(try stack.undo(with: ops) == "Archive Take")
             #expect(try db.fetchString(
                 "SELECT status FROM variant WHERE id = ?", [a.variant.id]) == "active")
             #expect(try db.fetchString(
                 "SELECT default_variant_id FROM block WHERE id = ?", [a.block.id])
                 == a.variant.id)
 
-            #expect(try stack.redo(with: ops) == "Archive Variant")
+            #expect(try stack.redo(with: ops) == "Archive Take")
             #expect(try snapshot(db, rows: [
                 ("variant", a.variant.id), ("variant", second.id), ("block", a.block.id),
             ]) == afterDo, "exact-row: status, default pointer and all")

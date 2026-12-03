@@ -17,17 +17,18 @@ It was a deliberate choice to let AI control the docs and its own notes complete
 
 ## The canon — what is true
 
-Nine documents carry the product's truth, in authority order. Every working session was required to read the first four before touching anything.
+Ten documents carry the product's truth, in authority order. Every working session was required to read the first four before touching anything.
 
 1. **CoreDescription.md** — the vision: why the app exists, in the author's terms.
 2. **OverallModel.md** — the mental model: the whole system in one sentence, the invariants, and §8, every architecture decision with its rejected alternatives. If you read one file, read this one.
-3. **AppSpec.md** — the contract: the schema, every operation's exact rules, the performance budget.
+3. **AppSpec.md** — the contract: the schema, every operation in one line, the performance budget.
 4. **CLAUDE.md** (repo root) — the working rules the agents ran under.
 5. **SurfaceContracts.md** — every user-facing surface's full ruled behavior.
-6. **SyncSpec.md** — the sync protocol, conflict handling, the encrypted wire.
-7. **CastleRules.md** — the 27 rules of library protection.
-8. **MCPSpec.md** — the AI door's contract (the app's own AI integration).
-9. **AppSpecRecord.md** — the living record: the dated *why* behind every rule above, with the author's rulings in her words. Nothing is ever deleted from it.
+6. **OperationContracts.md** — every operation's exact rules.
+7. **SyncSpec.md** — the sync protocol, conflict handling, the encrypted wire.
+8. **CastleRules.md** — the 27 rules of library protection.
+9. **MCPSpec.md** — the AI door's contract (the app's own AI integration).
+10. **AppSpecRecord.md** — the living record: the dated *why* behind every rule above, with the author's rulings in her words. Nothing is ever deleted from it.
 
 ## The dialect
 
@@ -37,7 +38,7 @@ The notes use a house vocabulary. The load-bearing terms:
 - **A ruling** — a product decision made by the author, recorded with a date and usually her verbatim words. Agents never invented product behavior; where the spec was silent, they asked. Open questions lived in `notes/QUESTIONS.md`, numbered.
 - **A sitting** — a session where the author answered a batch of questions.
 - **A pin** — a test written to fail on the old code before a fix, proven by reverting the fix. No bug fix landed without one.
-- **The ladder** — the review process: an implementer's work gets a cold review by a separate agent with no context from the implementation; findings get fixed; a fresh reviewer re-checks. Up to three rounds.
+- **The ladder** — the review process: an implementer's work gets a cold review by a separate agent with no context from the implementation; findings get fixed; a fresh reviewer re-checks. Up to five rounds.
 - **A run / a phase** — a unit of work with its own plan file, branch and pull request.
 - **A run record / fix record** — the file in `notes/plans/` or `notes/plans/fixes/` that holds an effort's full story. Each opens with a FOR A LATER READER section — the summary — above the night's raw working log.
 - **A handoff** — the end-of-effort summary written for the author, in `notes/handoffs/`.
@@ -49,7 +50,7 @@ Every change followed the same road: a ticket → a branch named for it → an i
 
 ## Reading paths
 
-- **The product**: CoreDescription → OverallModel → skim AppSpec §9.
+- **The product**: CoreDescription → OverallModel → AppSpec §9, every operation in one line.
 - **The process**: CLAUDE.md → any recent fix record's FOR A LATER READER section (notes/plans/fixes/vx-494-catchup-hang.md is a good one: a production sync crisis traced to its real mechanism in one night) → a handoff.
 - **The origin**: notes/source/ — the original requirements, the first spec, and the design-chat transcript where the core architecture was chosen.
 - **The story**: notes/author-reports/ — the author's own use reports, as she wrote them (the privacy pass's markers apply here as everywhere).

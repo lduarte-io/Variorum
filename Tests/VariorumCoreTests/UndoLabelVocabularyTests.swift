@@ -50,15 +50,7 @@ struct UndoLabelVocabularyTests {
 
     /// Labels that may still carry a model word, each with the decision that
     /// keeps it. Nothing else may.
-    ///
-    /// 1. **"Archive Variant"** — `archiveVariant`'s entry, the sibling VX-634's
-    ///    sweep found (the app's door is "Archive this take"). Deliberately NOT
-    ///    fixed by the batch (the brief: fix only the Delete-Variant member,
-    ///    report the rest); it rides the closeout as a ticket candidate. Remove
-    ///    this line when it says "Archive Take".
-    static let allowed: [String: String] = [
-        "Archive Variant": "VX-634 sweep — the closeout ticket candidate (not this batch's)",
-    ]
+    static let allowed: [String: String] = [:]
 
     /// Every literal undo label: the core Operations' `label: "…"` arguments
     /// (each one an undo registration there) and every `withCompound(label: "…")`
