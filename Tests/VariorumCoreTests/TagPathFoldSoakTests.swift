@@ -188,7 +188,7 @@ struct TagFoldSoakReds {
         "tag.path fold soak over \(seeds) seed(s): " + TagFoldInvariant.allCases.map { invariant in
             let all = reds[invariant] ?? []
             return all.isEmpty ? "\(invariant.rawValue) green"
-                : "\(invariant.rawValue) RED ×\(all.count) (seeds \(all.prefix(12).map { String($0.seed) }.joined(separator: ",")))"
+                : "\(invariant.rawValue) RED ×\(all.count) (seeds \(all.map { String($0.seed) }.joined(separator: ",")))"
         }.joined(separator: " · ")
     }
 }
