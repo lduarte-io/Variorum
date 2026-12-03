@@ -2,11 +2,21 @@
 
 **Ticket: VX-1162 (Umbrella: VX-1141 residuals) · Branch: `vx-1162-doc-residuals` · Worktree: `~/dev/variorum-vx-1162` · PR: one, `VX-1162: …`**
 
-**STATUS: OPEN — 2026-12-03: batch 1 built and her approvals in; ladder round 1 CLOSED (0 BLOCKER · 0 MAJOR · 4 MINOR · 2 NIT — no further round earned); dispositions below; her F2/F3/F4 calls RULED (F3 → VX-1176 relayed to dec3 at her word; F4 → VX-1177; F2 → VX-790 narrowed); F5 fixed and line-checked; the final-tree core run and the Mac gate window (dec3) remain.**
+**STATUS: OPEN — 2026-12-03: batch 1 built and her approvals in; ladder round 1 CLOSED (0 BLOCKER · 0 MAJOR · 4 MINOR · 2 NIT — no further round earned); dispositions below; her F2/F3/F4 calls RULED (F3 → VX-1176 relayed to dec3 at her word; F4 → VX-1177; F2 → VX-790 narrowed); F5 fixed and line-checked; THE GATE IS GREEN (core 4,401/611 with the 5 standing known issues at code tip 090f733dc; the Mac window under dec3's GO: one launch, 16 tests in 2 suites, no missing verdicts, no fresh .ips); canon-size 124,767/150,000; the merge waits on dec3's serialization check.**
 
 ## FOR A LATER READER
 
-*Written at closeout.*
+**The run as settled.** VX-1162 closed four of its five members in one small PR (merge commit PENDING-AT-MERGE): VX-1142 — Settings' savepoint-cadence insurance sentence now names every always-on occasion, her approved copy verbatim in "Batch 1 results"; VX-1159 — the dead `decodeSpec` and `smartMatchSQL` deleted from `Queries/ReadingAssembly.swift`, zero references proven by fresh greps before the delete; VX-1160 — the `archiveVariant` undo label is "Archive Take" (her ruled wording) and the vocabulary fence's allow-list is retired to zero; VX-1163 — `notes/README.md` counts ten canon documents, lists OperationContracts, and its reading-path and ladder lines are corrected, every line hers by word-by-word approval. **VX-1158 (the rotation era's custody-side remnants) is NOT in this PR** — her kickoff ruling deferred it to its own custody effort strictly after VX-1151 merges (its sequencing comment is on the ticket; SyncSpec + CastleRules in full at that effort's preflight; Fable cold review).
+
+**Canon.** One ruled delta: AppSpec §9's insurance list gained the every-take edit occasion (`editTakesAtomically`; VX-1142) — the eighth occasion, surfaced by the batch and verified in code. The ninth (the wire's `restore_commit` bracket) is deliberately NOT here: her routing word sent it whole to VX-1176, seated with the vx-1166 MCP run. `Tools/canon-size` at close: 124,767 / 150,000 (headroom 25,233).
+
+**Her rulings** are verbatim-faithful in "Her kickoff rulings", "Her approvals" and the ladder's F2/F3/F4 dispositions.
+
+**Evidence.** Headless core on the final code tree (`090f733dc`): 4,401 tests in 611 suites passed, the 5 standing known issues (batch 1's first run hit VX-978's hang — third sighting, commented there, no new ticket). The Mac gate window under the dec3 stage coordinator's GO: one launch, 16 tests in 2 suites passed (SavepointOnLeaveTests + CommitVocabularyTests), no missing verdicts, no fresh .ips. The ladder: ONE opus-reviewer round, 0 BLOCKER · 0 MAJOR · 4 MINOR · 2 NIT, every finding dispositioned below; F5's fixes line-checked by the orchestrator. MOBILE PARITY: nothing mobile-visible (the label's only renderers are the Mac's undo doors; the Settings file is Mac-only; the deleted symbols reached no phone code).
+
+**Open items.** VX-1158 (waits for the custody slot behind VX-1151) · VX-1176 (the ninth occasion — §9's phrase + MCPSpec's line, owned by the vx-1166 MCP run) · VX-1177 (`editTakesAtomically`'s missing contract line) · VX-790 (narrowed: the three odd-form labels, her wordings) · VX-978 (the hang, third sighting).
+
+Everything below is the run's working record.
 
 ---
 
@@ -46,7 +56,7 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 
 **Read first, in full:** this file; `notes/OperationContracts.md` (the Operations/ touch — VX-1160); `notes/SessionResiliencyProtocol.md`. CLAUDE.md's auto-loaded canon arrives with the session.
 
-**The acceptance unit:** all four members landed as specified above, the core suite green headlessly, the two wording drafts (VX-1142's sentence, VX-1163's before/after) written into this record marked APPROVED 2026-12-03 (was: awaiting her word), every grep's command and result recorded.
+**The acceptance unit:** all four members landed as specified above, the core suite green headlessly, the two wording drafts (VX-1142's sentence, VX-1163's before/after) written into this record marked APPROVED 2026-12-03, every grep's command and result recorded.
 
 ### LIVE STATUS (the implementer flips these in the same commit as each piece)
 
@@ -54,8 +64,8 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 |---|---|
 | VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (`f0ac0c4de`) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean; the core suite green at the end (run 2) |
 | VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | DONE (`6150d7a91`) — the label is "Archive Take"; siblings in the file are "Delete Take" and "Delete Block" (no other model word); four pins moved (`RedoStackTests` :350 :357, `UndoStackTests` :107 :291) and the fence's allow-list entry for the old label removed (`UndoLabelVocabularyTests`); the three suites green filtered (49 tests in 4 suites); the fence red-on-old check done (red on the old label, see results) |
-| VX-1142 — the truthful insurance sentence + header; draft into this record | DONE (`96ad4c8b5`) — the draft landed and is in the results APPROVED 2026-12-03 (was: awaiting her word); it names one more occasion than the record's seven (`editTakesAtomically`, flagged for canon); the header names it too; the Mac pin extended (not run — the gate's) |
-| VX-1163 — the README minimal rewording; before/after into this record | DONE (`6947c3f4d`) — count nine → ten, AppSpec's line no longer claims every operation's exact rules, OperationContracts.md listed as item 6 beside SurfaceContracts (four items renumbered), the product reading path updated; before/after in the results APPROVED 2026-12-03 (was: awaiting her word) |
+| VX-1142 — the truthful insurance sentence + header; draft into this record | DONE (`96ad4c8b5`) — the draft landed and is in the results APPROVED 2026-12-03; it names one more occasion than the record's seven (`editTakesAtomically`, flagged for canon); the header names it too; the Mac pin extended (not run — the gate's) |
+| VX-1163 — the README minimal rewording; before/after into this record | DONE (`6947c3f4d`) — count nine → ten, AppSpec's line no longer claims every operation's exact rules, OperationContracts.md listed as item 6 beside SurfaceContracts (four items renumbered), the product reading path updated; before/after in the results APPROVED 2026-12-03 |
 | Headless core suite at the end | DONE — run 2 green: core `Test run with 4401 tests in 611 suites passed after 375.996 seconds with 5 known issues`, MCP `768 tests in 143 suites passed`, exit 0. Run 1 met one load-timing failure in `PurgeSweepTeardownTests` that then hung its teardown (green alone; see results). The Mac leg is the orchestrator's gate (dec3 GO) |
 | Round 1 F5 — the three comment edits | DONE (this commit) — `SavepointOnLeaveTests` pin doc: "(this phase's own bar)" → "(QUESTIONS #70(c))"; `SavepointCadenceCopy` header: "(OverallModel §3; AppSpec §9)" → "(AppSpec §9)"; `ReadingAssembly` `ruleMatchSQL` doc re-wrapped (word-identical, checked by diff). Comment-only. `swift test --filter 'UndoLabelVocabularyTests|ReadingAssemblyQueryTests'` → `Test run with 24 tests in 2 suites passed`; the Mac pin's file is the gate's |
 
@@ -121,13 +131,13 @@ Core package suite headless; the Mac suites exercising every changed source file
 - Filtered run on the new tree: `swift test --filter 'UndoLabelVocabularyTests|UndoStackTests|RedoStackTests'` → `Test run with 49 tests in 4 suites passed`.
 - **Fence red-on-old check** (after `6150d7a91`, the work committed first): the source label put back to `"Archive Variant"` with the allow-list now empty → `swift test --filter UndoLabelVocabularyTests` FAILS, `noUndoLabelSpeaksAModelWord` naming `Sources/VariorumCore/Operations/Operations+Deletion.swift:18 — "Archive Variant" says "variant"` (`Test run with 3 tests in 1 suite failed … with 1 issue`); restored with `git checkout --` on the committed file, tree clean, label `"Archive Take"`. The fence now holds the ruled wording.
 
-#### VX-1142 — the insurance sentence (DRAFT — APPROVED 2026-12-03 (was: awaiting her word))
+#### VX-1142 — the insurance sentence (APPROVED 2026-12-03)
 
 **The sentence as it stood** (`SavepointCadenceCopy.insuranceNote`, shown under Settings ▸ Writing ▸ Commits):
 
 > Whichever you choose, Variorum still saves a take right before something could make your text unreachable — marking a note complete, locking a take with unsaved changes, and undoing a structural change over edits. Those aren't a schedule; they're insurance.
 
-**The draft, landed on the branch (APPROVED 2026-12-03 (was: awaiting her word)):**
+**The draft, landed on the branch (APPROVED 2026-12-03):**
 
 > Whichever you choose, Variorum still saves a take right before something could make your text unreachable: marking a note complete, locking a take with unsaved changes, undoing a structural change over edits, editing across blocks or in every take at once, moving a selection into a new take, and restoring a commit. It also saves a take before and after an AI edits it. Those aren't a schedule; they're insurance.
 
@@ -139,7 +149,7 @@ How it was built:
 - **The header:** VX-1141 (`36863b8bd`) had already rewritten it to list the seven, so its "three others" claim was gone before this run. It now also names `editTakesAtomically` and says the MCP brackets surround an AI's edit (both edit and restore), and its last sentence was reflowed. No other comment in the file changed.
 - **The Mac pin** `SavepointOnLeaveTests.theCadenceSettingsHelpNamesTheInsuranceOccasions` pinned only the old three ("complete", "locking a take", "structural" — all still present). Its doc's "while three other occasions still do" now reads "while the insurance occasions still do", and it gains one `contains` per added occasion ("across blocks", "every take at once", "into a new take", "restoring a commit", "before and after an AI edits it"). **If her word changes the sentence, these five strings move with it.** I did not run the Mac suite (the orchestrator's gate, under a dec3 GO); every expected substring was checked against the literal by script (all present, no "savepoint", no "Fragments"), and `SavepointCadenceCopy.swift` typechecks with `swiftc -typecheck` against the built `VariorumCore` module. `CommitVocabularyTests.theSettingsPaneSaysCommit` reads the sentence for the word "savepoint" only — unaffected.
 
-#### VX-1163 — `notes/README.md` (DRAFT — APPROVED 2026-12-03 (was: awaiting her word))
+#### VX-1163 — `notes/README.md` (APPROVED 2026-12-03)
 
 Landed on the branch; nothing else in the file changed (`diff` against the pre-edit copy shows exactly these lines). The new file sits right after SurfaceContracts, the order CLAUDE.md's explicitly-read list gives them; that shifts the four items below it by one.
 
