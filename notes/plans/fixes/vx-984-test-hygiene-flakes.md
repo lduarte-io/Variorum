@@ -264,7 +264,7 @@ dec3's calls, 2026-12-03, as given:
 | 1124-2 | The fold into `Support/` | DONE (the commit that carries this line) — `Support/StatementLog.swift`, `Support/PurgeSweepFixtures.swift`; zero expectation lines changed; AFTER count line identical (below) |
 | 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | DONE (the commit that carries this line) — four whole-line `//` lines above the janitor's wiring; the proof below |
 | 1124-4 | The six suites' AFTER count line | DONE — identical to BEFORE (33 tests in 6 suites), "VX-1124 — THE FOLD" |
-| 1182 | VX-1182 — its order gate OPENED (the orchestrator's word: VX-978 merged; main merged in at M0); starts after VX-942 and VX-1124 | NOT STARTED |
+| 1182 | VX-1182 — its order gate OPENED (the orchestrator's word: VX-978 merged; main merged in at M0); after VX-942 and VX-1124 | IN PROGRESS — the fold built (the commit that carries this line): `harnessEventBound` in `Support/ObservationLane.swift`, `Support/ForcedBacklog.swift` (both shapes + `awaitSignal`); zero expectation lines changed; the count lines identical ("VX-1182 — THE FOLD" below). Next: the teeth check R-1182, named below, then the two whole-package runs on the final tree |
 
 #### VX-942 — THE TRACE
 
@@ -345,7 +345,7 @@ P1 tagSubtree(6 tags), 1k vs 10k corpus — small: 1.017ms, big: 1.018ms (1.00×
 P1 autosave(5-block vs 50-block post) — small: 1.669ms, big: 1.670ms (1.00×) — bound by RATIO ×3.0 at 5.008ms · paired ×1.00 over 30 pairs
 ```
 
-**Two whole-package runs on the final tree:** PENDING (below when taken).
+**Whole-package runs.** *whole-1* — on `c1a8c234c` (VX-942 and VX-1124 built, VX-1182 not yet; post-merge; default width), load 15.7 → 67.8 (other sessions' builds: 23 `swift-frontend` at the start), wall ~10.5 min: the MCP target **768 tests in 143 suites passed after 95.5 s**; the core target **4,406 tests in 612 suites passed after 547.3 s with 5 known issues** (the Castle `withKnownIssue` pins; 4,406 / 612 = the merged tree's 4,403 / 611 plus `P1SamplerTests`' 3 tests in 1 suite); no `✘` line; 31 `skipped` lines, the env-gated measurement set plus the one `SweepReport(skippedNoHorizon: …)` print; the watchdog never fired. Inside it the perf suite passed under the run's load (every reading paired ×0.95–×2.02; timeline 1.66× by the medians, ×2.02 paired, at 2.7 / 4.5 ms per sample — the run's load), the sampler pins passed (stretch ×12.8), the six VX1110 suites passed. The two whole-package runs on the unit's FINAL tree (VX-1182 included) are PENDING, below when taken.
 
 #### VX-1124 — THE FOLD
 
@@ -370,6 +370,24 @@ P1 autosave(5-block vs 50-block post) — small: 1.669ms, big: 1.670ms (1.00×) 
 ```
 
 **The comment-only proof**, command and output (run on the commit that lands it, `origin/main` fetched first): `diff <(git show origin/main:App/Variorum/Shared/SyncSession.swift | grep -v '^[[:space:]]*//') <(grep -v '^[[:space:]]*//' App/Variorum/Shared/SyncSession.swift)` prints nothing, exit 0. The whole `App/Variorum/Shared/` delta against `origin/main` is this one file, 4 insertions, 0 deletions.
+
+#### VX-1182 — THE FOLD
+
+**Read first:** VX-978's merged record (FOR A LATER READER, THE UNIT RECORD, ROUND 1 — THE DISPOSITIONS, ROUND 1 FIX PASS) — the purge suite's queue pin (P-B) proves ORDER under a REFILLING default-priority backlog, and its exit pin's witness and waits are event waits off the pool under the harness's one bound.
+
+**The bound.** `HeldValues<Bool>.defaultBound` was read at five sites of `PurgeSweepTeardownTests` for waits that are not observations (the park, the late arrival, the witness's watch and its verdict ×2, the probe). **Now:** `harnessEventBound` (30 s, a top-level `let` in `Support/ObservationLane.swift` beside `observationLanePriority`, its doc the old one widened to every event wait) — the purge suite reads it at those sites, and `HeldValues.defaultBound` reads it too, so both say the same number.
+
+**The two backlogs — NOT identical, and the difference matters (each meaning kept):**
+- `ObservationLaneTests.Backlog(seconds:)` — ONE-SHOT: `ceil(seconds / 0.05) × cores` blocking 50 ms slices, then one probe that records its wait; read by `probeHasStarted` and the POLLED `probeWait()` (10 ms sleeps on the caller's task — the lane).
+- `PurgeSweepTeardownTests.RefillingBacklog(hopSeconds:)` — REFILLING: `cores × (1 + ceil(hop / 0.05))` slices, each re-posting itself until `stop()` or four hops; one probe that records its start instant and signals a semaphore; read by `probe()`, an EVENT wait off the pool. VX-978's step 1.4 is why the shapes differ: a one-shot backlog drains before the sweep's SECOND hop is enqueued and cannot model it.
+- **Folded:** `Support/ForcedBacklog.swift` — `ForcedBacklog(.oneShot(seconds:))` and `ForcedBacklog(.refilling(hopSeconds:))`, each case building exactly its original's slices, cap and order (the slices, then `posted`, then the probe); one probe job for both (it stores its start instant and signals — the one-shot's wait is computed from that instant, the same quantity); both readers kept (`probeHasStarted` / polled `probeWait()` for the lane pin, the event-wait `probe()` for P-B), so WHEN the backlog refills and WHO waits on the pool are unchanged for each suite. `awaitSignal(_:within:)` (the event wait off the pool) moved with it from the purge suite, unchanged in text — the backlog's `probe()` needs it.
+
+**The parity proof.** `git diff -U0` of the two suites: **0** added or removed lines carrying `#expect`, `#require` or `Issue.record`; the added lines are the two constructions (`ForcedBacklog(.oneShot …)`, `ForcedBacklog(.refilling …)`) and the five bound sites (`harnessEventBound`). The count lines, BEFORE on `c1a8c234c`'s binary and AFTER on the fold (load 72.4 → 27.0 across the six runs, another session's build beside them):
+- together (`--filter 'ObservationLaneTests|PurgeSweepTeardownTests'`): BEFORE `✔ Test run with 5 tests in 2 suites passed after 6.143 seconds.` · AFTER `✔ Test run with 5 tests in 2 suites passed after 5.894 seconds.`
+- `ObservationLaneTests` alone: BEFORE `✔ Test run with 1 test in 1 suite passed after 2.188 seconds.` · AFTER `✔ Test run with 1 test in 1 suite passed after 2.196 seconds.`
+- `PurgeSweepTeardownTests` alone: BEFORE `✔ Test run with 4 tests in 1 suite passed after 3.741 seconds.` · AFTER `✔ Test run with 4 tests in 1 suite passed after 3.696 seconds.`
+
+**The teeth check R-1182 (named before it starts; the fold is committed first).** A fold of a timing helper can keep the count and lose the teeth, so the two pins that depend on the backlog are re-run red on the folded tree: `Support/ObservationLane.swift`'s `observationLanePriority` set to `.medium` (the tests' own priority — VX-926's R-L, which VX-978's R-B also reduces to for the sweep's start). Predicted RED: `ObservationLaneTests.aHeldObservationOnTheLaneIsHeardWhileThePoolsQueueHoldsABacklog` (the values arrive after the probe) and `PurgeSweepTeardownTests.theSweepsReadParksAheadOfTheRunsQueue` (the read parks after the probe); GREEN: the purge suite's other three tests. Restore with `git restore --staged --worktree Tests/VariorumCoreTests/Support/ObservationLane.swift`, `git diff` empty said here.
 
 ### UNIT 2 BRIEF — SQLite's memory-statistics mutex, measured (VX-941)
 
