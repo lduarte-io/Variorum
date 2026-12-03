@@ -339,6 +339,20 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "put_back · work's block", tool: "put_back") { w, _ in ["block_id": s(w.workBlock2)] },
         CatalogArm(label: "delete_block · a hidden block", tool: "delete_block") { w, _ in ["block_id": s(w.secretBlock)] },
         CatalogArm(label: "put_back · a hidden block", tool: "put_back") { w, _ in ["block_id": s(w.secretBlock)] },
+        // VX-159: divide_block's two new forms — work's block back from the
+        // tray ("Gamma.", one take: the plain divide), a cuts entry naming a
+        // hidden take (judged by the block's own fan alone), and a hidden block
+        // in each form answering the one shape.
+        CatalogArm(label: "divide_block · work's block, takes bottom", tool: "divide_block") { w, _ in
+            ["block_id": s(w.workBlock2), "second_half_starts_with": s("mma."), "takes": s("bottom")] },
+        CatalogArm(label: "divide_block · work's block, cuts naming a hidden take", tool: "divide_block") { w, _ in
+            ["block_id": s(w.workBlock2),
+             "cuts": .array([.object(["take_id": s(w.secretTake), "second_half_starts_with": s("words")])])] },
+        CatalogArm(label: "divide_block · a hidden block, takes both", tool: "divide_block") { w, _ in
+            ["block_id": s(w.secretBlock), "second_half_starts_with": s("words"), "takes": s("both")] },
+        CatalogArm(label: "divide_block · a hidden block, cuts", tool: "divide_block") { w, _ in
+            ["block_id": s(w.secretBlock),
+             "cuts": .array([.object(["take_id": s(w.secretTake), "second_half_starts_with": s("words")])])] },
         CatalogArm(label: "set_entry_date · card", tool: "set_entry_date") { w, _ in ["note_id": s(w.card), "entry_date": s("2026-06-01")] },
         CatalogArm(label: "set_entry_date · a hidden note", tool: "set_entry_date") { w, _ in
             ["note_id": s(w.secretNote), "entry_date": s("2026-06-01")] },

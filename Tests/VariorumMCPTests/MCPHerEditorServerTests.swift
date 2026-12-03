@@ -183,6 +183,10 @@ struct MCPHerEditorServerTests {
                 ("edit_take", ["take_id": id, "text": .string("new"), "expected_text": .string("old")]),
                 ("restore_commit", ["commit_id": id]),
                 ("divide_block", ["block_id": id, "second_half_starts_with": .string("Two")]),
+                // VX-159 (justified edit, the ritual): the per-take form reads
+                // every take it names as stored.
+                ("divide_block", ["block_id": id, "cuts": .array([
+                    .object(["take_id": id, "second_half_starts_with": .string("Two")])])]),
                 ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id")]),
                 // VX-1047 / VX-1048 (justified edit, the ritual): the passage
                 // acts cut the STORED take.
@@ -439,6 +443,40 @@ struct MCPHerEditorServerTests {
                 try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM container_block WHERE container_id = ? AND deleted_at IS NULL",
                                  arguments: [note.id])
             } == 2)
+        }
+    }
+
+    /// The per-take form reads every take it names as she last typed it: the
+    /// quoted words stand only in her pending typing, in a take the block does
+    /// not show. Without the flush first the entry's words are found nowhere
+    /// in the stored take, and her late words would land on the released
+    /// original.
+    @Test func aWirePerTakeDivideCutsHerLatestText() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let note = try h.operations.createPost(title: "ch 1")
+            let block = try h.operations.newBlock(in: note.id, text: "One. Two.", registeringUndo: false)
+            let other = try h.operations.newBlankVariant(block.block.id)
+            try h.operations.autosave(other.id, text: "Alpha.", charDelta: 0)
+            w.editor.type(other.id, "Alpha. Beta, typed just now.")
+
+            let divided = await w.call("divide_block", [
+                "block_id": .string(block.block.id),
+                "cuts": .array([
+                    .object(["take_id": .string(block.variant.id), "second_half_starts_with": .string("Two.")]),
+                    .object(["take_id": .string(other.id), "second_half_starts_with": .string("Beta")]),
+                ]),
+            ])
+            #expect(divided.isError != true, "\(divided.text)")
+            w.editor.flush()  // her debounce
+            let second = try #require(try w.json(divided)["second_block_id"] as? String)
+            #expect(try await h.database.read { db in
+                try String.fetchAll(db, sql: """
+                    SELECT working_text FROM variant WHERE block_id = ? AND deleted_at IS NULL ORDER BY fan_position, id
+                    """, arguments: [second])
+            } == ["Two.", "Beta, typed just now."])
         }
     }
 
