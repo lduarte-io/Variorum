@@ -1159,5 +1159,5 @@ One commit per fix, each ending `Part of VX-159`. Run `swift build`, the moved t
 | Piece | What | State |
 |---|---|---|
 | F1 | delete `divideBlock(_:cut:shownTakeID:expectedText:undoLabel:guardedBy:)`; move its callers to `divideBlock(_:arranging: .shown(cut:others: .onTop), measuredFan:…)` | DONE (this commit) — the only callers were five calls in `Tests/VariorumCoreTests/MCPEditActsTests.swift` (the reviewer counted four; line 378's single-take leg of the composition guard is the fifth); none under `Sources/` or `App/` (`git grep -n "divideBlock("`) |
-| F7 | `liveActiveFan`'s doc comment drops "the one read" | PENDING |
+| F7 | `liveActiveFan`'s doc comment drops "the one read" | DONE (this commit) — now "`Queries.liveActiveFan` is the read the wire measures with" (the reviewer's suggested words); the same SQL stays inline in the structural operations, untouched |
 | runs | `swift build`, `MCPEditActsTests`, `MCPDivideFormsActsTests`, `MCPDivideUnchangedCallServerTests`, the whole `VariorumMCPTests` target | PENDING |

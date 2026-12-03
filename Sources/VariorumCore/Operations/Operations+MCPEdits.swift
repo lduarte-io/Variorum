@@ -747,7 +747,7 @@ extension Operations {
 
     /// A block's live ACTIVE fan in fan order — read from the STORE (the 13d
     /// discipline: the compositions are authorized by store reads, never a
-    /// projection; `Queries.liveActiveFan` is the one read).
+    /// projection; `Queries.liveActiveFan` is the read the wire measures with).
     func liveActiveFan(_ db: Database, blockID: String) throws -> [Variant] {
         try Queries.liveActiveFan(db, blockID: blockID)
     }
