@@ -69,6 +69,19 @@ extension Queries {
         return nil
     }
 
+    /// **A block's live ACTIVE takes in fan order** — the fan the structural
+    /// ops compose over, read from the store (never a projection).
+    public static func liveActiveFan(_ db: Database, blockID: String) throws -> [Variant] {
+        try Variant.fetchAll(
+            db,
+            sql: """
+                SELECT * FROM variant
+                WHERE block_id = ? AND deleted_at IS NULL AND status = 'active'
+                ORDER BY fan_position, id
+                """,
+            arguments: [blockID])
+    }
+
     /// **Where a TRAY item belongs** (13n-b U4 — `put_back`'s address): a
     /// deleted block's `last_container_id` (the note it was deleted from — the
     /// tray's own key); nil for a live block or one that remembers no home.
