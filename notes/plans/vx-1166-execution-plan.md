@@ -17,7 +17,7 @@
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | b35bd310e + the record's closing commit |
 | 4 | VX-159 · VX-1179 | `merge_blocks` grown: `takes` and the hand `pairings`; the second block decided first on every form (VX-1179, seam 3b) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | f23934d4e + the record's closing commit |
 | 5 | all · rider VX-1176 | the guide's MCP chapter, the canon lines (VX-1176's two phrases among them), the sweep's row-15 accounting, the final comment pass | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the eight, plus the guide's whole-book suites) | 50a69c056 + the record's closing commit |
-| 6 | rider VX-1177 | `editTakesAtomically`'s contract line in `notes/OperationContracts.md` and AppSpec §9 (docs only) | IN-PROGRESS — the brief is BATCH 6 — BRIEF, below the second rider's section | — |
+| 6 | rider VX-1177 | `editTakesAtomically`'s contract line in `notes/OperationContracts.md` and AppSpec §9 (docs only) | DONE — checked at seam 6 | 41861b92f |
 | — | — | gate C · the closing wire walk · the ladder (every round `opus-reviewer`, R-1166-5) · the merge gate · closeout | NOT-STARTED | — |
 
 Stage windows: `vx1166-gate-a` and `vx1166-gate-b` RAN GREEN (records below). Owed: `vx1166-gate-c` (the final tip's app types), the closing wire walk, the merge gate.
@@ -255,7 +255,9 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 15 | The refusal sweep walked `fannedBlock` for `divide_block`, where the measured guard refuses first | DONE (batch 5: proven unreachable, moved to the by-hand set) |
 | 16 | VX-1179 (found in batch 4, seated): `merge_blocks` told a hidden second block from a missing one beside a fanned first block | FIXED (batch 4, piece 7; red on the pre-fix tree) |
 | 17 | `blocksNotAdjacent`'s table sentence is also what a wire client hears for two blocks in the wrong order or in two notes (today's call already says it) | her wording pass, listed in the handoff |
-| 19 | VX-1177 (rider): `editTakesAtomically` has no contract line in `notes/OperationContracts.md` or AppSpec §9's operation list | batch 6 |
+| 19 | VX-1177 (rider): `editTakesAtomically` has no contract line in `notes/OperationContracts.md` or AppSpec §9's operation list | DONE (batch 6) |
+| 20 | The structural-undo lines (OperationContracts' "Structural undo and redo", AppSpec §9's, OverallModel §3's) say structural undo covers structural operations only, while `editTakesAtomically` and the wire's `edit_take` and `restore_commit` register entries on it (batch 6's find; older than this run) | the handoff — hers |
+| 21 | `notes/SurfaceContracts.md` has no line for Delete in Every Take or Replace All in Every Take; `Operations+TakeEdits.swift`'s comments break the comment rule (batch 6's finds; outside VX-1184's scope) | a ticket at the closeout |
 | 18 | `notes/OperationContracts.md`'s `divide` line has no wire clause, though `divide_block` has always run it on a one-take block (batch 5's find; older than this run) | the handoff |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
@@ -1113,3 +1115,11 @@ Every clause is one of the OperationContracts line's, proved in the table above:
 
 1. **`notes/SurfaceContracts.md` carries no line for either door** (no "every take" anywhere in it): Delete in Every Take's and Replace All in Every Take's per-take rules (unique match, every occurrence when the gesture covered every one, skipped takes named with their reasons, the sealed note's refusal at the door) live only in QUESTIONS #63 and the archive. The OperationContracts line names the doors and what they send; their surface contract is a SurfaceContracts line the architect may want ticketed.
 2. **`Operations+TakeEdits.swift`'s comments** break CLAUDE.md's comment rule (dates, "author, 2026-07-13", "Phase 11, Step A9", "13c 1B (A10)", "A12" at `:5–12` and `:81–84`), and the header's "Both faces ride it: the VISIBLE-TAKE cross-block edit (#11a …)" names a road 13u1 retired into the one compound (which still calls the operation for its ends). No source file was touched here; VX-1184's pass covers `Sources/VariorumMCP/` only, so this file is outside every open pass this record knows of.
+
+## SEAM 6 — the architect's check of batch 6, and main merged in again (2026-12-03, 16:05 MST)
+
+**Verified, not trusted.** Docs only, as briefed: three notes files changed, no source or test file. I read both new lines in place and spot-checked three of their clauses against `Operations+TakeEdits.swift` and its doors: the Mac doors' undo labels ("Delete in Every Take", "Replace in Every Take"), the quiet savepoint only for a dirty take (`isDirty`), and a batch that changes nothing returning before any undo entry is registered. Each line ends with its one pointer (VX-1177). `Tools/canon-size`: 125,330 of 150,000.
+
+**Its finds:** ledger rows 20 and 21. Row 20 — the structural-undo lines in three canon files say the stack covers structural operations only, while three buffer-writing operations register entries on it — is older than this run and touches OverallModel, which is hers; it goes to the handoff.
+
+**Main merged in again:** `8a3ef2235` merges `1667c1ec3` (VX-978, PR #55: two core test files, no file this run touches). Gate C's code tree (`35ff30cca`) is unchanged by it except for those two core tests, which no gate-C type runs; the merge gate runs on the final tree.
