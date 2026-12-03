@@ -186,6 +186,8 @@ Each is `notes/MCPSpec.md`'s, read in full by every implementer; the pointers na
 - **P-1166-8 — the wire has two rules for "the quoted words appear exactly once", and this run leaves both standing.** `edit_take`'s replace form counts bytes (her ratified P-771-10), and this run's `extract_block` and `move_span_to_take` follow it; `divide_block` has always counted by characters, and keeps that rule for every `second_half_starts_with` it reads, so every call that lands today lands the same. The two differ only when the quoted words also sit inside a single character (an accent, one face of a family emoji): the byte rule refuses and asks for more words where the character rule lands. Options: (a) leave both — built; (b) one rule on bytes (a `divide_block` call that lands today in that rare case would refuse); (c) one rule on characters (changes `edit_take`'s ratified rule). The parity audit's row 1 proposed `extract_block` match "as `divide_block` matches"; batch 1 built it on the byte rule, the conservative one.
 - **PB1-1…5** — batch 1's five calls, with their options, in BATCH 1 — RECORD.
 - **PB2-1, PB2-2** — batch 2's two calls (the one-take answer names `shown_take_id`; where each form's Open › lands), in BATCH 2 — RECORD.
+- **P-1166-9 — today's `merge_blocks` call changes one refusal: a second block naming nothing, beside a fanned first block, answers the one not-shared shape** where it answered the "text changed while that gesture was landing" sentence (VX-1179, seam 3b). This one is the fence's law being met, not a choice between options: hidden and missing must answer alike. It is listed here because her R-1166-3 says a call without the new arguments answers exactly as today.
+- **PB4-1…8** — batch 4's eight calls, with their options, in BATCH 4 — RECORD.
 - **PB3-1…4** — batch 3's four calls (each divide form's answer keys; the 200 cap on `cuts`; an entry's take judged by the block's live active fan alone; an entry's locator refusal said ahead of a seal), in BATCH 3 — RECORD.
 
 Authored sentences (descriptions, refusals, receipts, Activity lines, undo labels, the guide's lines) are provisional as a family and are listed per batch for her wording pass.
@@ -247,6 +249,8 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 10 | Handoff notes: the missing OperationContracts bullet; the site's MCP guide page; the real store's guide re-seed | the closeout |
 | 11 | `divide_block`'s locator: today's counting rule kept everywhere, the inside-a-character and begins-there sentences where `invalidCut` spoke (AR-1166-1 as revised at SEAM 2b; P-1166-6, -7, -8) | BUILT (batch 3) |
 | 12 | `notes/OperationContracts.md` pointer clauses for `extract`, `moveSpanToNewTake`, `divideDuplicating` and the wire's other wrapped operations | batch 5 |
+| 16 | VX-1179 (found in batch 4, seated): `merge_blocks` tells a hidden second block from a missing one beside a fanned first block | batch 4, piece 7 — pins first, red on the pre-fix tree |
+| 17 | `blocksNotAdjacent`'s table sentence is also what a wire client hears for two blocks in the wrong order or in two notes (batch 4's find; today's call already says it) | her wording pass, listed in the handoff |
 | 14 | VX-1176 (rider): AppSpec §9's quiet-auto-commits MCP item names both brackets; MCPSpec's line | batch 5 |
 | 15 | The refusal sweep still walks `fannedBlock` for `divide_block`, where the measured guard refuses first (batch 3's find 1, older than this run) | batch 5's accounting pass, by proof, or a ticket |
 | 13 | A take holding only spaces or line breaks becomes a block of whitespace through `takeToBlockBelow` / `takesToBlocks`, on her doors and the wire alike (batch 2's find) | a ticket at the closeout — her call whether whitespace is blank there |
@@ -767,3 +771,23 @@ The run's P-1166-4 and P-1166-5 are built as the plan reads them for the merge (
 1. **`notes/OperationContracts.md`'s `mergeCeremony` line** lists "only the two shown" among the ceremony's presets, while her door runs that preset as the plain `merge` (`MergeArrangement.swift`); the rows are identical, but batch 5's pointer clauses on `merge` / `mergeCeremony` may want to say which operation the wire's `shown` is (PB4-1).
 2. **`blocksNotAdjacent`'s sentence on the wire** — "Something sits between these blocks — a block that hasn't arrived yet, or one that landed since you selected. Nothing was changed." — is her table's, written for a race inside one note; a client that names the blocks in the wrong order, or blocks of two notes, hears it too. Today's call already does; the new forms reach it the same way. A wording observation for her pass, not changed here.
 3. **Q1** (above) is this batch's tool's, and waits on the architect.
+
+## GATE B RAN — batches 1–3's app-target types on the merged tree (2026-12-03, 14:12:45–14:13:30 MST, claim `vx-1166` by dec3's GO)
+
+In the gate tree at `04517157d` (batches 1–3, main merged in at `ed28a8fcd`), `xcodebuild test-without-building`, DerivedData `vx1166-gate`, the same eight types as gate A: `MCPWireRefusalSweepTests` (edited by batch 3) · `MCPWingFacesTests` · `MCPEditParityFacesTests` · `MCPLibraryParityFacesTests` · `MCPDeliberateFacesTests` · `TutorialMCPChapterTests` · `MCPEditFacesTests` · `MCPHerEditorDoorTests`.
+
+**GREEN.** One launch: "Test run with 41 tests in 8 suites passed after 8.922 seconds." · `** TEST EXECUTE SUCCEEDED **` · exit 0. No red, no known issue, no skipped line, no "Restarting after unexpected exit". No Variorum instance before or after; no simulator; no dev-store posture change. Load averages 62 at the start, 47 at the end. Released and the result line sent to dec3.
+
+Batches 1–3's app-target evidence is complete on the merged tree, the refusal sweep's new accounting included (36 by hand, 74 walked). Owed: a last pin window for batches 4–5, and the closing wire walk.
+
+## SEAM 3b — the architect's ruling on batch 4's question: VX-1179 (2026-12-03, 14:45 MST)
+
+**The find, traced by the implementer and re-traced by me in `Operations.mergeBlocks`.** The wire body reads both fans, then composes the carry-all merge (`CarryAllMerge.compose`) BEFORE the act's transaction, and so before the guard that decides the second block's note. With a fanned first block: a second block the client cannot reach has a fan and a shown take, the composition succeeds, the act runs and the guard answers the one not-shared shape; a second block id naming nothing, or a dead block, has no shown take, the composition returns nil, and the call refuses `bufferChangedSinceGesture` in her words. Two different answers for hidden and missing: an oracle the fence's law forbids (`notes/MCPSpec.md`: everything unreachable answers one uniform not-shared shape; R-825). Nothing lands either way. It is older than this run, and the two-store catalog missed it because its one merge arm's first block has no fan.
+
+**It is a defect, so it is a ticket: VX-1179** (Medium · Bug · Confirmed · MCP), minted and seated under VX-1166 as found in the run, fixed here while the code is open. The roster is six.
+
+**The ruling: the implementer's option (b), at the wire.** `merge_blocks` decides the second block's note FIRST on every form — today's call and `takes: "all"` included — by the guard's own rule and in the guard's own words, exactly as the hand-pairing form already does (PB4-8: no ask is raised for the second block, which is today's posture too, since today only the in-transaction guard ever decided it). Core's `mergeBlocks` is not changed: the fix lives where the door's decisions live, one mechanism for every form, and no write transaction is opened to roll back. Not option (a).
+
+**Pins first, red on the pre-fix tree, verified by revert:** a server pin with a fanned first block and, in turn, a hidden second block and a missing one — the two answers byte-identical; and a two-store arm whose first block carries a fan. The unchanged-call pins of piece 2 stay green and unedited; if this fix would touch a byte they pin, stop and report.
+
+**What this changes on today's call:** one refusal, for a second block that does not exist beside a fanned first block. P-1166-9 records it beside the other two refusal changes, for her eyes; unlike those it is not a matter of preference.
