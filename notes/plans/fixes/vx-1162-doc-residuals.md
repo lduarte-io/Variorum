@@ -52,11 +52,11 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 
 | Piece | State |
 |---|---|
-| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (`f0ac0c4de`) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean. Suite PENDING (end of batch) |
+| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (`f0ac0c4de`) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean; the core suite green at the end (run 2) |
 | VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | DONE (`6150d7a91`) — the label is "Archive Take"; siblings in the file are "Delete Take" and "Delete Block" (no other model word); four pins moved (`RedoStackTests` :350 :357, `UndoStackTests` :107 :291) and the fence's allow-list entry for the old label removed (`UndoLabelVocabularyTests`); the three suites green filtered (49 tests in 4 suites); the fence red-on-old check done (red on the old label, see results) |
 | VX-1142 — the truthful insurance sentence + header; draft into this record | DONE (`96ad4c8b5`) — the draft landed and is in the results AWAITING HER WORD; it names one more occasion than the record's seven (`editTakesAtomically`, flagged for canon); the header names it too; the Mac pin extended (not run — the gate's) |
-| VX-1163 — the README minimal rewording; before/after into this record | DONE (this commit — hash in the next row flip) — count nine → ten, AppSpec's line no longer claims every operation's exact rules, OperationContracts.md listed as item 6 beside SurfaceContracts (four items renumbered), the product reading path updated; before/after in the results AWAITING HER WORD |
-| Headless core suite at the end | IN-PROGRESS — next |
+| VX-1163 — the README minimal rewording; before/after into this record | DONE (`6947c3f4d`) — count nine → ten, AppSpec's line no longer claims every operation's exact rules, OperationContracts.md listed as item 6 beside SurfaceContracts (four items renumbered), the product reading path updated; before/after in the results AWAITING HER WORD |
+| Headless core suite at the end | DONE — run 2 green: core `Test run with 4401 tests in 611 suites passed after 375.996 seconds with 5 known issues`, MCP `768 tests in 143 suites passed`, exit 0. Run 1 met one load-timing failure in `PurgeSweepTeardownTests` that then hung its teardown (green alone; see results). The Mac leg is the orchestrator's gate (dec3 GO) |
 
 ### Batch 1 results
 
@@ -145,4 +145,18 @@ Seen while reading, NOT changed (outside the member; hers to call): the dialect 
 
 **Run 1** (`swift test` from the worktree root, head `6947c3f4d`): the MCP target passed — `Test run with 768 tests in 143 suites passed after 70.443 seconds`. The core target recorded ONE issue and then hung: `PurgeSweepTeardownTests.aLockLandingMidSweepClosesOnlyAfterTheHeldReadEnds()` — `Expectation failed: parked` ("the sweep's collectRoots read is parked mid-step on the pool's reader") at `PurgeSweepTeardownTests.swift:227`, about 270 s into the parallel run. The mechanism, read from the test: `hold.awaitEntered(seconds: 10)` timed out under the full suite's load, the `#require` threw, the armed hold was never released, and the test's `defer { world.cleanUp() }` closes a store whose close waits for in-flight reads — so a sweep that parked after the deadline blocks the teardown forever. The log stopped at 0% CPU for four minutes; I stopped my own `swift test` processes. Nothing in this batch touches the purge sweep, the store binding or the reader pool (the deleted functions had no callers; the other changes are a label string, Settings copy and the README). **Alone:** `swift test --filter PurgeSweepTeardownTests` → `Test run with 2 tests in 1 suite passed after 1.205 seconds` (the failing test in 0.605 s). The hang-on-failure shape is worth a ticket (a missed park leaves the teardown waiting forever instead of failing); reported, not fixed — outside this batch.
 
-**Run 2:** PENDING.
+**Run 2** (same head plus this record): exit 0 — core `✔ Test run with 4401 tests in 611 suites passed after 375.996 seconds with 5 known issues`, MCP `✔ Test run with 768 tests in 143 suites passed after 72.006 seconds`, no `✘` line. The 5 known issues are the Protection pair suites' standing `withKnownIssue` blocks (`PairInvariantPinsTests.theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` ×4, `PairCatchUpTests.theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` ×1); the skipped suites are the gated measurement probes. Count deltas from this batch: none in the core target (the four moved pins and the emptied allow-list change strings, not test counts); the Mac target's `theCadenceSettingsHelpNamesTheInsuranceOccasions` gains five expectations in one existing test.
+
+#### The phone (the gate's VariorumMobile question)
+
+No leg needed by grep: the deleted symbols have no reference anywhere under `App/` (the VX-1159 transcript covers `App/Variorum/VariorumMobile*`), the old label string has none outside `Sources/VariorumCore` and `Tests/VariorumCoreTests`, and `SavepointCadenceCopy` is Mac-only (`App/Variorum/Variorum/Features/Settings/`). The phone's own copy already says "Archive Take" (`MobileTakesBrowser.archiveTitle`).
+
+#### Deviations and findings (for the orchestrator)
+
+1. **VX-1142 names eight occasions, not seven.** `editTakesAtomically` (Delete in Every Take / Replace in Every Take) insures dirty takes and is missing from AppSpec §9's and OverallModel §3's lists — a canon question, not touched here. The draft says "or in every take at once" for it; the header names it.
+2. **VX-1142's header was already true** (VX-1141 `36863b8bd`); this run only added the eighth road and the brackets' reach and reflowed it.
+3. **VX-1142's Mac pin was extended** (five new `contains`), not run by me — the gate's.
+4. **VX-1160 also emptied the label fence's allow-list** (`UndoLabelVocabularyTests`) — required, since the fence asserts every allow-listed label still exists; red-on-old verified.
+5. **VX-1159 also dropped one doc pointer** to the deleted `smartMatchSQL` from `ruleMatchSQL`'s doc (a tombstone otherwise).
+6. **A test-infrastructure finding, not fixed:** `PurgeSweepTeardownTests.aLockLandingMidSweepClosesOnlyAfterTheHeldReadEnds` can miss its 10 s park deadline under the full parallel suite, and a miss then hangs the test process (the armed hold is never released and the deferred cleanup's close waits for the parked read). Worth a ticket: release the hold on every exit path.
+7. **Seen in the README, not changed:** the ladder entry's "Up to three rounds" (her standing rule is five).
