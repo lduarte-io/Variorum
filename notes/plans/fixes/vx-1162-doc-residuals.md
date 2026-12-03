@@ -14,7 +14,7 @@
 
 **Evidence.** Headless core on the final code tree (`090f733dc`): 4,401 tests in 611 suites passed, the 5 standing known issues (batch 1's first run hit VX-978's hang — third sighting, commented there, no new ticket). The Mac gate window under the dec3 stage coordinator's GO: one launch, 16 tests in 2 suites passed (SavepointOnLeaveTests + CommitVocabularyTests), no missing verdicts, no fresh .ips. The ladder: ONE opus-reviewer round, 0 BLOCKER · 0 MAJOR · 4 MINOR · 2 NIT, every finding dispositioned below; F5's fixes line-checked by the orchestrator. MOBILE PARITY: nothing mobile-visible (the label's only renderers are the Mac's undo doors; the Settings file is Mac-only; the deleted symbols reached no phone code).
 
-**Open items.** VX-1158 (waits for the custody slot behind VX-1151) · VX-1176 (the ninth occasion — §9's phrase + MCPSpec's line, owned by the vx-1166 MCP run) · VX-1177 (`editTakesAtomically`'s missing contract line) · VX-790 (narrowed: the three odd-form labels, her wordings) · VX-978 (the hang, third sighting).
+**Open items (re-owned at her handoff sitting; the umbrella closed Done with nothing orphaned).** VX-1158 — standalone, blocked by VX-1151 (the custody slot) · VX-1176 and VX-1177 — sub-issues of VX-1166, the MCP structural-acts run (VX-1177 relayed to it as her rider) · VX-790 (narrowed: the three odd-form labels, her wordings) · VX-978 (the hang — already In Review in the VX-984 run).
 
 Everything below is the run's working record.
 
