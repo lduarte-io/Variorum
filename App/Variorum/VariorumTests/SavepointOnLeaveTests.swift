@@ -322,13 +322,19 @@ struct SavepointHistoryFaceTests {
     }
 
     /// The cadence setting's help must NAME the insurance occasions — a
-    /// setting reading as "nothing else writes savepoints" while three other
-    /// occasions still do is the J8 copy-truth defect (this phase's own bar).
+    /// setting reading as "nothing else writes savepoints" while the
+    /// insurance occasions still do is the J8 copy-truth defect (this
+    /// phase's own bar).
     @Test func theCadenceSettingsHelpNamesTheInsuranceOccasions() {
         let note = SavepointCadenceCopy.insuranceNote
         #expect(note.contains("complete"), "sealing a note")
         #expect(note.contains("locking a take"))
         #expect(note.contains("structural"))
+        #expect(note.contains("across blocks"), "the cross-block edit")
+        #expect(note.contains("every take at once"), "an edit to several takes at once")
+        #expect(note.contains("into a new take"), "moving a selection into a new take")
+        #expect(note.contains("restoring a commit"))
+        #expect(note.contains("before and after an AI edits it"), "the MCP door's brackets")
         #expect(!note.contains("Fragments"),
                 "the bridge's landing occasion left with the bridge (2026-09-04) — the help must not name it")
         #expect(SavepointCadenceCopy.label(.onlyOnCommit).contains("\u{2318}S"))
