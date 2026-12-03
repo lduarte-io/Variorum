@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The phone's editor — the understanding so far</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#F3F2EE; --panel:#FFFFFF; --ink:#24221E; --soft:#3b3832; --muted:#5b574f; --faint:#8D8578;
+  --line:#DAD7CE; --wash:#E5F0EC; --wash2:#CBE2D9; --accent:#2F6B4F;
+  --bad:#9A3412; --badwash:#F6E7DF; --warn:#8A5A00; --warnwash:#F5EBD3; --good:#2F6B4F; --goodwash:#E1EFE8;
+  --blue:#1F5A8A; --bluewash:#E2ECF5; --code:#E9E7E0; --shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.06);
+  --prose:"Iowan Old Style","Iowan Old Style BT",Palatino,"Palatino Linotype",Georgia,serif;
+  --chrome:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1513; --panel:#15201C; --ink:#E8E3D8; --soft:#D5CFC2; --muted:#A8A092; --faint:#7C7567;
+    --line:#26362F; --wash:#162A23; --wash2:#1F382F; --accent:#90C1AF;
+    --bad:#F0A27F; --badwash:#3A2018; --warn:#E3BF6B; --warnwash:#33290F; --good:#90C1AF; --goodwash:#17302A;
+    --blue:#9CC4E4; --bluewash:#152838; --code:#22302B; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--chrome)}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 24px 96px}
+h1{font:600 32px/1.15 var(--prose);letter-spacing:-.01em;margin:0 0 6px}
+h2{font:600 24px/1.2 var(--prose);margin:8px 0 10px}
+h3{font:650 16px/1.3 var(--chrome);margin:26px 0 6px}
+h4{font:650 14px/1.3 var(--chrome);margin:14px 0 4px}
+p{margin:8px 0;max-width:790px;color:var(--soft)}
+p.lede{font-size:17px;color:var(--ink)}
+.meta{color:var(--muted);font-size:13px}
+b,strong{font-weight:650;color:var(--ink)}
+code{font:12.5px/1.4 var(--mono);background:var(--code);padding:1px 5px;border-radius:4px}
+ul,ol{margin:6px 0;padding-left:20px;max-width:790px;color:var(--soft)}
+li{margin:4px 0}
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -24px 18px;padding:10px 24px;display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 13px/1 var(--chrome);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section.tab{display:none}
+section.tab.on{display:block}
+.quote{font:400 16.5px/1.5 var(--prose);color:var(--ink);border-left:3px solid var(--wash2);padding:4px 0 4px 16px;margin:12px 0;max-width:790px}
+.quote small{display:block;font:13px/1.4 var(--chrome);color:var(--muted);margin-top:4px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow);margin:14px 0}
+.box.tint{background:var(--wash);border-color:var(--wash2);box-shadow:none}
+.box.warn{background:var(--warnwash);border-color:transparent;box-shadow:none}
+.box.bad{background:var(--badwash);border-color:transparent;box-shadow:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.tag{display:inline-block;font:650 11.5px/1 var(--chrome);padding:4px 8px;border-radius:999px;background:var(--code);color:var(--muted);margin:0 4px 2px 0;white-space:nowrap;vertical-align:1px}
+.tag.phone{background:var(--goodwash);color:var(--good)}
+.tag.sim{background:var(--bluewash);color:var(--blue)}
+.tag.rep{background:var(--warnwash);color:var(--warn)}
+.tag.un{background:var(--badwash);color:var(--bad)}
+.tag.code{background:var(--wash2);color:var(--ink)}
+.tag.mine{background:var(--code);color:var(--muted)}
+.lane{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:8px 0 14px}
+.step{flex:1 1 150px;min-width:140px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4;color:var(--soft)}
+.step b{display:block;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:2px}
+.step.g{background:var(--goodwash);border-color:transparent;color:var(--ink)}
+.step.r{background:var(--badwash);border-color:transparent;color:var(--ink)}
+.arrow{align-self:center;color:var(--faint);font-size:18px;flex:none}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:var(--soft)}
+tr:last-child td{border-bottom:0}
+thead th{font:650 13px/1.25 var(--chrome);color:var(--ink);background:var(--wash)}
+td.k,th.k{font-weight:650;color:var(--ink)}
+.scrollx{overflow-x:auto}
+.y{color:var(--good);font-weight:650}.n{color:var(--bad);font-weight:650}.m{color:var(--warn);font-weight:650}
+.small{font-size:13px;color:var(--muted)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+@media (max-width:820px){.three{grid-template-columns:1fr}}
+.know{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.know h4{margin:0 0 4px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>The phone's editor — the understanding so far</h1>
+<p class="meta">VM-271 design session · 3 December 2026 · written for your read · nothing on this page is a decision. The page of directions is beside it: <code>directions.html</code>.</p>
+
+<div class="tabs" role="tablist">
+  <button data-tab="start">Start here</button>
+  <button data-tab="mac">1 · The Mac</button>
+  <button data-tab="iphone">2 · The iPhone</button>
+  <button data-tab="keys">3 · The structural keys</button>
+  <button data-tab="two">4 · Two devices</button>
+  <button data-tab="bar">5 · What has to be true</button>
+  <button data-tab="un">What nobody has measured</button>
+</div>
+
+<!-- =================================================================== START -->
+<section class="tab" id="start">
+<h2>Start here</h2>
+<p class="lede">To your hand a note is one page of text. In the library it is a row of separate blocks, each with a permanent identity. Something has to know, at every moment, which characters belong to which block.</p>
+
+<div class="three">
+  <div class="know"><h4>The page</h4><p>The text view on screen. One long string, with a line break between blocks.</p></div>
+  <div class="know"><h4>The map</h4><p>The editor's private list: block A is the first 120 characters, block B the next 80, and so on.</p></div>
+  <div class="know"><h4>The library</h4><p>The database. Each block's text is saved there as that block's take.</p></div>
+</div>
+<p>The damage on your phone happens when these three disagree and something is saved anyway. Every design is a different answer to "who leads, and when do the others catch up".</p>
+
+<h3>The five things this page comes to</h3>
+<ol>
+  <li><b>The Mac's Return already waits for the library</b>, on every press. It works because the Mac can hold your keys for that moment and freeze the page. You sometimes feel the pause, and it has been short enough that you never ticketed it.</li>
+  <li><b>The iPhone has a second author.</b> The keyboard changes text by itself, does not always ask, and keeps its own picture of the page. We cannot hold its keys or freeze the page. We can see what it wrote afterwards, and we can choose when and how we write.</li>
+  <li><b>The structural keys are hard for two reasons.</b> The Mac's ruled result is often not what a text view does by itself, and it often depends on a fact only the library holds (mostly: does this block have other takes?).</li>
+  <li><b>Two devices in one note have holes today</b>, on both platforms, whatever the phone's editor becomes. The worst is silent: your newer words can end up in a block that is no longer in the note.</li>
+  <li><b>Much of what would decide between designs is unmeasured</b>, and only your phone can answer it.</li>
+</ol>
+
+<h3>How sure each statement is</h3>
+<p>Each fact on this page carries one of these marks.</p>
+<p>
+  <span class="tag phone">your phone</span> measured on your phone (the edit trace of 23 August, on iOS 26; not re-measured on iOS 27)<br>
+  <span class="tag sim">simulator</span> measured in our tests' simulator (iOS 26.2), recorded in <code>notes/TEXTKIT2_NOTES.md</code> §3<br>
+  <span class="tag code">in the code</span> read in the code or the canon, by me or by a reviewer whose claim I checked<br>
+  <span class="tag rep">reported</span> from outside sources, with their age, in <code>notes/plans/vx-1033/ios-text-input-research.md</code><br>
+  <span class="tag un">unmeasured</span> nobody has measured it<br>
+  <span class="tag mine">my estimate</span> my own reasoning, not a fact
+</p>
+
+<h3>Where each topic stands</h3>
+<table>
+<thead><tr><th>Topic</th><th>State</th></tr></thead>
+<tbody>
+<tr><td class="k">1 · How the Mac does it</td><td>Explained in chat and read by you. Your one correction is in it.</td></tr>
+<tr><td class="k">2 · What the iPhone takes away</td><td>Explained in chat. You have not replied to it yet.</td></tr>
+<tr><td class="k">3 · The structural keys</td><td>New on this page.</td></tr>
+<tr><td class="k">4 · Two devices in one note</td><td>New on this page.</td></tr>
+<tr><td class="k">5 · What has to be true</td><td>A draft from your words, for you to rule. New on this page.</td></tr>
+</tbody>
+</table>
+<p class="small">The session's record, with your words verbatim, is <code>notes/plans/vm-271/design-session.md</code>. The earlier account this session started from is <code>notes/plans/vm-271-design-session-brief.md</code>.</p>
+</section>
+
+<!-- =================================================================== MAC -->
+<section class="tab" id="mac">
+<h2>1 · How the Mac does it</h2>
+<p class="lede">The Mac never lets the page get ahead of the map, and for structure it never lets the page get ahead of the library. It manages this by controlling every change before it happens.</p>
+<p class="small"><span class="tag code">in the code</span> Everything in this tab was read in the Mac's editor on 3 December (<code>EditorViewModel</code>, <code>EditorSurfaceController</code>, <code>EditorTextView</code>, <code>Shared/EditorBrain</code>).</p>
+
+<h3>Typing inside a block: ask, change, check</h3>
+<div class="lane">
+  <div class="step"><b>1 · Ask</b>Before any change reaches the page, the system asks the editor: may these characters be replaced by this text? Keys, paste, autocorrection, drag and find-and-replace all ask.</div><div class="arrow">→</div>
+  <div class="step g"><b>2 · Approve</b>The editor reads the map. A change inside one block is approved, and the editor remembers which block and how big.</div><div class="arrow">→</div>
+  <div class="step"><b>3 · Check</b>The page changes and reports what changed. The editor confirms the report matches what it approved, and moves the map by that amount.</div><div class="arrow">→</div>
+  <div class="step g"><b>4 · Save</b>That block's text is queued to be saved a moment later.</div>
+</div>
+<ul>
+  <li><b>A change that would touch two blocks is refused before it happens.</b> The page does not change. The editor works out which structural act you meant and runs it through the road below.</li>
+  <li><b>Safety net.</b> If the map and the page ever disagree, the editor drops its map and redraws the page from the library. The Mac rarely gets here.</li>
+</ul>
+
+<h3>Structure: the library first, the page second, keys held</h3>
+<p>Return at the end of a paragraph, with the note's "newlines make blocks" switch on:</p>
+<div class="lane">
+  <div class="step"><b>1 · Claimed</b>The key is claimed. No line break is typed. The page has not changed.</div><div class="arrow">→</div>
+  <div class="step"><b>2 · Keys queued</b>From that instant every key press goes into a queue instead of reaching the page.</div><div class="arrow">→</div>
+  <div class="step g"><b>3 · The library acts</b>The page is locked against input, pending typing is saved, and the operation runs in the library.</div><div class="arrow">→</div>
+  <div class="step"><b>4 · The page follows</b>The note is read back and the page is brought to it with one small edit, not a redraw. The caret is placed by the block's identity.</div><div class="arrow">→</div>
+  <div class="step g"><b>5 · Keys replayed</b>The queued keys are replayed in order and land in the new block.</div>
+</div>
+<ul>
+  <li><b>A refusal leaves nothing to undo</b>, because the page never changed. The editor says why.</li>
+  <li><b>The same door serves</b> Return inside a paragraph, Return at a paragraph's start, backspace at a block's start, typing over a selection that crosses blocks, and deleting whole blocks.</li>
+  <li><b>Facts are read from the library at that moment</b>, never from the page. For a backspace join that is how many takes each side has.</li>
+  <li><b>Text undo is cleared</b> at every structural act, because its remembered positions would be wrong afterwards. A line names the other undo (⌥⌘Z).</li>
+</ul>
+
+<h3>What the design stands on</h3>
+<div class="grid2">
+  <div class="box"><h4>1 · Every change asks first</h4><p>And a no is obeyed. Nothing reaches the page that the editor did not approve.</p></div>
+  <div class="box"><h4>2 · Keys can be held</h4><p>They arrive as separate events the editor can catch and replay. A physical keyboard keeps no picture of the text.</p></div>
+  <div class="box"><h4>3 · The page can be frozen and patched</h4><p>Nothing else is mid-word with its own idea of the page.</p></div>
+  <div class="box"><h4>4 · The library answers quickly</h4><p>The wait is sometimes felt. Your words: "I do sometimes have to pause and wait for a structural act, or wait for the editor to catch up to the fact that I can do something (i'll see a temporary refusal) but that's always generally been fast, to the point where I haven't ticketed it as a bug or issue." I found no measured number for it.</p></div>
+</div>
+
+<h3>Where the Mac's own design gives</h3>
+<ul>
+  <li><b>Dictation during a structural act is dropped.</b> Input that does not arrive as key presses is discarded if it lands in that moment. The code states this as a known residual.</li>
+  <li><b>The redraw safety net exists on the Mac too.</b></li>
+  <li><b>VX-1031 is open:</b> it asks whether any Mac road changes text without asking.</li>
+  <li><b>Two devices in one note:</b> the Mac has the silent hole described in tab 4.</li>
+</ul>
+</section>
+
+<!-- =================================================================== IPHONE -->
+<section class="tab" id="iphone">
+<h2>2 · What the iPhone takes away</h2>
+<p class="lede">On the Mac the editor is the only author and the keyboard is a dumb pipe. On the iPhone the keyboard is a second author. Each of the Mac's four supports is gone or weakened.</p>
+
+<div class="scrollx">
+<table>
+<thead><tr><th>The Mac stands on</th><th>On the iPhone</th><th>How sure</th></tr></thead>
+<tbody>
+<tr><td class="k">Every change asks first</td><td>Some doors ask and some do not. Apple does not promise it for anything but typing and deleting.</td><td><span class="tag phone">your phone</span><span class="tag sim">simulator</span><span class="tag rep">reported</span></td></tr>
+<tr><td class="k">Keys can be held and replayed</td><td>No key presses to hold. The keyboard sends finished instructions. The phone tried the Mac's way in November and had to remove it.</td><td><span class="tag phone">your phone</span><span class="tag sim">simulator</span></td></tr>
+<tr><td class="k">The page can be frozen and patched</td><td>Freezing takes the keyboard down. Patching under a keyboard that is mid-word is what your recording shows going wrong.</td><td><span class="tag rep">reported</span><span class="tag un">unmeasured</span></td></tr>
+<tr><td class="k">The library answers quickly</td><td>Unknown on your phone. One known bad case: a first sync catch-up holds the library for minutes.</td><td><span class="tag un">unmeasured</span><span class="tag code">in the code</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>1 · Asking first: gone as a foundation</h3>
+<p>The keyboard changes text through several doors.</p>
+<ul>
+  <li><span class="tag phone">your phone</span> Typed keys, delete and autocorrection on space all asked. Dictation's running guesses did not ask (ten changes in a row); its final words did.</li>
+  <li><span class="tag sim">simulator</span> The system's own "replace" door asked in 0 of 24 tries. A programmatic insert or delete never asks.</li>
+  <li><span class="tag rep">reported</span> The double-space period and a suggestion tapped over a selected word do not ask (2020). Swipe typing does not ask (one unanswered report, 2023). Composing keyboards ask, but the change they describe can differ from the change made (2025).</li>
+  <li><span class="tag rep">reported</span> Apple documents the question for typing and deleting only, and lists its current one-range form as ending at iOS 27, replaced by a several-ranges form.</li>
+  <li><span class="tag un">unmeasured</span> Prediction-bar taps, the spelling menu's fix, text replacements, swipe typing, shake to undo, Writing Tools and iOS 27's proofreading, on your phone. And everything above on iOS 27.</li>
+</ul>
+<p>A refusal of a plain key does work today: backspace at a block's start is refused that way. What the keyboard does when an autocorrection or a prediction is refused is unmeasured.</p>
+
+<h3>2 · Holding keys: the Mac's mechanism does not exist</h3>
+<p>The iPhone keyboard does not send key presses. It sends finished instructions: insert this text, delete backward, replace this range, here is text still being formed.</p>
+<ul>
+  <li><span class="tag phone">your phone</span><span class="tag sim">simulator</span> <b>Already tried.</b> The VM-64 run built the Mac's hold-and-replay for the phone on 19 November and removed it at its first test window. Your keyboard asks first and sends the insert only after a yes. So a refused key never arrives to be held, and an approved key lands. What shipped is refuse and say ("Another structural change is still landing.").</li>
+  <li><span class="tag rep">reported</span> <b>A substitute exists on paper.</b> Decline the key at the question, then make the edit ourselves a moment later. React Native, a very widely used toolkit, moved to this in October 2026. It skips it while text is still being formed.</li>
+  <li><span class="tag rep">reported</span> In our own code only the "insert" instruction can be caught reliably. "Replace" is not, and text being formed arrives by its own door.</li>
+  <li><span class="tag un">unmeasured</span> Whether your keyboard stays in step after a key is declined and the edit is made a moment later.</li>
+</ul>
+
+<h3>3 · Freezing and patching the page</h3>
+<ul>
+  <li><b>No freeze.</b> Making the page non-editable takes the keyboard down. Today's phone code only does it when it wants the keyboard gone. I have not seen this measured separately; it is ordinary iPhone behaviour.</li>
+  <li><span class="tag rep">reported</span> <b>The keyboard keeps its own picture of the text:</b> the word it may correct, a grey prediction it placed, dictation's range. It runs as a separate program and learns of changes with a delay (Apple, 2023).</li>
+  <li><b>Your recording of 21 November shows the failure:</b> after the page was redrawn, the keyboard wrote at old positions, and that was saved.</li>
+  <li><span class="tag rep">reported</span> Re-setting a text view's text while autocorrection or predictions are on drifts the caret and inserts characters mid-word (React Native, 2024; also seen in native apps). Setting the whole text kills dictation and breaks Korean input.</li>
+  <li><span class="tag rep">reported</span> <b>The grey prediction is real characters on the page while it shows</b>, as "text still being formed". High confidence from WebKit's and Flutter's code; not logged for a plain text view. One setting turns it off for our editor and keeps the bar above the keyboard.</li>
+  <li><span class="tag rep">reported</span> <b>Apple's stated rules</b> (2023, 2026): change text through the text view's own insert and replace calls, never underneath it; decide nothing about text still being formed until it settles. <span class="tag code">in the code</span> Today's phone editor follows neither.</li>
+  <li><span class="tag un">unmeasured</span> <b>The largest open fact:</b> if we follow those rules, does the keyboard stay in step?</li>
+</ul>
+
+<h3>4 · A fast library</h3>
+<ul>
+  <li><span class="tag un">unmeasured</span> How long a structural act takes on your phone.</li>
+  <li><span class="tag code">in the code</span> <b>Known and ticketed:</b> a first sync catch-up saves in one go and holds the library's one writer for minutes (VX-497, VM-184, confirmed, open). A Return pressed then would wait that long under any design where the library goes first. This is the real form of "waiting on sync".</li>
+  <li><span class="tag phone">your phone</span> A sync round's median was 43.6 s on 24 November. That is the whole round, mostly network. How long an ordinary round holds the library is unmeasured.</li>
+</ul>
+
+<h3>Two more the Mac never needed</h3>
+<div class="grid2">
+  <div class="box"><h4>5 · Marks on typed characters</h4><p><span class="tag sim">simulator</span> On the iPhone a typed character never carries our invisible block mark. <span class="tag rep">reported</span> System replacements drop marks from what they replace (2021–22). A page that "knows its own blocks" has to have marks put back after every change.</p></div>
+  <div class="box"><h4>6 · Being able to test</h4><p><span class="tag sim">simulator</span> The simulator's keyboard asks before every key, so the doors that do not ask exist only on a real phone. No test today types the way a real keyboard does. Each iOS release can change the answers.</p></div>
+</div>
+
+<h3>What the iPhone does not take away</h3>
+<ul>
+  <li><b>One page</b>, with the system's own selection across paragraphs.</li>
+  <li><span class="tag sim">simulator</span> <b>Every change is reported afterwards</b>, whatever door it came through, and the report's first notice carried exactly what changed on all 55 edits of a walk and on the replace door. Expected on your phone; not measured there.</li>
+  <li><span class="tag phone">your phone</span> <b>A plain typed key</b> asks first and lands in its block.</li>
+  <li><span class="tag code">in the code</span> <b>Return</b> arrives through an instruction the editor already catches today, for continuing a list, and the editor already makes a second small edit inside that call.</li>
+  <li><b>Typing inside one block as "accept every change, then read it"</b> was attacked by three reviews and held.</li>
+</ul>
+
+<div class="box tint">
+<h4>The shape this leaves</h4>
+<p>We cannot stop the second author from writing. Any iPhone design has to answer three things: how a change is matched to its block after the fact; when it is safe for us to change the page; and what happens to text still being formed.</p>
+</div>
+</section>
+
+<!-- =================================================================== KEYS -->
+<section class="tab" id="keys">
+<h2>3 · The structural keys, one at a time</h2>
+<p class="lede">Three keys change which blocks exist: Return, backspace at a block's start, and an edit over a selection that crosses blocks. For each one: what the Mac produces, what a text view would do if left alone, and what has to be known at the instant of the key.</p>
+<p class="small"><span class="tag code">in the code</span> The Mac's results below come from the shared rules' code (<code>TypedReturn</code>, <code>EditorEditRoute</code>, <code>CrossBlockCompound</code>, the operations) as the first and second cold reviews tabled them. I read <code>TypedReturn</code> and the backspace join myself. "Forward delete at a block's end" behaves as backspace at the next block's start.</p>
+
+<h3>Return (with the note's "newlines make blocks" switch on)</h3>
+<div class="scrollx">
+<table>
+<thead><tr><th>Where the caret is</th><th>The Mac's result</th><th>A text view left alone</th><th>What it must know</th></tr></thead>
+<tbody>
+<tr><td class="k">At a paragraph's end (spaces after it ignored)</td><td>A new empty block below, the caret in it.</td><td>A line break. Looks the same.</td><td><span class="y">The page alone.</span></td></tr>
+<tr><td class="k">At a paragraph's start, or inside its first word</td><td>An empty block above. The paragraph keeps its identity and the caret.</td><td>A line break at the caret. Inside the first word, it splits the word.</td><td><span class="y">The page alone.</span></td></tr>
+<tr><td class="k">In an empty block</td><td>Another empty block below. Pressing Return three times makes a chain.</td><td>Line breaks. Looks the same.</td><td><span class="y">The page alone.</span></td></tr>
+<tr><td class="k">Between two words</td><td>The block is divided there. The cut settles onto a word edge with a pull toward a sentence end, and the spaces at the cut are removed. The first half keeps the block's identity; the second half is a new block.</td><td>A line break exactly at the caret. The spaces stay.</td><td><span class="m">One library fact:</span> does the block have other takes? Is its take locked?</td></tr>
+<tr><td class="k">Inside a word</td><td>The whole word goes down to the new block.</td><td>The word is split in two.</td><td><span class="m">The same fact.</span></td></tr>
+<tr><td class="k">In a block with other takes</td><td>"Keep on top": the shown take is cut; every other take stays whole on the top block; the original block is kept whole as lineage; both halves are new blocks.</td><td>A line break in the shown take.</td><td><span class="n">The takes and their texts.</span></td></tr>
+<tr><td class="k">On a list line</td><td>The list continues or ends. Mid-item it is a line break inside the block.</td><td>A line break.</td><td><span class="y">The page alone.</span></td></tr>
+<tr><td class="k">With a selection</td><td>Not this gesture. The selection is replaced (see "an edit across blocks").</td><td>—</td><td>—</td></tr>
+<tr><td class="k">Switch off</td><td>A line break inside the block.</td><td>The same.</td><td><span class="y">Nothing.</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Backspace at a block's start</h3>
+<div class="scrollx">
+<table>
+<thead><tr><th>Situation</th><th>The Mac's result</th><th>A text view left alone</th><th>What it must know</th></tr></thead>
+<tbody>
+<tr><td class="k">The block above is empty</td><td>The empty block is removed. Your block keeps its identity.</td><td>Removes a line break. Looks the same, but the page does not say which block survived.</td><td><span class="m">Library facts</span> about the empty block: one take, no comments or hidden text, not locked.</td></tr>
+<tr><td class="k">Your block is empty</td><td>It is removed. The caret goes to the end of the block above.</td><td>Looks the same.</td><td><span class="m">The same facts</span>, about your block.</td></tr>
+<tr><td class="k">Both have text, one take each</td><td>Joined into one new block, with one space between them unless an edge already has one. Both originals are kept whole as lineage. A line says "Blocks joined" and names the undo.</td><td>Joined with no space.</td><td><span class="m">One library fact per side:</span> how many live takes, read from the library at that moment.</td></tr>
+<tr><td class="k">Either side has more than one take</td><td>Refused in words. Nothing changes. ("Backspace won't fold a fan away.")</td><td>Joined anyway.</td><td><span class="n">The same fact.</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">A locked take or a comment does not refuse the join on the Mac; comments are carried to the joined block.</p>
+
+<h3>An edit across blocks (select across a block boundary, then type, delete, cut or paste)</h3>
+<div class="scrollx">
+<table>
+<thead><tr><th>Selection</th><th>The Mac's result</th><th>A text view left alone</th><th>What it must know</th></tr></thead>
+<tbody>
+<tr><td class="k">Exactly whole blocks, then Delete</td><td>Those blocks go to the tray (Put back). The neighbours are untouched.</td><td>Looks the same, but which block survived is not on the page.</td><td><span class="y">The page</span>, plus the seal.</td></tr>
+<tr><td class="k">One block's text plus the line break at its edge</td><td>Treated as an edit inside that block. The line break stays.</td><td>The line break goes too.</td><td><span class="y">The page alone.</span></td></tr>
+<tr><td class="k">From inside one block into another</td><td>Blocks covered in between go to the tray. The two ends are edited. The ends are joined only when both cuts are mid-paragraph and neither end has other takes; otherwise two blocks remain. Refused if any take in the run is locked. Quiet savepoints are taken first, and it is one Undo.</td><td>Always one paragraph.</td><td><span class="n">Takes at both ends; locks in the run.</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>New text at the end of a note</h3>
+<p>Text typed past the last block is not a block yet. A finished paragraph becomes a block when you type the first character of the next one, and it is trimmed then. Pasted text is cut into blocks on entry. A pause of about two seconds makes a block of whatever is left. None of this needs a fact from the library, and none of it changes a character on the page except the trim.</p>
+<p><b>This is worth noticing:</b> the product has always had one place where a paragraph becomes a block a moment after you typed it, without the page moving. The directions page builds on that.</p>
+
+<h3>The pattern</h3>
+<div class="three">
+  <div class="know"><h4>Decided by the page alone</h4><p>Return at a paragraph's end or start, and in an empty block. A selection of whole blocks. One block plus its edge.</p></div>
+  <div class="know"><h4>Needs one library fact</h4><p>Return inside a paragraph and the backspace join: does this block (or either block) have other takes?</p></div>
+  <div class="know"><h4>Needs several</h4><p>Removing an empty block (takes, comments, hidden text, lock). An edit from one block into another (takes at both ends, locks).</p></div>
+</div>
+<p><span class="tag mine">my estimate</span> While writing, the commonest structural key by far is Return at the end of the paragraph you are typing, and next is backspace straight after an accidental Return. Both are decided by the page alone. Dividing mid-paragraph, joining two existing paragraphs and typing over a selection across blocks are editing gestures and rarer. Blocks with other takes are rare by the product's own design ("most blocks live their whole life with exactly one").</p>
+
+<h3>Where the Mac's rule and a plain text view differ</h3>
+<p>This list is the heart of the difficulty. For each line, a design must either make the page show the Mac's result at the instant of the key, which means writing the page at the caret under the keyboard or waiting for the library, or accept the text view's own result on the phone.</p>
+<div class="scrollx">
+<table>
+<thead><tr><th>Difference</th><th>The Mac</th><th>A text view left alone</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td class="k">The join's space</td><td>Adds one space between the joined paragraphs.</td><td>No space.</td><td>Text</td></tr>
+<tr><td class="k">Spaces at a cut</td><td>Removed.</td><td>Kept, at the end of the upper paragraph.</td><td>Text</td></tr>
+<tr><td class="k">Where the cut lands</td><td>Snaps to a word edge, with a pull toward a sentence end.</td><td>Exactly at the caret.</td><td>Text</td></tr>
+<tr><td class="k">Return inside a word</td><td>The whole word goes down.</td><td>The word is split.</td><td>Text</td></tr>
+<tr><td class="k">Typing over a selection that starts at a paragraph's start</td><td>Two blocks remain.</td><td>One paragraph.</td><td>Text and structure</td></tr>
+<tr><td class="k">A block with other takes is divided</td><td>The other takes stay on top; the original is kept as lineage.</td><td>The page shows only the shown take either way.</td><td>Structure the page cannot show</td></tr>
+<tr><td class="k">A join beside other takes</td><td>Refused.</td><td>Happens.</td><td>Structure the page cannot show</td></tr>
+<tr><td class="k">Which block survives</td><td>Decided by the rule (the empty block goes; the first half keeps identity; a join makes a fresh block).</td><td>The page only shows which line break survived, and the two often disagree.</td><td>Identity</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>What today's phone does</h3>
+<ul>
+  <li><span class="tag code">in the code</span> <b>Return</b> is a line break inside the block. "Return makes a block" (VM-140) is not built.</li>
+  <li><span class="tag code">in the code</span> <b>Backspace at a block's start</b> is refused: "This keystroke can't join these two blocks." (VM-143 is not built.)</li>
+  <li><span class="tag code">in the code</span> <b>An edit across blocks</b> works for whole blocks, for one block plus its edge, and for the general case, and each ends in a redraw of the whole page under the keyboard.</li>
+  <li><b>Structure otherwise comes from the menu</b> (Divide, Merge with Previous, Extract, Make Block, New Block Below, Delete, Archive), behind the refuse-and-say fence.</li>
+</ul>
+</section>
+
+<!-- =================================================================== TWO DEVICES -->
+<section class="tab" id="two">
+<h2>4 · Two devices in one note</h2>
+<p class="lede">Sync notices a collision only when two devices write the same row. Your words and a block's place in its note are different rows. So some pairs of acts never collide, and one of them drops your newer words out of the note without a word.</p>
+<p class="small"><span class="tag code">in the code</span> This tab follows the sync-focused review (<code>notes/plans/vm-271-plan-sync-review.md</code>), whose main claims the earlier session checked in the code, and <code>notes/SyncSpec.md</code> §5–§7, which I read. Nothing here was run.</p>
+
+<h3>How sync sees a note</h3>
+<div class="three">
+  <div class="know"><h4>Your words</h4><p>A take's row. The only text that can be edited.</p></div>
+  <div class="know"><h4>The block's place</h4><p>One placement row says "this block is in this note, here".</p></div>
+  <div class="know"><h4>The note's own row</h4><p>Title, seal, the per-note switch. Every save of your words also touches this row.</p></div>
+</div>
+<ul>
+  <li><b>Two devices write the same words row:</b> one text keeps the paragraph, the other becomes a take on it, marked as a conflict. Nothing is lost. This is the rule the app has leaned on since the start.</li>
+  <li><b>Two devices write the same settings row:</b> the server's copy wins and the other device's intent is dropped. A lost rename is the accepted worst case.</li>
+  <li><b>Two devices write different rows:</b> both are accepted. Nothing compares them.</li>
+</ul>
+
+<h3>You type in a paragraph on one device, and the other device…</h3>
+<div class="scrollx">
+<table>
+<thead><tr><th>…does this to it</th><th>Same row as your words?</th><th>Where your words end</th><th>Does anything say so?</th></tr></thead>
+<tbody>
+<tr><td class="k">Edits its text</td><td class="y">Yes</td><td>One text keeps the paragraph; the other becomes a take on it.</td><td>The takes badge.</td></tr>
+<tr><td class="k">Divides it (one take)</td><td class="y">Yes</td><td>As above. The second half can show twice.</td><td>The badge.</td></tr>
+<tr><td class="k">Merges it with a neighbour</td><td class="n">No</td><td><b>In a block that is no longer in the note.</b> The note shows the other device's older copy.</td><td class="n">Nothing.</td></tr>
+<tr><td class="k">Divides it when it has other takes</td><td class="n">No</td><td>The same.</td><td class="n">Nothing.</td></tr>
+<tr><td class="k">Archives it</td><td class="n">No</td><td>In the archived block, in the note's tray. Put back returns it.</td><td class="n">Nothing.</td></tr>
+<tr><td class="k">Moves it to another note</td><td class="n">No</td><td>In the block, in the other note.</td><td class="n">Nothing.</td></tr>
+<tr><td class="k">Deletes it</td><td>The take is deleted with it</td><td>In the Trash with the block. Put back returns them.</td><td>The Trash.</td></tr>
+<tr><td class="k">Locks its take, or seals the note</td><td>A setting</td><td>Saved words stay. In one order of arrival the lock or the seal is dropped.</td><td class="n">Nothing.</td></tr>
+<tr><td class="k">Restores an older version of the note</td><td>—</td><td>Possibly lost for good, if those words had not been pushed yet. A reviewer inferred this; nobody has run it.</td><td class="n">Nothing.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The mirror holds too: a merge or a divide-with-takes made on the phone strands words being typed in that paragraph on the Mac, or by an AI client through the MCP door.</p>
+
+<div class="box bad">
+<h4>This exists today, on both platforms</h4>
+<p>It does not need a new phone editor. A menu Merge on either device, while the other has unsynced typing in that paragraph, does it now. What a new editor changes is how often: if Return and backspace become divides and merges on the phone, the acts that can strand words happen at typing speed instead of from a menu.</p>
+</div>
+
+<h3>When the phone hears about the other device</h3>
+<ul>
+  <li><span class="tag code">in the code</span> Not while it sits open and idle. About three seconds after its own edit it runs a round, then one round per round's length. The round it runs on leaving may not reach its push.</li>
+  <li><span class="tag phone">your phone</span> A round's median was 43.6 s on 24 November.</li>
+  <li>So "the other device has not heard yet" is the ordinary case on the phone, not a rare one. The sync-round work (VM-278) is about this and has not run.</li>
+</ul>
+
+<h3>A second hole: an act decided on one text and run on another</h3>
+<p>Any editor that decides a structural act from what the page shows, and runs the operation a moment later, has a gap in between. If a sync pull lands in that gap, the operation runs on text the page never showed. In the worst case the next save then writes the old text over the other device's words, with no conflict take.</p>
+<ul>
+  <li><span class="tag code">in the code</span> The operations already accept a check that refuses in this case. The MCP door passes it. Your own doors pass none today.</li>
+  <li><span class="tag code">in the code</span> The Mac is protected in practice because after every structural act it brings the page to what the library holds.</li>
+</ul>
+
+<h3>Two devices changing structure at once</h3>
+<p><span class="tag code">in the code</span> Two devices dividing the same block while apart converge to duplicated paragraphs. <code>notes/SyncSpec.md</code> §7 accepts this in these words: "Accepted: structural editing is desktop-only by product design." Any phone design with structural keys ends that premise. It is yours to re-rule: accept the duplicates knowingly, or design for them.</p>
+
+<h3>What this means for the editor's design</h3>
+<ol>
+  <li><b>These holes belong to sync and the model, not to the phone's editor.</b> They need their own answer on both platforms.</li>
+  <li><b>The editor's shape sets the rate.</b> A phone where typing keys merge and divide raises it. A phone where typing keys only ever write words rows mostly meets the rule the app already has (the loser becomes a take).</li>
+  <li><b>Whichever editor is built must not plan on one text and act on another.</b> The check exists; the doors have to pass it.</li>
+</ol>
+
+<h3>What the reviewers proposed (not decisions)</h3>
+<ul>
+  <li><b>Catch stranded words when the device hears</b>, in the editor that typed them: compare what it saved with what the note now shows, and bring the words back if they are missing. Plus a check when a note opens, for the editor that was not alive to hear.</li>
+  <li><b>Pass the check</b> on every structural operation the phone's editor sends.</li>
+  <li><b>Write the stranded-words rule as shared code</b> so the Mac can adopt it later, and ticket the Mac's side.</li>
+</ul>
+
+<h3>Calls that are yours and still open</h3>
+<p class="small">From the earlier session's ten calls and the review's seven. None is answered.</p>
+<ul>
+  <li>Where stranded words are caught, and what the catch does for each cause (merged, divided with takes, deleted, archived, moved, take locked or deleted).</li>
+  <li>Whether duplicated paragraphs from two devices dividing one block stay accepted once the phone has structural keys.</li>
+  <li>Whether the Mac's side of the hole is in this effort, ticketed, or accepted.</li>
+  <li>What the page does when a structural act is refused because the library moved.</li>
+  <li>What happens to words the library refuses at a lock or a leaving (a seal or a delete that arrived from elsewhere).</li>
+</ul>
+</section>
+
+<!-- =================================================================== BAR -->
+<section class="tab" id="bar">
+<h2>5 · What has to be true</h2>
+<p class="lede">This is my draft, gathered from your words and the product's own canon. Nothing here is a requirement of the new editor until you rule it. The directions page judges each direction against this list as drafted, and says where a different ruling would change the answer.</p>
+
+<h3>The list</h3>
+<div class="scrollx">
+<table>
+<thead><tr><th>#</th><th>It has to be true that…</th><th>Where it comes from</th></tr></thead>
+<tbody>
+<tr><td class="k">1</td><td><b>Nothing you write is lost or saved wrong.</b> When something goes wrong the worst case is "nothing happened", and the app says so.</td><td>Your words, 3 December: "not losing text". The proposal page's bar, which you chose from.</td></tr>
+<tr><td class="k">2</td><td><b>It is one page.</b> Select, cut, copy, paste and type across paragraphs.</td><td>"a writing app where you can't select across multiple paragraphs is going to be difficult to use / be happy with for people." · "not being able to drag and edit across a new line is frustrating."</td></tr>
+<tr><td class="k">3</td><td><b>The keyboard just works.</b> Autocorrection, the suggestion bar, dictation, swipe typing: no flicker, no jump, no lost letter.</td><td>"it really annoys me that the predictions and autocorrect are causing these issues." The proposal page's bar.</td></tr>
+<tr><td class="k">4</td><td><b>Typing does not visibly wait.</b></td><td>"a note that doesn't let you write a newline because it's waiting on sync is a broken app, honestly." And, of the Mac: "I do sometimes have to pause and wait for a structural act … but that's always generally been fast, to the point where I haven't ticketed it." How strict this is for Return is question 1 below.</td></tr>
+<tr><td class="k">5</td><td><b>You can make different blocks on the phone</b>, and every word lands in its block.</td><td>Your words, 3 December: "ability to create different blocks". Your ruling of 22 November: "return makes a block - yes, agreed."</td></tr>
+<tr><td class="k">6</td><td><b>Structure follows rules.</b> It never changes because of something the keyboard did by itself.</td><td>"we need it to be deterministic and follow a set of rules, not changing randomly with whatever non keyboard input showed up, or the block system wouldn't make sense to people."</td></tr>
+<tr><td class="k">7</td><td><b>It stays fast at 100,000 words</b>, in time and in memory.</td><td>"I do not want the mobile app to choke even on 100k words" (<code>notes/MobileSoul.md</code> §2).</td></tr>
+<tr><td class="k">8</td><td><b>The Mac's editor does not change to suit the phone.</b></td><td>"i don't want the phone's compromises to affect the mac editor's experience - i like where the mac is at."</td></tr>
+<tr><td class="k">9</td><td><b>The phone is a real writing tool, not a reduced one.</b> You reach for the Mac because it is nicer for a job, never because the phone cannot do it.</td><td><code>notes/MobileSoul.md</code> §1, in your words: "it can't be a very lobotomized version without me missing functionality."</td></tr>
+<tr><td class="k">10</td><td><b>It survives the app dying without warning.</b> No step in the middle of which a kill loses words.</td><td><code>notes/MobileSoul.md</code> §5, platform truth 1.</td></tr>
+<tr><td class="k">11</td><td><b>Its safety does not depend on a list of the keyboard's roads</b>, and it can be proven without your phone wherever possible.</td><td>My reading of the Nov 22 page ("a design that is only safe when we have listed every road is the real problem") and of §6 in the iPhone tab.</td></tr>
+<tr><td class="k">12</td><td><b>Nothing typed on either device silently leaves a note.</b></td><td>The sync review's bar. Yours to adopt, and to place in this effort or beside it (question 6).</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>What you have said the phone may do differently</h3>
+<ul>
+  <li>"the challenge shape of the iphone is different than the mac and we will have to have an iPhone specific solution to the problem, so I'm more than open to that."</li>
+  <li>"if we need to even have a solution as far out as having a structural edits mode only, and doing work in that, and changing the default assumptions / ways of handling things for the iPhone, that would be alright."</li>
+  <li>From August, of merge and divide: "mobile is good for exposing complexity that can't survive a simplified UI, because that's a sign it may be too complex period."</li>
+</ul>
+<p>The canon already allows it: a difference between the platforms is "either a ruled compromise (recorded) or a bug" (<code>notes/MobileSoul.md</code> §3).</p>
+
+<h3>Where the list pulls against itself</h3>
+<div class="box warn">
+<h4>The central tension: three things, and the iPhone gives two</h4>
+<p><b>(a)</b> The Mac's exact result on the page at the instant of a structural key. <b>(b)</b> The key never waits for the library. <b>(c)</b> We never write the page under the keyboard and never have to undo what you saw.</p>
+<ul>
+  <li><b>(a) and (c), not (b):</b> the library goes first and the key waits. The Mac's own way.</li>
+  <li><b>(a) and (b), not (c):</b> the editor writes the ruled result at once from its own copy of the facts, and has to undo it on the page if the library says no.</li>
+  <li><b>(b) and (c), not (a):</b> the page does what a text view does, at once, and the library follows. The phone's results differ from the Mac's in the listed ways, or arrive a moment later.</li>
+</ul>
+<p>On the Mac all three hold together only because the Mac can hold keys and freeze the page for the moment (b) is bent.</p>
+</div>
+<ul>
+  <li><b>5 against 12:</b> the more structure the phone makes at typing speed, the more often two devices can strand each other's words.</li>
+  <li><b>9 against 11:</b> every feature of the Mac's Write that comes to the phone's page (takes swaps, the markdown look, marks beside blocks) is another thing that writes the page.</li>
+</ul>
+
+<h3>Questions that would settle the bar</h3>
+<ol>
+  <li><b>Waiting.</b> Is a rare, short pause on a structural key acceptable on the phone, as it is on the Mac? Or must Return never wait, including while sync is saving a large catch-up?</li>
+  <li><b>The Mac's exact results.</b> Must the phone's result match the Mac's to the character (the join's space, trimmed spaces, where the cut lands), or may the phone have its own short list of ruled differences?</li>
+  <li><b>When a paragraph becomes a block.</b> Must it be at the key, or is "by the time you pause, and before you do anything to the block" enough, if it looks like a block at once?</li>
+  <li><b>The grey inline prediction.</b> Is it required in the editor, or may it be off (the bar above the keyboard stays) if it turns out it cannot be made safe?</li>
+  <li><b>Blocks with other takes.</b> May the phone protect them from typing keys (a join beside them refused, as on the Mac; a split done from the menu), or must Return and backspace reshape them as on the Mac?</li>
+  <li><b>Two devices.</b> Is "nothing silently leaves a note" part of this effort, or its own effort beside it?</li>
+</ol>
+</section>
+
+<!-- =================================================================== UNMEASURED -->
+<section class="tab" id="un">
+<h2>What nobody has measured</h2>
+<p class="lede">Several forks between designs are decided by facts, not by taste. These are the facts, which designs lean on each, and what each answer would mean. The earlier plan sketched a throwaway probe screen for them; none of it has run. This tab is a map, not a proposal to build it now.</p>
+
+<div class="scrollx">
+<table>
+<thead><tr><th>#</th><th>The question</th><th>Who leans on it</th><th>If yes</th><th>If no</th></tr></thead>
+<tbody>
+<tr><td class="k">1</td><td>When we change the page through the text view's own calls, while nothing is being formed, does the keyboard stay in step?</td><td>Any design that writes the page while the keyboard is up: the Mac's results at the key; changes arriving from the other device; take swaps.</td><td>Those designs are open.</td><td>Page writes wait for the keyboard to be down, or we build our own text input.</td></tr>
+<tr><td class="k">2</td><td>What does the grey prediction write when it appears, is accepted and is rejected? Does iOS say when it has settled?</td><td>Every design, for "never save a guess".</td><td>Predictions stay on.</td><td>The inline prediction is turned off in the editor; the bar stays.</td></tr>
+<tr><td class="k">3</td><td>After a key is declined and the edit is made a moment later, does the keyboard carry on correctly (autocorrect, capitals, the next key)?</td><td>"The library goes first" on the phone. The Mac's join space.</td><td>Mac-exact results by decline-and-redo are open.</td><td>Those results need the page written inside the keyboard's own call, or are dropped on the phone.</td></tr>
+<tr><td class="k">4</td><td>Which doors change text without asking, on your phone, on iOS 27?</td><td>Guarding today's editor. Any design that uses the question to refuse cleanly.</td><td colspan="2">A list, not a yes or no. The shorter it is, the more a design may lean on asking.</td></tr>
+<tr><td class="k">5</td><td>How long does a structural act take on your phone: alone, in a long note, and while sync is saving?</td><td>"The library goes first".</td><td>Short everywhere: the wait is the Mac's.</td><td>Long in any case: Return hesitates there.</td></tr>
+<tr><td class="k">6</td><td>Does the report's first notice carry exactly what changed, for every door on your phone?</td><td>Every new-core design.</td><td>Reading the page after a change is exact.</td><td>The editor needs a second witness (marks on line breaks), or a comparison of the paragraphs around the change.</td></tr>
+<tr><td class="k">7</td><td>Does an invisible mark on a line break survive every way text can change? Does a line break typed right after a marked one inherit the mark?</td><td>Designs that keep marks on the page as a second witness.</td><td>Marks are a reliable witness.</td><td>The map stands alone, and question 6 carries more weight.</td></tr>
+<tr><td class="k">8</td><td>Is a small second edit inside the keyboard's own Return call safe on every Return road (software, hardware, dictated "new line")?</td><td>Keeping the Mac's Return placement (word goes down, spaces trimmed) on the phone.</td><td>Return can match the Mac on the page.</td><td>Return is a plain line break at the caret.</td></tr>
+<tr><td class="k">9</td><td>Does dictation mark its text as still forming, and does iOS finish it before the app goes to the background?</td><td>Every design, for "never save a guess" and "never lose the last words".</td><td colspan="2">Decides how dictation's words are held and when they are saved.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">Evidence already in hand for question 8: the phone's list continuation makes a second edit inside the keyboard's Return call today, on your phone, and works.</p>
+</section>
+
+</div>
+<script>
+(function(){
+  var buttons=[].slice.call(document.querySelectorAll('.tabs button'));
+  var tabs=[].slice.call(document.querySelectorAll('section.tab'));
+  function show(id){
+    var found=false;
+    tabs.forEach(function(t){var on=t.id===id;t.classList.toggle('on',on);if(on)found=true;});
+    if(!found){tabs[0].classList.add('on');id=tabs[0].id;}
+    buttons.forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false');});
+  }
+  buttons.forEach(function(b){b.addEventListener('click',function(){history.replaceState(null,'','#'+b.dataset.tab);show(b.dataset.tab);window.scrollTo(0,0);});});
+  show((location.hash||'#start').slice(1));
+})();
+</script>
+</body>
+</html>
