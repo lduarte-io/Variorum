@@ -176,6 +176,7 @@ struct WriteTakesPanelRoutedCommandTests {
     /// is mounted — the book Index's shape.
     private func withPanel(
         seed: UInt64, mergedPanelBlock: Bool = false, detailBeneath: Bool = false,
+        exportTo: URL? = nil,
         _ body: (Fixture, NSWindow, NSHostingView<WriteTakesPanel>) async throws -> Void
     ) async throws {
         let db = try AppDatabase.inMemory()
@@ -259,7 +260,8 @@ struct WriteTakesPanelRoutedCommandTests {
             let hosting = NSHostingView(
                 rootView: WriteTakesPanel(
                     session: session, postID: post.id, blockID: panelBlockID,
-                    onClose: { closes.withValue { $0 += 1 } }, model: model))
+                    onClose: { closes.withValue { $0 += 1 } }, model: model,
+                    exportDestination: exportTo.map { url in { _ in url } }))
             hosting.frame = NSRect(x: 0, y: 0, width: 800, height: 700)
             window.contentView = hosting
             window.makeKeyAndOrderFront(nil)
@@ -556,6 +558,34 @@ struct WriteTakesPanelRoutedCommandTests {
             }
             #expect(window.attachedSheet != nil, "RED ON OLD: the surface is a sheet over the panel")
             #expect(fixture.writeSaw.value.isEmpty, "the origin door is the panel's (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    // MARK: - File ▸ Export Block (A-982-2)
+
+    /// RED ON OLD. File ▸ Export Block as Markdown… (`ShellActions.exportCaretBlock`,
+    /// the menu item's exact act) read the block under Write's caret straight
+    /// off the editor router, beside the routed road, so the panel never saw
+    /// it: in the app it exported Write's CARET block from under the sheet;
+    /// here, with no Write editor model mounted, the old door finds no caret
+    /// and refuses — either way, not the panel's block. ORACLE: the file holds
+    /// the panel's block's export (its shown take) and nothing of the caret
+    /// block, and Write's stand-in saw nothing.
+    @Test func exportBlockExportsThePanelsBlock() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vx320-\(UUID().uuidString).md")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try await withPanel(seed: 1573, exportTo: url) { fixture, window, hosting in
+            ShellActions(session: fixture.session, shell: ShellRouter()).exportCaretBlock()
+            for _ in 0..<60 where !FileManager.default.fileExists(atPath: url.path) {
+                await settle(window, hosting, until: { false }, maxTurns: 1)
+            }
+            let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            #expect(text.contains("the shown take"), "RED ON OLD: the export is the panel's block's (read \(text.debugDescription))")
+            #expect(!text.contains("the caret block"), "nothing of Write's caret block")
+            #expect(fixture.session.status.current?.kind != .refusal,
+                    "RED ON OLD: the door refused (\(fixture.session.status.current?.text ?? ""))")
+            #expect(fixture.writeSaw.value.isEmpty, "the export is the panel's (saw \(fixture.writeSaw.value))")
         }
     }
 

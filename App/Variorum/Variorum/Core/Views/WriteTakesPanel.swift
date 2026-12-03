@@ -67,17 +67,23 @@ struct WriteTakesPanel: View {
     /// own binding road; nil (a direct host) falls back to `dismiss`.
     private let onClose: (() -> Void)?
 
+    /// Where Export Block writes: nil (every host) is the save panel; a pin
+    /// hands a file URL (`NoteExport`'s `destination` seam).
+    private let exportDestination: ((String) -> URL?)?
+
     /// `model` is a pin's road in (it reads the request state the panel's
     /// acts set); the app passes nil and the panel builds its own, exactly as
     /// before — the construction P39b moved here stays here.
     init(
         session: AppSession, postID: String, blockID: String,
-        onClose: (() -> Void)? = nil, model: TakesViewModel? = nil
+        onClose: (() -> Void)? = nil, model: TakesViewModel? = nil,
+        exportDestination: ((String) -> URL?)? = nil
     ) {
         self.session = session
         self.postID = postID
         self.blockID = blockID
         self.onClose = onClose
+        self.exportDestination = exportDestination
         let panelModel = model ?? TakesViewModel(session: session, postID: postID)
         // VX-154: this model serves ONE block — its ring never stands
         // outside it, and its archive receipt names this panel's list.
