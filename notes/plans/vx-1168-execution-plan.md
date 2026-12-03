@@ -356,7 +356,7 @@ Scope, from the brief: `set_book_journal`'s tool with the order part of its act 
 | # | Piece | Status |
 |---|---|---|
 | S1 | This record | DONE (this commit) |
-| S2 | The pure rule — `Domain/JournalTraitOrder.swift` (ON sets entry date, newest first, unless the book already sorts by entry date; OFF sets none) and its own test | NOT-STARTED |
+| S2 | The pure rule — `Domain/JournalTraitOrder.swift` (ON sets entry date, newest first, unless the book already sorts by entry date; OFF sets none) and its own test | DONE (this commit) — `JournalTraitOrderTests` 2/2 (every field × direction, on and off) |
 | S3 | The journal act's order part — `setJournalTraitForClient` writes the order in the same transaction and the same entry; the entry's two parts compare-and-set (`MCPJournalSetting` gains `order`); `MCPBookSettingsActsTests` red first, then green | NOT-STARTED |
 | S4 | The hide-owned act — her `setReadingHideOwned` body extracted (`writeReadingHideOwned`), `setReadingHideOwnedForClient` (G-2 compare-and-set on the three-state value), `MCPWriteAct.hideOwned` with its receipt and Activity words in `MCPPaneCopy` (the Mac target's switch is exhaustive), its acts suite; her suites over the extracted body unmodified as the parity proof | NOT-STARTED |
 | S5 | The wire — `set_book_journal` and `set_hide_owned`: catalog entries, parse, dispatch, the decision arms, the guard, the answers; `hide_owned` on `list_books` gathering rows; the identifier classification; the catalog pin, the suggest-grant walk, the advice pin's one exact-name exemption; the server suites; the two-store arms | NOT-STARTED |
