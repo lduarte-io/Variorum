@@ -293,7 +293,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 
 ### Batch 1 — a book's settings and pins
 
-**Not done in this session (first line, by the protocol):** `set_hide_owned` and its `hide_owned` read (A-1168-4) are HELD at fork F-1168-B1-1 below, returned to the architect before that half was built.
+**Not done in this session (first line, by the protocol):** `set_hide_owned` and its `hide_owned` read (A-1168-4) are HELD at fork F-1168-B1-1, and `set_book_journal`'s TOOL (A-1168-3) at fork F-1168-B1-2 — both returned to the architect before that half was built. (`set_book_journal`'s core act stands built to the plan's letter, and its `journal` read is the same under either answer.)
 
 **LIVE STATUS** (opus-implementer; every count is PENDING until its run lands here):
 
@@ -306,9 +306,12 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 5 | The standing registries — the catalog pin, the suggest-grant proof walk, the two-store arms | NOT-STARTED |
 | 6 | Her side — `MCPPaneCopy` Activity words and receipts, `MCPBookSettingsFacesTests`, `build-for-testing` | NOT-STARTED |
 | 7 | `set_hide_owned` + `hide_owned` on `list_books` (A-1168-4) | HELD — F-1168-B1-1 |
+| 7b | `set_book_journal`'s tool, catalog entry, arms and Activity words (A-1168-3) | HELD — F-1168-B1-2 |
 | 8 | Verification — the MCP module and the touched core suites; the Mac suites listed for one stage window | NOT-STARTED |
 
 **F-1168-B1-1 — the ruled name `set_hide_owned` trips four standing pins (a newfound fact; the architect's fork).** Each pin guards R-VX184-2 ("no tool marks Private, seals or owns") by the tool's NAME: `MCPAdviceServerTests.theAdviceSaysTheThreeActsAreTheAuthorsAlone` and the Mac's `TutorialMCPChapterTests` split every name on `_` and refuse the word `owned`; the Mac's `MCPEditParityFacesTests.eachNewToolSitsOnTheEditRung` and `MCPLibraryParityFacesTests` refuse any name CONTAINING `own`. `set_hide_owned` is red in all four. Options: (a) keep the ruled name and narrow the four pins in a justified edit — the compound `hide_owned` exempted, R-VX184-2 then pinned by the act itself (the reading's `owned` column unchanged by every arm); (b) rename the tool to a name without `own` (e.g. `set_gathering_hiding`), the read key `hide_owned` kept — the store's column and her sheet's "Notes an owned book holds:" row would then be named two ways on the wire; (c) rename both the tool and the key. The implementer's pick: (a).
+
+**F-1168-B1-2 — her Date-Stamped Entries door is a composite the contract does not name (a newfound fact; the architect's fork).** A-1168-3 builds `set_book_journal` on her `setJournalTrait`, which writes only `profile`. Her door (`BookSettingsModel.setJournalTrait`, App/Variorum/Variorum/Features/BookView/BookSettingsSheet.swift) does more: turning the trait ON also sets the book's order to entry date, newest first, unless it already sorts by entry date (PROVISIONAL P-13id-U3-2 — "the sentence she switches on says 'sorted by date', and the trait's op writes only the profile, so without this the row would turn on a sentence that is false of her book"); OFF leaves the order. Also read from the code: the trait itself makes her own new-note doors in the book mint a dated entry named by its day (`BookView.footMint` → `newEntry`), while the wire's `create_note` dates a note only when given `entry_date`. Options: (a) her door's act whole — `journal: true` also sets `entry_date desc` unless the book already sorts by entry date, in the same transaction and the same client-named entry (two parts, compare-and-set each: the profile, and the order through her `writeReadingSort`), a finished book refusing in her op's words; `false` changes the trait only; the description says both; (b) her op alone, as the contract's letter reads — then the description must not say "sorted by date", and a client wanting the order calls `set_book_order` too. The implementer's pick: (a), her door's act being what the wire mirrors (R-VX184-1). Built already and unaffected: the core act `setJournalTraitForClient` (profile only — (a) would add the order part to it) and the `journal` read.
 
 ## 11. Sitting records
 
