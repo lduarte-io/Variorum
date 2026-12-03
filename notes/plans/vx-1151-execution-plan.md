@@ -453,6 +453,19 @@ K, D and H land in ONE commit (D and H are what make K safe). C is its own commi
 
 **STOP and report if:** I1–I4 are red on today's tree; the prototype tree is red on I1–I4 (the design is wrong — report the seed and the weave, build nothing); the harness cannot express a half-landed push in a random script without changing production code.
 
+#### BATCH 1, SESSION 3a — RECORD
+
+*Implementer: `opus-implementer` (xhigh), session 3a. Tests only: nothing in `Sources/` changes. No revert is in flight; tree applied: none.*
+
+**LIVE STATUS**
+
+| # | Deliverable | Status |
+|---|---|---|
+| 3a-1 | The soak (the memo's acts, I1–I5 at quiescence, I5 armed), green on today's tree, every seed reproducible by number | IN-PROGRESS — the generator and the oracle being written |
+| 3a-2 | The teeth runs: today's keeper + the AR-2 belt · Rule K with the id-ordered drain · the prototype whole — each applied, run, restored and verified by `git diff --stat` | NOT-STARTED |
+| 3a-3 | E11's trace on the prototype tree, with the converged state | NOT-STARTED |
+| 3a-4 | `git diff ac3ddd57b -- Sources` empty at the last commit | PENDING — checked at each commit |
+
 #### BATCH 1, SESSION 3b — THE BUILD (written at 3a's close)
 
 ## 9. THE LADDER
