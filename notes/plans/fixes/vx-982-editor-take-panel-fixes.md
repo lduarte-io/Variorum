@@ -226,7 +226,7 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 |---|---|---|
 | 0 | Record opened, required reading done | DONE (`c4b831fed`) |
 | 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | DONE (this commit) — **THE PIN, already fixed** at `c5cd4d9bc` (VX-500's REDO REGRESSION RECORD, 2026-11-04, filed under VX-539): the settle exited on `redoDepth == 1` (flipped mid-flight on the runner) and pressed the redo into the undo's still-held one-flight latch. Verified on this tree by reading; the core half shown headless by a new pin (green, below). No product change. The hosted confirmation is a WINDOW leg (PENDING) |
-| 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | NOT-STARTED — design ruled (A-982-1): flush inside the latch, before the warning read / before `redoReporting`, through an existing `AppSession` session-wide flush road |
+| 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | IN-PROGRESS — 2a the three hosted pins (i)(ii)(iii) on the PRE-FIX door (this commit — the red-on-old SHA; compiled by `build-for-testing`, runs PENDING the window). Next: 2b the door's flush (`flushEveryOpenPost`, inside the latch, before the warning read / `redoReporting`) |
 | 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | NOT-STARTED — probe first, one per door |
 | 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · WINDOW PLAN · self-assessment | NOT-STARTED |
 
