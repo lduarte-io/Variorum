@@ -465,9 +465,9 @@ struct WriteTakesPanelRoutedCommandTests {
 
     // MARK: - History · origin (rows 7–8)
 
-    /// RED ON OLD. No post detail is mounted in the harness, so the router's
-    /// inspector road declines and the panel presents the board's fallback
-    /// sheet itself (in the app the inspector opens — the walk's row).
+    /// RED ON OLD. No post detail is mounted here (the book Index's shape);
+    /// the panel presents History & Lineage as its own sheet — with a detail
+    /// beneath too (`historyOpensOverThePanelNotInTheNotesPaneBeneath`).
     @Test func blockHistoryOpensForThePanelsBlock() async throws {
         try await withPanel(seed: 1548) { fixture, window, hosting in
             press(.showBlockHistory, fixture)

@@ -791,7 +791,8 @@ final class TakesViewModel {
     ///   every ring key would then act on a block the panel does not show —
     ///   this ticket's class, one step later;
     /// - the archive receipt names the panel's own list ("archived takes"),
-    ///   never the board's "archived · n" disclosure the panel does not have.
+    ///   never the board's "archived · n" disclosure the panel does not have;
+    /// - History & Lineage opens over the panel (`presentBlockHistory`).
     @ObservationIgnored var writePanelBlockID: String?
 
     /// **VX-321 — where THIS host lists a block's archived takes**, for the
@@ -2615,8 +2616,7 @@ final class TakesViewModel {
             focusedVariantID: focusedPane?.blockID == slot.blockID
                 ? focusedPane?.variantID : slot.variantID,
             opening: .lineage(select: projection.unplacedOrigins[slot.blockID]?.first?.blockID))
-        if session.commandRouter.requestBlockHistory(request) { return }
-        blockHistoryRequest = request
+        presentBlockHistory(request)
     }
 
     /// The ⌘K row's body on the boards: the focused block's original, or the
@@ -2640,6 +2640,18 @@ final class TakesViewModel {
     /// you're in".
     var blockHistoryRequest: BlockHistoryRequest?
 
+    /// Where every history door of this model opens the surface. Scoped to
+    /// Write's take panel (`writePanelBlockID`), it is always the panel's
+    /// own sheet, over the panel: the router's home is the note's full pane,
+    /// which stands BENEATH the panel's sheet, so a request routed there
+    /// would land where nothing shows while the panel is up (R-982-4).
+    /// Everywhere else the router first, this model's sheet where no detail
+    /// is mounted.
+    private func presentBlockHistory(_ request: BlockHistoryRequest) {
+        if writePanelBlockID == nil, session.commandRouter.requestBlockHistory(request) { return }
+        blockHistoryRequest = request
+    }
+
     func requestBlockHistory(blockID: String? = nil) {
         guard let slot = blockID.flatMap({ id in
             projection.slots.first { $0.blockID == id }
@@ -2651,8 +2663,7 @@ final class TakesViewModel {
             postID: postID, blockID: slot.blockID,
             focusedVariantID: focusedPane?.blockID == slot.blockID
                 ? focusedPane?.variantID : slot.variantID)
-        if session.commandRouter.requestBlockHistory(request) { return }
-        blockHistoryRequest = request
+        presentBlockHistory(request)
     }
 
     /// **block ▾'s LINEAGE row** (VX-801, VX-827 U3b) — Write's twin: the
@@ -2669,8 +2680,7 @@ final class TakesViewModel {
             focusedVariantID: focusedPane?.blockID == slot.blockID
                 ? focusedPane?.variantID : slot.variantID,
             opening: .lineage(select: nil))
-        if session.commandRouter.requestBlockHistory(request) { return }
-        blockHistoryRequest = request
+        presentBlockHistory(request)
     }
 
     /// 13j J2: the tray sheet's pending target (`TakesBottomBar` presents
