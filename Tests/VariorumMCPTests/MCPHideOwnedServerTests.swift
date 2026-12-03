@@ -9,7 +9,7 @@ import Testing
 @testable import VariorumMCPSocket
 
 // `set_hide_owned` on the wire, end to end over the socket
-// (`notes/plans/vx-1168-execution-plan.md` A-1168-4 and A-1168-12; R-1168-1):
+// (`notes/plans/vx-1168-execution-plan.md`):
 // a gathering's Show or Hide Owned Notes, decided on the gathering's whole
 // WING at edit, never its own grant. The landed answer, its receipt and ONE
 // client-named undo; `changed: false`; the `hide_owned` read on `list_books`;

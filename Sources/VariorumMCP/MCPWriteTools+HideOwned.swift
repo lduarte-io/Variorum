@@ -4,8 +4,7 @@ import MCP
 import VariorumCore
 
 /// **`set_hide_owned` — a gathering's Show or Hide Owned Notes, decided on the
-/// gathering's whole WING at EDIT** (R-1168-1; `notes/plans/vx-1168-execution-plan.md`
-/// A-1168-4).
+/// gathering's whole WING at EDIT** (`notes/plans/vx-1168-execution-plan.md`).
 ///
 /// A gathering grant reaches the notes the gathering assembles, and its
 /// assembly composes the owned-elsewhere exclusion while hide-owned is on
