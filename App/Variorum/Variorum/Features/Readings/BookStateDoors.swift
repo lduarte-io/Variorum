@@ -33,6 +33,7 @@
 //  never name a different set than the act forks.
 //
 
+import GRDB
 import SwiftUI
 import VariorumCore
 
@@ -753,6 +754,11 @@ final class BookStateDoors {
         let owned = named?.owned ?? false
         let database = session.database
         do {
+            if act == .sealBook, try await landMembersTyping(readingID) == false {
+                // PROVISIONAL P-982-2: the board's standing sentence.
+                session.status.refuse(OpsRefusalCopy.unsavedChanges)
+                return false
+            }
             let receipt: String = try await session.runner.run { ops in
                 switch act {
                 case .finishBook:
@@ -820,6 +826,34 @@ final class BookStateDoors {
                 for: error, name: name, sealed: named?.sealedAt != nil))
             return false
         }
+    }
+
+    /// **The book's Seal lands her typing in its member notes first**
+    /// (A-982-6). Sealing seals every member and forks every shared one from
+    /// its rows, and a sealed note refuses every later write — so a member's
+    /// words still in its autosave debounce would reach neither its row nor
+    /// the seal's savepoint, and a shared member's sealed fork would lack
+    /// them. Each member note with an OPEN coordinator flushes through the
+    /// session's per-post road, which never creates one (a note no surface
+    /// holds has nothing pending). Answers false when a member's write will
+    /// not land: the door consults, refusing the Seal rather than freezing
+    /// her words out. ∝ the book's members — the set the seal itself walks.
+    private func landMembersTyping(_ readingID: String) async throws -> Bool {
+        let members = try await session.database.read { db in
+            try String.fetchAll(
+                db,
+                sql: """
+                    SELECT rp.post_id FROM reading_post rp
+                    WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
+                    """,
+                arguments: [readingID])
+        }
+        var landed = true
+        for postID in members {
+            let clean = await session.flushExistingAutosave(forPost: postID)
+            if !clean { landed = false }
+        }
+        return landed
     }
 }
 
