@@ -1034,3 +1034,16 @@ The vocabulary follows the guide's own structure chapter ("keep the takes on the
 **Change nothing else in canon.** Where the code and an existing canon line disagree, do not change the existing line — list it in your record for the architect. In your record: both new lines verbatim, and the proof list.
 
 **Done means:** every piece committed and pushed; no source or test file touched; your record complete. Your final message summarizes it.
+
+## BATCH 6 — RECORD
+
+*The implementer's working record (an `opus-implementer` session) for the rider VX-1177. Docs only. **Not done by this batch:** no source or test file touched; no build, no test run (none needed, none owed — nothing executable changed); no walk (a canon wording batch has no surface); no existing canon line changed (the disagreements found are listed below for the architect); none of the shared ledgers (`notes/QUESTIONS.md`, `notes/AppSpecRecord.md`, the master plan, `notes/TICKETS.md`) touched — they are the merge moment's.*
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 1 | This record | DONE (this commit) |
+| 2 | `notes/OperationContracts.md`: `editTakesAtomically`'s contract under "Blocks, variants, savepoints" | NEXT |
+| 3 | AppSpec §9: the operation's one line, same subsection | PENDING |
+| 4 | `Tools/canon-size`, its line here; the record closed | PENDING |
