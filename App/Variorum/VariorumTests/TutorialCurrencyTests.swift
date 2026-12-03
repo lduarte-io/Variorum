@@ -633,7 +633,7 @@ struct TutorialCurrencyTests {
     /// them "Margin grid"; the per-block ⑂ button sits at each block's right.
     /// RED ON OLD only if a door moves or is renamed — a currency net.
     @Test func theStartHereLessonsChromeWordsAreTheBuildsOwn() throws {
-        let panel = try AppSource.read("Variorum/Features/Takes/WriteTakesPanel.swift")
+        let panel = try AppSource.read("Variorum/Core/Views/WriteTakesPanel.swift")
         #expect(panel.contains("Button(\"Open Takes mode\")"), "the take panel's top-bar door")
         let board = try AppSource.read("Variorum/Features/Takes/TakesBoardView.swift")
         #expect(board.contains("Button(tokens.chromeLabel(\"expand all\"))"), "Takes' expand all")
@@ -675,7 +675,7 @@ struct TutorialCurrencyTests {
         let router = try AppSource.read("Variorum/Registry/CommandRouter.swift")
         #expect(router.contains("guard let applyMode else {\n            refuse?(CapabilityRegistry.capability(.switchMode).unavailableNote)"),
                 "without a mounted note a mode request refuses — why the road is needed")
-        let panel = try AppSource.read("Variorum/Features/Takes/WriteTakesPanel.swift")
+        let panel = try AppSource.read("Variorum/Core/Views/WriteTakesPanel.swift")
         #expect(!panel.contains("expand all") && !panel.contains("label: \"style:"),
                 "the in-place take panel offers neither expand all nor the style menu")
         #expect(book.contains("Button {\n            onOpenInWrite(entry.postID)\n        } label: {"),
