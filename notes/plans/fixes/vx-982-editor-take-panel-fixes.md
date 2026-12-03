@@ -227,7 +227,7 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 | 0 | Record opened, required reading done | DONE (`c4b831fed`) |
 | 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | DONE (this commit) — **THE PIN, already fixed** at `c5cd4d9bc` (VX-500's REDO REGRESSION RECORD, 2026-11-04, filed under VX-539): the settle exited on `redoDepth == 1` (flipped mid-flight on the runner) and pressed the redo into the undo's still-held one-flight latch. Verified on this tree by reading; the core half shown headless by a new pin (green, below). No product change. The hosted confirmation is a WINDOW leg (PENDING) |
 | 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | DONE (built; runs PENDING the window) — 2a the three hosted pins on the PRE-FIX door (`91a8a12f9`, the red-on-old SHA); 2b the flush in both doors (this commit; `build-for-testing` green). Red by revert R-966 and the green pass: PENDING the window. MOBILE PARITY read: below |
-| 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | NOT-STARTED — probe first, one per door |
+| 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | IN-PROGRESS — 3a the four probes on the PRE-FIX doors (this commit — the red-on-old SHA; built; runs PENDING the window). The trace predicts all three doors RED (the guarded autosave refuses a locked, archived or dead take — `Operations.editableVariant`). Next: 3b flush-first at the three model doors, the sweep table |
 | 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · WINDOW PLAN · self-assessment | NOT-STARTED |
 
 #### Piece 1 — VX-608: the trace (product or pin) — verdict THE PIN, already fixed
