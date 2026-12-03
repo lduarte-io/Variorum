@@ -838,6 +838,12 @@ final class BookStateDoors {
     /// holds has nothing pending). Answers false when a member's write will
     /// not land: the door consults, refusing the Seal rather than freezing
     /// her words out. ∝ the book's members — the set the seal itself walks.
+    ///
+    /// The candidates are the book's members, never the notes some surface
+    /// holds: a refused write keeps its bytes after the note's last holder
+    /// lets go (`AppSession.releaseAutosave` keeps a dirty entry), and the
+    /// session names only the held ones — pinned by
+    /// `BookSealFlushFirstTests.aRefusedMemberWriteNoSurfaceHoldsStillRefusesTheSeal`.
     private func landMembersTyping(_ readingID: String) async throws -> Bool {
         let members = try await session.database.read { db in
             try String.fetchAll(

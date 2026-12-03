@@ -177,4 +177,35 @@ struct BookSealFlushFirstTests {
             #expect(coordinator.isDirty, "her words are still held, never dropped")
         }
     }
+
+    /// **THE SAME REFUSAL WHEN NO SURFACE HOLDS THE NOTE ANY MORE.** A refused
+    /// write keeps its bytes after the note's last holder lets go: on the Mac
+    /// the release keeps a dirty entry (`AppSession.releaseAutosave`), and
+    /// `heldPostIDs` — the session's only named listing — no longer names it.
+    /// The door's candidates are the BOOK's members, so it still reaches the
+    /// coordinator and refuses. ORACLE: a candidate set drawn from the notes
+    /// some surface holds would miss it and seal the note over her stranded
+    /// words — this pin is why the member read stays the book's own.
+    @Test func aRefusedMemberWriteNoSurfaceHoldsStillRefusesTheSeal() async throws {
+        try await Self.withWorld { session, db in
+            let book = try session.operations.createReading(name: "Edition", kind: .book)
+            let note = try Self.member(session, in: [book.id])
+            let coordinator = Self.typeInto(session, postID: note.postID, take: note.take)
+            try session.operations.lockVariant(note.take)
+            await coordinator.flushNow()
+            #expect(coordinator.isDirty, "fixture: the locked take refused her write; the bytes are kept")
+            session.releaseAutosave(forPost: note.postID)
+            #expect(!session.heldPostIDs.contains(note.postID),
+                    "fixture: no surface holds the note any more")
+            #expect(session.autosaveHolderCount(forPost: note.postID) == 0)
+
+            let landed = await BookStateDoors(session: session).perform(.sealBook, readingID: book.id)
+
+            #expect(!landed, "the book sealed over a member write that cannot land")
+            #expect(try !Self.isSealed(db, book: book.id), "the book is sealed")
+            #expect(session.status.current?.text == OpsRefusalCopy.unsavedChanges,
+                    "no refusal — the seal went ahead")
+            #expect(coordinator.isDirty, "her words are still held, never dropped")
+        }
+    }
 }
