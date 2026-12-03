@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Six batches built and checked; gates A, B and C green; ladder round 1 closed (0 BLOCKER · 0 MAJOR); its small fixes, the closing wire walk and the merge gate remain.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Seven batches built and checked; gates A, B and C green; the ladder closed after round 1 (0 BLOCKER · 0 MAJOR), its fixes checked; the code tree is final. The closing wire walk and the merge gate remain.**
 
 ## FOR A LATER READER
 
@@ -18,7 +18,8 @@
 | 4 | VX-159 · VX-1179 | `merge_blocks` grown: `takes` and the hand `pairings`; the second block decided first on every form (VX-1179, seam 3b) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | f23934d4e + the record's closing commit |
 | 5 | all · rider VX-1176 | the guide's MCP chapter, the canon lines (VX-1176's two phrases among them), the sweep's row-15 accounting, the final comment pass | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the eight, plus the guide's whole-book suites) | 50a69c056 + the record's closing commit |
 | 6 | rider VX-1177 | `editTakesAtomically`'s contract line in `notes/OperationContracts.md` and AppSpec §9 (docs only) | DONE — checked at seam 6 | 41861b92f |
-| — | — | the ladder (round 1 CLOSED: 0 BLOCKER · 0 MAJOR · 3 MINOR · 4 NIT; its fixes building) · the closing wire walk · the merge gate · closeout | IN-PROGRESS | — |
+| 7 | ladder round 1 | F1 (the dead `divideBlock(_:cut:…)` overload deleted, its five test calls moved) · F7 (one comment) | DONE — checked line by line at seam 8 | 07c48e9ec |
+| — | — | the closing wire walk · the merge gate · closeout | IN-PROGRESS | — |
 
 Stage windows: `vx1166-gate-a`, `-b` and `-c` RAN GREEN (records below). Owed: the closing wire walk, the merge gate.
 
@@ -246,7 +247,7 @@ Then the ladder over `git diff origin/main...HEAD` (R-1166-1, amended by R-1166-
 | 5 | VX-159 the merge forms | BUILT (batch 4); app pins green in gate C |
 | 6 | The guide's MCP chapter, the canon lines, the comment pass | BUILT (batch 5); the guide's pins and the tutorial walk green in gate C; the older markers → VX-1184 (her pick) |
 | 7 | The closing wire walk | owed, after the ladder, on the final tree |
-| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | round 1 CLOSED — no round 2 earned; F1 and F7 fixes building |
+| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | CLOSED after round 1 — no round 2 earned; F1 and F7 fixed and checked |
 | 9 | P-1166-1…9, PB1–PB4 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
 | 10 | Handoff notes: the missing OperationContracts bullet for `takeToBlockBelow` / `takesToBlocks`; the site's MCP guide page; the real store's field-guide re-seed (lesson 3 changed); OverallModel §3's own list naming only the edit bracket | the closeout |
 | 11 | `divide_block`'s locator: today's counting rule kept everywhere, the inside-a-character and begins-there sentences where `invalidCut` spoke (AR-1166-1 as revised at SEAM 2b; P-1166-6, -7, -8) | BUILT (batch 3) |
@@ -1175,3 +1176,46 @@ Each call keeps its block, cut, shown take, expected text, label and guard; the 
 - `swift test --skip-build --filter "MCPEditActsTests|MCPDivideFormsActsTests|MCPDivideUnchangedCallServerTests"` — **20 tests in 2 suites passed** (Core: `MCPEditActsTests` + `MCPDivideFormsActsTests`) and **3 tests in 1 suite passed** (`MCPDivideUnchangedCallServerTests`). No skipped line, no `✘`.
 - `swift test --skip-build --filter VariorumMCPTests` — **815 tests in 150 suites passed** (the reviewer's and batch 5's count). No skipped line: the ten lines matching "skip" are test NAMES (`nextLineSkipsBlankLinesUpToTheBound`, `aNotificationIsSkippedAndAPingAnsweredBeforeTheSentence`, `aSkippedCloseLineLeavesTheGenericSentence`, `aNotificationBeforeInitializeIsSkippedSilently`, `aContendedWriteLockSkipsTheLineAndNeverBlocksTheStop` — each a started and a passed line). No `✘`.
 - One build warning read: `MCPEditActsTests.swift`'s `#require` on `RuleGrammar.encode` in the chapter test is redundant — pre-existing, not this batch's lines.
+
+## SEAM 8 — the final round's fixes checked; the code tree is final (2026-12-03, 16:28 MST)
+
+**Line by line against F1 and F7** (the final round's fixes, which no later round reads):
+- **F1** (`86f9d8b11`): the overload `divideBlock(_:cut:shownTakeID:expectedText:undoLabel:guardedBy:)` and its doc are deleted. The reviewer counted four callers; there were five, all in `MCPEditActsTests` (the fifth the single-take leg of the composition-guard test). Each now calls `divideBlock(_:arranging: .shown(cut:others: .onTop), measuredFan:…)` with the same block, cut, shown take, expected text, label and guard, the fan read by a private test helper through `Queries.liveActiveFan` inside the same expression, so inside each `#expect(throws:)` closure as before. No assertion line changed (`git show 86f9d8b11 -- Tests/`). `git grep "divideBlock("` finds no caller of the deleted form anywhere.
+- **F7** (`07c48e9ec`): `liveActiveFan`'s doc says "`Queries.liveActiveFan` is the read the wire measures with" — true, and no longer "the one read".
+- The implementer's runs: `MCPEditActsTests` + `MCPDivideFormsActsTests` 20 tests in 2 suites passed; `MCPDivideUnchangedCallServerTests` 3 in 1; the whole `VariorumMCPTests` target 815 in 150; no skipped result.
+
+**The code tree is final at `07c48e9ec`.** What follows is notes only until the merge: the walk's record, the closeout docs. The gate tree moves to this tip and is built once, for the walk and for the merge gate's Mac leg.
+
+## THE CLOSING WIRE WALK — BRIEF (the walker: a fresh Opus session, under the orchestrator's stage claim)
+
+**What this walk is for.** It is the run's use-shaped evidence (§4): a real MCP client, through the Debug app's own embedded `variorum-mcp` shim, calls every new tool and form against the DEV-STORE Debug app while her side is watched — the receipt and its Open ›, ⌥⌘Z naming the client and taking the act back whole, her pending typing landing before the act. Pins already prove the rows; this proves the use.
+
+**Read first, yourself:** this file's §3b (the five tools), §3a; `Tools/WalkKit/README.md` whole (the step-0 environment traps and "Walker facts"); `Tools/WalkKit/vx771-lock-drop-walk.zsh` and `Tools/WalkKit/castle-walk-lib.zsh` (the guarded primitives — reuse them: the FIFO-held shim client `vw_*`, the setup key from the pane's own Copy setup act into a mode-600 file, `guard.sh`, `keys.sh`, region captures); `notes/MCPSpec.md`'s THE STRUCTURAL ACTS passage.
+
+**The stage.** The orchestrator holds the claim (`vx-1166`) for the window and tells you when you may start; you never claim, renew or release it. Report "DONE" or "STOPPED" to the orchestrator and end your turn; the orchestrator verifies and releases.
+
+**The app and the tree.** The gate worktree `~/dev/variorum-vx-1166-gate` at the final code tip, built for testing in `App/Variorum/DerivedData/vx1166-gate`: the Debug app is `…/vx1166-gate/Build/Products/Debug/Variorum.app` and its shim `…/Contents/MacOS/variorum-mcp` (check both exist; never build anything else). Evidence goes ONLY to `~/dev/variorum-vx-1166-gate/App/Variorum/DerivedData/vx1166-walk-evidence/` (gitignored): `WALK.md` (every line's call, answer and verdict), region captures (`screencapture -x -R…`, never full screen), the posture lines. Source the lib with `WK_REPO=~/dev/variorum-vx-1166-gate`, `WK_EV=` that folder, `WK_APP=` that app, `VW_CLIENT=vx1166-walk`.
+
+**Hard rails (any one about to break ⇒ STOP and report):**
+- The DEV store only (`io.lduarte.Variorum.debug`). Never `/Applications/Variorum.app`, never her real store or container, never the configured `variorum` MCP server and never any `mcp__variorum__*` tool — the Debug app's own embedded shim is the only door.
+- Never sign in, never press Resume Sync, never change the protection posture (no Castle step, no passphrase, no words). If the store opens locked or in Castle, STOP.
+- The client is `vx1166-walk`, approved by hand for this walk and DENIED at its end. Any other approved client stays as found.
+- Keys through `Tools/WalkKit/keys.sh` (System Events), never cliclick `kp:`/`t:`; acts ≥2.2 s apart; never silence `guard.sh`; a guard refusal means someone is at the machine: STOP.
+- Never kill a Variorum process; quit by the menu, and wait until `pgrep -lf "MacOS/Variorum$"` is empty.
+- Export the Debug prefs (`defaults export io.lduarte.Variorum.debug`) BEFORE the first launch; at the end re-export, diff, and delete every key the walk added until nothing differs.
+
+**The walk, in order.** Before W1: posture line (instances, store posture as the lobby or Bookcase shows it, sync signed in or out, MCP server on or off, approved clients, the `ai_marks` switch); launch plainly; dismiss What's New if shown; Settings ▸ MCP: the server on (note if you turned it on); Connect ▸ Any MCP client ▸ the copy icon → the key file; start the shim client; Allow its connection request by hand; grant it EDIT on the Home wing until it disconnects through the grant sheet. Every line below: the call and its whole answer in `WALK.md`, her side captured, then ⌥⌘Z (Edit menu read first: it must name `vx1166-walk`'s act) and the capture that the act is gone — unless the line says otherwise.
+
+- **W0 — seed (no undo).** `create_note` in Home, title "vx1166 walk", blocks: B1 "First sentence here. Second sentence follows." · B2 "Alpha block." · B3 "Beta block." · B4 "Gamma block. Delta tail." · B5 "Epsilon block." Then `add_take` on B2 ("Alpha other.") and on B3 ("Beta other."), and on B5 ("Epsilon other."). Open the note in Write (the receipt's Open ›).
+- **W1 — `extract_block`** `{block_id: B4, starts_with: "Delta"}`: a new block "Delta tail." stands after B4; the status seam's receipt; its Open › lands in Write at the new block; ⌥⌘Z.
+- **W2 — `move_span_to_take`** `{take_id: B1's take, passage: "Second sentence follows."}`: in Takes, B1 gains a take holding the passage and keeps the rest; the answer carries `sha256` and `new_take_sha256`; ⌥⌘Z.
+- **W3 — `take_to_block`**, both forms: `{take_id: B2's "Alpha other." take}` (a block "Alpha other." below B2; `shown_take_id` named); ⌥⌘Z; then `{block_id: B3}` (a block "Beta other." below B3); ⌥⌘Z.
+- **W4 — `divide_block`** on B5 (fanned): `{second_half_starts_with: "block.", takes: "bottom"}` — in Takes, "Epsilon other." rides with the SECOND block; ⌥⌘Z. Then `takes: "both"` — "Epsilon other." on both blocks; ⌥⌘Z. Then the per-take form `{cuts: [{take_id: shown, second_half_starts_with: "block."}, {take_id: "Epsilon other." take, whole_on: "first"}]}`; ⌥⌘Z.
+- **W5 — `merge_blocks`** on B2 and B3 (both fanned): `{takes: "shown"}` — one block "Alpha block.\nBeta block.", the other takes left in lineage; ⌥⌘Z. Then `{pairings: [{first_take_id: "Alpha other.", second_take_id: "Beta other.", join: "space"}]}` — one block "Alpha other. Beta other."; ⌥⌘Z.
+- **W6 — her typing lands first.** In Write, click at the end of B1's text and type " Typed now." (keys.sh), then at once call `extract_block {block_id: B1, ends_with: "here."}` — the act lands, and the source block's remaining text ends with "Typed now." (the wire read her latest words). ⌥⌘Z.
+- **W7 — a refusal in words, nothing written.** `extract_block {block_id: B1, starts_with: "e"}` (found more than once): the answer's words captured; her note unchanged.
+- **W8 — the end.** Delete the walk note (`delete_note`); Settings ▸ MCP ▸ Clients ▸ `vx1166-walk` ▸ Deny… and confirm; the server back to as found; quit by the menu; the prefs diff to nothing; the closing posture line. The note in the Trash is left there (the dev store's content is agents' to manage).
+
+**STOP rules:** an answer or a face that differs from the line's expectation (capture it, write it, stop — never retry around it); an unexpected dialog or sheet; the screen locked; the guard refusing; anything that would cross a rail. Report the line, the evidence path, and the store's posture as you leave it.
+
+**Your report:** per line GREEN or RED with the evidence file names; the posture lines (found and left); anything the walk taught.
