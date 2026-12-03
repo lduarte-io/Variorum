@@ -7,7 +7,8 @@ import Testing
 
 // THE BOOK SETTINGS AND PINS on the wire — the acts (`notes/plans/vx-1168-execution-plan.md`):
 // `setNoteWordTargetForClient`, `setBookExtentForClient`,
-// `setMembershipPinnedForClient` and `setJournalTraitForClient`, each her
+// `setMembershipPinnedForClient`, `setJournalTraitForClient` and
+// `setReadingHideOwnedForClient`, each her
 // undo-less door's body behind the caller's guard. Exact state transitions:
 // the guard first; her op's refusals; the no-op (nothing written, no entry);
 // ONE client-named entry whose halves are compare-and-set — quiet and retired
@@ -536,6 +537,107 @@ struct MCPBookSettingsActsTests {
         }
     }
 
+    // MARK: - A gathering's hide-owned setting
+
+    private func gathering(_ ops: Operations, _ name: String = "Board") throws -> Reading {
+        let tag = try ops.createTag(name: "board-\(name.lowercased())")
+        return try ops.createReading(name: name, kind: .gathering, querySpec: try RuleGrammar.encode(.tag(tag.id)))
+    }
+
+    @Test func hideOwnedLandsThroughHerBodyWithOneEntryInEachOfItsThreeStates() throws {
+        try withUndo { ops, stack, db in
+            let board = try gathering(ops)
+            var stored: Bool? = nil
+            for next in [Bool?.some(true), false, nil, false, true, nil] {
+                let result = try ops.setReadingHideOwnedForClient(board.id, hideOwned: next, undoLabel: label(.hideOwned))
+                #expect(result == .init(bookID: board.id, hideOwned: next, changed: true))
+                #expect(try reading(db, board.id).hideOwned == next)
+                #expect(stack.topLabel == "claude-code's owned-notes setting")
+                #expect(try stack.undo(with: ops) == label(.hideOwned))
+                #expect(try reading(db, board.id).hideOwned == stored, "the exact earlier value, nil included")
+                #expect(try stack.redo(with: ops) == label(.hideOwned))
+                #expect(try reading(db, board.id).hideOwned == next)
+                stored = next
+            }
+        }
+    }
+
+    @Test func hideOwnedAlreadyAsAskedWritesNothingAndRegistersNothing() throws {
+        try withUndo { ops, stack, db in
+            let board = try gathering(ops)
+            for value in [Bool?.none, true, false] {
+                if value != nil { try ops.setReadingHideOwned(board.id, value) }
+                let before = try row(db, "reading", board.id)
+                let result = try ops.setReadingHideOwnedForClient(board.id, hideOwned: value, undoLabel: label(.hideOwned))
+                #expect(result == .init(bookID: board.id, hideOwned: value, changed: false))
+                #expect(try row(db, "reading", board.id) == before, "not even updated_at moves")
+            }
+            #expect(stack.depth == 0)
+        }
+    }
+
+    @Test func aBookRefusesHideOwnedInHerOpsWords() throws {
+        try withUndo { ops, stack, db in
+            let book = try ops.createReading(name: "Novel", kind: .book)
+            for value in [Bool?.none, true, false] {
+                #expect(throws: OperationError.wrongReadingKind(id: book.id, expected: .gathering)) {
+                    try ops.setReadingHideOwnedForClient(book.id, hideOwned: value, undoLabel: label(.hideOwned))
+                }
+            }
+            #expect(try reading(db, book.id).hideOwned == nil && stack.depth == 0)
+        }
+    }
+
+    @Test func hideOwnedsUndoIsQuietOverHerChipsSinceAndOverAGoneGathering() throws {
+        try withUndo { ops, stack, db in
+            let board = try gathering(ops)
+            _ = try ops.setReadingHideOwnedForClient(board.id, hideOwned: true, undoLabel: label(.hideOwned))
+            try ops.setReadingHideOwned(board.id, false)
+            let quiet = try #require(try stack.undoReporting(with: ops))
+            #expect(!quiet.changed && stack.depth == 0 && stack.redoDepth == 0, "quiet, retired")
+            #expect(try reading(db, board.id).hideOwned == false, "her chip stands")
+
+            // The redo, likewise, writes only over the value its undo left.
+            _ = try ops.setReadingHideOwnedForClient(board.id, hideOwned: nil, undoLabel: label(.hideOwned))
+            #expect(try stack.undo(with: ops) == label(.hideOwned))
+            try ops.setReadingHideOwned(board.id, true)
+            let quietRedo = try #require(try stack.redoReporting(with: ops))
+            #expect(try !quietRedo.changed && reading(db, board.id).hideOwned == true)
+
+            let gone = try gathering(ops, "Gone")
+            _ = try ops.setReadingHideOwnedForClient(gone.id, hideOwned: true, undoLabel: label(.hideOwned))
+            _ = try ops.deleteReading(gone.id)
+            let dead = try #require(try stack.undoReporting(with: ops))
+            #expect(!dead.changed && stack.depth == 0, "a gathering gone since is quiet")
+        }
+    }
+
+    /// R-VX184-2 on the act: hide-owned is a gathering's display setting, and
+    /// no arm of it — landed, the same value, refused on a book, undone —
+    /// writes a reading's `owned`, `sealed_at` or `ai_private_at`.
+    @Test func hideOwnedWritesNoOwnershipSealOrPrivateMark() throws {
+        try withUndo { ops, stack, db in
+            let board = try gathering(ops)
+            let owned = try ops.createReading(name: "Kept", kind: .book)
+            _ = try ops.setReadingOwned(owned.id, owned: true)
+            let marks = {
+                try db.read { db in
+                    try Row.fetchAll(db, sql: "SELECT id, owned, sealed_at, ai_private_at FROM reading ORDER BY id")
+                }
+            }
+            let before = try marks()
+            for value in [Bool?.some(true), true, false, nil] {
+                _ = try ops.setReadingHideOwnedForClient(board.id, hideOwned: value, undoLabel: label(.hideOwned))
+                #expect(try marks() == before, "\(String(describing: value))")
+            }
+            #expect(throws: OperationError.wrongReadingKind(id: owned.id, expected: .gathering)) {
+                try ops.setReadingHideOwnedForClient(owned.id, hideOwned: true, undoLabel: label(.hideOwned))
+            }
+            while stack.depth > 0 { _ = try stack.undo(with: ops) }
+            #expect(try marks() == before)
+        }
+    }
+
     // MARK: - The guard
 
     @Test func everyActRunsItsGuardFirstAndARefusalWritesNothing() throws {
@@ -559,6 +661,12 @@ struct MCPBookSettingsActsTests {
             #expect(throws: GuardRefused()) {
                 try ops.setJournalTraitForClient(book.id, on: true, undoLabel: label(.journalSetting), guardedBy: refuse)
             }
+            let board = try gathering(ops)
+            let boardRow = try row(db, "reading", board.id)
+            #expect(throws: GuardRefused()) {
+                try ops.setReadingHideOwnedForClient(board.id, hideOwned: true, undoLabel: label(.hideOwned), guardedBy: refuse)
+            }
+            #expect(try row(db, "reading", board.id) == boardRow)
             #expect(try row(db, "reading", book.id) == bookRow && row(db, "container", note.id) == noteRow)
             #expect(try pinStamp(db, note.id, book.id) == nil && stack.depth == 0)
         }

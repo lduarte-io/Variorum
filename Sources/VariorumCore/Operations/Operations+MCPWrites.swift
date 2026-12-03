@@ -149,6 +149,8 @@ extension Operations {
         case bookExtent = "book extent"
         case pin, unpin
         case journalSetting = "journal setting"
+        // A gathering's Show or Hide Owned Notes (`set_hide_owned`).
+        case hideOwned = "owned-notes setting"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

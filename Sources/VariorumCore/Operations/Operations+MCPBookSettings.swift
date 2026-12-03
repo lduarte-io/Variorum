@@ -334,4 +334,55 @@ extension Operations {
             return changed
         }
     }
+
+    // MARK: - A gathering's hide-owned setting
+
+    /// What `setReadingHideOwnedForClient` did.
+    public struct MCPHideOwned: Equatable, Sendable {
+        public let bookID: String
+        /// The setting as stored after the act: true hides notes an owned book
+        /// holds, false shows them, nil follows the author's default.
+        public let hideOwned: Bool?
+        /// False when the gathering already was as asked: nothing written, no entry.
+        public let changed: Bool
+    }
+
+    /// **`set_hide_owned`'s act — her Show or Hide Owned Notes chips**
+    /// (`writeReadingHideOwned`: a book refuses `wrongReadingKind`, the same
+    /// value writes nothing). The guard first. ONE entry on the three-state
+    /// value, compare-and-set. Which client may run it is the caller's rule
+    /// (`MCPWriteTools+BookSettings` decides it on the gathering's whole wing).
+    @discardableResult
+    public func setReadingHideOwnedForClient(
+        _ readingID: String, hideOwned: Bool?, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPHideOwned {
+        let previous: Bool?? = try database.write { db in
+            try guardian?(db)
+            let before = try liveReading(db, readingID).hideOwned
+            guard try writeReadingHideOwned(db, readingID, hideOwned) else { return .none }
+            return .some(before)
+        }
+        guard case .some(let before) = previous else {
+            return MCPHideOwned(bookID: readingID, hideOwned: hideOwned, changed: false)
+        }
+        undoStack?.register(
+            label: undoLabel,
+            inverse: { try $0.replayHideOwned(readingID, from: hideOwned, to: before) },
+            redo: { try $0.replayHideOwned(readingID, from: before, to: hideOwned) })
+        return MCPHideOwned(bookID: readingID, hideOwned: hideOwned, changed: true)
+    }
+
+    /// Both halves of the hide-owned entry: `to` is written only while the
+    /// reading is a live GATHERING still reading `from` — quiet otherwise (her
+    /// chips since are hers). A gathering has no finished state, so no half
+    /// refuses.
+    @discardableResult
+    func replayHideOwned(_ readingID: String, from: Bool?, to hide: Bool?) throws -> Bool {
+        try database.write { db in
+            guard let reading = try Reading.fetchOne(db, key: readingID), reading.deletedAt == nil,
+                  reading.kind == .gathering, reading.hideOwned == from
+            else { return false }
+            return try writeReadingHideOwned(db, readingID, hide)
+        }
+    }
 }

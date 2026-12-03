@@ -601,6 +601,11 @@ nonisolated enum MCPPaneCopy {
             return kind == "book" ? "setting the length and extent of \(at)" : "setting the word target of \(at)"
         case "pin_note_in_book":
             return kind == "book" ? "pinning or unpinning a note in \(at)" : "pinning or unpinning \(at) in a book"
+        // A book's journal setting (logged on the book) and a gathering's
+        // hide-owned setting (logged on the id the client sent — its wing is
+        // the decision, never the logged target), neither with a direction.
+        case "set_book_journal": return "changing date-stamped entries in \(at)"
+        case "set_hide_owned": return "changing whether \(at) shows notes an owned book holds"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -758,6 +763,10 @@ nonisolated enum MCPPaneCopy {
             return (kind == "book" ? "set the length and extent of \(at)" : "set the word target of \(at)") + times
         case "pin_note_in_book":
             return n == 1 ? "pinned or unpinned a note in \(at)" : "pinned or unpinned \(n) notes in \(at)"
+        // A book's journal setting; a gathering's hide-owned setting (logged
+        // on the gathering).
+        case "set_book_journal": return "changed date-stamped entries in \(at)" + times
+        case "set_hide_owned": return "changed whether \(at) shows notes an owned book holds" + times
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -1928,7 +1937,8 @@ nonisolated enum MCPReceiptCopy {
         // A book's settings and pins. A note's word target: its detail the
         // target as stored (nil: cleared). A book's Length & Extent, its
         // target the BOOK. A pin keyed on the BOOK, its detail the note. The
-        // journal setting's detail says which way ("on" or "off").
+        // journal and hide-owned settings' details say which way
+        // (`MCPBookSettingDetail`, the wire's one spelling).
         case .noteWordTarget:
             guard n == 1 else { return "set the word target of \(quoted(receipts[0].targetTitle)) \(n) times" }
             let words = receipts[0].detail.map { Int($0)?.formatted() ?? $0 }
@@ -1945,8 +1955,21 @@ nonisolated enum MCPReceiptCopy {
                 : "unpinned \(n) notes in \(quoted(receipts[0].targetTitle))"
         case .journalSetting:
             guard n == 1 else { return "changed date-stamped entries in \(quoted(receipts[0].targetTitle)) \(n) times" }
-            return "turned date-stamped entries \(receipts[0].detail == "on" ? "on" : "off") in "
-                + quoted(receipts[0].targetTitle)
+            let book = quoted(receipts[0].targetTitle)
+            switch receipts[0].detail {
+            case MCPBookSettingDetail.journalOnSorted:
+                return "turned date-stamped entries on in \(book) and sorted it by date, newest first"
+            case MCPBookSettingDetail.journalOn: return "turned date-stamped entries on in \(book)"
+            default: return "turned date-stamped entries off in \(book)"
+            }
+        case .hideOwned:
+            let gathering = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "changed whether \(gathering) shows notes an owned book holds \(n) times" }
+            switch receipts[0].detail {
+            case MCPBookSettingDetail.hidesOwned: return "set \(gathering) to hide notes an owned book holds"
+            case MCPBookSettingDetail.showsOwned: return "set \(gathering) to show notes an owned book holds"
+            default: return "set \(gathering) to treat notes an owned book holds as the app does"
+            }
         }
     }
 

@@ -179,3 +179,16 @@ extension MCPWriteTools {
         value.map { $0 as Any } ?? NSNull()
     }
 }
+
+/// **The receipt details a book's settings carry** — one spelling, written by
+/// the wire and read by her receipt line (`MCPReceiptCopy`).
+public enum MCPBookSettingDetail {
+    /// The journal setting: which way the trait went, and whether the act also
+    /// sorted the book by entry date, newest first.
+    public static let journalOn = "on"
+    public static let journalOnSorted = "on, sorted"
+    public static let journalOff = "off"
+    /// The hide-owned setting: hidden or shown (no detail: as the app does).
+    public static let hidesOwned = "hide"
+    public static let showsOwned = "show"
+}

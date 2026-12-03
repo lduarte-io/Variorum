@@ -545,15 +545,24 @@ extension Operations {
     /// not (`wrongReadingKind`). Identity-level metadata: no-op-guarded.
     public func setReadingHideOwned(_ id: String, _ hide: Bool?) throws {
         try database.write { db in
-            var reading = try liveReading(db, id)
-            guard reading.kind == .gathering else {
-                throw OperationError.wrongReadingKind(id: id, expected: .gathering)
-            }
-            guard reading.hideOwned != hide else { return }
-            reading.hideOwned = hide
-            reading.updatedAt = date.now
-            try reading.update(db)
+            _ = try writeReadingHideOwned(db, id, hide)
         }
+    }
+
+    /// `setReadingHideOwned`'s row work inside a caller's transaction (the MCP
+    /// door's `set_hide_owned` runs it under its guard). Returns whether it
+    /// wrote (false = the no-op guard held).
+    @discardableResult
+    func writeReadingHideOwned(_ db: Database, _ id: String, _ hide: Bool?) throws -> Bool {
+        var reading = try liveReading(db, id)
+        guard reading.kind == .gathering else {
+            throw OperationError.wrongReadingKind(id: id, expected: .gathering)
+        }
+        guard reading.hideOwned != hide else { return false }
+        reading.hideOwned = hide
+        reading.updatedAt = date.now
+        try reading.update(db)
+        return true
     }
 
     /// Is the note BOOKLESS — no live member row in any live book? (The
