@@ -3,8 +3,8 @@ import MCP
 
 @testable import VariorumMCP
 
-// THE CATALOG'S ARMS for a book's settings and pins (`notes/plans/vx-1168-execution-plan.md`,
-// batch 1 — R-825 on `set_word_target` and `pin_note_in_book`): a note a hidden
+// THE CATALOG'S ARMS for a book's settings and pins (`notes/plans/vx-1168-execution-plan.md`)
+// — the two-store rule on `set_word_target` and `pin_note_in_book`: a note a hidden
 // board also holds, a book holding a hidden Private member (Traveler, in Studio
 // by now) given a cap below its members and a pin, and the one not-shared shape
 // on every hidden target (a hidden note, a Private member, the daily Journal's

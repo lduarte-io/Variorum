@@ -4,7 +4,7 @@ import VariorumCore
 
 /// **A book's settings and pins on the wire** — declared here, listed in
 /// `MCPToolCatalog.edit`, handled by `MCPWriteTools+BookSettings`
-/// (`notes/plans/vx-1168-execution-plan.md`, batch 1).
+/// (`notes/plans/vx-1168-execution-plan.md`).
 extension MCPToolCatalog {
     /// A note's word target (her word-count face's Set a word target…) and a
     /// book's Length & Extent (its word target and note cap). A note acts under

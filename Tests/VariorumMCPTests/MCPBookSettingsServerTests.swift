@@ -9,7 +9,7 @@ import Testing
 @testable import VariorumMCPSocket
 
 // A BOOK's SETTINGS AND PINS on the wire, end to end over the socket
-// (`notes/plans/vx-1168-execution-plan.md`, batch 1 — A-1168-1, A-1168-2):
+// (`notes/plans/vx-1168-execution-plan.md`):
 // `set_word_target` (a note's target at edit on the note; a book's word target
 // and note cap at edit on the book) and `pin_note_in_book` (the book AND the
 // note at edit, `move_note_in_book`'s decision). Each: the landed answer, its
@@ -37,7 +37,7 @@ private func object(_ result: (content: [Tool.Content], isError: Bool?)) throws 
     try #require(try JSONSerialization.jsonObject(with: Data(text(result).utf8)) as? [String: Any])
 }
 
-@Suite("VX-1168 batch 1 — a book's settings and pins on the wire", .serialized)
+@Suite("VX-1168 — a book's settings and pins on the wire", .serialized)
 struct MCPBookSettingsServerTests {
     private func row(_ h: ServerHarness, _ table: String, _ id: String) throws -> String {
         try h.database.read { db in
@@ -473,10 +473,10 @@ struct MCPBookSettingsServerTests {
         }
     }
 
-    /// A-1168-3's reach pin, on the act itself (`setJournalTraitForClient`):
-    /// the journal trait is no fence key (VX-163 — only THE daily Journal's
-    /// marker fences), so flipping it on and off changes no note's facts and
-    /// no book's.
+    /// The journal setting's reach pin, on the act itself
+    /// (`setJournalTraitForClient`): the trait is no fence key — only THE daily
+    /// Journal's marker fences (VX-163) — so flipping it on and off changes no
+    /// note's facts and no book's.
     @Test func aJournalFlipChangesNoDecisionForAnyNote() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

@@ -2,8 +2,8 @@ import Dependencies
 import Foundation
 import GRDB
 
-// THE MCP DOOR's BOOK SETTINGS AND PINS (`notes/plans/vx-1168-execution-plan.md`,
-// batch 1). Her doors here are undo-less setters: a note's word target
+// THE MCP DOOR's BOOK SETTINGS AND PINS (`notes/plans/vx-1168-execution-plan.md`).
+// Her doors here are undo-less setters: a note's word target
 // (`setPostWordTarget`), a book's Length & Extent (`setReadingWordTarget`,
 // `setReadingMaxPosts`), Pin to Top / Unpin (`setMembershipPinned`) and
 // Date-Stamped Entries (`setJournalTrait`). Each wire act runs HER body inside

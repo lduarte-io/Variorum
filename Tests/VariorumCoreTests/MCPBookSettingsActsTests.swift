@@ -5,8 +5,8 @@ import Testing
 
 @testable import VariorumCore
 
-// THE BOOK SETTINGS AND PINS on the wire — the acts (`notes/plans/vx-1168-execution-plan.md`,
-// batch 1): `setNoteWordTargetForClient`, `setBookExtentForClient`,
+// THE BOOK SETTINGS AND PINS on the wire — the acts (`notes/plans/vx-1168-execution-plan.md`):
+// `setNoteWordTargetForClient`, `setBookExtentForClient`,
 // `setMembershipPinnedForClient` and `setJournalTraitForClient`, each her
 // undo-less door's body behind the caller's guard. Exact state transitions:
 // the guard first; her op's refusals; the no-op (nothing written, no entry);
@@ -17,7 +17,7 @@ import Testing
 
 private struct GuardRefused: Error, Equatable {}
 
-@Suite("VX-1168 batch 1 — a book's settings and pins on the wire: the acts")
+@Suite("VX-1168 — a book's settings and pins on the wire: the acts")
 struct MCPBookSettingsActsTests {
     private let client = "claude-code"
 

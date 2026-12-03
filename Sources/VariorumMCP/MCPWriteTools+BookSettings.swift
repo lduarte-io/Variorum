@@ -3,8 +3,8 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **A book's settings and pins on the wire** (`notes/plans/vx-1168-execution-plan.md`,
-/// batch 1). Thin projections of `Operations+MCPBookSettings`, each decided at
+/// **A book's settings and pins on the wire** (`notes/plans/vx-1168-execution-plan.md`).
+/// Thin projections of `Operations+MCPBookSettings`, each decided at
 /// EDIT by the standing two decisions: the snapshot speaks the refusal and
 /// raises the just-in-time ask, then the act's guard re-decides inside its own
 /// transaction and spends any once grant there.
@@ -40,7 +40,7 @@ extension MCPWriteTools {
         var flushesHerEditorFirst: Bool { false }
     }
 
-    // MARK: - The wire's own sentences (PROVISIONAL — her copy pass)
+    // MARK: - The wire's own sentences
 
     static func extentValueWords(_ key: String) -> String {
         "\(key) must be a whole number of 1 or more, or null to clear it."

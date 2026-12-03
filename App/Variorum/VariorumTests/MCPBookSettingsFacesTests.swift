@@ -3,12 +3,11 @@
 //  VariorumTests
 //
 //  A BOOK's SETTINGS AND PINS on the wire, in the app's voice
-//  (`notes/plans/vx-1168-execution-plan.md`, batch 1): each act's receipt and
+//  (`notes/plans/vx-1168-execution-plan.md`): each act's receipt and
 //  undo label — every one is ONE client-named entry, so each receipt says
 //  "⌥⌘Z undoes" — and Activity in words for the landed, the counted and the
 //  refused row, on each side a two-sided act logs (W-UX-13's id rule is
-//  `MCPWingFacesTests`' walk of the whole catalog). PROVISIONAL words, her
-//  copy pass.
+//  `MCPWingFacesTests`' walk of the whole catalog).
 //
 
 import Foundation
@@ -31,7 +30,7 @@ private func line(_ tool: String, allowed: Bool, kind: String, count: Int = 1) -
 
 private let undoes = " \u{00B7} \u{2325}\u{2318}Z undoes"
 
-@Suite("VX-1168 batch 1 — a book's settings and pins: receipts, undo labels and Activity words")
+@Suite("VX-1168 — a book's settings and pins: receipts, undo labels and Activity words")
 struct MCPBookSettingsFacesTests {
     @Test func eachActIsOneClientNamedUndo() {
         let labels: [(Operations.MCPWriteAct, String)] = [
