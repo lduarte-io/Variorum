@@ -140,3 +140,9 @@ Landed on the branch; nothing else in the file changed (`diff` against the pre-e
 - An alternative if she would rather keep "skim": `- **The product**: CoreDescription → OverallModel → skim AppSpec §9 (OperationContracts.md has each operation in full).`
 
 Seen while reading, NOT changed (outside the member; hers to call): the dialect entry for the ladder says "Up to three rounds", while her standing rule since 2026-11-19 is up to five.
+
+#### The headless core suite (end of batch)
+
+**Run 1** (`swift test` from the worktree root, head `6947c3f4d`): the MCP target passed — `Test run with 768 tests in 143 suites passed after 70.443 seconds`. The core target recorded ONE issue and then hung: `PurgeSweepTeardownTests.aLockLandingMidSweepClosesOnlyAfterTheHeldReadEnds()` — `Expectation failed: parked` ("the sweep's collectRoots read is parked mid-step on the pool's reader") at `PurgeSweepTeardownTests.swift:227`, about 270 s into the parallel run. The mechanism, read from the test: `hold.awaitEntered(seconds: 10)` timed out under the full suite's load, the `#require` threw, the armed hold was never released, and the test's `defer { world.cleanUp() }` closes a store whose close waits for in-flight reads — so a sweep that parked after the deadline blocks the teardown forever. The log stopped at 0% CPU for four minutes; I stopped my own `swift test` processes. Nothing in this batch touches the purge sweep, the store binding or the reader pool (the deleted functions had no callers; the other changes are a label string, Settings copy and the README). **Alone:** `swift test --filter PurgeSweepTeardownTests` → `Test run with 2 tests in 1 suite passed after 1.205 seconds` (the failing test in 0.605 s). The hang-on-failure shape is worth a ticket (a missed park leaves the teardown waiting forever instead of failing); reported, not fixed — outside this batch.
+
+**Run 2:** PENDING.
