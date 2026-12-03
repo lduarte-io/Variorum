@@ -650,9 +650,12 @@ struct TagChipAdder: View {
     }
 }
 
-/// **A suggestion row's words** — the tag's path in its colour, drawn by both
-/// suggestion lists (this popover's and `TagInlineField`'s), so the two lists
-/// can never disagree about a row's ink.
+/// **A suggestion row's words** — the tag's path in the one tint
+/// (`TagChipTint.color`: its chosen colour's ink, else its hashed hue) for the
+/// appearance the list is drawn in, so a row on a dark card never wears the
+/// light hue (VX-1136). Both suggestion lists (this popover's and
+/// `TagInlineField`'s) draw their rows' words here, so the two can never
+/// disagree about a row's ink.
 struct TagSuggestionText: View {
     let tokens: VoiceTokens
     let tag: Tag
@@ -663,9 +666,7 @@ struct TagSuggestionText: View {
     var body: some View {
         Text(tokens.chromeLabel(tag.path))
             .font(tokens.small)
-            .foregroundStyle(
-                TagChipTint.chosen(tag, book: colorBook, dark: scheme == .dark)
-                    ?? TagChipColor.color(forPath: tag.path, dark: false))
+            .foregroundStyle(TagChipTint.color(tag, book: colorBook, dark: scheme == .dark))
             .lineLimit(1)
     }
 }
