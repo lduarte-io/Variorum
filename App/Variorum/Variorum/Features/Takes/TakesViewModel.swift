@@ -2363,11 +2363,12 @@ final class TakesViewModel {
         await run { ops in try ops.deleteVariant(variantID) }
     }
 
-    /// **Lock, Archive and Delete land her typing BEFORE they act.** Each
-    /// freezes or removes a take she may be typing in, and the guarded
-    /// autosave refuses a locked, archived or deleted take — so words still
-    /// in the debounce would never land: not on the row, not in Lock's
-    /// insurance savepoint, not in the take Put back returns. The board's
+    /// **Lock, Archive, Delete and Seal land her typing BEFORE they act.**
+    /// Each freezes or removes a take she may be typing in — Seal freezes
+    /// every take on the note — and the guarded autosave refuses a locked,
+    /// archived, deleted or sealed take, so words still in the debounce would
+    /// never land: not on the row, not in Lock's or the seal's insurance
+    /// savepoint, not in the take Put back returns. The board's
     /// pending-text contract (`flushPendingText`): a write that will not land
     /// refuses the act, rather than freezing the take with her words
     /// stranded. `run` itself stays flush-free (its cost note on
@@ -2451,8 +2452,13 @@ final class TakesViewModel {
         }
     }
 
+    /// Seal lands her typing first (`landTypingBeforeFreezingATake`); Unseal
+    /// does not — it is the road that lets a refused write land again.
     func toggleSeal() async {
         let sealed = projection.sealed
+        if !sealed {
+            guard await landTypingBeforeFreezingATake() else { return }
+        }
         await run { [postID] ops in
             if sealed {
                 try ops.unlockPost(postID)
