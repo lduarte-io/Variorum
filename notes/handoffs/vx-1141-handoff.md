@@ -3,13 +3,13 @@
 ## Your morning checklist
 
 1. **Merge PR #51 (VX-1141)** — only if the overnight merge attempt was denied; the attempt is recorded below. Your pre-approval ("i am pre-approving the merge") was attempted as `gh pr merge --merge`.
-2. **Read the new AppSpec §9** on VX-1161's branch (your ruling: your read gates that PR, not permissions).
-3. **Merge VX-1161's PR** once the §9 read satisfies you.
+2. **Read the new AppSpec §9** on VX-1161's branch — PR #52 (your ruling: your read gates that PR, not permissions). Its completeness round: 0/0/0/2 NIT, closed at one round; the record is `notes/plans/vx-1161-execution-plan.md`.
+3. **Merge PR #52 (VX-1161)** once the §9 read satisfies you.
 4. **The VX-1151 go** — the pre-1.7 run was composed at your 2026-12-01 sitting to run after this pass.
 
 ## Canon size — YOUR TRIAGE LINE (VX-419)
 
-`Tools/canon-size` after this run: **150,538 / 150,000 (headroom −538)** — the comment rule plus the reconciled §9 churn line (the figure is post-fix; round 2's NIT corrected an earlier stale one). Never trimmed by a session; VX-1161's §9→OperationContracts move resolves it by design (its own handoff will carry its canon-size line). If you'd rather the comment rule were shorter instead, say so.
+`Tools/canon-size` after this run: **150,538 / 150,000 (headroom −538)** — the comment rule plus the reconciled §9 churn line (the figure is post-fix; round 2's NIT corrected an earlier stale one). Never trimmed by a session; VX-1161's §9→OperationContracts move RESOLVED it the same night: canon-size on its branch is 124,676 / 150,000 (headroom +25,324). Its PR is #52, HELD for your §9 read. If you'd rather the comment rule were shorter instead, say so.
 
 ## What the run did
 

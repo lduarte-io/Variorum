@@ -171,9 +171,11 @@ At closeout, after the PR merges: retire the in-flight row and **remove the effo
   `~/dev/variorum/notes/TICKETS.md` (the frozen ledger it replaced:
   `notes/KnownIssuesArchive-2026-10-06.md`), `notes/QUESTIONS.md`, the phase
   plan, `notes/SessionResiliencyProtocol.md` — plus, per CLAUDE.md's
-  preflight rule (VX-419 made these explicit-read):
-  `notes/SurfaceContracts.md`'s sections for EVERY surface the phase
-  touches, and `notes/SyncSpec.md`, `notes/TEXTKIT2_NOTES.md`,
+  preflight rule (VX-419 made these explicit-read; VX-1161 added the
+  operations' file): `notes/SurfaceContracts.md`'s sections for EVERY
+  surface the phase touches, `notes/OperationContracts.md` IN FULL
+  whenever the phase touches `Operations/` or any operation a surface
+  calls, and `notes/SyncSpec.md`, `notes/TEXTKIT2_NOTES.md`,
   `notes/MCPSpec.md` and `notes/CastleRules.md` whenever the phase
   touches their seams (none are auto-loaded; a batch brief that touches
   one of those seams names its spec as required reading for the
@@ -327,7 +329,7 @@ never rewrite history.
 
 Results + counts in the plan file; master plan table + the effort's
 IN-FLIGHT row retired + closeout-log paragraph, the superseded pieces
-rolled into `notes/PhaseCloseoutArchive.md` (the canon deltas in CLAUDE.md's two-file shape — the contract lines changed in place in AppSpec / SurfaceContracts with one pointer each; the effort's dated entry and any changed rule's narrative appended to `notes/AppSpecRecord.md` — and `Tools/canon-size` run, its line in the handoff; it REPORTS, a session never slims canon to fit, VX-419/420)
+rolled into `notes/PhaseCloseoutArchive.md` (the canon deltas in CLAUDE.md's two-file shape — the contract lines changed in place in AppSpec / SurfaceContracts / OperationContracts with one pointer each; the effort's dated entry and any changed rule's narrative appended to `notes/AppSpecRecord.md` — and `Tools/canon-size` run, its line in the handoff; it REPORTS, a session never slims canon to fit, VX-419/420)
 / `notes/AppSpecDeltaArchive.md`; canonical-doc deltas applied exactly
 as the author ruled them (never beyond — and as a CONTRACT line plus a
 pointer to the plan's ruling, never a paragraph of history: AppSpec's
