@@ -2,7 +2,7 @@
 
 Ticket: VX-978 (a member of the umbrella VX-984, test hygiene & flakes) · Branch: `vx-978-purge-teardown-hold` · Worktree: `~/dev/variorum-vx-978` (the Pro) · Its own PR, titled `VX-978: …`, merge commit · Shape: one small fix under VX-984's `/architect-phase` orchestrator · Stage: none (headless only); merges serialize through the stage coordinator dec3.
 
-**STATUS: OPEN — built and reviewed 2026-12-03; waiting on its merge. Read FOR A LATER READER.**
+**STATUS: CLOSED 2026-12-03 — PR #55, merge `472e2bab5` (merge commit; tip `f27d76f8a`). Read FOR A LATER READER.**
 
 ## FOR A LATER READER
 
@@ -111,7 +111,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | 5 | Step 4 — the class table | DONE (`c2c0b7aaf`) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
 | 6 | Step 5 — the evidence and the comment pass | DONE — the comment pass `e9d6e1fe1`; PRE-MERGE: alone × 5 GREEN, final-1 GREEN (4,403 / 611). MERGED origin/main as `efaaf47bd`. POST-MERGE: alone × 5 GREEN; whole runs post-final-1 and post-final-3 GREEN in both targets; post-final-2's core GREEN, its MCP target STALLED at 0 % CPU (sampled, stopped by its own PID, two sides recorded, re-run alone GREEN 768 / 143) — FOR THE ORCHESTRATOR |
 | 7 | The cold review (opus-reviewer) and its dispositions | DONE — round 1 (`1c6efb564`: 1 MAJOR · 2 MINOR · 4 NIT), dispositions recorded, the fix pass DONE (F1–F13, tip `85801e3e0`); round 2 (`9648ef921`: 0 BLOCKER · 0 MAJOR · 0 MINOR · 1 NIT — this row and FOR A LATER READER, applied by the orchestrator in the record). The ladder closed at two rounds |
-| 8 | The PR, dec3's merge slot, the merge, the broadcast | IN PROGRESS — the PR opened; the merge ask to dec3 carries the tip SHA, the ancestry check, the closed review and the counts |
+| 8 | The PR, dec3's merge slot, the merge, the broadcast | DONE 2026-12-03 — PR #55 merged at dec3's GO as `472e2bab5` (main `1b2301355` merged in first at dec3's ancestry check, notes-only, no re-test owed); dec3 broadcasts main-moved |
 
 ## THE UNIT RECORD (the implementer's)
 
