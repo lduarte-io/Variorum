@@ -345,6 +345,24 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 
 **The orchestrator's verification of the first session (spot-check, 2026-12-03):** the eight commits `9f755e75e`…`3f659acb0` are on the branch and pushed, the tree clean; the diff is 22 files, +1,861 −50, no file under `Sync/`, custody or the editor seam; `MCPBookSettingsActsTests` re-run headless here: 19 of 19. The session ended at about 676k tokens of context, so the batch's remainder goes to a fresh implementer briefed from this record, not back to it. The Mac suites are unrun until the batch's stage window.
 
+#### Batch 1, second session
+
+**Not done in this session (first line, by the protocol):** PENDING — written at the session's close.
+
+Scope, from the brief: `set_book_journal`'s tool with the order part of its act (A-1168-3 as amended by A-1168-11) and `set_hide_owned` (A-1168-4 with A-1168-12). Started at `c2e49b7b5`.
+
+**LIVE STATUS** (opus-implementer, second session; every count is PENDING until its run lands here):
+
+| # | Piece | Status |
+|---|---|---|
+| S1 | This record | DONE (this commit) |
+| S2 | The pure rule — `Domain/JournalTraitOrder.swift` (ON sets entry date, newest first, unless the book already sorts by entry date; OFF sets none) and its own test | NOT-STARTED |
+| S3 | The journal act's order part — `setJournalTraitForClient` writes the order in the same transaction and the same entry; the entry's two parts compare-and-set (`MCPJournalSetting` gains `order`); `MCPBookSettingsActsTests` red first, then green | NOT-STARTED |
+| S4 | The hide-owned act — her `setReadingHideOwned` body extracted (`writeReadingHideOwned`), `setReadingHideOwnedForClient` (G-2 compare-and-set on the three-state value), `MCPWriteAct.hideOwned` with its receipt and Activity words in `MCPPaneCopy` (the Mac target's switch is exhaustive), its acts suite; her suites over the extracted body unmodified as the parity proof | NOT-STARTED |
+| S5 | The wire — `set_book_journal` and `set_hide_owned`: catalog entries, parse, dispatch, the decision arms, the guard, the answers; `hide_owned` on `list_books` gathering rows; the identifier classification; the catalog pin, the suggest-grant walk, the advice pin's one exact-name exemption; the server suites; the two-store arms | NOT-STARTED |
+| S6 | Her side — the journal receipt says the order when the act set it; Activity words for both tools; the Mac faces suite; the three Mac name pins' exact-name exemptions; `build-for-testing` | NOT-STARTED |
+| S7 | Verification — the MCP module, the touched core suites, `build-for-testing` at the tip; the Mac suites listed for one stage window | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
