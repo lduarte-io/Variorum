@@ -193,7 +193,7 @@ dec3's calls, 2026-12-03, as given:
 | 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03 |
 | 2 | Unit 0 — VX-978 on its own PR | IN PROGRESS — its implementer is live on `vx-978-purge-teardown-hold`; status lives in its own record |
 | 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124) | NOT STARTED — the brief is written (UNIT 1 BRIEF); spawns after unit 0's implementer returns |
-| 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED |
+| 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED — the brief is written (UNIT 2 BRIEF) |
 | 5 | Unit W — the runner's width | WAITS on unit 0's verdict line |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | NOT STARTED |
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | NOT STARTED — TEXTKIT2_NOTES read first |
@@ -238,3 +238,23 @@ dec3's calls, 2026-12-03, as given:
 - Nothing under `Sources/` changes for this member. A line in `Sources/VariorumCore/Sync/` is a STOP.
 
 **What you return:** VX-942's trace in a paragraph and a table · the shape taken and why · both directions' pins with their revert results · the six printed lines before and after · VX-1124's identical-or-not finding, the before/after count lines, the comment-only proof · the tip SHA · anything under FOR THE ORCHESTRATOR.
+
+### UNIT 2 BRIEF — SQLite's memory-statistics mutex, measured (VX-941)
+
+**The unit.** A measurement and a page of options for the author. NOTHING lands: no product line, no `Package.swift` line, no test-process tweak (A-984-1). The deliverable is this unit's record. Entirely headless.
+
+**The claim to test.** In one idle whole-core run's stack sample (VX-926, F-U3-1), about 55% of the cooperative-pool threads' samples sat in `__psynch_mutexwait`, nearly all under `sqlite3Malloc` / `sqlite3_free` — the shape of SQLite's global memory-statistics mutex, which serializes every allocation across connections while statistics are on. Inferred from the stack; the build's setting was never read.
+
+**Required reading, yourself:** CLAUDE.md and the canon it loads · this record's KICKOFF, THE UNITS (A-984-1, A-984-2), ENVIRONMENT TRAPS and this brief · `notes/SessionResiliencyProtocol.md` · in `notes/plans/fixes/vx-926-test-flakes.md`: the U3 record's measurements table and F-U3-1 · `Sources/VariorumCore/Persistence/AppDatabase.swift` (how the store opens its pool and its queue; READ ONLY) · `Package.swift` and the SQLCipher and GRDB checkouts' own manifests under `.build/checkouts/` (how the library is compiled).
+
+**Steps.**
+1. *Read the setting, do not infer it.* `PRAGMA compile_options` from a connection the test target opens (does it list `DEFAULT_MEMSTATUS=0`?), and the SQLCipher package's compile flags. Say what the linked library actually does at the first open.
+2. *Who else reads the statistics.* Grep `Sources/`, GRDB's checkout and the app for `sqlite3_memory_used`, `sqlite3_status`, `sqlite3_soft_heap_limit`, `sqlite3_memory_highwater`, `releaseMemory` and SQLCipher's own memory-security wrapper. Turning statistics off makes those read zero or do nothing; list every reader and what it would lose.
+3. *The instrument.* `sqlite3_config` is C-variadic and must run before the process's first `sqlite3_initialize`, so the off arm needs a small C shim that runs at load. It is a LOCAL, UNCOMMITTED instrument (a scratch C file and, if a target is needed, a local edit of `Package.swift`): name it in LIVE STATUS before making it; it is gone before the unit closes, with `git status --porcelain` clean and `git diff origin/main...HEAD -- Sources Package.swift Tests App` empty, both said in the record.
+4. *Measure, statistics on against off, interleaved (on, off, on, off) so the machine's load is comparable.* For each whole-package run: the wall · user and system CPU (`/usr/bin/time -l`) · a three-second `sample` at about +45 s with the share of pool-thread samples in `__psynch_mutexwait` under SQLite's allocator · `uptime` at start and end and the count of other build and test processes. **This Mac is shared and loaded; every number carries its load, and a wall time alone proves nothing today — the sample share and the CPU seconds are the sturdier readings.**
+5. *The product's shape, separately.* The app holds one writer and a small reader pool, not twelve test connections. Measure one probe shaped like it: the perf suite alone (one connection), and the same bounded queries from three or four concurrent readers on one on-disk keyed store, statistics on against off. Say plainly whether the app would feel anything.
+6. *Write her the options, each with its number and its cost:* leave it · off for test processes only (where would that line live, and is it honest to test a build the app does not run?) · off in the store's init (the first open's ordering constraint, what step 2's readers lose, the phone). No recommendation is built; the orchestrator carries the page to her.
+
+**An honest "there is no lever here" is a complete outcome** — if the setting is already off, or off changes nothing measurable, say so with the numbers and stop.
+
+**What you return:** the setting as read · the readers list · the table (four runs, plus the product-shaped probe) · the options page · the clean-tree lines · the tip SHA (the record's commits only).
