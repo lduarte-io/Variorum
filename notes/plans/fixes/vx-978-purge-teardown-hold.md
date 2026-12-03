@@ -250,3 +250,28 @@ The findings: `notes/plans/fixes/vx-978-review-round-1.md` (`1c6efb564`): 1 MAJO
 | R1-NIT-4 — discarded tasks outlive their cases | ACCEPT-FIX for P-B only (`_ = await sweep.value` on the lane after the release, so the released sweep's purge does not run beside the case's teardown); P-A's three discarded tasks stay (their verdicts are the witness's; awaiting them would put a default-priority hop on the witness's road) | One line in P-B |
 
 **Evidence owed by the fix pass:** the new case red on the current tree and green fixed (R-M by behavioural revert, red not hung) · R-A re-run: red on all P-A cases including the new one, not hung · the suite alone ×5 · ONE whole-package run on the final tree (load recorded), the suite green — the merge-ask's counts. Nothing under `Sources/`, `App/` or `Package.swift`; `git diff origin/main...HEAD --stat` names the test file, `Support/ObservationLane.swift` (comments only — shown by a comment-stripped empty diff in the record) and this record.
+
+
+## ROUND 1 FIX PASS (a fresh opus-implementer; LIVE — flipped in the same commit as each piece)
+
+**NOT DONE IN THIS PASS (first line, kept current):** the two items DEFERRED to VX-1182 (the bound's non-generic home, the backlog fold) are not touched; round 2, the PR and the merge are the orchestrator's; nothing under `Sources/`, `App/` or `Package.swift`; nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md` or the reviewer's file.
+
+**Reverts in flight:** none. **Uncommitted instruments in the tree:** none. **Runs I started that are still alive:** none.
+
+**Order:** the MAJOR's pin on the current tree first (its red recorded), then the fix; then the comment and NIT pieces; then R-M and the R-A re-run on the FINAL test file (so the reverts read the shape that merges); then NIT-1's pointers, the suite alone × 5 and the one whole-package run.
+
+| # | Disposition row · piece | Status |
+|---|---|---|
+| F1 | R1-MAJOR — the pin: a new case in the exit pin, the read stopped at its late arrival with no witness to open it; red on the current tree, red not hung | NOT STARTED |
+| F2 | R1-MAJOR — the fix: `ReaderHold.release()` opens the late arrival as well as the gate; the claims the MAJOR falsified read true again (`parkRequire`'s park "lands after the body has left") | NOT STARTED |
+| F3 | R1-MINOR-1 — the exit pin's doc: the clause for the exits whose lock road has already swapped | NOT STARTED |
+| F4 | R1-MINOR-2 — `Support/ObservationLane.swift`'s third rule widened to what is true now, comment lines only (a comment-stripped diff shown empty) | NOT STARTED |
+| F5 | R1-NIT-2 — `startLock`'s unused `hold` parameter removed | NOT STARTED |
+| F6 | R1-NIT-3 — the exit switch restructured so no case is unreachable | NOT STARTED |
+| F7 | R1-NIT-4 — P-B awaits its released sweep on the lane | NOT STARTED |
+| F8 | R-M — the fix's line reverted on the final file: red exactly the new case, not hung | NOT STARTED |
+| F9 | R-A re-run — `World.cleanUp()` without `hold.release()` on the final file: red on all five exit cases, not hung | NOT STARTED |
+| F10 | R1-NIT-1 — Step 4's class-table pointers moved to the final file | NOT STARTED |
+| F11 | The suite alone × 5 on the final tree | NOT STARTED |
+| F12 | ONE whole-package `swift test` on the final tree, load recorded, the suite green | NOT STARTED |
+| F13 | `git diff origin/main...HEAD --stat` on the final tree | NOT STARTED |
