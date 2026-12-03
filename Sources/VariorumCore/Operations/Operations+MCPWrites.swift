@@ -151,8 +151,11 @@ extension Operations {
         case journalSetting = "journal setting"
         // A gathering's Show or Hide Owned Notes (`set_hide_owned`).
         case hideOwned = "owned-notes setting"
-        // The Bookcase's furniture (`Operations+MCPShelves`): a wing renamed.
+        // The Bookcase's furniture (`Operations+MCPShelves`): a wing renamed;
+        // a book or a gathering put on a shelf or taken off one.
         case wingRename = "wing rename"
+        case bookShelf = "book shelving"
+        case gatheringShelf = "gathering shelving"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

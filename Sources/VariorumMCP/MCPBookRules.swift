@@ -42,6 +42,12 @@ enum MCPBookFacts {
         // A gathering's hide-owned setting, present only while set (absent:
         // it follows the author's default).
         if reading.kind == .gathering, let hide = reading.hideOwned { facts["hide_owned"] = hide }
+        // The shelf it sits on, present only while it sits on one (absent:
+        // unshelved — a pointer to a shelf deleted since reads unshelved).
+        if let shelf = try Queries.resolvedShelf(db, of: reading) {
+            facts["shelf_id"] = shelf.id
+            facts["shelf"] = shelf.name
+        }
         // Whether new matches arrive now: a readable rule on a live book
         // that is neither finished nor archived (`IntakeDecision.intakeRuns`'s
         // own facts, read the way the ops read them).

@@ -14,25 +14,36 @@ import VariorumCore
 ///   the grant rule (grants hold the wing's id), so the act widens nothing.
 ///   Home is reached like any wing and then hears that it keeps its name; a
 ///   wing beyond reach is the one not-shared shape, her ask raised on it.
+/// - `set_book_shelf` — where a book or a gathering sits, at EDIT on that
+///   place (`onBookOrGathering`, `guardPlace`): the act is the book's, and a
+///   shelf is no fence key and no grant place, so it widens nothing. A shelf
+///   id that is not a live shelf of the book's own wing answers one sentence
+///   whatever the reason, said only after the book's decision — so a hidden
+///   book is the one shape whatever shelf is named.
 extension MCPWriteTools {
     enum ShelvesJob: Sendable {
         /// `rename_wing`: the wing and its new name (prose her body strips).
         case renameWing(wingID: String, name: String)
+        /// `set_book_shelf`: the book or gathering and its shelf (nil: unshelved).
+        case setBookShelf(bookID: String, shelfID: String?)
 
         var tool: String {
             switch self {
             case .renameWing: MCPToolCatalog.renameWing.name
+            case .setBookShelf: MCPToolCatalog.setBookShelf.name
             }
         }
 
-        /// A wing's name is a wing row's column — no take's text read,
-        /// rewritten, copied, frozen or tombstoned.
+        /// A wing's name and a reading's shelf are a wing's and a reading's
+        /// columns — no take's text read, rewritten, copied, frozen or
+        /// tombstoned.
         var flushesHerEditorFirst: Bool { false }
 
         /// How many U+0000 the act removes from the text it writes.
         var nullCharactersWritten: Int {
             switch self {
             case .renameWing(_, let name): MCPNullCharacters.count(name)
+            case .setBookShelf: 0
             }
         }
     }
@@ -42,6 +53,16 @@ extension MCPWriteTools {
     /// Home reached at edit on `rename_wing` (her op has no row to rename).
     static let homeKeepsItsNameWords =
         "Home is the library's built-in wing and keeps its name; every other wing can be renamed."
+
+    /// `set_book_shelf`'s shelf when it is not a live shelf of the book's own
+    /// wing — another wing's, a deleted one, an id naming nothing: one
+    /// sentence for all of them.
+    static let notAShelfOfTheBooksWingWords =
+        "That shelf_id isn't a shelf of this book's wing \u{2014} a book sits only on a shelf of its own wing. "
+        + "list_books says shelf_id on a book that sits on one; pass null to leave it unshelved."
+
+    static let shelfRequiredWords =
+        "shelf_id is required: a shelf of the book's own wing, or null to leave it unshelved."
 
     // MARK: - Arguments (parsed BEFORE the executor)
 
@@ -56,6 +77,9 @@ extension MCPWriteTools {
                 throw ArgumentFailure(message: "name is required.")
             }
             return .renameWing(wingID: wingID, name: newName)
+        case MCPToolCatalog.setBookShelf.name:
+            guard args["shelf_id"] != nil else { throw ArgumentFailure(message: Self.shelfRequiredWords) }
+            return .setBookShelf(bookID: try requiredString(args, "book_id"), shelfID: try optionalString(args, "shelf_id"))
         default:
             return nil
         }
@@ -69,6 +93,37 @@ extension MCPWriteTools {
         switch shelves {
         case .renameWing(let wingID, let name):
             return try performRenameWing(wingID: wingID, name: name, job: job, ops: ops, clientName: clientName)
+        case .setBookShelf(let bookID, let shelfID):
+            return try performSetBookShelf(bookID: bookID, shelfID: shelfID, job: job, ops: ops, clientName: clientName)
+        }
+    }
+
+    /// `set_book_shelf`: the book or gathering decided at EDIT on its place
+    /// (the snapshot's refusal and ask, `onBookOrGathering`); then, inside the
+    /// act, her body under the place's guard. The receipt names the reading
+    /// and the shelf it now sits on (none: taken off).
+    private func performSetBookShelf(
+        bookID: String, shelfID: String?, job: Job, ops: Operations, clientName: String
+    ) throws -> Result<Landed, Refused> {
+        try onBookOrGathering(bookID, rung: .edit, job: job, clientName: clientName) { name, place in
+            let act: Operations.MCPWriteAct = place == .gathering ? .gatheringShelf : .bookShelf
+            let result: Operations.MCPBookShelf
+            do {
+                result = try ops.setReadingShelfForClient(
+                    bookID, shelf: shelfID, undoLabel: act.undoLabel(client: clientName),
+                    guardedBy: guardPlace(clientName, place, bookID))
+            } catch OperationError.shelfNotFound {
+                throw Refused(outcome: Outcome(text: Self.notAShelfOfTheBooksWingWords, isError: true))
+            }
+            let shelfName = try result.shelfID.flatMap { id in
+                try database.read { try String.fetchOne($0, sql: "SELECT name FROM shelf WHERE id = ?", arguments: [id]) }
+            }
+            return (["book_id": bookID, "shelf_id": result.shelfID.map { $0 as Any } ?? NSNull(),
+                     "changed": result.changed],
+                    result.changed
+                        ? MCPWriteReceipt(clientName: clientName, act: act, targetID: bookID, targetTitle: name,
+                                          detail: shelfName, show: .book(bookID: bookID, sectionID: nil))
+                        : nil)
         }
     }
 

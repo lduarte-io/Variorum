@@ -60,4 +60,87 @@ extension Operations {
             return try writeWingRename(db, wingID, to: name)
         }
     }
+
+    // MARK: - A book's shelf
+
+    /// What `setReadingShelfForClient` did.
+    public struct MCPBookShelf: Equatable, Sendable {
+        public let bookID: String
+        /// The shelf the reading sits on after the act (nil: unshelved).
+        public let shelfID: String?
+        /// False when it already sat there: nothing written, no entry.
+        public let changed: Bool
+    }
+
+    /// Where a reading sits — its pointer, its "my order" key and its wing — as
+    /// one act reads it and its entry restores it.
+    struct MCPShelfPlace: Equatable, Sendable {
+        var shelfID: String?
+        var position: String?
+        var wingID: String
+    }
+
+    /// **`set_book_shelf`'s act — her Move to Shelf ▸** on a book or a
+    /// gathering. The guard first; a reading already unshelved as the
+    /// Bookcase reads it (its pointer nil, or naming a shelf deleted since —
+    /// `Queries.resolvedShelf`) asked for no shelf writes nothing; otherwise
+    /// her body (`writeReadingShelf`: a shelf that is not live in the reading's
+    /// own wing refuses `shelfNotFound`, the same pointer writes nothing, a new
+    /// one arrives never-placed in its shelf's order). Finished, sealed and
+    /// archived readings move, as at her door. ONE entry, compare-and-set on
+    /// the pointer and the wing both ways: the undo puts back the earlier
+    /// pointer with its exact "my order" key; the redo re-places only onto a
+    /// shelf still live in the reading's wing.
+    @discardableResult
+    public func setReadingShelfForClient(
+        _ readingID: String, shelf shelfID: String?, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPBookShelf {
+        let landed: (before: MCPShelfPlace, changed: Bool) = try database.write { db in
+            try guardian?(db)
+            let reading = try liveReading(db, readingID)
+            let before = MCPShelfPlace(shelfID: reading.shelfId, position: reading.shelfPosition, wingID: reading.wingId)
+            if shelfID == nil, try Queries.resolvedShelf(db, of: reading) == nil { return (before, false) }
+            return (before, try writeReadingShelf(db, readingID, shelf: shelfID))
+        }
+        let result = MCPBookShelf(bookID: readingID, shelfID: shelfID, changed: landed.changed)
+        guard landed.changed else { return result }
+        let before = landed.before
+        let after = MCPShelfPlace(shelfID: shelfID, position: nil, wingID: before.wingID)
+        undoStack?.register(
+            label: undoLabel,
+            inverse: { try $0.replayReadingShelf(readingID, from: after, to: before, ontoLiveShelfOnly: false) },
+            redo: { try $0.replayReadingShelf(readingID, from: before, to: after, ontoLiveShelfOnly: true) })
+        return result
+    }
+
+    /// Both halves of the shelf entry: `to` is written only while the reading
+    /// is live, still in the act's wing and still pointing where `from` left
+    /// it — quiet otherwise (her move since is hers; a book moved to another
+    /// wing since lands unshelved there and is no longer this entry's). The
+    /// undo puts the earlier pointer back exactly, even one naming a shelf
+    /// deleted since (it reads unshelved, as it did before the act); the redo
+    /// (`ontoLiveShelfOnly`) is quiet when the act's shelf is no longer live in
+    /// the wing — it could not land as the act did. The pointer and its "my
+    /// order" key are written exactly; no touch, no `updated_at` — her body's
+    /// posture.
+    @discardableResult
+    func replayReadingShelf(
+        _ readingID: String, from: MCPShelfPlace, to place: MCPShelfPlace, ontoLiveShelfOnly: Bool
+    ) throws -> Bool {
+        try database.write { db in
+            guard let reading = try Reading.fetchOne(db, key: readingID), reading.deletedAt == nil,
+                  reading.wingId == from.wingID, reading.shelfId == from.shelfID
+            else { return false }
+            if ontoLiveShelfOnly, let shelfID = place.shelfID {
+                let live = try Bool.fetchOne(
+                    db, sql: "SELECT EXISTS (SELECT 1 FROM shelf WHERE id = ? AND wing_id = ? AND deleted_at IS NULL)",
+                    arguments: [shelfID, reading.wingId]) ?? false
+                guard live else { return false }
+            }
+            try db.execute(
+                sql: "UPDATE reading SET shelf_id = ?, shelf_position = ? WHERE id = ?",
+                arguments: [place.shelfID, place.position, readingID])
+            return true
+        }
+    }
 }

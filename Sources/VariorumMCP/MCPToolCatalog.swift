@@ -195,8 +195,9 @@ enum MCPToolCatalog {
         // A book's journal setting; a gathering's hide-owned setting (at edit
         // on its whole wing).
         setBookJournal, setHideOwned,
-        // The Bookcase's furniture (`MCPToolCatalog+Shelves`): a wing renamed.
-        renameWing,
+        // The Bookcase's furniture (`MCPToolCatalog+Shelves`): a wing renamed;
+        // a book or gathering put on a shelf or taken off one.
+        renameWing, setBookShelf,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -292,6 +293,8 @@ enum MCPToolCatalog {
             set — as set_gathering_lanes takes them back). \
             A gathering set to hide or show the notes an owned book holds says hide_owned: true \
             or false (absent: it follows the author's default; set_hide_owned sets it). \
+            A book or gathering on a shelf says shelf_id and shelf, the shelf's name (absent when \
+            it is unshelved; set_book_shelf sets it). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \

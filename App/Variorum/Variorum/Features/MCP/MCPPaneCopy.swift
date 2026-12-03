@@ -606,8 +606,10 @@ nonisolated enum MCPPaneCopy {
         // the decision, never the logged target), neither with a direction.
         case "set_book_journal": return "changing date-stamped entries in \(at)"
         case "set_hide_owned": return "changing whether \(at) shows notes an owned book holds"
-        // The Bookcase's furniture: a wing's rename (logged on the wing sent).
+        // The Bookcase's furniture: a wing's rename (logged on the wing sent);
+        // a book's or gathering's shelf (logged on the reading sent).
         case "rename_wing": return "renaming \(at)"
+        case "set_book_shelf": return "changing the shelf of \(at)"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -772,6 +774,9 @@ nonisolated enum MCPPaneCopy {
         // The Bookcase's furniture: a renamed wing is logged under its NEW
         // name, as a renamed book is.
         case "rename_wing": return "renamed a wing to \(at)" + times
+        // A book's or gathering's shelf, with no direction (the receipt says
+        // which shelf).
+        case "set_book_shelf": return "changed the shelf of \(at)" + times
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -1989,14 +1994,21 @@ nonisolated enum MCPReceiptCopy {
         case .wingRename:
             return n == 1 ? "renamed the wing \(quoted(receipts[0].detail)) to \(quoted(receipts[0].targetTitle))"
                 : "renamed a wing \(n) times"
+        // A book's or gathering's shelf: the target the READING, its detail
+        // the shelf it now sits on (nil: taken off).
+        case .bookShelf, .gatheringShelf:
+            let reading = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "changed the shelf of \(reading) \(n) times" }
+            return receipts[0].detail.map { "put \(reading) on the shelf \(quoted($0))" } ?? "took \(reading) off its shelf"
         }
     }
 
     /// **A configuration act without its titles** — a book's settings, a
-    /// wing's name: past `budget` a run of ONE of these acts keeps what it did
-    /// — "a note", "a book", "a gathering", "a wing" in the titles' place
-    /// (Open › opens the place) — rather than the count fallback,
-    /// `titleFreeVersionPhrase`'s rule; nil for every other run.
+    /// wing's name, a book's shelf: past `budget` a run of ONE of these acts
+    /// keeps what it did — "a note", "a book", "a gathering", "a wing", "a
+    /// shelf" in the titles' place (Open › opens the place) — rather than the
+    /// count fallback, `titleFreeVersionPhrase`'s rule; nil for every other
+    /// run.
     private static func titleFreeConfigurationPhrase(_ run: [MCPWriteReceipt]) -> String? {
         guard let first = run.first, run.allSatisfy({ $0.act == first.act }) else { return nil }
         let n = run.count
@@ -2024,6 +2036,10 @@ nonisolated enum MCPReceiptCopy {
             default: return "set a gathering to the default for owned notes"
             }
         case .wingRename: return n == 1 ? "renamed a wing" : "renamed a wing \(n) times"
+        case .bookShelf, .gatheringShelf:
+            let noun = first.act == .bookShelf ? "book" : "gathering"
+            guard n == 1 else { return "changed a \(noun)'s shelf \(n) times" }
+            return first.detail == nil ? "took a \(noun) off its shelf" : "put a \(noun) on a shelf"
         default: return nil
         }
     }

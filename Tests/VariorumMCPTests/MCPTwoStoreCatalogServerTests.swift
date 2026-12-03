@@ -82,6 +82,9 @@ struct CatalogWorld: Sendable {
     // the secret note, which answers the one shape before any rung.
     var rungOne = "", rungTwo = "", rungOneBlock = "", rungTwoBlock = ""
     var rungHiddenLink = ""
+    // VX-1168: a shelf in Home and one in Studio (every store), and (A only) a
+    // shelf of the hidden wing.
+    var homeShelf = "", studioShelf = "", atticShelf = ""
 }
 
 /// One call of the walk.
@@ -228,6 +231,10 @@ struct MCPTwoStoreCatalogServerTests {
         let rungTwo = try ops.createPost(title: "rung two")
         w.rungTwoBlock = try ops.newBlock(in: rungTwo.id, text: "Rung two's line.", registeringUndo: false).block.id
         w.rungTwo = rungTwo.id
+        // VX-1168: the shelves `set_book_shelf`'s arms name — minted before the
+        // hidden half, which seats hidden books on them in A.
+        w.homeShelf = try ops.createShelf(name: "Home shelf").id
+        w.studioShelf = try ops.createShelf(name: "Studio shelf", wingID: studio.id).id
         if hidden { try buildHidden(h, &w, board: board.id, idea: idea.id) }
 
         // VX-859 (red on old): the interleaved book's READABLE members, minted
@@ -400,6 +407,12 @@ struct MCPTwoStoreCatalogServerTests {
             // note to the HIDDEN secret note — unlink_versions answers the one
             // shape before any rung (B and C pass a string naming nothing).
             w.rungHiddenLink = try ops.markPostsAsVersions(w.rungOne, w.secretNote).id
+            // VX-1168: hidden books on the readable wings' shelves (a Private
+            // book on each), and a shelf of the hidden wing holding its book.
+            try ops.setReadingShelf(w.locket, shelf: w.homeShelf)
+            try ops.setReadingShelf(w.diary, shelf: w.studioShelf)
+            w.atticShelf = try ops.createShelf(name: "Attic shelf", wingID: w.attic).id
+            try ops.setReadingShelf(w.atticBook, shelf: w.atticShelf)
         }
     }
 
@@ -591,5 +604,6 @@ extension CatalogWorld {
         privateGathered = a.privateGathered
         privateLink = a.privateLink; journalLink = a.journalLink
         rungHiddenLink = a.rungHiddenLink
+        atticShelf = a.atticShelf
     }
 }

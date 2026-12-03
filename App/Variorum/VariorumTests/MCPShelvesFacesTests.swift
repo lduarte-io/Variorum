@@ -33,8 +33,37 @@ private let undoes = " \u{00B7} \u{2325}\u{2318}Z undoes"
 @Suite("VX-1168 — the Bookcase's furniture: receipts, undo labels and Activity words")
 struct MCPShelvesFacesTests {
     @Test func eachActIsOneClientNamedUndo() {
-        #expect(Operations.MCPWriteAct.wingRename.undoLabel(client: "claude-code") == "claude-code's wing rename")
-        #expect(Operations.MCPWriteAct.wingRename.isUndoable)
+        let labels: [(Operations.MCPWriteAct, String)] = [
+            (.wingRename, "claude-code's wing rename"), (.bookShelf, "claude-code's book shelving"),
+            (.gatheringShelf, "claude-code's gathering shelving"),
+        ]
+        for (act, label) in labels {
+            #expect(act.undoLabel(client: "claude-code") == label)
+            #expect(act.isUndoable, "\(act) is one undo for her")
+        }
+    }
+
+    /// The reading and the shelf it now sits on, or taken off; a run counted;
+    /// past the budget the titles go and the act stays, a book's or a
+    /// gathering's (never "made a change").
+    @Test func aShelvingsReceiptNamesTheReadingAndTheShelfOrKeepsTheActWithoutThem() {
+        for act in [Operations.MCPWriteAct.bookShelf, .gatheringShelf] {
+            #expect(MCPReceiptCopy.line([receipt(act, title: "Novel", detail: "Fiction")])
+                    == "claude-code put \u{201C}Novel\u{201D} on the shelf \u{201C}Fiction\u{201D}" + undoes)
+            #expect(MCPReceiptCopy.line([receipt(act, title: "Novel")])
+                    == "claude-code took \u{201C}Novel\u{201D} off its shelf" + undoes)
+            #expect(MCPReceiptCopy.line([receipt(act, title: "Novel", detail: "Fiction"), receipt(act, title: "Novel")])
+                    == "claude-code changed the shelf of \u{201C}Novel\u{201D} 2 times" + undoes)
+        }
+        let long = String(repeating: "a", count: 400)
+        #expect(MCPReceiptCopy.line([receipt(.bookShelf, title: long, detail: long)])
+                == "claude-code put a book on a shelf" + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.gatheringShelf, title: long)])
+                == "claude-code took a gathering off its shelf" + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.gatheringShelf, title: long, detail: "x"), receipt(.gatheringShelf, title: long)])
+                == "claude-code changed a gathering's shelf 2 times" + undoes)
+        #expect(MCPReceiptCopy.line([receipt(.bookShelf, title: long), receipt(.bookShelf, title: long)])
+                == "claude-code changed a book's shelf 2 times" + undoes)
     }
 
     /// The wing as it now reads and its old name; a run of renames counted;
@@ -61,8 +90,24 @@ struct MCPShelvesFacesTests {
         #expect(line("rename_wing", allowed: false, kind: "wing", title: nil) == "a-client was refused renaming a wing")
     }
 
-    @Test func eachToolSitsOnTheEditRungOnItsWing() {
+    @Test func activitySaysTheShelvingInWordsOnEachSide() {
+        for kind in ["book", "gathering"] {
+            #expect(line("set_book_shelf", allowed: true, kind: kind)
+                    == "a-client changed the shelf of \u{201C}a letter\u{201D}")
+            #expect(line("set_book_shelf", allowed: true, kind: kind, count: 3)
+                    == "a-client changed the shelf of \u{201C}a letter\u{201D} (3 times)")
+            #expect(line("set_book_shelf", allowed: false, kind: kind)
+                    == "a-client was refused changing the shelf of \u{201C}a letter\u{201D}")
+        }
+        #expect(line("set_book_shelf", allowed: false, kind: "book", title: nil)
+                == "a-client was refused changing the shelf of a book")
+    }
+
+    @Test func eachToolSitsOnTheEditRung() {
         #expect(MCPToolFacts.rung(of: "rename_wing") == .edit)
         #expect(MCPToolFacts.scopes(of: "rename_wing") == [.wing], "decided on the wing, so only a wing grant lists it")
+        #expect(MCPToolFacts.rung(of: "set_book_shelf") == .edit)
+        #expect(MCPToolFacts.scopes(of: "set_book_shelf") == [.book, .wing, .gathering],
+                "a book's own grant, a gathering's own grant, or its wing's")
     }
 }

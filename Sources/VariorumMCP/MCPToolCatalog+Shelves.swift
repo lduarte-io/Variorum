@@ -29,4 +29,33 @@ extension MCPToolCatalog {
             "additionalProperties": false,
         ]),
         scopes: [.wing])
+
+    /// Her Move to Shelf ▸ on a book's or gathering's Bookcase row — decided
+    /// at edit on that place, its own grant or its wing's (`onBookOrGathering`).
+    static let setBookShelf = MCPToolDeclaration(
+        name: "set_book_shelf", rung: .edit, title: "Put a book on a shelf",
+        description: """
+            Put a book or a gathering on one of its wing's shelves, or take it off, as the author's \
+            Move to Shelf on the Bookcase does: book_id (list_books gives ids) and shelf_id — a shelf \
+            of the book's own wing, or null to leave it unshelved. list_books says shelf_id and shelf \
+            (the shelf's name) on a book or gathering that sits on one. It arrives at the end of that \
+            shelf; where it sits changes nothing inside it, so a finished or sealed book moves too. A \
+            shelf_id that is not a shelf of the book's wing is refused. Returns JSON with book_id, \
+            shelf_id (null: unshelved) and changed — false when it already sat there: nothing was \
+            written and there is nothing to undo. One undo for the author puts it back where it was, \
+            in its place on its shelf.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "book_id": .object(["type": "string", "description": "The book or gathering (list_books gives ids)."]),
+                "shelf_id": .object([
+                    "type": ["string", "null"],
+                    "description": "A shelf of the book's own wing, or null to leave it unshelved.",
+                ]),
+            ]),
+            "required": .array(["book_id", "shelf_id"]),
+            "additionalProperties": false,
+        ]),
+        scopes: [.book, .wing, .gathering])
 }

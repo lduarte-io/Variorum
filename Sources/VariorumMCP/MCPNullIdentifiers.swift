@@ -89,6 +89,8 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         "before_section_id", "block_a", "block_b", "block_id", "book_id", "comment_id", "commit_id",
         "commit_ids", "edge_id", "first_block_id", "lens_id", "note_a", "note_b", "note_id", "note_ids", "peer_ids",
         "second_block_id", "section_id", "take_id", "take_ids", "version_id", "wing_id",
+        // A book's shelf.
+        "shelf_id",
     ]
 
     /// Argument names whose value is an object KEYED by ids (`propose_notes_to_book`'s

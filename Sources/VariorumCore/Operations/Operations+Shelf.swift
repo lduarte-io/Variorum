@@ -178,18 +178,27 @@ extension Operations {
     /// the end there (§24). A no-op writes nothing.
     public func setReadingShelf(_ readingID: String, shelf shelfID: String?) throws {
         try database.write { db in
-            let reading = try liveReading(db, readingID)
-            if let shelfID {
-                let shelf = try liveShelf(db, shelfID)
-                guard shelf.wingId == reading.wingId else {
-                    throw OperationError.shelfNotFound(id: shelfID)
-                }
-            }
-            guard reading.shelfId != shelfID else { return }
-            try db.execute(
-                sql: "UPDATE reading SET shelf_id = ?, shelf_position = NULL WHERE id = ?",
-                arguments: [shelfID, readingID])
+            _ = try writeReadingShelf(db, readingID, shelf: shelfID)
         }
+    }
+
+    /// `setReadingShelf`'s row work inside a caller's transaction (the MCP
+    /// door's `set_book_shelf` runs it under its guard). Returns whether it
+    /// wrote (false = the no-op guard held).
+    @discardableResult
+    func writeReadingShelf(_ db: Database, _ readingID: String, shelf shelfID: String?) throws -> Bool {
+        let reading = try liveReading(db, readingID)
+        if let shelfID {
+            let shelf = try liveShelf(db, shelfID)
+            guard shelf.wingId == reading.wingId else {
+                throw OperationError.shelfNotFound(id: shelfID)
+            }
+        }
+        guard reading.shelfId != shelfID else { return false }
+        try db.execute(
+            sql: "UPDATE reading SET shelf_id = ?, shelf_position = NULL WHERE id = ?",
+            arguments: [shelfID, readingID])
+        return true
     }
 
     /// **"My order" — place a book by hand** (§20, §24): Send to Top, Send
