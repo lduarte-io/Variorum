@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batches 1–4 and VX-1179's fix built and checked; batch 5 (words and canon) building.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. All five batches built and checked; gate C, the closing wire walk, the ladder and the merge gate remain.**
 
 ## FOR A LATER READER
 
@@ -17,9 +17,9 @@
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | b35bd310e + the record's closing commit |
 | 4 | VX-159 · VX-1179 | `merge_blocks` grown: `takes` and the hand `pairings`; the second block decided first on every form (VX-1179, seam 3b) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | f23934d4e + the record's closing commit |
 | 5 | all · rider VX-1176 | the guide's MCP chapter, the canon lines (VX-1176's two phrases among them), the sweep's row-15 accounting, the final comment pass | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the eight, plus the guide's whole-book suites) | 50a69c056 + the record's closing commit |
-| — | — | the closing wire walk · the ladder · the merge gate · closeout | NOT-STARTED | — |
+| — | — | gate C · the closing wire walk · the ladder (every round `opus-reviewer`, R-1166-5) · the merge gate · closeout | NOT-STARTED | — |
 
-Stage windows: `vx1166-gate-a` RAN GREEN (batch 1's eight app-target types — GATE A RAN, below). Owed: one pin window for batches 2–5's app types, the closing wire walk, the merge gate.
+Stage windows: `vx1166-gate-a` and `vx1166-gate-b` RAN GREEN (records below). Owed: `vx1166-gate-c` (the final tip's app types), the closing wire walk, the merge gate.
 
 ## 1. Kickoff (2026-12-03, ~11:15–11:56 MST)
 
@@ -237,23 +237,24 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 
 | # | Item | Status |
 |---|---|---|
-| 1 | VX-1047 `extract_block` | BUILT (batch 1; headless green; app pins owed in `vx1166-gate-a`) |
-| 2 | VX-1048 `move_span_to_take` | BUILT (batch 1; headless green; app pins owed in `vx1166-gate-a`) |
-| 3 | VX-1049 `take_to_block` | BUILT (batch 2; headless green; app pins owed in a staged window) |
-| 4 | VX-159 the divide forms | BUILT (batch 3; headless green; app pins owed in a staged window) |
-| 5 | VX-159 the merge forms | batch 4 |
-| 6 | The guide's MCP chapter, Activity's words, canon lines, the comment pass | batch 5 |
-| 7 | The closing wire walk | the orchestrator, after batch 5 |
-| 8 | The ladder (R-1166-1) | after the walk |
-| 9 | P-1166-1…5 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
-| 10 | Handoff notes: the missing OperationContracts bullet; the site's MCP guide page; the real store's guide re-seed | the closeout |
+| 1 | VX-1047 `extract_block` | BUILT (batch 1); app pins green in gates A and B |
+| 2 | VX-1048 `move_span_to_take` | BUILT (batch 1); app pins green in gates A and B |
+| 3 | VX-1049 `take_to_block` | BUILT (batch 2); app pins green in gate B |
+| 4 | VX-159 the divide forms | BUILT (batch 3); app pins green in gate B |
+| 5 | VX-159 the merge forms | BUILT (batch 4); app pins owed in gate C |
+| 6 | The guide's MCP chapter, the canon lines, the comment pass | BUILT (batch 5); the guide's pins owed in gate C; the older markers ruled at seam 5 |
+| 7 | The closing wire walk | owed, after gate C |
+| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | owed, after the walk |
+| 9 | P-1166-1…9, PB1–PB4 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
+| 10 | Handoff notes: the missing OperationContracts bullet for `takeToBlockBelow` / `takesToBlocks`; the site's MCP guide page; the real store's field-guide re-seed (lesson 3 changed); OverallModel §3's own list naming only the edit bracket | the closeout |
 | 11 | `divide_block`'s locator: today's counting rule kept everywhere, the inside-a-character and begins-there sentences where `invalidCut` spoke (AR-1166-1 as revised at SEAM 2b; P-1166-6, -7, -8) | BUILT (batch 3) |
-| 12 | `notes/OperationContracts.md` pointer clauses for `extract`, `moveSpanToNewTake`, `divideDuplicating` and the wire's other wrapped operations | batch 5 |
-| 16 | VX-1179 (found in batch 4, seated): `merge_blocks` tells a hidden second block from a missing one beside a fanned first block | batch 4, piece 7 — pins first, red on the pre-fix tree |
-| 17 | `blocksNotAdjacent`'s table sentence is also what a wire client hears for two blocks in the wrong order or in two notes (batch 4's find; today's call already says it) | her wording pass, listed in the handoff |
-| 14 | VX-1176 (rider): AppSpec §9's quiet-auto-commits MCP item names both brackets; MCPSpec's line | batch 5 |
-| 15 | The refusal sweep still walks `fannedBlock` for `divide_block`, where the measured guard refuses first (batch 3's find 1, older than this run) | batch 5's accounting pass, by proof, or a ticket |
-| 13 | A take holding only spaces or line breaks becomes a block of whitespace through `takeToBlockBelow` / `takesToBlocks`, on her doors and the wire alike (batch 2's find) | a ticket at the closeout — her call whether whitespace is blank there |
+| 12 | `notes/OperationContracts.md` pointer clauses for the operations the wire now wraps | DONE (batch 5) |
+| 13 | A take holding only spaces or line breaks becomes a block of whitespace through `takeToBlockBelow` / `takesToBlocks`, on her doors and the wire alike (batch 2's find) | a ticket at the closeout |
+| 14 | VX-1176 (rider): AppSpec §9's quiet-auto-commits item names both brackets; MCPSpec's line | DONE (batch 5) |
+| 15 | The refusal sweep walked `fannedBlock` for `divide_block`, where the measured guard refuses first | DONE (batch 5: proven unreachable, moved to the by-hand set) |
+| 16 | VX-1179 (found in batch 4, seated): `merge_blocks` told a hidden second block from a missing one beside a fanned first block | FIXED (batch 4, piece 7; red on the pre-fix tree) |
+| 17 | `blocksNotAdjacent`'s table sentence is also what a wire client hears for two blocks in the wrong order or in two notes (today's call already says it) | her wording pass, listed in the handoff |
+| 18 | `notes/OperationContracts.md`'s `divide` line has no wire clause, though `divide_block` has always run it on a one-take block (batch 5's find; older than this run) | the handoff |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
 
@@ -985,3 +986,26 @@ The vocabulary follows the guide's own structure chapter ("keep the takes on the
 2. **`notes/OperationContracts.md`'s `divide` line** carries no wire clause although `divide_block` reaches the plain `divide` on a one-take block (true before this run too).
 3. **167 pre-existing history markers** in the run's touched files (piece 7's remainder, counted per file there).
 4. **Six main-actor warnings** on `TutorialSeeder.lineageRowTitle` (pre-existing, outside the MCP chapter).
+
+## HER RULING R-1166-5 — the cast after the Fable limit (2026-12-03, ~15:01 MST)
+
+**Her words, verbatim:** "I've changed your model to opus because we hit the Fable limit - continue your work. Opus only reviews are fine."
+
+**What it changes.** R-1166-1 said ladder round 1 is a fresh `fable-reviewer`. From here every ladder round is a fresh `opus-reviewer` (her word: "Opus only reviews are fine"). The orchestrator is now Opus as well; the role is unchanged (the orchestrator never implements). Implementers were Opus already. Nothing in this run touches `Sync/`, custody or the editor seam, so CLAUDE.md's Fable-required class does not apply. Under a same-model ladder the orchestrator arbitrates disputes against the spec.
+
+## SEAM 5 — the architect's check of batch 5 (2026-12-03, 15:19 MST)
+
+**Verified, not trusted.** Tree clean, every commit pushed (tip `db09df7ca`). I read every canon change by word-diff against what each seam verified in the code:
+
+- AppSpec §9, quiet auto-commits: the door's two brackets named, `edit_take`'s and `restore_commit`'s, each deduped, the after-stamp +1 ms (VX-1176; batch 5 read `restoreCommitForClient` first).
+- `notes/MCPSpec.md`: the bracket sentence (VX-1176); the edit rung's acts; the pending-typing list; the digest sentence (`move_span_to_take` answers digests; `extract_block` and `take_to_block`, structural acts, answer none — kept, it is true and §3a law 9); the new passage THE STRUCTURAL ACTS, each clause matching the tool as built and checked at seams 1–4.
+- `notes/SurfaceContracts.md`, Doors: one sentence.
+- `notes/OperationContracts.md`: the wire clause on `extract`, `moveSpanToNewTake`, `divideW`, `divideDuplicating`, `merge` and `mergeCeremony`, in `renameTag`'s form. Its choice to leave `mergeCeremony`'s presets line stands: the line is not false.
+
+**One canon fix of my own**, a completion, not a new rule: MCPSpec's field-guide sentence, which lists the acts lesson 3 names per effort, gains "and through VX-1166 (a passage made its own block or moved into a new take, takes made blocks, and every arrangement of her divide and merge sheets)" — lesson 3 now names them, so the sentence was incomplete.
+
+**Owed in gate C** (12 app-target types): `TutorialMCPChapterTests` and `MCPWireRefusalSweepTests` (edited here), `MCPWingFacesTests`, `MCPEditParityFacesTests`, `MCPLibraryParityFacesTests`, `MCPDeliberateFacesTests`, `MCPEditFacesTests`, `MCPHerEditorDoorTests`, and, because the seed file changed, `TutorialWalkTests`, `TutorialCurrencyTests`, `HelpMenuNamingTests`, `StarDoorTests`.
+
+**`Tools/canon-size`** (batch 5's run): 124,842 of 150,000. Re-run at the merge moment.
+
+**The older comment markers (batch 5's piece 7 note).** 167 comment lines in 21 files this run touched carry earlier efforts' batch, run and status markers that CLAUDE.md's comment rule forbids; the repo-wide comment pass (VX-1141) did not reach `Sources/VariorumMCP/`. The closeout rule says a touched file's comments are reduced to what is necessary; three sibling MCP umbrellas edit the same files. Put to her at this seam; her answer is recorded below when it comes.
