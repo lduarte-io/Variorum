@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. All five batches built and checked; gate C, the closing wire walk, the ladder and the merge gate remain.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Six batches built and checked; gates A, B and C green; ladder round 1 closed (0 BLOCKER · 0 MAJOR); its small fixes, the closing wire walk and the merge gate remain.**
 
 ## FOR A LATER READER
 
@@ -18,7 +18,7 @@
 | 4 | VX-159 · VX-1179 | `merge_blocks` grown: `takes` and the hand `pairings`; the second block decided first on every form (VX-1179, seam 3b) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | f23934d4e + the record's closing commit |
 | 5 | all · rider VX-1176 | the guide's MCP chapter, the canon lines (VX-1176's two phrases among them), the sweep's row-15 accounting, the final comment pass | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the eight, plus the guide's whole-book suites) | 50a69c056 + the record's closing commit |
 | 6 | rider VX-1177 | `editTakesAtomically`'s contract line in `notes/OperationContracts.md` and AppSpec §9 (docs only) | DONE — checked at seam 6 | 41861b92f |
-| — | — | gate C · the closing wire walk · the ladder (every round `opus-reviewer`, R-1166-5) · the merge gate · closeout | NOT-STARTED | — |
+| — | — | the ladder (round 1 CLOSED: 0 BLOCKER · 0 MAJOR · 3 MINOR · 4 NIT; its fixes building) · the closing wire walk · the merge gate · closeout | IN-PROGRESS | — |
 
 Stage windows: `vx1166-gate-a`, `-b` and `-c` RAN GREEN (records below). Owed: the closing wire walk, the merge gate.
 
@@ -179,13 +179,14 @@ Each is `notes/MCPSpec.md`'s, read in full by every implementer; the pointers na
 
 - **P-1166-1 — tool and argument names.** `extract_block`, `move_span_to_take` and `take_to_block` are the tickets' proposed names. `move_span_to_take`'s locator is named `passage`; the ticket wrote `old_str`, `edit_take`'s word for a passage that is replaced. Options: (a) `passage` — built; (b) `old_str`.
 - **P-1166-2 — a move that would leave the take blank refuses.** Her own door lets the selection be the whole take and leaves an empty take behind. On the wire `edit_take` never empties a take (R-VX171-2, a door-only rule), and this act would do the same thing by another road. Options: (a) refuse, in `edit_take`'s blank sentence adapted — built; (b) allow, as her door does.
-- **P-1166-3 — no snapping on the wire.** Her editor settles a cut onto word and sentence edges before it calls the operation; the wire's cut is exactly where the quoted words begin or end, as `divide_block` has always been. Options: (a) exact — built; (b) run the wire's cuts through `BoundarySnapping`.
+- **P-1166-3 — no snapping on the wire.** Her editor settles a cut onto word and sentence edges before it calls the operation; the wire's cut is exactly where the quoted words begin or end, as `divide_block`'s has always been. For `extract_block` this goes past OverallModel §7, which says one snapping rule serves extract's span edges and that the floor of a block is a word: quoted words that begin or end inside a word make a block of part of a word (ladder round 1, F2). Options: (a) exact — built; (b) run the wire's cuts through `BoundarySnapping`; (c) refuse, in words, an edge that falls inside a word.
 - **P-1166-4 — what the grown answers carry.** Counts only for the divide and merge forms, ids and two digests for `move_span_to_take` (§3b). Options: (a) as written — built; (b) every minted take's id in the divide and merge answers.
 - **P-1166-5 — a preset, or the per-take form, on a block with one take is the plain divide or merge, never a refusal** (widened at seam 2b: her own ceremony door refuses on a fanless block and points at ⌘⇧D; the wire performs the act the arguments plainly ask for). Options: (a) the plain act — built; (b) the ceremony's shape, the original released and two fresh blocks; (c) refuse in words, as her ceremony door does.
 - **P-1166-6 — `divide_block`'s refusal for a cut inside a character changes its words** (AR-1166-1 as revised at seam 2b). Today that call reaches the operation's `invalidCut` sentence, which speaks of word and sentence cuts the wire never makes; nothing lands either way. Her R-1166-3 says a call without the new arguments answers exactly as today, which this bends for that one refusal. Options: (a) the wire's own inside-a-character sentence — built in batch 3; (b) leave today's sentence.
 - **P-1166-7 — `divide_block`'s refusal for quoted words that follow only spaces or line breaks changes its words** (seam 2b). Today that call reaches the same `invalidCut` sentence; nothing lands either way. Options: (a) today's own true sentence for it, "The block already begins there — a divide needs text before the cut." — built in batch 3; (b) leave today's sentence.
 - **P-1166-8 — the wire has two rules for "the quoted words appear exactly once", and this run leaves both standing.** `edit_take`'s replace form counts bytes (her ratified P-771-10), and this run's `extract_block` and `move_span_to_take` follow it; `divide_block` has always counted by characters, and keeps that rule for every `second_half_starts_with` it reads, so every call that lands today lands the same. The two differ only when the quoted words also sit inside a single character (an accent, one face of a family emoji): the byte rule refuses and asks for more words where the character rule lands. Options: (a) leave both — built; (b) one rule on bytes (a `divide_block` call that lands today in that rare case would refuse); (c) one rule on characters (changes `edit_take`'s ratified rule). The parity audit's row 1 proposed `extract_block` match "as `divide_block` matches"; batch 1 built it on the byte rule, the conservative one.
 - **PB1-1…5** — batch 1's five calls, with their options, in BATCH 1 — RECORD.
+- **PB1-6 — the passage tools say a locator refusal before a seal or lock refusal** (ladder round 1, F3), as the `cuts` form and the hand pairing do (PB3-4, PB4-6); `divide_block`'s top-level form keeps the seal and lock first. Options: (a) as built; (b) the seal and lock first, as the divide's top-level form.
 - **PB2-1, PB2-2** — batch 2's two calls (the one-take answer names `shown_take_id`; where each form's Open › lands), in BATCH 2 — RECORD.
 - **P-1166-9 — today's `merge_blocks` call changes one refusal: a second block naming nothing, beside a fanned first block, answers the one not-shared shape** where it answered the "text changed while that gesture was landing" sentence (VX-1179, seam 3b). This one is the fence's law being met, not a choice between options: hidden and missing must answer alike. It is listed here because her R-1166-3 says a call without the new arguments answers exactly as today.
 - **PB4-1…8** — batch 4's eight calls, with their options, in BATCH 4 — RECORD.
@@ -219,7 +220,7 @@ These are features, so no red-on-old revert applies to the new arms; a pin writt
 4. **The merge forms** — `merge_blocks` grown (VX-159).
 5. **Words and canon** — the guide's MCP chapter, Activity's words where a batch left a gap, the canon lines of §3d, the final comment pass over every file the run touched (CLAUDE.md, "Comments in code").
 
-Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-1166-1), the merge gate, the closeout. Five implementer sessions, each one unit: inside the sizing guidance.
+Then the ladder over `git diff origin/main...HEAD` (R-1166-1, amended by R-1166-5), the closing wire walk on the final tree, the merge gate, the closeout. (The walk follows the ladder so it walks the tree the merge gate tests.) Five implementer sessions, each one unit: inside the sizing guidance.
 
 ## 6. Environment and checkpoint rules (carried verbatim into every brief)
 
@@ -245,7 +246,7 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 5 | VX-159 the merge forms | BUILT (batch 4); app pins green in gate C |
 | 6 | The guide's MCP chapter, the canon lines, the comment pass | BUILT (batch 5); the guide's pins and the tutorial walk green in gate C; the older markers → VX-1184 (her pick) |
 | 7 | The closing wire walk | owed, after the ladder, on the final tree |
-| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | round 1 running |
+| 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | round 1 CLOSED — no round 2 earned; F1 and F7 fixes building |
 | 9 | P-1166-1…9, PB1–PB4 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
 | 10 | Handoff notes: the missing OperationContracts bullet for `takeToBlockBelow` / `takesToBlocks`; the site's MCP guide page; the real store's field-guide re-seed (lesson 3 changed); OverallModel §3's own list naming only the edit bracket | the closeout |
 | 11 | `divide_block`'s locator: today's counting rule kept everywhere, the inside-a-character and begins-there sentences where `invalidCut` spoke (AR-1166-1 as revised at SEAM 2b; P-1166-6, -7, -8) | BUILT (batch 3) |
@@ -255,10 +256,10 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 15 | The refusal sweep walked `fannedBlock` for `divide_block`, where the measured guard refuses first | DONE (batch 5: proven unreachable, moved to the by-hand set) |
 | 16 | VX-1179 (found in batch 4, seated): `merge_blocks` told a hidden second block from a missing one beside a fanned first block | FIXED (batch 4, piece 7; red on the pre-fix tree) |
 | 17 | `blocksNotAdjacent`'s table sentence is also what a wire client hears for two blocks in the wrong order or in two notes (today's call already says it) | her wording pass, listed in the handoff |
+| 18 | `notes/OperationContracts.md`'s `divide` line has no wire clause, though `divide_block` has always run it on a one-take block (batch 5's find; older than this run) | the handoff |
 | 19 | VX-1177 (rider): `editTakesAtomically` has no contract line in `notes/OperationContracts.md` or AppSpec §9's operation list | DONE (batch 6) |
 | 20 | The structural-undo lines (OperationContracts' "Structural undo and redo", AppSpec §9's, OverallModel §3's) say structural undo covers structural operations only, while `editTakesAtomically` and the wire's `edit_take` and `restore_commit` register entries on it (batch 6's find; older than this run) | the handoff — hers |
 | 21 | `notes/SurfaceContracts.md` has no line for Delete in Every Take or Replace All in Every Take; `Operations+TakeEdits.swift`'s comments break the comment rule (batch 6's finds; outside VX-1184's scope) | a ticket at the closeout |
-| 18 | `notes/OperationContracts.md`'s `divide` line has no wire clause, though `divide_block` has always run it on a one-take block (batch 5's find; older than this run) | the handoff |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
 
@@ -1135,3 +1136,16 @@ Every batch's app-target evidence is complete, the tutorial walk (the acceptance
 ## THE LADDER
 
 Every round a fresh `opus-reviewer` (R-1166-5), running `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = VX-1166 and no framing; the diff is `git diff origin/main...HEAD` on this branch. Findings files: `notes/plans/fixes/vx-1166-ladder-round<N>.md`. Same-model ladder: the orchestrator arbitrates disputes against the spec. A round earns the next only by a new BLOCKER or MAJOR; the cap is five.
+
+## SEAM 7 — ladder round 1 closed (2026-12-03, 16:22 MST)
+
+The findings and every disposition are `notes/plans/fixes/vx-1166-ladder-round1.md`. **0 BLOCKER · 0 MAJOR · 3 MINOR · 4 NIT — no round 2 earned.** Canon fixed by the orchestrator: MCPSpec's `"top"` and `"all"` clauses (F4). Recorded: P-1166-3 rewritten to name OverallModel §7 with a third option (F2); PB1-6 (F3). **Correction to BATCH 4 — RECORD's edge 1 (F5):** since VX-1179's fix the hand pairing reads the second block's decision and its measure in two reads, not one snapshot; the in-transaction guard re-decides both notes and re-verifies the measure, so nothing between the reads can land an act. Code fixes F1 and F7 go to a fresh implementer (BATCH 7 — BRIEF below); as the final round's fixes, the orchestrator checks them line by line.
+
+## BATCH 7 — BRIEF (ladder round 1's fixes F1 and F7)
+
+**You are this run's batch 7 implementer.** Read: `notes/plans/fixes/vx-1166-ladder-round1.md` whole (F1, F7 and their dispositions), this file's §6 and SEAM 7. Two fixes, nothing else:
+
+1. **F1.** Delete `Operations.divideBlock(_:cut:shownTakeID:expectedText:undoLabel:guardedBy:)` (`Sources/VariorumCore/Operations/Operations+MCPEdits.swift`). Move each of its callers — `grep -rn "divideBlock(" Sources App Tests` (the reviewer found four in `Tests/VariorumCoreTests/MCPEditActsTests.swift`) — to `divideBlock(_:arranging: .shown(cut:others: .onTop), measuredFan:shownTakeID:expectedText:undoLabel:guardedBy:)`, reading the fan as the deleted overload did (`liveActiveFan` in one read). Each moved test asserts exactly what it asserted before; none is weakened. If any caller lives outside the tests, stop and report.
+2. **F7.** `liveActiveFan`'s doc comment in the same file: drop the claim that `Queries.liveActiveFan` is "the one read" (the same read stays inline in the structural operations).
+
+One commit per fix, each ending `Part of VX-159`. Run `swift build`, the moved tests' suite, `MCPDivideFormsActsTests`, `MCPDivideUnchangedCallServerTests` and the whole `VariorumMCPTests` target; counts and skipped lines in a short `## BATCH 7 — RECORD` at this file's end. No app or canon file changes.
