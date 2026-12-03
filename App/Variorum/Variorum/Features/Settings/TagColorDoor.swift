@@ -88,7 +88,7 @@ struct TagColorDoor: View {
 
     private func open() {
         let pick = onPick
-        selector = TagColorSelector(stored: current) { pick($0) }
+        selector = TagColorSelector(stored: current, wellStart: wellStart) { pick($0) }
     }
 
     /// The popover is going: an unsettled draft settles (or not) once; the
@@ -200,7 +200,7 @@ struct TagColorDoor: View {
             ColorPicker(
                 TagManagerCopy.wellHelp,
                 selection: Binding(
-                    get: { TagColorInk.literal(selector.customValue ?? wellStart) },
+                    get: { TagColorInk.literal(selector.wellValue) },
                     set: { selector.wellChanged(TagColorInk.srgb($0)) }),
                 supportsOpacity: false)
                 .labelsHidden()

@@ -35,13 +35,20 @@ final class TagColorSelector {
     /// False once the popover settled or closed — nothing writes after.
     private(set) var isOpen = true
 
+    /// What the well shows before anything is drafted (the host's choice —
+    /// the colour the tag wears now).
+    @ObservationIgnored private let wellStart: UInt32
     @ObservationIgnored private let write: (TagColorChoice?) -> Void
 
     /// `write` is the host's ONE road to the store (the pane's
     /// `TagsViewModel.setTagColor`).
-    init(stored: TagColorChoice?, write: @escaping (TagColorChoice?) -> Void) {
+    init(
+        stored: TagColorChoice?, wellStart: UInt32 = 0,
+        write: @escaping (TagColorChoice?) -> Void
+    ) {
         self.stored = stored
         self.hexText = stored?.hex.map { "#" + $0 } ?? ""
+        self.wellStart = wellStart & 0xFFFFFF
         self.write = write
     }
 
@@ -63,6 +70,9 @@ final class TagColorSelector {
         return nil
     }
 
+    /// The colour the well shows: the custom colour, else where it started.
+    var wellValue: UInt32 { customValue ?? wellStart }
+
     // MARK: - Drafting (never a write)
 
     /// She typed in the hex field: a colour drafts at once (the live
@@ -76,9 +86,13 @@ final class TagColorSelector {
     }
 
     /// The system colour panel moved: the draft and the field follow; the
-    /// store does not. After the popover closed, nothing happens at all.
+    /// store does not. The panel handing back exactly what the well already
+    /// shows, before anything was drafted, is an echo, not a pick — so opening
+    /// the panel never turns a default into a custom colour. After the
+    /// popover closed, nothing happens at all.
     func wellChanged(_ value: UInt32) {
         guard isOpen else { return }
+        if draft == nil, value & 0xFFFFFF == wellValue { return }
         let choice = TagColorChoice.custom(value & 0xFFFFFF)
         draft = choice
         hexText = "#" + (choice.hex ?? "")

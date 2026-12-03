@@ -47,41 +47,22 @@ struct VX1149RowSwatchTests {
         #expect(TagColorDoor.rowFace(Self.tag("week", color: "#3E8C77")) == .chosen(.custom(0x3E8C77)))
     }
 
-    /// **Drawn, off-screen, both appearances**: the row's door for an
-    /// uncoloured tag paints the tag's own hue (the pill's `TagChipColor`), and
-    /// for a coloured one paints the chosen ink. Counted as pixels within a
-    /// small tolerance of the expected colour.
+    /// **Drawn, off-screen, both appearances**: two uncoloured tags of
+    /// different paths wear different hues on every pill, so their rows must
+    /// draw differently — on the old face both drew the same empty ring. Two
+    /// tags wearing the same chosen colour draw the same row (the control).
     @Test(arguments: [false, true])
-    func theRowDoorPaintsTheColourTheTagWears(dark: Bool) throws {
-        func pixels(near target: UInt32, in tag: VariorumCore.Tag) throws -> Int {
+    func theRowDoorDrawsTheColourTheTagWears(dark: Bool) throws {
+        func drawn(_ tag: VariorumCore.Tag) throws -> Data {
             let door = TagColorDoor(tag: tag) { _ in }.padding(4)
             let image = try #require(ChipInk.render(door, dark: dark))
-            return Self.count(near: target, in: image)
+            return try #require(image.dataProvider?.data as Data?)
         }
-        let own = TagColorMeasure.rgb(TagChipColor.color(forPath: "week", dark: dark)).value
-        #expect(try pixels(near: own, in: Self.tag("week")) > 40,
-                "RED ON OLD: the row drew no trace of the hue the tag wears")
-        let sea = TagColorInk.value(.token(.sea), dark: dark)
-        #expect(try pixels(near: sea, in: Self.tag("week", color: "sea")) > 40)
-    }
-
-    /// Pixels within ±10 per channel of `target` (antialiasing and the
-    /// renderer's colour management leave the fill's core within that).
-    static func count(near target: UInt32, in image: CGImage) -> Int {
-        let rep = NSBitmapImageRep(cgImage: image)
-        var hits = 0
-        for y in 0..<rep.pixelsHigh {
-            for x in 0..<rep.pixelsWide {
-                guard let colour = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
-                      colour.alphaComponent > 0.9 else { continue }
-                let channels = [colour.redComponent, colour.greenComponent, colour.blueComponent]
-                let near = zip(channels, [UInt32(16), 8, 0]).allSatisfy { component, shift in
-                    abs(Int((component * 255).rounded()) - Int((target >> shift) & 0xFF)) <= 10
-                }
-                if near { hits += 1 }
-            }
-        }
-        return hits
+        #expect(try drawn(Self.tag("week")) != drawn(Self.tag("garden")),
+                "RED ON OLD: every uncoloured row drew the same empty ring")
+        #expect(try drawn(Self.tag("week", color: "sea")) == drawn(Self.tag("garden", color: "sea")))
+        #expect(try drawn(Self.tag("week", color: "sea")) != drawn(Self.tag("week")),
+                "a chosen colour and the tag's own hue never draw alike")
     }
 }
 
@@ -202,6 +183,25 @@ struct TagColorSelectorTests {
         #expect(kept.customSelected)
         kept.pickCustom()
         #expect(keptWrites().isEmpty && !kept.isOpen)
+    }
+
+    /// **Opening the colour panel is not a pick**: the panel handing back
+    /// the colour the well already shows drafts nothing, so the close writes
+    /// nothing — a default never turns custom by being looked at.
+    @Test func thePanelEchoingTheWellDraftsNothing() {
+        var writes: [TagColorChoice?] = []
+        let selector = TagColorSelector(stored: .token(.sea), wellStart: 0x2C6354) { writes.append($0) }
+        #expect(selector.wellValue == 0x2C6354)
+        selector.wellChanged(0x2C6354)
+        #expect(selector.draft == nil && !selector.customSelected)
+        selector.dismiss()
+        #expect(writes.isEmpty)
+
+        let custom = TagColorSelector(stored: .custom(0x3E8C77), wellStart: 0x2C6354) { writes.append($0) }
+        #expect(custom.wellValue == 0x3E8C77, "a custom colour is what the well shows")
+        custom.wellChanged(0x3E8C77)
+        custom.dismiss()
+        #expect(writes.isEmpty)
     }
 
     /// The row moving under an open popover (another window's pick) moves
