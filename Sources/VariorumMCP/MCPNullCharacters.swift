@@ -125,6 +125,8 @@ extension MCPWriteTools.Job {
         // VX-943: an unlink writes no text either.
         case .addNoteToBook, .deleteComment, .removeTag, .linkVersions, .unlinkVersions, .duplicateNote,
              .setStarred, .copyNoteToWing: 0
+        // A book's settings and pins: numbers and flags, no text.
+        case .bookSettings: 0
         }
     }
 }

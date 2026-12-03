@@ -887,6 +887,8 @@ struct MCPReadTools: Sendable {
                     note["also_lanes"] = row.alsoLanes.map(name)
                 }
                 if row.archived { note["archived"] = true }
+                // A note pinned to the top of the listed book (absent: not pinned).
+                if row.pinned { note["pinned"] = true }
                 notes.append(note)
             }
             var answer: [String: Any] = ["notes": notes]
@@ -931,6 +933,8 @@ struct MCPReadTools: Sendable {
         /// also matches — the one order home's facts (`ReadingEntry`).
         var lane: Int? = nil
         var alsoLanes: [Int] = []
+        /// In a BOOK's listing, whether the note's membership there is pinned.
+        var pinned = false
     }
 
     /// **The notes a book listing lists, in THE ORDER SHE SEES** (VX-1026 — the
@@ -981,7 +985,7 @@ struct MCPReadTools: Sendable {
             sql: """
                 SELECT c.id, c.title, c.entry_date, c.created_at, c.archived_at IS NOT NULL AS archived,
                        COALESCE(c.last_touched_at, c.created_at) AS touched,
-                       s.id AS section_id, s.name AS section_name
+                       s.id AS section_id, s.name AS section_name, rp.pinned_at IS NOT NULL AS pinned
                 FROM json_each(:ids) j
                 CROSS JOIN container c ON c.id = j.value
                 LEFT JOIN reading_post rp
@@ -999,7 +1003,7 @@ struct MCPReadTools: Sendable {
             return PageRow(id: id, title: displayTitle(row), touched: row["touched"],
                            cursor: PageCursor(shape: .book, key: String(start + offset), id: id),
                            section: (row["section_id"] as String?).map { ($0, row["section_name"] as String) },
-                           archived: row["archived"], entryDate: row["entry_date"])
+                           archived: row["archived"], entryDate: row["entry_date"], pinned: row["pinned"])
         }
     }
 

@@ -36,6 +36,9 @@ enum MCPBookFacts {
         }
         if let target = reading.wordTarget { facts["word_target"] = target }
         if let cap = reading.maxPosts { facts["max_notes"] = cap }
+        // A book's date-stamped entries, present only while on (absent: off).
+        // THE daily Journal is never read here — the fence keeps it unlisted.
+        if reading.kind == .book, reading.profile == Queries.journalTraitProfile { facts["journal"] = true }
         // Whether new matches arrive now: a readable rule on a live book
         // that is neither finished nor archived (`IntakeDecision.intakeRuns`'s
         // own facts, read the way the ops read them).

@@ -301,10 +301,10 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 |---|---|---|
 | 1 | This record | DONE (this commit) |
 | 2 | Core acts — `Operations+MCPBookSettings.swift` (`setNoteWordTargetForClient`, `setBookExtentForClient`, `setMembershipPinnedForClient`, `setJournalTraitForClient`), her bodies extracted verbatim (`writePostWordTarget`, `writeReadingWordTarget`, `writeReadingMaxPosts`, `writeJournalTrait` + `ensureJournalTraitChangeable`), the `MCPWriteAct` cases (`noteWordTarget`, `bookExtent`, `pin`, `unpin`, `journalSetting`), `MCPBookSettingsActsTests` | DONE (this commit) — `MCPBookSettingsActsTests` 19/19; her doors' 14 suites over the extracted bodies 192/192, 0 skipped |
-| 3 | The wire — `MCPWriteTools+BookSettings.swift`, `MCPToolCatalog+BookSettings.swift`, the Job / parse / dispatch lines, the null-character and identifier classification, `MCPBookSettingsServerTests` | NOT-STARTED |
-| 4 | The reads — `word_target` on `read_note`'s JSON forms, `pinned` on `list_notes(book_id)`, `journal` on `list_books`; the three descriptions | NOT-STARTED |
-| 5 | The standing registries — the catalog pin, the suggest-grant proof walk, the two-store arms | NOT-STARTED |
-| 6 | Her side — `MCPPaneCopy` Activity words and receipts, `MCPBookSettingsFacesTests`, `build-for-testing` | NOT-STARTED |
+| 3 | The wire — `MCPWriteTools+BookSettings.swift`, `MCPToolCatalog+BookSettings.swift` (`set_word_target`, `pin_note_in_book`), the Job / parse / dispatch lines, the null-character and identifier classification, `MCPBookSettingsServerTests` | DONE (this commit) — `MCPBookSettingsServerTests` 14/14 (one mutation run confirmed the `pinned` read's pin bites) |
+| 4 | The reads — `word_target` on `read_note`'s JSON forms, `pinned` on `list_notes(book_id)`, `journal` on `list_books`; the three descriptions | DONE (this commit) |
+| 5 | The standing registries — the catalog pin (`MCPServerTests`), the suggest-grant proof walk (`MCPWriteServerTests`), the two-store arms (`MCPTwoStoreCatalogArms+BookSettings.swift`, 22 arms, every one IDENTICAL, landed and refused shapes as intended) | DONE (this commit) — the 16 catalog-walking suites 121/121 |
+| 6 | Her side — `MCPPaneCopy` Activity words and receipts, `MCPBookSettingsFacesTests`, `build-for-testing` | IN-PROGRESS — the Mac target does not compile between piece 2 and this piece (the receipt switch over `MCPWriteAct` is exhaustive); this piece restores it |
 | 7 | `set_hide_owned` + `hide_owned` on `list_books` (A-1168-4) | HELD — F-1168-B1-1 |
 | 7b | `set_book_journal`'s tool, catalog entry, arms and Activity words (A-1168-3) | HELD — F-1168-B1-2 |
 | 8 | Verification — the MCP module and the touched core suites; the Mac suites listed for one stage window | NOT-STARTED |

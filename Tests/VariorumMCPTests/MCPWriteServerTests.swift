@@ -382,6 +382,12 @@ struct MCPWriteServerTests {
             // VX-1050 (the VX-1085 run, batch 6 — justified edit, the ritual):
             // a tag renamed, refusing at the rung (a rename is an edit on the wing).
             calls.append(("rename_tag", ["wing_id": .string(""), "tag": .string("x"), "name": .string("y")]))
+            // VX-1168 batch 1 (justified edit, the ritual — the proof's completeness
+            // grows with the catalog): a word target on her note and her book, and
+            // a pin of her note in her book, each refusing at the rung (edit).
+            calls.append(("set_word_target", ["note_id": .string(note.id), "words": .int(10)]))
+            calls.append(("set_word_target", ["book_id": .string(book.id), "max_notes": .int(1)]))
+            calls.append(("pin_note_in_book", ["book_id": .string(book.id), "note_id": .string(otherNote.id)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).

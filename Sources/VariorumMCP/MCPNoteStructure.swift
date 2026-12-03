@@ -358,6 +358,11 @@ enum MCPNoteStructure {
             let tags = try Queries.wornTags(db, noteIDs: [noteID])[noteID] ?? []
             answer["tag_ids"] = tags.map(\.id)
             answer["tags"] = tags.map(\.path)
+            // The note's word target, present only when it has one.
+            if let target = try Int.fetchOne(
+                db, sql: "SELECT word_target FROM container WHERE id = ?", arguments: [noteID]) {
+                answer["word_target"] = target
+            }
         }
         if let trayAnswer { answer["tray"] = trayAnswer }
         if options.withLenses {

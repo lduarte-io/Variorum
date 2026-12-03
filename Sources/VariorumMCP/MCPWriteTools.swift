@@ -171,6 +171,8 @@ struct MCPWriteTools: Sendable {
         /// VX-1050 (the VX-1085 run, batch 6): a tag and its subtree renamed,
         /// at edit on its wing (`MCPWriteTools+TagRename`).
         case renameTag(wingID: String, path: String, name: String)
+        /// A book's settings and pins (`MCPWriteTools+BookSettings`).
+        case bookSettings(BookSettingsJob)
 
         var tool: String {
             switch self {
@@ -203,6 +205,7 @@ struct MCPWriteTools: Sendable {
             case .setGatheringLanes: MCPToolCatalog.setGatheringLanes.name
             case .moveNoteToLane: MCPToolCatalog.moveNoteToLane.name
             case .renameTag: MCPToolCatalog.renameTag.name
+            case .bookSettings(let job): job.tool
             }
         }
 
@@ -282,6 +285,7 @@ struct MCPWriteTools: Sendable {
             // VX-1050: tag rows' names and paths — no take's text.
             case .renameTag:
                 false
+            case .bookSettings(let job): job.flushesHerEditorFirst
             }
         }
     }
@@ -437,6 +441,7 @@ struct MCPWriteTools: Sendable {
             }
             if let job = try parseNoteEdit(name, args) { return .noteEdit(job) }
             if let job = try parseLibraryEdit(name, args) { return .libraryEdit(job) }
+            if let job = try parseBookSettings(name, args) { return .bookSettings(job) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -822,6 +827,8 @@ struct MCPWriteTools: Sendable {
                 clientName: clientName)
         case .renameTag(let wingID, let path, let name):
             return try performRenameTag(wingID: wingID, path: path, name: name, job: job, ops: ops, clientName: clientName)
+        case .bookSettings(let settings):
+            return try performBookSettings(settings, job: job, ops: ops, clientName: clientName)
         }
     }
 

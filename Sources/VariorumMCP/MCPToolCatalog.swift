@@ -190,6 +190,8 @@ enum MCPToolCatalog {
         // VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling): a tag and its
         // subtree renamed, at edit on its whole wing.
         renameTag,
+        // A book's settings and pins (`MCPToolCatalog+BookSettings`).
+        setWordTarget, pinNoteInBook,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -280,6 +282,7 @@ enum MCPToolCatalog {
             {"not": …}), its outflow (the tags notes written there wear), new_matches ("join" or \
             "wait" at Arrivals), word_target / max_notes, its order (sort_field, sort_dir — what \
             set_book_order sets), and whether it is finished, sealed, owned or collecting now. \
+            A book whose entries are date-stamped says journal: true (absent when they are not). \
             A gathering with lanes lists them (lanes: lane_index, heading, rule, and name when \
             set — as set_gathering_lanes takes them back). \
             Archived books appear only with include_archived: true. The daily \
@@ -307,7 +310,8 @@ enum MCPToolCatalog {
             Notes this client can read. With book_id: that book's notes in the order the author \
             sees them — the book's order (list_books shows it; set_book_order sets it), its pinned \
             notes first, chapter by chapter with the unfiled last — each with the chapter it is \
-            filed under (section_id, section_name) when it has one, and the book's chapters in \
+            filed under (section_id, section_name) when it has one and pinned: true when it is \
+            pinned to the top (pin_note_in_book; absent otherwise), and the book's chapters in \
             order (chapters: section_id, name — empty ones too); archived notes, with \
             include_archived, come after them — or a gathering's notes, in its own order: lane by \
             lane when it has lanes (set_gathering_lanes), each note with its lane_index and lane \
@@ -358,7 +362,8 @@ enum MCPToolCatalog {
             chosen, text — each text once, on its take) and its comments — the ids add_take, \
             add_comment and save_lens address — plus the note's \
             entry_date, its tag_ids and tags (the paths of the tags the note itself wears, as the \
-            header lists them) and the books (and chapters) holding it that you can read. Ids are live: the \
+            header lists them), its word_target when it has one (set_word_target sets it) and the \
+            books (and chapters) holding it that you can read. Ids are live: the \
             author's own merges and divides make new blocks, so an id can go stale between calls \
             (a write with a stale id is refused) — read again to get current ids. with_commits: true \
             adds each take's commits (saved moments), newest first, with their text; past about \
