@@ -461,9 +461,13 @@ struct PurgeSweepTeardownTests {
     /// suite's hazard: `DatabasePool.close()` waits for every in-flight read,
     /// so a body that leaves with the read parked (or about to park) under a
     /// teardown that locks first never returns, and the whole run sits at 0 %
-    /// CPU. Each exit is forced (the miss's late park lands after the body has
-    /// left); a witness on its own thread waits, under the harness's one bound,
-    /// for the read to be let go and the teardown to return. Red on old (the
+    /// CPU — or, where the body's own lock road has already swapped, the
+    /// teardown's lock returns at once (`StoreBinding.lock()` is idempotent)
+    /// and leaves that road's close blocked on a pool thread forever. Each exit
+    /// is forced (the miss's late park lands after the body has left); a
+    /// witness on its own thread waits, under the harness's one bound, for the
+    /// read to be let go AND the teardown to return — the verdict needs both,
+    /// so either harm reds. Red on old (the
     /// teardown locking without letting the read go, or letting go of the gate
     /// but not the late arrival): the bound lapses — the witness says so and
     /// frees the hold itself, so the red never hangs the run.
