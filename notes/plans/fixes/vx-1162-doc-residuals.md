@@ -1,0 +1,71 @@
+# VX-1162 — the doc session's residuals: run record
+
+**Ticket: VX-1162 (Umbrella: VX-1141 residuals) · Branch: `vx-1162-doc-residuals` · Worktree: `~/dev/variorum-vx-1162` · PR: one, `VX-1162: …`**
+
+**STATUS: OPEN — kickoff 2026-12-03, /architect-phase, her sitting live; batch 1 briefing.**
+
+## FOR A LATER READER
+
+*Written at closeout.*
+
+---
+
+## KICKOFF (for a fresh session)
+
+VX-1162 bundles the small items VX-1141 (the comment pass) and VX-1161 (the canon doc pass) found and deliberately kept out of their no-behavior PRs. Members are the umbrella's SUB-ISSUES; this PR carries FOUR of the five — **VX-1158 (the rotation era's custody-side remnants) is DEFERRED OUT of this PR at her kickoff ruling** (below) and runs as its own small custody effort right after VX-1151 merges, with its own Fable cold review, record file and SyncSpec/CastleRules preflight. `notes/SessionResiliencyProtocol.md` binds every session; the implementer keeps LIVE STATUS here, commits per piece, pushes after each, waits in the foreground, spawns nothing.
+
+**Her kickoff rulings (2026-12-03, the question tool at the sitting; faithful to her selections):**
+- **The custody slot:** "VX-1151 gets the slot" — this run does the four non-custody members now (one PR); VX-1158 runs right after VX-1151 merges, as its own small custody effort with its Fable review and record file. (VX-1151 runs in HER other session and holds the one `Sync/`-or-custody slot for VX-1156.)
+- **Cast:** "Standing default" — Opus implements; one fresh cold reviewer over the run's whole diff; with the custody batch out, this diff has no custody, `Sync/`, editor-seam or default's-meaning content, so the reviewer is `opus-reviewer` per the standing rule.
+- **VX-1163 (notes/README.md, her public copy):** "Draft for my approval" — the implementer drafts the minimal rewording; the orchestrator brings her the exact before/after lines for word-by-word approval BEFORE the merge. Nothing lands in main unapproved.
+- **VX-1160's label:** **"Archive Take"**.
+- Also hers, same sitting (chat): **the stage coordinator for this window is `dec3`** — every stage act (any `xcodebuild test` run) takes a GO from dec3 first.
+
+## The members in this PR (descriptions inlined; the board is not needed)
+
+1. **VX-1142 (Improvement/Wording, Settings & onboarding).** `App/Variorum/Variorum/Features/Settings/SavepointCadenceCopy.swift` — `insuranceNote`, the sentence under Settings' savepoint cadence, promises insurance on three occasions (sealing, locking with unsaved changes, structural undo over edits), and the file's header repeats "three others". AppSpec §9 lists SEVEN always-on insurance occasions: sealing a post; locking a dirty take; a structural undo about to overwrite an edited buffer; a cross-block compound about to overwrite the takes it edits; `moveSpanToNewTake`'s pre-move savepoint; an insured restore; the MCP door's `edit_take` bracket. The fix: the sentence and the header tell the truth. WORDING RULES that bind: the app says "commit" where a savepoint is named and "saved moment" only in sentences that define commit (SurfaceContracts, The app — the commit vocabulary); sentence case, no shouty caps; help copy stays exact but need not enumerate like a spec — accuracy over inventory, and underclaiming by vagueness ("and whenever a change would otherwise be lost" style) is acceptable if the enumeration reads badly. **The exact new copy lands in this record under batch 1's results for HER approval before the merge** — it is a draft until she says yes.
+2. **VX-1159 (Debt, Books).** `Sources/VariorumCore/Queries/ReadingAssembly.swift` — `decodeSpec` (~:713) has no callers anywhere (the v1_18 migration decodes `SmartQuerySpec` directly at `Persistence/Migrations.swift:724`); `smartMatchSQL` (~:930) is the same class — definition only across Sources, App and Tests; `smartBookMembership` calls `ruleMatchSQL`. Delete both and their docs. **A FRESH zero-references grep per symbol BEFORE the delete** (Sources + App + VariorumMobile + Tests; the survey's claim is the map, never the proof).
+3. **VX-1160 (Improvement/Wording, Takes & Lenses).** `Sources/VariorumCore/Operations/Operations+Deletion.swift:18` — the structural-undo registration for `archiveVariant` is labeled "Archive Variant"; it surfaces in undo wording and the ⌥⌘Z refusal that names the entry. **Her ruling: the label is "Archive Take".** Check the sibling registrations' labels for the same class while the file is open (report, don't fix beyond the member unless another "Variant" label is found — then fix it under this member and say so); update any test pinning the old string (a wording pin moving with a ruled wording change is a test fix, not a behavior change).
+4. **VX-1163 (Improvement/Wording, her public copy).** `notes/README.md` still says "Nine documents carry the product's truth", credits AppSpec with "every operation's exact rules", and says "skim AppSpec §9" — all predating VX-1161's move of the operations' detail to `notes/OperationContracts.md`. Draft the MINIMAL rewording: the count corrected, OperationContracts listed beside its kin with a one-line description in the README's own register, the skim line pointed at the right reading. **The README is public copy in her voice: the exact before/after lines land in this record under batch 1's results for her word-by-word approval.** Change nothing else in the file.
+
+**Deferred out of this PR:** VX-1158 — stays a sub-issue; its effort starts after VX-1151's merge frees the custody slot; that effort reads SyncSpec and CastleRules IN FULL at its own preflight and takes a Fable cold review. (Also noted by the umbrella, unticketed and NOT in this run's scope: SampleLibraryDedupe's remaining ladder ids and Operations+Variant:828's date-in-code — `Sync/` files this PR does not open; they ride whichever sweep next opens those files, likely VX-1158's.)
+
+## Discipline (binding on the batch)
+
+- **No behavior changes** beyond the one ruled label string. VX-1159's deletions must be proven dead by fresh greps; the suites stay green with test-count deltas only where a pinned string moved (each named in LIVE STATUS).
+- The comment rule (CLAUDE.md, VX-1141) binds every touched file; the final pre-merge comment pass covers them.
+- Red-on-old pins are N/A — nothing here is a bug-class fix. The hallucination guard still binds the greps: claims come from fresh commands, not the tickets.
+- Commit per piece (`Part of VX-<member>` in the message), push after every commit, LIVE STATUS flipped in the same commit.
+- Tests at the END of the batch: the headless core package suite (`swift test`, free, no stage) covers ReadingAssembly and Operations+Deletion; the Mac suites covering `SavepointCadenceCopy` and any undo-label pins run at the gate **after a GO from the dec3 stage coordinator** — the implementer does NOT run `xcodebuild test`; it builds headlessly and leaves the Mac leg to the orchestrator's gate.
+
+## Environment traps (the invariant core)
+
+Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH; real-store instances are identified by STORE and never quit/killed. No Release builds, no `/Applications` installs. Mac tests run from `App/Variorum/` with suite-level `-only-testing` — but in THIS run only the orchestrator runs them, under dec3's GO. Never add a custom build configuration (anything not named exactly "Debug" builds the packages Release and strips the DEBUG oracles). zsh `pipestatus`. Never `git checkout` over uncommitted work. Push after every commit; never rewrite history.
+
+## Batch 1 — the four members (ONE opus-implementer)
+
+**Read first, in full:** this file; `notes/OperationContracts.md` (the Operations/ touch — VX-1160); `notes/SessionResiliencyProtocol.md`. CLAUDE.md's auto-loaded canon arrives with the session.
+
+**The acceptance unit:** all four members landed as specified above, the core suite green headlessly, the two wording drafts (VX-1142's sentence, VX-1163's before/after) written into this record marked AWAITING HER WORD, every grep's command and result recorded.
+
+### LIVE STATUS (the implementer flips these in the same commit as each piece)
+
+| Piece | State |
+|---|---|
+| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | NOT-STARTED |
+| VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | NOT-STARTED |
+| VX-1142 — the truthful insurance sentence + header; draft into this record | NOT-STARTED |
+| VX-1163 — the README minimal rewording; before/after into this record | NOT-STARTED |
+| Headless core suite at the end | NOT-STARTED |
+
+### Batch 1 results
+
+*The implementer writes here: the drafts for her approval, the grep transcripts, the suite line, deviations.*
+
+## The ladder
+
+One fresh `opus-reviewer` over the run's whole diff, `notes/REVIEW_PROMPT.md` verbatim, zero framing — after her wording approvals land. Findings and dispositions land here before any fix session sees them; cap five rounds.
+
+## The gate and closeout
+
+Core package suite headless; the Mac suites exercising every changed source file (grep the tests for `SavepointCadenceCopy`, the undo-label strings) under a dec3 GO; VariorumMobile needs no leg unless a grep shows the deleted symbols or the label reach it (the phone has no structural-undo doors; verify by grep, record the verdict). Her wording approvals are part of the gate. Then the standing closeout ritual: FOR A LATER READER written last; members closed on the merge; VX-1158's deferral stated in the handoff; the in-flight row retired; the run-finals line; canon deltas — none expected (no contract line changes; a Settings copy change is beneath SurfaceContracts' level of record unless the reviewer disagrees); `Tools/canon-size` run and reported; branch and worktree deleted after the merge (remote delete may need her hands — the permission classifier has been refusing it today).
