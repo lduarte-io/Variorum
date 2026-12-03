@@ -27,10 +27,14 @@ nonisolated enum TagManagerCopy {
     static func colourName(_ color: TagColorChoice?) -> String {
         switch color {
         case .token(let token): token.rawValue
-        case .custom: "custom"
+        case .custom: customName
         case nil: "none"
         }
     }
+
+    /// The custom swatch's name and hover.
+    static let customName = "custom"
+    static let customHelp = "Your own colour \u{2014} type a hex, or pick one with the colour well"
 
     /// What the colour IS, said in full — the swatch door's accessibility
     /// value and its hover: a custom colour carries its hex.
@@ -54,7 +58,7 @@ nonisolated enum TagManagerCopy {
     static func choiceHelp(_ color: TagColorChoice?) -> String {
         switch color {
         case .token(let token): token.rawValue
-        case .custom: "Your own colour \u{2014} type a hex, or pick one with the colour well"
+        case .custom: customHelp
         case nil: "No colour \u{2014} the tag keeps its own hue"
         }
     }

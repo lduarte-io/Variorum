@@ -123,6 +123,24 @@ nonisolated enum TagColorInk {
         Color(hex: value(token, dark: dark))
     }
 
+    /// Her custom seed AS SHE CHOSE IT — what the colour well shows (the hex
+    /// field shows the same value as text); every pill wears the derived ink.
+    @MainActor
+    static func literal(_ seed: UInt32) -> Color {
+        Color(hex: seed & 0xFFFFFF)
+    }
+
+    /// A colour as opaque 24-bit sRGB (what the colour panel hands the well,
+    /// clamped into sRGB; an alpha is ignored — a tag's colour is opaque).
+    @MainActor
+    static func srgb(_ color: Color) -> UInt32 {
+        let resolved = color.resolve(in: EnvironmentValues())
+        func byte(_ component: Float) -> UInt32 {
+            UInt32((min(max(Double(component), 0), 1) * 255).rounded())
+        }
+        return (byte(resolved.red) << 16) | (byte(resolved.green) << 8) | byte(resolved.blue)
+    }
+
     // MARK: - The grounds a pill can sit on
 
     /// One appearance's grounds, opaque 24-bit sRGB: the rooms, papers and
@@ -218,12 +236,8 @@ nonisolated enum TagColorInk {
     /// what it reads as there).
     @MainActor
     private static func opaque(_ color: Color, on paper: UInt32) -> UInt32 {
-        let resolved = color.resolve(in: EnvironmentValues())
-        func byte(_ component: Float) -> UInt32 {
-            UInt32((min(max(Double(component), 0), 1) * 255).rounded())
-        }
-        let value = (byte(resolved.red) << 16) | (byte(resolved.green) << 8) | byte(resolved.blue)
-        let alpha = Double(resolved.opacity)
+        let value = srgb(color)
+        let alpha = Double(color.resolve(in: EnvironmentValues()).opacity)
         return alpha >= 0.999 ? value : over(value, alpha: alpha, paper)
     }
 }
