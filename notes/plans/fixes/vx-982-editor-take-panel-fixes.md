@@ -642,3 +642,22 @@ Verified, not trusted: six commits `02e66ecf2…9c82e23f4`, pushed, tree clean; 
 - **Leg E, the green pass (`vx982-b2b`):** "Test run with 167 tests in 27 suites passed after 22.120 seconds", TEST EXECUTE SUCCEEDED, 27 suite-pass lines. **`OutsideWriteConfirmationRaceTests.aConfirmationWhoseReadPredatesHerLandedWriteLeavesTheRing` PASSED** — red on the old product in window 2's leg D, green on the fix: VX-968's pair is closed by run. The five seam suites ran unmodified and green.
 - **Leg F, revert R-1174 (`vx982-b2b-r1174`):** "Test run with 21 tests in 3 suites failed … with 8 issues" — RED exactly the three `BookSealFlushFirstTests` at the predicted counts: the sole member (3) · the shared member's fork (1) · the consult (4). `BookStateDoorsTests` and `SealedBookMemberDoorTests` green. Red on the first run. **VX-1174 is CONFIRMED by run;** its evidence label moves to Confirmed.
 - No "Restarting after unexpected exit"; zero Variorum instances before and after; no Problem Reporter; no new `.ips`; porcelain clean. `vx982-b2` and the revert product are deleted; `vx982-b2b` stays until batch 3's build replaces it.
+
+### BATCH 3 RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** no code yet. No hosted test has RUN in this session and none will — every hosted claim is PENDING the orchestrator's window. Piece 4 (VX-325, ⌘K over the panel) is NOT built: by the brief it returns as a proposal first. NO REVERT IN FLIGHT.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF, THE ROSTER, THE BATCHES, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, the BATCH 3 BRIEF, the BATCH 1 RECORD (piece 3's sweep, THE REVERTS, the WINDOW PLAN, the self-assessment), BATCH 1 — THE WINDOW, BATCH 2's reverts, WINDOW PLAN and self-assessment, LEG 2b, LEG 2b ADJUDICATION, LEG 2b — THE WINDOW; `notes/SessionResiliencyProtocol.md`; `notes/SurfaceContracts.md` "The app" and "The note"; `notes/TEXTKIT2_NOTES.md` §0–§4; `notes/QUESTIONS.md` #221; `notes/plans/fixes/vx-282-editor-notes-fixes.md` § U3 (the mechanism, the command table, the rule built, P-U3-1…7, the observations, the W3 walk); `notes/plans/fixes/vx-849-typed-over-rescue.md` THE B34-WALK WINDOW.
+
+**LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Piece | Member | Status |
+|---|---|---|
+| — | Record opened, required reading done | DONE (this commit) |
+| 0a | VX-1174 — `BookStateDoors.landMembersTyping` off raw SQL (A-982-7) | NOT-STARTED — the ruled shape: the session's held coordinators ∩ the core's public membership reader; the SQL and `import GRDB` go; the keep-and-say-why escape if completeness needs a `Shared/` line |
+| 0 | VX-403 — `WriteTakesPanel.swift` to `Variorum/Core/Views/` | NOT-STARTED — `git mv` + the project file; no behavior |
+| 1 | VX-971 — History & Lineage opens as a sheet over the panel, for the panel's block (R-982-4), + the door sweep | NOT-STARTED |
+| 2 | VX-320 — Export Block exports the panel's block (A-982-2) | NOT-STARTED |
+| 3 | VX-334 — ⌃⌘↑/↓ grey under the panel as registry data (A-982-3, PROVISIONAL) | NOT-STARTED |
+| 4 | VX-325 — ⌘K opens over the panel (R-982-3) | NOT-STARTED — PROPOSAL FIRST (the brief's return point); the P-U3-7 table rides with it |
+| 5 | `build-for-testing` (`DerivedData/vx982-b3`) · revert products · WINDOW PLAN · walk script · self-assessment | NOT-STARTED |
