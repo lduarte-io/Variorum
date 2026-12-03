@@ -347,7 +347,8 @@ struct MCPBookSettingsActsTests {
             for earlier in [String?.none, "book", "collection"] {
                 let book = try ops.createReading(name: "Days \(earlier ?? "none")", kind: .book, profile: earlier)
                 let result = try ops.setJournalTraitForClient(book.id, on: true, undoLabel: label(.journalSetting))
-                #expect(result == .init(bookID: book.id, journal: true, changed: true))
+                #expect(result == .init(
+                    bookID: book.id, journal: true, changed: true, order: newestFirst, setOrder: true))
                 #expect(try reading(db, book.id).profile == Queries.journalTraitProfile)
                 #expect(stack.topLabel == "claude-code's journal setting")
                 #expect(try stack.undo(with: ops) == label(.journalSetting))
@@ -369,7 +370,7 @@ struct MCPBookSettingsActsTests {
                 let book = try ops.createReading(name: "Plain \(earlier ?? "none")", kind: .book, profile: earlier)
                 let before = try row(db, "reading", book.id)
                 let result = try ops.setJournalTraitForClient(book.id, on: false, undoLabel: label(.journalSetting))
-                #expect(result == .init(bookID: book.id, journal: false, changed: false))
+                #expect(result == .init(bookID: book.id, journal: false, changed: false, order: manual, setOrder: false))
                 #expect(try row(db, "reading", book.id) == before, "her chip acts only on a change of the trait")
             }
             let journal = try ops.createReading(name: "Log", kind: .book, profile: Queries.journalTraitProfile)
@@ -397,11 +398,13 @@ struct MCPBookSettingsActsTests {
         }
     }
 
-    @Test func theJournalUndoIsQuietOverHerFlipAndKeptOverAFinish() throws {
+    @Test func theJournalUndoIsQuietOverHerFlipAndHerOrderAndKeptOverAFinish() throws {
         try withUndo { ops, stack, db in
             let book = try ops.createReading(name: "Days", kind: .book)
             _ = try ops.setJournalTraitForClient(book.id, on: true, undoLabel: label(.journalSetting))
+            // Both parts hers since (each part alone: `eachPartOfTheEntryComparesAndSetsOnItsOwn`).
             try ops.setJournalTrait(book.id, on: false)
+            try ops.setReadingSort(book.id, field: .manual, direction: .asc)
             let quiet = try #require(try stack.undoReporting(with: ops))
             #expect(try !quiet.changed && stack.depth == 0 && reading(db, book.id).profile == "book")
 
@@ -412,6 +415,124 @@ struct MCPBookSettingsActsTests {
             try ops.unlockReading(book.id)
             #expect(try stack.undo(with: ops) == label(.journalSetting))
             #expect(try reading(db, book.id).profile == "book")
+        }
+    }
+
+    // MARK: - The journal setting's order part (her door's second step)
+
+    /// The book's stored order, as the act reads and writes it.
+    private func order(_ db: AppDatabase, _ id: String) throws -> Queries.ReadingOrder {
+        let stored = try reading(db, id)
+        return Queries.ReadingOrder(field: stored.sortField, direction: stored.sortDir)
+    }
+
+    private let manual = Queries.ReadingOrder(field: .manual, direction: .asc)
+    private let newestFirst = Queries.ReadingOrder(field: .entryDate, direction: .desc)
+
+    @Test func turningTheTraitOnAlsoSortsTheBookByEntryDateNewestFirstInTheSameEntry() throws {
+        try withUndo { ops, stack, db in
+            let book = try ops.createReading(name: "Days", kind: .book)
+            _ = try ops.setJournalTraitForClient(book.id, on: true, undoLabel: label(.journalSetting))
+            #expect(try reading(db, book.id).profile == Queries.journalTraitProfile)
+            #expect(try order(db, book.id) == newestFirst, "her door's second step, in the same act")
+            #expect(stack.depth == 1, "ONE entry for both parts")
+            #expect(try stack.undo(with: ops) == label(.journalSetting))
+            #expect(try reading(db, book.id).profile == nil && order(db, book.id) == manual, "both come back")
+            #expect(try stack.redo(with: ops) == label(.journalSetting))
+            #expect(try reading(db, book.id).profile == Queries.journalTraitProfile && order(db, book.id) == newestFirst)
+        }
+    }
+
+    @Test func aBookAlreadySortedByEntryDateKeepsItsOrderEitherWay() throws {
+        try withUndo { ops, stack, db in
+            for direction in [SortDirection.asc, .desc] {
+                let book = try ops.createReading(
+                    name: "Dated \(direction)", kind: .book, sortField: .entryDate, sortDir: direction)
+                _ = try ops.setJournalTraitForClient(book.id, on: true, undoLabel: label(.journalSetting))
+                #expect(try order(db, book.id) == .init(field: .entryDate, direction: direction), "left as it is")
+                #expect(try stack.undo(with: ops) == label(.journalSetting))
+                #expect(try reading(db, book.id).profile == nil)
+                #expect(try order(db, book.id) == .init(field: .entryDate, direction: direction))
+            }
+        }
+    }
+
+    @Test func turningTheTraitOffLeavesTheOrder() throws {
+        try withUndo { ops, stack, db in
+            let book = try ops.createReading(name: "Log", kind: .book, profile: Queries.journalTraitProfile)
+            try ops.setReadingSort(book.id, field: .createdAt, direction: .desc)
+            _ = try ops.setJournalTraitForClient(book.id, on: false, undoLabel: label(.journalSetting))
+            #expect(try reading(db, book.id).profile == "book")
+            #expect(try order(db, book.id) == .init(field: .createdAt, direction: .desc), "off never sets an order")
+            #expect(try stack.undo(with: ops) == label(.journalSetting))
+            #expect(try reading(db, book.id).profile == Queries.journalTraitProfile)
+        }
+    }
+
+    @Test func theTraitAlreadyOnWritesNothingWhateverTheOrderReads() throws {
+        try withUndo { ops, stack, db in
+            let journal = try ops.createReading(name: "Log", kind: .book, profile: Queries.journalTraitProfile)
+            let before = try row(db, "reading", journal.id)
+            #expect(try order(db, journal.id) == manual)
+            let on = try ops.setJournalTraitForClient(journal.id, on: true, undoLabel: label(.journalSetting))
+            #expect(!on.changed && stack.depth == 0)
+            #expect(try row(db, "reading", journal.id) == before, "the order is not set by a no-op")
+        }
+    }
+
+    @Test func eachPartOfTheEntryComparesAndSetsOnItsOwn() throws {
+        try withUndo { ops, stack, db in
+            // Her flip off since: the trait is hers, the order still the act's.
+            let flipped = try ops.createReading(name: "Flipped", kind: .book)
+            _ = try ops.setJournalTraitForClient(flipped.id, on: true, undoLabel: label(.journalSetting))
+            try ops.setJournalTrait(flipped.id, on: false)
+            let undone = try #require(try stack.undoReporting(with: ops))
+            #expect(undone.changed && stack.redoDepth == 1)
+            #expect(try reading(db, flipped.id).profile == "book" && order(db, flipped.id) == manual)
+            // The redo re-applies only the part its undo took back.
+            #expect(try stack.redo(with: ops) == label(.journalSetting))
+            #expect(try reading(db, flipped.id).profile == "book" && order(db, flipped.id) == newestFirst)
+            _ = try stack.undo(with: ops)
+
+            // Her order since: the order is hers, the trait still the act's.
+            let resorted = try ops.createReading(name: "Resorted", kind: .book)
+            _ = try ops.setJournalTraitForClient(resorted.id, on: true, undoLabel: label(.journalSetting))
+            try ops.setReadingSort(resorted.id, field: .createdAt, direction: .asc)
+            #expect(try stack.undo(with: ops) == label(.journalSetting))
+            #expect(try reading(db, resorted.id).profile == nil)
+            #expect(try order(db, resorted.id) == .init(field: .createdAt, direction: .asc), "her order stands")
+
+            // Both hers since: quiet, retired.
+            let both = try ops.createReading(name: "Both", kind: .book)
+            _ = try ops.setJournalTraitForClient(both.id, on: true, undoLabel: label(.journalSetting))
+            try ops.setJournalTrait(both.id, on: false)
+            try ops.setReadingSort(both.id, field: .lastTouched, direction: .desc)
+            let quiet = try #require(try stack.undoReporting(with: ops))
+            #expect(!quiet.changed && stack.redoDepth == 0)
+            #expect(try reading(db, both.id).profile == "book")
+            #expect(try order(db, both.id) == .init(field: .lastTouched, direction: .desc))
+        }
+    }
+
+    @Test func theTwoPartUndoIsKeptOverAFinishAndAFinishedBookRefusesTheWholeCall() throws {
+        try withUndo { ops, stack, db in
+            let book = try ops.createReading(name: "Days", kind: .book)
+            _ = try ops.setJournalTraitForClient(book.id, on: true, undoLabel: label(.journalSetting))
+            try ops.lockReading(book.id)
+            #expect(throws: OperationError.lockedReading(id: book.id)) { try stack.undo(with: ops) }
+            #expect(stack.depth == 1, "a finished book keeps the entry — reopen it, then undo")
+            #expect(try order(db, book.id) == newestFirst, "nothing half-lands")
+            try ops.unlockReading(book.id)
+            #expect(try stack.undo(with: ops) == label(.journalSetting))
+            #expect(try reading(db, book.id).profile == nil && order(db, book.id) == manual)
+
+            // Finished before the call: the whole call refuses, the order included.
+            let finished = try ops.createReading(name: "Done", kind: .book)
+            try ops.lockReading(finished.id)
+            #expect(throws: OperationError.lockedReading(id: finished.id)) {
+                try ops.setJournalTraitForClient(finished.id, on: true, undoLabel: label(.journalSetting))
+            }
+            #expect(try order(db, finished.id) == manual && reading(db, finished.id).profile == nil)
         }
     }
 

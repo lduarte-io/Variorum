@@ -6,7 +6,8 @@ import GRDB
 // Her doors here are undo-less setters: a note's word target
 // (`setPostWordTarget`), a book's Length & Extent (`setReadingWordTarget`,
 // `setReadingMaxPosts`), Pin to Top / Unpin (`setMembershipPinned`) and
-// Date-Stamped Entries (`setJournalTrait`). Each wire act runs HER body inside
+// Date-Stamped Entries (`setJournalTrait`, with the order her door sets beside
+// it — `JournalTraitOrder`). Each wire act runs HER body inside
 // one transaction behind the caller's `WriteGuard`, run first; a value already
 // as asked writes nothing and registers nothing; otherwise the act registers
 // ONE client-named entry whose halves are COMPARE-AND-SET — a half writes only
@@ -233,48 +234,104 @@ extension Operations {
         public let journal: Bool
         /// False when the book's trait already was as asked: nothing written, no entry.
         public let changed: Bool
+        /// The book's order as stored after the act (as it was, on a no-op).
+        public let order: Queries.ReadingOrder
+        /// True when the act also set that order (`JournalTraitOrder`).
+        public let setOrder: Bool
     }
 
-    /// **`set_book_journal`'s act — her Date-Stamped Entries.** The guard
-    /// first, then her refusals in her order (THE daily Journal, a finished
-    /// book); the TRAIT already as asked writes nothing — her chip acts only
-    /// when it changes the trait, so `false` on a book whose profile is not the
-    /// trait's never rewrites that profile; otherwise her body. ONE entry on
-    /// `profile`, compare-and-set, restoring the exact earlier value.
+    /// A book's two journal-setting values, as one act reads and writes them.
+    struct MCPJournalValues: Equatable, Sendable {
+        var profile: String?
+        var order: Queries.ReadingOrder
+    }
+
+    /// The parts of the journal entry (an entry with PARTS acts only on the
+    /// parts its partner last changed — `UndoStack`'s rule).
+    enum MCPJournalPart: Hashable, Sendable {
+        case profile, order
+    }
+
+    /// **`set_book_journal`'s act — her Date-Stamped Entries door, whole.**
+    /// The guard first, then her refusals in her order (THE daily Journal, a
+    /// finished book — the whole call); the TRAIT already as asked writes
+    /// nothing, whatever the order reads — her switch acts only when it
+    /// changes the trait, so `false` on a book whose profile is not the
+    /// trait's never rewrites that profile; otherwise her body, then the order
+    /// her door sets beside it (`JournalTraitOrder`: ON sorts by entry date,
+    /// newest first, unless the book already sorts by entry date) in the same
+    /// transaction. ONE entry with two parts, each compare-and-set: the
+    /// profile restored to its exact earlier value, and the order restored
+    /// only where this act changed it and the book still reads the act's order.
     @discardableResult
     public func setJournalTraitForClient(
         _ readingID: String, on: Bool, undoLabel: String, guardedBy guardian: WriteGuard? = nil
     ) throws -> MCPJournalSetting {
-        let landed: (before: String?, after: String?)? = try database.write { db in
+        let landed: (before: MCPJournalValues, after: MCPJournalValues, changed: Bool) = try database.write { db in
             try guardian?(db)
             let reading = try liveReading(db, readingID)
             try ensureJournalTraitChangeable(reading)
-            guard (reading.profile == Queries.journalTraitProfile) != on else { return nil }
+            let before = MCPJournalValues(
+                profile: reading.profile,
+                order: Queries.ReadingOrder(field: reading.sortField, direction: reading.sortDir))
+            guard (reading.profile == Queries.journalTraitProfile) != on else { return (before, before, false) }
             try writeJournalTrait(db, readingID, on: on)
-            return (reading.profile, try liveReading(db, readingID).profile)
+            if let order = JournalTraitOrder.order(turningOn: on, current: before.order) {
+                try writeReadingSort(db, readingID, field: order.field, direction: order.direction)
+            }
+            let after = try liveReading(db, readingID)
+            return (before, MCPJournalValues(
+                profile: after.profile, order: Queries.ReadingOrder(field: after.sortField, direction: after.sortDir)),
+                    true)
         }
-        guard let landed else { return MCPJournalSetting(bookID: readingID, journal: on, changed: false) }
+        let before = landed.before, after = landed.after
+        let result = MCPJournalSetting(
+            bookID: readingID, journal: on, changed: landed.changed, order: after.order,
+            setOrder: before.order != after.order)
+        guard landed.changed else { return result }
+        let parts = LockIsolated<Set<MCPJournalPart>?>(nil)
         undoStack?.register(
             label: undoLabel,
-            inverse: { try $0.replayJournalProfile(readingID, from: landed.after, to: landed.before) },
-            redo: { try $0.replayJournalProfile(readingID, from: landed.before, to: landed.after) })
-        return MCPJournalSetting(bookID: readingID, journal: on, changed: true)
+            inverse: { ops in
+                let changed = try ops.replayJournalSetting(readingID, from: after, to: before, only: parts.value)
+                parts.setValue(changed)
+                return !changed.isEmpty
+            },
+            redo: { ops in
+                let changed = try ops.replayJournalSetting(readingID, from: before, to: after, only: parts.value)
+                parts.setValue(changed)
+                return !changed.isEmpty
+            })
+        return result
     }
 
-    /// Both halves of the journal entry: `to` is written only while the
-    /// reading is a live BOOK still reading `from`; then her refusals (a book
-    /// finished since refuses `lockedReading` and the entry is kept).
-    @discardableResult
-    func replayJournalProfile(_ readingID: String, from: String?, to profile: String?) throws -> Bool {
+    /// Both halves of the journal entry: each part the act changed (`only`:
+    /// those its partner last changed) is written only while the reading is a
+    /// live BOOK still reading `from` there; then her refusals — a book
+    /// finished since refuses `lockedReading` and the entry is kept (reopen
+    /// it, then undo). Returns the parts it wrote.
+    func replayJournalSetting(
+        _ readingID: String, from: MCPJournalValues, to values: MCPJournalValues, only: Set<MCPJournalPart>?
+    ) throws -> Set<MCPJournalPart> {
         try database.write { db in
             guard var reading = try Reading.fetchOne(db, key: readingID), reading.deletedAt == nil,
-                  reading.kind == .book, reading.profile == from
-            else { return false }
-            try ensureJournalTraitChangeable(reading)
-            reading.profile = profile
-            reading.updatedAt = date.now
-            try reading.update(db)
-            return true
+                  reading.kind == .book
+            else { return [] }
+            let may = { (part: MCPJournalPart) in only?.contains(part) ?? true }
+            let stored = Queries.ReadingOrder(field: reading.sortField, direction: reading.sortDir)
+            var changed: Set<MCPJournalPart> = []
+            if may(.profile), from.profile != values.profile, reading.profile == from.profile {
+                try ensureJournalTraitChangeable(reading)
+                reading.profile = values.profile
+                reading.updatedAt = date.now
+                try reading.update(db)
+                changed.insert(.profile)
+            }
+            if may(.order), from.order != values.order, stored == from.order {
+                try writeReadingSort(db, readingID, field: values.order.field, direction: values.order.direction)
+                changed.insert(.order)
+            }
+            return changed
         }
     }
 }
