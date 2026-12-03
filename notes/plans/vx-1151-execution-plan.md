@@ -160,7 +160,7 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 |---|---|---|
 | 1 | Kickoff: preflight read (SyncSpec whole · MCPSpec whole · OperationContracts whole · SurfaceContracts' app and Bookcase sections · QUESTIONS #288 · resiliency · sizing · the workflow transition · the board), rulings recorded, worktree + branch up, in-flight row pushed (`e49e38392`), riders seated, VX-1133/VX-1021 to Needs Lillian, VX-1151 In Progress | DONE 2026-12-03 |
 | 2 | dec3: the `Sync/`-custody slot GRANTED explicitly (2026-12-03), held until "nothing further owed" at the hard stop; stage forecast logged (pin runs · the walk · the gate) | DONE 2026-12-03 |
-| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | SESSION 1 DONE (`3792be787`): the premise check stopped the build as briefed — premise 2 fails for the three sample-book tags, a drain-order loss road found, the dead-term class CONFIRMED by pin (VX-1172). The architect's ruling AR-1…6 is in §8. SESSION 2 (the build) STOPPED inside deliverable 1: AR-2's belt, verified by pin, reopens RUN B's F-3 loss; the evidence, a proposal (drain `tag` in the keeper's rank, cut and hold only a delete its recreation follows) and AR-3's premise (holds) are in §8's session-2 record. Nothing in `Sources/` changed. Waits on the architect |
+| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | SESSION 1 DONE (`3792be787`): the premise check — premise 2 fails for the three sample-book tags, a drain-order loss road found, the dead-term class CONFIRMED (VX-1172). SESSION 2 STOPPED as briefed (`8daae0994`): the drain belt first ruled (AR-2) reopens a fixed loss, pinned; three convergence pins and two sketches landed; nothing in `Sources/` changed. THE DESIGN AS SETTLED is in §8 (the keeper, the rank-ordered drain, the paired hold, the carry, the seed stamp; sixteen edges). SESSION 3a (the soak, tests only) — IN PROGRESS; SESSION 3b (the build) follows |
 | 4 | Batch 2 — the planner's false grey (VX-1138) | NOT STARTED |
 | 5 | Batch 3 — the colour selector (VX-1150 · VX-1149 · VX-960) | NOT STARTED |
 | 6 | Batch 4 — colour on the remaining faces and the Settings words (VX-1134 · VX-1136 · VX-1157 · VX-399) | NOT STARTED |
@@ -175,7 +175,7 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 **For her next sitting (bundled; nothing here blocks the build):**
 
 1. P-1151-B1-1 — the keeper rule's mechanism: the earlier-created tag keeps, where her option's words said "a copy this device has never uploaded yields" (§8 batch 1).
-2. P-1151-B1-2 — the drain sends a tag's tombstone before a live tag row (§8, AR-2).
+2. P-1151-B1-4 — the push sends tag rows in the keeper's own order, and holds a re-made tag behind the delete of the tag it replaces (§8, THE DESIGN AS SETTLED; it supersedes P-1151-B1-2).
 3. P-1151-B1-3 — the sample books' tags are stamped at install time, no longer on the book's publication date (§8, AR-3; VX-1171).
 4. VX-1172 — her choice: repair the dead rule, lane and outflow terms inside this run, or seat it under the sync residuals umbrella (VX-1129).
 
@@ -313,7 +313,7 @@ On premise 2, three roads:
 Session 1's premise check is verified by the orchestrator against its commits (`06a17cfe0` · `145dff363` · `3792be787`: one test file added, nothing in `Sources/`) and accepted whole. Its report changes the build in four ways.
 
 - **AR-1 — Rule K is built as specified.** The earlier-created tag keeps, by `ownedClaimOutranks`'s comparison (`created_at` ascending as bytes, ties to the smaller `id`). Road (B) of the proposal is taken.
-- **AR-2 — the drain belt comes FIRST (P-1151-B1-2, PROVISIONAL).** Rule K removes a property the smaller-id rule had by coincidence: the keeper always reached the server first. So, inside `tag`, a push sends tombstoned rows before live rows. The `reading` drain's marked-tombstone belt (SyncSpec §7, "Three belts", (a)) is the model: the chunk is cut after the tombstones, and a rejected or deferred tag tombstone ends that drain iteration before any live tag row is sent. Session 2 adopts each clause the `reading` belt has, or records exactly why one does not apply to `tag`. The belt is its own commit, built and pinned BEFORE Rule K (it is harmless under the smaller-id rule). Its evidence: a drain-order pin of the `TheDrainOrderTests` kind, and a two-device convergence test of delete-then-recreate in BOTH id orders ending with the recreated tag live and worn on both devices — shown RED with Rule K present and the belt reverted, GREEN with both. The narrower residual session 1 named (a third device's application landing between two chunks of the repairing device's push) is recorded; a documenting test is written only if it is cheap. *Alternatives considered:* the repair consulting the staged pull for a pending tombstone of the older row (closes only the same-pull case; a push split across rounds still loses); keeping the smaller-id rule and re-pointing every term instead (does not give her "the account's tag wins", and VX-1172 holds the term repair as her choice).
+- **AR-2 — SUPERSEDED by "THE DESIGN AS SETTLED" below (session 2 pinned that this belt reopens a fixed loss). As first ruled:** the drain belt comes FIRST (P-1151-B1-2). Rule K removes a property the smaller-id rule had by coincidence: the keeper always reached the server first. So, inside `tag`, a push sends tombstoned rows before live rows. The `reading` drain's marked-tombstone belt (SyncSpec §7, "Three belts", (a)) is the model: the chunk is cut after the tombstones, and a rejected or deferred tag tombstone ends that drain iteration before any live tag row is sent. Session 2 adopts each clause the `reading` belt has, or records exactly why one does not apply to `tag`. The belt is its own commit, built and pinned BEFORE Rule K (it is harmless under the smaller-id rule). Its evidence: a drain-order pin of the `TheDrainOrderTests` kind, and a two-device convergence test of delete-then-recreate in BOTH id orders ending with the recreated tag live and worn on both devices — shown RED with Rule K present and the belt reverted, GREEN with both. The narrower residual session 1 named (a third device's application landing between two chunks of the repairing device's push) is recorded; a documenting test is written only if it is cheap. *Alternatives considered:* the repair consulting the staged pull for a pending tombstone of the older row (closes only the same-pull case; a push split across rounds still loses); keeping the smaller-id rule and re-pointing every term instead (does not give her "the account's tag wins", and VX-1172 holds the term repair as her choice).
 - **AR-3 — the sample books' tags are stamped at install time (VX-1171; P-1151-B1-3, PROVISIONAL).** The seeders enter this batch for this one change, as its LAST deliverable and its own commit: `SampleLibrarySeeder` mints each sample book's reserved tag outside `underClock`, so the stamp is the live clock's, like every other starter tag. Existing copies keep their historical stamps and so keep on every later join. **Premise, checked before the edit — STOP if it fails:** nothing reads that tag's `created_at` (no classifier, no manifest hash, no dedupe fact, no face, no sort). Until this lands on a device, equal stamps fall to the id and Rule C still carries the colour. *Alternative:* a tie-break ahead of the id — rejected, it invents a rank. The cost recorded for her: the tag no longer shares the book's publication date (the seeder's own comment says the three were stamped together on purpose).
 - **AR-4 — the Journal keeper's doc** that calls its rule "the `tag.path` pattern — the smaller id keeps" is corrected in place when Rule K lands. The Journal keeper's rank does not change.
 - **AR-5 — the dead-term class is CONFIRMED and is not repaired here.** Ticket VX-1172 (Needs Lillian: repair inside this run, or seat under the sync residuals umbrella). The armed pin stays as committed.
@@ -396,6 +396,64 @@ The stop, the pins and the sketches landed in `fd5dbc33f`.
 - **The variant runs** behind the evidence table: logs kept local and gitignored (`.build/vx1151-b1s2-variants/`).
 
 **PROVISIONALs:** none made. **Hosted suites OWED:** none. **Found outside the batch:** nothing beyond the finding above.
+
+#### BATCH 1 — THE DESIGN AS SETTLED (the architect's memo, 2026-12-03; binding on sessions 3a and 3b)
+
+**Why a memo.** Two rulings on this repair were stopped by their implementers' checks: the first keeper rule lost a delete-then-recreate, and the drain belt ruled to fix that (AR-2) reopened an older, fixed loss (a half-landed push's stranded tag application). Both stops were right. AR-2 is SUPERSEDED by this section; AR-1 and AR-3…AR-6 stand. A later reader of batch 1 reads the BATCH 1 brief, then this section; the two session records above are the evidence behind it.
+
+**What is built (five parts, one design):**
+
+- **K — the keeper.** Of two live `tag` rows colliding on `(wing_id, path)`, the earlier-created keeps: `created_at` ascending as bytes, ties to the smaller `id` (ONE function, `ownedClaimOutranks`'s measure).
+- **D — the drain sends `tag` rows in K's own rank.** The push's comparator calls K's function, so the two are one rule: the keeper of any fold reaches the server before its duplicate, and her delete of a tag reaches it before a same-path recreation, which is newer. Under the smaller-id rule this property held by coincidence (the drain sorts by id); D keeps it under K.
+- **H — the paired cut and hold.** A `tag` tombstone that a live `tag` row of the same `(wing_id, path)` follows in the same drain batch is her delete of a path she remade. The chunk is cut right after it; if the server rejects or defers it, that drain iteration ends before the recreation is sent; the merged tombstone keeps its `created_at`, so it re-leads its recreation in the next iteration. A repair's retirement never qualifies — its keeper ranks ahead of it.
+- **C — the carry.** After the keeper is chosen: keeper's stored `color` NULL and the duplicate's not ⇒ the keeper takes the duplicate's stored value byte for byte, with its explicit outbox row, in both arrangements. A keeper holding any non-NULL value keeps its own.
+- **S — the seed stamp (VX-1171).** The sample books' reserved tags are minted on the live clock.
+
+K, D and H land in ONE commit (D and H are what make K safe). C is its own commit. S is its own commit. **Not built:** repairing rule, lane and outflow terms (VX-1172).
+
+**Verified by the orchestrator:** each push iteration loads the WHOLE outbox and sorts it (`SyncEngine.push`), so a delete and its recreation are always ranked together.
+
+**The edges, enumerated. Every row ends the batch FIXED with a named pin, or SAFE with its mechanism stated in the record.**
+
+| # | Edge | Expected | Evidence |
+|---|---|---|---|
+| E1 | A fresh install joins: the account's tag is older; the fresh copy holds the smaller id | The account's tag keeps; its colour stands; its applications are NOT rewritten (no outbox rows for them); both pull/push orders | pin (a) |
+| E2 | Equal stamps (the fixed-clock shape) | The smaller id keeps; the colour carries onto an uncoloured keeper | pin (b) + the fixed-clock pin |
+| E3 | Both copies coloured | The keeper keeps its own | pin (c) |
+| E4 | A duplicate arrives already dead; its applications arrive later | They re-point to the live keeper | pin (d) |
+| E5 | Three copies of one path | Converge to the earliest | pin (e) |
+| E6 | A second repair pass | Writes nothing | pin (f) |
+| E7 | A seeded gathering's rule names the retired tag | The seeded-furniture fold still folds it | pin (g) |
+| E8 | A half-landed push strands an application; the retirement arrives through the feed — the older copy holding the smaller id, and the larger | The stranded application reaches the keeper; both notes keep the tag | `TagPathDrainConvergenceTests`, pin 1 (both arms) |
+| E9 | Delete-then-recreate before one push — the recreation holding the smaller id, and the larger | The recreation is live and worn on both devices | pin 2 (both arms) |
+| E10 | The delete is rejected by the server | The recreation is held behind it; server order delete-then-recreation | pin 3, its armed assertion un-armed |
+| E11 | The live same-path row is OLDER than the deleted one (clock skew; or she deletes a tag and renames an older tag onto its path) | The older row drains first and K keeps it on every device; H does not apply. Trace what the peer does with the deleted tag's applications, and pin the converged state | a new pin |
+| E12 | A third device holds the duplicate live with applications the repairer never saw | It meets the keeper first and re-points them | a pin if cheap, else the soak |
+| E13 | A tag delete whose server row names a parent this store has not seen is deferred | It holds the rest of that push until the next round — the `reading` belt's own cost | recorded |
+| E14 | A build at marker 15 (the smaller-id keeper, the id-ordered drain) on the same mirror | Cannot happen: the marker fences it | the SyncSpec §12 sentence |
+| E15 | The five readers of session 1's premise 3 | Unchanged | recorded there |
+| E16 | Terms naming the retired tag | Dead on the loser's side — VX-1172 | the armed pin, untouched |
+
+**Evidence beyond hand-picked weaves — the soak (P-7).** Two loss roads were missed by reasoning and found by checks, so this repair lands only behind a randomized convergence soak that has shown it can find both. Session 3a builds it BEFORE any production line:
+
+- **Shape.** A bounded, seeded, deterministic test on the fake server (two clients; three where the harness allows it cheaply) that plays random scripts of the acts that matter — mint a tag at a path from a small pool of flat paths, delete a tag, delete-then-remint, apply and remove a tag on a note, set and clear a colour, pull, push, a half-landed push (`pushSplitAtBoundary`), and clock offsets between the devices — then runs every device to quiescence. No tag hierarchy and no rename in the first generator (VX-391's subtree class is not this batch's).
+- **Invariants at quiescence.** (I1) every device byte-identical. (I2) at most one live tag per `(wing_id, path)`. (I3 — no lost tag) for each path, if any tag her acts minted there was never deleted by her acts, a live tag of that path exists. (I4 — no lost wearing) for each path her acts never deleted a tag of: every application her acts made and never removed is worn — the note wears the live tag of that path. (I5 — the colour) for each path with no delete and exactly one coloured copy never cleared: the live tag wears that colour.
+- **Teeth, proven before the build.** On today's tree I1–I4 are expected GREEN and I5 RED (the colour loss — Rule C's red-on-old). **If I1–I4 are red on today's tree, STOP and report — that is a loss road in the shipped code.** Then, applying the saved sketches in turn and restoring each: today's keeper + the AR-2 belt (`batch1-s2-ar2-belt-draft.patch`) must turn the soak RED; Rule K with the id-ordered drain (the prototype patch minus its `SyncEngine.swift` hunks) must turn it RED; the prototype whole (`batch1-s2-rank-order-prototype.patch`) must leave I1–I4 GREEN. A soak that cannot find the two known roads inside its budget has no teeth: tune the generator's weights until it does, and record the seeds that found them.
+
+#### BATCH 1, SESSION 3a — THE SOAK (tests only; a fresh implementer)
+
+**Required reading, in full:** `CLAUDE.md` and its loaded canon · `notes/SyncSpec.md` §3–§7 · `notes/SessionResiliencyProtocol.md` · this plan's §5, the BATCH 1 brief, and "THE DESIGN AS SETTLED" above. The two session records are reference: read session 2's "The finding" and "The evidence". Code: `Tests/VariorumCoreTests/TagPathDrainConvergenceTests.swift`, `SyncRepairTests.swift` (its harness helpers: the clients, `assertConverged`, `pushSplitAtBoundary`), `LanesTagColorSyncTests.swift`, `LanesSoakTests.swift` (the house style for a seeded soak), `Sync/Repairs.swift` (`repairTagPathCollision`), `Sync/SyncEngine.swift` (`push`, `precedesInDrain`, `drainChunks`), and the two patches under `notes/plans/vx-1151/`.
+
+**Deliverables (each its own commit, pushed; a "session 3a" LIVE STATUS table opened first under `#### BATCH 1, SESSION 3a — RECORD`):**
+
+1. The soak, as the memo specifies it, committed GREEN on today's tree with I5 armed as a known issue (it flips when Rule C lands). Bounded so the whole test runs in a few seconds; every seed reproducible by number.
+2. The teeth runs, each tree applied by `git apply` and restored by `git restore --staged --worktree`, each restore verified by `git diff --stat` and written into the record BEFORE it starts: the three trees above, with the invariant and the seed that went red on each bad tree, and the green count on the prototype.
+3. E11's trace on the prototype tree (what the peer does with the deleted tag's applications), written into the record with the converged state it reaches — a pin for it is session 3b's.
+4. Nothing in `Sources/` changes in this session. `git diff ac3ddd57b -- Sources` is empty at your last commit; say so.
+
+**STOP and report if:** I1–I4 are red on today's tree; the prototype tree is red on I1–I4 (the design is wrong — report the seed and the weave, build nothing); the harness cannot express a half-landed push in a random script without changing production code.
+
+#### BATCH 1, SESSION 3b — THE BUILD (written at 3a's close)
 
 ## 9. THE LADDER
 
