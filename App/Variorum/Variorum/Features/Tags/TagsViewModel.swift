@@ -87,21 +87,31 @@ final class TagsViewModel {
         tags = new
         let book = TagColorBook(new)
         if book != colorBook { colorBook = book }
-        if let wing, wing != shownWing {
-            if wing.id != shownWing.id { gatheringChecks = [] }
-            shownWing = wing
+        if let wing {
+            listedWingID = wing.id
+            if wing != shownWing {
+                if wing.id != shownWing.id { gatheringChecks = [] }
+                shownWing = wing
+            }
         }
     }
+
+    /// The wing a listing has named, once one has landed (nil for a model no
+    /// listing has reached — a host that only mints).
+    @ObservationIgnored private var listedWingID: String?
 
     /// Indent depth for the tree presentation (path components below root).
     func depth(of tag: Tag) -> Int {
         tag.path.reduce(0) { $0 + ($1 == "/" ? 1 : 0) }
     }
 
+    /// A root tag is born in the wing this model LISTS — the list she is
+    /// looking at, even while a switch's new list has not landed yet
+    /// (VX-960, VX-889's gesture window) — or, where no listing has landed,
+    /// the current wing (13i-d U5); a child in its parent's (the op's own
+    /// rule).
     func createTag(parentID: String?, name: String) async {
-        // 13i-d U5: a root tag is born in the current wing; a child in its
-        // parent's (the op's own rule).
-        let wing = parentID == nil ? session.wing.currentID : nil
+        let wing = parentID == nil ? (listedWingID ?? session.wing.currentID) : nil
         await run { ops in _ = try ops.createTag(parent: parentID, name: name, wingID: wing) }
     }
 

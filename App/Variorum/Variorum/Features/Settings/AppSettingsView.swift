@@ -1208,13 +1208,15 @@ struct TagManagerPane: View {
         .task(id: session.wing.currentID) { await tags.startUnused() }
         // A switch takes the sheet's snapshot (another wing's tags) and the
         // last sweep's words with it — and (VX-889) the Make a Gathering
-        // sheet, whose request is the wing it was opened over: it never
-        // outlives that wing's showing. (The checks themselves clear when the
-        // new wing's listing lands — `TagsViewModel.adopt`.)
+        // sheet, whose request is the wing it was opened over, and (VX-960)
+        // the New Tag ask: neither outlives that wing's showing. (The checks
+        // themselves clear when the new wing's listing lands —
+        // `TagsViewModel.adopt`.)
         .onChange(of: session.wing.currentID) { _, _ in
             sweep = nil
             sweepLine = nil
             promote = nil
+            newTagSheet = false
         }
         // …and the vocabulary GROWING retires the words too: an ⌥⌘Z that
         // brought the swept tags back (or a new tag) makes "Deleted 3 unused
