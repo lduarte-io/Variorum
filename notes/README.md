@@ -38,7 +38,7 @@ The notes use a house vocabulary. The load-bearing terms:
 - **A ruling** — a product decision made by the author, recorded with a date and usually her verbatim words. Agents never invented product behavior; where the spec was silent, they asked. Open questions lived in `notes/QUESTIONS.md`, numbered.
 - **A sitting** — a session where the author answered a batch of questions.
 - **A pin** — a test written to fail on the old code before a fix, proven by reverting the fix. No bug fix landed without one.
-- **The ladder** — the review process: an implementer's work gets a cold review by a separate agent with no context from the implementation; findings get fixed; a fresh reviewer re-checks. Up to three rounds.
+- **The ladder** — the review process: an implementer's work gets a cold review by a separate agent with no context from the implementation; findings get fixed; a fresh reviewer re-checks. Up to five rounds.
 - **A run / a phase** — a unit of work with its own plan file, branch and pull request.
 - **A run record / fix record** — the file in `notes/plans/` or `notes/plans/fixes/` that holds an effort's full story. Each opens with a FOR A LATER READER section — the summary — above the night's raw working log.
 - **A handoff** — the end-of-effort summary written for the author, in `notes/handoffs/`.
