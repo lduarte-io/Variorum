@@ -2,11 +2,26 @@
 
 Ticket: VX-978 (a member of the umbrella VX-984, test hygiene & flakes) · Branch: `vx-978-purge-teardown-hold` · Worktree: `~/dev/variorum-vx-978` (the Pro) · Its own PR, titled `VX-978: …`, merge commit · Shape: one small fix under VX-984's `/architect-phase` orchestrator · Stage: none (headless only); merges serialize through the stage coordinator dec3.
 
-**STATUS: OPEN — kicked off 2026-12-03. Read LIVE STATUS, then THE BRIEF.**
+**STATUS: OPEN — built and reviewed 2026-12-03; waiting on its merge. Read FOR A LATER READER.**
 
 ## FOR A LATER READER
 
-*(Written at the close from the settled facts. Until then this record is live.)*
+**What this fix was.** `PurgeSweepTeardownTests` (the VX-855 teardown-race suite) could hang a whole `swift test` run instead of failing: when the wait for the sweep's read to park missed under a parallel run, the test's `#require` threw, and its `defer` locked the store while the read was still due to park — `DatabasePool.close()` waits for every in-flight read, and only the test's own release frees the park. Four sightings at gates and batch runs (2026-11-10, 11-29, 12-02, 12-03). Her ruling R-984-1 sent it ahead of its umbrella (VX-984) as its own PR so the efforts in flight stop meeting the hang. Cast R-984-2: Opus implements, Opus reviews; the orchestrator's seat was Fable, then Opus at her word on the Fable limit.
+
+**The mechanism, as settled (Step 1 — THE VERDICT): `RUNNER-QUEUE CLASS: YES`.** The sweep crosses the cooperative pool twice before it parks — its `Task`'s start (H0) and the return from GRDB's `Pool.wait` actor (H1). Swift Testing's unbounded default width keeps the pool's queue refilled, and H1 joins its back after the old 10-second deadline had already started. Measured in whole runs: H0 170–179 s and H1 4–7 s at the default width against ~1 s at width 24; a forced in-process backlog reproduced the miss with no machine load; on the lane's priority the park came at 0.000 s. This verdict is the recurrence QUESTIONS #272's ruling names; the width cap's adoption is VX-1180, built in VX-984.
+
+**The fix as built (one test file, plus one comment-only widening of `Support/ObservationLane.swift`'s rule):**
+- The hold belongs to the test's `World`; `World.cleanUp()` — every test's one `defer` — releases it BEFORE it locks, and `release()` is idempotent, remembered before the park, and opens every park the hold can make (the gate and the late arrival — round 1's MAJOR).
+- The sweep starts on the observation lane's priority; the park wait is an event wait off the pool under the harness's one bound.
+- The two original tests' expectations are byte-identical.
+
+**Pins (each red on old by behavioral revert, each a RED and never a hang):** `everyExitLetsTheHeldReadGoBeforeTheTeardown` — five exits (`parkRequire`, `arrivalRequire`, `lockRequire`, `lockPollCancelled`, `closeWindowCancelled`), a witness on its own thread that frees the hold itself when its bound lapses; R-A (the teardown's release removed) reds all five, R-M (`release()` not opening the late arrival) reds exactly `arrivalRequire`. `theSweepsReadParksAheadOfTheRunsQueue` — an order verdict under a forced default-priority backlog; R-B (the old `Task {` and 10 s wait) reds it. The working sections below (Step 2's "four exits", Step 3's "signals the gate") describe the tree before round 1; the ROUND 1 FIX PASS section is the final shape.
+
+**Rulings:** R-984-1 (its own PR) · R-984-2 (the cast) · R-984-4 (the verdict feeds the width cap) · A-978-1…4 and the round-1 dispositions (this record).
+
+**Evidence that matters:** the suite alone ×5 on the final tree; whole-package runs on the merged tree green in both targets (core 4,403 / 611, 5 known issues; MCP 768 / 143); the ladder: round 1 (`1c6efb564`) 1 MAJOR · 2 MINOR · 4 NIT, all fixed as ruled; round 2 (`9648ef921`) 0 BLOCKER · 0 MAJOR · 0 MINOR · 1 NIT (this section and row 7, record-only) — the ladder closed at two rounds.
+
+**Open items:** `startLock`'s 5 s poll left as is (safe by FIFO; a pin would be hollow — A-978-2) · VX-1018 gained a second sighting (an MCP-target run stalled at 0 % CPU, a reader blocked in `read()`) · VX-1182 (the lane's bound gets a non-generic home; the two backlog helpers fold into `Support/`) rides VX-984's unit 1.
 
 ## WHY THIS IS ITS OWN PR
 
@@ -95,8 +110,8 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | 4 | Step 3 — the fix (the fork's answer recorded first) | DONE (`f391a77ea`; comments `e9d6e1fe1`) — the fork: NO, nothing weakened (`9cf733c6a`); the World's teardown releases first, the sweep on the lane, the event wait |
 | 5 | Step 4 — the class table | DONE (`c2c0b7aaf`) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
 | 6 | Step 5 — the evidence and the comment pass | DONE — the comment pass `e9d6e1fe1`; PRE-MERGE: alone × 5 GREEN, final-1 GREEN (4,403 / 611). MERGED origin/main as `efaaf47bd`. POST-MERGE: alone × 5 GREEN; whole runs post-final-1 and post-final-3 GREEN in both targets; post-final-2's core GREEN, its MCP target STALLED at 0 % CPU (sampled, stopped by its own PID, two sides recorded, re-run alone GREEN 768 / 143) — FOR THE ORCHESTRATOR |
-| 7 | The cold review (opus-reviewer) and its dispositions | IN PROGRESS — round 1 DONE (`1c6efb564`: 1 MAJOR · 2 MINOR · 4 NIT); dispositions recorded (ROUND 1 — THE DISPOSITIONS); the fix pass next (a fresh opus-implementer), then round 2 (a fresh opus-reviewer) |
-| 8 | The PR, dec3's merge slot, the merge, the broadcast | NOT STARTED |
+| 7 | The cold review (opus-reviewer) and its dispositions | DONE — round 1 (`1c6efb564`: 1 MAJOR · 2 MINOR · 4 NIT), dispositions recorded, the fix pass DONE (F1–F13, tip `85801e3e0`); round 2 (`9648ef921`: 0 BLOCKER · 0 MAJOR · 0 MINOR · 1 NIT — this row and FOR A LATER READER, applied by the orchestrator in the record). The ladder closed at two rounds |
+| 8 | The PR, dec3's merge slot, the merge, the broadcast | IN PROGRESS — the PR opened; the merge ask to dec3 carries the tip SHA, the ancestry check, the closed review and the counts |
 
 ## THE UNIT RECORD (the implementer's)
 
