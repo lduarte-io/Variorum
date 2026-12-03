@@ -102,7 +102,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 
 **NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything below Step 1's code reading is PENDING; nothing under `Sources/`, `App/`, `Package.swift`, `Tools/` or canon is touched (`git diff --stat origin/main...HEAD -- Sources App Package.swift` empty); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
 
-**Reverts in flight:** none. **Uncommitted instruments in the tree:** none. **Runs I started that are still alive:** the worktree's first `swift build --build-tests` (headless, no test run).
+**Reverts in flight:** none. **Uncommitted instruments in the tree (NEVER committed; a successor finding them runs `git restore --staged --worktree` on the file and deletes the new one):** the TRACE instrument — `Tests/VariorumCoreTests/PurgeSweepTeardownTests.swift` edited to release the hold on every exit (a `defer` ahead of the cleanup's) and to print monotonic `VX978TRACE` stamps, plus an untracked `Tests/VariorumCoreTests/ZZVX978TraceInstrument.swift` (the stamps' helper, the hop twin and step 1.4's forced-backlog arms, env-gated). **Runs I started that are still alive:** none.
 
 ### Step 1 — the trace
 
