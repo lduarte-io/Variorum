@@ -561,6 +561,89 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
+    // MARK: - The panel's own history door (R-982-6)
+
+    /// The panel's source as CODE lines — line comments dropped, so a comment
+    /// that names a door never stands in for the door (a source pin matches
+    /// code).
+    private static func panelCode() throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()  // VariorumTests
+            .deletingLastPathComponent()  // App/Variorum
+        let source = try String(
+            contentsOf: root.appending(path: "Variorum/Core/Views/WriteTakesPanel.swift"),
+            encoding: .utf8)
+        return source.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+    }
+
+    /// RED ON OLD: the panel drew no history door of its own — the only
+    /// "history" word in sight was Write's bottom bar BENEATH the panel's
+    /// window-modal sheet, which no click reaches (BATCH 3 ADJUDICATION, item
+    /// 3). Her pick (R-982-6): the panel's header row carries the word itself,
+    /// before "Open Takes mode", in the voice's chrome (the bars' own door
+    /// style, the word from its one home), drawn only while the panel shows a
+    /// live block — the gone face draws no door that could not act (P-2) —
+    /// and declared as the act's `.surface` door (P-1). ORACLE for the press:
+    /// a SwiftUI button cannot be pressed in-process (no accessibility nodes
+    /// without an assistive client), so the pin reads the header's code for
+    /// the door and its action, then runs that action — the bars' pins' shape
+    /// — on a panel opened from ANOTHER block's badge with the note's full
+    /// pane registered beneath: the surface opens over the panel, for the
+    /// panel's block, on the take the ring is in, and nothing beneath sees it.
+    @Test func theHeadersHistoryDoorOpensHistoryOverThePanelForThePanelsBlock() async throws {
+        let code = try Self.panelCode()
+        let body = try #require(code.range(of: "var body: some View {"), "the panel's body")
+        let scroll = try #require(
+            code.range(of: "ScrollView {", range: body.upperBound..<code.endIndex), "the cards' scroll")
+        let header = code[body.upperBound..<scroll.lowerBound]
+        let door = header.range(of: "Button(tokens.chromeLabel(BlockHistoryPath.doorLabel))")
+        #expect(door != nil, "RED ON OLD: the header draws the history word from its one home")
+        if let door {
+            let afterDoor = header[door.upperBound...]
+            #expect(afterDoor.prefix(200).contains("model.requestBlockHistory(blockID: blockID)"),
+                    "the door's act is the panel's block's history road")
+            #expect(afterDoor.prefix(400).contains(".buttonStyle(VoicedButtonStyle(tokens: tokens))"),
+                    "…in the voice's chrome, the bars' own door style")
+            let openTakes = header.range(of: "Button(\"Open Takes mode\")")
+            #expect(openTakes.map { door.upperBound <= $0.lowerBound } == true,
+                    "…before \"Open Takes mode\"")
+            // Drawn only with a live block: the door sits inside the header's
+            // `if slot != nil {` (the braces opened there are still open at it).
+            if let gate = header.range(of: "if slot != nil {", options: .backwards,
+                                       range: header.startIndex..<door.lowerBound) {
+                var depth = 1
+                for character in header[gate.upperBound..<door.lowerBound] {
+                    if character == "{" { depth += 1 }
+                    if character == "}" { depth -= 1 }
+                }
+                #expect(depth > 0, "the door is drawn only while the panel shows a live block")
+            } else {
+                Issue.record("the door is drawn only while the panel shows a live block (no slot gate)")
+            }
+        }
+        #expect(WriteTakesPanel.surfaceCapabilities.contains(.showBlockHistory),
+                "RED ON OLD: the panel declares the door it renders (P-1)")
+        #expect(CapabilityRegistry.capability(.showBlockHistory).doors.contains(.surface),
+                "RED ON OLD: …as the act's inline `.surface` door")
+
+        try await withPanel(seed: 1575, detailBeneath: true) { fixture, window, hosting in
+            let second = fixture.takeIDs[1]
+            try await clickInto(second, window, hosting)
+            fixture.model.requestBlockHistory(blockID: fixture.panelBlockID)
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            #expect(fixture.model.blockHistoryRequest?.blockID == fixture.panelBlockID,
+                    "the panel's block's History & Lineage opens")
+            #expect(fixture.model.blockHistoryRequest?.focusedVariantID == second,
+                    "…on the take the ring is in")
+            #expect(window.attachedSheet != nil, "…as a sheet over the panel")
+            #expect(fixture.detailSaw.value.isEmpty,
+                    "the note's full pane beneath saw nothing (saw \(fixture.detailSaw.value.map(\.blockID)))")
+            #expect(fixture.writeSaw.value.isEmpty, "nothing reached Write (saw \(fixture.writeSaw.value))")
+        }
+    }
+
     // MARK: - File ▸ Export Block (A-982-2)
 
     /// RED ON OLD. File ▸ Export Block as Markdown… (`ShellActions.exportCaretBlock`,
