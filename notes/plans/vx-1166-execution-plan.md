@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batches 1 and 2 built and checked; batch 3 building.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batches 1–3 built and checked; main merged in at seam 3; batch 4 building.**
 
 ## FOR A LATER READER
 
@@ -15,8 +15,8 @@
 | 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there | 190701cec + the record's closing commit |
 | 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight as batch 1's) | e25b10d7b + the record's closing commit |
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | b35bd310e + the record's closing commit |
-| 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | NOT-STARTED — design §3b | — |
-| 5 | all | the guide's MCP chapter, Activity's words, the canon lines, the final comment pass | NOT-STARTED | — |
+| 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | IN-PROGRESS — the brief is BATCH 4 — BRIEF, below seam 3 | — |
+| 5 | all · rider VX-1176 | the guide's MCP chapter, Activity's words, the canon lines (VX-1176's two phrases among them), the final comment pass | NOT-STARTED | — |
 | — | — | the closing wire walk · the ladder · the merge gate · closeout | NOT-STARTED | — |
 
 Stage windows: `vx1166-gate-a` RAN GREEN (batch 1's eight app-target types — GATE A RAN, below). Owed: one pin window for batches 2–5's app types, the closing wire walk, the merge gate.
@@ -186,6 +186,7 @@ Each is `notes/MCPSpec.md`'s, read in full by every implementer; the pointers na
 - **P-1166-8 — the wire has two rules for "the quoted words appear exactly once", and this run leaves both standing.** `edit_take`'s replace form counts bytes (her ratified P-771-10), and this run's `extract_block` and `move_span_to_take` follow it; `divide_block` has always counted by characters, and keeps that rule for every `second_half_starts_with` it reads, so every call that lands today lands the same. The two differ only when the quoted words also sit inside a single character (an accent, one face of a family emoji): the byte rule refuses and asks for more words where the character rule lands. Options: (a) leave both — built; (b) one rule on bytes (a `divide_block` call that lands today in that rare case would refuse); (c) one rule on characters (changes `edit_take`'s ratified rule). The parity audit's row 1 proposed `extract_block` match "as `divide_block` matches"; batch 1 built it on the byte rule, the conservative one.
 - **PB1-1…5** — batch 1's five calls, with their options, in BATCH 1 — RECORD.
 - **PB2-1, PB2-2** — batch 2's two calls (the one-take answer names `shown_take_id`; where each form's Open › lands), in BATCH 2 — RECORD.
+- **PB3-1…4** — batch 3's four calls (each divide form's answer keys; the 200 cap on `cuts`; an entry's take judged by the block's live active fan alone; an entry's locator refusal said ahead of a seal), in BATCH 3 — RECORD.
 
 Authored sentences (descriptions, refusals, receipts, Activity lines, undo labels, the guide's lines) are provisional as a family and are listed per batch for her wording pass.
 
@@ -246,6 +247,8 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 10 | Handoff notes: the missing OperationContracts bullet; the site's MCP guide page; the real store's guide re-seed | the closeout |
 | 11 | `divide_block`'s locator: today's counting rule kept everywhere, the inside-a-character and begins-there sentences where `invalidCut` spoke (AR-1166-1 as revised at SEAM 2b; P-1166-6, -7, -8) | BUILT (batch 3) |
 | 12 | `notes/OperationContracts.md` pointer clauses for `extract`, `moveSpanToNewTake`, `divideDuplicating` and the wire's other wrapped operations | batch 5 |
+| 14 | VX-1176 (rider): AppSpec §9's quiet-auto-commits MCP item names both brackets; MCPSpec's line | batch 5 |
+| 15 | The refusal sweep still walks `fannedBlock` for `divide_block`, where the measured guard refuses first (batch 3's find 1, older than this run) | batch 5's accounting pass, by proof, or a ticket |
 | 13 | A take holding only spaces or line breaks becomes a block of whitespace through `takeToBlockBelow` / `takesToBlocks`, on her doors and the wire alike (batch 2's find) | a ticket at the closeout — her call whether whitespace is blank there |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
@@ -617,3 +620,54 @@ The run's P-1166-5 (widened), -6, -7 and -8 are built as SEAM 2b ruled. Beside t
 1. **`fannedBlock` is unreachable on the wire too, and still walked** by the refusal sweep: `divide_block` calls the plain `divide` only when the measured fan holds one take, and a take arriving since refuses as `bufferChangedSinceGesture` in the measured guard first — true before this batch as well (today's guard). Its walk is harmless (her words are worded, never a raw case); a later sweep pass may move it to the by-hand set with that proof.
 2. **The fan read had three homes** (`Operations.liveActiveFan`, `divideWRows`, `divideDuplicating` inline): this batch made `Queries.liveActiveFan` the one read for the MCP road and `Operations.liveActiveFan`; the two operations' inline copies are unchanged (not this batch's to refactor).
 
+
+## THE RIDER VX-1176 (seated 2026-12-03, mid-run, at her word relayed by dec3)
+
+**Her routing word, verbatim (recorded on the ticket and in `notes/plans/fixes/vx-1162-doc-residuals.md`, round 1's F3 disposition):** "message the coordinator dec3 to tell one of the MCP sessions about this ticket so they can add it / handle it." dec3 chose this run (the subject is the note-edit wire, and this run already edits MCPSpec). Her kickoff pick R-1166-2, "None ride", was about the riders offered then; this one is hers, later. Verified before seating: the ticket's own text and VX-1162's record both carry her words. Seated as a sub-issue of VX-1166; the roster is now five.
+
+**VX-1176 (Low · Debt · MCP · Confirmed).** The wire's `restore_commit` writes the same before/after savepoint bracket as `edit_take` (`Operations+MCPNoteEdits.swift`: a before auto-commit when the take is dirty, an after at +1 ms), and canon lags: AppSpec §9's quiet-auto-commits list names only the `edit_take` bracket, and `notes/MCPSpec.md` says only "a commit restored (insured by before/after commits)". The fix is canon wording, exactly the ticket's two places: one phrase in §9's MCP item naming both brackets, and MCPSpec's line. No code. It rides batch 5 (words and canon). The fixing session reads `notes/MCPSpec.md` in full first.
+
+**Noted beside it, not in the ticket's two places:** OverallModel §3 names "the MCP door's `edit_take` bracket" in its own list of insurance occasions and points at AppSpec §9 for the full list. Whether that sentence should also name the restore bracket is a flag for her in the handoff, not a line this run changes.
+
+## SEAM 3 — the architect's check of batch 3, and main merged in (2026-12-03, 14:05 MST)
+
+**Verified, not trusted.** The tree was clean and every commit pushed (tip `ab014333f`). The unchanged-call pins are byte-identical to the commit that wrote them on the untouched tree (`git diff 1484d8d38 HEAD` on `MCPDivideUnchangedCallServerTests.swift` is empty). I read `Operations+MCPEdits.swift`'s diff and `MCPWriteTools+DivideForms.swift`'s parse and perform bodies line by line:
+
+- One measured guard for every arrangement, inside the act's transaction: the live active fan's ids and texts as measured, and the rendered take with its text.
+- The fan and the shown take are read only inside the decided body; a `cuts` entry's take is judged by the block's own fan alone, so every per-take refusal is a fact of the block the client was just allowed.
+- Every `second_half_starts_with` reads through the one counting core (`cutOccurrence`), today's rule; `UniqueReplacement.locate` is not used by this tool (seam 2b's Q1).
+- On the shown-take road the wire translates only the operation's `invalidCut` on the shown take, so a seal or a locked take still speaks first.
+- A block with one take takes the plain divide in every form (Q2).
+
+**Main merged in:** `ed28a8fcd` merges `0b46e4c0e` (VX-1162, PR #54) — clean, no conflict. On the merged tree, headless: `UndoLabelVocabularyTests` with `MCPDivideFormsActsTests`, `MCPTakeToBlockActsTests`, `MCPPassageActsTests`, `UndoStackTests`, `RedoStackTests`: 68 tests in 7 suites passed. `MCPDivideFormsServerTests`, `MCPDivideUnchangedCallServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPHerEditorServerTests`, `MCPEditServerTests`: 46 tests in 5 suites passed. The undo-label pin scans every literal label for a model word; this run's four labels speak of takes and blocks, and the merged file carries VX-1160's label beside them with nothing to reconcile by hand. The implementer's whole-target counts (801 in 147; 636 in 62) stand as its claim, taken before the merge-in.
+
+**PB3-1…4 stand as provisional.** Its two finds: ledger row 15 (the sweep's `fannedBlock` row, older than this run), and the inline copies of the fan read inside `divideWRows` and `divideDuplicating`, which this run leaves alone.
+
+## BATCH 4 — BRIEF (VX-159, the merge forms)
+
+**You are this run's batch 4 implementer.** Read, in full and yourself: this file's §1 (R-1166-3 fixes the shape and says a call without the new arguments answers exactly as today), §2, §3a, §3b's "`merge_blocks` grown", §3c, §4, §6, BATCH 3 — RECORD and SEAM 2b and SEAM 3 (batch 3 grew `divide_block` the same way; its record is your nearest precedent); `notes/MCPSpec.md`; `notes/OperationContracts.md`; `notes/SessionResiliencyProtocol.md`. Then the code: `Sources/VariorumCore/Operations/Operations+MCPEdits.swift` (`mergeBlocks`, its measured guard, and batch 3's `divideBlock(_:arranging:…)`), `Operations+Structural.swift` (`merge`, `mergeCeremony`, `MergePairing` and its joins), `Sources/VariorumCore/Domain/CarryAllMerge.swift`, `Sources/VariorumMCP/MCPWriteTools+DivideForms.swift` (the model for your tool file), `MCPWriteTools+Edit.swift` (the `.merge` job), `MCPToolCatalog.swift`'s `mergeBlocks`, and the existing merge pins (`grep -rln "merge_blocks\|mergeBlocks" Tests App/Variorum/VariorumTests`).
+
+**Do not change `divide_block`** or any other tool's behaviour.
+
+**Build, a commit per piece:**
+
+1. Your record section at this file's end (`## BATCH 4 — RECORD`, LIVE STATUS first); every commit message ends `Part of VX-159`.
+2. **The unchanged-call pins, FIRST, before any product line changes** (§4): through a real session, today's `merge_blocks` call on two single-take blocks and on a pair where a block carries a fan — the whole answer byte for byte, with its receipt and its one undo — and today's refusal sentences (a block with itself; two blocks that are not adjacent; whatever else today's call can say). Commit them green on the untouched tree. They stay green, unedited, to the end of the batch.
+3. Core: the wire body grows `takes: "shown"` and the per-pairing form (one function over an arrangement, as batch 3 did for divide), each ONE undo entry under the client's merge label, each under a measured guard that re-verifies inside the act's transaction what the composition was built from (today's guard is the model: both fans' membership and both rendered takes); the state-transition suite of §4 for every form.
+4. The MCP target: the declaration (`takes`; `pairings`, each a closed object `{first_take_id, second_take_id, join}`; `carry_take_ids`), the parse (every form refusal said before any decision), the perform body, the refusal words, the null tables at the depth the schema describes, the answers of §3b, the two-store arms, the catalog pins, the server suite, a her-editor pin for a new form with its mutation check.
+5. The app's side: whatever compiles against the change, and the refusal sweep's honest accounting for every `OperationError` the new roads can reach or can no longer reach (`takePairedTwice`, `mergedBlockWouldHaveNoTake` and the rest). `xcodebuild build-for-testing` headless; name every app-target TYPE owed a staged run.
+
+**The edges to settle on paper before code** (each verdict in your record; a fork the spec does not settle comes back to the architect first):
+
+- **Whose take is it?** A pairing's `first_take_id` is judged by membership in the FIRST block's live active fan alone, its `second_take_id` by the second block's, a carried take by either block's; anything else gets one sentence naming the entry, the same whatever else the id may name (batch 3's PB3-3; §3a law 4).
+- `takes: "shown"` and the per-pairing form where neither block has a fan: the plain merge mints one fresh block either way, so say whether any form's rows differ from today's call there, and which operation each takes (`mergeCeremony` with no fan is byte-identical to `merge` only for the newline join).
+- A take in two pairings, or both paired and carried: said at the parse from the arguments alone, so `takePairedTwice` is unreachable past it — the sweep's accounting.
+- `join`: the three values and the default; what an empty take does in a pairing and as a carry; a locked take (the operation copies it).
+- Which take the merged block shows (the operation's recorded rule: the pairing of the two rendered takes when it exists, else the first pairing given, a carry only when no pairing exists), and the one clause of description that says it.
+- Which keys each new form's answer carries beside `note_id` and `block_id` (P-1166-4: counts — `paired`, `carried`, `stayed_behind`), and that `takes: "all"` passed explicitly is byte-identical to the call without it.
+- Caps on `pairings` and `carry_take_ids` (the door's 200) and their sentences.
+- What today's call does when a shown take vanished since the read (the measured guard's refusal), unchanged.
+
+**Your premise check.** This brief was written from a reading of the code, not a build: where a premise is wrong, say so in your record and follow the code and the spec.
+
+**Done means:** every piece committed and pushed; piece 2's pins green and unedited; `swift test` green for every suite you touched, the whole `VariorumMCPTests` target and the Core suites over the operations you changed (counts named, skipped lines read); the app target builds for testing; your record lists the authored sentences, your provisional calls with options, the app-target types owed a staged run, and anything found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
