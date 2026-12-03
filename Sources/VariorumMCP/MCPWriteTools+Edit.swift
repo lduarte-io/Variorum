@@ -28,7 +28,9 @@ extension MCPWriteTools {
         /// Either form (`MCPWriteTools+DivideForms`): the shown take cut, its
         /// other takes kept on one block or copied to both; or each take placed.
         case divide(blockID: String, form: DivideForm)
-        case merge(firstBlockID: String, secondBlockID: String)
+        /// Either form (`MCPWriteTools+MergeForms`): a preset of which takes come
+        /// along, or each take named in a pairing or a carry.
+        case merge(firstBlockID: String, secondBlockID: String, form: MergeForm)
         case move(blockID: String, target: MoveTarget)
         case delete(blockID: String)
         case name(blockID: String, name: String?)
@@ -176,10 +178,7 @@ extension MCPWriteTools {
         case MCPToolCatalog.divideBlock.name:
             return try parseDivide(args)
         case MCPToolCatalog.mergeBlocks.name:
-            let first = try requiredString(args, "first_block_id")
-            let second = try requiredString(args, "second_block_id")
-            guard first != second else { throw ArgumentFailure(message: "A block can't merge with itself.") }
-            return .merge(firstBlockID: first, secondBlockID: second)
+            return try parseMerge(args)
         case MCPToolCatalog.moveBlock.name:
             let blockID = try requiredString(args, "block_id")
             let after = try optionalString(args, "after_block_id")
@@ -279,16 +278,9 @@ extension MCPWriteTools {
         case .divide(let blockID, let form):
             return try performDivide(blockID: blockID, form: form, job: job, ops: ops, clientName: clientName)
 
-        case .merge(let first, let second):
-            return try onBlock(first, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in
-                let result = try ops.mergeBlocks(
-                    first, second, undoLabel: label(.merge), guardedBy: guardEdit(clientName) { db in
-                        [try Queries.mcpContainerOf(block: first, db), try Queries.mcpContainerOf(block: second, db)]
-                    })
-                return (["note_id": noteID, "block_id": result.blockID, "carried": result.carried],
-                        MCPWriteReceipt(clientName: clientName, act: .merge, targetID: noteID, targetTitle: title,
-                                        show: .note(noteID: noteID, blockID: result.blockID, select: nil)))
-            }
+        case .merge(let first, let second, let form):
+            return try performMerge(
+                firstBlockID: first, secondBlockID: second, form: form, job: job, ops: ops, clientName: clientName)
 
         case .move(let blockID, let target):
             return try onBlock(blockID, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in

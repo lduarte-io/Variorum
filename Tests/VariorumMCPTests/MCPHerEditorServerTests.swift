@@ -188,6 +188,10 @@ struct MCPHerEditorServerTests {
                 ("divide_block", ["block_id": id, "cuts": .array([
                     .object(["take_id": id, "second_half_starts_with": .string("Two")])])]),
                 ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id")]),
+                // VX-159 (justified edit, the ritual): the hand pairing joins and
+                // carries the takes it names as stored.
+                ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id"), "pairings": .array([
+                    .object(["first_take_id": id, "second_take_id": .string("other-id")])])]),
                 // VX-1047 / VX-1048 (justified edit, the ritual): the passage
                 // acts cut the STORED take.
                 ("extract_block", ["block_id": id, "starts_with": .string("Two")]),
@@ -498,6 +502,34 @@ struct MCPHerEditorServerTests {
             #expect(merged.isError != true, "\(merged.text)")
             w.editor.flush()  // her debounce
             #expect(try await w.rendered(note.id) == "One.\nTwo. Typed just now.", "her words stayed in the note")
+        }
+    }
+
+    /// The hand pairing joins the takes it names as she last typed them: her
+    /// pending words stand in a take the second block does not show. Without
+    /// the flush first the joined take lacks them, and her flush lands in the
+    /// released block, outside the note.
+    @Test func aWirePairingMergeJoinsHerLatestText() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let note = try h.operations.createPost(title: "ch 1")
+            let one = try h.operations.newBlock(in: note.id, text: "One.", registeringUndo: false)
+            let two = try h.operations.newBlock(in: note.id, text: "Two.", registeringUndo: false)
+            let other = try h.operations.newBlankVariant(two.block.id)
+            try h.operations.autosave(other.id, text: "Again.", charDelta: 0)
+            w.editor.type(other.id, "Again, typed just now.")
+
+            let merged = await w.call("merge_blocks", [
+                "first_block_id": .string(one.block.id), "second_block_id": .string(two.block.id),
+                "pairings": .array([.object([
+                    "first_take_id": .string(one.variant.id), "second_take_id": .string(other.id),
+                    "join": .string("space")])]),
+            ])
+            #expect(merged.isError != true, "\(merged.text)")
+            w.editor.flush()  // her debounce
+            #expect(try await w.rendered(note.id) == "One. Again, typed just now.", "her words stayed in the note")
         }
     }
 

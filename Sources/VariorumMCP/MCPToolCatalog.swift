@@ -1152,21 +1152,62 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
+    /// Her merge on the wire, with her merge sheet's presets and its hand
+    /// pairing (`MCPWriteTools+MergeForms`; R-1166-3).
     static let mergeBlocks = MCPToolDeclaration(
         name: "merge_blocks", rung: .edit, title: "Merge two blocks",
         description: """
             Merge two ADJACENT blocks of one note (first_block_id directly before second_block_id) \
-            into one new block, joined by a newline. Where either has other takes, every take comes \
-            along (the two shown takes are joined; the rest ride whole), as the author's own merge \
-            does. The two sources stay in the note's history; the merged block has a NEW id. \
-            Returns JSON with its block_id.
+            into one new block. The two sources stay in the note's history; the merged block has a NEW \
+            id. Two forms, never both in one call. takes: "all" (the default, as the author's own merge \
+            does) joins the two shown takes by a newline and brings every other take along whole; \
+            "shown" joins only the two shown takes, and the other takes stay with the sources. Or name \
+            each take (read_note with with_ids: true lists every block's takes): each entry in pairings \
+            — {first_take_id, a take of the first block; second_take_id, a take of the second; join: \
+            "newline" (the default), "space" or "none"} — becomes one joined take, and each id in \
+            carry_take_ids, a take of either block, rides whole with its label. A take goes in one \
+            pairing or one carry at most; name at least one; a take not named stays with the sources. \
+            The merged block shows the pairing of the two shown takes when you give it, else your first \
+            pairing, else the first carried take (the first block's before the second's). One undo for \
+            the author. Returns JSON with its block_id and counts: carried for takes "all", or paired, \
+            carried and stayed_behind.
             """,
         inputSchema: .object([
             "type": "object",
             "properties": .object([
                 "first_block_id": .object(["type": "string", "description": "The earlier block."]),
                 "second_block_id": .object(["type": "string", "description": "The block right after it."]),
+                "takes": .object([
+                    "type": "string", "enum": .array(["all", "shown"]),
+                    "description": "Which takes come along — all (default) or only the two shown (not with pairings).",
+                ]),
+                "pairings": .object([
+                    "type": "array", "maxItems": .int(MCPWriteTools.listCap),
+                    "items": .object([
+                        "type": "object",
+                        "properties": .object([
+                            "first_take_id": .object(["type": "string", "description": "A take of the first block."]),
+                            "second_take_id": .object([
+                                "type": "string", "description": "A take of the second block.",
+                            ]),
+                            "join": .object([
+                                "type": "string", "enum": .array(["newline", "space", "none"]),
+                                "description": "How the two meet: newline (default), space, or none.",
+                            ]),
+                        ]),
+                        "required": .array(["first_take_id", "second_take_id"]),
+                        "additionalProperties": false,
+                    ]),
+                    "description": "Each joined take the merged block gets, one take of each block (instead of takes).",
+                ]),
+                "carry_take_ids": .object([
+                    "type": "array", "maxItems": .int(MCPWriteTools.listCap),
+                    "items": .object(["type": "string"]),
+                    "description": "Takes of either block that ride whole onto the merged block (instead of takes).",
+                ]),
             ]),
+            // R-1166-3: one form or the other — the call door refuses a mixed
+            // form in words; a call with neither is today's call.
             "required": .array(["first_block_id", "second_block_id"]),
             "additionalProperties": false,
         ]),
