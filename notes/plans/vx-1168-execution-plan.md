@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batch 1: two tools built, the journal and hide-owned tools building after the architect's fork rulings (A-1168-11, A-1168-12).** Cast: Fable orchestrates · a fresh `opus-implementer` per batch · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batch 1 BUILT (four tools and their reads; headless green at `f8cee7178`); its Mac suites await the stage window. Batch 2 next.** Cast: Fable orchestrates · a fresh `opus-implementer` per batch · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -274,8 +274,8 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 |---|---|---|---|
 | 1 | VX-1051 `set_word_target`; `read_note`'s `word_target` | batch 1 | BUILT (`678f2b9e2`, her side `af0c605f3`); headless green; the Mac suites await batch 1's stage window |
 | 2 | VX-1054 `pin_note_in_book`; `pinned` on `list_notes(book_id)` | batch 1 | BUILT (`678f2b9e2`, her side `af0c605f3`); headless green; the Mac suites await batch 1's stage window |
-| 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1, second session | the core act (profile only) and the read BUILT; the tool and the order part building to A-1168-11 |
-| 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1, second session | building to A-1168-12 |
+| 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1, second session | BUILT to A-1168-11 (`a834e26e0`, `0d3c2d438`, `4f7a8459e`); headless green; the Mac suites await batch 1's stage window |
+| 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1, second session | BUILT to A-1168-12 (`9320af047`, `4f7a8459e`, `fbdc20c00`); headless green; the Mac suites await batch 1's stage window |
 | 5 | VX-1061 `rename_wing` | batch 2 | open |
 | 6 | VX-1060 the shelf family and `list_shelves` | batch 2 | open |
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | batch 2 | open |
@@ -290,7 +290,10 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 16 | Her real library's field guide restore after the chapter changes (hers; VX-1073's class) | her handoff | open |
 | 17 | FOUND, batch 1: the wire's `create_note` into a date-stamped book dates the note only when given `entry_date`, while her own doors there mint a dated entry named by its day | orchestrator, at closeout | to ticket (MCP, Improvement) and seat under an umbrella |
 | 18 | FOUND, batch 1: her Date-Stamped Entries door keeps its order rule in the view model; the pure rule A-1168-11 adds is its one home, and her door should read it | orchestrator, at closeout | to ticket (Books, Debt) — not built here (`BookSettingsSheet.swift` is VX-1151's surface today) |
-| 19 | P-1168-6 and batch 1's calls P-1168-B1-1…12 and wordings | QUESTIONS bundle at closeout | open |
+| 19 | P-1168-6 and batch 1's calls P-1168-B1-1…25 and wordings | QUESTIONS bundle at closeout | open |
+| 20 | FOUND, batch 1: her Length & Extent door and her Date-Stamped Entries door each run two writes as separate operations, so a refused second step leaves the first in place (the wire's forms are one transaction) | orchestrator, at closeout | to ticket (Books, Debt) with row 18 |
+| 21 | The four name pins' new comments carry process words ("justified edit, the ritual") | the closing piece's comment pass | open |
+| 22 | SEEN ONCE, batch 1: `MCPConnectionEndServerTests.aStopThatLetsGoOfItsHostStillSaysEachConnectionsEnd` failed in a 13-suite concurrent run, then passed alone and in the whole module; no connection code touched here | orchestrator, at closeout | check for an open flake ticket before filing (VX-984's umbrella) |
 
 ## 10. Batch records
 
@@ -385,6 +388,8 @@ Scope, from the brief: `set_book_journal`'s tool with the order part of its act 
 **Found that the plan did not anticipate:** (1) the MCP module's `MCPWireNeutralityTests` refuses any pronoun in a description — the first draft of `set_book_journal`'s said "until she titles them" (now "until they are given a title"). (2) `MCPConnectionEndServerTests.aStopThatLetsGoOfItsHostStillSaysEachConnectionsEnd` failed once (`released == nil`) in a 13-suite concurrent run, then passed alone 7/7 and in the whole-module run; this batch touches no stop or connection code — a timing flake to watch, not this batch's. (3) Her Date-Stamped Entries door runs its two ops as two writes and reads "already sorts by date" from the sheet's snapshot, so a refusal of the second leaves the first landed (the first session's Length & Extent finding, again); the wire's act is one transaction, as A-1168-11 rules. (4) Her `setReadingHideOwned` takes an ARCHIVED gathering, so the wire does too (parity; unpinned beyond her own op's suites).
 
 **The Mac test types for the batch's one stage window** (type names; none run here; unchanged from the first session's twelve — every suite this session added to or touched is among them): `MCPBookSettingsFacesTests` · `MCPWingFacesTests` · `MCPEditParityFacesTests` · `MCPLibraryParityFacesTests` · `TutorialMCPChapterTests` · `MCPDeliberateFacesTests` · `MCPDoorErgonomicsFacesTests` · `MCPAskAndReceiptTests` · `MCPTrailModelTests` · `MCPTrailDoorTests` · `MCPGonePlaceNamesTests` · `MCPWireRefusalSweepTests`.
+
+**The orchestrator's verification of the second session (spot-check, 2026-12-03):** eleven commits `3e100b922`…`bcc9688f5` on the branch and pushed, the tree clean; nothing outside `notes/` changed after `f8cee7178`, the commit the test bundle was built at; the four name-pin edits read line by line — each is exactly one `!= "set_hide_owned"` filter with its reason, nothing else changed in those tests; no file under `Sync/`, custody or the editor seam, and `BookSettingsSheet.swift`, `notes/MCPSpec.md` and `MCPSession` untouched. Sustained as built: P-1168-B1-13…25. The session ended at about 531k tokens. READY sent to `dec3` for the batch's one Mac window (twelve types, tested SHA `f8cee7178`).
 
 ## 11. Sitting records
 
