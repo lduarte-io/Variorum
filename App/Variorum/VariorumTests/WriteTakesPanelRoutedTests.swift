@@ -589,6 +589,51 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
+    // MARK: - ⌃⌘↑ / ⌃⌘↓ under the panel (A-982-3, PROVISIONAL P-982-1)
+
+    /// RED ON OLD. The block-jump pair's rule read only "a Write editor is
+    /// attached", so with the panel up both menu items stayed live. The panel
+    /// fact greys them — registry data, the nine verbs' wrap; with the panel
+    /// down every answer is unchanged.
+    @Test func theBlockJumpsAreGreyOnlyWhileThePanelIsUp() {
+        var write = CapabilityContext()
+        write.writeEditorAttached = true
+        var panelUp = write
+        panelUp.writeTakesPanelAttached = true
+        for id in [CapabilityID.previousBlock, .nextBlock] {
+            #expect(CapabilityRegistry.isEnabled(id, in: write), "\(id) is live in Write")
+            #expect(!CapabilityRegistry.isEnabled(id, in: CapabilityContext()),
+                    "\(id) is grey with no Write editor, as before")
+            #expect(!CapabilityRegistry.isEnabled(id, in: panelUp),
+                    "RED ON OLD: \(id) is grey while the panel is up")
+        }
+    }
+
+    /// RED ON OLD. With the panel up the menu's own read greys both items, and
+    /// a block jump that reaches the router anyway — the menu's act
+    /// (`ShellActions.jumpToAdjacentBlock`) from a stale item, any road past
+    /// the grey — is the panel's: consumed with the grey verbs' line in the
+    /// panel, never handed to Write beneath the sheet. ORACLE: the old act
+    /// called the caret editor directly, so no line spoke (and in the app
+    /// Write's caret moved beneath the sheet; the harness mounts no Write
+    /// editor model, so the caret itself is the walk's row).
+    @Test func aBlockJumpPastTheGreyIsThePanelsAndSpeaksItsLine() async throws {
+        try await withPanel(seed: 1574) { fixture, window, hosting in
+            for id in [CapabilityID.previousBlock, .nextBlock] {
+                #expect(!fixture.session.commandRouter.isEnabled(id),
+                        "RED ON OLD: \(id)'s menu item is grey while the panel is up")
+            }
+            let actions = ShellActions(session: fixture.session, shell: ShellRouter())
+            actions.jumpToAdjacentBlock(1)
+            actions.jumpToAdjacentBlock(-1)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(fixture.model.status?.text == WriteTakesPanel.actsInTheNoteNote,
+                    "RED ON OLD: the panel says the grey verbs' line (\(fixture.model.status?.text ?? "nil"))")
+            #expect(fixture.model.status?.isRefusal == true, "RED ON OLD: …as a refusal")
+            #expect(fixture.writeSaw.value.isEmpty, "nothing reached Write (saw \(fixture.writeSaw.value))")
+        }
+    }
+
     // MARK: - Delete · archive the block (rows 9–10)
 
     /// RED ON OLD. The panel's block goes, the panel shows its own gone face,

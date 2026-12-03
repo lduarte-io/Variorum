@@ -466,6 +466,12 @@ struct ShellActions {
         }
     }
 
+    /// ⌃⌘↑ / ⌃⌘↓ — the caret to the previous or next block of the note she
+    /// is writing in (`editingOrActive`, which reaches the inline editors).
+    func jumpToAdjacentBlock(_ step: Int) {
+        session.editorRouter.editingOrActive?.jumpToAdjacentBlock(step)
+    }
+
     /// File ▸ Export Block as Markdown…. The routed road first: a surface on
     /// top that names its own block answers — Write's take panel exports the
     /// block it shows, never Write's caret block beneath its sheet (A-982-2).
