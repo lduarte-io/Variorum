@@ -237,6 +237,19 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 | 6 | `swift test`, the whole core package | NOT-STARTED — only the filtered runs below were made |
 | 7 | Canon drafts (SyncSpec §7, OperationContracts, SyncSpec §12) in this record | NOT-STARTED — STOPPED (same) |
 
+**Session 2 — the build** (`opus-implementer`, xhigh; a fresh implementer briefed by the ruling AR-1…AR-6 and "BATCH 1, SESSION 2 — THE BUILD" below; session 1's rows above stay as they were written). No revert is in flight.
+
+| # | Deliverable (session 2's order) | Status |
+|---|---|---|
+| S2-1 | The drain belt for `tag` (AR-2) and its pins | NOT-STARTED |
+| S2-2 | Rule K + the delete-then-recreate convergence test in both id orders + the AR-4 doc correction | NOT-STARTED |
+| S2-3 | Rule C, explicit outbox rows in both arrangements | NOT-STARTED |
+| S2-4 | Convergence tests (a)–(h) + the fixed-clock equal-stamp test | NOT-STARTED |
+| S2-5 | Red-on-old by behavioural revert: the belt (Rule K present), Rule K, Rule C | NOT-STARTED |
+| S2-6 | The whole core `swift test` — counts, known and failing tests by name | NOT-STARTED |
+| S2-7 | AR-3's seeder change + its pin; `build-for-testing` for `Variorum` and `VariorumMobile` | NOT-STARTED |
+| S2-8 | Canon drafts in this record (SyncSpec §7, OperationContracts, SyncSpec §12) | NOT-STARTED |
+
 **Nothing in `Sources/` changed.** The one file added is `Tests/VariorumCoreTests/TagPathFoldTermsTests.swift` (the confirm pin). No `Sync/`, `Server/`, seeder, custody or editor-seam line was touched; a scratch probe used for premise 3 (f) was deleted before the commit and never entered the tree.
 
 ##### The premise check
