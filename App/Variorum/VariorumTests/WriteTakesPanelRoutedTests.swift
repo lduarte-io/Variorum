@@ -61,6 +61,9 @@ struct WriteTakesPanelRoutedCommandTests {
         let writeSaw: LockIsolated<[RoutedCommand]>
         /// How many times the panel asked its host to close it.
         let closes: LockIsolated<Int>
+        /// What the note's full pane beneath took (`detailBeneath` only): the
+        /// history requests the router handed the mounted detail.
+        let detailSaw: LockIsolated<[BlockHistoryRequest]>
     }
 
     private struct TakeRow: Equatable {
@@ -167,8 +170,12 @@ struct WriteTakesPanelRoutedCommandTests {
     /// beneath it, runs `body`, and tears both down. `mergedPanelBlock` makes
     /// the panel's block a MERGE result, so it has released originals behind
     /// it (the origin door's positive case).
+    /// `detailBeneath` registers the note's post detail with the router the
+    /// way Write's host does in the app (`PostDetailView`), its history seam
+    /// recording what reaches the full pane beneath the sheet; off, no detail
+    /// is mounted — the book Index's shape.
     private func withPanel(
-        seed: UInt64, mergedPanelBlock: Bool = false,
+        seed: UInt64, mergedPanelBlock: Bool = false, detailBeneath: Bool = false,
         _ body: (Fixture, NSWindow, NSHostingView<WriteTakesPanel>) async throws -> Void
     ) async throws {
         let db = try AppDatabase.inMemory()
@@ -224,13 +231,21 @@ struct WriteTakesPanelRoutedCommandTests {
             }
             defer { session.commandRouter.unregisterHandler(writeToken) }
 
+            let detailSaw = LockIsolated<[BlockHistoryRequest]>([])
+            let detailToken: UUID? = detailBeneath
+                ? session.commandRouter.registerDetail(
+                    postID: post.id, mode: .write, applyMode: { _ in },
+                    showBlockHistory: { request in detailSaw.withValue { $0.append(request) } })
+                : nil
+            defer { detailToken.map { session.commandRouter.unregisterDetail($0) } }
+
             let model = TakesViewModel(session: session, postID: post.id)
             let closes = LockIsolated(0)
             let fixture = Fixture(
                 session: session, db: db, postID: post.id,
                 caretBlockID: caret.block.id, caretVariantID: caret.variant.id,
                 panelBlockID: panelBlockID, takeIDs: [shownID, second.id, third.id],
-                model: model, writeSaw: writeSaw, closes: closes)
+                model: model, writeSaw: writeSaw, closes: closes, detailSaw: detailSaw)
 
             let window = NSWindow(
                 contentRect: NSRect(x: 80, y: 80, width: 800, height: 700),
@@ -480,6 +495,66 @@ struct WriteTakesPanelRoutedCommandTests {
             } else {
                 Issue.record("the origin door opens the Lineage face with the original selected")
             }
+            #expect(fixture.writeSaw.value.isEmpty, "the origin door is the panel's (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    // MARK: - History & Lineage over the panel (R-982-4)
+
+    /// RED ON OLD. Write's host mounts the note's post detail beneath the
+    /// sheet, so the router's history road ACCEPTS — and the old panel asked
+    /// it first: History & Lineage opened in the note's full pane BENEATH the
+    /// panel, where nothing showed while the panel was up. Over the panel the
+    /// surface opens as the panel's own sheet, for the panel's block, on the
+    /// take the ring is in; back returns to the panel with the ring where it
+    /// was and the keyboard back in its pane.
+    @Test func historyOpensOverThePanelNotInTheNotesPaneBeneath() async throws {
+        try await withPanel(seed: 1571, detailBeneath: true) { fixture, window, hosting in
+            let second = fixture.takeIDs[1]
+            try await clickInto(second, window, hosting)
+            let ringPane = try #require(panelPanes(in: hosting).first {
+                $0.identifier?.rawValue == "pane:panel|\(second)"
+            })
+            #expect(window.firstResponder === ringPane, "fixture: the ring's pane holds the keyboard")
+
+            press(.showBlockHistory, fixture)
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            #expect(fixture.detailSaw.value.isEmpty,
+                    "RED ON OLD: History went to the note's full pane beneath the sheet (saw \(fixture.detailSaw.value.map(\.blockID)))")
+            #expect(fixture.model.blockHistoryRequest?.blockID == fixture.panelBlockID,
+                    "RED ON OLD: the panel's block's History is what opens")
+            #expect(fixture.model.blockHistoryRequest?.focusedVariantID == second,
+                    "RED ON OLD: on the take the ring is in")
+            #expect(window.attachedSheet != nil, "RED ON OLD: the surface is a sheet over the panel")
+            #expect(fixture.writeSaw.value.isEmpty, "History is the panel's (saw \(fixture.writeSaw.value))")
+
+            // Back — the surface's own road (`onBack` clears the request).
+            fixture.model.blockHistoryRequest = nil
+            await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 20)
+            #expect(window.attachedSheet == nil, "back took the surface away")
+            #expect(ringTake(in: hosting) == second, "the ring is where it was")
+            #expect(fixture.model.focusedPane?.variantID == second, "…in the panel's model too")
+            #expect(window.firstResponder === ringPane, "the keyboard is back in the ring's pane")
+        }
+    }
+
+    /// RED ON OLD. The origin door asked the router first too: the Lineage
+    /// face opened in the note's full pane beneath the sheet. Over the panel
+    /// it opens as the panel's sheet, the original selected.
+    @Test func theOriginDoorOpensOverThePanelNotInTheNotesPaneBeneath() async throws {
+        try await withPanel(seed: 1572, mergedPanelBlock: true, detailBeneath: true) { fixture, window, hosting in
+            press(.showOriginBlock, fixture)
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            #expect(fixture.detailSaw.value.isEmpty,
+                    "RED ON OLD: the Lineage face went to the note's full pane beneath the sheet")
+            #expect(fixture.model.blockHistoryRequest?.blockID == fixture.panelBlockID,
+                    "RED ON OLD: the panel's block's History & Lineage is what opens")
+            if case .lineage(let original?)? = fixture.model.blockHistoryRequest?.opening {
+                #expect(original != fixture.panelBlockID, "…on the Lineage face, an original selected")
+            } else {
+                Issue.record("RED ON OLD: the origin door opens the Lineage face over the panel")
+            }
+            #expect(window.attachedSheet != nil, "RED ON OLD: the surface is a sheet over the panel")
             #expect(fixture.writeSaw.value.isEmpty, "the origin door is the panel's (saw \(fixture.writeSaw.value))")
         }
     }
