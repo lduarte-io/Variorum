@@ -224,9 +224,23 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 
 | Piece | Member | Status |
 |---|---|---|
-| 0 | Record opened, required reading done | DONE (this commit) |
-| 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | NOT-STARTED |
+| 0 | Record opened, required reading done | DONE (`c4b831fed`) |
+| 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | DONE (this commit) — **THE PIN, already fixed** at `c5cd4d9bc` (VX-500's REDO REGRESSION RECORD, 2026-11-04, filed under VX-539): the settle exited on `redoDepth == 1` (flipped mid-flight on the runner) and pressed the redo into the undo's still-held one-flight latch. Verified on this tree by reading; the core half shown headless by a new pin (green, below). No product change. The hosted confirmation is a WINDOW leg (PENDING) |
 | 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | NOT-STARTED — design ruled (A-982-1): flush inside the latch, before the warning read / before `redoReporting`, through an existing `AppSession` session-wide flush road |
 | 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | NOT-STARTED — probe first, one per door |
 | 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · WINDOW PLAN · self-assessment | NOT-STARTED |
+
+#### Piece 1 — VX-608: the trace (product or pin) — verdict THE PIN, already fixed
+
+**The mechanism, named on this tree.** The red of 2026-10-27 (`vx-439-sidebar-bar-export-quick-wins.md`, the Ledger's "B2 STAGE LEG — RESULTS": `redoDepth` stays 1, no "Redid", the slots merged; identical on main `dd469951e`) is the same red VX-500's closing window caught on 2026-11-04 and traced to a named line (`notes/plans/fixes/vx-500-sync-followups.md`, REDO REGRESSION RECORD, THE TRACE):
+- the pin waited on `h.session.undoStack.redoDepth == 1` alone. That flips inside `UndoStack.undoReporting` (`Sources/VariorumCore/Operations/UndoStack.swift`, `redoEntries.append` under the lock), which runs on the runner's actor — MID-FLIGHT: the undo door's `Task` (`ShellActions.structuralUndo`) has not yet resumed on the main actor, run `await leaveNotesTheActLeftDead()` (a real suspension — a `database.read`, and the harness's editor post is held, so the candidate list is non-empty), spoken "Undid: Divide", or released the one-flight latch in its `defer`;
+- the pin then pressed `structuralRedo()` synchronously; `AppSession.beginStructuralUndoDoor()` found the latch held and the redo door refused `anotherIsLanding` — the designed P33 behaviour, pinned by this same suite's `aRedoPressedInsideAnUndosFlightRefusesAndTheUndoDoesWhatItAsked`;
+- the undo flight then landed: its quiet "Undid" receipt replaced the refusal toast (`StatusCenter.place` — one message at a time), nothing retried the redo, and the "Redid" settle timed out: exactly the three issues.
+VX-500's probe measured it: the latch held at the settle's exit in 21/30 iterations on its branch and 27/30 on main `81e175985` — a load-dependent race, not a product behaviour.
+
+**Why (a) — the product — is false.** `UndoStack.redoReporting` → `registerStructuralEntry`'s redo → `reapplyStructural` (`Operations+UndoInverses.swift`) re-applies exactly the parts the insured undo changed: the minted block revives on its stamp, the first half's buffer (back at its pre-image after the undo, so no second insurance) takes its post-op text. Shown headless with no door, no latch and no editor — **`RedoStackTests.aRedoAfterAnInsuredUndoReAppliesTheDivide`** (new; the door's exact sequence: divide at 16 → edit the first half → `pendingUndoWarning` = ("Divide", 1) → `undoReporting` changed, the edited words in the auto savepoint → `redoReporting` changed, the two blocks back as ["First sentence.", "Second one."], depth 1, redo 0): **GREEN headless** — "Test run with 1 test in 1 suite passed after 0.064 seconds."
+
+**The fix is already on this tree.** `c5cd4d9bc` ("VX-500 closing-window fix: the redoNeverAsks settle joins the family's compound predicate … Part of VX-539") changed the settle to `redoDepth == 1 && status.spoken contains "Undid"` — "Undid" is spoken in the same synchronous main-actor job whose `defer` releases the latch, so once it is observable the redo door is free. Re-read here: `structuralUndo`'s receipt is still the last statement before the `do` block closes, with no `await` between it and the `defer` — the invariant the pin's comment names holds. VX-500 recorded probe v2 at 0/30 held, 30/30 landed, and five consecutive green runs of the suite. VX-608 was born from the 2026-10-27 red before that fix landed and was never linked to it.
+
+**Disposition (proposed for the orchestrator): ALREADY FIXED by `c5cd4d9bc` — the pin, not the product; no change in this batch.** Piece 2's flush lands BEFORE the warning read, never between the receipt and the `defer`, so it cannot re-open the window. Hosted confirmation: the WINDOW's green pass runs `DestructiveUndoWarningTests` whole (piece 2 changes its door anyway), plus a repetition leg on the suite (PENDING).
 
