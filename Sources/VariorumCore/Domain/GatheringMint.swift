@@ -243,14 +243,21 @@ public enum GatheringMint {
     /// reaches the wire — a walk that may star and plans unstarred takes
     /// exactly the star-refused walk's steps — so it is her door's alone
     /// (R-VX214-4 lets her door star; P-1085-R3-1, ladder round 4, R4-F3).
-    /// The belt holds THIS answer, not a caller's own check over it: a lane
-    /// "+" whose first ask plans but files under an earlier lane, and whose
-    /// steered ask greys, greys `filesUnderLane` though the walk without the
-    /// decisions files there (`Queries.gatheringMintOutcome(lane:)` — the
-    /// known shape, VX-1138). They do not promise a smaller plan: in a
+    /// They do not promise a smaller plan: in a
     /// rule of three or more groups coupled by NOTs the greedy pick can still
     /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
     /// star, the third only in the star arm; cost stays ∝ the rule.
+    ///
+    /// **`accepts`** — a caller's own check over a plan (every plan, by
+    /// default, so the belt above is exactly what every other caller gets).
+    /// The belt reads a plan the caller rejects as a grey: the walk without
+    /// the decisions answers wherever it plans one the caller accepts, and
+    /// the star arm's answers are taken only where accepted; else the
+    /// rejected answer stands, for the caller's own refusal. So against the
+    /// walk without the decisions a caller's check never greys a door that
+    /// walk opens. A lane "+" passes "files in this lane" at its last resort,
+    /// where a plan filing under an earlier lane is one it cannot use
+    /// (`Queries.gatheringMintOutcome(lane:)`, VX-1138).
     public static func outcome(
         archived: Bool, finished: Bool, rule: RuleGrammar.ReadResult,
         tagIsLive: (String) -> Bool, deadTagPath: (String) -> String? = { _ in nil },
@@ -258,7 +265,8 @@ public enum GatheringMint {
         noteWears: (_ ruleTag: String) -> Bool = { _ in false },
         noteStarred: Bool = false,
         noteMeetsLegacy: (RuleTerm) -> Bool? = { _ in nil },
-        starrable: Bool = true
+        starrable: Bool = true,
+        accepts: (Plan) -> Bool = { _ in true }
     ) -> Outcome {
         func walked(_ starrable: Bool, readsAhead: Bool) -> Outcome {
             walk(
@@ -266,21 +274,27 @@ public enum GatheringMint {
                 tagCovers: tagCovers, noteWears: noteWears, noteStarred: noteStarred,
                 noteMeetsLegacy: noteMeetsLegacy, starrable: starrable, readsAhead: readsAhead)
         }
+        /// The plan an outcome makes, where the caller can use it.
+        func usable(_ outcome: Outcome) -> Plan? {
+            guard case .plan(let plan) = outcome, accepts(plan) else { return nil }
+            return plan
+        }
         func belted(_ starrable: Bool) -> Outcome {
             let ahead = walked(starrable, readsAhead: true)
-            if case .plan(let plan) = ahead, !plan.star { return ahead }
-            guard case .plan(let without) = walked(starrable, readsAhead: false) else { return ahead }
-            if case .plan = ahead, without.star { return ahead }
+            let aheadPlan = usable(ahead)
+            if let plan = aheadPlan, !plan.star { return ahead }
+            guard let without = usable(walked(starrable, readsAhead: false)) else { return ahead }
+            if aheadPlan != nil, without.star { return ahead }
             // The star arm (R4-F1): `ahead` starred, `without` unstarred — the
             // walk with the decisions and the star refused first.
-            if case .plan = ahead, case .plan(let tagsOnly) = walked(false, readsAhead: true) {
+            if aheadPlan != nil, let tagsOnly = usable(walked(false, readsAhead: true)) {
                 return .plan(tagsOnly)
             }
             return .plan(without)
         }
         let result = belted(starrable)
         guard !starrable, case .blocked(let blocker) = result, blocker != .needsStar else { return result }
-        if case .plan = belted(true) {
+        if usable(belted(true)) != nil {
             return .blocked(.needsStar)
         }
         return result
