@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batches 1–3 built and checked; main merged in at seam 3; batch 4 building.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batches 1–4 and VX-1179's fix built and checked; batch 5 (words and canon) building.**
 
 ## FOR A LATER READER
 
@@ -16,7 +16,7 @@
 | 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight as batch 1's) | e25b10d7b + the record's closing commit |
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | b35bd310e + the record's closing commit |
 | 4 | VX-159 · VX-1179 | `merge_blocks` grown: `takes` and the hand `pairings`; the second block decided first on every form (VX-1179, seam 3b) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | f23934d4e + the record's closing commit |
-| 5 | all · rider VX-1176 | the guide's MCP chapter, Activity's words, the canon lines (VX-1176's two phrases among them), the final comment pass | NOT-STARTED | — |
+| 5 | all · rider VX-1176 | the guide's MCP chapter, the canon lines (VX-1176's two phrases among them), the sweep's row-15 accounting, the final comment pass | IN-PROGRESS — the brief is BATCH 5 — BRIEF, below seam 4 | — |
 | — | — | the closing wire walk · the ladder · the merge gate · closeout | NOT-STARTED | — |
 
 Stage windows: `vx1166-gate-a` RAN GREEN (batch 1's eight app-target types — GATE A RAN, below). Owed: one pin window for batches 2–5's app types, the closing wire walk, the merge gate.
@@ -802,3 +802,39 @@ Batches 1–3's app-target evidence is complete on the merged tree, the refusal 
 **Pins first, red on the pre-fix tree, verified by revert:** a server pin with a fanned first block and, in turn, a hidden second block and a missing one — the two answers byte-identical; and a two-store arm whose first block carries a fan. The unchanged-call pins of piece 2 stay green and unedited; if this fix would touch a byte they pin, stop and report.
 
 **What this changes on today's call:** one refusal, for a second block that does not exist beside a fanned first block. P-1166-9 records it beside the other two refusal changes, for her eyes; unlike those it is not a matter of preference.
+
+## SEAM 4 — the architect's check of batch 4 and of VX-1179's fix (2026-12-03, 14:56 MST)
+
+**Verified, not trusted.** The tree was clean and every commit pushed (tip `4b2009f1f`). Both sets of unchanged-call pins are byte-identical to the commits that wrote them on the untouched tree (`git diff 8dac1018f HEAD` on `MCPMergeUnchangedCallServerTests.swift` and `git diff 1484d8d38 HEAD` on `MCPDivideUnchangedCallServerTests.swift` are both empty). I read the Core diff (`mergeBlocks(_:_:arranging:measured:…)`) and `MCPWriteTools+MergeForms.swift`'s perform body and `decideSecondBlock`:
+
+- One measured guard for every arrangement, inside the act's transaction: both fans' membership and both shown takes.
+- The second block's note is decided first on every form, by the guard's own rule, before either fan is read or anything is composed (VX-1179); the in-transaction guard still re-decides both notes and spends there.
+- A named take is judged by its own block's fan alone, after both blocks are allowed.
+- `takes: "shown"` is her door's plain `merge` (PB4-1); the rows are those §3b described.
+
+My own headless re-runs: `MCPMergeFormsActsTests` + `MCPDivideFormsActsTests` + `MCPEditActsTests` 25 tests in 3 suites passed; `MCPMergeFormsServerTests`, `MCPMergeUnchangedCallServerTests`, `MCPMergeSecondBlockReachServerTests`, `MCPDivideUnchangedCallServerTests`, `MCPTwoStoreCatalogServerTests`, `MCPHerEditorServerTests` 40 tests in 6 suites passed. The implementer's whole-target counts (815 in 150; 491 in 61) and its red-on-old evidence for VX-1179 (the two new pins and the two-store arm red on the pre-fix tree, red again under the revert) stand as its claim.
+
+**PB4-1…8 stand as provisional.** Owed for batch 4: the eight app-target types at the final tip (the last pin window), and the closing wire walk.
+
+## BATCH 5 — BRIEF (words and canon; the rider VX-1176)
+
+**You are this run's batch 5 implementer.** No tool's behaviour changes in this batch. Read, in full and yourself: this whole file (every batch record's "Authored sentences", "Provisional calls" and "Found" sections are your inputs; §3d lists what the run owes); `CLAUDE.md`'s "Canon hygiene — the two-file rule" and "Comments in code"; `notes/MCPSpec.md` IN FULL; `notes/OperationContracts.md` IN FULL; `notes/SurfaceContracts.md`'s "Doors to the outside"; AppSpec §9 and §12 (auto-loaded). Then `App/Variorum/Variorum/Features/Tutorial/TutorialSeeder.swift`'s chapter "AI & the MCP door" and its truth pin `App/Variorum/VariorumTests/TutorialMCPChapterTests.swift`, and the five tools' declarations in `Sources/VariorumMCP/MCPToolCatalog.swift`.
+
+**The rule for every canon line:** a contract line changed IN PLACE under the section it belongs to, saying what is true now, plus ONE pointer (this plan file, a ruling id, or a ticket). No dates, none of her words, no narrative, no tallies. Add nothing the run did not build; remove and compress nothing. Where you are unsure a line is yours to change, do not change it — list it in your record for the architect.
+
+**Build, a commit per piece:**
+
+1. Your record section at this file's end (`## BATCH 5 — RECORD`, LIVE STATUS first). Commit trailers: `Part of VX-1166` for the run's lines, `Part of VX-1176` for piece 3.
+2. **The guide's MCP chapter.** Lesson 3's Edit card names each act this door gained: a passage made its own block; a passage moved into a new take; a take, or a block's whole fan, made blocks; a divide that keeps the other takes below, copies them to both, or places each take; a merge of only the two shown, or pairing by hand. Seven lessons stays seven; her register, sentence case, plain words; `TutorialMCPChapterTests` extended to pin the new sentences against the catalog (it runs in a staged window — name it). `MCPSession.instructions` is NOT edited unless a truth pin requires it (3,061 of 3,100 characters); if one does, stop and report.
+3. **VX-1176 (the rider), exactly its two places.** AppSpec §9's quiet-auto-commits item names both of the door's brackets (`edit_take`'s and `restore_commit`'s — read `Operations+MCPNoteEdits.swift`'s restore road first and say what it writes: the naming, the dedupe, the +1 ms); `notes/MCPSpec.md`'s line says the same. OverallModel §3's own sentence is NOT changed (a flag for her, already in THE RIDER VX-1176).
+4. **`notes/MCPSpec.md`, the run's lines in place:** the edit rung's acts gain the five (each with its form in a clause: the locator rule, the answers' shape, the one undo); the pending-typing list gains `extract_block`, `move_span_to_take` and `take_to_block`; the digest sentence gains `move_span_to_take`; `divide_block`'s and `merge_blocks`' forms; `merge_blocks` deciding its second block before anything is read (VX-1179). Pointer: this plan file.
+5. **`notes/SurfaceContracts.md`, Doors:** one clause for the structural acts beside the lanes clause. **`notes/OperationContracts.md`:** the wire's pointer clause on each operation the door now wraps (`extract`, `moveSpanToNewTake`, `divideDuplicating`, `divideW`'s per-take road, `merge` and `mergeCeremony`'s hand road) in `renameTag`'s form. Batch 4's find about the `mergeCeremony` line's presets: read it, and change it only if the line is false as written; otherwise record why it stands. There is no bullet for `takeToBlockBelow` / `takesToBlocks` in that file: do NOT write one (a flag for her). **`notes/plans/vx-981/mcp-parity-audit.md`:** rows 1–4 and 12 gain their CLOSED note in row 5's form.
+6. **The refusal sweep's row 15:** `fannedBlock` is walked for `divide_block` though the measured guard refuses first. Either prove it unreachable and move it to the by-hand set with its proof line (batches 1, 3 and 4 show the form), or prove it reachable and leave it; say which in your record. A test file in the app target: build it (`xcodebuild build-for-testing`, headless).
+7. **The final comment pass** over every source and test file this run touched (`git diff --name-only origin/main...HEAD` minus `notes/`): a claim the run falsified is corrected in place; comments are reduced to what CLAUDE.md's rule calls necessary (what is true now and why, one pointer at most; test oracle explanations always stay). No behaviour change: every suite you touch stays green.
+8. `Tools/canon-size` run, its line in your record. The closing runs: the whole `VariorumMCPTests` target and the Core suites the earlier batches named, green, counts and skipped lines read; the app target builds for testing; the app-target TYPES owed a staged run named.
+
+**In your record, for the architect's word-by-word read:** every canon line you changed, as old text → new text, file by file; the guide's new sentences verbatim; anything you chose not to change and why.
+
+**Your premise check** applies as in every batch: where this brief is wrong about the code or the canon, say so and follow the spec.
+
+**Done means:** every piece committed and pushed; no behaviour change; the suites green; your record complete as above. Your final message summarizes the record; the record is the deliverable.
