@@ -218,7 +218,7 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 
 ### BATCH 1 RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
 
-**Not done (said first; kept current):** no hosted test has RUN — every hosted pin, every red-by-revert and the walk are PENDING the window (no stage, no `xcodebuild test` in this session). REVERT R-966 BUILD STARTING (named under THE REVERTS below; the worktree is restored right after its build).
+**Not done (said first; kept current):** no hosted test has RUN — the seven hosted pins' green, both red-by-revert cycles, VX-608's hosted confirmation and the acceptance walk are PENDING the window (no stage, no `xcodebuild test` in this session). NO REVERT IN FLIGHT (both revert products built, the worktree restored, `git diff` empty).
 
 **LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
 
@@ -228,7 +228,7 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 | 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | DONE (this commit) — **THE PIN, already fixed** at `c5cd4d9bc` (VX-500's REDO REGRESSION RECORD, 2026-11-04, filed under VX-539): the settle exited on `redoDepth == 1` (flipped mid-flight on the runner) and pressed the redo into the undo's still-held one-flight latch. Verified on this tree by reading; the core half shown headless by a new pin (green, below). No product change. The hosted confirmation is a WINDOW leg (PENDING) |
 | 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | DONE (built; runs PENDING the window) — 2a the three hosted pins on the PRE-FIX door (`91a8a12f9`, the red-on-old SHA); 2b the flush in both doors (this commit; `build-for-testing` green). Red by revert R-966 and the green pass: PENDING the window. MOBILE PARITY read: below |
 | 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | DONE (built; runs PENDING the window) — 3a the four probes on the PRE-FIX doors (`fc67693fb`, the red-on-old SHA); 3b flush-first at the three model doors + the sweep table (this commit; `build-for-testing` green). The trace predicts all three doors RED on old; each probe's red is PENDING the window's revert R-324 — a probe green on both sides there DISMISSES its door and its fix line comes out (the WINDOW PLAN's rule) |
-| 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · the two revert products · WINDOW PLAN · self-assessment | IN-PROGRESS — the green product built at the code tip `54faf94bb`; the reverts named (this commit); next: R-966's product, R-324's product, the WINDOW PLAN, the self-assessment |
+| 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · the two revert products · WINDOW PLAN · self-assessment | DONE (this commit) — three products built (green at the code tip `54faf94bb`; R-966; R-324), worktree restored; core `swift test --filter RedoStackTests` 27/2 green; the WINDOW PLAN and SELF-ASSESSMENT below. **READY FOR WINDOW** — every hosted claim PENDING |
 
 #### Piece 1 — VX-608: the trace (product or pin) — verdict THE PIN, already fixed
 
@@ -297,3 +297,55 @@ The tree is committed at `54faf94bb` (all code; later commits are this record on
 - **R-966** — `App/Variorum/Variorum/Registry/ShellActions.swift`: delete the two lines `            await session.flushEveryOpenPost()` (in `structuralUndo`'s `Task` and in `structuralRedo`'s `Task`). Product: `App/Variorum/DerivedData/vx982-b1-r966`.
 - **R-324** — `App/Variorum/Variorum/Features/Takes/TakesViewModel.swift`: delete `        guard await landTypingBeforeFreezingATake() else { return }` in `archiveTake` and in `deleteTake`, and the three-line `if locked { guard … }` block in `setTakeLocked` (the helper stays, uncalled). Product: `App/Variorum/DerivedData/vx982-b1-r324`.
 
+**Both revert products BUILT and the worktree RESTORED (NO REVERT IN FLIGHT):** R-966 applied → `build-for-testing` into `DerivedData/vx982-b1-r966` "TEST BUILD SUCCEEDED" → `git restore --staged --worktree` → `git diff` empty, both flush lines back; R-324 the same into `DerivedData/vx982-b1-r324` → restored, `git diff` empty, the three call lines back. The green product `DerivedData/vx982-b1` re-built at the tip after both restores ("TEST BUILD SUCCEEDED").
+
+#### WINDOW PLAN (batch 1 — for the orchestrator's GO; the implementer runs it in the foreground under the held claim)
+
+**(1) The tree and the products.** Code tip `54faf94bb` (every later commit is this record only). All three products sit in this worktree's `App/Variorum/` and are run with `test-without-building` (no build in the window):
+- GREEN — `DerivedData/vx982-b1` (the tip's code);
+- R-966 — `DerivedData/vx982-b1-r966` (the tip minus R-966's two lines — THE REVERTS above);
+- R-324 — `DerivedData/vx982-b1-r324` (the tip minus R-324's three call sites).
+Before the first leg: `pgrep -lx Variorum` and `pgrep -lf "MacOS/Variorum$"` read by PATH (the test host is the dev-store Debug app; zero dev instances; her app is never touched). Each leg logs to the scratchpad and is waited on with a foreground poll (`grep -q '\*\* TEST' $LOG && break; sleep 5`, repeated past the Bash timeout); read the "Test run with N tests in M suites" line AND the `skipped:` lines; "Executed 0" is no verdict.
+
+The common prefix (zsh, from `App/Variorum`):
+```
+run() { local dd=$1 log=$2; shift 2; xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/$dd ${@/#/-only-testing:VariorumTests/} > $log 2>&1; print "EXIT=$?" >> $log; }
+```
+
+**(2) Leg A — the green pass (GREEN product).** Every new pin and every suite that drives a changed door or its flush family:
+```
+G=(UndoDoorFlushFirstTests TakeDoorFlushFirstTests DestructiveUndoWarningTests UndoWarningWordsTests BlockDeletionAndRedoTests StatusCenterTests DocumentImportDoorTests TagAndFolderTests VX385PoolQuietReceiptTests TutorialDeletionActsTests TutorialStructureActsTests TutorialTakesActsTests TakeCardDoorTests TakeCardMenuTitleTests ShowTakeDoorTests ArchivedListingTests TakeLabelFaceTests BlockHistoryPaneTests RestoreFlushFirstInsuranceTests OutsideWriteRingEndTests CopyDoorFlushTests BranchDoorFlushTests AutosaveCoordinatorTests)
+run vx982-b1 $LOG_A $G
+```
+Expected: all GREEN — about **194 tests in 23 suites** (counted from `@Test` lines; parameterized or nested suites can move the reported number a little — read it). The 7 new pins among them (3 + 4). The WIDE sweep — every suite that references `ShellActions` (~50 types) or `TakesViewModel` (~100) — is left to the run's merge gate (the whole Mac target), not this window.
+
+**(3) Leg B — revert R-966 (R-966 product).** `run vx982-b1-r966 $LOG_B UndoDoorFlushFirstTests DestructiveUndoWarningTests TakeDoorFlushFirstTests`.
+- Predicted RED, exactly the three `UndoDoorFlushFirstTests`: (i) `anUndoUnderPending…` — row = "First sentence. rewritten", no quiet savepoint, a second take (the `'conflict'` card), the slots line (4 issues); (ii) `theSameRaceAsks…` — never asked, no "cancelled", still pending, row = the seed, one block, depth 0, redo 1, a card (≈8 issues); (iii) `aRedoUnderPending…` — row = "First sentence. Indeed. Second one.", no savepoint, a card, the slot texts (4 issues; the block-ids line holds).
+- Predicted GREEN: `DestructiveUndoWarningTests` 7/7 (nothing pending — the old door is its own baseline), `TakeDoorFlushFirstTests` 4/4.
+
+**(4) Leg C — revert R-324 (R-324 product).** `run vx982-b1-r324 $LOG_C TakeDoorFlushFirstTests UndoDoorFlushFirstTests TakeCardDoorTests`.
+- Predicted RED, exactly the four `TakeDoorFlushFirstTests`: Lock — row, savepoint, still pending, a refusal on the line (4); Archive — row, pending, refusal (3); Delete — row, pending, refusal, Put back's text (4); the panel's ⌘⇧A — row, pending, refusal (3).
+- Predicted GREEN: `UndoDoorFlushFirstTests` 3/3, `TakeCardDoorTests` 16/16.
+- **THE PROBE RULE (the brief's):** a `TakeDoorFlushFirstTests` probe that stays GREEN under R-324 DISMISSES its door as HOLLOW — first re-run that one test once on the R-324 product (a loaded host can let the 500 ms debounce fire before the door and fake a green); if it is green again, the door's call line comes out of `TakesViewModel` in a follow-up commit, its pin is kept as a guard, and the record says DISMISSED AS HOLLOW.
+
+**(5) Leg D — VX-608's confirmation (GREEN product).** `xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/vx982-b1 -only-testing:VariorumTests/DestructiveUndoWarningTests -test-iterations 10 > $LOG_D 2>&1` (the flag is in this Xcode's `xcodebuild -help`). Expected: 10 iterations, every one 7/7 GREEN, `redoNeverAsks` included.
+
+**(6) Leg E — the acceptance walk (USE; the dev-store Debug build `App/Variorum/DerivedData/vx982-b1/Build/Products/Debug/Variorum.app`, `Tools/WalkKit/` — `keys.sh` for every key, `click.sh` for the pointer, the guard order; captures to `notes/plans/walk-shots-vx982-b1/` — gitignored by the `walk-shots-*/` pattern; both voices).** Preconditions: her app absent (the guard's exit 3 otherwise — the coordinator's arrangement), zero dev instances, the What's New sheet dismissed after launch, `defaults read io.lduarte.Variorum.debug appearanceChoice` and the voice READ first and restored last, no `mcp__variorum__*` call, `git status --porcelain` clean at release.
+- **Fixture:** one note holding "First sentence. Second one." (staged through the Bookcase's quick-entry band — synthetic typing into Write's editor drops characters; one character landing is all a row needs).
+- **W1 — type, then ⌥⌘Z inside the debounce.** Write: divide at "Second" (the menu's Divide), click at the end of the first block, then ONE `keys.sh` call: `keystroke "x"` · `delay 0.1` · `keystroke "z" using {option down, command down}`. Expected: the A12 confirm "Undo Divide?" appears (an AppKit modal — `screencapture -R` its frame, read `value of static text 1 of window 1`, press `button "Undo"` by name); the note reads one block; Takes (⌘2) shows no second take on it (no ⑂2); the block's History & Lineage shows a quiet moment holding "First sentence.x". (On the old door: no dialog and a `'conflict'` card — her bundle's "to know" line.)
+- **W1b — type, then ⇧⌥⌘Z inside the debounce.** In the one block, ONE `keys.sh` call: `keystroke "y"` · `delay 0.1` · `keystroke "z" using {shift down, option down, command down}`. Expected: two blocks again, no card, the quiet moment holds the typed "y".
+- **W2 — type, then Lock inside the debounce.** Takes (⌘2): make a spare take on a block (⌘T), click into the spare's pane; read the AX path of its card's ⌄ menu button ("This take's acts") with `entire contents` BEFORE the timed act; then ONE `keys.sh` call: `keystroke "z"` · `delay 0.1` · click that menu button · `delay 0.15` · `click menu item "<the lock row>"` of its menu. Expected: the take locked; its text ends in her "z"; History's newest quiet moment holds it; no "Unsaved changes couldn't be written" line. **If the menu chain cannot be made inside 500 ms** (the evidence says so: the lock's moment lacks the "z"), the row is walked with ⌘⇧A instead — `keystroke "z"` · `delay 0.1` · `keystroke "a" using {command down, shift down}` — and the archived listing's card shows the "z"; the record says which road ran.
+- One capture per row per voice: Terminal, then Study (voice flipped through Settings by AX — the README's 18k facts), the geometry re-read after the flip.
+
+**(7) Minutes, honestly.** Leg A ≈ 8 (the tutorial suites are the slow part; host launch ≈ 1); Leg B ≈ 3; Leg C ≈ 3 (+2 if a probe needs its re-run); Leg D ≈ 3; Leg E ≈ 40 (fixture ≈ 8, W1+W1b ≈ 8 per voice, W2 ≈ 8 per voice, restore ≈ 5). Hosted total ≈ 17–20; with the walk ≈ 60.
+
+#### SELF-ASSESSMENT (the implementer, before the window)
+
+- **Least sure of — the probes and pins are TRACED red, not OBSERVED red.** Nothing hosted ran in this session. The mechanisms are read line by line (the guards in `Operations.editableVariant`, `wouldInsure`, `autosave`'s rescue arm, `AutosaveCoordinator`'s keep-pending), but legs B and C are the first time any of the seven pins meets a red. The one honest way a revert could read green falsely: every pin's "pending" is the harness's REAL 500 ms debounce, and a door's two runner turns must finish before it fires; on a loaded host the debounce could win and the old road would land her words first. Hence the re-run rule in leg C before any dismissal (and the same reading for leg B).
+- **A reading, flagged for the architect (not product invention — the words are existing copy):** the three take doors CONSULT the flush (`flushPendingText`'s contract: a write that will not land refuses the act with "Unsaved changes couldn't be written — resolve that first, then retry."). A-982-1's undo door does NOT consult. Why they differ: after an undo the take is still editable, so the guarded autosave is a net beneath; Lock, Archive and Delete make the take refuse every write, so there is no net — an act that proceeded would freeze or bury the take with her words stranded. The cost: while ANY take on the note holds a refused write (a remote seal or lock landed mid-typing), these three doors refuse — the board's divide/split doors already behave so. If the architect prefers A-982-1's not-consulted posture, it is one line per door (`_ = await flushPendingText()`).
+- **Unlock is untouched by design:** a refused write is exactly what an Unlock lets land again; gating Unlock on the flush would deadlock it.
+- **`flushEveryOpenPost` on every ⌥⌘Z / ⇧⌥⌘Z press** calls `flushNow` on every open note's coordinator, and a clean coordinator's `flushNow` still notifies its settled observers (each surface's "apply a deferred projection" cue). The MCP door already pays this on every wire act; ∝ the notes open (P1). Recorded, not measured.
+- **PROVISIONAL readings:** none. A-982-1 is built as ruled; VX-324's fix adds no words.
+- **Stopped cells:** none. No `Sources/VariorumCore/` (outside a test), `Operations/`, `Sync/` or `App/Variorum/Shared/` line changed.
+- **Listed for the orchestrator rather than widened:** `TakesViewModel.toggleSeal()` (the boards' Seal) seals with no flush — the same stranding one door over (piece 3's section). VX-608's disposition (already fixed by `c5cd4d9bc` — the ticket's red predates that fix).
+- **MOBILE PARITY:** nothing mobile-visible; the phone's undo door already flushes first (piece 2's section).
