@@ -1,0 +1,126 @@
+diff --git a/Sources/VariorumCore/Sync/Repairs.swift b/Sources/VariorumCore/Sync/Repairs.swift
+index 64f22c459..018268305 100644
+--- a/Sources/VariorumCore/Sync/Repairs.swift
++++ b/Sources/VariorumCore/Sync/Repairs.swift
+@@ -613,18 +613,22 @@ extension SyncEngine {
+         // (wing_id, path); identical paths in two wings are legal twins.
+         // An absent wing column (a pre-window mirror row) reads as '' (Home).
+         let wingID: String = if case .text(let wing) = row.columns["wing_id"] { wing } else { "" }
+-        guard let rivalID = try String.fetchOne(
++        guard let rival = try Row.fetchOne(
+             db,
+             sql: """
+-                SELECT id FROM tag
++                SELECT id, created_at FROM tag
+                 WHERE path = ? AND wing_id = ? AND deleted_at IS NULL AND id <> ?
+                 """,
+             arguments: [path, wingID, row.rowID])
+         else { return row }
++        let rivalID: String = rival["id"]
+ 
+         var resolved = row
+         let stamp = nowStamp()
+-        let (keeperID, duplicateID) = row.rowID < rivalID ? (row.rowID, rivalID) : (rivalID, row.rowID)
++        let incomingKeeps = Self.tagPathCopyOutranks(
++            (id: row.rowID, createdAt: Self.createdAtText(row)),
++            (id: rivalID, createdAt: rival["created_at"] as String))
++        let (keeperID, duplicateID) = incomingKeeps ? (row.rowID, rivalID) : (rivalID, row.rowID)
+         // Re-point the duplicate's live applications to the keeper.
+         for (table, targetColumn) in [("post_tag", "post_id"), ("block_tag", "block_id")] {
+             let applications = try Row.fetchAll(
+@@ -1083,6 +1087,20 @@ extension SyncEngine {
+         return lhs.id < rhs.id
+     }
+ 
++    /// PROTOTYPE — the tag.path keeper rank (earlier created, ties by id).
++    static func tagPathCopyOutranks(
++        _ lhs: (id: String, createdAt: String), _ rhs: (id: String, createdAt: String)
++    ) -> Bool {
++        ownedClaimOutranks(
++            OwnedClaim(id: lhs.id, owned: false, createdAt: lhs.createdAt),
++            OwnedClaim(id: rhs.id, owned: false, createdAt: rhs.createdAt))
++    }
++
++    static func createdAtText(_ row: SyncRow) -> String {
++        if case .text(let value) = row.columns["created_at"] { return value }
++        return ""
++    }
++
+     // MARK: - 13i-a: the Welcome-shelf keeper (R5)
+ 
+     /// Two devices' seeders racing the Welcome shelf offline converge on
+diff --git a/Sources/VariorumCore/Sync/SyncEngine.swift b/Sources/VariorumCore/Sync/SyncEngine.swift
+index 94bd76749..8d2c05184 100644
+--- a/Sources/VariorumCore/Sync/SyncEngine.swift
++++ b/Sources/VariorumCore/Sync/SyncEngine.swift
+@@ -253,6 +253,7 @@ public struct SyncEngine: Sendable {
+             }
+             guard !batch.isEmpty else { break }
+             report.iterations += 1
++            let heldTagDeletes = Self.tagDeletesAheadOfALiveTwin(batch)
+ 
+             var madeProgress = false
+             for chunk in Self.drainChunks(batch, size: batchSize) {
+@@ -289,7 +290,8 @@ public struct SyncEngine: Sendable {
+                         // VX-436 — THE DRAIN GUARD (the ruling's item 4): a
+                         // deleted-Journal tombstone the server did not ACCEPT
+                         // holds this drain iteration before any later row.
+-                        if Self.isDeletedJournalTombstone(pushed) {
++                        if Self.isDeletedJournalTombstone(pushed)
++                            || (pushed.table == "tag" && heldTagDeletes.contains(pushed.rowID)) {
+                             if case .accepted = outcome {} else if case .purged = outcome {} else {
+                                 result.holdsTheDrain = true
+                             }
+@@ -439,10 +441,17 @@ public struct SyncEngine: Sendable {
+                 Array(rows[$0..<min($0 + size, rows.endIndex)])
+             }
+         }
+-        guard let last = batch.lastIndex(where: isDeletedJournalTombstone) else {
+-            return chunked(batch[...])
++        let held = tagDeletesAheadOfALiveTwin(batch)
++        var cuts = batch.indices.filter { batch[$0].table == "tag" && held.contains(batch[$0].rowID) }
++            .map { $0 + 1 }
++        if let last = batch.lastIndex(where: isDeletedJournalTombstone) { cuts.append(last + 1) }
++        var chunks: [[SyncRow]] = []
++        var start = batch.startIndex
++        for cut in Set(cuts).sorted() {
++            chunks += chunked(batch[start..<cut])
++            start = cut
+         }
+-        return chunked(batch[...last]) + chunked(batch[(last + 1)...])
++        return chunks + chunked(batch[start...])
+     }
+ 
+     /// **THE DRAIN ORDER** — the one comparator the push sorts the outbox
+@@ -475,9 +484,31 @@ public struct SyncEngine: Sendable {
+         guard a == b else { return a < b }
+         let (lFirst, rFirst) = (isDeletedJournalTombstone(lhs), isDeletedJournalTombstone(rhs))
+         if lFirst != rFirst { return lFirst }
++        if lhs.table == "tag" {
++            return tagPathCopyOutranks(
++                (id: lhs.rowID, createdAt: createdAtText(lhs)),
++                (id: rhs.rowID, createdAt: createdAtText(rhs)))
++        }
+         return lhs.rowID < rhs.rowID
+     }
+ 
++    /// PROTOTYPE — tag tombstones a live tag of the same (wing, path) follows in the drain.
++    static func tagDeletesAheadOfALiveTwin(_ batch: [SyncRow]) -> Set<String> {
++        var liveAfter: Set<String> = []
++        var held: Set<String> = []
++        for row in batch.reversed() where row.table == "tag" {
++            guard case .text(let path) = row.columns["path"] else { continue }
++            let wing: String = if case .text(let value) = row.columns["wing_id"] { value } else { "" }
++            let key = wing + "\u{0}" + path
++            if row.isTombstoned {
++                if liveAfter.contains(key) { held.insert(row.rowID) }
++            } else {
++                liveAfter.insert(key)
++            }
++        }
++        return held
++    }
++
+     // MARK: - Pull (SyncSpec §5)
+ 
+     public struct PullReport: Equatable, Sendable {

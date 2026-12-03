@@ -1,0 +1,145 @@
+diff --git a/Sources/VariorumCore/Sync/SyncEngine.swift b/Sources/VariorumCore/Sync/SyncEngine.swift
+index 94bd76749..07db0d732 100644
+--- a/Sources/VariorumCore/Sync/SyncEngine.swift
++++ b/Sources/VariorumCore/Sync/SyncEngine.swift
+@@ -286,10 +286,11 @@ public struct SyncEngine: Sendable {
+                     var result = ChunkResult()
+                     var touched = TouchedRows()
+                     for (pushed, outcome) in zip(chunk, outcomes) {
+-                        // VX-436 — THE DRAIN GUARD (the ruling's item 4): a
+-                        // deleted-Journal tombstone the server did not ACCEPT
+-                        // holds this drain iteration before any later row.
+-                        if Self.isDeletedJournalTombstone(pushed) {
++                        // THE DRAIN GUARD: a row that drains ahead of its
++                        // table (`drainsAheadOfItsTable`) and that the server
++                        // did not ACCEPT holds this drain iteration before
++                        // any later row.
++                        if Self.drainsAheadOfItsTable(pushed) {
+                             if case .accepted = outcome {} else if case .purged = outcome {} else {
+                                 result.holdsTheDrain = true
+                             }
+@@ -402,10 +403,10 @@ public struct SyncEngine: Sendable {
+                 report.purged += processed.purged
+                 madeProgress = madeProgress || processed.accepted > 0 || processed.rejected > 0
+                     || processed.purged > 0
+-                // VX-436 — the drain guard ends THIS iteration here: the
+-                // merged tombstone re-leads the next one (still dirty, it
+-                // sorts first again), so no re-mint ever reaches
+-                // `server_seq` ahead of the delete it follows.
++                // The drain guard ends THIS iteration here: the merged
++                // tombstone re-leads the next one (still dirty, it sorts
++                // first again), so no re-mint ever reaches `server_seq`
++                // ahead of the delete it follows.
+                 if processed.holdsTheDrain { break }
+             }
+             guard madeProgress else { break }
+@@ -418,20 +419,21 @@ public struct SyncEngine: Sendable {
+         var rejected = 0
+         var deferred = 0
+         var purged = 0
+-        /// VX-436: a deleted-Journal tombstone in this chunk was rejected or
+-        /// deferred — the drain guard ends the iteration.
++        /// A row that drains ahead of its table was rejected or deferred in
++        /// this chunk — the drain guard ends the iteration.
+         var holdsTheDrain = false
+     }
+ 
+-    /// **THE DRAIN'S CHUNKS** (VX-436 — the drain guard's localized half):
+-    /// the push's ordinary `size`-row chunks, with ONE extra cut right after
+-    /// the last deleted-Journal tombstone (which `precedesInDrain` sorts
+-    /// first inside `reading`), so such a tombstone never shares a server
+-    /// call with a later `reading` row. The server applies a call row by
+-    /// row, so a re-mint in the SAME call would be accepted beside a rejected
+-    /// delete; across calls the guard (`ChunkResult.holdsTheDrain`) stops the
+-    /// iteration first. Without a deleted-Journal tombstone in the batch the
+-    /// chunks are byte-identical to the plain stride.
++    /// **THE DRAIN'S CHUNKS** (the drain guard's localized half): the push's
++    /// ordinary `size`-row chunks, with one extra cut right after the LAST
++    /// row of each table that drains ahead of its table
++    /// (`drainsAheadOfItsTable` — `precedesInDrain` sorts those rows first
++    /// inside their table), so such a row never shares a server call with a
++    /// later row of its table. The server applies a call row by row, so a
++    /// re-mint in the SAME call would be accepted beside a rejected delete;
++    /// across calls the guard (`ChunkResult.holdsTheDrain`) stops the
++    /// iteration first. Without such a row in the batch the chunks are
++    /// byte-identical to the plain stride.
+     static func drainChunks(_ batch: [SyncRow], size: Int) -> [[SyncRow]] {
+         let size = max(1, size)
+         func chunked(_ rows: ArraySlice<SyncRow>) -> [[SyncRow]] {
+@@ -439,10 +441,36 @@ public struct SyncEngine: Sendable {
+                 Array(rows[$0..<min($0 + size, rows.endIndex)])
+             }
+         }
+-        guard let last = batch.lastIndex(where: isDeletedJournalTombstone) else {
+-            return chunked(batch[...])
++        let leading = batch.indices.filter { drainsAheadOfItsTable(batch[$0]) }
++        let cuts = Dictionary(grouping: leading, by: { batch[$0].table })
++            .values.compactMap { $0.max().map { $0 + 1 } }
++            .sorted()
++        var chunks: [[SyncRow]] = []
++        var start = batch.startIndex
++        for cut in cuts {
++            chunks += chunked(batch[start..<cut])
++            start = cut
+         }
+-        return chunked(batch[...last]) + chunked(batch[(last + 1)...])
++        return chunks + chunked(batch[start...])
++    }
++
++    /// **THE ROWS THAT DRAIN AHEAD OF THEIR TABLE** — each sorted first inside
++    /// its table (`precedesInDrain`), cut off from the table's later rows
++    /// (`drainChunks`), and holding the drain when the server does not accept
++    /// it (`ChunkResult.holdsTheDrain`):
++    ///  - inside `reading`, a deleted-Journal tombstone
++    ///    (`isDeletedJournalTombstone`), so a re-minted Journal never reaches
++    ///    `server_seq` before her delete (VX-436);
++    ///  - inside `tag`, EVERY tombstone, so a delete always reaches
++    ///    `server_seq` before a same-path recreation riding the same push:
++    ///    the `tag.path` keeper is chosen by its rank, never by arrival
++    ///    (`repairTagPathCollision`), so a device still holding the deleted
++    ///    tag live that met a recreation the rank puts below it would keep
++    ///    the deleted tag and retire the recreation. A repair's retirement of
++    ///    a duplicate is a tombstone like any other and drains first too —
++    ///    ahead of the repairer's own unpushed keeper when both ride one push.
++    static func drainsAheadOfItsTable(_ row: SyncRow) -> Bool {
++        isDeletedJournalTombstone(row) || (row.table == "tag" && row.isTombstoned)
+     }
+ 
+     /// **THE DRAIN ORDER** — the one comparator the push sorts the outbox
+@@ -460,20 +488,26 @@ public struct SyncEngine: Sendable {
+     /// class it is (`TheDrainOrderTests`): green on both sides by nature,
+     /// red the day someone changes the comparator.
+     ///
+-    /// **VX-436 — BELT (a), the ruled option A:** inside `reading`, a
+-    /// DELETED-JOURNAL tombstone (`isDeletedJournalTombstone`) drains ahead
+-    /// of every other `reading` row of the push, then ascending id as
+-    /// before. So a re-mint can never reach `server_seq` before the delete it
+-    /// follows — same device, same push, the re-mint the smaller id included
+-    /// (a third device would otherwise meet two live 'daily' books and the
+-    /// keeper would MERGE them — a backfill by another door). The R2-7 half
+-    /// above is untouched: a keeper RETIREMENT's tombstone keeps wearing
+-    /// 'daily', so it still sorts by id behind the keeper's insert.
++    /// **The belts — rows that drain ahead of their table**
++    /// (`drainsAheadOfItsTable`), then ascending id as before:
++    ///  - inside `reading` (VX-436, BELT (a), the ruled option A), a
++    ///    DELETED-JOURNAL tombstone, so a re-mint can never reach `server_seq`
++    ///    before the delete it follows — same device, same push, the re-mint
++    ///    the smaller id included (a third device would otherwise meet two
++    ///    live 'daily' books and the keeper would MERGE them — a backfill by
++    ///    another door). The R2-7 half above is untouched: a keeper
++    ///    RETIREMENT's tombstone keeps wearing 'daily', so it still sorts by
++    ///    id behind the keeper's insert;
++    ///  - inside `tag`, every tombstone, so a delete reaches `server_seq`
++    ///    before a same-path recreation of the same push. A `tag` tombstone
++    ///    carries no mark that tells her delete from a repair's retirement,
++    ///    so a retirement drains first too (the residual is the run record's,
++    ///    `notes/plans/vx-1151-execution-plan.md` §8 batch 1).
+     static func precedesInDrain(_ lhs: SyncRow, _ rhs: SyncRow) -> Bool {
+         let (a, b) = (SyncSchema.applyOrderIndex(of: lhs.table),
+                       SyncSchema.applyOrderIndex(of: rhs.table))
+         guard a == b else { return a < b }
+-        let (lFirst, rFirst) = (isDeletedJournalTombstone(lhs), isDeletedJournalTombstone(rhs))
++        let (lFirst, rFirst) = (drainsAheadOfItsTable(lhs), drainsAheadOfItsTable(rhs))
+         if lFirst != rFirst { return lFirst }
+         return lhs.rowID < rhs.rowID
+     }

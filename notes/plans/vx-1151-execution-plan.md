@@ -160,7 +160,7 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 |---|---|---|
 | 1 | Kickoff: preflight read (SyncSpec whole · MCPSpec whole · OperationContracts whole · SurfaceContracts' app and Bookcase sections · QUESTIONS #288 · resiliency · sizing · the workflow transition · the board), rulings recorded, worktree + branch up, in-flight row pushed (`e49e38392`), riders seated, VX-1133/VX-1021 to Needs Lillian, VX-1151 In Progress | DONE 2026-12-03 |
 | 2 | dec3: the `Sync/`-custody slot GRANTED explicitly (2026-12-03), held until "nothing further owed" at the hard stop; stage forecast logged (pin runs · the walk · the gate) | DONE 2026-12-03 |
-| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | SESSION 1 DONE (`3792be787`): the premise check stopped the build as briefed — premise 2 fails for the three sample-book tags, a drain-order loss road found, the dead-term class CONFIRMED by pin (VX-1172). The architect's ruling AR-1…6 is in §8. SESSION 2 (the build) — IN PROGRESS |
+| 3 | Batch 1 — the `tag.path` repair (VX-1156 · VX-1171) | SESSION 1 DONE (`3792be787`): the premise check stopped the build as briefed — premise 2 fails for the three sample-book tags, a drain-order loss road found, the dead-term class CONFIRMED by pin (VX-1172). The architect's ruling AR-1…6 is in §8. SESSION 2 (the build) STOPPED inside deliverable 1: AR-2's belt, verified by pin, reopens RUN B's F-3 loss; the evidence, a proposal (drain `tag` in the keeper's rank, cut and hold only a delete its recreation follows) and AR-3's premise (holds) are in §8's session-2 record. Nothing in `Sources/` changed. Waits on the architect |
 | 4 | Batch 2 — the planner's false grey (VX-1138) | NOT STARTED |
 | 5 | Batch 3 — the colour selector (VX-1150 · VX-1149 · VX-960) | NOT STARTED |
 | 6 | Batch 4 — colour on the remaining faces and the Settings words (VX-1134 · VX-1136 · VX-1157 · VX-399) | NOT STARTED |
@@ -241,14 +241,14 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 
 | # | Deliverable (session 2's order) | Status |
 |---|---|---|
-| S2-1 | The drain belt for `tag` (AR-2) and its pins | IN-PROGRESS — the AR-2 belt is drafted but NOT committed (its diff is set aside, uncommitted, at the gitignored `.build/vx1151-b1s2-variants/ar2-belt.patch`; `Sources/` is at the session's starting state). Before committing it, a trace says it regresses the RUN B F-3 contract (the stranded application of a half-landed push); verifying with a pin — PENDING |
-| S2-2 | Rule K + the delete-then-recreate convergence test in both id orders + the AR-4 doc correction | NOT-STARTED |
-| S2-3 | Rule C, explicit outbox rows in both arrangements | NOT-STARTED |
-| S2-4 | Convergence tests (a)–(h) + the fixed-clock equal-stamp test | NOT-STARTED |
-| S2-5 | Red-on-old by behavioural revert: the belt (Rule K present), Rule K, Rule C | NOT-STARTED |
-| S2-6 | The whole core `swift test` — counts, known and failing tests by name | NOT-STARTED |
-| S2-7 | AR-3's seeder change + its pin; `build-for-testing` for `Variorum` and `VariorumMobile` | NOT-STARTED |
-| S2-8 | Canon drafts in this record (SyncSpec §7, OperationContracts, SyncSpec §12) | NOT-STARTED |
+| S2-1 | The drain belt for `tag` (AR-2) and its pins | **STOPPED — the AR-2 belt is NOT built: verified by pin, it reopens RUN B's F-3 loss (a stranded application of a half-landed push dies when the retirement drains ahead of its keeper), on today's keeper rule and under Rule K alike.** The pins and the evidence landed (see "BATCH 1, SESSION 2 — RECORD" below); the drafted belt and a prototype of the proposed alternative are kept as sketches under `notes/plans/vx-1151/`. `Sources/` is byte-identical to `ac3ddd57b`. Waits on the architect's ruling |
+| S2-2 | Rule K + the delete-then-recreate convergence test in both id orders + the AR-4 doc correction | NOT-STARTED — waits on the S2-1 ruling (the delete-then-recreate test itself landed early with S2-1's pins, green on today's tree) |
+| S2-3 | Rule C, explicit outbox rows in both arrangements | NOT-STARTED — waits on the S2-1 ruling |
+| S2-4 | Convergence tests (a)–(h) + the fixed-clock equal-stamp test | NOT-STARTED — waits on the S2-1 ruling |
+| S2-5 | Red-on-old by behavioural revert: the belt (Rule K present), Rule K, Rule C | NOT-STARTED — waits on the S2-1 ruling (the evidence table below already shows each tree's red and green for the drain) |
+| S2-6 | The whole core `swift test` — counts, known and failing tests by name | NOT-STARTED — not run (no `Sources/` change to verify) |
+| S2-7 | AR-3's seeder change + its pin; `build-for-testing` for `Variorum` and `VariorumMobile` | NOT-STARTED — AR-3's premise checked read-only: HOLDS (below); nothing built |
+| S2-8 | Canon drafts in this record (SyncSpec §7, OperationContracts, SyncSpec §12) | NOT-STARTED — their drain sentence depends on the S2-1 ruling |
 
 **Nothing in `Sources/` changed.** The one file added is `Tests/VariorumCoreTests/TagPathFoldTermsTests.swift` (the confirm pin). No `Sync/`, `Server/`, seeder, custody or editor-seam line was touched; a scratch probe used for premise 3 (f) was deleted before the commit and never entered the tree.
 
@@ -335,6 +335,58 @@ Session 1's premise check is verified by the orchestrator against its commits (`
 8. The canon DRAFTS in the record (never applied by you): SyncSpec §7's `tag.path` line (the keeper, the carry, the drain belt), OperationContracts' dedupe sentence in the Lanes entry, and the sentence for SyncSpec §12's HELD marker-16 entry (the marker also fences the keeper rule and its drain belt — a marker-15 build keeps the smaller id and drains by id).
 
 **STOP and report, building nothing further, if:** the `reading` belt's clauses cannot be given to `tag` without changing another table's drain; AR-3's premise fails; any change would touch another §7 repair's rank, `Server/`, custody or keychain code, or an editor-seam file.
+
+#### BATCH 1, SESSION 2 — RECORD
+
+**NOT DONE (first, by contract):** none of Rule K, Rule C, the convergence tests (a)–(h), the three behavioural reverts, the whole-core `swift test`, AR-3's seeder change, the two `build-for-testing` runs or the canon drafts was built or run. The session STOPPED inside deliverable 1, before committing any `Sources/` line, because the ruled belt (AR-2) reopens RUN B's F-3 loss — a MAJOR fixed at B5 — on today's keeper rule and under Rule K alike. `Sources/` is byte-identical to `ac3ddd57b`. What landed: three convergence pins (one assertion armed), the two drafts kept as sketches, and this record.
+
+*Implementer: `opus-implementer` (xhigh), session 2. No revert is in flight: `git diff -- Sources` is empty, and every variant run below was applied and restored by `git apply` / `git restore --staged --worktree`, each restore checked by `git diff --stat`.*
+
+##### The finding — AR-2's belt sends a repair's retirement ahead of its own keeper
+
+- **What the belt does to a retirement.** AR-2 sends every `tag` tombstone ahead of every live `tag` row of a push, with a cut between them. A `tag` tombstone carries no mark that tells her delete from a repair's retirement — the `reading` belt moves only the MARKED delete first and deliberately leaves a keeper's retirement in keeper order ("the R2-7 half above is untouched", `SyncEngine.precedesInDrain`'s doc). So under AR-2 a repairer's retirement of an arriving duplicate drains AHEAD of the repairer's own still-unpushed keeper, in an earlier server call.
+- **What relies on keeper-first today.** `SyncEngine.push`'s RUN B B5 Shape-A defer (`Sync/SyncEngine.swift:353-376`) defers a reject-delivered tag death so that "the next post-band pull delivers the death IN seq order, keeper first (the drain order guarantees it)". The legs that save a stranded application need the keeper STANDING when the death lands: `repairTagPathCollision` re-points the duplicate's applications only when the keeper arrives while the duplicate is still live, and `repointApplicationUnderDeadDuplicateTag` needs a live keeper when an application arrives.
+- **The road, traced and pinned** (`TagPathDrainConvergenceTests.aStrandedApplicationReachesTheKeeperWhenTheRetirementArrivesThroughTheFeed`). A and B each make "ideas" offline and wear it on their own note; A's copy is the older. B's push half-lands (`pushSplitAtBoundary` at `post_tag`): its tag is accepted, its application stays stranded in the outbox. A's round meets B's copy alone and retires it, with nothing of B's to re-point. Under the belt A's push is call 1 = B's copy's tombstone, call 2 = A's copy and A's application. B's next round pulls both calls in one batch, in seq order: the tombstone merges over B's live, dirty, base-0 copy and lands it dead; the tag cascade trigger stamps B's stranded application dead with it; A's copy then lands with no rival left; the post-batch orphan sweep keeps the application enqueued; B pushes it DEAD. B's note loses the tag on both devices. On today's tree A's copy arrives first, B's own collision repair re-points the stranded application onto it, and both notes keep the tag.
+- **Not a window between server calls.** Given the half-landed push and A's round landing before B's next round (the F-3 shape itself), the loss is certain; it needs no pull falling between two calls. When B rounds again first instead, B's application ships live and A's arrival leg re-points it — no loss.
+- **Why no existing pin saw it.** `SyncRepairTests.aRejectDeliveredRetirementCascadesTheStrandedApplicationBeforeTheKeeperArrives` (the F-3 pin) stays green under the belt: its weave has A push its re-point before B's post-band pull, so the re-point rides B's batch. Verified with the belt applied: `SyncRepairTests`, `JournalDrainOrderTests`, `TheDrainOrderTests` and `JournalDeleteConvergenceTests` — 22 tests in 4 suites, all green.
+
+##### The evidence (headless `swift test --filter TagPathDrainConvergenceTests`, each tree applied and restored in turn)
+
+| Tree | stranded application, older copy smaller id | stranded application, older copy larger id | delete-then-recreate, recreation smaller id | delete-then-recreate, recreation larger id | rejected delete holds its recreation |
+|---|---|---|---|---|---|
+| today (`ac3ddd57b`: the smaller-id keeper, the id-ordered drain) | green | green | green | green | converges; the server-seq order is RED (armed known issue) |
+| today's keeper + the AR-2 belt | **RED** — B's note untagged on both devices | green | green | green | green |
+| Rule K + the id-ordered drain | green | **RED** | **RED** — the recreation retired on both devices | green | **RED** — seq order and convergence |
+| Rule K + the AR-2 belt (as ruled) | **RED** | **RED** | green | green | green |
+| Rule K + the proposal below (prototype) | green | green | green | green | green |
+
+With the prototype applied, `SyncRepairTests`, `LanesTagColorSyncTests`, `TagPathFoldTermsTests` (its 6 known issues, unchanged), `JournalDrainOrderTests`, `TheDrainOrderTests` and `JournalDeleteConvergenceTests` stayed green too: 34 tests in 7 suites.
+
+##### The proposal, for the architect (nothing of it is committed to `Sources/`; P-1151-B1-4 if ruled)
+
+**The drain sends `tag` rows in the keeper's own rank**, and gives the `reading` belt's cut and hold to the one `tag` row that needs them.
+
+1. **Order.** Inside `tag`, `precedesInDrain` ranks by the keeper rule itself — `created_at` ascending as bytes, ties to the smaller id (`ownedClaimOutranks`'s measure). Under today's smaller-id keeper the rank IS the id, so the order is byte-identical to today's; under Rule K it restores exactly the property AR-2 names as lost: the keeper always reaches the server first.
+   - A repair's retirement: the keeper outranks the duplicate by definition, so it drains first. F-3 stays safe; and a third device holding the duplicate live meets the keeper first and re-points every application it holds, so session 1's cross-chunk residual would close with it (traced, not pinned).
+   - Her delete-then-recreate: a recreation is newer than the tag it replaces, so the delete drains first. Where cross-device clock skew makes the deleted row the newer one, the recreation drains first — and Rule K then keeps the recreation on every device (it is the older), which agrees with her delete.
+2. **Cut and hold** — the `reading` belt's two other clauses, scoped to a `tag` tombstone that a live `tag` row of the same `(wing_id, path)` FOLLOWS in the drain (her delete of a path she remade in the same push). A repair's retirement never qualifies: its keeper ranks ahead of it. The chunk is cut right after such a tombstone, and if the server rejects or defers it, the drain iteration ends before the recreation is sent. A merged tombstone keeps its `created_at`, so it re-sorts to the same place and re-leads its recreation in the next iteration (the `reading` belt's "re-leads" clause).
+3. **One commit with Rule K**: the drain's comparator calls the repair's rank, so the two are one rule and neither lands without the other.
+
+Alternatives: (a) AR-2 as ruled — reopens F-3 (above). (b) The proposal's order with a cut and hold after EVERY `tag` tombstone — a per-row predicate instead of a batch scan, at one extra server call per deleted or retired tag (Delete Unused Tags, a fold of several starter tags). (c) Keep the id order and repair on the apply side (a tag tombstone that lands before a later-arriving same-path keeper hands its cascade victims over post-batch) — without a mark it cannot tell her delete from a retirement, so it would hand a deleted tag's applications to a same-path recreation.
+
+What the proposal leaves, recorded: a recreation stays held while its rejected delete waits for a later iteration or round (the `reading` belt's own cost); a delete whose server row names a parent tag this store has not seen is deferred and holds the rest of that push until the next round's pull, as the `reading` belt does.
+
+##### AR-3's premise, checked read-only (nothing built)
+
+**HOLDS on the tree: no code reads a tag's `created_at`.** Searched `Sources/` and `App/` for the `Tag.createdAt` property, `Column("created_at")` orderings and every SQL over `tag` naming `created_at`; every hit is another table's stamp (`post_tag`, `block_tag`, `container`, `reading_post`, `lens`, `block_comment`) or the seeder's own comment (`SampleLibrarySeeder.swift:1281-1292`). The seeded-furniture classifier excludes `created_at` from its identity (`Sync/SeededFurnitureDedupe.swift:721`); the sample-library dedupe resolves its reserved tag by path. Rule K would be the first reader.
+
+##### What landed
+
+- `Tests/VariorumCoreTests/TagPathDrainConvergenceTests.swift` — the three pins above, on the two-client fake server in production's round shape, every outcome asserted on both devices: the stranded application (both id arrangements), delete-then-recreate (both id orders), and the rejected delete holding its recreation (its server-seq assertion armed under `withKnownIssue`, since today's drain does not hold — it converges anyway under today's keeper). On today's tree: 3 tests passed, 1 known issue. They are the guards whichever belt is ruled must keep green.
+- `notes/plans/vx-1151/batch1-s2-ar2-belt-draft.patch` — AR-2 exactly as ruled, with its docs (the evidence table's second and fourth rows ran it).
+- `notes/plans/vx-1151/batch1-s2-rank-order-prototype.patch` — the proposal's prototype (Rule K + the rank-ordered drain + the paired cut and hold), the table's last row; a sketch only, with no production docs, no pins of its own and no Rule C. Both patches apply cleanly to `ac3ddd57b` (`git apply --check`).
+
+**PROVISIONALs:** none made. **Hosted suites OWED:** none. **Found outside the batch:** nothing beyond the finding above.
 
 ## 9. THE LADDER
 
