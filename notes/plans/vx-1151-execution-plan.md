@@ -663,6 +663,21 @@ None. No product behaviour is decided here: the last resort answers with the wal
 
 **The record:** append `#### BATCH 3 RECORD` under this brief — LIVE STATUS first, then the trace behind VX-1149, the type change and every reader moved, the twelve with their inks and measured contrast minima, the custom-ink derivation and its sweep, the selector's pins, VX-960's verdict, the PROVISIONALs (`P-1151-B3-<k>`, numbering from 4 after the architect's 1–3), the pins that legitimately changed (e.g. the six-name `allCases` pin, `TagColorDoor.choices`) each with why, and anything found outside the batch.
 
+#### BATCH 3 RECORD
+
+##### LIVE STATUS
+
+| # | Design part | Status |
+|---|---|---|
+| 1 | The stored value (`TagColorChoice`, readers moved, `setTagColor` takes the value) | NOT-STARTED |
+| 2 | The twelve defaults (six new seeds, inks, pins over all twelve) | NOT-STARTED |
+| 3 | A custom colour's inks (the one pure derivation, memo, the sweep pin) | NOT-STARTED |
+| 4 | The selector (VX-1149 trace + pin, the popover, one write per pick, no write after dismissal, malformed hex) | NOT-STARTED |
+| 5 | The reach (every colour reader wears a custom colour) | NOT-STARTED |
+| 6 | VX-960 (pin first) | NOT-STARTED |
+| 7 | The swatch sheet (`notes/plans/vx-1151/tag-colours.html`, generated) | NOT-STARTED |
+| 8 | Both `build-for-testing` legs; the core package whole | NOT-STARTED |
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
