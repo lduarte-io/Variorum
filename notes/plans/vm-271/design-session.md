@@ -15,8 +15,9 @@ her and corrected in place when she corrects it.
 
 *Written at the session's close and kept current until then.*
 
-The session is open. Topic 1 (how the Mac does it) has been explained to her and waits for her read; §8 is its
-record. No ruling has been made in this session. The earlier account is `notes/plans/vm-271-design-session-brief.md`;
+The session is open. Topic 1 (how the Mac does it) is explained and read by her (§8, with her one correction in
+8.5). Topic 2 (what the iPhone takes away) is explained and waits for her read (§9). No ruling has been made in this
+session. The earlier account is `notes/plans/vm-271-design-session-brief.md`;
 its plan (`notes/plans/vm-271-phone-editor-core.md`, draft v2) is not approved and is not the working design.
 
 ---
@@ -54,6 +55,12 @@ solution as far out as having a structural edits mode only, and doing work in th
 assumptions / ways of handling things for the iPhone, that would be alright. my point is that we can consider a wide
 breadth of solutions, but I want to know all of our options and what the best holistic experience we can give is."
 
+### 2.3 On topic 1 (2026-12-03)
+
+"ok, makes sense. the only thing i'll say is that I do sometimes have to pause and wait for a structural act, or
+wait for the editor to catch up to the fact that I can do something (i'll see a temporary refusal) but that's always
+generally been fast, to the point where I haven't ticketed it as a bug or issue. we can continue onto topic 2."
+
 ---
 
 ## 3. The order of topics
@@ -63,8 +70,8 @@ in order"). Step 5 is the step she added; its place in the order is this session
 
 | # | Topic | State |
 |---|---|---|
-| 1 | How the Mac does it, both halves: typing and structure | Explained 2026-12-03 (§8). Waits for her read |
-| 2 | What the iPhone takes away, and for each piece whether it is a known fact or an unmeasured guess | Not started |
+| 1 | How the Mac does it, both halves: typing and structure | Explained 2026-12-03 (§8). Read by her; one correction, in 8.5 (§2.3) |
+| 2 | What the iPhone takes away, and for each piece whether it is a known fact or an unmeasured guess | Explained 2026-12-03 (§9). Waits for her read |
 | 3 | The structural keys, one at a time: what each must produce and what it must know at the instant of the key | Not started |
 | 4 | Two devices in one note | Not started |
 | 5 | Everything that has to be true (her step): the bar every option is judged against | Not started. Candidates gather in §7 from the first topic on |
@@ -72,7 +79,6 @@ in order"). Step 5 is the step she added; its place in the order is this session
 
 Reading owed before a topic is explained (reading is never delegated):
 
-- Topic 2: `notes/plans/vx-1033/ios-text-input-research.md`; the phone's editor files as they stand.
 - Topic 3: `notes/SurfaceContracts.md` (The note), `notes/OperationContracts.md`, the first cold review's §3 and the
   second's §3 for the Mac's results as tables.
 - Topic 4: `notes/SyncSpec.md` whole; the sync-focused review.
@@ -91,8 +97,13 @@ Reading owed before a topic is explained (reading is never delegated):
   `applyStructuralResult`, `applyDifferentialStructural`, `runTypedReturnAct`, `runSeamMerge`;
   `EditorTextView`'s keystroke deferral; `Shared/EditorBrain/EditorEditRouting.swift`, `TypedReturn.swift`, and the
   arm list in `EditorEditRoute.swift`.
-- DONE — topic 1 explained in chat; §8 is its record.
-- IN PROGRESS — waiting for her read of topic 1 before topic 2.
+- DONE — topic 1 explained in chat; §8 is its record. She read it and added one correction (§2.3, 8.5).
+- DONE — read for topic 2: `notes/plans/vx-1033/ios-text-input-research.md` whole; her device trace in
+  `notes/author-reports/2026-08-23-device-walk-and-product-asks.md`; the VM-64 record's section for a later reader
+  and its batch 2 trace ("Iteration r1 → r2", "Iteration r2"); in the phone's code, `MobileEditorTextView.insertText`,
+  the two sites that set `isEditable`, and `EditorEditRoute.phoneArms`.
+- DONE — topic 2 explained in chat; §9 is its record.
+- IN PROGRESS — waiting for her read of topic 2 before topic 3.
 - No stage claim is held and none has been needed. The coordinator is dec3.
 
 ---
@@ -154,7 +165,9 @@ new editor until step 5.
   whatever non keyboard input showed up, or the block system wouldn't make sense to people" (2026-11-22).
 - Waiting: "a note that doesn't let you write a newline because it's waiting on sync is a broken app, honestly"
   (2026-11-22). The general form "typing, including Return, should never visibly wait" is the earlier session's
-  wording, unconfirmed (§2.1).
+  wording, unconfirmed (§2.1). Her experience of the Mac, which bears on where the line sits: "I do sometimes have
+  to pause and wait for a structural act … but that's always generally been fast, to the point where I haven't
+  ticketed it as a bug or issue" (2026-12-03, §2.3).
 - The proposal page's six: it is one page · the keyboard just works · every word lands in its block · nothing is
   lost or saved wrong · it stays fast · the Mac stays as it is. These were the page's own list; she chose from that
   page but did not rule the list line by line.
@@ -226,8 +239,9 @@ begun. This is held for topic 3.
 2. Keys arrive as separate events the editor can catch, hold and replay. A physical keyboard keeps no picture of
    the text.
 3. The page can be frozen for a moment and patched, and nothing else is mid-word with its own idea of the page.
-4. The library answers quickly enough that the wait is not felt. No measured number for this was found in the
-   records read so far.
+4. The library answers quickly. The wait is sometimes felt: she sometimes pauses for a structural act, or sees a
+   refusal that clears a moment later, and it has always been fast enough that she has not ticketed it (§2.3). No
+   measured number for it was found in the records read so far.
 
 ### 8.6 Where the Mac's own design gives
 
@@ -236,3 +250,120 @@ begun. This is held for topic 3.
 - The redraw-from-the-library road exists on the Mac too.
 - VX-1031 is an open exploration of whether any Mac road changes the text without asking.
 - With two devices in one note the Mac has the stranded-words hole the sync review found (topic 4).
+
+---
+
+## 9. Topic 2 — what the iPhone takes away
+
+Explained to her 2026-12-03. Each line carries how sure it is:
+
+- **her phone** — measured on her phone (the edit trace of 2026-08-23, on iOS 26; not re-measured on iOS 27);
+- **simulator** — measured in the phone suites' simulator (iOS 26.2), recorded in `notes/TEXTKIT2_NOTES.md` §3;
+- **reported** — from outside sources, with their age, in `notes/plans/vx-1033/ios-text-input-research.md`;
+- **unmeasured** — nobody has measured it.
+
+### 9.1 Asking first (the Mac's support 1)
+
+On the iPhone the keyboard is a separate program that changes the text through several doors. Some ask, some do not.
+
+- her phone: a typed key asked before it landed; so did a delete and an autocorrection on space. Dictation's running
+  guesses arrived with no question (ten changes in a row); its final words asked.
+- The audit reads her recording of 2026-11-21 as the grey prediction appearing with no question.
+- simulator: the system's own replace door asked in none of 24 tries. A programmatic insert or delete never asks.
+- reported: the double-space period and a suggestion tapped over a selected word do not ask (2020). Swipe typing does
+  not ask (one unanswered report, 2023). Composing keyboards (Chinese, Japanese) ask, but the change they describe
+  can differ from the change made (2025). Apple documents the question for typing and deleting only, and lists its
+  one-range form as ending at iOS 27.0, replaced by a several-ranges form (iOS 26).
+- unmeasured on her phone: a prediction-bar tap, the spelling menu's fix, text replacements, swipe typing, shake to
+  undo, Writing Tools, iOS 27's proofreading, drag and drop; and everything above on iOS 27.
+- A refusal of a plain key works today (backspace at a block's start is refused that way). What the keyboard does
+  when an autocorrection or a prediction is refused is unmeasured.
+
+Standing: gone as a foundation. Where it asks today, Apple does not promise it.
+
+### 9.2 Holding keys (support 2)
+
+The iPhone keyboard does not send key presses. It sends finished instructions: insert this text, delete backward,
+replace this range, here is text still being formed.
+
+- her phone and simulator (the VM-64 run, 2026-11-19): for a typed key the keyboard asks first and sends the insert
+  only after a yes. The run built the Mac's hold-and-replay for the phone and removed it at its first stage window:
+  a refused key never arrives to be held, and an approved key lands. What shipped is refuse and say
+  (`notes/plans/fixes/vm-64-timing-and-lags.md`, batch 2, "Iteration r1 → r2").
+- reported: in a text view subclass an override of the insert instruction is called for typing; an override of the
+  replace instruction is not called (2014 to 2024); text being formed arrives through its own door.
+- reported: React Native (October 2026) declines the keyboard's edit at the question and makes the edit itself as a
+  small replace on the next turn, only when the text has not changed meanwhile and nothing is being formed.
+- unmeasured: whether her keyboard stays in step after a key is declined and the edit is made a moment later. The
+  VM-64 run's objection also stands unanswered: a question does not promise an edit. (The audit later showed the
+  trace line it leaned on, "most gate calls before one edit: 4", counted the editor's own refused deletes, so that
+  trace shows it neither way.)
+
+Standing: the Mac's mechanism does not exist on the iPhone. A substitute exists on paper and in one large outside
+codebase.
+
+### 9.3 Freezing and patching the page (support 3)
+
+- Freezing: today's phone code sets the page non-editable only where it also wants the keyboard gone
+  (`MobileEditorViewModel.standDown`). A page that stays up with its keyboard cannot be locked the way the Mac locks
+  it; the phone leaves the page editable and refuses keys. That a non-editable page loses its keyboard is UIKit's
+  ordinary behaviour and was not separately measured here.
+- The keyboard keeps its own picture of the text: the word it may correct, a grey prediction it has placed,
+  dictation's range. reported (Apple, WWDC 2023): the keyboard runs out of process and learns of text changes with a
+  delay.
+- Her recording: after the page was redrawn, the keyboard wrote at old positions and the result was saved.
+- reported: re-setting a text view's text while autocorrection or inline predictions are on drifts the caret and
+  inserts characters mid-word (React Native, 2024, also seen in native apps). Setting the whole text kills dictation
+  and breaks Korean input.
+- reported, high confidence, not logged for a plain text view: the grey prediction is real characters on the page
+  while it shows, as text still being formed. One documented setting turns it off for one text view and leaves the
+  bar above the keyboard.
+- reported (Apple engineers, 2023 and 2026): change text through the text view's own insert and replace calls, never
+  through its storage; decide nothing about text still being formed until it settles. Today's phone editor writes the
+  storage directly on every programmatic road and never tells the keyboard (the audit's F2, checked: the editor
+  touches no input delegate).
+- unmeasured: whether the keyboard stays in step when the page is changed through the right door while nothing is
+  being formed. This is the largest open fact.
+
+Standing: the page cannot be frozen, and patching it has rules the current editor does not follow. Whether following
+them is enough is unmeasured.
+
+### 9.4 A fast library (support 4)
+
+- unmeasured: how long a structural act takes on her phone.
+- Known and ticketed: a first catch-up's save is one transaction that holds the library's writer for minutes (VX-497,
+  VM-184, confirmed, open). A structural key pressed then waits that long under any design where the library goes
+  first. This is the real form of "waiting on sync".
+- her phone (2026-11-24): a sync round's median was 43.6 s. That is the whole round, mostly the network. How long an
+  ordinary round holds the writer is unmeasured (VM-232 splits the round).
+- On the Mac, a faster machine, she sometimes feels the pause (§2.3).
+
+### 9.5 Two more the Mac never needed
+
+- **Marks on typed characters.** simulator: a typed character on iOS takes the look of the character before it and
+  never a custom mark. reported (2021–22): a system replacement drops custom marks from what it replaces. So a page
+  that carries its own block marks has to have them put back after every change. Whether a mark on a paragraph break
+  survives every road is unmeasured.
+- **Being able to test.** The simulator's keyboard asks before every key, so the doors that do not ask are reached
+  only on a real phone. No test today types the way a real keyboard does. Each iOS release can change the answers.
+
+### 9.6 What the iPhone does not take away
+
+- One page with the system's own selection across paragraphs.
+- Every change, by any door, reaches the text storage and is reported. simulator: the report's first notice carried
+  exactly the changed characters on all 55 edits of a walk and on the replace door. Whether every door on her phone
+  reports that way is unmeasured and expected.
+- A plain typed key: asked first, exact, in its block (her phone).
+- Return arrives through an instruction the editor already catches for list continuation
+  (`MobileEditorTextView.insertText`).
+- Typing inside one block as "accept every change, then read it" survived three reviews (the brief, §7).
+
+### 9.7 The unknowns that decide the most
+
+1. Does the keyboard stay in step when the page is changed through the text view's own calls, while nothing is being
+   formed?
+2. What does the grey prediction write when it appears, is accepted and is rejected, and does iOS say when it has
+   settled?
+3. What does the keyboard do after a key is declined and the edit is made a moment later?
+4. Which doors on her phone, on iOS 27, change text without asking?
+5. How long does a structural act take on her phone, alone and while sync is saving?
