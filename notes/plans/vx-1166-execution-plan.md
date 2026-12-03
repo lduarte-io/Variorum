@@ -838,3 +838,20 @@ My own headless re-runs: `MCPMergeFormsActsTests` + `MCPDivideFormsActsTests` + 
 **Your premise check** applies as in every batch: where this brief is wrong about the code or the canon, say so and follow the spec.
 
 **Done means:** every piece committed and pushed; no behaviour change; the suites green; your record complete as above. Your final message summarizes the record; the record is the deliverable.
+
+## BATCH 5 — RECORD
+
+*The implementer's working record (an `opus-implementer` session). **Not done by this batch:** no `xcodebuild test` run (the app-target types are owed a staged run, the orchestrator's to ask of dec3); no walk (the run's closing wire walk follows this batch); no tool's or operation's behaviour changed; no `MCPSession.instructions` edit; none of the shared ledgers (`notes/QUESTIONS.md`, `notes/AppSpecRecord.md`, the master plan, `notes/TICKETS.md`) touched — they are the merge moment's.*
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 1 | This record; the commit trailers `Part of VX-1166` (the run's lines) and `Part of VX-1176` (piece 3) | DONE (this commit) |
+| 2 | The guide's MCP chapter: lesson 3's Edit card names each act this door gained; `TutorialMCPChapterTests` extended against the catalog | NOT-STARTED |
+| 3 | VX-1176: AppSpec §9's quiet-auto-commits item and `notes/MCPSpec.md`'s line name both of the door's brackets | NOT-STARTED |
+| 4 | `notes/MCPSpec.md`: the run's lines in place (the edit rung's five acts, the pending-typing list, the digest sentence, the divide and merge forms, VX-1179) | NOT-STARTED |
+| 5 | `notes/SurfaceContracts.md` Doors' clause; `notes/OperationContracts.md`'s pointer clauses; the parity audit's CLOSED notes | NOT-STARTED |
+| 6 | The refusal sweep's row 15 (`fannedBlock` for `divide_block`): proven unreachable and moved, or proven reachable and left | NOT-STARTED |
+| 7 | The final comment pass over every source and test file the run touched | NOT-STARTED |
+| 8 | `Tools/canon-size`; the closing runs (the whole `VariorumMCPTests` target, the Core suites the earlier batches named); `xcodebuild build-for-testing`; the app-target types owed a staged run | NOT-STARTED |
