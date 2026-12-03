@@ -386,6 +386,15 @@ What the proposal leaves, recorded: a recreation stays held while its rejected d
 - `notes/plans/vx-1151/batch1-s2-ar2-belt-draft.patch` — AR-2 exactly as ruled, with its docs (the evidence table's second and fourth rows ran it).
 - `notes/plans/vx-1151/batch1-s2-rank-order-prototype.patch` — the proposal's prototype (Rule K + the rank-ordered drain + the paired cut and hold), the table's last row; a sketch only, with no production docs, no pins of its own and no Rule C. Both patches apply cleanly to `ac3ddd57b` (`git apply --check`).
 
+The stop, the pins and the sketches landed in `fd5dbc33f`.
+
+##### Runs (headless, no stage)
+
+- **The whole core package on the stop's tree** (`Sources/` = `ac3ddd57b`, plus this session's pins) — the earlier closes' shape (`swift test --skip PurgeSweepTeardownTests`, then that suite alone; VX-978): `VariorumMCPTests` **768 tests / 143 suites ✔**; `VariorumCoreTests` **4,397 tests / 611 suites ✔ with 12 known issues** (with `PerfBenchmarkTests` also skipped — see below); exit 0. `PerfBenchmarkTests` alone **6 / 1 ✔**; `PurgeSweepTeardownTests` alone **2 / 1 ✔**. So the core is 4,405 tests, every one green or a known issue. Not a build baseline: the build changes `Sources/`, and its close re-takes these counts.
+- **The 12 known issues, by test:** `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (4) and `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` (1) — the baseline's Castle pair (VX-529); `TagPathFoldTermsTests.termsNamingTheRetiredDuplicateReachNothingAfterTheFold` (6) — session 1's armed dead-term pin (VX-1172); `TagPathDrainConvergenceTests.aRejectedDeleteHoldsTheRecreationBehindIt` (1) — this session's armed hold assertion.
+- **Load failures seen and cleared, not counted:** (1) the first whole run (no skips) hung inside `PurgeSweepTeardownTests` after `aLockLandingMidSweepClosesOnlyAfterTheHeldReadEnds` failed its `parked` expectation under load — VX-978 exactly; stopped by its own PIDs after minutes at 0% CPU with the log frozen. (2) With the teardown suite skipped, `PerfBenchmarkTests.autosaveIsFlatInPostLength` missed its ratio bound once (small 2.0 ms, large 10.8 ms, bound 6.0 ms) during the full parallel run, on a machine also running another session's release-build tests; alone it is flat (1.78 ms vs 1.77 ms, 0.99×) and passes.
+- **The variant runs** behind the evidence table: logs kept local and gitignored (`.build/vx1151-b1s2-variants/`).
+
 **PROVISIONALs:** none made. **Hosted suites OWED:** none. **Found outside the batch:** nothing beyond the finding above.
 
 ## 9. THE LADDER
