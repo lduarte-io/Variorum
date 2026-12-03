@@ -241,7 +241,7 @@ Then: the ladder over the COMBINED diff (round 1 DUAL, R-1151-2; hard cap five),
 
 | # | Deliverable (session 2's order) | Status |
 |---|---|---|
-| S2-1 | The drain belt for `tag` (AR-2) and its pins | NOT-STARTED |
+| S2-1 | The drain belt for `tag` (AR-2) and its pins | IN-PROGRESS — the AR-2 belt is drafted but NOT committed (its diff is set aside, uncommitted, at the gitignored `.build/vx1151-b1s2-variants/ar2-belt.patch`; `Sources/` is at the session's starting state). Before committing it, a trace says it regresses the RUN B F-3 contract (the stranded application of a half-landed push); verifying with a pin — PENDING |
 | S2-2 | Rule K + the delete-then-recreate convergence test in both id orders + the AR-4 doc correction | NOT-STARTED |
 | S2-3 | Rule C, explicit outbox rows in both arrangements | NOT-STARTED |
 | S2-4 | Convergence tests (a)–(h) + the fixed-clock equal-stamp test | NOT-STARTED |
