@@ -1221,3 +1221,28 @@ Each call keeps its block, cut, shown take, expected text, label and guard; the 
 **STOP rules:** an answer or a face that differs from the line's expectation (capture it, write it, stop — never retry around it); an unexpected dialog or sheet; the screen locked; the guard refusing; anything that would cross a rail. Report the line, the evidence path, and the store's posture as you leave it.
 
 **Your report:** per line GREEN or RED with the evidence file names; the posture lines (found and left); anything the walk taught.
+
+## THE CLOSING WIRE WALK — pass 1 (2026-12-03, 16:31–16:48 MST, claim `vx-1166` by dec3's GO; an Opus walker)
+
+Evidence (local, gitignored): `~/dev/variorum-vx-1166-gate/App/Variorum/DerivedData/vx1166-walk-evidence/` — `WALK.md` has every call with its whole answer, her side, the captures and the verdicts; `read_note` dumps are the state witnesses.
+
+| Line | Verdict | What was seen |
+|---|---|---|
+| W0 seed | GREEN | `create_note` made five blocks, three `add_take` calls landed; ⌥⌘O opened the note at the last change |
+| W1 `extract_block` | GREEN | "Delta tail." stood after B4 (`placed: "after"`); ⌥⌘O landed in Write at the new block; Edit read "Undo vx1166-walk's extract"; ⌥⌘Z made the block whole |
+| W2 `move_span_to_take` | GREEN | B1 kept "First sentence here. " and gained an unlabelled, unchosen take; `sha256`, `new_take_sha256`, `savepoint_commit_id` answered; the undo restored one take |
+| W3a `take_to_block` (take) | GREEN | the receipt's own Open › landed at the new block "Alpha other."; `shown_take_id` named; undo restored |
+| W3b `take_to_block` (block) | GREEN | "Beta other." below B3; Open › at the source block (PB2-2); undo restored |
+| W4a `divide_block` `"bottom"` | GREEN | "Epsilon other." rode with the second block (`kept_below: 1`); undo put every original id back |
+| W4b `"both"` | GREEN | "Epsilon other." on both blocks (`copied_to_both: 1`); undo restored |
+| W4c `cuts` | GREEN | the first block held "Epsilon" and "Epsilon other.", the second "block." (`cut: 1`, `whole_on_first: 1`); undo restored |
+| W5a `merge_blocks` `"shown"` | GREEN | one take "Alpha block.\nBeta block." (`paired: 1`, `stayed_behind: 2`); undo restored the original ids |
+| W5b pairings, join space | GREEN | one block "Alpha other. Beta other."; undo restored |
+| W6 her typing first | RED → a driving artifact (below); re-walked in pass 2 | |
+| W7, W8 | not run (the stop); cleanup only | |
+
+**W6, traced from the rows.** The walker typed " Typed now." through `keys.sh` and called `extract_block {block_id: B1, ends_with: "here."}` the moment `keys.sh` returned. `keys.sh` returns when the keystrokes are POSTED, not when the app has consumed them. The door flushed what had reached her editor — the first character, the space — and the act measured and cut that text. The remaining keystrokes then landed in her editor's buffer as it stood before the act, and her next save met a row that no longer held its expected text, so it took the rescue (AppSpec §9's `autosave`, VX-849): her text kept the row ("First sentence here. Second sentence follows. Typed now.") and the act's remainder became a take labelled "conflict". Nothing was lost; the page read the extracted passage twice.
+
+**Disposition.** The run's contract is that her pending typing — typing that has reached her editor — lands before the act; the flush is pinned (both mutation checks went red with it off). What W6 drove was typing still in the event queue when the act ran, which no flush can reach; the rescue is the designed net for that race and it held. So W6 as driven is not a defect of this run, and pass 2 re-walks it cleanly: wait until her editor's AX text shows the typed words, then call. The race's FACE — the act's change and her later keystrokes side by side, with a conflict take — is the same for every wire text act since the door flushed first (`edit_take` included), and goes to her as a ticket at the closeout: whether an act should wait for her keystrokes to settle, or the page should say what happened.
+
+Left after pass 1 (the walker's lines): no instance; unlocked, not in Castle, signed out, Resume Sync never pressed; MCP server and marks ON as found; prefs restored, diff empty (1,383 keys); client `vx1166-walk` DENIED; the walk note left in Home as the stop's evidence; no Problem Reporter; 0 `.ips`; the gate tree's `git status --porcelain` empty.
