@@ -496,7 +496,7 @@ Batch 1's app-target evidence is complete. Its use-shaped evidence, the closing 
 | # | Piece | State |
 |---|---|---|
 | 1 | This record; the commit trailer `Part of VX-159` | DONE (this commit) |
-| 2 | The unchanged-call pins, FIRST, green on the untouched tree: today's `divide_block` on a single-take and a fanned block (the whole answer, byte for byte) and today's three refusal sentences | NOT-STARTED — a new suite `MCPDivideUnchangedCallServerTests` |
+| 2 | The unchanged-call pins, FIRST, green on the untouched tree: today's `divide_block` on a single-take and a fanned block (the whole answer, byte for byte) and today's three refusal sentences | DONE (this commit) — new suite `MCPDivideUnchangedCallServerTests` (3 tests: the single-take answer, the fanned answer with an empty take staying behind — each byte for byte, with its receipt and its one undo — and the three sentences on both blocks, nothing written). Run on the untouched tree (tip a8eb1827b's product code): 3 tests in 1 suite passed, 0 skipped. These stay UNEDITED to the batch's end |
 | 3 | AR-1166-1: the cut read through `UniqueReplacement.locate`; a cut inside a character speaks batch 1's inside-a-character sentence (red on old, by revert) | NOT-STARTED |
 | 4 | Core: `guardedBy:` on `divideDuplicating` (default nil, first inside the transaction); her doors unchanged | NOT-STARTED |
 | 5 | Core: the wire body grows the presets (`bottom`, `both`) and the per-take form, each ONE undo entry under the client's divide label, each under a measured guard; the state-transition suite | NOT-STARTED |
