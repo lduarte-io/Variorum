@@ -594,6 +594,13 @@ nonisolated enum MCPPaneCopy {
         // VX-811: a proposal is TWO-SIDED (UXR1-1) — the note and the book,
         // both at read — so the line says the side that refused as itself.
         case "propose_notes_to_book": return kind == "book" ? "proposing notes to \(at)" : "proposing \(at) to a book"
+        // A book's settings and pins: a word target refused on the note or the
+        // book it names; a pin TWO-SIDED (UXR1-1), the side that refused said as
+        // itself (the log keeps no direction, so neither does the line).
+        case "set_word_target":
+            return kind == "book" ? "setting the length and extent of \(at)" : "setting the word target of \(at)"
+        case "pin_note_in_book":
+            return kind == "book" ? "pinning or unpinning a note in \(at)" : "pinning or unpinning \(at) in a book"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -745,6 +752,12 @@ nonisolated enum MCPPaneCopy {
         // VX-811: a landed item is logged on the BOOK, so a call's items
         // coalesce into one line.
         case "propose_notes_to_book": return n == 1 ? "proposed a note to \(at)" : "proposed \(n) notes to \(at)"
+        // A book's settings and pins: a word target on the note or the book it
+        // names; a pin logged on the BOOK (its order), with no direction.
+        case "set_word_target":
+            return (kind == "book" ? "set the length and extent of \(at)" : "set the word target of \(at)") + times
+        case "pin_note_in_book":
+            return n == 1 ? "pinned or unpinned a note in \(at)" : "pinned or unpinned \(n) notes in \(at)"
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -1912,6 +1925,28 @@ nonisolated enum MCPReceiptCopy {
             let notes = receipts[0].count
             return "moved the book \(quoted(receipts[0].detail)) to \(wingWords(receipts[0]))"
                 + (notes == 0 ? "" : " with its \(notes) note\(notes == 1 ? "" : "s")")
+        // A book's settings and pins. A note's word target: its detail the
+        // target as stored (nil: cleared). A book's Length & Extent, its
+        // target the BOOK. A pin keyed on the BOOK, its detail the note. The
+        // journal setting's detail says which way ("on" or "off").
+        case .noteWordTarget:
+            guard n == 1 else { return "set the word target of \(quoted(receipts[0].targetTitle)) \(n) times" }
+            let words = receipts[0].detail.map { Int($0)?.formatted() ?? $0 }
+            return words.map { "set a word target of \($0) words on \(quoted(receipts[0].targetTitle))" }
+                ?? "cleared the word target of \(quoted(receipts[0].targetTitle))"
+        case .bookExtent:
+            return n == 1 ? "set the length and extent of \(quoted(receipts[0].targetTitle))"
+                : "set the length and extent of \(quoted(receipts[0].targetTitle)) \(n) times"
+        case .pin:
+            return n == 1 ? "pinned \(quoted(receipts[0].detail)) in \(quoted(receipts[0].targetTitle))"
+                : "pinned \(n) notes in \(quoted(receipts[0].targetTitle))"
+        case .unpin:
+            return n == 1 ? "unpinned \(quoted(receipts[0].detail)) in \(quoted(receipts[0].targetTitle))"
+                : "unpinned \(n) notes in \(quoted(receipts[0].targetTitle))"
+        case .journalSetting:
+            guard n == 1 else { return "changed date-stamped entries in \(quoted(receipts[0].targetTitle)) \(n) times" }
+            return "turned date-stamped entries \(receipts[0].detail == "on" ? "on" : "off") in "
+                + quoted(receipts[0].targetTitle)
         }
     }
 

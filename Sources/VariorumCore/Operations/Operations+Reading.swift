@@ -166,7 +166,7 @@ extension Operations {
     /// before 13i-d (or so synced from another device) keeps its way out.
     public func setReadingWordTarget(_ id: String, wordTarget: Int?) throws {
         try database.write { db in
-            try writeReadingWordTarget(db, id, wordTarget: wordTarget)
+            _ = try writeReadingWordTarget(db, id, wordTarget: wordTarget)
         }
     }
 
@@ -200,7 +200,7 @@ extension Operations {
     /// rule exactly (a non-nil value refuses first; clearing stays legal).
     public func setReadingMaxPosts(_ id: String, maxPosts: Int?) throws {
         try database.write { db in
-            try writeReadingMaxPosts(db, id, maxPosts: maxPosts)
+            _ = try writeReadingMaxPosts(db, id, maxPosts: maxPosts)
         }
     }
 
@@ -334,7 +334,7 @@ extension Operations {
     /// No-op-guarded like every identity-level metadata setter.
     public func setJournalTrait(_ id: String, on: Bool) throws {
         try database.write { db in
-            try writeJournalTrait(db, id, on: on)
+            _ = try writeJournalTrait(db, id, on: on)
         }
     }
 

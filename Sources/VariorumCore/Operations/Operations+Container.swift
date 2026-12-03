@@ -544,7 +544,7 @@ extension Operations {
     /// seal) — is one guard-line away.
     public func setPostWordTarget(_ id: String, wordTarget: Int?) throws {
         try database.write { db in
-            try writePostWordTarget(db, id, wordTarget: wordTarget)
+            _ = try writePostWordTarget(db, id, wordTarget: wordTarget)
         }
     }
 
