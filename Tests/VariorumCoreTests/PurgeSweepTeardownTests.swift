@@ -280,7 +280,7 @@ struct PurgeSweepTeardownTests {
     /// Starts the lock road's teardown and waits for its first act (the swap
     /// to locked) to be visible.
     private func startLock(
-        _ world: World, _ hold: ReaderHold
+        _ world: World
     ) async throws -> Task<(clean: Bool, failure: String?, returnedAfterRelease: Bool), Never> {
         let binding = world.binding
         let locking = launchLock(world)
@@ -311,7 +311,7 @@ struct PurgeSweepTeardownTests {
         let parked = await hold.awaitEntered()
         try #require(parked, "the sweep's collectRoots read is parked mid-step on the pool's reader")
 
-        let locking = try await startLock(world, hold)
+        let locking = try await startLock(world)
         #expect(throws: StoreLockedError()) {
             _ = try world.view.read { db in try Int.fetchOne(db, sql: "SELECT 1") }
         }
@@ -368,7 +368,7 @@ struct PurgeSweepTeardownTests {
         try #require(parked, "the sweep's collectRoots read is parked mid-step on the pool's reader")
 
         sweep.cancel()
-        let locking = try await startLock(world, hold)
+        let locking = try await startLock(world)
         try await Task.sleep(for: .milliseconds(500))
         hold.release()
 
@@ -426,30 +426,34 @@ struct PurgeSweepTeardownTests {
         if arrivesLate { hold.arriveLate() }
         witness.watch(world.binding, hold, opensTheLateArrival: exit == .parkRequire)
 
+        // The two tests' own wait, which every lock exit leaves after.
+        func readParks() async throws {
+            let parked = await hold.awaitEntered()
+            try #require(parked, "the sweep's collectRoots read is parked mid-step on the pool's reader")
+        }
+
         _ = world.startSweep()
-        if arrivesLate {
+        switch exit {
+        case .parkRequire, .arrivalRequire:
             let inFlight = await hold.awaitArrival()
             let parked = await hold.awaitEntered(within: .zero)
             try #require(inFlight && !parked, "the read holds the pool's reader and has not parked")
             witness.bodyLeaves()
             throw exit
-        }
-        let parked = await hold.awaitEntered()
-        try #require(parked, "the sweep's collectRoots read is parked mid-step on the pool's reader")
-        switch exit {
-        case .parkRequire, .arrivalRequire:
-            break
         case .lockRequire:
+            try await readParks()
             _ = launchLock(world)
             witness.bodyLeaves()
             throw exit
         case .lockPollCancelled:
+            try await readParks()
             _ = launchLock(world)
             withUnsafeCurrentTask { $0?.cancel() }
             witness.bodyLeaves()
             try await Task.sleep(for: .milliseconds(2))
         case .closeWindowCancelled:
-            _ = try await startLock(world, hold)
+            try await readParks()
+            _ = try await startLock(world)
             withUnsafeCurrentTask { $0?.cancel() }
             witness.bodyLeaves()
             try await Task.sleep(for: .milliseconds(500))
@@ -467,10 +471,10 @@ struct PurgeSweepTeardownTests {
     /// is forced (the miss's late park lands after the body has left); a
     /// witness on its own thread waits, under the harness's one bound, for the
     /// read to be let go AND the teardown to return — the verdict needs both,
-    /// so either harm reds. Red on old (the
-    /// teardown locking without letting the read go, or letting go of the gate
-    /// but not the late arrival): the bound lapses — the witness says so and
-    /// frees the hold itself, so the red never hangs the run.
+    /// so either harm reds. Red on old (the teardown locking without letting
+    /// the read go, or letting go of the gate but not the late arrival): the
+    /// bound lapses — the witness says so and frees the hold itself, so the
+    /// red never hangs the run.
     @Test(arguments: Exit.allCases)
     func everyExitLetsTheHeldReadGoBeforeTheTeardown(_ exit: Exit) async throws {
         let witness = TeardownWitness()
@@ -521,7 +525,7 @@ struct PurgeSweepTeardownTests {
         defer { backlog.stop() }
 
         // Started from the test task itself, as the two tests above start it.
-        _ = world.startSweep()
+        let sweep = world.startSweep()
         // The verdict is read ON THE LANE, so the pin's own resumptions do not
         // wait the backlog out; nothing in it is measured across a hop.
         try await onTheObservationLane {
@@ -536,6 +540,9 @@ struct PurgeSweepTeardownTests {
                     "the read parked BEFORE the default-priority probe posted ahead of the sweep started")
             #expect((probe?.waited ?? .zero) > Self.premiseFloor,
                     "the probe waited \(String(describing: probe?.waited)) — longer than \(Self.premiseFloor)")
+            // The released sweep ends here, on the lane, so its purge never
+            // runs beside the case's teardown.
+            _ = await sweep.value
         }
     }
 }
