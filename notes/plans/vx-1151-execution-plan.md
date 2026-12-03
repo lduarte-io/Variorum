@@ -576,11 +576,24 @@ Session 3a's record is verified against its commits (tip `31c2f7506`; `git diff 
 | # | Step | Status |
 |---|---|---|
 | 1 | The pin FIRST, on the measured shape, at the tip `4a96ac598` | DONE (this commit — **the pins-only tree, test only**). `MintInLaneTests.aLaneWhoseFirstPlanFilesUnderAnEarlierNotLaneStillPlansIntoItself`: gathering `#b OR #a OR #c`, lanes `[a not c = #a AND NOT #c, not a = NOT #a, c not b = #c AND NOT #b]`, a note wearing `#a` and `#c` already in lane 2 (the premise, asserted — green); her door and the wire `== .plan([a, c])` unstarred; `newPostInGathering(inLane: 2)` applies `["a", "c"]`, unstarred, files in lane 2 with no `also`, one note more. **RED at the tip** (`swift test --filter MintInLaneTests/aLaneWhose…`: 1 test, **4 issues** — her door `.blocked(.filesUnderLane(name: "not a"))`, the wire the same, the op refused so no applied paths, no entry in lane 2; the premise line green). The finding is NOT hollow. Log `.build/vx1151-b2/pin-red-tip.log` (gitignored) |
-| 2 | The mechanism traced against the tip's code | IN PROGRESS |
+| 2 | The mechanism traced against the tip's code | DONE (this commit, record only — the trace is below the table) |
 | 3 | The narrowest fix inside the one planner, chosen and built | NOT STARTED |
 | 4 | The no-op measured by a sweep; `LanesSoakTests`' generator draws the NOT-coupled shape | NOT STARTED |
 | 5 | STOP condition checked (P-5) | NOT STARTED |
 | 6 | Red-on-old by behavioural revert; the whole core `swift test`; hosted suites listed OWED | NOT STARTED |
+
+##### The trace (step 2 — read line by line at the tip `4a96ac598`; `GatheringMint.swift` and `GatheringMintQueries.swift` as they stand there)
+
+The door is `Queries.gatheringMintOutcome(lane: 2)` on gathering `#b OR #a OR #c`, lanes `[#a AND NOT #c, NOT #a, #c AND NOT #b]`. `RuleGrammar.conjoin` spreads a top-level AND, and the walk flattens, so the conjunct lists are exactly as below.
+
+1. **The first ask** plans `conjoin(gathering, lane 2)` = `[(#b OR #a OR #c), #c, NOT #b]`. `outcome` → `belted(true)` → the walk WITH the decisions: the musts are `[#c]`; the group is "already met" (`groupMet` reads the plan with the musts taken, and `#c` meets it), so it is skipped (ladder round 2's rule — the group adds nothing a must already meets); `#c` is taken; the final check passes → `plan([c])`, unstarred. The belt answers at once: it re-asks only on a grey or a star (`belted`'s first line).
+2. **The filing check** (`filedLane`, the pure evaluator — outside the planner): `[c]` fails lane 0 (`#a AND NOT #c`) and meets lane 1 (`NOT #a`) → files 1, not 2.
+3. **The steered ask** adds each earlier lane as a NOT: `[(#b OR #a OR #c), #c, NOT #b, NOT (#a AND NOT #c), NOT (NOT #a)]`. The walk with the decisions skips the group again (met by the must `#c`) and plans `[c]`; the final check fails `NOT (NOT #a)` → grey. The belt's grey arm asks the walk WITHOUT the decisions (`readsAhead: false` — no musts read ahead, a group met only by an exact id planned so far, its first keeper): the group's options against the NOTs as they stand when it is reached — `#b` breaks `NOT #b`; `#a` breaks `NOT (#a AND NOT #c)` because `#c` is not yet planned (nothing reads ahead in this walk); `#c` breaks `NOT (NOT #a)` — so no keeper; the fallback is the first satisfiable, `#b`; then `#c` → `[b, c]`, which fails `NOT #b` → grey. Both walks grey, so the belt returns the first grey: no plan.
+4. Both asks failed → `.blocked(.filesUnderLane(name: "not a"))` — the name of the lane the FIRST ask's plan filed under.
+
+**What lands there.** A note files in lane 2 only if it wears `#a` (to escape lane 1's `NOT #a`), `#c` (to escape lane 0 and meet lane 2) and not `#b`: `[a, c]`. The walk WITHOUT the decisions over the FIRST ask plans exactly that — the group's keepers under the lane's own `NOT #b` are `#a` and `#c`, the first is `#a`, then `#c` → `[a, c]`, filing in lane 2. The belt never asks it: the first ask's plan is unstarred and plans, and the filing check that rejects it is the lane door's, not the planner's. So the belt's guarantee ("never a grey the walk without the decisions avoids") holds for `outcome` and not for the lane door over it — R4-F2's finding, confirmed.
+
+**Why the steering cannot repair it.** An earlier lane that is itself a NOT (`NOT #a`) becomes a double negation in the steered ask, `NOT (NOT #a)` — a positive need the planner reads only in its final check (it never takes a tag to meet a NOT conjunct; a NOT steers only an any-of group's pick). The walk with the decisions skips the one group that offers `#a` (a must meets it); the walk without them reaches that group before `#c` is planned, so `#a` cannot keep `NOT (#a AND NOT #c)`.
 
 ## 9. THE LADDER
 
