@@ -28,6 +28,7 @@ Overlap, declared: `Registry/Capability*.swift` with VX-1151 (the later merger r
 | VX-966 | Bug · Confirmed · Medium | The ⌥⌘Z and ⇧⌥⌘Z doors run with her typing still in the autosave debounce; the inverse rewrites the take and her pending autosave is then rescued as a `'conflict'` card | 1 |
 | VX-608 (rider) | Bug · Test-only · Low | `DestructiveUndoWarningTests.redoNeverAsks` is red on main: a structural redo after a confirmed destructive undo does not re-apply. Untraced: product or pin | 1 |
 | VX-324 (rider) | Bug · Suspected · Medium | The Takes board's Lock, Archive and Delete-take doors may not land her typing first. Probe first | 1 |
+| VX-1173 (born in batch 1's sweep) | Bug · Suspected · Medium | The Takes and Lenses boards' Seal (`TakesViewModel.toggleSeal`) seals with no flush: the seal's savepoints miss her pending words and the sealed note then refuses them. Probe first | 2 (piece 0 — batch 1's unit, carried by the next session) |
 | VX-972 | Debt · Confirmed · Low | `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` keep the fabricated-empty snapshot; adopt `PaneTextAuthority.shownTextIfKnown` | 2 |
 | VX-968 | Bug · Suspected · Low | The outside-write ring-end confirmation's face-only race (corner R1). Pin first | 2 |
 | VX-403 (rider, by rule) | Debt · Low | `WriteTakesPanel.swift` moves to the shared home at this touch | 3 |
@@ -180,8 +181,8 @@ dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim na
 | # | Item | Status |
 |---|---|---|
 | 1 | Kickoff: preflight, worktree and branch, in-flight row on main (`8ab414842`), dec3 announced and acknowledged, her four rulings, riders seated, eleven tickets In Progress | DONE 2026-12-03 |
-| 2 | Batch 1 — her own doors land her typing first (VX-608 · VX-966 · VX-324) | BRIEFED — implementer spawning |
-| 3 | Batch 2 — a pane's snapshot is what the pane knows (VX-972 · VX-968) | NOT STARTED — brief written just before its spawn |
+| 2 | Batch 1 — her own doors land her typing first (VX-608 · VX-966 · VX-324) | BUILT at `54faf94bb`, adjudicated (BATCH 1 ADJUDICATION); the hosted window (legs A–D, the orchestrator's hands) PENDING dec3's GO; the walk rows ride the run's one acceptance walk |
+| 3 | Batch 2 — VX-1173 first (batch 1's last cell), then a pane's snapshot is what the pane knows (VX-972 · VX-968) | NOT STARTED — brief written after batch 1's window |
 | 4 | Batch 3 — the take panel's doors (VX-403 · VX-971 · VX-325 · VX-320 · VX-334) | NOT STARTED |
 | 5 | Batch 4 — the margin rail's first engagement (VX-967) | NOT STARTED — her pick first |
 | 6 | The ladder (Fable) | NOT STARTED |
@@ -192,7 +193,9 @@ dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim na
 
 - **P-982-1 (VX-334): ⌃⌘↑/↓ grey under the take panel** (A-982-3). The alternative: the keys step the panel to the previous or next block.
 - **To know, not to rule (VX-966):** once her typing lands before the undo door asks its question, typing and then pressing ⌥⌘Z inside the half-second debounce on an entry whose undo overwrites that take meets the existing discard confirm (her A12 rule, working as written: the undo would discard text edited since the operation). Before, the confirm did not appear in that race and a `'conflict'` card did.
-- VX-967's choice (to be added when the trace is in).
+- **VX-967 — her choice (asked in chat at the kickoff report; the trace and the four options are in "VX-967 — THE TRACE AND HER CHOICE" below).** Recommended: (b) ease it.
+- **To know (VX-324, A-982-4):** Lock, Archive and Delete on a take now land her typing first, and if a pending write on the note cannot be saved they refuse in the board's existing words — "Unsaved changes couldn't be written — resolve that first, then retry." — rather than freeze a take with her words stranded. Unlock is not gated.
+- **VX-1173 (born, seated under VX-982):** the boards' Seal has the same gap. Folded into this run as the class sweep's last cell unless she says otherwise.
 - VX-687: close on batch 3's evidence, or keep it open for a real-hands check?
 
 ## BATCH 1 BRIEF — her own doors land her typing first (VX-608 trace → VX-966 → VX-324 probe)
@@ -349,3 +352,26 @@ Expected: all GREEN — about **194 tests in 23 suites** (counted from `@Test` l
 - **Stopped cells:** none. No `Sources/VariorumCore/` (outside a test), `Operations/`, `Sync/` or `App/Variorum/Shared/` line changed.
 - **Listed for the orchestrator rather than widened:** `TakesViewModel.toggleSeal()` (the boards' Seal) seals with no flush — the same stranding one door over (piece 3's section). VX-608's disposition (already fixed by `c5cd4d9bc` — the ticket's red predates that fix).
 - **MOBILE PARITY:** nothing mobile-visible; the phone's undo door already flushes first (piece 2's section).
+
+### BATCH 1 ADJUDICATION (the orchestrator, 2026-12-03 — repo-first, before the window and before batch 2 spawns)
+
+Verified, not trusted: eight commits `c4b831fed…1cb3e06d4` on the branch, pushed, tree clean; the product diff read whole — two lines in `ShellActions.swift` (one `await session.flushEveryOpenPost()` in each door's `Task`, after the latch's `defer`, before the warning read and before the re-apply) and one private helper plus three call sites in `TakesViewModel.swift`; no line under `Sources/VariorumCore/` outside `Tests/`, none under `App/Variorum/Shared/`. `c5cd4d9bc` is an ancestor of this tip and `DestructiveUndoWarningTests` carries its compound settle. `TakesViewModel.toggleSeal` read: `run { lockPost }` with no flush, as reported. Three products on disk (3.1 GB each).
+
+1. **VX-608 → ALREADY FIXED by `c5cd4d9bc` (the pin, never the product). SUSTAINED.** No product change in this run. The new headless pin (`RedoStackTests.aRedoAfterAnInsuredUndoReAppliesTheDivide`) stays as the core half's proof. The ticket closes at the merge on leg D's ten iterations.
+2. **VX-966 → built as ruled (A-982-1). SUSTAINED.** For the ladder's eye, recorded and not changed: `flushEveryOpenPost` calls `flushNow` on clean coordinators too, and a clean `flushNow` still notifies its settled observers; `flushPendingTypingBeforeRound`'s dirty-only walk is the cheaper sibling. The wire's door pays the same on every act.
+3. **A-982-4 (VX-324): the three take doors CONSULT the flush; Unlock is not gated. RULED as built.** After an undo the take is still editable and the guarded autosave is a net beneath, so A-982-1 does not consult. Lock, Archive and Delete leave a take that refuses every write, so there is no net: a door that went ahead would freeze or bury the take with her words stranded. The refusal is the board's own standing contract and sentence (`flushPendingText`, the divide and delete-block doors'), no new words. In HER BUNDLE as a line to know.
+4. **The boards' Seal → VX-1173, minted and seated under VX-982.** It is this unit's class one door over (a door that freezes text without landing her typing), so the sweep is not closed without it. Batch 1's implementer ended at about 483k tokens — at the cutover guideline — so the cell goes to the NEXT fresh session as its piece 0, probe first, with batch 1's own acceptance sentence. Told to her the same turn; hers to redirect.
+5. **The window.** The hosted legs A–D run on the three prebuilt products with `test-without-building`: no edit, no build, no revert in the tree. They are the orchestrator's hands (verification), not a resumed implementer's. Leg E's rows (W1, W1b, W2) join the run's ONE acceptance walk after batch 3, as forecast to dec3. The revert legs' one false reading — a loaded host letting the real 500 ms debounce fire before the old door, a green under revert — is met by the plan's re-run rule before anything is called hollow.
+6. **Disk:** each batch leaves about 9 GB of products. A batch's revert products are deleted when its window closes green; the green product is kept until the next batch's build replaces it.
+
+## VX-967 — THE TRACE AND HER CHOICE
+
+**The trace (the orchestrator's read, 2026-12-03; code only, nothing run).** `TakesBoardView.articleMeasure` is 680 pt at rest and `680 + 16 + rail width` while the margin rail is engaged (`articleMeasure(engagedRailWidth:)`; the 13b 3F rule D2/AD-6, pinned by `TakesBoardTests` — 680 at rest, 932 with a one-column 236-pt rail). The composition is centred (`.frame(maxWidth: articleMeasure, alignment: .leading)` then `.frame(maxWidth: .infinity)`), so engaging the rail moves the prose's left edge LEFT by half the added width — 126 pt with a one-column rail — and the header's control line with it. `railEngaged` is true in margin grid while a fan is expanded, and with follow-the-scroll ON whenever the note has ANY fanned block. So the first fan a note ever gets under follow-the-scroll (her ⌘T, an AI's `add_take`, a sync's take, a rescue's `'conflict'` take) flips the measure at once. The file carries no `.animation` and no `withAnimation`: the move is a jump. The same jump happens in plain margin grid every time the first fan opens and the last closes — that one is the rule as designed.
+
+**The options put to her:**
+- (a) Leave it. It is the margin grid's ruled composition: at rest the page sits where Write puts it, and the rail takes room only while a fan is there. VX-967 closes as designed.
+- (b) Ease it. Same rule, same places; the column glides to its new place instead of jumping (none under Reduce Motion). Applies wherever the rail engages or lets go.
+- (c) Keep the prose still. The article keeps its left edge and the rail takes its room to the right, so the composition is no longer centred while engaged. A larger change to D2's look; needs a narrow-window rule.
+- (d) Under follow-the-scroll, always keep the rail's room in margin grid, fans or not. Nothing moves when the first fan arrives; a fan-less note then sits off-centre in that posture, against D2's "never shift for an empty reserve".
+
+Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
