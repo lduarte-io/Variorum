@@ -461,7 +461,7 @@ K, D and H land in ONE commit (D and H are what make K safe). C is its own commi
 
 | # | Deliverable | Status |
 |---|---|---|
-| 3a-1 | The soak (the memo's acts, I1–I5 at quiescence, I5 armed), green on today's tree, every seed reproducible by number | IN-PROGRESS — the generator and the oracle being written |
+| 3a-1 | The soak (the memo's acts, I1–I5 at quiescence, I5 armed), green on today's tree, every seed reproducible by number | **STOP CONDITION FIRED — I3 is RED on today's tree** (first build of the soak, 300 seeds: I3 red on seeds 70, 101, 300; I1, I2, I4 green; I5 red as expected). Traced and reproduced by a scripted probe: a REJECTED tag delete (its tag had landed un-acked through a half-landed push, so the delete re-pushes at base 0) lets the recreation riding the same push reach `server_seq` first; a device still holding the old tag live meets the recreation, today's keeper keeps the old tag (the smaller id) and retires the recreation, then the delete lands — no live tag of the path anywhere, and the note's application dies with it. This is E10's other id arm (session 2's pin 3 covers only the recreation-holds-the-smaller-id arm). IN-PROGRESS — the instrument is being tuned and committed with the finding recorded; nothing in `Sources/` |
 | 3a-2 | The teeth runs: today's keeper + the AR-2 belt · Rule K with the id-ordered drain · the prototype whole — each applied, run, restored and verified by `git diff --stat` | NOT-STARTED |
 | 3a-3 | E11's trace on the prototype tree, with the converged state | NOT-STARTED |
 | 3a-4 | `git diff ac3ddd57b -- Sources` empty at the last commit | PENDING — checked at each commit |
