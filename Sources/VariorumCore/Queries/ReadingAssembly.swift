@@ -706,15 +706,6 @@ extension Queries {
         return "(\(column) IS NULL), \(column) \(direction), c.id \(direction)"
     }
 
-    /// LEGACY (pre-v1_18) spec decoding — DEAD: no caller remains (the v1_18
-    /// migration and the write choke point decode `SmartQuerySpec`
-    /// directly); VX-1159 deletes it. Production storage is v2
-    /// (`RuleGrammar`) since 13i-a.
-    static func decodeSpec(_ json: String?) -> SmartQuerySpec? {
-        guard let json else { return SmartQuerySpec() }
-        return try? JSONDecoder().decode(SmartQuerySpec.self, from: Data(json.utf8))
-    }
-
     /// Every live gathering's rule tags as LIVE PATHS, keyed by reading id
     /// (13i-a — the shelf faces' tag chips; rules hold IDs since v1_18, so
     /// the display paths are a read, refreshed wherever the faces' other
@@ -822,12 +813,12 @@ extension Queries {
     }
 
     /// The v2 rule's SQL half over a `container c` scope — the ONE
-    /// implementation (13i-a; `smartMatchSQL`'s successor) shared by reading
-    /// assembly, the Pool, the membership chip and the word counts. The
-    /// caller supplies ambient scoping (live/unarchived/kind) exactly as
-    /// before; this returns the WING scope (a gathering assembles within
-    /// its wing only — sitting record §9) plus the rule's own condition.
-    /// A nil term is NO RULE: wing scope only (the standing match-all).
+    /// implementation (13i-a) shared by reading assembly, the Pool, the
+    /// membership chip and the word counts. The caller supplies ambient
+    /// scoping (live/unarchived/kind) exactly as before; this returns the
+    /// WING scope (a gathering assembles within its wing only — sitting
+    /// record §9) plus the rule's own condition. A nil term is NO RULE: wing
+    /// scope only (the standing match-all).
     ///
     /// `starredNoteIDs` is the star term's context (the 'starred' setting's
     /// live NOTE targets — `starredNoteIDs(_:)`; the `IN` list is the starred
@@ -925,52 +916,5 @@ extension Queries {
         case .legacyEntryDateTo(let day):
             return ("c.entry_date <= ?", [day])
         }
-    }
-
-    /// The v1 spec's SQL half over a `container c` scope — DEAD: no caller
-    /// remains since `ruleMatchSQL` (13i-a) became the one predicate the
-    /// assembly, the Pool and the chip share; VX-1159 deletes it. It returns
-    /// only the SPEC's own conditions, ANDed; the caller supplied the
-    /// ambient scoping (live/unarchived/kind).
-    static func smartMatchSQL(
-        _ spec: SmartQuerySpec
-    ) -> (conditions: [String], arguments: [(any DatabaseValueConvertible)?]) {
-        var conditions: [String] = []
-        var arguments: [(any DatabaseValueConvertible)?] = []
-        if let profile = spec.profile {
-            conditions.append("c.profile = ?")
-            arguments.append(profile)
-        }
-        if let from = spec.entryDateFrom {
-            conditions.append("c.entry_date >= ?")
-            arguments.append(from)
-        }
-        if let to = spec.entryDateTo {
-            conditions.append("c.entry_date <= ?")
-            arguments.append(to)
-        }
-        let tagMatch = """
-            EXISTS (SELECT 1 FROM post_tag pt
-                     JOIN tag t ON t.id = pt.tag_id AND t.deleted_at IS NULL
-                    WHERE pt.post_id = c.id AND pt.deleted_at IS NULL
-                      AND (t.path = ?
-                           OR substr(t.path, 1, length(?) + 1) = ? || '/'))
-            """
-        if let paths = spec.tags, !paths.isEmpty {
-            conditions.append(
-                "(" + Array(repeating: tagMatch, count: paths.count).joined(separator: " OR ") + ")")
-            for path in paths {
-                arguments.append(contentsOf: [path, path, path])
-            }
-        }
-        // tagsAll (Phase 13, R30): one conjunct per path — every path
-        // must have a live application at or under it.
-        if let allPaths = spec.tagsAll, !allPaths.isEmpty {
-            for path in allPaths {
-                conditions.append(tagMatch)
-                arguments.append(contentsOf: [path, path, path])
-            }
-        }
-        return (conditions, arguments)
     }
 }

@@ -104,7 +104,7 @@ struct UndoStackTests {
             let blockBefore = try db.snapshotRow("block", made.block.id)
 
             try ops.archiveVariant(made.variant.id)
-            #expect(stack.topLabel == "Archive Variant")
+            #expect(stack.topLabel == "Archive Take")
             try stack.undo(with: ops)
 
             #expect(try db.snapshotRow("variant", made.variant.id) == variantBefore)
@@ -288,7 +288,7 @@ struct UndoStackTests {
             #expect(stack.depth == 2)
 
             try ops.unlockPost(post.id)
-            #expect(try stack.undo(with: ops) == "Archive Variant")
+            #expect(try stack.undo(with: ops) == "Archive Take")
             #expect(try stack.undo(with: ops) == "Delete Take")  // VX-634 — the label speaks the app's word
         }
     }
