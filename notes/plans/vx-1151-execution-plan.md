@@ -455,7 +455,16 @@ K, D and H land in ONE commit (D and H are what make K safe). C is its own commi
 
 #### BATCH 1, SESSION 3a — RECORD
 
-*Implementer: `opus-implementer` (xhigh), session 3a. Tests only: nothing in `Sources/` changes. No revert is in flight; tree applied: none.*
+*Implementer: `opus-implementer` (xhigh), session 3a. Tests only: nothing in `Sources/` changes.*
+
+**TREE APPLIED NOW: today's keeper + the AR-2 belt (`batch1-s2-ar2-belt-draft.patch`, `SyncEngine.swift` only) — applied after this commit, restored by `git restore --staged --worktree Sources/VariorumCore/Sync/SyncEngine.swift`, checked by `git diff --stat`.**
+
+**Today's tree, seeds 1–1000 (`TAG_FOLD_SOAK_SEEDS=1-1000`, 326 s):** I1 · I2 green; **I3 RED ×2** (482, 570); **I4 RED ×3** (438, 829, 862); I5 RED ×68 (first 4, 46, 75, 85, 92). Coverage: 1,260 folds · 1,207 stranding splits · 711 delete-then-remints · 385 rejects; I3 asked 1,737 times, I4 1,704, I5 415. Every red traced from its script:
+- **R1 (I3: 482, 570)** — a REJECTED tag delete (570: its tag landed un-acked through a half-landed push, so the delete re-pushes at base 0; 482: a concurrent colour edit by another device bumped the row) lets the recreation riding the same push reach `server_seq` first; a device holding the deleted tag live keeps it (the smaller id) and retires the recreation; the delete lands; the path is gone everywhere.
+- **R2 (I4: 438, 862)** — the keeper is re-stamped AFTER its duplicate's retirement in the state-based feed (438: B coloured its keeper after pushing the retirement; 862: a third device coloured the keeper). A device holding the duplicate live with an unpushed application pulls the retirement first: tombstone wins over the dirty row, the cascade takes the application, the keeper then lands with no rival, nothing re-points. Probe-reproduced in eleven steps on two devices.
+- **R3 (I4: 829)** — the retirement reaches the duplicate's device through a PUSH REJECT, not the feed: B's copy is acked (base 1) and dirty (her colour); B's push (its round's pull ran before the retiring device's push landed) carries the colour and a fresh application in one call; the server accepts the application live and rejects the tag with its tombstone; RUN B B5's defer covers only a base-0 row, so the merge lands the tombstone and the local cascade takes the application; B pushes it dead.
+
+R2 and R3 involve no drain order: no part of the settled design (K, D, H, C, S) addresses them, and Rule C's carry is one more edit that re-stamps a keeper (R2's trigger).
 
 **LIVE STATUS**
 
