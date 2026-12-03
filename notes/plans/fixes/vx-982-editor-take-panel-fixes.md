@@ -216,3 +216,17 @@ Open your record FIRST: add `### BATCH 1 RECORD` under UNIT RECORDS in this file
 
 ## UNIT RECORDS
 
+### BATCH 1 RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** nothing built yet. No stage, no `xcodebuild test` in this session (the window is the orchestrator's GO). NO REVERT IN FLIGHT.
+
+**LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Piece | Member | Status |
+|---|---|---|
+| 0 | Record opened, required reading done | DONE (this commit) |
+| 1 | VX-608 — trace `DestructiveUndoWarningTests.redoNeverAsks` (product or pin) | NOT-STARTED |
+| 2 | VX-966 — ⌥⌘Z / ⇧⌥⌘Z land her pending typing first (A-982-1) | NOT-STARTED — design ruled (A-982-1): flush inside the latch, before the warning read / before `redoReporting`, through an existing `AppSession` session-wide flush road |
+| 3 | VX-324 — probe the Takes board's Lock / Archive / Delete-take doors | NOT-STARTED — probe first, one per door |
+| 4 | Headless `build-for-testing` (`DerivedData/vx982-b1`) · WINDOW PLAN · self-assessment | NOT-STARTED |
+
