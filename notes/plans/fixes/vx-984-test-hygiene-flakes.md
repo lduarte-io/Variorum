@@ -190,8 +190,8 @@ dec3's calls, 2026-12-03, as given:
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03 |
-| 2 | Unit 0 — VX-978 on its own PR | IN PROGRESS — its implementer is live on `vx-978-purge-teardown-hold`; status lives in its own record |
+| 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`, amended with her rulings at `d02626ee0`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03. Main `0b46e4c0e` (VX-1162's merge) merged into this branch the same day, before any unit's code |
+| 2 | Unit 0 — VX-978 on its own PR | IN PROGRESS — its implementer is live on `vx-978-purge-teardown-hold`; status lives in its own record. Main moved while it worked (VX-1162: merge `e5d77d30f`, ledger `0b46e4c0e`; dec3's broadcast): the implementer was told to merge main in at its next clean seam, before its final whole-package runs, so the merge ask's counts are on the merged tree. The orchestrator verifies `--is-ancestor origin/main` before the ask |
 | 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124) | NOT STARTED — the brief is written (UNIT 1 BRIEF); spawns after unit 0's implementer returns |
 | 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED — the brief is written (UNIT 2 BRIEF) |
 | 5 | Unit W — the runner's width | WAITS on unit 0's verdict line |
