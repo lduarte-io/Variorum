@@ -13,7 +13,7 @@ import Testing
 // pairing (`pairings`, `carry_take_ids`); each answer's JSON, the call door's
 // form refusals and the entries' own, the second block decided before any
 // entry is judged, hidden equal to missing, ONE client-named undo, the once
-// grant. Today's call is `MCPMergeUnchangedCallServerTests`'.
+// grant. The call naming no form is `MCPMergeUnchangedCallServerTests`'.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -299,7 +299,7 @@ struct MCPMergeFormsServerTests {
                     + "one carry."),
                 (args(["carry_take_ids": .array([.string(two.takes[1]), .string(two.takes[1])])]),
                  "carry_take_ids[1] names the same take as carry_take_ids[0] — a take goes in one pairing or one carry."),
-                // Today's own parse speaks first.
+                // The call door's standing parse speaks first.
                 (["first_block_id": .string(one.block), "second_block_id": .string(one.block),
                   "pairings": .array([p])], "A block can't merge with itself."),
                 (["first_block_id": .string(one.block), "takes": .string("shown")], "second_block_id is required."),
@@ -389,7 +389,7 @@ struct MCPMergeFormsServerTests {
     /// note). The SECOND block is decided before any entry is judged: beyond
     /// reach — even where the client names that block's real take — it answers
     /// exactly as a block naming nothing, the not-shared shape; in a note read
-    /// only, the rung's words, exactly as today's call says them. A hidden
+    /// only, the rung's words, exactly as the call naming no form says them. A hidden
     /// FIRST block is the one shape in every form.
     @Test func theRungDecidesAndTheSecondBlockIsDecidedBeforeAnyEntry() async throws {
         let h = try ServerHarness()

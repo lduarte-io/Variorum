@@ -14,11 +14,13 @@ import GRDB
 // note fenced, or a block moved, by a sync apply landing between the
 // server's decision and the act can never be written past).
 //
-// The structural acts are HER DOORS' acts, composed exactly as her keyboard
-// composes them (the keyboard bar, R-13nb-14): a divide on a fanned block is
-// keep-on-top (`KeepOnTopDivide`, U-2), a merge where either side carries a
-// fan is the carry-all merge (`CarryAllMerge`, J4b), and every other case is
-// the plain op. Each is relabeled for the client by `registeringUndo(as:)` —
+// The structural acts are HER DOORS' acts, composed exactly as her doors
+// compose them (the keyboard bar, R-13nb-14): by default a divide on a fanned
+// block is keep-on-top (`KeepOnTopDivide`, U-2) and a merge where either side
+// carries a fan is the carry-all merge (`CarryAllMerge`, J4b); the divide's
+// and merge's other arrangements are her sheets' presets and hand placement
+// (`MCPDivideArrangement`, `MCPMergeArrangement`); every other case is the
+// plain op. Each is relabeled for the client by `registeringUndo(as:)` —
 // composition over the act's own registration, never a second inverse.
 extension Operations {
     // MARK: - The client's label on a structural act
@@ -596,7 +598,7 @@ extension Operations {
     /// transaction: both fans' MEMBERSHIP (which road, and which takes pair,
     /// carry or stay) and both SHOWN takes still their block's rendered one —
     /// a shown take that vanished since the read refuses as
-    /// `bufferChangedSinceGesture` (the 13d F-3 class, never a fallback).
+    /// `bufferChangedSinceGesture`, never a fallback to another take.
     /// Texts need no check: the ops read them inside that same transaction.
     /// Adjacency, seals and the rest are the ops' own refusals. ONE undo
     /// entry, `undoLabel`.
@@ -608,12 +610,11 @@ extension Operations {
         let leadingShown = measure.firstShownID, trailingShown = measure.secondShownID
         let measured: WriteGuard = { db in
             try guardian?(db)
-            // THE COMPOSITION's premises, re-verified on the act's own rows
-            // (U3 ladder round 1, F2). A sync apply landing in the window
-            // refuses honestly instead of leaving its take behind in silence
-            // or pairing takes she was never looking at. An empty side passes
-            // through: the op's own typed refusal is the honest diagnosis
-            // there (the chain's rule).
+            // THE COMPOSITION's premises, re-verified on the act's own rows.
+            // A sync apply landing in the window refuses honestly instead of
+            // leaving its take behind in silence or pairing takes she was
+            // never looking at. An empty side passes through: the op's own
+            // typed refusal is the honest diagnosis there (the chain's rule).
             let leadingNow = try liveActiveFan(db, blockID: firstBlockID)
             let trailingNow = try liveActiveFan(db, blockID: secondBlockID)
             guard leadingNow.map(\.id) == leadingFan.map(\.id),

@@ -10,7 +10,7 @@ import VariorumCore
 ///
 /// - **the shown take cut**: `second_half_starts_with` locates the cut in the
 ///   block's shown take, and `takes` says where its other takes go — `top` (the
-///   default: a call without `takes` is the call it always was), `bottom`, or
+///   default, so a call without `takes` keeps them on top), `bottom`, or
 ///   `both`;
 /// - **each take placed** (`cuts`): an entry cuts its take where ITS quoted
 ///   words begin, or sends it whole to one block; a take not named stays with
@@ -45,7 +45,7 @@ extension MCPWriteTools {
         case perTake([DivideEntry])
     }
 
-    // MARK: - The words (one family; drafted for her wording pass)
+    // MARK: - The words (one family)
 
     static let divideMixedFormWords =
         "Pass cuts, or second_half_starts_with (with takes), not both: second_half_starts_with cuts the block's "
@@ -115,8 +115,8 @@ extension MCPWriteTools {
     // MARK: - Arguments (parsed BEFORE the executor)
 
     /// Every form refusal is said here, before any decision. A call with
-    /// neither form is the shown-take form missing its words, and answers as
-    /// that call always did.
+    /// neither form is the shown-take form missing its words, and is refused
+    /// for them.
     func parseDivide(_ args: [String: Value]) throws -> EditJob {
         let blockID = try requiredString(args, "block_id")
         guard let cuts = args["cuts"], cuts != .null else {

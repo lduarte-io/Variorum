@@ -12,9 +12,8 @@ import Testing
 // (`mergeCeremony`): the exact rows each leaves, the counts it answers, ONE
 // client-named undo entry whose undo and redo land on the same rows, every
 // form on a pair with no fan, and the measured guard refusing a composition
-// gone stale inside the act's own transaction. Today's carry-all road is
-// `MCPEditActsTests`'. Features: no red-on-old owed (the arrangements did not
-// exist on the wire).
+// gone stale inside the act's own transaction. The default carry-all road is
+// `MCPEditActsTests`'. These pin a feature, so no red-on-old is owed.
 
 private struct GuardRefused: Error, Equatable {}
 

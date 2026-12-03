@@ -8,14 +8,14 @@ import VariorumCore
 /// arranging:…)`, decided twice as every edit-rung act is
 /// (`MCPWriteTools+Edit`'s header):
 ///
-/// - **the presets** (`takes`): `all` (the default: a call without `takes` is
-///   the call it always was) or `shown`;
+/// - **the presets** (`takes`): `all` (the default, so a call without `takes`
+///   brings every take) or `shown`;
 /// - **each take named**: every entry in `pairings` joins one take of each
 ///   block with its own join; every id in `carry_take_ids` rides whole.
 ///
 /// The SECOND block's note is decided first, on every form, by the act's
 /// guard's own rule and words: nothing about a block the client cannot reach is
-/// read or composed, so hidden and missing answer alike (R-825; VX-1179). A
+/// read or composed, so hidden and missing answer alike (R-825). A
 /// named take is judged by membership in its named block's live active fan
 /// alone, so a take anywhere else reads exactly as an id naming nothing. The
 /// act's guard decides both notes again inside the act's own transaction and
@@ -38,7 +38,7 @@ extension MCPWriteTools {
         case byHand(pairings: [MergeEntry], carries: [String])
     }
 
-    // MARK: - The words (one family; drafted for her wording pass)
+    // MARK: - The words (one family)
 
     static let mergeItselfWords = "A block can't merge with itself."
     static let mergeMixedFormWords =
@@ -74,7 +74,7 @@ extension MCPWriteTools {
     // MARK: - Arguments (parsed BEFORE the executor)
 
     /// Every form refusal is said here, before any decision. A call naming no
-    /// take and no preset is the call it always was.
+    /// take and no preset is the default, `takes: "all"`.
     func parseMerge(_ args: [String: Value]) throws -> EditJob {
         let first = try requiredString(args, "first_block_id")
         let second = try requiredString(args, "second_block_id")

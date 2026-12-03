@@ -556,12 +556,13 @@ struct TutorialMCPChapterTests {
             // ritual; PROVISIONAL words): "rename a tag", and "set a gathering's
             // lanes and move a note from one lane to another" join the library's
             // list; rename_tag, set_gathering_lanes and move_note_to_lane the loop.
-            // The structural acts and forms (`notes/plans/vx-1166-execution-plan.md`;
-            // PROVISIONAL words): a passage extracted, a passage moved into a new
-            // take, a take or a block's other takes turned into blocks, and the
-            // divide's and merge's forms join the note's list; extract_block,
-            // move_span_to_take and take_to_block the loop, each form's truth read
-            // from its tool's description below. RED ON OLD by absence.
+            // The structural acts and forms (A JUSTIFIED EDIT;
+            // `notes/plans/vx-1166-execution-plan.md`): a passage extracted, a
+            // passage moved into a new take, a take or a block's other takes turned
+            // into blocks, and the divide's and merge's forms join the note's list;
+            // extract_block, move_span_to_take and take_to_block the loop, each
+            // form's truth read from its tool's description below. RED ON OLD by
+            // absence.
             let editStep = """
                 Edit: it can also do most of what you can do at the keyboard. In a note, it can change, choose, \
                 commit, lock or unlock, archive or delete takes, restore a commit or rename it, make a lens the note \

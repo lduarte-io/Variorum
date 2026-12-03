@@ -9,17 +9,17 @@ import Testing
 @testable import VariorumMCPSocket
 
 // VX-1179 — `merge_blocks` DECIDES THE SECOND BLOCK FIRST, ON EVERY FORM
-// (`notes/plans/vx-1166-execution-plan.md`, SEAM 3b; P-1166-9). The mechanism:
+// (`notes/plans/vx-1166-execution-plan.md`). The mechanism:
 // the carry-all road composes the two blocks' takes before the act's
 // transaction, so a second block that does not exist (or is dead) beside a
 // FANNED first block failed the composition and answered the race sentence,
 // while a second block beyond reach composed, ran, and met the guard's
 // not-shared shape — hidden and missing told apart (R-825). The second block's
-// note is now decided before anything is read or composed, by the guard's own
+// note is decided before anything is read or composed, by the guard's own
 // rule and words, with no ask raised for it.
 //
 // RED on the tree before the fix: the fanned first block's missing and dead
-// second blocks, today's call and `takes: "all"` (the harness's host:
+// second blocks, with no form and with `takes: "all"` (the harness's host:
 // "Refused: bufferChangedSinceGesture(…)"). The single-take first block and
 // the second block shared at a lower rung answer alike on both trees — the
 // class check beside the fix.
@@ -62,7 +62,7 @@ struct MCPMergeSecondBlockReachServerTests {
 
     /// A second block beyond reach, one naming nothing and a dead one answer
     /// the one not-shared shape, byte for byte, beside a fanned first block and
-    /// beside a single-take one, in today's call and every preset. Nothing
+    /// beside a single-take one, with no form and in every preset. Nothing
     /// written.
     @Test func aSecondBlockBeyondReachAMissingOneAndADeadOneAnswerAlike() async throws {
         let h = try ServerHarness()
@@ -102,7 +102,7 @@ struct MCPMergeSecondBlockReachServerTests {
 
     /// A second block in a note the client may only read answers the rung's
     /// words — the guard's, no ask raised for it — beside either first block,
-    /// in today's call, every preset and the hand pairing. Nothing written.
+    /// with no form, in every preset and in the hand pairing. Nothing written.
     @Test func aSecondBlockSharedAtALowerRungAnswersTheRungsWords() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

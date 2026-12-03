@@ -99,7 +99,7 @@ struct MCPTakeToBlockServerTests {
     }
 
     /// The SHOWN take moves: the block then shows another of its takes, which
-    /// the answer names (PROVISIONAL PB2-1); the page reads that take, then
+    /// the answer names (PB2-1); the page reads that take, then
     /// the moved words.
     @Test func theShownTakeMovesAndTheAnswerNamesTheTakeTheBlockShowsNow() async throws {
         let h = try ServerHarness()

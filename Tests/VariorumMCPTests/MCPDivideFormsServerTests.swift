@@ -9,8 +9,8 @@ import Testing
 @testable import VariorumMCPSocket
 
 // `divide_block` GROWN, end to end over the socket (`notes/plans/vx-1166-execution-plan.md`
-// §3b and SEAM 2b): the quoted cut's two true sentences where the operation's
-// `invalidCut` spoke (P-1166-6, P-1166-7 — red on the tree before them, by
+// §3b): the quoted cut's two true sentences where the operation's
+// `invalidCut` spoke (P-1166-6, P-1166-7 — each red on old, by
 // revert); the presets `takes: "top" | "bottom" | "both"` and the per-take
 // `cuts`; each answer's JSON, the call door's form refusals and the entries'
 // own, hidden equal to missing, ONE client-named undo, the once grant.
@@ -60,8 +60,8 @@ struct MCPDivideFormsServerTests {
     // MARK: - The quoted cut's true sentences (P-1166-6, P-1166-7)
 
     /// The one counted occurrence begins INSIDE a character — a combining
-    /// accent's, a flag's, a family emoji's joiner (today's rule counts the
-    /// joiner once): batch 1's inside-a-character sentence, on a block with
+    /// accent's, a flag's, a family emoji's joiner (the tool's counting rule
+    /// counts the joiner once): the passage tools' inside-a-character sentence, on a block with
     /// one take and on a fanned one. **RED before P-1166-6:** the operation's
     /// `invalidCut` spoke (this headless host's chain: "Refused: invalidCut(…)").
     @Test func aCutInsideACharacterSaysSo() async throws {
@@ -299,8 +299,8 @@ struct MCPDivideFormsServerTests {
     // MARK: - Refusals
 
     /// Every form refusal at the call door, before any decision — nothing
-    /// read, written, asked or spent; a call with neither form is the call it
-    /// always was, missing its words.
+    /// read, written, asked or spent; a call with neither form is the shown-take
+    /// form missing its words.
     @Test func theCallDoorSaysEveryFormRefusal() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

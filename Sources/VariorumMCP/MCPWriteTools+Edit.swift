@@ -478,8 +478,8 @@ extension MCPWriteTools {
     /// read by the top-level locator and by every `cuts` entry's: Foundation's
     /// literal search, stepping one character past each match, so an
     /// occurrence beginning inside a character already matched is not counted
-    /// again. Every call that landed before the per-take form lands the same
-    /// (P-1166-8 records the byte rule the passage tools count by).
+    /// again. Both forms count alike (P-1166-8: the passage tools count bytes
+    /// instead).
     static func cutOccurrence(of anchor: String, in text: String) -> CutOccurrence {
         var found: [Range<String.Index>] = []
         var from = text.startIndex

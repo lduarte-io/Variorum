@@ -1207,7 +1207,7 @@ enum MCPToolCatalog {
                 ]),
             ]),
             // R-1166-3: one form or the other — the call door refuses a mixed
-            // form in words; a call with neither is today's call.
+            // form in words; a call naming neither form is the default, `takes: "all"`.
             "required": .array(["first_block_id", "second_block_id"]),
             "additionalProperties": false,
         ]),

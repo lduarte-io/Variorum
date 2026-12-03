@@ -26,7 +26,7 @@ extension MCPWriteTools {
         case block(String)
     }
 
-    // MARK: - The words (one family; drafted for the author's wording pass)
+    // MARK: - The words (one family)
 
     static let takeToBlockBothWords =
         "Pass take_id or block_id, not both: take_id makes that one take a block below its block; block_id "

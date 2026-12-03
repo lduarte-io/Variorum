@@ -43,7 +43,7 @@ extension MCPWriteTools {
         }
     }
 
-    // MARK: - The words (one family; drafted for her wording pass)
+    // MARK: - The words (one family)
 
     static let extractBothFormsWords =
         "Pass starts_with or ends_with, not both: the passage runs from starts_with to the end of the take, "

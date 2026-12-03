@@ -5,17 +5,16 @@ import Testing
 
 @testable import VariorumCore
 
-// THE WIRE DIVIDE's ARRANGEMENTS (`notes/plans/vx-1166-execution-plan.md` §3b,
-// `divide_block` grown; SEAM 2b): `divideBlock(_:arranging:measuredFan:…)` over
+// THE WIRE DIVIDE's ARRANGEMENTS (`notes/plans/vx-1166-execution-plan.md` §3b):
+// `divideBlock(_:arranging:measuredFan:…)` over
 // her divide sheet's presets — keep the other takes on the bottom block
 // (`KeepOnTopDivide.compose(keepBelow:)` over `divideW`), copy them to both
 // (`divideDuplicating`) — and the per-take form (`divideW` itself). The exact
 // rows each leaves, the counts it answers, ONE client-named undo entry whose
 // undo and redo land on the same rows, the plain divide on a block with one
 // take (P-1166-5), and the measured guard refusing a composition gone stale
-// inside the act's own transaction. Today's keep-on-top road is
-// `MCPEditActsTests`'. Features: no red-on-old owed (the arrangements did not
-// exist on the wire).
+// inside the act's own transaction. The default keep-on-top road is
+// `MCPEditActsTests`'. These pin a feature, so no red-on-old is owed.
 
 private struct GuardRefused: Error, Equatable {}
 
