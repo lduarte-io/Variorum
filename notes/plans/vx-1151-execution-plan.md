@@ -457,7 +457,7 @@ K, D and H land in ONE commit (D and H are what make K safe). C is its own commi
 
 *Implementer: `opus-implementer` (xhigh), session 3a. Tests only: nothing in `Sources/` changes.*
 
-**TREE APPLIED NOW: Rule K with the id-ordered drain, for the DEFAULT budget's teeth check (`Repairs.swift` hunks only; restored by `git restore --staged --worktree`).** Every tree below was applied by `git apply` after a commit, run, restored by `git restore --staged --worktree`, and checked: `git diff --stat -- Sources` empty and `git diff ac3ddd57b -- Sources` empty after each.
+**TREE APPLIED NOW: the prototype whole, for the DEFAULT budget's check (`Repairs.swift` + `SyncEngine.swift`; restored by `git restore --staged --worktree`).** Every tree below was applied by `git apply` after a commit, run, restored by `git restore --staged --worktree`, and checked: `git diff --stat -- Sources` empty and `git diff ac3ddd57b -- Sources` empty after each.
 
 **Tree 1 — today's keeper + the AR-2 belt** (applied by `git apply`, `git diff --stat` = `SyncEngine.swift` only; restored by `git restore --staged --worktree`; `git diff --stat` EMPTY after, `git diff ac3ddd57b -- Sources` empty). Seeds 1–1000, 194 s: I1 · I2 · I3 green; **I4 RED ×71** (first seeds 2, 30, 33, 34, 48, 73, 75, 85, 101, 150; that run printed only the first 40 red seeds — 39 of them are green on today's tree, 438 is R2 on both); I5 red ×66. **The first red, seed 2:** A folds B's `monday` copy (A's own copy, unpushed, is the smaller id) and its push sends the retirement in a chunk of its own ahead of A's keeper — the belt's order and cut — and dies after that chunk; B tags a note with its copy, then pulls the retirement while no keeper exists anywhere, and the cascade takes the application (session 2's finding, met by a random script). The soak has teeth for this tree from its second seed.
 
@@ -479,6 +479,7 @@ K, D and H land in ONE commit (D and H are what make K safe). C is its own commi
 
 **The default budget's teeth, each tree re-applied, run and restored (`git diff --stat -- Sources` empty after each):**
 - *Tree 1 (the AR-2 belt):* **FAILS** — I4 red on 2, 438, 829, 862: seed 2 is a red beyond today's map (the belt's road); and the I3 known issue goes unrecorded (482 and 570 turn green — the belt's tombstones-first order closes R1). 5.0 s. So the thousand-seed run's 71 I4 reds include all three of today's, 68 of them new.
+- *Tree 2 (Rule K, id-ordered drain):* **FAILS** — I3 red on 16, 17, 482, 570 (16 and 17 beyond today's map: E9's loss); I4 red on 7, 581, 862, 921 (7 the stranded arm; 581 and 921 R4). 8.0 s.
 
 **Today's tree, seeds 1–1000 (`TAG_FOLD_SOAK_SEEDS=1-1000`, 326 s):** I1 · I2 green; **I3 RED ×2** (482, 570); **I4 RED ×3** (438, 829, 862); I5 RED ×68 (first 4, 46, 75, 85, 92). Coverage: 1,260 folds · 1,207 stranding splits · 711 delete-then-remints · 385 rejects; I3 asked 1,737 times, I4 1,704, I5 415. Every red traced from its script:
 - **R1 (I3: 482, 570)** — a REJECTED tag delete (570: its tag landed un-acked through a half-landed push, so the delete re-pushes at base 0; 482: a concurrent colour edit by another device bumped the row) lets the recreation riding the same push reach `server_seq` first; a device holding the deleted tag live keeps it (the smaller id) and retires the recreation; the delete lands; the path is gone everywhere.
