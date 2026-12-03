@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batch 1 building.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batch 1 built and checked at seam 1; batch 2 building.**
 
 ## FOR A LATER READER
 
@@ -13,13 +13,13 @@
 | Batch | Members | What | State | Tip |
 |---|---|---|---|---|
 | 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there | 190701cec + the record's closing commit |
-| 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | NOT-STARTED — design §3b; brief written at its spawn | — |
+| 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | IN-PROGRESS — the brief is BATCH 2 — BRIEF, below seam 1 | — |
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | NOT-STARTED — design §3b | — |
 | 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | NOT-STARTED — design §3b | — |
 | 5 | all | the guide's MCP chapter, Activity's words, the canon lines, the final comment pass | NOT-STARTED | — |
 | — | — | the closing wire walk · the ladder · the merge gate · closeout | NOT-STARTED | — |
 
-Stage windows asked of dec3: none yet.
+Stage windows asked of dec3: `vx1166-gate-a` (batch 1's eight app-target types, in the gate tree `~/dev/variorum-vx-1166-gate`) — REQUESTED at seam 1.
 
 ## 1. Kickoff (2026-12-03, ~11:15–11:56 MST)
 
@@ -181,6 +181,8 @@ Each is `notes/MCPSpec.md`'s, read in full by every implementer; the pointers na
 - **P-1166-3 — no snapping on the wire.** Her editor settles a cut onto word and sentence edges before it calls the operation; the wire's cut is exactly where the quoted words begin or end, as `divide_block` has always been. Options: (a) exact — built; (b) run the wire's cuts through `BoundarySnapping`.
 - **P-1166-4 — what the grown answers carry.** Counts only for the divide and merge forms, ids and two digests for `move_span_to_take` (§3b). Options: (a) as written — built; (b) every minted take's id in the divide and merge answers.
 - **P-1166-5 — a preset on a block with no fan is the plain act, never a refusal.**
+- **P-1166-6 — `divide_block`'s refusal for a cut inside a character changes its words** (seam 1's ruling AR-1166-1). Today that call reaches the operation's `invalidCut` sentence, which speaks of word and sentence cuts the wire never makes; nothing lands either way. Her R-1166-3 says a call without the new arguments answers exactly as today, which this bends for that one refusal. Options: (a) the wire's own inside-a-character sentence — to be built in batch 3; (b) leave today's sentence.
+- **PB1-1…5** — batch 1's five calls, with their options, in BATCH 1 — RECORD.
 
 Authored sentences (descriptions, refusals, receipts, Activity lines, undo labels, the guide's lines) are provisional as a family and are listed per batch for her wording pass.
 
@@ -229,9 +231,9 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 
 | # | Item | Status |
 |---|---|---|
-| 1 | VX-1047 `extract_block` | batch 1 |
-| 2 | VX-1048 `move_span_to_take` | batch 1 |
-| 3 | VX-1049 `take_to_block` | batch 2 |
+| 1 | VX-1047 `extract_block` | BUILT (batch 1; headless green; app pins owed in `vx1166-gate-a`) |
+| 2 | VX-1048 `move_span_to_take` | BUILT (batch 1; headless green; app pins owed in `vx1166-gate-a`) |
+| 3 | VX-1049 `take_to_block` | batch 2 — building |
 | 4 | VX-159 the divide forms | batch 3 |
 | 5 | VX-159 the merge forms | batch 4 |
 | 6 | The guide's MCP chapter, Activity's words, canon lines, the comment pass | batch 5 |
@@ -239,6 +241,8 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 8 | The ladder (R-1166-1) | after the walk |
 | 9 | P-1166-1…5 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
 | 10 | Handoff notes: the missing OperationContracts bullet; the site's MCP guide page; the real store's guide re-seed | the closeout |
+| 11 | `divide_block`'s locator onto the one locator rule, the inside-a-character sentence (AR-1166-1, P-1166-6) | batch 3 |
+| 12 | `notes/OperationContracts.md` pointer clauses for `extract` and `moveSpanToNewTake` | batch 5 |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
 
@@ -331,3 +335,45 @@ The receipt words (`MCPPaneCopy.phrase`): "extracted a passage into its own bloc
 1. **`divide_block`'s locator (batch 3's surface).** `MCPWriteTools.cut(in:before:)` counts by Foundation's `.literal` search stepping one Character at a time, and never checks that the cut is a character boundary: a quoted second half beginning inside a cluster reaches the op's `invalidCut`, whose table sentence ("cuts land between words, at sentence ends, and at line breaks") describes a snapping the wire never does. Batch 3 grows `divide_block` and could read its cut through `UniqueReplacement.locate` with this batch's inside-a-character words — but today's zero/several sentences are pinned byte-unchanged for today's call, so the choice is the architect's.
 2. **The sweep's own count line.** `MCPWireRefusalSweepTests`' U-graph header read "16 since VX-549" while the set held 17 (`notInLineage` joined at VX-827 U3b); it reads 16 now, after this batch's move — corrected in passing.
 3. **`notes/OperationContracts.md`** — `extract`'s and `moveSpanToNewTake`'s lines owe the wire pointer clause (§3d, batch 5).
+
+## SEAM 1 — the architect's check of batch 1 and its rulings (2026-12-03, 12:37 MST)
+
+**Verified, not trusted.** The tree was clean and every commit pushed (tip `0d2aaeee1`). I read the Core diff and `MCPWriteTools+Passages.swift` line by line against §3a:
+
+- The grant guard runs first inside each operation's own transaction (`extract`, `moveSpanToNewTake`: `try guardian?(db)` before any row is read), and `extractBlock`'s measured guard re-reads the rendered take there — its id and its text — before the cut.
+- The stored text of the take is read only inside the decided body (`onBlock` / `onNote`), so no locator refusal reads text a client cannot reach.
+- `extractSpan`'s three checks are `BoundarySnapping.extractableSpan`'s predicate case by case (a suffix for `starts_with`, a prefix for `ends_with`), so the operation's `spanNotExtractable` stays the belt and never the wire's voice.
+- Both jobs flush her typing first; the implementer's mutation check turned that off and both her-editor pins went red.
+
+My own headless re-runs: `MCPPassageActsTests` + `UniqueReplacementTests` 15 tests in 2 suites passed; `MCPPassageActsServerTests` + `MCPHerEditorServerTests` + `MCPTwoStoreCatalogServerTests` 28 tests in 3 suites passed. The implementer's whole-target counts (778 in 144; 390 in 38) stand as its claim. Owed: the eight app-target types in a staged window (`vx1166-gate-a`), and the use-shaped evidence, the closing wire walk.
+
+**AR-1166-1 — `divide_block`'s locator (the implementer's find 1).** Batch 3 moves `divide_block`'s cut onto `UniqueReplacement.locate`, the one locator rule, for the shown take's cut and for every per-take cut. Today's three sentences (found nowhere, found more than once, the block already begins there) stay byte for byte and are pinned on the old tree first. The one change to today's call: a cut inside a character speaks the wire's own inside-a-character sentence where it reached `invalidCut`'s words — a refusal's wording, red on old, logged as P-1166-6 because her R-1166-3 says "exactly as today". If the unchanged-call pins show any other difference between the two counting rules, batch 3 stops and reports before choosing.
+
+**PB1-1…5 stand as provisional**, each the most spec-defensible option; they join the bundle for her.
+
+**The gate tree.** App-target runs happen in a second worktree, `~/dev/variorum-vx-1166-gate`, detached at the commit under test with its own DerivedData (`DerivedData/vx1166-gate`), so an implementer's builds in the main worktree never move the products under a staged run. It is removed at the closeout.
+
+## BATCH 2 — BRIEF (VX-1049)
+
+**You are this run's batch 2 implementer.** Read, in full and yourself: this file's §1, §2, §3a, §3b's `take_to_block`, §3c, §4, §6, BATCH 1 — RECORD (its premise check, edges and found items are facts you build on) and SEAM 1; `notes/MCPSpec.md`; `notes/OperationContracts.md`; `notes/SessionResiliencyProtocol.md`. Then the code: `Sources/VariorumCore/Operations/Operations+TakeStructure.swift` (whole — its header is the contract of the two operations), `Operations+MCPEdits.swift` (batch 1's `extractBlock` is the newest wire body), `Sources/VariorumMCP/MCPWriteTools+Passages.swift` (batch 1's tool file — the model for yours), `MCPWriteTools+Edit.swift`, and batch 1's test files (`Tests/VariorumCoreTests/MCPPassageActsTests.swift`, `Tests/VariorumMCPTests/MCPPassageActsServerTests.swift`). Batch 1's commits show every place a new tool touches: `git show --stat f3ba337fc 584715078 190701cec`.
+
+**Build, a commit per piece:**
+
+1. Your record section at this file's end (`## BATCH 2 — RECORD`, LIVE STATUS first); every commit message ends `Part of VX-1049`.
+2. Core, its own commit: `guardedBy:` (default nil, run first inside the transaction) on `takeToBlockBelow` and `takesToBlocks`; her doors unchanged, every existing pin green unmodified.
+3. Core: the wire bodies in `Operations+MCPEdits.swift`, each ONE client-named undo entry; one new `MCPWriteAct` case for each form, with its words; the state-transition suite of §4 (the minted blocks and takes, the lineage edges, the archived sources, comments copied, undo then redo on the same rows, a guard refusal rolling everything back).
+4. The MCP target: `take_to_block`'s declaration (exactly one of `take_id` · `block_id`), the parse, the job (`flushesHerEditorFirst` true — the copy must hold her latest words), the perform bodies, the refusal words, the answers of §3b, the two-store arms, the catalog pins, the server suite, and a her-editor pin with its mutation check.
+5. The app's side: the receipt and Activity words in `Features/MCP/MCPPaneCopy.swift`, the refusal sweep's rows for every `OperationError` the new roads can reach; `xcodebuild build-for-testing` headless; name in your record every app-target TYPE owed a staged run.
+
+**The edges to settle on paper before code** (each verdict in your record; a fork the spec does not settle comes back to the architect first):
+
+- What the source block shows after its SHOWN take leaves by the one-take form (the operation leaves the chosen pointer alone and the block renders its default), and whether the answer should name the take it now shows.
+- The whole-fan form when the block's shown take is blank, and when every other take is blank: what the operation does, and the words.
+- A locked take (the operation permits it) and an archived take (it refuses): the words on the wire.
+- Whether her doors' sentences in `OpsRefusalTable` for `emptyTakeCannotBecomeABlock` and the last-take refusal read true to a wire client, or need the wire's own words (batch 1's PB1-5 is the precedent).
+- Where the receipt's Open › lands for each form (batch 1's PB1-2: Write at the new block).
+- Whether either operation composes anything OUTSIDE its transaction that a measured guard must re-verify (batch 1's `extractBlock` needed one because the cut was measured before the act; a body that reads everything inside its own transaction needs only the grant guard — say which this is, and why).
+
+**Your premise check.** This brief was written from a reading of the code, not a build: where a premise is wrong, say so in your record and follow the code and the spec.
+
+**Done means:** every piece committed and pushed; `swift test` green for every suite you touched, for the whole `VariorumMCPTests` target and for the Core suites that construct the operations you changed (counts named, skipped lines read); the app target builds for testing; your record lists the authored sentences, your provisional calls with options, the app-target types owed a staged run, and anything found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
