@@ -142,6 +142,12 @@ extension Operations {
         case laneMove = "lane move"
         // A tag and its subtree renamed on the wire (`rename_tag`).
         case tagRename = "tag rename"
+        // A passage of a block's shown take made its own block
+        // (`extract_block` — her Extract), and a passage moved out of a take
+        // into a new take on the same block (`move_span_to_take` — her
+        // "Move into a New Take").
+        case extract
+        case spanMove = "move into a new take"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

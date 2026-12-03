@@ -33,6 +33,8 @@ extension Operations {
     public struct SpanToTakeResult: Sendable {
         public let take: Variant
         public let insuranceSavepoint: CommitPoint?
+        /// The take the span left, as it now stands (its remainder).
+        public let source: Variant
     }
 
     /// Moves `span` (intra-take UTF-16 offsets) out of `variantID`'s buffer
@@ -141,7 +143,7 @@ extension Operations {
             try take.insert(db)
 
             return (
-                SpanToTakeResult(take: take, insuranceSavepoint: savepoint),
+                SpanToTakeResult(take: take, insuranceSavepoint: savepoint, source: source),
                 TextPreImage(variantID: source.id, text: text, postOpText: remainder)
             )
         }

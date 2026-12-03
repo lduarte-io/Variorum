@@ -455,6 +455,73 @@ extension Operations {
         return MCPMergeResult(blockID: result.block.id, carried: composition.carries.count)
     }
 
+    // MARK: - EDIT: a passage made its own block, a passage made a new take
+
+    /// What `extractBlock` did.
+    public struct MCPExtractResult: Equatable, Sendable {
+        /// The fresh block holding the passage, and its one take.
+        public let blockID: String
+        public let takeID: String
+        /// True when the passage was the take's START — its block stands
+        /// before the source; false: the take's END, its block after.
+        public let placedBefore: Bool
+        /// The source block's other live active takes: each keeps its own
+        /// copy of the passage (only the shown take is cut).
+        public let otherTakesUntouched: Int
+    }
+
+    /// **`extract_block`'s act — her Extract** (`extract`): a passage at the
+    /// start or the end of the block's SHOWN take leaves that take and becomes
+    /// a block of its own beside it, linked in lineage; the source keeps its
+    /// identity and every other take. `span` is UTF-16 offsets into
+    /// `shownTakeID`'s text, which the caller measured as `expectedText`: the
+    /// guard re-checks inside the act's transaction that the measured take is
+    /// still this block's RENDERED take and still reads exactly that text
+    /// (the `expectedText` class — anything moved refuses as
+    /// `bufferChangedSinceGesture`, never a cut in a place nobody chose). The
+    /// op's own refusals ride (a sealed note, a locked or archived shown
+    /// take, a span that is not a clean start or end). ONE undo entry,
+    /// `undoLabel`.
+    public func extractBlock(
+        _ blockID: String, span: Range<Int>, shownTakeID: String, expectedText: String,
+        undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPExtractResult {
+        let others = LockIsolated(0)
+        let measured: WriteGuard = { db in
+            try guardian?(db)
+            guard let shown = try? renderedVariant(db, blockID: blockID),
+                  shown.id == shownTakeID, shown.workingText == expectedText
+            else { throw OperationError.bufferChangedSinceGesture(variantID: shownTakeID) }
+            // Counted on the act's own rows, beside the cut they survive.
+            let count = try liveActiveFan(db, blockID: blockID).filter { $0.id != shownTakeID }.count
+            others.setValue(count)
+        }
+        let result = try registeringUndo(as: undoLabel) {
+            try extract(blockID, span: span, guardedBy: measured)
+        }
+        return MCPExtractResult(
+            blockID: result.block.id, takeID: result.variant.id,
+            placedBefore: BoundarySnapping.extractableSpan(span, in: expectedText) == .prefix,
+            otherTakesUntouched: others.value)
+    }
+
+    /// **`move_span_to_take`'s act — her "Move into a New Take"**
+    /// (`moveSpanToNewTake`): the quiet savepoint of the take, the span
+    /// leaving it exactly as given, a new take on the same block holding it
+    /// (the fan's end, never chosen, unlabelled). `expectedText` is the text
+    /// the caller measured `span` in, re-checked inside the act's transaction
+    /// by the op itself (`bufferChangedSinceGesture`); `guardedBy` runs first
+    /// there. ONE undo entry, `undoLabel`.
+    @discardableResult
+    public func moveSpanToNewTakeForClient(
+        _ takeID: String, span: Range<Int>, expectedText: String,
+        undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> SpanToTakeResult {
+        try registeringUndo(as: undoLabel) {
+            try moveSpanToNewTake(from: takeID, span: span, expectedText: expectedText, guardedBy: guardian)
+        }
+    }
+
     /// A block's live ACTIVE fan in fan order — read from the STORE (the 13d
     /// discipline: the compositions are authorized by store reads, never a
     /// projection).
