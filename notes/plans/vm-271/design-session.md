@@ -73,6 +73,29 @@ page."
 This changes the pace she set at the opening (one topic at a time in chat) to two written pages, at her word. The
 other opening rules stand: no plan, no subagents or reviewers, no code.
 
+### 2.5 Her first answers on the bar, a question and an observation (2026-12-03)
+
+"I guess it really depends on how long the "short wait" is. is a backspace between two paragraphs a structural key?
+and yes, the phone can differ from the mac ina  ruled list. and block by the time you pause i imagine would be
+enough. right now, something that's already different on the phone is that if you're on a newline, takes will reject
+you with "you have to be in a block", so I don't think the phone is recognizing a newline as a block the way mac
+does already. can you put those html files on my macbook air and give me the commands to open it?"
+
+What this settles and what it leaves open:
+
+- **Ruled:** the phone may differ from the Mac in a ruled list ("yes, the phone can differ from the mac ina  ruled
+  list").
+- **Her lean, in her words, not firmer than she said it:** "block by the time you pause i imagine would be enough."
+- **Open:** waiting. It "really depends on how long the 'short wait' is". No number exists for the phone
+  (the understanding page's last tab, question 5).
+- **Her observation, checked in the code:** on the phone a caret on a new line at a note's end is in the open tail,
+  not in a block, and the bar's takes button answers "Tap into a block first — takes live on blocks."
+  (`MobileEditorViewModel.openTakesBrowserAtCaret`). The sentence she quoted is her paraphrase. On the Mac the same
+  Return makes an empty block.
+- **Her question, answered in chat:** a backspace between two paragraphs is a structural key only when the two
+  paragraphs are two blocks; when the line break is inside one block it is an ordinary deletion. The page shows no
+  difference between the two unless seams are drawn.
+
 ---
 
 ## 3. The order of topics
@@ -116,7 +139,10 @@ onward, `notes/CastleRules.md`, `notes/MCPSpec.md`. Any of these is owed before 
 - DONE — topic 2 explained in chat; §9 is its record.
 - DONE — the understanding page, seven tabs (`notes/plans/vm-271/design/understanding.html`, commit `04ee9b2ee`).
 - DONE — the directions page, ten tabs (`notes/plans/vm-271/design/directions.html`, commit `3ee52b5e3`).
-- IN PROGRESS — waiting for her read of both pages.
+- DONE — both pages copied to her Air at her ask (`~/Downloads/vm-271-design/` there; a reading copy, the repo is
+  the record), with her answers of §2.5 added to both pages first (commit `8df77904e`).
+- IN PROGRESS — waiting for her read of both pages. Bar questions 4, 5 and 6 are unanswered; question 1 waits on a
+  measured number.
 - No stage claim is held and none has been needed. The coordinator is dec3.
 
 ---
@@ -181,6 +207,8 @@ new editor until step 5.
   wording, unconfirmed (§2.1). Her experience of the Mac, which bears on where the line sits: "I do sometimes have
   to pause and wait for a structural act … but that's always generally been fast, to the point where I haven't
   ticketed it as a bug or issue" (2026-12-03, §2.3).
+- Ruled 2026-12-03 (§2.5): the phone may differ from the Mac in a ruled list. Her lean the same day: a block by the
+  time she pauses "i imagine would be enough".
 - The proposal page's six: it is one page · the keyboard just works · every word lands in its block · nothing is
   lost or saved wrong · it stays fast · the Mac stays as it is. These were the page's own list; she chose from that
   page but did not rule the list line by line.
