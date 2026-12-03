@@ -192,7 +192,7 @@ dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim na
 | 1 | Kickoff: preflight, worktree and branch, in-flight row on main (`8ab414842`), dec3 announced and acknowledged, her four rulings, riders seated, eleven tickets In Progress | DONE 2026-12-03 |
 | 2 | Batch 1 — her own doors land her typing first (VX-608 · VX-966 · VX-324) | **UNIT CLOSED pending the ladder** — built at `54faf94bb`; the hosted window ran 2026-12-03 (BATCH 1 — THE WINDOW): green pass 194/23, both reverts red exactly as predicted, VX-608's ten repetitions green. Owed: the walk rows W1 · W1b · W2 at the run's acceptance walk; VX-1173 (the unit's last cell) in the next session |
 | 3 | Batch 2 — VX-1173 · VX-972 · VX-968 · VX-1174 | **UNIT CLOSED pending the ladder** — window 2 (237/46 green; R-1173, R-972 red as predicted; the VX-968 pin red on old) and leg 2b's window (167/27 green with the VX-968 pin GREEN; R-1174 red on exactly its three probes), both 2026-12-03. Owed: A-982-7 (the member read off raw SQL) as batch 3's piece 0a; walk row W3 at the acceptance walk |
-| 4 | Batch 3 — the take panel's doors (VX-403 · VX-971 · VX-320 · VX-334), with piece 0a first | BUILT at `6a04dc044`, adjudicated (BATCH 3 ADJUDICATION); window 3 PENDING dec3's GO. Piece 4 (VX-325, ⌘K over the panel) RULED as proposed (A-982-8) → batch 3b, a fresh implementer |
+| 4 | Batch 3 — the take panel's doors (VX-403 · VX-971 · VX-320 · VX-334), with piece 0a first | **UNIT CLOSED pending the ladder** — window 3 ran 2026-12-03 (BATCH 3 — THE WINDOW): 334/42 green plus the nested comment-host suites; X-0a, R-971, R-320, R-334 red exactly as predicted. Piece 4 (VX-325) → batch 3b |
 | 5 | Batch 3b — ⌘K over the panel (VX-325, A-982-8) + the panel's own history door (VX-971, R-982-6) | BRIEFED (BATCH 3b BRIEF) — spawning |
 | 5b | Batch 4 — the copy pair (VX-1181 · VX-1175, R-982-7) + the rail's ease (VX-967, R-982-8) | BRIEFED (BATCH 4 BRIEF) — after 3b |
 | 6 | The ladder (`opus-reviewer` per round — R-982-5) | NOT STARTED |
@@ -912,3 +912,18 @@ Verified, not trusted: fourteen commits `324b7f8c2…5f0105bcf`, pushed, tree cl
 ### MAIN MERGED IN (the orchestrator, 2026-12-03, with no implementer live)
 
 `origin/main` at `0b46e4c0e` (VX-1162's merge `e5d77d30f` and its ledger commit) merged into the branch as `d96b3ef19` — a trial `git merge-tree` first, clean; the merge itself clean. **The one file both efforts changed, `Tests/VariorumCoreTests/RedoStackTests.swift`, read whole at its two hunks:** main's side moved two label lines in the archive test ("Archive Variant" → "Archive Take", VX-1160's ruled wording); this run's side added `aRedoAfterAnInsuredUndoReAppliesTheDivide` (VX-608's core half). Different acts, no overlap, no double cover — the file holds no other insured-undo-then-redo test. `swift test --filter RedoStackTests` on the merged tree, headless: "Test run with 27 tests in 2 suites passed". Batch 3's prebuilt products stay valid for window 3 (`test-without-building` artifacts of `6a04dc044`); every product built from here is built on the merged tree.
+
+### BATCH 3 — THE WINDOW (claim `vx-982`, 2026-12-03 15:56:52–16:05:28, dec3's GO; the orchestrator's hands — Opus from here; `test-without-building` on the five prebuilt products at `6a04dc044`)
+
+**UNIT CLOSED — batch 3 (pieces 0a–3), pending the ladder.**
+
+- **Leg A, the green pass (`vx982-b3`):** "Test run with 334 tests in 42 suites passed after 63.216 seconds", TEST EXECUTE SUCCEEDED; `CapabilityRegistryTests` and `ShellChromeTests` green. The 44 names gave 42 suites, and every name was mapped to its suite line: `BlockHistoryCommitsCaptureTests` is a capture harness its trait skips (by design), and **`CommentPanelHostLeavingTests` and `CommentPanelReleaseTests` are nested inside `CommentPanelHostSuites`, so `-only-testing` dropped them without a word** — the plan's type-name check found the structs but not their nesting. The parent re-ran in the same claim: "6 tests in 3 suites passed … with 9 known issues" — the VX-229 guard suite's standing `withKnownIssue` markers, by design. **The rule for every later window plan here: a nested suite is named by its parent.**
+- **Leg B, experiment X-0a:** RED exactly `aRefusedMemberWriteNoSurfaceHoldsStillRefusesTheSeal` (3 issues), the other 21 green — **the ruled shape A-982-7 would have sealed over a refused write no surface holds; its withdrawal is proven by run.**
+- **Leg C, R-971:** RED exactly the two history pins (4 + 4), the other 27 green. **VX-971's routed doors confirmed.**
+- **Leg D, R-320:** RED exactly `exportBlockExportsThePanelsBlock` (2), the other 21 green. **VX-320 confirmed.**
+- **Leg E, R-334:** RED exactly the two block-jump pins (2 + 4), `CapabilityRegistryTests` green. **VX-334 confirmed.**
+- No "Restarting after unexpected exit"; zero Variorum instances before and after; no Problem Reporter; no new `.ips`; porcelain clean. The four revert products and `vx982-b2b` are deleted.
+
+### MAIN MERGED IN, AGAIN (the orchestrator, 2026-12-03 ~16:06, no implementer live)
+
+dec3's broadcast: VX-978 merged (PR #55, `472e2bab5` + ledger `1667c1ec3`) — the purge-teardown hang's fix in two core test files, no file shared with this branch (dec3's trial merge and mine both clean). Merged into the branch; the only non-`notes/` files are those two core test files. Batch 3b and every later product build on this tree.
