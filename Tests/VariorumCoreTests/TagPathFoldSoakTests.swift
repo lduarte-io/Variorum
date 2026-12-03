@@ -3,8 +3,8 @@ import GRDB
 import Testing
 @testable import VariorumCore
 
-/// THE TAG.PATH FOLD SOAK (P-7 — the design memo and its soak are the run
-/// record's: `notes/plans/vx-1151-execution-plan.md` §8, batch 1).
+/// THE TAG.PATH FOLD SOAK — the run record's design memo specifies it, and
+/// the record traces every red it holds (`notes/plans/vx-1151-execution-plan.md`).
 ///
 /// Two or three devices on the fake server play a seeded random script of the
 /// acts that move the `tag.path` fold (SyncSpec §7). Each script is a few
@@ -44,28 +44,30 @@ import Testing
 /// - **I5, the colour.** For each path with no delete and no clear, where her
 ///   acts coloured exactly one copy (each path has one fixed token, so every
 ///   colour act at it sets the same value): the live tag wears that token.
-///   Red is her colour lost with the copy the fold retired (VX-1156).
+///   Red is her colour lost with the copy the fold retired.
 ///
-/// TODAY'S TREE IS RED ON SOME SEEDS, each a shipped road the run record
-/// traces, and the test holds that map exactly: a red on any other seed
-/// fails, and a known red that goes green fails until the map is re-baselined.
-/// - I3 (R1) — a REJECTED tag delete lets a recreation riding the same push
-///   reach the server first; a device still holding the deleted tag live keeps
-///   it by today's rank and retires the recreation, then the delete lands and
+/// THE SHIPPED FOLD IS RED ON SOME SEEDS (`TagFoldSoakRun.knownRed`), each a
+/// loss road the record traces, and the test holds that map exactly: a red on
+/// any other seed fails, and a known red that goes green fails until the map
+/// is re-baselined.
+/// - I3 — a REJECTED tag delete lets a recreation riding the same push reach
+///   the server first; a device still holding the deleted tag live keeps it by
+///   the keeper's rank and retires the recreation, then the delete lands and
 ///   the path is gone everywhere;
-/// - I4 (R2) — a later edit of the keeper (her colour) re-stamps it behind its
+/// - I4 — a later edit of the keeper (her colour) re-stamps it behind its
 ///   duplicate's retirement in the state-based feed, so a device wearing the
 ///   duplicate on an unpushed application meets the retirement first: the
 ///   cascade takes the application before the keeper stands;
-/// - I4 (R3) — the retirement reaches the duplicate's device through a PUSH
+/// - I4 — the retirement reaches the duplicate's device through a PUSH
 ///   REJECT over its acked, dirty copy, landing the tombstone (and its cascade
 ///   over an application riding the same push) outside the feed's order;
-/// - I5 is armed whole: today's keeper keeps its own NULL beside a coloured
+/// - I5 is armed whole: the keeper keeps its own NULL beside a coloured
 ///   duplicate.
 ///
 /// ONE SEED ALONE: every failure names its seed; `TAG_FOLD_SOAK_SEEDS=17`
 /// (or `1-400`, or `3,9,27`) runs exactly those, `TAG_FOLD_SOAK_TRACE=1`
-/// prints each run seed's script. Ids and clocks are the harness's own, so a
+/// prints each run seed's script (`=2` adds every device's live tags and
+/// wearings after each step). Ids and clocks are the harness's own, so a
 /// seed replays the same script; `SWIFT_DETERMINISTIC_HASHING=1` pins the
 /// process's hash seed too.
 @Suite("tag.path — the fold soak (random weaves, the invariants at quiescence)")
@@ -85,13 +87,13 @@ struct TagPathFoldSoakTests {
         for invariant in [TagFoldInvariant.thrown, .i1, .i2] {
             #expect(reds.isGreen(invariant), "\(reds.report(invariant))")
         }
-        // I3 and I4: a red on any seed but today's known reds fails; a known
-        // red that goes green fails too (the road closed — re-baseline it).
+        // I3 and I4: a red on any seed but the known reds fails; a known red
+        // that goes green fails too (the road closed — re-baseline the map).
         for (invariant, road) in [
-            (TagFoldInvariant.i3, "R1: a rejected tag delete lets its recreation reach the server first, and the fold retires it"),
-            (.i4, "R2/R3: the duplicate's retirement reaches a device wearing it before the keeper does — re-stamped behind it in the feed, or through a push reject"),
+            (TagFoldInvariant.i3, "a rejected tag delete lets its recreation reach the server first, and the fold retires it"),
+            (.i4, "the duplicate's retirement reaches a device wearing it before the keeper does — re-stamped behind it in the feed, or through a push reject"),
         ] {
-            let known = TagFoldSoakRun.redOnToday[invariant, default: []].intersection(run.seeds)
+            let known = TagFoldSoakRun.knownRed[invariant, default: []].intersection(run.seeds)
             let red = reds.seeds(invariant)
             #expect(red.subtracting(known).isEmpty, "\(reds.report(invariant, excluding: known))")
             guard !known.isEmpty else { continue }
@@ -100,7 +102,7 @@ struct TagPathFoldSoakTests {
             }
         }
         withKnownIssue(
-            "today's keeper keeps its own NULL beside a coloured duplicate: the colour is lost with the retired copy",
+            "the keeper keeps its own NULL beside a coloured duplicate: the colour is lost with the retired copy",
             isIntermittent: run.overridden
         ) {
             #expect(reds.isGreen(.i5), "\(reds.report(.i5))")
@@ -121,17 +123,17 @@ struct TagPathFoldSoakTests {
 // MARK: - The run
 
 /// Which seeds run: by default a short exploring range plus the seeds that
-/// reached a loss road on some tree (each found by a thousand-seed run of this
-/// soak — on today's tree, or on a tree that reopens or exposes a road), so
-/// the default run keeps its teeth in a few seconds; or exactly the
-/// environment's list.
+/// reached a loss road (each found by a thousand-seed run of this soak — on
+/// the shipped fold, or with a keeper or drain change that reopens or exposes
+/// a road), so the default run keeps its teeth in a few seconds; or exactly
+/// the environment's list.
 struct TagFoldSoakRun {
     static let exploring: ClosedRange<UInt64> = 1...20
     static let reachedARoad: [UInt64] = [438, 482, 570, 581, 829, 862, 921]
     static var defaultSeeds: [UInt64] { Array(exploring) + reachedARoad }
-    /// The seeds red on today's tree in I3 or I4 — each a road the run record
-    /// traces (`notes/plans/vx-1151-execution-plan.md` §8, batch 1, session 3a).
-    static let redOnToday: [TagFoldInvariant: Set<UInt64>] = [
+    /// The seeds the shipped fold leaves red in I3 or I4 — each a loss road
+    /// the run record traces.
+    static let knownRed: [TagFoldInvariant: Set<UInt64>] = [
         .i3: [482, 570],
         .i4: [438, 829, 862],
     ]
@@ -142,7 +144,7 @@ struct TagFoldSoakRun {
 
     static func fromEnvironment() -> TagFoldSoakRun {
         let environment = ProcessInfo.processInfo.environment
-        let trace = environment["TAG_FOLD_SOAK_TRACE"] == "1"
+        let trace = ["1", "2"].contains(environment["TAG_FOLD_SOAK_TRACE"] ?? "")
         guard let spec = environment["TAG_FOLD_SOAK_SEEDS"], !spec.isEmpty else {
             return .init(seeds: defaultSeeds, overridden: false, trace: trace)
         }
