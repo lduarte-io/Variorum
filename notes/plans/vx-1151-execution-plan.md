@@ -569,6 +569,19 @@ Session 3a's record is verified against its commits (tip `31c2f7506`; `git diff 
 
 **The record:** append `#### BATCH 2 RECORD` under this brief — LIVE STATUS first, then the pin's verdict, the trace, the fix chosen and the alternative, the sweep's counts, red-on-old evidence, PROVISIONALs (`P-1151-B2-<k>`), anything found outside the batch.
 
+#### BATCH 2 RECORD
+
+**LIVE STATUS** (an `opus-implementer`, headless only; flipped in the same commit as each piece)
+
+| # | Step | Status |
+|---|---|---|
+| 1 | The pin FIRST, on the measured shape, at the tip `4a96ac598` | NOT STARTED |
+| 2 | The mechanism traced against the tip's code | NOT STARTED |
+| 3 | The narrowest fix inside the one planner, chosen and built | NOT STARTED |
+| 4 | The no-op measured by a sweep; `LanesSoakTests`' generator draws the NOT-coupled shape | NOT STARTED |
+| 5 | STOP condition checked (P-5) | NOT STARTED |
+| 6 | Red-on-old by behavioural revert; the whole core `swift test`; hosted suites listed OWED | NOT STARTED |
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
