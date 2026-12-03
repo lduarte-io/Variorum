@@ -108,8 +108,8 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         "pin_chosen", "query", "reason", "rule", "second_half_starts_with", "select", "sort_dir", "sort_field",
         "starred", "tag", "tags", "takes", "target", "text", "title", "unfiled", "with", "with_commits", "with_ids",
         "with_lenses", "with_lineage", "with_tags", "with_tray", "with_versions",
-        // A book's settings and pins: numbers and a flag.
-        "max_notes", "pinned", "words",
+        // A book's settings and pins: numbers and flags.
+        "hide_owned", "journal", "max_notes", "pinned", "words",
     ]
 
     // MARK: - The walk (the published schema, read back — VX-606's road)

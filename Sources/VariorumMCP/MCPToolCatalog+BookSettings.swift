@@ -69,4 +69,68 @@ extension MCPToolCatalog {
             "additionalProperties": false,
         ]),
         scopes: [.book, .wing])
+
+    /// Her Date-Stamped Entries switch in Book Settings, whole: the trait
+    /// (`setJournalTrait`) and the order her door sets beside it
+    /// (`JournalTraitOrder`). A book under its own grant or its wing's.
+    static let setBookJournal = MCPToolDeclaration(
+        name: "set_book_journal", rung: .edit, title: "Turn a book's date-stamped entries on or off",
+        description: """
+            Turn a book's date-stamped entries on or off, as the author's Date-Stamped Entries \
+            switch in Book Settings does: book_id and journal — true turns them on, false off. While \
+            it is on, the author's own new notes in the book are dated entries, named by their day \
+            until they are given a title; a note you make there with create_note is dated only when \
+            you pass entry_date. Turning it on also sorts the book by entry date, newest first, unless \
+            it already sorts by entry date; turning it off leaves the order as it is. No note \
+            already in the book is changed either way. A finished or sealed book refuses; a \
+            gathering has no such setting. list_books says journal: true on a book with it on. \
+            Returns JSON with journal, the book's order as now stored (sort_field, sort_dir — \
+            what set_book_order sets) and changed — false when the book already was as asked: \
+            nothing was written, whatever its order, and there is nothing to undo. One undo for \
+            the author puts the setting back, and the order too if this changed it.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "book_id": .object(["type": "string", "description": "The book (list_books gives ids)."]),
+                "journal": .object(["type": "boolean",
+                                    "description": "true turns date-stamped entries on; false turns them off."]),
+            ]),
+            "required": .array(["book_id", "journal"]),
+            "additionalProperties": false,
+        ]),
+        scopes: [.book, .wing])
+
+    /// Her Show or Hide Owned Notes chips in a gathering's settings — decided
+    /// on the gathering's whole WING at edit, never its own grant
+    /// (`MCPWriteTools+HideOwned`), so only a wing grant lists it.
+    static let setHideOwned = MCPToolDeclaration(
+        name: "set_hide_owned", rung: .edit, title: "Show or hide owned notes in a gathering",
+        description: """
+            Choose whether a gathering shows the notes an owned book holds, as the author's Show \
+            or Hide Owned Notes does in the gathering's settings: book_id (the gathering's id, as \
+            list_books gives it) and hide_owned — true hides them, false shows them, null follows \
+            the author's own default. It changes only what the gathering shows, and so the notes \
+            any grant on that gathering reaches; no note, book or tag is written, and no book's \
+            ownership changes. It needs edit on the gathering's whole wing (list_wings gives the \
+            wings shared with you): a client holding only the gathering's own grant can't change \
+            it, since that would widen what its own grant reaches. A book always shows the notes \
+            it holds and has no such setting. list_books says hide_owned on a gathering where it \
+            is set (absent: it follows the author's default). Returns JSON with hide_owned as now \
+            stored (null: the default) and changed — false when it already was as asked: nothing \
+            was written and there is nothing to undo. One undo for the author puts it back.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "book_id": .object(["type": "string", "description": "The gathering (list_books gives ids)."]),
+                "hide_owned": .object([
+                    "type": ["boolean", "null"],
+                    "description": "true hides notes an owned book holds; false shows them; null follows the author's default.",
+                ]),
+            ]),
+            "required": .array(["book_id", "hide_owned"]),
+            "additionalProperties": false,
+        ]),
+        scopes: [.wing])
 }

@@ -482,6 +482,8 @@ struct MCPReadTools: Sendable {
         // otherwise). Configuration, never a count: nothing hidden rides it.
         let lanes = try MCPBookFacts.lanes(db, readingID: id)
         if !lanes.isEmpty { entry["lanes"] = lanes }
+        // Its hide-owned setting, present only while set (`set_hide_owned`).
+        if let hide = bookFacts["hide_owned"] { entry["hide_owned"] = hide }
         return entry
     }
 

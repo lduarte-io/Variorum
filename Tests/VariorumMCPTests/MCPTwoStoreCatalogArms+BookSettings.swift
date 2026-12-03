@@ -4,7 +4,8 @@ import MCP
 @testable import VariorumMCP
 
 // THE CATALOG'S ARMS for a book's settings and pins (`notes/plans/vx-1168-execution-plan.md`)
-// — the two-store rule on `set_word_target` and `pin_note_in_book`: a note a hidden
+// — the two-store rule on `set_word_target`, `pin_note_in_book`,
+// `set_book_journal` and `set_hide_owned`: a note a hidden
 // board also holds, a book holding a hidden Private member (Traveler, in Studio
 // by now) given a cap below its members and a pin, and the one not-shared shape
 // on every hidden target (a hidden note, a Private member, the daily Journal's
@@ -62,5 +63,47 @@ extension MCPTwoStoreCatalogServerTests {
             ["book_id": s(w.journalBook), "note_id": s(w.journalEntry)] },
         CatalogArm(label: "pin_note_in_book · trav one unpinned", tool: "pin_note_in_book") { w, _ in
             ["book_id": s(w.traveler), "note_id": s(w.travOne), "pinned": .bool(false)] },
+        // The journal setting on Traveler (a Private member inside, a hidden
+        // twin of its name in Studio) — on, the same, off; a gathering's
+        // sentence; the one shape on a hidden book, a hidden Private book and
+        // the daily Journal.
+        CatalogArm(label: "set_book_journal · Traveler on (a Private member inside)", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.traveler), "journal": .bool(true)] },
+        CatalogArm(label: "set_book_journal · Traveler on again", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.traveler), "journal": .bool(true)] },
+        CatalogArm(label: "set_book_journal · Traveler off", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.traveler), "journal": .bool(false)] },
+        CatalogArm(label: "set_book_journal · the gathering", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.gathering), "journal": .bool(true)] },
+        CatalogArm(label: "set_book_journal · a hidden book", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.vault), "journal": .bool(true)] },
+        CatalogArm(label: "set_book_journal · a hidden Private book", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.diary), "journal": .bool(true)] },
+        CatalogArm(label: "set_book_journal · the daily Journal", tool: "set_book_journal") { w, _ in
+            ["book_id": s(w.journalBook), "journal": .bool(false)] },
+        // The hide-owned setting on Studio's gathering (its wing held at
+        // edit; in A it gathers a hidden Private note) — each state and the
+        // same value again; a book's sentence; the one shape on a hidden book,
+        // a hidden Private book, a hidden wing's book and the daily Journal.
+        CatalogArm(label: "set_hide_owned · the gathering hides (a Private note gathered in A)",
+                   tool: "set_hide_owned") { w, _ in ["book_id": s(w.gathering), "hide_owned": .bool(true)] },
+        CatalogArm(label: "set_hide_owned · the gathering, the same", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.gathering), "hide_owned": .bool(true)] },
+        CatalogArm(label: "list_notes · the gathering while it hides", tool: "list_notes") { w, _ in
+            ["book_id": s(w.gathering)] },
+        CatalogArm(label: "set_hide_owned · the gathering shows", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.gathering), "hide_owned": .bool(false)] },
+        CatalogArm(label: "set_hide_owned · the gathering follows the default", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.gathering), "hide_owned": .null] },
+        CatalogArm(label: "set_hide_owned · Studio's book", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.studioBook), "hide_owned": .bool(true)] },
+        CatalogArm(label: "set_hide_owned · a hidden book", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.vault), "hide_owned": .bool(true)] },
+        CatalogArm(label: "set_hide_owned · a hidden Private book", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.diary), "hide_owned": .bool(true)] },
+        CatalogArm(label: "set_hide_owned · a hidden wing's book", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.atticBook), "hide_owned": .bool(true)] },
+        CatalogArm(label: "set_hide_owned · the daily Journal", tool: "set_hide_owned") { w, _ in
+            ["book_id": s(w.journalBook), "hide_owned": .null] },
     ]
 }

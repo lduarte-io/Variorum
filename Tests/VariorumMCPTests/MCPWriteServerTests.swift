@@ -388,6 +388,10 @@ struct MCPWriteServerTests {
             calls.append(("set_word_target", ["note_id": .string(note.id), "words": .int(10)]))
             calls.append(("set_word_target", ["book_id": .string(book.id), "max_notes": .int(1)]))
             calls.append(("pin_note_in_book", ["book_id": .string(book.id), "note_id": .string(otherNote.id)]))
+            // VX-1168 (justified edit, the ritual): her book's journal setting,
+            // and the hide-owned setting aimed at her book, each refusing.
+            calls.append(("set_book_journal", ["book_id": .string(book.id), "journal": .bool(true)]))
+            calls.append(("set_hide_owned", ["book_id": .string(book.id), "hide_owned": .bool(true)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).

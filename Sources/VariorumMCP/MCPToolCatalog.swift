@@ -192,6 +192,9 @@ enum MCPToolCatalog {
         renameTag,
         // A book's settings and pins (`MCPToolCatalog+BookSettings`).
         setWordTarget, pinNoteInBook,
+        // A book's journal setting; a gathering's hide-owned setting (at edit
+        // on its whole wing).
+        setBookJournal, setHideOwned,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -285,6 +288,8 @@ enum MCPToolCatalog {
             A book whose entries are date-stamped says journal: true (absent when they are not). \
             A gathering with lanes lists them (lanes: lane_index, heading, rule, and name when \
             set — as set_gathering_lanes takes them back). \
+            A gathering set to hide or show the notes an owned book holds says hide_owned: true \
+            or false (absent: it follows the author's default; set_hide_owned sets it). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \
