@@ -71,12 +71,16 @@ extension Operations {
     /// chosen: archiving a chosen take is a ratified state whose read-time
     /// rule renders the block default in its place (AppSpec §7), and the
     /// default is reassigned here exactly as `archiveVariant` reassigns it.
+    ///
+    /// `guardedBy`: the caller's in-transaction precondition (`WriteGuard`),
+    /// run before any row is read; nil on her doors.
     @discardableResult
     public func takeToBlockBelow(
-        _ blockID: String, variantID: String
+        _ blockID: String, variantID: String, guardedBy guardian: WriteGuard? = nil
     ) throws -> TakeToBlockResult {
         let (result, preImage): (TakeToBlockResult, TakeConversion) =
             try database.write { db in
+                try guardian?(db)
                 let context = try placedContext(db, blockID: blockID)
                 let take = try convertibleTake(db, blockID: blockID, variantID: variantID)
                 guard !take.workingText.isEmpty else {
@@ -145,10 +149,16 @@ extension Operations {
     /// divide-W unmarked-variant precedent). ONE transaction, ONE undo entry
     /// whose inverse tombstones every mint and un-archives every source.
     /// Refuses when the block has no other take with prose in it.
+    ///
+    /// `guardedBy`: the caller's in-transaction precondition (`WriteGuard`),
+    /// run before any row is read; nil on her doors.
     @discardableResult
-    public func takesToBlocks(_ blockID: String) throws -> TakesToBlocksResult {
+    public func takesToBlocks(
+        _ blockID: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> TakesToBlocksResult {
         let (result, preImages): (TakesToBlocksResult, [TakeConversion]) =
             try database.write { db in
+                try guardian?(db)
                 let context = try placedContext(db, blockID: blockID)
                 let fan = try Variant.fetchAll(
                     db,

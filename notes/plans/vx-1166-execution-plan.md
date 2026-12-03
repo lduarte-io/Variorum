@@ -386,8 +386,8 @@ My own headless re-runs: `MCPPassageActsTests` + `UniqueReplacementTests` 15 tes
 
 | # | Piece | State |
 |---|---|---|
-| 1 | This record: the premise check and the edges settled on paper; the commit trailer `Part of VX-1049` | DONE (this commit) |
-| 2 | Core: `guardedBy:` on `takeToBlockBelow` and `takesToBlocks` (default nil, run first inside the transaction); her doors unchanged, `TakeStructureTests` green unmodified | NOT-STARTED |
+| 1 | This record: the premise check and the edges settled on paper; the commit trailer `Part of VX-1049` | DONE (51f313428) |
+| 2 | Core: `guardedBy:` on `takeToBlockBelow` and `takesToBlocks` (default nil, run first inside the transaction); her doors unchanged, `TakeStructureTests` green unmodified | DONE (this commit) — `swift build` clean; `TakeToBlockBelowTests`, `TakesToBlocksTests`, `BlockTakesProjectionTests` unmodified: 19 tests in 3 suites passed, 0 skipped |
 | 3 | Core: the wire bodies in `Operations+MCPEdits` (`takeToBlockForClient`, `takesToBlocksForClient`), each ONE client-named undo entry; `TakeToBlockResult.shownVariantID` (additive, read in the act's transaction — edge 1); two `MCPWriteAct` cases; the state-transition suite (`MCPTakeToBlockActsTests`) | NOT-STARTED |
 | 4 | The MCP target: `take_to_block`'s declaration, the parse (exactly one of `take_id` · `block_id`, said at the call door), the job (flush first: true; null characters written: 0), the perform bodies, the answers, the null-identifier table if needed; the server suite (`MCPTakeToBlockServerTests`), the two-store arms, the catalog pins, a her-editor pin per form with the mutation check | NOT-STARTED |
 | 5 | The app: receipt and Activity words (`Features/MCP/MCPPaneCopy.swift`); the refusal sweep checked (edge 4 — no row moves); `xcodebuild build-for-testing` | NOT-STARTED |
