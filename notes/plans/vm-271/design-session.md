@@ -15,9 +15,11 @@ her and corrected in place when she corrects it.
 
 *Written at the session's close and kept current until then.*
 
-The session is open. Topic 1 (how the Mac does it) is explained and read by her (§8, with her one correction in
-8.5). Topic 2 (what the iPhone takes away) is explained and waits for her read (§9). No ruling has been made in this
-session. The earlier account is `notes/plans/vm-271-design-session-brief.md`;
+The session is open. At her word (§2.4) the understanding of every topic is written up as one page with tabs,
+`notes/plans/vm-271/design/understanding.html`, and the directions with a recommendation as a second page,
+`notes/plans/vm-271/design/directions.html`. Both wait for her read. Topic 1 was read by her (her one correction is
+in 8.5). She has not replied to topics 2 to 5 or to the directions. No ruling has been made in this session. The
+recommendation on the directions page (§11) has not been cold-reviewed and is not a plan. The earlier account is `notes/plans/vm-271-design-session-brief.md`;
 its plan (`notes/plans/vm-271-phone-editor-core.md`, draft v2) is not approved and is not the working design.
 
 ---
@@ -61,6 +63,16 @@ breadth of solutions, but I want to know all of our options and what the best ho
 wait for the editor to catch up to the fact that I can do something (i'll see a temporary refusal) but that's always
 generally been fast, to the point where I haven't ticketed it as a bug or issue. we can continue onto topic 2."
 
+### 2.4 Asking for the two pages (2026-12-03)
+
+"hmm. I want you to write up an understanding of each of these topics, as you have here already, and put all of it
+in an html page (with tabs or something). and then once that work is done, I want you to work on a hollistic
+proposal of the different directions that we can go in, what you recommend, what each one costs, also as an html
+page."
+
+This changes the pace she set at the opening (one topic at a time in chat) to two written pages, at her word. The
+other opening rules stand: no plan, no subagents or reviewers, no code.
+
 ---
 
 ## 3. The order of topics
@@ -71,18 +83,17 @@ in order"). Step 5 is the step she added; its place in the order is this session
 | # | Topic | State |
 |---|---|---|
 | 1 | How the Mac does it, both halves: typing and structure | Explained 2026-12-03 (§8). Read by her; one correction, in 8.5 (§2.3) |
-| 2 | What the iPhone takes away, and for each piece whether it is a known fact or an unmeasured guess | Explained 2026-12-03 (§9). Waits for her read |
-| 3 | The structural keys, one at a time: what each must produce and what it must know at the instant of the key | Not started |
-| 4 | Two devices in one note | Not started |
-| 5 | Everything that has to be true (her step): the bar every option is judged against | Not started. Candidates gather in §7 from the first topic on |
-| 6 | The options, across the wide field she opened (§6): what each is like in her hand, what it costs to build, what it rests on | Not started |
+| 2 | What the iPhone takes away, and for each piece whether it is a known fact or an unmeasured guess | Explained 2026-12-03 (§9); on the understanding page. No reply yet |
+| 3 | The structural keys, one at a time: what each must produce and what it must know at the instant of the key | Written 2026-12-03 on the understanding page (§10.1). Waits for her read |
+| 4 | Two devices in one note | Written 2026-12-03 on the understanding page (§10.2). Waits for her read |
+| 5 | Everything that has to be true (her step): the bar every option is judged against | A DRAFT of twelve lines and six questions, on the understanding page (§10.3). Hers to rule |
+| 6 | The options, across the wide field she opened (§6): what each is like in her hand, what it costs to build, what it rests on | Written 2026-12-03 as the directions page (§11). Waits for her read |
 
-Reading owed before a topic is explained (reading is never delegated):
-
-- Topic 3: `notes/SurfaceContracts.md` (The note), `notes/OperationContracts.md`, the first cold review's §3 and the
-  second's §3 for the Mac's results as tables.
-- Topic 4: `notes/SyncSpec.md` whole; the sync-focused review.
-- Before the options: `notes/MobileSoul.md` §2, §3, §5; plan v2 for its vocabulary; all three reviews whole.
+Read for the two pages, by this session and not delegated: all three reviews whole; `notes/SyncSpec.md` §1 to §8;
+`notes/MobileSoul.md` §1 to §5; the note's lines of `notes/SurfaceContracts.md` on the editor and the phone's fence;
+her words in `notes/plans/vx-1033-nov-22-sitting.md`; `Operations.splitBlockAtNewlines`'s contract. NOT read: plan
+v2 itself (known through the brief and the reviews of it), `notes/OperationContracts.md`, `notes/SyncSpec.md` §9
+onward, `notes/CastleRules.md`, `notes/MCPSpec.md`. Any of these is owed before a design memo leans on it.
 
 ---
 
@@ -103,7 +114,9 @@ Reading owed before a topic is explained (reading is never delegated):
   and its batch 2 trace ("Iteration r1 → r2", "Iteration r2"); in the phone's code, `MobileEditorTextView.insertText`,
   the two sites that set `isEditable`, and `EditorEditRoute.phoneArms`.
 - DONE — topic 2 explained in chat; §9 is its record.
-- IN PROGRESS — waiting for her read of topic 2 before topic 3.
+- DONE — the understanding page, seven tabs (`notes/plans/vm-271/design/understanding.html`, commit `04ee9b2ee`).
+- DONE — the directions page, ten tabs (`notes/plans/vm-271/design/directions.html`, commit `3ee52b5e3`).
+- IN PROGRESS — waiting for her read of both pages.
 - No stage claim is held and none has been needed. The coordinator is dec3.
 
 ---
@@ -367,3 +380,93 @@ them is enough is unmeasured.
 3. What does the keyboard do after a key is declined and the edit is made a moment later?
 4. Which doors on her phone, on iOS 27, change text without asking?
 5. How long does a structural act take on her phone, alone and while sync is saving?
+
+---
+
+## 10. Topics 3, 4 and 5 — written on the understanding page
+
+The page is their text. What each comes to:
+
+### 10.1 Topic 3, the structural keys
+
+Three keys change which blocks exist: Return, backspace at a block's start, and an edit over a selection that
+crosses blocks. New text at a note's end is the one place the product already lets a paragraph become a block a
+moment after it is typed. For each key the page tables the Mac's ruled result, what a text view does if left alone,
+and what must be known at the key. Two findings:
+
+- The cases sort by what they need: decided by the page alone (Return at a paragraph's end or start, in an empty
+  block); one library fact (does the block have other takes: Return inside a paragraph, the backspace join); several
+  (removing an empty block, an edit from one block into another).
+- The Mac's rule and the text view's own result differ in a short list (the join's space, spaces at a cut, where the
+  cut lands, a word split, a type-over that leaves two blocks, what happens to other takes, which block survives).
+  For each line a design either writes the page at the caret under the keyboard, or waits, or accepts the text
+  view's result on the phone.
+
+Source for the Mac's results: the first review's §3 table and the second's §3, both checked by their authors against
+the shared rules' code; this session read `TypedReturn` and the seam merge itself.
+
+### 10.2 Topic 4, two devices
+
+Sync compares rows. Her words are a take's row; a block's place in its note is another row. A merge, a divide of a
+block with takes, an archive or a move on one device takes the place away without touching the take, so typing on
+the other device never collides with it and her newer words end in a block no longer in the note, unsaid. This
+exists today on both platforms. The editor's shape sets how often. Also on the page: when the phone hears; an act
+decided on one text and run on another; `notes/SyncSpec.md` §7's desktop-only premise; the reviewers' proposed
+repairs; her open calls. Source: the sync-focused review and SyncSpec §5 to §7. Nothing was run.
+
+### 10.3 Topic 5, what has to be true — a draft
+
+Twelve lines, each with where it comes from, and six questions that would settle the bar (waiting; the Mac's exact
+results; when a paragraph becomes a block; the grey inline prediction; blocks with other takes; two devices). The
+central tension as this session put it: (a) the Mac's exact result on the page at the instant of a structural key,
+(b) the key never waits for the library, (c) the page is never written under the keyboard and nothing she saw has to
+be undone. The iPhone gives two of the three. None of the twelve is ruled.
+
+---
+
+## 11. Topic 6 — the directions page, and the recommendation as told to her
+
+Four directions and what was set aside:
+
+1. **Guard today's editor** (the Nov 22 page's A).
+2. **The Mac's results at the key**, in three shapes: the library first; the page first from the editor's own copy
+   of the facts (plan v2); split (the second review's alternative).
+3. **The page flows, the blocks settle** — recommended.
+4. **Our own text input** (the Nov 22 page's E).
+
+Set aside: structural edits only in a mode (her suggestion), the phone never making blocks from new lines (her Nov
+22 question), a text view per block, two layers, soft line breaks, a web-view editor.
+
+**Direction 3 as recommended.** While the keyboard is up a key only ever writes text. The editor reads each change
+afterwards and saves her words into the block they belong to. Return types a line break that is saved at once as
+content of the block she was in; at her first pause, on leaving, on backgrounding and before any act on a block, the
+library splits the block at that line break by its own rule (the standing `splitBlockAtNewlines`, whose contract is
+that the page reads byte-identically afterwards). A refusal at a pause changes nothing on the page. Return then
+backspace is a line break typed and deleted. A join and an edit across blocks happen on the page as in any editor
+and the library follows behind; a join beside other takes is refused at the question, as on the Mac.
+
+**What it costs, as told to her:** a ruled list of differences from the Mac (a paragraph is a block in the library a
+moment after the key; a join has no automatic space; a type-over across blocks always leaves one paragraph; a kill
+before a pause leaves the new paragraphs inside one block); a new phone editor core and the Write screen's features
+moved onto it; additive changes to shared files; canon deltas; her rulings, a measuring session, and a trial behind
+a switch.
+
+**What it rests on:** every change being reported exactly on every door; text still forming being told from settled
+text; and, for the other device's changes only, the keyboard staying in step when the page is changed at a quiet
+moment. It does not rest on a declined key being redone cleanly or on how fast the library answers.
+
+**Its standing, said on the page:** it has not been cold-reviewed. The first review broke the earlier page-led shape
+with three blockers; the page gives this session's reasons why each does not apply and says a reviewer should attack
+exactly those. Not yet designed: what a join is in the library (the Mac's merge with a no-space join, an operation
+contract change that is hers, or the upper block taking the lower one's words); the fallbacks when the library
+refuses after the page changed; a block with other takes at a pause; take swaps; a brand-new note; how each Write
+feature moves over.
+
+**What would change the recommendation:** a ruling that the phone must match the Mac to the character at the key, or
+that a paragraph must be a block in the library at the key (then direction 2, split); a measuring session showing
+changes are not reported exactly and marks do not survive (then 1 or 4); the cost of moving the Write screen judged
+too high for now (then 1, with paragraphs becoming blocks when the keyboard goes down).
+
+**Asked of her on the page:** the six bar questions; a direction to develop into a design memo; whether the
+measuring session runs before the memo; whether the two-device safety net is its own effort; whether the memo gets
+one aimed cold review.
