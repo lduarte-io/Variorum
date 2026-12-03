@@ -266,8 +266,8 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 
 | # | Piece | State |
 |---|---|---|
-| 1 | This record, and the commit trailer form (`Part of VX-1047` / `Part of VX-1048`) | DONE (this commit) |
-| 2 | Core: `guardedBy:` on `extract` and `moveSpanToNewTake` (default nil, run first inside the transaction); existing pins unmodified | NOT-STARTED |
+| 1 | This record, and the commit trailer form (`Part of VX-1047` / `Part of VX-1048`) | DONE (43dfa84f1) |
+| 2 | Core: `guardedBy:` on `extract` and `moveSpanToNewTake` (default nil, run first inside the transaction); existing pins unmodified | DONE (this commit) — `swift build` clean; `StructuralExtractTests`, `SpanToTakeTests`, `DivergeAndExtractSeamTests` unmodified: 50 tests in 5 suites passed, 0 skipped |
 | 3 | Core: the wire bodies (`extractBlock`, `moveSpanToNewTakeForClient`) in `Operations+MCPEdits`, the locator rule in `Domain/UniqueReplacement`, the two `MCPWriteAct` cases; the state-transition suite | NOT-STARTED |
 | 4 | The MCP target: declarations, parse, jobs, perform bodies, refusal words, the null tables, answers; the server suite, the two-store arms, the flush list | NOT-STARTED |
 | 5 | The app: receipt and Activity words (`Features/MCP/MCPPaneCopy.swift`), the refusal sweep's row for `spanNotExtractable`; `xcodebuild build-for-testing` | NOT-STARTED |
