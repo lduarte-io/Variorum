@@ -791,6 +791,23 @@ Traced: `TagsViewModel.createTag` read `session.wing.currentID`; the pane lists 
 
 **The record:** append `#### BATCH 4 RECORD` under this brief — LIVE STATUS first, then the VX-1134 sweep table, VX-1136's red-on-old, the two sentences as built, the PROVISIONALs (`P-1151-B4-<k>`), and anything found outside the batch.
 
+#### BATCH 4 RECORD
+
+**NOT DONE (the record's first line, by rule):** the batch has just started — nothing below is built or verified yet.
+
+##### LIVE STATUS
+
+| # | Item | Status |
+|---|---|---|
+| 1 | VX-1134 — a tag's colour on the remaining name-renderings | NOT STARTED |
+| 2 | VX-1136 — the suggestion lists' dark-mode fallback (pin first) | NOT STARTED |
+| 3 | VX-1157 — Delete Unused Tags names the lanes that use a checked tag | NOT STARTED |
+| 4 | VX-399 — the tag-delete confirm's undo line | NOT STARTED |
+| 5 | Batch 3's finding 2 — `TagsViewModel.message` routes `invalidTint` through the shared refusal words | NOT STARTED |
+| 6 | VX-1134 sweep table | NOT STARTED |
+| 7 | build-for-testing ×2 (`Variorum` · `VariorumMobile`) | NOT STARTED |
+| 8 | core swift test | NOT STARTED |
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
