@@ -93,7 +93,7 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 | 2 | Step 1 — the trace and the verdict line | IN-PROGRESS — the road read (two pool hops named); step 1.4 DONE (`a8d13ffdd`); step 1.3 run d1 recorded, w1 running, d2/w2 PENDING; the verdict PENDING |
 | 3 | Step 2 — pins P-A and P-B, red on old by revert | NOT STARTED |
 | 4 | Step 3 — the fix (the fork's answer recorded first) | IN-PROGRESS — the fork's answer recorded (NO, nothing weakened); the fix NOT STARTED (waits on the verdict and the pins) |
-| 5 | Step 4 — the class table | NOT STARTED |
+| 5 | Step 4 — the class table | DONE (this commit) — 1 SAME CLASS (this suite), 0 elsewhere in the core target |
 | 6 | Step 5 — the evidence and the comment pass | NOT STARTED |
 | 7 | The cold review (opus-reviewer) and its dispositions | NOT STARTED |
 | 8 | The PR, dec3's merge slot, the merge, the broadcast | NOT STARTED |
@@ -148,6 +148,24 @@ What the arms show: **launch → park is TWO backlog-lengths (H0 + H1) and the 1
 ### Step 3 — the fork's answer (recorded BEFORE the fix is built)
 
 **Q: does starting the sweep at the lane's priority weaken anything the two tests pin? A: NO.** The reasons, from the trace and the code: (1) every pinned fact is about the STORE, not the task — the close waiting for the in-flight read is GRDB's reader-pool barrier (`DatabasePool.close()` inside `Pool.barrier`, which waits on the pool's dispatch group whatever the reading task's priority), the typed refusal is `StoreBinding`'s swap, and the family standing whole is the read never reaching a write; a task's priority changes only WHEN its cooperative-pool hops are dequeued (H0, H1 and the post-read resumption), never what they do; (2) test 2's cancel reaches the parked read through GRDB's `withTaskCancellationHandler` → `db.cancel()`, which is priority-independent; (3) the app's held sweep is itself an unstructured `Task { await body() }` that INHERITS its creator's priority (`AppSession.sweepLocalPurge`, from the hourly cadence task or a purge door), so the test task's `.medium` (21) was never the app's priority either — what the doc's "the way the app's held sweep starts" carries, an unstructured task the caller holds and may cancel without awaiting, is kept exactly; (4) the order the tests assert is between the store's events (the lock begins after the park; the lock returns after the release), each of which is driven by the test explicitly, never by which task runs first. So the fix proceeds.
+### Step 4 — the class table (`Tests/VariorumCoreTests` only; read, not run)
+
+The class: a test parks something its success path alone releases — a semaphore, a gate, a continuation, a held reader or writer — while a `defer` or cleanup can WAIT on it. The search: every file in the target using `DispatchSemaphore`, `DispatchGroup`, a checked/unsafe continuation, `NSCondition`, `AsyncStream`, or `sqlite3_progress_handler`, plus every `binding.lock()` / `close()` in a test (the two waits a teardown makes). Nothing outside this suite's file is changed.
+
+| File · test(s) | What parks, and what releases it | Verdict |
+|---|---|---|
+| `PurgeSweepTeardownTests` · both tests | the sweep's pool READ, parked in `sqlite3_step` by the hold; `hold.release()` on the success path only, while `defer { world.cleanUp() }` → `StoreBinding.lock()` → `DatabasePool.close()` waits on it (exits: the park `#require` :227 / :285, `startLock`'s `#require` and poll sleep :201–204, the 500 ms sleep :234 / :289) | **SAME CLASS — FIXED here** (Step 3) |
+| `OwnerAdoptionTests` · `aRowFromAWriteAlreadyQueuedIsAdoptedByThatPass` (:408–434) | a WRITE transaction parked on `release.wait()` | SAFE — no throwing statement lies between the park and `release.signal()` (`try?` and synchronous waits only), and the only `defer` removes the folder, never waiting on the writer |
+| `ResumableCatchUpTests` · `aRetireDuringTheSaveLetsTheSaveCommit` (:764–769) | the save's write, blocked on `delivered.wait()` inside a SQL function | SAFE — released by its own detached task after `retire()` returns, unconditionally (never the test's success path); no cleanup waits on it. (It waits on a default-priority pool hop with no bound: slower under the run's queue, never a red) |
+| `AccountVaultWireTests` · `aPiggybackedFetchForAnotherAccountRefusesNotSignedIn` (:367–391, `WireFetchGate`) | the first fetch, suspended at `gate.waitOpen()` until `gate.open()`; the 200 ms sleep's cancellation would strand it | SAFE — a stranded continuation suspends a TASK, never a thread, and no `defer` or cleanup awaits the parked fetch |
+| `SyncSchedulerTests` (`simultaneousTriggers…` :37–45, `aTriggerStorm…` :61–70, `retirementCancelsTheCoalescedFollowUp` :240–248) and `ResumableCatchUpTests.retiringASchedulerStopsItsInFlightDownload` (:236–243), via `Support/GatedSpyTransport` | the round's transport call, suspended at the spy's gate until `openGate()`; a throw from `withAsync` would strand it | SAFE — the same: continuations, no thread held; no `defer`, and `awaitIdle()` runs only on the success path after `openGate()` |
+| `VX1110RoundCadenceTests` (`aCleanRoundReadsOver…` :205–216, `retireDuringASweep…` :292–305, `aTriggerDuringTheSweep…` :352–364, `aCancelledPrePass…` :408–414) | the round's RPC, suspended at the log's gate until `openGate(_:)`; `try await` / the 100 ms sleep between would strand it | SAFE — the same: continuations, no thread held, nothing awaits them on an exit (the `waiter` task in `retireDuringASweep…` is abandoned suspended, not awaited) |
+| `StoreBindingTests` (`lockLeavesNoHotWal…`, `inFlightObservationTaskEndsUnderCancellationAfterLock`, the plain locks) | nothing parks: `binding.lock()` lands under a LIVE observation | SAFE — an observation holds no reader between fetches, so the close waits only for a fetch that finishes on its own |
+| progress-handler counters: `DanglingWingRuleTests`, `LineagePeersTests`, `LineageReadP1Tests`, `LineageTreeTests`, `TagWearersListingTests`, `TrashLineageP1Tests`, `TrashObservationP2Tests`, `TrayBadgeP1Tests`, `VX653LineageProbeTests` | nothing parks: the handler counts instructions and returns 0 | SAFE — out of class |
+| the remaining store closes and locks: `LibraryHotCopyAdoptionTests`, `KeyedStoreConvergenceTests`, `MCPGrantSchemaTests`, `LocalMachineryRecreationTests`, `LibraryClassifierTests`, `SearchForkMeasurementTests`, `PlaintextExportImportTests`, `StorePlaintextExportTests`, `SearchIndexRestoreRoadsTests` | nothing parks on a gate | SAFE — the close waits only for accesses that end by themselves |
+
+**Count:** 1 SAME CLASS (this suite, fixed here) · 0 elsewhere · the rest SAFE.
+
 ## FOR THE ORCHESTRATOR
 
 *(The implementer's forks, findings and stops.)*
