@@ -1,0 +1,296 @@
+# VX-1168 — MCP parity: books, shelves and wings (execution plan and running record)
+
+**Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
+
+**STATUS: OPEN — kicked off 2026-12-03. Batch 1 building.** Cast: Fable orchestrates · a fresh `opus-implementer` per batch · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+
+## FOR A LATER READER
+
+*(Written at closeout from the settled facts. Until then: §2 holds her rulings, §5 the contracts as ruled, §9 the ledger.)*
+
+## 0. Kickoff message (a fresh session starts here)
+
+You are continuing VX-1168 in `~/dev/variorum-vx-1168` on `vx-1168-mcp-books-shelves-wings`. Read this file whole, then `notes/MCPSpec.md` whole, `notes/OperationContracts.md` whole and `notes/SessionResiliencyProtocol.md`. §9's ledger says what is done; §10's LIVE STATUS tables say where each batch stands; verify both against `git log` before relying on them. The cast and the stage rules are in §6 and §7. Her rulings in §2 are settled; the architect's rulings in §5 bind until a newfound constraint goes back to her.
+
+## 1. What this effort is
+
+One of four umbrellas cut from VX-1046 (MCP parity) at her word, 2026-12-03 ("i want you to split 1046 into 4 umbrellas"). Her Nov 24 ruling on the parity tickets stands: "agreed, put these into todo though. they are important to get done soon." (`notes/plans/vx-1045-nov-24-sitting.md`).
+
+**This cut: books, shelves and wings as configuration.** Members, by the SUB-ISSUE listing read at kickoff (eight):
+
+| Member | The act | Audit row (`notes/plans/vx-981/mcp-parity-audit.md`) | Batch |
+|---|---|---|---|
+| VX-1051 | a note's word target; a book's word target and note limit | act 6, reads 7 | 1 |
+| VX-1054 | pin a note to the top of a book; pins on a book's listing | act 10, reads 5 | 1 |
+| VX-1062 | a book's journal setting; a gathering's hide-owned setting | act 22 | 1 |
+| VX-1060 | shelves: a book's shelf read and set, the shelf family | act 20, reads 6 | 2 |
+| VX-1061 | rename a wing | act 21 | 2 |
+| VX-1058 | duplicate a book | act 18 | 3 |
+| VX-1059 | diverge a note for one book | act 19 | 3 |
+| VX-1052 | put back a note, a book or a chapter from the Trash | act 8, reads 12 | 4 |
+
+**Beside its siblings.** VX-1166 (the structural acts) is live in `~/dev/variorum-vx-1166` and adds to the same tool catalog, `Operations.MCPWriteAct`, `MCPPaneCopy`, `MCPTwoStoreCatalogArms`, `notes/MCPSpec.md` and the guide's MCP chapter. Merges serialize; the later merger merges main in, re-reads the merged MCPSpec lines and catalog rows for a double-seated or contradicting entry, and re-runs the whole MCP module plus the Mac suites over `MCPPaneCopy` and the guide (dec3 enforces). To keep that merge tractable this run **adds** files and lines and renames no shared symbol; a rename that proves necessary is reported to the orchestrator before it is typed.
+
+**Riders.** None offered: the open Low and Medium MCP tickets in this code (VX-1067, VX-1137) are seated under the reads umbrella VX-1169.
+
+**Preflight read by the orchestrator (2026-12-03):** CLAUDE.md and its loaded canon; the master plan's in-flight table and latest closeout; `notes/plans/workflow-transition-2026-10-06.md`; `notes/TICKETS.md` (its head, the MCP project and every MCP line); `notes/SessionResiliencyProtocol.md`; `notes/MCPSpec.md` whole; `notes/OperationContracts.md` whole; `notes/SurfaceContracts.md` (The Bookcase and books; Doors to the outside); the parity audit whole; the Nov 24 sitting record whole; `notes/PhaseSizingGuidance.md`; `notes/REVIEW_PROMPT.md`; the stage-coordinator skill. `notes/QUESTIONS.md` is 1.1 MB and was not read whole: its head, the numbered index from #260, #278's addenda and #288 were read.
+
+## 2. Her rulings (the kickoff sitting, 2026-12-03, by the question tool — her answers verbatim)
+
+**R-1168-1 — hide-owned (VX-1062).** Put to her: a gathering grant's reach follows the hide-owned setting (`Queries.gatheringMembership` composes the owned-elsewhere exclusion), so a client holding only the gathering's own grant at edit could switch hiding off and reach notes it could not reach before — the reason a gathering's rule stays hers. Her answer: **"Wing grant only (Recommended)"** — the option as put: "Changed only at edit on the gathering's whole wing, where the client already reaches every unfenced note, so nothing widens. A client holding only the gathering's own grant hears why in words. The journal setting (the other half of VX-1062) is built at edit on the book as the ticket says."
+
+**R-1168-2 — a duplicate with copies over a book holding a note the client cannot read (VX-1058).** Put to her with three options (refuse the whole act · copy what it can read · no with-copies on the wire). Her answer, verbatim: **"I think copy what it can read is reasonable - make sure it's clear what's happening to the user in this case, but one note being non ai accessible isn't a good reason to not allow a whole book copy i think."** The option as put: "The duplicate holds copies of the readable notes only, and the answer always carries 'Notes beyond your reach, if any, were not copied.' Nothing is revealed, but a duplicate can be short without the client knowing by how much; your receipt would say how many stayed out."
+*The orchestrator's reading of "make sure it's clear what's happening to the user", labelled as its own:* the client's answer carries the fixed sentence on every with-copies duplicate (it can say nothing more without telling hidden from absent, R-825), and **her** side says it exactly: the receipt and the Activity line name how many notes were not copied whenever any stayed out. Hers to correct at the bundle.
+
+**R-1168-3 — whose deletions a client may put back (VX-1052).** Her answer: **"Anything it would hold at edit (Recommended)"** — the option as put: "Any note, book or chapter in the Trash that the client would reach at edit once it is back, whoever deleted it. This is your own Put back's parity and restore_comment's precedent. Everything else answers the one not-shared shape. No record of who deleted is needed." Said in the question and accepted with it: no Trash listing is built; the client names an id it read earlier or deleted itself, inside the 30 days.
+
+**R-1168-4 — the cast.** Her answer: **"Opus reviewer (Recommended)"** — Fable orchestrates, a fresh Opus implementer per batch, four batches (a book's settings and pins · shelves and the wing rename · the two copies · the Trash's put back), `opus-reviewer` on the ladder.
+
+## 3. Binding principles
+
+The 13b constitution binds this run, carried verbatim:
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+**This run's own principles (the door's standing law, restated as checks — `notes/MCPSpec.md` is the text):**
+
+- **G-1 — one operation, guarded inside.** Every write is one §9 operation in its `…ForClient(…, undoLabel:, guardedBy:)` form: the caller's guard runs FIRST inside the act's own transaction and spends any once grant there. The snapshot before it only speaks the refusal and raises the just-in-time ask.
+- **G-2 — one client-named ⌥⌘Z per act.** Where her door registers an entry, the wire's form carries the client's label. Where her door is undo-less (every setter here, the shelf family, the wing rename, the duplicate, the restores), the wire wraps it in ONE entry that is compare-and-set both ways: a half writes only while the row still reads its partner's value, else it is quiet and the entry retires (VX-276; `Operations.setBookOrderForClient` is the pattern to copy).
+- **G-3 — a no-op says so.** A value already as asked answers `changed: false`: nothing written, no undo entry, no receipt, the landed Activity line (VX-362).
+- **G-4 — every answer is a pure function of what the client can reach (R-825).** Hidden and missing answer one byte-identical shape. No answer names or counts anything beyond reach. Every new tool adds its arms to `Tests/VariorumMCPTests/MCPTwoStoreCatalogArms.swift`, refusal arms included.
+- **G-5 — no write widens its writer's reach** (P-13nb-U4-16). Each contract in §5 says why its act cannot; the batch pins it.
+- **G-6 — Private, Seal and Own stay hers.** No new road writes `ai_private_at`, `sealed_at` or `owned`.
+- **G-7 — the published schema is the enforced schema.** Closed objects (VX-606); every new identifier argument classified for the U+0000 parse (VX-396); names and other prose stored stripped (VX-357).
+- **G-8 — no raw Swift case on the wire.** Every `OperationError` a new tool can reach is worded through the one refusal chain (`MCPWireRefusalCopy.spoken`, `OpsRefusalTable`) or proven unreachable; the case-walk pin grows with the tools.
+- **G-9 — her side speaks in words.** Every new act has its `MCPWriteAct` case, its Activity words and its receipt in `MCPPaneCopy`; no tool id is ever shown; `list_my_activity` lists the row.
+- **G-10 — the instructions are not edited.** `MCPSession.instructions` stands at 3,098 of 3,100 characters. Tool descriptions carry everything a model needs; a tool that takes a `wing_id` says `list_wings` gives it. `list_wings`' own sentence listing those tools is VX-1067's, in the reads umbrella.
+- **G-11 — her pending typing lands first** before an act that reads a take's words (VX-275): here, `duplicate_book` with copies and `diverge_note_for_book`. No setter, shelf act or restore meets a take she may be typing in.
+- **G-12 — new row keys carry facts only.** A key added to an existing answer (`list_books`, `list_notes`, `read_note`) appears only when it carries a fact; absent means none, false or follows-the-default, and the description says so. Existing answers stay byte-unchanged where nothing is set.
+
+## 4. Where things live
+
+- The catalog: `Sources/VariorumMCP/MCPToolCatalog.swift` (one entry per tool: name, rung, title, description, schema, scopes).
+- The library-edit tools: `Sources/VariorumMCP/MCPWriteTools+LibraryEdits.swift` (`onBook`, `onBookOrGathering`, `onChapter`, `guardBooks`, `guardPlace`, `guardGathering`; the gathering sentence). Wing-level acts: `MCPWriteTools+TagRename.swift` (`decideWing` at edit, `guardWingEdit`). The compare-and-set wrap: `MCPWriteTools+BookOrder.swift` with `Operations+MCPBookOrder.swift`. A two-sided copy: `MCPWriteTools+DuplicateNote.swift` with `Operations+MCPDuplicate.swift`. A hidden cause: `MCPHiddenCause.swift`, `MCPBeyondReach.swift`.
+- The rows: `MCPBookRules.swift` (`MCPBookFacts.facts` — a book's facts on `list_books`), `MCPReadTools.swift` (`list_books`, `list_notes`, `read_note`).
+- Her operations: `Operations+Container.swift` (`setPostWordTarget`, `restoreContainer`), `Operations+Reading.swift` (`setReadingWordTarget`, `setReadingMaxPosts`, `setJournalTrait`, `duplicateReading`, `restoreReading`), `Operations+MembershipPin.swift`, `Operations+Ownership.swift` (`setReadingHideOwned`), `Operations+Shelf.swift`, `Operations+Wing.swift` (`renameWing`), `Operations+Diverge.swift`, `Operations+Sections.swift` (`restoreSection`).
+- Reach: `Sources/VariorumCore/Domain/MCPGrantRule.swift`, `Queries/MCPGrantQueries.swift` (the fence's legs; `gatheringMembership`).
+- Her words: `App/Variorum/Variorum/Features/MCP/MCPPaneCopy.swift` (Activity and receipts), `Operations+MCPWrites.swift` (`MCPWriteAct`).
+- Tests: `Tests/VariorumMCPTests/` (the in-process harness drives the real host over its socket), `Tests/VariorumCoreTests/` (the operations' state-transition suites).
+
+## 5. The contracts (architect's rulings A-1168-n; PROVISIONAL calls P-1168-n go to her bundle at closeout)
+
+Tool names, argument names and decisions below are ruled. Sentences are the implementer's to write in the door's register (plain apostrophes, her copy pass later) and are PROVISIONAL by standing rule. Where a contract says "her op's words", the refusal comes from `OpsRefusalTable`.
+
+### Batch 1 — a book's settings and pins
+
+**A-1168-1 · `set_word_target` (VX-1051), EDIT.** Exactly one of `note_id` or `book_id`.
+- Note form: `words` is required — a whole number of 1 or more, or `null` to clear. Decided at EDIT on the note (`onNote`, `guardEdit`). Her `setPostWordTarget`: a sealed note refuses in her op's words. Answer `{note_id, word_target, changed}` (`word_target` null when none).
+- Book form: `words` and `max_notes`, each optional, at least one present; an absent key leaves that value as it is, `null` clears it, a number sets it (1 or more). Decided at EDIT on the book (`onBook`). One transaction and one entry cover both columns. A finished book refuses in her op's words. A gathering the client can read hears one sentence: a gathering has no word target and no note limit (her ops refuse a non-nil extent there). Answer `{book_id, word_target, max_notes, changed}` as now stored.
+- A value below the call door's floor refuses at the call door, before any decision.
+- Undo: G-2, compare-and-set on the columns the act wrote.
+- Reads: `read_note`'s JSON forms carry `word_target` when the note has one (G-12; a saved version's read carries none; the text form is unchanged). A book's two are already on `list_books`.
+- Reach (G-5): a target and a limit change no decision. Lowering `max_notes` below membership is legal, as at her door.
+
+**A-1168-2 · `pin_note_in_book` (VX-1054), EDIT.** `book_id`, `note_id`, `pinned` (boolean, true when omitted). The book AND the note at EDIT — `move_note_in_book`'s exact decision and guard (a pin is a book's order). A gathering the client can read hears the gathering sentence; a finished or sealed book refuses in her op's words; a note that is not a member (an arrival is not) hears `notInBookWords`. Answer `{note_id, book_id, pinned, changed}`. Undo: G-2 on `reading_post.pinned_at`; undoing an unpin restores the exact earlier stamp. Read: `list_notes(book_id)` rows carry `pinned: true` on a pinned member (G-12).
+
+**A-1168-3 · `set_book_journal` (VX-1062), EDIT.** `book_id`, `journal` (boolean, required). Decided at EDIT on the book (`onBook`). Her `setJournalTrait`: a finished book refuses in her op's words; THE daily Journal is never reached (the fence answers first), and `dailyJournalTraitIsConstitutive` is still worded or proven unreachable (G-8). A gathering the client can read hears one sentence: the journal setting is a book's. Answer `{book_id, journal, changed}`. Undo: G-2 on `profile`, restoring the exact earlier value. Read: `list_books` book rows carry `journal: true` while the trait is on (G-12). The description says what the setting does in the product's own words, read from the code, and that it rewrites no existing note. Reach (G-5): the trait is no fence key (VX-163) — pinned: a flip changes no decision for any note.
+
+**A-1168-4 · `set_hide_owned` (VX-1062), EDIT on the gathering's whole WING — R-1168-1.** `book_id` (the gathering's id, as every book tool names it), `hide_owned`: `true`, `false` or `null` (null follows the author's default). Decision: the gathering's WING at EDIT (`decideWing`, `guardWingEdit`) — never the gathering's own grant.
+- A client that can READ the gathering but does not hold its wing at edit hears one sentence in words: the setting is changed at edit on the gathering's whole wing, because changing it under the gathering's own grant would widen what that grant reaches; her ask is raised at edit on the wing, as `rename_tag` raises it.
+- A client that cannot read the gathering hears the one not-shared shape with no ask (a missing id has no wing to ask on).
+- A book the client can read hears one sentence: hide-owned is a gathering's.
+- Answer `{book_id, hide_owned, changed}`. Undo: G-2 on the three-state value. Read: `list_books` gathering rows carry `hide_owned` when it is set (G-12; absent follows the default).
+- Pinned: under the gathering's own grant at edit a call writes nothing and the client's reach is unchanged; under the wing at edit a flip changes no decision of that client's for any note.
+- *Recorded consequence (P-1168-1, hers at the bundle):* client A holding the wing at edit can turn hiding off on a gathering client B holds a grant on, and B's reach moves — the same way B's reach already moves when anyone tags a note into that gathering. Built as that standing law; the alternative is to keep hide-owned hers alone.
+
+### Batch 2 — shelves and the wing rename
+
+**A-1168-5 · `rename_wing` (VX-1061), EDIT on the wing.** `wing_id`, `name`. `decideWing` at edit, `guardWingEdit`. Home, when reached at edit, hears one sentence (Home has no row and is not renamed — her op's own refusal); beyond reach it is the one shape like any wing. Duplicate names are legal, so no collision is checked or said. Answer `{wing_id, name, changed}`. Undo: G-2 on the name.
+
+**A-1168-6 · the shelf family (VX-1060).** A shelf is its wing's furniture, so every shelf act is decided at EDIT on the shelf's WING (the ticket's shape; `decideWing`, `guardWingEdit`), the shelf resolved again inside the act. A shelf id that is not a live shelf of a wing the client holds at edit answers the one not-shared shape.
+- `list_shelves` (READ on the wing): `wing_id` → the wing's live shelves in strip order, each `{shelf_id, name, glyph?}`. No book counts (a count would need a reach-scoped read per shelf; a client reads a shelf's books from `list_books`' `shelf_id`). The wing is decided exactly as `list_notes(wing_id:)` decides it — the implementer mirrors that decision and its once-grant posture and says so in the record.
+- `create_shelf`: `wing_id`, `name`, optional `glyph` → her `createShelf` (the strip's end), then her glyph rule. Answer `{shelf_id, wing_id, name, glyph?}`.
+- `rename_shelf`: `shelf_id`, `name` (Welcome renames like any shelf).
+- `set_shelf_glyph`: `shelf_id`, `glyph` (one grapheme, or `null` to clear; her `ShelfGlyph` rule's refusal in words).
+- `move_shelf`: `shelf_id` and exactly one of `after_shelf_id`, `before_shelf_id`, `at` ("start" or "end") — `move_chapter`'s grammar; an anchor of another wing hears one sentence.
+- `delete_shelf`: `shelf_id` → her delete: the shelf alone; its books read as unshelved. The act is the shelf's and reaches every book on it, hidden ones included; the answer names none of them: `{shelf_id, wing_id, deleted: true}`.
+- Undo: G-2 for each. `create_shelf`'s inverse tombstones the minted row while it is unchanged; `delete_shelf`'s inverse revives the row while it is still dead on the act's stamp (her books' pointers were never rewritten, so they re-attach by themselves).
+- Not on the wire, each with its reason: Make Default (a per-Mac preference, the settings exception) and the my-order sends (stepped back at her own Bookcase).
+- *To verify, not to fix silently:* her Bookcase standing on a shelf that a wire `delete_shelf` removes (her default or solo'd shelf). A shelf deleted from another device by sync is the existing road; the implementer names the pin that covers it, or returns with the finding.
+
+**A-1168-7 · `set_book_shelf` (VX-1060), EDIT on the book or gathering place.** `book_id`, `shelf_id` (a shelf's id, or `null` for unshelved). Decided with `onBookOrGathering` at edit (every shelf citizen: a book or a gathering). The act is the book's — where it sits. A `shelf_id` that is not a live shelf of the book's own wing answers ONE sentence (her op's `shelfNotFound` class; hidden is missing). Finished and sealed books re-shelve, as at her door. Answer `{book_id, shelf_id, changed}`. Undo: G-2 on `shelf_id`, restoring the earlier `shelf_position` with it. Read: `list_books` rows carry `shelf_id` and `shelf` (its name) on a shelved book or gathering (G-12; a dangling pointer reads as unshelved, so absent).
+- *P-1168-2:* the shelf family mints at EDIT on the wing (the ticket's shape) though a mint elsewhere rides write new. *P-1168-3:* a book-grant holder may place its book on any live shelf of the book's wing whose id it has (it reads its own book's shelf from `list_books`).
+
+### Batch 3 — the two copies
+
+**A-1168-8 · `duplicate_book` (VX-1058), READ on the book + WRITE NEW on the book's wing.** `book_id`, `name` (required), `with_copies` (boolean, false when omitted). `duplicate_note`'s two-sided decision: the fence first, the once grants of both sides spent together, a book-level write-new holder hearing the wing's refusal with its ask.
+- A gathering the client can read hears one sentence (a gathering is not duplicated; `create_gathering` with its rule is the road). An owned book without `with_copies` hears her op's refusal, naming `with_copies`.
+- The name is checked with `rename_book`'s predicate (books the client can read, in the target's wing — VX-259, VX-816).
+- Plain: her shallow duplicate whole. Every membership rides, hidden members included: nothing is copied and each note keeps its own fence.
+- With copies — **R-1168-2**: a member is copied only where `duplicate_note` would copy it (readable to this client and not fenced); every other member is LEFT OUT of the duplicate, neither copied nor pointed at (one rule for owned and plain sources). The answer always carries one fixed sentence, on every with-copies duplicate, whether or not anything stayed out. Her receipt and her Activity line say how many notes were not copied whenever any were.
+- The copies' tags ride as her deep duplicate's do, through the one application road heard as the client (A-809-11: a would-be seat into a fenced book bells).
+- G-11: with copies flushes her pending typing first.
+- The duplicate carries configuration and never state (her op): born open, unsealed, not owned, unshelved, unarchived. It grants nothing; the wing grant reaches it.
+- Undo: ONE entry whose inverse tombstones exactly what the act minted on one stamp and whose redo revives those exact rows (`import_document`'s book form is the pattern).
+- Answer: `book_id` (the new book), `source_book_id`, `name`, `wing_id`, `with_copies`, and the members the client can read — plain: `note_ids`; with copies: `copies` as `{note_id, source_note_id}` — the first 200 with a count, as `move_book_to_wing` answers its lists, beside the always-present sentence.
+- No size cap (her door has none; `move_book_to_wing` moves a whole book the same way).
+
+**A-1168-9 · `diverge_note_for_book` (VX-1059), EDIT on the book and EDIT on the note.** `book_id`, `note_id`. `guardBookAndNote` at edit — exactly the rung of the three tools it replaces (`duplicate_note` into the book, `remove_note_from_book`, `move_note_in_book`), so it adds one act and one undo and no new authority. A fenced note refuses with `duplicate_note`'s fenced-source sentence, in the same place in the order (the copy would shed the fence). A gathering the client can read hears the gathering sentence; a finished book her op's words; a non-member `notInBookWords`. G-11: flushes first. Her op's body unchanged (the copy takes the original's exact slot, chapter and pin; tags, references and lenses do not ride). Undo: her entry's own inverse and redo (`revertDiverge`, `reapplyDiverge`) under the client's label. Answer: `duplicate_note`'s `brief` shape for the copy (`note_id`, `source_note_id`, `block_count`, `take_count`, `fan_sha256`) with `book_id` and `section_id` where it has one.
+- *P-1168-4:* the ticket proposed READ on the note plus EDIT on the book. Built at EDIT on both, because taking a note out of a book is `remove_note_from_book`'s act and that asks EDIT on the note; the weaker rung would open a road the wire does not have today. Hers to flip.
+
+### Batch 4 — the Trash's put back
+
+**A-1168-10 · `restore_note`, `restore_book`, `restore_chapter` (VX-1052), EDIT — R-1168-3.** `note_id` · `book_id` (a book or a gathering) · `section_id`.
+- **The rule (hers):** anything in the Trash, inside the 30 days, that the client would hold at edit once it is back, whoever deleted it. Everything else answers the one not-shared shape.
+- **The mechanism: restore, then decide, in one transaction.** Inside the act's transaction her restore body runs first; then the standing guard decides the restored rows at EDIT by the one rule (`guardEdit` on the note; `guardBooks` or `guardGathering` on the reading); a refusal rolls the whole transaction back, so nothing changed. The decision therefore reads exactly the state the restore leaves — the note's wing, its marks, the memberships revived on the stamp (a note that returns into a live Private book is fenced and answers as not shared) — and no second rule for "the facts of a dead row" exists beside `decide`. A rolled-back refusal is pinned: every row as before, no outbox row, no once grant spent, nothing logged beyond the refused Activity line.
+- **In the Trash** means the Trash listing's own rows: its predicate (the 30-day window, the purge-intent fence) reused, never re-derived. An id that is not such a row — past the window, Delete Now'd, a cascade member that is not its own row, a saved version, an id naming nothing — is missing.
+- **No ask is raised by a restore of a note or a book** (her grant sheet names live places; a dead place cannot be asked on). A client that would read the restored thing but not edit it hears the rung-too-low family's sentence with no ask.
+- **A live id:** the ordinary decision at edit first; a readable live thing hears one sentence (it is not in the Trash); an unreadable one the one shape. The implementer mirrors `put_back`'s posture for a live target and says so.
+- `restore_note`: her `restoreContainer` whole (exact-stamp family). The answer names the books it returned into only where the client can read them, beside `beyond_reach`.
+- `restore_book`: decided on the BOOK (or gathering place) at edit; her `restoreReading` whole, a book deleted together with its notes returning whole. The act is the book's and reaches every returning member, hidden ones included; the answer names and counts only what the client can read, beside `beyond_reach`.
+- `restore_chapter`: her `restoreSection`. Its book is live, so the book is decided at EDIT in the ordinary way (the snapshot and its ask as `rename_chapter`'s), the chapter resolved by a dead-tolerant lookup inside the act. A chapter whose book is itself in the Trash answers the one not-shared shape (*P-1168-5*; her op says restore the book first).
+- **Undo:** ONE client-named entry. The pair is the delete tools' pair, mirrored: this act's inverse does what `delete_note`'s (or `delete_book`'s, `delete_chapter`'s) redo does, and its redo what their inverse does — those bodies reused. **Reserved fork (the implementer proposes, the architect rules, before this half is built):** the stamp the inverse writes. The architect's lean: the rows the restore revived return to their ORIGINAL stamp, so the Trash shows the thing where it stood and its clock is unmoved; a fresh stamp would restart the 30 days.
+- G-11: none (nothing she can be typing in is in the Trash).
+- Her side: the receipt opens the note or the book that came back; her panes need nothing new on the restore, and the inverse (the thing going back to the Trash) rides `delete_note`'s navigate-away road.
+- **The batch opens with a design return:** before building, the implementer reads the Trash queries, the three restore bodies and the delete tools' undo pairs, and returns one page — the transaction's shape, the predicate it reuses, the undo pair, the refusal arms — for the architect's ruling.
+
+### The closing piece — docs, the guide, the comment pass
+
+- `notes/MCPSpec.md`: this run's contract lines land as a NEW bullet at the file's end (never an edit inside the long first bullet — the sibling umbrella edits it too), plus one pointer.
+- The guide's MCP chapter: lesson 3 names the new acts by rung (its standing rule).
+- The audit: rows 6, 8, 10, 18–22 and reads rows 5, 6, 7, 12 marked closed in place, as row 5 was.
+- `notes/OperationContracts.md`, `notes/SurfaceContracts.md`: the changed lines in place with one pointer each (the orchestrator's, at closeout, with the `notes/AppSpecRecord.md` entry).
+- The final comment pass over every touched file (VX-1141).
+
+## 6. Batches, units and evidence
+
+One fresh `opus-implementer` per batch; each batch is one operations-family unit, none phase-sized (inside `notes/PhaseSizingGuidance.md`).
+
+| Batch | Unit | Evidence that closes it |
+|---|---|---|
+| 1 | a book's settings and pins: `set_word_target`, `pin_note_in_book`, `set_book_journal`, `set_hide_owned`, and their reads | the operations' state-transition suite (rows, both undo halves compare-and-set, the no-op, every refusal); the tools through the in-process harness on a real connection (allowed · rung too low with its ask · hidden and missing byte-identical · the kind sentences); the two-store arms; the whole MCP module and the touched core suites green; `MCPPaneCopy`'s Mac suites in a stage window |
+| 2 | shelves and the wing rename: `list_shelves`, `create_shelf`, `rename_shelf`, `set_shelf_glyph`, `move_shelf`, `delete_shelf`, `set_book_shelf`, `rename_wing` | the same kinds |
+| 3 | the two copies: `duplicate_book`, `diverge_note_for_book` | the same kinds, plus the fenced-member pins (a with-copies duplicate copies no fenced note; the answer is byte-identical between a store with a fenced member and one without) |
+| 4 | the Trash's put back: `restore_note`, `restore_book`, `restore_chapter`; then the closing piece | the same kinds, plus the rollback pin and the Trash-predicate pins |
+
+**The use-shaped round** runs once, after batch 4, under a stage claim: the dev-store Debug app with its MCP server on and a scripted test client through the Debug build's own `variorum-mcp` shim — every new tool called once and one refusal arm per family — with her side read on screen: the receipt line, the Activity words, ⌥⌘Z naming the client and undoing. Said to her at kickoff: the round is once for the run, since four efforts share the stage today; each batch closes on the harness's real-connection tests, which is this kind's evidence.
+
+**The ladder:** one `opus-reviewer` ladder over the combined diff after batch 4, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `vx-1168`, zero framing; fixes by a fresh implementer with red-on-old pins; a fresh reviewer per round; each round that finds a new BLOCKER or MAJOR earns the next; cap five.
+
+## 7. Environment traps (carried verbatim into every brief)
+
+- Work ONLY in `~/dev/variorum-vx-1168` on `vx-1168-mcp-books-shelves-wings`. Never the main checkout (`~/dev/variorum`), never another worktree, never switch branches.
+- Headless `swift build` and `swift test --filter <Name>` on the core package run freely. `xcodebuild build` and `build-for-testing` are headless and free. **EVERY `xcodebuild test` needs a HELD stage claim, and an implementer never claims the stage:** when a Mac suite must run, finish everything headless, commit, and end the turn saying exactly which suites (TYPE names, never file names) need a window. The orchestrator gets the GO from the coordinator.
+- Mac tests run from `App/Variorum/` with suite-level `-only-testing` as a zsh ARRAY of type names; read the executed count (`Tools/assert-tests-ran`), never the "succeeded" line alone; "Executed 0" is no verdict. Swift Testing's "N tests passed" counts skipped tests.
+- Never add a build configuration (anything not named exactly "Debug" builds the packages Release and strips the DEBUG oracles).
+- Never quit or kill any Variorum process. Instance checks use `pgrep -lx Variorum` and `pgrep -lf "MacOS/Variorum$"`. Never write the walk guard's literal pattern in a command line: spell it `/Applications/[V]ariorum.app/Contents/MacOS`.
+- Never call an `mcp__variorum__*` tool: those reach her REAL app's door. The Debug door only, and only under a claim.
+- Stop a build only by the PID your own command started; never `pkill` or `killall` by pattern.
+- Synchronous foreground waits only. Wait on a log with a poll loop (`until grep -q '<line>' <log>; do sleep 5; done`), never `tail -f | grep -m1`, never a backgrounded run whose result you must act on.
+- No subagents, except at most one Sonnet lookup (`model: "sonnet"`) for external facts. Reading the repo is never delegated.
+- Commit per coherent piece and push after every commit. A WIP commit of a compiling state is legal and named honestly. NO `Co-Authored-By` or `Claude-Session` trailer. The repo is PUBLIC: commit messages and notes are public copy; identifiers keep the placeholder vocabulary.
+- Commit by PATHSPEC (`git commit <files> -m …`); never `git add -A`. `git status` before every commit.
+- The batch's LIVE STATUS table in §10 of this file is written at the START and flipped in the same commit as each piece; unverified claims are marked PENDING.
+- A behavioural revert starts only after the pre-revert state is committed and the record names the revert. Restore with `git restore --staged --worktree <file>` (a `git checkout <commit> -- <file>` STAGES the file).
+- Pin before fix; a pin green on both sides is recorded, not fixed.
+- Comments state what is true now and why, plus at most one pointer; no dates, no ladder ids, no her-words, no status words (CLAUDE.md, "Comments in code").
+- Build folders go under `App/Variorum/DerivedData/<tag>/` (gitignored); delete the ones a later build superseded. Captures go in a gitignored `*-screens` folder.
+- zsh: quote globs (`--include='*.swift'`), read `pipestatus`.
+- A pre-push guard refusal is fixed in the commits, never bypassed.
+- If the worktree moves under you — files changing that you did not change — write nothing, report and stop.
+- Past roughly 500k tokens of context, stop at the nearest committed, green sub-step and hand back with the record current.
+
+## 8. Review foci (written at plan time, before any implementation)
+
+1. R-825 on every new tool: hidden and missing byte-identical; no name or count of anything beyond reach; two-store arms for each tool and each refusal arm.
+2. The grant guard inside each act's own transaction; once grants spent there and only when the act lands.
+3. No write widens its writer's reach: hide-owned decided on the wing at edit and never on the gathering's own grant; the journal setting changes no decision; a duplicate grants nothing and copies no fenced member; a diverge refuses a fenced source.
+4. No new road writes `ai_private_at`, `sealed_at` or `owned`.
+5. One client-named undo entry per act; every wrapped undo-less door compare-and-set both ways; no entry overwrites a change of hers.
+6. The restores: a refusal leaves no row changed; the Trash's own predicate decides what is in the Trash; no second decision rule reads dead rows.
+7. P1: no new read scales with the corpus (`list_books` and `list_notes` additions ∝ the page; `list_shelves` ∝ the wing's shelves).
+8. Every `OperationError` reachable from a new tool is worded.
+9. Schemas closed; identifier arguments classified; prose stripped of U+0000.
+10. Every new act has Activity words and a receipt; no tool id is shown to her.
+11. Existing answers are byte-unchanged where no new fact is set (G-12).
+
+## 9. Ledger
+
+| # | Item | Owner | Status |
+|---|---|---|---|
+| 1 | VX-1051 `set_word_target`; `read_note`'s `word_target` | batch 1 | open |
+| 2 | VX-1054 `pin_note_in_book`; `pinned` on `list_notes(book_id)` | batch 1 | open |
+| 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1 | open |
+| 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1 | open |
+| 5 | VX-1061 `rename_wing` | batch 2 | open |
+| 6 | VX-1060 the shelf family and `list_shelves` | batch 2 | open |
+| 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | batch 2 | open |
+| 8 | VX-1058 `duplicate_book` (R-1168-2) | batch 3 | open |
+| 9 | VX-1059 `diverge_note_for_book` | batch 3 | open |
+| 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | open |
+| 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
+| 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
+| 13 | The ladder (`opus-reviewer`) | orchestrator | open |
+| 14 | Canon deltas, `notes/AppSpecRecord.md` entry, QUESTIONS bundle (P-1168-1…), `Tools/canon-size` | orchestrator, at closeout | open |
+| 15 | MOBILE PARITY line | orchestrator, at closeout | open — expected "nothing mobile-visible" unless the guide's chapter is shared with the phone |
+| 16 | Her real library's field guide restore after the chapter changes (hers; VX-1073's class) | her handoff | open |
+
+## 10. Batch records
+
+*(Each implementer writes its batch's LIVE STATUS table here at the start and flips it per commit.)*
+
+## 11. Sitting records
+
+**The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
