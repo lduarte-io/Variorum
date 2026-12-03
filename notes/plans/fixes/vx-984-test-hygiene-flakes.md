@@ -251,15 +251,15 @@ dec3's calls, 2026-12-03, as given:
 
 **NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing yet — the unit is live. No stage, no `xcodebuild`, no machine-wide load generator at any point.
 
-**Revert state: no revert in flight.** Local, uncommitted instruments: `Tests/VariorumCoreTests/ZZVX942TraceProbe.swift` (VX-942's trace probe, env-gated by `VX942_TRACE`; never committed; deleted before the final runs — the delete is said here when it happens).
+**Revert state: no revert in flight** (R-942 and M-942 both ran and were restored; `git diff` empty after each). Local, uncommitted instruments: none — VX-942's trace probe (`Tests/VariorumCoreTests/ZZVX942TraceProbe.swift`, env-gated, never committed) was deleted after the trace and before the final runs; `git status --porcelain` empty.
 
 | Step | What | Status |
 |---|---|---|
 | M0 | Main merged in at the orchestrator's word (VX-978's merge `472e2bab5`; main `1667c1ec3`) | DONE — merge commit `6ec46c840`, pushed, no conflict. Every whole-package run below is post-merge unless it says otherwise |
 | 942-1 | VX-942's trace: what stretches the large half in a whole run and not alone | DONE — "VX-942 — THE TRACE" below: the core placement changes between the two consecutive windows; the large window lands on the efficiency cores |
 | 942-2 | The shape chosen; the sampling policy lifted where a pin can drive it | DONE (the commit that carries this line) — `Support/P1Sampler.swift` (the sampler and the verdict), `PerfBenchmarkTests` on it, the bounds' values untouched ("VX-942 — THE SHAPE" below) |
-| 942-3 | The two-direction pins and their revert | IN PROGRESS — `P1SamplerTests` built and green (3/3); the revert cycle R-942 is named below and starts after this commit |
-| 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | NOT STARTED |
+| 942-3 | The two-direction pins and their revert | DONE — R-942 (the old sampler restored): direction 1 RED 5/5, direction 2 green 5/5 on old as predicted; M-942 (the ratio clause blinded): both direction-2 pins RED 3/3, direction 1 green 3/3; both restored, `git diff` empty ("VX-942 — THE PINS" below) |
+| 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | IN PROGRESS — the final tree is this commit's; the perf suite alone ×5, then two whole-package runs |
 | 1124-1 | The three statement logs and SweepSkip's helpers compared; the six suites' BEFORE count line | DONE — "VX-1124 — THE FOLD" below |
 | 1124-2 | The fold into `Support/` | DONE (the commit that carries this line) — `Support/StatementLog.swift`, `Support/PurgeSweepFixtures.swift`; zero expectation lines changed; AFTER count line identical (below) |
 | 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | DONE (the commit that carries this line) — four whole-line `//` lines above the janitor's wiring; the proof below |
@@ -298,6 +298,18 @@ dec3's calls, 2026-12-03, as given:
 **The printed line** keeps every field it printed, in the same order and format (`small`, `big`, their ratio, the binding term and the bound, all from the two halves' medians), and ADDS ` · paired ×R over N pairs` at its end — the reading the ratio clause now decides on.
 
 **The revert cycle R-942 (named before it starts; the tree is committed first):** `Support/P1Sampler.swift` only — (a) `P1Sampler.measure`'s body back to the old arrangement: one warm-up of small, N small samples, one warm-up of large, N large samples; (b) `P1Measurement.verdict`'s `passes` back to the old decision `l <= bound` (the two medians against `max(small × factor, budget)`). Predicted RED: `P1SamplerTests.contentionArrivingHalfwayNeverReadsAsCorpusCost` (the large half's median is all contended). Predicted GREEN on the reverted tree too: the two direction-2 pins (a ten-fold cost reads as one on either sampler — they are teeth pins, not red-on-old pins). Run ×5. Restore with `git restore --staged --worktree Tests/VariorumCoreTests/Support/P1Sampler.swift`, `git diff` empty said here. A second, mutation cycle M-942 follows the same way: the ratio clause blinded (`paired <= factor * 10`) — predicted RED: both direction-2 pins; GREEN: direction 1.
+
+#### VX-942 — THE PINS
+
+`Tests/VariorumCoreTests/P1SamplerTests.swift` (`.serialized`, tagged `.perf`) drives `P1Sampler` with synthetic bodies under the production bounds (`PerfBenchmarkTests.ratioFactor`, `.queryBudget`). **The instrument:** a body is N equal units of plain CPU work (calibrated once to ~1 ms on the host, so the ratio term is the larger allowance and a ten-fold body is over the budget too), each unit behind a mutex; the CONTENTION is a thread that holds that mutex 1 ms at a time and reopens it for a spun 150 µs — the body then runs only in the gaps, so every sample it meets stretches by about the same factor (~×11.6 measured) whatever its size: the test thread given a fraction of the machine, the trace's shape, forced inside the process and costing no CPU while it holds. **The weather:** the contention arrives at the 21st of the 40 MEASURED samples (each body's first call is its warm-up and is never counted) and stays — on consecutive halves that is exactly "contention only while the large half is measured"; on interleaved pairs it falls on the later ten pairs, both samples alike. It is a function of time, not of which corpus is being read, because a contention that strikes only the large corpus's samples, every time, is indistinguishable from the large corpus costing more — no sampler could tell them apart without going blind to real cost.
+
+| Pin | What it asserts | New sampler | R-942 (old sampler restored) | M-942 (ratio clause blinded to ×30) |
+|---|---|---|---|---|
+| `contentionArrivingHalfwayNeverReadsAsCorpusCost` (direction 1) | flat bodies; the premise `stretch > 3` (median contended sample over median clean one); the verdict PASSES | green (stretch ×11.6, paired ×1.00) | **RED 5/5** — "Expectation failed: verdict.passes" (the old sampler read the flat probe at 15.07×–28.77×) | green 3/3 |
+| `aCorpusProportionalCostIsCaughtOnAQuietMachine` (direction 2) | small N units, large 10N, no contention; the verdict FAILS | green (paired ×10.0) | green 5/5 (×7.6–×10.0 — the old sampler sees a real cost too) | **RED 3/3** — "Expectation failed: !verdict.passes" |
+| `aCorpusProportionalCostIsCaughtUnderTheSameContention` (direction 2) | the same, under direction 1's contention (the premise: it met 20 samples); the verdict FAILS | green (paired ×10.0) | green 5/5 | **RED 3/3** |
+
+Load beside the cycles: R-942 7.3–8.9, M-942 5.5–5.9 (1-minute averages; other sessions' builds on the Mac). Logs `scratchpad/u1/r942-{1..5}.log`, `m942-{1..3}.log` (local).
 
 #### VX-1124 — THE FOLD
 
