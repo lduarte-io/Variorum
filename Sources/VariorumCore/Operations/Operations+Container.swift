@@ -544,16 +544,25 @@ extension Operations {
     /// seal) — is one guard-line away.
     public func setPostWordTarget(_ id: String, wordTarget: Int?) throws {
         try database.write { db in
-            var post = try livePost(db, id)
-            try ensureUnlocked(post)
-            if let wordTarget, wordTarget <= 0 {
-                throw OperationError.invalidExtent(value: wordTarget)
-            }
-            guard post.wordTarget != wordTarget else { return }
-            post.wordTarget = wordTarget
-            post.updatedAt = date.now
-            try post.update(db)
+            try writePostWordTarget(db, id, wordTarget: wordTarget)
         }
+    }
+
+    /// `setPostWordTarget`'s row work inside a caller's transaction (the MCP
+    /// door's `set_word_target` runs it under its guard). Returns whether it
+    /// wrote (false = the no-op guard held).
+    @discardableResult
+    func writePostWordTarget(_ db: Database, _ id: String, wordTarget: Int?) throws -> Bool {
+        var post = try livePost(db, id)
+        try ensureUnlocked(post)
+        if let wordTarget, wordTarget <= 0 {
+            throw OperationError.invalidExtent(value: wordTarget)
+        }
+        guard post.wordTarget != wordTarget else { return false }
+        post.wordTarget = wordTarget
+        post.updatedAt = date.now
+        try post.update(db)
+        return true
     }
 
     /// Floating notes are post *content*, so a locked post refuses the edit

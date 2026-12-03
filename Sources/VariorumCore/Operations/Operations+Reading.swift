@@ -166,19 +166,28 @@ extension Operations {
     /// before 13i-d (or so synced from another device) keeps its way out.
     public func setReadingWordTarget(_ id: String, wordTarget: Int?) throws {
         try database.write { db in
-            var reading = try liveReading(db, id)
-            try refuseExtentOnGathering(reading, value: wordTarget)
-            guard !reading.locked else {
-                throw OperationError.lockedReading(id: id)
-            }
-            if let wordTarget, wordTarget <= 0 {
-                throw OperationError.invalidExtent(value: wordTarget)
-            }
-            guard reading.wordTarget != wordTarget else { return }
-            reading.wordTarget = wordTarget
-            reading.updatedAt = date.now
-            try reading.update(db)
+            try writeReadingWordTarget(db, id, wordTarget: wordTarget)
         }
+    }
+
+    /// `setReadingWordTarget`'s row work inside a caller's transaction (the
+    /// MCP door's `set_word_target` runs it under its guard). Returns whether
+    /// it wrote (false = the no-op guard held).
+    @discardableResult
+    func writeReadingWordTarget(_ db: Database, _ id: String, wordTarget: Int?) throws -> Bool {
+        var reading = try liveReading(db, id)
+        try refuseExtentOnGathering(reading, value: wordTarget)
+        guard !reading.locked else {
+            throw OperationError.lockedReading(id: id)
+        }
+        if let wordTarget, wordTarget <= 0 {
+            throw OperationError.invalidExtent(value: wordTarget)
+        }
+        guard reading.wordTarget != wordTarget else { return false }
+        reading.wordTarget = wordTarget
+        reading.updatedAt = date.now
+        try reading.update(db)
+        return true
     }
 
     /// Sets (or clears) the post-count extent — `max_posts` has had NO
@@ -191,19 +200,28 @@ extension Operations {
     /// rule exactly (a non-nil value refuses first; clearing stays legal).
     public func setReadingMaxPosts(_ id: String, maxPosts: Int?) throws {
         try database.write { db in
-            var reading = try liveReading(db, id)
-            try refuseExtentOnGathering(reading, value: maxPosts)
-            guard !reading.locked else {
-                throw OperationError.lockedReading(id: id)
-            }
-            if let maxPosts, maxPosts <= 0 {
-                throw OperationError.invalidExtent(value: maxPosts)
-            }
-            guard reading.maxPosts != maxPosts else { return }
-            reading.maxPosts = maxPosts
-            reading.updatedAt = date.now
-            try reading.update(db)
+            try writeReadingMaxPosts(db, id, maxPosts: maxPosts)
         }
+    }
+
+    /// `setReadingMaxPosts`'s row work inside a caller's transaction (the MCP
+    /// door's `set_word_target` runs it under its guard). Returns whether it
+    /// wrote (false = the no-op guard held).
+    @discardableResult
+    func writeReadingMaxPosts(_ db: Database, _ id: String, maxPosts: Int?) throws -> Bool {
+        var reading = try liveReading(db, id)
+        try refuseExtentOnGathering(reading, value: maxPosts)
+        guard !reading.locked else {
+            throw OperationError.lockedReading(id: id)
+        }
+        if let maxPosts, maxPosts <= 0 {
+            throw OperationError.invalidExtent(value: maxPosts)
+        }
+        guard reading.maxPosts != maxPosts else { return false }
+        reading.maxPosts = maxPosts
+        reading.updatedAt = date.now
+        try reading.update(db)
+        return true
     }
 
     /// THE (c) ARM's extent half (13i-d U4 ACT 0): a gathering takes no
@@ -316,18 +334,33 @@ extension Operations {
     /// No-op-guarded like every identity-level metadata setter.
     public func setJournalTrait(_ id: String, on: Bool) throws {
         try database.write { db in
-            var reading = try liveReading(db, id)
-            guard reading.profile != Queries.dailyJournalBookProfile else {
-                throw OperationError.dailyJournalTraitIsConstitutive(id: id)
-            }
-            guard !reading.locked else {
-                throw OperationError.lockedReading(id: id)
-            }
-            let target = on ? Queries.journalTraitProfile : "book"
-            guard reading.profile != target else { return }
-            reading.profile = target
-            reading.updatedAt = date.now
-            try reading.update(db)
+            try writeJournalTrait(db, id, on: on)
+        }
+    }
+
+    /// `setJournalTrait`'s row work inside a caller's transaction (the MCP
+    /// door's `set_book_journal` runs it under its guard). Returns whether it
+    /// wrote (false = the no-op guard held).
+    @discardableResult
+    func writeJournalTrait(_ db: Database, _ id: String, on: Bool) throws -> Bool {
+        var reading = try liveReading(db, id)
+        try ensureJournalTraitChangeable(reading)
+        let target = on ? Queries.journalTraitProfile : "book"
+        guard reading.profile != target else { return false }
+        reading.profile = target
+        reading.updatedAt = date.now
+        try reading.update(db)
+        return true
+    }
+
+    /// The trait setter's two refusals, in its order: THE daily Journal (its
+    /// marker is constitutive), then a finished book.
+    func ensureJournalTraitChangeable(_ reading: Reading) throws {
+        guard reading.profile != Queries.dailyJournalBookProfile else {
+            throw OperationError.dailyJournalTraitIsConstitutive(id: reading.id)
+        }
+        guard !reading.locked else {
+            throw OperationError.lockedReading(id: reading.id)
         }
     }
 

@@ -300,7 +300,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | # | Piece | Status |
 |---|---|---|
 | 1 | This record | DONE (this commit) |
-| 2 | Core acts — `Operations+MCPBookSettings.swift` (`setNoteWordTargetForClient`, `setBookExtentForClient`, `setMembershipPinnedForClient`, `setJournalTraitForClient`), her bodies extracted verbatim (`writePostWordTarget`, `writeReadingWordTarget`, `writeReadingMaxPosts`, `writeJournalTrait`), the `MCPWriteAct` cases, `MCPBookSettingsActsTests` | NOT-STARTED |
+| 2 | Core acts — `Operations+MCPBookSettings.swift` (`setNoteWordTargetForClient`, `setBookExtentForClient`, `setMembershipPinnedForClient`, `setJournalTraitForClient`), her bodies extracted verbatim (`writePostWordTarget`, `writeReadingWordTarget`, `writeReadingMaxPosts`, `writeJournalTrait` + `ensureJournalTraitChangeable`), the `MCPWriteAct` cases (`noteWordTarget`, `bookExtent`, `pin`, `unpin`, `journalSetting`), `MCPBookSettingsActsTests` | DONE (this commit) — `MCPBookSettingsActsTests` 19/19; her doors' 14 suites over the extracted bodies 192/192, 0 skipped |
 | 3 | The wire — `MCPWriteTools+BookSettings.swift`, `MCPToolCatalog+BookSettings.swift`, the Job / parse / dispatch lines, the null-character and identifier classification, `MCPBookSettingsServerTests` | NOT-STARTED |
 | 4 | The reads — `word_target` on `read_note`'s JSON forms, `pinned` on `list_notes(book_id)`, `journal` on `list_books`; the three descriptions | NOT-STARTED |
 | 5 | The standing registries — the catalog pin, the suggest-grant proof walk, the two-store arms | NOT-STARTED |

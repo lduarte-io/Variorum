@@ -142,6 +142,13 @@ extension Operations {
         case laneMove = "lane move"
         // A tag and its subtree renamed on the wire (`rename_tag`).
         case tagRename = "tag rename"
+        // A book's settings and pins (`Operations+MCPBookSettings`): a note's
+        // word target, a book's word target and note cap, a note pinned or
+        // unpinned in a book (her door's verbs), a book's journal setting.
+        case noteWordTarget = "word target"
+        case bookExtent = "book extent"
+        case pin, unpin
+        case journalSetting = "journal setting"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 
