@@ -54,9 +54,9 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 |---|---|
 | VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (`f0ac0c4de`) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean. Suite PENDING (end of batch) |
 | VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | DONE (`6150d7a91`) — the label is "Archive Take"; siblings in the file are "Delete Take" and "Delete Block" (no other model word); four pins moved (`RedoStackTests` :350 :357, `UndoStackTests` :107 :291) and the fence's allow-list entry for the old label removed (`UndoLabelVocabularyTests`); the three suites green filtered (49 tests in 4 suites); the fence red-on-old check done (red on the old label, see results) |
-| VX-1142 — the truthful insurance sentence + header; draft into this record | DONE (this commit — hash in the next row flip) — the draft landed and is in the results AWAITING HER WORD; it names one more occasion than the record's seven (`editTakesAtomically`, flagged for canon); the header names it too; the Mac pin extended (not run — the gate's) |
-| VX-1163 — the README minimal rewording; before/after into this record | IN-PROGRESS — next |
-| Headless core suite at the end | NOT-STARTED |
+| VX-1142 — the truthful insurance sentence + header; draft into this record | DONE (`96ad4c8b5`) — the draft landed and is in the results AWAITING HER WORD; it names one more occasion than the record's seven (`editTakesAtomically`, flagged for canon); the header names it too; the Mac pin extended (not run — the gate's) |
+| VX-1163 — the README minimal rewording; before/after into this record | DONE (this commit — hash in the next row flip) — count nine → ten, AppSpec's line no longer claims every operation's exact rules, OperationContracts.md listed as item 6 beside SurfaceContracts (four items renumbered), the product reading path updated; before/after in the results AWAITING HER WORD |
+| Headless core suite at the end | IN-PROGRESS — next |
 
 ### Batch 1 results
 
@@ -115,3 +115,28 @@ How it was built:
 - **One deviation from the record's "seven":** the code has an eighth insurance road the record's list (and AppSpec §9's) does not name — `Operations.editTakesAtomically` (`Operations+TakeEdits.swift`) commits any dirty target take before it writes; the callers whose writes reach that insurance are the Mac's "Delete in Every Take" and "Replace in Every Take" doors (`EditorSurfaceController.swift`). (Make Block's call there is a no-op compare-and-set — new text equals expected text, so nothing writes and nothing is insured; the cross-block compound's writing call runs after `insureTakes` already committed the same takes, so its own insurance dedupes to nothing.) The draft covers it with "or in every take at once", because leaving it out would understate what the app does. **For the orchestrator, not fixed here:** AppSpec §9's quiet-auto-commit list and OverallModel §3 name seven insurance occasions and omit this one — a canon line for the closeout or a ticket, her call. Full inventory of `kind: .auto` writes read for this (all under `Sources/VariorumCore/Operations/`): `Operations+Locks` (lock a dirty take), `Operations+Variant` (restore insurance; `closeAutoCommit` and the idle backstop — the two cadence occasions; `insureTakes`; `autoCommitDirtyVariants` — idle and sealing), `Operations+TakeEdits` (`editTakesAtomically`), `Operations+UndoInverses` (structural undo and redo over an edited buffer), `Operations+SpanToTake` (the pre-move savepoint and its undo/redo), `Operations+MCPEdits` and `Operations+MCPNoteEdits` (the door's before/after brackets on `edit_take` and `restore_commit`).
 - **The header:** VX-1141 (`36863b8bd`) had already rewritten it to list the seven, so its "three others" claim was gone before this run. It now also names `editTakesAtomically` and says the MCP brackets surround an AI's edit (both edit and restore), and its last sentence was reflowed. No other comment in the file changed.
 - **The Mac pin** `SavepointOnLeaveTests.theCadenceSettingsHelpNamesTheInsuranceOccasions` pinned only the old three ("complete", "locking a take", "structural" — all still present). Its doc's "while three other occasions still do" now reads "while the insurance occasions still do", and it gains one `contains` per added occasion ("across blocks", "every take at once", "into a new take", "restoring a commit", "before and after an AI edits it"). **If her word changes the sentence, these five strings move with it.** I did not run the Mac suite (the orchestrator's gate, under a dec3 GO); every expected substring was checked against the literal by script (all present, no "savepoint", no "Fragments"), and `SavepointCadenceCopy.swift` typechecks with `swiftc -typecheck` against the built `VariorumCore` module. `CommitVocabularyTests.theSettingsPaneSaysCommit` reads the sentence for the word "savepoint" only — unaffected.
+
+#### VX-1163 — `notes/README.md` (DRAFT — AWAITING HER WORD)
+
+Landed on the branch; nothing else in the file changed (`diff` against the pre-edit copy shows exactly these lines). The new file sits right after SurfaceContracts, the order CLAUDE.md's explicitly-read list gives them; that shifts the four items below it by one.
+
+**Line 20**
+- Before: `Nine documents carry the product's truth, in authority order. Every working session was required to read the first four before touching anything.`
+- After: `Ten documents carry the product's truth, in authority order. Every working session was required to read the first four before touching anything.`
+
+**Line 24** (AppSpec now keeps one line per operation and points at OperationContracts for the rest — its §9 preamble says so)
+- Before: `3. **AppSpec.md** — the contract: the schema, every operation's exact rules, the performance budget.`
+- After: `3. **AppSpec.md** — the contract: the schema, every operation in one line, the performance budget.`
+
+**New line 27** (the phrase that left AppSpec's line lands on the file that now holds the rules; same shape as SurfaceContracts' line above it)
+- After: `6. **OperationContracts.md** — every operation's exact rules.`
+
+**Lines 27–30 → 28–31** (renumbered only; the text is unchanged)
+- `6. **SyncSpec.md**` → `7.`, `7. **CastleRules.md**` → `8.`, `8. **MCPSpec.md**` → `9.`, `9. **AppSpecRecord.md**` → `10.`
+
+**Line 52 → 53** (the reading path: §9 is now the short version, so it is read rather than skimmed)
+- Before: `- **The product**: CoreDescription → OverallModel → skim AppSpec §9.`
+- After: `- **The product**: CoreDescription → OverallModel → AppSpec §9, every operation in one line.`
+- An alternative if she would rather keep "skim": `- **The product**: CoreDescription → OverallModel → skim AppSpec §9 (OperationContracts.md has each operation in full).`
+
+Seen while reading, NOT changed (outside the member; hers to call): the dialect entry for the ladder says "Up to three rounds", while her standing rule since 2026-11-19 is up to five.

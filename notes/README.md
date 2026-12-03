@@ -17,17 +17,18 @@ It was a deliberate choice to let AI control the docs and its own notes complete
 
 ## The canon — what is true
 
-Nine documents carry the product's truth, in authority order. Every working session was required to read the first four before touching anything.
+Ten documents carry the product's truth, in authority order. Every working session was required to read the first four before touching anything.
 
 1. **CoreDescription.md** — the vision: why the app exists, in the author's terms.
 2. **OverallModel.md** — the mental model: the whole system in one sentence, the invariants, and §8, every architecture decision with its rejected alternatives. If you read one file, read this one.
-3. **AppSpec.md** — the contract: the schema, every operation's exact rules, the performance budget.
+3. **AppSpec.md** — the contract: the schema, every operation in one line, the performance budget.
 4. **CLAUDE.md** (repo root) — the working rules the agents ran under.
 5. **SurfaceContracts.md** — every user-facing surface's full ruled behavior.
-6. **SyncSpec.md** — the sync protocol, conflict handling, the encrypted wire.
-7. **CastleRules.md** — the 27 rules of library protection.
-8. **MCPSpec.md** — the AI door's contract (the app's own AI integration).
-9. **AppSpecRecord.md** — the living record: the dated *why* behind every rule above, with the author's rulings in her words. Nothing is ever deleted from it.
+6. **OperationContracts.md** — every operation's exact rules.
+7. **SyncSpec.md** — the sync protocol, conflict handling, the encrypted wire.
+8. **CastleRules.md** — the 27 rules of library protection.
+9. **MCPSpec.md** — the AI door's contract (the app's own AI integration).
+10. **AppSpecRecord.md** — the living record: the dated *why* behind every rule above, with the author's rulings in her words. Nothing is ever deleted from it.
 
 ## The dialect
 
@@ -49,7 +50,7 @@ Every change followed the same road: a ticket → a branch named for it → an i
 
 ## Reading paths
 
-- **The product**: CoreDescription → OverallModel → skim AppSpec §9.
+- **The product**: CoreDescription → OverallModel → AppSpec §9, every operation in one line.
 - **The process**: CLAUDE.md → any recent fix record's FOR A LATER READER section (notes/plans/fixes/vx-494-catchup-hang.md is a good one: a production sync crisis traced to its real mechanism in one night) → a handoff.
 - **The origin**: notes/source/ — the original requirements, the first spec, and the design-chat transcript where the core architecture was chosen.
 - **The story**: notes/author-reports/ — the author's own use reports, as she wrote them (the privacy pass's markers apply here as everywhere).
