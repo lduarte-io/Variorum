@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batch 1 BUILT (four tools and their reads; headless green at `f8cee7178`); its Mac suites await the stage window. Batch 2 next.** Cast: Fable orchestrates · a fresh `opus-implementer` per batch · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batch 1 BUILT, headless green; its Mac window ran RED by two receipt tests in its own new suite (77 of 79) — the fix is session 2a's first piece. Batch 2 building in two sessions (2a, 2b).** Cast: Fable orchestrates · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -227,6 +227,8 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 3 | the two copies: `duplicate_book`, `diverge_note_for_book` | the same kinds, plus the fenced-member pins (a with-copies duplicate copies no fenced note; the answer is byte-identical between a store with a fenced member and one without) |
 | 4 | the Trash's put back: `restore_note`, `restore_book`, `restore_chapter`; then the closing piece | the same kinds, plus the rollback pin and the Trash-predicate pins |
 
+**Sessions inside a batch (amended after batch 1).** Batch 1 took two implementer sessions, each ending past 500k tokens for two tools: a fresh session spends a large part of its budget reading the door's spec and the catalog before it types. So each remaining batch is cut at its natural seam into sessions of one or two tool families, each a fresh implementer briefed from this file, each ending green and committed: **2a** batch 1's two red receipt tests (first piece), `rename_wing`, `set_book_shelf` and the `shelf_id`/`shelf` read · **2b** the shelf family and `list_shelves` · **3a** `diverge_note_for_book` · **3b** `duplicate_book` · **4a** the restores' design return and `restore_note` · **4b** `restore_book` and `restore_chapter` · **4c** the closing piece. A Mac window follows each session that changed `MCPPaneCopy` or a Mac test; no implementer is live in the worktree while a window runs (some Mac pins read the sources).
+
 **The use-shaped round** runs once, after batch 4, under a stage claim: the dev-store Debug app with its MCP server on and a scripted test client through the Debug build's own `variorum-mcp` shim — every new tool called once and one refusal arm per family — with her side read on screen: the receipt line, the Activity words, ⌥⌘Z naming the client and undoing. Said to her at kickoff: the round is once for the run, since four efforts share the stage today; each batch closes on the harness's real-connection tests, which is this kind's evidence.
 
 **The ladder:** one `opus-reviewer` ladder over the combined diff after batch 4, `notes/REVIEW_PROMPT.md` verbatim with `{PHASE}` = `vx-1168`, zero framing; fixes by a fresh implementer with red-on-old pins; a fresh reviewer per round; each round that finds a new BLOCKER or MAJOR earns the next; cap five.
@@ -285,6 +287,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
 | 13 | The ladder (`opus-reviewer`) | orchestrator | open |
+| 13a | Batch 1's two red receipt tests (`MCPBookSettingsFacesTests`) — trace, fix, re-run in a window | session 2a, first piece | open |
 | 14 | Canon deltas, `notes/AppSpecRecord.md` entry, QUESTIONS bundle (P-1168-1…), `Tools/canon-size` | orchestrator, at closeout | open |
 | 15 | MOBILE PARITY line | orchestrator, at closeout | open — expected "nothing mobile-visible" unless the guide's chapter is shared with the phone |
 | 16 | Her real library's field guide restore after the chapter changes (hers; VX-1073's class) | her handoff | open |
@@ -390,6 +393,11 @@ Scope, from the brief: `set_book_journal`'s tool with the order part of its act 
 **The Mac test types for the batch's one stage window** (type names; none run here; unchanged from the first session's twelve — every suite this session added to or touched is among them): `MCPBookSettingsFacesTests` · `MCPWingFacesTests` · `MCPEditParityFacesTests` · `MCPLibraryParityFacesTests` · `TutorialMCPChapterTests` · `MCPDeliberateFacesTests` · `MCPDoorErgonomicsFacesTests` · `MCPAskAndReceiptTests` · `MCPTrailModelTests` · `MCPTrailDoorTests` · `MCPGonePlaceNamesTests` · `MCPWireRefusalSweepTests`.
 
 **The orchestrator's verification of the second session (spot-check, 2026-12-03):** eleven commits `3e100b922`…`bcc9688f5` on the branch and pushed, the tree clean; nothing outside `notes/` changed after `f8cee7178`, the commit the test bundle was built at; the four name-pin edits read line by line — each is exactly one `!= "set_hide_owned"` filter with its reason, nothing else changed in those tests; no file under `Sync/`, custody or the editor seam, and `BookSettingsSheet.swift`, `notes/MCPSpec.md` and `MCPSession` untouched. Sustained as built: P-1168-B1-13…25. The session ended at about 531k tokens. READY sent to `dec3` for the batch's one Mac window (twelve types, tested SHA `f8cee7178`).
+
+**Batch 1's Mac window (2026-12-03, 13:52:42–13:53:30 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** `xcodebuild test-without-building` over the twelve types on the bundle built at `f8cee7178` — one launch, no restart, exit 65. `Tools/assert-tests-ran` on the bundle and the log: `executed 79 (passed 77, failed 2, expected failures 0) - skipped 0`, `VERDICT: RED`. The two reds are in the batch's own new suite, `MCPBookSettingsFacesTests`, never run before the window:
+- `theJournalSettingsReceiptSaysWhenItSortedTheBook` — `MCPReceiptCopy.line` for `.journalSetting` with the detail `MCPBookSettingDetail.journalOnSorted` answers "claude-code made a change · ⌥⌘Z undoes"; the test expects "claude-code turned date-stamped entries on in “Days” and sorted it by date, newest first · ⌥⌘Z undoes".
+- `theHideOwnedReceiptSaysWhichWayOrTheDefault` (two issues) — `.hideOwned` with no detail answers "claude-code made a change · ⌥⌘Z undoes" where the test expects "claude-code set “Board” to treat notes an owned book holds as the app does · ⌥⌘Z undoes"; and two `.hideOwned` receipts answer "claude-code made 2 changes · ⌥⌘Z undoes" where the test expects "claude-code changed whether “Board” shows notes an owned book holds 2 times · ⌥⌘Z undoes".
+The other eleven types are green, the four name pins with their exemption among them. No instance before or after, no crash report. **Not yet traced:** whether the receipt copy lacks these arms (then her status line would say "made a change" for these acts — a face defect) or the tests build their receipts otherwise than the door does. Session 2a traces it first, fixes the side that is wrong, and its window re-runs the suite. Ledger rows 1–4 stay open on this.
 
 ## 11. Sitting records
 
