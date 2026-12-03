@@ -593,6 +593,10 @@ nonisolated enum MCPPaneCopy {
         // The passage acts, logged on the block or the take, titled by its note.
         case "extract_block": return "extracting a passage in \(at)"
         case "move_span_to_take": return "moving a passage into a new take in \(at)"
+        // Takes made blocks — logged on the take (one take) or the block (the
+        // fan), titled by its note.
+        case "take_to_block":
+            return kind == "block" ? "turning a block's takes into blocks in \(at)" : "moving a take into a block in \(at)"
         case "move_book_to_wing": return kind == "wing" ? "moving a book to \(at)" : "moving \(at) to another wing"
         // VX-811: a proposal is TWO-SIDED (UXR1-1) — the note and the book,
         // both at read — so the line says the side that refused as itself.
@@ -745,6 +749,14 @@ nonisolated enum MCPPaneCopy {
         case "extract_block": return n == 1 ? "extracted a passage in \(at)" : "extracted \(n) passages in \(at)"
         case "move_span_to_take":
             return n == 1 ? "moved a passage into a new take in \(at)" : "moved \(n) passages into new takes in \(at)"
+        // Takes made blocks — logged on the take (one take) or the block (the
+        // fan), titled by its note.
+        case "take_to_block":
+            if kind == "block" {
+                return n == 1 ? "turned a block's takes into blocks in \(at)"
+                    : "turned the takes of \(n) blocks into blocks in \(at)"
+            }
+            return n == 1 ? "moved a take into a block in \(at)" : "moved \(n) takes into blocks in \(at)"
         // VX-813 / VX-807: a book's order; a whole book moved (logged on the
         // BOOK).
         case "set_book_order": return "set the order of \(at)" + times
@@ -1809,6 +1821,12 @@ nonisolated enum MCPReceiptCopy {
         // A passage made its own block, and a passage moved into a new take.
         case .extract: return n == 1 ? "extracted a passage into its own block" : "extracted \(n) passages into blocks"
         case .spanMove: return n == 1 ? "moved a passage into a new take" : "moved \(n) passages into new takes"
+        // A take made a block; a block's other takes made blocks — counted by
+        // the blocks each act made (`count`), and a run sums them.
+        case .takeToBlock: return n == 1 ? "moved a take into a block of its own" : "moved \(n) takes into blocks"
+        case .takesToBlocks:
+            let total = receipts.reduce(0) { $0 + $1.count }
+            return total == 1 ? "turned a take into a block of its own" : "turned \(total) takes into blocks"
         // VX-187 — two notes made versions.
         case .versionLink:
             return n == 1
