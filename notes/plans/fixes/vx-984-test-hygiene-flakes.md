@@ -259,7 +259,7 @@ dec3's calls, 2026-12-03, as given:
 | 942-1 | VX-942's trace: what stretches the large half in a whole run and not alone | DONE — "VX-942 — THE TRACE" below: the core placement changes between the two consecutive windows; the large window lands on the efficiency cores |
 | 942-2 | The shape chosen; the sampling policy lifted where a pin can drive it | DONE (the commit that carries this line) — `Support/P1Sampler.swift` (the sampler and the verdict), `PerfBenchmarkTests` on it, the bounds' values untouched ("VX-942 — THE SHAPE" below) |
 | 942-3 | The two-direction pins and their revert | DONE — R-942 (the old sampler restored): direction 1 RED 5/5, direction 2 green 5/5 on old as predicted; M-942 (the ratio clause blinded): both direction-2 pins RED 3/3, direction 1 green 3/3; both restored, `git diff` empty ("VX-942 — THE PINS" below) |
-| 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | IN PROGRESS — the final tree is this commit's; the perf suite alone ×5, then two whole-package runs |
+| 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | IN PROGRESS — the perf suite alone ×5 DONE, green 5/5 ("VX-942 — THE EVIDENCE" below); the two whole-package runs on `68a889ba1`'s tree are PENDING |
 | 1124-1 | The three statement logs and SweepSkip's helpers compared; the six suites' BEFORE count line | DONE — "VX-1124 — THE FOLD" below |
 | 1124-2 | The fold into `Support/` | DONE (the commit that carries this line) — `Support/StatementLog.swift`, `Support/PurgeSweepFixtures.swift`; zero expectation lines changed; AFTER count line identical (below) |
 | 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | DONE (the commit that carries this line) — four whole-line `//` lines above the janitor's wiring; the proof below |
@@ -309,7 +309,43 @@ dec3's calls, 2026-12-03, as given:
 | `aCorpusProportionalCostIsCaughtOnAQuietMachine` (direction 2) | small N units, large 10N, no contention; the verdict FAILS | green (paired ×10.0) | green 5/5 (×7.6–×10.0 — the old sampler sees a real cost too) | **RED 3/3** — "Expectation failed: !verdict.passes" |
 | `aCorpusProportionalCostIsCaughtUnderTheSameContention` (direction 2) | the same, under direction 1's contention (the premise: it met 20 samples); the verdict FAILS | green (paired ×10.0) | green 5/5 | **RED 3/3** |
 
-Load beside the cycles: R-942 7.3–8.9, M-942 5.5–5.9 (1-minute averages; other sessions' builds on the Mac). Logs `scratchpad/u1/r942-{1..5}.log`, `m942-{1..3}.log` (local).
+Load beside the cycles: R-942 7.3–8.9, M-942 5.5–5.9 (1-minute averages; other sessions' builds on the Mac). The logs are kept locally, outside the repo. On the final tree the three pins ran green 3 more times (load 11.8–12.5; stretch ×10.4–×19.7).
+
+#### VX-942 — THE EVIDENCE
+
+**The six printed lines BEFORE** (the old sampler, `6ec46c840`'s tests, the suite alone, load 14.7 → 10.0; a second run at 10.0 → 7.1 read the same within 0.1 ms):
+
+```
+P1 renderPost(50 blocks), 1k vs 10k corpus — small: 0.606ms, big: 0.635ms (1.05×) — bound by RATIO ×3.0 at 1.817ms
+P1 assembleReading(50 posts), 1k vs 10k corpus — small: 0.841ms, big: 0.749ms (0.89×) — bound by RATIO ×3.0 at 2.524ms
+P1 timelinePage(50, keyset), 1k vs 10k corpus — small: 0.550ms, big: 0.926ms (1.68×) — bound by RATIO ×3.0 at 1.650ms
+P1 library(limit 50), 100 posts at 1k vs 10k blocks — small: 0.291ms, big: 0.289ms (0.99×) — bound by BUDGET 1.0ms at 1.000ms
+P1 tagSubtree(6 tags), 1k vs 10k corpus — small: 1.079ms, big: 1.054ms (0.98×) — bound by RATIO ×3.0 at 3.237ms
+P1 autosave(5-block vs 50-block post) — small: 1.782ms, big: 1.781ms (1.00×) — bound by RATIO ×3.0 at 5.347ms
+```
+
+**The suite alone ×5 on the final tree** (`68a889ba1`; `swift test --skip-build --filter PerfBenchmarkTests`) — **GREEN 5/5**, `✔ Test run with 6 tests in 1 suite passed` each. Another session's heavy build drove the Mac's load to 121 during run 1; every run's load is beside it.
+
+| Run | Load (1-min, start → end) | Wall | render | reading | timeline | library | tags | autosave |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 25.1 → **121.5** | 225.6 s | 0.984 / 0.685 ms (0.70×) · paired ×1.01 | 0.98× · ×0.98 | 0.609 / 1.006 ms (1.65×) · ×1.67 | 0.96× · ×1.00 (BUDGET) | 0.99× · ×0.99 | 4.197 / 6.341 ms (**1.51×**) · ×1.03 |
+| 2 | 121.5 → 69.9 | 75.1 s | 1.01× · ×1.01 | 1.03× · ×1.03 | 0.582 / 0.978 ms (1.68×) · ×1.68 | 1.00× · ×1.00 (BUDGET) | 0.99× · ×0.99 | 1.00× · ×1.00 |
+| 3 | 69.9 → 37.3 | 77.6 s | 0.96× · ×1.01 | 0.96× · ×0.97 | 0.576 / 0.967 ms (1.68×) · ×1.68 | 0.318 / 0.448 ms (**1.41×**) · ×1.00 (BUDGET) | 0.99× · ×1.00 | 1.00× · ×1.00 |
+| 4 | 39.0 → 22.6 | 64.3 s | 1.02× · ×1.02 | 1.00× · ×0.99 | 0.575 / 0.965 ms (1.68×) · ×1.68 | 0.99× · ×0.99 (BUDGET) | 0.98× · ×0.99 | 1.00× · ×1.00 |
+| 5 | 23.9 → 13.5 | 39.8 s | 1.02× · ×1.02 | 0.99× · ×0.99 | 0.546 / 0.905 ms (1.66×) · ×1.66 | 0.99× · ×1.00 (BUDGET) | 1.00× · ×1.00 | 1.00× · ×1.00 |
+
+(Each cell: the medians' ratio as the line has always printed it · the paired reading the ratio clause now decides on; the binding term is RATIO ×3.0 everywhere except library, BUDGET 1.0 ms, as before.) Run 1 shows the class live under the heaviest load of the day: the medians of the two halves drifted apart (render 0.70×, autosave 1.51×) while the paired readings stayed at ×1.01 and ×1.03. Run 5's six lines, verbatim:
+
+```
+P1 renderPost(50 blocks), 1k vs 10k corpus — small: 0.571ms, big: 0.580ms (1.02×) — bound by RATIO ×3.0 at 1.712ms · paired ×1.02 over 20 pairs
+P1 assembleReading(50 posts), 1k vs 10k corpus — small: 0.741ms, big: 0.731ms (0.99×) — bound by RATIO ×3.0 at 2.222ms · paired ×0.99 over 20 pairs
+P1 timelinePage(50, keyset), 1k vs 10k corpus — small: 0.546ms, big: 0.905ms (1.66×) — bound by RATIO ×3.0 at 1.637ms · paired ×1.66 over 20 pairs
+P1 library(limit 50), 100 posts at 1k vs 10k blocks — small: 0.286ms, big: 0.285ms (0.99×) — bound by BUDGET 1.0ms at 1.000ms · paired ×1.00 over 20 pairs
+P1 tagSubtree(6 tags), 1k vs 10k corpus — small: 1.017ms, big: 1.018ms (1.00×) — bound by RATIO ×3.0 at 3.050ms · paired ×1.00 over 20 pairs
+P1 autosave(5-block vs 50-block post) — small: 1.669ms, big: 1.670ms (1.00×) — bound by RATIO ×3.0 at 5.008ms · paired ×1.00 over 30 pairs
+```
+
+**Two whole-package runs on the final tree:** PENDING (below when taken).
 
 #### VX-1124 — THE FOLD
 
