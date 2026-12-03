@@ -2169,6 +2169,7 @@ final class TakesViewModel {
     /// Lenses board renders no archived list, so it points at the Takes
     /// board instead of promising a door it doesn't have.
     func archiveTake(_ variantID: String) async {
+        guard await landTypingBeforeFreezingATake() else { return }
         await run { ops in try ops.archiveVariant(variantID) }
         if status == nil {
             // VX-154's rider: Write's take panel speaks its OWN list's name.
@@ -2342,7 +2343,12 @@ final class TakesViewModel {
         await run { ops in try ops.setTakeLabel(variantID, label: label) }
     }
 
+    /// Lock lands her typing first (`landTypingBeforeFreezingATake`); Unlock
+    /// does not — it is the road that lets a refused write land again.
     func setTakeLocked(_ variantID: String, locked: Bool) async {
+        if locked {
+            guard await landTypingBeforeFreezingATake() else { return }
+        }
         await run { ops in
             if locked {
                 try ops.lockVariant(variantID)
@@ -2353,7 +2359,21 @@ final class TakesViewModel {
     }
 
     func deleteTake(_ variantID: String) async {
+        guard await landTypingBeforeFreezingATake() else { return }
         await run { ops in try ops.deleteVariant(variantID) }
+    }
+
+    /// **Lock, Archive and Delete land her typing BEFORE they act.** Each
+    /// freezes or removes a take she may be typing in, and the guarded
+    /// autosave refuses a locked, archived or deleted take — so words still
+    /// in the debounce would never land: not on the row, not in Lock's
+    /// insurance savepoint, not in the take Put back returns. The board's
+    /// pending-text contract (`flushPendingText`): a write that will not land
+    /// refuses the act, rather than freezing the take with her words
+    /// stranded. `run` itself stays flush-free (its cost note on
+    /// `runCopying`). Record: `notes/plans/fixes/vx-982-editor-take-panel-fixes.md`.
+    private func landTypingBeforeFreezingATake() async -> Bool {
+        await flushPendingText()
     }
 
     // MARK: - Post-level doors (R63: the bottom bar's options ride along)
