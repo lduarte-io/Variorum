@@ -522,6 +522,44 @@ extension Operations {
         }
     }
 
+    // MARK: - EDIT: takes made blocks
+
+    /// **`take_to_block`'s act with a take — her Move Take into a Block Below**
+    /// (`takeToBlockBelow`): a copy of the take becomes a block of its own
+    /// right below its block, and the take is archived there with its
+    /// commits, label and lock. The block is read here only to name the op: a
+    /// take's block never changes after its insert, and the op re-checks it
+    /// inside its transaction, where `guardedBy` runs first. The op reads
+    /// everything it acts on in that transaction — the wire measured nothing
+    /// before it — so the grant guard is the whole guard. ONE undo entry,
+    /// `undoLabel`.
+    @discardableResult
+    public func takeToBlockForClient(
+        _ takeID: String, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> TakeToBlockResult {
+        let blockID = try database.read { db in
+            try String.fetchOne(db, sql: "SELECT block_id FROM variant WHERE id = ?", arguments: [takeID])
+        } ?? ""
+        return try registeringUndo(as: undoLabel) {
+            try takeToBlockBelow(blockID, variantID: takeID, guardedBy: guardian)
+        }
+    }
+
+    /// **`take_to_block`'s act with a block — her Turn All Takes into
+    /// Blocks** (`takesToBlocks`): every OTHER take with text becomes a block
+    /// below it in fan order, each archived on the block, while the take the
+    /// block shows stays; blank takes are skipped and counted. The op reads
+    /// the fan inside its own transaction, where `guardedBy` runs first. ONE
+    /// undo entry, `undoLabel`.
+    @discardableResult
+    public func takesToBlocksForClient(
+        _ blockID: String, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> TakesToBlocksResult {
+        try registeringUndo(as: undoLabel) {
+            try takesToBlocks(blockID, guardedBy: guardian)
+        }
+    }
+
     /// A block's live ACTIVE fan in fan order — read from the STORE (the 13d
     /// discipline: the compositions are authorized by store reads, never a
     /// projection).

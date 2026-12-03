@@ -47,6 +47,11 @@ extension Operations {
         public let edge: Edge
         /// The source take, now archived on the source block.
         public let archivedVariantID: String
+        /// The take the source block shows once the act has landed, read in
+        /// its transaction: unchanged when another take moved; when the SHOWN
+        /// take moved, the default the archive reassigned (the read-time
+        /// fallback) — which the wire's answer names.
+        public let shownVariantID: String
     }
 
     /// **Her A20**: the named take leaves the fan and becomes its own block
@@ -100,12 +105,13 @@ extension Operations {
                 try copyLiveComments(db, from: blockID, to: minted.block.id, now: now)
                 let wasDefault = try archiveTakeRow(db, take, now: now)
                 try touchContainer(db, context.container.id, now: now)
+                let shown = try renderedVariant(db, blockID: blockID)
 
                 return (
                     TakeToBlockResult(
                         block: minted.block, variant: minted.variant,
                         placement: minted.placement, edge: edge,
-                        archivedVariantID: take.id),
+                        archivedVariantID: take.id, shownVariantID: shown.id),
                     TakeConversion(
                         minted: MintedPreImage(minted.block.id, [minted.variant]),
                         sourceVariantID: take.id, sourceWasDefault: wasDefault))
