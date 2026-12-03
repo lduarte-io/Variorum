@@ -560,6 +560,18 @@ run vx982-b2 $LOG_A $G
 - **Comments:** the two `paneEdited` comments were rewritten to the comment rule as I touched them (batch/round ids dropped, the rule kept); no other comment changed.
 - **No line under** `Sources/VariorumCore/` (the instrument lived untracked in the core test target and is deleted), `Operations/`, `Sync/` or `App/Variorum/Shared/`. MOBILE PARITY: nothing mobile-visible changes; the phone's Lock already flushes first and consults (A-982-4's exact shape), and the phone has no book Seal door.
 
+#### LEG 2b (the batch 2 implementer, resumed — A-982-5 and VX-1174 only; opened 2026-12-03)
+
+**Not done (said first; kept current):** no hosted test has RUN in this leg — every hosted claim is PENDING the short window. NO REVERT IN FLIGHT. The Own door (VX-1175) is not touched.
+
+Read for this leg (narrow, as briefed): BATCH 2 ADJUDICATION, BATCH 2 — THE WINDOW, LEG 2b BRIEF; the files edited.
+
+| Piece | Member | Status |
+|---|---|---|
+| 3 | VX-968 — fix (A), A-982-5: the live pane's edit count on `PaneTextAuthority`, captured by `OutsideWriteConfirmation.endRing` at the suspicion; the resume confirms only if unchanged | NOT STARTED — red-on-old already proven by run (window 2, leg D, on `vx982-b2`, kept) |
+| 4 | VX-1174 — the book's Seal, A-982-6: probe first, then members with an open coordinator land first, consulted, P-982-2's sentence | NOT STARTED |
+| 5 | `build-for-testing` into `DerivedData/vx982-b2b` · R-1174's product `DerivedData/vx982-b2b-r1174` · the short WINDOW PLAN | NOT STARTED |
+
 ### BATCH 2 ADJUDICATION (the orchestrator, 2026-12-03 — repo-first, before window 2 and before the implementer resumes)
 
 Verified, not trusted: eight commits `26644b28e…ab332ab67`, pushed, tree clean; the product diff read whole — `TakesViewModel.swift` (the seal-direction guard in `toggleSeal`, `paneEdited`'s adoption, the helper's doc) and `CanvasViewModel.swift` (`paneEdited`'s adoption); nothing under `Sources/VariorumCore/`, `App/Variorum/Shared/` or `Surface/`. Three products on disk.
