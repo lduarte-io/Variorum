@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batch 1 BUILT, headless green; its Mac window ran RED by two receipt tests in its own new suite (77 of 79) — the fix is session 2a's first piece. Batch 2 building in two sessions (2a, 2b).** Cast: Fable orchestrates · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (her ruling R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batch 1 BUILT; session 2a BUILT (batch 1's receipt fix, `rename_wing`, `set_book_shelf`), headless green on main merged in; its Mac window next. Session 2b (the shelf family) after it.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -278,16 +278,16 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 2 | VX-1054 `pin_note_in_book`; `pinned` on `list_notes(book_id)` | batch 1 | BUILT (`678f2b9e2`, her side `af0c605f3`); headless green; the Mac suites await batch 1's stage window |
 | 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1, second session | BUILT to A-1168-11 (`a834e26e0`, `0d3c2d438`, `4f7a8459e`); headless green; the Mac suites await batch 1's stage window |
 | 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1, second session | BUILT to A-1168-12 (`9320af047`, `4f7a8459e`, `fbdc20c00`); headless green; the Mac suites await batch 1's stage window |
-| 5 | VX-1061 `rename_wing` | batch 2 | open |
-| 6 | VX-1060 the shelf family and `list_shelves` | batch 2 | open |
-| 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | batch 2 | open |
+| 5 | VX-1061 `rename_wing` | session 2a | BUILT (`68af7c0be`); headless green; the Mac suites await session 2a's window |
+| 6 | VX-1060 the shelf family and `list_shelves` | session 2b | open — its descriptions and `set_book_shelf`'s shelf sentence then name `list_shelves` as where shelf ids come from |
+| 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | BUILT (`12d17a2bd`); headless green; the Mac suites await session 2a's window |
 | 8 | VX-1058 `duplicate_book` (R-1168-2) | batch 3 | open |
 | 9 | VX-1059 `diverge_note_for_book` | batch 3 | open |
 | 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | open |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
 | 13 | The ladder (`opus-reviewer`) | orchestrator | open |
-| 13a | Batch 1's two red receipt tests (`MCPBookSettingsFacesTests`) — trace, fix, re-run in a window | session 2a, first piece | open |
+| 13a | Batch 1's two red receipt tests (`MCPBookSettingsFacesTests`) — trace, fix, re-run in a window | session 2a, first piece | FIXED headless (`cfe021565` — the bar's 72-character budget, not a missing arm); the re-run is session 2a's window |
 | 14 | Canon deltas, `notes/AppSpecRecord.md` entry, QUESTIONS bundle (P-1168-1…), `Tools/canon-size` | orchestrator, at closeout | open |
 | 15 | MOBILE PARITY line | orchestrator, at closeout | open — expected "nothing mobile-visible" unless the guide's chapter is shared with the phone |
 | 16 | Her real library's field guide restore after the chapter changes (hers; VX-1073's class) | her handoff | open |
@@ -446,6 +446,11 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **The Mac test types for one stage window** (type names; none run here): batch 1's twelve — `MCPBookSettingsFacesTests` · `MCPWingFacesTests` · `MCPEditParityFacesTests` · `MCPLibraryParityFacesTests` · `TutorialMCPChapterTests` · `MCPDeliberateFacesTests` · `MCPDoorErgonomicsFacesTests` · `MCPAskAndReceiptTests` · `MCPTrailModelTests` · `MCPTrailDoorTests` · `MCPGonePlaceNamesTests` · `MCPWireRefusalSweepTests` — plus `MCPShelvesFacesTests` (new): thirteen. Every type whose subject this session touched is among them (`MCPReceiptCopy` and the Activity table: `MCPBookSettingsFacesTests`, `MCPShelvesFacesTests`, `MCPWingFacesTests`' whole-catalog walk, `MCPDoorErgonomicsFacesTests`' budget guard, `MCPAskAndReceiptTests`; the catalog's names and rungs: the parity and tutorial pins; the new reachable `OperationError` roads: `MCPWireRefusalSweepTests`). The bundle: `App/Variorum/DerivedData/vx1168-b2`, built at `12d17a2bd`'s tree; nothing outside `notes/` changed after it. `DerivedData/vx1168-b1` deleted (superseded).
 
+**The orchestrator's verification of session 2a (2026-12-03):** five commits `b15a19207`…`df11c1415`, pushed, the tree clean. Piece 1's mechanism read in the diff and accepted: `MCPReceiptCopy.line` falls back to "made a change" past the bar's 72-character budget, and the three lines were 101, 87 and 88 characters — no arm was missing. The fix (her registry verb's words for hide-owned; a title-free arm for a run of ONE book-setting act; the sorted journal sentence kept whole for the trail's popover) adds one `if` arm to the fallback ladder after the version arm; no existing arm changed and no symbol was renamed — **confirmed as inside the fix assigned**. Sustained as built: P-1168-B2-1…8. **Overlap to name at the merge:** session 2a added three shelf fields to `CatalogWorld` in `Tests/VariorumMCPTests/MCPTwoStoreCatalogServerTests.swift` and shelves to its `build` / `buildHidden` / `copyHidden`; VX-1166 touches that file too.
+**Main merged in at the seam** (`bfd356c5b` — VX-1162's merge `e5d77d30f`; dec3's trial merge read an empty intersection). On the merged tree, headless: the undo and label core suites main changed with this run's acts suites, 91 of 91 in 6 suites; the whole MCP module 817 of 817 in 147 suites; `build-for-testing` into `App/Variorum/DerivedData/vx1168-b2` `** TEST BUILD SUCCEEDED **` at `bfd356c5b`. The session ended at about 563k tokens.
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
+
+**Her word on the model, 2026-12-03 afternoon (verbatim):** "I've changed your model to opus because we hit the Fable limit - continue your work. Opus only reviews are fine." From session 2a's return on, the orchestrator is Opus 5.5. The ladder was already `opus-reviewer` (R-1168-4), so the cast's review half is unchanged; no Fable agent is spawned for the rest of this run unless she says otherwise.
