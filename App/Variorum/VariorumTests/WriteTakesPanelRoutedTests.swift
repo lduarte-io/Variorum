@@ -644,6 +644,313 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
+    // MARK: - ⌘K over the panel (R-982-3; A-982-8 · A-982-9 · A-982-10)
+    //
+    // THE MECHANISM: ⌘K's palette is the WINDOW's (`RootView` composes it),
+    // presented as a sheet on the window. With the take panel up, Write's
+    // window already holds the panel's sheet, so the palette queued behind it
+    // and appeared only once the panel closed (VX-154's walk, O-6). Now the
+    // window's ONE decision (`PaletteAdoption.adopt`) offers the composed
+    // palette to the panel attached in that window, which presents it over
+    // itself; a row picked there is held until the palette's sheet has gone
+    // (the panel's `onDismiss`), then runs. These pins drive the decision with
+    // the window's own function, a real `PaletteModel` and the real
+    // `CommandPaletteView`; RED ON OLD where marked (the decision never
+    // offered: the palette was the window's own sheet).
+
+    /// The palette as the window composes it for the panel: a real model
+    /// listing `rows`, offered through the window's one decision. Returns the
+    /// decision, the model, and the pick deferral the composed view holds.
+    private func offerPalette(
+        _ fixture: Fixture, rows: [(title: String, action: @MainActor () -> Void)]
+    ) async -> (presentation: PalettePresentation, model: PaletteModel, deferPick: PalettePickDeferral?) {
+        let palette = PaletteModel(session: fixture.session)
+        palette.commands = rows
+        await palette.refresh()
+        var held: PalettePickDeferral?
+        let presentation = PaletteAdoption.adopt(
+            router: fixture.session.commandRouter, window: nil, rootPaletteOpen: false
+        ) { deferPick in
+            held = deferPick
+            return AnyView(CommandPaletteView(model: palette, onOpen: { _, _ in }, deferPick: deferPick))
+        }
+        return (presentation, palette, held)
+    }
+
+    /// A row picked as the palette's own doors pick it (⏎ and a click share
+    /// `CommandPaletteView.pick`), through the deferral the composed view holds.
+    private func pickRow(
+        _ verb: String, _ offer: (presentation: PalettePresentation, model: PaletteModel,
+                                 deferPick: PalettePickDeferral?)
+    ) throws {
+        let item = try #require(offer.model.items.first { $0.title == verb }, "the palette lists \(verb)")
+        CommandPaletteView.pick(
+            item, model: offer.model, onOpen: { _, _ in }, onLand: nil, onSearchLibrary: nil,
+            deferPick: offer.deferPick)
+    }
+
+    /// ⎋ on the palette's sheet: `cancelOperation:` from the sheet's first
+    /// responder — the palette's field editor once its field holds the sheet's
+    /// keyboard — which is what the key's binding sends. ORACLE: the pins read
+    /// what follows the dismissal, never how the sheet took the command.
+    private func escape(_ sheet: NSWindow, _ window: NSWindow, _ hosting: NSView) async {
+        for _ in 0..<20 where !(sheet.firstResponder is NSTextView) {
+            await settle(window, hosting, until: { false }, maxTurns: 1)
+        }
+        let cancel = #selector(NSResponder.cancelOperation(_:))
+        if let editor = sheet.firstResponder as? NSTextView {
+            editor.doCommand(by: cancel)
+        } else {
+            _ = sheet.firstResponder?.tryToPerform(cancel, with: nil)
+        }
+    }
+
+    /// ONE palette, the window's: the panel's code names neither the palette's
+    /// model nor its view — what it is handed is a rendered view and an opaque
+    /// closure — and its attachment records how to present one. RED ON OLD by
+    /// the last line only (the rest guards the ownership rule).
+    @Test func thePanelPresentsTheWindowsPaletteAndNeverHoldsIt() throws {
+        let code = try Self.panelCode()
+        #expect(!code.contains("PaletteModel"), "the panel never names the palette's model")
+        #expect(!code.contains("CommandPaletteView("), "…nor builds the palette's view")
+        let handed = PaletteOverPanel(view: AnyView(EmptyView()), afterDismiss: {})
+        #expect(Mirror(reflecting: handed).children.compactMap(\.label) == ["id", "view", "afterDismiss"],
+                "what a panel is handed: an id, a rendered view and an opaque closure")
+        #expect(code.contains("attachWriteTakesPanel(presentPalette:"),
+                "RED ON OLD: the panel's attachment records how to present a palette over it")
+    }
+
+    /// Exactly one presenter, decided once at the request from the router's
+    /// state (A-982-8): no panel → the window's own sheet, as before; a panel
+    /// attached in THIS window → over the panel, its presenter called once;
+    /// ⌘K while a palette is up → nothing; another window's ⌘K never reaches
+    /// this panel (A-982-9); a declining panel leaves the window's own road
+    /// (A-982-10); a panel leaving under its palette takes the fact with it.
+    @Test func onePresenterDecidedOnceAtTheRequestFromTheRoutersState() {
+        let router = CommandRouter()
+        let here = UUID()
+        let elsewhere = UUID()
+        router.activeWindowID = { here }
+        func adopt(_ window: UUID, rootOpen: Bool = false) -> PalettePresentation {
+            PaletteAdoption.adopt(router: router, window: window, rootPaletteOpen: rootOpen) { _ in
+                AnyView(EmptyView())
+            }
+        }
+        func handed() -> PaletteOverPanel { PaletteOverPanel(view: AnyView(EmptyView()), afterDismiss: {}) }
+
+        #expect(!router.presentPaletteOverWriteTakesPanel(handed(), inWindow: here), "no panel: nothing answers")
+        #expect(adopt(here) == .root, "no panel: the window opens its own sheet, as before")
+        #expect(adopt(here, rootOpen: true) == .alreadyUp, "⌘K with the window's palette up does nothing")
+
+        var taken = 0
+        let panel = router.attachWriteTakesPanel(presentPalette: { _ in
+            taken += 1
+            return true
+        })
+        #expect(adopt(here) == .overPanel, "RED ON OLD: the panel attached in this window presents it")
+        #expect(taken == 1, "RED ON OLD: its presenter was called once (\(taken))")
+        #expect(router.paletteOverWriteTakesPanel, "RED ON OLD: the router knows a palette is up over the panel")
+        #expect(adopt(here) == .alreadyUp, "RED ON OLD: ⌘K while it is up does nothing")
+        router.writeTakesPanelPaletteDismissed(panel)
+        #expect(!router.paletteOverWriteTakesPanel, "its dismissal clears the fact")
+
+        #expect(adopt(elsewhere) == .root, "another window's ⌘K opens that window's own sheet")
+        #expect(taken == 1, "RED ON OLD: …and never asks this panel (\(taken))")
+
+        let busy = router.attachWriteTakesPanel(presentPalette: { _ in false })
+        #expect(adopt(here) == .root, "a panel that declines leaves the window's own sheet")
+        #expect(!router.paletteOverWriteTakesPanel, "…and no palette is up over a panel")
+        router.detachWriteTakesPanel(busy)
+
+        #expect(router.presentPaletteOverWriteTakesPanel(handed(), inWindow: here), "the panel takes it again")
+        #expect(taken == 2, "RED ON OLD: its second presentation (\(taken))")
+        router.detachWriteTakesPanel(panel)
+        #expect(!router.paletteOverWriteTakesPanel, "a panel leaving under its palette takes the fact with it")
+        #expect(!router.presentPaletteOverWriteTakesPanel(handed(), inWindow: here), "…and nothing answers")
+        #expect(adopt(here) == .root, "the window's own sheet again")
+    }
+
+    /// The rows are the window's rows, and a routed act picked over the panel
+    /// is the PANEL's, run only once the palette has gone: Divide… (grey under
+    /// the panel) speaks the panel's line; Delete Block deletes the panel's
+    /// block, never Write's caret block. RED ON OLD: the decision never
+    /// offered, so no palette came up over the panel.
+    @Test func aRowPickedOverThePanelActsOnThePanelsBlockOnceThePaletteHasGone() async throws {
+        try await withPanel(seed: 1576) { fixture, window, hosting in
+            let rows = ShellActions(session: fixture.session, shell: ShellRouter()).paletteEntries()
+
+            let divide = await offerPalette(fixture, rows: rows)
+            try #require(divide.presentation == .overPanel,
+                         "RED ON OLD: the palette opens over the panel (\(divide.presentation))")
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let first = try #require(window.attachedSheet, "the palette is a sheet over the panel")
+            let greyLine = WriteTakesPanel.actsInTheNoteNote
+            try pickRow(CapabilityRegistry.capability(.divide).verb, divide)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(fixture.model.status?.text != greyLine, "nothing acts while the palette is up")
+            await escape(first, window, hosting)
+            await settle(window, hosting, until: {
+                window.attachedSheet == nil && fixture.model.status?.text == greyLine
+            }, maxTurns: 40)
+            #expect(window.attachedSheet == nil, "the palette has gone")
+            #expect(fixture.model.status?.text == WriteTakesPanel.actsInTheNoteNote,
+                    "Divide… speaks the panel's grey line (\(fixture.model.status?.text ?? "nil"))")
+            #expect(!fixture.session.commandRouter.paletteOverWriteTakesPanel, "the dismissal cleared the fact")
+
+            let delete = await offerPalette(fixture, rows: rows)
+            try #require(delete.presentation == .overPanel, "a second ⌘K opens over the panel again")
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let second = try #require(window.attachedSheet)
+            try pickRow(CapabilityRegistry.capability(.deleteBlock).verb, delete)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(try await blockColumn(fixture.db, "deleted_at", blockID: fixture.panelBlockID) == nil,
+                    "nothing is deleted while the palette is up")
+            await escape(second, window, hosting)
+            var deletedAt: String?
+            try await waitForStore(window, hosting) {
+                deletedAt = try await blockColumn(fixture.db, "deleted_at", blockID: fixture.panelBlockID)
+                return deletedAt != nil
+            }
+            #expect(deletedAt != nil, "Delete Block deleted the PANEL's block once the palette had gone")
+            #expect(try await blockColumn(fixture.db, "deleted_at", blockID: fixture.caretBlockID) == nil,
+                    "Write's caret block stands")
+            #expect(fixture.writeSaw.value.isEmpty, "nothing reached Write (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    /// THE SEQUENCING POINT: an act that presents a surface of the panel's own
+    /// (History & Lineage) is asked for only once the palette's sheet has gone
+    /// — never while a sheet is still up, where it would collide — and it
+    /// opens over the panel, for the panel's block, on the ring's take. RED ON
+    /// OLD: no palette over the panel at all.
+    @Test func blockHistoryPickedOverThePanelOpensOverThePanelOnceThePaletteHasGone() async throws {
+        try await withPanel(seed: 1577, detailBeneath: true) { fixture, window, hosting in
+            let second = fixture.takeIDs[1]
+            try await clickInto(second, window, hosting)
+            let offer = await offerPalette(
+                fixture, rows: ShellActions(session: fixture.session, shell: ShellRouter()).paletteEntries())
+            try #require(offer.presentation == .overPanel,
+                         "RED ON OLD: the palette opens over the panel (\(offer.presentation))")
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let palette = try #require(window.attachedSheet)
+            try pickRow(CapabilityRegistry.capability(.showBlockHistory).verb, offer)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(fixture.model.blockHistoryRequest == nil, "nothing is asked for while the palette is up")
+            #expect(window.attachedSheet === palette, "…and the palette is what stands over the panel")
+
+            await escape(palette, window, hosting)
+            await settle(window, hosting, until: {
+                fixture.model.blockHistoryRequest != nil && window.attachedSheet != nil
+                    && window.attachedSheet !== palette
+            }, maxTurns: 40)
+            #expect(fixture.model.blockHistoryRequest?.blockID == fixture.panelBlockID,
+                    "History & Lineage is the panel's block's")
+            #expect(fixture.model.blockHistoryRequest?.focusedVariantID == second, "…on the ring's take")
+            #expect(window.attachedSheet != nil && window.attachedSheet !== palette,
+                    "…a sheet over the panel, presented after the palette had gone")
+            #expect(fixture.detailSaw.value.isEmpty, "the note's full pane beneath saw nothing")
+            #expect(fixture.writeSaw.value.isEmpty, "nothing reached Write (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    /// An act that leaves takes the panel away with Write — only once the
+    /// palette has gone — and leaves nothing behind: no sheet, the panel's
+    /// handler off the stack, the grey fact and the palette fact cleared, no
+    /// presenter answering. The leaving row's body stands in for a navigation
+    /// (the panel's host goes on the next turn, as Write's does). RED ON OLD:
+    /// no palette over the panel at all.
+    @Test func aLeavingRowTakesThePanelAwayOnlyOnceThePaletteHasGone() async throws {
+        try await withPanel(seed: 1578) { fixture, window, hosting in
+            let router = fixture.session.commandRouter
+            let leave = "Go elsewhere (the walk's Go to Library)"
+            let goElsewhere: @MainActor () -> Void = { @MainActor [weak window] in
+                Task { @MainActor in window?.contentView = NSView() }
+            }
+            let offer = await offerPalette(fixture, rows: [(leave, goElsewhere)])
+            try #require(offer.presentation == .overPanel,
+                         "RED ON OLD: the palette opens over the panel (\(offer.presentation))")
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let palette = try #require(window.attachedSheet)
+            try pickRow(leave, offer)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(router.writeTakesPanelAttached, "the panel stands while the palette is up")
+
+            await escape(palette, window, hosting)
+            await settle(window, hosting, until: { !router.writeTakesPanelAttached }, maxTurns: 40)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(!router.writeTakesPanelAttached, "the panel left with its host")
+            #expect(window.attachedSheet == nil, "no sheet is left behind")
+            #expect(router.handlerCount == 1, "only Write's stand-in is on the stack (\(router.handlerCount))")
+            #expect(!router.paletteOverWriteTakesPanel, "the palette fact is cleared")
+            let next = PaletteAdoption.adopt(router: router, window: nil, rootPaletteOpen: false) { _ in
+                AnyView(EmptyView())
+            }
+            #expect(next == .root, "no presenter answers: the next ⌘K is the window's own sheet")
+        }
+    }
+
+    /// Closing the palette returns the keyboard to the panel: the ring's pane
+    /// is the panel window's first responder after ⎋, and a key typed then
+    /// lands in that take. RED ON OLD: no palette over the panel at all.
+    @Test func escapeLeavesTheKeyboardInTheRingsPane() async throws {
+        try await withPanel(seed: 1579) { fixture, window, hosting in
+            let second = fixture.takeIDs[1]
+            try await clickInto(second, window, hosting)
+            let ringPane = try #require(panelPanes(in: hosting).first {
+                $0.identifier?.rawValue == "pane:panel|\(second)"
+            })
+            #expect(window.firstResponder === ringPane, "fixture: the ring's pane holds the keyboard")
+
+            let offer = await offerPalette(fixture, rows: [])
+            try #require(offer.presentation == .overPanel,
+                         "RED ON OLD: the palette opens over the panel (\(offer.presentation))")
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let palette = try #require(window.attachedSheet)
+            #expect(window.firstResponder === ringPane,
+                    "a sheet over the panel leaves the panel's own first responder as it was")
+
+            await escape(palette, window, hosting)
+            await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 40)
+            #expect(window.attachedSheet == nil, "⎋ took the palette away")
+            #expect(window.firstResponder === ringPane, "the keyboard is back in the ring's pane")
+            let typed = try #require(window.firstResponder as? NSTextView, "a text view holds the keyboard")
+            typed.insertText("q", replacementRange: typed.selectedRange())
+            await fixture.session.autosave(forPost: fixture.postID).flushNow()
+            let stored = try await takes(fixture.db, blockID: fixture.panelBlockID)
+                .first { $0.id == second }?.text ?? ""
+            #expect(stored.contains("q"), "the key landed in the ring's take (stored \(stored.debugDescription))")
+        }
+    }
+
+    /// A-982-10: a panel already presenting a sheet of its own (History &
+    /// Lineage here) declines the palette and the window opens its own, which
+    /// waits as it always has; once the panel's own sheet has gone, ⌘K opens
+    /// over the panel again. RED ON OLD by the second half only.
+    @Test func aPanelPresentingItsOwnSheetDeclinesAndTheWindowOpensItsOwn() async throws {
+        try await withPanel(seed: 1580) { fixture, window, hosting in
+            press(.showBlockHistory, fixture)
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let history = try #require(window.attachedSheet, "fixture: History & Lineage is over the panel")
+
+            let busy = await offerPalette(fixture, rows: [])
+            #expect(busy.presentation == .root, "a panel presenting its own sheet declines: the window's own")
+            #expect(!fixture.session.commandRouter.paletteOverWriteTakesPanel, "no palette is up over the panel")
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(window.attachedSheet === history, "the panel's own sheet is untouched")
+
+            fixture.model.blockHistoryRequest = nil
+            await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 20)
+            let free = await offerPalette(fixture, rows: [])
+            #expect(free.presentation == .overPanel,
+                    "RED ON OLD: with its own sheet gone, the panel presents the palette (\(free.presentation))")
+            if free.presentation == .overPanel {
+                await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+                if let palette = window.attachedSheet { await escape(palette, window, hosting) }
+                await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 20)
+            }
+        }
+    }
+
     // MARK: - File ▸ Export Block (A-982-2)
 
     /// RED ON OLD. File ▸ Export Block as Markdown… (`ShellActions.exportCaretBlock`,

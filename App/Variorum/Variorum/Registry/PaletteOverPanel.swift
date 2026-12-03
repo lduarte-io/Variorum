@@ -1,0 +1,67 @@
+//
+//  PaletteOverPanel.swift
+//  Variorum (Mac)
+//
+//  ⌘K over Write's take panel (R-982-3): the window composes its ONE palette
+//  and decides, once, at the request, who presents it — the take panel
+//  attached in this window, over itself, or the window's own sheet. The
+//  decision reads the router's attachment, never a broadcast (P-4); the panel
+//  renders what it is handed and never constructs, holds or calls the
+//  palette's model. The rulings are A-982-8, A-982-9 and A-982-10
+//  (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
+//
+
+import SwiftUI
+
+/// How a picked row's act is held until the palette's sheet has gone — the
+/// one sequencing point over the panel: a surface the act presents (History,
+/// comments, the label sheet) is asked for only once no sheet is dismissing.
+typealias PalettePickDeferral = (@escaping @MainActor () -> Void) -> Void
+
+/// A ⌘K palette the window composed, handed to Write's take panel to present
+/// over itself. The panel renders `view` and calls `afterDismiss` once its
+/// sheet has gone; nothing in it names the palette's model.
+struct PaletteOverPanel: Identifiable {
+    let id = UUID()
+    let view: AnyView
+    let afterDismiss: @MainActor () -> Void
+}
+
+/// One presentation's picked act, held until `run` (the panel's dismissal).
+final class DeferredPalettePick {
+    private var act: (@MainActor () -> Void)?
+
+    func hold(_ act: @escaping @MainActor () -> Void) {
+        self.act = act
+    }
+
+    func run() {
+        let act = self.act
+        self.act = nil
+        act?()
+    }
+}
+
+/// Where one ⌘K request presents.
+enum PalettePresentation: Equatable {
+    /// A palette is already up — over a panel or as the window's sheet — and
+    /// ⌘K does nothing.
+    case alreadyUp
+    /// The take panel attached in this window presents it over itself.
+    case overPanel
+    /// The window presents its own sheet (with a panel up it waits behind it).
+    case root
+}
+
+/// THE decision, made once per request from the router's state.
+enum PaletteAdoption {
+    /// `compose` builds the window's palette with the given pick deferral; the
+    /// window's own sheet composes it with none.
+    static func adopt(
+        router: CommandRouter, window: UUID?, rootPaletteOpen: Bool,
+        compose: (_ deferPick: @escaping PalettePickDeferral) -> AnyView
+    ) -> PalettePresentation {
+        if rootPaletteOpen || router.paletteOverWriteTakesPanel { return .alreadyUp }
+        return .root
+    }
+}
