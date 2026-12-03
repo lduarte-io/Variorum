@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batch 1 built and checked at seam 1; batch 2 building.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Batches 1 and 2 built and checked; batch 3 building.**
 
 ## FOR A LATER READER
 
@@ -14,12 +14,12 @@
 |---|---|---|---|---|
 | 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there | 190701cec + the record's closing commit |
 | 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight as batch 1's) | e25b10d7b + the record's closing commit |
-| 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | NOT-STARTED — design §3b | — |
+| 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | IN-PROGRESS — the brief is BATCH 3 — BRIEF, below seam 2 | — |
 | 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | NOT-STARTED — design §3b | — |
 | 5 | all | the guide's MCP chapter, Activity's words, the canon lines, the final comment pass | NOT-STARTED | — |
 | — | — | the closing wire walk · the ladder · the merge gate · closeout | NOT-STARTED | — |
 
-Stage windows asked of dec3: `vx1166-gate-a` (batch 1's eight app-target types, in the gate tree `~/dev/variorum-vx-1166-gate`) — REQUESTED at seam 1.
+Stage windows: `vx1166-gate-a` RAN GREEN (batch 1's eight app-target types — GATE A RAN, below). Owed: one pin window for batches 2–5's app types, the closing wire walk, the merge gate.
 
 ## 1. Kickoff (2026-12-03, ~11:15–11:56 MST)
 
@@ -183,6 +183,7 @@ Each is `notes/MCPSpec.md`'s, read in full by every implementer; the pointers na
 - **P-1166-5 — a preset on a block with no fan is the plain act, never a refusal.**
 - **P-1166-6 — `divide_block`'s refusal for a cut inside a character changes its words** (seam 1's ruling AR-1166-1). Today that call reaches the operation's `invalidCut` sentence, which speaks of word and sentence cuts the wire never makes; nothing lands either way. Her R-1166-3 says a call without the new arguments answers exactly as today, which this bends for that one refusal. Options: (a) the wire's own inside-a-character sentence — to be built in batch 3; (b) leave today's sentence.
 - **PB1-1…5** — batch 1's five calls, with their options, in BATCH 1 — RECORD.
+- **PB2-1, PB2-2** — batch 2's two calls (the one-take answer names `shown_take_id`; where each form's Open › lands), in BATCH 2 — RECORD.
 
 Authored sentences (descriptions, refusals, receipts, Activity lines, undo labels, the guide's lines) are provisional as a family and are listed per batch for her wording pass.
 
@@ -242,7 +243,8 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 9 | P-1166-1…5 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
 | 10 | Handoff notes: the missing OperationContracts bullet; the site's MCP guide page; the real store's guide re-seed | the closeout |
 | 11 | `divide_block`'s locator onto the one locator rule, the inside-a-character sentence (AR-1166-1, P-1166-6) | batch 3 |
-| 12 | `notes/OperationContracts.md` pointer clauses for `extract` and `moveSpanToNewTake` | batch 5 |
+| 12 | `notes/OperationContracts.md` pointer clauses for `extract`, `moveSpanToNewTake`, `divideDuplicating` and the wire's other wrapped operations | batch 5 |
+| 13 | A take holding only spaces or line breaks becomes a block of whitespace through `takeToBlockBelow` / `takesToBlocks`, on her doors and the wire alike (batch 2's find) | a ticket at the closeout — her call whether whitespace is blank there |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
 
@@ -437,3 +439,50 @@ Every other refusal is the author's own table's sentence through the one chain (
 ### Found, not this batch's
 
 1. **"Blank" is "empty" to both operations** (`takeToBlockBelow`, `takesToBlocks`): a take of only spaces or line breaks becomes a block holding them, on her doors and so on the wire. The one rule is the op's; whether whitespace counts as blank there is hers (her doors and the wire would move together).
+
+## GATE A RAN — batch 1's app-target types (2026-12-03, 12:49:24–12:50:39 MST, claim `vx-1166` by dec3's GO)
+
+In the gate tree `~/dev/variorum-vx-1166-gate` at `03708f5e3` (batch 1's code), `xcodebuild test-without-building`, DerivedData `vx1166-gate`, eight types by `-only-testing:VariorumTests/<Type>`: `MCPWireRefusalSweepTests` · `MCPWingFacesTests` · `MCPEditParityFacesTests` · `MCPLibraryParityFacesTests` · `MCPDeliberateFacesTests` · `TutorialMCPChapterTests` · `MCPEditFacesTests` · `MCPHerEditorDoorTests`.
+
+**GREEN.** One launch: "Test run with 41 tests in 8 suites passed after 9.835 seconds." · `** TEST EXECUTE SUCCEEDED **` · exit 0. No red, no known issue, no skipped line, no "Restarting after unexpected exit". No Variorum instance before or after; no simulator; no dev-store posture change. Load averages 70 at the start and 128 at the end (other sessions' builds); nothing in the window was timing-sensitive. Released and the result line sent to dec3.
+
+Batch 1's app-target evidence is complete. Its use-shaped evidence, the closing wire walk, is still owed.
+
+## SEAM 2 — the architect's check of batch 2 (2026-12-03, 13:10 MST)
+
+**Verified, not trusted.** The tree was clean and every commit pushed (tip `713d2d98d`). I read the Core diff and `MCPWriteTools+TakeBlocks.swift` line by line: the grant guard runs first inside each operation's own transaction; both operations read the take, the fan and the shown take there, so the grant guard is the whole guard, as the implementer ruled on paper; the take's block id read ahead of the act only names the operation, which re-checks it. My own headless re-runs: `MCPTakeToBlockActsTests` 6 tests in 1 suite passed; `MCPTakeToBlockServerTests` + `MCPHerEditorServerTests` + `MCPTwoStoreCatalogServerTests` + `MCPPassageActsServerTests` 37 tests in 4 suites passed. The implementer's whole-target counts (787 in 145; 404 in 43) stand as its claim. Owed: the same eight app-target types at this tip (the next pin window), and the closing wire walk.
+
+**PB2-1 and PB2-2 stand as provisional.** PB2-1 adds one key to §3b's one-take answer (`shown_take_id`); it is the better answer — a client cannot otherwise know what the block reads as after its shown take leaves.
+
+**Its find** (a take of only whitespace becomes a block of whitespace, on her doors too) is ledger row 13: a ticket at the closeout, not this run's to change.
+
+## BATCH 3 — BRIEF (VX-159, the divide forms)
+
+**You are this run's batch 3 implementer.** Read, in full and yourself: this file's §1 (R-1166-3 fixes the shape and says a call without the new arguments answers exactly as today), §2, §3a, §3b's "`divide_block` grown", §3c (P-1166-3, -4, -5, -6), §4, §6, SEAM 1 (AR-1166-1 is yours to build), BATCH 1 — RECORD (its locator rule and its find 1) and SEAM 2; `notes/MCPSpec.md`; `notes/OperationContracts.md`; `notes/SessionResiliencyProtocol.md`. Then the code: `Sources/VariorumMCP/MCPWriteTools+Edit.swift` (the `.divide` job, `cut(in:before:)`), `MCPToolCatalog.swift`'s `divideBlock`, `Sources/VariorumCore/Operations/Operations+MCPEdits.swift` (`divideBlock` and its measured guard), `Operations+Structural.swift` (`divide`, `divideW` and its parking rule, `divideDuplicating`), `Sources/VariorumCore/Domain/KeepOnTopDivide.swift` (both compositions), `Domain/UniqueReplacement.swift` (`locate`), and the existing divide pins (`grep -rln "divide_block\|divideBlock" Tests App/Variorum/VariorumTests`). `set_gathering_lanes` in the catalog is the precedent for a closed object inside a list argument.
+
+**Do not touch `merge_blocks`** — batch 4 owns it.
+
+**Build, a commit per piece:**
+
+1. Your record section at this file's end (`## BATCH 3 — RECORD`, LIVE STATUS first); every commit message ends `Part of VX-159`.
+2. **The unchanged-call pins, FIRST, before any product line changes** (§4): through a real session, today's `divide_block` call on a single-take block and on a fanned block — the whole answer, byte for byte — and today's three refusal sentences (the words found nowhere; found more than once; the block already begins there). Commit them green on the untouched tree. They stay green, unedited, to the end of the batch.
+3. AR-1166-1: `divide_block`'s cut read through `UniqueReplacement.locate`. A cut inside a character speaks batch 1's inside-a-character sentence where it reached the operation's `invalidCut` words: a pin that is red before the change (verified by revert, the revert named in your record first). If piece 2's pins show ANY other difference between the two counting rules, stop and report before choosing.
+4. Core, its own commit: `guardedBy:` on `divideDuplicating` (default nil, run first inside the transaction); her doors unchanged, existing pins green unmodified.
+5. Core: the wire body grows the two presets and the per-take form (one function with a form argument, or siblings beside `divideBlock` — your choice, said in the record), each ONE undo entry under the client's divide label, each under a measured guard that re-verifies inside the act's transaction everything the composition was built from (the live active fan's ids and texts, and the rendered take — today's guard is the model); the state-transition suite of §4 for every form.
+6. The MCP target: the declaration (`takes`, `cuts` — each entry a closed object), the parse (every form refusal said before any decision), the perform body, the refusal words, the null tables at the depth the schema describes, the answers of §3b, the two-store arms, the catalog pins, the server suite.
+7. The app's side: whatever compiles against the change, and the refusal sweep's rows for every `OperationError` the new roads can now reach (`divideSideWouldBeEmpty`, `invalidCut` and the rest — batch 1 moved one row by proof; do the same honest accounting). `xcodebuild build-for-testing` headless; name every app-target TYPE owed a staged run.
+
+**The edges to settle on paper before code** (each verdict in your record; a fork the spec does not settle comes back to the architect first):
+
+- **Whose take is it?** A `cuts` entry's `take_id` is judged by membership in THIS block's live active fan alone: an id that is not such a take gets one sentence, the same whether the id names nothing, an archived take, or a take somewhere the client cannot reach. Never look up where else an id lives (§3a law 4).
+- The per-take form on a block with ONE take: `divideW` would release the block and mint two fresh ones where the plain divide keeps the block as its first half. Which does the wire do, and why (P-1166-5's spirit is that a form on a fanless block is the plain act).
+- `whole_on` for an empty take (the operation refuses an empty take's cut), and the words. An entry whose quoted words begin the take (a cut at its very start): the words, naming `whole_on: "second"`.
+- Every named take riding to one side (`divideSideWouldBeEmpty`): whether her table's sentence reads true on the wire.
+- Which keys each new form's answer carries beside the two block ids (P-1166-4: counts), and whether `takes: "top"` passed explicitly is byte-identical to the call without it (it must be).
+- `takes: "both"` and `divideDuplicating`'s own contract: what it does with archived takes, locks and labels, and what the answer should count.
+- A sensible cap on `cuts` (the door's other lists cap at 200) and its sentence.
+- Which take anchors each side's shown take in the per-take form when the block's rendered take is not among the entries (`displayedVariantID` nil keeps the rendered take; an entry-less rendered take stays behind — say what each new block then shows).
+
+**Your premise check.** This brief was written from a reading of the code, not a build: where a premise is wrong, say so in your record and follow the code and the spec.
+
+**Done means:** every piece committed and pushed; piece 2's pins green and unedited; `swift test` green for every suite you touched, the whole `VariorumMCPTests` target and the Core suites over the operations you changed (counts named, skipped lines read); the app target builds for testing; your record lists the authored sentences, your provisional calls with options, the app-target types owed a staged run, and anything found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
