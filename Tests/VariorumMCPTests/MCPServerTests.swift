@@ -351,9 +351,10 @@ struct MCPServerTests {
         // wings the caller holds a grant on — R-VX348-5).
         // VX-827 U1 (justified edit, the ritual): and VX-817's
         // list_note_lineage (a note's lineage peers, both ends readable).
+        // VX-1168: and list_shelves (a wing's shelves in strip order).
         #expect(Set(MCPToolCatalog.read.map(\.name))
                 == ["list_books", "list_notes", "read_note", "search", "export_note", "list_my_activity",
-                    "list_wings", "list_note_lineage"])
+                    "list_wings", "list_note_lineage", "list_shelves"])
         // VX-184 U3 (justified edit, the ritual): suggest gains VX-173's batch
         // doors, add_takes and add_comments, and VX-188's delete_comment.
         #expect(Set(MCPToolCatalog.suggest.map(\.name))
@@ -431,7 +432,9 @@ struct MCPServerTests {
                     // setting and a gathering's hide-owned setting.
                     "set_book_journal", "set_hide_owned",
                     // VX-1168: a wing renamed, at edit on the wing; a book's shelf.
-                    "rename_wing", "set_book_shelf"])
+                    "rename_wing", "set_book_shelf",
+                    // VX-1168: the shelves themselves, at edit on their wing.
+                    "create_shelf", "rename_shelf", "set_shelf_glyph", "move_shelf", "delete_shelf"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])

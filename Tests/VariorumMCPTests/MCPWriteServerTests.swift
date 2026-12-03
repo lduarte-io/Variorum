@@ -396,6 +396,15 @@ struct MCPWriteServerTests {
             calls.append(("rename_wing", ["wing_id": .string(""), "name": .string("y")]))
             // VX-1168: her book put on no shelf, refusing at the rung (an edit).
             calls.append(("set_book_shelf", ["book_id": .string(book.id), "shelf_id": .null]))
+            // VX-1168: the shelf family, aimed at her shelf and her wing, each
+            // refusing at the rung (every shelf act is an edit on the wing).
+            let hersShelf = try h.operations.createShelf(name: "hers")
+            let hersOtherShelf = try h.operations.createShelf(name: "hers too")
+            calls.append(("create_shelf", ["wing_id": .string(""), "name": .string("x")]))
+            calls.append(("rename_shelf", ["shelf_id": .string(hersShelf.id), "name": .string("x")]))
+            calls.append(("set_shelf_glyph", ["shelf_id": .string(hersShelf.id), "glyph": .null]))
+            calls.append(("move_shelf", ["shelf_id": .string(hersShelf.id), "after_shelf_id": .string(hersOtherShelf.id)]))
+            calls.append(("delete_shelf", ["shelf_id": .string(hersShelf.id)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).
@@ -419,8 +428,10 @@ struct MCPWriteServerTests {
             // names no note, block or take — it reads the caller's own log rows.
             // VX-348 U5 (justified edit, the ritual): nor does VX-392's
             // list_wings — it lists the caller's own wing grants.
+            // VX-1168: nor does list_shelves — it lists a wing's shelves.
             #expect(Set(calls.map(\.0)) == Set(MCPToolCatalog.all.map(\.name))
-                .subtracting(["list_books", "list_notes", "search", "list_my_activity", "list_wings"]),
+                .subtracting(["list_books", "list_notes", "search", "list_my_activity", "list_wings",
+                              "list_shelves"]),
                     "every door that names a note, a block or a take was tried")
             #expect(try snapshot() == before,
                     "every take that existed, every chosen pointer and every default is byte-identical")

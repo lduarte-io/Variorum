@@ -14,4 +14,10 @@ extension Queries {
         else { return nil }
         return shelf
     }
+
+    /// **A shelf by its id while it is live** (nil: deleted, or naming
+    /// nothing). ∝ one row.
+    public static func liveShelf(_ db: Database, id: String) throws -> Shelf? {
+        try Shelf.fetchOne(db, sql: "SELECT * FROM shelf WHERE id = ? AND deleted_at IS NULL", arguments: [id])
+    }
 }

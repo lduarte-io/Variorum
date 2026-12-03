@@ -21,7 +21,15 @@ import Testing
 // `list_books` (absent while unshelved, a dangling pointer unshelved too); one
 // sentence for every shelf that is not a live shelf of the book's wing, said
 // only after the book's decision; finished and sealed books moving; the call
-// door; the once grant; no decision moving.
+// door; the once grant; no decision moving. And the shelf family: `list_shelves`
+// under `list_notes(wing_id:)`'s decision (a once wing grant never spent, the
+// open book reading any wing); `create_shelf` at edit on the wing (her glyph
+// rule refusing the whole call before anything is minted); every act on an
+// existing shelf at edit on the SHELF'S wing — the rung with her ask on the
+// wing, a shelf beyond reach, a deleted one and an id naming nothing the one
+// shape with no ask; each act's answer, receipt, one undo and no-op; the
+// move's one anchor sentence; the delete naming no book; the call door, the
+// once grant, no decision moving, and `list_my_activity`'s rows.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -657,6 +665,547 @@ struct MCPShelvesServerTests {
             #expect(landed["tool"] as? String == "rename_wing" && landed["outcome"] as? String == "allowed")
             #expect(landed["target_kind"] as? String == "wing" && landed["target_id"] as? String == studio.id)
             #expect(landed["title"] as? String == "Workshop", "logged under its new name, as a renamed book is")
+            await h.hangUp(connection)
+        }
+    }
+
+    // MARK: - The shelf family
+
+    /// `list_shelves`' entries, as the wire answered them.
+    private func shelves(_ connection: HarnessConnection, _ wing: String) async throws -> [[String: Any]]? {
+        try object(try await call(connection, "list_shelves", ["wing_id": .string(wing)]))["shelves"] as? [[String: Any]]
+    }
+
+    private func shelfRow(_ h: ServerHarness, _ id: String) throws -> String {
+        try h.database.read { db in
+            try Row.fetchOne(db, sql: "SELECT * FROM shelf WHERE id = ?", arguments: [id])?.description ?? ""
+        }
+    }
+
+    private func allShelves(_ h: ServerHarness) throws -> [String] {
+        try h.database.read { try Row.fetchAll($0, sql: "SELECT * FROM shelf ORDER BY id").map(\.description) }
+    }
+
+    /// One call of each act on a shelf, for the walks that try every act.
+    private func shelfActs(_ shelfID: String, anchor: String) -> [(String, [String: Value])] {
+        [("rename_shelf", ["shelf_id": .string(shelfID), "name": .string("Lab")]),
+         ("set_shelf_glyph", ["shelf_id": .string(shelfID), "glyph": .string("\u{25C6}")]),
+         ("move_shelf", ["shelf_id": .string(shelfID), "after_shelf_id": .string(anchor)]),
+         ("delete_shelf", ["shelf_id": .string(shelfID)])]
+    }
+
+    /// `list_notes(wing_id:)`'s decision: the wing at read, a deleted shelf
+    /// absent, each glyph only where set; a wing beyond reach — another wing,
+    /// a book grant's wing, an id naming nothing — is the one shape.
+    @Test func listShelvesListsAWingsShelvesInStripOrderUnderListNotesDecision() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let a = try h.operations.createShelf(name: "A")
+            let b = try h.operations.createShelf(name: "B")
+            try h.operations.setShelfGlyph(b.id, glyph: "\u{263E}")
+            let c = try h.operations.createShelf(name: "C")
+            try h.operations.moveShelf(c.id, to: .start)
+            let gone = try h.operations.createShelf(name: "Gone")
+            try h.operations.deleteShelf(gone.id)
+            let studio = try h.operations.createWing(name: "Studio")
+            _ = try h.operations.createShelf(name: "Studio shelf", wingID: studio.id)
+            let book = try h.operations.createReading(name: "Book", kind: .book, wingId: studio.id)
+            let reader = try await h.connect(as: "reader")
+            _ = try h.approve("reader", spec(.read, .wing, ""))
+            let listed = try #require(try await shelves(reader, ""))
+            #expect(listed.map { $0["shelf_id"] as? String } == [c.id, a.id, b.id], "strip order, the dead one absent")
+            #expect(listed.map { $0["name"] as? String } == ["C", "A", "B"])
+            #expect(listed.map { $0["glyph"] as? String } == [nil, nil, "\u{263E}"] && listed[0].keys.sorted() == ["name", "shelf_id"],
+                    "a glyph only where set")
+            let other = try await call(reader, "list_shelves", ["wing_id": .string(studio.id)])
+            let missing = try await call(reader, "list_shelves", ["wing_id": .string(missingID)])
+            #expect(other.isError == true && text(other) == text(missing) && text(other) == MCPRefusalCopy.words(.notShared, .wing))
+            let booked = try await h.connect(as: "booked")
+            _ = try h.approve("booked", spec(.edit, .book, book.id))
+            let onBook = try await call(booked, "list_shelves", ["wing_id": .string(studio.id)])
+            #expect(onBook.isError == true && text(onBook) == MCPRefusalCopy.words(.notShared, .wing),
+                    "a book grant reaches no wing's furniture")
+            #expect(h.asks.value.isEmpty, "a listing raises no ask")
+            for connection in [reader, booked] { await h.hangUp(connection) }
+        }
+    }
+
+    /// The once wing grant lists and is never spent by a listing (as
+    /// `list_notes(wing_id:)`); the open book reads any wing's shelves.
+    @Test func aOnceWingGrantListsShelvesUnspentAndTheOpenBookReadsAnyWing() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            let studio = try h.operations.createWing(name: "Studio")
+            let loft = try h.operations.createShelf(name: "Loft", wingID: studio.id)
+            let connection = try await h.connect(as: "claude-code")
+            let once = try #require(try h.approve("claude-code", spec(.read, .wing, "", .once)))
+            for _ in 0..<2 {
+                #expect(try await shelves(connection, "")?.map { $0["shelf_id"] as? String } == [desk.id])
+            }
+            let consumed = {
+                try h.database.read { try String.fetchOne($0, sql: "SELECT consumed_at FROM mcp_grant WHERE id = ?", arguments: [once]) }
+            }
+            #expect(try consumed() == nil, "a listing never spends a once grant")
+            try h.operations.setMCPSwitch(.openBook, on: true)
+            #expect(try await shelves(connection, studio.id)?.map { $0["shelf_id"] as? String } == [loft.id])
+            #expect(try await shelves(connection, missingID)?.isEmpty == true, "the open book reads an empty wing")
+            await h.hangUp(connection)
+        }
+    }
+
+    @Test func aShelfIsMadeAtEditOnTheWingWithItsAnswerReceiptAndOneUndo() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let studio = try h.operations.createWing(name: "Studio")
+            let first = try h.operations.createShelf(name: "First", wingID: studio.id)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, studio.id))
+            let landed = try await call(connection, "create_shelf", [
+                "wing_id": .string(studio.id), "name": .string(" Desk "), "glyph": .string("\u{263E}"),
+            ])
+            #expect(landed.isError != true, "\(text(landed))")
+            let made = try object(landed)
+            let id = try #require(made["shelf_id"] as? String)
+            #expect(text(landed) == #"{"glyph":"☾","name":"Desk","shelf_id":"\#(id)","wing_id":"\#(studio.id)"}"#)
+            #expect(try await shelves(connection, studio.id)?.map { $0["shelf_id"] as? String } == [first.id, id],
+                    "at the strip's end")
+            #expect(h.receipts.value.map(\.act) == [.shelf] && h.receipts.value.first?.targetID == id
+                    && h.receipts.value.first?.targetTitle == "Desk")
+            #expect(h.undoStack.depth == 1 && h.undoStack.topLabel == "claude-code's shelf")
+            let plain = try object(try await call(connection, "create_shelf", [
+                "wing_id": .string(studio.id), "name": .string("De\u{0}sk"), "glyph": .null,
+            ]))
+            #expect(plain["glyph"] == nil && plain["name"] as? String == "Desk", "no glyph key when none (G-12)")
+            #expect(plain[MCPNullCharacters.answerKey] as? Int == 1, "a name's U+0000 removed and counted")
+            let counted = try object(try await call(connection, "create_shelf", [
+                "wing_id": .string(studio.id), "name": .string("Shelf"), "glyph": .string("\u{0}\u{2767}"),
+            ]))
+            #expect(counted["glyph"] as? String == "\u{2767}" && counted[MCPNullCharacters.answerKey] as? Int == 1)
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            #expect(try await shelves(connection, studio.id)?.map { $0["shelf_id"] as? String } == [first.id])
+            _ = try h.undoStack.redo(with: h.writeOperations)
+            #expect(try await shelves(connection, studio.id)?.map { $0["shelf_id"] as? String } == [first.id, id],
+                    "the redo revives it")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// Her glyph rule refuses the whole call: nothing minted, no entry, no
+    /// receipt, a once grant unspent; her words through the one chain.
+    @Test func aBadGlyphRefusesTheWholeCreateAndNothingIsMade() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let connection = try await h.connect(as: "claude-code")
+            let once = try #require(try h.approve("claude-code", spec(.edit, .wing, "", .once)))
+            let before = try allShelves(h)
+            for glyph in ["ab", "\u{1F600}"] {
+                let refused = try await call(connection, "create_shelf", [
+                    "wing_id": .string(""), "name": .string("Desk"), "glyph": .string(glyph),
+                ])
+                #expect(refused.isError == true
+                        && text(refused) == "Refused: \(OperationError.invalidShelfGlyph(value: glyph))", "\(text(refused))")
+            }
+            #expect(try allShelves(h) == before && h.undoStack.depth == 0 && h.receipts.value.isEmpty)
+            let consumed = {
+                try h.database.read { try String.fetchOne($0, sql: "SELECT consumed_at FROM mcp_grant WHERE id = ?", arguments: [once]) }
+            }
+            #expect(try consumed() == nil, "a refusal inside the act spends nothing")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// The WING decides `create_shelf` at edit: write new on it is too low
+    /// (her ask on the wing); a book grant reaches no wing; a wing beyond
+    /// reach answers as an id naming nothing; Home under a Home grant lands;
+    /// a wing deleted since its grant hears her op's words.
+    @Test func createShelfDecidesTheWingAtEdit() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let studio = try h.operations.createWing(name: "Studio")
+            let attic = try h.operations.createWing(name: "Attic")
+            let gone = try h.operations.createWing(name: "Gone")
+            let book = try h.operations.createReading(name: "Book", kind: .book, wingId: studio.id)
+            let before = try allShelves(h)
+            let writer = try await h.connect(as: "writer")
+            _ = try h.approve("writer", spec(.writeNew, .wing, studio.id))
+            let low = try await call(writer, "create_shelf", ["wing_id": .string(studio.id), "name": .string("Desk")])
+            #expect(low.isError == true && text(low).contains(MCPRefusalCopy.askedSentence), "\(text(low))")
+            #expect(h.asks.value.last?.scopeKind == .wing && h.asks.value.last?.scopeID == studio.id
+                    && h.asks.value.last?.rung == .edit)
+            let booked = try await h.connect(as: "booked")
+            _ = try h.approve("booked", spec(.edit, .book, book.id))
+            let onBook = try await call(booked, "create_shelf", ["wing_id": .string(studio.id), "name": .string("Desk")])
+            #expect(text(onBook) == MCPRefusalCopy.words(.notShared, .wing))
+            let editor = try await h.connect(as: "editor")
+            _ = try h.approve("editor", spec(.edit, .wing, studio.id))
+            let hidden = try await call(editor, "create_shelf", ["wing_id": .string(attic.id), "name": .string("Desk")])
+            let missing = try await call(editor, "create_shelf", ["wing_id": .string(missingID), "name": .string("Desk")])
+            #expect(hidden.isError == true && text(hidden) == text(missing)
+                    && text(missing) == MCPRefusalCopy.words(.notShared, .wing))
+            #expect(try allShelves(h) == before && h.undoStack.depth == 0)
+            let homeEditor = try await h.connect(as: "home-editor")
+            _ = try h.approve("home-editor", spec(.edit, .wing, ""))
+            let home = try object(try await call(homeEditor, "create_shelf", ["wing_id": .string(""), "name": .string("Desk")]))
+            #expect(home["wing_id"] as? String == "" && home["name"] as? String == "Desk")
+            _ = try h.operations.grantMCPAccess(try h.client("editor").id, spec(.edit, .wing, gone.id))
+            try h.operations.deleteWing(gone.id)
+            let dead = try await call(editor, "create_shelf", ["wing_id": .string(gone.id), "name": .string("Desk")])
+            #expect(dead.isError == true && text(dead) == "Refused: \(OperationError.wingNotFound(id: gone.id))")
+            for connection in [writer, booked, editor, homeEditor] { await h.hangUp(connection) }
+        }
+    }
+
+    /// Every act on an existing shelf decides the shelf's WING at edit: a
+    /// wing read or written below edit hears the rung with her ask on the
+    /// wing; a shelf of a wing beyond reach, a deleted shelf and an id naming
+    /// nothing are the one shape, byte for byte, with no ask; a book grant in
+    /// the wing reaches none of its shelves.
+    @Test func aShelfActDecidesTheShelfsWingAtEditAndAHiddenShelfIsTheOneShape() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let studio = try h.operations.createWing(name: "Studio")
+            let attic = try h.operations.createWing(name: "Attic")
+            let desk = try h.operations.createShelf(name: "Desk", wingID: studio.id)
+            let anchor = try h.operations.createShelf(name: "Anchor", wingID: studio.id)
+            let loft = try h.operations.createShelf(name: "Loft", wingID: attic.id)
+            let gone = try h.operations.createShelf(name: "Gone", wingID: studio.id)
+            try h.operations.deleteShelf(gone.id)
+            let book = try h.operations.createReading(name: "Book", kind: .book, wingId: studio.id)
+            let before = try allShelves(h)
+            for (name, rung) in [("reader", MCPGrantRule.Rung.read), ("writer", .writeNew)] {
+                let low = try await h.connect(as: name)
+                _ = try h.approve(name, spec(rung, .wing, studio.id))
+                for (tool, arguments) in shelfActs(desk.id, anchor: anchor.id) {
+                    let asks = h.asks.value.count
+                    let refused = try await call(low, tool, arguments)
+                    #expect(refused.isError == true && text(refused)
+                            == MCPRefusalCopy.words(.rungTooLow(granted: rung), .wing, asked: true), "\(name) \(tool)")
+                    #expect(h.asks.value.count == asks + 1 && h.asks.value.last?.scopeKind == .wing
+                            && h.asks.value.last?.scopeID == studio.id && h.asks.value.last?.rung == .edit)
+                }
+                await h.hangUp(low)
+            }
+            let editor = try await h.connect(as: "editor")
+            _ = try h.approve("editor", spec(.edit, .wing, studio.id))
+            let booked = try await h.connect(as: "booked")
+            _ = try h.approve("booked", spec(.edit, .book, book.id))
+            let asks = h.asks.value.count
+            for (connection, shelfID) in [(editor, loft.id), (editor, gone.id), (editor, missingID), (booked, desk.id)] {
+                for (tool, arguments) in shelfActs(shelfID, anchor: anchor.id) {
+                    let refused = try await call(connection, tool, arguments)
+                    #expect(refused.isError == true && text(refused) == MCPRefusalCopy.words(.notShared, .wing),
+                            "\(tool) \(shelfID): \(text(refused))")
+                }
+            }
+            #expect(h.asks.value.count == asks, "a shelf beyond reach raises no ask (hidden is missing)")
+            #expect(try allShelves(h) == before && h.undoStack.depth == 0 && h.receipts.value.isEmpty)
+            for connection in [editor, booked] { await h.hangUp(connection) }
+        }
+    }
+
+    @Test func aShelfRenameLandsWithItsAnswerReceiptOneUndoAndTheSameNameSaysSo() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            _ = try h.operations.createShelf(name: "Study")
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, ""))
+            let renamed = try await call(connection, "rename_shelf", ["shelf_id": .string(desk.id), "name": .string(" Study ")])
+            #expect(text(renamed) == #"{"changed":true,"name":"Study","shelf_id":"\#(desk.id)"}"#,
+                    "a duplicate name lands, trimmed: \(text(renamed))")
+            #expect(h.receipts.value.map(\.act) == [.shelfRename] && h.receipts.value.first?.targetTitle == "Study"
+                    && h.receipts.value.first?.detail == "Desk")
+            #expect(h.undoStack.depth == 1 && h.undoStack.topLabel == "claude-code's shelf rename")
+            let same = try await call(connection, "rename_shelf", ["shelf_id": .string(desk.id), "name": .string("Study")])
+            #expect(text(same) == #"{"changed":false,"name":"Study","shelf_id":"\#(desk.id)"}"#)
+            #expect(h.undoStack.depth == 1 && h.receipts.value.count == 1, "nothing for the no-op")
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            #expect(try await shelves(connection, "")?.first?["name"] as? String == "Desk")
+            await h.hangUp(connection)
+        }
+    }
+
+    @Test func aShelfGlyphIsSetClearedOrRefusedInHerRulesWords() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, ""))
+            let set = try await call(connection, "set_shelf_glyph", ["shelf_id": .string(desk.id), "glyph": .string("\u{263E}")])
+            #expect(text(set) == #"{"changed":true,"glyph":"☾","shelf_id":"\#(desk.id)"}"#, "\(text(set))")
+            #expect(h.receipts.value.last?.act == .shelfGlyph && h.receipts.value.last?.detail == "\u{263E}"
+                    && h.receipts.value.last?.targetTitle == "Desk")
+            let same = try await call(connection, "set_shelf_glyph", ["shelf_id": .string(desk.id), "glyph": .string(" \u{263E} ")])
+            #expect(text(same) == #"{"changed":false,"glyph":"☾","shelf_id":"\#(desk.id)"}"#)
+            let stored = try shelfRow(h, desk.id)
+            let refused = try await call(connection, "set_shelf_glyph", ["shelf_id": .string(desk.id), "glyph": .string("ab")])
+            #expect(refused.isError == true && text(refused) == "Refused: \(OperationError.invalidShelfGlyph(value: "ab"))")
+            #expect(try shelfRow(h, desk.id) == stored)
+            let cleared = try await call(connection, "set_shelf_glyph", ["shelf_id": .string(desk.id), "glyph": .null])
+            #expect(text(cleared) == #"{"changed":true,"glyph":null,"shelf_id":"\#(desk.id)"}"#)
+            #expect(h.receipts.value.last?.act == .shelfGlyph && h.receipts.value.last?.detail == nil, "cleared")
+            #expect(h.undoStack.depth == 2 && h.undoStack.topLabel == "claude-code's shelf glyph")
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            #expect(try await shelves(connection, "")?.first?["glyph"] as? String == "\u{263E}")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// `move_chapter`'s grammar: after, before, start, end; a place it already
+    /// holds says `changed: false`; an anchor that is not a live shelf of the
+    /// moving shelf's wing — another wing's (one the client cannot read
+    /// included), a deleted one, an id naming nothing — is one sentence.
+    @Test func aShelfMovesInItsStripAndAnAnchorOfAnotherWingIsOneSentence() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let studio = try h.operations.createWing(name: "Studio")
+            let a = try h.operations.createShelf(name: "A", wingID: studio.id)
+            let b = try h.operations.createShelf(name: "B", wingID: studio.id)
+            let c = try h.operations.createShelf(name: "C", wingID: studio.id)
+            let home = try h.operations.createShelf(name: "Home shelf")
+            let gone = try h.operations.createShelf(name: "Gone", wingID: studio.id)
+            try h.operations.deleteShelf(gone.id)
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, studio.id))
+            let order = { try await self.shelves(connection, studio.id)?.compactMap { $0["shelf_id"] as? String } }
+            let moved = try await call(connection, "move_shelf", ["shelf_id": .string(c.id), "at": .string("start")])
+            #expect(text(moved) == #"{"changed":true,"shelf_id":"\#(c.id)","wing_id":"\#(studio.id)"}"#, "\(text(moved))")
+            #expect(try await order() == [c.id, a.id, b.id])
+            #expect(h.receipts.value.map(\.act) == [.shelfMove] && h.receipts.value.first?.targetTitle == "C")
+            #expect(h.undoStack.topLabel == "claude-code's shelf move")
+            for arguments: [String: Value] in [["at": .string("start")], ["before_shelf_id": .string(a.id)]] {
+                let same = try await call(connection, "move_shelf", arguments.merging(["shelf_id": .string(c.id)]) { $1 })
+                #expect(text(same) == #"{"changed":false,"shelf_id":"\#(c.id)","wing_id":"\#(studio.id)"}"#)
+            }
+            #expect(h.undoStack.depth == 1 && h.receipts.value.count == 1, "nothing for the no-op")
+            _ = try await call(connection, "move_shelf", ["shelf_id": .string(a.id), "after_shelf_id": .string(b.id)])
+            _ = try await call(connection, "move_shelf", ["shelf_id": .string(b.id), "at": .string("end")])
+            #expect(try await order() == [c.id, a.id, b.id])
+            let stored = try allShelves(h)
+            for anchor in [home.id, gone.id, missingID] {
+                for key in ["after_shelf_id", "before_shelf_id"] {
+                    let refused = try await call(connection, "move_shelf", ["shelf_id": .string(c.id), key: .string(anchor)])
+                    #expect(refused.isError == true && text(refused) == MCPWriteTools.notAShelfOfThisWingWords,
+                            "\(key) \(anchor): \(text(refused))")
+                }
+            }
+            #expect(try allShelves(h) == stored)
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            #expect(try await order() == [c.id, a.id, b.id], "each undo restores its move's exact key")
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            #expect(try await order() == [a.id, b.id, c.id], "back where they stood")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// The act is the shelf's and reaches every book on it, hidden ones
+    /// included; the answer names none. Its books read unshelved on
+    /// `list_books` until the undo, which puts them back on it.
+    @Test func aShelfDeleteNamesNoBookAndItsBooksReadUnshelvedUntilTheUndo() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            let novel = try h.operations.createReading(name: "Novel", kind: .book)
+            let locket = try h.operations.createReading(name: "Locket", kind: .book)
+            _ = try h.operations.setBookPrivate(locket.id, true)
+            for book in [novel.id, locket.id] { try h.operations.setReadingShelf(book, shelf: desk.id) }
+            let books = try [novel.id, locket.id].map { try readingRow(h, $0) }
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, ""))
+            let deleted = try await call(connection, "delete_shelf", ["shelf_id": .string(desk.id)])
+            #expect(text(deleted) == #"{"deleted":true,"shelf_id":"\#(desk.id)","wing_id":""}"#, "\(text(deleted))")
+            #expect(try [novel.id, locket.id].map { try readingRow(h, $0) } == books, "no book is touched")
+            #expect(h.receipts.value.map(\.act) == [.shelfDelete] && h.receipts.value.first?.count == 2,
+                    "her receipt counts every book the shelf held")
+            #expect(h.undoStack.topLabel == "claude-code's shelf deletion")
+            let row = try #require(try await listed(connection, novel.id))
+            #expect(row["shelf_id"] == nil && row["shelf"] == nil, "unshelved")
+            #expect(try await shelves(connection, "")?.isEmpty == true)
+            let again = try await call(connection, "delete_shelf", ["shelf_id": .string(desk.id)])
+            #expect(text(again) == MCPRefusalCopy.words(.notShared, .wing), "a deleted shelf is the one shape")
+            _ = try h.undoStack.undo(with: h.writeOperations)
+            let back = try #require(try await listed(connection, novel.id))
+            #expect(back["shelf_id"] as? String == desk.id && back["shelf"] as? String == "Desk", "back on it")
+            await h.hangUp(connection)
+        }
+    }
+
+    @Test func theShelfFamilysCallDoorRefusesBeforeAnyDecision() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            let other = try h.operations.createShelf(name: "Other")
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, ""))
+            let before = try activityCount(h)
+            let stored = try allShelves(h)
+            let s = { (id: String) in Value.string(id) }
+            let cases: [(String, [String: Value], String)] = [
+                ("list_shelves", [:], "wing_id is required (\"\" is Home)."),
+                ("create_shelf", ["name": .string("x")], "wing_id is required (\"\" is Home)."),
+                ("create_shelf", ["wing_id": .string("")], "name is required."),
+                ("create_shelf", ["wing_id": .string(""), "name": .string(" \u{0} ")], "name is required."),
+                ("create_shelf", ["wing_id": .string(""), "name": .string("x"), "glyph": .int(3)], "glyph must be a string."),
+                ("rename_shelf", ["name": .string("x")], "shelf_id is required."),
+                ("rename_shelf", ["shelf_id": s(desk.id), "name": .string("  ")], "name is required."),
+                ("set_shelf_glyph", ["shelf_id": s(desk.id)], MCPWriteTools.shelfGlyphRequiredWords),
+                ("set_shelf_glyph", ["glyph": .null], "shelf_id is required."),
+                ("move_shelf", ["shelf_id": s(desk.id)], "Pass exactly one of after_shelf_id, before_shelf_id or at."),
+                ("move_shelf", ["shelf_id": s(desk.id), "at": .string("end"), "after_shelf_id": s(other.id)],
+                 "Pass exactly one of after_shelf_id, before_shelf_id or at."),
+                ("move_shelf", ["shelf_id": s(desk.id), "at": .string("middle")], "at must be \"start\" or \"end\"."),
+                ("move_shelf", ["shelf_id": s(desk.id), "before_shelf_id": s(desk.id)], "A shelf can't move next to itself."),
+                ("delete_shelf", [:], "shelf_id is required."),
+            ]
+            for (tool, arguments, words) in cases {
+                let refused = try await call(connection, tool, arguments)
+                #expect(refused.isError == true && text(refused) == words, "\(tool) \(arguments): \(text(refused))")
+            }
+            for (tool, arguments, key) in [
+                ("delete_shelf", ["shelf_id": s("s\u{0}x")], "shelf_id"),
+                ("move_shelf", ["shelf_id": s(desk.id), "after_shelf_id": s("s\u{0}x")], "after_shelf_id"),
+                ("move_shelf", ["shelf_id": s(desk.id), "before_shelf_id": s("s\u{0}x")], "before_shelf_id"),
+            ] as [(String, [String: Value], String)] {
+                let nul = try await call(connection, tool, arguments)
+                #expect(nul.isError == true && text(nul).hasPrefix("\(key) holds a null character"), "\(text(nul))")
+            }
+            let undeclared = try await call(connection, "delete_shelf", ["shelf_id": s(desk.id), "name": .string("x")])
+            #expect(undeclared.isError == true, "the schema is closed (VX-606)")
+            #expect(try activityCount(h) == before && allShelves(h) == stored)
+            await h.hangUp(connection)
+        }
+    }
+
+    /// A refusal inside the act spends nothing; the landed act spends the
+    /// once wing grant; once means once.
+    @Test func aOnceWingGrantIsSpentByALandedShelfActAlone() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            let connection = try await h.connect(as: "claude-code")
+            let once = try #require(try h.approve("claude-code", spec(.edit, .wing, "", .once)))
+            let consumed = {
+                try h.database.read { try String.fetchOne($0, sql: "SELECT consumed_at FROM mcp_grant WHERE id = ?", arguments: [once]) }
+            }
+            let refused = try await call(connection, "move_shelf", ["shelf_id": .string(desk.id), "after_shelf_id": .string(missingID)])
+            #expect(text(refused) == MCPWriteTools.notAShelfOfThisWingWords)
+            #expect(try consumed() == nil, "a refusal inside the act spends nothing (its transaction rolled back)")
+            let landed = try await call(connection, "rename_shelf", ["shelf_id": .string(desk.id), "name": .string("Study")])
+            #expect(landed.isError != true)
+            #expect(try consumed() != nil, "the landed act spent it")
+            let after = try await call(connection, "delete_shelf", ["shelf_id": .string(desk.id)])
+            #expect(text(after) == MCPRefusalCopy.words(.notShared, .wing), "once means once")
+            await h.hangUp(connection)
+        }
+    }
+
+    /// A shelf is no fence key and no grant place: no shelf act moves any
+    /// client's decision over any note or book — a delete over a shelf a
+    /// hidden Private book sits on included.
+    @Test func theShelfActsChangeNoDecision() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let desk = try h.operations.createShelf(name: "Desk")
+            let other = try h.operations.createShelf(name: "Other")
+            let novel = try h.operations.createReading(name: "Novel", kind: .book)
+            let locket = try h.operations.createReading(name: "Locket", kind: .book)
+            _ = try h.operations.setBookPrivate(locket.id, true)
+            for book in [novel.id, locket.id] { try h.operations.setReadingShelf(book, shelf: desk.id) }
+            var notes: [String] = []
+            for name in ["member", "secret"] {
+                let note = try h.operations.createPost(title: name)
+                notes.append(note.id)
+                _ = try h.operations.addPostToReading(note.id, to: name == "secret" ? locket.id : novel.id)
+            }
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, ""))
+            let reader = try await h.connect(as: "reader")
+            _ = try h.approve("reader", spec(.read, .book, novel.id))
+            let decisions = {
+                try h.database.read { db in
+                    try ["claude-code", "reader"].flatMap { client in
+                        let standing = try MCPGrantAuthority.standing(db, clientName: client)
+                        return try notes.flatMap { note in
+                            try MCPGrantRule.Rung.allCases.map { rung in
+                                "\(client) \(note) \(rung): " + String(describing: MCPGrantAuthority.decide(
+                                    standing, note: try Queries.mcpNoteFacts(db, noteID: note), rung: rung, consumes: false))
+                            }
+                        } + [novel.id, locket.id].flatMap { book in
+                            try MCPGrantRule.Rung.allCases.map { rung in
+                                "\(client) \(book) \(rung): " + String(describing: MCPGrantAuthority.decide(
+                                    standing, book: try Queries.mcpBookFacts(db, readingID: book), rung: rung,
+                                    consumes: false))
+                            }
+                        }
+                    }
+                }
+            }
+            let reach = try decisions()
+            let calls: [(String, [String: Value])] = [
+                ("create_shelf", ["wing_id": .string(""), "name": .string("New"), "glyph": .string("\u{2736}")]),
+                ("rename_shelf", ["shelf_id": .string(desk.id), "name": .string("Study")]),
+                ("set_shelf_glyph", ["shelf_id": .string(desk.id), "glyph": .string("\u{263E}")]),
+                ("move_shelf", ["shelf_id": .string(desk.id), "after_shelf_id": .string(other.id)]),
+                ("delete_shelf", ["shelf_id": .string(desk.id)]),
+            ]
+            for (tool, arguments) in calls {
+                let landed = try await call(connection, tool, arguments)
+                #expect(landed.isError != true, "\(tool): \(text(landed))")
+                #expect(try decisions() == reach, "\(tool): every decision as before")
+            }
+            for connection in [connection, reader] { await h.hangUp(connection) }
+        }
+    }
+
+    /// `list_my_activity` lists the family's rows as logged: a made shelf on
+    /// the wing under the shelf's name; a shelf act on the shelf the client
+    /// SENT, landed under its name, refused titleless; `list_shelves` on the
+    /// wing, with the reads.
+    @Test func listMyActivityListsTheShelfFamilysRows() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let studio = try h.operations.createWing(name: "Studio")
+            let connection = try await h.connect(as: "claude-code")
+            _ = try h.approve("claude-code", spec(.edit, .wing, studio.id))
+            let made = try object(try await call(connection, "create_shelf", [
+                "wing_id": .string(studio.id), "name": .string("Desk"),
+            ]))
+            let id = try #require(made["shelf_id"] as? String)
+            _ = try await call(connection, "rename_shelf", ["shelf_id": .string(id), "name": .string("Study")])
+            _ = try await call(connection, "delete_shelf", ["shelf_id": .string(missingID)])
+            _ = try await call(connection, "list_shelves", ["wing_id": .string(studio.id)])
+            let acts = try object(try await call(connection, "list_my_activity", [:]))["acts"] as? [[String: Any]] ?? []
+            #expect(acts.count == 3, "a listing is a read")
+            let refused = try #require(acts.first)
+            #expect(refused["tool"] as? String == "delete_shelf" && refused["outcome"] as? String == "refused")
+            #expect(refused["target_kind"] as? String == "shelf" && refused["target_id"] as? String == missingID)
+            #expect(refused["title"] == nil, "a refused row never carries a title")
+            #expect(acts[1]["tool"] as? String == "rename_shelf" && acts[1]["target_kind"] as? String == "shelf"
+                    && acts[1]["target_id"] as? String == id && acts[1]["title"] as? String == "Study")
+            #expect(acts[2]["tool"] as? String == "create_shelf" && acts[2]["target_kind"] as? String == "wing"
+                    && acts[2]["target_id"] as? String == studio.id && acts[2]["title"] as? String == "Desk")
+            let withReads = try object(try await call(connection, "list_my_activity", ["include_reads": .bool(true)]))
+            let read = try #require((withReads["acts"] as? [[String: Any]])?.first)
+            #expect(read["tool"] as? String == "list_shelves" && read["target_kind"] as? String == "wing"
+                    && read["target_id"] as? String == studio.id)
             await h.hangUp(connection)
         }
     }

@@ -91,6 +91,8 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         "second_block_id", "section_id", "take_id", "take_ids", "version_id", "wing_id",
         // A book's shelf.
         "shelf_id",
+        // A shelf's move among its wing's shelves.
+        "after_shelf_id", "before_shelf_id",
     ]
 
     /// Argument names whose value is an object KEYED by ids (`propose_notes_to_book`'s
@@ -112,6 +114,8 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         "with_lenses", "with_lineage", "with_tags", "with_tray", "with_versions",
         // A book's settings and pins: numbers and flags.
         "hide_owned", "journal", "max_notes", "pinned", "words",
+        // A shelf's glyph: prose her body strips.
+        "glyph",
     ]
 
     // MARK: - The walk (the published schema, read back — VX-606's road)

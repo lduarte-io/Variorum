@@ -59,6 +59,7 @@ struct MCPReadTools: Sendable {
             case MCPToolCatalog.listMyActivity.name: return try listMyActivity(args, clientName: clientName)
             case MCPToolCatalog.listWings.name: return try listWings(clientName: clientName)
             case MCPToolCatalog.listNoteLineage.name: return try listNoteLineage(args, clientName: clientName)
+            case MCPToolCatalog.listShelves.name: return try listShelves(args, clientName: clientName)
             default: return Outcome(text: "Unknown tool: \(name).", isError: true)
             }
         } catch let failure as ArgumentFailure {
@@ -76,6 +77,8 @@ struct MCPReadTools: Sendable {
         "list_wings",
         // VX-827 U1 — VX-817.
         "list_note_lineage",
+        // A wing's shelves (`MCPToolCatalog+Shelves`).
+        "list_shelves",
     ]
 
     // MARK: - read_note / export_note
@@ -651,6 +654,38 @@ struct MCPReadTools: Sendable {
             }
         }
         return (books, gatherings)
+    }
+
+    // MARK: - list_shelves
+
+    /// **A wing's shelves, in strip order** (`notes/plans/vx-1168-execution-plan.md`,
+    /// A-1168-6). The wing is decided EXACTLY as `list_notes(wing_id:)` decides
+    /// it: `decideWing` at read, NON-consuming — a once wing grant lists and is
+    /// never spent by a listing, the open book reads any wing, and a wing beyond
+    /// reach answers the rule's own refusal, the one not-shared shape for a
+    /// hidden wing and an id naming nothing alike, with no ask raised. A shelf
+    /// is no fence key and holds no notes, so every live shelf of a reached
+    /// wing is listed; no book is counted (a count would need a reach-scoped
+    /// read per shelf — a client reads a shelf's books from `list_books`'
+    /// `shelf_id`). F3's shape: one read snapshot, then the activity line in its
+    /// own short write. P1: ∝ the wing's shelves.
+    private func listShelves(_ args: [String: Value], clientName: String) throws -> Outcome {
+        guard let wingID = try optionalString(args, "wing_id") else {
+            throw ArgumentFailure(message: "wing_id is required (\"\" is Home).")
+        }
+        let outcome: Outcome = try database.read { db in
+            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            let decision = MCPGrantAuthority.decideWing(standing, wingID: wingID, rung: .read)
+            guard decision.isAllowed else { return refusal(decision, .wing) }
+            let shelves: [[String: Any]] = try Queries.shelves(db, wingID: wingID).map { shelf in
+                var entry: [String: Any] = ["shelf_id": shelf.id, "name": shelf.name]
+                if let glyph = shelf.glyph { entry["glyph"] = glyph }
+                return entry
+            }
+            return Outcome(text: try encode(["shelves": shelves]), isError: false)
+        }
+        try logAfter(clientName, MCPToolCatalog.listShelves.name, "wing", wingID, allowed: !outcome.isError)
+        return outcome
     }
 
     // MARK: - list_notes
