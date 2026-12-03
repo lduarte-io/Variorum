@@ -17,11 +17,11 @@ import VariorumCore
 ///   the original block.
 ///
 /// Every `second_half_starts_with` counts by ONE rule, the tool's own
-/// (`cutOccurrence`, P-1166-8). The texts are measured inside the call's serial
+/// (`cutOccurrence`). The texts are measured inside the call's serial
 /// body after the decision and after her pending typing has landed, read in one
 /// snapshot with the block's fan, and the act re-checks that fan inside its own
 /// transaction (`measuredFan`). The cut falls exactly where the words begin —
-/// no snapping (P-1166-3).
+/// no snapping.
 extension MCPWriteTools {
     enum DividePreset: String, Sendable, Equatable {
         case top, bottom, both

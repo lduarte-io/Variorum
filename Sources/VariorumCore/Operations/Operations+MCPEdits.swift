@@ -413,9 +413,9 @@ extension Operations {
     /// the block's rendered take as read with it. The guard re-checks the
     /// WHOLE composition inside the act's transaction: the fan's membership
     /// and texts (a whole ride parks at its take's length — positional), and
-    /// the measured take still rendered with that text (U3 ladder round 1,
-    /// F2; anything moved refuses as `bufferChangedSinceGesture`, never a cut
-    /// in a place nobody chose).
+    /// the measured take still rendered with that text; anything moved
+    /// refuses as `bufferChangedSinceGesture`, never a cut in a place nobody
+    /// chose.
     ///
     /// On a block with ONE take every arrangement is the plain divide: the
     /// block keeps its identity as the first half (P-1166-5). Otherwise

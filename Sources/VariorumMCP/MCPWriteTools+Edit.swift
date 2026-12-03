@@ -522,10 +522,10 @@ extension MCPWriteTools {
     /// **What the operation's `invalidCut` on the shown take stands for on
     /// the wire**, said in words true of it (her table's sentence speaks of a
     /// snapping the wire never does): the quoted words begin inside a
-    /// character (P-1166-6), or only spaces and line breaks stand before them
-    /// (P-1166-7). Read only once the operation refused, so its earlier
-    /// refusals (a seal, a locked take) keep their place. Nil when neither
-    /// holds: the operation's own refusal speaks.
+    /// character, or only spaces and line breaks stand before them
+    /// (`notes/plans/vx-1166-execution-plan.md` §3c). Read only once the
+    /// operation refused, so its earlier refusals (a seal, a locked take) keep
+    /// their place. Nil when neither holds: the operation's own refusal speaks.
     static func invalidCutWords(at cut: Int, in text: String) -> String? {
         guard let index = BoundarySnapping.graphemeIndex(atUTF16: cut, in: text) else {
             return insideACharacterWords("second_half_starts_with", edge: "begins")
