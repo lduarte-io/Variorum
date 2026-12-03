@@ -25,7 +25,9 @@ extension MCPWriteTools {
         /// VX-761: either form — the whole text against the whole text read,
         /// or one passage replaced (`Operations.MCPTakeRewrite`).
         case editTake(takeID: String, rewrite: Operations.MCPTakeRewrite)
-        case divide(blockID: String, secondHalfStartsWith: String)
+        /// Either form (`MCPWriteTools+DivideForms`): the shown take cut, its
+        /// other takes kept on one block or copied to both; or each take placed.
+        case divide(blockID: String, form: DivideForm)
         case merge(firstBlockID: String, secondBlockID: String)
         case move(blockID: String, target: MoveTarget)
         case delete(blockID: String)
@@ -172,9 +174,7 @@ extension MCPWriteTools {
             return .editTake(
                 takeID: try requiredString(args, "take_id"), rewrite: .whole(text: text, expectedText: expected))
         case MCPToolCatalog.divideBlock.name:
-            return .divide(
-                blockID: try requiredString(args, "block_id"),
-                secondHalfStartsWith: try requiredText(args, "second_half_starts_with"))
+            return try parseDivide(args)
         case MCPToolCatalog.mergeBlocks.name:
             let first = try requiredString(args, "first_block_id")
             let second = try requiredString(args, "second_block_id")
@@ -276,32 +276,8 @@ extension MCPWriteTools {
                         : nil)
             }
 
-        case .divide(let blockID, let anchor):
-            return try onBlock(blockID, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in
-                guard let shown = try database.read({ try Queries.shownTake($0, blockID: blockID) }) else {
-                    throw Refused(outcome: Outcome(text: MCPRefusalCopy.words(.notShared, .note), isError: true))
-                }
-                let cut = try Self.cut(in: shown.workingText, before: anchor)
-                let result: Operations.MCPDivideResult
-                do {
-                    result = try ops.divideBlock(
-                        blockID, cut: cut, shownTakeID: shown.id, expectedText: shown.workingText,
-                        undoLabel: label(.divide), guardedBy: guardEdit(clientName) { db in
-                            [try Queries.mcpContainerOf(block: blockID, db)]
-                        })
-                } catch let error as OperationError {
-                    guard case .invalidCut(let takeID, _) = error, takeID == shown.id,
-                          let words = Self.invalidCutWords(at: cut, in: shown.workingText)
-                    else { throw error }
-                    throw ArgumentFailure(message: words)
-                }
-                return ([
-                    "note_id": noteID, "first_block_id": result.firstBlockID,
-                    "second_block_id": result.secondBlockID, "kept_on_top": result.keptOnTop,
-                    "stayed_behind": result.stayedBehind,
-                ], MCPWriteReceipt(clientName: clientName, act: .divide, targetID: noteID, targetTitle: title,
-                                   show: .note(noteID: noteID, blockID: result.firstBlockID, select: nil)))
-            }
+        case .divide(let blockID, let form):
+            return try performDivide(blockID: blockID, form: form, job: job, ops: ops, clientName: clientName)
 
         case .merge(let first, let second):
             return try onBlock(first, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in

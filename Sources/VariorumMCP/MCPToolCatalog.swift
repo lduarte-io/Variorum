@@ -1090,24 +1090,64 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
+    /// Her divide on the wire, with her divide sheet's presets and its
+    /// per-take placement (`MCPWriteTools+DivideForms`; R-1166-3).
     static let divideBlock = MCPToolDeclaration(
         name: "divide_block", rung: .edit, title: "Divide a block",
         description: """
-            Divide one block in two, at the place in its shown take where second_half_starts_with \
-            begins (those words must appear exactly once in that text). A block with other takes \
-            divides the way the author's own divide does: the shown take splits, and every other \
-            take stays whole on the first block. The halves are new blocks — ids change; read again. \
-            Returns JSON with both block ids.
+            Divide one block in two. Cuts are named by quoted words, never offsets, read in the text as it \
+            stands when the divide lands (read_note with with_ids: true gives every take's text), and fall \
+            exactly where the words begin. Two forms, never both in one call. second_half_starts_with: the \
+            block's shown take is cut where these words begin (they must appear exactly once in that text), \
+            and takes says where its other takes go — "top" (the default, as the author's own divide does) \
+            keeps each whole on the first block, "bottom" on the second, "both" copies each onto both (a take \
+            with no text stays behind under top and bottom). Or cuts: one entry per take you place — \
+            {take_id, second_half_starts_with} cuts that take where those words begin in its own text, \
+            {take_id, whole_on: "first" or "second"} sends it whole to that block; a take not named stays \
+            with the original block; each block needs a take, so cut one or send takes to both. On a block \
+            with one take either form is the plain divide: the block keeps its id as the first half. \
+            Otherwise the original is kept in the note's history and both halves are new blocks — ids \
+            change; read again. Each new block shows the shown take's half where it has one, else its first \
+            take. One undo for the author. Returns JSON with both block ids and counts: kept_on_top or \
+            kept_below with stayed_behind, copied_to_both, or for cuts: cut, whole_on_first, \
+            whole_on_second and stayed_behind.
             """,
         inputSchema: .object([
             "type": "object",
             "properties": .object([
                 "block_id": .object(["type": "string", "description": "The block to divide."]),
                 "second_half_starts_with": .object([
-                    "type": "string", "description": "The words the second block begins with.",
+                    "type": "string",
+                    "description": "The words the second block begins with, in the block's shown take (not with cuts).",
+                ]),
+                "takes": .object([
+                    "type": "string", "enum": .array(["top", "bottom", "both"]),
+                    "description": "With second_half_starts_with: where the other takes go — top (default), bottom, or both.",
+                ]),
+                "cuts": .object([
+                    "type": "array", "minItems": .int(1), "maxItems": .int(MCPWriteTools.listCap),
+                    "items": .object([
+                        "type": "object",
+                        "properties": .object([
+                            "take_id": .object(["type": "string", "description": "One of the block's takes."]),
+                            "second_half_starts_with": .object([
+                                "type": "string",
+                                "description": "Cut this take where these words begin in its own text.",
+                            ]),
+                            "whole_on": .object([
+                                "type": "string", "enum": .array(["first", "second"]),
+                                "description": "Send this take whole to the first or the second block.",
+                            ]),
+                        ]),
+                        "required": .array(["take_id"]),
+                        "additionalProperties": false,
+                    ]),
+                    "description": "Each take you place, once (instead of second_half_starts_with).",
                 ]),
             ]),
-            "required": .array(["block_id", "second_half_starts_with"]),
+            // R-1166-3: one form or the other — the call door refuses a mixed
+            // form in words; a call with neither is missing its words.
+            "required": .array(["block_id"]),
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)
