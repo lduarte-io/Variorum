@@ -383,13 +383,19 @@ struct PurgeSweepTeardownTests {
 
     // MARK: - The suite's own hazard, pinned
 
-    /// The ways a test body above can leave between arming the hold and
-    /// releasing it, each with the state it leaves behind.
+    /// The ways a body can leave between arming the hold and releasing it —
+    /// the two tests above, and this pin's own forcing of the miss — each with
+    /// the state it leaves behind.
     enum Exit: String, CaseIterable, Sendable, Error {
         /// `try #require(parked)` — the park wait missed: the read is in
         /// flight (it holds the pool's reader) and parks only AFTER the body
         /// has left.
         case parkRequire
+        /// The miss's own `try #require(inFlight && !parked)`, failing before
+        /// the witness has started — the read is stopped at its late arrival,
+        /// holding the pool's reader, and no one but the teardown can let it
+        /// on.
+        case arrivalRequire
         /// `startLock`'s `try #require(binding.isLocked)` — the read is parked,
         /// the lock road launched and not yet seen.
         case lockRequire
@@ -401,18 +407,19 @@ struct PurgeSweepTeardownTests {
         case closeWindowCancelled
     }
 
-    /// A body shaped as the two tests above, left by `exit`. The two require
-    /// exits throw `exit` itself (a failing `#require` would fail this pin
-    /// too); the teardown treats every error alike.
+    /// A body shaped as the two tests above, left by `exit`. The require exits
+    /// throw `exit` itself (a failing `#require` would fail this pin too); the
+    /// teardown treats every error alike.
     private func leave(by exit: Exit, _ witness: TeardownWitness) async throws {
         let world = try World.make()
         defer { world.cleanUp() }
         let hold = try world.plantHold()
-        if exit == .parkRequire { hold.arriveLate() }
+        let arrivesLate = exit == .parkRequire || exit == .arrivalRequire
+        if arrivesLate { hold.arriveLate() }
         witness.watch(world.binding, hold, opensTheLateArrival: exit == .parkRequire)
 
         _ = world.startSweep()
-        if exit == .parkRequire {
+        if arrivesLate {
             let inFlight = await hold.awaitArrival()
             let parked = await hold.awaitEntered(within: .zero)
             try #require(inFlight && !parked, "the read holds the pool's reader and has not parked")
@@ -422,7 +429,7 @@ struct PurgeSweepTeardownTests {
         let parked = await hold.awaitEntered()
         try #require(parked, "the sweep's collectRoots read is parked mid-step on the pool's reader")
         switch exit {
-        case .parkRequire:
+        case .parkRequire, .arrivalRequire:
             break
         case .lockRequire:
             _ = launchLock(world)
@@ -469,7 +476,7 @@ struct PurgeSweepTeardownTests {
         #expect(verdict == .letGo,
                 "the held read was let go and the teardown returned (the witness: \(verdict))")
         switch exit {
-        case .parkRequire, .lockRequire:
+        case .parkRequire, .arrivalRequire, .lockRequire:
             #expect((left as? Exit) == exit, "the body left by \(exit): \(String(describing: left))")
         case .lockPollCancelled, .closeWindowCancelled:
             #expect(left is CancellationError, "the body left by \(exit): \(String(describing: left))")
