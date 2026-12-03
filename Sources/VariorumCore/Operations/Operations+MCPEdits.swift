@@ -516,43 +516,104 @@ extension Operations {
         }
     }
 
-    /// What `mergeBlocks` did.
+    /// What `mergeBlocks` did — the merged block, and in counts what the
+    /// arrangement did with the two blocks' takes.
     public struct MCPMergeResult: Equatable, Sendable {
         /// The fresh merged block A′ (the sources stay as lineage).
         public let blockID: String
-        /// Other takes carried whole onto A′ (the carry-all merge).
+        /// Takes carried whole onto A′.
         public let carried: Int
+        /// Joined takes minted on A′, one per pairing.
+        public let paired: Int
+        /// The two blocks' live active takes left with the released sources.
+        public let stayedBehind: Int
+
+        init(blockID: String, carried: Int, paired: Int, stayedBehind: Int) {
+            self.blockID = blockID
+            self.carried = carried
+            self.paired = paired
+            self.stayedBehind = stayedBehind
+        }
+    }
+
+    /// **How a wire merge arranges the two blocks' takes** (R-1166-3; her
+    /// merge sheet's presets and its hand pairing).
+    public enum MCPMergeArrangement: Equatable, Sendable {
+        /// Her ⌘⇧M default: the two shown takes joined, every other take
+        /// carried whole (`CarryAllMerge`); the plain `merge` where neither
+        /// block has a fan.
+        case everyTake
+        /// Her "Only the two shown": the plain `merge` — the two shown takes
+        /// joined by the rendering join, every other take left with the
+        /// released sources.
+        case shownOnly
+        /// Hand-placed pairings, each with its join, and takes of either
+        /// block carried whole (`mergeCeremony`).
+        case byHand(pairings: [MergePairing], carries: [String])
+    }
+
+    /// **What a wire merge was composed from**: both blocks' live active fans
+    /// in fan order and the take each shows, read together before the act.
+    /// The act's guard re-checks it inside its own transaction.
+    public struct MCPMergeMeasure: Equatable, Sendable {
+        public let firstFan: [Variant]
+        public let secondFan: [Variant]
+        public let firstShownID: String?
+        public let secondShownID: String?
+
+        public init(firstFan: [Variant], secondFan: [Variant], firstShownID: String?, secondShownID: String?) {
+            self.firstFan = firstFan
+            self.secondFan = secondFan
+            self.firstShownID = firstShownID
+            self.secondShownID = secondShownID
+        }
     }
 
     /// **`merge_blocks`'s act — her ⌘⇧M composition**: two blocks with one
     /// take each merge by the instant `merge` (the rendering join, R-13u4-3);
     /// where either carries a fan, the CARRY-ALL merge (`CarryAllMerge` over
     /// `mergeCeremony` — the two shown takes paired, every other take carried
-    /// whole). Adjacency, seals and the rest are the ops' own refusals. A
-    /// shown take that vanished from its fan since the read refuses as
-    /// `bufferChangedSinceGesture` (the 13d F-3 class — never a fallback),
-    /// and the guard re-verifies both fans' membership and both shown takes
-    /// inside the act's transaction (U3 ladder round 1, F2).
-    /// ONE undo entry, `undoLabel`.
+    /// whole). The fans and the shown takes are read here; the arrangement's
+    /// body below re-checks them inside the act's transaction.
     public func mergeBlocks(
         _ firstBlockID: String, _ secondBlockID: String,
         undoLabel: String, guardedBy guardian: WriteGuard? = nil
     ) throws -> MCPMergeResult {
-        let (leadingFan, trailingFan, leadingShown, trailingShown) = try database.read { db in
-            (try liveActiveFan(db, blockID: firstBlockID), try liveActiveFan(db, blockID: secondBlockID),
-             try? renderedVariant(db, blockID: firstBlockID).id, try? renderedVariant(db, blockID: secondBlockID).id)
+        let measure = try database.read { db in
+            MCPMergeMeasure(
+                firstFan: try liveActiveFan(db, blockID: firstBlockID),
+                secondFan: try liveActiveFan(db, blockID: secondBlockID),
+                firstShownID: try? renderedVariant(db, blockID: firstBlockID).id,
+                secondShownID: try? renderedVariant(db, blockID: secondBlockID).id)
         }
+        return try mergeBlocks(
+            firstBlockID, secondBlockID, arranging: .everyTake, measured: measure,
+            undoLabel: undoLabel, guardedBy: guardian)
+    }
+
+    /// **`merge_blocks`'s act in any arrangement.** `measure` is what the
+    /// caller composed from. The guard re-checks it inside the act's
+    /// transaction: both fans' MEMBERSHIP (which road, and which takes pair,
+    /// carry or stay) and both SHOWN takes still their block's rendered one —
+    /// a shown take that vanished since the read refuses as
+    /// `bufferChangedSinceGesture` (the 13d F-3 class, never a fallback).
+    /// Texts need no check: the ops read them inside that same transaction.
+    /// Adjacency, seals and the rest are the ops' own refusals. ONE undo
+    /// entry, `undoLabel`.
+    public func mergeBlocks(
+        _ firstBlockID: String, _ secondBlockID: String, arranging arrangement: MCPMergeArrangement,
+        measured measure: MCPMergeMeasure, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPMergeResult {
+        let leadingFan = measure.firstFan, trailingFan = measure.secondFan
+        let leadingShown = measure.firstShownID, trailingShown = measure.secondShownID
         let measured: WriteGuard = { db in
             try guardian?(db)
             // THE COMPOSITION's premises, re-verified on the act's own rows
-            // (U3 ladder round 1, F2): both fans' MEMBERSHIP (which road —
-            // plain or carry-all — and which takes pair and carry) and both
-            // SHOWN takes still their block's rendered one. Texts need no
-            // check here — the ops read them inside this same transaction.
-            // A sync apply landing in the window refuses honestly instead of
-            // leaving its take behind in silence or pairing takes she was
-            // never looking at. An empty side passes through: the op's own
-            // typed refusal is the honest diagnosis there (the chain's rule).
+            // (U3 ladder round 1, F2). A sync apply landing in the window
+            // refuses honestly instead of leaving its take behind in silence
+            // or pairing takes she was never looking at. An empty side passes
+            // through: the op's own typed refusal is the honest diagnosis
+            // there (the chain's rule).
             let leadingNow = try liveActiveFan(db, blockID: firstBlockID)
             let trailingNow = try liveActiveFan(db, blockID: secondBlockID)
             guard leadingNow.map(\.id) == leadingFan.map(\.id),
@@ -561,22 +622,38 @@ extension Operations {
                   (try? renderedVariant(db, blockID: secondBlockID))?.id == trailingShown
             else { throw OperationError.bufferChangedSinceGesture(variantID: leadingShown ?? firstBlockID) }
         }
-        if leadingFan.count <= 1, trailingFan.count <= 1 {
+        let takes = (leadingFan + trailingFan).map(\.id)
+        switch arrangement {
+        case .everyTake where leadingFan.count <= 1 && trailingFan.count <= 1, .shownOnly:
             let result = try registeringUndo(as: undoLabel) {
                 try merge(firstBlockID, secondBlockID, guardedBy: measured)
             }
-            return MCPMergeResult(blockID: result.block.id, carried: 0)
+            let shown = Set([leadingShown, trailingShown].compactMap { $0 })
+            return MCPMergeResult(
+                blockID: result.block.id, carried: 0, paired: 1,
+                stayedBehind: takes.filter { !shown.contains($0) }.count)
+        case .everyTake:
+            guard let composition = CarryAllMerge.compose(
+                leadingDisplayedID: leadingShown, leadingFan: leadingFan,
+                trailingDisplayedID: trailingShown, trailingFan: trailingFan)
+            else { throw OperationError.bufferChangedSinceGesture(variantID: leadingShown ?? firstBlockID) }
+            let result = try registeringUndo(as: undoLabel) {
+                try mergeCeremony(
+                    firstBlockID, secondBlockID, pairings: [composition.pairing],
+                    carries: composition.carries, guardedBy: measured)
+            }
+            return MCPMergeResult(
+                blockID: result.block.id, carried: composition.carries.count, paired: 1, stayedBehind: 0)
+        case .byHand(let pairings, let carries):
+            let result = try registeringUndo(as: undoLabel) {
+                try mergeCeremony(
+                    firstBlockID, secondBlockID, pairings: pairings, carries: carries, guardedBy: measured)
+            }
+            let named = Set(pairings.flatMap { [$0.firstVariantID, $0.secondVariantID] } + carries)
+            return MCPMergeResult(
+                blockID: result.block.id, carried: carries.count, paired: pairings.count,
+                stayedBehind: takes.filter { !named.contains($0) }.count)
         }
-        guard let composition = CarryAllMerge.compose(
-            leadingDisplayedID: leadingShown, leadingFan: leadingFan,
-            trailingDisplayedID: trailingShown, trailingFan: trailingFan)
-        else { throw OperationError.bufferChangedSinceGesture(variantID: leadingShown ?? firstBlockID) }
-        let result = try registeringUndo(as: undoLabel) {
-            try mergeCeremony(
-                firstBlockID, secondBlockID, pairings: [composition.pairing],
-                carries: composition.carries, guardedBy: measured)
-        }
-        return MCPMergeResult(blockID: result.block.id, carried: composition.carries.count)
     }
 
     // MARK: - EDIT: a passage made its own block, a passage made a new take
