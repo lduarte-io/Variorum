@@ -69,25 +69,6 @@ private actor FixedHorizonTransport: SyncTransport, SyncPurgeTransport {
     }
 }
 
-/// Every statement the store's one connection ran, with its bound values
-/// inlined (the trace closure is `@Sendable`, hence the lock).
-private final class StatementLog: @unchecked Sendable {
-    private let lock = NSLock()
-    private var statements: [String] = []
-    func append(_ sql: String) { lock.withLock { statements.append(sql) } }
-    var all: [String] { lock.withLock { statements } }
-}
-
-private func traceStatements(_ db: AppDatabase) throws -> StatementLog {
-    let log = StatementLog()
-    try db.write { db in
-        db.trace { event in
-            if case .statement(let statement) = event { log.append(statement.expandedSQL) }
-        }
-    }
-    return log
-}
-
 /// How many times this root's own expansion opened: the first statement
 /// `PurgeFamily.expand` runs for its kind, bound to its id.
 private func expansions(_ log: StatementLog, of root: SyncPurgeTarget) -> Int {
@@ -183,52 +164,6 @@ private struct Backlog {
     }
 }
 
-/// Moves every deletion event's exact stamp to its own old stamp (2026-05-01
-/// onward, one second apart, order kept) across every tombstoned table.
-private func backdateEveryDeletion(_ db: AppDatabase) throws {
-    try db.write { db in
-        var stamps: Set<String> = []
-        for table in SyncSchema.tables where table.hasTombstone {
-            stamps.formUnion(try String.fetchAll(
-                db, sql: "SELECT DISTINCT deleted_at FROM \(table.name) WHERE deleted_at IS NOT NULL"))
-        }
-        let base = ISO8601DateFormatter().date(from: "2026-05-01T00:00:00Z")!
-        for (index, stamp) in stamps.sorted().enumerated() {
-            let old = DateFormatter.variorumISO8601.string(from: base.addingTimeInterval(Double(index)))
-            for table in SyncSchema.tables where table.hasTombstone {
-                try db.execute(
-                    sql: "UPDATE \(table.name) SET deleted_at = ? WHERE deleted_at = ?",
-                    arguments: [old, stamp])
-            }
-        }
-    }
-}
-
-/// The device quiescent and fully synced: every synced row carries a seq —
-/// tombstoned rows at `dead`'s, every other row at or below the horizon — the
-/// cursor at the head, the outbox empty. `nil` for `dead` lays NO seq rows at
-/// all (the never-synced store).
-private func laySeqs(_ db: AppDatabase, horizon: Int64, dead: String?) throws {
-    try db.write { db in
-        try db.execute(sql: "DELETE FROM sync_row_seq")
-        if let dead {
-            for table in SyncSchema.tables {
-                let live = "1 + (rowid % \(horizon))"
-                let seq = table.hasTombstone
-                    ? "CASE WHEN deleted_at IS NOT NULL THEN \(dead) ELSE \(live) END" : live
-                try db.execute(sql: """
-                    INSERT INTO sync_row_seq (table_name, row_id, server_seq)
-                    SELECT '\(table.name)', \(table.primaryKey), \(seq) FROM \(table.name)
-                    """)
-            }
-        }
-        try db.execute(
-            sql: "INSERT OR REPLACE INTO sync_state (key, value) VALUES ('last_server_seq', ?)",
-            arguments: [String(horizon * 10)])
-        try db.execute(sql: "DELETE FROM sync_outbox")
-    }
-}
-
 private enum Road: String, CaseIterable, Sendable {
     case transported, local
 }
@@ -267,8 +202,8 @@ struct VX1110SweepSkipTests {
     fileprivate func anAboveHorizonBacklogIsNeverExpanded(_ road: Road) async throws {
         try await withOperationsAsync { ops, db in
             let backlog = try Backlog.build(ops, db)
-            try backdateEveryDeletion(db)
-            try laySeqs(db, horizon: Self.horizon, dead: "\(Self.horizon + 1) + rowid")
+            try vx1110Backdate(db)
+            try vx1110LaySeqs(db, horizon: Self.horizon, publication: .tombstonesAt("\(Self.horizon + 1) + rowid"))
             let before = try storeDump(db)
             let log = try traceStatements(db)
             let transport = FixedHorizonTransport(horizon: Self.horizon)
@@ -303,8 +238,8 @@ struct VX1110SweepSkipTests {
             let late = try ops.createPost(title: "a note with a late member", profile: .generic)
             let lateBlock = try ops.seedBlock(in: late.id, text: "Written late.")
             try ops.deleteContainer(late.id)
-            try backdateEveryDeletion(db)
-            try laySeqs(db, horizon: Self.horizon, dead: "\(Self.horizon) - (rowid % 3)")
+            try vx1110Backdate(db)
+            try vx1110LaySeqs(db, horizon: Self.horizon, publication: .tombstonesAt("\(Self.horizon) - (rowid % 3)"))
             try await db.write { db in
                 // Every root published exactly AT the horizon; the late note's
                 // one take published above it.
@@ -359,12 +294,12 @@ struct VX1110SweepSkipTests {
             _ = try ops.seedBlock(in: home.id, text: "Stays.")
             try ops.deleteBlock(waiting.block.id)
             try ops.deleteBlock(revived.block.id)
-            try backdateEveryDeletion(db)
+            try vx1110Backdate(db)
             _ = try ops.requestPurge([
                 SyncPurgeTarget(table: "block", rowID: waiting.block.id),
                 SyncPurgeTarget(table: "block", rowID: revived.block.id),
             ])
-            try laySeqs(db, horizon: Self.horizon, dead: "\(Self.horizon + 1) + rowid")
+            try vx1110LaySeqs(db, horizon: Self.horizon, publication: .tombstonesAt("\(Self.horizon + 1) + rowid"))
             try await db.write { db in
                 try db.execute(
                     sql: "UPDATE sync_row_seq SET server_seq = ? WHERE table_name = 'purge_intent'",
@@ -407,8 +342,8 @@ struct VX1110SweepSkipTests {
     fileprivate func localOnlyFamiliesPurgeAsBefore(_ road: Road) async throws {
         try await withOperationsAsync { ops, db in
             let backlog = try Backlog.build(ops, db)
-            try backdateEveryDeletion(db)
-            try laySeqs(db, horizon: Self.horizon, dead: nil)
+            try vx1110Backdate(db)
+            try vx1110LaySeqs(db, horizon: Self.horizon, publication: .nothing)
             let transport = FixedHorizonTransport(horizon: Self.horizon)
 
             let outcome = try await sweep(road, db, transport)
