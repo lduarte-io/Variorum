@@ -1205,20 +1205,23 @@ final class TakesViewModel {
     /// the edit lands in exactly THAT take's working_text (visible-not-
     /// chosen is real and editable — durable, synced).
     func paneEdited(variantID: String, newText: String) {
-        // VX-849 batch 3 (G3): built on what the pane SHOWS — for the live
-        // pane, what it holds, never the projection an outside write already
-        // moved (`PaneTextAuthority.shownText`).
-        let old = authority.shownText(
-            variantID: variantID,
-            storeText: currentStoreText(variantID: variantID) ?? "")
+        // Built on what the pane SHOWS (`PaneTextAuthority.shownTextIfKnown`):
+        // for the live pane, what it holds, never the projection an outside
+        // write already moved — and nil when the board knows nothing of the
+        // take (its projection does not carry it).
+        let shown = authority.shownTextIfKnown(
+            variantID: variantID, storeText: currentStoreText(variantID: variantID))
+        let old = shown ?? ""
         let cost = TakeEditCost.utf16Cost(from: old, to: newText)
         guard cost > 0 else { return }
         // Her hand: an edit ends a pending article landing (17p batch a, J1).
         board.clearArticleLanding()
         authority.bufferEdited(variantID: variantID, text: newText)
-        // VX-683 B: `old` is what the pane showed before the keystroke — the
-        // autosave's snapshot (a row changed under it since is rescued).
-        autosave.record(variantID: variantID, text: newText, charDelta: cost, basedOn: old)
+        // What the pane showed before the keystroke is the autosave's snapshot
+        // (a row changed under it since is rescued). A take the board knows
+        // nothing of hands NONE — the unguarded write — never a fabricated
+        // empty one, which the guard would read as words displaced under her.
+        autosave.record(variantID: variantID, text: newText, charDelta: cost, basedOn: shown)
     }
 
     private func currentStoreText(variantID: String) -> String? {

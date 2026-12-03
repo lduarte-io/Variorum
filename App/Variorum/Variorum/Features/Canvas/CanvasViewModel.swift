@@ -744,14 +744,18 @@ final class CanvasViewModel {
     /// edit lands on the take the card DISPLAYS (R88 — the view-local
     /// pick), through the per-post autosave.
     func paneEdited(blockID: String, variantID: String, newText: String) {
-        let store = storeText(blockID: blockID, variantID: variantID) ?? ""
-        // VX-849 batch 3 (G3): built on what the pane SHOWS (`shownText`).
-        let old = authority.shownText(variantID: variantID, storeText: store)
+        // Built on what the card's pane SHOWS (`PaneTextAuthority.shownTextIfKnown`)
+        // — nil when the canvas knows nothing of the take.
+        let shown = authority.shownTextIfKnown(
+            variantID: variantID, storeText: storeText(blockID: blockID, variantID: variantID))
+        let old = shown ?? ""
         let cost = TakeEditCost.utf16Cost(from: old, to: newText)
         guard cost > 0 else { return }
         authority.bufferEdited(variantID: variantID, text: newText)
-        // VX-683 B: `old` (what the card showed) is the autosave's snapshot.
-        coordinator.record(variantID: variantID, text: newText, charDelta: cost, basedOn: old)
+        // What the card showed is the autosave's snapshot; a take the canvas
+        // knows nothing of hands NONE (the unguarded write), never a
+        // fabricated empty one.
+        coordinator.record(variantID: variantID, text: newText, charDelta: cost, basedOn: shown)
     }
 
     private func storeText(blockID: String, variantID: String) -> String? {
