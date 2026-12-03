@@ -210,6 +210,10 @@ final class SyncSession {
             sampleLibraryFacts: SampleLibrarySeeder.allDedupeFacts(),
             furnitureFacts: furnitureFacts ?? SampleLibrarySeeder.furnitureDedupeFacts(),
             accountBinding: accountBinding)
+        // The engine and the janitor are composed on this ONE transport object, and must stay so: a
+        // round's challenge signer is built on the engine's transport and its nonces are spent on the
+        // janitor's calls, so a second transport would present one server's nonces to another
+        // (SyncRoundContext.swift).
         let janitor = (transport as? any SyncTransport & SyncPurgeTransport)
             .map { PurgeJanitor(transport: $0, keyProvider: keyProvider) }
         let scheduler = SyncScheduler(engine: engine, janitor: janitor)

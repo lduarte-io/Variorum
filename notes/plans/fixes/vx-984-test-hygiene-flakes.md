@@ -262,8 +262,8 @@ dec3's calls, 2026-12-03, as given:
 | 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | NOT STARTED |
 | 1124-1 | The three statement logs and SweepSkip's helpers compared; the six suites' BEFORE count line | DONE — "VX-1124 — THE FOLD" below |
 | 1124-2 | The fold into `Support/` | DONE (the commit that carries this line) — `Support/StatementLog.swift`, `Support/PurgeSweepFixtures.swift`; zero expectation lines changed; AFTER count line identical (below) |
-| 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | NOT STARTED |
-| 1124-4 | The six suites' AFTER count line | NOT STARTED |
+| 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | DONE (the commit that carries this line) — four whole-line `//` lines above the janitor's wiring; the proof below |
+| 1124-4 | The six suites' AFTER count line | DONE — identical to BEFORE (33 tests in 6 suites), "VX-1124 — THE FOLD" |
 | 1182 | VX-1182 — its order gate OPENED (the orchestrator's word: VX-978 merged; main merged in at M0); starts after VX-942 and VX-1124 | NOT STARTED |
 
 #### VX-942 — THE TRACE
@@ -311,6 +311,17 @@ dec3's calls, 2026-12-03, as given:
 **The parity proof.** `git diff -U0` of the four touched suites: **0** added or removed lines carrying `#expect`, `#require` or `Issue.record`; the only added lines are the ten call sites (`StatementLog()` + `record`, `traceStatements`, `vx1110Backdate`, `vx1110LaySeqs(…, publication: …)`). The six suites (`swift test --skip-build --filter 'VX1110(DrainBound|FamilyScan|LedgerGroup|RoundCadence|RoundCalls|SweepSkip)Tests'`), both post-merge:
 - BEFORE (`6ec46c840`'s test files; load 17.2): `✔ Test run with 33 tests in 6 suites passed after 5.066 seconds.`
 - AFTER (the fold; load 13.9): `✔ Test run with 33 tests in 6 suites passed after 6.004 seconds.`
+
+**The sentence** (`App/Variorum/Shared/SyncSession.swift`, `configure`, between the engine's construction and the janitor's), four whole-line `//` comments, no code token touched:
+
+```
+// The engine and the janitor are composed on this ONE transport object, and must stay so: a
+// round's challenge signer is built on the engine's transport and its nonces are spent on the
+// janitor's calls, so a second transport would present one server's nonces to another
+// (SyncRoundContext.swift).
+```
+
+**The comment-only proof**, command and output (run on the commit that lands it, `origin/main` fetched first): `diff <(git show origin/main:App/Variorum/Shared/SyncSession.swift | grep -v '^[[:space:]]*//') <(grep -v '^[[:space:]]*//' App/Variorum/Shared/SyncSession.swift)` prints nothing, exit 0. The whole `App/Variorum/Shared/` delta against `origin/main` is this one file, 4 insertions, 0 deletions.
 
 ### UNIT 2 BRIEF — SQLite's memory-statistics mutex, measured (VX-941)
 
