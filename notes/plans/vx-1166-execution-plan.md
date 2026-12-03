@@ -1149,3 +1149,15 @@ The findings and every disposition are `notes/plans/fixes/vx-1166-ladder-round1.
 2. **F7.** `liveActiveFan`'s doc comment in the same file: drop the claim that `Queries.liveActiveFan` is "the one read" (the same read stays inline in the structural operations).
 
 One commit per fix, each ending `Part of VX-159`. Run `swift build`, the moved tests' suite, `MCPDivideFormsActsTests`, `MCPDivideUnchangedCallServerTests` and the whole `VariorumMCPTests` target; counts and skipped lines in a short `## BATCH 7 — RECORD` at this file's end. No app or canon file changes.
+
+## BATCH 7 — RECORD
+
+*The implementer's working record (an `opus-implementer` session). **Not done by this batch:** no `xcodebuild test`, no walk, no app or canon file touched.*
+
+### LIVE STATUS
+
+| Piece | What | State |
+|---|---|---|
+| F1 | delete `divideBlock(_:cut:shownTakeID:expectedText:undoLabel:guardedBy:)`; move its callers to `divideBlock(_:arranging: .shown(cut:others: .onTop), measuredFan:…)` | DONE (this commit) — the only callers were five calls in `Tests/VariorumCoreTests/MCPEditActsTests.swift` (the reviewer counted four; line 378's single-take leg of the composition guard is the fifth); none under `Sources/` or `App/` (`git grep -n "divideBlock("`) |
+| F7 | `liveActiveFan`'s doc comment drops "the one read" | PENDING |
+| runs | `swift build`, `MCPEditActsTests`, `MCPDivideFormsActsTests`, `MCPDivideUnchangedCallServerTests`, the whole `VariorumMCPTests` target | PENDING |

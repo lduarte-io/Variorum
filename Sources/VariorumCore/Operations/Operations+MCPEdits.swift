@@ -392,23 +392,6 @@ extension Operations {
         }
     }
 
-    /// **`divide_block`'s act — her divide door's composition**: a block
-    /// with one take divides in place (`divide`); a FANNED block divides
-    /// keep-on-top (U-2: the shown take splits, every other take rides
-    /// whole onto the first block — `KeepOnTopDivide` over `divideW`). `cut`
-    /// is a UTF-16 offset into `shownTakeID`'s text, which the caller
-    /// measured as `expectedText`. The fan is read here; the arrangement's
-    /// body below re-checks it inside the act's transaction.
-    public func divideBlock(
-        _ blockID: String, cut: Int, shownTakeID: String, expectedText: String,
-        undoLabel: String, guardedBy guardian: WriteGuard? = nil
-    ) throws -> MCPDivideResult {
-        let fan = try database.read { db in try liveActiveFan(db, blockID: blockID) }
-        return try divideBlock(
-            blockID, arranging: .shown(cut: cut, others: .onTop), measuredFan: fan, shownTakeID: shownTakeID,
-            expectedText: expectedText, undoLabel: undoLabel, guardedBy: guardian)
-    }
-
     /// **`divide_block`'s act in any arrangement.** `measuredFan` is the
     /// block's live active fan as the caller read it — every offset was
     /// measured in a take's text there — and `shownTakeID` / `expectedText`
