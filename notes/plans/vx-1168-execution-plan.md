@@ -291,6 +291,25 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 
 *(Each implementer writes its batch's LIVE STATUS table here at the start and flips it per commit.)*
 
+### Batch 1 — a book's settings and pins
+
+**Not done in this session (first line, by the protocol):** `set_hide_owned` and its `hide_owned` read (A-1168-4) are HELD at fork F-1168-B1-1 below, returned to the architect before that half was built.
+
+**LIVE STATUS** (opus-implementer; every count is PENDING until its run lands here):
+
+| # | Piece | Status |
+|---|---|---|
+| 1 | This record | DONE (this commit) |
+| 2 | Core acts — `Operations+MCPBookSettings.swift` (`setNoteWordTargetForClient`, `setBookExtentForClient`, `setMembershipPinnedForClient`, `setJournalTraitForClient`), her bodies extracted verbatim (`writePostWordTarget`, `writeReadingWordTarget`, `writeReadingMaxPosts`, `writeJournalTrait`), the `MCPWriteAct` cases, `MCPBookSettingsActsTests` | NOT-STARTED |
+| 3 | The wire — `MCPWriteTools+BookSettings.swift`, `MCPToolCatalog+BookSettings.swift`, the Job / parse / dispatch lines, the null-character and identifier classification, `MCPBookSettingsServerTests` | NOT-STARTED |
+| 4 | The reads — `word_target` on `read_note`'s JSON forms, `pinned` on `list_notes(book_id)`, `journal` on `list_books`; the three descriptions | NOT-STARTED |
+| 5 | The standing registries — the catalog pin, the suggest-grant proof walk, the two-store arms | NOT-STARTED |
+| 6 | Her side — `MCPPaneCopy` Activity words and receipts, `MCPBookSettingsFacesTests`, `build-for-testing` | NOT-STARTED |
+| 7 | `set_hide_owned` + `hide_owned` on `list_books` (A-1168-4) | HELD — F-1168-B1-1 |
+| 8 | Verification — the MCP module and the touched core suites; the Mac suites listed for one stage window | NOT-STARTED |
+
+**F-1168-B1-1 — the ruled name `set_hide_owned` trips four standing pins (a newfound fact; the architect's fork).** Each pin guards R-VX184-2 ("no tool marks Private, seals or owns") by the tool's NAME: `MCPAdviceServerTests.theAdviceSaysTheThreeActsAreTheAuthorsAlone` and the Mac's `TutorialMCPChapterTests` split every name on `_` and refuse the word `owned`; the Mac's `MCPEditParityFacesTests.eachNewToolSitsOnTheEditRung` and `MCPLibraryParityFacesTests` refuse any name CONTAINING `own`. `set_hide_owned` is red in all four. Options: (a) keep the ruled name and narrow the four pins in a justified edit — the compound `hide_owned` exempted, R-VX184-2 then pinned by the act itself (the reading's `owned` column unchanged by every arm); (b) rename the tool to a name without `own` (e.g. `set_gathering_hiding`), the read key `hide_owned` kept — the store's column and her sheet's "Notes an owned book holds:" row would then be named two ways on the wire; (c) rename both the tool and the key. The implementer's pick: (a).
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
