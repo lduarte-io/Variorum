@@ -1,7 +1,7 @@
 ---
 name: stage-coordinator
-description: Run the Pro's stage queue for a window of parallel Variorum sessions — arbitrate who holds `Tools/stage` and when, hold the one Sync/-custody slot, serialize merges, own the end-of-burst /Applications refresh decision, clean up after closed efforts, and write the handoff. Never builds, reviews or merges code itself. Use when the author names a session the coordinator (e.g. /stage-coordinator, "you're tonight's coordinator").
-argument-hint: "[optional: the author's priorities for the window, e.g. 'vx-180 has priority']"
+description: Run the Pro's stage queue for a window of parallel Variorum sessions — arbitrate who holds `Tools/stage` and when, hold the one Sync/-custody slot, serialize merges, own the end-of-burst /Applications refresh decision, clean up after closed efforts, and write the handoff. Never builds, reviews or merges code itself. Use when the author names a session the coordinator (e.g. /stage-coordinator dec3 — the first argument is the session's name).
+argument-hint: "<name> [her priorities] — the first argument is this coordinator's session name (e.g. /stage-coordinator dec3); anything after it is the author's priorities for the window (e.g. 'vx-180 has priority')"
 ---
 
 # stage-coordinator — the Pro's scheduler
@@ -19,6 +19,10 @@ The history behind every rule: `notes/handoffs/coordinator-2026-10-07-handoff.md
 `notes/handoffs/coordinator-2026-10-13-handoff.md`.
 
 ## Startup
+0. Your NAME is the invocation's first argument (`/stage-coordinator dec3` ⇒ you are
+   dec3): the `--who` on every claim you hold, the session name in your memory file,
+   and the name sessions address. Invoked with no name, ask her for one before
+   claiming anything.
 1. Bout start per CLAUDE.md: `git pull` here and in the memory repo, `Tools/vx sync`,
    commit + push the snapshot ("board snapshot").
 2. Read CLAUDE.md's "Tracker & parallel work" and "Environment" and `Tools/stage`'s
