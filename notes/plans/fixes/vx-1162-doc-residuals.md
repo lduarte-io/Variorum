@@ -52,8 +52,8 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 
 | Piece | State |
 |---|---|
-| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | NOT-STARTED |
-| VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | NOT-STARTED |
+| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (this commit — hash in the next row flip) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean. Suite PENDING (end of batch) |
+| VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | IN-PROGRESS — next |
 | VX-1142 — the truthful insurance sentence + header; draft into this record | NOT-STARTED |
 | VX-1163 — the README minimal rewording; before/after into this record | NOT-STARTED |
 | Headless core suite at the end | NOT-STARTED |
@@ -61,6 +61,26 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 ### Batch 1 results
 
 *The implementer writes here: the drafts for her approval, the grep transcripts, the suite line, deviations.*
+
+#### VX-1159 — the fresh greps (2026-12-03, worktree at `f91400032`, before the delete)
+
+The worktree has no top-level `VariorumMobile/`; the phone's sources and tests live under `App/Variorum/` (`VariorumMobile/`, `VariorumMobileTests/`, `VariorumMobileUITests/`), so `App` covers them. `Tests` holds `VariorumCoreTests` and `VariorumMCPTests`.
+
+```
+$ grep -rn --include='*.swift' -w 'decodeSpec' Sources App Tests
+Sources/VariorumCore/Queries/ReadingAssembly.swift:713:    static func decodeSpec(_ json: String?) -> SmartQuerySpec? {
+
+$ grep -rn --include='*.swift' -w 'smartMatchSQL' Sources App Tests
+Sources/VariorumCore/Queries/ReadingAssembly.swift:825:    /// implementation (13i-a; `smartMatchSQL`'s successor) shared by reading
+Sources/VariorumCore/Queries/ReadingAssembly.swift:935:    static func smartMatchSQL(
+
+$ grep -rn -E 'decodeSpec|smartMatchSQL' . --exclude-dir=.git --exclude-dir=.build --exclude-dir=DerivedData --exclude-dir=notes
+Sources/VariorumCore/Queries/ReadingAssembly.swift:713:    static func decodeSpec(_ json: String?) -> SmartQuerySpec? {
+Sources/VariorumCore/Queries/ReadingAssembly.swift:825:    /// implementation (13i-a; `smartMatchSQL`'s successor) shared by reading
+Sources/VariorumCore/Queries/ReadingAssembly.swift:935:    static func smartMatchSQL(
+```
+
+Verdict: each symbol's only occurrence is its own definition (`:825` is a doc comment on `ruleMatchSQL` naming `smartMatchSQL` as its predecessor, not a call). Both are `static` (internal), so no other module can reach them. Deleted both functions with their docs; `ruleMatchSQL`'s doc lost the "`smartMatchSQL`'s successor" pointer (a pointer to deleted code is a tombstone under the comment rule) and was reflowed. After the delete the same whole-repo grep returns nothing (exit 1); `SmartQuerySpec` itself stays (the v1_18 migration, `normalizedRuleSpec` and the tests still read it). `swift build`: Build complete.
 
 ## The ladder
 
