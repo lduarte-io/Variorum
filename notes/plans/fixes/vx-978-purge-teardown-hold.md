@@ -256,7 +256,7 @@ The findings: `notes/plans/fixes/vx-978-review-round-1.md` (`1c6efb564`): 1 MAJO
 
 **NOT DONE IN THIS PASS (first line, kept current):** the two items DEFERRED to VX-1182 (the bound's non-generic home, the backlog fold) are not touched; round 2, the PR and the merge are the orchestrator's; nothing under `Sources/`, `App/` or `Package.swift`; nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md` or the reviewer's file.
 
-**Reverts in flight:** none. **Uncommitted instruments in the tree:** none. **Runs I started that are still alive:** none.
+**Reverts in flight:** R-M STARTING on `3d221dbcb` (the final test file) — the one fix line `letArrive()` deleted from `ReaderHold.release()`, so the release opens the gate only; predicted RED exactly `arrivalRequire` (the witness's `.hung` at its 30 s bound), the other four exit cases, both tests and the queue pin GREEN, the run ends; restore by `git restore --staged --worktree Tests/VariorumCoreTests/PurgeSweepTeardownTests.swift`. **Uncommitted instruments in the tree:** none. **Runs I started that are still alive:** none.
 
 **Order:** the MAJOR's pin on the current tree first (its red recorded), then the fix; then the comment and NIT pieces; then R-M and the R-A re-run on the FINAL test file (so the reverts read the shape that merges); then NIT-1's pointers, the suite alone × 5 and the one whole-package run.
 
