@@ -1,6 +1,6 @@
 # VX-1161 — The canon doc pass: execution plan and run record
 
-**STATUS: CLOSED 2026-12-03 — PR #52 merged (merge commit `01a83b20c`). The gating §9 read ran at her word as a delegated Fable read against the loaded pre-pass canon (completeness re-verified mechanically both directions, both archives diffed byte-verbatim, canon-size re-run on the branch: 124,676 / 150,000), and she approved the merge on it. The implementer's option (b) stays PROVISIONAL for her.**
+**STATUS: CLOSED 2026-12-03 — PR #52 merged (merge commit `01a83b20c`). The gating §9 read ran at her word as a delegated Fable read against the loaded pre-pass canon (completeness re-verified mechanically both directions, both archives diffed byte-verbatim, canon-size re-run on the branch: 124,676 / 150,000), and she approved the merge on it. The implementer's option (b) was RATIFIED as built the same sitting (2026-12-03, by the question tool), with QUESTIONS #289 kept (b) and #290 kept (a).**
 
 **KICKOFF (for a fresh session).** VX-1161 (Umbrella, High) moves AppSpec §9's per-operation detail into a new explicitly-read canon file, `notes/OperationContracts.md`, so the auto-loaded set shrinks (the §12/SurfaceContracts precedent). Branch `vx-1161-canon-doc-pass`, worktree `~/dev/variorum-vx-1161`, off main at 1fde016ec (VX-1141's merge — this pass REQUIRES the comment rule and the reconciled canon, both in). One PR, HELD for her. `notes/SessionResiliencyProtocol.md` binds every session; the implementer keeps LIVE STATUS here, commits per piece, pushes after each.
 
