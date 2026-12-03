@@ -1,0 +1,107 @@
+# VX-978 — the purge teardown tests release their hold on every exit (the fix record)
+
+Ticket: VX-978 (a member of the umbrella VX-984, test hygiene & flakes) · Branch: `vx-978-purge-teardown-hold` · Worktree: `~/dev/variorum-vx-978` (the Pro) · Its own PR, titled `VX-978: …`, merge commit · Shape: one small fix under VX-984's `/architect-phase` orchestrator · Stage: none (headless only); merges serialize through the stage coordinator dec3.
+
+**STATUS: OPEN — kicked off 2026-12-03. Read LIVE STATUS, then THE BRIEF.**
+
+## FOR A LATER READER
+
+*(Written at the close from the settled facts. Until then this record is live.)*
+
+## WHY THIS IS ITS OWN PR
+
+Her kickoff ruling on VX-984 (2026-12-03, a dialog pick, recorded as the option she chose in the words she was shown) — **R-984-1: "Early, its own PR (Recommended)"** — "VX-978 goes first on its own branch and PR: one test file, headless evidence (its pin plus whole-core runs), an Opus cold review, merged through dec3's merge slot with no stage window. The other efforts merge main in and stop meeting the hang. The other five members follow in VX-984's one PR."
+
+The reason, as put to her: VX-984 is the lowest-priority effort on the Pro and merges last, so the six efforts in flight would run their gates before the fix reached main. dec3's read from the queue's side, the same hour: "six efforts meeting a known core-suite hang at their gates is the most expensive flake on the board."
+
+The cast is **R-984-2: "Opus builds, Opus reviews (Recommended)"** — one fresh `opus-implementer`; one fresh `opus-reviewer` running `notes/REVIEW_PROMPT.md` verbatim with zero framing; the orchestrator never implements. A fix that would reach `Sources/VariorumCore/Sync/`, custody or keychain code, or the editor seam STOPS and returns first.
+
+This fix also carries the first step of **R-984-4** ("Adopt it in this run (Recommended)"): the trace below decides whether VX-978's missed wait is the interleaving class of QUESTIONS #272, whose ruling is that the test runner's width cap is adopted at that class's next recurrence. **The adoption itself is NOT this PR's** — it is a unit of VX-984. This PR delivers the verdict and the numbers.
+
+## THE SIGHTINGS (from the ticket)
+
+| When | Where | What was seen |
+|---|---|---|
+| 2026-11-10 | VX-956's gate, the first headless `swift test` | Hung, not failed; killed. `hold.awaitEntered(seconds: 10)` timed out under full-suite load (load ~5.3), `try #require(parked)` threw, and `defer { world.cleanUp() }` called `binding.lock()`, which closes the database and waits on its reader — parked in `ReaderHold.step()` on `gate.wait()`, which only `hold.release()` frees |
+| 2026-11-29 | VX-1110's merge gate | The whole core suite at 0% CPU for half an hour in `aLockLandingMidSweepClosesOnlyAfterTheHeldReadEnds`. A sample showed the test's task in its `defer` → `StoreBinding.lock()` → `DatabasePool.close()`, and the reader thread in `LocalPurge.sweep`'s first read parked on the hold's semaphore. The sweep's first read had started more than 10 seconds after the sweep was launched, inside the parallel run |
+| 2026-12-02 | the VX-1141 run | The `#require(parked)` failed while three worktrees ran core suites in parallel (load average 22–27); the run stalled. Green alone (0.7 s) on the same build, twice |
+| 2026-12-03 | VX-1162's batch-1 core run | The 10-second park wait missed about 270 s into the run; the teardown deadlocked at 0% CPU until the run was killed. The identical re-run passed whole |
+
+Two things to fix, in the ticket's words: "release the hold on every exit before the cleanup, and do not rest the park on a 10-second scheduling deadline."
+
+## THE BRIEF (the implementer's whole instruction; self-contained)
+
+**The unit.** `PurgeSweepTeardownTests` can never hang a run: every exit from either test frees the parked reader before the store's teardown, and the wait for the park is an event wait the runner's queue cannot outlast. What the two tests pin about the product — the close waits for the in-flight read, new accesses refuse typed, nothing of the family is half-done — stays exactly as it is.
+
+**Required reading, yourself, before any code:** CLAUDE.md and the canon it loads · this record whole · `notes/SessionResiliencyProtocol.md` · `Tests/VariorumCoreTests/PurgeSweepTeardownTests.swift` whole · `Tests/VariorumCoreTests/Support/ObservationLane.swift` and `Tests/VariorumCoreTests/ObservationLaneTests.swift` whole (the in-repo precedent for this class: its trace, its lane, and how its pin forces a backlog) · in `notes/plans/fixes/vx-926-test-flakes.md`, FOR A LATER READER and the "U3 record" section (what starves, the measurements table, P-926-U3-1, F-R1-2) · the sweep's road from `LocalPurge.sweep()` to its first read (`Sources/VariorumCore/Sync/PurgeJanitor.swift` and what it calls — READ ONLY; see the boundaries).
+
+**Boundaries.**
+- Files this PR may change: `Tests/VariorumCoreTests/PurgeSweepTeardownTests.swift`, at most one new file beside it for pins, and this record. Nothing under `Sources/`, nothing under `App/`, no other test file, no `Package.swift`, no Tools script, no canon file.
+- `git diff --stat origin/main...HEAD -- Sources App Package.swift` is EMPTY at every commit. If a stamp inside `Sources/` is truly needed to place a delay, it is a LOCAL, UNCOMMITTED instrument: name it in LIVE STATUS before adding it, remove it before the first fix commit, and write "`git diff -- Sources` empty" in the record when it is gone.
+- The width cap (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH`) is used here ONLY as a measuring instrument on your own command lines. It is not adopted, not written into any file.
+- STOP-AND-RETURN (write what and why in the record, end your turn): anything that would need a product line; a finding that the product's teardown is itself wrong (the tests' pinned facts failing on an honest run); a same-class hang found in another file (report it in the class table — do not fix it here); a design fork named below.
+- Decisions the brief does not make come back to the orchestrator in this record under "FOR THE ORCHESTRATOR". Do NOT write to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md` — those are touched only at merge moments on main.
+
+**Step 1 — THE TRACE (before any fix; its verdict is a deliverable in its own right).**
+The question: where do the seconds between `startSweep()` and the reader's park go, and is that the runner's queue?
+1. Make the trace safe first: the trace build releases the hold on every exit so a trace run cannot hang. That is an instrument; its pin comes in step 2.
+2. Stamp, on a monotonic clock, from the test side: the sweep `Task`'s creation · its body's first line · the progress handler's first fire (the park) · `awaitEntered`'s detached body starting · its return. Count the suspension points on the sweep's road to its first read by reading the code, and name them.
+3. Measure on the same tree, whole-package `swift test`, interleaved so the machine's load is comparable: default width, then `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`, then default, then 24 (two of each). For every run record: launch→park for both tests · the suite's start offset into the run · `uptime` at start and end · a count of the other build and test processes on the machine at start. **This Mac is shared today — six other efforts are building — so every number is a number under load; write the load beside it, never a bare timing.**
+4. The class made deterministic, independent of today's load: inside ONE test process, force a cooperative-pool backlog at default priority (the `ObservationLaneTests` shape) and launch the sweep behind it. Does launch→park stretch with the backlog, and by how many backlog-lengths (the hops)? Launched on the lane's priority, does it not?
+5. Write the verdict as one line the orchestrator can lift: **`RUNNER-QUEUE CLASS: YES | NO | MIXED`**, then the table. YES means the delay is Swift Testing's unbounded width queueing the sweep's hops behind the run (width 24 collapses it at comparable load; the forced backlog reproduces it). NO means it is the machine's load alone (width 24 changes nothing). MIXED says which share is which.
+
+**Step 2 — pins first (red on the old code, verified by behavioral revert, before the fix is called done).**
+- **P-A — the hang, made a red.** The failure exit: the park wait reports a miss, the read parks afterwards, the test leaves. On the fixed code the teardown returns. On the old exit order it never does. The pin must NEVER hang the run it is in: it watches the teardown from off the pool with its own bound, records the red, and then frees the hold itself so the process is left clean. Cover every exit between `hold.arm()` and `hold.release()`: the park `#require` · `startLock`'s `#require(binding.isLocked)` and its sleep's cancellation throw · the 500 ms sleep's cancellation throw. One pin per distinct exit or one parameterized pin; name each exit in the record.
+- **P-B — the deadline.** Under step 1.4's forced backlog the park still arrives and the test's wait still sees it. Red on the old `awaitEntered(seconds: 10)` shape. Prefer a pin on ORDER or priority (the `ObservationLaneTests` precedent — the bound cannot cover the backlog, and it is jumped) over one that sleeps past a wall bound; a pin that is slow only on its revert run is acceptable, a pin that is slow when green is not.
+- If step 1's verdict is NO, P-B's shape follows the trace: write the proposal under "FOR THE ORCHESTRATOR" and end your turn before building that half.
+- Revert discipline: commit before any revert · name the revert in LIVE STATUS before it starts · revert ONLY the fix's lines · the predicted reds named BEFORE the run · restore with `git restore --staged --worktree <file>` · `git diff` empty, said in the record. A pin green on both sides is hollow: record that, do not fix around it.
+
+**Step 3 — the fix (the shape is bounded; the lines are yours).**
+- Every exit releases the hold before the store's teardown STRUCTURALLY — one scaffold both tests use, so a future third test cannot forget — never by remembered `defer` order in each test body. `release()` before the read has parked must also be safe (a read that parks after the release must not wait).
+- The park does not rest on a scheduling deadline. If the class is the runner's queue: run the sweep's chain on the existing lane (`onTheObservationLane` / `observationLanePriority` — reuse it, do not mint a second lane or a second bound), and keep ONE generous event bound for the wait (the `HeldValues.defaultBound` precedent), said in the code as an event wait.
+- **A fork reserved for the orchestrator — say your answer, with its reason, in the record BEFORE building it:** `startSweep`'s doc says the sweep is "started as a task the way the app's held sweep starts". Does starting it at the lane's priority weaken anything the two tests pin? (The orchestrator's expectation: no — the pinned facts are about the close and the read, not the task's priority — but it is your trace that knows.) If your answer is "it weakens X", stop and return.
+- The two tests' expectations stay byte-identical: the diff shows the scaffold and the exits, not a changed `#expect`. If one must change, say which and why before changing it.
+
+**Step 4 — the class table (bounded; a table, not a campaign).** In `Tests/VariorumCoreTests` only: every test that parks something its success path alone releases (a semaphore, a gate, a continuation, a held reader or writer) while a `defer` or cleanup can wait on it. Verdict each row SAFE (mechanism stated in a clause) or SAME CLASS (file:line, the exit that strands it). Fix nothing outside this suite's file.
+
+**Step 5 — the evidence (headless, all of it; counts, never adjectives).**
+- The suite alone, five times: `swift test --filter PurgeSweepTeardownTests` — the "Test run with N tests in M suites" line each time, and the `skipped:` lines read.
+- Each pin's revert run: red exactly its pin, and RED not hung; restored; green.
+- Two whole-package `swift test` runs on the final tree at default width, with the load recorded beside each. The suite green in both. ANY other red: name the test, re-run it alone, report it — do not chase it (the perf ratio pin `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize` is a known load flake, VX-942).
+- Every whole run under a watchdog you own: if your run sits at 0% CPU for three minutes, `sample` its process into `scratchpad/` (gitignored), write the stack's two sides into the record, then stop ONLY the PID your own command started.
+- The final comment pass on the touched file (CLAUDE.md's comment rule): claims this fix falsifies are corrected in place; what is true now and why; no dates, no batch or round ids; the suite's oracle explanation is kept.
+
+**What you return (your final message, and the same facts in THE UNIT RECORD):** the verdict line and its table · each pin with its revert result · the fork's answer · the class table · the counts · the tip SHA · anything under FOR THE ORCHESTRATOR.
+
+## ENVIRONMENT TRAPS (binding)
+
+- Work ONLY in `~/dev/variorum-vx-978` on branch `vx-978-purge-teardown-hold`. Never touch `~/dev/variorum` (main's checkout) or another effort's worktree. Six other sessions are building on this Mac at the same time; you are the only writer in this worktree while you are live.
+- **Entirely headless.** `swift build` and `swift test` on the package, nothing else. No `xcodebuild` of any kind, no app launch, nothing on screen, no stage claim.
+- **No load generator.** Never start `yes` or any other machine-wide load: that needs the stage coordinator's word, through the orchestrator. A backlog forced INSIDE one test process is the instrument here.
+- Waiting: synchronous foreground waits only. Poll a log with a loop (`grep -q '<EXIT LINE>' <log> && break; sleep 5`), repeated past the Bash timeout; never `tail -f | grep -m1`; never `&` or `run_in_background` for a run whose result you act on; never end your turn to wait. A run is stopped only by the PID your own command started — never `pkill` or `killall` by pattern (every worktree on this Mac runs binaries with the same names).
+- Logs and instruments live in `scratchpad/` inside the worktree (gitignored) or under `.build/`. No instrument is ever committed.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (no rebase is needed: nobody else writes this branch); LIVE STATUS lines from the FIRST commit, flipped in the same commit as each piece; every unverified claim marked PENDING; never `git checkout <commit> -- <file>` (it stages); never `git add -A` — add by path; never rewrite pushed history; no attribution trailer on any commit.
+- The pre-push guard runs on every push. A refusal is fixed in the commit, never bypassed. The repo is PUBLIC: every commit message and every line of this record is public copy — no personal identifiers, no absolute home paths (write `~/…`), no session scratch paths.
+- Commit messages say `Part of VX-978` and state the traced mechanism and the pin.
+- No subagents, except at most one Sonnet subagent (`model: "sonnet"`), read-only, for an EXTERNAL fact. Repo reading is never delegated.
+
+## LIVE STATUS (the implementer flips its lines in its own commits; the orchestrator flips the rest)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Kickoff: her ruling R-984-1, the worktree and branch, this brief | DONE 2026-12-03 |
+| 2 | Step 1 — the trace and the verdict line | NOT STARTED |
+| 3 | Step 2 — pins P-A and P-B, red on old by revert | NOT STARTED |
+| 4 | Step 3 — the fix (the fork's answer recorded first) | NOT STARTED |
+| 5 | Step 4 — the class table | NOT STARTED |
+| 6 | Step 5 — the evidence and the comment pass | NOT STARTED |
+| 7 | The cold review (opus-reviewer) and its dispositions | NOT STARTED |
+| 8 | The PR, dec3's merge slot, the merge, the broadcast | NOT STARTED |
+
+## THE UNIT RECORD (the implementer's)
+
+*(Opened by the implementer at its first commit.)*
+
+## FOR THE ORCHESTRATOR
+
+*(The implementer's forks, findings and stops.)*
