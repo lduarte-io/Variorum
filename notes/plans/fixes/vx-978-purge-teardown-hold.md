@@ -119,6 +119,21 @@ The question: where do the seconds between `startSweep()` and the reader's park 
 
 The test's side: `awaitEntered(seconds:)` is `Task.detached { entered.wait(timeout: .now() + seconds) }.value` — its 10 s deadline starts when the DETACHED BODY starts (W0, a pool hop of its own, enqueued right behind H0), not when the test asked. So under a FIFO backlog H0 and W0 start close together; H1 is then enqueued at the back of the queue and the deadline is already running — the window measures H1's wait in the runner's queue. **PENDING — the measured runs below decide the verdict.**
 
+**Step 1.4 — the class made deterministic, inside ONE test process** (the instrument suite run alone, `--filter`, so the forced backlog is the process's only load; machine load avg 18–60 at the time, recorded per run below; the backlog is 50 ms `usleep` slices — pool threads held, CPU idle). Each arm: one keyed on-disk store with the eligible family, the hold planted and armed, the backlog posted, then — with no hop in between — the sweep launched exactly as `startSweep()` launches it (`Task { }` at the test task's own priority, measured 21) or at the lane's priority, and the old `awaitEntered(seconds: 10)` wait. Times are seconds from the launch on `CLOCK_UPTIME_RAW`; "hop" is the backlog's measured length (the median wait of a default-priority probe posted every 250 ms from a plain thread).
+
+| Arm | Backlog | Probe median (one hop) | Launch → H0 | Launch → park | W0 → park (what the 10 s deadline measures) | The wait answered |
+|---|---|---|---|---|---|---|
+| A0 | none | 0.000 | 0.000 | 0.000 | 0.000 | parked |
+| A1 | one-shot, 2 s | (drains) | 2.225 | 2.228 | **0.003** | parked |
+| A1b | one-shot, 4 s | (drains) | 4.459 | 4.460 | **0.001** | parked |
+| A2 | REFILLING, ~2 s per hop | 2.244 | 2.305 | **4.759** | **2.453** | parked |
+| A3 | REFILLING, ~4 s per hop | 4.481 | 4.509 | **9.396** | **4.887** | parked |
+| A5 | REFILLING, ~13.6 s per hop | 13.648 | 13.571 | **28.001** | **14.430** | **MISSED** — the wait returned false at W0 + 10.01 s (23.581), the read parked 4.4 s later: the sightings' exact shape, reproduced; the trace build's release-on-exit let the arm finish |
+| A4 | REFILLING, ~4.5 s, sweep at `.high` | 4.503 | 0.000 | **0.000** | (the park came before W0 started) | parked |
+| A6 | REFILLING, ~13.8 s, sweep at `.high` | 13.755 | 0.000 | **0.000** | (the park came before W0 started) | parked |
+
+What the arms show: **launch → park is TWO backlog-lengths (H0 + H1) and the 10-second window is exactly ONE (H1)** — H0 and W0 are enqueued back to back and start together, so the deadline starts when H0 does, and H1, enqueued after, waits a full hop at the back of the queue. A one-shot backlog cannot produce the miss (it has drained by the time H1 is enqueued); a queue that REFILLS — every running test's next hop joining the back, which is what Swift Testing's unbounded width makes of a whole-package run — produces it as soon as a hop outlasts 10 s. On the lane's priority both hops are jumped (park at 0.000 under a 13.8 s hop). W0 itself (the detached waiter, priority 21) and the test task's own resumption also wait a hop each (A4/A6: W0 at 4.5 s / 13.8 s, after the park) — harmless without a deadline on them.
+
 ## FOR THE ORCHESTRATOR
 
 *(The implementer's forks, findings and stops.)*
