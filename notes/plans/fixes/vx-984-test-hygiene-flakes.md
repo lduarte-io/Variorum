@@ -251,13 +251,13 @@ dec3's calls, 2026-12-03, as given:
 
 **NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing yet — the unit is live. No stage, no `xcodebuild`, no machine-wide load generator at any point.
 
-**Revert state: no revert in flight.** Local, uncommitted instruments: none.
+**Revert state: no revert in flight.** Local, uncommitted instruments: `Tests/VariorumCoreTests/ZZVX942TraceProbe.swift` (VX-942's trace probe, env-gated by `VX942_TRACE`; never committed; deleted before the final runs — the delete is said here when it happens).
 
 | Step | What | Status |
 |---|---|---|
 | M0 | Main merged in at the orchestrator's word (VX-978's merge `472e2bab5`; main `1667c1ec3`) | DONE — merge commit `6ec46c840`, pushed, no conflict. Every whole-package run below is post-merge unless it says otherwise |
-| 942-1 | VX-942's trace: what stretches the large half in a whole run and not alone | IN PROGRESS |
-| 942-2 | The shape chosen; the sampling policy lifted where a pin can drive it | NOT STARTED |
+| 942-1 | VX-942's trace: what stretches the large half in a whole run and not alone | DONE — "VX-942 — THE TRACE" below: the core placement changes between the two consecutive windows; the large window lands on the efficiency cores |
+| 942-2 | The shape chosen; the sampling policy lifted where a pin can drive it | IN PROGRESS — chosen: interleaved pairs, the ratio read as the median of the pairs' own ratios (the trace's table); building `Support/P1Sampler.swift` |
 | 942-3 | The two-direction pins and their revert | NOT STARTED |
 | 942-4 | Evidence: the suite alone ×5 (the six printed lines) · two whole-package runs on the final tree | NOT STARTED |
 | 1124-1 | The three statement logs and SweepSkip's helpers compared; the six suites' BEFORE count line | NOT STARTED |
@@ -265,6 +265,24 @@ dec3's calls, 2026-12-03, as given:
 | 1124-3 | The sentence at `SyncSession.configure` and the comment-only proof | NOT STARTED |
 | 1124-4 | The six suites' AFTER count line | NOT STARTED |
 | 1182 | VX-1182 — its order gate OPENED (the orchestrator's word: VX-978 merged; main merged in at M0); starts after VX-942 and VX-1124 | NOT STARTED |
+
+#### VX-942 — THE TRACE
+
+**The instrument (local, never committed):** a probe test in the core target, env-gated, that builds its own three corpora (so it never shares a `DatabaseQueue` with the real suite) and runs the six pins' exact bodies round after round, each round two ways — the OLD arrangement (one warm-up, 20 small samples, one warm-up, 20 large samples; 30 for autosave) and a PAIRED one (one warm-up each, then 20 back-to-back pairs, the order alternating small-large / large-small). Every sample records its wall time (`CLOCK_MONOTONIC_RAW`), the thread's CPU time (`CLOCK_THREAD_CPUTIME_ID` — the in-memory queue runs the read on the calling thread: CPU ≈ wall when nothing intervenes, checked) and the CPU number at its start and end (`pthread_cpu_number_np`; on this M3 Pro CPUs 0–5 are the efficiency cores and 6–11 the performance cores — checked with a background-QoS spinner, which only ever ran on 0–5). An analysis script computes, per round, the verdict each candidate estimator would give with the unchanged bounds (×3.0, 1 ms).
+
+**Two conditions, both post-merge (`6ec46c840` + the probe):**
+- ALONE — `swift test --filter` the probe, 120 s (41 s of corpus building, 147 rounds); load 6.6 → 8.7, no other build or test process of this worktree, other sessions' work on the Mac.
+- WHOLE — one whole-package `swift test` with the probe enabled (420 s budget; it started late in the run — Swift Testing reached it about 4.5 minutes in — so 80 rounds, the first ~50 inside the run's busiest stretch); load 8.3 at the start, a peak of 46 while other sessions compiled beside it (several `swift-frontend` and a release `After` binary at 40% each), 19.3 at the end. The run itself: **4,404 tests / 612 suites passed in 679.9 s, 5 known issues** (the Castle pins), plus the other target's 768 / 143; the real suite's six lines all passed in it.
+
+| Estimator (bounds unchanged: large ≤ small × 3.0, or large ≤ 1 ms) | timeline, ALONE (147 rounds) | timeline, WHOLE (80 rounds) | worst ratio, any other probe, WHOLE |
+|---|---|---|---|
+| **OLD** — consecutive halves, median each (today's sampler) | med 1.69×, max 4.14×, **1 fail** | med 1.71×, p90 3.60×, max 4.65×, **10 fails** | autosave 3.30× (**1 fail**), tags 2.95×, reading 2.77× |
+| Thread CPU time instead of wall (consecutive) | max 2.86× | max **4.07×** | — |
+| Interleaved pairs, median of each half | max 1.82×, 0 fails | max 3.30×, **3 fails** | render 2.27× |
+| **Interleaved pairs, median of the pairs' own ratios (TAKEN)** | max **1.77×**, 0 fails | max **2.03×**, 0 fails | autosave 1.34× |
+| Interleaved pairs, minimum of each half | max 1.72×, 0 fails | max 1.78×, 0 fails | render 1.31× |
+
+**What stretches the large half (the ten failing WHOLE rounds, timeline):** the small window ran 20% of its samples on efficiency cores on average, the large window **66%** (in the passing rounds: 27% and 27%). On an efficiency core this query takes **2.35×** the CPU time it takes on a performance core (median per large sample 2.296 ms on E against 0.975 ms on P, 595 and 2,166 samples). The two windows are 12–46 ms apart; the scheduler's placement of the test thread changed between them. Descheduling added on top in some rounds (the large samples' median off-CPU time 0.09–0.43 ms in four of the ten), not in others (0.000–0.02 ms) — so the stretch is mostly ON the CPU, which is why thread CPU time does not cure it (the CPU-time ratio itself reached 4.07×). **Why timeline and not the others:** its true ratio is 1.7× (the large corpus's keyset page really is ~1.7× the small one's on any core); 1.7 × 2.35 ≈ 4.0 crosses 3.0, while the flat probes (true ratio ~1.0) reach ~2.35× and need descheduling on top to cross (autosave's one fail, 3.30×: efficiency-core share 63% against 20%, off-CPU 0.93 ms). Alone the Mac is quieter, the placement changes less often: one fail in 147. **The bound is not wrong**: every paired estimator reads timeline at 1.70× median in both conditions, the same as the old sampler's median — the old sampler's tail is the windowing. Not seen: waits on another suite's lock (the off-CPU share is small and uncorrelated with the fails); SQLite's allocator mutex (unit 2's subject) would show as off-CPU time and is not what moved these rounds.
 
 ### UNIT 2 BRIEF — SQLite's memory-statistics mutex, measured (VX-941)
 
