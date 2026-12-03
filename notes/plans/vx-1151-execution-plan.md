@@ -575,8 +575,8 @@ Session 3a's record is verified against its commits (tip `31c2f7506`; `git diff 
 
 | # | Step | Status |
 |---|---|---|
-| 1 | The pin FIRST, on the measured shape, at the tip `4a96ac598` | NOT STARTED |
-| 2 | The mechanism traced against the tip's code | NOT STARTED |
+| 1 | The pin FIRST, on the measured shape, at the tip `4a96ac598` | DONE (this commit — **the pins-only tree, test only**). `MintInLaneTests.aLaneWhoseFirstPlanFilesUnderAnEarlierNotLaneStillPlansIntoItself`: gathering `#b OR #a OR #c`, lanes `[a not c = #a AND NOT #c, not a = NOT #a, c not b = #c AND NOT #b]`, a note wearing `#a` and `#c` already in lane 2 (the premise, asserted — green); her door and the wire `== .plan([a, c])` unstarred; `newPostInGathering(inLane: 2)` applies `["a", "c"]`, unstarred, files in lane 2 with no `also`, one note more. **RED at the tip** (`swift test --filter MintInLaneTests/aLaneWhose…`: 1 test, **4 issues** — her door `.blocked(.filesUnderLane(name: "not a"))`, the wire the same, the op refused so no applied paths, no entry in lane 2; the premise line green). The finding is NOT hollow. Log `.build/vx1151-b2/pin-red-tip.log` (gitignored) |
+| 2 | The mechanism traced against the tip's code | IN PROGRESS |
 | 3 | The narrowest fix inside the one planner, chosen and built | NOT STARTED |
 | 4 | The no-op measured by a sweep; `LanesSoakTests`' generator draws the NOT-coupled shape | NOT STARTED |
 | 5 | STOP condition checked (P-5) | NOT STARTED |
