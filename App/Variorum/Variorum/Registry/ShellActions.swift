@@ -468,7 +468,12 @@ struct ShellActions {
 
     /// ⌃⌘↑ / ⌃⌘↓ — the caret to the previous or next block of the note she
     /// is writing in (`editingOrActive`, which reaches the inline editors).
+    /// The routed road first: while Write's take panel is up the pair is grey
+    /// (the registry), and a press that reaches the router anyway is the
+    /// panel's, consumed with its line — never Write's caret beneath the
+    /// sheet (PROVISIONAL P-982-1).
     func jumpToAdjacentBlock(_ step: Int) {
+        if router.dispatch(.adjacentBlock(step), speakingWhenUnhandled: false) { return }
         session.editorRouter.editingOrActive?.jumpToAdjacentBlock(step)
     }
 

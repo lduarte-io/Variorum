@@ -1139,13 +1139,17 @@ nonisolated enum CapabilityRegistry {
             doors: [.menuBar],
             shortcutLabel: "⌃⌘↑", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
-            availability: writeEditor),
+            // Grey while Write's take panel is up: the caret would move
+            // beneath the sheet (PROVISIONAL P-982-1).
+            availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .nextBlock, verb: "Next Block", scope: .block,
             doors: [.menuBar],
             shortcutLabel: "⌃⌘↓", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
-            availability: writeEditor),
+            // Grey while Write's take panel is up: the caret would move
+            // beneath the sheet (PROVISIONAL P-982-1).
+            availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .blockComments, verb: "Comments…", scope: .block,
             doors: [.menuBar, .bottomBar],
@@ -3062,6 +3066,7 @@ nonisolated enum CapabilityRegistry {
         case .saveNoteVersion: id = .saveNoteVersion
         case .showNoteTray: id = .showNoteTray
         case .exportBlock: id = .exportCaretBlock
+        case .adjacentBlock(let step): id = step < 0 ? .previousBlock : .nextBlock
         case .find(let action):
             switch action {
             case .show: id = .findInPost

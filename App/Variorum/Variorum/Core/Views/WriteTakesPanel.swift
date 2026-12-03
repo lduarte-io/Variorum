@@ -363,11 +363,12 @@ struct WriteTakesPanel: View {
                     session: session, postID: postID, blockID: blockID,
                     destination: exportDestination)
             }
-        // The verbs that cut, join or add blocks where she writes: GREY while
-        // the panel is up (the registry's `outsideWritesTakesPanel`), so a
-        // dispatch only reaches here by a road that bypasses the menu — and it
-        // is consumed with the panel's line, never handed to Write's caret.
-        case .structural, .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd:
+        // The verbs that cut, join or add blocks where she writes, and the
+        // block jumps that move her caret there: GREY while the panel is up
+        // (the registry's `outsideWritesTakesPanel`), so a dispatch only
+        // reaches here by a road that bypasses the menu — and it is consumed
+        // with the panel's line, never handed to Write's caret.
+        case .structural, .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd, .adjacentBlock:
             model.refuse(Self.actsInTheNoteNote)
         // The NOTE's own commands — the same note the panel shows — and
         // `.pageFan`, which the registry greys in Write (the board's alone).

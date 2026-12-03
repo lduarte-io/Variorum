@@ -145,6 +145,9 @@ nonisolated enum RoutedCommand: Equatable, Sendable {
     /// own block (Write's take panel). Unclaimed, the door exports the block
     /// under the caret (`ShellActions.exportCaretBlock`).
     case exportBlock
+    /// ⌃⌘↑ (−1) / ⌃⌘↓ (+1) — the caret to the previous or next block. Unclaimed,
+    /// the door moves the caret it names (`ShellActions.jumpToAdjacentBlock`).
+    case adjacentBlock(Int)
 }
 
 // MARK: - Choreography intents (the ONE mode-switch choreography's payloads)
