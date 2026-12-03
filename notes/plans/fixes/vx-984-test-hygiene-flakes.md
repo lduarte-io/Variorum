@@ -1,0 +1,212 @@
+# VX-984 — Umbrella: test hygiene & flakes (the run record)
+
+Ticket: VX-984 (umbrella; the members are its sub-issues) · Branch: `vx-984-test-hygiene-flakes` · Worktree: `~/dev/variorum-vx-984` (the Pro) · One PR, titled `VX-984: …` — plus VX-978's own early PR (R-984-1) · Shape: `/architect-phase` · Stage coordinator: dec3 (claim name `vx-984`)
+
+**STATUS: OPEN — kicked off 2026-12-03. Read LIVE STATUS, then the unit whose row is open.**
+
+## FOR A LATER READER
+
+*(Written at the closeout from the settled facts. Until then this record is live.)*
+
+## KICKOFF (2026-12-03, author-attended)
+
+Her kickoff line: `/architect-phase VX-984 the stage coordinator is dec3`. Her rulings came as dialog picks, no prose; each is recorded as the option she chose, in the words she was shown.
+
+- **R-984-1 — VX-978 first: "Early, its own PR (Recommended)"** — "VX-978 goes first on its own branch and PR: one test file, headless evidence (its pin plus whole-core runs), an Opus cold review, merged through dec3's merge slot with no stage window. The other efforts merge main in and stop meeting the hang. The other five members follow in VX-984's one PR." (The option not picked: keep one PR.) The question put to her: VX-984 is the lowest-priority effort and merges last, so the six live efforts would run their gates before the fix reached main.
+- **R-984-2 — the cast: "Opus builds, Opus reviews (Recommended)"** — "A fresh opus-implementer per batch and a fresh opus-reviewer per ladder round; I orchestrate and never implement. Any batch whose fix would reach Sync/, custody or the editor seam stops and comes back to you first, because that class needs a Fable review." (The option not picked: Opus builds, Fable reviews.)
+- **R-984-3 — riders: "VX-726 only (Recommended)"** — "VX-726 is the same defect class as member VX-945: a DEBUG oracle with an unconditional forgetOutlinePins and a shared oracle key. The sweep reads that code anyway, so it is cheapest now." (Offered and not picked: VX-1018, VX-1023. They stay where they are.)
+- **R-984-4 — the width cap: "Adopt it in this run (Recommended)"** — "The trace is batch 1's first step either way. If it confirms the runner-queue class, this run carries the adoption as its own unit: the setting in the run convention, measured on whole-core and whole-Mac runs, numbers in your handoff. If the trace says plain machine load, nothing is adopted and I tell you." The ruling this rests on is hers, QUESTIONS #272's addendum (2026-11-10): the width cap (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) "is ADOPTED AT THE NEXT RECURRENCE of the interleaving class". The question put to her: VX-978's wait has missed three times since that ruling, and the 2026-11-29 sample looks like that class but is not traced. (The options not picked: trace and report only · not this class.)
+
+Preflight, done by the orchestrator before the first spawn: CLAUDE.md and the loaded canon · the master plan's In flight section and latest closeout · the workflow-transition record whole · the board snapshot (regenerated at this bout's start) and Linear's live listing for Tests & tooling · `notes/SessionResiliencyProtocol.md` whole · `notes/PhaseSizingGuidance.md` whole · `notes/REVIEW_PROMPT.md` · the stage-coordinator skill's protocol · the parent record `notes/plans/fixes/vx-926-test-flakes.md` (FOR A LATER READER, §1–§7, the U3 findings and P-926-U3-1) · QUESTIONS #272 and its addendum (`notes/QUESTIONS.md` read by section for this run's subject, not whole) · every member's ticket and comments · the members' code (`PurgeSweepTeardownTests` whole, `Support/ObservationLane.swift`, `PerfBenchmarkTests`' shape, `TakesFindBoardTests`' Esc pin, the app's `forget` enumeration). NOT read, each with its guard: `notes/SurfaceContracts.md` and `notes/OperationContracts.md` (no user-facing surface and no operation changes; a unit that would change one stops and returns, and the contract is read before that ruling) · `notes/SyncSpec.md`, `notes/MCPSpec.md`, `notes/CastleRules.md` (no seam; the STOP rule in ENVIRONMENT TRAPS guards it) · `notes/TEXTKIT2_NOTES.md` — owed BEFORE unit 4's brief is written (its test mounts the pane surface).
+
+Overlap, declared: the oracle sweep (unit 3) edits DEBUG blocks inside feature files other efforts are editing (the book family with VX-1151, the Takes family with VX-982). This run merges last, merges main in before its gate, and re-runs the swept oracles' suites then. VX-1124's sentence sits in `App/Variorum/Shared/SyncSession.swift`; dec3's calls on it are under STAGE & COORDINATION.
+
+## THE ROSTER (the sub-issue listing, read 2026-12-03 at kickoff; re-listed before the ladder)
+
+| Member | Kind · evidence · priority | What | Unit |
+|---|---|---|---|
+| VX-978 | Bug · Confirmed · Low | `PurgeSweepTeardownTests` deadlocks the whole run when its park wait misses under load: the failure path never releases the reader hold the teardown waits on. Four sightings | 0 (its own PR) |
+| VX-942 | Bug · Test-only · Low | `PerfBenchmarkTests.timelinePageIsFlatOrUnderBudgetInCorpusSize` trips its 3.0× ratio bound on an oversubscribed machine (3.33× in a loaded whole run; 1.71× alone under the same load) | 1 |
+| VX-1124 | Debt · Confirmed · Low | VX-1110's sync tests carry three private copies of one statement log and private seed helpers beside the shared ones; nothing at `SyncSession.configure` says the round's signer and the cleanup share one transport | 1 |
+| VX-941 | Improvement · Suspected · Low (Performance) | About 55% of pool-thread samples in a whole-core run wait on a mutex under `sqlite3Malloc`/`sqlite3_free` — the shape of SQLite's memory-statistics mutex. Inferred from one sample; the build's setting was never read | 2 (measure only) |
+| VX-945 | Debt · Suspected · Low | DEBUG geometry oracles with an owner-blind forget: a closed mount's late `onDisappear` can erase a live twin's record. `SidebarGeometry` named; a sweep | 3 |
+| VX-726 (rider, R-984-3) | Debt · Suspected · Low | A book Outline pin reads an oracle keyed by a reading id that `.incrementing` UUIDs repeat across suites, and opens with an unconditional `forgetOutlinePins()` | 3 |
+| VX-701 | Bug · Test-only · Low | `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` flakes both ways under whole-target load: its keyboard precondition starves, or its known issue is not recorded | 4 |
+
+Not in the run: VX-953 and VX-964 (sub-issues, Parked, out by the umbrella's own text). VX-608 left this umbrella for VX-982 before kickoff. VX-965 stays Parked by her ruling and is not seated here.
+
+## THE CAST
+
+R-984-2. The orchestrator (Fable) briefs, verifies, adjudicates and records, and never implements. One fresh `opus-implementer` per unit, strictly sequential, briefed by this file's named sections (unit 0 by its own record). The ladder: a fresh `opus-reviewer` per round over the run's whole diff, `notes/REVIEW_PROMPT.md` verbatim with zero framing; same-model flow (the orchestrator arbitrates against the spec; the implementer applies confirmed fixes with red-on-old pins; the next fresh reviewer re-checks; a final round's fixes get the orchestrator's line-by-line check); hard cap five rounds. Implementer and reviewer may each run at most one Sonnet subagent, read-only, for external facts only. **The seam check stands over every unit:** a diff line under `Sources/VariorumCore/Sync/`, in custody or keychain code, or on the editor seam makes this cast illegal — the unit stops and the question goes to her before that line is written.
+
+## THE UNITS (strictly sequential; one acceptance unit per implementer session)
+
+| # | The unit | Members | Where | Evidence of its kind |
+|---|---|---|---|---|
+| 0 | **The purge teardown tests cannot hang a run.** Every exit frees the parked reader before the teardown; the park is an event wait the runner's queue cannot outlast | VX-978 | Its own branch and PR — `notes/plans/fixes/vx-978-purge-teardown-hold.md` is the record and the brief | The trace's verdict line (it decides unit W) · pins red on old by behavioral revert, each a RED and never a hang · the suite alone ×5 · two whole-package runs on the final tree, load recorded |
+| 1 | **The perf pin measures the query, not the machine; VX-1110's helpers are one copy.** | VX-942 → VX-1124 | `Tests/VariorumCoreTests`; one comment sentence at `SyncSession.configure` | VX-942 in BOTH directions: an injected contention arm forces the old red deterministically and is green on the new measure, AND a deliberately corpus-proportional probe still reds on the new measure (the pin keeps its teeth). VX-1124: the folded suites pass with every expectation untouched; the comment-stripped diff of `Shared/` is empty |
+| 2 | **SQLite's memory-statistics mutex, measured.** | VX-941 | Throwaway instruments only | The build's compile options read from the linked library · the mutex's share of samples and the suite's CPU and wall, with and without statistics, load beside every number · the options written for her. Nothing lands (A-984-1) |
+| W | **The runner's width, adopted** — only if unit 0's verdict is the runner-queue class (R-984-4) | Her #272 ruling; a ticket is minted under VX-984 when the verdict lands | The run convention: the gate's invocation lines, the Tools scripts, the Mac scheme's test environment; CLAUDE.md's Commands line at the closeout | Whole-package counts and walls at default width and at 24, load recorded · the whole Mac target's count and wall at the gate against the last gates' recorded walls |
+| 3 | **A DEBUG oracle's forget is its owner's.** | VX-945 → VX-726 | DEBUG oracle blocks in the Mac app's feature views; `App/Variorum/VariorumTests` | The sweep table — every DEBUG oracle with a forget × how pins mount it, each cell FIXED with its named pure pin or SAFE with the mechanism stated · the pins red on old by revert, in one short hosted window |
+| 4 | **The Esc-boundary pin holds under whole-target interleaving.** | VX-701 | `TakesFindBoardTests` (test side only — A-984-4) | Trace first, both directions · the class made deterministic (a forced starvation that reds the old pin) · hosted window(s) shaped by the trace |
+| L · G · C | The ladder · the merge gate · the closeout | — | — | — |
+
+Order: 0 → 1 → 2 → W (if adopted) → 3 → 4. W sits before 3 and 4 because both hosted units read their flakes through the runner's width (the VX-926 record's F-U3-2 lens), and unit 4's trace wants to know which convention it is tracing under.
+
+Sizing: seven small units under one theme, none phase-sized; within `notes/PhaseSizingGuidance.md`. Unit 0 ships alone at her ruling.
+
+Architect rulings made at planning (each built as stated; the product-flavoured ones are PROVISIONAL and in HER BUNDLE):
+- **A-984-1 (VX-941): measure only.** The ticket's own words bind: the lever "lives in `Sources/` configuration (the store's own init), so it needs its own traced effort with the perf suites as the evidence, never a test-run tweak." This run reads the setting, measures, and writes her the options (leave it · turn statistics off for test processes only · turn them off in the store's init). No product line and no test-process tweak lands without her word.
+- **A-984-2 (load): no machine-wide load generator without dec3's GO.** VX-926's loaded legs ran 36 × `yes`; six efforts share this Mac today. A backlog or a contention forced INSIDE one test process is the instrument. Every timing in this record carries the load beside it (the umbrella's own instruction: "Numbers taken today are taken under load").
+- **A-984-3 (VX-942): the fix must keep the pin's teeth.** A ratio pin made deaf to contention can also be made deaf to a real P1 regression. The unit closes only on the two-direction proof in the table.
+- **A-984-4 (VX-701): test side only.** If the trace shows the PRODUCT's Esc landing depends on timing (the boundary itself behaving differently under load, not the test's staging of it), the unit stops: that is an editor-seam finding beside the open fork QUESTIONS #157 (7), it is hers, and it would owe a Fable review.
+- **A-984-5 (unit W's scope): the three places her ruling's text names** — "the gate's invocations, `Tools/` scripts, the Mac scheme's test environment" (P-926-U3-1 (b)). The phone scheme is not named there and is not touched; whether it should be is in HER BUNDLE. A verdict of MIXED comes back to the orchestrator, who records which share decides it before unit W opens.
+
+## THE CONSTITUTION (the 13b P-1…P-9 and their application notes, carried byte-verbatim from the `/architect-phase` skill; binding on every unit)
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+### Applying the constitution — precisions proven in 13b's build record (added 2026-07-22 at the author's EOL-directive review; the P-1…P-9 block above stays byte-verbatim — these bind the same way, as application notes)
+
+- **P-1's scope is the ROUTED vocabulary, grown incrementally.** The
+  registry covers acts routed through shared doors (menu bar, bottom
+  bars, take-card context menus, shortcuts, the ⌘K palette);
+  surface-local doors that already work are NOT retro-declared
+  wholesale — the registry grows to cover them as work touches them
+  (the 1b scope call, reviewer-sustained). Acts whose ONLY doors are
+  inline on cards/rows declare the `.surface` door case rather than
+  mis-filing under `.contextMenu` (the 3D precedent).
+- **P-3 keeps TWO deliberate surface kinds.** The FULL-DOCUMENT editor
+  (`EditorTextView` + `BlockRangeIndex` + crystallization/reconciler —
+  the app's riskiest, best-tested identity machinery, AppSpec §15 risk
+  1) is never absorbed into the pane surface; the PANE surface
+  (`PaneSurface`) is the one component every pane composes. Both kinds
+  consult the ONE authority (`PaneTextAuthority`) and the ONE per-post
+  autosave coordinator (`AppSession.autosave(forPost:)`). Any liveness
+  extension (cross-post editing, canvas cards) extends the authority's
+  one-live-ring contract ON the authority — never a second liveness
+  mechanism beside it.
+- **Layer placement:** storage-coupled code lives feature-side, never
+  in the shared `Registry/`/`Surface/` layers; the storage owner keeps
+  its plumbing — cross-seam moves route bytes through a few NAMED
+  internal primitives on the owner rather than exposing storage
+  internals (the 3C seam). Parity refactors keep every pre-move name
+  as computed forwards/typealiases so every existing pin compiles and
+  passes UNMODIFIED — zero test edits is the parity proof (the 3C
+  pattern).
+- **The overlay/sink delivery law (the starved-host and N14 classes,
+  each ended in 13b only after recurring adjacent):** every
+  equality-gated sink delivers its stored state AT WIRE TIME — wiring
+  is the delivery — and overlay geometry refreshes trigger on EVERY
+  input axis (storage edits, width reflows, AND the first post-layout
+  display pass); state computed before layout exists is garbage that
+  equality gates then freeze. The closing form for any recurrence of a
+  fixed class is the sweep table: instance × host/path, each cell
+  FIXED-with-named-pin or provably SAFE with the mechanism stated.
+
+## ENVIRONMENT TRAPS (binding; every unit brief carries this section verbatim)
+
+- Work ONLY in `~/dev/variorum-vx-984` on branch `vx-984-test-hygiene-flakes`. Never touch `~/dev/variorum` (main's checkout) or another effort's worktree. Six other sessions are building on this Mac at the same time.
+- Instance checks: `pgrep -lx Variorum` and `pgrep -lf "MacOS/Variorum$"`, discriminated by PATH (the test host matches mid-run). Never quit or kill a real-store instance. No Release build, nothing into `/Applications`. Never put the literal path of the installed app's executable folder in any command line — write it with a bracket, `/Applications/[V]ariorum.app/Contents/MacOS`, so a walk guard's `pgrep -f` cannot read your own command as the installed app.
+- Headless work needs no stage and runs freely: `swift build` / `swift test` on the package, and `xcodebuild build` / `build-for-testing` from `App/Variorum/` (scheme `Variorum`, destination `platform=macOS`, configuration exactly `Debug`; `-derivedDataPath DerivedData/vx984-u<N>` — gitignored, per unit). NEVER add a custom build configuration.
+- **EVERY `xcodebuild test` run and anything on screen needs a HELD stage claim, and the claim comes only through the orchestrator** (dec3 coordinates; claim name `vx-984`). An implementer never claims, never asks dec3, and never runs `xcodebuild test` until the orchestrator's message carries the GO. It prepares a WINDOW PLAN instead (below) and ends its turn; the orchestrator resumes it inside the window. This run is the lowest priority on the Pro: a window may be a long time coming, so a unit leaves its plan and its record complete enough for a fresh session to run the window.
+- **No machine-wide load generator** (`yes` or the like) without the stage coordinator's GO, asked through the orchestrator. A backlog or contention forced inside one test process is the instrument (A-984-2). Every timing recorded carries `uptime`'s load and what else was running beside it.
+- Hosted tests: suite-level `-only-testing` with TYPE names (never file names — a wrong name runs 0 tests silently), the list a zsh ARRAY; every run through `Tools/assert-tests-ran` with its result bundle; read the `skipped:` lines; "Executed 0" is no verdict; "Restarting after unexpected exit" means a missing verdict. zsh `pipestatus` for piped exits.
+- Waiting: synchronous foreground waits only. Poll a log with a loop (`grep -q '<EXIT LINE>' <log> && break; sleep 5`), repeated past the Bash timeout; never `tail -f | grep -m1`; never `&` or `run_in_background` for a run whose result you act on. A build or test is stopped only by the PID your own command started — never `pkill` or `killall` by pattern (every worktree on this Mac runs binaries with the same names).
+- Whole-suite runs get a watchdog you own: a run at 0% CPU for three minutes is `sample`d into `scratchpad/` (gitignored), the stack's two sides go in the record, and ONLY your own PID is stopped. (Until VX-978's fix is on this branch, the purge teardown suite can still hang a whole-package run.)
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commit, never bypassed); the unit record's LIVE STATUS lines from the FIRST commit, flipped in the same commit as each piece; every unverified claim marked PENDING; commit BEFORE any behavioral revert, name the revert in the record before it starts, restore with `git restore --staged --worktree <file>` and verify with `git diff` empty. Never `git checkout <commit> -- <file>` (it stages). Never `git add -A`; add by path. Never rewrite pushed history. No attribution trailer on any commit.
+- Commit messages say `Part of VX-<member>` and state the traced mechanism and the pin. The repo is PUBLIC: every commit message and note is public copy — no personal identifiers, no absolute home paths (write `~/…`), no session scratch paths in tracked files.
+- **STOP-AND-RETURN (say what and why in the record, end your turn, before writing the line):** anything under `Sources/VariorumCore/Sync/`, custody or keychain code, the editor seam (`EditorTextView`, `BlockRangeIndex`, `PaneSurface`, `PaneTextAuthority`), `Sources/VariorumCore/Operations/`, a schema, `Package.swift` or a dependency; any NON-COMMENT line under `App/Variorum/Shared/` (it compiles into the phone target and adds the phone suites to the gate); any change to what the app does outside `#if DEBUG`.
+- Decisions the brief does not make come back to the orchestrator in the unit's record under FOR THE ORCHESTRATOR. Do NOT write to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md` — the shared ledgers are touched only at the merge moment, on main, by the merging session.
+- Comments in code follow CLAUDE.md's comment rule: what is true now and why, at most one pointer; no dates, no ladder, round or unit ids, no "VX-984 unit 1" narration. Test oracle explanations and measured TextKit/AppKit mechanism notes are kept.
+- No subagents, except at most one Sonnet subagent (`model: "sonnet"`), read-only, for an EXTERNAL fact. Repo reading is never delegated.
+
+**The WINDOW PLAN an implementer leaves in its unit record:** (1) the built tree's SHA and the DerivedData path; (2) the green pass — the TYPE-name array covering the new pins and every suite that exercises a changed SOURCE file (grep the tests for the changed types), with the expected totals; (3) each revert cycle — the member, the exact lines reverted, the pins predicted RED and the ones predicted to stay green, named before it runs; (4) minutes, honestly, per leg.
+
+## STAGE & COORDINATION
+
+dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim name) · READY separately, only when able to start now · GO only from dec3 with the exact claim line · RELEASE, then one result line naming every failing test, zero instances, Problem Reporter, new `.ips` count. This run yields to every other effort's window and takes one only when the queue is otherwise empty. Forecast logged with dec3 at the announce: one short hosted pin window for the oracle sweep (~10 min) · one or two trace windows for VX-701 (~20 min each, shaped by its trace) · the merge gate (the whole Mac target; the package headless beside it). Merges serialize through dec3.
+
+dec3's calls, 2026-12-03, as given:
+- **VX-1124's comment sentence is not held behind VX-1151's merge.** "The Sync/-custody slot binds Sources/VariorumCore/Sync/ and custody/keychain lines; a comment outside that tree isn't slot traffic. Standard second-merger duty applies if vx-1151's diff meets the same file."
+- **The phone leg for a comment-only `Shared/` change: conditionally waived.** "At your gate, if the ENTIRE App/Variorum/Shared/ delta between the last whole-target tree and your tip is comment-only, prove it with the comment-stripped empty diff, put that proof line in your gate READY, and I'll accept the gate without the phone suites — I verify the strip myself before the GO. The moment any non-comment Shared/ line lands, the leg is owed in full." It will be named in her coordinator handoff.
+- **A deliberate load generator runs only by dec3's GO, like any window.**
+- **VX-978's merge:** no stage window and no whole-Mac re-run owed for a test-only file under `Tests/VariorumCoreTests`. The merge ask carries the tip SHA, `--is-ancestor origin/main` true, the Opus review closed, and the whole-package counts on the final tree; dec3 trial-merges against the open branches, gives the GO and broadcasts main moved. If another effort merges first, VX-978 merges main in and re-runs the final-tree counts.
+- **Unit W, if adopted:** dec3 is told BEFORE any convention line lands. "It changes how every later merge gate is invoked, so if it lands while other efforts' gates are pending I'll version the gate convention in my broadcasts (gates already READY run on the convention they were briefed with; new gates take the new one)."
+
+## LIVE STATUS (the orchestrator flips rows; an implementer flips its own unit's lines in its own commits)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03 |
+| 2 | Unit 0 — VX-978 on its own PR | IN PROGRESS — its implementer is live on `vx-978-purge-teardown-hold`; status lives in its own record |
+| 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124) | NOT STARTED — brief written before the spawn |
+| 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED |
+| 5 | Unit W — the runner's width | WAITS on unit 0's verdict line |
+| 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | NOT STARTED |
+| 7 | Unit 4 — the Esc-boundary pin (VX-701) | NOT STARTED — TEXTKIT2_NOTES read first |
+| 8 | The ladder (Opus) | NOT STARTED |
+| 9 | The merge gate | NOT STARTED |
+| 10 | Closeout | NOT STARTED |
+
+## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
+
+- **VX-941 — her choice once unit 2 has the numbers:** leave SQLite's memory statistics on · off for test processes only · off in the store's init. Nothing lands before she picks (A-984-1).
+- **Unit W, if adopted — the phone scheme:** her ruling's text names the Mac scheme's test environment. Default: the phone scheme is not touched (A-984-5). The alternative: set it there too.
+- **To know:** dec3's conditional waiver of the phone suites at this run's gate, for a comment-only `Shared/` delta (STAGE & COORDINATION).
+
+## UNIT RECORDS
+
+*(Each unit's brief is written here before its spawn; its implementer opens its record beneath the brief.)*
