@@ -13,7 +13,7 @@
 | Batch | Members | What | State | Tip |
 |---|---|---|---|---|
 | 1 | VX-1047 · VX-1048 | `extract_block` · `move_span_to_take` (the passage acts) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there | 190701cec + the record's closing commit |
-| 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | IN-PROGRESS — the brief is BATCH 2 — BRIEF, below seam 1 | — |
+| 2 | VX-1049 | `take_to_block` (one take, or a block's whole fan) | IN-PROGRESS (the implementer's) — its record BATCH 2 — RECORD at this file's end | — |
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | NOT-STARTED — design §3b | — |
 | 4 | VX-159 | `merge_blocks` grown: `takes` and the hand `pairings` | NOT-STARTED — design §3b | — |
 | 5 | all | the guide's MCP chapter, Activity's words, the canon lines, the final comment pass | NOT-STARTED | — |
@@ -377,3 +377,57 @@ My own headless re-runs: `MCPPassageActsTests` + `UniqueReplacementTests` 15 tes
 **Your premise check.** This brief was written from a reading of the code, not a build: where a premise is wrong, say so in your record and follow the code and the spec.
 
 **Done means:** every piece committed and pushed; `swift test` green for every suite you touched, for the whole `VariorumMCPTests` target and for the Core suites that construct the operations you changed (counts named, skipped lines read); the app target builds for testing; your record lists the authored sentences, your provisional calls with options, the app-target types owed a staged run, and anything found that is not this batch's. Your final message summarizes the record; the record is the deliverable.
+
+## BATCH 2 — RECORD
+
+*The implementer's working record (an `opus-implementer` session). **Not done by this batch:** no `xcodebuild test` run (the app-target types below are owed a staged run, the orchestrator's to ask of dec3); no walk (the run's closing wire walk follows batch 5); the phone target not built (Core's changes are additive — a defaulted guard parameter, one new result field, new functions); no canon, guide or `notes/OperationContracts.md` line (§3d, batch 5).*
+
+### LIVE STATUS
+
+| # | Piece | State |
+|---|---|---|
+| 1 | This record: the premise check and the edges settled on paper; the commit trailer `Part of VX-1049` | DONE (this commit) |
+| 2 | Core: `guardedBy:` on `takeToBlockBelow` and `takesToBlocks` (default nil, run first inside the transaction); her doors unchanged, `TakeStructureTests` green unmodified | NOT-STARTED |
+| 3 | Core: the wire bodies in `Operations+MCPEdits` (`takeToBlockForClient`, `takesToBlocksForClient`), each ONE client-named undo entry; `TakeToBlockResult.shownVariantID` (additive, read in the act's transaction — edge 1); two `MCPWriteAct` cases; the state-transition suite (`MCPTakeToBlockActsTests`) | NOT-STARTED |
+| 4 | The MCP target: `take_to_block`'s declaration, the parse (exactly one of `take_id` · `block_id`, said at the call door), the job (flush first: true; null characters written: 0), the perform bodies, the answers, the null-identifier table if needed; the server suite (`MCPTakeToBlockServerTests`), the two-store arms, the catalog pins, a her-editor pin per form with the mutation check | NOT-STARTED |
+| 5 | The app: receipt and Activity words (`Features/MCP/MCPPaneCopy.swift`); the refusal sweep checked (edge 4 — no row moves); `xcodebuild build-for-testing` | NOT-STARTED |
+| 6 | The closing runs: every touched suite, the whole `VariorumMCPTests` target, the Core suites over the changed operations | NOT-STARTED |
+
+### Behavioural revert
+
+None in flight. The flush-first mutation check (piece 4) will be named here, after a commit, before it runs.
+
+### Premise check (the brief against the code)
+
+- `takeToBlockBelow(_:variantID:)` and `takesToBlocks(_:)` are as §3b says; neither takes a guard. Her doors: the Mac's Write (`EditorSurfaceController`: the caret's take, which in Write is the SHOWN take), the Takes and Lenses boards (`TakesStructureController`), the phone's takes browser — each calls the op unchanged.
+- ⌥⌘⏎ is `takeToBlockBelow`, ⇧⌥⌘⏎ is `takesToBlocks` ("Turn All Takes into Blocks" in the registry; "Turn Takes into Blocks" is its undo label).
+- The op's lineage edge is `derived_from` with origin `manual` (the CHECK vocabulary has no take-to-block origin); comments are COPIED onto every new block, the source keeps its own; presentation inherited; touch without churn; one undo entry from do-time pre-images (`registerStructuralEntry(minting:archivingTakes:)`, whose halves already carry VX-276's quiet retire).
+- "Blank" in both ops means EMPTY (`workingText.isEmpty`): a take holding only spaces or line breaks is not blank to them — it becomes a block of whitespace on her doors and so on the wire (the one rule, P-8; recorded under Found).
+- The refusal sweep (`MCPWireRefusalSweepTests`): every `OperationError` these roads can reach — `lockedPost`, `archivedVariant`, `lastActiveVariant`, `emptyTakeCannotBecomeABlock`, `noConvertibleTakes` — is already a WALKED case (worded by her table, absent from `unspokenOnTheWire`); `variantNotFound`, `blockNotPlaced` and `noRenderableVariant` are not reachable on these roads (the grant guard runs first and answers a dead take or an unplaced block with the one not-shared shape). No sweep row moves; the counts stay 34 and 76.
+- `notes/OperationContracts.md` has no bullet for either operation (§3d's handoff note stands).
+
+### The edges, settled on paper
+
+1. **The one-take form on the SHOWN take.** The op archives it and leaves the slot's chosen pointer naming it; the block's default is reassigned to its most recently updated live active take (`reassignDefaultIfNeeded`), and the read-time fallback renders that default — so the source block now shows ANOTHER take, picked by recency, which a client cannot predict from the fan order, while the moved words stand in the new block right below. Verdict: the answer names it — `shown_take_id`, the take the source block shows after the act, on EVERY one-take answer (a constant key set; unchanged from before when a take the block did not show moved). Read inside the act's own transaction (`TakeToBlockResult.shownVariantID`, additive), never a second read. It is an id (P-VX254-1) and the fan form's `kept_take_id` is the same fact for that form. §3b's one-take keys grow by this one — PROVISIONAL PB2-1.
+2. **The fan form, blank takes.** The SHOWN take stays on the source block whatever it holds — when it is blank the block keeps showing nothing and every other take with text becomes a block below; the act lands (her door's behaviour; P-2). `kept_take_id` names it; the description says the shown take stays. When every OTHER take is blank, or the block has one take, the op refuses `noConvertibleTakes` — her table's sentence ("This block has no other takes with text in them — nothing to turn into blocks.") is true on the wire. Blank others beside convertible ones are skipped and counted (`skipped_blank_takes`).
+3. **A locked take; an archived take.** A locked take moves (the op permits it, as `archiveVariant` does): the archived original keeps its lock, the copy is born unlocked — the description says the lock stays with the original; nothing refuses. An archived take named by `take_id` refuses `archivedVariant` — "That take is archived — unarchive it first." — true on the wire (`unarchive_take` is an edit-rung tool), and a fact of a note the client was just allowed to edit (no hidden cause). The fan form never meets an archived take (they ride nowhere).
+4. **Her table's sentences on the wire.** `emptyTakeCannotBecomeABlock` ("That take is empty — there's no text to become a block.") reads true. `lastActiveVariant` ("This block has only one take — a block keeps at least one take, so delete the block instead, or divide it (⌘⇧D) to split it into blocks.") reads true too: both roads it names exist on the wire (`delete_block`, `divide_block`), and the wire already speaks this sentence for `archive_take` on a block's last take; the chord is the author's key, said as it is said to her (R-13n-4: a refusal speaks to the client exactly as it speaks to her). PB1-5's departure applied where her sentence described a behaviour FALSE on the wire (a snapping the wire never does); nothing here is false, so her words stand and the wire gets no sentence of its own. The seal's sentence is the wire's standing one for every edit act.
+5. **The receipt's Open ›.** One take: Write at the NEW block (her Write door hands the caret to the new block; batch 1's extract precedent, PB1-2). The fan: Write at the SOURCE block (her Write door keeps the caret there; the source still shows what it showed, and the new blocks follow right below it). PROVISIONAL PB2-2.
+6. **A measured guard?** No — the grant guard alone. Both operations read every fact they act on inside their own transaction: the one-take form re-reads the named take (`convertibleTake`: live, active, of this block) and copies its text there; the fan form reads the fan and the shown take there. The wire hands them ids only — nothing measured before the act (no offset, no text, no arrangement) — so there is no premise to re-verify. The one-take form's block is resolved from the take before the act: a take's `block_id` never changes after its insert (no operation rewrites it — AR-1's reason for archive-not-move), the op re-checks it inside (`take.blockId == blockID`), and a take dead or no longer placed by then answers the grant guard's not-shared shape first (the guard re-resolves the note from the take on the act's own rows). A take a sync apply adds to the fan between the client's read and the act is converted too — the act's meaning on her door as well — and the answer lists every block it made.
+
+### Provisional calls made here
+
+- **PB2-1 — the one-take answer names the take the source now shows** (`shown_take_id`, every one-take answer; edge 1). (a) always present — built; (b) present only when the shown take moved; (c) none, §3b's five keys.
+- **PB2-2 — the receipts' Open ›**: the one-take form opens Write at the new block; the fan form opens Write at the source block (edge 5). (a) as built; (b) the fan form opens at its first new block; (c) both open Takes at the source block, where the archived originals are listed.
+
+### Authored sentences (for her wording pass)
+
+PENDING — listed as each piece lands.
+
+### App-target test types owed a staged run
+
+PENDING — named at piece 5.
+
+### Found, not this batch's
+
+1. **"Blank" is "empty" to both operations** (`takeToBlockBelow`, `takesToBlocks`): a take of only spaces or line breaks becomes a block holding them, on her doors and so on the wire. The one rule is the op's; whether whitespace counts as blank there is hers (her doors and the wire would move together).
