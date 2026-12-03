@@ -17,6 +17,7 @@
 | 3 | VX-159 | `divide_block` grown: the `takes` presets and the per-take `cuts` | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | b35bd310e + the record's closing commit |
 | 4 | VX-159 · VX-1179 | `merge_blocks` grown: `takes` and the hand `pairings`; the second block decided first on every form (VX-1179, seam 3b) | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the same eight) | f23934d4e + the record's closing commit |
 | 5 | all · rider VX-1176 | the guide's MCP chapter, the canon lines (VX-1176's two phrases among them), the sweep's row-15 accounting, the final comment pass | DONE (the implementer's) — the batch record at this file's end; app-target types owed a staged run, listed there (the eight, plus the guide's whole-book suites) | 50a69c056 + the record's closing commit |
+| 6 | rider VX-1177 | `editTakesAtomically`'s contract line in `notes/OperationContracts.md` and AppSpec §9 (docs only) | IN-PROGRESS — the brief is BATCH 6 — BRIEF, below the second rider's section | — |
 | — | — | gate C · the closing wire walk · the ladder (every round `opus-reviewer`, R-1166-5) · the merge gate · closeout | NOT-STARTED | — |
 
 Stage windows: `vx1166-gate-a` and `vx1166-gate-b` RAN GREEN (records below). Owed: `vx1166-gate-c` (the final tip's app types), the closing wire walk, the merge gate.
@@ -254,6 +255,7 @@ Then the closing wire walk, the ladder over `git diff origin/main...HEAD` (R-116
 | 15 | The refusal sweep walked `fannedBlock` for `divide_block`, where the measured guard refuses first | DONE (batch 5: proven unreachable, moved to the by-hand set) |
 | 16 | VX-1179 (found in batch 4, seated): `merge_blocks` told a hidden second block from a missing one beside a fanned first block | FIXED (batch 4, piece 7; red on the pre-fix tree) |
 | 17 | `blocksNotAdjacent`'s table sentence is also what a wire client hears for two blocks in the wrong order or in two notes (today's call already says it) | her wording pass, listed in the handoff |
+| 19 | VX-1177 (rider): `editTakesAtomically` has no contract line in `notes/OperationContracts.md` or AppSpec §9's operation list | batch 6 |
 | 18 | `notes/OperationContracts.md`'s `divide` line has no wire clause, though `divide_block` has always run it on a one-take block (batch 5's find; older than this run) | the handoff |
 
 ## BATCH 1 — BRIEF (VX-1047 and VX-1048)
@@ -1008,4 +1010,27 @@ The vocabulary follows the guide's own structure chapter ("keep the takes on the
 
 **`Tools/canon-size`** (batch 5's run): 124,842 of 150,000. Re-run at the merge moment.
 
+**Her pick on the older comment markers:** "Ticket a VariorumMCP pass" — this run leaves them; **VX-1184** (Low · Debt · Confirmed · MCP, Backlog, blocked by VX-1166 · VX-1167 · VX-1168 · VX-1169) holds a comment-only pass over `Sources/VariorumMCP/` and its tests, after the four parity umbrellas merge.
+
 **The older comment markers (batch 5's piece 7 note).** 167 comment lines in 21 files this run touched carry earlier efforts' batch, run and status markers that CLAUDE.md's comment rule forbids; the repo-wide comment pass (VX-1141) did not reach `Sources/VariorumMCP/`. The closeout rule says a touched file's comments are reduced to what is necessary; three sibling MCP umbrellas edit the same files. Put to her at this seam; her answer is recorded below when it comes.
+
+## THE SECOND RIDER: VX-1177 (seated 2026-12-03, 15:56 MST, at her word relayed by dec3)
+
+**Her ruling, as relayed by dec3 from her VX-1162 handoff sitting:** VX-1177 is a "Rider on vx-1166". The merged VX-1162 record and handoff carry it ("VX-1177 relayed to it through dec3 as your rider"); it was already a sub-issue of VX-1166. Roster: seven — VX-1047 · VX-1048 · VX-1049 · VX-159 · riders VX-1176 and VX-1177 · VX-1179, found in the run.
+
+**VX-1177 (Low · Debt · Takes & Lenses · Confirmed).** `editTakesAtomically` — the operation behind the Mac's Delete in Every Take and Replace in Every Take — has no contract line in `notes/OperationContracts.md` or in AppSpec §9's per-operation list, though §9's insurance list names it. The fix is canon wording only: its full contract, derived from the code and its tests, under its §9 subsection in OperationContracts, plus §9's one line. It rides batch 6, docs only. It is not an MCP act.
+
+## BATCH 6 — BRIEF (the rider VX-1177: `editTakesAtomically`'s contract)
+
+**You are this run's batch 6 implementer. Docs only: no source or test file changes.** Read, in full and yourself: `CLAUDE.md` (especially "Canon hygiene — the two-file rule"); AppSpec §9 (auto-loaded) and `notes/OperationContracts.md` IN FULL; this file's "THE SECOND RIDER: VX-1177"; `notes/plans/fixes/vx-1162-doc-residuals.md`'s F4 disposition. Then the code and its proof: `Sources/VariorumCore/Operations/Operations+TakeEdits.swift` (whole), every test that calls `editTakesAtomically` (`grep -rln editTakesAtomically Tests App/Variorum/VariorumTests`), and the doors that call it (`grep -rn editTakesAtomically App/Variorum`). `notes/AppSpecDeltaArchive.md` holds the operation's original rulings — search it for the operation's name and for "Every Take"; it is a frozen archive, read for meaning only.
+
+**Build, a commit per piece, every message ending `Part of VX-1177`:**
+
+1. Your record section at this file's end (`## BATCH 6 — RECORD`, LIVE STATUS first).
+2. **The contract, derived from the code and its tests, written in `notes/OperationContracts.md`** under the §9 subsection it belongs to (the operation edits takes' buffers across blocks: "Blocks, variants, savepoints" is the likely home — say why if you place it elsewhere), in the file's own register: what rows it writes, its refusals, what it stamps (touch, churn), its insurance savepoints, its undo posture (one entry? a compound? structural?), the seal and the lock, and its doors. Each clause must be something a line of code or a test proves; cite neither in the canon text, but list in your record, clause by clause, the line or test that proves it. One pointer at the end (this plan file, or VX-1177).
+3. **AppSpec §9's one line** for the operation, in the same subsection, in the one-line register of the lines around it.
+4. `Tools/canon-size`, its line in your record.
+
+**Change nothing else in canon.** Where the code and an existing canon line disagree, do not change the existing line — list it in your record for the architect. In your record: both new lines verbatim, and the proof list.
+
+**Done means:** every piece committed and pushed; no source or test file touched; your record complete. Your final message summarizes it.
