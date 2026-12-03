@@ -8,11 +8,13 @@
 //  two occasions; the insurance occasions — sealing a note, locking a take
 //  with unsaved changes, a structural undo about to overwrite an edited
 //  buffer, a cross-block edit about to overwrite the takes it edits
-//  (`insureTakes`), moving a span to a new take, a restore about to replace
-//  a buffer's words, and the MCP door's `edit_take` bracket — insure text
-//  and stay on in every mode (OverallModel §3; AppSpec §9). A setting called
-//  "Only when I commit" that left those unsaid would be read as "nothing
-//  else writes savepoints", which is the J8 copy-truth defect exactly.
+//  (`insureTakes`), an edit to several takes at once (`editTakesAtomically`),
+//  moving a span to a new take, a restore about to replace a buffer's
+//  words, and the MCP door's before-and-after brackets around an AI's edit
+//  — insure text and stay on in every mode (AppSpec §9).
+//  A setting called "Only when I commit" that left those unsaid would be
+//  read as "nothing else writes savepoints", which is the J8 copy-truth
+//  defect exactly.
 //
 
 import Foundation
@@ -44,10 +46,12 @@ nonisolated enum SavepointCadenceCopy {
     /// The sentence the setting must never leave out (see the header).
     static let insuranceNote =
         "Whichever you choose, Variorum still saves a take right before "
-        + "something could make your text unreachable — marking a note "
-        + "complete, locking a take with unsaved changes, and undoing a "
-        + "structural change over edits. Those aren't a schedule; they're "
-        + "insurance."
+        + "something could make your text unreachable: marking a note "
+        + "complete, locking a take with unsaved changes, undoing a "
+        + "structural change over edits, editing across blocks or in every "
+        + "take at once, moving a selection into a new take, and restoring a "
+        + "commit. It also saves a take before and after an AI edits it. "
+        + "Those aren't a schedule; they're insurance."
 }
 
 /// Phase 13j batch 6b — the words of the HISTORY PRUNING setting (her
