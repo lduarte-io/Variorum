@@ -556,12 +556,23 @@ struct TutorialMCPChapterTests {
             // ritual; PROVISIONAL words): "rename a tag", and "set a gathering's
             // lanes and move a note from one lane to another" join the library's
             // list; rename_tag, set_gathering_lanes and move_note_to_lane the loop.
+            // The structural acts and forms (`notes/plans/vx-1166-execution-plan.md`;
+            // PROVISIONAL words): a passage extracted, a passage moved into a new
+            // take, a take or a block's other takes turned into blocks, and the
+            // divide's and merge's forms join the note's list; extract_block,
+            // move_span_to_take and take_to_block the loop, each form's truth read
+            // from its tool's description below. RED ON OLD by absence.
             let editStep = """
                 Edit: it can also do most of what you can do at the keyboard. In a note, it can change, choose, \
                 commit, lock or unlock, archive or delete takes, restore a commit or rename it, make a lens the note \
                 or delete a lens, add blocks anywhere, divide, merge, move, name or delete blocks, put a deleted \
                 block or take back from the note's tray, set the note's date, and edit, delete or restore any \
-                comment. Across the library, it can take a tag off a note, swap one tag for another across a \
+                comment. It can pull a passage at the start or end of a block out into a block of its own, move a \
+                passage out of a take into a new take, and turn a take into a block of its own, or every take a \
+                block has except the one it shows. When it divides a block that has other takes, it can keep them \
+                on the top block or the bottom one, copy them to both, or decide where each take goes; when it \
+                merges two blocks, it can bring every take along, join only the two shown, or choose which takes \
+                to join. Across the library, it can take a tag off a note, swap one tag for another across a \
                 wing or rename a tag, unlink two notes as versions, take a note out of a book, star, unstar, rename, \
                 archive or delete notes, books and gatherings, \
                 finish or reopen a book, set a book's order, reorder a book's notes and chapters, rename or delete a \
@@ -585,9 +596,36 @@ struct TutorialMCPChapterTests {
                          "unlink_versions",
                          // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT, the
                          // ritual): the lanes' two acts and the tag rename, in the library's list.
-                         "set_gathering_lanes", "move_note_to_lane", "rename_tag"] {
+                         "set_gathering_lanes", "move_note_to_lane", "rename_tag",
+                         // The structural acts, in the note's list.
+                         "extract_block", "move_span_to_take", "take_to_block"] {
                 #expect(MCPToolFacts.rung(of: name) == .edit, "\(name) is an edit-rung act")
             }
+            // Each act and form the structural sentences name, as the tool says it.
+            #expect(try tool("extract_block").description.contains("to the END of the shown take"),
+                    "a passage at the end of a block")
+            #expect(try tool("extract_block").description.contains("from the START of the take through these words"),
+                    "…or at its start")
+            #expect(try tool("move_span_to_take").description.contains(
+                "Move a passage out of one take into a NEW take on the same block"), "a passage into a new take")
+            #expect(try tool("take_to_block").description.contains("take_id — that take becomes a block right below"),
+                    "a take into a block of its own")
+            #expect(try tool("take_to_block").description.contains(
+                "every OTHER take of the block becomes a block below it"), "…or every take but the shown one")
+            #expect(try tool("take_to_block").description.contains("while the take the block shows stays on it"),
+                    "the shown take stays")
+            #expect(try tool("divide_block").description.contains(
+                "\"top\" (the default, as the author's own divide does) keeps each whole on the first block, "
+                    + "\"bottom\" on the second, \"both\" copies each onto both"),
+                    "the other takes on the top block or the bottom one, or copied to both")
+            #expect(try tool("divide_block").description.contains("Or cuts: one entry per take you place"),
+                    "where each take goes")
+            #expect(try tool("merge_blocks").description.contains(
+                "takes: \"all\" (the default, as the author's own merge does) joins the two shown takes by a "
+                    + "newline and brings every other take along whole; \"shown\" joins only the two shown takes"),
+                    "every take along, or only the two shown")
+            #expect(try tool("merge_blocks").description.contains("each entry in pairings"),
+                    "which takes to join")
             #expect(try tool("insert_blocks").description.contains("Placing them anywhere else needs edit"),
                     "blocks anywhere: insert_blocks at edit (VX-255, her ruling)")
             #expect(try tool("delete_comment").description.contains("With edit on the note you may delete any comment"),
@@ -1293,12 +1331,13 @@ struct TutorialMCPChapterTests {
             #expect(longJobText.range(of: #"[0-9]"#, options: .regularExpression) == nil,
                     "P-VX256-1 is PROVISIONAL: no page number is promised (sha256's own digits aside)")
             #expect(try tool("read_note").description.contains("Big notes read in pages"))
-            // "Most": these answer a digest, and divide and merge do not.
+            // "Most": these answer a digest, and the acts that only rearrange
+            // blocks and takes do not (P-VX254-1).
             for name in ["add_take", "add_takes", "create_note", "import_document", "insert_blocks",
-                         "duplicate_note", "edit_take", "restore_commit"] {
+                         "duplicate_note", "edit_take", "restore_commit", "move_span_to_take"] {
                 #expect(try tool(name).description.contains(MCPToolCatalog.digestSentence), "\(name) answers sha256")
             }
-            for name in ["divide_block", "merge_blocks"] {
+            for name in ["divide_block", "merge_blocks", "extract_block", "take_to_block"] {
                 #expect(try !tool(name).description.contains("sha256"), "\(name) answers none — so \u{201C}most\u{201D}")
             }
             #expect(try tool("list_my_activity").description.contains("Use it after a dropped call or a lost context "

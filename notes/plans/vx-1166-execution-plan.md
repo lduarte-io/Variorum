@@ -848,7 +848,7 @@ My own headless re-runs: `MCPMergeFormsActsTests` + `MCPDivideFormsActsTests` + 
 | # | Piece | State |
 |---|---|---|
 | 1 | This record; the commit trailers `Part of VX-1166` (the run's lines) and `Part of VX-1176` (piece 3) | DONE (this commit) |
-| 2 | The guide's MCP chapter: lesson 3's Edit card names each act this door gained; `TutorialMCPChapterTests` extended against the catalog | NOT-STARTED |
+| 2 | The guide's MCP chapter: lesson 3's Edit card names each act this door gained; `TutorialMCPChapterTests` extended against the catalog | DONE (this commit) — two sentences after the card's in-a-note list (verbatim under "The guide's new sentences", below); the pin's `editStep` literal grown with them (a justified edit of the card's own pin), `extract_block`, `move_span_to_take`, `take_to_block` in its edit-rung loop, each act and form read from its tool's description; lesson 6's digest loop grown (`move_span_to_take` answers `sha256`; `extract_block`, `take_to_block` answer none). The test build PENDING (piece 8's `build-for-testing`); the run itself owed a staged window |
 | 3 | VX-1176: AppSpec §9's quiet-auto-commits item and `notes/MCPSpec.md`'s line name both of the door's brackets | NOT-STARTED |
 | 4 | `notes/MCPSpec.md`: the run's lines in place (the edit rung's five acts, the pending-typing list, the digest sentence, the divide and merge forms, VX-1179) | NOT-STARTED |
 | 5 | `notes/SurfaceContracts.md` Doors' clause; `notes/OperationContracts.md`'s pointer clauses; the parity audit's CLOSED notes | NOT-STARTED |
