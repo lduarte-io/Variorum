@@ -508,7 +508,7 @@ Batch 1's app-target evidence is complete. Its use-shaped evidence, the closing 
 
 ### Behavioural revert
 
-IN FLIGHT once piece 3 is committed: `Sources/VariorumMCP/MCPWriteTools+Edit.swift` checked out from f16c372e3 (the pre-fix text), `MCPDivideFormsServerTests` run (expected RED on its first two tests), then restored with `git checkout HEAD -- Sources/VariorumMCP/MCPWriteTools+Edit.swift` and `git diff` read clean. Its result replaces this paragraph.
+None in flight. Piece 3's revert check (named here before it ran, at fb713ce75): `Sources/VariorumMCP/MCPWriteTools+Edit.swift` checked out from f16c372e3 (the pre-fix text) and `MCPDivideFormsServerTests` + `MCPDivideUnchangedCallServerTests` run — RED as expected: 6 tests in 2 suites, 6 issues, all in `aCutInsideACharacterSaysSo` (4) and `quotedWordsAfterOnlySpacesSayTheBlockBeginsThere` (2), each answer "Refused: invalidCut(…)"; the unchanged-call pins and the seal-and-lock pin green. Restored by `git checkout HEAD -- Sources/VariorumMCP/MCPWriteTools+Edit.swift`; `git diff` clean after.
 
 ### Premise check (the brief against the code)
 
