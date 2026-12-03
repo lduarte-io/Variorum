@@ -99,7 +99,7 @@ struct OutsideWriteConfirmationRaceTests {
         return predicate()
     }
 
-    /// **RED TODAY — THE CORNER (TAKES).** An AI's `edit_take` lands while she
+    /// **RED ON OLD — THE CORNER (TAKES).** An AI's `edit_take` lands while she
     /// paused; the board adopts its delivery (the suspicion raised, the
     /// confirmation spawned); she types; the confirmation's read takes its
     /// photograph of the AI's words and is held; her write starts and lands —
@@ -108,7 +108,8 @@ struct OutsideWriteConfirmationRaceTests {
     /// photograph that differs from what her pane holds, and ends her ring —
     /// though the row holds exactly her pane's words. Read at its own resume,
     /// the row would have dispelled the suspicion, as it does whenever the read
-    /// runs after her landing or resumes before it.
+    /// runs after her landing or resumes before it. Now her keystroke after the
+    /// suspicion declines the confirmation (A-982-5).
     @Test func aConfirmationWhoseReadPredatesHerLandedWriteLeavesTheRing() async throws {
         try await Self.withPoolWorld { session, db, reads, postID, block, take in
             let suite = "OutsideWriteConfirmationRaceTests-\(UUID().uuidString)"
@@ -145,7 +146,7 @@ struct OutsideWriteConfirmationRaceTests {
 
             reads.releaseAll()
             #expect(await Self.stays { model.focusedPane?.variantID == take },
-                    "RED TODAY: a photograph older than her landed write ended her ring though the row holds her pane's words")
+                    "RED ON OLD: a photograph older than her landed write ended her ring though the row holds her pane's words")
             #expect(try Self.stored(db, take) == Self.hers, "no loss: her words stand")
         }
     }

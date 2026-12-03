@@ -14,11 +14,13 @@
 //  her ring on it would drop the ring while she types. So the take's stored
 //  words are read FRESH — one row by primary key (P1: ∝ one take), off the
 //  main thread (P2) — and the authority's own rule decides again against
-//  them (`confirmsOutsideWrite`). Only then does the owner end the ring, by
-//  its own blur: VX-222/VX-440's shape (the flush is provably empty — the
-//  rule requires nothing of hers pending — and the pane goes read and adopts
-//  the stored words through the surface's existing read arm). A suspicion
-//  the fresh read dispels changes nothing at all.
+//  them (`confirmsOutsideWrite`), declining whenever she has typed in the
+//  pane since the suspicion: a write of hers can then land while the read is
+//  out, leaving its photograph older than the row (A-982-5). Only then does
+//  the owner end the ring, by its own blur: VX-222/VX-440's shape (the flush
+//  is provably empty — the rule requires nothing of hers pending — and the
+//  pane goes read and adopts the stored words through the surface's existing
+//  read arm). A suspicion the fresh read dispels changes nothing at all.
 //
 //  This is not a broadcast (P-4): nothing is posted or heard; each owner
 //  consults stored state at its own delivery seam and decides for itself.
@@ -49,10 +51,16 @@ enum OutsideWriteConfirmation {
         endRing: @escaping @MainActor () -> Void
     ) {
         guard let suspect else { return }
+        // Taken NOW, in the turn the suspicion is handed over: a keystroke
+        // before the resume means her own write may land while the read is
+        // out, and the read's photograph would then predate it.
+        let editsAtSuspicion = authority()?.liveEdits
         Task { @MainActor in
             guard let stored = await storedText(of: suspect.variantID, in: database),
                   let current = authority(),
-                  current.confirmsOutsideWrite(suspect, storedText: stored, isPending: isPending)
+                  current.confirmsOutsideWrite(
+                      suspect, storedText: stored, isPending: isPending,
+                      editsAtSuspicion: editsAtSuspicion)
             else { return }
             endRing()
         }

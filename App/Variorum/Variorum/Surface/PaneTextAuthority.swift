@@ -104,6 +104,17 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
     /// a second liveness answer.
     private(set) var liveHeld: String?
 
+    /// **How many keystrokes the live pane has taken** — a running count,
+    /// never reset, bumped by `bufferEdited` for the live pane's take. The
+    /// outside-write confirmation captures it as the suspicion is handed over
+    /// and confirms only if it is unchanged at the resume: a suspicion requires
+    /// nothing of hers unlanded, so a write of hers can land while the
+    /// confirmation's read is out only if a keystroke came AFTER the suspicion
+    /// — and that write, built on her holding, rescues whatever stood on the
+    /// row. Without the count, a read whose photograph predates that landing
+    /// would end her ring though the row holds her pane's words (A-982-5).
+    private(set) var liveEdits = 0
+
     /// `showing` — the text the pane shows as it takes the ring (the owner's
     /// own resolution: the buffer overlay over the stored text). A migration
     /// re-bases what the live pane holds; `.unchanged` keeps it.
@@ -145,7 +156,10 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
     /// A live pane's keystroke: the buffer is authoritative while dirty.
     mutating func bufferEdited(variantID: String, text: String) {
         buffers[variantID] = text
-        if livePane?.variantID == variantID { liveHeld = text }
+        if livePane?.variantID == variantID {
+            liveHeld = text
+            liveEdits += 1
+        }
     }
 
     /// The projection caught up with this variant (its autosave landed and
@@ -222,16 +236,22 @@ nonisolated struct PaneTextAuthority: Equatable, Sendable {
     }
 
     /// The suspicion CONFIRMED on a fresh read of the take: the same pane is
-    /// still the live one, nothing of hers is pending for its take, and the
-    /// take's stored words — read after the fact, so no photograph can
-    /// answer — still differ from what the pane holds. The owner then ends
-    /// the ring (VX-222/VX-440's shape: its blur, whose flush is provably
-    /// empty; the pane goes read and adopts through the surface's read arm).
+    /// still the live one, nothing of hers is pending for its take, she has
+    /// not typed in it since the suspicion (`editsAtSuspicion` — `liveEdits`
+    /// as the suspicion was handed over; nil when not known, which skips that
+    /// one condition), and the take's stored words — read after the fact —
+    /// still differ from what the pane holds. The owner then ends the ring
+    /// (VX-222/VX-440's shape: its blur, whose flush is provably empty; the
+    /// pane goes read and adopts through the surface's read arm). A keystroke
+    /// after the suspicion declines it for good: an outside write landing
+    /// after hers brings its own delivery and its own suspicion.
     func confirmsOutsideWrite(
-        _ suspect: PaneKey, storedText: String, isPending: (String) -> Bool
+        _ suspect: PaneKey, storedText: String, isPending: (String) -> Bool,
+        editsAtSuspicion: Int? = nil
     ) -> Bool {
         guard livePane == suspect, !isPending(suspect.variantID), let held = liveHeld
         else { return false }
+        if let editsAtSuspicion, editsAtSuspicion != liveEdits { return false }
         return StoredText.stripped(held) != storedText
     }
 
