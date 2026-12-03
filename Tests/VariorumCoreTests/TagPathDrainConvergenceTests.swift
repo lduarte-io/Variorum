@@ -161,7 +161,7 @@ struct TagPathDrainConvergenceTests {
         }
         try await productionQuiescence(a, b, server: server)
 
-        try b.with { ops, _ in try ops.setTagColor(old, .sea) }
+        try b.with { ops, _ in try ops.setTagColor(old, .token(.sea)) }
         let recreation = try a.with { ops, _ in
             try ops.deleteTag(old)
             let tag = try ops.createTag(name: "monday")

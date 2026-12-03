@@ -669,7 +669,7 @@ None. No product behaviour is decided here: the last resort answers with the wal
 
 | # | Design part | Status |
 |---|---|---|
-| 1 | The stored value (`TagColorChoice`, readers moved, `setTagColor` takes the value) | NOT-STARTED |
+| 1 | The stored value (`TagColorChoice`, readers moved, `setTagColor` takes the value) | IN-PROGRESS — core DONE (this commit): `Domain/TagColor.swift` (the twelve + `TagColorChoice`; `TagColor` moved out of `GatheringLanes.swift`, `TagColor(stored:)` retired), `setTagColor`/`writeTagColor` take the value type, canonical no-op guard, `invalidTint` belt; core pins `TagColorChoiceTests` + the op's custom arm GREEN headless (42/8 over the colour suites). App readers move with part 2 |
 | 2 | The twelve defaults (six new seeds, inks, pins over all twelve) | NOT-STARTED |
 | 3 | A custom colour's inks (the one pure derivation, memo, the sweep pin) | NOT-STARTED |
 | 4 | The selector (VX-1149 trace + pin, the popover, one write per pick, no write after dismissal, malformed hex) | NOT-STARTED |

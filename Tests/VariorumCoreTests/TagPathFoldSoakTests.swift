@@ -394,7 +394,7 @@ final class TagFoldSoak {
                 try wear(device, path, live, note)
             case 36..<56:
                 guard let token = Self.token[path] else { return }
-                try client.with { ops, _ in try ops.setTagColor(live, token) }
+                try client.with { ops, _ in try ops.setTagColor(live, .token(token)) }
                 coloured[path, default: []].insert(live)
                 say(device, "colour \(path) (\(short(live))) \(token.rawValue)")
             case 56..<62:
