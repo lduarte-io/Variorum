@@ -34,6 +34,11 @@ struct WriteTakesPanel: View {
     /// VX-154: the panel's report to the registry while it is up (the verbs
     /// that act where she writes are grey for as long as it holds).
     @State private var attachToken: UUID?
+    /// The window's ⌘K palette while it stands over this panel, and the one
+    /// presentation whose `afterDismiss` is owed once its sheet has gone. The
+    /// window composed it; the panel only renders it (A-982-8).
+    @State private var paletteOverPanel: PaletteOverPanel?
+    @State private var paletteOwed: PaletteOverPanel?
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -243,7 +248,15 @@ struct WriteTakesPanel: View {
         // still reach Write.
         .onAppear {
             commandToken = session.commandRouter.registerHandler { handleRouted($0) }
-            attachToken = session.commandRouter.attachWriteTakesPanel()
+            attachToken = session.commandRouter.attachWriteTakesPanel(presentPalette: { takePalette($0) })
+        }
+        // ⌘K over the panel (R-982-3): the window's palette, handed over to
+        // stand here rather than wait behind this sheet. A row picked in it is
+        // held by the window and runs here, once the palette's sheet has gone
+        // — the one point where a surface the act presents cannot collide
+        // with a sheet still leaving (A-982-8).
+        .sheet(item: $paletteOverPanel, onDismiss: paletteDismissed) { palette in
+            palette.view
         }
         .sheet(item: Binding(
             get: { model.takeLabelRequest },
@@ -256,9 +269,9 @@ struct WriteTakesPanel: View {
         // VX-154: the presentations the panel's routed arms raise — the Takes
         // bar's own (`TakesBottomBar`'s sheets, the same model requests), so
         // a door pressed here acts HERE (P-2) instead of queueing a sheet
-        // behind this one on the caret block. Block History's NAMED home is
-        // the post detail's inspector (`requestBlockHistory` asks the router
-        // first); this sheet is the fallback where none is mounted.
+        // behind this one on the caret block. History & Lineage opens here,
+        // over the panel, never in the note's full pane beneath this sheet
+        // (`TakesViewModel.presentBlockHistory`, R-982-4).
         .sheet(item: Binding(
             get: { model.commentsRequest },
             set: { model.commentsRequest = $0 })
@@ -491,6 +504,36 @@ struct WriteTakesPanel: View {
     private func refuseBlockGone() -> Bool {
         model.refuse("This block is no longer in the note.")
         return true
+    }
+
+    // MARK: - ⌘K over the panel (A-982-8 · A-982-10)
+
+    /// Whether the panel is presenting a sheet of its own — a palette asked
+    /// for then is declined, and the window's own sheet waits behind the panel
+    /// as it always has (A-982-10).
+    private var presentsItsOwnSheet: Bool {
+        model.takeLabelRequest != nil || model.commentsRequest != nil
+            || model.blockHistoryRequest != nil || model.trayRequest != nil
+    }
+
+    /// The router's offer of the window's palette: taken while the panel
+    /// presents nothing of its own.
+    private func takePalette(_ palette: PaletteOverPanel) -> Bool {
+        guard !presentsItsOwnSheet else { return false }
+        paletteOwed = palette
+        paletteOverPanel = palette
+        return true
+    }
+
+    /// The palette's sheet has gone (⎋, a pick, any road): the router hears
+    /// first, then the window's held act runs.
+    private func paletteDismissed() {
+        let owed = paletteOwed
+        paletteOwed = nil
+        if let attachToken {
+            session.commandRouter.writeTakesPanelPaletteDismissed(attachToken)
+        }
+        owed?.afterDismiss()
     }
 
     // MARK: - Cards (the one grammar)

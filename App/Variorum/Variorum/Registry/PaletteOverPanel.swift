@@ -62,6 +62,8 @@ enum PaletteAdoption {
         compose: (_ deferPick: @escaping PalettePickDeferral) -> AnyView
     ) -> PalettePresentation {
         if rootPaletteOpen || router.paletteOverWriteTakesPanel { return .alreadyUp }
-        return .root
+        let pick = DeferredPalettePick()
+        let palette = PaletteOverPanel(view: compose(pick.hold), afterDismiss: pick.run)
+        return router.presentPaletteOverWriteTakesPanel(palette, inWindow: window) ? .overPanel : .root
     }
 }
