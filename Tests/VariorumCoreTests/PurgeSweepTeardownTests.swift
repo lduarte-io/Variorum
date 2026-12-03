@@ -25,7 +25,8 @@
 //  connection, the lock returns only after it, the sweep's next access meets
 //  the typed `StoreLockedError`, and nothing of the family is half-done. (The
 //  .ips's actual teardown is PROCESS EXIT, which a pin cannot drive
-//  in-process; the record traces it and its two faces.)
+//  in-process; `notes/plans/fixes/vx-849-typed-over-rescue.md` traces it and
+//  its two faces.)
 //
 //  That same barrier is the suite's own hazard: a teardown that locks the
 //  store while the read is still parked never returns. So the world's
@@ -102,16 +103,16 @@ private final class ReaderHold: @unchecked Sendable {
         await awaitSignal(entered, within: bound)
     }
 
-    /// P-A only, before the sweep starts: the read waits at its first step,
-    /// BEFORE it parks, until `letArrive()` — so its park lands after the
-    /// test body has left.
+    /// For `everyExitLetsTheHeldReadGoBeforeTheTeardown` only, before the
+    /// sweep starts: the read waits at its first step, BEFORE it parks, until
+    /// `letArrive()` — so its park lands after the test body has left.
     func arriveLate() { lock.withLock { lateArrival = DispatchSemaphore(value: 0) } }
 
-    /// P-A only: lets a late read go on to its park.
+    /// Lets a late read (`arriveLate`) go on to its park.
     func letArrive() { lock.withLock { lateArrival }?.signal() }
 
-    /// P-A only: the late read is in flight — it holds the pool's reader —
-    /// and has not parked.
+    /// The late read (`arriveLate`) is in flight — it holds the pool's
+    /// reader — and has not parked.
     func awaitArrival() async -> Bool {
         await awaitSignal(arrived, within: HeldValues<Bool>.defaultBound)
     }
@@ -441,7 +442,7 @@ struct PurgeSweepTeardownTests {
         Issue.record("the forced exit \(exit) did not leave the body")
     }
 
-    /// **P-A — every exit lets the held read go before the teardown.** The
+    /// **Every exit lets the held read go before the teardown.** The
     /// suite's hazard: `DatabasePool.close()` waits for every in-flight read,
     /// so a body that leaves with the read parked (or about to park) under a
     /// teardown that locks first never returns, and the whole run sits at 0 %
@@ -481,11 +482,11 @@ struct PurgeSweepTeardownTests {
     /// backlog — so a park that beat it beat a real queue.
     private static let premiseFloor: Duration = .milliseconds(750)
 
-    /// **P-B — the park does not queue behind the run.** The sweep's road to
+    /// **The park does not queue behind the run.** The sweep's road to
     /// its park crosses the cooperative pool twice, and the second hop is
     /// enqueued only after the test's wait has begun — so in a full run, where
     /// Swift Testing's unbounded width keeps the queue refilled, a wall-clock
-    /// bound on the park measured the runner's queue, not the read. The pin
+    /// bound on the park would measure the runner's queue, not the read. The pin
     /// forces that queue in one process — a DEFAULT-priority backlog that
     /// refills, with a probe posted behind it before the sweep starts — and
     /// asserts ORDER: the read parks before the probe starts, and the wait
@@ -520,8 +521,8 @@ struct PurgeSweepTeardownTests {
     }
 }
 
-/// P-A's witness, on a THREAD of its own (off the cooperative pool): from the
-/// moment a body leaves, it waits — under the harness's one bound — for the
+/// The exit pin's witness, on a THREAD of its own (off the cooperative pool):
+/// from the moment a body leaves, it waits — under the harness's one bound — for the
 /// held read to be let go and the teardown to return. At the bound it records
 /// the hang as its verdict and frees the hold itself, so a red never hangs the
 /// run. For the miss, it lets the late read arrive the moment the lock begins,
