@@ -37,6 +37,9 @@ extension MCPWriteTools {
         /// moved out of a take into a new take (`MCPWriteTools+Passages`).
         case extract(blockID: String, edge: PassageEdge)
         case moveSpan(takeID: String, passage: String)
+        /// A take, or a block's other takes, made blocks of their own
+        /// (`MCPWriteTools+TakeBlocks`).
+        case takeToBlock(TakeToBlockSource)
 
         var tool: String {
             switch self {
@@ -50,6 +53,7 @@ extension MCPWriteTools {
             case .moveToWing: MCPToolCatalog.moveNoteToWing.name
             case .extract: MCPToolCatalog.extractBlock.name
             case .moveSpan: MCPToolCatalog.moveSpanToTake.name
+            case .takeToBlock: MCPToolCatalog.takeToBlock.name
             }
         }
 
@@ -69,6 +73,10 @@ extension MCPWriteTools {
             // old buffer would land whole over the cut), a span move rewrites
             // her take.
             case .extract, .moveSpan: true
+            // COPY and FREEZE: each new block holds a copy of a take's STORED
+            // words, and the original is archived (an archived take refuses
+            // her flush) — her typing must be in the take before the act.
+            case .takeToBlock: true
             // A place, a name, a chapter, a wing: her take's text untouched,
             // her flush lands in the take she typed in.
             case .move, .name, .createSection, .moveToWing: false
@@ -216,6 +224,8 @@ extension MCPWriteTools {
             return try parseExtract(args)
         case MCPToolCatalog.moveSpanToTake.name:
             return try parseSpanMove(args)
+        case MCPToolCatalog.takeToBlock.name:
+            return try parseTakeToBlock(args)
         default:
             return nil
         }
@@ -388,6 +398,8 @@ extension MCPWriteTools {
             return try performExtract(blockID: blockID, edge: edge, job: job, ops: ops, clientName: clientName)
         case .moveSpan(let takeID, let passage):
             return try performSpanMove(takeID: takeID, passage: passage, job: job, ops: ops, clientName: clientName)
+        case .takeToBlock(let source):
+            return try performTakeToBlock(source, job: job, ops: ops, clientName: clientName)
         }
     }
 

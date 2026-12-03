@@ -188,6 +188,10 @@ struct MCPHerEditorServerTests {
                 // acts cut the STORED take.
                 ("extract_block", ["block_id": id, "starts_with": .string("Two")]),
                 ("move_span_to_take", ["take_id": id, "passage": .string("Two")]),
+                // VX-1049 (justified edit, the ritual): takes made blocks COPY
+                // the stored words and ARCHIVE the originals.
+                ("take_to_block", ["take_id": id]),
+                ("take_to_block", ["block_id": id]),
                 ("save_commit", ["take_id": id, "message": .string("keep")]),
                 ("save_version", ["note_id": id]),
             ]
@@ -505,6 +509,52 @@ struct MCPHerEditorServerTests {
             #expect(try await w.text(ofTake: block.variant.id) == "Keep.  And more.", "exactly as quoted, once")
             let newTake = try #require(try w.json(moved)["new_take_id"] as? String)
             #expect(try await w.text(ofTake: newTake) == "Move me.")
+        }
+    }
+
+    /// A take made a block holds her LATEST words: the copy is the take as
+    /// she left it. Without the flush first, the act copies the stored row,
+    /// archives the take, and her flush then finds it archived — her words
+    /// reach neither the new block nor the take (kept pending, in memory only).
+    @Test func aWireTakeToBlockCopiesHerLatestWords() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let note = try h.operations.createPost(title: "ch 1")
+            let block = try h.operations.newBlock(in: note.id, text: "One.", registeringUndo: false)
+            let two = try h.operations.branchVariant(block.block.id, from: block.variant.id)
+            try h.operations.autosave(two.id, text: "Two.", charDelta: 0)
+            w.editor.type(two.id, "Two. Her late words.")
+
+            let moved = await w.call("take_to_block", ["take_id": .string(two.id)])
+            #expect(moved.isError != true, "\(moved.text)")
+            w.editor.flush()  // her debounce
+            let newTake = try #require(try w.json(moved)["new_take_id"] as? String)
+            #expect(try await w.text(ofTake: newTake) == "Two. Her late words.")
+            #expect(try await w.text(ofTake: two.id) == "Two. Her late words.", "the archived original holds them too")
+        }
+    }
+
+    /// The whole-fan form copies her LATEST words into each new block.
+    @Test func aWireTakesToBlocksCopiesHerLatestWords() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let note = try h.operations.createPost(title: "ch 1")
+            let block = try h.operations.newBlock(in: note.id, text: "One.", registeringUndo: false)
+            let two = try h.operations.branchVariant(block.block.id, from: block.variant.id)
+            try h.operations.autosave(two.id, text: "Two.", charDelta: 0)
+            w.editor.type(two.id, "Two. Her late words.")
+
+            let converted = await w.call("take_to_block", ["block_id": .string(block.block.id)])
+            #expect(converted.isError != true, "\(converted.text)")
+            w.editor.flush()  // her debounce
+            let made = try #require(try w.json(converted)["blocks"] as? [[String: Any]])
+            let newTake = try #require(made.first?["take_id"] as? String)
+            #expect(try await w.text(ofTake: newTake) == "Two. Her late words.")
+            #expect(try await w.rendered(note.id).components(separatedBy: "Her late words.").count - 1 == 1)
         }
     }
 

@@ -192,6 +192,8 @@ enum MCPToolCatalog {
         renameTag,
         // A passage made its own block, and a passage moved into a new take.
         extractBlock, moveSpanToTake,
+        // A take, or a block's other takes, made blocks of their own.
+        takeToBlock,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -1198,6 +1200,46 @@ enum MCPToolCatalog {
                 ]),
             ]),
             "required": .array(["take_id", "passage"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
+
+    /// Her Move Take into a Block Below and Turn All Takes into Blocks on the
+    /// wire (`MCPWriteTools+TakeBlocks`); the tool's name is P-1166-1.
+    static let takeToBlock = MCPToolDeclaration(
+        name: "take_to_block", rung: .edit, title: "Turn a take, or a block's other takes, into blocks",
+        description: """
+            Turn takes into blocks of their own — the author's Move Take into a Block Below and Turn \
+            All Takes into Blocks. Pass exactly one of: take_id — that take becomes a block right below \
+            its block; or block_id — every OTHER take of the block becomes a block below it, in the \
+            order of the block's takes, while the take the block shows stays on it. Each new block holds \
+            a copy of its take's words as they stand when the act lands (the author's latest typing \
+            included) and its label — never its lock or its commits — gets a copy of the block's \
+            comments, and is recorded as derived from the block. Each original take is archived on its \
+            block, keeping its commits, label and lock (read_note with include_archived: true lists it; \
+            unarchive_take brings it back) — nothing is deleted. A take with no text never becomes a \
+            block: take_id refuses one, block_id skips them (skipped_blank_takes counts them). A block's \
+            only take can't move out, and block_id on a block with no other take holding text is \
+            refused. When take_id names the take the block shows, the block then shows another of its \
+            takes, named by shown_take_id. The act is one undo for the author. Returns JSON — for \
+            take_id: new_block_id, new_take_id, archived_take_id and shown_take_id; for block_id: \
+            kept_take_id, blocks (each block_id, take_id and source_take_id, in order) and \
+            skipped_blank_takes.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "take_id": .object([
+                    "type": "string",
+                    "description": "The take that becomes a block right below its block (not with block_id).",
+                ]),
+                "block_id": .object([
+                    "type": "string",
+                    "description": "The block whose other takes each become a block below it (not with take_id).",
+                ]),
+            ]),
+            // §3b: one argument or the other — the call door refuses both or
+            // neither in words.
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)

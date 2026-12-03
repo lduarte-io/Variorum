@@ -426,7 +426,10 @@ struct MCPServerTests {
                     "rename_tag",
                     // VX-1047 / VX-1048 (justified edit, the ritual): a passage
                     // made its own block, and a passage moved into a new take.
-                    "extract_block", "move_span_to_take"])
+                    "extract_block", "move_span_to_take",
+                    // VX-1049 (justified edit, the ritual): a take, or a block's
+                    // other takes, made blocks.
+                    "take_to_block"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])

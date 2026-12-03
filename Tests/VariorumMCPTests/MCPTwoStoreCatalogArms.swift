@@ -385,6 +385,16 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "unarchive_take · a hidden take", tool: "unarchive_take") { w, _ in ["take_id": s(w.secretTake)] },
         CatalogArm(label: "delete_take · its own take", tool: "delete_take") { _, c in ["take_id": s(c["aiTake"] ?? "")] },
         CatalogArm(label: "delete_take · a hidden take", tool: "delete_take") { w, _ in ["take_id": s(w.secretTake)] },
+        // VX-1049: takes made blocks — card's second block's CHOSEN other take
+        // (the block then shows another take, named), then that block's other
+        // takes; a hidden take and a hidden block answer the one shape.
+        CatalogArm(label: "take_to_block · card's chosen other take", tool: "take_to_block") { w, _ in
+            ["take_id": s(w.cardTake2)] },
+        CatalogArm(label: "take_to_block · card's second block, its other takes", tool: "take_to_block") { w, _ in
+            ["block_id": s(w.cardBlock2)] },
+        CatalogArm(label: "take_to_block · a hidden take", tool: "take_to_block") { w, _ in ["take_id": s(w.secretTake)] },
+        CatalogArm(label: "take_to_block · a hidden block", tool: "take_to_block") { w, _ in
+            ["block_id": s(w.secretBlock)] },
         CatalogArm(label: "restore_commit · card", tool: "restore_commit") { w, _ in ["commit_id": s(w.cardCommit)] },
         CatalogArm(label: "restore_commit · a hidden commit", tool: "restore_commit") { w, _ in ["commit_id": s(w.secretCommit)] },
         CatalogArm(label: "rename_commit · card", tool: "rename_commit") { w, _ in ["commit_id": s(w.cardCommit), "message": s("renamed")] },

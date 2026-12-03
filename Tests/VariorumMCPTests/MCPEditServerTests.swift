@@ -47,6 +47,8 @@ private let editTools: Set<String> = [
     "delete_note", "archive_note", "unarchive_note",
     // VX-1047 / VX-1048 (justified edit, the ritual): the passage acts.
     "extract_block", "move_span_to_take",
+    // VX-1049 (justified edit, the ritual): takes made blocks.
+    "take_to_block",
 ]
 
 @Suite("13n-b U3 — the MCP server's edit rung end to end", .serialized)
@@ -444,6 +446,10 @@ struct MCPEditServerTests {
                 // acts, aimed at her block and her take.
                 ("extract_block", ["block_id": .string(one.block.id), "starts_with": .string("Its end.")]),
                 ("move_span_to_take", ["take_id": .string(one.variant.id), "passage": .string("Its end.")]),
+                // VX-1049 (justified edit, the ritual): takes made blocks, both
+                // forms, aimed at her take and her block.
+                ("take_to_block", ["take_id": .string(branch.id)]),
+                ("take_to_block", ["block_id": .string(one.block.id)]),
             ]
             #expect(Set(calls.map(\.0)) == editTools, "every edit door was tried")
             _ = try h.approve("claude-code", spec(.suggest, .wing, ""))
