@@ -409,7 +409,7 @@ Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
 | Piece | Member | Status |
 |---|---|---|
 | 0 | VX-1173 — the boards' Seal (`TakesViewModel.toggleSeal`): probe first, then the class sweep over every door reaching `lockPost` / `sealReading` | IN-PROGRESS — 0a the probe + the Unseal guard on the PRE-FIX board (this commit; `build-for-testing` green with every batch-2 pin at the pre-fix tree). Next: 0b the flush in the seal direction + the sweep table |
-| 1 | VX-972 — `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` adopt `PaneTextAuthority.shownTextIfKnown` | NOT STARTED |
+| 1 | VX-972 — `TakesViewModel.paneEdited` and `CanvasViewModel.paneEdited` adopt `PaneTextAuthority.shownTextIfKnown` | IN-PROGRESS — 1a the two pins on the PRE-FIX boards (this commit; compiled in the pre-fix `build-for-testing`). Next: 1b the two adoptions |
 | 2 | VX-968 — the ring-end confirmation's face-only race: pin first; red ⇒ STOP AND RETURN with the proposed fix | NOT STARTED |
 | 3 | Headless `build-for-testing` (`DerivedData/vx982-b2`) · the revert products · WINDOW PLAN · self-assessment | NOT STARTED |
 
@@ -420,3 +420,14 @@ Recommended: (b). **Her answer: PENDING.** Batch 4 builds nothing before it.
 **The probes (hosted; `TakeDoorFlushFirstTests`, beside batch 1's four; committed on the PRE-FIX board at piece 0a):**
 - `sealingTheNoteSheIsTypingInKeepsHerWordsOnTheRowAndInTheSealsSavepoint` — the fixture's spare take typed into (pending), `toggleSeal()`, then `flushPendingText()` to land whatever can still land → sealed, the row = her words, the take's last quiet savepoint = her words, nothing pending, no refusal. Predicted RED on old: row, savepoint, still pending, a refusal on the line (4 issues; "the seal landed" holds both sides).
 - `unsealingWithARefusedWritePendingActsAndHerWordsThenLand` — a GUARD (green on both sides): typing pending, the note sealed from elsewhere (`lockPost` direct — a remote seal mid-typing), her flush refused, the board re-adopts (sealed) → `toggleSeal()` UNSEALS with the write still pending → her flush then lands her words. Pins "Unseal is never gated" (A-982-4's Unlock reason: it is the road that lets a refused write land).
+
+#### Piece 1 — VX-972: Takes and Canvas adopt `shownTextIfKnown`
+
+**The trace (inputs → wrong state).** `TakesViewModel.paneEdited` builds the edit's `old` as `authority.shownText(variantID:, storeText: currentStoreText(variantID:) ?? "")`, and `CanvasViewModel.paneEdited` as `authority.shownText(variantID:, storeText: storeText(blockID:variantID:) ?? "")`; `old` is both the churn cost's base and the guarded autosave's snapshot (`record(…, basedOn: old)`). On a take the board's projection does not carry (minted after its last delivery) with no live holding and no buffer, `old` is a FABRICATED `""`: `Operations.autosave(…, expectedText: "")` finds the row holding the take's words ≠ `""` → RESCUES: her text keeps the row and the take's own stored words become a `'conflict'` take nobody displaced. `PaneTextAuthority.shownTextIfKnown(variantID:storeText:)` answers nil exactly when nothing knows (no live holding, no buffer, no stored text), and nil is the coordinator's "no snapshot" — the unguarded write. Identical to `shownText` wherever anything is known, so every KNOWN snapshot (G3's) is byte-unchanged.
+
+**Production reach: none today.** A pane renders from its board's projection (a Takes cell or a canvas card exists only for a projected take), so no production door reaches `paneEdited` on an unprojected take — the same reach THE SWEEP FIX recorded for Compare. No door is invented to reach it; each pin calls `paneEdited` directly.
+
+**The pins (hosted; `PaneSnapshotIfKnownTests`, NEW; committed on the PRE-FIX boards at piece 1a):** one note, one block; the board adopts its projection, THEN `branchVariant` mints a take carrying the block's text (the projection does not carry it — asserted as a fixture line); `paneEdited` on that take; her write lands; the block's takes are read.
+- `aKeystrokeOnATakeTheTakesBoardHasNotSeenMintsNoCard` — the Takes board model. Predicted RED on old: the takes are [chosen, branch, a third], and a `'conflict'` take exists (2 issues).
+- `aKeystrokeOnATakeTheCanvasHasNotSeenMintsNoCard` — the canvas model, the same staging. Predicted RED on old: the same 2 issues.
+(A blank take would be HOLLOW here: its row is `""`, the fabricated snapshot matches, nothing rescues — hence the branch.)
