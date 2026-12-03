@@ -197,7 +197,7 @@ dec3's calls, 2026-12-03, as given:
 | 2 | Unit 0 — VX-978 on its own PR | IN REVIEW — built, evidence taken on the merged tree (`3a029b93b`); the orchestrator's adjudication recorded (A-978-1…4); round 1's fresh opus-reviewer is live. Status lives in its own record. Main moved while it worked (VX-1162: merge `e5d77d30f`, ledger `0b46e4c0e`; dec3's broadcast): the implementer was told to merge main in at its next clean seam, before its final whole-package runs, so the merge ask's counts are on the merged tree. The orchestrator verifies `--is-ancestor origin/main` before the ask |
 | 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124) | NOT STARTED — the brief is written (UNIT 1 BRIEF); spawns after unit 0's implementer returns |
 | 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | NOT STARTED — the brief is written (UNIT 2 BRIEF) |
-| 5 | Unit W — the runner's width (VX-1180) | WILL RUN — unit 0's verdict: `RUNNER-QUEUE CLASS: YES` (VX-978's record, Step 1). Its brief is written before its spawn; dec3 is told before any convention line lands |
+| 5 | Unit W — the runner's width (VX-1180) | WILL RUN — unit 0's verdict: `RUNNER-QUEUE CLASS: YES` (VX-978's record, Step 1). The brief is written (UNIT W BRIEF); dec3 is told before the scheme line lands; the canon lines land at the closeout |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | NOT STARTED |
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | NOT STARTED — TEXTKIT2_NOTES read first |
 | 8 | The ladder (Opus) | NOT STARTED |
@@ -261,3 +261,28 @@ dec3's calls, 2026-12-03, as given:
 **An honest "there is no lever here" is a complete outcome** — if the setting is already off, or off changes nothing measurable, say so with the numbers and stop.
 
 **What you return:** the setting as read · the readers list · the table (four runs, plus the product-shaped probe) · the options page · the clean-tree lines · the tip SHA (the record's commits only).
+
+### UNIT W BRIEF — the test runner's width cap, adopted (VX-1180)
+
+**The unit.** Her ruling, carried out: QUESTIONS #272's addendum (2026-11-10) — the width cap `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` "is ADOPTED AT THE NEXT RECURRENCE of the interleaving class" — and R-984-4. The recurrence is VX-978's trace (`RUNNER-QUEUE CLASS: YES`; its record, Step 1 — THE VERDICT). Scope is the three places her ruling's text names (P-926-U3-1 (b), A-984-5): **the gate's invocation lines, the `Tools/` scripts, the Mac scheme's test environment.** The phone scheme is NOT touched.
+
+**Required reading, yourself, before any change:** CLAUDE.md and the canon it loads · this record's KICKOFF (R-984-4), THE UNITS (A-984-2, A-984-5), ENVIRONMENT TRAPS, STAGE & COORDINATION and this brief · `notes/QUESTIONS.md` #272 and its addendum (search for `#272`) · in `notes/plans/fixes/vx-926-test-flakes.md`: the U3 record (what starves, the measurements, "The runner's width, measured once", P-926-U3-1, A-926-3, F-U3-2, F-R1-2) and the M1–M3 soak lines (their walls are a baseline) · `notes/plans/fixes/vx-978-purge-teardown-hold.md` Step 1 · `Tools/assert-tests-ran` whole (its THE INVOCATION CONVENTION block) · `App/Variorum/Variorum.xcodeproj/xcshareddata/xcschemes/Variorum.xcscheme` · CLAUDE.md's Commands section and the three phase skills' lines that tell a session how to run tests (`grep -n "swift test\|xcodebuild" .claude/skills/*/SKILL.md`).
+
+**Step 1 — confirm the knob, by reading and by one cheap measurement, before changing anything.**
+- The variable's name and meaning on THIS toolchain (Xcode 27.1, Swift 6.4): where swift-testing reads it, what width it bounds, what happens at a malformed value. If it needs an external fact (the swift-testing source for this toolchain), one Sonnet lookup is allowed.
+- Whether it reaches the HOSTED run: under `xcodebuild test`, Swift Testing runs inside the Mac test host. Does an environment variable set in the scheme's test action reach that process? The scheme today has `shouldUseLaunchSchemeArgsEnv = "YES"` and no variables of its own: say what that means for where the variable must go, so it is set for TEST runs only and never for the Debug app's own launch.
+- A cheap headless proof the cap takes: a scratch Swift Testing package (in `scratchpad/`, never committed) with a few hundred trivially slow tests that record their concurrent in-flight count — max in flight at the default, and at 24. The core target's whole run at 24 is VX-978's measurement already; do not repeat it.
+
+**Step 2 — the change (small; each line in the record).**
+- *The Mac scheme's test environment:* the variable set for the test action only. Say whether `shouldUseLaunchSchemeArgsEnv` must change to do it, and what else that flip would carry (if it would drop anything the test action inherits from the launch action today, stop and return).
+- *The `Tools/` scripts:* the documented invocation convention in `Tools/assert-tests-ran`. A new wrapper script is NOT in scope; if you believe one is needed (for `swift test`, which has no package-level seam), say so under FOR THE ORCHESTRATOR and do not build it.
+- *The gate's invocation lines:* CLAUDE.md's Commands line and the skills' test-run lines carry the convention in one short clause each — the core loop's `swift test` prefixed with the variable for whole-package runs; filtered single-suite runs need nothing. **CLAUDE.md is loaded canon: draft the exact replacement text in the record FIRST, under FOR THE ORCHESTRATOR, and do not edit CLAUDE.md or any skill.** The orchestrator lands those lines at the closeout, where canon changes land.
+- A pin, if one is honest: a test that reads the shared scheme file and asserts the variable is present in the test action with the value 24 (a pure file read, in the core target, beside the existing scheme or source-walk pins if any exist — find them). If no honest pin exists, say why.
+- **STOP-AND-RETURN:** any change to the phone scheme; any `Package.swift` change; any product line; the knob proving absent or ignored on this toolchain.
+
+**Step 3 — the evidence.**
+- Headless: the scratch proof (Step 1) · the pin red on the scheme without the variable, green with it.
+- **The hosted half rides this run's merge gate, not a window of its own** (this run is the lowest priority on the stage). Leave a WINDOW PLAN line for it: the gate's whole-Mac run under the new scheme records its wall and its maximum in-flight test count read from the log (the VX-926 method: tests started and not yet finished), against the recent recorded gate walls you find in the records (name each one, its tree and its load). Only if the orchestrator asks: a short hosted check that the variable reached the test process (one suite, the in-flight count).
+- The dec3 notice: the orchestrator tells the stage coordinator BEFORE the scheme line lands on any branch that will merge. You do not message dec3.
+
+**What you return:** the knob as read (name, meaning, where read, malformed value) · where the scheme line went and why · the scratch measurement · the pin and its two-way result · the drafted canon lines · the WINDOW PLAN line · the tip SHA.
