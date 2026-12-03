@@ -15,7 +15,7 @@ extension Operations {
         let wasDefault = try performArchiveVariant(id, quietWhenGone: false)
         if let wasDefault {
             undoStack?.register(
-                label: "Archive Variant",
+                label: "Archive Take",
                 inverse: { try $0.revertArchiveVariant(id, wasDefault: wasDefault) },
                 // 13c 1B (A10): re-archive — the same row transition, run
                 // again from the same captured id.

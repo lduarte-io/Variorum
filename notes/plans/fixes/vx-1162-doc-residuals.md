@@ -52,8 +52,8 @@ Instance checks: `pgrep -fl 'Variorum.app/Contents/MacOS'`, discriminate by PATH
 
 | Piece | State |
 |---|---|
-| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (this commit — hash in the next row flip) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean. Suite PENDING (end of batch) |
-| VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | IN-PROGRESS — next |
+| VX-1159 — fresh greps (decodeSpec, smartMatchSQL), then delete both + docs | DONE (`f0ac0c4de`) — zero references outside the definitions; both deleted with their docs; `ruleMatchSQL`'s doc pointer to the deleted predecessor dropped; `swift build` clean. Suite PENDING (end of batch) |
+| VX-1160 — "Archive Take" + sibling-label check + pinned-string sweep | DONE (this commit — hash in the next row flip) — the label is "Archive Take"; siblings in the file are "Delete Take" and "Delete Block" (no other model word); four pins moved (`RedoStackTests` :350 :357, `UndoStackTests` :107 :291) and the fence's allow-list entry for the old label removed (`UndoLabelVocabularyTests`); the three suites green filtered (49 tests in 4 suites). Fence red-on-old check NEXT |
 | VX-1142 — the truthful insurance sentence + header; draft into this record | NOT-STARTED |
 | VX-1163 — the README minimal rewording; before/after into this record | NOT-STARTED |
 | Headless core suite at the end | NOT-STARTED |
@@ -89,3 +89,10 @@ One fresh `opus-reviewer` over the run's whole diff, `notes/REVIEW_PROMPT.md` ve
 ## The gate and closeout
 
 Core package suite headless; the Mac suites exercising every changed source file (grep the tests for `SavepointCadenceCopy`, the undo-label strings) under a dec3 GO; VariorumMobile needs no leg unless a grep shows the deleted symbols or the label reach it (the phone has no structural-undo doors; verify by grep, record the verdict). Her wording approvals are part of the gate. Then the standing closeout ritual: FOR A LATER READER written last; members closed on the merge; VX-1158's deferral stated in the handoff; the in-flight row retired; the run-finals line; canon deltas — none expected (no contract line changes; a Settings copy change is beneath SurfaceContracts' level of record unless the reviewer disagrees); `Tools/canon-size` run and reported; branch and worktree deleted after the merge (remote delete may need her hands — the permission classifier has been refusing it today).
+
+#### VX-1160 — "Archive Take"
+
+- `Sources/VariorumCore/Operations/Operations+Deletion.swift:18` — `archiveVariant`'s registration label `"Archive Variant"` → `"Archive Take"` (her ruling). It matches the capability registry's own verb for the door (`App/Variorum/Variorum/Registry/CapabilityRegistry.swift:398`, `verb: "Archive Take"`).
+- **Sibling labels in the file:** `"Delete Take"` (`deleteVariant`, already the app's word) and `"Delete Block"`. No other model word — nothing further fixed. A repo-wide check for any registered label carrying "Variant" (`grep -rn -E 'label: *"[^"]*Variant[^"]*"' --include='*.swift' Sources App`) found only this one.
+- **Pins moved with the ruled wording** (the old string swept by `grep -rn 'Archive Variant' . --exclude-dir=.git --exclude-dir=.build --exclude-dir=notes`): `Tests/VariorumCoreTests/RedoStackTests.swift` :350 and :357, `Tests/VariorumCoreTests/UndoStackTests.swift` :107 and :291 — each `== "Archive Variant"` → `== "Archive Take"`. `Tests/VariorumCoreTests/UndoLabelVocabularyTests.swift` — the model-word fence's allow-list carried `"Archive Variant"` with the instruction "Remove this line when it says 'Archive Take'", and the fence asserts every allow-list entry still exists, so the entry and its numbered doc paragraph are removed; the allow-list is now `[:]` and the fence covers this label like every other. No App or phone test pinned the old string (the sweep's only hits were these four files plus the source line).
+- Filtered run on the new tree: `swift test --filter 'UndoLabelVocabularyTests|UndoStackTests|RedoStackTests'` → `Test run with 49 tests in 4 suites passed`.
