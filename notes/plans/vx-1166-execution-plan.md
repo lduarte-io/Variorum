@@ -849,9 +849,34 @@ My own headless re-runs: `MCPMergeFormsActsTests` + `MCPDivideFormsActsTests` + 
 |---|---|---|
 | 1 | This record; the commit trailers `Part of VX-1166` (the run's lines) and `Part of VX-1176` (piece 3) | DONE (this commit) |
 | 2 | The guide's MCP chapter: lesson 3's Edit card names each act this door gained; `TutorialMCPChapterTests` extended against the catalog | DONE (this commit) — two sentences after the card's in-a-note list (verbatim under "The guide's new sentences", below); the pin's `editStep` literal grown with them (a justified edit of the card's own pin), `extract_block`, `move_span_to_take`, `take_to_block` in its edit-rung loop, each act and form read from its tool's description; lesson 6's digest loop grown (`move_span_to_take` answers `sha256`; `extract_block`, `take_to_block` answer none). The test build PENDING (piece 8's `build-for-testing`); the run itself owed a staged window |
-| 3 | VX-1176: AppSpec §9's quiet-auto-commits item and `notes/MCPSpec.md`'s line name both of the door's brackets | NOT-STARTED |
+| 3 | VX-1176: AppSpec §9's quiet-auto-commits item and `notes/MCPSpec.md`'s line name both of the door's brackets | DONE (this commit) — the restore road read first (below); the two lines as old → new under "Canon changes"; OverallModel §3 untouched (the flag stands in THE RIDER VX-1176) |
 | 4 | `notes/MCPSpec.md`: the run's lines in place (the edit rung's five acts, the pending-typing list, the digest sentence, the divide and merge forms, VX-1179) | NOT-STARTED |
 | 5 | `notes/SurfaceContracts.md` Doors' clause; `notes/OperationContracts.md`'s pointer clauses; the parity audit's CLOSED notes | NOT-STARTED |
 | 6 | The refusal sweep's row 15 (`fannedBlock` for `divide_block`): proven unreachable and moved, or proven reachable and left | NOT-STARTED |
 | 7 | The final comment pass over every source and test file the run touched | NOT-STARTED |
 | 8 | `Tools/canon-size`; the closing runs (the whole `VariorumMCPTests` target, the Core suites the earlier batches named); `xcodebuild build-for-testing`; the app-target types owed a staged run | NOT-STARTED |
+
+### Premise check (the brief against the code and the canon)
+
+- **The wire's restore bracket** (`Operations.restoreCommitForClient`, `Operations+MCPNoteEdits.swift`): inside the act's one transaction, after the guard and `editableVariant`, a take already reading the commit's words writes nothing; otherwise a `kind='auto'` commit "before ‹client›'s restore" of the words it replaces, written only when the take is dirty against its last commit (`isDirty` — the standing dedupe), then her `restoreCommitRows`, then "after ‹client›'s restore" of the restored words, also only when dirty, stamped `now + 0.001` s. `edit_take`'s bracket (`editTakeUnderInsurance`, `Operations+MCPEdits.swift`) is the same shape: "before/after ‹client›'s edit", each deduped by `isDirty`, the after at +1 ms. So "each deduped, the after-stamp +1 ms" is true of both.
+- **AppSpec §9's quiet-auto-commits item** in this tree already carries VX-1142's every-take occasion (main merged in at `ed28a8fcd`); the MCP phrase is its last item.
+- **`notes/MCPSpec.md`** says the edit bracket's mechanics in one place ("edit_take brackets with the door's own quiet before/after savepoints (…)") and names the restore's insurance in the EDIT rung's list ("a commit restored (insured by before/after commits)"). The ticket's MCPSpec line is the first: it is where a bracket's names, dedupe and stamp are said, so it now says both. The second stays as written: it is true, and it points at that bracket by its words.
+
+### The guide's new sentences (verbatim; PROVISIONAL words for her pass)
+
+Lesson 3 ("how much, where, how long"), the Edit card, inserted after "…and edit, delete or restore any comment." and before "Across the library, …":
+
+> It can pull a passage at the start or end of a block out into a block of its own, move a passage out of a take into a new take, and turn a take into a block of its own, or every take a block has except the one it shows. When it divides a block that has other takes, it can keep them on the top block or the bottom one, copy them to both, or decide where each take goes; when it merges two blocks, it can bring every take along, join only the two shown, or choose which takes to join.
+
+The vocabulary follows the guide's own structure chapter ("keep the takes on the top block … keep them on the bottom, copy them to both"; "bring every take … only the two you were looking at"). The card's commits sentence ("When it rewrites the words of a take, Variorum first commits the words it replaces … and then commits the new words …") is left as it is: its pin and its seed comment scope it to `edit_take`'s rewrite (and `restore_commit`'s, the same bracket); `move_span_to_take` writes only the before-savepoint, and the new sentence does not claim a commit for it (the tool's description says it).
+
+### Canon changes, file by file (old → new)
+
+**`notes/AppSpec.md` §9, "Quiet auto-commits" — its last item (piece 3, VX-1176):**
+- old: `and the MCP door's \`edit_take\` bracket ("before/after ‹client›'s edit", deduped, the after-stamp +1 ms; \`notes/MCPSpec.md\`).`
+- new: `and the MCP door's two brackets, \`edit_take\`'s and \`restore_commit\`'s ("before/after ‹client›'s edit", "before/after ‹client›'s restore", each deduped, the after-stamp +1 ms; \`notes/MCPSpec.md\`).`
+- The one pointer stays `notes/MCPSpec.md` (the door's home, which carries VX-1176).
+
+**`notes/MCPSpec.md` — the bracket sentence (piece 3, VX-1176):**
+- old: `edit_take brackets with the door's own quiet before/after savepoints ("before/after <client>'s edit", deduped, +1 ms after-stamp — one of AppSpec §9's insurance occasions);`
+- new: `edit_take and restore_commit bracket with the door's own quiet before/after savepoints ("before/after <client>'s edit", "before/after <client>'s restore", each deduped, +1 ms after-stamp — one of AppSpec §9's insurance occasions; VX-1176);`
