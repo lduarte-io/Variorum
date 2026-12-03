@@ -109,14 +109,14 @@ final class TagsViewModel {
         await run { ops in try ops.renameTag(id, newName: newName) }
     }
 
-    /// **VX-1109 — Settings ▸ Tags' colour door**: one tag ROW's colour (never
-    /// its subtree) through `Operations.setTagColor`. No-op guarded on the
-    /// stored value, the op's own guard spelled once more here so a pick of
-    /// the colour it already wears never reaches the runner; no undo entry
-    /// (the door puts it back). A refusal (the tag died under the popover)
-    /// speaks through `lastError`, the pane's line.
-    func setTagColor(_ id: String, _ color: TagColor?) async {
-        if let tag = tags.first(where: { $0.id == id }), tag.color == color?.rawValue { return }
+    /// **Settings ▸ Tags' colour door** (VX-1109, VX-1150): one tag ROW's
+    /// colour (never its subtree) through `Operations.setTagColor`. No-op
+    /// guarded on the canonical stored string, the op's own guard spelled once
+    /// more here so a pick of the colour it already wears never reaches the
+    /// runner; no undo entry (the door puts it back). A refusal (the tag died
+    /// under the popover) speaks through `lastError`, the pane's line.
+    func setTagColor(_ id: String, _ color: TagColorChoice?) async {
+        if let tag = tags.first(where: { $0.id == id }), tag.color == color?.stored { return }
         await run { ops in try ops.setTagColor(id, color) }
     }
 

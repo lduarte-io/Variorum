@@ -130,13 +130,20 @@ struct TagColorFacesTests {
             """)
     }
 
-    /// Six tokens, six inks, in each appearance — a pick never reads as another.
+    /// Twelve defaults, twelve inks, in each appearance — a pick never reads
+    /// as another; the six first shipped keep their inks byte for byte.
     @Test(arguments: [false, true])
-    func theSixInksAreSixColours(dark: Bool) {
+    func theTwelveInksAreTwelveColours(dark: Bool) {
         let inks = TagColor.allCases.map { TagColorInk.value($0, dark: dark) }
         #expect(Set(inks).count == TagColor.allCases.count)
-        #expect(TagColor.allCases.map(\.rawValue) == ["sea", "clay", "ochre", "plum", "slate", "rose"],
-                "the family is core's (B3-8) — the faces map it, never extend it")
+        #expect(TagColor.allCases.count == 12, "the family is core's — the faces map it, never extend it")
+        let shipped: [(TagColor, UInt32, UInt32)] = [
+            (.sea, 0x2C6354, 0x7CC2AE), (.clay, 0x854A2D, 0xD9946F), (.ochre, 0x6E5614, 0xD6B45A),
+            (.plum, 0x724B7C, 0xB993C4), (.slate, 0x475C6C, 0x9DB3C4), (.rose, 0x8C4354, 0xD891A2),
+        ]
+        for (token, light, darkInk) in shipped {
+            #expect(TagColorInk.value(token, dark: dark) == (dark ? darkInk : light), "\(token) is unchanged")
+        }
     }
 
     // MARK: - The one tint
@@ -170,18 +177,18 @@ struct TagColorFacesTests {
             Self.tag("b", "week/tuesday"),
             Self.tag("c", "garden", color: "nonsense"),
         ])
-        #expect(book.color(for: Self.tag("a", "week/monday")) == .sea, "chosen since the row was read")
+        #expect(book.color(for: Self.tag("a", "week/monday")) == .token(.sea), "chosen since the row was read")
         #expect(book.color(for: Self.tag("b", "week/tuesday", color: "plum")) == nil,
                 "taken off since the row was read")
         #expect(book.color(for: Self.tag("c", "garden", color: "rose")) == nil,
                 "the vocabulary's unknown token is none")
-        #expect(book.color(for: Self.tag("z", "elsewhere", color: "plum")) == .plum,
+        #expect(book.color(for: Self.tag("z", "elsewhere", color: "plum")) == .token(.plum),
                 "a tag the book does not know wears its row's own")
-        #expect(book.color(forTagID: "a") == .sea)
+        #expect(book.color(forTagID: "a") == .token(.sea))
         #expect(book.color(forTagID: "b") == nil)
-        #expect(book.color(forPath: "week/monday") == .sea)
+        #expect(book.color(forPath: "week/monday") == .token(.sea))
         #expect(book.color(forPath: "week/tuesday") == nil)
-        #expect(TagColorBook.empty.color(for: Self.tag("z", "x", color: "clay")) == .clay)
+        #expect(TagColorBook.empty.color(for: Self.tag("z", "x", color: "clay")) == .token(.clay))
         #expect(TagColorBook([Self.tag("a", "p")]) == TagColorBook([Self.tag("a", "p")]))
         #expect(TagColorBook([Self.tag("a", "p")]) != TagColorBook([Self.tag("a", "p", color: "sea")]))
     }
@@ -211,10 +218,10 @@ struct TagColorFacesTests {
             await settle(until: { model.tags.count == 1 })
             #expect(model.colorBook.color(forTagID: monday.id) == nil)
 
-            try ops.setTagColor(monday.id, .ochre)
-            await settle(until: { model.colorBook.color(forTagID: monday.id) == .ochre })
-            #expect(model.colorBook.color(forTagID: monday.id) == .ochre)
-            #expect(model.colorBook.color(forPath: "monday") == .ochre)
+            try ops.setTagColor(monday.id, .token(.ochre))
+            await settle(until: { model.colorBook.color(forTagID: monday.id) == .token(.ochre) })
+            #expect(model.colorBook.color(forTagID: monday.id) == .token(.ochre))
+            #expect(model.colorBook.color(forPath: "monday") == .token(.ochre))
 
             try ops.setTagColor(monday.id, nil)
             await settle(until: { model.colorBook.color(forTagID: monday.id) == nil })
@@ -325,12 +332,13 @@ struct TagColorDoorTests {
     /// The popover offers the family in its order, then none — and names each
     /// as the mockup did.
     @Test func theChoicesAreTheFamilyThenNone() {
-        #expect(TagColorDoor.choices == TagColor.allCases.map { Optional($0) } + [nil])
+        #expect(TagColorDoor.choices == TagColor.allCases.map { .token($0) } + [nil])
         #expect(TagColorDoor.choices.map(TagManagerCopy.colourName)
-                == ["sea", "clay", "ochre", "plum", "slate", "rose", "none"])
+                == ["brick", "clay", "sand", "ochre", "moss", "sea",
+                    "lagoon", "slate", "cobalt", "iris", "plum", "rose", "none"])
         #expect(TagManagerCopy.colourHelp(name: "monday", current: nil)
                 == "Choose a colour for \u{201C}monday\u{201D}")
-        #expect(TagManagerCopy.colourHelp(name: "monday", current: .sea)
+        #expect(TagManagerCopy.colourHelp(name: "monday", current: .token(.sea))
                 == "\u{201C}monday\u{201D} is sea \u{2014} choose another colour, or none")
     }
 
@@ -357,13 +365,13 @@ struct TagColorDoorTests {
                 }
             }
 
-            await model.setTagColor(week.id, .plum)
+            await model.setTagColor(week.id, .token(.plum))
             #expect(try await stored(week.id).color == "plum")
             #expect(try await stored(monday.id).color == nil, "one row, never its subtree")
             await settle(until: { model.tags.first { $0.id == week.id }?.color == "plum" })
             let stamped = try await stored(week.id).updated
 
-            await model.setTagColor(week.id, .plum)
+            await model.setTagColor(week.id, .token(.plum))
             #expect(try await stored(week.id).updated == stamped, "the same pick writes nothing")
 
             try await db.write { try $0.execute(sql: "UPDATE tag SET color = 'teal' WHERE id = ?", arguments: [monday.id]) }
@@ -377,7 +385,7 @@ struct TagColorDoorTests {
             #expect(model.lastError == nil)
 
             try ops.deleteTag(monday.id)
-            await model.setTagColor(monday.id, .rose)
+            await model.setTagColor(monday.id, .token(.rose))
             #expect(model.lastError == "That tag no longer exists.")
         }
     }

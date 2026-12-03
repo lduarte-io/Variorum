@@ -12,7 +12,8 @@ import Foundation
 import VariorumCore
 
 nonisolated enum TagManagerCopy {
-    // MARK: - VX-1109 — a colour for each tag (PROVISIONAL words, hers to tune)
+    // MARK: - A colour for each tag (VX-1109, VX-1150 — PROVISIONAL words,
+    // hers to tune: P-1151-B3-6)
 
     /// The registry verb (`.setTagColor`) — the swatch's accessibility label.
     static let colourVerb = "Choose Colour\u{2026}"
@@ -20,10 +21,22 @@ nonisolated enum TagManagerCopy {
     /// Where the act lives (the registry's note).
     static let colourHome = "A tag\u{2019}s colour is chosen in Settings \u{25B8} Tags."
 
-    /// A choice's name, under its swatch (the round-2 mockup's lowercase
-    /// token names; "none" for no colour — the tag keeps its own hue).
-    static func colourName(_ color: TagColor?) -> String {
-        color?.rawValue ?? "none"
+    /// A choice's name, under its swatch: a default's lowercase name,
+    /// "custom" for her own colour, "none" for no colour (the tag keeps its
+    /// own hue).
+    static func colourName(_ color: TagColorChoice?) -> String {
+        switch color {
+        case .token(let token): token.rawValue
+        case .custom: "custom"
+        case nil: "none"
+        }
+    }
+
+    /// What the colour IS, said in full — the swatch door's accessibility
+    /// value and its hover: a custom colour carries its hex.
+    static func colourDescription(_ color: TagColorChoice?) -> String {
+        guard case .custom = color, let hex = color?.hex else { return colourName(color) }
+        return "custom #\(hex)"
     }
 
     /// The popover's heading.
@@ -32,16 +45,36 @@ nonisolated enum TagManagerCopy {
     }
 
     /// The swatch door's hover.
-    static func colourHelp(name: String, current: TagColor?) -> String {
+    static func colourHelp(name: String, current: TagColorChoice?) -> String {
         guard let current else { return "Choose a colour for \u{201C}\(name)\u{201D}" }
-        return "\u{201C}\(name)\u{201D} is \(current.rawValue) \u{2014} choose another colour, or none"
+        return "\u{201C}\(name)\u{201D} is \(colourDescription(current)) \u{2014} choose another colour, or none"
     }
 
     /// A choice's hover.
-    static func choiceHelp(_ color: TagColor?) -> String {
-        guard let color else { return "No colour \u{2014} the tag keeps its own hue" }
-        return color.rawValue
+    static func choiceHelp(_ color: TagColorChoice?) -> String {
+        switch color {
+        case .token(let token): token.rawValue
+        case .custom: "Your own colour \u{2014} type a hex, or pick one with the colour well"
+        case nil: "No colour \u{2014} the tag keeps its own hue"
+        }
     }
+
+    /// The hex field's label (its accessibility label too) and its prompt.
+    static let hexFieldLabel = "Hex colour"
+    static let hexPrompt = "#3E8C77"
+
+    /// The colour well's hover and accessibility label.
+    static let wellHelp = "Pick a colour of your own"
+
+    /// A malformed hex's line in the popover — what she typed, and the shape
+    /// a colour takes; nothing is written.
+    static func hexRefusal(_ typed: String) -> String {
+        let shown = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "\u{201C}\(shown)\u{201D} isn\u{2019}t a colour \u{2014} type six hex digits, like 3E8C77."
+    }
+
+    /// The custom swatch pressed with nothing drafted.
+    static let customNeedsAColour = "Type a hex, or pick a colour with the colour well."
 
     /// **VX-838 (the VX-828 run, batch E — her pick R-828-2):** the pane NAMES
     /// its wing in its header. The vocabulary is per-wing (R-13ia-1), and a

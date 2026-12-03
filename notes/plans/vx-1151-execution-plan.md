@@ -669,10 +669,10 @@ None. No product behaviour is decided here: the last resort answers with the wal
 
 | # | Design part | Status |
 |---|---|---|
-| 1 | The stored value (`TagColorChoice`, readers moved, `setTagColor` takes the value) | IN-PROGRESS — core DONE (this commit): `Domain/TagColor.swift` (the twelve + `TagColorChoice`; `TagColor` moved out of `GatheringLanes.swift`, `TagColor(stored:)` retired), `setTagColor`/`writeTagColor` take the value type, canonical no-op guard, `invalidTint` belt; core pins `TagColorChoiceTests` + the op's custom arm GREEN headless (42/8 over the colour suites). App readers move with part 2 |
-| 2 | The twelve defaults (six new seeds, inks, pins over all twelve) | NOT-STARTED |
-| 3 | A custom colour's inks (the one pure derivation, memo, the sweep pin) | NOT-STARTED |
-| 4 | The selector (VX-1149 trace + pin, the popover, one write per pick, no write after dismissal, malformed hex) | NOT-STARTED |
+| 1 | The stored value (`TagColorChoice`, readers moved, `setTagColor` takes the value) | IN-PROGRESS — core DONE (this commit): `Domain/TagColor.swift` (the twelve + `TagColorChoice`; `TagColor` moved out of `GatheringLanes.swift`, `TagColor(stored:)` retired), `setTagColor`/`writeTagColor` take the value type, canonical no-op guard, `invalidTint` belt; core pins `TagColorChoiceTests` + the op's custom arm GREEN headless (42/8 over the colour suites). App readers moved in the SEAM commit (`TagColorBook`/`TagChipTint` hold `TagColorChoice`; `TagsViewModel.setTagColor` guards on `stored`; `TagColorDoor.current`) |
+| 2 | The twelve defaults (six new seeds, inks, pins over all twelve) | IN-PROGRESS — the twelve inks in `TagColorInk.value` (seam commit); the six shipped byte-identical (pin `theTwelveInksAreTwelveColours`, PENDING-hosted); the floor pin `everyInkClearsItsFloorOnEveryGround` walks all twelve by `allCases` (PENDING-hosted) |
+| 3 | A custom colour's inks (the one pure derivation, memo, the sweep pin) | IN-PROGRESS — `TagColorInk.readableInk` + `grounds(dark:)` (from the real resolver) + the memo landed (seam commit); the sweep pin next |
+| 4 | The selector (VX-1149 trace + pin, the popover, one write per pick, no write after dismissal, malformed hex) | IN-PROGRESS — THE SEAM (this commit): `TagColorDoor.rowFace` keeps the pre-fix face (`.empty` for an uncoloured tag) and the pin `VX1149RowSwatchTests` is committed against it (RED expected here: both tests); the brain `TagColorSelector` + `TagColorSelectorTests` (7) landed, not yet wired; the fix + the popover next |
 | 5 | The reach (every colour reader wears a custom colour) | NOT-STARTED |
 | 6 | VX-960 (pin first) | NOT-STARTED |
 | 7 | The swatch sheet (`notes/plans/vx-1151/tag-colours.html`, generated) | NOT-STARTED |

@@ -21,34 +21,48 @@
 import SwiftUI
 import VariorumCore
 
+/// What one swatch draws.
+nonisolated enum TagSwatchFace: Equatable, Sendable {
+    /// Filled with the chosen colour's ink.
+    case chosen(TagColorChoice)
+    /// The tag's own hue (no colour chosen), inside a dashed ring.
+    case own(path: String)
+    /// A dashed ring with nothing inside.
+    case empty
+}
+
 struct TagColorDoor: View {
     let tag: Tag
     /// The pick — the host writes it (the model's no-op guard and the op's).
-    let onPick: (TagColor?) -> Void
+    let onPick: (TagColorChoice?) -> Void
 
     @State private var open = false
     @Environment(\.colorScheme) private var scheme
 
-    /// **The seven choices, in the popover's order**: the family, then none.
+    /// **The choices, in the popover's order**: the family, then none.
     /// Data, so the face and its pin read one list.
-    static let choices: [TagColor?] = TagColor.allCases.map { Optional($0) } + [nil]
+    static let choices: [TagColorChoice?] = TagColor.allCases.map { .token($0) } + [nil]
 
-    /// What the row wears: its stored token, read through the one rule (an
-    /// unknown token reads as none — `TagColor(stored:)`).
-    private var current: TagColor? { TagColor(stored: tag.color) }
+    /// What the row's swatch draws for a tag.
+    static func rowFace(_ tag: Tag) -> TagSwatchFace {
+        TagColorChoice(stored: tag.color).map(TagSwatchFace.chosen) ?? .empty
+    }
+
+    /// What the row wears: its stored choice, read through the one rule.
+    private var current: TagColorChoice? { TagColorChoice(stored: tag.color) }
 
     var body: some View {
         Button {
             open = true
         } label: {
-            swatch(current, size: 12)
+            swatch(Self.rowFace(tag), size: 12)
                 .frame(width: 16, height: 16)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .help(TagManagerCopy.colourHelp(name: tag.name, current: current))
         .accessibilityLabel(CapabilityRegistry.capability(.setTagColor).verb)
-        .accessibilityValue(TagManagerCopy.colourName(current))
+        .accessibilityValue(TagManagerCopy.colourDescription(current))
         .popover(isPresented: $open, arrowEdge: .bottom) { choicesFace }
     }
 
@@ -70,14 +84,14 @@ struct TagColorDoor: View {
         .fixedSize()
     }
 
-    private func choiceButton(_ choice: TagColor?) -> some View {
+    private func choiceButton(_ choice: TagColorChoice?) -> some View {
         let chosen = choice == current
         return Button {
             open = false
             onPick(choice)
         } label: {
             VStack(spacing: 5) {
-                swatch(choice, size: 14)
+                swatch(choice.map(TagSwatchFace.chosen) ?? .empty, size: 14)
                     .overlay(
                         Circle()
                             .strokeBorder(chosen ? Color.accentColor : .clear, lineWidth: 2)
@@ -97,15 +111,16 @@ struct TagColorDoor: View {
         .accessibilityAddTraits(chosen ? [.isSelected] : [])
     }
 
-    /// A choice's swatch: the token's ink in this appearance, or — for none —
-    /// a dashed ring (the tag keeps its own hue).
+    /// A swatch: the choice's ink in this appearance, or — for none — a
+    /// dashed ring (the tag keeps its own hue).
     @ViewBuilder
-    private func swatch(_ choice: TagColor?, size: CGFloat) -> some View {
-        if let choice {
+    private func swatch(_ face: TagSwatchFace, size: CGFloat) -> some View {
+        switch face {
+        case .chosen(let choice):
             Circle()
                 .fill(TagColorInk.color(choice, dark: scheme == .dark))
                 .frame(width: size, height: size)
-        } else {
+        case .own, .empty:
             Circle()
                 .strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
                 .frame(width: size, height: size)
