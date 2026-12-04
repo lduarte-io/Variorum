@@ -920,7 +920,7 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 
 #### BATCH 5 RECORD
 
-*(A fresh `opus-implementer`, started at tip `b67246236`. Headless only; every hosted run is OWED to the orchestrator's stage window.)*
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test`, no walk, no capture, no Debug launch, no stage claim — every hosted pin and every red-on-old below is PENDING the orchestrator's stage window; no canon, `notes/QUESTIONS.md` or ticket edit (the PROVISIONALs are queued below); no Registry file (`Capability.swift`, `CapabilityRegistry.swift`, `ShellActions.swift`) touched; no `Sync/`, `Server/`, schema, editor-seam (`EditorTextView`, `BlockRangeIndex`, `PaneSurface`, `PaneTextAuthority`, the read tier) or `Shared/` line; no subagent. *(A fresh `opus-implementer`, started at tip `b67246236`.)*
 
 ##### LIVE STATUS
 
