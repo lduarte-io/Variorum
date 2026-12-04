@@ -135,9 +135,9 @@ struct TakesRailGlideColumn: ViewModifier {
 
     private var oracleKey: String {
         #if DEBUG
-        "\(scope)|\(part)"
+        return "\(scope)|\(part)"
         #else
-        ""
+        return ""
         #endif
     }
 }
