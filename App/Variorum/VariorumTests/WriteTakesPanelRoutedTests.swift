@@ -777,6 +777,50 @@ struct WriteTakesPanelRoutedCommandTests {
         #expect(adopt(here) == .root, "the window's own sheet again")
     }
 
+    /// RED ON OLD. "A palette is up over a take panel" was one app-wide fact,
+    /// read as if it were the asking window's: with a palette up over a panel
+    /// in one window (the book Index's panel outlives its window losing key),
+    /// ⌘K in another window did nothing and that window's sidebar field drove
+    /// nothing. ORACLE: router-level — a palette over a panel is up in THAT
+    /// panel's window only; the window's ⌘K and its field read the same answer
+    /// (`PaletteAdoption.paletteIsUp`); two windows' palettes over their own
+    /// panels stand and go independently.
+    @Test func aPaletteOverAPanelIsUpOnlyInItsOwnWindow() {
+        let router = CommandRouter()
+        let here = UUID()
+        let elsewhere = UUID()
+        let active = LockIsolated<UUID?>(here)
+        router.activeWindowID = { active.value }
+        func adopt(_ window: UUID) -> PalettePresentation {
+            PaletteAdoption.adopt(router: router, window: window, rootPaletteOpen: false) { _ in
+                AnyView(EmptyView())
+            }
+        }
+        func isUp(_ window: UUID) -> Bool {
+            PaletteAdoption.paletteIsUp(router: router, window: window, rootPaletteOpen: false)
+        }
+
+        let panel = router.attachWriteTakesPanel(presentPalette: { _ in true })
+        #expect(adopt(here) == .overPanel, "fixture: the palette is up over the panel in its own window")
+        #expect(isUp(here), "…so that window's ⌘K and its field see it up")
+        #expect(adopt(here) == .alreadyUp, "⌘K again in that window does nothing")
+        #expect(!isUp(elsewhere), "RED ON OLD: in another window no palette is up")
+        #expect(adopt(elsewhere) == .root, "RED ON OLD: another window's ⌘K opens that window's own sheet")
+
+        active.setValue(elsewhere)
+        let other = router.attachWriteTakesPanel(presentPalette: { _ in true })
+        #expect(adopt(elsewhere) == .overPanel,
+                "RED ON OLD: the other window's own panel takes that window's palette")
+        #expect(adopt(here) == .alreadyUp, "the first window's palette still stands there")
+        router.writeTakesPanelPaletteDismissed(panel)
+        #expect(!isUp(here), "the first window's palette has gone")
+        #expect(isUp(elsewhere), "RED ON OLD: the other window's palette still stands")
+        router.writeTakesPanelPaletteDismissed(other)
+        #expect(!isUp(elsewhere), "…until its own dismissal")
+        router.detachWriteTakesPanel(panel)
+        router.detachWriteTakesPanel(other)
+    }
+
     /// The rows are the window's rows, and a routed act picked over the panel
     /// is the PANEL's, run only once the palette has gone: Divide… (grey under
     /// the panel) speaks the panel's line; Delete Block deletes the panel's

@@ -1688,10 +1688,10 @@ struct RootView: View {
                 }
                 catalog.askSearchFieldForKeyboard()
             },
-            // The field drives nothing while ⌘K's palette is up — this
-            // window's sheet, or over a take panel (its road asks its own
-            // words).
-            inert: paletteOpen || session.commandRouter.paletteOverWriteTakesPanel)
+            // The field drives nothing while this window's ⌘K palette is up
+            // — its sheet, or over a take panel (its road asks its own words).
+            inert: PaletteAdoption.paletteIsUp(
+                router: session.commandRouter, window: windowID, rootPaletteOpen: paletteOpen))
     }
 
     /// Navigation with an optional caret-precise block landing (Stage C) —

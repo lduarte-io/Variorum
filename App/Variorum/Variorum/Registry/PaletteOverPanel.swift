@@ -61,9 +61,16 @@ enum PaletteAdoption {
         router: CommandRouter, window: UUID?, rootPaletteOpen: Bool,
         compose: (_ deferPick: @escaping PalettePickDeferral) -> AnyView
     ) -> PalettePresentation {
-        if rootPaletteOpen || router.paletteOverWriteTakesPanel { return .alreadyUp }
+        if paletteIsUp(router: router, window: window, rootPaletteOpen: rootPaletteOpen) { return .alreadyUp }
         let pick = DeferredPalettePick()
         let palette = PaletteOverPanel(view: compose(pick.hold), afterDismiss: pick.run)
         return router.presentPaletteOverWriteTakesPanel(palette, inWindow: window) ? .overPanel : .root
+    }
+
+    /// Whether this window's ⌘K palette is up — its own sheet, or over a take
+    /// panel. ⌘K then does nothing, and the window's sidebar field drives
+    /// nothing.
+    static func paletteIsUp(router: CommandRouter, window: UUID?, rootPaletteOpen: Bool) -> Bool {
+        rootPaletteOpen || router.paletteOverWriteTakesPanel
     }
 }
