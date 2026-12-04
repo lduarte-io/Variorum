@@ -1621,3 +1621,16 @@ The product diff `179faa33a..416680784` read whole, six files, 43 lines each way
 **Dev-store residue (left in place):** notes `VX-982 undo` (sealed; a locked spare take), `VX-982 walk` (`alpha`, `beta` ⑂3), `VX-982 other`, `VX-982 export`, `VX-982 own` (the original, in `Own B`) and its copy (in `Own A`), `VX-982 del` (in `Own del`), `VX-982 copy` (in `Elsewhere`) and its copy (in `Own copy`), `VX-982 glide` (a comment on block 1, an archived take); books `VX-982 book`, `Own A` (owned), `Own B`, `Own del` (owned), `Elsewhere`, `Own copy` (owned); the notes stay on the sidebar's Open list.
 
 **Tally:** 31 PASS · 2 OBSERVED (W12 (c), W12 (c3)) · 0 FAIL · 0 NOT WALKED. Face rows walked in both voices (W5a, W10, W11, W11i). Notes for the orchestrator, none a row's failure: (1) **VX-1198 evidence, three sightings of one fact** — after a click (or ⌘\`) brings a window forward onto its take-panel sheet, the sheet takes key and the window's root posts nothing, so the registry keeps naming the other window: W12 (c) Export Block exported the other window's caret block and the Block menu showed the other window's enablement (Delete Block, Show Takes live); W13 ⌘K opened and raised the OTHER full window's palette; W12 (c3) ⌘K still reached the panel's window only because a note window has no palette of its own. (2) W10: archiving the new take does not let the rail go (the fan stays expanded); the ✕ did. (3) W10 Terminal: the un-engaged header control line wraps "wash: on" and truncates "expand…"/"close a…" at this window size. (4) W3's chain landed at 0.50 s end to end — inside the half-second, by a little. (5) W11i opened History on the newest saved moment (the designed opening rule), not on "the take now".
+
+### FINAL COMMENT PASS RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** comments only — no code, no behavior, no test expectation changed; no hosted test run (no stage, no `xcodebuild test`). Scope: the 37 files the run touched (`git diff origin/main...HEAD`), the comments this run wrote or changed, and the neighbouring comments its behavior falsified (CLAUDE.md's comment rule, VX-1141).
+
+**LIVE STATUS**
+
+| Item | Work | Status |
+|---|---|---|
+| — | Record opened; read CLAUDE.md's comment rule and this record's rulings as they stand at the end (A-982-7 withdrawn; A-982-10 superseded by P-982-4; A-982-11's scoped grey withdrawn by A-982-13, its own-window half folded into A-982-12) | DONE (this commit) |
+| App files | the comment corrections and reductions | PENDING |
+| Test files | the comment corrections and reductions | PENDING |
+| Build | incremental headless `build-for-testing` into `DerivedData/vx982-final` | PENDING |
