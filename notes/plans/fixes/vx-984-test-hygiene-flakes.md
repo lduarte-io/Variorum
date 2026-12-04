@@ -978,7 +978,86 @@ Verified by spot-check: the tip `acc5dfe7a` is clean and pushed (code `6c96c10d8
 
 **What you return:** the trace (the focus road, the hops, the turn arithmetic), the legs' readings against their predictions, the fix and its pin with the revert result, or the STOP with its evidence · the tip SHA · anything under FOR THE ORCHESTRATOR.
 
+### UNIT 4 RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen (the stage is the orchestrator's); the trace's hosted legs NOT run (THE WINDOW PLAN, below, when written); step 2 — the fix, its forced red-on-old pin, the revert — NOT STARTED (it waits on the legs' readings); no product line; nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
+
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Uncommitted files in the tree:** none.
+
+| # | Step | Status |
+|---|---|---|
+| U4-1 | Required reading (CLAUDE.md and canon; this record's KICKOFF, CAST, UNITS, CONSTITUTION, ENVIRONMENT TRAPS, STAGE & COORDINATION, unit W's adjudication and finding (8); TEXTKIT2 §0, §3's 27.0 findings, §4; VX-701 and its two comments; the vx-926 record's F-U3-2 and STAGE-READY (2); `TakesFindBoardTests.swift` whole; `TakesFindController.swift`; QUESTIONS #157 (7)) — plus `TakesFindBar.swift`, `PaneSurface.swift`'s keyboard claims and render hooks, `TakesViewModel.start()`/`deliver`/`adopt`, `WindowsTests`' measured host facts, and every record that names this test | DONE |
+| U4-2 | Step 1, headless: the sightings re-read; the focus road; the board's keyboard claims; the turn arithmetic; what Esc's `close()` does with no built pane | DONE (this commit) — the sections below |
+| U4-3 | The trace instrument, built headless into `DerivedData/vx984-u4` (throwaway, never committed) | NOT STARTED |
+| U4-4 | THE WINDOW PLAN (each leg's predicted reading named before it runs) | NOT STARTED |
+| U4-5 | The window's legs (the orchestrator's GO) | NOT STARTED |
+| U4-6 | Step 2: the fix (test side), the forced red-on-old pin, the revert | NOT STARTED |
+
+#### U4 — THE SIGHTINGS, RE-READ: the two directions are one
+
+Every whole-Mac-target red of this test the records hold, all at the runner's DEFAULT width (before unit W):
+
+| When | Run (record) | Issues | Which |
+|---|---|---|---|
+| 2026-10-15 | VX-336's closeout window (`vx-336-mcp-wire-tools-ai-docs.md`, 4,714 tests) | 2 | `:400` "the field took the keyboard" false **and** `:428` "Known issue was not recorded" — the record says why: the precondition failed, so the boundary went unrecorded |
+| 2026-10-29 | VX-633's final re-test (the VX-701 ticket, 5,616 tests) | 2 | `:400`; the second not named |
+| 2026-11-09 | VX-915's merge gate (`vx-915-recents-sweep.md`, 6,294 tests; 15 issues incl. 13 known) | 2 | `:428` "Known issue was not recorded"; the second not named |
+| 2026-11-19 | VM-55's gate (`vm-55-wings-underneath.md`, 6,409 tests) | 2 | `:400` named |
+| 2026-11-19 | VM-78's gate (`vm-78-fixes-to-whats-there.md`, 6,435 tests) | 2 | `:400` **and** `:428` |
+| 2026-11-19 | VX-981's merge gate (`vx-981-closeout-drafts.md`, 6,434 tests) | — | "the known keyboard-focus flake", green alone twice |
+| 2026-11-20 | VM-47's gate (`vm-47-sizes-and-look.md`, 6,435 tests) | 2 | not named |
+
+Every sighting with a count has exactly TWO issues, and every one that names them names `:400` and `:428` together. No sighting has `:428` alone (the field held the keyboard and Esc still reached a pane), none adds `:436` (the page moved to the ring's row), none fails the staging's other preconditions (`:391`, `:393`, `:419`, `:421`). Alone it passed every time (3/3, 7/1 suite, twice inside a claim). The VX-926 soak's three whole-target runs read it 0/3.
+
+**What that means for the brief's second direction:** `:428`'s expectation is `window.firstResponder is PaneTextView` — ANY pane. When the field never holds the keyboard, the keyboard is still with block 40's pane (born live at the entry landing, it claimed the keyboard at attach — below; the N9 door then moved the ring to block 56, which made block 40's pane READ, and `isEditable = false` resigns nothing), so `is PaneTextView` reads TRUE and the known issue goes unrecorded. The "boundary does not reproduce" sighting is the starved precondition's shadow, not a second mechanism. Nothing in the evidence shows Esc's landing itself behaving differently under load — `:436` (the page stays) held in every red. **A-984-4's STOP does not apply on this evidence** (re-checked against the legs' readings when they come).
+
+**Why only this pin:** `ledgerRowSevenTracedAndAFindStepMakesTheTakeTypeable` holds the SAME precondition (`:290–291`, the same 20-turn settle) in the same suite, immediately before this pin in every one of those runs, and was never seen red. Its staging differs before `open()`: it settles 16 turns after the mount (`:267`) and then waits until block 40's pane HOLDS THE KEYBOARD (`:284`, up to 20 turns) — this pin calls `open()` as soon as block 40's pane is on screen (`:385–398`). (The ⌘G pin, `:467–468`, settles for the field and never asserts it, so it says nothing.) Seven reds against none at an identical precondition one test earlier is the trace's strongest headless clue: what is still pending on the board at this pin's `open()` decides it. Which pending thing is the window's question (THE HYPOTHESES below).
+
+#### U4 — THE FOCUS ROAD: `find.open()` → `fieldHoldsKeyboard`, hop by hop
+
+1. `TakesFindController.open()` (`TakesFindController.swift:116–132`), main actor, synchronous: ends the article landing (`board.clearArticleLanding()` — the bar shrinks the article's viewport), clears the last request, `isPresented = true`, `fieldFocusRequests += 1`, recounts. It moves no keyboard itself.
+2. Observation invalidates `TakesBoardView`'s body (it reads `model.find.isPresented`, `TakesBoardView.swift:237`); the hosting view's next SwiftUI update inserts `TakesFindBar` above the article. In the pin that update runs inside the settle turn's forced `layoutSubtreeIfNeeded` / `layoutIfNeeded` / `displayIfNeeded` or its 20-ms nested run loop (SwiftUI's update observer and AppKit's display cycle are run-loop observers) — or inside ANY other suite's nested pump in the same process, which services every window's passes.
+3. `TakesFindBar` (`TakesFindBar.swift:85–92`): `.onChange(of: fieldFocused, initial: true)` reports the initial `false` (a no-op — the flag is already false); `.onAppear` writes `fieldFocused = true`. That write is the road's ONE request: nothing re-asks unless ⌘F is pressed again (`fieldFocusRequests`).
+4. SwiftUI's focus system makes the field AppKit's first responder (the window's field editor becomes `firstResponder`). SwiftUI-internal: which pass, and whether through a main-queue hop, is not readable from this repo's code — **PENDING, the instrument logs it with its caller's stack.**
+5. SwiftUI reflects the new first responder back into `fieldFocused` → `.onChange(of: fieldFocused)` → `fieldFocusChanged(true)` → `fieldHoldsKeyboard = true` (`TakesFindController.swift:165–167`). The pin's predicate reads this flag. The reverse runs the same way: if AppKit's first responder leaves the field, SwiftUI reports `false`.
+6. The flag reaches the PANES only on the next board render, through `face(forVariant:)` (`TakesFindController.swift:200`): between step 4 and that render every pane's claim gate (below) still reads `false`.
+
+#### U4 — WHO ELSE MOVES THE KEYBOARD ON THIS BOARD (read only — `PaneSurface` is the editor seam)
+
+- **C1 — a pane GOING LIVE claims** (`PaneSurface.swift:1800–1881`, `noteLiveness`): a read → live transition, or a live re-bind, sets the landing's caret and calls `window.makeFirstResponder(view)` — unless the pane's find face says the field holds the keyboard (`:1875`). With no window yet (a pane BORN live — `makeNSView` calls `noteLiveness(isLive)` before the view is attached, `:1435`) it arms `claimsKeyboardOnAttach` instead (`:1879`).
+- **C2 — the attach** (`PaneTextView.viewDidMoveToWindow`, `:620–633`): an armed `claimsKeyboardOnAttach` claims UNCONDITIONALLY — the find gate was read when it was armed, not at the attach; a live pane that held the keyboard when SwiftUI detached it re-takes it only while the window itself (or nothing) holds it (`heldKeyboardWhenDetached`, the 27.0 re-attach finding).
+- **C3 — a find request** (`applyFindRequestIfAsked`, `:1960–1970`): only a step's or Esc's request claims; `open()` issues none.
+- **C4 — AppKit:** a first responder detached from its window drops the keyboard to the WINDOW (TEXTKIT2 §3, 27.0).
+- **C5 — process-global state other suites touch:** every mounted suite's harness calls `makeKeyAndOrderFront` (this one at `TakesFindBoardTests.swift:163`). Measured on 26.5.2 in this host: `NSApp.isActive` false and no window ever becomes key by itself (`WindowsTests.swift:25–29`). **Not re-measured on 27 — PENDING (the instrument logs `isKeyWindow`, `NSApp.keyWindow`, `NSApp.isActive`).** If no window is key even alone, where the pin passes, key status cannot be what the field needs.
+
+The window of vulnerability these give: a pane that goes live — or is born live and attaches — AFTER the field took the keyboard and BEFORE the render that carries `fieldHoldsKeyboard = true` to it, takes the keyboard back (C1's gate reads a stale `false`; C2 reads no gate at all). After that, step 3's one request is spent and nothing re-asks the field. The pin's 20 turns then end on `false`.
+
+#### U4 — THE TURN ARITHMETIC
+
+`settle(_:_:until:maxTurns: 20)` (`TakesFindBoardTests.swift:44–57`). One turn: the forced layout and display of THIS window, a 20-ms nested `RunLoop.main.run`, `await Task.yield()`, `try? await Task.sleep(20 ms)`, then the predicate. Alone: ≥ 40 ms a turn, about 1 s for 20.
+- **Inside the nested pump** run the process's timers, run-loop sources and observers — every window's SwiftUI updates and display passes — and NO main-queue block (TEXTKIT2 probe 11: the test body is itself a main-queue callback). This corrects the vx-926 sheet's lens ("each harness's `pump()` runs OTHER suites' main-queue jobs nested inside it"): other suites' main-actor jobs run at the pin's AWAITS, not inside its pump.
+- **At the yield and the sleep** the main queue drains in FIFO order. This board's own main-queue hops, queued during the turn, run BEFORE the pin's next continuation (enqueued only when the sleep's timer fires); other suites' main-actor jobs interleave, each running to its own next await (a mount, a synchronous seed, its own nested pumps that run THIS window's passes too).
+- **So foreign load stretches each turn in wall time; it does not take turns away from the board's main-queue-paced work.** What it does move, relative to the pin's turns: (i) anything paced by the WALL clock — product timers and `asyncAfter`, `Task.sleep` inside product tasks, and the pin's own 4-s WALL loops (`:385`, `:401`); (ii) anything paced OFF the main thread — the board's `.task`s (`start()`'s `observeTakes`, `observeComments`, `refreshArchived`) fetch on the in-memory `DatabaseQueue`'s queue and hop back to the main actor, so under CPU contention their deliveries land at an arbitrary turn, before or after `open()`; (iii) SwiftUI updates and display passes of THIS window run inside OTHER suites' nested pumps, between this board's own main-queue hops. A pure turn-budget starve — the road needing more of the pin's turns under load — is not what the code predicts; an INTERVENTION paced by (i)–(iii) landing between `open()` and step 5 is. **PENDING, the legs.**
+- The width cap (unit W, now the scheme's) bounds the hosted run's case bodies at 24, against the 331 tests the 11-06 gate log held started-and-not-finished at once (that count reads parallelization on, not the width — unit W's finding (8)). Fewer foreign bodies means less stretch per turn and fewer late deliveries — the class should be rarer, not gone: one foreign job between `open()` and step 5 suffices. Every sighting above predates the cap; unit W's gate is the first whole-target read under it.
+
+#### U4 — WHAT ESC'S `close()` DOES WHEN NO BUILT PANE CONSUMES THE HAND-BACK
+
+`TakesFindController.close()` (`:136–144`): ends the landing, `isPresented = false`, `fieldHoldsKeyboard = false`, and — the ring being live on block 56 — issues a request (`select: nil`, `claimsKeyboard: true`) to block 56's take. The next render removes the bar: if the field held the keyboard, its field editor leaves the window and AppKit hands the keyboard to the WINDOW (C4); the request goes to block 56's panes, and there are none (`:421`), so nothing consumes it — it lingers, inert (R1-N1), and a pane born later for block 56 adopts it as its baseline (`adoptFindBaseline`, `PaneSurface.swift:1895`) while its born-live claim (C1/C2) is what takes the keyboard then. **`close()` never puts the keyboard into a pane here.** So after Esc `window.firstResponder is PaneTextView` can read true only if a pane held the keyboard BEFORE Esc — the field did not. That is the reading the sightings give (`:400` with `:428`, every time).
+
+#### U4 — THE HYPOTHESES THE LEGS MUST DECIDE
+
+- **H1 — a late pane claim takes the keyboard from the field.** Something pending at `open()` (an off-main delivery — `start()`'s first projection — or a wall-paced landing correction or measure, or a pass run inside another suite's pump) re-renders block 40's row so a pane goes live or is born live inside the vulnerability window (C1 with a stale gate, or C2). The responder log would read: block 40's pane → the field editor → a pane (the same object, or a NEW one).
+- **H2 — the field is never made first responder.** SwiftUI's focus request (step 4) does not land — e.g. it needs a key window (C5) another suite took. The log would read: block 40's pane throughout; no field editor.
+- **H3 — it lands, but its report is slow.** The field editor becomes first responder and step 5 arrives after the 20th turn. The log would read: the field editor, `fieldHoldsKeyboard` false at the precondition, true later.
+- **H4 — the field is detached.** The bar's text field is re-parented, the field editor drops to the window (C4), SwiftUI reports `false`. The log would read: the field editor → the window.
+- **Not this class, on the code:** a pure turn starve (the turn arithmetic above); a second, independent Esc mechanism (the sightings above).
+
+#### U4 — FOR THE ORCHESTRATOR
+
+1. **The pin's boundary oracle is looser than its own doc.** `:431` accepts ANY `PaneTextView` as "the keyboard reached a pane", so the known-issue arm is satisfied by block 40's READ pane whenever the staging failed; the doc's ruled state ((a) in QUESTIONS #157 (7)) is "the WINDOW holds the keyboard". Step 2 can make the oracle say that (the window, or nothing, holds the keyboard — pinned plain — with the known issue narrowed to the RING's take reaching it). Test-side only; it changes what the pin holds, so it is offered here, not built, until you rule.
+
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
+
 
 **The unit.** Her ruling R-984-5, built: SQLite's memory statistics are turned off when VariorumCore's image loads, before any database in the process opens, with the call's return code recorded and checked. Everything unit 2 measured stands as the reason; nothing in the code base, GRDB or SQLCipher reads the statistics (unit 2's THE READERS).
 
