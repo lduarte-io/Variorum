@@ -1103,3 +1103,19 @@ Carried over unchanged: batch 1's W1 · W1b · W2, batch 2's W3, batch 3's W4 ·
 ### BATCH 3b — PIECE 4 VERIFIED (the orchestrator, 2026-12-03 ~17:20, during another effort's machine-wide freeze)
 
 Verified: commits `3f8584568` (the eight pins and neutral seams on the pre-fix decision) · `d54dca025` (the fix) · `d7d8bf70b` (reverts named first) · `8ae2726c2` (products, plan, walk script), pushed, tree clean. Piece 4's files: `Registry/PaletteOverPanel.swift` (new — `PaletteAdoption.adopt`, the one decision, read from the router's attachment, never a broadcast), `Registry/CommandRouter.swift`, `RootView.swift`, `Core/Views/WriteTakesPanel.swift`, `Features/CommandPalette/CommandPalette.swift`, and the panel suite. The decision file read: a palette already up → nothing; else the window's one composition offered to the router for THIS window's panel (A-982-9); `.root` when no panel takes it; the panel renders an `AnyView` and an `afterDismiss` closure and never names the palette's model (A-982-8); the decline while a panel sheet is up (A-982-10). **Built as ruled; sustained pending window 3b.** Products, by their last build logs: green `vx982-b3b` 16:48:14 (the code committed at 16:48:58 — the gate rebuilds anyway), R-4 16:57:41, R-4d 17:02:31, R-5 17:12:52 — all before or at the freeze's start; no build after. The one open line is the accepted ⎋ harness risk: if leg A's "palette has gone" lines fail in pins 3–6, that is a harness line, and the next step is a real ⎋ key event to the sheet window before any product change.
+
+### BATCH 4 RECORD (the implementer — Opus, xhigh; opened 2026-12-03 ~17:30, during another effort's machine-wide freeze)
+
+**Not done (said first; kept current):** NOTHING HAS BEEN BUILT OR RUN in this session — a machine-wide freeze (another effort's merge gate, from 17:12) forbids every build and every test until the orchestrator says QUIET OFF. Every build, every hosted pin's red and green, every revert product and the walk rows are PENDING. NO REVERT IN FLIGHT.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF (R-982-7, R-982-8), THE ROSTER, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, the BATCH 4 BRIEF, the BATCH 1 RECORD (piece 3, THE REVERTS, the WINDOW PLAN, the self-assessment), BATCH 1 ADJUDICATION, the BATCH 2 RECORD (piece 0, its sweep, LEG 2b), BATCH 2 ADJUDICATION, LEG 2b ADJUDICATION, BATCH 3 RECORD (pieces 0a and 2), BATCH 3 ADJUDICATION (item 1), BATCH 3 — THE WINDOW (the nested-suite rule), the BATCH 3b RECORD's window plan, "VX-967 — THE TRACE AND HER CHOICE"; `notes/SessionResiliencyProtocol.md`; `notes/SurfaceContracts.md` "The note" (Takes' presentations); `notes/OperationContracts.md`'s Ownership line (`setReadingOwned`); `notes/TEXTKIT2_NOTES.md` searched for frame, width and animation facts (the panes move, they never change width).
+
+**LIVE STATUS (this batch's lines; flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Piece | Member | Status |
+|---|---|---|
+| — | Record opened, required reading done | DONE (this commit) |
+| 1 | VX-1181 — Export Block: probe first, then Export Note's posture (land the post's typing first, not consulted) | NOT STARTED |
+| 2 | VX-1175 — a book's Own: probe first, then the Seal's own `landMembersTyping`, consulted, P-982-2's sentence; `BookStateDoors.swift` only | NOT STARTED |
+| 3 | VX-967 — the rail's engagement glides (R-982-8): keyed on the engagement fact only, none under Reduce Motion, every reader of `articleMeasure` moving together; the curve and duration PROVISIONAL | NOT STARTED |
+| 4 | Builds (`DerivedData/vx982-b4`, the revert products) · WINDOW PLAN · walk rows W8 · W9 · W10 · self-assessment | NOT STARTED — every build waits for QUIET OFF |
