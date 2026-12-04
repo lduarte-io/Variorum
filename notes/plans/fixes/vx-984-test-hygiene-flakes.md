@@ -205,7 +205,7 @@ dec3's calls, 2026-12-03, as given:
 | 5 | Unit W — the runner's width (VX-1180) | **UNIT CLOSED pending the ladder and its hosted proof** — built at `dc0816737`: the Mac scheme's test action carries `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` (`shouldUseLaunchSchemeArgsEnv` → NO; the launch action had nothing to lose), `Tools/assert-tests-ran` documents the convention, the pin `RunnerWidthSchemeTests` red on four named reverts; the scratch measurement 400 → 24 bodies at once. The hosted proof rides unit 3's window (A-984-10); the canon lines land at the closeout. dec3 reminded at the merge ask |
 | 5b | Unit S — SQLite's memory statistics off at library load (VX-941, R-984-5) | **UNIT CLOSED pending the ladder and the gate's hosted and phone legs** — built at `4335d920f`: the `CSQLiteMemoryStatistics` target (one load-time constructor, `sqlite3_config` resolving to SQLCipher in both test bundles and both apps), the once-per-process check at the first `AppDatabase` (A-984-13: one line ahead of the key, a log line plus a DEBUG assertion), three pins (R-S1 red on both runtime pins; R-S2 a recorded trap naming −1, not a hang); the Mac `build-for-testing` and the phone `build` headless, both succeeded; two whole-package runs at the default width green (MCP 815 / 150, core 4,436 / 618) with system CPU 20–31 s against unit 2's on-arm 1,100–1,853 s; lockfiles unchanged; nothing under `Sync/` or `Protection/`. The orchestrator verified the `AppDatabase` diff (one line) and the lockfiles |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | BUILT headless (`6c96c10d8`): 39-row sweep table, 11 FIXED with pure pins in `DebugOracleTeardownTests`, 28 SAFE with mechanisms (`SidebarGeometry` SAFE in every row); VX-726's forget arm a real red, its shared-key arm hygiene. Adjudication A-984-14…16. The WINDOW (legs A revert · B green · C width probe) is the orchestrator's, through dec3 |
-| 7 | Unit 4 — the Esc-boundary pin (VX-701) | IN PROGRESS — the brief is written (UNIT 4 BRIEF; TEXTKIT2_NOTES §0, §4 and the 27.0 findings read by the orchestrator first); a fresh opus-implementer traces headless and leaves a WINDOW PLAN |
+| 7 | Unit 4 — the Esc-boundary pin (VX-701) | STEP 1 DONE headless (`092030a11`): the two directions are ONE mechanism (the precondition's starve, and the looser oracle reading true on the earlier pane); the focus road traced hop by hop; the probe with five in-process forcings built into `vx984-u4`. Adjudication A-984-17/-18. Its window (A pin alone · B forced probe · C 92-suite slice at the cap) is the orchestrator's, through dec3; step 2 follows the readings |
 | 8 | The ladder (Opus) | NOT STARTED |
 | 9 | The merge gate | NOT STARTED |
 | 10 | Closeout | NOT STARTED |
@@ -1085,6 +1085,17 @@ The window of vulnerability these give: a pane that goes live — or is born liv
 #### U4 — FOR THE ORCHESTRATOR
 
 1. **The pin's boundary oracle is looser than its own doc.** `:431` accepts ANY `PaneTextView` as "the keyboard reached a pane", so the known-issue arm is satisfied by block 40's READ pane whenever the staging failed; the doc's ruled state ((a) in QUESTIONS #157 (7)) is "the WINDOW holds the keyboard". Step 2 can make the oracle say that (the window, or nothing, holds the keyboard — pinned plain — with the known issue narrowed to the RING's take reaching it). Test-side only; it changes what the pin holds, so it is offered here, not built, until you rule.
+
+
+#### UNIT 4 — THE ORCHESTRATOR'S ADJUDICATION (2026-12-03, repo-first, before its window)
+
+Verified by spot-check: the tip `092030a11` is clean and pushed; no tracked file outside the record changed in unit 4's commits; the probe exists only in the session scratchpad and in `DerivedData/vx984-u4`'s products.
+
+- **A-984-17 — the window runs legs A, B and C; leg D is SKIPPED for now.** D (the slice without the cap) is the first read of whether the class survives the cap, but every sighting predates the cap and C reads the capped road the gates now run. D runs only if C reds or leaves the mechanism ambiguous. The orchestrator runs the legs (`test-without-building` on `vx984-u4`), as for unit 3.
+- **A-984-18 — narrowing the boundary oracle at `:431` is ACCEPTED as part of step 2.** The pin's doc says the ruled boundary is "the WINDOW holds the keyboard"; its oracle accepts any `PaneTextView`, so a failed staging satisfies it, which is exactly how the precondition's starve hides the boundary. Narrowing the known issue to the RING's take receiving the keyboard makes the pin hold what its doc and QUESTIONS #157 (7)'s ruled state (a) already say. It changes no product behaviour and does not touch the open fork, which stays hers.
+- **Unit 3's leg B logs are kept for unit 4** (a red there on `TakesFindBoardTests` is read for the `:400` + `:428` signature).
+- **Leg C's `bar=` field is advisory** (both boards share `TakesFindFaces.bar`).
+- **The forced arm's form in the committed pin** (gated or always-on) comes back as options after the window.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
