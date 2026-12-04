@@ -2421,9 +2421,10 @@ struct BookView: View {
         ) { [box] id in
             // VX-1102: homing on the row's own place (VX-1147: or wholly on the
             // page), the act moves the page by the row's distance from it —
-            // nothing on the first aim, which runs before the re-stand's layout
-            // (or the new note's) has reported, so a page with no reason to
-            // move never does (the shared keep home).
+            // nothing on a re-stand's first aim, which runs before its layout
+            // has reported, so a page with no reason to move never does; and
+            // nothing at an arrival's first aim, whose one move is the new
+            // row's report's (the shared keep home's `act`).
             if box.keep.act(id, tops: box.page.tops) { return }
             // VX-680: homing on a block the live editor has laid out that would
             // NOT fit below the row at the page's top, the act is the block's

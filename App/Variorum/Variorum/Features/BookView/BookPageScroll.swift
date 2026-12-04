@@ -31,7 +31,8 @@
 //  - **VX-1147:** the same home serves the Outline's mint arrival, whose row
 //    belongs anywhere WHOLLY on the page (`Place.onPage`): the page moves only
 //    as far as it must to show the new note, and not at all where it already
-//    stands on the page.
+//    stands on the page — ONE move per arrival, made by the new row's report,
+//    never by the reveal's first aim (`act`).
 //
 
 import AppKit
@@ -165,6 +166,10 @@ final class BookPageKeepHome {
     /// backstop alone, R1-2's behaviour, so the two can never trade frames for
     /// the rest of the landing. A new landing starts trusting it again.
     private var movesInTheUpdate = true
+    /// An on-page home's landing whose FIRST aim has not run yet — set by
+    /// `begin`, taken by that aim (`act`), which leaves the move to the row's
+    /// report. Weak: the host owns the authority.
+    private weak var firstAimPending: LandingAuthority?
 
     #if DEBUG
     /// **VX-1126's DEBUG story** — the host's own trace (the Outline hands
@@ -237,6 +242,7 @@ final class BookPageKeepHome {
         self.viewport = viewport
         movedTo = nil
         movesInTheUpdate = true
+        firstAimPending = place == .onPage ? authority : nil
         if let top = tops[anchor], let scroll = probe?.enclosingScrollView {
             seen = (top: top, mark: BookPageScroll.mark(scroll))
         }
@@ -407,8 +413,29 @@ final class BookPageKeepHome {
     /// a page with no reason to move never does), nothing for a row never
     /// reported (a new note not yet laid out), nothing when the probe cannot
     /// reach the page — and answer true (the host's own act is not taken).
+    ///
+    /// **An on-page home's FIRST aim moves nothing itself** (VX-1147): it
+    /// runs inside the update that runs the reveal (the authority's `land`
+    /// aims at once), and the reports that update delivers next were laid
+    /// out before any move made here, at the mark the page stood at — so a
+    /// move now is counted again by the row's report, which reads its top as
+    /// if laid out after it (`report` takes the mark at delivery). The row's
+    /// report in that update makes the one least move from its own geometry;
+    /// the backstop (`putBack`), a turn later, moves by what is still left at
+    /// the row's true place — nothing after that report's move, the whole
+    /// least move where the row reported nothing new. A kept top's first aim
+    /// is 0 by construction (its kept top IS the row's last top) and keeps
+    /// the act as it was.
     func act(_ anchor: String, tops: [String: CGFloat]) -> Bool {
         guard let home, home.anchor == anchor else { return false }
+        if let authority = firstAimPending {
+            firstAimPending = nil
+            #if DEBUG
+            note?("\(anchor) KEEP first aim left to the row's report")
+            #endif
+            putBack(anchor, authority: authority)
+            return true
+        }
         if let scroll = probe?.enclosingScrollView, let top = place(scroll) ?? tops[anchor] {
             let distance = self.distance(home.place, top: top)
             #if DEBUG
@@ -438,6 +465,7 @@ final class BookPageKeepHome {
         seenHeight = nil
         viewport = nil
         movedTo = nil
+        firstAimPending = nil
         if let top = tops[home.anchor] { authority.noteTop(home.anchor, top) }
     }
 
@@ -449,5 +477,6 @@ final class BookPageKeepHome {
         seenHeight = nil
         viewport = nil
         movedTo = nil
+        firstAimPending = nil
     }
 }
