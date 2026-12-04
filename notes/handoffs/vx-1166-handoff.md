@@ -41,7 +41,8 @@ The record (FOR A LATER READER at its top): `notes/plans/vx-1166-execution-plan.
 
 Tickets filed:
 - [x] VX-1179 (Medium, Bug, Done): the AI's merge could tell a hidden second block from a missing one when the first block had several takes — found and fixed in the run.
-- [ ] VX-1189 (Low, Umbrella, Todo): MCP residuals — the small leftovers from the parity runs, to run after the four parity umbrellas merge.
+- [x] VX-1189 (Low, Umbrella, Canceled): MCP residuals — dissolved at your word; its doc tickets moved to the docs pass VX-1202, the MCP comment pass to the parity umbrella VX-1046.
+- [ ] VX-1202 (Low, Umbrella, Todo): your docs pass — every ticket that updates the canon, the specs, runbooks and READMEs, or the site's copy, each tagged Docs.
 - [x] VX-1190 (Low, Improvement, Canceled — accepted as the safety net): an AI act that lands while your keystrokes are still arriving leaves its change and your typing side by side, with a conflict take.
 - [ ] VX-1192 (Low, Debt, Todo — fix all three, OverallModel too): canon says structural undo is for structural operations only, which three operations contradict; one of the lines is in OverallModel.
 - [ ] VX-1194 (Low, Improvement, Todo — count whitespace as blank): turning takes into blocks makes a block of a take that holds only spaces or line breaks.
