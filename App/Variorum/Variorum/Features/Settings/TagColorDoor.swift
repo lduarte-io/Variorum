@@ -457,6 +457,7 @@ struct EscapeKeyReader: NSViewRepresentable {
     final class ReaderView: NSView {
         var onEscape: () -> Void
         private var monitor: Any?
+        private var hostClosing: NSObjectProtocol?
 
         init(onEscape: @escaping () -> Void) {
             self.onEscape = onEscape
@@ -475,6 +476,20 @@ struct EscapeKeyReader: NSViewRepresentable {
 
         private func start() {
             guard monitor == nil else { return }
+            // A dismissed popover's content is never torn down, so its
+            // closing ends the listening (`LibraryWhenKeyMonitor`'s road).
+            hostClosing = NotificationCenter.default.addObserver(
+                forName: NSPopover.willCloseNotification, object: nil, queue: .main
+            ) { [weak self] note in
+                // Read before the hop: the notification is not Sendable.
+                let closing = note.object as? NSPopover
+                MainActor.assumeIsolated {
+                    guard let self, let window = self.window,
+                          CommentPanelHostWatcher.isHost(closing, ofPanelIn: window)
+                    else { return }
+                    self.stop()
+                }
+            }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 guard let self, let window = self.window,
                       EscapeKeyReader.isEscape(keyCode: event.keyCode, modifiers: event.modifierFlags),
@@ -489,6 +504,8 @@ struct EscapeKeyReader: NSViewRepresentable {
         func stop() {
             if let monitor { NSEvent.removeMonitor(monitor) }
             monitor = nil
+            if let hostClosing { NotificationCenter.default.removeObserver(hostClosing) }
+            hostClosing = nil
         }
     }
 }

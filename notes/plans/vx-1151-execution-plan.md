@@ -2070,7 +2070,7 @@ From `App/Variorum/`, as one zsh array:
 | R4-F1 — the pin (hold, draft, press the door again: the same brain still holds, nothing written, the well still the panel's) | DONE (pins-only; its hash is named in the fix's row) — `TagColorWellTests.pressingTheOpenDoorAgainChangesNothing`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING (the orchestrator's) |
 | R4-F1 — the fix (`open()` begins `guard selector == nil else { return }`) | DONE (this commit; the pin's pins-only tree is `772207424`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING |
 | R4-F2 — the pin (open, close, spin: `listening == false`) | DONE (pins-only; its hash is named in the fix's row) — `TagColorEscapeTests.aClosedPopoversReaderStopsListening`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING |
-| R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | NOT STARTED |
+| R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | DONE (this commit; the pin's pins-only tree is `231776d2f`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING. Closes VX-1226 at the merge (the orchestrator's ticket act) |
 | R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | NOT STARTED |
 | R4-N2 — `BookPageScroll.swift`'s header words | NOT STARTED |
 | R4-N3 — the control as a guard; the after-a-mint trace arm; suite names and print labels by behaviour | NOT STARTED |
@@ -2087,4 +2087,14 @@ From `App/Variorum/`, as one zsh array:
 **The fix** (`App/Variorum/Variorum/Features/Settings/TagColorDoor.swift`, `TagColorDoor.open()`): `guard selector == nil else { return }` — a press on an open door changes nothing. The alternative, for her (**P-1151-R4-1**, the disposition's): the press toggles the popover closed, settling the draft as a click away does (`guard selector == nil else { close(); return }`).
 
 **One-line behavioural revert:** delete the `guard selector == nil else { return }` line in `TagColorDoor.open()` ⇒ `TagColorWellTests.pressingTheOpenDoorAgainChangesNothing` RED.
+
+##### R4-F2 — a closed popover's ⎋ reader kept its key monitor
+
+**The mechanism (the reviewer's, with this run's measurement).** `EscapeKeyReader.ReaderView` removed its local key-down monitor only when the view left its window (or by `dismantleNSView`). SwiftUI never tears a dismissed popover's content down (`CommentPanelKeys.delivers`' measured doc: each opening makes a new window), so neither ran at a close: every opening of a tag's colour popover left one monitor installed for the session, run on every key-down in the app, keeping its selector and well alive in a hidden window. Inert under `delivers` (a hidden window owns no key), but unbounded. Measured: `readerListeningAfter=Optional(true)` on every W-1 trace line, both trees (WINDOW 1).
+
+**The pin** (`App/Variorum/VariorumTests/TagColorEscapeTests.swift`, type `TagColorEscapeTests`): `aClosedPopoversReaderStopsListening` — the real door, its popover opened by the swatch's act and a colour drafted (`present`); premise: its reader listens; ⎋ posted on the live address (`pressEscape`, the W-1 road); premise: the popover closed; **claim: the reader's monitor is gone** (`listening(reader) == false`, the suite's own reflection read). Then the swatch's act again; **claim: the re-opened popover's reader listens** — a guard that the release never costs the next opening its ⎋ (a reused content view would get no `viewDidMoveToWindow` call; the measurement says each opening is a new window). **Expected RED at the pins-only tree `231776d2f`** (the first claim — the monitor outlived the close); the second claim green on both. GREEN at the fix. Hosted PENDING.
+
+**The fix** (`App/Variorum/Variorum/Features/Settings/TagColorDoor.swift`, `EscapeKeyReader.ReaderView`): `start()` also observes `NSPopover.willCloseNotification` and, when the closing popover is the one hosting this reader's window (`CommentPanelHostWatcher.isHost(closing, ofPanelIn: window)`), calls `stop()`; `stop()` removes the observer with the monitor. `LibraryWhenKeyMonitor`'s and the comment panel's road, line for line. What it leaves alone: the Colors panel closing (an `NSPanel`, never an `NSPopover`) — R2-F5's ⎋ path keeps its reader; a second tag's popover closing (R2-F2) — `isHost` answers no for another popover's window.
+
+**One-line behavioural revert:** in `ReaderView.start()`'s observer closure, replace `self.stop()` with `_ = self` ⇒ `TagColorEscapeTests.aClosedPopoversReaderStopsListening` RED on its first claim (the monitor stays installed).
 
