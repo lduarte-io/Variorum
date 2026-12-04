@@ -169,16 +169,17 @@ final class BookPageKeepHome {
     #if DEBUG
     /// **VX-1126's DEBUG story** — the host's own trace (the Outline hands
     /// `BookOutlineGeometry.trace`; nil writes nothing — the flow): each report
-    /// of the kept row with the page's scroll mark at that report
-    /// (`<anchor> KEEP report top=<t> mark=<m>`), and each move this home made
-    /// with WHEN it ran (`<anchor> KEEP move <now|next-turn|act> d=<d>`), so a
-    /// pin can say what the page showed between a report and a move.
+    /// of the kept row with its height when the host gives one and the page's
+    /// scroll mark at that report (`<anchor> KEEP report top=<t> h=<h>
+    /// mark=<m>`), and each move this home made with WHEN it ran (`<anchor>
+    /// KEEP move <now|next-turn|act> d=<d>`), so a pin can say what the page
+    /// showed between a report and a move, and what the row stood at.
     var note: ((String) -> Void)?
 
-    private func noteReport(_ anchor: String, top: CGFloat) {
+    private func noteReport(_ anchor: String, top: CGFloat, height: CGFloat?) {
         guard let note else { return }
         let mark = probe?.enclosingScrollView.map(BookPageScroll.mark) ?? 0
-        note("\(anchor) KEEP report top=\(top) mark=\(mark)")
+        note("\(anchor) KEEP report top=\(top)" + (height.map { " h=\($0)" } ?? "") + " mark=\(mark)")
     }
 
     private func noteMove(_ anchor: String, _ when: String, _ distance: CGFloat) {
@@ -332,7 +333,7 @@ final class BookPageKeepHome {
     ) -> Bool {
         guard authority.anchor == anchor, let home, home.anchor == anchor else { return false }
         #if DEBUG
-        noteReport(anchor, top: top)
+        noteReport(anchor, top: top, height: height)
         #endif
         let scroll = probe?.enclosingScrollView
         if let scroll { checkTheLastMove(anchor, scroll) }

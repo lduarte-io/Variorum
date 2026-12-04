@@ -484,9 +484,49 @@ struct MintArrivalScrollTests {
         }
     }
 
-    /// The landing place is below the fold: the page moves until the new note's
-    /// row stands at the page's foot — no further — and the lane's heading,
-    /// which fits on the page with it, stays on screen.
+    /// The keep home's story about one row since trace index `start`
+    /// (`BookPageKeepHome`'s DEBUG lines): each report with its top and the
+    /// height the host gave, and each move the home made.
+    private static func keepStory(
+        of anchor: String, since start: Int
+    ) -> (reports: [(top: CGFloat, height: CGFloat?)], moves: [CGFloat]) {
+        func number(_ line: String, after key: String) -> CGFloat? {
+            guard let range = line.range(of: key) else { return nil }
+            let rest = line[range.upperBound...].split(separator: " ").first.map(String.init) ?? ""
+            return Double(rest).map { CGFloat($0) }
+        }
+        var reports: [(top: CGFloat, height: CGFloat?)] = []
+        var moves: [CGFloat] = []
+        let lines = BookOutlineGeometry.trace
+        for line in lines.dropFirst(min(start, lines.count)) {
+            if line.hasPrefix("\(anchor) KEEP report "), let top = number(line, after: " top=") {
+                reports.append((top, number(line, after: " h=")))
+            } else if line.hasPrefix("\(anchor) KEEP move "), let distance = number(line, after: " d=") {
+                moves.append(distance)
+            }
+        }
+        return (reports, moves)
+    }
+
+    /// The landing place is below the fold: the page moves only as far as the
+    /// new note's row needs, as that row stood when the page moved — its foot
+    /// to the page's foot — and no further; the lane's heading, which fits on
+    /// the page with it, stays on screen.
+    ///
+    /// **What stands between the settled foot and the page's foot is the
+    /// row's own settling, and nothing else.** A hosted run measured the foot
+    /// settling 7 pt above the page's foot. The traced mechanism: the
+    /// arrival's row mounts its surfaces from its first frame, and in that
+    /// frame its read surface stands on the read tier's pre-measurement
+    /// height (40 pt) beside the live editor's; an empty note's settled
+    /// surface is one empty line and its insets (33 pt), so once the editor
+    /// shows and the read surface leaves, the row stands 7 pt shorter than
+    /// the row the least move read — and a row wholly on the page asks no
+    /// move. The claims are exact about that: the first move took the row,
+    /// as it first stood, exactly to the page's foot; and the gap left equals
+    /// the row's own shrink since — a gap any other road opened (a row above
+    /// settling, a second scroll) turns it red, and so does the page moving
+    /// to the note's top.
     @Test func aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote() async throws {
         try await withLanedWeek { session, db, gathering, _ in
             let rig = try await LaneRig.mount(session, db, gathering)
@@ -516,6 +556,7 @@ struct MintArrivalScrollTests {
 
             let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
             let before = Set(rig.model.entries.map(\.postID))
+            let traceStart = BookOutlineGeometry.trace.count
             press(2)
             await rig.settle(until: {
                 guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
@@ -529,13 +570,26 @@ struct MintArrivalScrollTests {
             let top = try #require(BookOutlineGeometry.anchorTops[anchor], "the new note's row reported")
             let height = try #require(BookOutlineGeometry.rowHeights[anchor])
             let heading = BookOutlineGeometry.anchorTops[wednesday]
+            let story = Self.keepStory(of: anchor, since: traceStart)
+            let first = story.reports.first
+            let firstHeight = first?.height ?? height
+            let firstMove = story.moves.first ?? 0
+            let settling = firstHeight - height
             print("VX-1147 REVEAL:", "new top=\(top)", "height=\(height)", "viewport=\(viewport)",
                   "moved=\(BookPageScroll.mark(scroll) - mark0)", "wednesday=\(String(describing: heading))",
-                  "trace=\(BookOutlineGeometry.trace.filter { $0.hasPrefix(anchor) }.prefix(12))")
+                  "first=\(String(describing: first))", "home moves=\(story.moves)",
+                  "reports=\(story.reports.prefix(10).map { "\(Int($0.top))/\($0.height.map { Int($0) } ?? -1)" })",
+                  "rows=\(BookOutlineGeometry.trace.filter { $0.hasPrefix(String(anchor.prefix(13))) }.prefix(16))")
             #expect(BookPageScroll.mark(scroll) - mark0 > 0.5, "the page moved to show the note")
             #expect(top >= 0, "the new note's top is on the page")
-            #expect(abs(top + height - viewport) <= 4,
-                    "its foot stands at the page's foot — the page moved no further: \(top) + \(height) vs \(viewport)")
+            #expect(top + height <= viewport + 1, "the new note stands wholly on the page: \(top) + \(height) vs \(viewport)")
+            #expect(first?.height != nil, "non-vacuity: the keep home heard the new row with its height")
+            if let first, let firstHeight = first.height {
+                #expect(abs(first.top + firstHeight - firstMove - viewport) <= 1,
+                        "the first move took the new row, as it first stood, exactly to the page's foot: \(first.top) + \(firstHeight) − \(firstMove) vs \(viewport)")
+            }
+            #expect(abs((viewport - (top + height)) - max(settling, 0)) <= 1,
+                    "no further: the gap under the settled note is its own settling since the move (\(settling)), nothing else: \(top) + \(height) vs \(viewport)")
             #expect((heading ?? -1) >= 0, "wednesday's heading stays on the page: \(String(describing: heading))")
         }
     }
