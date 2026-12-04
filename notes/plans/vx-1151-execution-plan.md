@@ -928,7 +928,7 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 |---|---|
 | Required reading | DONE — CLAUDE.md + loaded canon; SurfaceContracts ▸ The Bookcase and books (the mode row, Inside a book, Lanes in a gathering, The Outline follows the page); the design record §4f and §4b L-1…L-11; SessionResiliencyProtocol; this plan §2, §5, §6 and the brief; VX-1085 batch 4's record and §10's W-1; VX-1101's FOR A LATER READER; the code the brief names. TEXTKIT2_NOTES not read: no road here reaches the live editor's own scroll |
 | VX-1146 — the empty lane's drop target | DONE (headless) — pins-only tree `fb9d5180b`, the fix in the next commit; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
-| VX-1148 — the page flash on a lane's "+" | NOT-STARTED |
+| VX-1148 — the page flash on a lane's "+" | IN-PROGRESS — the PINS-ONLY tree committed (the DEBUG face oracle `BookOutlineGeometry.runRowFaces`, the lane "+" door `laneMintDoors`, `LanePlusFlashTests`; no behaviour change); the fix next |
 | VX-1147 — the minimal landing scroll | NOT-STARTED |
 | VX-1139 — the New Gathering sheet's quick path | NOT-STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT-STARTED |

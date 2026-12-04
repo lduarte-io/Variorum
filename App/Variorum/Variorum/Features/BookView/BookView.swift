@@ -612,6 +612,10 @@ struct BookView: View {
             BookOutlineGeometry.publishOpenDoor(readingID, owner: oracleOwner) { openInWrite($0) }
             // VX-304: …and its mode tabs' one act (the click-over's carry).
             BookOutlineGeometry.publishModeDoor(readingID, owner: oracleOwner) { switchMode(to: $0) }
+            // VX-1148: …and the lane "+"'s one act.
+            BookOutlineGeometry.publishLaneMintDoor(readingID, owner: oracleOwner) { lane in
+                mint(.gathering, door: .general(onNote: nil), lane: lane)
+            }
 #endif
         }
         .onChange(of: noteBoxReport) { _, _ in
@@ -3727,6 +3731,8 @@ enum BookOutlineGeometry {
     private static var navigatorFollowStore = OwnedRegistrations<String, BookNavigatorFollowState>()
     private static var navigatorPhaseSeamStore = OwnedRegistrations<
         String, @MainActor (ScrollPhase) -> Void>()
+    private static var runRowFaceStore = OwnedRegistrations<String, Bool>()
+    private static var laneMintDoorStore = OwnedRegistrations<String, @MainActor (Int) -> Void>()
 
     static var anchorTops: [String: CGFloat] { anchorTopStore.current }
     /// **Each anchor row's CURRENT height**, recorded on the same report as
@@ -3818,6 +3824,15 @@ enum BookOutlineGeometry {
     static var navigatorPhaseSeams: [String: @MainActor (ScrollPhase) -> Void] {
         navigatorPhaseSeamStore.current
     }
+    /// **VX-1148 — what each small Outline row DREW** (`OutlineRunRow`), by
+    /// anchor: true for its real content, false for its far placeholder —
+    /// recorded in the row's body, so a run-loop sampler after the frame's
+    /// commit reads what that frame showed.
+    static var runRowFaces: [String: Bool] { runRowFaceStore.current }
+    /// **VX-1148 — each mounted book's lane "+" act** (`mint(.gathering, …,
+    /// lane:)`, the act every lane "+" renderer performs), published for the
+    /// focus door's reason: a button's closure is unreachable from a pin.
+    static var laneMintDoors: [String: @MainActor (Int) -> Void] { laneMintDoorStore.current }
 
     // MARK: - The writes (each names its owner)
 
@@ -3895,6 +3910,16 @@ enum BookOutlineGeometry {
         navigatorPhaseSeamStore.publish(seam, for: readingID, owner: owner)
     }
 
+    static func recordRunRowFace(_ anchorID: String, real: Bool, owner: UUID) {
+        runRowFaceStore.publish(real, for: anchorID, owner: owner)
+    }
+
+    static func publishLaneMintDoor(
+        _ readingID: String, owner: UUID, _ door: @escaping @MainActor (Int) -> Void
+    ) {
+        laneMintDoorStore.publish(door, for: readingID, owner: owner)
+    }
+
     /// A `BookView` leaving: its own registrations, every one, and nothing
     /// another window's book still answers for.
     static func release(owner: UUID) {
@@ -3914,6 +3939,8 @@ enum BookOutlineGeometry {
         modeDoorStore.release(owner: owner)
         navigatorFollowStore.release(owner: owner)
         navigatorPhaseSeamStore.release(owner: owner)
+        runRowFaceStore.release(owner: owner)
+        laneMintDoorStore.release(owner: owner)
         // VX-291: the Outline's fold controls' frames.
         BookFoldGeometry.release(owner: owner)
         // The masthead's title line and mode row (VX-1106), the List's pane and
@@ -3950,6 +3977,8 @@ enum BookOutlineGeometry {
     static func forgetAnchorTops() { anchorTopStore.forgetAll() }
 
     static func forgetRowHeights() { rowHeightStore.forgetAll() }
+
+    static func forgetRunRowFaces() { runRowFaceStore.forgetAll() }
 
     static func forgetFocusDoor(_ readingID: String) { focusDoorStore.forget(readingID) }
 
@@ -4492,8 +4521,16 @@ private struct OutlineRunRow<Content: View>: View {
     /// Starts false so a far row never draws real content for one frame; the
     /// row's own first geometry report decides (`OutlinePostRow`'s rule).
     @State private var near = false
+    #if DEBUG
+    @Environment(\.debugOracleOwner) private var oracleOwner
+    #endif
 
     var body: some View {
+        #if DEBUG
+        // VX-1148's oracle: what this row draws in the frame this body feeds.
+        let _ = BookOutlineGeometry.recordRunRowFace(
+            anchorID, real: near, owner: oracleOwner ?? DebugOracleOwner.unowned)
+        #endif
         Group {
             if near {
                 content()
