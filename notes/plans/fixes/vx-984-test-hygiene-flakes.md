@@ -830,3 +830,30 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 **STOP-AND-RETURN, beyond ENVIRONMENT TRAPS':** this unit is EXPECTED to touch `Package.swift` and add a target under `Sources/` (her ruling) — those two are allowed here and nowhere else. Still a STOP: any line under `Sources/VariorumCore/Sync/`, custody or keychain code, the editor seam; any change to a pinned dependency or `Package.resolved`; any reader of the statistics you find that unit 2 missed; a constructor-ordering doubt (an open that could precede VariorumCore's load).
 
 **What you return:** the target as built (name, files, the `nm -m` line) · the return-code check's place (the fork's answer, recorded first) · the pins with their revert results · the two whole-package runs beside unit 2's numbers · the two `xcodebuild` builds' results · any drafted canon line · the tip SHA.
+
+### UNIT S RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything below is PENDING until its line flips. The return-code CHECK is not built: its placement is the fork reserved for the orchestrator (FOR THE ORCHESTRATOR). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
+
+**Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none.
+
+| # | Step | Status |
+|---|---|---|
+| S0 | Read: KICKOFF (R-984-5), THE CAST, ENVIRONMENT TRAPS, the whole UNIT 2 RECORD (THE SETTING, THE READERS, I-1, THE OPTIONS) and its adjudication, UNIT W's adjudication (A-984-11), this brief; `Package.swift` and CArgon2's declaration; `AppDatabase.swift` and every other open site; SyncSpec §12's opening; CastleRules through rule 24. The readers re-grepped | DONE (this commit) — S0 below |
+| S1 | The C target, its `Package.swift` lines, the load-time constructor | PENDING |
+| S2 | The two pins (the recorded code is `SQLITE_OK`; the counters read 0 after a real keyed on-disk store's reads and write), green | PENDING |
+| S3 | The revert R-S1, named before it runs: the constructor's call removed, both pins red | PENDING |
+| S4 | `nm -m` on both test bundles (`_sqlite3_config` from SQLCipher, the constructor present); `Package.resolved` (both lockfiles) diff empty | PENDING |
+| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | PENDING — the fork |
+| S6 | Headless builds: the Mac `build-for-testing` and the phone `build` (simulator); `nm -m` on both apps' binaries | PENDING (after S5) |
+| S7 | Two whole-package runs at the DEFAULT width (A-984-11), beside unit 2's R1 and R3 | PENDING (after S5) |
+| S8 | The four `sqlite3_db_status` suites, named with their counts | PENDING |
+| S9 | Any canon line, drafted | PENDING |
+
+#### S0 — WHAT THE READING SETTLED
+
+- **Every open in the product is VariorumCore code.** The open sites (`DatabasePool(` / `DatabaseQueue(`) are all under `Sources/VariorumCore/Persistence/` (`AppDatabase` — `onDisk`, `inMemory`, `backup`'s destination, the locked-observation stand-in; `LibraryClassifier`; `LocalMachineryRecreation`; `StoreEncryptionMigration` — the bare plaintext source, the verify queue, the post-swap check) and `Sources/VariorumCore/Protection/Files/` (`ProtectionLibraryFiles` twice, `ProtectionCopyPeek`). `App/` opens nothing outside its tests; `VariorumMCP` opens nothing directly.
+- **Where VariorumCore's image is, per process** (the project file's `packageProductDependencies`): the Mac app links `VariorumCore`, `VariorumMCP` and Sparkle; the phone app links `VariorumCore`; the hosted test bundles (`VariorumTests`, `VariorumMobileTests`) and the UI-test bundles link no package product, so they run against the host app's one copy; `variorum-mcp` links only `VariorumMCPSocket` (no SQLite). Under `swift test` each test target is its own bundle in its own helper process (unit 2, 941-3). SQLCipher is a dynamic framework with no load-time initializer (unit 2, THE SETTING). So in every process the constructor runs when the image holding VariorumCore loads — before `main` in the apps, before any test in a test bundle — and every open is Swift code that runs after it. To be confirmed on the built binaries at S4 and S6.
+- **The readers, re-grepped on this tree** (`sqlite3_memory_used`, `sqlite3_status`, the heap-limit calls and pragmas, `sqlite3_memory_highwater`, `releaseMemory`, `cipher_memory_security`, `cipher_status`, `sqlite3_config`, `MEMSTATUS`, `sqlite3_initialize`, `sqlite3_shutdown`) over `Sources`, `App`, `Tests`, `Tools`, `Server` and GRDB's checkout: none. The only statistics-adjacent readers are the four `sqlite3_db_status` suites unit 2 named (per-connection pager counters). Nothing unit 2 missed.
+- **Not a lockstep event** (SyncSpec §12): no table, column, synced value or wire change. **Not custody:** no key, keychain or protection posture is touched; the constructor calls `sqlite3_config` and nothing else.
+- **The C file cannot include SQLCipher's header** (unit 2, 941-3: the framework's umbrella header imports Foundation, which a C file cannot build), so it declares `sqlite3_config` and `SQLITE_CONFIG_MEMSTATUS` (9) exactly as SQLCipher's `sqlite3.h` does (its lines `SQLITE_API int sqlite3_config(int, ...);` and `#define SQLITE_CONFIG_MEMSTATUS 9`, read in the 4.18.0 macOS slice's header). The counters pin is what proves the constant right.
