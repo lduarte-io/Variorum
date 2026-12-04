@@ -2,22 +2,24 @@
 //  BookOutlineRows.swift
 //  Variorum
 //
-//  The Act 10 correction round, batch B (rows 9/12/14/44/47) — Outline's
-//  rows, FLATTENED: one lazy item per chapter heading, unfiled heading,
-//  tag-path heading and note, each carrying the anchor id the page lands
-//  on. Pure, so the flattening is pinned rather than observed.
+//  Outline's rows, FLATTENED: one row per chapter heading, unfiled heading,
+//  tag-path heading, lane heading and note, each carrying the anchor id the
+//  page lands on — and each ONE direct child of the column (`BookView`'s one
+//  flat `ForEach`), so a landing reaches any row by its identity and a row
+//  keeps that identity whatever is inserted, expanded or collapsed around it.
+//  Pure, so the flattening is pinned rather than observed; the grouping itself
+//  is still `BookStructureModel.grouped` (chapters), `BookLanes.grouped`
+//  (lanes) and `sectionHeader(at:)`'s rule (tag paths) — nothing here
+//  re-decides an order.
 //
-//  Why flat: `ScrollViewProxy.scrollTo` reaches an UNREALIZED row of a
-//  `LazyVStack` only through the row's own `ForEach` identity — an explicit
-//  `.id` on a view that has not been built yet is unknown to the reader
-//  (measured in this round's harness: a reveal of an off-screen card moved
-//  nothing; the same reveal by the ForEach identity landed). With nested
-//  `ForEach`es (groups, then entries) the chapter heading's identity was an
-//  `Optional<String>` group id shared with its entries' container, and the
-//  card's `page-<id>` anchor lived INSIDE the row. One flat list makes every
-//  landing target a first-class lazy identity — the grouping itself is
-//  still `BookStructureModel.grouped` (chapters) and `sectionHeader(at:)`'s
-//  rule (tag paths); nothing here re-decides an order.
+//  Why no lazy container (measured on the dev store): a `LazyVStack`
+//  estimates every row it has not realized at the AVERAGE of the rows it has
+//  measured. Cards are ~100 pt and an expanded story ~20,000 pt; once a few
+//  stories were measured its content estimate inflated toward rows × average
+//  (26 rows → ~126,000 pt against ~50,000 real), every far target's position
+//  was off by tens of thousands of points, and no scroll request could
+//  realize it. So every row virtualizes ITSELF at a height the manifest knows
+//  (`OutlineRunRow` for headings and cards; an expanded note's own surface).
 //
 
 import Foundation
@@ -111,54 +113,6 @@ nonisolated enum BookOutlineRows {
             }
             result.append(contentsOf: group.entries.map { .note($0) })
         }
-        return result
-    }
-
-    // MARK: - The column's SEGMENTS (row 53 — one container per row scale)
-
-    /// A stretch of Outline's column: a RUN of small rows (chapter headings,
-    /// cards) that share one lazy container, or ONE expanded note standing
-    /// as a direct child of the column.
-    ///
-    /// Why the split exists (the orchestrator's walk, row 53 — traced on
-    /// the dev store): a `LazyVStack` estimates every row it has not
-    /// realized at the AVERAGE of the rows it has measured. Cards are
-    /// ~100 pt and an expanded story ~20,000 pt; once a few stories have
-    /// been measured the average is thousands of points per card, the
-    /// container's content estimate inflates toward rows × average (the
-    /// trace's asymptote: 26 rows → ~126,000 pt against ~50,000 real), and
-    /// every far target's position is off by tens of thousands of points —
-    /// no scroll request can realize it. Runs of small rows keep their own
-    /// lazy container (uniform rows, honest estimates); an expanded note
-    /// leaves the lazy containers entirely and is virtualized by the book
-    /// itself (`OutlinePostRow`: a placeholder of its remembered height
-    /// when far from the viewport, the real surface when near — P3 for the
-    /// heavy unit, exact geometry for the column).
-    enum Segment: Identifiable, Equatable {
-        case run([Row])
-        case expanded(Queries.ReadingEntry)
-
-        var id: String {
-            switch self {
-            case .run(let rows): "run-" + (rows.first?.id ?? "empty")
-            case .expanded(let entry): Row.noteAnchor(entry.postID)
-            }
-        }
-    }
-
-    /// Split the flat row list at every expanded note. Pure — pinned.
-    static func segments(rows: [Row], isExpanded: (String) -> Bool) -> [Segment] {
-        var result: [Segment] = []
-        var run: [Row] = []
-        for row in rows {
-            if case .note(let entry) = row, isExpanded(entry.postID) {
-                if !run.isEmpty { result.append(.run(run)); run = [] }
-                result.append(.expanded(entry))
-            } else {
-                run.append(row)
-            }
-        }
-        if !run.isEmpty { result.append(.run(run)) }
         return result
     }
 
