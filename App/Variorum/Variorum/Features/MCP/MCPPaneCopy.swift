@@ -622,6 +622,9 @@ nonisolated enum MCPPaneCopy {
         // A book's own copy of a note: TWO-SIDED (UXR1-1) — the note and the
         // book, both at edit — so the line says the side that refused as itself.
         case "diverge_note_for_book": return kind == "book" ? "diverging a note for \(at)" : "diverging \(at) for a book"
+        // A book's duplicate: TWO-SIDED — the book at read, its wing at write
+        // new — so the line says the side that refused as itself.
+        case "duplicate_book": return kind == "wing" ? "duplicating a book in \(at)" : "duplicating \(at)"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -809,6 +812,13 @@ nonisolated enum MCPPaneCopy {
         // A book's own copy of a note, logged on the BOOK (where the act
         // happened), so a run of them in one book reads as one line.
         case "diverge_note_for_book": return n == 1 ? "diverged a note for \(at)" : "diverged \(n) notes for \(at)"
+        // A book's duplicate, logged on the SOURCE book (the id the client
+        // sent); with copies, her own line beside it names the new book and
+        // how many of the source's notes the client could not copy.
+        case "duplicate_book": return "duplicated \(at)" + times
+        case _ where MCPDuplicateBookActivity.leftOut(inAct: act) != nil:
+            return "filled \(at) with copies of the notes"
+                + MCPReceiptCopy.leftOutWords(MCPDuplicateBookActivity.leftOut(inAct: act) ?? 0, form: .activity) + times
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -1702,6 +1712,15 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) \(words)\(tail)"
             if short.count <= budget { return short }
         }
+        // ONE book's duplicate keeps what it did — and, with copies, how many
+        // notes were left out — dropping the source's name, then the new
+        // book's, never the count.
+        if run.count == 1, first.act == .bookDuplicate || first.act == .bookDuplicateWithCopies {
+            for words in duplicateBookTwins(first) {
+                let short = "\(first.clientName) \(words)\(tail)"
+                if short.count <= budget { return short }
+            }
+        }
         // ONE diverge keeps WHICH BOOK holds the copy, dropping only the note's
         // title (Open › opens the copy) — the filed duplicate's rule — and past
         // that the book's name too, never the act.
@@ -2066,6 +2085,45 @@ nonisolated enum MCPReceiptCopy {
         case .diverge:
             return n == 1 ? "diverged \(quoted(receipts[0].targetTitle)) for \(quoted(receipts[0].detail))"
                 : "diverged \(n) notes"
+        // A book's duplicate, keyed on the NEW book (its title the new name),
+        // its detail the source's name; with copies, its count the notes left
+        // out — her door's receipt says what the duplicate is.
+        case .bookDuplicate:
+            return n == 1 ? "duplicated \(quoted(receipts[0].detail)) as \(quoted(receipts[0].targetTitle))"
+                : "duplicated \(n) books"
+        case .bookDuplicateWithCopies:
+            let left = leftOutWords(receipts.reduce(0) { $0 + $1.count }, form: .receipt)
+            return n == 1
+                ? "duplicated \(quoted(receipts[0].detail)) with copies as \(quoted(receipts[0].targetTitle))" + left
+                : "duplicated \(n) books with copies" + left
+        }
+    }
+
+    /// One duplicate's shorter forms, longest first: the new book's name
+    /// kept, then only the act — and, with copies, the count of the notes left
+    /// out in every form while any were (its short spelling before the act's
+    /// "with copies" goes).
+    private static func duplicateBookTwins(_ receipt: MCPWriteReceipt) -> [String] {
+        let named = receipt.targetTitle.map { " as \u{201C}\($0)\u{201D}" } ?? ""
+        guard receipt.act == .bookDuplicateWithCopies else { return ["duplicated a book" + named, "duplicated a book"] }
+        guard receipt.count > 0 else { return ["duplicated a book with copies" + named, "duplicated a book with copies"] }
+        let notes = leftOutWords(receipt.count, form: .receipt)
+        let short = leftOutWords(receipt.count, form: .short)
+        return ["duplicated a book with copies" + named + notes, "duplicated a book with copies" + short,
+                "duplicated a book" + notes, "duplicated a book" + short]
+    }
+
+    /// How the notes a duplicate with copies left out are said.
+    enum LeftOutForm { case activity, receipt, short }
+
+    /// The notes a duplicate with copies left out — nothing while none were.
+    static func leftOutWords(_ count: Int, form: LeftOutForm) -> String {
+        guard count > 0 else { return "" }
+        let notes = count == 1 ? "1 note" : "\(count) notes"
+        switch form {
+        case .activity: return " \u{2014} \(notes) it may not copy \(count == 1 ? "was" : "were") left out"
+        case .receipt: return " \u{2014} \(notes) left out"
+        case .short: return " \u{2014} \(count) left out"
         }
     }
 
