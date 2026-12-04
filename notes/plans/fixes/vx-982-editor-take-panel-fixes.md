@@ -195,7 +195,7 @@ dec3 holds the Pro's stage. The protocol: REQUEST early (what, minutes, claim na
 | 4 | Batch 3 — the take panel's doors (VX-403 · VX-971 · VX-320 · VX-334), with piece 0a first | **UNIT CLOSED pending the ladder** — window 3 ran 2026-12-03 (BATCH 3 — THE WINDOW): 334/42 green plus the nested comment-host suites; X-0a, R-971, R-320, R-334 red exactly as predicted. Piece 4 (VX-325) → batch 3b |
 | 5 | Batch 3b — ⌘K over the panel (VX-325, A-982-8/-9/-10) + the panel's own history door (VX-971, R-982-6) | **UNIT CLOSED pending the ladder** — window 3b ran 2026-12-03 18:42–18:52 (BATCH 3b — THE WINDOW): 289/45 green, the ⎋ harness risk did not fire; R-4, R-4d, R-5 red exactly as predicted (R-5 with its source reverted for the leg) |
 | 5b | Batch 4 — the copy pair (VX-1181 · VX-1175, R-982-7) + the rail's ease (VX-967, R-982-8) | **UNIT CLOSED pending the ladder** — window 4 ran 2026-12-03 19:14–19:23 (BATCH 4 — THE WINDOW): 459/63 green; R-1, R-2, R-3 red exactly as predicted |
-| 6 | The ladder (`opus-reviewer` per round — R-982-5) | ROUND 1 DONE (1 M · 4 m · 3 n) → its fix leg BUILT, window green (FIX LEG — THE WINDOW) · ROUND 2 DONE (1 M · 2 m · 3 n; dispositions below) → the round-2 fix leg → ROUND 3 owed (the MAJOR earns it) |
+| 6 | The ladder (`opus-reviewer` per round — R-982-5) | ROUND 1 DONE (1 M · 4 m · 3 n) → its fix leg BUILT, window green (FIX LEG — THE WINDOW) · ROUND 2 DONE (1 M · 2 m · 3 n) → its fix leg BUILT, window green (ROUND 2 FIX LEG — THE WINDOW) · ROUND 3 IN FLIGHT |
 | 7 | The acceptance walk · the merge gate | NOT STARTED |
 | 8 | Closeout | NOT STARTED |
 
@@ -1498,3 +1498,10 @@ run vx982-fix2 $LOG_A $G
 - **LISTED, not widened:** `writeTakesPanelIsInActiveWindow`'s and the panel's `standsInActiveWindow`'s docs call the active window "where she is" — A-982-12's gate as ruled; R2-M1's sheet case can make the gate pass the panel while she works in it (then Export Block and the routed take verbs fall beneath it — W12(c) and (c3) record whether that happens); that is VX-1198's. The test file's ⌘K MARK block still carries several pointers in one comment (R-982-3; A-982-8 · A-982-9 · A-982-10) and the "(VX-154's walk, O-6)" observation id — not named by R2-n1, left.
 - **No line** under `Sources/VariorumCore/`, `Operations/`, `Sync/`, `App/Variorum/Shared/` or `Workspace/WindowRegistry.swift` (`AppSession.runCopying` is called, not edited). No new user-facing words. MOBILE PARITY: nothing mobile-visible (the take panel, the menu bar's grey, the Mac's membership choice sheet and Arrivals review are Mac doors; `copyPostIntoReading` and `runCopying` are unchanged).
 - **For the closeout (not this leg's):** HER BUNDLE's A-982-13 and VX-1203 lines stand as the orchestrator wrote them; round 2's canon line ("what 'the window she is in' means for a panel left up in a window with a sheet") rides on W12(c)'s observation.
+
+### ROUND 2 FIX LEG — THE WINDOW (claim `vx-982`, 2026-12-03 21:29:15–21:34:50, dec3's GO; the orchestrator's hands; `test-without-building` on three products at `15477bd21`)
+
+- **Leg A (`vx982-fix2`):** "Test run with 570 tests in 83 suites passed after 188.267 seconds with 9 known issues" (`CommentPanelHostSuites`' standing markers, by design).
+- **Leg B (R-a13):** RED exactly `aTakePanelInAnyWindowGreysTheWrappedVerbsEverywhere` (12) and `aBlockJumpInAnotherWindowIsNotThePanels` (2). **A-982-13 proven by run.** The block-jump pin's two `isEnabled` lines, rewritten from "live" to "grey" by the fixer, are A-982-13's own consequence (the jumps in another window are grey) — accepted.
+- **Leg C (R-1203):** RED exactly the two `CopyInFlushFirstTests` probes (1 + 1), first run. **VX-1203 confirmed by run**; its evidence label moves to Confirmed.
+- No "Restarting after unexpected exit"; zero instances; no Problem Reporter; no new `.ips`. The revert products deleted.
