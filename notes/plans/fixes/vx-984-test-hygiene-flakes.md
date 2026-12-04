@@ -531,14 +531,18 @@ Searched for `sqlite3_memory_used`, `sqlite3_status`, `sqlite3_soft_heap_limit`,
 - R5–R8 — the perf suite alone (one connection): on, off, on, off. The six printed lines, wall, CPU.
 - R9–R12 — the product probe (b): on, off, on, off. Latency and throughput at one reader and at four, CPU, the self-sample's shares.
 
-**The tables these fill (PENDING):**
+**The tables these fill (filled as each run lands; PENDING until then):**
 
-| Run | Arm | Load start → end · others | Wall | User · sys CPU | Count line(s) | +45 s sample: pool samples · mutexwait · MEM · PCACHE · OTHER | +150 s sample |
+*How a whole run reads.* This toolchain's `swift test` runs one helper per bundle, in sequence: the MCP bundle (~96 s), then the core bundle. The run script samples each helper 3 s at +45 s and +150 s of its own life (the MCP helper ends before +150 s). **The sample share is read over the threads doing SQLite work:** in the core helper the test tasks' database calls run on threads whose `sample` header is a `GRDB.DatabaseQueue` (the in-memory store's serial queue the tasks call into; 18 such threads in R1's core sample), and nearly every SQLite frame in the process is on them. Each cell: samples on those threads · samples whose leaf is `__psynch_mutexwait` (share) · of those, under the memory-statistics mutex (MEM: `sqlite3Malloc` / `sqlite3_free` / `sqlite3Realloc`) · under the page-cache group mutex (PCACHE: `pcache1*`). "Others" = other sessions' processes, this run's own `swift-test` and helper subtracted. Load = the 1-minute average. CPU = `/usr/bin/time -l` over `swift test` and its children.
+
+| Run | Arm | Load start → end · others | Wall (total · MCP · core) | User · sys CPU · involuntary ctx switches | Count lines | Core +45 s sample | Core +150 s sample |
 |---|---|---|---|---|---|---|---|
-| R1 | on | PENDING | | | | | |
+| R1 | on | 17.7 → 25.3 (36.2 at core +45 s, 34.4 at +150 s) · start 12 `swift-frontend`, 1 `swift-build`, 2 `xcodebuild`; core +45 s 23 · 1 · 2; core +150 s 12 · 0 · 2 and one other session's `swift test`; end 13 · 1 · 2 | 621.8 s · 96.1 s · 521.6 s | 1,213.5 s · **1,853.1 s** · 118.5 M | MCP ✔ 768 / 143 · core ✔ 4,409 / 613, 5 known issues (4,406 + the probe's 3, skipped), 0 failed | 7,344 · **4,191 (57.1%)** · MEM **4,120** · PCACHE 69 | 6,674 · **5,086 (76.2%)** · MEM **5,042** · PCACHE 43 |
 | R2 | off | PENDING | | | | | |
 | R3 | on | PENDING | | | | | |
 | R4 | off | PENDING | | | | | |
+
+The MCP helper's +45 s sample, for the record: R1 3,796 GRDB-queue samples · 2,881 (75.9%) · MEM 2,860 · PCACHE 10. The mutex's callers in R1's core samples: `sqlite3Malloc` 2,672 + 3,240, `sqlite3_free` 1,337 + 1,610, `sqlite3Realloc` 112 + 202; page-cache `pcache1Fetch` 58 + 38.
 
 | Run | Arm | Load | 1 reader: q/s · p50 · p99 | 4 readers + writer: q/s · p50 · p99 | CPU | Self-sample: mutexwait · MEM · PCACHE |
 |---|---|---|---|---|---|---|
