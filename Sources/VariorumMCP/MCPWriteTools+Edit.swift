@@ -25,14 +25,25 @@ extension MCPWriteTools {
         /// VX-761: either form — the whole text against the whole text read,
         /// or one passage replaced (`Operations.MCPTakeRewrite`).
         case editTake(takeID: String, rewrite: Operations.MCPTakeRewrite)
-        case divide(blockID: String, secondHalfStartsWith: String)
-        case merge(firstBlockID: String, secondBlockID: String)
+        /// Either form (`MCPWriteTools+DivideForms`): the shown take cut, its
+        /// other takes kept on one block or copied to both; or each take placed.
+        case divide(blockID: String, form: DivideForm)
+        /// Either form (`MCPWriteTools+MergeForms`): a preset of which takes come
+        /// along, or each take named in a pairing or a carry.
+        case merge(firstBlockID: String, secondBlockID: String, form: MergeForm)
         case move(blockID: String, target: MoveTarget)
         case delete(blockID: String)
         case name(blockID: String, name: String?)
         case createSection(bookID: String, name: String)
         /// 13n-c U6 — the per-item note move across wings (`MCPWriteTools+WingMove`).
         case moveToWing(noteID: String, wingID: String)
+        /// A passage of a block's shown take made its own block, and a passage
+        /// moved out of a take into a new take (`MCPWriteTools+Passages`).
+        case extract(blockID: String, edge: PassageEdge)
+        case moveSpan(takeID: String, passage: String)
+        /// A take, or a block's other takes, made blocks of their own
+        /// (`MCPWriteTools+TakeBlocks`).
+        case takeToBlock(TakeToBlockSource)
 
         var tool: String {
             switch self {
@@ -44,6 +55,9 @@ extension MCPWriteTools {
             case .name: MCPToolCatalog.setBlockName.name
             case .createSection: MCPToolCatalog.createSection.name
             case .moveToWing: MCPToolCatalog.moveNoteToWing.name
+            case .extract: MCPToolCatalog.extractBlock.name
+            case .moveSpan: MCPToolCatalog.moveSpanToTake.name
+            case .takeToBlock: MCPToolCatalog.takeToBlock.name
             }
         }
 
@@ -58,6 +72,15 @@ extension MCPWriteTools {
             case .divide, .merge: true
             // TOMBSTONE: her take dies with the block.
             case .delete: true
+            // STRUCTURE and REWRITE: the passage is found in the STORED take
+            // and cut out of it — an extract keeps her block's identity (her
+            // old buffer would land whole over the cut), a span move rewrites
+            // her take.
+            case .extract, .moveSpan: true
+            // COPY and FREEZE: each new block holds a copy of a take's STORED
+            // words, and the original is archived (an archived take refuses
+            // her flush) — her typing must be in the take before the act.
+            case .takeToBlock: true
             // A place, a name, a chapter, a wing: her take's text untouched,
             // her flush lands in the take she typed in.
             case .move, .name, .createSection, .moveToWing: false
@@ -153,14 +176,9 @@ extension MCPWriteTools {
             return .editTake(
                 takeID: try requiredString(args, "take_id"), rewrite: .whole(text: text, expectedText: expected))
         case MCPToolCatalog.divideBlock.name:
-            return .divide(
-                blockID: try requiredString(args, "block_id"),
-                secondHalfStartsWith: try requiredText(args, "second_half_starts_with"))
+            return try parseDivide(args)
         case MCPToolCatalog.mergeBlocks.name:
-            let first = try requiredString(args, "first_block_id")
-            let second = try requiredString(args, "second_block_id")
-            guard first != second else { throw ArgumentFailure(message: "A block can't merge with itself.") }
-            return .merge(firstBlockID: first, secondBlockID: second)
+            return try parseMerge(args)
         case MCPToolCatalog.moveBlock.name:
             let blockID = try requiredString(args, "block_id")
             let after = try optionalString(args, "after_block_id")
@@ -201,6 +219,12 @@ extension MCPWriteTools {
                 throw ArgumentFailure(message: "wing_id is required (\"\" is Home).")
             }
             return .moveToWing(noteID: try requiredString(args, "note_id"), wingID: wingID)
+        case MCPToolCatalog.extractBlock.name:
+            return try parseExtract(args)
+        case MCPToolCatalog.moveSpanToTake.name:
+            return try parseSpanMove(args)
+        case MCPToolCatalog.takeToBlock.name:
+            return try parseTakeToBlock(args)
         default:
             return nil
         }
@@ -251,35 +275,12 @@ extension MCPWriteTools {
                         : nil)
             }
 
-        case .divide(let blockID, let anchor):
-            return try onBlock(blockID, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in
-                guard let shown = try database.read({ try Queries.shownTake($0, blockID: blockID) }) else {
-                    throw Refused(outcome: Outcome(text: MCPRefusalCopy.words(.notShared, .note), isError: true))
-                }
-                let cut = try Self.cut(in: shown.workingText, before: anchor)
-                let result = try ops.divideBlock(
-                    blockID, cut: cut, shownTakeID: shown.id, expectedText: shown.workingText,
-                    undoLabel: label(.divide), guardedBy: guardEdit(clientName) { db in
-                        [try Queries.mcpContainerOf(block: blockID, db)]
-                    })
-                return ([
-                    "note_id": noteID, "first_block_id": result.firstBlockID,
-                    "second_block_id": result.secondBlockID, "kept_on_top": result.keptOnTop,
-                    "stayed_behind": result.stayedBehind,
-                ], MCPWriteReceipt(clientName: clientName, act: .divide, targetID: noteID, targetTitle: title,
-                                   show: .note(noteID: noteID, blockID: result.firstBlockID, select: nil)))
-            }
+        case .divide(let blockID, let form):
+            return try performDivide(blockID: blockID, form: form, job: job, ops: ops, clientName: clientName)
 
-        case .merge(let first, let second):
-            return try onBlock(first, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in
-                let result = try ops.mergeBlocks(
-                    first, second, undoLabel: label(.merge), guardedBy: guardEdit(clientName) { db in
-                        [try Queries.mcpContainerOf(block: first, db), try Queries.mcpContainerOf(block: second, db)]
-                    })
-                return (["note_id": noteID, "block_id": result.blockID, "carried": result.carried],
-                        MCPWriteReceipt(clientName: clientName, act: .merge, targetID: noteID, targetTitle: title,
-                                        show: .note(noteID: noteID, blockID: result.blockID, select: nil)))
-            }
+        case .merge(let first, let second, let form):
+            return try performMerge(
+                firstBlockID: first, secondBlockID: second, form: form, job: job, ops: ops, clientName: clientName)
 
         case .move(let blockID, let target):
             return try onBlock(blockID, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { noteID, title in
@@ -369,6 +370,12 @@ extension MCPWriteTools {
 
         case .moveToWing(let noteID, let wingID):
             return try performWingMove(noteID: noteID, wingID: wingID, job: job, ops: ops, clientName: clientName)
+        case .extract(let blockID, let edge):
+            return try performExtract(blockID: blockID, edge: edge, job: job, ops: ops, clientName: clientName)
+        case .moveSpan(let takeID, let passage):
+            return try performSpanMove(takeID: takeID, passage: passage, job: job, ops: ops, clientName: clientName)
+        case .takeToBlock(let source):
+            return try performTakeToBlock(source, job: job, ops: ops, clientName: clientName)
         }
     }
 
@@ -459,10 +466,21 @@ extension MCPWriteTools {
 
     // MARK: - The cut, addressed by text (AF-10 (c))
 
-    /// The UTF-16 offset where `anchor` begins in `text` — it must occur
-    /// EXACTLY ONCE (an LLM names the words, never counts the units), and
-    /// not at the very start (a divide needs text on both sides).
-    static func cut(in text: String, before anchor: String) throws -> Int {
+    /// Where `second_half_starts_with` stands in a take's text.
+    enum CutOccurrence: Equatable {
+        case nowhere
+        /// The one occurrence's UTF-16 offset.
+        case once(Int)
+        case several
+    }
+
+    /// **`divide_block`'s ONE counting rule for `second_half_starts_with`**,
+    /// read by the top-level locator and by every `cuts` entry's: Foundation's
+    /// literal search, stepping one character past each match, so an
+    /// occurrence beginning inside a character already matched is not counted
+    /// again. Both forms count alike (P-1166-8: the passage tools count bytes
+    /// instead).
+    static func cutOccurrence(of anchor: String, in text: String) -> CutOccurrence {
         var found: [Range<String.Index>] = []
         var from = text.startIndex
         while from < text.endIndex, found.count < 2,
@@ -470,18 +488,40 @@ extension MCPWriteTools {
             found.append(range)
             from = text.index(after: range.lowerBound)
         }
-        guard let first = found.first else {
+        guard let first = found.first else { return .nowhere }
+        return found.count == 1 ? .once(first.lowerBound.utf16Offset(in: text)) : .several
+    }
+
+    static let divideBeginsThereWords = "The block already begins there — a divide needs text before the cut."
+
+    /// The UTF-16 offset where `anchor` begins in the block's shown take — it
+    /// must occur EXACTLY ONCE (an LLM names the words, never counts the
+    /// units), and not at the very start (a divide needs text on both sides).
+    static func cut(in text: String, before anchor: String) throws -> Int {
+        switch cutOccurrence(of: anchor, in: text) {
+        case .nowhere:
             throw ArgumentFailure(message:
                 "second_half_starts_with isn't in the block's shown take (read_note with with_ids: true gives its text).")
-        }
-        guard found.count == 1 else {
+        case .several:
             throw ArgumentFailure(message:
                 "second_half_starts_with appears more than once in the block's shown take — give more of it.")
+        case .once(let offset):
+            guard offset > 0 else { throw ArgumentFailure(message: divideBeginsThereWords) }
+            return offset
         }
-        let offset = first.lowerBound.utf16Offset(in: text)
-        guard offset > 0 else {
-            throw ArgumentFailure(message: "The block already begins there — a divide needs text before the cut.")
+    }
+
+    /// **What the operation's `invalidCut` on the shown take stands for on
+    /// the wire**, said in words true of it (her table's sentence speaks of a
+    /// snapping the wire never does): the quoted words begin inside a
+    /// character, or only spaces and line breaks stand before them
+    /// (`notes/plans/vx-1166-execution-plan.md` §3c). Read only once the
+    /// operation refused, so its earlier refusals (a seal, a locked take) keep
+    /// their place. Nil when neither holds: the operation's own refusal speaks.
+    static func invalidCutWords(at cut: Int, in text: String) -> String? {
+        guard let index = BoundarySnapping.graphemeIndex(atUTF16: cut, in: text) else {
+            return insideACharacterWords("second_half_starts_with", edge: "begins")
         }
-        return offset
+        return text[..<index].allSatisfy(\.isWhitespace) ? divideBeginsThereWords : nil
     }
 }

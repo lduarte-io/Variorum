@@ -14,11 +14,13 @@ import GRDB
 // note fenced, or a block moved, by a sync apply landing between the
 // server's decision and the act can never be written past).
 //
-// The structural acts are HER DOORS' acts, composed exactly as her keyboard
-// composes them (the keyboard bar, R-13nb-14): a divide on a fanned block is
-// keep-on-top (`KeepOnTopDivide`, U-2), a merge where either side carries a
-// fan is the carry-all merge (`CarryAllMerge`, J4b), and every other case is
-// the plain op. Each is relabeled for the client by `registeringUndo(as:)` —
+// The structural acts are HER DOORS' acts, composed exactly as her doors
+// compose them (the keyboard bar, R-13nb-14): by default a divide on a fanned
+// block is keep-on-top (`KeepOnTopDivide`, U-2) and a merge where either side
+// carries a fan is the carry-all merge (`CarryAllMerge`, J4b); the divide's
+// and merge's other arrangements are her sheets' presets and hand placement
+// (`MCPDivideArrangement`, `MCPMergeArrangement`); every other case is the
+// plain op. Each is relabeled for the client by `registeringUndo(as:)` —
 // composition over the act's own registration, never a second inverse.
 extension Operations {
     // MARK: - The client's label on a structural act
@@ -324,7 +326,9 @@ extension Operations {
 
     // MARK: - EDIT: divide and merge, as her keyboard composes them
 
-    /// What `divideBlock` did.
+    /// What `divideBlock` did — the two blocks, and in counts what each
+    /// arrangement did with the block's other takes (every count the
+    /// arrangement does not use is 0).
     public struct MCPDivideResult: Equatable, Sendable {
         /// The block holding the first half (the source itself on a
         /// single-take divide; the fresh B on a fanned one).
@@ -332,38 +336,90 @@ extension Operations {
         public let secondBlockID: String
         /// Other takes that rode WHOLE onto the first block (keep-on-top).
         public let keptOnTop: Int
-        /// Empty takes that could not park and stayed on the original block
-        /// in lineage (`KeepOnTopDivide.unparkable` — said, never swallowed).
+        /// Takes left with the original block in lineage: the empty takes a
+        /// kept-on-one-side arrangement cannot park (`KeepOnTopDivide.unparkable`
+        /// — said, never swallowed), or the takes the per-take form did not name.
         public let stayedBehind: Int
+        /// Other takes that rode whole onto the SECOND block (keep-below).
+        public let keptBelow: Int
+        /// Other takes copied whole onto both blocks (`divideDuplicating`).
+        public let copiedToBoth: Int
+        /// The per-take form: takes cut, and takes that rode whole to each side.
+        public let cut: Int
+        public let wholeOnFirst: Int
+        public let wholeOnSecond: Int
+
+        init(
+            firstBlockID: String, secondBlockID: String, keptOnTop: Int = 0, stayedBehind: Int = 0,
+            keptBelow: Int = 0, copiedToBoth: Int = 0, cut: Int = 0, wholeOnFirst: Int = 0, wholeOnSecond: Int = 0
+        ) {
+            self.firstBlockID = firstBlockID
+            self.secondBlockID = secondBlockID
+            self.keptOnTop = keptOnTop
+            self.stayedBehind = stayedBehind
+            self.keptBelow = keptBelow
+            self.copiedToBoth = copiedToBoth
+            self.cut = cut
+            self.wholeOnFirst = wholeOnFirst
+            self.wholeOnSecond = wholeOnSecond
+        }
     }
 
-    /// **`divide_block`'s act — her divide door's composition**: a block
-    /// with one take divides in place (`divide`); a FANNED block divides
-    /// keep-on-top (U-2: the shown take splits, every other take rides
-    /// whole onto the first block — `KeepOnTopDivide` over `divideW`). `cut`
-    /// is a UTF-16 offset into `shownTakeID`'s text, which the caller
-    /// measured as `expectedText`: the guard re-checks the WHOLE composition
-    /// inside the act's transaction — that text, the take still rendered,
-    /// and the fan's membership and texts the arrangement was built from
-    /// (U3 ladder round 1, F2; anything moved refuses as
-    /// `bufferChangedSinceGesture`, never a cut in the wrong place). The
-    /// ops' own refusals ride (start/end cuts, a sealed note, a locked take).
-    /// ONE undo entry, `undoLabel`.
+    /// **How a wire divide arranges the block's takes** (R-1166-3; her
+    /// divide sheet's presets and its per-take placement).
+    public enum MCPDivideArrangement: Equatable, Sendable {
+        /// The SHOWN take is cut at `cut` (a UTF-16 offset into its text);
+        /// every other take is kept whole on one block or copied to both.
+        case shown(cut: Int, others: OtherTakes)
+        /// Per take, by id: cut at an offset into THAT take's text, or ridden
+        /// whole to one side. A live active take not named stays with the
+        /// original block, which is preserved whole in lineage (`divideW`).
+        case perTake([String: TakeCut])
+
+        public enum OtherTakes: Equatable, Sendable {
+            /// Her ruled default (U-2, `KeepOnTopDivide.compose`).
+            case onTop
+            /// The mirror preset (`KeepOnTopDivide.compose(keepBelow:)`).
+            case below
+            /// The third preset (`divideDuplicating`).
+            case copiedToBoth
+        }
+
+        public enum TakeCut: Equatable, Sendable {
+            case at(Int)
+            case wholeOnFirst
+            case wholeOnSecond
+        }
+    }
+
+    /// **`divide_block`'s act in any arrangement.** `measuredFan` is the
+    /// block's live active fan as the caller read it — every offset was
+    /// measured in a take's text there — and `shownTakeID` / `expectedText`
+    /// the block's rendered take as read with it. The guard re-checks the
+    /// WHOLE composition inside the act's transaction: the fan's membership
+    /// and texts (a whole ride parks at its take's length — positional), and
+    /// the measured take still rendered with that text; anything moved
+    /// refuses as `bufferChangedSinceGesture`, never a cut in a place nobody
+    /// chose.
+    ///
+    /// On a block with ONE take every arrangement is the plain divide: the
+    /// block keeps its identity as the first half (P-1166-5). Otherwise
+    /// `.shown` composes her presets (`KeepOnTopDivide` over `divideW`, or
+    /// `divideDuplicating`) and `.perTake` is `divideW` itself, its parking
+    /// rule expressing a whole ride. The ops' own refusals ride (a sealed
+    /// note, a locked take on the plain divide, an invalid cut). ONE undo
+    /// entry, `undoLabel`.
     public func divideBlock(
-        _ blockID: String, cut: Int, shownTakeID: String, expectedText: String,
-        undoLabel: String, guardedBy guardian: WriteGuard? = nil
+        _ blockID: String, arranging arrangement: MCPDivideArrangement, measuredFan fan: [Variant],
+        shownTakeID: String, expectedText: String, undoLabel: String, guardedBy guardian: WriteGuard? = nil
     ) throws -> MCPDivideResult {
-        let fan = try database.read { db in try liveActiveFan(db, blockID: blockID) }
         let measured: WriteGuard = { db in
             try guardian?(db)
             // THE COMPOSITION's premises, re-verified on the act's own rows
-            // (U3 ladder round 1, F2 — the expectedText precondition class,
-            // widened to everything the arrangement was built from): the fan
-            // it composed over, ids AND texts — a parked cut is POSITIONAL,
-            // its take's old length — and the measured take still this
-            // block's RENDERED take. Only a sync apply can land between the
-            // read and this transaction (the serial body); when one did,
-            // ONE honest refusal, never a cut in a place nobody chose.
+            // (the expectedText precondition class, widened to everything the
+            // arrangement was built from). Only a sync apply can land between
+            // the read and this transaction (the serial body); when one did,
+            // ONE honest refusal.
             let current = try liveActiveFan(db, blockID: blockID)
             guard current.map(\.id) == fan.map(\.id),
                   current.map(\.workingText) == fan.map(\.workingText),
@@ -371,60 +427,173 @@ extension Operations {
                   shown.id == shownTakeID, shown.workingText == expectedText
             else { throw OperationError.bufferChangedSinceGesture(variantID: shownTakeID) }
         }
-        if fan.count <= 1 {
+        if fan.count <= 1, let plainCut = Self.plainCut(arrangement, shownTakeID: shownTakeID) {
             let result = try registeringUndo(as: undoLabel) {
-                try divide(blockID, cut: cut, guardedBy: measured)
+                try divide(blockID, cut: plainCut, guardedBy: measured)
+            }
+            let isPerTake = if case .perTake = arrangement { true } else { false }
+            return MCPDivideResult(firstBlockID: blockID, secondBlockID: result.block.id, cut: isPerTake ? 1 : 0)
+        }
+        switch arrangement {
+        case .shown(let cut, .copiedToBoth):
+            let result = try registeringUndo(as: undoLabel) {
+                try divideDuplicating(blockID, displayedVariantID: shownTakeID, cut: cut, guardedBy: measured)
             }
             return MCPDivideResult(
-                firstBlockID: blockID, secondBlockID: result.block.id, keptOnTop: 0, stayedBehind: 0)
+                firstBlockID: result.first.block.id, secondBlockID: result.second.block.id,
+                copiedToBoth: max(0, result.first.variants.count - 1))
+        case .shown(let cut, let others):
+            let below = others == .below
+            guard let composition = below
+                    ? KeepOnTopDivide.compose(keepBelow: shownTakeID, cut: cut, fan: fan)
+                    : KeepOnTopDivide.compose(displayedID: shownTakeID, cut: cut, fan: fan)
+            else { throw OperationError.bufferChangedSinceGesture(variantID: shownTakeID) }
+            let result = try registeringUndo(as: undoLabel) {
+                try divideW(
+                    blockID, cuts: composition.cuts, displayedVariantID: composition.displayedID,
+                    guardedBy: measured)
+            }
+            return MCPDivideResult(
+                firstBlockID: result.first.block.id, secondBlockID: result.second.block.id,
+                keptOnTop: below ? 0 : max(0, result.first.variants.count - 1),
+                stayedBehind: composition.unparkable.count,
+                keptBelow: below ? max(0, result.second.variants.count - 1) : 0)
+        case .perTake(let placements):
+            // A whole ride is divideW's parking rule: a cut at the take's END
+            // rides into the first block, at its START into the second.
+            let length = Dictionary(fan.map { ($0.id, $0.workingText.utf16.count) }, uniquingKeysWith: { a, _ in a })
+            let offsets = placements.reduce(into: [String: Int]()) { offsets, entry in
+                offsets[entry.key] = Self.parkedOffset(entry.value, length: length[entry.key] ?? 0)
+            }
+            let result = try registeringUndo(as: undoLabel) {
+                try divideW(blockID, cuts: offsets, displayedVariantID: nil, guardedBy: measured)
+            }
+            let values = Array(placements.values)
+            return MCPDivideResult(
+                firstBlockID: result.first.block.id, secondBlockID: result.second.block.id,
+                stayedBehind: fan.filter { placements[$0.id] == nil }.count,
+                cut: values.filter { if case .at = $0 { true } else { false } }.count,
+                wholeOnFirst: values.filter { $0 == .wholeOnFirst }.count,
+                wholeOnSecond: values.filter { $0 == .wholeOnSecond }.count)
         }
-        guard let composition = KeepOnTopDivide.compose(displayedID: shownTakeID, cut: cut, fan: fan) else {
-            throw OperationError.bufferChangedSinceGesture(variantID: shownTakeID)
-        }
-        let result = try registeringUndo(as: undoLabel) {
-            try divideW(
-                blockID, cuts: composition.cuts, displayedVariantID: composition.displayedID,
-                guardedBy: measured)
-        }
-        return MCPDivideResult(
-            firstBlockID: result.first.block.id, secondBlockID: result.second.block.id,
-            keptOnTop: max(0, result.first.variants.count - 1),
-            stayedBehind: composition.unparkable.count)
     }
 
-    /// What `mergeBlocks` did.
+    /// The plain divide's cut, when an arrangement on a block with one take
+    /// asks for one: the shown take's cut, or a per-take form naming exactly
+    /// that take with a cut. Nil otherwise (`divideW` then refuses honestly).
+    private static func plainCut(_ arrangement: MCPDivideArrangement, shownTakeID: String) -> Int? {
+        switch arrangement {
+        case .shown(let cut, _):
+            return cut
+        case .perTake(let placements):
+            guard placements.count == 1, case .at(let cut)? = placements[shownTakeID] else { return nil }
+            return cut
+        }
+    }
+
+    /// A per-take placement as `divideW`'s offset: a cut where it falls, a
+    /// whole ride parked at the take's end (first block) or start (second).
+    private static func parkedOffset(_ placement: MCPDivideArrangement.TakeCut, length: Int) -> Int {
+        switch placement {
+        case .at(let offset): offset
+        case .wholeOnFirst: length
+        case .wholeOnSecond: 0
+        }
+    }
+
+    /// What `mergeBlocks` did — the merged block, and in counts what the
+    /// arrangement did with the two blocks' takes.
     public struct MCPMergeResult: Equatable, Sendable {
         /// The fresh merged block A′ (the sources stay as lineage).
         public let blockID: String
-        /// Other takes carried whole onto A′ (the carry-all merge).
+        /// Takes carried whole onto A′.
         public let carried: Int
+        /// Joined takes minted on A′, one per pairing.
+        public let paired: Int
+        /// The two blocks' live active takes left with the released sources.
+        public let stayedBehind: Int
+
+        init(blockID: String, carried: Int, paired: Int, stayedBehind: Int) {
+            self.blockID = blockID
+            self.carried = carried
+            self.paired = paired
+            self.stayedBehind = stayedBehind
+        }
+    }
+
+    /// **How a wire merge arranges the two blocks' takes** (R-1166-3; her
+    /// merge sheet's presets and its hand pairing).
+    public enum MCPMergeArrangement: Equatable, Sendable {
+        /// Her ⌘⇧M default: the two shown takes joined, every other take
+        /// carried whole (`CarryAllMerge`); the plain `merge` where neither
+        /// block has a fan.
+        case everyTake
+        /// Her "Only the two shown": the plain `merge` — the two shown takes
+        /// joined by the rendering join, every other take left with the
+        /// released sources.
+        case shownOnly
+        /// Hand-placed pairings, each with its join, and takes of either
+        /// block carried whole (`mergeCeremony`).
+        case byHand(pairings: [MergePairing], carries: [String])
+    }
+
+    /// **What a wire merge was composed from**: both blocks' live active fans
+    /// in fan order and the take each shows, read together before the act.
+    /// The act's guard re-checks it inside its own transaction.
+    public struct MCPMergeMeasure: Equatable, Sendable {
+        public let firstFan: [Variant]
+        public let secondFan: [Variant]
+        public let firstShownID: String?
+        public let secondShownID: String?
+
+        public init(firstFan: [Variant], secondFan: [Variant], firstShownID: String?, secondShownID: String?) {
+            self.firstFan = firstFan
+            self.secondFan = secondFan
+            self.firstShownID = firstShownID
+            self.secondShownID = secondShownID
+        }
     }
 
     /// **`merge_blocks`'s act — her ⌘⇧M composition**: two blocks with one
     /// take each merge by the instant `merge` (the rendering join, R-13u4-3);
     /// where either carries a fan, the CARRY-ALL merge (`CarryAllMerge` over
     /// `mergeCeremony` — the two shown takes paired, every other take carried
-    /// whole). Adjacency, seals and the rest are the ops' own refusals. A
-    /// shown take that vanished from its fan since the read refuses as
-    /// `bufferChangedSinceGesture` (the 13d F-3 class — never a fallback),
-    /// and the guard re-verifies both fans' membership and both shown takes
-    /// inside the act's transaction (U3 ladder round 1, F2).
-    /// ONE undo entry, `undoLabel`.
+    /// whole). The fans and the shown takes are read here; the arrangement's
+    /// body below re-checks them inside the act's transaction.
     public func mergeBlocks(
         _ firstBlockID: String, _ secondBlockID: String,
         undoLabel: String, guardedBy guardian: WriteGuard? = nil
     ) throws -> MCPMergeResult {
-        let (leadingFan, trailingFan, leadingShown, trailingShown) = try database.read { db in
-            (try liveActiveFan(db, blockID: firstBlockID), try liveActiveFan(db, blockID: secondBlockID),
-             try? renderedVariant(db, blockID: firstBlockID).id, try? renderedVariant(db, blockID: secondBlockID).id)
+        let measure = try database.read { db in
+            MCPMergeMeasure(
+                firstFan: try liveActiveFan(db, blockID: firstBlockID),
+                secondFan: try liveActiveFan(db, blockID: secondBlockID),
+                firstShownID: try? renderedVariant(db, blockID: firstBlockID).id,
+                secondShownID: try? renderedVariant(db, blockID: secondBlockID).id)
         }
+        return try mergeBlocks(
+            firstBlockID, secondBlockID, arranging: .everyTake, measured: measure,
+            undoLabel: undoLabel, guardedBy: guardian)
+    }
+
+    /// **`merge_blocks`'s act in any arrangement.** `measure` is what the
+    /// caller composed from. The guard re-checks it inside the act's
+    /// transaction: both fans' MEMBERSHIP (which road, and which takes pair,
+    /// carry or stay) and both SHOWN takes still their block's rendered one —
+    /// a shown take that vanished since the read refuses as
+    /// `bufferChangedSinceGesture`, never a fallback to another take.
+    /// Texts need no check: the ops read them inside that same transaction.
+    /// Adjacency, seals and the rest are the ops' own refusals. ONE undo
+    /// entry, `undoLabel`.
+    public func mergeBlocks(
+        _ firstBlockID: String, _ secondBlockID: String, arranging arrangement: MCPMergeArrangement,
+        measured measure: MCPMergeMeasure, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPMergeResult {
+        let leadingFan = measure.firstFan, trailingFan = measure.secondFan
+        let leadingShown = measure.firstShownID, trailingShown = measure.secondShownID
         let measured: WriteGuard = { db in
             try guardian?(db)
-            // THE COMPOSITION's premises, re-verified on the act's own rows
-            // (U3 ladder round 1, F2): both fans' MEMBERSHIP (which road —
-            // plain or carry-all — and which takes pair and carry) and both
-            // SHOWN takes still their block's rendered one. Texts need no
-            // check here — the ops read them inside this same transaction.
+            // THE COMPOSITION's premises, re-verified on the act's own rows.
             // A sync apply landing in the window refuses honestly instead of
             // leaving its take behind in silence or pairing takes she was
             // never looking at. An empty side passes through: the op's own
@@ -437,35 +606,149 @@ extension Operations {
                   (try? renderedVariant(db, blockID: secondBlockID))?.id == trailingShown
             else { throw OperationError.bufferChangedSinceGesture(variantID: leadingShown ?? firstBlockID) }
         }
-        if leadingFan.count <= 1, trailingFan.count <= 1 {
+        let takes = (leadingFan + trailingFan).map(\.id)
+        switch arrangement {
+        case .everyTake where leadingFan.count <= 1 && trailingFan.count <= 1, .shownOnly:
             let result = try registeringUndo(as: undoLabel) {
                 try merge(firstBlockID, secondBlockID, guardedBy: measured)
             }
-            return MCPMergeResult(blockID: result.block.id, carried: 0)
+            let shown = Set([leadingShown, trailingShown].compactMap { $0 })
+            return MCPMergeResult(
+                blockID: result.block.id, carried: 0, paired: 1,
+                stayedBehind: takes.filter { !shown.contains($0) }.count)
+        case .everyTake:
+            guard let composition = CarryAllMerge.compose(
+                leadingDisplayedID: leadingShown, leadingFan: leadingFan,
+                trailingDisplayedID: trailingShown, trailingFan: trailingFan)
+            else { throw OperationError.bufferChangedSinceGesture(variantID: leadingShown ?? firstBlockID) }
+            let result = try registeringUndo(as: undoLabel) {
+                try mergeCeremony(
+                    firstBlockID, secondBlockID, pairings: [composition.pairing],
+                    carries: composition.carries, guardedBy: measured)
+            }
+            return MCPMergeResult(
+                blockID: result.block.id, carried: composition.carries.count, paired: 1, stayedBehind: 0)
+        case .byHand(let pairings, let carries):
+            let result = try registeringUndo(as: undoLabel) {
+                try mergeCeremony(
+                    firstBlockID, secondBlockID, pairings: pairings, carries: carries, guardedBy: measured)
+            }
+            let named = Set(pairings.flatMap { [$0.firstVariantID, $0.secondVariantID] } + carries)
+            return MCPMergeResult(
+                blockID: result.block.id, carried: carries.count, paired: pairings.count,
+                stayedBehind: takes.filter { !named.contains($0) }.count)
         }
-        guard let composition = CarryAllMerge.compose(
-            leadingDisplayedID: leadingShown, leadingFan: leadingFan,
-            trailingDisplayedID: trailingShown, trailingFan: trailingFan)
-        else { throw OperationError.bufferChangedSinceGesture(variantID: leadingShown ?? firstBlockID) }
+    }
+
+    // MARK: - EDIT: a passage made its own block, a passage made a new take
+
+    /// What `extractBlock` did.
+    public struct MCPExtractResult: Equatable, Sendable {
+        /// The fresh block holding the passage, and its one take.
+        public let blockID: String
+        public let takeID: String
+        /// True when the passage was the take's START — its block stands
+        /// before the source; false: the take's END, its block after.
+        public let placedBefore: Bool
+        /// The source block's other live active takes: each keeps its own
+        /// copy of the passage (only the shown take is cut).
+        public let otherTakesUntouched: Int
+    }
+
+    /// **`extract_block`'s act — her Extract** (`extract`): a passage at the
+    /// start or the end of the block's SHOWN take leaves that take and becomes
+    /// a block of its own beside it, linked in lineage; the source keeps its
+    /// identity and every other take. `span` is UTF-16 offsets into
+    /// `shownTakeID`'s text, which the caller measured as `expectedText`: the
+    /// guard re-checks inside the act's transaction that the measured take is
+    /// still this block's RENDERED take and still reads exactly that text
+    /// (the `expectedText` class — anything moved refuses as
+    /// `bufferChangedSinceGesture`, never a cut in a place nobody chose). The
+    /// op's own refusals ride (a sealed note, a locked or archived shown
+    /// take, a span that is not a clean start or end). ONE undo entry,
+    /// `undoLabel`.
+    public func extractBlock(
+        _ blockID: String, span: Range<Int>, shownTakeID: String, expectedText: String,
+        undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> MCPExtractResult {
+        let others = LockIsolated(0)
+        let measured: WriteGuard = { db in
+            try guardian?(db)
+            guard let shown = try? renderedVariant(db, blockID: blockID),
+                  shown.id == shownTakeID, shown.workingText == expectedText
+            else { throw OperationError.bufferChangedSinceGesture(variantID: shownTakeID) }
+            // Counted on the act's own rows, beside the cut they survive.
+            let count = try liveActiveFan(db, blockID: blockID).filter { $0.id != shownTakeID }.count
+            others.setValue(count)
+        }
         let result = try registeringUndo(as: undoLabel) {
-            try mergeCeremony(
-                firstBlockID, secondBlockID, pairings: [composition.pairing],
-                carries: composition.carries, guardedBy: measured)
+            try extract(blockID, span: span, guardedBy: measured)
         }
-        return MCPMergeResult(blockID: result.block.id, carried: composition.carries.count)
+        return MCPExtractResult(
+            blockID: result.block.id, takeID: result.variant.id,
+            placedBefore: BoundarySnapping.extractableSpan(span, in: expectedText) == .prefix,
+            otherTakesUntouched: others.value)
+    }
+
+    /// **`move_span_to_take`'s act — her "Move into a New Take"**
+    /// (`moveSpanToNewTake`): the quiet savepoint of the take, the span
+    /// leaving it exactly as given, a new take on the same block holding it
+    /// (the fan's end, never chosen, unlabelled). `expectedText` is the text
+    /// the caller measured `span` in, re-checked inside the act's transaction
+    /// by the op itself (`bufferChangedSinceGesture`); `guardedBy` runs first
+    /// there. ONE undo entry, `undoLabel`.
+    @discardableResult
+    public func moveSpanToNewTakeForClient(
+        _ takeID: String, span: Range<Int>, expectedText: String,
+        undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> SpanToTakeResult {
+        try registeringUndo(as: undoLabel) {
+            try moveSpanToNewTake(from: takeID, span: span, expectedText: expectedText, guardedBy: guardian)
+        }
+    }
+
+    // MARK: - EDIT: takes made blocks
+
+    /// **`take_to_block`'s act with a take — her Move Take into a Block Below**
+    /// (`takeToBlockBelow`): a copy of the take becomes a block of its own
+    /// right below its block, and the take is archived there with its
+    /// commits, label and lock. The block is read here only to name the op: a
+    /// take's block never changes after its insert, and the op re-checks it
+    /// inside its transaction, where `guardedBy` runs first. The op reads
+    /// everything it acts on in that transaction — the wire measured nothing
+    /// before it — so the grant guard is the whole guard. ONE undo entry,
+    /// `undoLabel`.
+    @discardableResult
+    public func takeToBlockForClient(
+        _ takeID: String, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> TakeToBlockResult {
+        let blockID = try database.read { db in
+            try String.fetchOne(db, sql: "SELECT block_id FROM variant WHERE id = ?", arguments: [takeID])
+        } ?? ""
+        return try registeringUndo(as: undoLabel) {
+            try takeToBlockBelow(blockID, variantID: takeID, guardedBy: guardian)
+        }
+    }
+
+    /// **`take_to_block`'s act with a block — her Turn All Takes into
+    /// Blocks** (`takesToBlocks`): every OTHER take with text becomes a block
+    /// below it in fan order, each archived on the block, while the take the
+    /// block shows stays; blank takes are skipped and counted. The op reads
+    /// the fan inside its own transaction, where `guardedBy` runs first. ONE
+    /// undo entry, `undoLabel`.
+    @discardableResult
+    public func takesToBlocksForClient(
+        _ blockID: String, undoLabel: String, guardedBy guardian: WriteGuard? = nil
+    ) throws -> TakesToBlocksResult {
+        try registeringUndo(as: undoLabel) {
+            try takesToBlocks(blockID, guardedBy: guardian)
+        }
     }
 
     /// A block's live ACTIVE fan in fan order — read from the STORE (the 13d
     /// discipline: the compositions are authorized by store reads, never a
-    /// projection).
+    /// projection; `Queries.liveActiveFan` is the read the wire measures with).
     func liveActiveFan(_ db: Database, blockID: String) throws -> [Variant] {
-        try Variant.fetchAll(
-            db,
-            sql: """
-                SELECT * FROM variant
-                WHERE block_id = ? AND deleted_at IS NULL AND status = 'active'
-                ORDER BY fan_position, id
-                """,
-            arguments: [blockID])
+        try Queries.liveActiveFan(db, blockID: blockID)
     }
 }
