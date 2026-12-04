@@ -760,6 +760,12 @@ final class BookStateDoors {
                 session.status.refuse(OpsRefusalCopy.unsavedChanges)
                 return false
             }
+            // The owned book's delete with its notes lands her typing in them
+            // first, so Put back returns it — Note delete's posture: not
+            // consulted, the delete goes ahead whatever lands (`NoteDeletion`).
+            if act == .deleteBook, alternate {
+                _ = try? await landMembersTyping(readingID)
+            }
             let receipt: String = try await session.runner.run { ops in
                 switch act {
                 case .finishBook:
@@ -829,18 +835,21 @@ final class BookStateDoors {
         }
     }
 
-    /// **The book's Seal and Own land her typing in its member notes first**
-    /// (A-982-6). Sealing seals every member and forks every shared one from
-    /// its rows, and a sealed note refuses every later write — so a member's
-    /// words still in its autosave debounce would reach neither its row nor
-    /// the seal's savepoint, and a shared member's sealed fork would lack
-    /// them. Owning forks every shared member from its rows the same way, so
-    /// the owned copy would lack them (they would land on the original).
-    /// Each member note with an OPEN coordinator flushes through the
+    /// **The book's Seal, Own and delete-with-notes land her typing in its
+    /// member notes first** (A-982-6). Sealing seals every member and forks
+    /// every shared one from its rows, and a sealed note refuses every later
+    /// write — so a member's words still in its autosave debounce would reach
+    /// neither its row nor the seal's savepoint, and a shared member's sealed
+    /// fork would lack them. Owning forks every shared member from its rows
+    /// the same way, so the owned copy would lack them (they would land on
+    /// the original). Deleting the notes tombstones their takes, so the words
+    /// would meet a dead take and Put back would return the note without
+    /// them. Each member note with an OPEN coordinator flushes through the
     /// session's per-post road, which never creates one (a note no surface
     /// holds has nothing pending). Answers false when a member's write will
-    /// not land: both doors consult, refusing rather than sealing or copying
-    /// without her words. ∝ the book's members — the set both acts walk.
+    /// not land: the Seal and Own consult it, refusing rather than sealing or
+    /// copying without her words; the delete does not. ∝ the book's members —
+    /// the set the acts walk.
     ///
     /// The candidates are the book's members, never the notes some surface
     /// holds: a refused write keeps its bytes after the note's last holder
