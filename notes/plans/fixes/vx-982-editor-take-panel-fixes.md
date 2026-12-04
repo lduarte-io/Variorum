@@ -2,7 +2,7 @@
 
 Ticket: VX-982 (umbrella; the members are its sub-issues) · Branch: `vx-982-editor-take-panel-fixes` · Worktree: `~/dev/variorum-vx-982` (the Pro) · One PR, titled `VX-982: …` · Shape: `/architect-phase` · Stage coordinator: dec3 (claim name `vx-982`)
 
-**STATUS: OPEN — built, ladder closed, walked; the merge gate pending. FOR A LATER READER below is the summary.**
+**STATUS: CLOSED 2026-12-04 — PR #57, merge `12ab7cea2`. FOR A LATER READER below is the summary.**
 
 ## FOR A LATER READER
 
@@ -1654,3 +1654,11 @@ The product diff `179faa33a..416680784` read whole, six files, 43 lines each way
 - **The 14 known issues are main's own** (VX-1166's gate carried 14): `CommentPanelHostLifecycleTests`' VX-229 guard markers (3 + 3 + 3), `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` (VX-701's), and `IndexTierMetricsTests`' four named TK2 trailing-blank-line cases.
 - **The one issue — `TakesBoardSoakTests.randomizedBoardSoakHoldsEveryInvariant(seed: 21)`, "Expectation failed: count == fanCount" (:168):** the exact signature of VX-746, first seen at VX-736's merge gate on main (2026-11-02), a load-timing flake under the full parallel suite. Re-run alone twice in the same claim: "Test run with 3 tests in 1 suite passed" both times, seed 21 included; batch 4's window had run the suite green in its 63-suite pass. Recorded on VX-746 with a note that this run touches `TakesViewModel`, so the trace that ticket asks for on a recurrence should include this diff. **Read as the known flake; the gate is GREEN.**
 - Zero Variorum instances before and after; no Problem Reporter; no new `.ips`; porcelain clean. No phone leg (nothing under `Shared/`, `Sources/` or `VariorumMobile/` — dec3's diff check concurs).
+
+## CLOSEOUT (2026-12-04)
+
+**The merge:** PR #57, merge commit `12ab7cea2`, on dec3's GO (its read of the gate: green, the VX-746 precedent; trial merges clean against vx-1151 and vx-984, each the second merger on shared registry/book-door files). On main, one notes-only commit: QUESTIONS #292 (the bundle, four calls), the AppSpecRecord dated entry, the master plan's Latest closeout (VX-1166's paragraph rolled verbatim to the top of `notes/PhaseCloseoutArchive.md`) and the in-flight row retired, the run-finals bullet, the handoff `notes/handoffs/vx-982-handoff.md`, and this record closed. `Tools/canon-size`: 125,330 / 150,000, unchanged (the run's canon lines are in SurfaceContracts and OperationContracts, which are not loaded). MOBILE PARITY: nothing mobile-visible (no `notes/MobileSoul.md` row).
+
+**The rulings reconciled:** R-982-3 — ⌘K over the panel, picked rows on the panel's block, leaving takes the panel with Write; the nine verbs grey in the menu bar and, picked from the palette over the panel, speak the panel's line (said to her). R-982-4, R-982-6 — History over the panel, its own door; walked in both hosts. R-982-7 — both copy doors built, two more found and built (VX-1203), three left (VX-1204). R-982-8 — the glide on engaging and letting go, as she worded it; a rail width change still moves at once (said to her). R-982-2 — VX-324 confirmed and fixed on all three doors; VX-608 already fixed. Nothing she ruled is left unbuilt.
+
+**Tickets filed by this run, triaged:** VX-1173 · VX-1174 · VX-1175 · VX-1181 · VX-1197 · VX-1203 (built, closed with the run) · VX-1212 (residual umbrella, Todo) holding VX-1198 · VX-1204 · VX-1205.
