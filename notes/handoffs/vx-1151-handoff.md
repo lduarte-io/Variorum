@@ -85,4 +85,10 @@ Tickets filed (state as of 2026-12-04, before the merge):
 - [ ] VX-1227 (Bug, Test-only, Backlog): `OutlineLandingTeardownTests`' mode-switch test fails under heavy load — its landing finishes before the switch reaches it.
 - [x] VX-1226 (Debt): a closed tag colour popover kept its ⎋ key monitor for the rest of the session — fixed in this run (round 4's R4-F2), closed at the merge.
 
-[FILL: each ticket's umbrella seat once seated, and any ticket the merge files for the three observations in `notes/plans/vx-1151/merge-ledgers.md`'s opening list.]
+Also filed at the closeout (all Low, Backlog), from the run's notes:
+- [ ] VX-1228 (Improvement, Suspected): a chapter heading's drop line reads as the end of the chapter above, while the drop joins the chapter below.
+- [ ] VX-1229 (Debt, Suspected, Performance): expanding a note in the middle of a book's Outline re-mounts every row below it (measure first).
+- [ ] VX-1230 (Improvement, Suspected): in a laned gathering's List, dropping a note onto a filled lane's rows does nothing (a small call for you).
+- [ ] VX-1231 (Debt): `GatheringMint.swift`'s comments still carry an earlier run's review-round ids.
+
+**Where they sit.** A new umbrella, **VX-1232 "Umbrella: lanes & tags residuals — the small leftovers after VX-1151"** (Todo, Residual umbrella), holds VX-1183, VX-1185, VX-1196, VX-1221, VX-1225, VX-1228, VX-1229, VX-1230 and VX-1231; before it runs it needs your look at VX-1221, your call on VX-1230 and a measurement for VX-1229. VX-1227 sits under VX-1216 (test hygiene, part 2). The fold tickets (VX-1171, VX-1172, VX-1178, VX-1187) sit under VX-1186.
