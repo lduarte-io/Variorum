@@ -1291,3 +1291,22 @@ The roster was re-listed before the round (the sub-issue listing): VX-966 · VX-
 **You are the round-1 fixer for VX-982.** Read: this file's KICKOFF, THE CONSTITUTION, ENVIRONMENT TRAPS, the BATCH 3b RECORD's piece 4 (the palette machinery as built: `Registry/PaletteOverPanel.swift`, the router's presenter and `activeWindowID`, the panel's sheet), BATCH 3b ADJUDICATION, the BATCH 2 RECORD's LEG 2b and BATCH 4 RECORD's piece 2 (the book doors' `landMembersTyping`), `notes/plans/fixes/vx-982-ladder-round1.md` whole, and **LADDER ROUND 1** above — its dispositions are your work list and bind as written (A-982-11, P-982-4). Open `### ROUND 1 FIX LEG RECORD` at the very end (LIVE STATUS per finding), commit and push before any code.
 
 Per finding, in order R1-M1 → R1-m1 → R1-m2 → R1-m4 → R1-m3 → the NITs: the pin first, committed on the pre-fix code (red on old), then the fix in its own commit, `Part of VX-<member>` (R1-M1, R1-m1 → VX-320 / VX-334 / VX-325 as they touch; R1-m2 → VX-325; R1-m4 → VX-1197; R1-m3 → VX-1174; NITs → VX-982). A pin that cannot be made red on old is reported, not forced. Then: headless `build-for-testing` into `DerivedData/vx982-fix1` on this tree (main is already merged in), a revert product per bug-class finding (named first, built into `DerivedData/vx982-fix1-r<finding>`, restored at once, `git diff` empty; a pin that reads source at run time needs its revert leg to revert the source — say so), and a WINDOW PLAN (TYPE names checked, none nested; `WriteTakesPanelRoutedCommandTests`, `CapabilityRegistryTests`, `ShellChromeTests`, every palette and sidebar-search suite, `NoteOnlyWindowTests`, `TwoWindowMountTests`, the three book-door flush suites, `BookStateDoorsTests`, and every suite exercising a changed source file). Same checkpoint rules as every batch; no `xcodebuild test`; no stage; your own PIDs only; leave every other `DerivedData/` folder alone. STOP-AND-RETURN: a design question the dispositions do not answer; any edit under `Sources/VariorumCore/` outside `Tests/`, `Operations/`, `Sync/` or `App/Variorum/Shared/`. End with `READY FOR WINDOW — round 1 fixes`.
+
+### ROUND 1 FIX LEG RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** nothing built or run yet — every line below is NOT-STARTED. No hosted test will RUN in this session (no stage, no `xcodebuild test`): every hosted claim is PENDING the orchestrator's window. NO REVERT IN FLIGHT.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, the BATCH 3 RECORD's pieces 2 and 3 (the export and block-jump roads), the BATCH 3b RECORD (piece 4 as built, its Q-3b-1/Q-3b-2, the reverts, the window plan), BATCH 3b ADJUDICATION (A-982-9, A-982-10), the BATCH 2 RECORD's LEG 2b and LEG 2b ADJUDICATION, the BATCH 4 RECORD's piece 2 (and its reverts and window plan), LADDER ROUND 1 and the ROUND 1 FIX LEG BRIEF; `notes/plans/fixes/vx-982-ladder-round1.md` whole; `notes/SessionResiliencyProtocol.md`.
+
+**LIVE STATUS (flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Finding | Member | Status |
+|---|---|---|
+| — | Record opened, required reading done | DONE (this commit) |
+| R1-M1 | VX-320 / VX-334 — A-982-11: the panel answers `.exportBlock` and `.adjacentBlock` only in its attachment's window; `writeTakesPanelAttached` means attached in the ACTIVE window | NOT-STARTED — pin first on the pre-fix code, then the fix |
+| R1-m1 | VX-325 — the palette-over-panel fact scoped to the presenting attachment's window | NOT-STARTED |
+| R1-m2 | VX-325 — P-982-4: on a decline the window opens nothing; the panel holds one pending offer, presents it when its own sheet closes, drops it if the panel closes first; pin 8 carries the window's flag across both halves | NOT-STARTED |
+| R1-m4 | VX-1197 — the owned book's delete-with-notes lands members' typing first (Note delete's posture: land, not consulted) | NOT-STARTED |
+| R1-m3 | VX-1174 — the book doors' member read copies the core's container join (alignment; no bug-class pin owed) | NOT-STARTED |
+| NITs | VX-982 — R1-n1 (one pointer per comment), R1-n2 (`doorHelp`'s caller inventory), R1-n3 (`flushPendingText` forwards to `OpsRefusalCopy.unsavedChanges`) | NOT-STARTED |
+| Products | `build-for-testing` into `DerivedData/vx982-fix1`; one revert product per bug-class finding (`vx982-fix1-r<finding>`); WINDOW PLAN | NOT-STARTED |
