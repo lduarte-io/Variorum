@@ -843,7 +843,7 @@ The other eleven types are green, the four name pins with their exemption among 
 
 | Piece | Status |
 |---|---|
-| 1 — `restore_note`'s `in_books` reads the standing the guard decided on (4b's finding 2): the red pin first, then the fix | NOT-STARTED |
+| 1 — `restore_note`'s `in_books` reads the standing the guard decided on (4b's finding 2): the red pin first, then the fix | DONE: the pin `MCPRestoreServerTests.aOnceGrantRestoreNamesTheBookItReadForTheAct` committed RED at `1401daa9a` (`books.map { $0["book_id"] }` → `[]`, `books.first?["name"]` → nil: the answer re-read standing after the act spent its once book grant); the fix (this commit) — `restoreNoteAct` hands the op a guard that reads the standing, runs `guardEdit`, then keeps that standing in an `MCPDuplicateBookStanding` (`restore_book`'s `guardRestoredReading` pattern, P-1168-B4-10), and the answer's per-book read decision uses it (`authorized.value ?? standing`). Green: `MCPRestoreServerTests` 8/8; the `MCPRestore` filter 21 tests in 3 core suites and 40 in 4 MCP suites; the two-store walk `MCPTwoStoreCatalogServerTests` 2/2 (every arm IDENTICAL) |
 | 2 — `notes/MCPSpec.md`: the run's new bullet at the file's end; existing sentences this run falsified corrected in place | NOT-STARTED |
 | 3 — the guide's MCP chapter, lesson 3: this run's acts on the rung cards; `TutorialMCPChapterTests`' expectations | NOT-STARTED |
 | 4 — the parity audit: act rows 6, 8, 10, 18–22 and reads rows 5, 6, 7, 12 closed in place | NOT-STARTED |

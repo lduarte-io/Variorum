@@ -111,17 +111,26 @@ extension MCPWriteTools {
     }
 
     private func restoreNoteAct(_ noteID: String, ops: Operations, clientName: String) throws -> Act {
+        let authorized = MCPDuplicateBookStanding()
+        let edit = guardEdit(clientName) { _ in [noteID] }
         let restored: Operations.MCPNoteRestore
         do {
             restored = try ops.restoreNoteForClient(
                 noteID, undoLabel: Operations.MCPWriteAct.noteRestore.undoLabel(client: clientName),
                 standing: guardStanding(clientName, .note),
-                guardedBy: guardEdit(clientName) { _ in [noteID] })
+                // The standing the guard decides on, kept before any once grant
+                // it spends, so the answer names the books the act's own reach
+                // reads (`restore_book`'s rule).
+                guardedBy: { db in
+                    let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+                    try edit(db)
+                    authorized.value = standing
+                })
         } catch let refusal as Operations.MCPRestoreRefusal {
             throw Self.restoreRefusal(refusal, .note, notInTrash: Self.noteNotInTrashWords)
         }
         let (books, title) = try database.read { db in
-            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            let standing = try authorized.value ?? MCPGrantAuthority.standing(db, clientName: clientName)
             let books: [[String: Any]] = try restored.bookIDs.compactMap { bookID in
                 guard MCPGrantAuthority.decide(
                     standing, book: try Queries.mcpBookFacts(db, readingID: bookID), rung: .read).isAllowed,
