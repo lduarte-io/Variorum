@@ -258,7 +258,16 @@ final class BookViewModel {
               entries.contains(where: { $0.postID == arriving }) else { return }
         pendingArrival = nil
         requestReveal(arriving)
+        pendingRevealIsArrival = true
     }
+
+    /// **VX-1147 — the pending reveal is a mint's arrival**: the Outline lands
+    /// it moving the page only as far as it must to show the new note — not at
+    /// all where its row already stands wholly on the page — never putting it
+    /// at the page's top (`BookPageKeepHome.Place.onPage`). Set only by the
+    /// arrival; every other request clears it, and taking the reveal spends
+    /// it. Not observed: the Outline reads it in its landing's own call.
+    @ObservationIgnored private(set) var pendingRevealIsArrival = false
 
     // MARK: - The cards' previews, primed with the entries
     //
@@ -1333,6 +1342,7 @@ final class BookViewModel {
         else { return }
         pendingArrival = nil   // VX-1039: the carry is a later navigation
         standingAnchorPostID = target.postID
+        pendingRevealIsArrival = false
         pendingReveal = target.postID
         travelingTo = target.postID   // VX-96: the carry's road travels too
         // VX-304: leaving Outline with her caret live in the carried note, the
@@ -1393,6 +1403,7 @@ final class BookViewModel {
     /// An outside door (an ascent into this book) asking it to open AT a post.
     func requestReveal(_ postID: String) {
         standingAnchorPostID = postID
+        pendingRevealIsArrival = false     // VX-1147: the arrival marks its own
         pendingReveal = postID
         travelingTo = postID   // VX-96: held past the consume, for the landing's lifetime
         pendingLanding = nil
@@ -1405,6 +1416,7 @@ final class BookViewModel {
     func consumeReveal() {
         pendingReveal = nil
         pendingLanding = nil
+        pendingRevealIsArrival = false
     }
 
     // MARK: - The scrolled-open door: a BLOCK-precise landing
@@ -1419,6 +1431,7 @@ final class BookViewModel {
     /// The caller switches the mode; the arriving surface lands both halves.
     func requestLanding(_ target: LandingTarget) {
         standingAnchorPostID = target.postID
+        pendingRevealIsArrival = false
         pendingReveal = target.postID
         travelingTo = target.postID   // VX-96
         pendingLanding = target

@@ -350,6 +350,42 @@ struct MintArrivalScrollTests {
         }
     }
 
+    /// The least move that shows a row wholly, pure (`BookPageKeepHome`'s
+    /// on-page home): none on the page; up to the top from above; the foot to
+    /// the page's foot from below, never past the row's own top.
+    @Test func theLeastMoveThatShowsARowWhollyIsPure() {
+        let viewport: CGFloat = 600
+        #expect(BookPageKeepHome.onPageDistance(top: 120, height: 200, viewport: viewport) == 0, "on the page")
+        #expect(BookPageKeepHome.onPageDistance(top: 0, height: 600, viewport: viewport) == 0, "exactly the page")
+        #expect(BookPageKeepHome.onPageDistance(top: -40, height: 200, viewport: viewport) == -40, "above: up to its top")
+        #expect(BookPageKeepHome.onPageDistance(top: 500, height: 200, viewport: viewport) == 100,
+                "below: its foot to the page's foot")
+        #expect(BookPageKeepHome.onPageDistance(top: 300, height: 900, viewport: viewport) == 300,
+                "taller than the page: its top, never past it")
+        #expect(BookPageKeepHome.distance(.top(80), top: 120, height: nil, viewport: nil) == 40, "a kept top")
+        #expect(BookPageKeepHome.distance(.onPage, top: 900, height: nil, viewport: viewport) == 0,
+                "an on-page home before the row's height is known moves nothing")
+    }
+
+    /// The arrival marks its reveal; every other request clears the mark, and
+    /// taking the reveal spends it — so only a mint's arrival lands on the page.
+    @Test func onlyAMintsArrivalAsksForTheLeastMove() async throws {
+        try await withLanedWeek(perLane: [2, 0, 0, 0, 0]) { session, db, gathering, byLane in
+            let model = BookViewModel(session: session, readingID: gathering)
+            await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: gathering) })
+            let minted = try session.operations.newPostInGathering(gathering, inLane: 0).post.id
+            await model.arrive(at: minted)
+            await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: gathering) })
+            #expect(model.pendingReveal == minted && model.pendingRevealIsArrival, "the arrival asks for the least move")
+            model.consumeReveal()
+            #expect(!model.pendingRevealIsArrival, "taking the reveal spends it")
+            model.requestReveal(byLane[0][0])
+            #expect(!model.pendingRevealIsArrival, "a navigation's reveal lands at the top, as ever")
+            model.requestLanding(LandingTarget(postID: byLane[0][1], blockID: nil))
+            #expect(!model.pendingRevealIsArrival)
+        }
+    }
+
     /// The landing place is below the fold: the page moves until the new note's
     /// row stands at the page's foot — no further — and the lane's heading,
     /// which fits on the page with it, stays on screen.
