@@ -119,11 +119,11 @@ extension MCPToolCatalog {
         name: "rename_shelf", rung: .edit, title: "Rename a shelf",
         description: """
             Rename a shelf, as the author's Rename… on a Bookcase shelf does: shelf_id (list_shelves \
-            gives a wing's shelves) and name, its new name. Renaming changes nothing on the shelf; \
+            gives a wing's shelves) and name, its new name. Renaming a shelf changes nothing on it; \
             two shelves may share a name, and the Welcome shelf renames like any other. It needs \
-            edit on the shelf's whole wing. Returns JSON with shelf_id, name (as now stored) and \
-            changed — false when it already had that name: nothing was written and there is \
-            nothing to undo. One undo for the author puts the old name back.
+            edit on the whole wing the shelf belongs to. Returns JSON with shelf_id, name (as now \
+            stored) and changed — false when it already had that name: nothing was written and \
+            there is nothing to undo. One undo for the author puts the old name back.
             """,
         inputSchema: .object([
             "type": "object",
@@ -143,9 +143,10 @@ extension MCPToolCatalog {
             Set or clear a shelf's glyph — the one character the Bookcase shows before its name — \
             as the author's Set Glyph… does: shelf_id (list_shelves gives a wing's shelves) and \
             glyph, one character that is not an emoji, or null to clear it. Anything else is \
-            refused. It needs edit on the shelf's whole wing. Returns JSON with shelf_id, glyph (null \
-            when none) and changed — false when it already was that: nothing was written and there \
-            is nothing to undo. One undo for the author puts the earlier glyph back.
+            refused. It needs edit on the whole wing the shelf belongs to. Returns JSON with \
+            shelf_id, glyph (null when none) and changed — false when it already was that: nothing \
+            was written and there is nothing to undo. One undo for the author puts the earlier glyph \
+            back.
             """,
         inputSchema: .object([
             "type": "object",
@@ -170,9 +171,9 @@ extension MCPToolCatalog {
             name, Move to Start or Move to End does: shelf_id (list_shelves gives a wing's shelves in \
             order) and exactly one of after_shelf_id or before_shelf_id (another shelf of the same \
             wing) or at, "start" or "end". Moving a shelf changes nothing on it. It needs edit on the \
-            shelf's whole wing. Returns JSON with shelf_id, wing_id and changed — false when it \
-            already stood there: nothing was written and there is nothing to undo. One undo for the \
-            author puts it back where it stood.
+            whole wing the shelf belongs to. Returns JSON with shelf_id, wing_id and changed — \
+            false when it already stood there: nothing was written and there is nothing to undo. \
+            One undo for the author puts it back where it stood.
             """,
         inputSchema: .object([
             "type": "object",
@@ -195,9 +196,9 @@ extension MCPToolCatalog {
             Delete a shelf, as the author's Delete Shelf… does: shelf_id (list_shelves gives a \
             wing's shelves). Only the shelf goes: every book and gathering on it stays exactly as it \
             is and is unshelved from then on — none is deleted, changed or moved to another wing. \
-            It needs edit on the shelf's whole wing. Returns JSON with shelf_id, wing_id and \
-            deleted. One undo for the author brings the shelf back, and the books that were on it \
-            and have not been moved since are on it again.
+            It needs edit on the whole wing the shelf belongs to. Returns JSON with shelf_id, \
+            wing_id and deleted. One undo for the author brings the shelf back, and the books that \
+            were on it and have not been moved since are on it again.
             """,
         inputSchema: .object([
             "type": "object",

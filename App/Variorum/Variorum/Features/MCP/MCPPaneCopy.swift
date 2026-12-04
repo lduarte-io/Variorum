@@ -2117,7 +2117,7 @@ nonisolated enum MCPReceiptCopy {
         case .bookShelf, .gatheringShelf:
             let reading = quoted(receipts[0].targetTitle)
             guard n == 1 else { return "changed the shelf of \(reading) \(n) times" }
-            return receipts[0].detail.map { "put \(reading) on the shelf \(quoted($0))" } ?? "took \(reading) off its shelf"
+            return receipts[0].detail.map { "moved \(reading) to the shelf \(quoted($0))" } ?? "took \(reading) off its shelf"
         // The shelf family, each keyed on the SHELF, its title the shelf's
         // name (a rename's: the new one, its detail the old). A glyph's detail
         // is the glyph (nil: cleared); a delete's count is how many books sat
@@ -2259,7 +2259,7 @@ nonisolated enum MCPReceiptCopy {
         case .bookShelf, .gatheringShelf:
             let noun = first.act == .bookShelf ? "book" : "gathering"
             guard n == 1 else { return "changed a \(noun)'s shelf \(n) times" }
-            return first.detail == nil ? "took a \(noun) off its shelf" : "put a \(noun) on a shelf"
+            return first.detail == nil ? "took a \(noun) off its shelf" : "moved a \(noun) to a shelf"
         case .shelf: return n == 1 ? "made a shelf" : "made \(n) shelves"
         case .shelfRename: return n == 1 ? "renamed a shelf" : "renamed a shelf \(n) times"
         case .shelfGlyph:

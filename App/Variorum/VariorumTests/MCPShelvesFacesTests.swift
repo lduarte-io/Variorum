@@ -49,7 +49,7 @@ struct MCPShelvesFacesTests {
     @Test func aShelvingsReceiptNamesTheReadingAndTheShelfOrKeepsTheActWithoutThem() {
         for act in [Operations.MCPWriteAct.bookShelf, .gatheringShelf] {
             #expect(MCPReceiptCopy.line([receipt(act, title: "Novel", detail: "Fiction")])
-                    == "claude-code put \u{201C}Novel\u{201D} on the shelf \u{201C}Fiction\u{201D}" + undoes)
+                    == "claude-code moved \u{201C}Novel\u{201D} to the shelf \u{201C}Fiction\u{201D}" + undoes)
             #expect(MCPReceiptCopy.line([receipt(act, title: "Novel")])
                     == "claude-code took \u{201C}Novel\u{201D} off its shelf" + undoes)
             #expect(MCPReceiptCopy.line([receipt(act, title: "Novel", detail: "Fiction"), receipt(act, title: "Novel")])
@@ -57,7 +57,7 @@ struct MCPShelvesFacesTests {
         }
         let long = String(repeating: "a", count: 400)
         #expect(MCPReceiptCopy.line([receipt(.bookShelf, title: long, detail: long)])
-                == "claude-code put a book on a shelf" + undoes)
+                == "claude-code moved a book to a shelf" + undoes)
         #expect(MCPReceiptCopy.line([receipt(.gatheringShelf, title: long)])
                 == "claude-code took a gathering off its shelf" + undoes)
         #expect(MCPReceiptCopy.line([receipt(.gatheringShelf, title: long, detail: "x"), receipt(.gatheringShelf, title: long)])
