@@ -835,8 +835,9 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | U3-2 | The sweep table, every row verdicted | **DONE** (verdicts) — THE SWEEP TABLE below; each FIXED row's pin PENDING until U3-3 |
 | U3-3 | The fixes (onto `OwnedRegistrations` / `OwnedSlot`), one pure pin each | **BUILT** — all eleven FIXED rows (`6337af2cd` the first five; this commit the other six and the 17 pin lines whose assignment became a named reset door, C4's precedent); the pure pins `DebugOracleTeardownTests` (11 tests, next commit). `build-for-testing` SUCCEEDED (21:45), no new warning in a touched file. Every run PENDING — the window |
 | U3-4 | VX-726 | **BUILT** (this commit) — a REAL deterministic red-on-old exists for the forget arm (U3 — VX-726 below); the shared-key read arm lands as hygiene with its reason. Runs PENDING — the window |
-| U3-5 | `build-for-testing` headless (`DerivedData/vx984-uS`) | PENDING |
-| U3-6 | THE WINDOW PLAN | PENDING |
+| U3-5 | `build-for-testing` headless (`DerivedData/vx984-uS`) | **DONE** — `** TEST BUILD SUCCEEDED **` on the code of `6c96c10d8` (21:50, load 55.9 — six efforts building); no new warning in a touched file. Release projection (DEBUG branches dropped, `#else` kept, other conditionals kept) over the 12 app files this unit touches, `e9790e0be` → tip: **0 of 12 differ** |
+| U3-5b | The REVERTED tree (R-945 + R-726, below) built headless into `DerivedData/vx984-u3rev`, the tree restored after | IN PROGRESS (named in this commit, before it is applied) |
+| U3-6 | THE WINDOW PLAN | **WRITTEN** (below) — waiting on the orchestrator's GO |
 
 #### U3 — THE POPULATION (the sweep's method)
 
@@ -905,6 +906,20 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 - `BookOutlineGeometry.forgetOutlinePins()` (store-wide) is REPLACED by `forgetOutlinePins(_ readingID:)`, which forgets that book's three records only (`Features/BookView/BookView.swift`, inside `#if DEBUG`). Its other eight callers — seven in `BookOutlineLandingTests`, one in `BookTagsSwitchPlaceTests` — each pass the `readingID` already in scope at the call, one line per site; with the store-wide door gone, no pin can wipe another book's records. (Those eight keep `.incrementing` worlds: their key-scoped forget still meets other `.incrementing` books under the same id — the parallel-suites axis C4 named, not widened here; NOTICED.)
 
 **The pin:** `OutlineWritingSurfaceTests.thePositionBarPinLeavesEveryOtherBooksRecordsStanding` (same suite, `.serialized`): another book's three records are registered under a fresh id and owner (what a mounted Outline's bar and page write), the real position-bar pin runs (called directly), and all three must still stand. Green on this tree by construction (nothing store-wide remains); its red-on-old is R-726 in the window.
+
+#### U3 — THE REVERTS (named before they are applied)
+
+One revert, two parts, applied together to the working tree only to BUILD a reverted copy headless (`DerivedData/vx984-u3rev`), then restored at once with `git restore --staged --worktree` on the four files and `git diff` checked empty; the window only RUNS it.
+
+- **R-945 — the owner-blind clear, restored through the doors every fix now uses.**
+  - (a) `App/Variorum/Variorum/Core/Views/DebugOracleOwnership.swift`: `OwnedRegistrations.withdraw(_:owner:)`'s body becomes `forget(key)`, and `release(owner:)`'s body forgets every key the owner holds, whoever else registered there. Every FIXED row now clears through one of these two doors, so this is each row's old clear by KEY — and for the four value-compare rows the old clear exactly, since their pins write EQUAL values.
+  - (b) `App/Variorum/Variorum/Features/BookView/BookArrivalsReview.swift`: `ArrivalsReviewProbe.forget` back to its old body (`pendingGeometry` cleared under `drawn`'s owner guard).
+  - Why one central revert and not eleven: the pins drive each oracle through its own new doors, and the oracles' old bodies had no owner parameter at all (reverting their files would only fail to compile — C4's weaker form). Each pin's scenario was also traced against the REAL old code, oracle by oracle, and is red there too (the tour pin was reordered for exactly this reason, `6c96c10d8`).
+- **R-726 — the store-wide wipe, restored.** (a) `App/Variorum/Variorum/Features/BookView/BookView.swift`: `forgetOutlinePins(_:)`'s body back to the three stores' `forgetAll()`. (b) `App/Variorum/VariorumTests/BookViewTests.swift`: the position-bar pin's old opening line, `BookOutlineGeometry.forgetOutlinePins("")`, restored above its `withHostedBook` call (any argument: (a) makes it store-wide).
+- **Predicted, leg A of the window** (the two suites only — R-945 deliberately breaks the owner rule for EVERY oracle on the type, so no mount suite is read under it): **12 tests, 12 FAILED, 23 issues** —
+  - `DebugOracleTeardownTests`, all 11 RED on their "after the closed mount's late teardown, the live twin answers" expectations, and GREEN on every "after the live twin's own teardown" expectation: `theTakesFindBarAndMarkersAnswerForTheLiveBoard` 3 (bar, marker, frame) · `theRuleEditorsRecordsAnswerForTheLiveEditor` 1 (the `#require` — the reading's entry gone) · `thePoolsFactsAndCardsAnswerForTheLivePage` 3 (the facts, the sections, the card) · `theWorkbenchesPanelAnswersForTheLiveWorkbench` 1 · `theListsRealizedRowsAnswerForTheLiveList` 1 · `theArrivalsReviewKeepsTheLiveReviewsPendingGeometry` 2 (width 0, the door's frame missing; the header "live" green) · `aPrivateMarkAnswersForTheLiveMarkEvenWhenItsTwinDrewTheSameOne` 2 · `aBadgeAndItsDoorAnswerForTheLiveRowEvenWhenItsTwinDrewTheSame` 2 · `theMembershipChoiceAnswersForTheLiveSheetEvenWhenItAsksTheSame` 1 · `theBookStateConfirmAnswersForTheLiveSheetEvenWhenItAsksTheSame` 1 · `theTourOracleAnswersForTheLiveOverlay` 3 (engine, card, door).
+  - `OutlineWritingSurfaceTests.thePositionBarPinLeavesEveryOtherBooksRecordsStanding` RED, 3 issues (the other book's bar words, frame and scroll all nil); the position-bar pin it calls stays green inside it.
+  - A pin predicted red that runs green is HOLLOW and is recorded so, never adjusted.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
