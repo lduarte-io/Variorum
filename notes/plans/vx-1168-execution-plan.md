@@ -763,6 +763,18 @@ The other eleven types are green, the four name pins with their exemption among 
 - **Ticketed at closeout:** 7e (ledger row 24).
 - **The build:** session 4a resumes (its context about 230k) for the shared pieces and `restore_note`, stopping at a committed green point by about 450k; a fresh session builds `restore_book` and `restore_chapter` from this page.
 
+#### Session 4a, the build
+
+**Not done (first line, by the protocol):** `restore_book` and `restore_chapter` are NOT built here (a fresh session's, as ruled); everything below is PENDING until its row says DONE.
+
+| Piece | Status |
+|---|---|
+| 1 — the shared pieces: the two Trash fragments + `Queries.isTrashRow` (A-1168-20); the defaulted `deletedAt:` on `tombstoneNoteFamily`, `tombstoneReadingRow`, `deleteSectionRow` (A-1168-14); the fail-closed helper (A-1168-15); the any-chapter `mcpBookOf` twin (A-1168-17); the Journal check (A-1168-19); their core pins | NOT-STARTED |
+| 2 — `restore_note`'s wire form (`Operations+MCPRestore.swift`), its undo pair on the original stamp with the window fallback, `MCPWriteAct.noteRestore`, the acts suite (the rollback pin, the Trash-predicate pins, the undo halves) | NOT-STARTED |
+| 3 — the tool (`MCPToolCatalog+Restore.swift`, `MCPWriteTools+Restore.swift`, the job's lines), the server suite, the two-store arms, the catalog and suggest-grant pins, the refusal sweep | NOT-STARTED |
+| 4 — her side (`MCPPaneCopy`: Activity, receipt within the bar), the faces suite | NOT-STARTED |
+| 5 — verification: `swift build`, the touched suites, her Trash/restore/put-back suites unmodified, the whole MCP module, `build-for-testing` into `DerivedData/vx1168-b4` | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
