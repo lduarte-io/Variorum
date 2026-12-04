@@ -22,6 +22,9 @@
 //    (the window's passes — the samples' road through `NSToolbarView`).
 //    Neither can pass on a still label: each first waits for its own words'
 //    pass to begin (`WingMarqueePasses`, keyed by the words);
+//  · the face — the budget cannot be met by stopping the words: mid-pass the
+//    track's rail carries the pass's layer animation at the ruled speed and
+//    its presentation has left the start;
 //  · the probe — a layout pass whose leading edge did not move schedules
 //    no deferred report, and an edge that moved still reports, once.
 //
@@ -220,6 +223,46 @@ struct WingMarqueeIdleCostTests {
         #expect(passes() == seen + 1, "premise: the count lies inside one pass")
         #expect(windowPasses <= Self.budget,
                 "the window was laid out \(windowPasses) times in \(Self.span) of one pass — per frame")
+    }
+
+    // MARK: - The face still moves
+
+    /// **The words still travel** — the budget cannot be met by stopping
+    /// them. Mid-pass, the track's rail carries one linear layer animation
+    /// from the start to one `travel` left at the ruled speed, its
+    /// presentation has left the start and not yet arrived, and the rail's
+    /// own (model) place is the start — the rest and the wrap draw there.
+    @Test func aPassMovesTheWordsOnTheirOwnLayer() async throws {
+        let tokens = VoiceTokens.resolve(voice: .study, dark: false)
+        let host = NSHostingView(rootView: AnyView(
+            label(tokens).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)))
+        host.frame = NSRect(x: 0, y: 0, width: 480, height: 40)
+        let seen = passes()
+        let window = show(host, size: CGSize(width: 480, height: 40))
+        defer { close(window) }
+        await settle(window, host)
+
+        let began = await passBegins(after: seen)
+        try #require(began, "premise: the long name ticks and a pass began")
+        try? await Task.sleep(for: .milliseconds(800))
+
+        let track = try #require(Self.first(WingMarqueeTrack.TrackView.self, in: host),
+                                 "the ticking words ride the track")
+        let layer = try #require(track.rail.layer)
+        let move = try #require(
+            layer.animation(forKey: WingMarqueeTrack.TrackView.passKey) as? CABasicAnimation,
+            "a pass is one layer animation on the rail: \(layer.animationKeys() ?? [])")
+        #expect(move.keyPath == "transform.translation.x")
+        let from = try #require((move.fromValue as? NSNumber)?.doubleValue)
+        let to = try #require((move.toValue as? NSNumber)?.doubleValue)
+        #expect(from == 0, "from the start")
+        #expect(to < -300, "one travel left — the long name and the gap: \(to)")
+        #expect(abs(move.duration - (-to) / Double(WingMarqueePlan.speed)) < 1e-6,
+                "at the ruled speed: \(move.duration) s for \(-to) pt")
+        let presented = try #require(
+            (layer.presentation()?.value(forKeyPath: "transform.translation.x") as? NSNumber)?.doubleValue)
+        #expect(presented < -5 && presented > to, "mid-pass the words have left the start: \(presented)")
+        #expect(CATransform3DIsIdentity(layer.transform), "the rail's own place is the start")
     }
 
     // MARK: - The probe

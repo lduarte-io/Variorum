@@ -1044,7 +1044,7 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 |---|---|
 | The budget pin (hosted; written + compiled, run by the orchestrator) | WRITTEN + COMPILED on the PRE-FIX mechanism (this commit: DEBUG seams only — a per-words pass count in the loop, a per-probe count of scheduled reads — plus `WingMarqueeIdleCostTests`: the budget in a counting host, the budget in a bridged SwiftUI toolbar, the probe pin). At this commit the three are expected RED (hosted run OWED — PENDING) |
 | The trace (which mechanism drives the cost) | NOT-STARTED |
-| The fix | NOT-STARTED |
+| The fix | BUILT + COMPILED — (a) the moving words on a Core Animation layer of their own (`WingMarqueeTrack`; the loop steps a pass count, no animated offset), both rests (the wing label's clip and a book title's ellipsis — P-1151-B6-1); (b) the probe reads per pass and schedules a deferred report only on a move, one at a time; (c) NOT BUILT (why: below). Plus the face pin `aPassMovesTheWordsOnTheirOwnLayer`. Hosted green and the reverts' reds OWED — PENDING |
 | The measurement recipe (for the orchestrator's live check) | NOT-STARTED |
 | `build-for-testing` ×2 (Variorum · VariorumMobile) | NOT-STARTED |
 | Core `swift test` | NOT-STARTED |
