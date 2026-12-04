@@ -1608,3 +1608,16 @@ R2-F1: press the well, drag in the Colors panel — the popover stays, the custo
 ### ROUND-3 FIXES — the brief (a fresh `opus-implementer`; small)
 
 **Required reading:** CLAUDE.md and its loaded canon · this plan's §5 and §6 · the findings file `notes/plans/vx-1151-ladder-r3-opus.md` and the ROUND 3 table above · the ROUND-2 FIXES record (the well, the rig, the door probe). **Work:** (1) R3-F1's pin only — `#expect(well.frame.width >= 20 && well.frame.height >= 16, …)` in `TagColorWellTests.mount` after layout, and the same on the door's popover well in `theDoorLeavingWhileHeldSettlesTheDraftOnce`; do NOT build the size fix (the hosted run decides); write the fix you would build into the record, ready. (2) R3-F4 — `laneTagUses(wingID:)` from the snapshot's rows, its doc made true, the view-model pin, and its revert. Then `build-for-testing` both schemes and the core `swift test` (respect any QUIET the orchestrator relays). The record: `#### ROUND-3 FIXES — RECORD`, LIVE STATUS first.
+
+#### ROUND-3 FIXES — RECORD
+
+*(A fresh `opus-implementer`, started at tip `1e3009987` under dec3's QUIET until about 04:45 — reading, code and git only until QUIET OFF; every build after it.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| R3-F1 — the well's size pin (rig `mount` + the door's popover well) | NOT STARTED |
+| R3-F4 — `laneTagUses(wingID:)` from the snapshot's own wing; doc; view-model pin; revert | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | OWED (QUIET) |
+| core swift test | OWED (QUIET) |
