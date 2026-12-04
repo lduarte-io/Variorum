@@ -186,6 +186,16 @@ nonisolated enum WingMarqueePlan: Equatable, Sendable {
 
 // MARK: - The marquee (the words, still or ticking)
 
+#if DEBUG
+/// The idle-cost pin's premise (VX-1132): the passes each ticker has begun,
+/// keyed by its words, so the pin proves its own label is mid-pass and never
+/// counts another ticker's.
+@MainActor
+enum WingMarqueePasses {
+    static var began: [String: Int] = [:]
+}
+#endif
+
 struct WingMarquee: View {
     /// The words as drawn (the voice's chrome case already applied).
     let words: String
@@ -315,6 +325,9 @@ struct WingMarquee: View {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled else { return }
+            #if DEBUG
+            WingMarqueePasses.began[words, default: 0] += 1
+            #endif
             withAnimation(.linear(duration: ticker.duration)) { offset = -ticker.travel }
             try? await Task.sleep(for: .seconds(ticker.duration))
             guard !Task.isCancelled else { return }
@@ -425,6 +438,11 @@ struct WindowLeadingEdgeProbe: NSViewRepresentable {
         var onEdge: ((CGFloat) -> Void)?
         private var reported: CGFloat?
         private var observers: [NSObjectProtocol] = []
+        #if DEBUG
+        /// The deferred reads this probe has scheduled — the idle-cost pin's
+        /// count (VX-1132).
+        private(set) var reportsScheduled = 0
+        #endif
 
         /// Never takes a click — the button above it does.
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -457,6 +475,9 @@ struct WindowLeadingEdgeProbe: NSViewRepresentable {
 
         /// After the current layout pass — never a state write mid-update.
         func measureSoon() {
+            #if DEBUG
+            reportsScheduled += 1
+            #endif
             Task { [weak self] in self?.measure() }
         }
 

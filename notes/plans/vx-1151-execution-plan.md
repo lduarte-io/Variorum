@@ -1042,7 +1042,7 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 
 | Piece | Status |
 |---|---|
-| The budget pin (hosted; written + compiled, run by the orchestrator) | NOT-STARTED |
+| The budget pin (hosted; written + compiled, run by the orchestrator) | WRITTEN + COMPILED on the PRE-FIX mechanism (this commit: DEBUG seams only — a per-words pass count in the loop, a per-probe count of scheduled reads — plus `WingMarqueeIdleCostTests`: the budget in a counting host, the budget in a bridged SwiftUI toolbar, the probe pin). At this commit the three are expected RED (hosted run OWED — PENDING) |
 | The trace (which mechanism drives the cost) | NOT-STARTED |
 | The fix | NOT-STARTED |
 | The measurement recipe (for the orchestrator's live check) | NOT-STARTED |
