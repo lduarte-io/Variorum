@@ -324,10 +324,12 @@ struct TagColorWellTests {
         #expect(near(selector.draft, 0x3E8C77) && writes.isEmpty, "the premise: a drafted colour, nothing written yet")
         door.open()
         spin(0.3)
-        #expect(door.selector() === selector, "the press left the open popover's brain in place")
-        #expect(selector.holdsOpen, "…still holding while the panel edits the well")
-        #expect(near(selector.draft, 0x3E8C77) && writes.isEmpty,
-                "…its draft kept and nothing written: \(String(describing: selector.draft)), \(writes)")
+        // Read through the door, as the face reads it: its brain now.
+        let after = door.selector()
+        #expect(after === selector, "the press left the open popover's brain in place")
+        #expect(after?.holdsOpen == true, "…the popover still holding while the panel edits the well")
+        #expect(near(after?.draft, 0x3E8C77) && writes.isEmpty,
+                "…its draft kept and nothing written: \(String(describing: after?.draft)), \(writes)")
         #expect(well.isActive, "…and the well still the panel's")
     }
 
