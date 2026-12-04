@@ -1934,10 +1934,10 @@ Run B, W-1's red on the pre-fix tree `cd60e020c` (its `TagColorEscapeTests.swift
 
 | Item | Status |
 |---|---|
-| Required reading | NOT STARTED |
+| Required reading | DONE — CLAUDE.md + loaded canon; §2, §5, §6; `notes/SessionResiliencyProtocol.md`; the walk's W-3 row; THE WALK FIXES — RECORD whole; W-3'S INSTRUMENT WINDOW; `notes/plans/vx-1151/w3-live-trace.txt`; batch 5's VX-1147 record; the round-1 fixes' H-2 (and H-2b, P-1151-R2-2); SurfaceContracts "Inside a book" (every mint door) and "Lanes in a gathering"; the code: `BookPageScroll.swift` (`BookPageKeepHome`), `LandingAuthority.swift`, `BookView.landOutline`/`landOutlineReveal`/`outlineAnchorMoved`, `BookViewModel.arrive`/`request`/`focus`, `ReadingFlowView`'s keep calls, `OutlinePlaceKeeping`'s keep decision. Not the editor seam (TEXTKIT2_NOTES not needed: nothing here measures or scrolls a live editor) |
 | The choice — (a) the report road accounts for moves since its geometry, or (b) the reveal's first aim leaves the arrival's move to the keep home's least move | NOT STARTED |
-| The pin at the keep home's seam (`BookPageKeepHomeTests`) — the live order, RED on old | NOT STARTED |
-| The hosted arm in the live order (`MintArrivalScrollTests` — the entries delivered before the arrival) | NOT STARTED |
+| The pin at the keep home's seam (`BookPageKeepHomeTests`) — the live order, RED on old | DONE (pins-only tree — the commit that flips this row) — three tests; a throwaway headless harness (scratchpad, the keep home's file verbatim at `6b9cbfce3` with a stub authority) measured the pin RED on the old keep home: first aim 30, then 84 → 114 moved, 30 pt of air; the two guards green. Hosted red/green PENDING (the orchestrator's) |
+| The hosted arm in the live order (`MintArrivalScrollTests` — the entries delivered before the arrival) | DONE (written, the same commit) — `aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot`; whether this host orders the update as the live app did is the hosted run's to say (PENDING) |
 | The fix | NOT STARTED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | IN PROGRESS — `Variorum` TEST BUILD SUCCEEDED on the pins-only tree (`.build/vx1151-w3fix/bft-pins.log`; no warning in a touched file); both owed again after the fix |
 | core swift test | NOT EXPECTED (no core line) |

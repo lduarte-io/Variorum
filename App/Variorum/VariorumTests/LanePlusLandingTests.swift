@@ -733,10 +733,16 @@ struct MintArrivalScrollTests {
     /// its responder the window itself (her press is a button's, which takes
     /// no keyboard) — the live app's state, which this host otherwise never
     /// has (`WindowsTests`' measurement); a host that cannot be activated
-    /// fails the premise rather than measure the other shape. Prints the
-    /// `W-3 TRACE <label>` story and returns where the new note settled.
+    /// fails the premise rather than measure the other shape.
+    /// `deliveredFirst`: the mint's two halves in the order the live trace
+    /// showed — the write (the lane "+"'s own call), then the book's
+    /// observation delivering the new note, whose row stands and reports as a
+    /// CARD, and only then the arrival (`BookViewModel.arrive`) — where the
+    /// press's own task usually reaches the arrival before the delivery.
+    /// Prints the `W-3 TRACE <label>` story and returns where the new note
+    /// settled.
     private static func pressBelowTheFold(
-        _ label: String, activated: Bool, earlierMint: Bool
+        _ label: String, activated: Bool, earlierMint: Bool, deliveredFirst: Bool = false
     ) async throws -> BelowTheFoldPress {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)
@@ -786,7 +792,27 @@ struct MintArrivalScrollTests {
             defer { sampler.stop() }
             let moves = PageMoves(scroll: scroll)
             defer { moves.stop() }
-            press(chosen.lane)
+            if deliveredFirst {
+                let made = await rig.structure.newPostInGathering(inLane: chosen.lane)
+                let id = try #require(made, "the lane's mint made a note")
+                let card = BookOutlineRows.Row.noteAnchor(id)
+                await rig.settle(until: {
+                    rig.model.entries.contains { $0.postID == id }
+                        && BookOutlineGeometry.anchorTops[card] != nil && BookOutlineGeometry.rowHeights[card] != nil
+                })
+                let cardTop = try #require(BookOutlineGeometry.anchorTops[card],
+                                           "the premise: the new note's row reported before its arrival (the entries delivered first)")
+                let cardHeight = try #require(BookOutlineGeometry.rowHeights[card])
+                print("W-3 TRACE \(label) delivered first:", "card top=\(cardTop) h=\(cardHeight)",
+                      "foot past the page=\(cardTop + cardHeight - viewport)", "moved=\(BookPageScroll.mark(scroll) - mark0)")
+                try #require(rig.model.focusedPostID != id, "the premise: the row stood as a card, not yet focused")
+                try #require(cardTop + cardHeight > viewport + BookView.landingTolerance,
+                             "the premise: the card's foot below the page's foot (\(cardTop) + \(cardHeight) of \(viewport))")
+                try #require(abs(BookPageScroll.mark(scroll) - mark0) <= 0.5, "the premise: the delivery moved nothing")
+                await rig.model.arrive(at: id)
+            } else {
+                press(chosen.lane)
+            }
             await rig.settle(until: {
                 guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
                 return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
@@ -848,6 +874,19 @@ struct MintArrivalScrollTests {
     /// leaving about 175 pt under it; the claims are the guard's.
     @Test func aPressBelowTheFoldInAKeyWindowLandsTheNotesFootAtThePagesFoot() async throws {
         Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("key-window", activated: true, earlierMint: false))
+    }
+
+    /// **The live order — the new note delivered before its arrival** (RED ON
+    /// OLD where this host orders the update as the live app did). The walk's
+    /// log: the arrival's reveal moved the page by the new row's last report —
+    /// its card, standing before the arrival — and then, in the same update,
+    /// the expanded row's report, laid out before that move, moved it again
+    /// by the whole least move: the first move counted twice (149 pt of air
+    /// there). One move, the foot at the page's foot, is the claim — the
+    /// guard's.
+    @Test func aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot() async throws {
+        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold(
+            "delivered-first", activated: false, earlierMint: false, deliveredFirst: true))
     }
 
     /// A TRACE (premises only): the walk's sequence — a note minted on the
