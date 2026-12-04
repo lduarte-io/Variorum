@@ -3,8 +3,8 @@
 //  VariorumTests
 //
 //  A book's Own lands her typing in its member notes BEFORE it forks them
-//  (the record `notes/plans/fixes/vx-982-editor-take-panel-fixes.md`, batch
-//  4). `setReadingOwned(true)` forks every member another book also holds —
+//  (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
+//  `setReadingOwned(true)` forks every member another book also holds —
 //  a full copy of the note made from its ROWS takes this book's slot, and the
 //  original lives on elsewhere. So a shared member's words still in its
 //  coordinator's debounce are missing from the book's owned copy; they land
@@ -130,7 +130,7 @@ struct BookOwnFlushFirstTests {
     /// door consults, as the Seal does: a take locked under her typing (a lock
     /// that arrived from elsewhere) keeps her write refused, so the copy would
     /// be made without words that are on her screen; the Own refuses in the
-    /// standing sentence instead (PROVISIONAL P-982-2), and nothing is forked.
+    /// standing sentence instead (P-982-2), and nothing is forked.
     @Test func aMemberWriteThatCannotLandRefusesTheOwn() async throws {
         try await Self.withWorld { session, db in
             let book = try session.operations.createReading(name: "Edition", kind: .book)

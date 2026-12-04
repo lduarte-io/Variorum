@@ -587,9 +587,9 @@ struct WriteTakesPanelRoutedCommandTests {
 
     /// RED ON OLD: the panel drew no history door of its own — the only
     /// "history" word in sight was Write's bottom bar BENEATH the panel's
-    /// window-modal sheet, which no click reaches (BATCH 3 ADJUDICATION, item
-    /// 3). Her pick (R-982-6): the panel's header row carries the word itself,
-    /// before "Open Takes mode", in the voice's chrome (the bars' own door
+    /// window-modal sheet, which no click reaches. The panel's header row
+    /// carries the word itself (R-982-6), before "Open Takes mode", in the
+    /// voice's chrome (the bars' own door
     /// style, the word from its one home), drawn only while the panel shows a
     /// live block — the gone face draws no door that could not act (P-2) —
     /// and declared as the act's `.surface` door (P-1). ORACLE for the press:
@@ -759,23 +759,23 @@ struct WriteTakesPanelRoutedCommandTests {
         })
         #expect(adopt(here) == .overPanel, "RED ON OLD: the panel attached in this window presents it")
         #expect(taken == 1, "RED ON OLD: its presenter was called once (\(taken))")
-        #expect(router.paletteOverWriteTakesPanel, "RED ON OLD: the router knows a palette is up over the panel")
+        #expect(router.paletteOverWriteTakesPanel(inWindow: here), "RED ON OLD: the router knows a palette is up over the panel")
         #expect(adopt(here) == .alreadyUp, "RED ON OLD: ⌘K while it is up does nothing")
         router.writeTakesPanelPaletteDismissed(panel)
-        #expect(!router.paletteOverWriteTakesPanel, "its dismissal clears the fact")
+        #expect(!router.paletteOverWriteTakesPanel(inWindow: here), "its dismissal clears the fact")
 
         #expect(adopt(elsewhere) == .root, "another window's ⌘K opens that window's own sheet")
         #expect(taken == 1, "RED ON OLD: …and never asks this panel (\(taken))")
 
         let busy = router.attachWriteTakesPanel(presentPalette: { _ in false })
         #expect(adopt(here) == .root, "a panel that declines leaves the window's own sheet")
-        #expect(!router.paletteOverWriteTakesPanel, "…and no palette is up over a panel")
+        #expect(!router.paletteOverWriteTakesPanel(inWindow: here), "…and no palette is up over a panel")
         router.detachWriteTakesPanel(busy)
 
         #expect(router.presentPaletteOverWriteTakesPanel(handed(), inWindow: here), "the panel takes it again")
         #expect(taken == 2, "RED ON OLD: its second presentation (\(taken))")
         router.detachWriteTakesPanel(panel)
-        #expect(!router.paletteOverWriteTakesPanel, "a panel leaving under its palette takes the fact with it")
+        #expect(!router.paletteOverWriteTakesPanel(inWindow: here), "a panel leaving under its palette takes the fact with it")
         #expect(!router.presentPaletteOverWriteTakesPanel(handed(), inWindow: here), "…and nothing answers")
         #expect(adopt(here) == .root, "the window's own sheet again")
     }
@@ -849,7 +849,7 @@ struct WriteTakesPanelRoutedCommandTests {
             #expect(window.attachedSheet == nil, "the palette has gone")
             #expect(fixture.model.status?.text == WriteTakesPanel.actsInTheNoteNote,
                     "Divide… speaks the panel's grey line (\(fixture.model.status?.text ?? "nil"))")
-            #expect(!fixture.session.commandRouter.paletteOverWriteTakesPanel, "the dismissal cleared the fact")
+            #expect(!fixture.session.commandRouter.paletteOverWriteTakesPanel(inWindow: nil), "the dismissal cleared the fact")
 
             let delete = await offerPalette(fixture, rows: rows)
             try #require(delete.presentation == .overPanel, "a second ⌘K opens over the panel again")
@@ -935,7 +935,7 @@ struct WriteTakesPanelRoutedCommandTests {
             #expect(!router.writeTakesPanelAttached, "the panel left with its host")
             #expect(window.attachedSheet == nil, "no sheet is left behind")
             #expect(router.handlerCount == 1, "only Write's stand-in is on the stack (\(router.handlerCount))")
-            #expect(!router.paletteOverWriteTakesPanel, "the palette fact is cleared")
+            #expect(!router.paletteOverWriteTakesPanel(inWindow: nil), "the palette fact is cleared")
             let next = PaletteAdoption.adopt(router: router, window: nil, rootPaletteOpen: false) { _ in
                 AnyView(EmptyView())
             }
@@ -976,7 +976,7 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    /// RED ON OLD (PROVISIONAL P-982-4). ⌘K pressed while the panel presents
+    /// RED ON OLD (P-982-4). ⌘K pressed while the panel presents
     /// a sheet of its own (History & Lineage here): the panel HOLDS the one
     /// palette offered and presents it over itself once that sheet has gone;
     /// the window opens nothing. On old the panel declined, so the window
@@ -1001,7 +1001,7 @@ struct WriteTakesPanelRoutedCommandTests {
             let held = await commandK()
             #expect(held == .overPanel,
                     "RED ON OLD: the panel holds the palette and the window opens nothing (\(held))")
-            #expect(router.paletteOverWriteTakesPanel, "RED ON OLD: one palette is held over the panel")
+            #expect(router.paletteOverWriteTakesPanel(inWindow: nil), "RED ON OLD: one palette is held over the panel")
             await settle(window, hosting, until: { false }, maxTurns: 4)
             #expect(window.attachedSheet === history, "History stays up; the palette waits for it")
             let again = await commandK()
@@ -1019,7 +1019,7 @@ struct WriteTakesPanelRoutedCommandTests {
                 await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 40)
             }
             #expect(window.attachedSheet == nil, "nothing is left over the panel")
-            #expect(!router.paletteOverWriteTakesPanel, "the palette's dismissal cleared the fact")
+            #expect(!router.paletteOverWriteTakesPanel(inWindow: nil), "the palette's dismissal cleared the fact")
 
             let next = await commandK()
             #expect(next == .overPanel, "RED ON OLD: a later ⌘K over the bare panel opens over it (\(next))")
@@ -1046,13 +1046,13 @@ struct WriteTakesPanelRoutedCommandTests {
             let held = await offerPalette(fixture, rows: [])
             #expect(held.presentation == .overPanel,
                     "RED ON OLD: the panel holds the palette (\(held.presentation))")
-            #expect(router.paletteOverWriteTakesPanel, "RED ON OLD: one palette is held over the panel")
+            #expect(router.paletteOverWriteTakesPanel(inWindow: nil), "RED ON OLD: one palette is held over the panel")
 
             window.contentView = NSView()
             await settle(window, hosting, until: { !router.writeTakesPanelAttached }, maxTurns: 40)
             await settle(window, hosting, until: { false }, maxTurns: 6)
             #expect(!router.writeTakesPanelAttached, "fixture: the panel left with its host")
-            #expect(!router.paletteOverWriteTakesPanel, "the held palette went with the panel")
+            #expect(!router.paletteOverWriteTakesPanel(inWindow: nil), "the held palette went with the panel")
             #expect(window.attachedSheet == nil || window.attachedSheet === history,
                     "no palette appeared as the panel left")
             let next = PaletteAdoption.adopt(router: router, window: nil, rootPaletteOpen: false) { _ in
@@ -1157,7 +1157,7 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    // MARK: - ⌃⌘↑ / ⌃⌘↓ under the panel (A-982-3, PROVISIONAL P-982-1)
+    // MARK: - ⌃⌘↑ / ⌃⌘↓ under the panel (P-982-1)
 
     /// RED ON OLD. The block-jump pair's rule read only "a Write editor is
     /// attached", so with the panel up both menu items stayed live. The panel

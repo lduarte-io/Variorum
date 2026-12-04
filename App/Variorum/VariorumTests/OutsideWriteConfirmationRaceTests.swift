@@ -3,9 +3,8 @@
 //  VariorumTests
 //
 //  The outside-write ring-end's confirmation (`OutsideWriteConfirmation`)
-//  raced by her own landing write — the corner the VX-849 run recorded as R1
-//  (`notes/plans/fixes/vx-849-typed-over-rescue.md`, batch 3's sweep) and
-//  `notes/plans/fixes/vx-982-editor-take-panel-fixes.md` pins first.
+//  raced by her own landing write — corner R1 of
+//  `notes/plans/fixes/vx-849-typed-over-rescue.md`.
 //
 //  The seam: a delivery that carries stored words for the live pane's take
 //  which the pane does not hold, with nothing of hers unlanded, raises a

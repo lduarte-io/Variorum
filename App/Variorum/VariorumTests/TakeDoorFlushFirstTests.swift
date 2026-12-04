@@ -3,8 +3,8 @@
 //  VariorumTests
 //
 //  The take card's Lock, Archive and Delete doors land her typing in that
-//  take BEFORE they act (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`,
-//  batch 1, piece 3). Each act freezes or removes the very take she is typing
+//  take BEFORE they act (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
+//  Each act freezes or removes the very take she is typing
 //  in, and the guarded autosave REFUSES a locked, archived or deleted take
 //  (`Operations.editableVariant`). So a door that acts first leaves her
 //  pending words with nowhere to land: the coordinator keeps them pending
@@ -18,7 +18,7 @@
 //  text: the row and Lock's savepoint, the archived take, the deleted take
 //  that Put back returns.
 //
-//  The boards' Seal is the same class one door over (batch 2, piece 0): the
+//  The boards' Seal is the same class one door over: the
 //  seal's quiet savepoints are taken from the ROWS (`lockPost`), and the
 //  sealed note then refuses her autosave (`ensurePlacementUnlocked`). Unseal
 //  is never gated: it is the road that lets a refused write land.

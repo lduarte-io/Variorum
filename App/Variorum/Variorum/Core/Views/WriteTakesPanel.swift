@@ -11,8 +11,9 @@
 //  (archive/lock/delete, refusals speaking), archived takes visible with
 //  their way back, and the R84 note on journal-shaped posts.
 //
-//  It lives in the Mac's shared home because two features render it (Write's
-//  `EditorView` and the book Index's `BookIndexView`). It constructs its own
+//  It lives in the Mac's shared home because more than one feature renders it,
+//  and a view two features consume belongs to neither (CLAUDE.md's
+//  architecture rule). It constructs its own
 //  `TakesViewModel` at `init`: the model's life is the SHEET's, which is what
 //  `@State`'s `init(initialValue:)` is for, and `EditorView` is constructed
 //  at sites in several features, none of them `RootView`, so a factory

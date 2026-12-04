@@ -3,8 +3,7 @@
 //  VariorumTests
 //
 //  The book's Seal lands her typing in its member notes BEFORE it seals them
-//  (A-982-6; the record `notes/plans/fixes/vx-982-editor-take-panel-fixes.md`,
-//  batch 2's leg 2b). `sealReading` forks every shared member from its ROWS,
+//  (A-982-6). `sealReading` forks every shared member from its ROWS,
 //  then seals every member — insuring dirty buffers from the rows — and a
 //  sealed note refuses every later write. So a member's words still in its
 //  coordinator's debounce reach neither its row nor the seal's savepoint, and a
@@ -158,7 +157,7 @@ struct BookSealFlushFirstTests {
     /// door consults: a take locked under her typing (a lock that arrived
     /// from elsewhere) keeps her write refused, so sealing would freeze the
     /// note with her words stranded; the Seal refuses in the standing
-    /// sentence instead (PROVISIONAL P-982-2), and nothing is sealed.
+    /// sentence instead (P-982-2), and nothing is sealed.
     @Test func aMemberWriteThatCannotLandRefusesTheSeal() async throws {
         try await Self.withWorld { session, db in
             let book = try session.operations.createReading(name: "Edition", kind: .book)

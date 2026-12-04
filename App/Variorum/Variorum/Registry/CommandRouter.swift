@@ -780,9 +780,6 @@ final class CommandRouter {
     /// Observable: ⌘K and the window's sidebar field read it.
     private var palettesShownBy: Set<UUID> = []
 
-    /// Whether a ⌘K palette is up over a take panel in ANY window.
-    var paletteOverWriteTakesPanel: Bool { !palettesShownBy.isEmpty }
-
     /// **Whether a ⌘K palette is up over a take panel in `window`** — the
     /// window of the attachment that took it. ⌘K in that window does nothing
     /// and its sidebar field drives nothing; another window's are its own
@@ -800,8 +797,8 @@ final class CommandRouter {
 
     func detachWriteTakesPanel(_ token: UUID) {
         writeTakesPanels.removeAll { $0.token == token }
-        // A panel that leaves under its palette takes the palette with it, so
-        // the fact must not outlive it (⌘K would stay dead).
+        // A panel that leaves under its palette takes the palette with it: the
+        // set holds live attachments only.
         palettesShownBy.remove(token)
     }
 
