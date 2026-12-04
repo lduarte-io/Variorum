@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batches 1 and 2 DONE. Batch 3 (diverge, duplicate) BUILT; VX-1166 merged in (`76cae4a52`) and A-1168-13 fixed (`48c39a70d`); headless green on the merged tree (the whole MCP module 902 of 902). ONE Mac window on the merged tree requested (58 types). Batch 4 (the Trash's put back) next.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batches 1, 2 and 3 DONE (fourteen tools; headless and Mac windows green, the last on the tree with VX-1166 merged in). Batch 4 (the Trash's put back) next: session 4a opens with a design return.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -281,8 +281,8 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 5 | VX-1061 `rename_wing` | session 2a | DONE (`68af7c0be`); headless and Mac window green |
 | 6 | VX-1060 the shelf family and `list_shelves` | session 2b | DONE (`40d5a7ba0`, `f71a560a5`, `9ca02c953`, `b5cde3251`); headless and Mac window green |
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | DONE (`12d17a2bd`); headless and Mac window green |
-| 8 | VX-1058 `duplicate_book` (R-1168-2) | session 3b; the redo fix in the merge-in session | BUILT (`5d18e2c63`, `237f1cd02`, `f3098bfce`); the redo fix A-1168-13 DONE (`b451cf12f` red, `48c39a70d` green); headless green; the Mac suites await the merged-tree window |
-| 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | BUILT (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified and green; the Mac suites await the merged-tree window |
+| 8 | VX-1058 `duplicate_book` (R-1168-2) | session 3b; the redo fix in the merge-in session | DONE (`5d18e2c63`, `237f1cd02`, `f3098bfce`; the redo fix A-1168-13 `b451cf12f` red, `48c39a70d` green); headless and the merged-tree Mac window green |
+| 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | DONE (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified; headless and the merged-tree Mac window green |
 | 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | open |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
@@ -298,7 +298,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 21 | The four name pins' new comments carry process words ("justified edit, the ritual") | the closing piece's comment pass | open |
 | 21a | `copyPost`'s comment in `Operations+Versions.swift` names `divergePostForReading` as the composer where `writeDiverge` now is (not false, less exact) | the closing piece's comment pass | open |
 | 21b | FOUND, session 3b: `rename_book`'s name check (`guardPlace` spends a once grant, then `readableBooks` re-reads standing) may stop counting a colliding book the client reads only through the once grant the rename just spent — not traced to a pin | orchestrator, at closeout | to ticket (MCP, Bug, Suspected), pre-existing since VX-259 |
-| 23 | The VX-1166 merge-in: four conflicts, six semantic reads, the merged catalog and name-pin lists read whole; then the whole MCP module and ONE Mac window on the merged tree | the merge-in session, then the orchestrator | MERGED (`76cae4a52`); headless green (MCP 902/156, core 596/62 and 42/9); the Mac window requested |
+| 23 | The VX-1166 merge-in: four conflicts, six semantic reads, the merged catalog and name-pin lists read whole; then the whole MCP module and ONE Mac window on the merged tree | the merge-in session, then the orchestrator | DONE — merged (`76cae4a52`); headless green (MCP 902/156, core 596/62 and 42/9); the merged-tree Mac window green (458 of 458) |
 | 22 | SEEN ONCE, batch 1: `MCPConnectionEndServerTests.aStopThatLetsGoOfItsHostStillSaysEachConnectionsEnd` failed in a 13-suite concurrent run, then passed alone and in the whole module; no connection code touched here | orchestrator, at closeout | check for an open flake ticket before filing (VX-984's umbrella) |
 
 ## 10. Batch records
@@ -606,6 +606,8 @@ The other eleven types are green, the four name pins with their exemption among 
 - MCPWireRefusalSweepTests · BookcaseViewModelTests (in `BookcaseBoardTests.swift`) · BookDeleteAndDuplicateTests · BookNamePerWingDoorTests · and VX-1166's own `MCPHerEditorDoorTests` (its other named suites are in the first group) (5).
 
 **The orchestrator's verification of the merge-in session (2026-12-03, night):** six commits `d28a1b35b`…`6b9a09acc`, pushed, the tree clean; the merge `76cae4a52` has the two parents `d28a1b35b` (this branch) and `657462c9e` (main at VX-1166's close); nothing outside `notes/` changed after `48c39a70d`, where the bundle `DerivedData/vx1168-merge` was built. A-1168-13's shared-helper change read in the diff: the `catchingUp` guard sits immediately before the sweep at the body's end, after every revival, so a caller passing false revives exactly what the default revives and rings nothing. **The road taken is sustained:** one defaulted parameter on `restoreReadingRows` plus the duplicate's own `reapplyDuplicatedBook` (about twenty lines beside `reapplyImportedBook`), leaving her Put back and the import pair byte-unchanged; the alternative, a second defaulted parameter on `reapplyImportedBook`, is not taken. Main has moved since by two notes-only VX-1166 handoff commits (`7f7459192`, `ea1651659`), merged in at the next seam. The session ended at about 393k tokens.
+
+**The merged-tree Mac window (2026-12-03, 19:59:03–20:01:44 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** `xcodebuild test-without-building` over 58 types (every Mac suite reading `MCPPaneCopy`, `MCPReceiptCopy` or `MCPActivityFace`, the tutorial suites that read the MCP chapter's seed, and this run's own) on the bundle built at `48c39a70d` — one launch, no restart, exit 0. `Tools/assert-tests-ran`: `executed 458 (passed 458, failed 0, expected failures 0) - skipped 2`, `VERDICT: GREEN`; 58 suites in the run, 56 passed, the two capture harnesses (`MCPGrantSheetU2CaptureTests`, `TutorialMCPChapterCaptureTests`) skipped by their trait, one test each — the run's two skips. No instance before or after, no crash report. **Batch 3 and the VX-1166 merge-in close here** (VX-1058, VX-1059). Main's two notes-only VX-1166 handoff commits merged in afterwards.
 
 ## 11. Sitting records
 
