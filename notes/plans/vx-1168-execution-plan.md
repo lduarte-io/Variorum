@@ -575,6 +575,17 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **VX-1166 merged first; this run is the SECOND MERGER (dec3's early warning, 2026-12-03 evening).** Its trial merge against vx-1166's tip `f843f5b26` shows four textual conflicts — `Sources/VariorumCore/Operations/Operations+MCPWrites.swift`, `Sources/VariorumMCP/MCPNullIdentifiers.swift`, `Sources/VariorumMCP/MCPToolCatalog.swift`, `Tests/VariorumMCPTests/MCPServerTests.swift` — and six shared files that auto-merge but need a by-hand semantic read: `MCPPaneCopy.swift` (the word tables), `TutorialMCPChapterTests.swift` (its edit-step literal against the `set_hide_owned` exemption), `MCPNullCharacters.swift`, `MCPHerEditorServerTests.swift`, `MCPTwoStoreCatalogArms.swift`, `MCPWriteServerTests.swift`. **The plan:** after session 3b hands back, a fresh narrow MERGE-IN session merges main in and resolves them (every entry of both runs kept, none double-seated, the catalog's order and count pins and the name-pin lists read whole); then the whole MCP module headless and ONE Mac window on the merged tree covering 3a, 3b and the merge (the fifteen types, 3b's faces, and vx-1166's own MCP face suites as the merge names them). The merge gate later runs on the merged tree regardless.
 
+### The VX-1166 merge-in and A-1168-13
+
+**Not done (first line, by the protocol):** everything below is PENDING until its row flips.
+
+**LIVE STATUS** (opus-implementer, the merge-in session; every count PENDING until its run lands here):
+
+| Piece | Status |
+|---|---|
+| 1 — merge `origin/main` (VX-1166) in: the four textual conflicts resolved, the six auto-merged files read by hand, both runs' entries kept once each; `swift build`, the whole MCP module, the touched core suites, `build-for-testing` | NOT-STARTED |
+| 2 — A-1168-13: `duplicate_book`'s redo revives exactly the rows its undo took and runs no intake catch-up; the red-on-old pin, then the fix, then the suites again and `build-for-testing` at the final code commit | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
