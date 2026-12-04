@@ -1445,3 +1445,23 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 **Required reading:** CLAUDE.md and its loaded canon · this plan's §2 (R-1151-4, -12, -13, -14 bind), §5, §6 · the BATCH 3, 5, 5b and 6 records in §8 · in §9: the ROUND 1 dispositions, the ROUND-1 FIXES record, "THE ROUND-1 FIXES' HOSTED WINDOW", "THE ARCHITECT'S RULINGS ON THE WINDOW" (AR-H3), the findings file `notes/plans/vx-1151-ladder-r2-opus.md` and the ROUND 2 dispositions table above — the tables are your work list. **Work list, in order:** R2-F1 · R2-F4 (pin after F1) · R2-F6 · H-5 (the line policy at `TagColorDoor.swift`'s bare `.fixedSize()`) · R2-F2 (the disappearance road + pin) · AR-H3 with R2-F3 (the flattening revert, the rows built once, the comments; restore any pin the flattening retired) · H-2b (trace, then fix the code or the pin's tolerance with the mechanism stated) · R2-F7 · R2-F8. Every bug-class item lands with its pin and the one-line revert that turns it red; App-hosted greens and reds are the orchestrator's. After QUIET OFF: `build-for-testing` both schemes, the core `swift test`. STOP and report if a fix needs an editor-seam file.
 
 **The record:** `#### ROUND-2 FIXES — RECORD` under this brief — LIVE STATUS first, per item the mechanism, the fix, the pin and its revert; the hosted suites owed (exact top-level types); PROVISIONALs.
+
+#### ROUND-2 FIXES — RECORD
+
+*(A fresh `opus-implementer`, started at tip `16801a4d9` under dec3's QUIET from 03:04 — reading, code and git only until QUIET OFF; every build after it.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| R2-F1 — the colour well is a real `Well` | NOT STARTED |
+| R2-F4 — the activation echo guard pinned on the AppKit road | NOT STARTED |
+| R2-F6 — `thePopoverClosingLetsGoOfThePanel` reads the teardown | NOT STARTED |
+| H-5 — the line policy at `TagColorDoor.swift`'s bare `.fixedSize()` | NOT STARTED |
+| R2-F2 — the door's disappearance settles the draft | NOT STARTED |
+| AR-H3 with R2-F3 — the flattening reverted, the rows built once, the comments | NOT STARTED |
+| H-2b — the below-the-fold arm's 7-pt over-scroll | NOT STARTED |
+| R2-F7 — List's room carries the empty lane's menu | NOT STARTED |
+| R2-F8 — the menu wiring read counts exactly one | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED (QUIET) |
+| core swift test | NOT STARTED (QUIET) |
