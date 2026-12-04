@@ -503,14 +503,19 @@ struct ShellActions {
     }
 
     /// **Export one block as Markdown** — every door that exports a named
-    /// block runs this: the save panel (an app-modal window of its own, so
-    /// it presents over a sheet too), the block's export, and what it says.
-    /// `destination` is the pins' seam (`NoteExport`'s): the doors pass nil
-    /// and get the save panel; a pin hands a file URL.
+    /// block runs this: the note's pending typing landed first, the save
+    /// panel (an app-modal window of its own, so it presents over a sheet
+    /// too), the block's export, and what it says. `destination` is the pins'
+    /// seam (`NoteExport`'s): the doors pass nil and get the save panel; a
+    /// pin hands a file URL.
     static func exportBlock(
         session: AppSession, postID: String, blockID: String,
         destination: ((String) -> URL?)? = nil
     ) async {
+        // The file says what she sees: words still in the autosave debounce
+        // land before the rows are read — Export Note's posture
+        // (`NoteExport.export`), its outcome not consulted.
+        _ = await session.flushExistingAutosave(forPost: postID)
         // Default filename from the block's read-time HANDLE (name else
         // first sentence — the A6 tocHandle, one brain).
         let handle: String? = try? await session.database.read { db in
