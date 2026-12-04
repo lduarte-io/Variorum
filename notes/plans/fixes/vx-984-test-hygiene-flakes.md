@@ -1243,6 +1243,23 @@ Round 1: `notes/plans/fixes/vx-984-review-round-1.md` (`a8935fd32`) — 0 BLOCKE
 
 **Evidence owed by the fix pass:** the scheme's diff against `origin/main` empty · every edited comment file proven comment-only where it is comment-only · NIT-2's code change compiled and its pin green (and red under R-945 again, by revert) — **builds and runs only after the orchestrator relays dec3's QUIET OFF** · one whole-package `swift test` on the final tree (default width) green · the suites over the changed app files listed for the gate.
 
+#### ROUND 1 FIX PASS (opus-implementer, 2026-12-04)
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen (the orchestrator's brief); CLAUDE.md and the skills NOT edited (the core-only re-drafts are under FOR THE ORCHESTRATOR below); canon, `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md` and the reviewer's file not edited; main NOT merged in.
+
+**Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none.
+
+| Row | The disposition | Status |
+|---|---|---|
+| FP-0 | Reading: CLAUDE.md and its canon; this record's KICKOFF (R-984-6), ENVIRONMENT TRAPS, UNIT W's record and adjudication, UNIT 3's record (the `RuleEditorProbe` row; THE REVERTS' R-945), UNIT S's A-984-13, the COMMENT PASS sections, THE LADDER — ROUND 1 DISPOSITIONS; the round-1 findings file whole; `Core/Views/DebugOracleOwnership.swift` whole; `notes/SessionResiliencyProtocol.md` whole | DONE (this commit) |
+| FP-1 | R1-MAJOR (R-984-6, VX-1180): the Mac scheme byte-for-byte `origin/main`'s; `RunnerWidthSchemeTests` deleted; `Tools/assert-tests-ran`'s WIDTH CAP block core-only; every record claim of the cap reaching hosted runs corrected in place; the canon and skill lines re-drafted core-only | NOT STARTED |
+| FP-2 | R1-MINOR-1 (VX-945 · VX-726): the "parallel suite" clauses reworded to the twins a serial host makes; VX-726 recorded as hygiene with the reason | NOT STARTED |
+| FP-3 | R1-MINOR-2 (VX-942): `PerfBenchmarkTests`' doc states the decision as built; the printed line's "bound by" words say what they are | NOT STARTED |
+| FP-4 | R1-NIT-1 (VX-941): `SQLiteMemoryStatistics.checkedOnce`'s doc says what DEBUG does | NOT STARTED |
+| FP-5 | R1-NIT-2 (VX-945): `RuleEditorProbe.release` — toward the rule, or the no-op calls removed with the reason | NOT STARTED |
+| FP-6 | R1-NIT-3: record-only | DONE — nothing to do (the disposition) |
+| FP-7 | The runs, after QUIET OFF: `swift build --build-tests`; one whole-package `swift test` on the final tree at the default width; the Mac `build-for-testing` headless for NIT-2's change, and its R-945 revert built headless | PENDING |
+
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
 
