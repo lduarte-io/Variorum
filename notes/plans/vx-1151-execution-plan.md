@@ -1928,6 +1928,8 @@ Run B, W-1's red on the pre-fix tree `cd60e020c` (its `TagColorEscapeTests.swift
 
 #### THE W-3 FIX — RECORD
 
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test`, no walk, no capture, no Debug launch, no stage claim — every hosted green and red below is PENDING the orchestrator's dec3 window, and the live re-walk of W-3 (and the chapter "+", W-1, R2-F5) is the orchestrator's; the seam pin's red and green were watched only in a throwaway headless harness outside the repo; no canon, `notes/QUESTIONS.md` or ticket edit; nothing of `PageMoveTrace` or the key-window arms deleted; no subagent.
+
 *(A fresh `opus-implementer`, started at tip `784d03e5c`. Code and builds only; every hosted run is the orchestrator's at a dec3 window.)*
 
 ##### LIVE STATUS
@@ -1938,7 +1940,7 @@ Run B, W-1's red on the pre-fix tree `cd60e020c` (its `TagColorEscapeTests.swift
 | The choice — (a) the report road accounts for moves since its geometry, or (b) the reveal's first aim leaves the arrival's move to the keep home's least move | DONE — **(b)**, mechanical (no P-id): an on-page home's first aim moves nothing and queues the existing backstop; the row's report makes the one least move (below) |
 | The pin at the keep home's seam (`BookPageKeepHomeTests`) — the live order, RED on old | DONE (pins-only tree `7ceeac3ff`) — three tests; a throwaway headless harness (scratchpad, the keep home's file verbatim at `6b9cbfce3` with a stub authority) measured the pin RED on the old keep home: first aim 30, then 84 → 114 moved, 30 pt of air; the two guards green. Hosted red/green PENDING (the orchestrator's) |
 | The hosted arm in the live order (`MintArrivalScrollTests` — the entries delivered before the arrival) | DONE (written, the same commit) — `aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot`; whether this host orders the update as the live app did is the hosted run's to say (PENDING) |
-| The fix | DONE (the commit that flips this row) — `BookPageScroll.swift` (`BookPageKeepHome`: `firstAimPending`, set by `begin` for `.onPage`, taken by `act`) and one corrected comment in `BookView.landOutline`'s aim closure; the harness GREEN on the fixed keep home (one move of 84, no air; the fallback one move a turn later; the `.top` keep unchanged); hosted green PENDING |
+| The fix | DONE (`2f33881c4`) — `BookPageScroll.swift` (`BookPageKeepHome`: `firstAimPending`, set by `begin` for `.onPage`, taken by `act`) and one corrected comment in `BookView.landOutline`'s aim closure; the harness GREEN on the fixed keep home (one move of 84, no air; the fallback one move a turn later; the `.top` keep unchanged); hosted green PENDING |
 | build-for-testing ×2 (Variorum · VariorumMobile) | DONE — `Variorum` TEST BUILD SUCCEEDED on the pins-only tree (`bft-pins.log`) and on the fixed tree (`bft-mac.log`); `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED on the fixed tree (`bft-phone.log`, 0 warnings) — all in `.build/vx1151-w3fix/`; no warning in a touched file beyond the two pre-existing `outlineSpace` ones in `BookView.swift`. No `Shared/` line |
 | core swift test | NOT EXPECTED (no core line) |
 
