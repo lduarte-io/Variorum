@@ -1049,6 +1049,8 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 | `build-for-testing` ×2 (Variorum · VariorumMobile) | NOT-STARTED |
 | Core `swift test` | NOT-STARTED |
 
+**REVERT STATE:** a behavioural revert is IN FLIGHT in the working tree (`WingToolbarLabel.swift` only — the two reverts below, applied to compile-check them and to write their patches); the committed tree is the fix at `d76f9a107`. A successor reads `git diff` against HEAD and restores with `git restore --staged --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift`.
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
