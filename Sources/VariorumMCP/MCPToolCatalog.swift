@@ -2257,7 +2257,8 @@ enum MCPToolCatalog {
         description: """
             Delete one of a book's chapters, as the author's Delete Chapter does: its notes stay in \
             the book, unfiled. A finished book refuses. One undo for the author brings the chapter \
-            back with its notes filed under it again. Returns JSON.
+            back. The notes it held come back under it, except any re-filed or taken out of the book \
+            since it was deleted: those stay where they are. Returns JSON.
             """,
         inputSchema: .object([
             "type": "object",
