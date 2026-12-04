@@ -55,7 +55,10 @@ struct BlockHistoryPaneTests {
         let act = CapabilityRegistry.capability(.showBlockHistory)
         #expect(act.scope == .block, "her F2 defect, closed at the declaration")
         #expect(act.verb == BlockHistoryPath.name)
-        #expect(act.doors == [.bottomBar, .palette])
+        // A JUSTIFIED EDIT (R-982-6 — a new renderer is a new door): Write's
+        // take panel draws the word in its header, the `.surface` door, since
+        // the bars stand beneath its window-modal sheet.
+        #expect(act.doors == [.bottomBar, .palette, .surface])
         #expect(act.takesAccess == .native, "R118: not a Write privilege")
         #expect(!act.unavailableNote.isEmpty)
         // BOTH bars render it — and each one puts it beside commit, which is

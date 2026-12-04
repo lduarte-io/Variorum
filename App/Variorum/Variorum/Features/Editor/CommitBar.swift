@@ -670,8 +670,7 @@ struct CommitBar: View {
             model.requestBlockHistory()
         }
         .buttonStyle(VoicedButtonStyle(tokens: tokens))
-        .help("Everything this block has been: each take's saved moments, "
-            + "its archived and deleted takes, and the block it came out of")
+        .help(BlockHistoryPath.doorHelp)
     }
 
     /// **`more ▾`** (row 81): the doors a folded row slides out of sight —

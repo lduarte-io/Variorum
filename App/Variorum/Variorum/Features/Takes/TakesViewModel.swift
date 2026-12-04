@@ -784,14 +784,15 @@ final class TakesViewModel {
 
     /// **VX-154 — the ONE block this model serves when it is Write's take
     /// panel's** (set only by `WriteTakesPanel`; nil on the boards, where
-    /// nothing here changes). Two consequences of "the panel shows one block":
+    /// nothing here changes). The consequences of "the panel shows one block":
     /// - the ring never stands outside it (`ringMayStand`): the board's
     ///   delete/archive and take-to-block arms park the ring on a survivor or
     ///   a minted block (`parkFocus`), a pane the panel never renders, and
     ///   every ring key would then act on a block the panel does not show —
     ///   this ticket's class, one step later;
     /// - the archive receipt names the panel's own list ("archived takes"),
-    ///   never the board's "archived · n" disclosure the panel does not have.
+    ///   never the board's "archived · n" disclosure the panel does not have;
+    /// - History & Lineage opens over the panel (`presentBlockHistory`).
     @ObservationIgnored var writePanelBlockID: String?
 
     /// **VX-321 — where THIS host lists a block's archived takes**, for the
@@ -1205,20 +1206,23 @@ final class TakesViewModel {
     /// the edit lands in exactly THAT take's working_text (visible-not-
     /// chosen is real and editable — durable, synced).
     func paneEdited(variantID: String, newText: String) {
-        // VX-849 batch 3 (G3): built on what the pane SHOWS — for the live
-        // pane, what it holds, never the projection an outside write already
-        // moved (`PaneTextAuthority.shownText`).
-        let old = authority.shownText(
-            variantID: variantID,
-            storeText: currentStoreText(variantID: variantID) ?? "")
+        // Built on what the pane SHOWS (`PaneTextAuthority.shownTextIfKnown`):
+        // for the live pane, what it holds, never the projection an outside
+        // write already moved — and nil when the board knows nothing of the
+        // take (its projection does not carry it).
+        let shown = authority.shownTextIfKnown(
+            variantID: variantID, storeText: currentStoreText(variantID: variantID))
+        let old = shown ?? ""
         let cost = TakeEditCost.utf16Cost(from: old, to: newText)
         guard cost > 0 else { return }
         // Her hand: an edit ends a pending article landing (17p batch a, J1).
         board.clearArticleLanding()
         authority.bufferEdited(variantID: variantID, text: newText)
-        // VX-683 B: `old` is what the pane showed before the keystroke — the
-        // autosave's snapshot (a row changed under it since is rescued).
-        autosave.record(variantID: variantID, text: newText, charDelta: cost, basedOn: old)
+        // What the pane showed before the keystroke is the autosave's snapshot
+        // (a row changed under it since is rescued). A take the board knows
+        // nothing of hands NONE — the unguarded write — never a fabricated
+        // empty one, which the guard would read as words displaced under her.
+        autosave.record(variantID: variantID, text: newText, charDelta: cost, basedOn: shown)
     }
 
     private func currentStoreText(variantID: String) -> String? {
@@ -2169,6 +2173,7 @@ final class TakesViewModel {
     /// Lenses board renders no archived list, so it points at the Takes
     /// board instead of promising a door it doesn't have.
     func archiveTake(_ variantID: String) async {
+        guard await landTypingBeforeFreezingATake() else { return }
         await run { ops in try ops.archiveVariant(variantID) }
         if status == nil {
             // VX-154's rider: Write's take panel speaks its OWN list's name.
@@ -2342,7 +2347,12 @@ final class TakesViewModel {
         await run { ops in try ops.setTakeLabel(variantID, label: label) }
     }
 
+    /// Lock lands her typing first (`landTypingBeforeFreezingATake`); Unlock
+    /// does not — it is the road that lets a refused write land again.
     func setTakeLocked(_ variantID: String, locked: Bool) async {
+        if locked {
+            guard await landTypingBeforeFreezingATake() else { return }
+        }
         await run { ops in
             if locked {
                 try ops.lockVariant(variantID)
@@ -2353,7 +2363,22 @@ final class TakesViewModel {
     }
 
     func deleteTake(_ variantID: String) async {
+        guard await landTypingBeforeFreezingATake() else { return }
         await run { ops in try ops.deleteVariant(variantID) }
+    }
+
+    /// **Lock, Archive, Delete and Seal land her typing BEFORE they act.**
+    /// Each freezes or removes a take she may be typing in — Seal freezes
+    /// every take on the note — and the guarded autosave refuses a locked,
+    /// archived, deleted or sealed take, so words still in the debounce would
+    /// never land: not on the row, not in Lock's or the seal's insurance
+    /// savepoint, not in the take Put back returns. The board's
+    /// pending-text contract (`flushPendingText`): a write that will not land
+    /// refuses the act, rather than freezing the take with her words
+    /// stranded. `run` itself stays flush-free (its cost note on
+    /// `runCopying`). Record: `notes/plans/fixes/vx-982-editor-take-panel-fixes.md`.
+    private func landTypingBeforeFreezingATake() async -> Bool {
+        await flushPendingText()
     }
 
     // MARK: - Post-level doors (R63: the bottom bar's options ride along)
@@ -2431,8 +2456,13 @@ final class TakesViewModel {
         }
     }
 
+    /// Seal lands her typing first (`landTypingBeforeFreezingATake`); Unseal
+    /// does not — it is the road that lets a refused write land again.
     func toggleSeal() async {
         let sealed = projection.sealed
+        if !sealed {
+            guard await landTypingBeforeFreezingATake() else { return }
+        }
         await run { [postID] ops in
             if sealed {
                 try ops.unlockPost(postID)
@@ -2586,8 +2616,7 @@ final class TakesViewModel {
             focusedVariantID: focusedPane?.blockID == slot.blockID
                 ? focusedPane?.variantID : slot.variantID,
             opening: .lineage(select: projection.unplacedOrigins[slot.blockID]?.first?.blockID))
-        if session.commandRouter.requestBlockHistory(request) { return }
-        blockHistoryRequest = request
+        presentBlockHistory(request)
     }
 
     /// The ⌘K row's body on the boards: the focused block's original, or the
@@ -2606,10 +2635,22 @@ final class TakesViewModel {
     }
 
     /// **The Block History pane's pending target** (ledger row 17) — the
-    /// router first, this bar's sheet as the fallback. Write's twin carries
-    /// the reasoning; the only difference here is which block is "the one
-    /// you're in".
+    /// router first, this bar's sheet as the fallback; in Write's take panel,
+    /// always the panel's own sheet (`presentBlockHistory` states the rule).
+    /// Write's twin carries the fallback's reasoning.
     var blockHistoryRequest: BlockHistoryRequest?
+
+    /// Where every history door of this model opens the surface. Scoped to
+    /// Write's take panel (`writePanelBlockID`), it is always the panel's
+    /// own sheet, over the panel: the router's home is the note's full pane,
+    /// which stands BENEATH the panel's sheet, so a request routed there
+    /// would land where nothing shows while the panel is up (R-982-4).
+    /// Everywhere else the router first, this model's sheet where no detail
+    /// is mounted.
+    private func presentBlockHistory(_ request: BlockHistoryRequest) {
+        if writePanelBlockID == nil, session.commandRouter.requestBlockHistory(request) { return }
+        blockHistoryRequest = request
+    }
 
     func requestBlockHistory(blockID: String? = nil) {
         guard let slot = blockID.flatMap({ id in
@@ -2622,8 +2663,7 @@ final class TakesViewModel {
             postID: postID, blockID: slot.blockID,
             focusedVariantID: focusedPane?.blockID == slot.blockID
                 ? focusedPane?.variantID : slot.variantID)
-        if session.commandRouter.requestBlockHistory(request) { return }
-        blockHistoryRequest = request
+        presentBlockHistory(request)
     }
 
     /// **block ▾'s LINEAGE row** (VX-801, VX-827 U3b) — Write's twin: the
@@ -2640,8 +2680,7 @@ final class TakesViewModel {
             focusedVariantID: focusedPane?.blockID == slot.blockID
                 ? focusedPane?.variantID : slot.variantID,
             opening: .lineage(select: nil))
-        if session.commandRouter.requestBlockHistory(request) { return }
-        blockHistoryRequest = request
+        presentBlockHistory(request)
     }
 
     /// 13j J2: the tray sheet's pending target (`TakesBottomBar` presents
@@ -3669,7 +3708,7 @@ extension TakesViewModel: DivideWCeremonyHost {
     func flushPendingText() async -> Bool {
         await autosave.flushNow()
         guard !autosave.isDirty else {
-            refuse("Unsaved changes couldn't be written — resolve that first, then retry.")
+            refuse(OpsRefusalCopy.unsavedChanges)
             return false
         }
         return true
