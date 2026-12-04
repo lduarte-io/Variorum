@@ -170,7 +170,7 @@ nonisolated enum CapabilityRegistry {
     }
 
     /// **The verbs that act where she writes are GREY while Write's take
-    /// panel is up in her window** (VX-154). The panel is a sheet over Write
+    /// panel is up** (VX-154). The panel is a sheet over Write
     /// showing ONE block's takes. Cutting, joining or adding blocks lands on
     /// blocks it never shows; the Takes board carries most of these to Write by
     /// a mode switch, which a sheet over Write cannot make; and the board's

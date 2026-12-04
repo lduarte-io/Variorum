@@ -760,14 +760,13 @@ final class CommandRouter {
     /// enablement re-evaluates when a panel comes and goes.
     private var writeTakesPanels: [PanelAttachment] = []
 
-    /// **A take panel is attached in the ACTIVE window** — the registry's fact
-    /// (`CapabilityContext.writeTakesPanelAttached`). A panel left up in a
-    /// window she is not in (the book Index's outlives its window losing key)
-    /// greys nothing in the window she is in (A-982-11).
-    var writeTakesPanelAttached: Bool {
-        let active = activeWindowID()
-        return writeTakesPanels.contains { $0.window == active }
-    }
+    /// **A take panel is attached in ANY window** — the registry's fact
+    /// (`CapabilityContext.writeTakesPanelAttached`). Never the active
+    /// window's alone: the active window is learned only from a root window's
+    /// own becoming key, so while a panel's sheet holds the keyboard it can
+    /// still name another window, and a grey scoped to it would go live where
+    /// she is working (A-982-13).
+    var writeTakesPanelAttached: Bool { !writeTakesPanels.isEmpty }
 
     /// Whether the panel attached under `token` stands in the active window —
     /// where she is; the panel answers routed commands only there.

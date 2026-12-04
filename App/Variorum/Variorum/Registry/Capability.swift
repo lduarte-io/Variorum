@@ -260,14 +260,14 @@ nonisolated struct CapabilityContext: Equatable, Sendable {
     /// `edit` and honestly grey in `read` (the enabled-into-nil class the
     /// registry exists to kill, from both sides).
     var readEditAttached = false
-    /// **Write's take panel is up in the window she is in** (VX-154). The
+    /// **Write's take panel is up, in any window** (VX-154). The
     /// panel is a sheet over Write showing ONE block's takes; while it is up,
     /// the verbs that cut, join or add blocks where she writes cannot act from
     /// it — their results land on blocks the panel never shows — so they are
     /// grey by this fact rather than live doors that fall through to Write's
     /// caret beneath the sheet. Reported by the panel itself, the takes
-    /// board's attachment shape; a panel left up in another window does not
-    /// count (`CommandRouter.writeTakesPanelAttached`).
+    /// board's attachment shape; why any window counts is
+    /// `CommandRouter.writeTakesPanelAttached`'s.
     var writeTakesPanelAttached = false
     /// A connected AI client's write landed this session and has somewhere
     /// to show — "Show the AI's Last Change" acts.
