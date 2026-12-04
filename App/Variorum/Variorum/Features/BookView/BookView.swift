@@ -2357,6 +2357,13 @@ struct BookView: View {
             anchorID, place: onPage ? .onPage : keptTop.map { .top($0) },
             tops: landingBox.page.tops, heights: landingBox.page.heights,
             viewport: landingBox.page.scroll.viewport, authority: landing)
+        #if DEBUG
+        if onPage {
+            PageMoveTrace.arrival(
+                anchorID, scroll: landingBox.keep.probe?.enclosingScrollView,
+                viewport: landingBox.page.scroll.viewport)
+        }
+        #endif
         // VX-562: the landing's END asks the follower again — once, with the
         // authority already idle (`finish` calls this last): the adopted
         // target stands if it is on the page, else the rule (R-562-A). Weak on
@@ -2546,6 +2553,7 @@ struct BookView: View {
         queueViewedPair()
         #if DEBUG
         BookOutlineGeometry.recordAnchor(anchorID, top: top, height: height, owner: oracleOwner)
+        PageMoveTrace.row(anchorID, top: top, height: height)
         if landing.isPending {
             let known = landingBox.rowHeights[anchorID]
             if known == nil || abs((known ?? 0) - height) > 0.5 {

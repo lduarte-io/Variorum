@@ -714,134 +714,152 @@ struct MintArrivalScrollTests {
                 .filter { $0.hasPrefix(anchor) && !$0.contains(" KEEP ") }.prefix(12).joined(separator: " | "))
     }
 
+    /// What one below-the-fold press left: the page's height, the new note's
+    /// row where it settled, and every move of the page with its mover.
+    private struct BelowTheFoldPress {
+        let viewport: CGFloat
+        let top: CGFloat
+        let height: CGFloat
+        let moved: CGFloat
+        let moves: [PageMoves.Move]
+        var gap: CGFloat { viewport - (top + height) }
+    }
+
+    /// **The walk's press, in this host**: a laned week, optionally an earlier
+    /// mint first (monday's "+", on the page — that note left expanded
+    /// above), then the "+" of the lane whose heading stands low on the page
+    /// with its notes below the fold (`placeBelowTheFold`). `activated`: the
+    /// host app activated and the book's window made KEY before the press,
+    /// its responder the window itself (her press is a button's, which takes
+    /// no keyboard) — the live app's state, which this host otherwise never
+    /// has (`WindowsTests`' measurement); a host that cannot be activated
+    /// fails the premise rather than measure the other shape. Prints the
+    /// `W-3 TRACE <label>` story and returns where the new note settled.
+    private static func pressBelowTheFold(
+        _ label: String, activated: Bool, earlierMint: Bool
+    ) async throws -> BelowTheFoldPress {
+        try await withLanedWeek { session, db, gathering, byLane in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer {
+                rig.close()
+                if activated { NSApp.deactivate() }
+            }
+            await rig.settle(until: {
+                rig.structure.lanes.count == 5 && rig.viewport != nil && rig.pageScroll != nil
+                    && (0..<5).allSatisfy {
+                        BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))] != nil
+                    }
+            })
+            if activated {
+                NSApp.activate()
+                rig.window.makeKeyAndOrderFront(nil)
+                await rig.settle(until: { NSApp.isActive && rig.window.isKeyWindow }, turns: 150)
+                _ = rig.window.makeFirstResponder(nil)
+                print("W-3 TRACE \(label) activation:", "active=\(NSApp.isActive)", "key=\(rig.window.isKeyWindow)",
+                      "keyWindow=\(NSApp.keyWindow.map { String(describing: type(of: $0)) } ?? "none")")
+                try #require(NSApp.isActive && rig.window.isKeyWindow,
+                             "the premise: the host app is active and the book's window key (active \(NSApp.isActive), key \(rig.window.isKeyWindow))")
+            }
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let scroll = try #require(rig.pageScroll, "the page's scroll view")
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            var earlier: String?
+            if earlierMint {
+                let first = Set(rig.model.entries.map(\.postID))
+                press(0)
+                await rig.settle(until: {
+                    guard let minted = rig.model.focusedPostID, !first.contains(minted) else { return false }
+                    return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+                }, turns: 400)
+                let focused = try #require(rig.model.focusedPostID, "the premise: monday's \"+\" made and focused a note")
+                earlier = focused
+                await rig.hold(seconds: 0.3)
+            }
+            let placed = await placeBelowTheFold(rig, byLane, viewport: viewport, scroll: scroll)
+            let chosen = try #require(placed.chosen,
+                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings at the top \(placed.headings) of \(viewport); aim \(placed.aim))")
+            let mark0 = BookPageScroll.mark(scroll)
+
+            let before = Set(rig.model.entries.map(\.postID))
+            let traceStart = BookOutlineGeometry.trace.count
+            let sampler = FrameSampler(scroll: scroll)
+            defer { sampler.stop() }
+            let moves = PageMoves(scroll: scroll)
+            defer { moves.stop() }
+            press(chosen.lane)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
+            try #require(!before.contains(minted), "a new note")
+            await rig.hold(seconds: 0.5)
+            sampler.stop()
+            moves.stop()
+
+            let anchor = BookOutlineRows.Row.noteAnchor(minted)
+            print("W-3 TRACE \(label): lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
+                  "headings at the top=\(placed.headings) aim=\(placed.aim)",
+                  "earlier=\(earlier.map { "expanded \(rig.model.isExpanded($0)) h \(String(describing: BookOutlineGeometry.rowHeights[BookOutlineRows.Row.noteAnchor($0)]))" } ?? "none")",
+                  "responder=\(rig.window.firstResponder.map { String(describing: type(of: $0)) } ?? "none")",
+                  "windowKey=\(rig.window.isKeyWindow) appActive=\(NSApp.isActive)")
+            landingStory(
+                label, anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
+                sampler: sampler, moves: moves, traceStart: traceStart)
+            let top = try #require(BookOutlineGeometry.anchorTops[anchor], "the new note's row reported")
+            let height = try #require(BookOutlineGeometry.rowHeights[anchor])
+            print("W-3 TRACE \(label): final top=\(top) h=\(height) gap=\(viewport - (top + height))")
+            return BelowTheFoldPress(
+                viewport: viewport, top: top, height: height,
+                moved: BookPageScroll.mark(scroll) - mark0, moves: moves.moves)
+        }
+    }
+
+    /// The claims of a below-the-fold press: the page moved, ONCE, as far as
+    /// the new note's foot standing at the page's foot and no further — the
+    /// empty note's own settling (7 pt, P-1151-R2-2) inside the tolerance.
+    private static func expectFootAtTheFoot(_ press: BelowTheFoldPress) {
+        #expect(press.moved > 0.5, "the page moved to show the note")
+        #expect(press.top >= 0 && press.gap >= -1,
+                "the new note stands wholly on the page: \(press.top) + \(press.height) vs \(press.viewport)")
+        #expect(press.gap <= 10,
+                "…its foot at the page's foot, no further (the empty note's own settling aside): \(press.gap) pt under it")
+        #expect(press.moves.count == 1, "the page moved once: \(press.moves.map { Int($0.delta) })")
+    }
+
     /// **The walk's shape — a lane's "+" whose lane runs below the fold, the
     /// page at its top** (the walk pressed the navigator's thursday "+"; every
     /// lane "+" is the one act): the new note lands at the lane's end, below
-    /// the fold, expanded and live with the caret in it, empty. The page moves
-    /// ONCE, as far as the new note's foot standing at the page's foot, and
-    /// no further: the walk measured the page moving about 351 pt where about
-    /// 174 pt shows the note's foot, leaving about 175 pt under it.
+    /// the fold, expanded and live with the caret in it, empty. In THIS host
+    /// (the app inactive, the window never key) the page moves once, exactly
+    /// — a guard; the walk's over-move is the key-window arm's question.
     ///
     /// Beside `aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote`, whose landing
     /// place stands ON the page in its last stretch (the new note's top on
     /// the page from its first frame), this one's landing place is below the
     /// fold — the new note's top is below the page when it first stands.
     @Test func aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot() async throws {
-        try await withLanedWeek { session, db, gathering, byLane in
-            let rig = try await LaneRig.mount(session, db, gathering)
-            defer { rig.close() }
-            await rig.settle(until: {
-                rig.structure.lanes.count == 5 && rig.viewport != nil && rig.pageScroll != nil
-                    && (0..<5).allSatisfy {
-                        BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))] != nil
-                    }
-            })
-            let viewport = try #require(rig.viewport, "the page reported its height")
-            let scroll = try #require(rig.pageScroll, "the page's scroll view")
-            let placed = await Self.placeBelowTheFold(rig, byLane, viewport: viewport, scroll: scroll)
-            let headings = placed.headings
-            let chosen = try #require(placed.chosen,
-                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings at the top \(headings) of \(viewport); aim \(placed.aim))")
-            let mark0 = BookPageScroll.mark(scroll)
+        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("live-shape", activated: false, earlierMint: false))
+    }
 
-            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
-            let before = Set(rig.model.entries.map(\.postID))
-            let traceStart = BookOutlineGeometry.trace.count
-            let sampler = FrameSampler(scroll: scroll)
-            defer { sampler.stop() }
-            let moves = PageMoves(scroll: scroll)
-            defer { moves.stop() }
-            press(chosen.lane)
-            await rig.settle(until: {
-                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
-                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
-            }, turns: 400)
-            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
-            try #require(!before.contains(minted), "a new note")
-            await rig.hold(seconds: 0.5)
-            sampler.stop()
-            moves.stop()
-
-            let anchor = BookOutlineRows.Row.noteAnchor(minted)
-            print("W-3 TRACE live-shape: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
-                  "headings at the top=\(headings) aim=\(placed.aim)",
-                  "responder=\(rig.window.firstResponder.map { String(describing: type(of: $0)) } ?? "none")",
-                  "windowKey=\(rig.window.isKeyWindow) appActive=\(NSApp.isActive)")
-            Self.landingStory(
-                "live-shape", anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
-                sampler: sampler, moves: moves, traceStart: traceStart)
-            let top = try #require(BookOutlineGeometry.anchorTops[anchor], "the new note's row reported")
-            let height = try #require(BookOutlineGeometry.rowHeights[anchor])
-            let gap = viewport - (top + height)
-            #expect(BookPageScroll.mark(scroll) - mark0 > 0.5, "the page moved to show the note")
-            #expect(top >= 0 && gap >= -1, "the new note stands wholly on the page: \(top) + \(height) vs \(viewport)")
-            #expect(gap <= 10,
-                    "…its foot at the page's foot, no further (the empty note's own settling aside): \(gap) pt under it")
-            #expect(moves.moves.count == 1,
-                    "the page moved once: \(moves.moves.map { Int($0.delta) })")
-        }
+    /// **The walk's press with the host in the live app's state** — the app
+    /// active and the book's window key before the press. The walk measured
+    /// the page moving about 351 pt where about 174 pt shows the note's foot,
+    /// leaving about 175 pt under it; the claims are the guard's.
+    @Test func aPressBelowTheFoldInAKeyWindowLandsTheNotesFootAtThePagesFoot() async throws {
+        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("key-window", activated: true, earlierMint: false))
     }
 
     /// A TRACE (premises only): the walk's sequence — a note minted on the
     /// page first (monday's "+", the page still), then the below-the-fold
-    /// lane's "+", the first note still expanded above. What the landing does
-    /// when an earlier mint's note stands open above the new one.
+    /// lane's "+", the first note still expanded above.
     @Test func traceABelowTheFoldPressAfterAnEarlierMint() async throws {
-        try await withLanedWeek { session, db, gathering, byLane in
-            let rig = try await LaneRig.mount(session, db, gathering)
-            defer { rig.close() }
-            await rig.settle(until: {
-                rig.structure.lanes.count == 5 && rig.viewport != nil && rig.pageScroll != nil
-                    && (0..<5).allSatisfy {
-                        BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))] != nil
-                    }
-            })
-            let viewport = try #require(rig.viewport, "the page reported its height")
-            let scroll = try #require(rig.pageScroll, "the page's scroll view")
-            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
-            let first = Set(rig.model.entries.map(\.postID))
-            press(0)
-            await rig.settle(until: {
-                guard let minted = rig.model.focusedPostID, !first.contains(minted) else { return false }
-                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
-            }, turns: 400)
-            let earlier = try #require(rig.model.focusedPostID, "the premise: monday's \"+\" made and focused a note")
-            await rig.hold(seconds: 0.3)
-            let placed = await Self.placeBelowTheFold(rig, byLane, viewport: viewport, scroll: scroll)
-            let chosen = try #require(placed.chosen,
-                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings \(placed.headings); aim \(placed.aim))")
-            let mark0 = BookPageScroll.mark(scroll)
+        _ = try await Self.pressBelowTheFold("after-a-mint", activated: false, earlierMint: true)
+    }
 
-            let before = Set(rig.model.entries.map(\.postID))
-            let traceStart = BookOutlineGeometry.trace.count
-            let sampler = FrameSampler(scroll: scroll)
-            defer { sampler.stop() }
-            let moves = PageMoves(scroll: scroll)
-            defer { moves.stop() }
-            press(chosen.lane)
-            await rig.settle(until: {
-                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
-                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
-            }, turns: 400)
-            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
-            try #require(!before.contains(minted), "a new note")
-            await rig.hold(seconds: 0.5)
-            sampler.stop()
-            moves.stop()
-
-            let anchor = BookOutlineRows.Row.noteAnchor(minted)
-            let earlierAnchor = BookOutlineRows.Row.noteAnchor(earlier)
-            print("W-3 TRACE after-a-mint: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
-                  "aim=\(placed.aim) earlier expanded=\(rig.model.isExpanded(earlier))",
-                  "responder=\(rig.window.firstResponder.map { String(describing: type(of: $0)) } ?? "none")",
-                  "earlier h=\(String(describing: BookOutlineGeometry.rowHeights[earlierAnchor]))")
-            Self.landingStory(
-                "after-a-mint", anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
-                sampler: sampler, moves: moves, traceStart: traceStart)
-            if let top = BookOutlineGeometry.anchorTops[anchor], let height = BookOutlineGeometry.rowHeights[anchor] {
-                print("W-3 TRACE after-a-mint: final top=\(top) h=\(height) gap=\(viewport - (top + height))")
-            }
-        }
+    /// The same TRACE with the app active and the book's window key.
+    @Test func traceABelowTheFoldPressInAKeyWindowAfterAnEarlierMint() async throws {
+        _ = try await Self.pressBelowTheFold("key-window-after-a-mint", activated: true, earlierMint: true)
     }
 }
 
@@ -850,7 +868,8 @@ struct MintArrivalScrollTests {
 /// observer's stack IS the mover's: the keep home's move, the reveal's
 /// `scrollTo`, the editor's caret reveal up the clip chain, SwiftUI's own
 /// re-application of its offset. Each move keeps the frames that name a
-/// scroll, a reveal, a responder or this app's own code, demangled.
+/// scroll, a reveal, a responder or this app's own code, demangled
+/// (`PageMoveTrace.callers`, the live app's own trace's reader).
 @MainActor
 private final class PageMoves {
     struct Move {
@@ -881,49 +900,12 @@ private final class PageMoves {
         let delta = now - last
         guard abs(delta) > 0.25 else { return }
         last = now
-        let frames = Thread.callStackSymbols.dropFirst(2).compactMap(Self.readable)
+        let frames = PageMoveTrace.callers(Thread.callStackSymbols.dropFirst(2))
         moves.append(Move(mark: now, delta: delta, frames: Array(frames.prefix(30))))
     }
 
     func stop() {
         if let observer { NotificationCenter.default.removeObserver(observer) }
         observer = nil
-    }
-
-    private static let keywords = [
-        "scroll", "Scroll", "Responder", "Selected", "Visible", "reveal", "Reveal", "Landing", "landing",
-        "KeepHome", "Caret", "caret", "Typewriter", "proxy", "Proxy",
-    ]
-
-    /// One stack line as `<image> <symbol>`, the symbol demangled, or nil for
-    /// a frame that names neither this app nor a scroll-ish act.
-    private static func readable(_ line: String) -> String? {
-        let parts = line.split(separator: " ", omittingEmptySubsequences: true)
-        guard parts.count >= 4 else { return nil }
-        let image = String(parts[1])
-        let symbol = parts[3...].joined(separator: " ")
-        let named = demangle(symbol)
-        if image.contains("VariorumTests") { return nil }  // this recorder's own frames
-        let ours = image.contains("Variorum")
-        guard ours || keywords.contains(where: { named.contains($0) }) else { return nil }
-        return "\(image) \(named.prefix(220))"
-    }
-
-    private typealias Demangle = @convention(c) (
-        UnsafePointer<CChar>?, Int, UnsafeMutablePointer<CChar>?, UnsafeMutablePointer<Int>?, UInt32
-    ) -> UnsafeMutablePointer<CChar>?
-
-    private static let demangler: Demangle? = {
-        guard let handle = dlopen(nil, RTLD_NOW), let symbol = dlsym(handle, "swift_demangle") else { return nil }
-        return unsafeBitCast(symbol, to: Demangle.self)
-    }()
-
-    private static func demangle(_ symbol: String) -> String {
-        let token = symbol.split(separator: " ").first.map(String.init) ?? symbol
-        guard token.hasPrefix("$s"), let demangler,
-              let result = token.withCString({ demangler($0, strlen($0), nil, nil, 0) })
-        else { return symbol }
-        defer { free(result) }
-        return String(cString: result)
     }
 }
