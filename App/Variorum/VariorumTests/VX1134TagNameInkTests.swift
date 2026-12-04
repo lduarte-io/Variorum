@@ -69,8 +69,9 @@ struct VX1134TagNameInkTests {
 
     /// The coloured pieces of a line, in order, with their colour.
     private static func coloured(_ line: AttributedString) -> [(text: String, ink: Color)] {
-        line.runs.compactMap { run in
-            run[SwiftUIColor.self].map { (String(line[run.range].characters), $0) }
+        line.runs.compactMap { run -> (text: String, ink: Color)? in
+            guard let ink = run[SwiftUIColor.self] else { return nil }
+            return (text: String(line[run.range].characters), ink: ink)
         }
     }
 
