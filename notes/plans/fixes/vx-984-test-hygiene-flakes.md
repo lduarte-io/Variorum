@@ -211,7 +211,7 @@ dec3's calls, 2026-12-03, as given:
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | **UNIT CLOSED pending the ladder** — the window (THE COMBINED HOSTED WINDOW): leg A red 12/12 on the reverted products, leg B green 268 executed on the committed tree |
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | **CLOSED RECORD-ONLY in this run; VX-701 itself stays OPEN** (A-984-24): it recurred in vx-1168's whole-Mac gate an hour after A-984-20 — the same two-issue signature on a serial host. Moved to VX-1216 with an instrumented whole-target trace as its next step; no fix without a red |
 | 8 | The ladder (Opus) | **CLOSED at two rounds** — round 1 (`a8935fd32`: 1 MAJOR · 2 MINOR · 3 NIT; her R-984-6 on the MAJOR) fixed and verified; round 2 (`7d0859bab`: 0 BLOCKER · 0 MAJOR · 1 MINOR · 3 NIT); the final fixes in a small pass, checked line by line by the orchestrator |
-| 9 | The merge gate | NOT STARTED |
+| 9 | The merge gate | IN PROGRESS — the headless half GREEN on `ddd7919cf` (THE MERGE GATE — the headless half); READY sent; the hosted half (A′ · B′ · whole Mac · whole phone) by dec3's GO |
 | 10 | Closeout | NOT STARTED |
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
@@ -1401,6 +1401,14 @@ dec3's evidence: vx-1168's whole-Mac merge gate (01:03:55–02:01:18, 6,845 test
 - **The probe's source is kept in the repo** for that next step: `notes/plans/fixes/vx-984-probes/ZZVX701ProbeTests.swift.txt` (byte-identical to the built version, sha256 `e62af220…`; a `.txt` so no target compiles it — copy it into `App/Variorum/VariorumTests/` as a `.swift` file only for a trace build, never commit it there).
 - **Its next step, written on the ticket:** an instrumented WHOLE-TARGET trace — the unit 4 probe's control case placed so it runs LAST in a whole-target hosted run (it logs every `makeFirstResponder` with its caller, the key-window status and the field's focus road), so a recurrence names what an earlier suite left behind. One long window, at a quiet time.
 - **This run's gate:** a red on that test is read as VX-701's, named in advance (dec3's convention), re-run alone and dispositioned; it does not block the merge on its own.
+
+
+#### THE MERGE GATE — the headless half (the orchestrator, 2026-12-04)
+
+Main moved twice before the gate: VX-982 (`12ab7cea2`, merged in at `269a019d4`) and VX-1168 (`b4fb8cafc` + its closeout `920121086`, merged in at `beeeba4d4` and `ddd7919cf`) — zero shared code files with VX-1168 (78 code files on its side; none of `Package.swift`, a scheme, `Shared/` or a lockfile). **The gate tree is `ddd7919cf`** (`--is-ancestor origin/main` TRUE at 02:59).
+- **Core + MCP whole-package, WITH the width-cap prefix** (the convention as R-984-6 narrowed it), 02:47:58 → 02:54:00, load 13.9 → 18.6: MCP **925 / 159** passed (26.7 s); core **4,551 / 627** passed, 5 known issues, 0 failed (254.3 s). (An earlier run on `2ace5d1de` before VX-1168 landed: MCP 815 / 150, core 4,438 / 618, 5 known — superseded by the merged tree's.)
+- **Mac `build-for-testing`** (`DerivedData/vx984-uS`) TEST BUILD SUCCEEDED 02:57:44; **phone `build-for-testing`** (`VariorumMobile`, `generic/platform=iOS Simulator`, `DerivedData/vx984-uS-phone`) TEST BUILD SUCCEEDED 02:59:44.
+- READY sent to dec3 for the hosted half: A′ (the reverted products, the rule-editor pin's red) · B′ (four suites) · the whole Mac target under QUIET at main's scheme · the whole phone target on a fresh iOS 26.2 iPhone 17 Pro, created, settled, then shut down and deleted. A red on VX-701's test is named in advance as VX-701's.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
