@@ -182,14 +182,25 @@ struct VoicedMenu<Content: View>: View {
         }
     }
 
-    /// The label's words: the label, then the named term (in its own ink
-    /// where it has one), then "▾" — voiced alike, so the words read as one
-    /// voiced label always did.
     private var labelText: Text {
-        guard let term else { return Text(tokens.chromeLabel(label) + " ▾") }
-        var named = AttributedString(tokens.chromeLabel(term))
-        if let termInk { named.swiftUI.foregroundColor = termInk }
-        return Text(AttributedString(tokens.chromeLabel(label)) + named + AttributedString(" ▾"))
+        guard term != nil else { return Text(tokens.chromeLabel(label) + " ▾") }
+        return Text(VoicedMenuLabel.words(tokens: tokens, label: label, term: term, termInk: termInk))
+    }
+}
+
+/// **A voiced menu's label words with a named term** (VX-1134): the label,
+/// then the term in `termInk` where one is given, then "▾" — voiced alike, so
+/// the words read exactly as the one voiced label always did.
+enum VoicedMenuLabel {
+    static func words(tokens: VoiceTokens, label: String, term: String?, termInk: Color?) -> AttributedString {
+        var line = AttributedString(tokens.chromeLabel(label))
+        if let term {
+            var named = AttributedString(tokens.chromeLabel(term))
+            if let termInk { named.swiftUI.foregroundColor = termInk }
+            line += named
+        }
+        line += AttributedString(" \u{25BE}")
+        return line
     }
 }
 
