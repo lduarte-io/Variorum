@@ -98,7 +98,7 @@ enum BookPageScroll {
 /// page's own reference box (the Outline's `OutlineLandingBox`, the flow's
 /// `FlowPlaceBox`); the host hands each call its rows' tops (and, for an
 /// on-page home, their heights and the page's height) and its one
-/// `LandingAuthority`. A keep landing adopts no target in either host (R1-1):
+/// `LandingAuthority`. A keep landing adopts no target in either host:
 /// nothing on the page moves, so the follower's rule names what the page
 /// shows when it ends; an on-page landing's target is the note she just
 /// made, which its host adopts.

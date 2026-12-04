@@ -12,8 +12,7 @@ import Foundation
 import VariorumCore
 
 nonisolated enum TagManagerCopy {
-    // MARK: - A colour for each tag (VX-1109, VX-1150 — PROVISIONAL words,
-    // hers to tune: P-1151-B3-6)
+    // MARK: - A colour for each tag (the words: P-1151-B3-6)
 
     /// The registry verb (`.setTagColor`) — the swatch's accessibility label.
     static let colourVerb = "Choose Colour\u{2026}"
@@ -134,8 +133,7 @@ nonisolated enum TagManagerCopy {
     static let nothingLeftToDelete =
         "None of those tags are unused any more \u{2014} nothing was deleted."
 
-    // MARK: - VX-1157 — the lanes a checked tag is named by (PROVISIONAL
-    // words: P-1151-B4-2)
+    // MARK: - The lanes a checked tag is named by (the words: P-1151-B4-2)
 
     /// How many gatherings the sheet names by line before it counts the rest.
     static let laneLineCap = 3

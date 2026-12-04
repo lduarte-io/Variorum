@@ -5,8 +5,8 @@
 //  VX-1157 — the Delete Unused Tags sheet names the lanes a checked tag is
 //  named by, which stay when the tag goes (a tag named only by an empty lane
 //  still counts unused; removing a tag never removes a lane). The words are
-//  PROVISIONAL (P-1151-B4-2); the pins hold their facts: which lanes, in
-//  which gathering, "empty" only where every such lane is a one-tag lane of a
+//  P-1151-B4-2's; the pins hold their facts: which lanes, in which
+//  gathering, "empty" only where every such lane is a one-tag lane of a
 //  checked tag, the boxes followed, the count past three gatherings.
 //
 //  An Improvement: the old sheet named no lane, so these are red on old by

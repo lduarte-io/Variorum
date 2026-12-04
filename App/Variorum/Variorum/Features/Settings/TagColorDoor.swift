@@ -2,17 +2,17 @@
 //  TagColorDoor.swift
 //  Variorum (Mac)
 //
-//  Settings ▸ Tags' colour door (VX-1109, VX-1150; R-1151-4). Each row carries
-//  one swatch showing the colour the tag WEARS — its chosen colour's ink, or,
-//  with none chosen, its own hue inside a dashed ring (VX-1149). It opens the
-//  selector: the twelve defaults in two rows of six around the wheel, none, a
-//  custom swatch, a hex field and the system colour panel's well. The current
-//  choice reads as selected at a glance — a ring in the label ink and its name
-//  in the label ink — and carries the selected trait. A settled pick writes
-//  that ONE tag row (`TagsViewModel.setTagColor` → `Operations.setTagColor`);
-//  the draft, its settling, the popover's hold while the colour panel edits
-//  the well, and ⎋'s abandon are `TagColorSelector`'s. The pane's listing is
-//  live, so the swatch, and every pill in every window, follow.
+//  Settings ▸ Tags' colour door (R-1151-4). Each row carries one swatch
+//  showing the colour the tag WEARS — its chosen colour's ink, or, with none
+//  chosen, its own hue inside a dashed ring. It opens the selector: the twelve
+//  defaults in two rows of six around the wheel, none, a custom swatch, a hex
+//  field and the system colour panel's well. The current choice reads as
+//  selected at a glance — a ring in the label ink and its name in the label
+//  ink — and carries the selected trait. A settled pick writes that ONE tag
+//  row (`TagsViewModel.setTagColor` → `Operations.setTagColor`); the draft,
+//  its settling, the popover's hold while the colour panel edits the well, and
+//  ⎋'s abandon are `TagColorSelector`'s. The pane's listing is live, so the
+//  swatch, and every pill in every window, follow.
 //
 //  Its own file because `AppSettingsView` is a long file and a door that
 //  arrives inside a pane is how a pane becomes a god file (P-9 —

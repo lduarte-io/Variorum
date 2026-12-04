@@ -272,7 +272,7 @@ struct BookListView<ChapterDoor: View>: View {
         let title: String
         var door: AnyView?
         // A heading that names a tag — a tag-path section, a one-tag lane —
-        // wears that tag's chosen colour (VX-1109, VX-1134).
+        // wears that tag's chosen colour (VX-1134).
         let titleInk = TagNameInk.chosen(heading.kind.namedTag, book: colorBook, dark: scheme == .dark)
         // VX-1037 (L-6): a laned gathering's lane headings and its "unfiled"
         // take the same drop as the Outline's (the book's one dispatcher).
@@ -352,7 +352,7 @@ struct BookListView<ChapterDoor: View>: View {
         }
     }
 
-    /// VX-1037: the List heading (or VX-1146's room) under a lane drag.
+    /// VX-1037: the List heading (or an empty lane's room) under a lane drag.
     @State private var laneDropTarget: String?
 
     private func row(_ entry: Queries.ReadingEntry) -> some View {

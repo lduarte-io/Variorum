@@ -2,15 +2,15 @@
 //  TagColourSheetTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-1150 — the swatch sheet she looks at before ruling on the twelve
-//  (P-1151-B3-2): `notes/plans/vx-1151/tag-colours.html`, GENERATED from the
-//  real tables (`TagColorInk`, `VoiceTokens.resolve`) — never hand-edited.
-//  Regenerate: `TEST_RUNNER_VARIORUM_TAG_COLOUR_SHEET=1 xcodebuild test …
+//  The swatch sheet of the twelve (P-1151-B3-2) —
+//  `notes/plans/vx-1151/tag-colours.html`, GENERATED from the real tables
+//  (`TagColorInk`, `VoiceTokens.resolve`), never hand-edited. Regenerate:
+//  `TEST_RUNNER_VARIORUM_TAG_COLOUR_SHEET=1 xcodebuild test …
 //  -only-testing:VariorumTests/TagColourSheetTests`. The same switch holds
 //  the committed file to the generator's output; it is off by default
-//  because the sheet is a run's record (the look she ruled from), so a later
-//  ink, palette or voice change never fails a build over a record. Always on:
-//  the generator names every default with both its inks.
+//  because the sheet records the look as it was generated, so a later ink,
+//  palette or voice change never fails a build over a record. Always on: the
+//  generator names every default with both its inks.
 //
 
 import Foundation

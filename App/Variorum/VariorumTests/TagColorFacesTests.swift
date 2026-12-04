@@ -147,7 +147,7 @@ struct TagColorFacesTests {
         }
     }
 
-    // MARK: - A custom colour's ink (VX-1150, P-1151-B3-3)
+    // MARK: - A custom colour's ink (P-1151-B3-3)
 
     /// The grounds a pill can sit on, measured by THIS file's instrument (the
     /// NSColor road, independent of the token layer's) over both voices and

@@ -739,7 +739,7 @@ struct BookSettingsSheet: View {
             }
             // Her vocabulary (tag paths) — never `chromeLabel`'d, each tag's
             // name in its chosen colour (VX-1134); the app's own words are
-            // voiced (W-3).
+            // voiced.
             Group {
                 if line.appWords {
                     Text(tokens.chromeLabel(line.value)).foregroundStyle(tokens.ink)

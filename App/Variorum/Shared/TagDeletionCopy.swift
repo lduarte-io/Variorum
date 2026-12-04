@@ -20,10 +20,10 @@
 //  written at 13l — recoverability × scale): a tag delete takes the whole
 //  subtree off every note, and it has no restore road (VX-238).
 //
-//  The delete is ONE structural-undo entry, "Delete Tag" (VX-247 — ⌥⌘Z on the
-//  Mac, the note ⋯ sheet's undo on the phone: the same session stack), so the
-//  confirm names the consequence and then that road (VX-399), its words built
-//  from the operation's own undo label so the two can never drift.
+//  The delete is ONE structural-undo entry, "Delete Tag" (⌥⌘Z on the Mac, the
+//  note ⋯ sheet's undo on the phone: the same session stack), so the confirm
+//  names the consequence and then that road (VX-399), its words built from
+//  the operation's own undo label so the two can never drift.
 //
 
 import Foundation
@@ -43,9 +43,8 @@ nonisolated enum TagDeletion {
         return all.count { $0.path.hasPrefix(prefix) }
     }
 
-    /// The confirm's message — the CONSEQUENCE named, never a platform (the
-    /// C3 brief's letter), then the road back. Two arms: a leaf tag, and a
-    /// tag carrying a subtree.
+    /// The confirm's message — the CONSEQUENCE named, never a platform, then
+    /// the road back. Two arms: a leaf tag, and a tag carrying a subtree.
     static func consequence(name: String, subtreeCount: Int) -> String {
         if subtreeCount == 0 {
             return "Deleting “\(name)” takes it off every note that wears it. " + undoLine

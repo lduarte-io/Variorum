@@ -1,18 +1,17 @@
 import Foundation
 
-/// **A TAG'S COLOUR — the twelve defaults** (VX-1150). Data, never a literal:
+/// **A TAG'S COLOUR — the twelve defaults.** Data, never a literal:
 /// `tag.color` stores a default's NAME, and the faces map each name to an ink
 /// per appearance in the token layer (`TagColorInk` — the callout frame's
 /// precedent: no literal colour exists outside it). The twelve sit around the
 /// hue wheel in this order — the selector's two rows of six read it — and the
-/// names and hues are PROVISIONAL (P-1151-B3-2,
-/// `notes/plans/vx-1151-execution-plan.md`).
+/// names and hues are P-1151-B3-2's.
 public enum TagColor: String, CaseIterable, Equatable, Sendable {
     case brick, clay, sand, ochre, moss, sea
     case lagoon, slate, cobalt, iris, plum, rose
 }
 
-/// **What `tag.color` holds, read once** (VX-1150): a default's name, or a
+/// **What `tag.color` holds, read once**: a default's name, or a
 /// CUSTOM colour written `#RRGGBB` — the `#` followed by `ThemeTint`'s
 /// canonical six uppercase digits. The `#` keeps the two forms disjoint
 /// whatever a default is named. NULL, an unknown name and a malformed hex all

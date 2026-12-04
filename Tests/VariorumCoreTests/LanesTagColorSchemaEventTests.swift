@@ -7,8 +7,9 @@ import Testing
 // marker 15 → 16; the run plan `notes/plans/vx-1085-execution-plan.md` batch
 // 2). Two additive nullable columns: `reading.lanes` (a gathering's lanes as
 // canonical JSON — ENCRYPTED, a lane's name being her words) and `tag.color`
-// (a default's name or a custom `#RRGGBB` — PLAIN, PROVISIONAL). No new §7 repair: both are CAS
-// metadata. Red on the pre-event tree by construction: neither column existed.
+// (a default's name or a custom `#RRGGBB` — PLAIN, P-1085-B2-1). No new §7
+// repair: both are CAS metadata. Red on the pre-event tree by construction:
+// neither column existed.
 
 // MARK: - The migration, exact
 

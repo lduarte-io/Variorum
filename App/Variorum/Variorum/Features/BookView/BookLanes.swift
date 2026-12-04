@@ -255,9 +255,9 @@ nonisolated enum BookLanesCopy {
     }
     /// A lane row: "‹name› — ‹the rule as a sentence›".
     static func row(name: String, rule: String) -> String { "\(name) \u{2014} \(rule)" }
-    /// The same row as runs (VX-1134): the rule's tag terms carry their tags,
-    /// and the NAME carries `nameTag` — a one-tag lane's tag, the colour its
-    /// headings wear (PROVISIONAL P-1151-B4-1); joined, they are `row`.
+    /// The same row as runs: the rule's tag terms carry their tags, and the
+    /// NAME carries `nameTag` — a one-tag lane's tag, the colour its headings
+    /// wear (P-1151-B4-1); joined, they are `row`.
     static func rowRuns(name: String, nameTag: TagRef?, rule: [TagWordsRun]) -> [TagWordsRun] {
         [TagWordsRun(text: name, tag: nameTag), .words(" \u{2014} ")] + rule
     }

@@ -92,7 +92,7 @@ nonisolated enum TagChipShape {
     static let variants: [CGFloat] = [0, 2, 3, 5]
 }
 
-/// **The window's live tag colours** (VX-1109, VX-1150). A tag's colour is
+/// **The window's live tag colours** (VX-1150). A tag's colour is
 /// its row's `tag.color`, read as a `TagColorChoice` — a default or her own
 /// hex, chosen in Settings ▸ Tags; this book holds the CURRENT WING's live
 /// vocabulary's choices (`TagsViewModel`, already observed and wing-keyed by

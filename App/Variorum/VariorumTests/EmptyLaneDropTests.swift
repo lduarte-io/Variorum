@@ -384,7 +384,7 @@ struct EmptyLaneDropTests {
     /// pair, so a right-click in the room opened the NEXT lane's menu while a
     /// drop there moved the note into the empty lane. Now the title line
     /// carries its lane's menu (inside its own drop target) and the room
-    /// carries the empty lane's (PROVISIONAL P-1151-R1-1).
+    /// carries the empty lane's (P-1151-R1-1).
     @Test func theRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -413,9 +413,9 @@ struct EmptyLaneDropTests {
     }
 
     /// **The wiring, read: List keeps the same rule.** The gap under an EMPTY
-    /// lane's List heading is that lane's drop target (VX-1146), so its
-    /// right-click is that lane's menu too — one rule on both faces
-    /// (P-1151-R1-1). RED ON OLD: the List's room carried no menu.
+    /// lane's List heading is that lane's drop target, so its right-click is
+    /// that lane's menu too — one rule on both faces (P-1151-R1-1). RED ON
+    /// OLD: the List's room carried no menu.
     @Test func theListsRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()

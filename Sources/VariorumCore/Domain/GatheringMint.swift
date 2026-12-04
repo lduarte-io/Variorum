@@ -218,35 +218,33 @@ public enum GatheringMint {
     /// The MCP door's write new composes the two walks
     /// (`starringOnlyWhereNeeded` — VX-596).
     ///
-    /// **THE BELT (ladder round 3, R3-F2).** The walk's reading-ahead
-    /// decisions (ladder round 2's musts and the pick that meets later
-    /// groups, round 3's both-directions count) are greedy: a smaller earlier
-    /// pick can leave a later group, coupled to it by a NOT, with no keeper —
-    /// so the walk can grey a door, or take the star, where the walk WITHOUT
-    /// them (`readsAhead: false` — the walk exactly as it stood before them:
-    /// a group met by exact id against what is planned so far, its first
-    /// keeper) gets the note in. Where the walk with them greys or stars, the
-    /// walk without them is asked too. Where the first greyed, it answers
-    /// wherever it plans. Where the first starred and it plans UNSTARRED
-    /// (ladder round 4, R4-F1), the answer is the walk WITH the decisions and
-    /// the star refused — unstarred by construction, and the wire's own
-    /// tags-first plan, so her door refusing the star births what the wire
-    /// births — and the walk without them only where that one greys (its
-    /// any-of group takes its first keeper, blind to what a later group
-    /// needs: `(#a OR ★ OR #d) AND (#d OR ★)` births `[d]`, never `[a, d]`);
-    /// else the walk with them stands. So against the walk without them the
-    /// decisions never grey an `outcome` it plans and never spend a star it
-    /// does not. On the wire it is the GREY arm that holds VX-596 ("a client
-    /// spends one only where nothing else gets the note in"): the wire's
-    /// first ask refuses the star (`starringOnlyWhereNeeded`) and re-asks
-    /// with it only where both star-refused walks grey. The STAR arm never
-    /// reaches the wire — a walk that may star and plans unstarred takes
-    /// exactly the star-refused walk's steps — so it is her door's alone
-    /// (R-VX214-4 lets her door star; P-1085-R3-1, ladder round 4, R4-F3).
-    /// They do not promise a smaller plan: in a
-    /// rule of three or more groups coupled by NOTs the greedy pick can still
-    /// carry more (P-1085-R2-2). The second walk runs only on a grey or a
-    /// star, the third only in the star arm; cost stays ∝ the rule.
+    /// **THE BELT.** The walk's reading-ahead decisions (the musts, the pick
+    /// that meets later groups, and its both-directions count) are greedy: a
+    /// smaller earlier pick can leave a later group, coupled to it by a NOT,
+    /// with no keeper — so the walk can grey a door, or take the star, where
+    /// the walk WITHOUT them (`readsAhead: false` — the walk exactly as it
+    /// stood before them: a group met by exact id against what is planned so
+    /// far, its first keeper) gets the note in. Where the walk with them greys
+    /// or stars, the walk without them is asked too. Where the first greyed,
+    /// it answers wherever it plans. Where the first starred and it plans
+    /// UNSTARRED, the answer is the walk WITH the decisions and the star
+    /// refused — unstarred by construction, and the wire's own tags-first
+    /// plan, so her door refusing the star births what the wire births — and
+    /// the walk without them only where that one greys (its any-of group takes
+    /// its first keeper, blind to what a later group needs: `(#a OR ★ OR #d)
+    /// AND (#d OR ★)` births `[d]`, never `[a, d]`); else the walk with them
+    /// stands. So against the walk without them the decisions never grey an
+    /// `outcome` it plans and never spend a star it does not. On the wire it
+    /// is the GREY arm that holds VX-596 ("a client spends one only where
+    /// nothing else gets the note in"): the wire's first ask refuses the star
+    /// (`starringOnlyWhereNeeded`) and re-asks with it only where both
+    /// star-refused walks grey. The STAR arm never reaches the wire — a walk
+    /// that may star and plans unstarred takes exactly the star-refused walk's
+    /// steps — so it is her door's alone (R-VX214-4 lets her door star;
+    /// P-1085-R3-1). They do not promise a smaller plan: in a rule of three or
+    /// more groups coupled by NOTs the greedy pick can still carry more
+    /// (P-1085-R2-2). The second walk runs only on a grey or a star, the third
+    /// only in the star arm; cost stays ∝ the rule.
     ///
     /// **`accepts`** — a caller's own check over a plan (every plan, by
     /// default, so the belt above is exactly what every other caller gets).
@@ -285,7 +283,7 @@ public enum GatheringMint {
             if let plan = aheadPlan, !plan.star { return ahead }
             guard let without = usable(walked(starrable, readsAhead: false)) else { return ahead }
             if aheadPlan != nil, without.star { return ahead }
-            // The star arm (R4-F1): `ahead` starred, `without` unstarred — the
+            // The star arm: `ahead` starred, `without` unstarred — the
             // walk with the decisions and the star refused first.
             if aheadPlan != nil, let tagsOnly = usable(walked(false, readsAhead: true)) {
                 return .plan(tagsOnly)

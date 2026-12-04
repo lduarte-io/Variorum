@@ -46,9 +46,9 @@ struct MintGatheringSheet: View {
                 .foregroundStyle(tokens.muted)
                 .lineLimit(1)
             RuleTreeEditor(model: model, tokens: tokens, emptyNotice: RuleEditorCopy.mintEmpty)
-            // VX-1037 (L-8; mockup-1 frame 5d) — the quick path: two or more
-            // tags picked offer one lane per tag, in the order picked; on
-            // switches the rule to "any of these" (R-1151-14).
+            // The quick path: two or more tags picked offer one lane per
+            // tag, in the order picked; on switches the rule to "any of
+            // these" (R-1151-14).
             if let tagIDs = model.quickPathTagIDs {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tokens.chromeLabel(BookLanesCopy.section))

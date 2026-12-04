@@ -2,12 +2,12 @@
 //  NewGatheringQuickPathTests.swift
 //  VariorumTests
 //
-//  **VX-1139 — the New Gathering sheet's lanes quick path (Suspected).** The
-//  lanes walk saw the mint sheet draw no "a lane for each tag" chip, with ONE
-//  parent tag picked (`#week`, five children), and asked whether L-8's second
-//  door was unbuilt or unreachable. L-8: "The New Gathering sheet offers the
-//  same quick path: pick tags in order → the gathering gathers any of them
-//  and gets one lane per tag."
+//  **VX-1139 — the New Gathering sheet's lanes quick path.** The lanes walk
+//  saw the mint sheet draw no "a lane for each tag" chip, with ONE parent tag
+//  picked (`#week`, five children), and asked whether L-8's second door — the
+//  same quick path on the New Gathering sheet: tags picked in order, the
+//  gathering gathering any of them with one lane per tag — was unbuilt or
+//  unreachable.
 //
 //  The pin mounts the sheet and reads what it drew (`MintGatheringProbe` —
 //  the chip recorded with the sheet's other faces, and its own press) in the

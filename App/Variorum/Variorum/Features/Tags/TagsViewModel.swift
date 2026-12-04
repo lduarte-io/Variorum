@@ -106,10 +106,9 @@ final class TagsViewModel {
     }
 
     /// A root tag is born in the wing this model LISTS — the list she is
-    /// looking at, even while a switch's new list has not landed yet
-    /// (VX-960, VX-889's gesture window) — or, where no listing has landed,
-    /// the current wing (13i-d U5); a child in its parent's (the op's own
-    /// rule).
+    /// looking at, even in a switch's gesture window, before the new list
+    /// lands (VX-960) — or, where no listing has landed, the current wing; a
+    /// child in its parent's (the op's own rule).
     func createTag(parentID: String?, name: String) async {
         let wing = parentID == nil ? (listedWingID ?? session.wing.currentID) : nil
         await run { ops in _ = try ops.createTag(parent: parentID, name: name, wingID: wing) }
@@ -119,7 +118,7 @@ final class TagsViewModel {
         await run { ops in try ops.renameTag(id, newName: newName) }
     }
 
-    /// **Settings ▸ Tags' colour door** (VX-1109, VX-1150): one tag ROW's
+    /// **Settings ▸ Tags' colour door** (VX-1150): one tag ROW's
     /// colour (never its subtree) through `Operations.setTagColor`. No-op
     /// guarded on the canonical stored string, the op's own guard spelled once
     /// more here so a pick of the colour it already wears never reaches the

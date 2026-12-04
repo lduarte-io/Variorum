@@ -2,19 +2,19 @@
 //  TagColorSelector.swift
 //  Variorum (Mac)
 //
-//  The brain behind one open colour popover in Settings ▸ Tags (VX-1150,
-//  R-1151-4): the twelve defaults, none, a hex field and the system colour
-//  panel's well. It holds the DRAFT — what the hex field and the well say —
-//  and decides when a pick SETTLES, so the store is written once per settled
-//  pick and never by the panel's continuous changes (S1: tiny writes, not a
-//  stream of them). Its own file so the face stays chrome (P-9).
+//  The brain behind one open colour popover in Settings ▸ Tags (R-1151-4): the
+//  twelve defaults, none, a hex field and the system colour panel's well. It
+//  holds the DRAFT — what the hex field and the well say — and decides when a
+//  pick SETTLES, so the store is written once per settled pick and never by
+//  the panel's continuous changes (S1: tiny writes, not a stream of them). Its
+//  own file so the face stays chrome (P-9).
 //
-//  A pick settles on: a swatch press (a default, none, or custom with a
-//  colour drafted), ⏎ in the hex field, or the popover closing with a
-//  drafted colour that differs from the tag's — a click away. ⎋ closes it and
-//  abandons the draft (PROVISIONAL P-1151-R1-2). Nothing settles after the
-//  popover closed: the system colour panel is a floating window that can
-//  outlive it, and a change arriving from it then is ignored.
+//  A pick settles on: a swatch press (a default, none, or custom with a colour
+//  drafted), ⏎ in the hex field, or the popover closing with a drafted colour
+//  that differs from the tag's — a click away. ⎋ closes it and abandons the
+//  draft (P-1151-R1-2). Nothing settles after the popover closed: the system
+//  colour panel is a floating window that can outlive it, and a change
+//  arriving from it then is ignored.
 //
 //  While the panel edits the well, the popover is HELD open (`holdsOpen`): a
 //  popover closes on a click outside it, and the panel is outside it — without
@@ -167,8 +167,8 @@ final class TagColorSelector {
     }
 
     /// ⎋: the popover closes and the draft is ABANDONED — nothing writes
-    /// (PROVISIONAL P-1151-R1-2: ⎋ is the platform's cancel; a click away
-    /// keeps the draft, `dismiss`). After this, the selector is inert.
+    /// (P-1151-R1-2: ⎋ is the platform's cancel; a click away keeps the
+    /// draft, `dismiss`). After this, the selector is inert.
     func cancel() {
         guard isOpen else { return }
         isOpen = false

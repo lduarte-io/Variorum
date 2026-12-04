@@ -242,10 +242,9 @@ struct TagColorSelectorTests {
         #expect(!selector.holdsOpen, "a closed popover never holds")
     }
 
-    /// **⎋ abandons the draft; a click away keeps it** (PROVISIONAL
-    /// P-1151-R1-2). ⎋ closes the popover and writes nothing — a drafted
-    /// colour from the well or the field is dropped — and the selector is
-    /// inert after it.
+    /// **⎋ abandons the draft; a click away keeps it** (P-1151-R1-2). ⎋
+    /// closes the popover and writes nothing — a drafted colour from the well
+    /// or the field is dropped — and the selector is inert after it.
     @Test func escapeAbandonsTheDraftAndAClickAwayKeepsIt() {
         let (well, wellWrites) = make(.token(.sea))
         well.wellActivity(true)

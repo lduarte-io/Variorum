@@ -3368,7 +3368,7 @@ struct BookView: View {
     /// The drop target is the full-width row INCLUDING the air above it (the
     /// chapter heading's reach) — except under an EMPTY lane: then that air is
     /// the room under the empty lane's heading, and takes ITS drop
-    /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`; VX-1146), the same height,
+    /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`), the same height,
     /// so the page lays out as before. Each region's right-click is the lane
     /// its drop moves a note into: the title line's is this lane's, the
     /// room's the empty lane's (`laneRoom`).
@@ -3419,11 +3419,11 @@ struct BookView: View {
         }
     }
 
-    /// **VX-1146 — the room under an EMPTY lane's heading** on the page: a
-    /// heading's air (`headingAir`) whose drop moves the note into `lane`,
-    /// lit only where that move can work; it draws nothing else. Its
-    /// right-click is that empty lane's menu too, so the region acts for one
-    /// lane (PROVISIONAL P-1151-R1-1).
+    /// **The room under an EMPTY lane's heading** on the page: a heading's
+    /// air (`headingAir`) whose drop moves the note into `lane`, lit only
+    /// where that move can work; it draws nothing else. Its right-click is
+    /// that empty lane's menu too, so the region acts for one lane
+    /// (P-1151-R1-1).
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
@@ -3478,7 +3478,7 @@ struct BookView: View {
     /// VX-1037 (L-9): the trailing group's heading on a laned gathering's page
     /// — "unfiled", the chapter heading's voice — and a drop target (a move to
     /// the trailing group), lit only where that move can work. Under an EMPTY
-    /// last lane its air is that lane's room (`laneHeader`'s rule; VX-1146).
+    /// last lane its air is that lane's room (`laneHeader`'s rule).
     @ViewBuilder
     private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?) -> some View {
         let title = Text(tokens.chromeLabel(BookPanelCopy.unfiled))

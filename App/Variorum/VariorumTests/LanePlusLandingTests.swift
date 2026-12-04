@@ -228,11 +228,10 @@ private struct LaneRig {
 struct LanePlusFlashTests {
     /// At the top of a laned gathering, monday's "+": from the press to the
     /// arrival's end, no committed frame shows a row that stood on the page,
-    /// drawn, as its blank placeholder. A GUARD, measured green on this
-    /// segmented column with the arrival's pre-mount in place (and on a flat
-    /// column alike): the insert re-keys the run after the new note, and a
-    /// change that lets a re-made row's placeholder reach a committed frame
-    /// on the page turns it red.
+    /// drawn, as its blank placeholder. A GUARD, measured green with the
+    /// arrival's pre-mount in place: the insert re-keys the run after the new
+    /// note, and a change that lets a re-made row's placeholder reach a
+    /// committed frame on the page turns it red.
     @Test func aLanesPlusDrawsNoBlankFrame() async throws {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)
@@ -362,10 +361,10 @@ struct LanePlusFlashTests {
 // MARK: - VX-1147 — the page moves only as far as it must to show the new note
 
 /// **VX-1147 — a mint's landing never takes the page further than it must.**
-/// Her report: the lane "+" scrolled the fresh note to the very top of the
-/// viewport, pushing the lane heading off screen; her word — the screen should
-/// not move at all when the press's landing place is already visible, and
-/// otherwise scroll only as much as needed to show the new note.
+/// The report: the lane "+" scrolled the fresh note to the very top of the
+/// viewport, pushing the lane heading off screen. The rule: the page does not
+/// move at all where the press's landing place is already visible, and
+/// otherwise moves only as far as it must to show the new note.
 ///
 /// The landing is the book's ONE mint road (`mint` → `BookViewModel.arrive`
 /// → the Outline's reveal), shared by every mint door; the press here is the
@@ -840,7 +839,7 @@ struct MintArrivalScrollTests {
     }
 
     /// **The live order — the new note delivered before its arrival** (RED ON
-    /// OLD where this host orders the update as the live app did). The walk's
+    /// OLD, measured: two moves and the air under the note). The walk's
     /// log: the arrival's reveal moved the page by the new row's last report —
     /// its card, standing before the arrival — and then, in the same update,
     /// the expanded row's report, laid out before that move, moved it again

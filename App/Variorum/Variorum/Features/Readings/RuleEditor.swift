@@ -256,12 +256,12 @@ final class RuleEditorModel: Identifiable {
         self.stateDoors = BookStateDoors(session: session)
     }
 
-    /// VX-1037 (L-8) — New Gathering's quick path: two or more tags picked
-    /// offer one lane per tag, in the order picked (R-1151-14). Off until she
-    /// turns it on, so the mint is unchanged by default; her choice is
-    /// `mintLanePerTag`, and it holds only while the rule gathers ANY of the
-    /// tags (`lanePerTagOn`) — a lane per tag under "all of these" would file
-    /// every note under the first lane.
+    /// New Gathering's quick path: two or more tags picked offer one lane per
+    /// tag, in the order picked (R-1151-14). Off until she turns it on, so the
+    /// mint is unchanged by default; her choice is `mintLanePerTag`, and it
+    /// holds only while the rule gathers ANY of the tags (`lanePerTagOn`) — a
+    /// lane per tag under "all of these" would file every note under the
+    /// first lane.
     var mintLanePerTag = false
     var quickPathTagIDs: [String]? { isMint ? GatheringLaneEdits.quickPathTagIDs(draft) : nil }
 

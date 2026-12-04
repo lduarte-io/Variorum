@@ -2,7 +2,7 @@
 //  TagColorInk.swift
 //  Variorum (Shared — both platforms' token layer)
 //
-//  The one place a tag's colour becomes an ink (VX-1109, VX-1150). The
+//  The one place a tag's colour becomes an ink (VX-1150). The
 //  column holds a default's name or a custom `#RRGGBB` (core's
 //  `Domain/TagColor.swift`, `TagColorChoice`); this file maps either to a
 //  colour for each appearance, beside `PaletteDerivation`'s family. The voice
@@ -24,11 +24,11 @@
 //    sea    #3E8C77 · #7CC2AE    clay   #B8673F · #D9946F
 //    ochre  #A8841F · #D6B45A    plum   #8C5C99 · #B993C4
 //    slate  #5E7A8F · #9DB3C4    rose   #B05A6E · #D891A2
-//      (the round-2 mockup's, `notes/plans/vx-1036/mockup-3-round-2.html`)
+//      (the lanes mockup's, `notes/plans/vx-1036/mockup-3-round-2.html`)
 //    brick  #B8393A · #E87B70    sand   #A08A6E · #CDB998
 //    moss   #4F8A43 · #9BC48A    lagoon #2696A8 · #68C6D6
 //    cobalt #2F5CCF · #85A3F0    iris   #7350C4 · #A48FEE
-//      (the hue gaps the first six left — PROVISIONAL P-1151-B3-2)
+//      (the hue gaps the first six left — P-1151-B3-2)
 //  Every dark seed cleared as it stood; the light seeds were stepped darker.
 //
 //  ── A CUSTOM COLOUR ──────────────────────────────────────────────────────
