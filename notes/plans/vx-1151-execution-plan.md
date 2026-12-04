@@ -1705,7 +1705,7 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 
 | Item | Status |
 |---|---|
-| H-6 — `MintArrivalScrollTests`' below-the-fold fixture premise made robust | NOT STARTED |
+| H-6 — `MintArrivalScrollTests`' below-the-fold fixture premise made robust | DONE (test fixture) — the place re-aimed from the page's own report until it stands still; the premise states what the claims need (the landing in the page's last stretch), not a 2-pt aim; the claims unchanged; `build-for-testing` OWED; hosted re-run OWED |
 | H-7 — the door leaving while held lets the panel go | DONE (code) — every close road of the door lets the well go through a weak handle (`TagColorWell.Handle`); the pin is the existing door test (its doc and message updated); `build-for-testing` OWED; hosted green + red OWED |
 | H-8 — `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` gets its dependencies | DONE (test harness) — `withSweepWorld` sets a seeded `withRandomNumberGenerator`; no product change; `build-for-testing` OWED; hosted re-run OWED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
@@ -1730,3 +1730,14 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 **One-line revert:** in `TagColorDoor.close()`, delete `wellHandle.letGo()` ⇒ RED at "…and its well lets the panel go" (as at the window).
 
 **Walk step:** with the popover held and a colour drafted, switch Settings panes, then drag in the Colors panel — the tag keeps the settled draft and nothing else moves.
+
+##### H-6 — the below-the-fold premise placed by the page's own geometry
+
+**Why the premise moved by 4 pt (by reading; the re-run's print confirms or refutes it).** The fixture moved the page once by `thursdayTop − foot` and required thursday's heading within 2 pt of `foot` (`viewport − 60`). `BookPageScroll.move` is exact — it adds the distance to the clip's origin, constrained only at the document's ends, and the document runs far past thursday (three thursday notes and friday's lane below it). A translation moves every row's top by the same amount, so a residual can only come from content above thursday changing height after the move. It does: the move brings wednesday's rows from far to near, and a far `OutlineRunRow` stands on `model.outlineRowHeight(anchorID, shape:)` — a learned or estimated height — until its first geometry report finds it near; it then draws its real face and learns its measured height. The few points between estimate and measure, summed over the rows that came near, shift thursday's heading — the window's 4 pt.
+
+**The fix** (`VariorumTests/LanePlusLandingTests.swift`, `MintArrivalScrollTests.aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote` — fixture only):
+- The place is RE-AIMED from the page's own report: up to four times, read thursday's top, record the residual (`aim`), stop within 1 pt, else move by the residual and settle. After the first move the near rows have measured themselves, so the second move lands it.
+- The premise states what the claims need of the place, not a tolerance on its aim: thursday's heading stands on the page in its last stretch, `viewport − 100 < landing < viewport − 20` — closer to the foot than a new, empty note's row is tall, so the page must move to show the note; wednesday's heading on the page stays as it was. The window's 4-pt miss sits well inside it, so the premise passes whether or not the re-aim converges.
+- The claims are byte-unchanged. The `VX-1147 REVEAL` print gains `aim=[…]` and `landing=` — expected `aim` ≈ `[large, ±4, 0]` (the first move, the rows' settling, then still).
+
+**No behavioural revert** — a fixture, not a product line. Its red-on-old is the window's run (the premise failed at 4 pt against 2). The hosted re-run must reach the claims (the print shows `aim` and the claims are evaluated) and be GREEN. If `aim`'s second value is not a few points, the mechanism above is wrong, and the record says so then.

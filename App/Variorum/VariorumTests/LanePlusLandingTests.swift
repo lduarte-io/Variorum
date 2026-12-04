@@ -541,15 +541,30 @@ struct MintArrivalScrollTests {
             let scroll = try #require(rig.pageScroll, "the page's scroll view")
             // Wednesday's "+" files the note at wednesday's end — where
             // thursday's heading stands. Bring that place to just above the
-            // page's foot, so the new note lands mostly below the fold.
+            // page's foot, so the new note lands mostly below the fold. The
+            // move itself is exact, but the rows it brings near stood on
+            // their estimated heights while far and settle to their measured
+            // ones once near (`OutlineRunRow`), shifting everything under
+            // them by a few points: so the place is re-aimed from the page's
+            // own report until it stands still.
             let foot = viewport - 60
-            let thursdayTop = try #require(BookOutlineGeometry.anchorTops[thursday])
-            BookPageScroll.move(scroll, by: thursdayTop - foot)
-            await rig.settle(until: {
-                abs((BookOutlineGeometry.anchorTops[thursday] ?? 0) - foot) < 2
-            })
-            try #require(abs((BookOutlineGeometry.anchorTops[thursday] ?? 0) - foot) < 2,
-                         "the premise: the landing place stands just above the page's foot")
+            var aim: [Int] = []
+            for _ in 0..<4 {
+                let now = try #require(BookOutlineGeometry.anchorTops[thursday])
+                aim.append(Int((now - foot).rounded()))
+                if abs(now - foot) < 1 { break }
+                BookPageScroll.move(scroll, by: now - foot)
+                await rig.settle(until: {
+                    abs((BookOutlineGeometry.anchorTops[thursday] ?? 0) - foot) < 1
+                }, turns: 60)
+            }
+            // What the claims need of the place, not a tolerance on its aim:
+            // it stands on the page, in the page's last stretch — closer to
+            // the foot than a new, empty note's row is tall (a header and a
+            // line, ~110 pt), so the page must move to show the note.
+            let landing = try #require(BookOutlineGeometry.anchorTops[thursday])
+            try #require(landing > viewport - 100 && landing < viewport - 20,
+                         "the premise: the landing place stands in the page's last stretch (\(landing) of \(viewport); aim \(aim))")
             let heading0 = try #require(BookOutlineGeometry.anchorTops[wednesday])
             try #require(heading0 >= 0, "the premise: wednesday's heading is on the page (\(heading0))")
             let mark0 = BookPageScroll.mark(scroll)
@@ -580,7 +595,7 @@ struct MintArrivalScrollTests {
                 return "\(Int(report.top))/\(stood)"
             }
             let rowLines = Array(BookOutlineGeometry.trace.filter { $0.hasPrefix(String(anchor.prefix(13))) }.prefix(16))
-            print("VX-1147 REVEAL:", "new top=\(top)", "height=\(height)", "viewport=\(viewport)",
+            print("VX-1147 REVEAL:", "aim=\(aim)", "landing=\(landing)", "new top=\(top)", "height=\(height)", "viewport=\(viewport)",
                   "moved=\(BookPageScroll.mark(scroll) - mark0)", "wednesday=\(String(describing: heading))",
                   "first=\(String(describing: first))", "home moves=\(story.moves)",
                   "reports top/height=\(reportLines)", "rows=\(rowLines)")
