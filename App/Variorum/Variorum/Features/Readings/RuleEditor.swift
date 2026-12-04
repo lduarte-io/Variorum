@@ -956,7 +956,7 @@ extension RuleEditing.Row {
 /// newest writer, and `drawn` assembles them into one entry per reading.
 ///
 /// Each row and add door registers under its OWN token, not the sheet's (the
-/// ownership type's header hands rows their surface's): the root's add door is
+/// ownership type's header's second road): the root's add door is
 /// drawn by two views of one editor in turn under one key — the empty editor's
 /// own door, then the rows' root door once a lone term stands — so under one
 /// token the leaving door's withdraw would take the arriving door's record
