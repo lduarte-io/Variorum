@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batches 1 and 2 DONE. Session 3a (diverge) BUILT, headless green (the whole MCP module 843 of 843); its Mac window requested. Session 3b (`duplicate_book`) next.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batches 1 and 2 DONE. Session 3a (diverge) BUILT, headless green (the whole MCP module 843 of 843); its Mac run folds into session 3b's window (the stage is contended tonight). Session 3b (`duplicate_book`) building.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -282,7 +282,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 6 | VX-1060 the shelf family and `list_shelves` | session 2b | DONE (`40d5a7ba0`, `f71a560a5`, `9ca02c953`, `b5cde3251`); headless and Mac window green |
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | DONE (`12d17a2bd`); headless and Mac window green |
 | 8 | VX-1058 `duplicate_book` (R-1168-2) | batch 3 | open |
-| 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | BUILT (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified and green; the Mac suites await session 3a's window |
+| 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | BUILT (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified and green; the Mac suites await session 3b's window (3a's folded in) |
 | 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | open |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
