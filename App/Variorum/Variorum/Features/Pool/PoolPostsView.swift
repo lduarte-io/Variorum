@@ -684,9 +684,10 @@ nonisolated enum PoolTuckCopy {
 /// the sidebar's one destination, so the page's facts are unkeyed.
 ///
 /// Every record names the page or card that drew it, and a teardown takes
-/// only its own (`Core/Views/DebugOracleOwnership.swift`): pages in other
-/// windows and in parallel suites write the same unkeyed slot, so a closed
-/// page's late `onDisappear` would otherwise erase a live page's facts.
+/// only its own (`Core/Views/DebugOracleOwnership.swift`): a page in another
+/// window, a remount, and a page an earlier test left behind all write the
+/// same unkeyed slot, so a closed page's late `onDisappear` would otherwise
+/// erase a live page's facts.
 @MainActor
 enum PoolTuckProbe {
     struct Drawn: Equatable {

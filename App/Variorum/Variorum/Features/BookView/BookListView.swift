@@ -496,9 +496,10 @@ struct BookListNoteRow: View {
 /// pin's, draws exactly the row the shipped List draws.
 ///
 /// **The realized rows name themselves**
-/// (`Core/Views/DebugOracleOwnership.swift`): keyed by note ids the
-/// `.incrementing` generator repeats across suites, a closed List's late
-/// `onDisappear` must not take a live List's row out of `appeared`.
+/// (`Core/Views/DebugOracleOwnership.swift`): keyed by note ids every
+/// `.incrementing` world mints again, a closed List's late `onDisappear` —
+/// another window's, or an earlier test's — must not take a live List's row
+/// out of `appeared`.
 @MainActor
 enum BookListProbe {
     static var rowBodies = 0

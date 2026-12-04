@@ -3879,8 +3879,9 @@ enum BookOutlineGeometry {
 
     /// VX-562: the pinned line's oracle, for a pin starting clean — ITS OWN
     /// book's three records and no other's: a store-wide wipe would take the
-    /// records of a book another suite still has on screen, which re-report
-    /// only when their geometry moves.
+    /// records of any other book still on screen — another window, or one an
+    /// earlier test left open — which re-report only when their geometry
+    /// moves.
     static func forgetOutlinePins(_ readingID: String) {
         outlinePinLineStore.forget(readingID)
         outlinePinFrameStore.forget(readingID)

@@ -399,9 +399,10 @@ nonisolated struct ClosedEyeGlyph: Shape {
 /// an absent subject is an honest "no mark drawn". DEBUG only.
 ///
 /// Every record names the mark that drew it, and a teardown takes only its own
-/// (`Core/Views/DebugOracleOwnership.swift`): subject ids repeat across the
-/// `.incrementing` suites and a twin can draw the SAME mark, so clearing by an
-/// equal value would erase the twin's record.
+/// (`Core/Views/DebugOracleOwnership.swift`): a remount, or a later test's mark
+/// on the same `.incrementing` subject id, is a twin that can draw the SAME
+/// mark, so a closed mark's late teardown clearing by an equal value would
+/// erase the live twin's record.
 @MainActor
 enum PrivateMarkProbe {
     private static var drawnStore = OwnedRegistrations<String, PrivateMarkFace.Mark>()

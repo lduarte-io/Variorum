@@ -5,10 +5,11 @@
 //  **A DEBUG oracle's teardown takes only its own record** (VX-945). Each
 //  pin drives one oracle through its own doors, the way its views drive it:
 //  a CLOSED mount registers, a LIVE twin registers under the same key — in
-//  another window, in a parallel suite's world on the same `.incrementing`
-//  ids, or as a second mount of the surface in one scope — and then the
-//  closed mount's teardown runs LATE, after the twin's record, which is
-//  when a closed window's `onDisappear` arrives (measured on the MCP pane).
+//  another window, as a remount or a second mount of the surface in one
+//  scope, or in a later test's world on the same `.incrementing` ids — and
+//  then the closed mount's teardown runs LATE, after the twin's record,
+//  which is when a closed window's `onDisappear` arrives (measured on the
+//  MCP pane).
 //  The twin's record must still answer; then the twin's own teardown must
 //  take it, so a teardown that does nothing cannot pass.
 //
@@ -17,10 +18,11 @@
 //  cannot tell the two records apart.
 //
 //  No window, no host UI, no `await`: each body runs in one main-actor turn,
-//  so no other suite can interleave with it. Where a slot is process-wide
+//  so no other main-actor work — an earlier test's leftovers included — runs
+//  between its steps. Where a slot is process-wide
 //  and unkeyed, the "afterwards" check says THIS test's record is gone
-//  rather than "nothing stands" — another suite's live surface may rightly
-//  answer.
+//  rather than "nothing stands" — a surface an earlier test left standing
+//  may rightly answer.
 //
 
 import CoreGraphics

@@ -20,8 +20,9 @@ import VariorumCore
 @testable import Variorum
 
 /// `uuid` defaults to `.incrementing`; a pin that reads a process-wide DEBUG
-/// oracle by this world's reading id passes the live generator, because the
-/// `.incrementing` ids repeat in every suite's world at once (`OutlineRoomTests`).
+/// oracle by this world's reading id passes the live generator, because every
+/// `.incrementing` world mints the same ids, and a record an earlier test's
+/// book left under one would answer for this one (`OutlineRoomTests`).
 @MainActor
 private func withBookWorld<T>(
     posts: Int, blocksPerPost: Int = 3, uuid: UUIDGenerator = .incrementing,
@@ -634,9 +635,10 @@ struct OutlineWritingSurfaceTests {
     /// bar at y 32) — that run is this pin's bite.
     ///
     /// Its book's ids are LIVE, so the bar it reads under the reading id is
-    /// its own and no parallel suite's (every `.incrementing` world mints the
-    /// same id), and it clears nothing first: the id is fresh, so no record of
-    /// its own can stand, and a wipe would take other books' records
+    /// its own and never one an earlier test's book left there (every
+    /// `.incrementing` world mints the same id), and it clears nothing first:
+    /// the id is fresh, so no record of its own can stand, and a wipe would
+    /// take other books' records
     /// (`thePositionBarPinLeavesEveryOtherBooksRecordsStanding`).
     @Test func outlinesOnlyBottomChromeIsThePositionBar() async throws {
         try await withHostedBook(posts: 6, uuid: UUIDGenerator { UUID() }) { _, _, readingID, _, window, hosting, _ in
@@ -713,13 +715,14 @@ struct OutlineWritingSurfaceTests {
     }
 
     /// **The position-bar pin leaves every other book's records standing**
-    /// (VX-726). Another suite's Outline records its bar's words, its frame
+    /// (VX-726). Any other Outline standing in the process — another window,
+    /// or one an earlier test left open — records its bar's words, its frame
     /// and its page's scroll, and re-reports them only when its geometry
-    /// moves, so a pin that wipes the three stores takes them from under it.
-    /// The other book here is a registration under its own id and owner —
-    /// what a mounted Outline's `OutlineBottomBar` and page write — standing
-    /// while the real pin runs; a store-wide wipe anywhere in that pin reads
-    /// all three expectations nil.
+    /// moves, so a pin that wipes the three stores takes records their owner
+    /// still holds. The other book here is a registration under its own id
+    /// and owner — what a mounted Outline's `OutlineBottomBar` and page
+    /// write — standing while the real pin runs; a store-wide wipe anywhere
+    /// in that pin reads all three expectations nil.
     @Test func thePositionBarPinLeavesEveryOtherBooksRecordsStanding() async throws {
         let other = UUID().uuidString
         let owner = UUID()

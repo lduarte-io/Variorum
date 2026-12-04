@@ -384,9 +384,10 @@ private struct SharedBooksList: View {
 /// honest "no badge drawn". DEBUG only.
 ///
 /// Every record names the badge or door that drew it, and a teardown takes
-/// only its own (`Core/Views/DebugOracleOwnership.swift`): note ids repeat
-/// across the `.incrementing` suites and a twin row can draw the SAME badge,
-/// so clearing by an equal value would erase the twin's record.
+/// only its own (`Core/Views/DebugOracleOwnership.swift`): a remount, or a
+/// later test's row on the same `.incrementing` note id, is a twin that can
+/// draw the SAME badge, so a closed row's late teardown clearing by an equal
+/// value would erase the live twin's record.
 @MainActor
 enum OwnershipBadgeProbe {
     private static var drawnStore = OwnedRegistrations<String, OwnershipBadgeFace.Badge>()

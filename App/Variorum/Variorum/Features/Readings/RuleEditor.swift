@@ -948,8 +948,9 @@ extension RuleEditing.Row {
 ///
 /// Every record names the sheet, row or add door that drew it, and a teardown
 /// takes only its own (`Core/Views/DebugOracleOwnership.swift`): the key is a
-/// reading id the `.incrementing` generator repeats across suites, so a closed
-/// editor's late `onDisappear` would otherwise erase a live editor's rows.
+/// reading id every `.incrementing` world mints again, so a closed editor's
+/// late `onDisappear` — another window's, or an earlier test's — would
+/// otherwise erase a live editor's rows.
 /// The settings, each row and each add door are separate registrations, so
 /// while two editors on one reading stand, every field still answers from its
 /// newest writer, and `drawn` assembles them into one entry per reading.

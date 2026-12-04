@@ -149,9 +149,10 @@ struct TakesFindOffScopeMarker: View {
 ///
 /// Every record names the bar or marker that drew it, and a teardown takes
 /// only its own (`Core/Views/DebugOracleOwnership.swift`): the bar slot is
-/// process-wide and the markers are keyed by block ids the `.incrementing`
-/// generator repeats across suites, so a closed board's late `onDisappear`
-/// would otherwise erase a live board's record.
+/// process-wide and the markers are keyed by block ids every `.incrementing`
+/// world mints again, so a closed board's late `onDisappear` — another
+/// window's, or an earlier test's — would otherwise erase a live board's
+/// record.
 @MainActor
 enum TakesFindFaces {
     struct Bar: Equatable {
