@@ -1,0 +1,142 @@
+//
+//  NewGatheringQuickPathTests.swift
+//  VariorumTests
+//
+//  **VX-1139 — the New Gathering sheet's lanes quick path (Suspected).** The
+//  lanes walk saw the mint sheet draw no "a lane for each tag" chip, with ONE
+//  parent tag picked (`#week`, five children), and asked whether L-8's second
+//  door was unbuilt or unreachable. L-8: "The New Gathering sheet offers the
+//  same quick path: pick tags in order → the gathering gathers any of them
+//  and gets one lane per tag."
+//
+//  The pin mounts the sheet and reads what it drew (`MintGatheringProbe` —
+//  the chip recorded with the sheet's other faces) in the walk's state and on
+//  the road the quick path is drawn for: a rule gathering ANY of two or more
+//  tags, picked in order. A GREEN pin means the face is built and reachable,
+//  and the record carries why the walk missed it.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+@Suite("VX-1139 — the New Gathering sheet's lanes quick path", .serialized)
+struct NewGatheringQuickPathTests {
+    private func withTags<T>(
+        _ body: @MainActor (AppSession, AppDatabase, _ week: String, _ days: [String]) async throws -> T
+    ) async throws -> T {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1139))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let week = try session.operations.createTag(name: "week").id
+            var days: [String] = []
+            for day in ["monday", "tuesday", "wednesday"] {
+                days.append(try session.operations.createTag(parent: week, name: day).id)
+            }
+            return try await body(session, db, week, days)
+        }
+    }
+
+    private func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+    }
+
+    private func settle(until condition: () -> Bool = { false }) async {
+        for _ in 0..<30 where !condition() {
+            pump()
+            for _ in 0..<10 { await Task.yield() }
+        }
+    }
+
+    private func mounted(_ view: some View, _ run: () async throws -> Void) async throws {
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 640, height: 640),
+            styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer {
+            window.orderOut(nil)
+            window.close()
+        }
+        window.contentView = NSHostingView(rootView: view)
+        window.orderFrontRegardless()
+        await settle()
+        try await run()
+    }
+
+    private func groupRow(_ model: RuleEditorModel) -> RuleEditing.Row? {
+        model.rows.first { if case .group = $0.kind { true } else { false } }
+    }
+
+    /// **The walk's state**: one parent tag picked — no quick path is offered
+    /// (the rule gathers one tag; L-8's path is "pick tags in order").
+    @Test func oneParentTagPickedOffersNoQuickPath() async throws {
+        try await withTags { session, _, week, _ in
+            let model = RuleEditorModel(session: session, mintingIn: "")
+            await model.load()
+            MintGatheringProbe.drawn = nil
+            try await mounted(MintGatheringSheet(model: model, readings: ReadingsViewModel(session: session))) {
+                model.add(.tag(week), into: nil)
+                await settle(until: { MintGatheringProbe.drawn?.createEnabled == true })
+                #expect(MintGatheringProbe.drawn?.createEnabled == true, "the rule is drafted")
+                #expect(MintGatheringProbe.drawn?.quickPath == nil, "one tag: no quick path")
+            }
+        }
+    }
+
+    /// **The road the quick path is drawn for**: monday then tuesday picked —
+    /// "all of these", no chip; "any of these" — the chip, off; turned on,
+    /// Create makes the gathering with one lane per tag, in the order picked.
+    @Test func tagsPickedInOrderAsAnyOfOfferTheQuickPathAndMakeOneLanePerTag() async throws {
+        try await withTags { session, db, _, days in
+            let readings = ReadingsViewModel(session: session)
+            let model = RuleEditorModel(session: session, mintingIn: "")
+            await model.load()
+            model.mintName = "this week"
+            MintGatheringProbe.drawn = nil
+            try await mounted(MintGatheringSheet(model: model, readings: readings)) {
+                model.add(.tag(days[0]), into: nil)
+                model.add(.tag(days[1]), into: nil)
+                await settle(until: { MintGatheringProbe.drawn?.createEnabled == true })
+                #expect(MintGatheringProbe.drawn?.quickPath == nil,
+                        "a second pick makes \"all of these\" — the quick path is not offered there")
+
+                let group = try #require(groupRow(model), "the rule's group row")
+                model.setCombinator(.any, of: group)
+                await settle(until: { MintGatheringProbe.drawn?.quickPath != nil })
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false),
+                        "\"any of these\": the chip is drawn, off")
+                #expect(model.quickPathTagIDs == [days[0], days[1]], "the tags in the order picked")
+
+                model.mintLanePerTag = true
+                await settle(until: { MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: true) })
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: true))
+
+                let id = try #require(await model.mint(through: readings), "Create made the gathering")
+                let lanes = try await db.read { try Queries.gatheringLanes($0, readingID: id) }
+                #expect(lanes.map(\.lane.rule) == [.tag(days[0]), .tag(days[1])], "one lane per tag, in order")
+                let reading = try await db.read { try Queries.reading($0, id: id) }
+                #expect(RuleGrammar.decode(reading?.querySpec) == .or([.tag(days[0]), .tag(days[1])]),
+                        "the gathering gathers any of them")
+            }
+        }
+    }
+}

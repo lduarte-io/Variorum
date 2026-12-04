@@ -929,8 +929,8 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 | Required reading | DONE — CLAUDE.md + loaded canon; SurfaceContracts ▸ The Bookcase and books (the mode row, Inside a book, Lanes in a gathering, The Outline follows the page); the design record §4f and §4b L-1…L-11; SessionResiliencyProtocol; this plan §2, §5, §6 and the brief; VX-1085 batch 4's record and §10's W-1; VX-1101's FOR A LATER READER; the code the brief names. TEXTKIT2_NOTES not read: no road here reaches the live editor's own scroll |
 | VX-1146 — the empty lane's drop target | DONE (headless) — pins-only tree `fb9d5180b`, the fix `b5c560b74`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
 | VX-1148 — the page flash on a lane's "+" | DONE (headless) — pins-only tree `35a9848c5`, the fix `ebc577e19`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
-| VX-1147 — the minimal landing scroll | DONE (headless) — pins-only tree `5aa262fee`, the fix in the next commit; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
-| VX-1139 — the New Gathering sheet's quick path | NOT-STARTED |
+| VX-1147 — the minimal landing scroll | DONE (headless) — pins-only tree `5aa262fee`, the fix `92bad8e83`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
+| VX-1139 — the New Gathering sheet's quick path | DONE (headless) — traced; the pin committed (`NewGatheringQuickPathTests`, the chip added to the sheet's DEBUG probe); expected GREEN ⇒ record-only, no product line (PENDING the stage) |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT-STARTED |
 | core swift test | NOT-STARTED |
 
@@ -982,6 +982,14 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 - `theLeastMoveThatShowsARowWhollyIsPure` — the fix's pure rule (not on the old tree); `onlyAMintsArrivalAsksForTheLeastMove` — the model's mark: the arrival sets it, a reveal, a landing and the consumption clear it (not on the old tree).
 
 **Red-on-old (hosted):** at the pins-only tree **`5aa262fee`** — `-only-testing:VariorumTests/MintArrivalScrollTests` with the two road pins RED (the `VX-1147 STILL` / `VX-1147 REVEAL` lines print the marks and tops). On the final tree, ONE line (commit first; restore with `git restore --staged --worktree`): `BookView.swift`, `landOutlineReveal` — replace `showingWholly: arrival && block == nil)` with `showingWholly: false)` ⇒ both road pins RED.
+
+##### VX-1139 — the New Gathering sheet's lanes quick path (Suspected) — record-only, pending the hosted run
+
+**The trace (by reading).** The chip is BUILT and drawn by the sheet itself (`MintGatheringSheet` — under the rule editor, `if let tagIDs = model.quickPathTagIDs`), so no host fails to render it. Its condition is `GatheringLaneEdits.quickPathTagIDs`: the drafted rule is an ANY-OF of two or more plain tags (`.or([.tag, .tag, …])`), in the order picked. The walk (VX-1085 §10, W-1) picked ONE parent tag, `#week` — a single-term rule: the condition is false by design, so nothing was there to see; the settings sheet's "a lane for each tag under ‹family›" is the door for a family, and it worked on the same walk. And a second pick never reaches it either: `RuleEditing.add` joins a second term to a single-term rule as `.and` — "all of these" — so the chip appears only once "any of these" is chosen on the group row. A state the walk did not reach, not a condition never true: the record's "New Gathering gets the one-lane-per-tag quick path" (batch 4) was accurate.
+
+**The pin** (`App/Variorum/VariorumTests/NewGatheringQuickPathTests.swift`, suite TYPE `NewGatheringQuickPathTests`, hosted; the chip is now part of the sheet's DEBUG probe, `MintGatheringProbe.Drawn.quickPath`): `oneParentTagPickedOffersNoQuickPath` (the walk's state — no chip) and `tagsPickedInOrderAsAnyOfOfferTheQuickPathAndMakeOneLanePerTag` (monday then tuesday: "all of these", no chip; "any of these": the chip, off; on, Create makes the gathering gathering any of them with one lane per tag, in the order picked). **Expected GREEN at the tip ⇒ VX-1139 is HOLLOW as a defect: record-only, no fix** (the hallucination guard — nothing to revert; a RED would reopen it). The orchestrator's hosted run decides.
+
+**PROVISIONAL P-1151-B5-2 — for her (nothing built): is the quick path discoverable enough?** L-8 reads "pick tags in order → the gathering gathers any of them and gets one lane per tag"; the built sheet asks one more act — picking tags gives "all of these", and the chip shows only after "any of these" is chosen — and offers nothing for a single family tag. Options: (a) as built; (b) once two or more plain tags are picked under "all of these", offer the chip too, turning it on switches the rule to "any of these" (said in the chip's line); (c) when the rule is one tag with children, offer "a lane for each tag under ‹family›" in the sheet as the settings sheet does (the walk's own instinct). (b) and (c) can both stand.
 
 ### BATCH 6 — the wing-name marquee's idle cost (VX-1132)
 

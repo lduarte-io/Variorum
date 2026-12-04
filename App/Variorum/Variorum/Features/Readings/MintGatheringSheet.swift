@@ -107,6 +107,7 @@ struct MintGatheringSheet: View {
         #if DEBUG
         .onAppear { record() }
         .onChange(of: model.mintSpec) { _, _ in record() }
+        .onChange(of: model.mintLanePerTag) { _, _ in record() }
         .onChange(of: refusal) { _, _ in record() }
         #endif
     }
@@ -116,7 +117,10 @@ struct MintGatheringSheet: View {
         MintGatheringProbe.drawn = .init(
             title: RuleEditorCopy.mintTitle, createEnabled: canCreate,
             emptyNotice: model.rows.isEmpty ? RuleEditorCopy.mintEmpty : nil,
-            refusal: refusal)
+            refusal: refusal,
+            quickPath: model.quickPathTagIDs.map { _ in
+                BookLanesCopy.quickPathChip(on: model.mintLanePerTag)
+            })
     }
     #endif
 }
@@ -130,6 +134,9 @@ enum MintGatheringProbe {
         var createEnabled: Bool
         var emptyNotice: String?
         var refusal: String?
+        /// The lanes quick path's chip as drawn ("a lane for each tag: off"
+        /// / "…: on"), nil when it is not offered (VX-1139).
+        var quickPath: String? = nil
     }
 
     static var drawn: Drawn?
