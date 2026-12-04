@@ -28,6 +28,8 @@
 //  - `everyLaneDropTargetTakesItsWholeRow` — the wiring, read: a lane drop
 //    target's hit area is its whole row, never the glyphs (List's heading
 //    drew no background and set no content shape). RED ON OLD.
+//  - `theRoomUnderAnEmptyLaneIsTheNextHeadingsAirOrThePagesEnd` — the pure
+//    rule the page's rooms read (`BookLanes.emptyLaneRooms`).
 //
 
 import AppKit
@@ -321,6 +323,37 @@ struct EmptyLaneDropTests {
                 #expect(try await settledWorn(week, week.monday[0], ["week", "tuesday"]) == ["week", "tuesday"])
             }
         }
+    }
+
+    /// The rule under the page's rooms, pure: an EMPTY lane's room is the next
+    /// heading's air (a lane's or "unfiled"'s), or the page's end; a lane
+    /// holding notes gives its air to nobody.
+    @Test func theRoomUnderAnEmptyLaneIsTheNextHeadingsAirOrThePagesEnd() {
+        func lane(_ i: Int) -> Queries.LaneHeading {
+            Queries.LaneHeading(index: i, name: "lane \(i)", lane: .init(rule: .tag("t\(i)")))
+        }
+        func note(_ id: String, _ i: Int?) -> BookOutlineRows.Row {
+            .note(Queries.ReadingEntry(postID: id, title: id, entryDate: nil, sectionPath: nil, laneIndex: i))
+        }
+        // lane 0 (a note) · lane 1 (empty) · lane 2 (a note) · lane 3 (empty) · lane 4 (empty, last)
+        let rows: [BookOutlineRows.Row] = [
+            .lane(lane(0)), note("a", 0), .lane(lane(1)), .lane(lane(2)), note("b", 2),
+            .lane(lane(3)), .lane(lane(4)),
+        ]
+        let rooms = BookLanes.emptyLaneRooms(rows: rows)
+        #expect(rooms.airAbove[BookOutlineRows.Row.lane(lane(2)).id] == lane(1), "lane 2's air is empty lane 1's room")
+        #expect(rooms.airAbove[BookOutlineRows.Row.lane(lane(4)).id] == lane(3), "lane 4's air is empty lane 3's room")
+        #expect(rooms.airAbove.count == 2, "a lane under a lane holding notes keeps its own air")
+        #expect(rooms.end == lane(4), "the page ends on empty lane 4 — its room is the end room")
+
+        // An empty last lane over "unfiled": unfiled's air is its room, and the
+        // page's end belongs to nobody.
+        let unfiled: [BookOutlineRows.Row] = [.lane(lane(0)), note("a", 0), .lane(lane(1)), .unfiledHeading, note("c", nil)]
+        let over = BookLanes.emptyLaneRooms(rows: unfiled)
+        #expect(over.airAbove == ["unfiled": lane(1)])
+        #expect(over.end == nil)
+
+        #expect(BookLanes.emptyLaneRooms(rows: [.lane(lane(0)), note("a", 0)]) == .init(), "no empty lane, no room")
     }
 
     /// **RED ON OLD — the wiring, read.** A lane drop target takes the drop

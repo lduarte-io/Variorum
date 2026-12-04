@@ -187,7 +187,7 @@ struct BookListView<ChapterDoor: View>: View {
                             }
                             // The Library's 20 pt between a group's last row
                             // and the next heading.
-                            Color.clear.frame(height: LibraryListFace.sectionGap)
+                            sectionGap(group)
                         } header: {
                             if let heading = group.heading {
                                 header(heading)
@@ -297,30 +297,54 @@ struct BookListView<ChapterDoor: View>: View {
             .contextMenu {
                 if case .lane(let lane) = heading.kind, let laneMenu { laneMenu(lane) }
             }
-            .modifier(LaneDropTarget(
-                tokens: tokens, enabled: drop != nil,
-                lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }
-                    ?? false,
-                accept: { items in
-                    guard let drop else { return false }
-                    return structure.acceptDrop(
-                        items, chapter: .end, post: drop.site,
-                        entries: model.entries, viewOrder: model.viewOrder)
-                },
-                targeted: { targeted in
-                    guard let key = drop?.key else { return }
-                    if targeted {
-                        laneDropTarget = key
-                    } else if laneDropTarget == key {
-                        laneDropTarget = nil
-                    }
-                },
-                probe: drop.map {
-                    LaneDropSite(readingID: model.readingID, face: .list, name: $0.key, site: $0.site)
-                }))
+            .modifier(laneTarget(drop))
     }
 
-    /// VX-1037: the List heading under a lane drag.
+    /// **VX-1037 (L-6) — a lane drop target in List**: the book's one
+    /// dispatcher, lit only where the move can work for the note in flight
+    /// (the false-offer rule); nil `drop` leaves the view untouched.
+    private func laneTarget(_ drop: (site: BookStructureModel.PostDropSite, key: String)?) -> LaneDropTarget {
+        LaneDropTarget(
+            tokens: tokens, enabled: drop != nil,
+            lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }
+                ?? false,
+            accept: { items in
+                guard let drop else { return false }
+                return structure.acceptDrop(
+                    items, chapter: .end, post: drop.site,
+                    entries: model.entries, viewOrder: model.viewOrder)
+            },
+            targeted: { targeted in
+                guard let key = drop?.key else { return }
+                if targeted {
+                    laneDropTarget = key
+                } else if laneDropTarget == key {
+                    laneDropTarget = nil
+                }
+            },
+            probe: drop.map {
+                LaneDropSite(readingID: model.readingID, face: .list, name: $0.key, site: $0.site)
+            })
+    }
+
+    /// The room between a group and the next heading. Under an EMPTY lane's
+    /// heading it is all the room that heading has, so its drop moves the note
+    /// into that lane (VX-1146 — the lane move is "a drag under another lane's
+    /// heading"); every other group's gap draws as it always did.
+    @ViewBuilder
+    private func sectionGap(_ group: BookListRows.Group) -> some View {
+        if group.entries.isEmpty, case .lane(let lane)? = group.heading?.kind {
+            let key = BookLanes.key(lane.index)
+            Color.clear
+                .frame(height: LibraryListFace.sectionGap)
+                .frame(maxWidth: .infinity)
+                .modifier(laneTarget((.chapter(key), "room-" + key)))
+        } else {
+            Color.clear.frame(height: LibraryListFace.sectionGap)
+        }
+    }
+
+    /// VX-1037: the List heading (or VX-1146's room) under a lane drag.
     @State private var laneDropTarget: String?
 
     private func row(_ entry: Queries.ReadingEntry) -> some View {

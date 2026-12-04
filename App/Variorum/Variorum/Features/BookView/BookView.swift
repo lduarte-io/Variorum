@@ -2827,6 +2827,7 @@ struct BookView: View {
                     // tag-path heading and a note are each one lazy item, so a landing on an
                     // UNREALIZED row is reachable by the reader (a nested ForEach would hide
                     // every anchor until its row happened to be on screen).
+                    let rooms = laneRooms
                     ForEach(outlineSegments) { segment in
                         switch segment {
                         case .run(let rows):
@@ -2854,7 +2855,7 @@ struct BookView: View {
                                         ) {
                                             if structure.lanesActive {
                                                 // VX-1037: a lane move's target too.
-                                                laneUnfiledHeader
+                                                laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id])
                                             } else {
                                                 Text(tokens.chromeLabel("unfiled"))
                                                     .font(tokens.heading)
@@ -2870,7 +2871,7 @@ struct BookView: View {
                                             anchorID: row.id, shape: .chapterHeading,
                                             book: self, model: model, proxy: proxy
                                         ) {
-                                            laneHeader(lane)
+                                            laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
                                         }
                                     case .tagHeading(let path, _):
                                         // Smart books keep tag-path sectioning
@@ -2914,6 +2915,11 @@ struct BookView: View {
                                 .outlineAnchor(segment.id, in: self, proxy)
                                 .zIndex(tagFieldLift([entry.postID]))
                         }
+                    }
+                    if let end = rooms.end {
+                        // VX-1146: a page that ends on an EMPTY lane — the room
+                        // under its heading, a heading's air tall.
+                        laneRoom(end, name: "end-" + BookLanes.key(end.index))
                     }
                     if structure.chaptersActive {
                         bodyChapterEndZone  // N21: drag a chapter past the last
@@ -3320,9 +3326,37 @@ struct BookView: View {
     /// lanes are reordered in its settings, never dragged on the page). The
     /// name is a door that puts the lane at the top of the page; an EMPTY
     /// lane keeps its heading (R-1036-41).
-    private func laneHeader(_ lane: Queries.LaneHeading) -> some View {
+    ///
+    /// The drop target is the full-width row INCLUDING the air above it (the
+    /// chapter heading's reach) — except under an EMPTY lane: then that air is
+    /// the room under the empty lane's heading, and takes ITS drop
+    /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`; VX-1146), the same height,
+    /// so the page lays out as before.
+    @ViewBuilder
+    private func laneHeader(_ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?) -> some View {
         let key = BookLanes.key(lane.index)
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+        if let emptyAbove {
+            VStack(alignment: .leading, spacing: 0) {
+                laneRoom(emptyAbove, name: "air-" + key)
+                laneTitleLine(lane)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
+            }
+            .contextMenu { laneMenu(lane) }
+        } else {
+            laneTitleLine(lane)
+                .padding(.top, BookLanes.headingAir)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .contextMenu { laneMenu(lane) }
+                .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
+        }
+    }
+
+    /// A lane heading's line: the name (a door that puts the lane at the top
+    /// of the page) and the lane's own "+ new note".
+    private func laneTitleLine(_ lane: Queries.LaneHeading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Button {
                 navigateToLane(lane)
             } label: {
@@ -3342,13 +3376,17 @@ struct BookView: View {
                 face: structure.laneMints[lane.index]
             ) { mint(.gathering, door: .general(onNote: nil), lane: lane.index) }
         }
-        .padding(.top, 28)
-        // The target is the full-width row INCLUDING the air above it (the
-        // chapter heading's reach).
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .contextMenu { laneMenu(lane) }
-        .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
+    }
+
+    /// **VX-1146 — the room under an EMPTY lane's heading** on the page: a
+    /// heading's air (`headingAir`) whose drop moves the note into `lane`,
+    /// lit only where that move can work; it draws nothing else.
+    private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
+        Color.clear
+            .frame(height: BookLanes.headingAir)
+            .frame(maxWidth: .infinity)
+            .modifier(laneDropTarget(
+                .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page))
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**
@@ -3393,15 +3431,28 @@ struct BookView: View {
 
     /// VX-1037 (L-9): the trailing group's heading on a laned gathering's page
     /// — "unfiled", the chapter heading's voice — and a drop target (a move to
-    /// the trailing group), lit only where that move can work.
-    private var laneUnfiledHeader: some View {
-        Text(tokens.chromeLabel(BookPanelCopy.unfiled))
+    /// the trailing group), lit only where that move can work. Under an EMPTY
+    /// last lane its air is that lane's room (`laneHeader`'s rule; VX-1146).
+    @ViewBuilder
+    private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?) -> some View {
+        let title = Text(tokens.chromeLabel(BookPanelCopy.unfiled))
             .font(tokens.heading)
             .foregroundStyle(tokens.muted)
-            .padding(.top, 28)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
+        if let emptyAbove {
+            VStack(alignment: .leading, spacing: 0) {
+                laneRoom(emptyAbove, name: "air-unfiled")
+                title
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(laneDropTarget(
+                        .unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
+            }
+        } else {
+            title
+                .padding(.top, BookLanes.headingAir)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
+        }
     }
 
     /// **A chapter's own "+"** (VX-1039): a new note made
@@ -3521,6 +3572,12 @@ struct BookView: View {
     //  Outline marks the note the page is showing, every other mode the
     //  shipped rule — the focused post, and in the SPREAD both pages on
     //  screen.)
+
+    /// VX-1146 — the room under each EMPTY lane's heading on the page
+    /// (`BookLanes.emptyLaneRooms`); none off a laned gathering.
+    private var laneRooms: BookLanes.EmptyLaneRooms {
+        structure.lanesActive ? BookLanes.emptyLaneRooms(rows: outlineRows) : .init()
+    }
 
     /// Outline's flat row list (`BookOutlineRows`): chapters from the
     /// structure model where they govern, else the tag-path grammar.

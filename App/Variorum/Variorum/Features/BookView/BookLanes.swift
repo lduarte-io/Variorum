@@ -97,6 +97,47 @@ nonisolated enum BookLanes {
             position: key(lane.index), createdAt: .distantPast, updatedAt: .distantPast)
     }
 
+    // MARK: - The room under an empty lane's heading (VX-1146)
+
+    /// The air a heading stands under on the Outline's page — a chapter
+    /// heading's, a lane heading's and "unfiled"'s alike.
+    static let headingAir: CGFloat = 28
+
+    /// **Whose drop the room under an EMPTY lane's heading takes, on the
+    /// Outline's page.** The lane move is "a drag under another lane's
+    /// heading"; under a lane holding notes that room is its notes, each a
+    /// target for its lane. Under an EMPTY lane the room is the next heading's
+    /// air (or, at the page's end, nothing), so that air takes the EMPTY lane's
+    /// drop, and a page that ends on an empty lane draws a room of the same
+    /// height after it. Pure, over the one row source.
+    struct EmptyLaneRooms: Equatable {
+        /// Per heading row (a lane's, "unfiled"'s): the empty lane right above
+        /// it, whose drop the heading's air takes.
+        var airAbove: [String: Queries.LaneHeading] = [:]
+        /// The empty lane the page ends on — the end room's.
+        var end: Queries.LaneHeading?
+    }
+
+    static func emptyLaneRooms(rows: [BookOutlineRows.Row]) -> EmptyLaneRooms {
+        var rooms = EmptyLaneRooms()
+        // The lane whose heading is the row just above, while it holds no note.
+        var emptyAbove: Queries.LaneHeading?
+        for row in rows {
+            switch row {
+            case .lane(let lane):
+                if let emptyAbove { rooms.airAbove[row.id] = emptyAbove }
+                emptyAbove = lane
+            case .unfiledHeading:
+                if let emptyAbove { rooms.airAbove[row.id] = emptyAbove }
+                emptyAbove = nil
+            case .chapter, .tagHeading, .note:
+                emptyAbove = nil
+            }
+        }
+        rooms.end = emptyAbove
+        return rooms
+    }
+
     // MARK: - The general doors' lane (L-7)
 
     /// **The lane a general mint door fills on a laned gathering** (L-7: "the
@@ -367,10 +408,13 @@ final class LaneMoveDoor {
 // MARK: - The drop targets and drag sources (L-6)
 
 /// **A lane heading's drop** (the navigator's row, the page's heading, the
-/// List's heading, and the trailing group's): the drop goes to the book's one
-/// dispatcher (`BookStructureModel.acceptDrop`), and the heading wears the
+/// List's heading, and the trailing group's — and the room under an EMPTY
+/// lane's heading, `EmptyLaneRooms`): the drop goes to the book's one
+/// dispatcher (`BookStructureModel.acceptDrop`), and the target wears the
 /// drop bar only while `lit` — targeted AND the move can work for the note in
-/// flight (the false-offer rule). `enabled` false leaves the view untouched
+/// flight (the false-offer rule). Its hit area is its whole frame, never its
+/// glyphs: a host that draws no background (List's heading at rest) takes the
+/// drop across its row (VX-1146). `enabled` false leaves the view untouched
 /// (a book's, or a gathering's without lanes).
 struct LaneDropTarget: ViewModifier {
     let tokens: VoiceTokens
@@ -386,6 +430,7 @@ struct LaneDropTarget: ViewModifier {
     func body(content: Content) -> some View {
         if enabled {
             content
+                .contentShape(Rectangle())
                 .dropDestination(for: String.self) { items, _ in accept(items) } isTargeted: { targeted($0) }
                 .overlay(alignment: .top) {
                     if lit {
