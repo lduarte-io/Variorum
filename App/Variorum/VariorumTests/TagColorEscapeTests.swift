@@ -275,6 +275,40 @@ struct TagColorEscapeTests {
         #expect(!shown.well.isActive, "…and its well let the panel go")
     }
 
+    /// **A closed popover's reader stops listening; the next opening's
+    /// listens.** SwiftUI never tears a dismissed popover's content down
+    /// (`CommentPanelKeys.delivers`' measurement), so a reader that kept its
+    /// key monitor would leave one installed per opening, run on every key
+    /// the app sees for the session; its popover's closing releases it
+    /// (`LibraryWhenKeyMonitor`'s road). The popover closed by ⎋ on the live
+    /// address; then the swatch's act opens it again. RED ON OLD: the
+    /// monitor outlived the close.
+    @Test func aClosedPopoversReaderStopsListening() async throws {
+        let shown = try await present("t-escape-reader-released")
+        defer { shown.close() }
+        let reader = try #require(Self.views(EscapeKeyReader.ReaderView.self, in: shown.popover).first,
+                                  "the premise: the popover's reader")
+        try #require(Self.listening(reader) == true, "the premise: while the popover is up, its reader listens")
+        try await pressEscape(shown, to: try Self.liveAddress(shown), label: "released")
+        try #require(!shown.popover.isVisible, "the premise: the popover closed")
+        #expect(Self.listening(reader) == false, "its closing released the reader's key monitor")
+
+        let door = try #require(TagColorDoorProbe.doors[shown.tagID], "the premise: the door stands")
+        let before = Set(Self.visibleWells().map(ObjectIdentifier.init))
+        door.open()
+        var opened: TagColorWell.Well?
+        var waited = 0
+        while opened == nil, waited < 200 {
+            await Self.turns(1)
+            waited += 1
+            opened = Self.visibleWells().first { !before.contains(ObjectIdentifier($0)) }
+        }
+        let again = try #require(opened?.window, "the premise: the swatch's act opened the popover again")
+        let next = try #require(Self.views(EscapeKeyReader.ReaderView.self, in: again).first,
+                                "the premise: the re-opened popover's reader")
+        #expect(Self.listening(next) == true, "the next opening's reader listens")
+    }
+
     /// The control (a trace, no claim beyond its premises): ⎋ addressed to
     /// the popover's OWN window — the address the reader was built for. What
     /// the reader does there, beside what it does with the live address

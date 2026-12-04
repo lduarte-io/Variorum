@@ -2069,7 +2069,7 @@ From `App/Variorum/`, as one zsh array:
 | Required reading (CLAUDE.md + loaded canon; §2, §5, §6; the resiliency protocol; round 4's findings and dispositions; R3-F3 and its disposition; THE WALK FIXES — RECORD; THE W-3 FIX — RECORD) | DONE (read in this session's own context before any code) |
 | R4-F1 — the pin (hold, draft, press the door again: the same brain still holds, nothing written, the well still the panel's) | DONE (pins-only; its hash is named in the fix's row) — `TagColorWellTests.pressingTheOpenDoorAgainChangesNothing`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING (the orchestrator's) |
 | R4-F1 — the fix (`open()` begins `guard selector == nil else { return }`) | DONE (this commit; the pin's pins-only tree is `772207424`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING |
-| R4-F2 — the pin (open, close, spin: `listening == false`) | NOT STARTED |
+| R4-F2 — the pin (open, close, spin: `listening == false`) | DONE (pins-only; its hash is named in the fix's row) — `TagColorEscapeTests.aClosedPopoversReaderStopsListening`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING |
 | R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | NOT STARTED |
 | R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | NOT STARTED |
 | R4-N2 — `BookPageScroll.swift`'s header words | NOT STARTED |
