@@ -918,6 +918,22 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 
 **The record:** append `#### BATCH 5 RECORD` under this brief — LIVE STATUS first, then per member the pin, the trace, the fix and its evidence; the doors that share VX-1147's road; the PROVISIONALs (`P-1151-B5-<k>`); anything found outside the batch.
 
+#### BATCH 5 RECORD
+
+*(A fresh `opus-implementer`, started at tip `b67246236`. Headless only; every hosted run is OWED to the orchestrator's stage window.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| Required reading | NOT-STARTED |
+| VX-1146 — the empty lane's drop target | NOT-STARTED |
+| VX-1148 — the page flash on a lane's "+" | NOT-STARTED |
+| VX-1147 — the minimal landing scroll | NOT-STARTED |
+| VX-1139 — the New Gathering sheet's quick path | NOT-STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT-STARTED |
+| core swift test | NOT-STARTED |
+
 ### BATCH 6 — the wing-name marquee's idle cost (VX-1132)
 
 **What it is.** When the toolbar's "in ‹wing›" label is too long for its room, its marquee scrolls it like a car radio (VX-844 — by design, never under Reduce Motion). Measured on her Pro with 1.6 sitting idle and unfocused: the app's main thread ~85% busy and WindowServer ~46%, steady for over an hour. The stage coordinator's stack samples put the busy path in `CA::Transaction::commit` → `-[NSWindow layoutIfNeeded]` → `-[NSToolbarView layout]` → `NSHostingView.layout()`, with Variorum frames `WingLabelPlacementView.body`, `WingMarquee.clipBody`, `WingToolbarSlot.body`, `WindowLeadingEdgeProbe.updateNSView` → `ProbeView.measureSoon()` / `measure()` / `layout()` / `viewDidMoveToWindow()` (the ticket's agent notes carry the full samples). The read: `WingMarquee.run(_:)` animates `offset` with `withAnimation(.linear(duration:))`, so each frame re-lays out the toolbar and the window; `ProbeView.layout()` spawns a `measureSoon()` Task on every such pass; `viewDidMoveToWindow` resetting `reported = nil` appearing in samples suggests the toolbar item is being re-hosted — check whether the probe feeds the loop.
