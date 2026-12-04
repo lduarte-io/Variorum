@@ -6,7 +6,22 @@ Ticket: VX-984 (umbrella; the members are its sub-issues) · Branch: `vx-984-tes
 
 ## FOR A LATER READER
 
-*(Written at the closeout from the settled facts. Until then this record is live.)*
+**What this run was.** The test hygiene & flakes umbrella (a residual umbrella of Tests & tooling tickets), run under `/architect-phase` as the lowest-priority effort on a crowded Pro, with dec3 coordinating the stage. Cast (R-984-2): Opus implements, Opus cold-reviews; the orchestrator's seat moved from Fable to Opus at her word on the Fable limit. No `Sync/`, custody/keychain or editor-seam line entered the diff.
+
+**What shipped, by member:**
+- **VX-978** — merged EARLY on its own PR #55 (`472e2bab5`, her R-984-1): the purge teardown tests can no longer hang a run; the record is `notes/plans/fixes/vx-978-purge-teardown-hold.md`. Its trace's verdict (`RUNNER-QUEUE CLASS: YES`) triggered her #272 width-cap ruling.
+- **VX-942** — the P1 perf pins sample their two corpora in interleaved PAIRS and read the ratio on the pairs; the 3.0× and 1 ms bounds are unchanged (`Support/P1Sampler.swift`; the two-direction proof in `P1SamplerTests`). Cause: macOS moved the test thread between core classes across the old consecutive windows.
+- **VX-1124** · **VX-1182** — VX-1110's statement log and seed helpers, the lane's 30 s bound and the two forced backlogs folded into `Tests/VariorumCoreTests/Support/` with zero expectation edits; one comment sentence at `SyncSession.configure`.
+- **VX-941** — SQLite's memory statistics are OFF in every process (her R-984-5): the `CSQLiteMemoryStatistics` C target's load-time constructor, checked once at the first `AppDatabase` (a log line; a DEBUG assertion). Whole-package system CPU ~1,100–1,850 s → ~20–30 s per run; core ~520–550 s → ~125–300 s; the app is not measurably affected.
+- **VX-1180** — the width cap `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` is the convention for WHOLE-PACKAGE `swift test` runs only (her R-984-6). The hosted Mac and phone schemes are `parallelizable = "NO"`, so hosted runs are serial and need nothing; the Mac-scheme half was built and backed out.
+- **VX-945** · **VX-726** — 11 owner-blind DEBUG oracles moved onto `OwnedRegistrations`/`OwnedSlot`, each with a pure pin in `DebugOracleTeardownTests` (red 12/12 on the reverted products); `forgetOutlinePins(_:)` is per book. VX-726 is hygiene (hosted runs are serial), its drill the regression pin.
+- **VX-701** — traced and forced in-run (13 probe cases, five forcings, a 94-suite slice) without a red; then it RECURRED twice the same night in whole-Mac gates (vx-1168's and this run's own), always the `:400` + `:428` pair, green alone. It stays OPEN in VX-1216 (A-984-24): no fix without a red; the next step is an instrumented whole-target trace, its probe source kept at `notes/plans/fixes/vx-984-probes/`.
+
+**Her rulings:** R-984-1 (VX-978 early) · R-984-2 (the cast) · R-984-3 (rider VX-726) · R-984-4 (the width cap if the trace said so) · R-984-5 (statistics off in the store's init) · R-984-6 (the cap core-only) · her overnight mandate (continue provisionally; the PROVISIONAL calls A-984-14, -21, -22, -24 are in her handoff).
+
+**Evidence that matters:** the merge gate at `ddd7919cf` (main through VX-1168 merged in): core + MCP whole-package with the cap 4,551 / 627 + 925 / 159 green; A′ red 12/12 on the reverted products, B′ 34/34; the whole Mac 6,826 executed, one red — VX-701's, named in advance, green alone — 0 restarts; the whole phone 1,335 in 239 at main's 6 known, green · the ladder: round 1 (`a8935fd32`) 0B / 1M / 2m / 3n, the MAJOR ruled R-984-6; round 2 (`7d0859bab`) 0B / 0M / 1m / 3n; closed at two rounds · canon-size 125,890 / 150,000.
+
+**Open items:** the successor residual umbrella VX-1216 (Todo) holds VX-701 (recurred), VX-1210 and VX-1018 (MCP harness hangs), VX-1199 (an exit-time SQLCipher crash seen once), VX-1214 (DEBUG oracle follow-ups), VX-1215 (comments that assume parallel hosted suites), VX-953 and VX-964 (Parked).
 
 ## KICKOFF (2026-12-03, author-attended)
 
@@ -211,8 +226,8 @@ dec3's calls, 2026-12-03, as given:
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | **UNIT CLOSED pending the ladder** — the window (THE COMBINED HOSTED WINDOW): leg A red 12/12 on the reverted products, leg B green 268 executed on the committed tree |
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | **CLOSED RECORD-ONLY in this run; VX-701 itself stays OPEN** (A-984-24): it recurred in vx-1168's whole-Mac gate an hour after A-984-20 — the same two-issue signature on a serial host. Moved to VX-1216 with an instrumented whole-target trace as its next step; no fix without a red |
 | 8 | The ladder (Opus) | **CLOSED at two rounds** — round 1 (`a8935fd32`: 1 MAJOR · 2 MINOR · 3 NIT; her R-984-6 on the MAJOR) fixed and verified; round 2 (`7d0859bab`: 0 BLOCKER · 0 MAJOR · 1 MINOR · 3 NIT); the final fixes in a small pass, checked line by line by the orchestrator |
-| 9 | The merge gate | IN PROGRESS — the headless half GREEN on `ddd7919cf` (THE MERGE GATE — the headless half); READY sent; the hosted half (A′ · B′ · whole Mac · whole phone) by dec3's GO |
-| 10 | Closeout | NOT STARTED |
+| 9 | The merge gate | **GREEN** at `ddd7919cf` (THE MERGE GATE — the headless half, the hosted half): core + MCP with the cap; A′ red 12/12, B′ 34/34; whole Mac 6,826 with VX-701's named red green alone; whole phone 1,335/239 at main's 6 known |
+| 10 | Closeout | IN PROGRESS — canon on the branch (`38b83fd9e`), tickets triaged (VX-1216), FOR A LATER READER written, the handoff `notes/handoffs/vx-984-handoff.md`; the PR, dec3's merge slot, then the merge-moment ledgers on main |
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
@@ -1409,6 +1424,18 @@ Main moved twice before the gate: VX-982 (`12ab7cea2`, merged in at `269a019d4`)
 - **Core + MCP whole-package, WITH the width-cap prefix** (the convention as R-984-6 narrowed it), 02:47:58 → 02:54:00, load 13.9 → 18.6: MCP **925 / 159** passed (26.7 s); core **4,551 / 627** passed, 5 known issues, 0 failed (254.3 s). (An earlier run on `2ace5d1de` before VX-1168 landed: MCP 815 / 150, core 4,438 / 618, 5 known — superseded by the merged tree's.)
 - **Mac `build-for-testing`** (`DerivedData/vx984-uS`) TEST BUILD SUCCEEDED 02:57:44; **phone `build-for-testing`** (`VariorumMobile`, `generic/platform=iOS Simulator`, `DerivedData/vx984-uS-phone`) TEST BUILD SUCCEEDED 02:59:44.
 - READY sent to dec3 for the hosted half: A′ (the reverted products, the rule-editor pin's red) · B′ (four suites) · the whole Mac target under QUIET at main's scheme · the whole phone target on a fresh iOS 26.2 iPhone 17 Pro, created, settled, then shut down and deleted. A red on VX-701's test is named in advance as VX-701's.
+
+
+#### THE MERGE GATE — the hosted half (claim `vx-984`, 2026-12-04 03:04:25 → 04:29:13, dec3's GO; QUIET for the Mac leg and, granted at 04:11, for the phone leg)
+
+| Leg | Products · time · load | Verdict |
+|---|---|---|
+| A′ — the reverted products | `vx984-u3rev` · 03:04:29–03:04:49 · 4.7→4.0 | **RED as predicted:** 12 executed, 12 failed, 23 issues (the rule-editor pin among them — round 1's NIT-2 revert cycle closed) |
+| B′ — four suites | `vx984-uS` · 03:04:49–03:05:10 | GREEN 34/34 |
+| The whole Mac target | `vx984-uS` at `ddd7919cf`, main's scheme · 03:05:17–04:04:53 · 4.1→1.9 | 6,826 executed: 6,822 passed, 3 expected failures, **1 failed** — `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`, `:400` + `:428`, VX-701's, NAMED IN ADVANCE; re-run alone 04:05:07–04:05:34 GREEN (7 tests, 1 known issue); 13 known issues; 0 restarts. +12 tests / +1 suite over vx-1168's 6,845 / 1,197 = this run's `DebugOracleTeardownTests` (11) + the VX-726 drill |
+| The whole phone target | a fresh iPhone 17 Pro on iOS 26.2 created for the gate, booted by id 04:05:51, settled; started at load 9.3 under dec3's quiet · 04:13:07–04:28:56 | GREEN: 1,322 executed (1,319 passed + 3 expected failures), 13 skipped; "1335 tests in 239 suites … 6 known issues" = main's baseline exactly; 0 restarts. The device shut down and DELETED |
+
+At release: zero Variorum instances by path; no Problem Reporter; `.ips` since the GO: none; `git status` clean. dec3's disclosed 03:08 probes (another session, headless): nothing in the Mac log points at that time. **THE GATE IS GREEN** but VX-701's named flake (dispositioned; open in VX-1216).
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
