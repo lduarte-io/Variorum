@@ -662,7 +662,7 @@ Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --nam
 
 **NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen — the hosted half rides the merge gate (THE WINDOW PLAN below), and the cap's in-process proof is NOT taken (the brief's log read cannot show it — FOR THE ORCHESTRATOR (1)); CLAUDE.md and the skills NOT edited (the drafts are under FOR THE ORCHESTRATOR); the phone scheme NOT touched; no wrapper script built; dec3 not messaged (the coordinator's own log already holds the notice: the scheme line is committed on this branch only and governs no gate until the merge); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none (the scratch package lives in the ignored `scratchpad/vx984-uW/`).
+**Runs I started that are still alive:** none. **Reverts in flight:** none (B1, B2 and R-W1 … R-W4 each restored, `git diff` empty after each). **Uncommitted instruments in the tree:** none (the scratch package lives in the ignored `scratchpad/vx984-uW/`). **The touched files' suites at the end** (`swift test --filter 'TestRunGateTests|RunnerWidthSchemeTests|PinBeltTests'`, on `821b1bdf2`): 11 tests in 3 suites passed. No whole-package run (the brief names none; VX-978's trace holds the core target's run at 24).
 
 | # | Step | Status |
 |---|---|---|
