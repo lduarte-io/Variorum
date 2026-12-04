@@ -1696,3 +1696,17 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 - **H-7:** when the door leaves while held, the well lets the panel go: the close road deactivates the well (or the representable's dismantle runs before the popover's content is torn down); pin is the existing test; one-line revert.
 - **H-8:** give the test the dependency it needs (`withDependencies` with a fixed generator, as sibling tests do); no product change.
 - Then `build-for-testing` both schemes (the tree now carries main's VX-984 merge — the first build re-resolves the package and compiles its new C target) and the whole core run prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`. Record: a `#### FOLLOW-UPS — RECORD` with LIVE STATUS.
+
+#### FOLLOW-UPS — RECORD
+
+*(The round-3 implementer, resumed at tip `3a528f67b` — main's VX-984 merge in.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| H-6 — `MintArrivalScrollTests`' below-the-fold fixture premise made robust | NOT STARTED |
+| H-7 — the door leaving while held lets the panel go | NOT STARTED |
+| H-8 — `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` gets its dependencies | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
+| core swift test (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) | NOT STARTED |
