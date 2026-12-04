@@ -833,7 +833,7 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 
 ### UNIT S RECORD
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the fork was ruled (A-984-13) and the check is built (S5). Not yet run: R-S2, the Mac `build-for-testing` and the phone `build` (S6), the two whole-package runs (S7), the four `sqlite3_db_status` suites' counts (S8). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the fork was ruled (A-984-13) and the check is built (S5) and R-S2 ran (a recorded trap, as predicted). Not yet run: the Mac `build-for-testing` and the phone `build` (S6), the two whole-package runs (S7), the four `sqlite3_db_status` suites' counts (S8). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
 
 **Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none.
 
@@ -844,7 +844,7 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | S2 | The two pins (the recorded code is `SQLITE_OK`; the counters read 0 after a real keyed on-disk store's reads and write), green | **DONE** (this commit) — `SQLiteMemoryStatisticsTests`: 2 tests in 1 suite passed (20:38, load 8.9) |
 | S3 | The revert R-S1, named before it runs: the constructor's call removed, both pins red | **DONE** — R-S1 and R-S1b both RED as predicted (−1 recorded; 2,671,840 bytes, high-water 2,676,976, 16,596 allocations counted), each restored, `git diff` empty, green (S3 below) |
 | S4 | `nm -m` on both test bundles (`_sqlite3_config` from SQLCipher, the constructor present); `Package.resolved` (both lockfiles) diff empty | **DONE for the test bundles** (S1 below); the lockfiles' diff EMPTY after the build. The apps' binaries are S6's |
-| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | **BUILT** (this commit) as ruled (A-984-13) — S5 below; R-S2 NAMED, not yet run |
+| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | **BUILT** (`3c91ed21d`) as ruled (A-984-13) — S5 below; **R-S2 DONE**: the predicted TRAP naming −1, restored, green |
 | S6 | Headless builds: the Mac `build-for-testing` and the phone `build` (simulator); `nm -m` on both apps' binaries | PENDING (after S5) |
 | S7 | Two whole-package runs at the DEFAULT width (A-984-11), beside unit 2's R1 and R3 | PENDING (after S5) |
 | S8 | The four `sqlite3_db_status` suites, named with their counts | PENDING |
@@ -919,3 +919,4 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 - **The edit:** the same one-line revert as R-S1 (the constructor's `sqlite3_config` line deleted in `MemoryStatisticsOff.c`); rebuild; `swift test --skip-build --filter StoreBindingTests` alone (a suite whose every test makes an `AppDatabase`; the pins left out so nothing else can report first).
 - **Predicted:** a TRAP, not a red and not a hang — the test helper stops at the first `AppDatabase` with the assertion's sentence "SQLite's memory statistics stay on: sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0) recorded -1 — the load-time constructor never made the call", and `swift test` reports the helper's unexpected signal. One new crash report for the helper is expected. Watchdog: the poller gives up at 150 s and the run is stopped by its own PID only.
 - **Restore:** `git restore --staged --worktree Sources/CSQLiteMemoryStatistics/MemoryStatisticsOff.c`, `git diff` empty, rebuild, the same filter green.
+- **The result (20:47–20:48, load 18.5; the rebuild 2.51 s): a TRAP, as predicted, not a hang.** The helper started `StoreBindingTests`' tests and stopped at the first `AppDatabase` with `VariorumCore/SQLiteMemoryStatistics.swift:39: Fatal error: SQLite's memory statistics stay on: sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0) recorded -1 — the load-time constructor never made the call`; `swift test` reported the helper "exited with unexpected signal code 5" (SIGTRAP), EXIT 1, within seconds. One new crash report, `swiftpm-testing-helper-2026-12-03-204808.ips` (the only other helper report is unit 2's F-941-1, `…-193134.ips`). **Restored** (`git restore --staged --worktree`, `git diff` empty), rebuilt (3.81 s), the same filter plus the pins GREEN — 13 tests in 2 suites (20:48, load 22.5).
