@@ -10,10 +10,10 @@
 //  and gets one lane per tag."
 //
 //  The pin mounts the sheet and reads what it drew (`MintGatheringProbe` —
-//  the chip recorded with the sheet's other faces) in the walk's state and on
-//  the road the quick path is drawn for: a rule gathering ANY of two or more
-//  tags, picked in order. A GREEN pin means the face is built and reachable,
-//  and the record carries why the walk missed it.
+//  the chip recorded with the sheet's other faces, and its own press) in the
+//  walk's state and on the road the quick path is drawn for: two or more tags
+//  picked, in order. The chip shows as soon as two are picked, and its on
+//  switches the rule to "any of these" (R-1151-14).
 //
 //  Its tests join `GatheringRuleGateTests` (an extension of that serialized
 //  suite): the sheet's probe is one process-wide slot, and that suite mounts
@@ -105,7 +105,7 @@ extension GatheringRuleGateTests {
     }
 
     /// **The road the quick path is drawn for**: monday then tuesday picked —
-    /// "all of these", no chip; "any of these" — the chip, off; turned on,
+    /// "all of these", the chip, off; "any of these" — still off; turned on,
     /// Create makes the gathering with one lane per tag, in the order picked.
     @Test func tagsPickedInOrderAsAnyOfOfferTheQuickPathAndMakeOneLanePerTag() async throws {
         try await withQuickPathTags { session, db, _, days in
@@ -118,8 +118,8 @@ extension GatheringRuleGateTests {
                 model.add(.tag(days[0]), into: nil)
                 model.add(.tag(days[1]), into: nil)
                 await quickPathSettle(until: { MintGatheringProbe.drawn?.createEnabled == true })
-                #expect(MintGatheringProbe.drawn?.quickPath == nil,
-                        "a second pick makes \"all of these\" — the quick path is not offered there")
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false),
+                        "a second pick makes \"all of these\" — the chip is drawn there, off (R-1151-14)")
 
                 let group = try #require(quickPathGroupRow(model), "the rule's group row")
                 model.setCombinator(.any, of: group)

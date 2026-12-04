@@ -46,9 +46,9 @@ struct MintGatheringSheet: View {
                 .foregroundStyle(tokens.muted)
                 .lineLimit(1)
             RuleTreeEditor(model: model, tokens: tokens, emptyNotice: RuleEditorCopy.mintEmpty)
-            // VX-1037 (L-8; mockup-1 frame 5d) — the quick path: a rule
-            // gathering any of two or more tags offers one lane per tag, in
-            // the order picked (off until she turns it on — PROVISIONAL).
+            // VX-1037 (L-8; mockup-1 frame 5d) — the quick path: two or more
+            // tags picked offer one lane per tag, in the order picked; on
+            // switches the rule to "any of these" (R-1151-14).
             if let tagIDs = model.quickPathTagIDs {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tokens.chromeLabel(BookLanesCopy.section))
@@ -57,8 +57,8 @@ struct MintGatheringSheet: View {
                         .lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         VoicedChip(
-                            tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.mintLanePerTag),
-                            on: model.mintLanePerTag,
+                            tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.lanePerTagOn),
+                            on: model.lanePerTagOn,
                             action: pressQuickPath, lines: 1)
                             .lineLimit(1)
                             .fixedSize()
@@ -114,7 +114,7 @@ struct MintGatheringSheet: View {
 
     /// The quick path chip's press.
     private func pressQuickPath() {
-        model.mintLanePerTag.toggle()
+        model.turnLanePerTag(!model.lanePerTagOn)
     }
 
     #if DEBUG
@@ -125,7 +125,7 @@ struct MintGatheringSheet: View {
             emptyNotice: model.rows.isEmpty ? RuleEditorCopy.mintEmpty : nil,
             refusal: refusal,
             quickPath: model.quickPathTagIDs.map { _ in
-                BookLanesCopy.quickPathChip(on: model.mintLanePerTag)
+                BookLanesCopy.quickPathChip(on: model.lanePerTagOn)
             })
     }
     #endif

@@ -1135,7 +1135,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | Item | Status |
 |---|---|
 | 1 — the filled lane's drop line (R-1151-12) | DONE (headless) — pins-only tree `058015abc` (the pin + its DEBUG oracle; `build-for-testing` SUCCEEDED, `bft1.log`), the fix in the next commit (`build-for-testing` SUCCEEDED, `bft2.log`). Hosted red/green PENDING the orchestrator's stage |
-| 2 — the quick path's chip with two tags (R-1151-14) | IN PROGRESS — the pin + the chip's press in the sheet's DEBUG probe (the pins-only tree; `build-for-testing` SUCCEEDED, `bft3.log`); the fix next |
+| 2 — the quick path's chip with two tags (R-1151-14) | DONE (headless) — pins-only tree `a3e4fbb2b` (the pin + the chip's press in the sheet's DEBUG probe; `build-for-testing` SUCCEEDED, `bft3.log`), the fix in the next commit (`build-for-testing` SUCCEEDED, `bft4.log`). Hosted red/green PENDING the orchestrator's stage |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED on the final tree (QUIET OFF at 00:15) |
 | core swift test | NOT STARTED |
 
@@ -1150,6 +1150,26 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 **Red-on-old (hosted, the orchestrator's) — ONE line on the final tree** (commit first; restore with `git restore --staged --worktree App/Variorum/Variorum/Features/BookView/BookLanes.swift`): in `LaneDropTarget.LineSeat`, replace `var alignment: Alignment { self == .underName ? .bottom : .top }` with `var alignment: Alignment { .top }` ⇒ all three face tests RED on their heading claims (the room guards stay green). Or at the pins-only tree `058015abc`.
 
 **PROVISIONAL P-1151-B5b-1 — where under the heading the line stands.** Built: (a) hanging from the heading's foot, under the name — the same reading as an empty lane's room, whose line already stood under that lane's name. Others: (b) just ABOVE the name (the target's title line's top) — on the page 28 pt clear of the lane above, but in the navigator and List still the edge the heading shares with the previous lane's last row; (c) no line on a heading — the heading's name lights instead (an ink change, a face change for her eye).
+
+##### 2 — the quick path's chip shows with two tags (R-1151-14)
+
+**The mechanism (batch 5's trace, re-read).** The chip's condition was `GatheringLaneEdits.quickPathTagIDs`: a rule that is an ANY-OF (`.or`) of two or more plain tags. A second pick joins a single-term rule as `.and` (`RuleEditing.add` — "all of these"), so two picked tags never drew the chip until she found "any of these" on the group row; and the chip's press only flipped `mintLanePerTag`, leaving the rule's combinator alone.
+
+**The pin** (`App/Variorum/VariorumTests/NewGatheringQuickPathTests.swift` — the extension of the serialized suite TYPE `GatheringRuleGateTests`; hosted): `twoTagsPickedOfferTheChipAndTurningItOnGathersAnyOfThem` — monday then tuesday picked (premise: the rule is "all of these"): the chip is DRAWN, off, the tags in the order picked; the chip's OWN press (`MintGatheringProbe.pressQuickPath`, NEW — the sheet's `pressQuickPath`, the act its chip calls) turns it on AND the rule reads "any of these"; pressed again it reads off and the rule stays "any of these"; on again, then "all of these" chosen on the group row: the chip reads off and Create makes NO lane. **Expected RED at the pins-only tree `a3e4fbb2b`** at its first claim (no chip under "all of these"; the press is then missing — the `#require` that follows stops the test).
+
+**The fix.**
+- `GatheringLaneEdits.quickPathTagIDs` (`BookLanes.swift`): a group of two or more plain tags under EITHER combinator, in the order picked.
+- `RuleEditorModel` (`Features/Readings/RuleEditor.swift`): `turnLanePerTag(_:)` — the chip's act: on sets her choice and switches the ROOT group's combinator to "any of these" through the one edit (`RuleEditing.setCombinator(.any, at: [], …)`, the tags untouched); off sets her choice and leaves the rule. `lanePerTagOn` — what the chip shows and what the mint reads: her choice, only while the rule is the quick path's shape AND "any of these". The mint makes lanes only when `lanePerTagOn` (was `mintLanePerTag`).
+- `MintGatheringSheet`: the chip shows `lanePerTagOn`; its press (`pressQuickPath`) is `turnLanePerTag(!lanePerTagOn)`; the probe records the same; the comment over the chip corrected.
+
+**The assertions that changed, and why (the ruling moved the offer):**
+- `NewGatheringQuickPathTests` (batch 5), `tagsPickedInOrderAsAnyOfOfferTheQuickPathAndMakeOneLanePerTag`: after two picks ("all of these") the chip was expected ABSENT (`quickPath == nil`); now expected DRAWN, off — R-1151-14 offers it as soon as two tags are picked. The rest of that test (any-of → off; on → one lane per tag, gathering any of them) is unchanged and holds. Its doc and the file's header corrected.
+- `LaneEditFacesTests.newGatheringsQuickPathOffersOneLanePerPickedTag` (VX-1085's pure pin): `quickPathTagIDs(.and([mon, tue]))` was expected nil; now `["mon", "tue"]` — the same ruling, at the pure rule.
+- Unchanged and still holding: `oneParentTagPickedOffersNoQuickPath` (one tag — no chip), `GatheringRuleGateTests.theQuickPathBirthsTheGatheringWithItsLanes` (it builds "any of these" and sets `mintLanePerTag` directly — `lanePerTagOn` follows it there).
+
+**Red-on-old (hosted) — on the final tree, one line each** (commit first; restore with `git restore --staged --worktree <file>`): (a) `BookLanes.swift`, `quickPathTagIDs` — replace `case .or(let group)?, .and(let group)?: terms = group` with `case .or(let group)?: terms = group` ⇒ the new pin RED (no chip under "all of these"), the changed batch-5 assertion RED, the changed `LaneEditFacesTests` assertion RED; (b) `RuleEditor.swift`, `turnLanePerTag` — delete the line `draft = RuleEditing.setCombinator(.any, at: [], of: draft)` ⇒ the new pin RED at "turning it on switches the rule to \"any of these\"" (and the chip then reads off under "all of these" — its next wait times out and its claim fails). Or at the pins-only tree `a3e4fbb2b`.
+
+**PROVISIONAL P-1151-B5b-2 — the chip after she returns to "all of these".** Built: (a) her "on" holds only while the rule gathers ANY of the tags — choosing "all of these" on the group row shows the chip off and the mint makes no lane (a lane per tag under "all of these" would file every note under the first lane), and choosing "any of these" again shows her "on" again. Others: (b) choosing "all of these" turns her choice off for good (the chip stays off until she presses it); (c) while the chip is on, "all of these" is not offered on the group row (a refusal or a greyed door).
 
 ## 9. THE LADDER
 

@@ -256,11 +256,30 @@ final class RuleEditorModel: Identifiable {
         self.stateDoors = BookStateDoors(session: session)
     }
 
-    /// VX-1037 (L-8) — New Gathering's quick path: a rule gathering any of two
-    /// or more tags offers one lane per tag, in the order picked. OFF until
-    /// she turns it on (PROVISIONAL — the shipped mint unchanged by default).
+    /// VX-1037 (L-8) — New Gathering's quick path: two or more tags picked
+    /// offer one lane per tag, in the order picked (R-1151-14). Off until she
+    /// turns it on, so the mint is unchanged by default; her choice is
+    /// `mintLanePerTag`, and it holds only while the rule gathers ANY of the
+    /// tags (`lanePerTagOn`) — a lane per tag under "all of these" would file
+    /// every note under the first lane.
     var mintLanePerTag = false
     var quickPathTagIDs: [String]? { isMint ? GatheringLaneEdits.quickPathTagIDs(draft) : nil }
+
+    /// Whether the mint makes a lane per tag — what the chip shows.
+    var lanePerTagOn: Bool {
+        guard mintLanePerTag, quickPathTagIDs != nil, case .or? = draft else { return false }
+        return true
+    }
+
+    /// The chip's act: ON also switches the rule to "any of these" (the root
+    /// group's combinator — its tags untouched); OFF leaves the rule as it
+    /// stands.
+    func turnLanePerTag(_ on: Bool) {
+        mintLanePerTag = on
+        if on, quickPathTagIDs != nil {
+            draft = RuleEditing.setCombinator(.any, at: [], of: draft)
+        }
+    }
 
     var isMint: Bool { mintWingID != nil }
     var isBook: Bool { reading?.kind == .book }
@@ -450,7 +469,7 @@ final class RuleEditorModel: Identifiable {
         // VX-1037 (L-8) — the quick path: one lane per picked tag, in order,
         // born WITH the gathering in the mint's one transaction (ladder round
         // 1, O-F12 — it was a second write after the mint).
-        let lanes: [GatheringLanes.Lane] = mintLanePerTag
+        let lanes: [GatheringLanes.Lane] = lanePerTagOn
             ? (quickPathTagIDs ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
         return await readings.create(
             name: trimmed.isEmpty ? "Untitled" : trimmed, kind: .gathering,

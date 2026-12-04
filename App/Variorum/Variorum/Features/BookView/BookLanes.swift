@@ -808,11 +808,18 @@ nonisolated enum GatheringLaneEdits {
         }
     }
 
-    /// **New Gathering's quick path** (L-8): a rule that gathers ANY of two or
-    /// more tags, picked in order, offers one lane per tag in that order — the
-    /// tags' ids; nil for any other rule (the offer is not drawn).
+    /// **New Gathering's quick path**: a rule of two or more tags,
+    /// picked in order — all of them or any of them — offers one lane per tag
+    /// in that order: the tags' ids; nil for any other rule (the offer is not
+    /// drawn). A lane per tag needs "any of these" (R-1151-14), which the
+    /// offer's press switches to (`RuleEditorModel.turnLanePerTag`).
     static func quickPathTagIDs(_ term: RuleTerm?) -> [String]? {
-        guard case .or(let terms)? = term, terms.count >= 2 else { return nil }
+        let terms: [RuleTerm]
+        switch term {
+        case .or(let group)?, .and(let group)?: terms = group
+        default: return nil
+        }
+        guard terms.count >= 2 else { return nil }
         let ids = terms.compactMap { term -> String? in
             if case .tag(let id) = term, !id.isEmpty { return id }
             return nil
