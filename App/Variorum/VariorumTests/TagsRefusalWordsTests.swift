@@ -5,8 +5,9 @@
 //  The tag faces' refusal words (`TagsViewModel.message`) — every tag face
 //  reads them (Settings ▸ Tags' line, the masthead cluster, the Library and
 //  the Pool's tag acts). An operations-layer refusal the faces have no words
-//  of their own for is said in the shared refusal table's words, never as a
-//  raw enum case.
+//  of their own for is said in the shared refusal table's words where the
+//  table has them, never as a raw enum case; one the table does not word
+//  keeps the Mac's shipped last resort (`VM62MacRefusalWordsPinTests`).
 //
 //  ORACLE: the operation's own refusal, reached through the face's road —
 //  a custom colour outside 24 bits, which `Operations.setTagColor` refuses as
@@ -44,7 +45,7 @@ private func withRefusalWorld<T>(
 }
 
 @MainActor
-@Suite("The tag faces say an operation's refusal in words, never a raw case", .serialized)
+@Suite("The tag faces say a worded operation refusal in the table's words, never a raw case", .serialized)
 struct TagsRefusalWordsTests {
     @Test func aColourTheOperationRefusesIsSaidInTheTablesWords() async throws {
         try await withRefusalWorld { session, db in
