@@ -1664,3 +1664,18 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 **The pin** (`VX1157UnusedTagLanesTests.theLaneReadNamesTheWingTheBoxesListInASwitchsGap`, top-level type `VX1157UnusedTagLanesTests`; an in-memory store, no window): Home holds an unused tag `monday` named by a one-tag lane of Home's gathering `week`; a wing `Garden` exists. The model's `startUnused()` runs in Home until its listing lands (premise); the session switches to Garden with no listing restart (the gap; premise: the app's wing moved); the press's snapshot — the boxes from `model.unused`, the wing from `model.unusedWingID` (expected `""`) — then the read: the lines name `monday` in `week` (the lane will stay, empty).
 
 **One-line revert (behavioural):** in `TagsViewModel.laneTagUses(wingID:)`, add `let wingID = session.wing.currentID` as the body's first line (the old read of the app's wing) ⇒ the read names Garden, no lane line ⇒ RED at "the lines name the lanes of the wing the boxes list". The pane's own argument (`tags.unusedWingID`) is read, not pinned.
+
+##### Hosted runs OWED (exact TOP-LEVEL type names, verified by grep; `-only-testing:VariorumTests/<Type>`)
+
+- **This session's pins:** `TagColorWellTests` (R3-F1 — the size read in all five well tests; with the round-2 pins still owed in the same type) · `VX1157UnusedTagLanesTests` (R3-F4's new test; `theSheetFollowsItsBoxes` on the new signature).
+- **The surfaces the changes touch** (the Tags pane's model and its sweep door): `TagSweepTests` · `SettingsTagsWingFollowTests` · `VX960CreateTagWingTests` · `VX889GatheringMintWingTests` · `TagsRefusalWordsTests` · `TagAndFolderTests` · `TagColorFacesTests` · `TagColorDoorTests` · `MCPPaneTabsTests` · the lints `ChromeLineLimitTests` · `NoLiteralColourTests`.
+- As one zsh array (to add to the round-2 window's array): `(TagColorWellTests VX1157UnusedTagLanesTests TagSweepTests SettingsTagsWingFollowTests VX960CreateTagWingTests VX889GatheringMintWingTests TagsRefusalWordsTests TagAndFolderTests TagColorFacesTests TagColorDoorTests MCPPaneTabsTests ChromeLineLimitTests NoLiteralColourTests)`.
+- **The reds — each one line, from a committed tree, restored with `git restore --worktree <file>` and both diffs checked empty:**
+  - R3-F4: `TagsViewModel.swift`, `laneTagUses(wingID:)` — add `let wingID = session.wing.currentID` as the body's first line ⇒ `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` RED at "the lines name the lanes of the wing the boxes list".
+  - R3-F1: no revert — a verdict pin (green ⇒ hollow, kept as a guard; red ⇒ the ready fix above, whose revert is listed there).
+
+##### When QUIET OFF arrives (the remaining steps)
+
+1. `xcodebuild build-for-testing` for `Variorum` (`-destination 'platform=macOS'`) and `VariorumMobile` (`-destination 'generic/platform=iOS Simulator'`) from `App/Variorum/`, logs under `.build/vx1151-r3f/`.
+2. The core `swift test` (`PerfBenchmarkTests` re-run alone first on a miss).
+3. LIVE STATUS flipped with the results; commit; push.
