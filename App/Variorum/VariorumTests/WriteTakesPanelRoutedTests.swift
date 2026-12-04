@@ -979,6 +979,73 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
+    // MARK: - Export Block lands her typing first (VX-1181)
+
+    /// RED ON OLD. Export Block read the block's stored rows with no flush, so
+    /// words she had just typed — still in the note's autosave debounce — were
+    /// missing from the file. Export Note lands the note's typing first
+    /// (`NoteExport.export`); the block's export now does the same.
+    /// ORACLE: she types into the panel's shown take (the take the export
+    /// renders) through its live pane, and within the real 500 ms debounce the
+    /// menu's exact act exports the panel's block — the file holds her words.
+    /// RACES the debounce on the old door: a loaded host that lets the
+    /// debounce land her words before the export reads can fake a green.
+    @Test func exportBlockLandsHerTypingInThePanelsTakeFirst() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vx1181-panel-\(UUID().uuidString).md")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try await withPanel(seed: 1581, exportTo: url) { fixture, window, hosting in
+            let shown = fixture.takeIDs[0]
+            try await clickInto(shown, window, hosting)
+            let pane = try #require(panelPanes(in: hosting).first {
+                $0.identifier?.rawValue == "pane:panel|\(shown)"
+            })
+            pane.setSelectedRange(NSRange(location: (pane.string as NSString).length, length: 0))
+            pane.insertText(", and her last words", replacementRange: pane.selectedRange())
+            #expect(fixture.session.hasPendingAutosave, "fixture: her typing sits in the debounce")
+
+            ShellActions(session: fixture.session, shell: ShellRouter()).exportCaretBlock()
+            for _ in 0..<60 where !FileManager.default.fileExists(atPath: url.path) {
+                await settle(window, hosting, until: { false }, maxTurns: 1)
+            }
+            let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            #expect(text.contains("the shown take, and her last words"),
+                    "RED ON OLD: the file holds what she typed (read \(text.debugDescription))")
+            #expect(fixture.session.status.current?.kind != .refusal,
+                    "the export spoke no refusal (\(fixture.session.status.current?.text ?? ""))")
+            await fixture.session.flushExistingAutosave(forPost: fixture.postID)
+        }
+    }
+
+    /// RED ON OLD. Write's own road (File ▸ Export Block with no panel up)
+    /// runs the same one body, `ShellActions.exportBlock`, for the block under
+    /// the caret. ORACLE: her typing on that block recorded in the note's ONE
+    /// coordinator, as Write's keystroke leaves it, still in the debounce; the
+    /// body exports the caret's block — the file holds her words. Races the
+    /// debounce on the old door, as above.
+    @Test func exportBlockForWritesCaretBlockLandsHerTypingFirst() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vx1181-caret-\(UUID().uuidString).md")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try await withPanel(seed: 1582) { fixture, window, hosting in
+            let base = "the caret block — Write's caret is here"
+            let typed = base + ", and what she typed after it"
+            let coordinator = fixture.session.autosave(forPost: fixture.postID)
+            defer { fixture.session.releaseAutosave(forPost: fixture.postID) }
+            coordinator.record(
+                variantID: fixture.caretVariantID, text: typed, charDelta: 30, basedOn: base)
+            #expect(coordinator.isDirty, "fixture: her typing sits in the debounce")
+
+            await ShellActions.exportBlock(
+                session: fixture.session, postID: fixture.postID,
+                blockID: fixture.caretBlockID, destination: { _ in url })
+            let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            #expect(text.contains(typed),
+                    "RED ON OLD: the file holds what she typed (read \(text.debugDescription))")
+            await coordinator.flushNow()
+        }
+    }
+
     // MARK: - ⌃⌘↑ / ⌃⌘↓ under the panel (A-982-3, PROVISIONAL P-982-1)
 
     /// RED ON OLD. The block-jump pair's rule read only "a Write editor is

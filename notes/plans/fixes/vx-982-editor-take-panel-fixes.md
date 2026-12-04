@@ -1115,7 +1115,7 @@ Verified: commits `3f8584568` (the eight pins and neutral seams on the pre-fix d
 | Piece | Member | Status |
 |---|---|---|
 | — | Record opened, required reading done | DONE (this commit) |
-| 1 | VX-1181 — Export Block: probe first, then Export Note's posture (land the post's typing first, not consulted) | NOT STARTED |
+| 1 | VX-1181 — Export Block: probe first, then Export Note's posture (land the post's typing first, not consulted) | IN-PROGRESS — 1a the two probes on the PRE-FIX door (this commit, the red-on-old SHA; their runs PENDING the window); 1b the fix next |
 | 2 | VX-1175 — a book's Own: probe first, then the Seal's own `landMembersTyping`, consulted, P-982-2's sentence; `BookStateDoors.swift` only | NOT STARTED |
 | 3 | VX-967 — the rail's engagement glides (R-982-8): keyed on the engagement fact only, none under Reduce Motion, every reader of `articleMeasure` moving together; the curve and duration PROVISIONAL | NOT STARTED |
 | 4 | Builds (`DerivedData/vx982-b4`, the revert products) · WINDOW PLAN · walk rows W8 · W9 · W10 · self-assessment | NOT STARTED — every build waits for QUIET OFF |
