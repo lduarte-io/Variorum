@@ -1134,10 +1134,10 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 
 | Item | Status |
 |---|---|
-| 1 — the filled lane's drop line (R-1151-12) | NOT STARTED |
+| 1 — the filled lane's drop line (R-1151-12) | IN PROGRESS — the pin + its DEBUG oracle (the pins-only tree; `Variorum` `build-for-testing` SUCCEEDED on it, `.build/vx1151-b5b/bft1.log`); the fix next. Hosted red/green PENDING the orchestrator's stage |
 | 2 — the quick path's chip with two tags (R-1151-14) | NOT STARTED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED (OWED until QUIET OFF) |
-| core swift test | NOT STARTED (OWED until QUIET OFF) |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED on the final tree (QUIET OFF at 00:15) |
+| core swift test | NOT STARTED |
 
 ## 9. THE LADDER
 
