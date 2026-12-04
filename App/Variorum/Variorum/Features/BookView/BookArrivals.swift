@@ -482,12 +482,14 @@ final class BookArrivalsModel {
 
     /// **Copy In** (13i-c U4) — answer the arrival with a linked copy at the
     /// END (`copyPostIntoReading(answering:)` — the pair decided for good,
-    /// P-13ic-3). The original stays where it lives.
+    /// P-13ic-3). The original stays where it lives. The copy is made from
+    /// the note's rows, so it rides the copy family's one entry, which lands
+    /// the note's pending typing first (`AppSession.runCopying`).
     func copyIn(_ arrival: Queries.BookArrival, book: Reading?) async {
         guard judging.insert(arrival.id).inserted else { return }
         defer { judging.remove(arrival.id) }
         do {
-            _ = try await session.runner.run { ops in
+            _ = try await session.runCopying(from: arrival.postID) { ops in
                 try ops.copyPostIntoReading(answering: arrival.id)
             }
             session.status.receipt(ArrivalsCopy.copiedIn(label(for: arrival)))

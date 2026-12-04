@@ -413,11 +413,14 @@ final class MembershipDoors {
     }
 
     /// **COPY IN** — the ceremony she chose. Returns the receipt on success.
+    /// The copy is made from the note's rows, so it rides the copy family's
+    /// one entry, which lands the note's pending typing first
+    /// (`AppSession.runCopying`).
     @discardableResult
     func copyIn(_ choice: MembershipChoice) async -> String? {
         pending = nil
         do {
-            _ = try await session.runner.run { ops in
+            _ = try await session.runCopying(from: choice.postID) { ops in
                 try ops.copyPostIntoReading(choice.postID, into: choice.book.id)
             }
             let receipt = MembershipChoiceCopy.copied(book: choice.book.name)
