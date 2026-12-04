@@ -6,7 +6,7 @@ import Testing
 @testable import VariorumCore
 
 // THE TRASH'S PUT BACK on the wire — the shared pieces
-// (`notes/plans/vx-1168-execution-plan.md`, A-1168-14 · -15 · -17 · -19 · -20):
+// (`notes/plans/vx-1168-execution-plan.md`, A-1168-10):
 // the Trash's own row predicate asked of one id (and the listing still reading
 // the same text), the delete bodies' original-stamp parameter, the restores'
 // fail-closed road, the restore fence on THE daily Journal, and a deleted

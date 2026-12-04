@@ -9,9 +9,9 @@ import Testing
 @testable import VariorumMCPSocket
 
 // THE TRASH'S PUT BACK on the wire, end to end over the socket — a note
-// (`notes/plans/vx-1168-execution-plan.md`, A-1168-10, -14, -15, -16; her rule
-// R-1168-3). `restore_note` lands where the client would hold the note at EDIT
-// once it is back, decided on the RESTORED rows: the books it returned into
+// (`notes/plans/vx-1168-execution-plan.md`, A-1168-10). `restore_note` lands
+// where the client would hold the note at EDIT once it is back, decided on the
+// RESTORED rows: the books it returned into
 // named only where readable, its receipt opening the note, ONE client-named
 // undo sending it back where it stood. Every other dead id — beyond reach once
 // back, fenced by a book it returns into, past the window, deleted forever, a

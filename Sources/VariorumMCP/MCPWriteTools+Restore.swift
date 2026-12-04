@@ -4,9 +4,9 @@ import MCP
 import VariorumCore
 
 /// **The Trash's Put Back on the wire** (`notes/plans/vx-1168-execution-plan.md`,
-/// A-1168-10 and its rulings A-1168-14…20). Her rule R-1168-3: anything in the
-/// Trash, inside the 30 days, that the client would hold at EDIT once it is
-/// back, whoever deleted it; everything else answers the one not-shared shape.
+/// A-1168-10). The rule: anything in the Trash, inside the 30 days, that the
+/// client would hold at EDIT once it is back, whoever deleted it; everything
+/// else answers the one not-shared shape.
 ///
 /// **Restore, then decide** (`Operations.restoreFromTrash`): inside the act's
 /// transaction her Put back body runs first and the standing guard then decides
@@ -16,15 +16,14 @@ import VariorumCore
 /// the act on a dead id (a dead place has no grant sheet to ask on), so no ask
 /// is raised; a client that would read the thing but not edit it hears the
 /// guard's rung-too-low words with no ask. The client's standing is read first
-/// and anything failing before the guard decided fails closed to the one shape
-/// (A-1168-15).
+/// and anything failing before the guard decided fails closed to the one shape.
 ///
-/// **A live id takes `put_back`'s posture** (A-1168-16): the ordinary snapshot
+/// **A live id takes `put_back`'s posture**: the ordinary snapshot
 /// at edit, her ask raised for a holder below edit, the guard again inside the
 /// act, then one sentence — it is not in the Trash — said only to a client that
 /// reaches it at edit.
 ///
-/// **No write widens reach** (G-5): the act lands only where the client's
+/// **No write widens reach**: the act lands only where the client's
 /// grants already reach the restored note; the revival pass may demote a
 /// membership, never add one. The answer names only books the client can read.
 extension MCPWriteTools {
@@ -40,7 +39,7 @@ extension MCPWriteTools {
 
     /// **The restores' refusals, said** — the one not-shared shape for anything
     /// not restorable (an id beyond reach once back, past the window, deleted
-    /// forever, naming nothing, or failing before the decision — A-1168-15),
+    /// forever, naming nothing, or failing before the decision),
     /// and the target's own sentence for a live one. Shared by the Trash's put
     /// back tools.
     static func restoreRefusal(_ refusal: Operations.MCPRestoreRefusal, _ target: MCPRefusalCopy.Target,

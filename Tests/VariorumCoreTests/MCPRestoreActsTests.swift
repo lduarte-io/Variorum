@@ -6,7 +6,7 @@ import Testing
 @testable import VariorumCore
 
 // THE TRASH'S PUT BACK on the wire — a note, the act
-// (`notes/plans/vx-1168-execution-plan.md`, A-1168-10, -14, -15, -16):
+// (`notes/plans/vx-1168-execution-plan.md`, A-1168-10):
 // `restoreNoteForClient`, her Put back body (`restoreNoteFamily` and the
 // ownership revival pass) run BEFORE the caller's guard inside one
 // transaction, so the guard decides the RESTORED rows; any refusal rolls the

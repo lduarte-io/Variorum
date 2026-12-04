@@ -52,7 +52,7 @@ extension Operations {
     /// (`MCPRestoreRefusal.notRestorable`, the one not-shared shape), because
     /// her body returns such a book as the Journal or demoted beside a standing
     /// one, and the answer must never turn on whether a hidden, fenced Journal
-    /// stands (R-825; `notes/plans/vx-1168-execution-plan.md`, A-1168-19). Keyed
+    /// stands (`notes/plans/vx-1168-execution-plan.md`, A-1168-19). Keyed
     /// on the dead row's own mark; a live or missing reading passes (the act's
     /// own checks speak for it).
     public static func refuseRestoringTheDailyJournalOnTheWire(

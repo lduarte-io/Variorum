@@ -3,7 +3,7 @@ import Foundation
 import GRDB
 
 // THE TRASH'S PUT BACK on the wire (`notes/plans/vx-1168-execution-plan.md`,
-// A-1168-10 and its rulings A-1168-14…20): her own restore bodies, run inside
+// A-1168-10): her own restore bodies, run inside
 // the act's transaction BEFORE the caller's guard, so the guard decides the
 // RESTORED rows by the one rule and a refusal rolls the whole act back. Who may
 // act is the server's per-call rule (`MCPWriteTools+Restore`).
@@ -12,10 +12,10 @@ extension Operations {
     public enum MCPRestoreRefusal: Error, Equatable, Sendable {
         /// Nothing here this client may put back: the id is not one of the
         /// Trash's own rows, or anything failed before the client was decided
-        /// (A-1168-15 — fail closed). Said as the one not-shared shape.
+        /// (failing closed). Said as the one not-shared shape.
         case notRestorable
         /// The id names a LIVE thing — thrown only after the guard allowed it,
-        /// so only a client that reaches it hears so (A-1168-16).
+        /// so only a client that reaches it hears so.
         case notInTrash
     }
 
