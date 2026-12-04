@@ -314,6 +314,9 @@ struct BookListView<ChapterDoor: View>: View {
                     } else if laneDropTarget == key {
                         laneDropTarget = nil
                     }
+                },
+                probe: drop.map {
+                    LaneDropSite(readingID: model.readingID, face: .list, name: $0.key, site: $0.site)
                 }))
     }
 

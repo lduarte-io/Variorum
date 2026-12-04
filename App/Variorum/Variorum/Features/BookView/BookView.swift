@@ -1319,7 +1319,7 @@ struct BookView: View {
     /// `targetKey` is the heading's own drop-state key; `site` what it means.
     private func laneDropTarget(
         _ site: BookStructureModel.PostDropSite, targetKey: String,
-        state: Binding<String?>
+        state: Binding<String?>, face: LaneDropSite.Face
     ) -> LaneDropTarget {
         LaneDropTarget(
             tokens: tokens, lit: state.wrappedValue == targetKey
@@ -1331,7 +1331,8 @@ struct BookView: View {
                 } else if state.wrappedValue == targetKey {
                     state.wrappedValue = nil
                 }
-            })
+            },
+            probe: LaneDropSite(readingID: readingID, face: face, name: targetKey, site: site))
     }
 
     /// **VX-1037 (L-4) — a laned gathering's navigator groups**: a row per
@@ -1376,7 +1377,7 @@ struct BookView: View {
                     .contextMenu { laneMenu(lane) }
                     // L-6: the navigator takes the same drop as the page.
                     .modifier(laneDropTarget(
-                        .chapter(key), targetKey: key, state: $navigatorLaneDropTarget))
+                        .chapter(key), targetKey: key, state: $navigatorLaneDropTarget, face: .navigator))
                 } else {
                     Text(tokens.chromeLabel(BookPanelCopy.unfiled))
                         .font(tokens.small.weight(.semibold))
@@ -1387,7 +1388,8 @@ struct BookView: View {
                             minHeight: BookNavigatorLayout.chapterRowHeight, alignment: .leading)
                         .contentShape(Rectangle())
                         .modifier(laneDropTarget(
-                            .unfiled, targetKey: "unfiled", state: $navigatorLaneDropTarget))
+                            .unfiled, targetKey: "unfiled", state: $navigatorLaneDropTarget,
+                            face: .navigator))
                 }
                 ForEach(group.entries, id: \.postID) { entry in
                     navigatorNoteRow(entry, indented: true)
@@ -3346,7 +3348,7 @@ struct BookView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .contextMenu { laneMenu(lane) }
-        .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget))
+        .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**
@@ -3399,7 +3401,7 @@ struct BookView: View {
             .padding(.top, 28)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget))
+            .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
     }
 
     /// **A chapter's own "+"** (VX-1039): a new note made
@@ -3865,6 +3867,8 @@ enum BookOutlineGeometry {
         BookTagsSwitchProbe.release(owner: owner)
         // VX-1111: the List's row tops and its switch row's frame.
         BookListProbe.release(owner: owner)
+        // VX-1146: where each lane drop target stands, on every face.
+        LaneDropProbe.release(owner: owner)
     }
 
     // MARK: - A pin's doors (unconditional — a pin owns nothing)

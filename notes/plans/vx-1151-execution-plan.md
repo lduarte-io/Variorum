@@ -926,8 +926,8 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 
 | Item | Status |
 |---|---|
-| Required reading | NOT-STARTED |
-| VX-1146 — the empty lane's drop target | NOT-STARTED |
+| Required reading | DONE — CLAUDE.md + loaded canon; SurfaceContracts ▸ The Bookcase and books (the mode row, Inside a book, Lanes in a gathering, The Outline follows the page); the design record §4f and §4b L-1…L-11; SessionResiliencyProtocol; this plan §2, §5, §6 and the brief; VX-1085 batch 4's record and §10's W-1; VX-1101's FOR A LATER READER; the code the brief names. TEXTKIT2_NOTES not read: no road here reaches the live editor's own scroll |
+| VX-1146 — the empty lane's drop target | IN-PROGRESS — the PINS-ONLY tree committed (the DEBUG oracle `LaneDropProbe` + `EmptyLaneDropTests`, no behaviour change); the fix next |
 | VX-1148 — the page flash on a lane's "+" | NOT-STARTED |
 | VX-1147 — the minimal landing scroll | NOT-STARTED |
 | VX-1139 — the New Gathering sheet's quick path | NOT-STARTED |

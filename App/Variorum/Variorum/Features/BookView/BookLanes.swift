@@ -378,6 +378,9 @@ struct LaneDropTarget: ViewModifier {
     let lit: Bool
     let accept: ([String]) -> Bool
     let targeted: (Bool) -> Void
+    /// Where this target stands, for the DEBUG drop-region oracle
+    /// (`LaneDropProbe`); nil records nothing.
+    var probe: LaneDropSite? = nil
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -389,11 +392,116 @@ struct LaneDropTarget: ViewModifier {
                         Rectangle().fill(tokens.ring).frame(height: 2)
                     }
                 }
+                .laneDropProbe(probe, accept: accept)
         } else {
             content
         }
     }
 }
+
+/// **Where a lane drop target stands** — its book, its face, its own name
+/// there (a heading's key; a room's own name) and what a drop on it means to
+/// the one dispatcher. Read only by the DEBUG oracle (`LaneDropProbe`).
+struct LaneDropSite: Equatable {
+    enum Face: String, Equatable, Sendable { case page, navigator, list }
+    let readingID: String
+    let face: Face
+    let name: String
+    let site: BookStructureModel.PostDropSite
+}
+
+extension View {
+    /// The DEBUG drop-region oracle's recorder (`LaneDropProbe`); nothing in
+    /// a Release build.
+    @ViewBuilder
+    func laneDropProbe(_ site: LaneDropSite?, accept: @escaping ([String]) -> Bool) -> some View {
+        #if DEBUG
+        if let site {
+            modifier(LaneDropProbeRecorder(site: site, accept: accept))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}
+
+#if DEBUG
+/// **WHERE EACH LANE DROP TARGET STANDS, AS A TEST ORACLE.** A SwiftUI
+/// `dropDestination` cannot be driven by a synthetic drag in this host (no
+/// fake dragging info reaches it), so a pin asks the next best facts: which
+/// target's frame holds a point on the face, what a drop there means, and the
+/// target's own drop act — the closure the real drop would call. Frames are
+/// in the window's SwiftUI space (`.global`), comparable within one face.
+@MainActor
+enum LaneDropProbe {
+    struct Region {
+        let site: LaneDropSite
+        var frame: CGRect
+        let accept: ([String]) -> Bool
+    }
+
+    /// Keyed by the target's site AND its view's own token, so a target's
+    /// view leaving never withdraws the view that replaced it.
+    private static var store = OwnedRegistrations<String, Region>()
+
+    static func key(_ site: LaneDropSite, _ token: UUID) -> String {
+        "\(site.readingID)|\(site.face.rawValue)|\(site.name)|\(token)"
+    }
+
+    /// Every target standing on `face` of `readingID`'s book.
+    static func regions(_ readingID: String, _ face: LaneDropSite.Face) -> [Region] {
+        store.current.values.filter { $0.site.readingID == readingID && $0.site.face == face }
+    }
+
+    /// The target named `name` on that face, if it stands.
+    static func region(_ readingID: String, _ face: LaneDropSite.Face, named name: String) -> Region? {
+        regions(readingID, face).first { $0.site.name == name }
+    }
+
+    /// The target whose frame holds `point` on that face (the smallest, were
+    /// two ever to overlap); nil where no target stands.
+    static func region(at point: CGPoint, _ readingID: String, _ face: LaneDropSite.Face) -> Region? {
+        regions(readingID, face)
+            .filter { $0.frame.contains(point) }
+            .min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
+    }
+
+    static func record(
+        _ site: LaneDropSite, token: UUID, frame: CGRect,
+        accept: @escaping ([String]) -> Bool, owner: UUID
+    ) {
+        store.publish(Region(site: site, frame: frame, accept: accept), for: key(site, token), owner: owner)
+    }
+
+    static func withdraw(_ site: LaneDropSite, token: UUID, owner: UUID) {
+        store.withdraw(key(site, token), owner: owner)
+    }
+
+    /// A `BookView` leaving: its own targets only.
+    static func release(owner: UUID) { store.release(owner: owner) }
+
+    /// A pin's door, unconditional.
+    static func forgetAll() { store.forgetAll() }
+}
+
+private struct LaneDropProbeRecorder: ViewModifier {
+    let site: LaneDropSite
+    let accept: ([String]) -> Bool
+    @Environment(\.debugOracleOwner) private var owner
+    @State private var token = UUID()
+
+    func body(content: Content) -> some View {
+        let owner = owner ?? DebugOracleOwner.unowned
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [token] frame in
+                LaneDropProbe.record(site, token: token, frame: frame, accept: accept, owner: owner)
+            }
+            .onDisappear { LaneDropProbe.withdraw(site, token: token, owner: owner) }
+    }
+}
+#endif
 
 /// **A List row's drag** in a laned gathering (mockup-3 frame 9b — "the drop
 /// is the same retag as the Outline's"): the row drags its note with the
