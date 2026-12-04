@@ -31,3 +31,19 @@ Reviewer: a fresh `opus-reviewer` session (her ruling R-1168-4), `notes/REVIEW_P
 ## The reviewer's clean bill (summarized; the full text is in the orchestrator's session)
 
 Every review focus (§8) checked and named solid: R-825 on every new path (two-store arms per tool and per refusal arm); the guard first inside each act's own transaction, the restores' dead road the deliberate exception with once grants spent inside and a refusal rolling back; no widening (owned and the journal trait are no fence legs; `copyable` leaves fenced members out; diverge refuses a fenced source in snapshot and guard; hide-owned decided on the wing in both); G-6 (no road writes `ai_private_at`, `sealed_at` or `owned`; the four name pins each with one exact-name exemption); one client-named entry per act, every wrapped door compare-and-set both ways; the restores' rollback pinned with no outbox row; the Trash predicate shared by key with the listing's SQL unchanged; P1 (each act ∝ one row, the book's members or the wing's shelves); the refusal sweep updated; all 17 new schemas closed with identifiers classified; her side's words and title-free twins; G-12's keys. Also: her suites over the extracted bodies 224 tests in 25 suites green (the reviewer's own run); the run's own suites (core 111 in 9; MCP 108 in 10, the two-store walk included) green; A-1168-13 sound; the original stamp cannot be purged before its re-delete is published (the janitor waits on `server_seq`); `JournalTraitOrder` matches her door; the Bookcase after a client's `delete_shelf` sound and pinned.
+
+## Round 1 fixes — LIVE STATUS
+
+The fix session (a fresh Opus implementer) applies the CONFIRMED fixes only — F1, F3, F6, F7, N1, N2, N3, N4 — one commit each, by pathspec, each pushed. F2, F4 and F5 are held for her and change no code here. Unverified claims are PENDING.
+
+| Fix | State |
+|---|---|
+| F1 — a purged note no longer wedges a book restore's undo (`retrashBook`'s guard) | NOT-STARTED — the pin first (`MCPRestoreBookActsTests`: restore with N1, N2; delete N1; Delete Now; the local purge sweep; ⌥⌘Z), committed and seen RED, then the guard's fetched-row form |
+| F3 — one shared "notes deleted with this book" query | NOT-STARTED — `Queries.notesDeletedWithBook(db, readingID:, stamp:)` called by `restoreReadingRows` and the wire's restore; one pin that the undo's re-delete set equals the set her body revived |
+| F6 — `Operations+MCPRestore.swift`'s header | NOT-STARTED — comment only |
+| F7 — `MCPWriteTools+HideOwned.swift`'s logging comment | NOT-STARTED — comment only |
+| N1 — `Operations+MCPBookSettings.swift`'s header names Show or Hide Owned Notes | NOT-STARTED — comment only |
+| N2 — `MCPDuplicateBookStanding` renamed `MCPAuthorizedStanding` | NOT-STARTED |
+| N3 — the left-out Activity row's failure reaches her (`onActivityLogFailure`) | NOT-STARTED — pin in `MCPActivityLogFailureServerTests` if the VX-775 harness reaches it |
+| N4 — `restore_chapter`'s description says which notes come back under the chapter | NOT-STARTED — PROVISIONAL copy |
+| Verification | PENDING — `swift build`; the touched suites; her restore, Journal put-back, section, Trash and duplicate suites unmodified; the whole MCP module; `build-for-testing` into `DerivedData/vx1168-r1` |
