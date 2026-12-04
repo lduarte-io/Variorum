@@ -2,7 +2,7 @@
 
 ## Your checklist
 
-The PR is HELD for you (your R-1151-1): nothing merges until you have looked and said so. [FILL: the PR's number and link.]
+The PR is HELD for you (your R-1151-1): nothing merges until you have looked and said so — **PR #60**, https://github.com/lduarte-io/Variorum/pull/60. The gate is green: the whole Mac target (6,939 tests) and the whole phone target (1,335, main's baseline exactly), with one red of the run's own found and fixed at the gate (the tag screens' fallback for an unworded error had taken the phone's wording, which a standing Mac test forbids).
 
 1. **Look at it on the dev store** — the Debug app built from the PR's branch (the worktree `~/dev/variorum-vx-1151`). The store is dressed for this:
    - **The twelve colours.** Settings ▸ Tags: each tag's swatch now shows the colour the tag wears (with none chosen, its own automatic colour inside a dashed ring). Press one: the twelve defaults in two rows (brick · clay · sand · ochre · moss · sea / lagoon · slate · cobalt · iris · plum · rose), then none, custom, a hex field and macOS's colour well. The same twelve, on both voices in light and dark, are on the local sheet `~/dev/variorum-vx-1151/notes/plans/vx-1151/tag-colours.html`.
@@ -13,7 +13,30 @@ The PR is HELD for you (your R-1151-1): nothing merges until you have looked and
    - **New Gathering:** pick two tags — the "a lane for each tag" chip shows at once; turning it on switches the rule to "any of these".
    - **The tag names in colour:** a coloured tag's name now wears its colour on a book's tag headings, in the rule editor, the book settings' "Gathers from" and Lanes rows, the tag pickers, the filter bar and the Tags… sheet.
 2. **The twelve colours' names and hues are yours** — the bundle's lead (QUESTIONS #[FILL: NNN], `notes/QUESTIONS.md`). The six you had keep their exact colours; the six new ones fill the gaps (a red, a warm neutral, a true green, a cyan, a strong blue, a violet). Keep them, rename them, or move any hue.
-3. **The 1.7 release notes, for your approval.** [THE ORCHESTRATOR PASTES THE 1.7 NOTES DRAFT HERE.] Nothing is published: 1.7 waits for the tag fold run (item 6).
+3. **The 1.7 release notes, for your approval.** The app already carries a 1.7 draft from VX-1085 (`App/Variorum/Variorum/Features/WhatsNew/ReleaseNotes-1.7.md`); this run did NOT change it, because the gate tested the file as it stands. The refreshed draft below adds this run's changes; say yes (or edit) and it lands as one text commit before the release. One line to weigh: "uncoloured tags in the tag suggestion list" is fixed, but that list is hard to see until VX-1225 is fixed — keep it or drop it. Nothing is published: 1.7 waits for the tag fold run (item 6).
+
+   > # Variorum 1.7
+   >
+   > Lanes in gatherings, a colour for each tag, and AI tools for organizing gatherings.
+   >
+   > ## Fixed
+   >
+   > - Changing which tags a book shows could scroll the page in a book's List, and in the outline the row you were reading could flash out of place for a moment. Fixed: the page keeps still in both.
+   > - A gathering's count on the Bookcase could lag one note behind after an AI client added a note to it. Fixed: the count moves with the add.
+   > - An AI client's listing of a book showed the stored hand order instead of the order you see. Fixed: it lists the book's own order, pinned notes and chapters included.
+   > - A book whose wing was deleted refused new outflow tags. Fixed.
+   > - An idle Mac app with a long wing name in the toolbar kept a processor core busy while the name scrolled. Fixed: the scrolling name now costs almost nothing.
+   > - Pressing "+ new note" inside a book could jump the page so the new note sat at the very top, and the page could flash before the note appeared. Fixed: the page stays still when the new note is already in view, and otherwise scrolls only as far as needed to show it.
+   > - A new tag made in Settings ▸ Tags right after switching wings could land in the wing you had just left. Fixed.
+   > - In a few rare lane arrangements, a lane's "+" was greyed out, with a reason that named the wrong lane, even though a new note could go there. Fixed.
+   > - In dark mode, uncoloured tags in the tag suggestion list showed light-mode colours. Fixed.
+   >
+   > ## New
+   >
+   > - **Lanes in gatherings.** A gathering can carry an ordered set of lanes — each one a rule, as simple as a single tag — and every note files under the first lane it matches. A weekly gathering can hold a lane for each day, with Tuesday's notes under tuesday. Lanes show everywhere the gathering reads. Drag a note to another lane, or use Move to Lane, and its tags follow — the app asks first if a move would take off a tag beyond the lanes' own. You can drop a note into an empty lane, and the drop line marks the lane the note will move into. Each lane has its own "+" for a new note born in that lane. Make lanes in the gathering's settings — one by one, or a lane for each tag under a family — or when you make a new gathering from two or more tags.
+   > - **A colour for each tag.** Pick one of twelve colours for a tag in Settings ▸ Tags, or any colour you like with the colour picker or a hex code. Every colour is adjusted to stay readable in light and dark and in both looks. The swatch shows the colour the tag wears now. The colour shows on the tag's pills across the app and on tag names in book headings, the rule editor, a book's settings and the tag pickers, and it syncs.
+   > - **Clearer tag deletes.** Deleting a tag now says you can undo it with Undo Delete Tag, and Delete Unused Tags names any lane that still uses a tag it is about to delete.
+   > - **AI tools for lanes and tags.** A connected AI client can create a gathering with lanes, change a gathering's lanes, move notes between lanes — asking by refusal before it removes a tag beyond the lane's own — and rename a tag. Each change is a single undo named for the client. The notes it lists now come in your order.
 4. **The other provisional calls** — the same bundle, each built to the option named with the alternatives beside it. The ones that matter most:
    - **A custom colour's ink.** The hex you type is your colour; what pills draw is that colour taken darker in light mode and lighter in dark mode, only as far as it must go to stay readable on every background (a colour that already reads is drawn as itself). Keep, or draw every custom colour at one fixed depth.
    - **The popover's ways out.** ⎋ throws away a drafted colour; a click away keeps it. While the Colors panel is open the popover stays put, but a click outside it still lands: on another tag's swatch it opens that tag's popover too; switching Settings panes closes this one and saves its draft once; pressing its own swatch again does nothing. One walked case: after you type in the Colors panel's own fields, ⎋ closes the panel first, and a second ⎋ throws the draft away.
