@@ -98,15 +98,18 @@ extension Operations {
     /// `deleteSection`'s row work inside a caller's transaction (VX-184 U5 —
     /// `delete_chapter`, and its undo's redo). Byte-identical behaviour.
     /// Returns the tombstoned chapter (its `deletedAt` is the act's stamp).
+    /// `deletedAt` is that stamp when given (`now` when nil) — a wire
+    /// restore's undo passes the chapter's ORIGINAL stamp
+    /// (`notes/plans/vx-1168-execution-plan.md`, A-1168-14).
     @discardableResult
-    func deleteSectionRow(_ db: Database, _ id: String) throws -> ReadingSection {
+    func deleteSectionRow(_ db: Database, _ id: String, deletedAt: Date? = nil) throws -> ReadingSection {
         var section = try liveSection(db, id)
         let reading = try liveReading(db, section.readingId)
         guard !reading.locked else {
             throw OperationError.lockedReading(id: reading.id)
         }
         let now = date.now
-        section.deletedAt = now
+        section.deletedAt = deletedAt ?? now
         section.updatedAt = now
         try section.update(db)
         return section

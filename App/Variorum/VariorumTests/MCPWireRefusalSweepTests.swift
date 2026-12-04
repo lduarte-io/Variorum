@@ -153,7 +153,7 @@ struct MCPWireRefusalSweepTests {
         "notVersionHistory": "graph: unreachable",
         "readingHasNoAutoTag": "graph: unreachable",
         "referenceNotFound": "graph: unreachable",
-        // U-hand (18): reachable by name, proven unreachable by hand.
+        // U-hand (17): reachable by name, proven unreachable by hand.
         "spanNotExtractable": "extract_block refuses every span extract would, in words, by the op's own predicate "
             + "(BoundarySnapping) on the measured text, and its measured guard refuses a moved text first",
         // (VX-1050 — the VX-1085 run, batch 6, A JUSTIFIED EDIT: duplicateTagPath
@@ -178,15 +178,16 @@ struct MCPWireRefusalSweepTests {
         "invalidLensName": "save_lens' name is requiredText at the parse (the op's trim)",
         "emptyImport": "insert_blocks and the import's book form refuse emptiness at the parse",
         "commentNotFound": "the comment acts decide on a live comment's note, again first in the transaction",
-        "sectionNotDeleted": "no wire tool restores a chapter",
-        "containerNotDeleted": "restoreContainerRows runs only inside her undo's inverses",
+        "containerNotDeleted": "restore_note answers a live note before her body runs (notInTrash, past the edit "
+            + "decision), and its dead road turns every failure before the decision into the one shape "
+            + "(restoreFromTrash); elsewhere restoreContainerRows runs only inside her undo's inverses",
         "wrongContainerKind": "kind is never rewritten, and every wire id was decided as a live post",
         "mcpInvalidClientName": "admission's catch answers the handshake's own sentence, never a tool answer",
         "mcpClientNotFound": "admission's catch answers the handshake's own sentence, never a tool answer",
         "mcpGrantNotFound": "a once grant is consumed in the transaction that found it live; land's spend is try?",
         // X (1): closed by the act's posture (F-2, PROVISIONAL P-VX362-1).
         "alreadyTagged": "apply_tag (its only wire road) answers changed: false",
-        // C (4 since VX-1085's batch 6): worded by the tool on its only wire road.
+        // C (5): worded by the tool on its only wire road.
         "tagNotApplied": "remove_tag words it (notWornWords) on its one road",
         "versionLinkExists": "link_versions words it (alreadyLinked); duplicate_note links fresh blocks",
         // VX-1050 / VX-1079 (A JUSTIFIED EDIT): rename_tag names the taken path
@@ -195,6 +196,9 @@ struct MCPWireRefusalSweepTests {
         // — the core re-throws it as MCPLaneMoveRemovesTags before any write).
         "duplicateTagPath": "rename_tag words it (takenTagWords) on its one road",
         "laneMoveRemovesTags": "move_note_to_lane words it (removesTagsWords) on its one road",
+        // restore_chapter reaches sectionNotDeleted past its book's edit
+        // decision, and words it.
+        "sectionNotDeleted": "restore_chapter words it (chapterNotDeletedWords) on its one road",
     ]
 
     @Test func theSamplesNameEveryCaseExactlyOnce() throws {
@@ -221,7 +225,7 @@ struct MCPWireRefusalSweepTests {
         // The structural acts (A JUSTIFIED EDIT): spanNotExtractable moved from
         // graph to by-hand; divideSideWouldBeEmpty, invalidCut, fannedBlock,
         // mergedBlockWouldHaveNoTake and takePairedTwice from walked to by-hand.
-        #expect(Self.unspokenOnTheWire.count == 39, "16 graph + 18 by hand + 1 posture + 4 by their tool")
+        #expect(Self.unspokenOnTheWire.count == 39, "16 graph + 17 by hand + 1 posture + 5 by their tool")
         #expect(Self.unspokenOnTheWire.values.allSatisfy { !$0.isEmpty })
     }
 

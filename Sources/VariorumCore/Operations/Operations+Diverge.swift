@@ -76,46 +76,57 @@ extension Operations {
     public func divergePostForReading(
         _ postID: String, in readingID: String
     ) throws -> DivergeResult {
-        let result: DivergeResult = try database.write { db in
-            let reading = try liveReading(db, readingID)
-            guard reading.kind == .book else {
-                throw OperationError.wrongReadingKind(id: readingID, expected: .book)
-            }
-            guard !reading.locked else {
-                throw OperationError.lockedReading(id: readingID)
-            }
-            guard var original = try liveMembership(db, postID: postID, readingID: readingID)
-            else {
-                throw OperationError.postNotInReading(postID: postID, readingID: readingID)
-            }
+        let result = try database.write { db in try writeDiverge(db, postID, in: readingID) }
+        registerDivergeEntry(result, label: "Diverge for This Book")
+        return result
+    }
 
-            // VX-845 (her F-1(c) ruling): a diverged copy of an undated,
-            // untitled note keeps the day its source is named for.
-            let copy = try copyPost(
-                db, sourceID: postID, chosenPicks: nil, carryFans: true, keepingNamedDay: true)
-
-            // THE EXACT SLOT: the copy inherits the original's position and
-            // its chapter. Position is copied verbatim rather than computed —
-            // `(position, id)` is the sort key, and the original's row leaves
-            // in this same transaction, so nothing is ever ambiguous.
-            // VX-803 (A-808-12 (f)): and its PIN — the slot is where the reader
-            // sees it, so a pinned original's copy stays in the pinned group.
-            let now = date.now
-            let membership = ReadingPost(
-                id: newID(), readingId: readingID, postId: copy.post.id,
-                position: original.position,
-                sectionId: original.sectionId,
-                createdAt: now,
-                pinnedAt: original.pinnedAt)
-            try membership.insert(db)
-
-            original.deletedAt = now
-            try original.update(db)
-
-            return DivergeResult(
-                copy: copy, copyMembershipID: membership.id,
-                originalMembershipID: original.id)
+    /// The diverge's rows inside the caller's transaction — the one body her
+    /// door and the wire's form (`divergePostForReadingForClient`) both run.
+    func writeDiverge(_ db: Database, _ postID: String, in readingID: String) throws -> DivergeResult {
+        let reading = try liveReading(db, readingID)
+        guard reading.kind == .book else {
+            throw OperationError.wrongReadingKind(id: readingID, expected: .book)
         }
+        guard !reading.locked else {
+            throw OperationError.lockedReading(id: readingID)
+        }
+        guard var original = try liveMembership(db, postID: postID, readingID: readingID)
+        else {
+            throw OperationError.postNotInReading(postID: postID, readingID: readingID)
+        }
+
+        // A diverged copy of an undated, untitled note keeps the day its
+        // source is named for (VX-845).
+        let copy = try copyPost(
+            db, sourceID: postID, chosenPicks: nil, carryFans: true, keepingNamedDay: true)
+
+        // THE EXACT SLOT: the copy inherits the original's position and
+        // its chapter. Position is copied verbatim rather than computed —
+        // `(position, id)` is the sort key, and the original's row leaves
+        // in this same transaction, so nothing is ever ambiguous.
+        // And its PIN: the slot is where the reader sees it, so a pinned
+        // original's copy stays in the pinned group (A-808-12).
+        let now = date.now
+        let membership = ReadingPost(
+            id: newID(), readingId: readingID, postId: copy.post.id,
+            position: original.position,
+            sectionId: original.sectionId,
+            createdAt: now,
+            pinnedAt: original.pinnedAt)
+        try membership.insert(db)
+
+        original.deletedAt = now
+        try original.update(db)
+
+        return DivergeResult(
+            copy: copy, copyMembershipID: membership.id,
+            originalMembershipID: original.id)
+    }
+
+    /// The diverge's ONE undo entry under `label` — her door's label, or a
+    /// client's on the wire — its halves the two below.
+    func registerDivergeEntry(_ result: DivergeResult, label: String) {
         let copyID = result.copy.post.id
         let copyMembershipID = result.copyMembershipID
         let originalMembershipID = result.originalMembershipID
@@ -125,7 +136,7 @@ extension Operations {
         // before the undo is hers, and the redo never brings it back.
         let undone = LockIsolated<DivergeUndone?>(nil)
         undoStack?.register(
-            label: "Diverge for This Book",
+            label: label,
             inverse: {
                 let did = try $0.revertDiverge(
                     copyID: copyID, copyMembershipID: copyMembershipID,
@@ -138,7 +149,6 @@ extension Operations {
                     copyID: copyID, copyMembershipID: copyMembershipID,
                     originalMembershipID: originalMembershipID, undone: undone.value)
             })
-        return result
     }
 
     // MARK: - The two halves of the undo entry

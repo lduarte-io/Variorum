@@ -82,6 +82,30 @@ struct CatalogWorld: Sendable {
     // the secret note, which answers the one shape before any rung.
     var rungOne = "", rungTwo = "", rungOneBlock = "", rungTwoBlock = ""
     var rungHiddenLink = ""
+    // VX-1168: a shelf in Home and one in Studio (every store), and (A only) a
+    // shelf of the hidden wing.
+    var homeShelf = "", studioShelf = "", atticShelf = ""
+    // VX-1168: a Studio book `duplicate_book`'s arms duplicate (every store),
+    // and (A only) a Private member of it and a hidden twin of a name the
+    // client duplicates toward.
+    var duplicable = "", duplicableMember = ""
+    var privateDuplicable = "", twinDuplicate = ""
+    // VX-1168: a note of the Interleaved book (held at read) in the Trash
+    // (every store), and (A only) notes in the Trash beyond reach once back —
+    // an ungranted Home note, a Private Studio note, a Studio note a hidden
+    // Private book takes back, a note of the hidden wing.
+    var trashedRead = ""
+    var trashedSecret = "", trashedPrivate = "", trashedInDiary = "", trashedAttic = ""
+    // VX-1168: a Studio gathering in the Trash, a Studio book in the Trash with
+    // its chapter, a Studio book finished over a deleted chapter and a deleted
+    // chapter of the Interleaved book (held at read) — every store — and (A
+    // only) books in the Trash beyond reach once back — an ungranted Home book,
+    // a Private Studio book, a book of the hidden wing, a Studio book wearing
+    // the deleted-Journal mark — and a deleted chapter of a hidden book.
+    var trashedGathering = "", trashedChapterBook = "", trashedBookChapter = "", finishedChapter = ""
+    var interleavedChapter = ""
+    var trashedHomeBook = "", trashedPrivateBook = "", trashedAtticBook = "", trashedJournal = ""
+    var deadHiddenChapter = ""
 }
 
 /// One call of the walk.
@@ -228,6 +252,18 @@ struct MCPTwoStoreCatalogServerTests {
         let rungTwo = try ops.createPost(title: "rung two")
         w.rungTwoBlock = try ops.newBlock(in: rungTwo.id, text: "Rung two's line.", registeringUndo: false).block.id
         w.rungTwo = rungTwo.id
+        // VX-1168: the shelves `set_book_shelf`'s arms name — minted before the
+        // hidden half, which seats hidden books on them in A.
+        w.homeShelf = try ops.createShelf(name: "Home shelf").id
+        w.studioShelf = try ops.createShelf(name: "Studio shelf", wingID: studio.id).id
+        // VX-1168: the Studio book the duplicate arms duplicate — one readable
+        // member here; in A the hidden half files a Private member after it.
+        let duplicable = try ops.createReading(name: "Duplicable", kind: .book, wingId: studio.id)
+        w.duplicable = duplicable.id
+        let duplicableMember = try ops.createPost(title: "duplicable member", wingId: studio.id)
+        _ = try ops.newBlock(in: duplicableMember.id, text: "A page to duplicate.", registeringUndo: false)
+        _ = try ops.addPostToReading(duplicableMember.id, to: duplicable.id)
+        w.duplicableMember = duplicableMember.id
         if hidden { try buildHidden(h, &w, board: board.id, idea: idea.id) }
 
         // VX-859 (red on old): the interleaved book's READABLE members, minted
@@ -246,6 +282,31 @@ struct MCPTwoStoreCatalogServerTests {
             let gathered = try ops.createPost(title: name, wingId: studio.id)
             _ = try ops.applyTag(interleave.id, toPost: gathered.id)
         }
+        // VX-1168: a note of the Interleaved book (held at READ) in the Trash —
+        // minted last, so no readable row's position follows it.
+        let trashedRead = try ops.createPost(title: "trashed read")
+        _ = try ops.newBlock(in: trashedRead.id, text: "A page read, then deleted.", registeringUndo: false)
+        _ = try ops.addPostToReading(trashedRead.id, to: w.interleaved)
+        try ops.deleteContainer(trashedRead.id)
+        w.trashedRead = trashedRead.id
+        // VX-1168: what the book and chapter put back arms name — minted last.
+        let trashedGathering = try ops.createReading(
+            name: "Trashed gathering", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(idea.id)),
+            wingId: studio.id)
+        try ops.deleteReading(trashedGathering.id)
+        w.trashedGathering = trashedGathering.id
+        let chaptered = try ops.createReading(name: "Chaptered", kind: .book, wingId: studio.id)
+        w.trashedBookChapter = try ops.createSection(in: chaptered.id, name: "Its chapter").id
+        try ops.deleteReading(chaptered.id)
+        w.trashedChapterBook = chaptered.id
+        let finishedBook = try ops.createReading(name: "Finished over a chapter", kind: .book, wingId: studio.id)
+        let finishedPart = try ops.createSection(in: finishedBook.id, name: "Gone part")
+        try ops.deleteSection(finishedPart.id)
+        try ops.lockReading(finishedBook.id)
+        w.finishedChapter = finishedPart.id
+        let readPart = try ops.createSection(in: w.interleaved, name: "Read part")
+        try ops.deleteSection(readPart.id)
+        w.interleavedChapter = readPart.id
         return w
     }
 
@@ -400,6 +461,61 @@ struct MCPTwoStoreCatalogServerTests {
             // note to the HIDDEN secret note — unlink_versions answers the one
             // shape before any rung (B and C pass a string naming nothing).
             w.rungHiddenLink = try ops.markPostsAsVersions(w.rungOne, w.secretNote).id
+            // VX-1168: hidden books on the readable wings' shelves (a Private
+            // book on each), and a shelf of the hidden wing holding its book.
+            try ops.setReadingShelf(w.locket, shelf: w.homeShelf)
+            try ops.setReadingShelf(w.diary, shelf: w.studioShelf)
+            w.atticShelf = try ops.createShelf(name: "Attic shelf", wingID: w.attic).id
+            try ops.setReadingShelf(w.atticBook, shelf: w.atticShelf)
+            // VX-1168: a PRIVATE member of the Studio book the duplicate arms
+            // duplicate (a plain duplicate points at it; a duplicate with copies
+            // leaves it out), and a hidden Studio twin of a name the client
+            // duplicates toward.
+            let lurker = try ops.createPost(title: "private duplicable", wingId: w.studio)
+            _ = try ops.newBlock(in: lurker.id, text: "zebra words, set aside.", registeringUndo: false)
+            _ = try ops.setNotePrivate(lurker.id, true)
+            _ = try ops.addPostToReading(lurker.id, to: w.duplicable)
+            w.privateDuplicable = lurker.id
+            let twinDuplicate = try ops.createReading(name: "Twin duplicate", kind: .book, wingId: w.studio)
+            _ = try ops.setBookPrivate(twinDuplicate.id, true)
+            w.twinDuplicate = twinDuplicate.id
+            // VX-1168: notes in the Trash beyond reach once back — an ungranted
+            // Home note, a Private Studio note, a Studio note the hidden Private
+            // Diary takes back, and a note of the hidden wing.
+            let secret = try ops.createPost(title: "trashed secret")
+            let privateNote = try ops.createPost(title: "trashed private", wingId: w.studio)
+            _ = try ops.setNotePrivate(privateNote.id, true)
+            let inDiary = try ops.createPost(title: "trashed diary page", wingId: w.studio)
+            _ = try ops.addPostToReading(inDiary.id, to: w.diary)
+            let atticPage = try ops.createPost(title: "trashed attic page", wingId: w.attic)
+            for note in [secret, privateNote, inDiary, atticPage] {
+                _ = try ops.newBlock(in: note.id, text: "zebra words, deleted.", registeringUndo: false)
+                try ops.deleteContainer(note.id)
+            }
+            w.trashedSecret = secret.id
+            w.trashedPrivate = privateNote.id
+            w.trashedInDiary = inDiary.id
+            w.trashedAttic = atticPage.id
+            // VX-1168: books in the Trash beyond reach once back — an ungranted
+            // Home book, a Private Studio book, a book of the hidden wing, a Studio
+            // book wearing the deleted-Journal mark (THE Journal stands, so her
+            // body would return it demoted) — and a deleted chapter of a hidden book.
+            let homeBook = try ops.createReading(name: "Trashed home book", kind: .book)
+            let privateBook = try ops.createReading(name: "Trashed private book", kind: .book, wingId: w.studio)
+            _ = try ops.setBookPrivate(privateBook.id, true)
+            let atticTrashed = try ops.createReading(name: "Trashed attic book", kind: .book, wingId: w.attic)
+            let days = try ops.createReading(name: "Trashed days", kind: .book, wingId: w.studio)
+            for book in [homeBook, privateBook, atticTrashed, days] { try ops.deleteReading(book.id) }
+            try h.database.write { db in
+                try db.execute(sql: "UPDATE reading SET profile = 'daily_deleted' WHERE id = ?", arguments: [days.id])
+            }
+            w.trashedHomeBook = homeBook.id
+            w.trashedPrivateBook = privateBook.id
+            w.trashedAtticBook = atticTrashed.id
+            w.trashedJournal = days.id
+            let deadChapter = try ops.createSection(in: w.secretBoard, name: "Deleted hidden chapter")
+            try ops.deleteSection(deadChapter.id)
+            w.deadHiddenChapter = deadChapter.id
         }
     }
 
@@ -591,5 +707,12 @@ extension CatalogWorld {
         privateGathered = a.privateGathered
         privateLink = a.privateLink; journalLink = a.journalLink
         rungHiddenLink = a.rungHiddenLink
+        atticShelf = a.atticShelf
+        privateDuplicable = a.privateDuplicable; twinDuplicate = a.twinDuplicate
+        trashedSecret = a.trashedSecret; trashedPrivate = a.trashedPrivate
+        trashedInDiary = a.trashedInDiary; trashedAttic = a.trashedAttic
+        trashedHomeBook = a.trashedHomeBook; trashedPrivateBook = a.trashedPrivateBook
+        trashedAtticBook = a.trashedAtticBook; trashedJournal = a.trashedJournal
+        deadHiddenChapter = a.deadHiddenChapter
     }
 }

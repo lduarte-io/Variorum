@@ -154,6 +154,44 @@ extension Operations {
         // Turn All Takes into Blocks).
         case takeToBlock = "move into a block below"
         case takesToBlocks = "conversion of takes into blocks"
+        // A book's settings and pins (`Operations+MCPBookSettings`): a note's
+        // word target, a book's word target and note cap, a note pinned or
+        // unpinned in a book (her door's verbs), a book's journal setting.
+        case noteWordTarget = "word target"
+        case bookExtent = "book extent"
+        case pin, unpin
+        case journalSetting = "journal setting"
+        // A gathering's Show or Hide Owned Notes (`set_hide_owned`).
+        case hideOwned = "owned-notes setting"
+        // The Bookcase's furniture (`Operations+MCPShelves`): a wing renamed;
+        // a book or a gathering put on a shelf or taken off one.
+        case wingRename = "wing rename"
+        case bookShelf = "book shelving"
+        case gatheringShelf = "gathering shelving"
+        // The shelf family: a shelf made, renamed, given or cleared its glyph,
+        // moved in its wing's strip, deleted.
+        case shelf
+        case shelfRename = "shelf rename"
+        case shelfGlyph = "shelf glyph"
+        case shelfMove = "shelf move"
+        case shelfDelete = "shelf deletion"
+        // A note's copy given its place in one book, the note leaving that
+        // book alone (`Operations+MCPDiverge` — her Diverge for This Book).
+        case diverge = "diverge for a book"
+        // A book duplicated (`Operations+MCPDuplicateBook` — her Duplicate
+        // Book…): pointing at the same notes, or holding copies of them.
+        case bookDuplicate = "book duplicate"
+        case bookDuplicateWithCopies = "book duplicate with copies"
+        // A note put back from the Trash (`Operations+MCPRestore` — her Put
+        // Back): its undo sends it back to the Trash where it stood.
+        case noteRestore = "put back from the Trash"
+        // A book or a gathering put back from the Trash, with what came back
+        // with it; its undo sends it back where it stood.
+        case bookRestore = "book put back from the Trash"
+        case gatheringRestore = "gathering put back from the Trash"
+        // A deleted chapter brought back into its book (her Restore Last
+        // Deleted Chapter's act; chapters are never in the Trash).
+        case chapterRestore = "chapter restore"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

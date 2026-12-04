@@ -44,4 +44,25 @@ extension Operations {
         else { return }
         throw OperationError.dailyJournalCannotBeDeleted(id: readingID)
     }
+
+    /// **The restore fence** — the wire's book restore calls this inside its
+    /// transaction before her Put back body: a DEAD book wearing THE daily
+    /// Journal's marker or her delete's mark (`'daily'`, `'daily_deleted'`)
+    /// never comes back on the wire. It answers as a missing id
+    /// (`MCPRestoreRefusal.notRestorable`, the one not-shared shape), because
+    /// her body returns such a book as the Journal or demoted beside a standing
+    /// one, and the answer must never turn on whether a hidden, fenced Journal
+    /// stands (`notes/plans/vx-1168-execution-plan.md`, A-1168-19). Keyed
+    /// on the dead row's own mark; a live or missing reading passes (the act's
+    /// own checks speak for it).
+    public static func refuseRestoringTheDailyJournalOnTheWire(
+        _ db: Database, readingID: String
+    ) throws {
+        guard let reading = try Reading.fetchOne(db, key: readingID),
+              reading.deletedAt != nil,
+              reading.profile == Queries.dailyJournalBookProfile
+                || reading.profile == Queries.dailyJournalDeletedProfile
+        else { return }
+        throw MCPRestoreRefusal.notRestorable
+    }
 }

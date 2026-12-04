@@ -601,6 +601,45 @@ nonisolated enum MCPPaneCopy {
         // VX-811: a proposal is TWO-SIDED (UXR1-1) — the note and the book,
         // both at read — so the line says the side that refused as itself.
         case "propose_notes_to_book": return kind == "book" ? "proposing notes to \(at)" : "proposing \(at) to a book"
+        // A book's settings and pins: a word target refused on the note or the
+        // book it names; a pin TWO-SIDED (UXR1-1), the side that refused said as
+        // itself (the log keeps no direction, so neither does the line).
+        case "set_word_target":
+            return kind == "book" ? "setting the length and extent of \(at)" : "setting the word target of \(at)"
+        case "pin_note_in_book":
+            return kind == "book" ? "pinning or unpinning a note in \(at)" : "pinning or unpinning \(at) in a book"
+        // A book's journal setting (logged on the book) and a gathering's
+        // hide-owned setting (logged on the id the client sent — its wing is
+        // the decision, never the logged target), neither with a direction.
+        case "set_book_journal": return "changing date-stamped entries in \(at)"
+        case "set_hide_owned": return "changing whether \(at) shows notes an owned book holds"
+        // The Bookcase's furniture: a wing's rename (logged on the wing sent);
+        // a book's or gathering's shelf (logged on the reading sent).
+        case "rename_wing": return "renaming \(at)"
+        case "set_book_shelf": return "changing the shelf of \(at)"
+        // The shelf family: a listing and a shelf made, logged on the wing
+        // sent; every act on a shelf, on the shelf sent (titled while it
+        // resolved).
+        case "list_shelves": return "listing a wing\u{2019}s shelves"
+        case "create_shelf": return "making a shelf in \(at)"
+        case "rename_shelf": return "renaming " + shelfWords(target)
+        case "set_shelf_glyph": return "setting the glyph of " + shelfWords(target)
+        case "move_shelf": return "moving " + shelfWords(target)
+        case "delete_shelf": return "deleting " + shelfWords(target)
+        // A book's own copy of a note: TWO-SIDED (UXR1-1) — the note and the
+        // book, both at edit — so the line says the side that refused as itself.
+        case "diverge_note_for_book": return kind == "book" ? "diverging a note for \(at)" : "diverging \(at) for a book"
+        // A book's duplicate: TWO-SIDED — the book at read, its wing at write
+        // new — so the line says the side that refused as itself.
+        case "duplicate_book": return kind == "wing" ? "duplicating a book in \(at)" : "duplicating \(at)"
+        // A note put back from the Trash: a refused one logs no title (the
+        // note is still in the Trash), so the line says "a note".
+        case "restore_note": return "putting back \(at) from the Trash"
+        // A book or a gathering put back from the Trash (a refused dead id logs
+        // no title, so the line says "a book"); a chapter restored, logged on
+        // its book.
+        case "restore_book": return "putting back \(at) from the Trash"
+        case "restore_chapter": return "restoring a chapter of \(at)"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -612,6 +651,12 @@ nonisolated enum MCPPaneCopy {
         case "connect_unnamed": return "connecting without a name"
         default: return "using " + spokenAct(act)
         }
+    }
+
+    /// A shelf a row names: "the shelf “X”", or "a shelf" when its title
+    /// did not resolve.
+    private static func shelfWords(_ target: String?) -> String {
+        target.map { "the shelf \($0)" } ?? "a shelf"
     }
 
     /// A tool no row words yet (a future tool), said without its underscores.
@@ -764,6 +809,50 @@ nonisolated enum MCPPaneCopy {
         // VX-811: a landed item is logged on the BOOK, so a call's items
         // coalesce into one line.
         case "propose_notes_to_book": return n == 1 ? "proposed a note to \(at)" : "proposed \(n) notes to \(at)"
+        // A book's settings and pins: a word target on the note or the book it
+        // names; a pin logged on the BOOK (its order), with no direction.
+        case "set_word_target":
+            return (kind == "book" ? "set the length and extent of \(at)" : "set the word target of \(at)") + times
+        case "pin_note_in_book":
+            return n == 1 ? "pinned or unpinned a note in \(at)" : "pinned or unpinned \(n) notes in \(at)"
+        // A book's journal setting; a gathering's hide-owned setting (logged
+        // on the gathering).
+        case "set_book_journal": return "changed date-stamped entries in \(at)" + times
+        case "set_hide_owned": return "changed whether \(at) shows notes an owned book holds" + times
+        // The Bookcase's furniture: a renamed wing is logged under its NEW
+        // name, as a renamed book is.
+        case "rename_wing": return "renamed a wing to \(at)" + times
+        // A book's or gathering's shelf, with no direction (the receipt says
+        // which shelf).
+        case "set_book_shelf": return "changed the shelf of \(at)" + times
+        // The shelf family. A listing on the wing; a shelf made logged on its
+        // wing under the shelf's name (a run of makes counted plainly, as a
+        // book's are); a renamed shelf under its NEW name; the rest on the
+        // shelf.
+        case "list_shelves": return "listed a wing\u{2019}s shelves" + times
+        case "create_shelf":
+            return n == 1 ? target.map { "made the shelf \($0)" } ?? "made a shelf" : "made \(n) shelves"
+        case "rename_shelf": return (target.map { "renamed a shelf to \($0)" } ?? "renamed a shelf") + times
+        case "set_shelf_glyph": return "changed the glyph of " + shelfWords(target) + times
+        case "move_shelf": return "moved " + shelfWords(target) + times
+        case "delete_shelf": return "deleted " + shelfWords(target) + times
+        // A book's own copy of a note, logged on the BOOK (where the act
+        // happened), so a run of them in one book reads as one line.
+        case "diverge_note_for_book": return n == 1 ? "diverged a note for \(at)" : "diverged \(n) notes for \(at)"
+        // A book's duplicate, logged on the SOURCE book (the id the client
+        // sent); with copies, her own line beside it names the new book and
+        // how many of the source's notes the client could not copy.
+        case "duplicate_book": return "duplicated \(at)" + times
+        // A note put back from the Trash, logged on the note.
+        case "restore_note": return "put back \(at) from the Trash" + times
+        // A book or a gathering put back, logged on it; a chapter restored,
+        // logged on its book.
+        case "restore_book": return "put back \(at) from the Trash" + times
+        case "restore_chapter":
+            return n == 1 ? "restored a chapter of \(at)" : "restored \(n) chapters of \(at)"
+        case _ where MCPDuplicateBookActivity.leftOut(inAct: act) != nil:
+            return "filled \(at) with copies of the notes"
+                + MCPReceiptCopy.leftOutWords(MCPDuplicateBookActivity.leftOut(inAct: act) ?? 0, form: .activity) + times
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -1657,6 +1746,44 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) \(words)\(tail)"
             if short.count <= budget { return short }
         }
+        // ONE book's duplicate keeps what it did — and, with copies, how many
+        // notes were left out — dropping the source's name, then the new
+        // book's, never the count.
+        if run.count == 1, first.act == .bookDuplicate || first.act == .bookDuplicateWithCopies {
+            for words in duplicateBookTwins(first) {
+                let short = "\(first.clientName) \(words)\(tail)"
+                if short.count <= budget { return short }
+            }
+        }
+        // ONE diverge keeps WHICH BOOK holds the copy, dropping only the note's
+        // title (Open › opens the copy) — the filed duplicate's rule — and past
+        // that the book's name too, never the act.
+        if run.count == 1, first.act == .diverge {
+            let book = first.detail.map { "diverged a note for \u{201C}\($0)\u{201D}" }
+            for words in [book, "diverged a note for a book"].compactMap({ $0 }) {
+                let short = "\(first.clientName) \(words)\(tail)"
+                if short.count <= budget { return short }
+            }
+        }
+        // ONE note put back keeps what it did, its title dropped (Open › opens
+        // the note).
+        if run.count == 1, first.act == .noteRestore {
+            let short = "\(first.clientName) put back a note from the Trash\(tail)"
+            if short.count <= budget { return short }
+        }
+        // ONE book or gathering put back, or chapter restored, keeps what it did
+        // — a book with every note that came back with it — its titles dropped.
+        if run.count == 1 {
+            for words in titleFreeRestorePhrases(first) {
+                let short = "\(first.clientName) \(words)\(tail)"
+                if short.count <= budget { return short }
+            }
+        }
+        // A run of ONE configuration act keeps what it did, its titles dropped.
+        if let words = titleFreeConfigurationPhrase(run) {
+            let short = "\(first.clientName) \(words)\(tail)"
+            if short.count <= budget { return short }
+        }
         // ONE act is "a change", never "1 changes" (pinned).
         let made = run.count == 1 ? "made a change" : "made \(run.count) changes"
         return "\(first.clientName) \(made)\(tail)"
@@ -1940,6 +2067,207 @@ nonisolated enum MCPReceiptCopy {
             let notes = receipts[0].count
             return "moved the book \(quoted(receipts[0].detail)) to \(wingWords(receipts[0]))"
                 + (notes == 0 ? "" : " with its \(notes) note\(notes == 1 ? "" : "s")")
+        // A book's settings and pins. A note's word target: its detail the
+        // target as stored (nil: cleared). A book's Length & Extent, its
+        // target the BOOK. A pin keyed on the BOOK, its detail the note. The
+        // journal and hide-owned settings' details say which way
+        // (`MCPBookSettingDetail`, the wire's one spelling).
+        case .noteWordTarget:
+            guard n == 1 else { return "set the word target of \(quoted(receipts[0].targetTitle)) \(n) times" }
+            let words = receipts[0].detail.map { Int($0)?.formatted() ?? $0 }
+            return words.map { "set a word target of \($0) words on \(quoted(receipts[0].targetTitle))" }
+                ?? "cleared the word target of \(quoted(receipts[0].targetTitle))"
+        case .bookExtent:
+            return n == 1 ? "set the length and extent of \(quoted(receipts[0].targetTitle))"
+                : "set the length and extent of \(quoted(receipts[0].targetTitle)) \(n) times"
+        case .pin:
+            return n == 1 ? "pinned \(quoted(receipts[0].detail)) in \(quoted(receipts[0].targetTitle))"
+                : "pinned \(n) notes in \(quoted(receipts[0].targetTitle))"
+        case .unpin:
+            return n == 1 ? "unpinned \(quoted(receipts[0].detail)) in \(quoted(receipts[0].targetTitle))"
+                : "unpinned \(n) notes in \(quoted(receipts[0].targetTitle))"
+        case .journalSetting:
+            guard n == 1 else { return "changed date-stamped entries in \(quoted(receipts[0].targetTitle)) \(n) times" }
+            let book = quoted(receipts[0].targetTitle)
+            switch receipts[0].detail {
+            // Longer than the bar holds at any title: the bar says its
+            // title-free twin, the trail's details popover says this.
+            case MCPBookSettingDetail.journalOnSorted:
+                return "turned date-stamped entries on in \(book) and sorted it by date, newest first"
+            case MCPBookSettingDetail.journalOn: return "turned date-stamped entries on in \(book)"
+            default: return "turned date-stamped entries off in \(book)"
+            }
+        // Her registry verb's words ("Show or Hide Owned Notes"), short
+        // enough that the bar says them at an everyday name.
+        case .hideOwned:
+            let gathering = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "set the owned notes of \(gathering) \(n) times" }
+            switch receipts[0].detail {
+            case MCPBookSettingDetail.hidesOwned: return "set \(gathering) to hide owned notes"
+            case MCPBookSettingDetail.showsOwned: return "set \(gathering) to show owned notes"
+            default: return "set \(gathering) to the default for owned notes"
+            }
+        // The Bookcase's furniture. A wing's rename: the target the WING, its
+        // title the new name, its detail the old.
+        case .wingRename:
+            return n == 1 ? "renamed the wing \(quoted(receipts[0].detail)) to \(quoted(receipts[0].targetTitle))"
+                : "renamed a wing \(n) times"
+        // A book's or gathering's shelf: the target the READING, its detail
+        // the shelf it now sits on (nil: taken off).
+        case .bookShelf, .gatheringShelf:
+            let reading = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "changed the shelf of \(reading) \(n) times" }
+            return receipts[0].detail.map { "moved \(reading) to the shelf \(quoted($0))" } ?? "took \(reading) off its shelf"
+        // The shelf family, each keyed on the SHELF, its title the shelf's
+        // name (a rename's: the new one, its detail the old). A glyph's detail
+        // is the glyph (nil: cleared); a delete's count is how many books sat
+        // on the shelf, every one — her door's receipt's count.
+        case .shelf: return n == 1 ? "made the shelf \(quoted(receipts[0].targetTitle))" : "made \(n) shelves"
+        case .shelfRename:
+            return n == 1 ? "renamed the shelf \(quoted(receipts[0].detail)) to \(quoted(receipts[0].targetTitle))"
+                : "renamed a shelf \(n) times"
+        case .shelfGlyph:
+            let shelf = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "changed the glyph of \(shelf) \(n) times" }
+            return receipts[0].detail.map { "set the glyph of \(shelf) to \($0)" } ?? "cleared the glyph of \(shelf)"
+        case .shelfMove:
+            let shelf = quoted(receipts[0].targetTitle)
+            return n == 1 ? "moved the shelf \(shelf)" : "moved the shelf \(shelf) \(n) times"
+        case .shelfDelete:
+            let shelf = quoted(receipts[0].targetTitle)
+            guard n == 1 else { return "deleted the shelf \(shelf) \(n) times" }
+            return "deleted the shelf \(shelf)" + unshelvedBooks(receipts[0].count)
+        // A book's own copy of a note, keyed on the COPY (its title the note's),
+        // its detail the book that holds it now — her door's "Diverge for “B”".
+        case .diverge:
+            return n == 1 ? "diverged \(quoted(receipts[0].targetTitle)) for \(quoted(receipts[0].detail))"
+                : "diverged \(n) notes"
+        // A book's duplicate, keyed on the NEW book (its title the new name),
+        // its detail the source's name; with copies, its count the notes left
+        // out — her door's receipt says what the duplicate is.
+        case .bookDuplicate:
+            return n == 1 ? "duplicated \(quoted(receipts[0].detail)) as \(quoted(receipts[0].targetTitle))"
+                : "duplicated \(n) books"
+        case .bookDuplicateWithCopies:
+            let left = leftOutWords(receipts.reduce(0) { $0 + $1.count }, form: .receipt)
+            return n == 1
+                ? "duplicated \(quoted(receipts[0].detail)) with copies as \(quoted(receipts[0].targetTitle))" + left
+                : "duplicated \(n) books with copies" + left
+        // A note put back from the Trash, keyed on the note (Open › opens it).
+        case .noteRestore:
+            return n == 1 ? "put back \(quoted(receipts[0].targetTitle)) from the Trash" : "put back \(n) notes from the Trash"
+        // A book put back, keyed on it, its count HER count: every note that came
+        // back from the Trash with it. A gathering holds none. A chapter
+        // restored, keyed on its book, its detail the chapter's name.
+        case .bookRestore:
+            return n == 1
+                ? "put back the book \(quoted(receipts[0].targetTitle)) from the Trash" + notesBack(receipts[0].count)
+                : "put back \(n) books from the Trash"
+        case .gatheringRestore:
+            return n == 1 ? "put back the gathering \(quoted(receipts[0].targetTitle)) from the Trash"
+                : "put back \(n) gatherings from the Trash"
+        case .chapterRestore:
+            return n == 1 ? "restored the chapter \(quoted(receipts[0].detail))" : "restored \(n) chapters"
+        }
+    }
+
+    /// One book or gathering put back, or chapter restored, said without its
+    /// titles, longest first — a book's count of the notes that came back with
+    /// it in every form; empty for every other act.
+    private static func titleFreeRestorePhrases(_ receipt: MCPWriteReceipt) -> [String] {
+        switch receipt.act {
+        case .bookRestore:
+            let notes = notesBack(receipt.count)
+            return ["put back a book from the Trash" + notes, "put back a book" + notes]
+        case .gatheringRestore: return ["put back a gathering from the Trash"]
+        case .chapterRestore: return ["restored a chapter"]
+        default: return []
+        }
+    }
+
+    /// The notes a book put back brought back with it — nothing while none.
+    private static func notesBack(_ count: Int) -> String {
+        count == 0 ? "" : " with its \(count) note\(count == 1 ? "" : "s")"
+    }
+
+    /// One duplicate's shorter forms, longest first: the new book's name
+    /// kept, then only the act — and, with copies, the count of the notes left
+    /// out in every form while any were (its short spelling before the act's
+    /// "with copies" goes).
+    private static func duplicateBookTwins(_ receipt: MCPWriteReceipt) -> [String] {
+        let named = receipt.targetTitle.map { " as \u{201C}\($0)\u{201D}" } ?? ""
+        guard receipt.act == .bookDuplicateWithCopies else { return ["duplicated a book" + named, "duplicated a book"] }
+        guard receipt.count > 0 else { return ["duplicated a book with copies" + named, "duplicated a book with copies"] }
+        let notes = leftOutWords(receipt.count, form: .receipt)
+        let short = leftOutWords(receipt.count, form: .short)
+        return ["duplicated a book with copies" + named + notes, "duplicated a book with copies" + short,
+                "duplicated a book" + notes, "duplicated a book" + short]
+    }
+
+    /// How the notes a duplicate with copies left out are said.
+    enum LeftOutForm { case activity, receipt, short }
+
+    /// The notes a duplicate with copies left out — nothing while none were.
+    static func leftOutWords(_ count: Int, form: LeftOutForm) -> String {
+        guard count > 0 else { return "" }
+        let notes = count == 1 ? "1 note" : "\(count) notes"
+        switch form {
+        case .activity: return " \u{2014} \(notes) it may not copy \(count == 1 ? "was" : "were") left out"
+        case .receipt: return " \u{2014} \(notes) left out"
+        case .short: return " \u{2014} \(count) left out"
+        }
+    }
+
+    /// What a shelf's delete left: its books, unshelved (none: nothing said).
+    private static func unshelvedBooks(_ books: Int) -> String {
+        books == 0 ? "" : " \u{2014} \(books) book\(books == 1 ? "" : "s") unshelved"
+    }
+
+    /// **A configuration act without its titles** — a book's settings, a
+    /// wing's name, a book's shelf: past `budget` a run of ONE of these acts
+    /// keeps what it did — "a note", "a book", "a gathering", "a wing", "a
+    /// shelf" in the titles' place (Open › opens the place) — rather than the
+    /// count fallback, `titleFreeVersionPhrase`'s rule; nil for every other
+    /// run.
+    private static func titleFreeConfigurationPhrase(_ run: [MCPWriteReceipt]) -> String? {
+        guard let first = run.first, run.allSatisfy({ $0.act == first.act }) else { return nil }
+        let n = run.count
+        switch first.act {
+        case .noteWordTarget:
+            guard n == 1 else { return "set a note's word target \(n) times" }
+            let words = first.detail.map { Int($0)?.formatted() ?? $0 }
+            return words.map { "set a note's word target of \($0) words" } ?? "cleared a note's word target"
+        case .bookExtent:
+            return n == 1 ? "set a book's length and extent" : "set a book's length and extent \(n) times"
+        case .pin: return n == 1 ? "pinned a note in a book" : "pinned \(n) notes in a book"
+        case .unpin: return n == 1 ? "unpinned a note in a book" : "unpinned \(n) notes in a book"
+        case .journalSetting:
+            guard n == 1 else { return "changed a book's date-stamped entries \(n) times" }
+            switch first.detail {
+            case MCPBookSettingDetail.journalOnSorted: return "turned date-stamped entries on, newest first"
+            case MCPBookSettingDetail.journalOn: return "turned date-stamped entries on in a book"
+            default: return "turned date-stamped entries off in a book"
+            }
+        case .hideOwned:
+            guard n == 1 else { return "set the owned notes of a gathering \(n) times" }
+            switch first.detail {
+            case MCPBookSettingDetail.hidesOwned: return "set a gathering to hide owned notes"
+            case MCPBookSettingDetail.showsOwned: return "set a gathering to show owned notes"
+            default: return "set a gathering to the default for owned notes"
+            }
+        case .wingRename: return n == 1 ? "renamed a wing" : "renamed a wing \(n) times"
+        case .bookShelf, .gatheringShelf:
+            let noun = first.act == .bookShelf ? "book" : "gathering"
+            guard n == 1 else { return "changed a \(noun)'s shelf \(n) times" }
+            return first.detail == nil ? "took a \(noun) off its shelf" : "moved a \(noun) to a shelf"
+        case .shelf: return n == 1 ? "made a shelf" : "made \(n) shelves"
+        case .shelfRename: return n == 1 ? "renamed a shelf" : "renamed a shelf \(n) times"
+        case .shelfGlyph:
+            guard n == 1 else { return "changed a shelf's glyph \(n) times" }
+            return first.detail.map { "set a shelf's glyph to \($0)" } ?? "cleared a shelf's glyph"
+        case .shelfMove: return n == 1 ? "moved a shelf" : "moved a shelf \(n) times"
+        case .shelfDelete: return n == 1 ? "deleted a shelf" + unshelvedBooks(first.count) : "deleted a shelf \(n) times"
+        default: return nil
         }
     }
 

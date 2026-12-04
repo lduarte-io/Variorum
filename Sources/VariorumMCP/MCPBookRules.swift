@@ -36,6 +36,18 @@ enum MCPBookFacts {
         }
         if let target = reading.wordTarget { facts["word_target"] = target }
         if let cap = reading.maxPosts { facts["max_notes"] = cap }
+        // A book's date-stamped entries, present only while on (absent: off).
+        // THE daily Journal is never read here — the fence keeps it unlisted.
+        if reading.kind == .book, reading.profile == Queries.journalTraitProfile { facts["journal"] = true }
+        // A gathering's hide-owned setting, present only while set (absent:
+        // it follows the author's default).
+        if reading.kind == .gathering, let hide = reading.hideOwned { facts["hide_owned"] = hide }
+        // The shelf it sits on, present only while it sits on one (absent:
+        // unshelved — a pointer to a shelf deleted since reads unshelved).
+        if let shelf = try Queries.resolvedShelf(db, of: reading) {
+            facts["shelf_id"] = shelf.id
+            facts["shelf"] = shelf.name
+        }
         // Whether new matches arrive now: a readable rule on a live book
         // that is neither finished nor archived (`IntakeDecision.intakeRuns`'s
         // own facts, read the way the ops read them).

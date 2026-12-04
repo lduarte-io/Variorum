@@ -344,6 +344,50 @@ struct BookcaseViewModelTests {
         }
     }
 
+    /// A shelf deleted from OUTSIDE the board — an MCP client's
+    /// `delete_shelf`, or a sync from another device — goes dead under the
+    /// held snapshot, and the board's own delete door (which clears the solo
+    /// and the default) never runs. The solo'd shelf and the remembered
+    /// default then read as All wherever the board draws — the strip's active
+    /// word, the sections, + New Book's landing — and a board opened after it
+    /// opens on All; the preference itself is not rewritten, so the client's
+    /// undo, reviving the shelf, brings the solo and the default back.
+    @Test func aShelfDeletedFromOutsideTheBoardReadsAsAllAndItsUndoBringsItBack() async throws {
+        try await withBookcaseSession { session, _, defaults in
+            let model = ShelfViewModel(session: session, defaults: defaults)
+            let observe = Task { await model.start() }
+            defer { observe.cancel() }
+            let work = try #require(await model.createShelf(named: "Work"))
+            let ideas = try #require(await model.createShelf(named: "Ideas"))
+            model.makeDefault(work)
+            await settle(model) { model.shelves.count == 2 }
+            model.scope = .shelf(work)
+            #expect(model.effectiveScope == .shelf(work) && model.mintShelfID == work)
+            #expect(model.sections.map(\.id) == [work])
+
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            _ = try ops.deleteShelfForClient(work, undoLabel: "claude-code's shelf deletion")
+            await settle(model) { model.shelves.count == 1 }
+            #expect(model.shelves.map(\.id) == [ideas])
+            #expect(model.effectiveScope == .all, "the solo'd shelf reads as All — the strip's All is the active word")
+            #expect(model.sections.map(\.id) == [ideas], "All's sections: the live shelf")
+            #expect(model.mintShelfID == nil, "+ New Book lands unshelved")
+            #expect(model.defaultShelfID == work, "the per-Mac preference is not rewritten")
+            let reopened = ShelfViewModel(session: session, defaults: defaults)
+            let reopenedObserve = Task { await reopened.start() }
+            defer { reopenedObserve.cancel() }
+            await settle(reopened) { reopened.shelves.count == 1 }
+            #expect(reopened.shelves.count == 1 && reopened.effectiveScope == .all, "a board opened after it opens on All")
+
+            #expect(try stack.undo(with: ops) == "claude-code's shelf deletion")
+            await settle(model) { model.shelves.count == 2 }
+            #expect(model.effectiveScope == .shelf(work), "the undo brings the solo back")
+            await settle(reopened) { reopened.shelves.count == 2 }
+            #expect(reopened.effectiveScope == .shelf(work), "and the default")
+        }
+    }
+
     /// The local memory (§19(c), §21, §23, §24): order, details, the №
     /// panel and the collapsed headers survive a new model; the solo is
     /// session-scoped (P-13id-U1-6).
