@@ -1036,6 +1036,19 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 
 **The record:** append `#### BATCH 6 RECORD` under this brief — LIVE STATUS first, the trace, the fix, the pin, the measurement recipe, PROVISIONALs (`P-1151-B6-<k>`), anything found outside the batch.
 
+#### BATCH 6 RECORD
+
+**LIVE STATUS** (an `opus-implementer`; headless only — no stage, no `xcodebuild test`, no app launch)
+
+| Piece | Status |
+|---|---|
+| The budget pin (hosted; written + compiled, run by the orchestrator) | NOT-STARTED |
+| The trace (which mechanism drives the cost) | NOT-STARTED |
+| The fix | NOT-STARTED |
+| The measurement recipe (for the orchestrator's live check) | NOT-STARTED |
+| `build-for-testing` ×2 (Variorum · VariorumMobile) | NOT-STARTED |
+| Core `swift test` | NOT-STARTED |
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
