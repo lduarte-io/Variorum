@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batches 1, 2 and 3 DONE (fourteen tools). Batch 4: the shared pieces and `restore_note` DONE (headless and Mac window green); session 4b builds `restore_book` and `restore_chapter`; then the closing piece.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. All eighteen tools BUILT: batches 1–3 DONE; batch 4's `restore_note` DONE, `restore_book` and `restore_chapter` built headless green (MCP 922/922), their Mac run folded into the closing piece's window. Session 4c (the closing piece) next, then the use-shaped round, the ladder and the closeout.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -285,7 +285,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | DONE (`12d17a2bd`); headless and Mac window green |
 | 8 | VX-1058 `duplicate_book` (R-1168-2) | session 3b; the redo fix in the merge-in session | DONE (`5d18e2c63`, `237f1cd02`, `f3098bfce`; the redo fix A-1168-13 `b451cf12f` red, `48c39a70d` green); headless and the merged-tree Mac window green |
 | 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | DONE (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified; headless and the merged-tree Mac window green |
-| 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | the design ruled (A-1168-14…20); the shared pieces and `restore_note` BUILT in session 4a (`dfde672bb`, `42e5f76b7`, `b45d6c5d8`, `5aa71179a`), headless and Mac window green; `restore_book` and `restore_chapter` for session 4b |
+| 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | the design ruled (A-1168-14…20); `restore_note` DONE in session 4a (`dfde672bb`…`5aa71179a`; Mac window green); `restore_book` and `restore_chapter` BUILT in session 4b (`fa520bda0`, `5c810ce3a`, `446ec0262`, `a46979b55`), headless green, the Mac run folded into session 4c's window; `restore_note`'s `in_books` to read the guard's standing (4b's finding 2) in 4c |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
 | 13 | The ladder (`opus-reviewer`) | orchestrator | open |
@@ -827,6 +827,13 @@ The other eleven types are green, the four name pins with their exemption among 
 **Found (for the orchestrator):** (1) a grant can never be minted on a dead place (`mcpGrantScopeNotFound`), so a dead book is reached only through a grant minted while it stood, or its wing's — the fixtures grant before they delete. (2) `restore_note`'s `in_books` is filtered on a fresh standing after the act, so a once book grant spent by the act leaves its own book unnamed; P-1168-B4-10 took `duplicate_book`'s road for the book instead — not a defect under R-825 (the answer never names beyond reach), so not pinned or changed; the two restores differ here. (3) The redo of a book restore (her ⇧⌥⌘Z) runs `revertDeletedBook` on her operations, so an arrival its catch-up newly rings carries no client — only pairs undecided at that moment; the act's own arrivals come back on the stamp. (4) `restore_chapter`'s snapshot queues her quiet ask on a live book the client does not reach (`rename_chapter`'s posture, as ruled); a book in the Trash is never asked on.
 
 **Mac window (ONE stage claim; TYPE names, `-only-testing` as a zsh array, the executed count read; the bundle `App/Variorum/DerivedData/vx1168-b4b`, built at `a46979b55`):** session 4a's 63 types — the merged-tree window's 58 (listed under "The VX-1166 merge-in and A-1168-13"), `MCPRestoreFacesTests` (5 tests added), `TrashMultiSelectTests`, `TrashSearchModelTests`, `TrashEmptyBlockSweepTests`, `IAAndTrashShapeTests`. No Mac test type was added; every Mac suite reading `MCPPaneCopy`, `MCPToolCatalog`, `MCPToolFacts` or `MCPWriteAct` is already among them (`MCPWireRefusalSweepTests`, whose proofs changed, included).
+
+**The orchestrator's verification of session 4b (2026-12-03, night):** eight commits `70e2bc889`…`be65610e3`, pushed, the tree clean; nothing outside `notes/` changed after `a46979b55`, where the bundle `DerivedData/vx1168-b4b` was built; no file under `Sync/`, custody or the editor seam; no shared helper changed beyond A-1168-14…20's. Rulings on its calls:
+- **Sustained:** P-1168-B4-9, -10, -11 (a book's returned-note count lives in her receipt; her Activity names the book — the restore leaves nothing out, unlike R-1168-2's duplicate, so no second Activity row), -13, -14, -15, -16.
+- **P-1168-B4-12 sustained, A-1168-18 read accordingly:** A-1168-19's fence refuses every dead row wearing `'daily'` or `'daily_deleted'`, so no wire restore ever normalizes the mark and the inverse has nothing to put back; it keeps `redeleteBook`'s delete fence instead (a book that became THE daily Journal since refuses the undo and keeps the entry — pinned). §5's A-1168-10 line is corrected in place at the closing piece.
+- **Finding 2 → fixed in 4c:** `restore_note`'s `in_books` filters on a fresh standing after the act, so a book read only through the once grant the act spent goes unnamed, while `restore_book` reads the guard's standing (B4-10). One rule for both: 4c pins it red first, then reads the guard's standing.
+- **Findings 1, 3, 4, 5:** recorded; nothing owed (5 is `rename_chapter`'s standing ask behaviour).
+- **The Mac run folds into 4c's window** (the 3a precedent): 4b adds no Mac type and the 63-type set covers every suite reading what it changed. The session ended at about 260k tokens of context.
 
 ## 11. Sitting records
 
