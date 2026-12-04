@@ -561,7 +561,20 @@ Searched for `sqlite3_memory_used`, `sqlite3_status`, `sqlite3_soft_heap_limit`,
 
 The MCP helper's +45 s sample, for the record: R1 3,796 GRDB-queue samples · 2,881 (75.9%) · MEM 2,860 · PCACHE 10; R3 6,639 · 4,926 (74.2%) · MEM 4,918 · PCACHE 7 (R2's MCP helper ended at 36.9 s, before its +45 s sample). The mutex's callers in R1's core samples: `sqlite3Malloc` 2,672 + 3,240, `sqlite3_free` 1,337 + 1,610, `sqlite3Realloc` 112 + 202; page-cache `pcache1Fetch` 58 + 38. In R2 the memory-statistics mutex is absent from both samples — the off arm took in the whole-run helpers too — and the page-cache group mutex becomes the larger residual at +45 s (`pcache1Fetch` 542 of 591), the next lock in line once the first is gone. A sample at "+150 s" is not at the same place in the suite in both arms (the off arm runs ahead), so the two samples per run are read as two readings of the run's weather, not as paired moments. **The four `sqlite3_db_status` suites in R2 (off):** `SearchP1Tests` ✔, `SearchTagListingTests` ✔; `SearchForkMeasurementTests` and `SearchGatheringScopeMeasurementTests` are env-gated measurement suites, skipped in every ordinary run in both arms (their counters are R0's, unchanged).
 
-| Run | Arm | Load | 1 reader: q/s · p50 · p99 | 4 readers + writer: q/s · p50 · p99 | CPU | Self-sample: mutexwait · MEM · PCACHE |
+**R5–R8 — the perf suite alone, ONE connection per probe** (`--filter PerfBenchmarkTests`; each process builds its three in-memory corpora, then the six paired probes). The large-corpus medians each line prints, and the run:
+
+| Run | Arm | Load start → end · others | renderPost | assembleReading | timelinePage | library | tagSubtree | autosave | Suite (wall · user · sys) |
+|---|---|---|---|---|---|---|---|---|---|
+| R5 | on | 13.7 → 10.3 · 1 `swift-frontend`, ≤ 1 `swift-build`, ≤ 1 `xcodebuild` | 0.589 ms | 0.728 ms | 0.919 ms | 0.294 ms | 1.039 ms | 1.812 ms | ✔ 6 / 1 · 42.2 s · 41.3 s · 0.55 s |
+| R6 | off | 10.3 → 6.7 · 1 · 1 · 0 | 0.580 ms | 0.722 ms | 0.898 ms | 0.284 ms | 1.082 ms | 1.711 ms | ✔ 6 / 1 · 40.1 s · 39.6 s · 0.44 s |
+| R7 | on | 6.3 → 5.3 · 1 · 1 · 0, then none | 0.578 ms | 0.720 ms | 0.892 ms | 0.287 ms | 1.038 ms | 1.761 ms | ✔ 6 / 1 · 42.7 s · 41.2 s · 0.50 s |
+| R8 | off | 5.1 → 4.6 · none | 0.583 ms | 0.706 ms | 0.922 ms | 0.291 ms | 1.043 ms | 1.695 ms | ✔ 6 / 1 · 39.6 s · 39.2 s · 0.42 s |
+
+Every pin's verdict and paired ratio is unchanged between the arms (timeline ×1.67–×1.70 in all four; the rest ×0.99–×1.03). **With one connection the mutex is uncontended, and the read probes do not move** — every on/off difference is inside the on/off/on/off spread (render 0.578–0.589 against 0.580–0.583; timeline 0.892–0.919 against 0.898–0.922; tagSubtree slightly SLOWER off). The write probe moves a little: autosave 1.76–1.81 ms on, 1.70–1.71 ms off (about −4%). The whole process, mostly corpus building through Operations, takes 39.2–39.6 s of user CPU off against 41.2–41.3 s on (about −4%).
+
+**R9–R12 — the product shape** (`--filter theProductShape`, `VX941_PROBE=1`; the keyed on-disk store seeded once, 10,095 blocks, 21.6 MB; per process a 2 s warm-up, then three rounds of one reader alone for 15 s and four readers + one autosave-every-100-ms writer for 15 s, the four bounded reads in rotation through `await db.read`; per-query latency over every query of the phase):
+
+| Run | Arm | Load | 1 reader: q/s · p50 · p99 | 4 readers + writer: q/s · p50 · p99 | CPU per phase (user · sys) | Self-sample (first 4-reader phase): mutexwait · MEM · PCACHE |
 |---|---|---|---|---|---|---|
 | R9–R12 | on / off / on / off | PENDING | | | | |
 
