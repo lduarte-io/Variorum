@@ -1925,3 +1925,19 @@ Run B, W-1's red on the pre-fix tree `cd60e020c` (its `TagColorEscapeTests.swift
 **Order:** the pin (red); the fix; `build-for-testing` both schemes (`Variorum` `platform=macOS`; `VariorumMobile` `generic/platform=iOS Simulator`), no warning in a touched file. **Hosted runs OWED** (the orchestrator's): the new pin's type, `MintArrivalScrollTests`, `LanePlusFlashTests`, `LaneDropLineTests`, the book-landing suites whose code you touch (name them by grep — `BookOutlineLandingTests` and any `LandingAuthority` suite), `ChromeLineLimitTests`; the fix's one-line revert. Then the orchestrator re-walks W-1 and W-3 live and walks R2-F5 and a chapter "+".
 
 **The record:** `#### THE W-3 FIX — RECORD` under this brief — LIVE STATUS first (NOT STARTED rows, flipped in the same commit as each piece), the choice and why, the pin, the fix, the revert, hosted runs owed.
+
+#### THE W-3 FIX — RECORD
+
+*(A fresh `opus-implementer`, started at tip `784d03e5c`. Code and builds only; every hosted run is the orchestrator's at a dec3 window.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| Required reading | NOT STARTED |
+| The choice — (a) the report road accounts for moves since its geometry, or (b) the reveal's first aim leaves the arrival's move to the keep home's least move | NOT STARTED |
+| The pin at the keep home's seam (`BookPageKeepHomeTests`) — the live order, RED on old | NOT STARTED |
+| The hosted arm in the live order (`MintArrivalScrollTests` — the entries delivered before the arrival) | NOT STARTED |
+| The fix | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
+| core swift test | NOT EXPECTED (no core line) |
