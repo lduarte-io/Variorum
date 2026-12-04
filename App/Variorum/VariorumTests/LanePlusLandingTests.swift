@@ -150,12 +150,10 @@ private struct LaneRig {
     let hosting: NSView
     let tasks: [Task<Void, Never>]
 
+    /// Mounts without clearing the shared DEBUG oracles: every read here is
+    /// by this book's own anchors and id (live uuids), so a suite running
+    /// beside it keeps its own registrations.
     static func mount(_ session: AppSession, _ db: AppDatabase, _ readingID: String) async throws -> LaneRig {
-        BookOutlineGeometry.forgetAnchorTops()
-        BookOutlineGeometry.forgetRowHeights()
-        BookOutlineGeometry.forgetRunRowFaces()
-        BookOutlineGeometry.forgetOutlinePins()
-        BookOutlineGeometry.trace = []
         let model = BookViewModel(session: session, readingID: readingID)
         await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: readingID) })
         let structure = BookStructureModel(session: session, readingID: readingID)
@@ -242,10 +240,13 @@ struct LanePlusFlashTests {
                     && rig.viewport != nil
             })
             let viewport = try #require(rig.viewport, "the page reported its height")
-            // What the page shows before the press: every small row on it, drawn.
+            // What the page shows before the press: every small row of THIS
+            // book on it, drawn.
+            let mine = Set(BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id))
             let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
             let shown = Set(BookOutlineGeometry.runRowFaces.filter { anchor, real in
-                guard real, let top = tops[anchor], let height = heights[anchor] else { return false }
+                guard real, mine.contains(anchor), let top = tops[anchor], let height = heights[anchor]
+                else { return false }
                 return top + height > 0 && top < viewport
             }.keys)
             try #require(shown.contains(tuesday), "the premise: tuesday's heading stands on the page")

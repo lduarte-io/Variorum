@@ -79,7 +79,9 @@ struct EmptyLaneDropTests {
         let tick = LockIsolated(0)
         return try await withDependencies {
             $0.database = db
-            $0.uuid = .incrementing
+            // Live uuids: the drop oracle keys on the book's id, and suites run
+            // in parallel.
+            $0.uuid = UUIDGenerator { UUID() }
             $0.date = DateGenerator {
                 let seconds = tick.withValue { value -> Int in
                     defer { value += 1 }
@@ -135,7 +137,6 @@ struct EmptyLaneDropTests {
     }
 
     private func mount(_ week: Week) async throws -> Rig {
-        LaneDropProbe.forgetAll()
         let model = BookViewModel(session: week.session, readingID: week.gathering)
         await model.adopt(try await week.db.read { [id = week.gathering] in
             try Queries.assembleReading($0, readingID: id)

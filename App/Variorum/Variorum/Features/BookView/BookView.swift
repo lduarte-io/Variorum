@@ -3992,8 +3992,6 @@ enum BookOutlineGeometry {
 
     static func forgetRowHeights() { rowHeightStore.forgetAll() }
 
-    static func forgetRunRowFaces() { runRowFaceStore.forgetAll() }
-
     static func forgetFocusDoor(_ readingID: String) { focusDoorStore.forget(readingID) }
 
     static func forgetOpenDoor(_ readingID: String) { openDoorStore.forget(readingID) }
