@@ -934,6 +934,8 @@ Evidence (local, gitignored): `App/Variorum/DerivedData/vx1168-walk-evidence/` �
 
 **Both gate legs prebuilt at `78c34aace`:** Mac `DerivedData/vx1168-m2`; phone `DerivedData/vx1168-phone` (generic iOS Simulator, `** TEST BUILD SUCCEEDED **`). READY sent; dec3 gates it after vx-1151's window.
 
+**The whole core package, headless at `78c34aace` (2026-12-04, ~00:55–01:05, `nice -n 15`, during vx-1151's window by dec3's leave):** `swift build --build-tests` clean; `swift test --skip-build`: VariorumCoreTests "Test run with 4543 tests in 624 suites passed after 429.226 seconds with 5 known issues" (the suites' own `withKnownIssue` marks) and VariorumMCPTests "Test run with 925 tests in 159 suites passed"; 0 failures; exit 0. This covers every core suite over the operations this run extracted (shelves, wings, readings, diverge, duplicate, the restores, the defaulted delete and revival bodies), beyond the touched suites each session ran.
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
