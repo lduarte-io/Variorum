@@ -754,7 +754,8 @@ final class BookStateDoors {
         let owned = named?.owned ?? false
         let database = session.database
         do {
-            if act == .sealBook, try await landMembersTyping(readingID) == false {
+            if act == .sealBook || act == .ownBook,
+               try await landMembersTyping(readingID) == false {
                 // PROVISIONAL P-982-2: the board's standing sentence.
                 session.status.refuse(OpsRefusalCopy.unsavedChanges)
                 return false
@@ -828,16 +829,18 @@ final class BookStateDoors {
         }
     }
 
-    /// **The book's Seal lands her typing in its member notes first**
+    /// **The book's Seal and Own land her typing in its member notes first**
     /// (A-982-6). Sealing seals every member and forks every shared one from
     /// its rows, and a sealed note refuses every later write — so a member's
     /// words still in its autosave debounce would reach neither its row nor
     /// the seal's savepoint, and a shared member's sealed fork would lack
-    /// them. Each member note with an OPEN coordinator flushes through the
+    /// them. Owning forks every shared member from its rows the same way, so
+    /// the owned copy would lack them (they would land on the original).
+    /// Each member note with an OPEN coordinator flushes through the
     /// session's per-post road, which never creates one (a note no surface
     /// holds has nothing pending). Answers false when a member's write will
-    /// not land: the door consults, refusing the Seal rather than freezing
-    /// her words out. ∝ the book's members — the set the seal itself walks.
+    /// not land: both doors consult, refusing rather than sealing or copying
+    /// without her words. ∝ the book's members — the set both acts walk.
     ///
     /// The candidates are the book's members, never the notes some surface
     /// holds: a refused write keeps its bytes after the note's last holder
