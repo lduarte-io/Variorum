@@ -770,7 +770,7 @@ final class CommandRouter {
     }
 
     /// Whether the panel attached under `token` stands in the active window —
-    /// where she is, so the doors about the block she is in are its to answer.
+    /// where she is; the panel answers routed commands only there.
     func writeTakesPanelIsInActiveWindow(_ token: UUID) -> Bool {
         guard let panel = writeTakesPanels.first(where: { $0.token == token }) else { return false }
         return panel.window == activeWindowID()
