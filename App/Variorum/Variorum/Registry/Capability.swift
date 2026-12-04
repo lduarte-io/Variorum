@@ -141,6 +141,13 @@ nonisolated enum RoutedCommand: Equatable, Sendable {
     /// book spread's inline note a way in at all — that pane mounts an editor
     /// with no post detail around it, so it has no masthead to carry the icon.
     case showNoteTray
+    /// File ▸ Export Block as Markdown…, asked of a surface that names its
+    /// own block (Write's take panel). Unclaimed, the door exports the block
+    /// under the caret (`ShellActions.exportCaretBlock`).
+    case exportBlock
+    /// ⌃⌘↑ (−1) / ⌃⌘↓ (+1) — the caret to the previous or next block. Unclaimed,
+    /// the door moves the caret it names (`ShellActions.jumpToAdjacentBlock`).
+    case adjacentBlock(Int)
 }
 
 // MARK: - Choreography intents (the ONE mode-switch choreography's payloads)
@@ -253,13 +260,14 @@ nonisolated struct CapabilityContext: Equatable, Sendable {
     /// `edit` and honestly grey in `read` (the enabled-into-nil class the
     /// registry exists to kill, from both sides).
     var readEditAttached = false
-    /// **Write's take panel is up** (VX-154). The panel is a
-    /// sheet over Write showing ONE block's takes; while it is up, the verbs
-    /// that cut, join or add blocks where she writes cannot act from it —
-    /// their results land on blocks the panel never shows — so they are grey
-    /// by this fact rather than live doors that fall through to Write's caret
-    /// beneath the sheet. Reported by the panel itself, the takes board's
-    /// attachment shape (a set of tokens on the router).
+    /// **Write's take panel is up, in any window** (VX-154). The
+    /// panel is a sheet over Write showing ONE block's takes; while it is up,
+    /// the verbs that cut, join or add blocks where she writes cannot act from
+    /// it — their results land on blocks the panel never shows — so they are
+    /// grey by this fact rather than live doors that fall through to Write's
+    /// caret beneath the sheet. Reported by the panel itself, the takes
+    /// board's attachment shape; why any window counts is
+    /// `CommandRouter.writeTakesPanelAttached`'s.
     var writeTakesPanelAttached = false
     /// A connected AI client's write landed this session and has somewhere
     /// to show — "Show the AI's Last Change" acts.
