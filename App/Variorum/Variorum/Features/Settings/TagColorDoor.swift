@@ -299,7 +299,7 @@ struct TagColorWell: NSViewRepresentable {
         well.target = context.coordinator
         well.action = #selector(Coordinator.changed(_:))
         let coordinator = context.coordinator
-        well.onActive = { [weak coordinator] in coordinator?.parent.onActive($0) }
+        well.onActive = { [weak coordinator] active in coordinator?.parent.onActive(active) }
         return well
     }
 

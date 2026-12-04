@@ -30,6 +30,7 @@ import VariorumCore
 @Suite("R-1151-4 — the colour popover holds while the panel edits its well; ⎋ abandons", .serialized)
 struct TagColorWellTests {
     /// The well mounted the way the popover mounts it, over a live selector.
+    @MainActor
     private struct Rig {
         let selector: TagColorSelector
         let window: NSWindow
@@ -75,7 +76,7 @@ struct TagColorWellTests {
     private func panelMoves(_ well: NSColorWell, to value: UInt32) {
         NSColorPanel.shared.color = NSColor(TagColorInk.literal(value))
         well.takeColorFrom(NSColorPanel.shared)
-        well.sendAction(well.action, to: well.target)
+        _ = well.sendAction(well.action, to: well.target)
     }
 
     /// Within one step per channel of `value` — the panel may carry the colour
