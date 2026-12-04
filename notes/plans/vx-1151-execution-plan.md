@@ -1236,7 +1236,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | Item | Status |
 |---|---|
 | H-1 — the lit line drawn inside the heading's foot | DONE (code) — the fix below; `build-for-testing` OWED (QUIET); hosted green + red OWED |
-| H-2 — VX-1147 does not hold in the app | NOT STARTED |
+| H-2 — VX-1147 does not hold in the app | DONE (code) — traced by reading (below); the fix and the mechanism pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-3 — the flash pin is hollow (evidence only) | NOT STARTED |
 | R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED |
 | R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED |
@@ -1244,7 +1244,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED |
 | R1-F7 — ⏎ on an empty hex field | NOT STARTED |
 | R1-F8 — `outlineRows` built once per Outline body | NOT STARTED |
-| R1-F9 — the arrival folded into the pending reveal | NOT STARTED |
+| R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
 | R1-F10 — batch ids in two test comments | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
 | core swift test | NOT STARTED |
@@ -1258,4 +1258,20 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 **The pin:** `LaneDropLineTests` (top-level type, `.serialized`; unchanged) — its three face tests RED on the fixed tree before this commit (the window's H-1), GREEN expected after. **One-line revert:** in `LaneDropTarget.body` delete the line `.frame(height: 0, alignment: .top)` ⇒ the three heading claims RED (the line back inside the foot), the room guards green.
 
 **For the walk's eye:** under a heading the line now really hangs 2 pt below the name — over the page's 10-pt row gap; in the navigator (rows 1 pt apart) and List (a pinned section header over its first row) a later sibling may draw over the line's lower point; look in both voices.
+
+##### H-2 — the arrival's row stood on the unmeasured guess (and R1-F9)
+
+**The mechanism (traced by reading; the hosted run's printed `stood=` line is the measurement).** Batch 5's road is sound as far as it goes: the arrival's reveal reaches `landOutline` with `showingWholly` true, the keep home's on-page place is set, its first aim moves nothing (the new row has not reported). What moves the page is the new row's FIRST REPORT. A mint focuses the new note, so it is an EXPANDED row (`OutlinePostRow`), and an expanded row mounts its text surfaces only once it is near (`nearViewport`, which starts false and flips on the turn after its first geometry report) or when it pre-mounts (`BookViewModel.outlineRowPreMounts`) — and the pre-mount refused a row with no width-matched remembered size (VX-91's load-bearing guard). A note made a moment ago has none, and its extents are empty (no blocks), so its first frame stood on `surfacePlaceholder` at the unmeasured constant (`BookHeightManifest.Metrics.expandedUnknown`, 800 pt) — a row of about 860 pt on a 760-pt page. The keep home believed that height: `onPageDistance(top, 860, 760)` = `min(top + 100, top)` = `top`, so the same-update move put the new note at the page's TOP — the shipped look, in both arms (the visible arm's `moved` non-empty; the below-fold arm's heading pushed off and the foot nowhere near the page's foot). A turn later the surfaces mounted and the row shrank to its real ~110 pt, at the top. The same frame pushed every row below the new note 800 pt lower (H-3 below).
+
+**The fix** (`BookViewModel.swift`): a mint's ARRIVAL mounts its row's surfaces from its first frame, memory or none (`outlineRowPreMounts`' arrival arm). The guard's own reason — an early mount would collapse a tall placeholder standing mid-scroll to its content's birth height — cannot apply: the row is new, it has never stood as a placeholder, and its birth height is its height (`StableSurface` with no memory reserves nothing). So its first report is its real height, small, and the least move reads true heights from the first frame on (the row's growth as its surfaces fill moves the page only by what runs below the fold). The arm reads the TRAVEL's kind, which outlives the reveal's consumption for the landing's lifetime (`travel`, VX-96's slot).
+
+**R1-F9 — the kind folded into the request** (the same code): `BookViewModel.RevealRequest { postID, isArrival }` is the ONE value every road writes whole — `pendingRevealRequest` (with `pendingReveal` and `pendingRevealIsArrival` derived from it) and `travel` (with `travelingTo` derived); `requestReveal`, the arrival, `requestLanding` and `carryPlace` each write a whole request, so no road can leave an earlier request's kind behind and no parallel flag exists to forget.
+
+**The pins** (`LanePlusLandingTests.swift`, top-level type `MintArrivalScrollTests`):
+- `aPressWhoseLandingPlaceIsOnThePageNeverMovesThePage` · `aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote` — the road pins, RED on the fixed tree at the window (H-2); GREEN expected now. Both now print the new row's trace lines (`KEEP report` / `KEEP move`).
+- NEW in the visible arm — the mechanism: in no sampled frame does the new note's row stand taller than the page (`stood`, with non-vacuity).
+- EXTENDED `onlyAMintsArrivalAsksForTheLeastMove`: the arrival's row pre-mounts with no remembered size, still after the reveal is consumed; a navigation's row with none does not (VX-91's guard kept).
+- **One-line revert:** in `BookViewModel.outlineRowPreMounts` delete the line `if travel == RevealRequest(postID: postID, isArrival: true) { return true }` ⇒ both road pins RED, the `stood` claim RED, the two pre-mount claims in `onlyAMintsArrivalAsksForTheLeastMove` RED.
+
+**No editor-seam file** (the pre-mount mounts the same `EditorView` the row mounts a turn later anyway); no `Shared/` line.
 

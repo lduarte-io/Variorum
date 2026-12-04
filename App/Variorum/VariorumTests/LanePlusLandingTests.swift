@@ -298,8 +298,13 @@ struct LanePlusFlashTests {
 ///
 /// The landing is the book's ONE mint road (`mint` → `BookViewModel.arrive`
 /// → the Outline's reveal), shared by every mint door; the press here is the
-/// lane "+"'s own act. RED ON OLD, both: the arrival's reveal put the new
-/// note's row at the page's top (`landOutline`'s `scrollTo(id, anchor: .top)`).
+/// lane "+"'s own act. Two mechanisms each put the new note's row at the page's
+/// top, and the road pins are RED under either: the arrival's reveal landed
+/// as every reveal does (`landOutline`'s `scrollTo(id, anchor: .top)`); and,
+/// with the least move in place, the new row's first frame stood on the
+/// unmeasured guess (`expandedUnknown`, taller than the page), whose least
+/// move IS the top — until the arrival's row mounted from its first frame
+/// (`BookViewModel.outlineRowPreMounts`).
 @MainActor
 @Suite("VX-1147 — a mint's landing moves the page only as far as it must", .serialized)
 struct MintArrivalScrollTests {
@@ -343,13 +348,24 @@ struct MintArrivalScrollTests {
             let moved = sampler.samples.compactMap(\.mark).filter { abs($0 - mark0) > 0.5 }
             let anchor = BookOutlineRows.Row.noteAnchor(minted)
             let top = BookOutlineGeometry.anchorTops[anchor], height = BookOutlineGeometry.rowHeights[anchor]
+            // Every height the new note's row stood at, frame by frame.
+            let stood = sampler.samples.compactMap { $0.heights[anchor] }
             print("VX-1147 STILL:", "mark0=\(mark0)", "moved=\(moved.prefix(8).map { Int($0) })",
                   "samples=\(sampler.samples.count)", "new top=\(String(describing: top))",
-                  "height=\(String(describing: height))", "viewport=\(viewport)")
+                  "height=\(String(describing: height))", "viewport=\(viewport)",
+                  "stood=\(stood.prefix(8).map { Int($0) })",
+                  "trace=\(BookOutlineGeometry.trace.filter { $0.hasPrefix(anchor) }.prefix(12))")
             #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled")
             #expect(moved.isEmpty, "the page never moved — not \(moved.prefix(8).map { Int($0) }) from \(Int(mark0))")
             #expect((top ?? -1) >= 0 && (top ?? .infinity) + (height ?? .infinity) <= viewport + 1,
                     "the new note stands wholly on the page: top \(String(describing: top)), height \(String(describing: height))")
+            // The mechanism: a new, empty note's row is a header and a line,
+            // and in no frame does it stand on the unmeasured guess
+            // (`expandedUnknown`) — taller than this page, which made the
+            // least move put the new note at the page's top.
+            #expect(!stood.isEmpty, "non-vacuity: the new note's row stood in a sampled frame")
+            #expect(stood.allSatisfy { $0 < viewport },
+                    "the new note's row never stood taller than the page: \(stood.prefix(8).map { Int($0) })")
         }
     }
 
@@ -372,6 +388,8 @@ struct MintArrivalScrollTests {
 
     /// The arrival marks its reveal; every other request clears the mark, and
     /// taking the reveal spends it — so only a mint's arrival lands on the page.
+    /// And the arrival's row mounts its surfaces from its first frame, with no
+    /// remembered size (a navigation's row without one keeps VX-91's guard).
     @Test func onlyAMintsArrivalAsksForTheLeastMove() async throws {
         try await withLanedWeek(perLane: [2, 0, 0, 0, 0]) { session, db, gathering, byLane in
             let model = BookViewModel(session: session, readingID: gathering)
@@ -380,10 +398,16 @@ struct MintArrivalScrollTests {
             await model.arrive(at: minted)
             await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: gathering) })
             #expect(model.pendingReveal == minted && model.pendingRevealIsArrival, "the arrival asks for the least move")
+            #expect(model.rememberedSurfaceSize(minted) == nil, "the premise: a new note has no remembered size")
+            #expect(model.outlineRowPreMounts(minted), "the arrival's row mounts from its first frame")
             model.consumeReveal()
             #expect(!model.pendingRevealIsArrival, "taking the reveal spends it")
+            #expect(model.outlineRowPreMounts(minted), "…and its row keeps mounting while its landing travels")
             model.requestReveal(byLane[0][0])
             #expect(!model.pendingRevealIsArrival, "a navigation's reveal lands at the top, as ever")
+            #expect(model.rememberedSurfaceSize(byLane[0][0]) == nil, "the premise: no remembered size")
+            #expect(!model.outlineRowPreMounts(byLane[0][0]),
+                    "a navigation's row with no remembered size waits until it is near (VX-91's guard)")
             model.requestLanding(LandingTarget(postID: byLane[0][1], blockID: nil))
             #expect(!model.pendingRevealIsArrival)
         }
@@ -435,7 +459,8 @@ struct MintArrivalScrollTests {
             let height = try #require(BookOutlineGeometry.rowHeights[anchor])
             let heading = BookOutlineGeometry.anchorTops[wednesday]
             print("VX-1147 REVEAL:", "new top=\(top)", "height=\(height)", "viewport=\(viewport)",
-                  "moved=\(BookPageScroll.mark(scroll) - mark0)", "wednesday=\(String(describing: heading))")
+                  "moved=\(BookPageScroll.mark(scroll) - mark0)", "wednesday=\(String(describing: heading))",
+                  "trace=\(BookOutlineGeometry.trace.filter { $0.hasPrefix(anchor) }.prefix(12))")
             #expect(BookPageScroll.mark(scroll) - mark0 > 0.5, "the page moved to show the note")
             #expect(top >= 0, "the new note's top is on the page")
             #expect(abs(top + height - viewport) <= 4,
