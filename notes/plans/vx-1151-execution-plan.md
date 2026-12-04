@@ -1463,8 +1463,8 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 | H-2b — the below-the-fold arm's 7-pt over-scroll | DONE (trace + pin) — traced by reading: the arrival row's first frame stands its read surface on the read tier's 40-pt pre-measurement height, the settled empty note's surface is 33 pt (40 − 33 = the window's 7); NO code fix (the root is the read tier — the editor seam; the keep home's road costs a second motion), P-1151-R2-2; the pin made exact about the mechanism; the keep home's DEBUG report line carries the row's height; hosted verdict OWED |
 | R2-F7 — List's room carries the empty lane's menu | DONE (code) — `sectionGap`'s empty-lane room takes the lane's menu (content shape, then the menu, inside its drop target); wiring pin; `build-for-testing` OWED (QUIET); hosted OWED |
 | R2-F8 — the menu wiring read counts exactly one | DONE (pin) — exactly one `.contextMenu { laneMenu(lane) }` in the empty-above branch; hosted OWED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED (QUIET) |
-| core swift test | NOT STARTED (QUIET) |
+| build-for-testing ×2 (Variorum · VariorumMobile) | DONE at the first QUIET OFF (04:06–04:11) on `8c04a05d1` — `Variorum` TEST BUILD SUCCEEDED first time (`.build/vx1151-r2f/bft1.log`; no warning in a touched file beyond the pre-existing `outlineSpace` pair in `BookView.swift` and `BookOutlineLandingTests.swift`'s two); `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED (`bft-phone.log`). The R2-F1 revert's compile check is OWED (dec3's second QUIET from 04:11) |
+| core swift test | OWED — dec3's second QUIET from 04:11 (about 04:45) |
 
 ##### R2-F1 — the popover's well is the subclass that hears the panel
 
