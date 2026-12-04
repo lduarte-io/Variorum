@@ -746,12 +746,11 @@ final class CommandRouter {
     /// stamped with the window that was active when the panel attached — the
     /// panel's own window, since live surfaces mount in the active window
     /// alone (`PaneMount`) — and, for a panel that can, its way to present a
-    /// window's ⌘K palette over itself (`present` answers whether it took the
-    /// palette).
+    /// window's ⌘K palette over itself.
     private struct PanelAttachment {
         let token: UUID
         let window: UUID?
-        let present: ((PaletteOverPanel) -> Bool)?
+        let present: ((PaletteOverPanel) -> Void)?
     }
 
     /// Attachment order, so the most recent attachment answers; a list, never
@@ -789,7 +788,7 @@ final class CommandRouter {
         writeTakesPanels.contains { $0.window == window && palettesShownBy.contains($0.token) }
     }
 
-    func attachWriteTakesPanel(presentPalette: ((PaletteOverPanel) -> Bool)? = nil) -> UUID {
+    func attachWriteTakesPanel(presentPalette: ((PaletteOverPanel) -> Void)? = nil) -> UUID {
         let token = UUID()
         writeTakesPanels.append(
             PanelAttachment(token: token, window: activeWindowID(), present: presentPalette))
@@ -803,13 +802,14 @@ final class CommandRouter {
         palettesShownBy.remove(token)
     }
 
-    /// **Offers a window's palette to the take panel attached in THAT window**
-    /// (A-982-9): the most recent such attachment answers. True only when its
-    /// panel took the palette; the window then opens nothing itself.
+    /// **Hands a window's palette to the take panel attached in THAT window**
+    /// (A-982-9): the most recent such attachment that can present one takes
+    /// it — over the panel at once, or held while a sheet of the panel's own
+    /// is up. True when one did; the window then opens nothing itself.
     func presentPaletteOverWriteTakesPanel(_ palette: PaletteOverPanel, inWindow window: UUID?) -> Bool {
-        guard let presenter = writeTakesPanels.last(where: { $0.window == window && $0.present != nil }),
-              presenter.present?(palette) == true
+        guard let presenter = writeTakesPanels.last(where: { $0.window == window && $0.present != nil })
         else { return false }
+        presenter.present?(palette)
         palettesShownBy.insert(presenter.token)
         return true
     }

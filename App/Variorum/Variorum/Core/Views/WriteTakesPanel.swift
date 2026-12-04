@@ -545,13 +545,12 @@ struct WriteTakesPanel: View {
     /// of the panel's own is up — held, the one offer pending, until that
     /// sheet has gone (P-982-4). The router counts a held palette
     /// as up, so ⌘K meanwhile does nothing.
-    private func takePalette(_ palette: PaletteOverPanel) -> Bool {
+    private func takePalette(_ palette: PaletteOverPanel) {
         if presentsItsOwnSheet {
             paletteHeld = palette
         } else {
             present(palette)
         }
-        return true
     }
 
     private func present(_ palette: PaletteOverPanel) {

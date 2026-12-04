@@ -651,7 +651,7 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    // MARK: - ⌘K over the panel (R-982-3; A-982-8 · A-982-9 · A-982-10)
+    // MARK: - ⌘K over the panel (R-982-3; A-982-8 · A-982-9 · P-982-4)
     //
     // THE MECHANISM: ⌘K's palette is the WINDOW's (`RootView` composes it),
     // presented as a sheet on the window. With the take panel up, Write's
@@ -734,8 +734,8 @@ struct WriteTakesPanelRoutedCommandTests {
     /// state (A-982-8): no panel → the window's own sheet, as before; a panel
     /// attached in THIS window → over the panel, its presenter called once;
     /// ⌘K while a palette is up → nothing; another window's ⌘K never reaches
-    /// this panel (A-982-9); a declining panel leaves the window's own road
-    /// (A-982-10); a panel leaving under its palette takes the fact with it.
+    /// this panel (A-982-9); a panel leaving under its palette takes the fact
+    /// with it.
     @Test func onePresenterDecidedOnceAtTheRequestFromTheRoutersState() {
         let router = CommandRouter()
         let here = UUID()
@@ -755,7 +755,6 @@ struct WriteTakesPanelRoutedCommandTests {
         var taken = 0
         let panel = router.attachWriteTakesPanel(presentPalette: { _ in
             taken += 1
-            return true
         })
         #expect(adopt(here) == .overPanel, "RED ON OLD: the panel attached in this window presents it")
         #expect(taken == 1, "RED ON OLD: its presenter was called once (\(taken))")
@@ -766,11 +765,6 @@ struct WriteTakesPanelRoutedCommandTests {
 
         #expect(adopt(elsewhere) == .root, "another window's ⌘K opens that window's own sheet")
         #expect(taken == 1, "RED ON OLD: …and never asks this panel (\(taken))")
-
-        let busy = router.attachWriteTakesPanel(presentPalette: { _ in false })
-        #expect(adopt(here) == .root, "a panel that declines leaves the window's own sheet")
-        #expect(!router.paletteOverWriteTakesPanel(inWindow: here), "…and no palette is up over a panel")
-        router.detachWriteTakesPanel(busy)
 
         #expect(router.presentPaletteOverWriteTakesPanel(handed(), inWindow: here), "the panel takes it again")
         #expect(taken == 2, "RED ON OLD: its second presentation (\(taken))")
@@ -803,7 +797,7 @@ struct WriteTakesPanelRoutedCommandTests {
             PaletteAdoption.paletteIsUp(router: router, window: window, rootPaletteOpen: false)
         }
 
-        let panel = router.attachWriteTakesPanel(presentPalette: { _ in true })
+        let panel = router.attachWriteTakesPanel(presentPalette: { _ in })
         #expect(adopt(here) == .overPanel, "fixture: the palette is up over the panel in its own window")
         #expect(isUp(here), "…so that window's ⌘K and its field see it up")
         #expect(adopt(here) == .alreadyUp, "⌘K again in that window does nothing")
@@ -811,7 +805,7 @@ struct WriteTakesPanelRoutedCommandTests {
         #expect(adopt(elsewhere) == .root, "RED ON OLD: another window's ⌘K opens that window's own sheet")
 
         active.setValue(elsewhere)
-        let other = router.attachWriteTakesPanel(presentPalette: { _ in true })
+        let other = router.attachWriteTakesPanel(presentPalette: { _ in })
         #expect(adopt(elsewhere) == .overPanel,
                 "RED ON OLD: the other window's own panel takes that window's palette")
         #expect(adopt(here) == .alreadyUp, "the first window's palette still stands there")
@@ -1281,11 +1275,14 @@ struct WriteTakesPanelRoutedCommandTests {
     }
 
     /// RED ON OLD (A-982-12). Outside its own window the panel answered every
-    /// routed command but Export Block and the block jumps: with the grey now
-    /// the active window's, a verb pressed in a window whose surface claims no
-    /// routed command (the inline editors) walked down to the lingering panel
-    /// and heard its line about a panel she cannot see — and its block arms
-    /// acted on ANOTHER note's block. ORACLE: with another window active,
+    /// routed command but Export Block and the block jumps: a command pressed
+    /// in a window whose surface claims no routed command (the inline
+    /// editors) walked down to the lingering panel and heard its line about a
+    /// panel she cannot see — and its block arms acted on ANOTHER note's
+    /// block. The panel's grey covers the wrapped verbs in every window; the
+    /// commands it leaves live — History & Lineage and Delete Block here —
+    /// still reach the router from another window, and the two wrapped verbs
+    /// stand for any road past the grey. ORACLE: with another window active,
     /// every command dispatched passes the panel to the surface beneath it,
     /// the panel speaks no line, opens nothing and deletes nothing; back in
     /// its own window it answers again.
