@@ -25,9 +25,11 @@ import VariorumCore
 ///   the act's guard re-deciding the gathering's CURRENT wing inside its
 ///   transaction and spending a once wing grant there.
 ///
-/// Every refused row logs the id the client sent (`book`), never the resolved
-/// wing, so `list_my_activity` reads hidden and missing alike; a landed row
-/// logs the gathering.
+/// Every row logs the id the client sent, never the resolved wing, so
+/// `list_my_activity` reads hidden and missing alike: a refusal before the act
+/// logs it as a `book`; a refusal inside the act (through `land`'s catch) and a
+/// landed row log it as the `gathering` — reached only after this call has
+/// found the gathering readable.
 extension MCPWriteTools {
     /// `hide_owned`: a key the call must carry — true, false or null (null
     /// follows the author's default). Never defaulted.
