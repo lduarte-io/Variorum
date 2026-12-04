@@ -728,12 +728,7 @@ struct MintArrivalScrollTests {
     /// **The walk's press, in this host**: a laned week, optionally an earlier
     /// mint first (monday's "+", on the page — that note left expanded
     /// above), then the "+" of the lane whose heading stands low on the page
-    /// with its notes below the fold (`placeBelowTheFold`). `activated`: the
-    /// host app activated and the book's window made KEY before the press,
-    /// its responder the window itself (her press is a button's, which takes
-    /// no keyboard) — the live app's state, which this host otherwise never
-    /// has (`WindowsTests`' measurement); a host that cannot be activated
-    /// fails the premise rather than measure the other shape.
+    /// with its notes below the fold (`placeBelowTheFold`).
     /// `deliveredFirst`: the mint's two halves in the order the live trace
     /// showed — the write (the lane "+"'s own call), then the book's
     /// observation delivering the new note, whose row stands and reports as a
@@ -742,30 +737,17 @@ struct MintArrivalScrollTests {
     /// Prints the `W-3 TRACE <label>` story and returns where the new note
     /// settled.
     private static func pressBelowTheFold(
-        _ label: String, activated: Bool, earlierMint: Bool, deliveredFirst: Bool = false
+        _ label: String, earlierMint: Bool, deliveredFirst: Bool = false
     ) async throws -> BelowTheFoldPress {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)
-            defer {
-                rig.close()
-                if activated { NSApp.deactivate() }
-            }
+            defer { rig.close() }
             await rig.settle(until: {
                 rig.structure.lanes.count == 5 && rig.viewport != nil && rig.pageScroll != nil
                     && (0..<5).allSatisfy {
                         BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))] != nil
                     }
             })
-            if activated {
-                NSApp.activate()
-                rig.window.makeKeyAndOrderFront(nil)
-                await rig.settle(until: { NSApp.isActive && rig.window.isKeyWindow }, turns: 150)
-                _ = rig.window.makeFirstResponder(nil)
-                print("W-3 TRACE \(label) activation:", "active=\(NSApp.isActive)", "key=\(rig.window.isKeyWindow)",
-                      "keyWindow=\(NSApp.keyWindow.map { String(describing: type(of: $0)) } ?? "none")")
-                try #require(NSApp.isActive && rig.window.isKeyWindow,
-                             "the premise: the host app is active and the book's window key (active \(NSApp.isActive), key \(rig.window.isKeyWindow))")
-            }
             let viewport = try #require(rig.viewport, "the page reported its height")
             let scroll = try #require(rig.pageScroll, "the page's scroll view")
             let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
@@ -856,24 +838,19 @@ struct MintArrivalScrollTests {
     /// **The walk's shape — a lane's "+" whose lane runs below the fold, the
     /// page at its top** (the walk pressed the navigator's thursday "+"; every
     /// lane "+" is the one act): the new note lands at the lane's end, below
-    /// the fold, expanded and live with the caret in it, empty. In THIS host
-    /// (the app inactive, the window never key) the page moves once, exactly
-    /// — a guard; the walk's over-move is the key-window arm's question.
+    /// the fold, expanded and live with the caret in it, empty. Here the
+    /// press's own task reaches the arrival no later than the book delivers
+    /// the new note, so its row has never reported when the landing begins,
+    /// and the page moves once, exactly — a guard. The walk's over-move came
+    /// from the note delivered first, which
+    /// `aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot` pins.
     ///
     /// Beside `aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote`, whose landing
     /// place stands ON the page in its last stretch (the new note's top on
     /// the page from its first frame), this one's landing place is below the
     /// fold — the new note's top is below the page when it first stands.
     @Test func aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot() async throws {
-        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("live-shape", activated: false, earlierMint: false))
-    }
-
-    /// **The walk's press with the host in the live app's state** — the app
-    /// active and the book's window key before the press. The walk measured
-    /// the page moving about 351 pt where about 174 pt shows the note's foot,
-    /// leaving about 175 pt under it; the claims are the guard's.
-    @Test func aPressBelowTheFoldInAKeyWindowLandsTheNotesFootAtThePagesFoot() async throws {
-        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("key-window", activated: true, earlierMint: false))
+        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("live-shape", earlierMint: false))
     }
 
     /// **The live order — the new note delivered before its arrival** (RED ON
@@ -886,19 +863,14 @@ struct MintArrivalScrollTests {
     /// guard's.
     @Test func aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot() async throws {
         Self.expectFootAtTheFoot(try await Self.pressBelowTheFold(
-            "delivered-first", activated: false, earlierMint: false, deliveredFirst: true))
+            "delivered-first", earlierMint: false, deliveredFirst: true))
     }
 
     /// A TRACE (premises only): the walk's sequence — a note minted on the
     /// page first (monday's "+", the page still), then the below-the-fold
     /// lane's "+", the first note still expanded above.
     @Test func traceABelowTheFoldPressAfterAnEarlierMint() async throws {
-        _ = try await Self.pressBelowTheFold("after-a-mint", activated: false, earlierMint: true)
-    }
-
-    /// The same TRACE with the app active and the book's window key.
-    @Test func traceABelowTheFoldPressInAKeyWindowAfterAnEarlierMint() async throws {
-        _ = try await Self.pressBelowTheFold("key-window-after-a-mint", activated: true, earlierMint: true)
+        _ = try await Self.pressBelowTheFold("after-a-mint", earlierMint: true)
     }
 }
 

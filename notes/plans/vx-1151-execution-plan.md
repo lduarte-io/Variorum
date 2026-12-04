@@ -2071,7 +2071,7 @@ From `App/Variorum/`, as one zsh array:
 | R4-F1 — the fix (`open()` begins `guard selector == nil else { return }`) | DONE (this commit; the pin's pins-only tree is `772207424`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING |
 | R4-F2 — the pin (open, close, spin: `listening == false`) | DONE (pins-only; its hash is named in the fix's row) — `TagColorEscapeTests.aClosedPopoversReaderStopsListening`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING |
 | R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | DONE (this commit; the pin's pins-only tree is `231776d2f`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING. Closes VX-1226 at the merge (the orchestrator's ticket act) |
-| R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | NOT STARTED |
+| R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | DONE (this commit) — `build-for-testing` (Variorum) SUCCEEDED |
 | R4-N2 — `BookPageScroll.swift`'s header words | NOT STARTED |
 | R4-N3 — the control as a guard; the after-a-mint trace arm; suite names and print labels by behaviour | NOT STARTED |
 | The final comment pass over the run's whole diff against main | NOT STARTED |
@@ -2097,4 +2097,8 @@ From `App/Variorum/`, as one zsh array:
 **The fix** (`App/Variorum/Variorum/Features/Settings/TagColorDoor.swift`, `EscapeKeyReader.ReaderView`): `start()` also observes `NSPopover.willCloseNotification` and, when the closing popover is the one hosting this reader's window (`CommentPanelHostWatcher.isHost(closing, ofPanelIn: window)`), calls `stop()`; `stop()` removes the observer with the monitor. `LibraryWhenKeyMonitor`'s and the comment panel's road, line for line. What it leaves alone: the Colors panel closing (an `NSPanel`, never an `NSPopover`) — R2-F5's ⎋ path keeps its reader; a second tag's popover closing (R2-F2) — `isHost` answers no for another popover's window.
 
 **One-line behavioural revert:** in `ReaderView.start()`'s observer closure, replace `self.stop()` with `_ = self` ⇒ `TagColorEscapeTests.aClosedPopoversReaderStopsListening` RED on its first claim (the monitor stays installed).
+
+##### R4-F3 — the two key-window arms
+
+Removed from `App/Variorum/VariorumTests/LanePlusLandingTests.swift` (type `MintArrivalScrollTests`): `aPressBelowTheFoldInAKeyWindowLandsTheNotesFootAtThePagesFoot` and `traceABelowTheFoldPressInAKeyWindowAfterAnEarlierMint` — the test host cannot be activated, so both failed their premise on every hosted run (the W-3 instrument window and the W-3 fix's window, step 1) and would turn the gate red; the live trace settled the mechanism and `aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot` pins the class in the host (red on revert at the W-3 fix's window). `pressBelowTheFold` loses its `activated:` parameter, the activation block and the deactivating `defer`; its doc loses the parameter's paragraph. `aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot`'s doc now names the road the walk's over-move took (the note delivered first) and the arm that pins it, in place of "the key-window arm's question". No pin of its own (test-only removal); the hosted run of `MintArrivalScrollTests` carries it.
 
