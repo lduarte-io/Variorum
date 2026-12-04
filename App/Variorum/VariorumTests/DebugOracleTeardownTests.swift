@@ -243,6 +243,11 @@ struct DebugOracleTeardownTests {
         #expect(BookStateProbe.shown != confirm, "the live sheet's own teardown takes it")
     }
 
+    /// The overlay slot was always guarded by the engine, so the hole is the
+    /// other order: the LIVE tour is the older overlay, the closing one the
+    /// newer, and the live card and doors report again after both registered
+    /// (their frames are geometry writes) — the closing overlay's teardown,
+    /// still the registered engine, took the live overlay's card and doors.
     @Test func theTourOracleAnswersForTheLiveOverlay() throws {
         let db = try AppDatabase.inMemory()
         withDependencies {
@@ -262,10 +267,12 @@ struct DebugOracleTeardownTests {
                 session: session, landmarks: landmarks, facts: Tour.Facts(place: .area(.bookcase)),
                 doors: doors)
             let closed = UUID(), live = UUID()
+            TourOracle.register(liveEngine, owner: live)
+            TourOracle.recordCardFrame(rect(2), owner: live)
+            TourOracle.recordEndDoor("readme", rect(2), owner: live)
             TourOracle.register(closedEngine, owner: closed)
             TourOracle.recordCardFrame(rect(1), owner: closed)
             TourOracle.recordEndDoor("readme", rect(1), owner: closed)
-            TourOracle.register(liveEngine, owner: live)
             TourOracle.recordCardFrame(rect(2), owner: live)
             TourOracle.recordEndDoor("readme", rect(2), owner: live)
 
