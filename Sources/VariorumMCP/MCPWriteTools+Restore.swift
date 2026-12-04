@@ -31,11 +31,34 @@ extension MCPWriteTools {
         .restoreNote(noteID: try requiredString(args, "note_id"))
     }
 
+    func parseRestoreBook(_ args: [String: Value]) throws -> Job {
+        .restoreBook(bookID: try requiredString(args, "book_id"))
+    }
+
+    func parseRestoreChapter(_ args: [String: Value]) throws -> Job {
+        .restoreChapter(sectionID: try requiredString(args, "section_id"))
+    }
+
     // MARK: - The wire's words (PROVISIONAL, her copy pass)
 
     /// A live note named to `restore_note` — said only past the edit decision.
     static let noteNotInTrashWords =
         "That note isn't in the Trash \u{2014} it's in the library, so there is nothing to put back."
+
+    /// A live book or gathering named to `restore_book` — said only past the
+    /// edit decision, so naming which it is tells nothing hidden.
+    static func bookNotInTrashWords(gathering: Bool) -> String {
+        "That \(gathering ? "gathering" : "book") isn't in the Trash \u{2014} it's in the library, so there is "
+            + "nothing to put back."
+    }
+
+    /// A chapter named to `restore_chapter` that is not deleted — said only
+    /// past the edit decision on its book.
+    static let chapterNotDeletedWords =
+        "That chapter isn't deleted \u{2014} it's in its book, so there is nothing to bring back."
+
+    /// `restore_book`'s list cap (the door's 200 — `duplicateBookListCap`'s).
+    static let restoreBookListCap = 200
 
     /// **The restores' refusals, said** — the one not-shared shape for anything
     /// not restorable (an id beyond reach once back, past the window, deleted
@@ -105,5 +128,108 @@ extension MCPWriteTools {
                  Self.beyondReachKey: Self.beyondReachWords],
                 MCPWriteReceipt(clientName: clientName, act: .noteRestore, targetID: noteID, targetTitle: title,
                                 show: .note(noteID: noteID, blockID: nil, select: nil)))
+    }
+
+    // MARK: - A book or a gathering
+
+    /// `restore_book`: a LIVE reading takes `put_back`'s posture
+    /// (`onBookOrGathering` at edit, her ask, then not in the Trash); a dead
+    /// one goes straight to the act — nothing decided on a dead place, no ask
+    /// — where her Put back body runs and the guard decides the restored row
+    /// by its own kind. The act is the BOOK's: every note it brings back, hidden
+    /// ones included; the answer lists only the notes this client can read.
+    func performRestoreBook(
+        bookID: String, job: Job, ops: Operations, clientName: String
+    ) throws -> Result<Landed, Refused> {
+        let isLive = try database.read { db in
+            try Bool.fetchOne(db, sql: "SELECT deleted_at IS NULL FROM reading WHERE id = ?", arguments: [bookID])
+        } ?? false
+        if isLive {
+            return try onBookOrGathering(bookID, rung: .edit, job: job, clientName: clientName) { _, _ in
+                try self.restoreBookAct(bookID, ops: ops, clientName: clientName)
+            }
+        }
+        return try land(job, clientName: clientName, kind: "book", id: bookID, title: nil) {
+            try self.restoreBookAct(bookID, ops: ops, clientName: clientName)
+        }
+    }
+
+    private func restoreBookAct(_ bookID: String, ops: Operations, clientName: String) throws -> Act {
+        // The undo label only: a reading's kind never changes while it is dead,
+        // and the label is hers, never said on the wire.
+        let isGathering = try database.read { try Reading.fetchOne($0, key: bookID)?.kind == .gathering }
+        let authorized = MCPDuplicateBookStanding()
+        let restored: Operations.MCPBookRestore
+        do {
+            restored = try ops.restoreBookForClient(
+                bookID,
+                undoLabel: (isGathering ? Operations.MCPWriteAct.gatheringRestore : .bookRestore)
+                    .undoLabel(client: clientName),
+                standing: guardStanding(clientName, .book),
+                guardedBy: guardRestoredReading(clientName, bookID, authorized: authorized))
+        } catch let refusal as Operations.MCPRestoreRefusal {
+            // Not in the Trash is thrown only past the edit decision: its kind
+            // is the client's to hear.
+            let gathering = try refusal == .notInTrash
+                && database.read { try Reading.fetchOne($0, key: bookID)?.kind == .gathering }
+            throw Self.restoreRefusal(refusal, .book, notInTrash: Self.bookNotInTrashWords(gathering: gathering))
+        }
+        let (notes, title) = try database.read { db in
+            let reach = Self.readReach(try authorized.value ?? MCPGrantAuthority.standing(db, clientName: clientName))
+            return (try restored.memberIDs.filter { try reach(db, .note($0)) },
+                    try Queries.mcpScopeTitle(db, kind: .book, id: bookID, calendar: calendar))
+        }
+        return (["book_id": bookID, "restored": true, "notes": Array(notes.prefix(Self.restoreBookListCap)),
+                 "note_count": notes.count, Self.beyondReachKey: Self.beyondReachNotesListedWords],
+                // HER count: every note that came back with the book.
+                MCPWriteReceipt(clientName: clientName, act: restored.isGathering ? .gatheringRestore : .bookRestore,
+                                targetID: bookID, targetTitle: title, count: restored.notesBack,
+                                show: .book(bookID: bookID, sectionID: nil)))
+    }
+
+    /// The book restore's guard, on the RESTORED row and routed by its own
+    /// kind: a book at edit (`guardBooks`), a gathering as a place at edit
+    /// (`guardGathering`) — any once grant spent there. The standing it
+    /// decided on is kept before that spend, so the answer lists the notes the
+    /// act's own reach reads.
+    func guardRestoredReading(
+        _ clientName: String, _ readingID: String, authorized: MCPDuplicateBookStanding
+    ) -> Operations.WriteGuard {
+        { db in
+            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            let isGathering = try Reading.fetchOne(db, key: readingID)?.kind == .gathering
+            try guardPlace(clientName, isGathering ? .gathering : .book, readingID)(db)
+            authorized.value = standing
+        }
+    }
+
+    // MARK: - A chapter
+
+    /// `restore_chapter`: its book is live, so the book is decided at edit
+    /// first (`onBook`, her ask — a readable gathering hears its own sentence,
+    /// a book in the Trash and anything unreachable the one shape), the
+    /// chapter's book read dead-tolerantly; then her `restoreSection` inside
+    /// the act after the guard. Chapters are never Trash rows: any deleted
+    /// chapter of a live book.
+    func performRestoreChapter(
+        sectionID: String, job: Job, ops: Operations, clientName: String
+    ) throws -> Result<Landed, Refused> {
+        let bookID = try database.read { try Queries.mcpBookOf(anySection: sectionID, $0) } ?? ""
+        return try onBook(bookID, rung: .edit, job: job, clientName: clientName, spendsAfter: false) { bookName in
+            do {
+                _ = try ops.restoreChapterForClient(
+                    sectionID, undoLabel: Operations.MCPWriteAct.chapterRestore.undoLabel(client: clientName),
+                    guardedBy: guardBooks(clientName, .edit) { db in [try Queries.mcpBookOf(anySection: sectionID, db)] })
+            } catch OperationError.sectionNotDeleted {
+                throw Refused(outcome: Outcome(text: Self.chapterNotDeletedWords, isError: true))
+            }
+            let chapter = try database.read { db in
+                try String.fetchOne(db, sql: "SELECT name FROM reading_section WHERE id = ?", arguments: [sectionID])
+            }
+            return (["section_id": sectionID, "book_id": bookID, "restored": true],
+                    MCPWriteReceipt(clientName: clientName, act: .chapterRestore, targetID: bookID,
+                                    targetTitle: bookName, detail: chapter,
+                                    show: .book(bookID: bookID, sectionID: sectionID)))
+        }
     }
 }

@@ -210,8 +210,8 @@ enum MCPToolCatalog {
         createShelf, renameShelf, setShelfGlyph, moveShelf, deleteShelf,
         // A book's own copy of a note in the note's place (`MCPToolCatalog+Diverge`).
         divergeNoteForBook,
-        // The Trash's Put Back (`MCPToolCatalog+Restore`).
-        restoreNote,
+        // The Trash's Put Back (`MCPToolCatalog+Restore`), and a deleted chapter brought back.
+        restoreNote, restoreBook, restoreChapter,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.

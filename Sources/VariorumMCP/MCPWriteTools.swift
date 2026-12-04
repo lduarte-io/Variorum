@@ -183,6 +183,10 @@ struct MCPWriteTools: Sendable {
         case duplicateBook(bookID: String, name: String, withCopies: Bool)
         /// A note put back from the Trash (`MCPWriteTools+Restore`).
         case restoreNote(noteID: String)
+        /// A book or a gathering put back from the Trash, and a deleted chapter
+        /// brought back (`MCPWriteTools+Restore`).
+        case restoreBook(bookID: String)
+        case restoreChapter(sectionID: String)
 
         var tool: String {
             switch self {
@@ -220,6 +224,8 @@ struct MCPWriteTools: Sendable {
             case .divergeNote: MCPToolCatalog.divergeNoteForBook.name
             case .duplicateBook: MCPToolCatalog.duplicateBook.name
             case .restoreNote: MCPToolCatalog.restoreNote.name
+            case .restoreBook: MCPToolCatalog.restoreBook.name
+            case .restoreChapter: MCPToolCatalog.restoreChapter.name
             }
         }
 
@@ -316,6 +322,11 @@ struct MCPWriteTools: Sendable {
             // A note in the Trash holds no take she can be typing in, and the
             // put back writes no live take's text.
             case .restoreNote:
+                false
+            // A book put back writes no take's text: the notes it brings back
+            // were in the Trash, so none holds a take she can be typing in; a
+            // chapter is a book's metadata row.
+            case .restoreBook, .restoreChapter:
                 false
             }
         }
@@ -477,6 +488,8 @@ struct MCPWriteTools: Sendable {
             if name == MCPToolCatalog.divergeNoteForBook.name { return try parseDivergeNote(args) }
             if name == MCPToolCatalog.duplicateBook.name { return try parseDuplicateBook(args) }
             if name == MCPToolCatalog.restoreNote.name { return try parseRestoreNote(args) }
+            if name == MCPToolCatalog.restoreBook.name { return try parseRestoreBook(args) }
+            if name == MCPToolCatalog.restoreChapter.name { return try parseRestoreChapter(args) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -873,6 +886,10 @@ struct MCPWriteTools: Sendable {
                 bookID: bookID, name: name, withCopies: withCopies, job: job, ops: ops, clientName: clientName)
         case .restoreNote(let noteID):
             return try performRestoreNote(noteID: noteID, job: job, ops: ops, clientName: clientName)
+        case .restoreBook(let bookID):
+            return try performRestoreBook(bookID: bookID, job: job, ops: ops, clientName: clientName)
+        case .restoreChapter(let sectionID):
+            return try performRestoreChapter(sectionID: sectionID, job: job, ops: ops, clientName: clientName)
         }
     }
 

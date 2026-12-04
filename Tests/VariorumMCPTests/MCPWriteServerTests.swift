@@ -425,6 +425,10 @@ struct MCPWriteServerTests {
             // VX-1168: her live note named to the Trash's put back, refusing at
             // the rung (a live id is decided at edit first).
             calls.append(("restore_note", ["note_id": .string(note.id)]))
+            // VX-1168: her live book and her live chapter named to the put back
+            // tools, each refusing at the rung (decided at edit first).
+            calls.append(("restore_book", ["book_id": .string(book.id)]))
+            calls.append(("restore_chapter", ["section_id": .string(chapter.id)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).

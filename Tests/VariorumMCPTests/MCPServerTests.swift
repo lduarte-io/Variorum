@@ -446,8 +446,9 @@ struct MCPServerTests {
                     "create_shelf", "rename_shelf", "set_shelf_glyph", "move_shelf", "delete_shelf",
                     // VX-1168: a book's own copy of a note, in the note's place.
                     "diverge_note_for_book",
-                    // VX-1168: a note put back from the Trash.
-                    "restore_note"])
+                    // VX-1168: a note put back from the Trash; a book or a gathering;
+                    // a deleted chapter brought back.
+                    "restore_note", "restore_book", "restore_chapter"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])
