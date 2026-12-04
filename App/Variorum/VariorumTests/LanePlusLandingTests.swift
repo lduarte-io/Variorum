@@ -2,7 +2,9 @@
 //  LanePlusLandingTests.swift
 //  VariorumTests
 //
-//  **A lane's "+" lands its note without a flash (VX-1148).** Her report:
+//  **A lane's "+" lands its note without a flash (VX-1148), moving the page
+//  only as far as it must (VX-1147)** — the second suite's own header says
+//  its mechanism. VX-1148's report:
 //  pressing a lane's "+" makes the whole book page flash before the fresh note
 //  appears — one insert should not re-render the page.
 //
@@ -281,6 +283,125 @@ struct LanePlusFlashTests {
             #expect(BookOutlineGeometry.anchorTops[BookOutlineRows.Row.noteAnchor(minted)] != nil,
                     "non-vacuity: the new note's row stood on the page")
             #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
+        }
+    }
+}
+
+// MARK: - VX-1147 — the page moves only as far as it must to show the new note
+
+/// **VX-1147 — a mint's landing never takes the page further than it must.**
+/// Her report: the lane "+" scrolled the fresh note to the very top of the
+/// viewport, pushing the lane heading off screen; her word — the screen should
+/// not move at all when the press's landing place is already visible, and
+/// otherwise scroll only as much as needed to show the new note.
+///
+/// The landing is the book's ONE mint road (`mint` → `BookViewModel.arrive`
+/// → the Outline's reveal), shared by every mint door; the press here is the
+/// lane "+"'s own act. RED ON OLD, both: the arrival's reveal put the new
+/// note's row at the page's top (`landOutline`'s `scrollTo(id, anchor: .top)`).
+@MainActor
+@Suite("VX-1147 — a mint's landing moves the page only as far as it must", .serialized)
+struct MintArrivalScrollTests {
+    /// The landing place is on the page: the page never moves — in no frame
+    /// from the press to the arrival's end — and the new note stands wholly
+    /// on it.
+    @Test func aPressWhoseLandingPlaceIsOnThePageNeverMovesThePage() async throws {
+        try await withLanedWeek { session, db, gathering, _ in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            let tuesday = BookOutlineRows.Row.chapterAnchor(BookLanes.key(1))
+            await rig.settle(until: {
+                rig.structure.lanes.count == 5 && BookOutlineGeometry.anchorTops[tuesday] != nil
+                    && rig.viewport != nil && rig.pageScroll != nil
+            })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let scroll = try #require(rig.pageScroll, "the page's scroll view")
+            // Monday's "+" files the note at monday's end — where tuesday's
+            // heading stands now — well inside the page.
+            let landing = try #require(BookOutlineGeometry.anchorTops[tuesday])
+            try #require(landing > 0 && landing < viewport - 280,
+                         "the premise: the landing place is on the page (\(landing) of \(viewport))")
+            let mark0 = BookPageScroll.mark(scroll)
+
+            let sampler = FrameSampler(scroll: scroll)
+            defer { sampler.stop() }
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            let before = Set(rig.model.entries.map(\.postID))
+            press(0)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
+            try #require(!before.contains(minted), "a new note")
+            await rig.hold(seconds: 0.3)
+            sampler.stop()
+
+            let moved = sampler.samples.compactMap(\.mark).filter { abs($0 - mark0) > 0.5 }
+            let anchor = BookOutlineRows.Row.noteAnchor(minted)
+            let top = BookOutlineGeometry.anchorTops[anchor], height = BookOutlineGeometry.rowHeights[anchor]
+            print("VX-1147 STILL:", "mark0=\(mark0)", "moved=\(moved.prefix(8).map { Int($0) })",
+                  "samples=\(sampler.samples.count)", "new top=\(String(describing: top))",
+                  "height=\(String(describing: height))", "viewport=\(viewport)")
+            #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled")
+            #expect(moved.isEmpty, "the page never moved — not \(moved.prefix(8).map { Int($0) }) from \(Int(mark0))")
+            #expect((top ?? -1) >= 0 && (top ?? .infinity) + (height ?? .infinity) <= viewport + 1,
+                    "the new note stands wholly on the page: top \(String(describing: top)), height \(String(describing: height))")
+        }
+    }
+
+    /// The landing place is below the fold: the page moves until the new note's
+    /// row stands at the page's foot — no further — and the lane's heading,
+    /// which fits on the page with it, stays on screen.
+    @Test func aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote() async throws {
+        try await withLanedWeek { session, db, gathering, _ in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            let wednesday = BookOutlineRows.Row.chapterAnchor(BookLanes.key(2))
+            let thursday = BookOutlineRows.Row.chapterAnchor(BookLanes.key(3))
+            await rig.settle(until: {
+                rig.structure.lanes.count == 5 && BookOutlineGeometry.anchorTops[thursday] != nil
+                    && rig.viewport != nil && rig.pageScroll != nil
+            })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let scroll = try #require(rig.pageScroll, "the page's scroll view")
+            // Wednesday's "+" files the note at wednesday's end — where
+            // thursday's heading stands. Bring that place to just above the
+            // page's foot, so the new note lands mostly below the fold.
+            let foot = viewport - 60
+            let thursdayTop = try #require(BookOutlineGeometry.anchorTops[thursday])
+            BookPageScroll.move(scroll, by: thursdayTop - foot)
+            await rig.settle(until: {
+                abs((BookOutlineGeometry.anchorTops[thursday] ?? 0) - foot) < 2
+            })
+            try #require(abs((BookOutlineGeometry.anchorTops[thursday] ?? 0) - foot) < 2,
+                         "the premise: the landing place stands just above the page's foot")
+            let heading0 = try #require(BookOutlineGeometry.anchorTops[wednesday])
+            try #require(heading0 >= 0, "the premise: wednesday's heading is on the page (\(heading0))")
+            let mark0 = BookPageScroll.mark(scroll)
+
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            let before = Set(rig.model.entries.map(\.postID))
+            press(2)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
+            try #require(!before.contains(minted), "a new note")
+            await rig.hold(seconds: 0.3)
+
+            let anchor = BookOutlineRows.Row.noteAnchor(minted)
+            let top = try #require(BookOutlineGeometry.anchorTops[anchor], "the new note's row reported")
+            let height = try #require(BookOutlineGeometry.rowHeights[anchor])
+            let heading = BookOutlineGeometry.anchorTops[wednesday]
+            print("VX-1147 REVEAL:", "new top=\(top)", "height=\(height)", "viewport=\(viewport)",
+                  "moved=\(BookPageScroll.mark(scroll) - mark0)", "wednesday=\(String(describing: heading))")
+            #expect(BookPageScroll.mark(scroll) - mark0 > 0.5, "the page moved to show the note")
+            #expect(top >= 0, "the new note's top is on the page")
+            #expect(abs(top + height - viewport) <= 4,
+                    "its foot stands at the page's foot — the page moved no further: \(top) + \(height) vs \(viewport)")
+            #expect((heading ?? -1) >= 0, "wednesday's heading stays on the page: \(String(describing: heading))")
         }
     }
 }

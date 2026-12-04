@@ -927,9 +927,9 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 | Item | Status |
 |---|---|
 | Required reading | DONE — CLAUDE.md + loaded canon; SurfaceContracts ▸ The Bookcase and books (the mode row, Inside a book, Lanes in a gathering, The Outline follows the page); the design record §4f and §4b L-1…L-11; SessionResiliencyProtocol; this plan §2, §5, §6 and the brief; VX-1085 batch 4's record and §10's W-1; VX-1101's FOR A LATER READER; the code the brief names. TEXTKIT2_NOTES not read: no road here reaches the live editor's own scroll |
-| VX-1146 — the empty lane's drop target | DONE (headless) — pins-only tree `fb9d5180b`, the fix in the next commit; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
-| VX-1148 — the page flash on a lane's "+" | DONE (headless) — pins-only tree `35a9848c5`, the fix in the next commit; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
-| VX-1147 — the minimal landing scroll | NOT-STARTED |
+| VX-1146 — the empty lane's drop target | DONE (headless) — pins-only tree `fb9d5180b`, the fix `b5c560b74`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
+| VX-1148 — the page flash on a lane's "+" | DONE (headless) — pins-only tree `35a9848c5`, the fix `ebc577e19`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
+| VX-1147 — the minimal landing scroll | IN-PROGRESS — the PINS-ONLY tree committed (`MintArrivalScrollTests` in `LanePlusLandingTests.swift`; no behaviour change); the fix next |
 | VX-1139 — the New Gathering sheet's quick path | NOT-STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT-STARTED |
 | core swift test | NOT-STARTED |
@@ -948,7 +948,7 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 - **List**: the heading (`LibraryListHeader`) draws no background at rest and the target set no content shape, so it took a drop only on its glyphs; under it the empty section's 20-pt gap was no target;
 - **the navigator**: its rows abut (1-pt spacing), so the empty lane's row IS the room under its heading — no defect found there; the pin covers it.
 
-**The fix** (one commit after `fb9d5180b`; no new door, nothing drawn, the page's layout unchanged except the end room):
+**The fix** (`b5c560b74`; no new door, nothing drawn, the page's layout unchanged except the end room):
 - `LaneDropTarget` (`BookLanes.swift`) gives its content `.contentShape(Rectangle())` before the drop destination — every lane target's hit area is its whole frame (List's heading included).
 - `BookLanes.emptyLaneRooms(rows:)` (pure, over the one row source): per heading row (a lane's, "unfiled"'s) the EMPTY lane right above it, and the empty lane the page ends on.
 - The page (`BookView`): a heading under an empty lane splits its 28-pt air (`BookLanes.headingAir`, the same height, so nothing moves) into that lane's room (`laneRoom` — a clear target whose drop moves the note into the EMPTY lane, its bar under that lane's title, lit only where the move can work) over its own title line (its own target); `laneUnfiledHeader` the same. A page that ends on an empty lane draws one room of the same height after it (the only layout change: 28 pt + the row gap at the page's end, only then). A heading under a lane holding notes is drawn and targeted byte-for-byte as before.
@@ -966,7 +966,7 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 
 **The fix.** The column is ONE flat `ForEach` over the rows (`BookView.outlineBody`): each row a direct child keyed by its anchor — a small row through `OutlineRunRow` (`smallRow`, the old run's switch, verbatim), an expanded note through its own row as before. Spacing, z-order (`tagFieldLift` per row) and the anchors are unchanged, so the layout is the same; a row now keeps its identity — and `near` — whatever is inserted, expanded or collapsed around it: one insert mounts one row. Retired with the split: `BookOutlineRows.Segment`/`segments` and their pin `segmentsSplitAtEveryExpandedNoteAndKeepRunsWhole` (`BookOutlineLandingTests` — its subject is gone); the measured lazy-estimate trace moved to `BookOutlineRows`' header; the comments that named segments corrected (`outlineBody`, `OutlineRunRow`, `BookOutlineHeights.rowSpacing`).
 
-**Red-on-old (hosted):** at the pins-only tree **`35a9848c5`** — `-only-testing:VariorumTests/LanePlusFlashTests` RED (the `VX-1148 FRAMES` line names the blank rows). On the final tree: commit first, then `git show <the fix commit> -- App/Variorum/Variorum/Features/BookView/BookView.swift App/Variorum/Variorum/Features/BookView/BookOutlineRows.swift App/Variorum/Variorum/Features/BookView/BookOutlineHeights.swift App/Variorum/VariorumTests/BookOutlineLandingTests.swift | git apply -R` ⇒ RED; restore with `git restore --staged --worktree` on those four files.
+**Red-on-old (hosted):** at the pins-only tree **`35a9848c5`** — `-only-testing:VariorumTests/LanePlusFlashTests` RED (the `VX-1148 FRAMES` line names the blank rows). On the final tree: commit first, then `git show ebc577e19 -- App/Variorum/Variorum/Features/BookView/BookView.swift App/Variorum/Variorum/Features/BookView/BookOutlineRows.swift App/Variorum/Variorum/Features/BookView/BookOutlineHeights.swift App/Variorum/VariorumTests/BookOutlineLandingTests.swift | git apply -R` ⇒ RED; restore with `git restore --staged --worktree` on those four files.
 
 ### BATCH 6 — the wing-name marquee's idle cost (VX-1132)
 
