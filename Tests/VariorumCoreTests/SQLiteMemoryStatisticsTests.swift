@@ -16,33 +16,45 @@ import Testing
 /// every connection in the process; with them off, SQLite stops counting and both read zero.
 @Suite("SQLite's memory statistics are off for the whole process (VX-941)")
 struct SQLiteMemoryStatisticsTests {
-    /// What a recorded code means, for the failure message.
-    static func meaning(_ code: Int32) -> String {
-        switch code {
-        case SQLITE_OK:
-            "statistics off"
-        case SQLITE_MISUSE:
-            "SQLITE_MISUSE: the library had initialized before the call, so statistics stay on"
-        case VARIORUM_SQLITE_MEMSTATUS_NOT_ASKED:
-            "the load-time constructor never made the call, so statistics stay on"
-        default:
-            "an unexpected code, so statistics stay on"
-        }
-    }
-
+    /// Read from the C accessor itself and compared with SQLCipher's own constant, so the
+    /// expectation does not lean on the store's mapping; the mapping only words the failure.
     @Test("the load-time call recorded SQLITE_OK")
     func theLoadTimeCallTook() {
         let code = variorum_sqlite_memstatus_config_rc()
         #expect(
             code == SQLITE_OK,
-            "sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0) recorded \(code): \(Self.meaning(code))")
+            "\(SQLiteMemoryStatistics.problem(forConfigCode: code) ?? "recorded \(code)")")
+    }
+
+    /// The store's check speaks only on a code other than SQLITE_OK, and names each failure
+    /// class by its code: initialized first (SQLITE_MISUSE), never asked (the sentinel), or
+    /// anything else.
+    @Test("the store's check is silent on SQLITE_OK and names every other code")
+    func theCheckNamesEachCode() throws {
+        #expect(SQLiteMemoryStatistics.problem(forConfigCode: SQLITE_OK) == nil)
+
+        let misuse = try #require(SQLiteMemoryStatistics.problem(forConfigCode: SQLITE_MISUSE))
+        #expect(misuse.contains("returned 21 (SQLITE_MISUSE)"))
+        #expect(misuse.contains("initialized before"))
+
+        let notAsked = try #require(
+            SQLiteMemoryStatistics.problem(forConfigCode: VARIORUM_SQLITE_MEMSTATUS_NOT_ASKED))
+        #expect(notAsked.contains("recorded -1"))
+        #expect(notAsked.contains("never made the call"))
+
+        let other = try #require(SQLiteMemoryStatistics.problem(forConfigCode: SQLITE_ERROR))
+        #expect(other.contains("returned 1, an unexpected code"))
+
+        for sentence in [misuse, notAsked, other] {
+            #expect(sentence.hasPrefix("SQLite's memory statistics stay on"))
+        }
     }
 
     /// The store's own keying (`AppDatabase.configuration(key:)`) and migrations on a pool of
     /// GRDB connections, a write on the writer and reads on several readers at once. Opened
-    /// through GRDB rather than `AppDatabase.onDisk` so that nothing on the store's open road
-    /// stands between this reading and the counters: the pin reads what the connections did,
-    /// whatever the store checks when it opens.
+    /// through GRDB rather than `AppDatabase.onDisk` because the store's open runs
+    /// `SQLiteMemoryStatistics.checkedOnce`, which stops a DEBUG process when the call failed:
+    /// this pin must still reach the counters then and read them non-zero.
     @Test("after a keyed on-disk store's write and concurrent reads, SQLite's allocation counters read zero")
     func theCountersReadZero() async throws {
         let folder = FileManager.default.temporaryDirectory

@@ -833,7 +833,7 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 
 ### UNIT S RECORD
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** STOPPED AT THE FORK — the return-code CHECK is not built; its placement is proposed under UNIT S — FOR THE ORCHESTRATOR (1) and waits for the answer. Not yet run, all after the answer: the Mac `build-for-testing` and the phone `build` (S6), the two whole-package runs (S7), the four `sqlite3_db_status` suites' counts (S8). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the fork was ruled (A-984-13) and the check is built (S5). Not yet run: R-S2, the Mac `build-for-testing` and the phone `build` (S6), the two whole-package runs (S7), the four `sqlite3_db_status` suites' counts (S8). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
 
 **Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none.
 
@@ -844,7 +844,7 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | S2 | The two pins (the recorded code is `SQLITE_OK`; the counters read 0 after a real keyed on-disk store's reads and write), green | **DONE** (this commit) — `SQLiteMemoryStatisticsTests`: 2 tests in 1 suite passed (20:38, load 8.9) |
 | S3 | The revert R-S1, named before it runs: the constructor's call removed, both pins red | **DONE** — R-S1 and R-S1b both RED as predicted (−1 recorded; 2,671,840 bytes, high-water 2,676,976, 16,596 allocations counted), each restored, `git diff` empty, green (S3 below) |
 | S4 | `nm -m` on both test bundles (`_sqlite3_config` from SQLCipher, the constructor present); `Package.resolved` (both lockfiles) diff empty | **DONE for the test bundles** (S1 below); the lockfiles' diff EMPTY after the build. The apps' binaries are S6's |
-| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | **PROPOSED** (FOR THE ORCHESTRATOR (1)) — waiting for the answer; nothing of it built |
+| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | **BUILT** (this commit) as ruled (A-984-13) — S5 below; R-S2 NAMED, not yet run |
 | S6 | Headless builds: the Mac `build-for-testing` and the phone `build` (simulator); `nm -m` on both apps' binaries | PENDING (after S5) |
 | S7 | Two whole-package runs at the DEFAULT width (A-984-11), beside unit 2's R1 and R3 | PENDING (after S5) |
 | S8 | The four `sqlite3_db_status` suites, named with their counts | PENDING |
@@ -906,3 +906,16 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 - **The one line in `AppDatabase`'s init must stay outside everything that handles the key** — the ladder's seam check reads it; a line that touches the key's handling stops the unit (custody class, her R-984-2).
 - **The correction to unit 2 is accepted:** GRDB's `SQLCipher_config.h` calls `sqlite3_config(SQLITE_CONFIG_LOG, …)`, reachable only through `Database.logError`'s setter, which nothing sets; it reads no statistics. Recorded under S3.
 - **The drafted AppSpec §4 line (FOR THE ORCHESTRATOR (3)) is accepted for the closeout**, landed there with VX-941 as its pointer.
+
+#### S5 — THE CHECK AS BUILT (A-984-13)
+
+- **`Sources/VariorumCore/Persistence/SQLiteMemoryStatistics.swift`** (new): `enum SQLiteMemoryStatistics` — `configCode` (the C accessor); the pure `problem(forConfigCode:) -> String?` (nil for `SQLITE_OK`; one sentence otherwise, every one beginning "SQLite's memory statistics stay on:" and naming the code: 21 "(SQLITE_MISUSE) — the library had initialized before the core library loaded", −1 "the load-time constructor never made the call", anything else "an unexpected code"); `checkedOnce`, a `static let` whose initializer runs once per process and, on a problem, writes one `Logger(subsystem: "io.lduarte.Variorum", category: "database").error` line (the sentence `.public`) and then `assertionFailure`s with it. No throw, no refusal, no `#if DEBUG`. The constants come from GRDB's `ResultCode` (VariorumCore imports no SQLCipher module) and the sentinel from the C header.
+- **`AppDatabase.swift`: one line**, `_ = SQLiteMemoryStatistics.checkedOnce`, the FIRST statement of the private `init(_:key:)`, before `storage = .direct(writer, key)`. It reads nothing of the key and sits outside everything that handles it (the keying lives in `configuration(key:)`, untouched); it runs before the migrator, so a failing migration still passes the check.
+- **The pins, updated:** `theLoadTimeCallTook` still compares the C accessor's code with SQLCipher's own `SQLITE_OK` and takes only its failure sentence from the mapping (the test's private copy is gone — one home); new `theCheckNamesEachCode` pins the mapping (silent on `SQLITE_OK`; 21, −1 and `SQLITE_ERROR` each named, every sentence with the shared opening); `theCountersReadZero`'s doc now says why it opens through GRDB (the check would stop a DEBUG process before the counters are read).
+- **Built and green:** `swift build --build-tests --jobs 6` complete (146.20 s, 20:44, load 20.5); `swift test --skip-build --filter "SQLiteMemoryStatisticsTests|StoreBindingTests"` — 13 tests in 2 suites passed (the 3 pins and `StoreBindingTests`' 10, which make keyed on-disk `AppDatabase`s through the checked init), 20:47, load 20.6.
+
+#### R-S2 (named before it runs)
+
+- **The edit:** the same one-line revert as R-S1 (the constructor's `sqlite3_config` line deleted in `MemoryStatisticsOff.c`); rebuild; `swift test --skip-build --filter StoreBindingTests` alone (a suite whose every test makes an `AppDatabase`; the pins left out so nothing else can report first).
+- **Predicted:** a TRAP, not a red and not a hang — the test helper stops at the first `AppDatabase` with the assertion's sentence "SQLite's memory statistics stay on: sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0) recorded -1 — the load-time constructor never made the call", and `swift test` reports the helper's unexpected signal. One new crash report for the helper is expected. Watchdog: the poller gives up at 150 s and the run is stopped by its own PID only.
+- **Restore:** `git restore --staged --worktree Sources/CSQLiteMemoryStatistics/MemoryStatisticsOff.c`, `git diff` empty, rebuild, the same filter green.

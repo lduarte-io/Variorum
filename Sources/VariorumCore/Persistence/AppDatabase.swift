@@ -29,6 +29,7 @@ public struct AppDatabase: Sendable {
     let storage: Storage
 
     private init(_ writer: any DatabaseWriter, key: StoreKey? = nil) throws {
+        _ = SQLiteMemoryStatistics.checkedOnce
         storage = .direct(writer, key)
         try AppDatabase.migrator.migrate(writer)
     }
