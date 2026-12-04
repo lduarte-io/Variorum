@@ -29,9 +29,10 @@ enum SQLiteMemoryStatistics {
     }
 
     /// Runs once per process, at the first `AppDatabase`. The code was fixed when the image
-    /// loaded and nothing afterwards changes it, so this is a report and never a gate: a
-    /// failed call leaves the statistics on and every open proceeds. The DEBUG assertion is
-    /// the standing guard that each app's own link still carries the constructor.
+    /// loaded and nothing afterwards changes it, so this never refuses an open: a failed call
+    /// leaves the statistics on, and the log line names the code. In DEBUG the assertion then
+    /// stops the process at that first store — the standing guard that each app's own link
+    /// still carries the constructor.
     static let checkedOnce: Void = {
         guard let problem = problem(forConfigCode: configCode) else { return }
         log.error("\(problem, privacy: .public)")
