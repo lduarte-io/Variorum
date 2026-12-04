@@ -177,9 +177,9 @@ nonisolated enum CapabilityRegistry {
     /// native insert/divide hand the ring to a block the panel does not render.
     /// So while the panel is up these doors are not live (P-2: a door that can
     /// never act in its context isn't rendered) — and the panel consumes any
-    /// dispatch that still reaches it, so none falls to Write's caret beneath
-    /// the sheet. The rule wraps each verb's own rule: with the panel down,
-    /// nothing changes.
+    /// dispatch that still reaches it in its own window, so none falls to
+    /// Write's caret beneath the sheet. The rule wraps each verb's own rule:
+    /// with the panel down, nothing changes.
     private static func outsideWritesTakesPanel(
         _ rule: @escaping @Sendable (CapabilityContext) -> Capability.Availability
     ) -> @Sendable (CapabilityContext) -> Capability.Availability {
@@ -774,9 +774,12 @@ nonisolated enum CapabilityRegistry {
         // **It is BLOCK-scoped**: named for what it is and showing the whole
         // block's time — never under a `note ▾` menu, where it would read as
         // the note's history.
+        //
+        // Write's take panel draws the same word in its header (the `.surface`
+        // door): the bars stand beneath its window-modal sheet (R-982-6).
         Capability(
             id: .showBlockHistory, verb: BlockHistoryPath.name, scope: .block,
-            doors: [.bottomBar, .palette],
+            doors: [.bottomBar, .palette, .surface],
             shortcutLabel: nil, takesAccess: .native,
             unavailableNote: "Put the caret in a block and its History shows "
                 + "that block's saved moments, its archived and deleted takes, "
@@ -1139,13 +1142,17 @@ nonisolated enum CapabilityRegistry {
             doors: [.menuBar],
             shortcutLabel: "⌃⌘↑", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
-            availability: writeEditor),
+            // Grey while a take panel is up in ANY window: the panel's
+            // grey is app-wide, the block verbs' own wrap (P-982-1).
+            availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .nextBlock, verb: "Next Block", scope: .block,
             doors: [.menuBar],
             shortcutLabel: "⌃⌘↓", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
-            availability: writeEditor),
+            // Grey while a take panel is up in ANY window: the panel's
+            // grey is app-wide, the block verbs' own wrap (P-982-1).
+            availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .blockComments, verb: "Comments…", scope: .block,
             doors: [.menuBar, .bottomBar],
@@ -3061,6 +3068,8 @@ nonisolated enum CapabilityRegistry {
         case .showNoteVersions: id = .showNoteVersions
         case .saveNoteVersion: id = .saveNoteVersion
         case .showNoteTray: id = .showNoteTray
+        case .exportBlock: id = .exportCaretBlock
+        case .adjacentBlock(let step): id = step < 0 ? .previousBlock : .nextBlock
         case .find(let action):
             switch action {
             case .show: id = .findInPost

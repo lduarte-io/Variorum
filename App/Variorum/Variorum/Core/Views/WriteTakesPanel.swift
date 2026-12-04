@@ -11,32 +11,13 @@
 //  (archive/lock/delete, refusals speaking), archived takes visible with
 //  their way back, and the R84 note on journal-shaped posts.
 //
-//  **P39b (the pre-13u round, Act 2's sweep; fixed at 13u2 UNIT D) — THIS
-//  FILE MOVED, and the move IS the fix.** It lived in `Features/Editor/` and
-//  constructed a `TakesViewModel` at its `init` — a feature CONSTRUCTING a
-//  sibling feature's view model, which is lifecycle ownership and exactly
-//  what the cross-feature rule forbids after its 2026-08-30 refinement. The
-//  sweep measured 57 candidate sites across the app and found two real
-//  violations; this is the second.
-//
-//  The file belongs HERE by its own first paragraph: it is take machinery
-//  wearing the Takes tab's card grammar, over the Takes tab's view model.
-//  With it in the Takes feature, the construction is a feature building its
-//  OWN model, and what the Editor does — presenting this view in a sheet —
-//  is the thing the refined rule explicitly blesses: *"A view RENDERING a
-//  sibling's view is legal composition, not a violation."*
-//
-//  **The literal remedy P39b sketched — "RootView constructs, features
-//  receive" — was measured and rejected, and the measurement is the reason:**
-//  `EditorView` is constructed at FIVE sites in FOUR features (the post
-//  detail, Canvas, the book view, the book spread ×2) and at none of them by
-//  `RootView`, so threading a `TakesViewModel` factory down to this sheet
-//  would have touched four surfaces to relocate one `init` — and the model's
-//  life is the SHEET's, which is what `@State`'s `init(initialValue:)` is
-//  for. Moving the file removes the violation instead of moving it.
-//
-//  ZERO behaviour change: no line of this view's body was touched and every
-//  pin that names it rides unmodified.
+//  It lives in the Mac's shared home because more than one feature renders it,
+//  and a view two features consume belongs to neither (CLAUDE.md's
+//  architecture rule). It constructs its own
+//  `TakesViewModel` at `init`: the model's life is the SHEET's, which is what
+//  `@State`'s `init(initialValue:)` is for, and `EditorView` is constructed
+//  at sites in several features, none of them `RootView`, so a factory
+//  threaded down to this sheet would touch every one of them (P39b).
 //
 
 import GRDB
@@ -54,6 +35,13 @@ struct WriteTakesPanel: View {
     /// VX-154: the panel's report to the registry while it is up (the verbs
     /// that act where she writes are grey for as long as it holds).
     @State private var attachToken: UUID?
+    /// The window's ⌘K palette while it stands over this panel, the one
+    /// presentation whose `afterDismiss` is owed once its sheet has gone, and
+    /// the one palette held while a sheet of the panel's own is up. The window
+    /// composed it; the panel only renders it (A-982-8).
+    @State private var paletteOverPanel: PaletteOverPanel?
+    @State private var paletteOwed: PaletteOverPanel?
+    @State private var paletteHeld: PaletteOverPanel?
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -81,23 +69,31 @@ struct WriteTakesPanel: View {
         .unarchiveTake, .archiveTake, .labelTake, .lockTake, .deleteTake,
         // VX-594 (R-601-4): the card ⌄ menu's "New branched take".
         .newTake,
+        // The header's own "history" door (R-982-6).
+        .showBlockHistory,
     ]
 
     /// VX-154: how the panel closes itself — `EditorView` passes the sheet's
     /// own binding road; nil (a direct host) falls back to `dismiss`.
     private let onClose: (() -> Void)?
 
+    /// Where Export Block writes: nil (every host) is the save panel; a pin
+    /// hands a file URL (`NoteExport`'s `destination` seam).
+    private let exportDestination: ((String) -> URL?)?
+
     /// `model` is a pin's road in (it reads the request state the panel's
     /// acts set); the app passes nil and the panel builds its own, exactly as
-    /// before — the construction P39b moved here stays here.
+    /// before — the construction stays in the panel (the header says why).
     init(
         session: AppSession, postID: String, blockID: String,
-        onClose: (() -> Void)? = nil, model: TakesViewModel? = nil
+        onClose: (() -> Void)? = nil, model: TakesViewModel? = nil,
+        exportDestination: ((String) -> URL?)? = nil
     ) {
         self.session = session
         self.postID = postID
         self.blockID = blockID
         self.onClose = onClose
+        self.exportDestination = exportDestination
         let panelModel = model ?? TakesViewModel(session: session, postID: postID)
         // VX-154: this model serves ONE block — its ring never stands
         // outside it, and its archive receipt names this panel's list.
@@ -146,6 +142,17 @@ struct WriteTakesPanel: View {
                         Task { await model.fileSavepoint(pending, named: name) }
                     }
                 Spacer()
+                // The panel's own history door (R-982-6): the bars' history
+                // word stands beneath this window-modal sheet, where no click
+                // reaches it. Over the panel, for the panel's block; a block
+                // that has left the note shows the gone face and no door (P-2).
+                if slot != nil {
+                    Button(tokens.chromeLabel(BlockHistoryPath.doorLabel)) {
+                        model.requestBlockHistory(blockID: blockID)
+                    }
+                    .buttonStyle(VoicedButtonStyle(tokens: tokens))
+                    .help(BlockHistoryPath.doorHelp)
+                }
                 Button("Open Takes mode") {
                     // 13b 1b: composed routing (P-4) — and the ring lands
                     // bloomed on this block over there. A refused switch
@@ -244,11 +251,22 @@ struct WriteTakesPanel: View {
         // still reach Write.
         .onAppear {
             commandToken = session.commandRouter.registerHandler { handleRouted($0) }
-            attachToken = session.commandRouter.attachWriteTakesPanel()
+            attachToken = session.commandRouter.attachWriteTakesPanel(presentPalette: { takePalette($0) })
         }
+        // ⌘K over the panel: the window's palette, handed over to stand here
+        // rather than wait behind this sheet. A row picked in it is
+        // held by the window and runs here, once the palette's sheet has gone
+        // — the one point where a surface the act presents cannot collide
+        // with a sheet still leaving (A-982-8).
+        .sheet(item: $paletteOverPanel, onDismiss: paletteDismissed) { palette in
+            palette.view
+        }
+        // The panel's own sheets. A ⌘K palette offered while one is up is
+        // held, and each sheet's dismissal presents it (`presentHeldPalette`).
         .sheet(item: Binding(
             get: { model.takeLabelRequest },
-            set: { model.takeLabelRequest = $0 })
+            set: { model.takeLabelRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { request in
             TakeLabelSheet(currentLabel: request.currentLabel) { label in
                 Task { await model.setTakeLabel(request.variantID, label: label) }
@@ -257,20 +275,22 @@ struct WriteTakesPanel: View {
         // VX-154: the presentations the panel's routed arms raise — the Takes
         // bar's own (`TakesBottomBar`'s sheets, the same model requests), so
         // a door pressed here acts HERE (P-2) instead of queueing a sheet
-        // behind this one on the caret block. Block History's NAMED home is
-        // the post detail's inspector (`requestBlockHistory` asks the router
-        // first); this sheet is the fallback where none is mounted.
+        // behind this one on the caret block. History & Lineage opens here,
+        // over the panel, never in the note's full pane beneath this sheet
+        // (`TakesViewModel.presentBlockHistory`, R-982-4).
         .sheet(item: Binding(
             get: { model.commentsRequest },
-            set: { model.commentsRequest = $0 })
+            set: { model.commentsRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { target in
             CommentsPanel(session: session, blockID: target.blockID)
         }
-        // VX-801 (VX-827 U3a): the history fallback is the Commits face; the
-        // origin door keeps the panel through its own slot (gate G2).
+        // VX-801 (VX-827 U3a): the panel's history sheet is the Commits face;
+        // the origin door keeps the panel through its own slot (gate G2).
         .sheet(item: Binding(
             get: { model.blockHistoryRequest },
-            set: { model.blockHistoryRequest = $0 })
+            set: { model.blockHistoryRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { request in
             BlockHistorySurface(
                 session: session, request: request,
@@ -281,13 +301,17 @@ struct WriteTakesPanel: View {
         }
         .sheet(item: Binding(
             get: { model.trayRequest },
-            set: { model.trayRequest = $0 })
+            set: { model.trayRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { request in
             TrayPanel(
                 session: session, postID: request.postID,
                 revealBlockID: request.revealBlockID)
         }
         .onDisappear {
+            // A palette still held for one of the panel's own sheets goes with
+            // the panel; detaching clears the router's fact with it.
+            paletteHeld = nil
             if let commandToken {
                 session.commandRouter.unregisterHandler(commandToken)
             }
@@ -325,7 +349,13 @@ struct WriteTakesPanel: View {
     /// grey while the panel is up and refuse here; ⌘⇧T closes the panel. The
     /// note's own commands (seal, versions, ⌘⇧S, the tray, find, ⌘⇧L) still
     /// reach Write — the same note either way.
+    ///
+    /// **All of it only in the panel's own window.** A panel left up in a
+    /// window she is not in (the book Index's outlives its window losing key)
+    /// answers nothing: every command passes it, exactly as if no panel were
+    /// there (A-982-12).
     private func handleRouted(_ command: RoutedCommand) -> Bool {
+        guard standsInActiveWindow else { return false }
         switch command {
         case .takes(let takes):
             return handleTakesKey(takes)
@@ -368,11 +398,21 @@ struct WriteTakesPanel: View {
         case .archiveBlock:
             guard slot != nil else { return refuseBlockGone() }
             Task { await model.archiveFocusedBlock(blockID: blockID) }
-        // The verbs that cut, join or add blocks where she writes: GREY while
-        // the panel is up (the registry's `outsideWritesTakesPanel`), so a
-        // dispatch only reaches here by a road that bypasses the menu — and it
-        // is consumed with the panel's line, never handed to Write's caret.
-        case .structural, .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd:
+        // File ▸ Export Block: this block, never Write's caret block beneath
+        // the sheet (A-982-2).
+        case .exportBlock:
+            guard slot != nil else { return refuseBlockGone() }
+            Task {
+                await ShellActions.exportBlock(
+                    session: session, postID: postID, blockID: blockID,
+                    destination: exportDestination)
+            }
+        // The verbs that cut, join or add blocks where she writes, and the
+        // block jumps that move her caret there: GREY while the panel is up
+        // (the registry's `outsideWritesTakesPanel`), so a dispatch only
+        // reaches here by a road that bypasses the menu — and it is consumed
+        // with the panel's line, never handed to Write's caret.
+        case .structural, .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd, .adjacentBlock:
             model.refuse(Self.actsInTheNoteNote)
         // The NOTE's own commands — the same note the panel shows — and
         // `.pageFan`, which the registry greys in Write (the board's alone).
@@ -380,6 +420,13 @@ struct WriteTakesPanel: View {
             return false
         }
         return true
+    }
+
+    /// Whether the panel's own window — the one active when it attached — is
+    /// the registry's last-known-key root window
+    /// (`CommandRouter.writeTakesPanelIsInActiveWindow`).
+    private var standsInActiveWindow: Bool {
+        attachToken.map { session.commandRouter.writeTakesPanelIsInActiveWindow($0) } ?? false
     }
 
     /// The take the panel's ring is in — nil when no card is live (the ring
@@ -482,6 +529,56 @@ struct WriteTakesPanel: View {
     private func refuseBlockGone() -> Bool {
         model.refuse("This block is no longer in the note.")
         return true
+    }
+
+    // MARK: - ⌘K over the panel (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`)
+
+    /// Whether the panel is presenting a sheet of its own — a second sheet
+    /// asked of it then would collide with that one.
+    private var presentsItsOwnSheet: Bool {
+        model.takeLabelRequest != nil || model.commentsRequest != nil
+            || model.blockHistoryRequest != nil || model.trayRequest != nil
+    }
+
+    /// The router's offer of the window's palette, always taken, so the
+    /// window opens nothing: presented over the panel now, or — while a sheet
+    /// of the panel's own is up — held, the one offer pending, until that
+    /// sheet has gone (P-982-4). The router counts a held palette
+    /// as up, so ⌘K meanwhile does nothing.
+    private func takePalette(_ palette: PaletteOverPanel) {
+        if presentsItsOwnSheet {
+            paletteHeld = palette
+        } else {
+            present(palette)
+        }
+    }
+
+    private func present(_ palette: PaletteOverPanel) {
+        paletteOwed = palette
+        paletteOverPanel = palette
+    }
+
+    /// One of the panel's own sheets has gone: the palette held for it is
+    /// presented over the panel. On the next main-actor turn, so a panel
+    /// leaving together with that sheet has dropped the palette first
+    /// (`onDisappear`) and nothing is asked of a panel on its way out.
+    private func presentHeldPalette() {
+        Task { @MainActor in
+            guard let held = paletteHeld, !presentsItsOwnSheet else { return }
+            paletteHeld = nil
+            present(held)
+        }
+    }
+
+    /// The palette's sheet has gone (⎋, a pick, any road): the router hears
+    /// first, then the window's held act runs.
+    private func paletteDismissed() {
+        let owed = paletteOwed
+        paletteOwed = nil
+        if let attachToken {
+            session.commandRouter.writeTakesPanelPaletteDismissed(attachToken)
+        }
+        owed?.afterDismiss()
     }
 
     // MARK: - Cards (the one grammar)

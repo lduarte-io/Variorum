@@ -370,15 +370,7 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $paletteOpen) {
-            CommandPaletteView(
-                model: palette,
-                onOpen: { picked, blockID in open(picked, blockID: blockID) },
-                // A passage lands at its match …
-                onLand: { picked, blockID, find in open(picked, blockID: blockID, find: find) },
-                // … and the road row opens the Library's answer sheet on the
-                // same words (R-13o-9).
-                onSearchLibrary: { words in searchLibrary(words) })
-            .environment(theme)
+            paletteComposition(deferPick: nil)
         }
         // THE iCLOUD DRIVE OFFER's sheet. It never opens at the first backup
         // run (no first-open greeting — R-13r-12); the ask is the calm-asks
@@ -563,8 +555,8 @@ struct RootView: View {
         }
         .onChange(of: router.paletteRequested) { _, requested in
             guard requested else { return }
-            paletteOpen = true
             router.paletteRequested = false
+            adoptPaletteRequest()
         }
         // ⌘K's quick-note row. The pad is a singleton
         // window, so this opens the same one the menu-bar extra, ⌘⇧N and
@@ -782,6 +774,9 @@ struct RootView: View {
         // The key window's kind — the sidebar toggle's gate, a registry fact
         // the View-menu item reads back.
         session.commandRouter.windowKind = { windows.activeWindowKind }
+        // The window whose surfaces are live — the one a take panel attaches
+        // in, so only that window's ⌘K reaches it (A-982-9).
+        session.commandRouter.activeWindowID = { windows.activeWindowID }
         // The first-edit note names its target
         // book by the chooser's own order, and that order floats what she
         // has visited — which lives per window, so it reads the key one too.
@@ -1693,9 +1688,10 @@ struct RootView: View {
                 }
                 catalog.askSearchFieldForKeyboard()
             },
-            // The field drives nothing while ⌘K's palette
-            // is presented over this window (its road asks its own words).
-            inert: paletteOpen)
+            // The field drives nothing while this window's ⌘K palette is up
+            // — its sheet, or over a take panel (its road asks its own words).
+            inert: PaletteAdoption.paletteIsUp(
+                router: session.commandRouter, window: windowID, rootPaletteOpen: paletteOpen))
     }
 
     /// Navigation with an optional caret-precise block landing (Stage C) —
@@ -1739,6 +1735,35 @@ struct RootView: View {
                 adopt(.post(id), in: pane ?? router.workspace.focusedPane)
             }
         }
+    }
+
+    /// **This window's ⌘K palette — ONE composition, whoever presents it.**
+    /// The window's own sheet composes it with no deferral; over a take panel
+    /// the window holds a picked row's act until the palette has gone.
+    private func paletteComposition(deferPick: PalettePickDeferral?) -> some View {
+        CommandPaletteView(
+            model: palette,
+            onOpen: { picked, blockID in open(picked, blockID: blockID) },
+            // A passage lands at its match …
+            onLand: { picked, blockID, find in open(picked, blockID: blockID, find: find) },
+            // … and the road row opens the Library's answer sheet on the
+            // same words (R-13o-9).
+            onSearchLibrary: { words in searchLibrary(words) },
+            deferPick: deferPick)
+        .environment(theme)
+    }
+
+    /// ⌘K's one decision, made at the request from the router's state: over
+    /// the take panel attached in THIS window when there is one, else this
+    /// window's own sheet; nothing while this window's palette is up
+    /// (`PaletteAdoption`).
+    private func adoptPaletteRequest() {
+        let presentation = PaletteAdoption.adopt(
+            router: session.commandRouter, window: windowID, rootPaletteOpen: paletteOpen
+        ) { deferPick in
+            AnyView(paletteComposition(deferPick: deferPick))
+        }
+        if presentation == .root { paletteOpen = true }
     }
 
     /// The ⌘K vocabulary (R15): navigation rows here in composition, ACT rows

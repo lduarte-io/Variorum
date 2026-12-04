@@ -740,26 +740,83 @@ final class CommandRouter {
     // MARK: - Write's take panel (VX-154, the VX-282 run)
 
     /// Write's take panel reports itself here while it is up — the takes
-    /// board's shape exactly, for its reason: availability must track the
-    /// surface that actually answers, and while the panel is the LIFO top the
-    /// verbs that act where she writes cannot act from it
-    /// (`CapabilityContext.writeTakesPanelAttached`). A SET of tokens (mount
-    /// order is SwiftUI's; a flag would be cleared by a departing teardown).
-    @ObservationIgnored private var writeTakesPanelTokens: Set<UUID> = []
+    /// board's shape, for its reason: availability must track the surface
+    /// that actually answers, and while the panel is the LIFO top the verbs
+    /// that act where she writes cannot act from it. Each attachment is
+    /// stamped with the window that was active when the panel attached — the
+    /// panel's own window, since live surfaces mount in the active window
+    /// alone (`PaneMount`) — and, for a panel that can, its way to present a
+    /// window's ⌘K palette over itself.
+    private struct PanelAttachment {
+        let token: UUID
+        let window: UUID?
+        let present: ((PaletteOverPanel) -> Void)?
+    }
 
-    /// Observable so menu enablement re-evaluates when the panel comes and goes.
-    private(set) var writeTakesPanelAttached = false
+    /// Attachment order, so the most recent attachment answers; a list, never
+    /// a flag (mount order is SwiftUI's; a flag would be cleared by a
+    /// departing teardown). Observable: the panel fact reads it, so menu
+    /// enablement re-evaluates when a panel comes and goes.
+    private var writeTakesPanels: [PanelAttachment] = []
 
-    func attachWriteTakesPanel() -> UUID {
+    /// **A take panel is attached in ANY window** — the registry's fact
+    /// (`CapabilityContext.writeTakesPanelAttached`). Never the active
+    /// window's alone: the active window is learned only from a root window's
+    /// own becoming key, so while a panel's sheet holds the keyboard it can
+    /// still name another window, and a grey scoped to it would go live where
+    /// she is working (A-982-13).
+    var writeTakesPanelAttached: Bool { !writeTakesPanels.isEmpty }
+
+    /// Whether the panel attached under `token` stands in the active window —
+    /// the registry's last-known-key root window; the panel answers routed
+    /// commands only there.
+    func writeTakesPanelIsInActiveWindow(_ token: UUID) -> Bool {
+        guard let panel = writeTakesPanels.first(where: { $0.token == token }) else { return false }
+        return panel.window == activeWindowID()
+    }
+
+    /// The attachments whose panel has taken a palette now — one per window
+    /// at most, since ⌘K does nothing in a window whose palette is up.
+    /// Observable: ⌘K and the window's sidebar field read it.
+    private var palettesShownBy: Set<UUID> = []
+
+    /// **Whether a ⌘K palette is up over a take panel in `window`** — the
+    /// window of the attachment that took it. ⌘K in that window does nothing
+    /// and its sidebar field drives nothing; another window's are its own
+    /// (`PaletteAdoption.paletteIsUp`).
+    func paletteOverWriteTakesPanel(inWindow window: UUID?) -> Bool {
+        writeTakesPanels.contains { $0.window == window && palettesShownBy.contains($0.token) }
+    }
+
+    func attachWriteTakesPanel(presentPalette: ((PaletteOverPanel) -> Void)? = nil) -> UUID {
         let token = UUID()
-        writeTakesPanelTokens.insert(token)
-        writeTakesPanelAttached = true
+        writeTakesPanels.append(
+            PanelAttachment(token: token, window: activeWindowID(), present: presentPalette))
         return token
     }
 
     func detachWriteTakesPanel(_ token: UUID) {
-        writeTakesPanelTokens.remove(token)
-        writeTakesPanelAttached = !writeTakesPanelTokens.isEmpty
+        writeTakesPanels.removeAll { $0.token == token }
+        // A panel that leaves under its palette takes the palette with it: the
+        // set holds live attachments only.
+        palettesShownBy.remove(token)
+    }
+
+    /// **Hands a window's palette to the take panel attached in THAT window**
+    /// (A-982-9): the most recent such attachment that can present one takes
+    /// it — over the panel at once, or held while a sheet of the panel's own
+    /// is up. True when one did; the window then opens nothing itself.
+    func presentPaletteOverWriteTakesPanel(_ palette: PaletteOverPanel, inWindow window: UUID?) -> Bool {
+        guard let presenter = writeTakesPanels.last(where: { $0.window == window && $0.present != nil })
+        else { return false }
+        presenter.present?(palette)
+        palettesShownBy.insert(presenter.token)
+        return true
+    }
+
+    /// The panel's palette sheet has gone (its dismissal, any road).
+    func writeTakesPanelPaletteDismissed(_ token: UUID) {
+        palettesShownBy.remove(token)
     }
 
     // MARK: - Surface command handlers (LIFO — last mounted wins)
@@ -947,6 +1004,9 @@ final class CommandRouter {
     /// 18o U1 (17e (12)): the KEY window's kind — the sidebar toggle's gate
     /// as a registry fact. Wired the same way, through the window registry.
     @ObservationIgnored var windowKind: () -> WindowRegistry.Kind? = { nil }
+    /// The window whose surfaces are live — the one a take panel attaches in
+    /// (A-982-9). Wired by the shell to `WindowRegistry.activeWindowID`.
+    @ObservationIgnored var activeWindowID: () -> UUID? = { nil }
     /// 13n-c Stage B R1 B6: the library's wing count (⌘L's gate) — wired by
     /// the session to its `WingState`.
     @ObservationIgnored var wingCount: () -> Int = { 1 }

@@ -526,6 +526,51 @@ struct RedoStackTests {
         }
     }
 
+    /// **The undo door's sequence, headless: a redo after an INSURED undo
+    /// re-applies.** The hosted `DestructiveUndoWarningTests.redoNeverAsks`
+    /// drives divide → edit the first half → ⌥⌘Z with the A12 confirm
+    /// approved → ⇧⌥⌘Z through `ShellActions`; its red was the door's
+    /// one-flight latch (the redo pressed inside the undo's flight — the
+    /// record `notes/plans/fixes/vx-500-sync-followups.md`, REDO REGRESSION
+    /// RECORD), never the stack. This is the same sequence with no door, no
+    /// latch and no editor: the warning names the entry, the undo insures the
+    /// edited buffer and restores it, and the redo puts the divide back —
+    /// exactly what the undo took, the edit kept in the savepoint.
+    @Test func aRedoAfterAnInsuredUndoReAppliesTheDivide() throws {
+        try withOperations { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            let post = try ops.createPost()
+            let a = try ops.seedBlock(in: post.id, text: "First sentence. Second one.")
+            let divided = try ops.divide(a.block.id, cut: 16)
+            let firstHalf = try #require(
+                try db.fetchString("SELECT working_text FROM variant WHERE id = ?", [a.variant.id]))
+            let edited = firstHalf + " rewritten"
+            try ops.autosave(a.variant.id, text: edited, charDelta: 10)
+
+            let warning = try #require(stack.pendingUndoWarning(with: ops),
+                                       "the edit since the divide is the insurance class")
+            #expect(warning == UndoStack.PendingUndoWarning(label: "Divide", bufferCount: 1))
+
+            #expect(try stack.undoReporting(with: ops) == UndoStack.Outcome(label: "Divide", changed: true))
+            #expect(try liveBlockOrder(db, in: post.id) == [a.block.id])
+            #expect(stack.redoDepth == 1)
+            let savepoints = try db.read { db in
+                try String.fetchAll(
+                    db, sql: "SELECT text FROM commit_point WHERE variant_id = ? AND kind = 'auto'",
+                    arguments: [a.variant.id])
+            }
+            #expect(savepoints == [edited], "the undo insured what it set aside")
+
+            #expect(try stack.redoReporting(with: ops) == UndoStack.Outcome(label: "Divide", changed: true))
+            #expect(try liveBlockOrder(db, in: post.id) == [a.block.id, divided.block.id])
+            #expect(try db.read { try Queries.renderPost($0, containerID: post.id) }.compactMap(\.text)
+                    == ["First sentence.", "Second one."])
+            #expect(stack.redoDepth == 0)
+            #expect(stack.depth == 1)
+        }
+    }
+
     @Test func anObsoleteRedoPopsQuietlyInsteadOfWedgingTheStack() throws {
         // The mirror of the stale-UNDO rule (`UndoStackTests`): the world
         // moved past the entry, so redo pops instead of throwing forever.

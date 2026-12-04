@@ -172,6 +172,19 @@ struct ShellActions {
     /// await, and a press that finds it held refuses in the phone's words.
     /// It is SHARED with ⇧⌥⌘Z (`structuralRedo`), as the phone's is: a redo
     /// landing inside this gap is the same crossing one door over.
+    ///
+    /// **Her typing lands first (A-982-1), inside the latch and before the
+    /// warning read.** The warning and the inverse read `working_text` ROWS,
+    /// and inside the autosave debounce those rows do not hold what she just
+    /// typed: a door that reads first asks A12's question of the wrong words
+    /// (and answers no), the inverse insures nothing, and her pending autosave
+    /// then lands on a pre-undo snapshot and RESCUES — her words back over the
+    /// undo, the undo's words a `'conflict'` take. An entry carries a label,
+    /// never its rows, so the door cannot name the note it touches: every open
+    /// post's pending typing lands (`flushEveryOpenPost`, the MCP door's road —
+    /// ∝ the notes open, P1). Its outcome is not consulted; the guarded
+    /// autosave stays the net beneath. A press during the flush still finds
+    /// the latch held.
     func structuralUndo(confirm: ((UndoStack.PendingUndoWarning) -> Bool)? = nil) {
         guard session.beginStructuralUndoDoor() else {
             status.refuse(StructuralUndoCopy.anotherIsLanding)
@@ -180,6 +193,7 @@ struct ShellActions {
         let undoStack = session.undoStack  // Sendable; the closure must not capture the session
         Task { @MainActor in
             defer { session.endStructuralUndoDoor() }
+            await session.flushEveryOpenPost()
             do {
                 let warning = try await session.runner.run { ops in
                     undoStack.pendingUndoWarning(with: ops)
@@ -225,6 +239,10 @@ struct ShellActions {
     /// after the confirm she answered described a different one. Its own
     /// single submission reads and pops atomically, so two REDO presses were
     /// never the defect; the shared latch is the phone's rule, whole.
+    ///
+    /// Her typing lands first here too, for the undo door's reason (A-982-1):
+    /// the re-apply rewrites takes from the entry's pre-images, and its
+    /// insurance savepoint can keep only words that are on the row.
     func structuralRedo() {
         guard session.beginStructuralUndoDoor() else {
             status.refuse(StructuralUndoCopy.anotherIsLanding)
@@ -233,6 +251,7 @@ struct ShellActions {
         let undoStack = session.undoStack  // Sendable; never capture the session
         Task { @MainActor in
             defer { session.endStructuralUndoDoor() }
+            await session.flushEveryOpenPost()
             do {
                 let outcome = try await session.runner.run { ops in
                     try undoStack.redoReporting(with: ops)
@@ -447,7 +466,27 @@ struct ShellActions {
         }
     }
 
+    /// ⌃⌘↑ / ⌃⌘↓ — the caret to the previous or next block of the note she
+    /// is writing in (`editingOrActive`, which reaches the inline editors).
+    /// The routed road first: while a take panel is up in any window the pair
+    /// is grey (the registry), and a press that reaches the router anyway is
+    /// the panel's only in the panel's own window — consumed with its line,
+    /// never Write's caret beneath the sheet; in another window the panel
+    /// lets it pass (P-982-1).
+    func jumpToAdjacentBlock(_ step: Int) {
+        if router.dispatch(.adjacentBlock(step), speakingWhenUnhandled: false) { return }
+        session.editorRouter.editingOrActive?.jumpToAdjacentBlock(step)
+    }
+
+    /// File ▸ Export Block as Markdown…. The routed road first: a surface on
+    /// top that names its own block answers — Write's take panel, in its own
+    /// window, exports the block it shows, never Write's caret block beneath
+    /// its sheet; in another window it lets the press pass (A-982-2).
+    /// With none claiming it, the block she is in: the inline editors (the
+    /// book's Outline) register with the editor router and no routed handler,
+    /// so the caret road is the only one that reaches them.
     func exportCaretBlock() {
+        if router.dispatch(.exportBlock, speakingWhenUnhandled: false) { return }
         // Round-1 MINOR-3: the guard SPEAKS — enablement is attachment-
         // level (the registry), so a caret outside any block (the open
         // tail) reaches here and must never be a silent no-op.
@@ -462,29 +501,45 @@ struct ShellActions {
             return
         }
         let postID = editor.postID
-        Task { @MainActor in
-            // Default filename from the block's read-time HANDLE (name else
-            // first sentence — the A6 tocHandle, one brain).
-            let handle: String? = try? await session.database.read { db in
-                try Queries.blockTOC(db, post: postID)
-                    .first { $0.blockID == blockID }
-                    .map { Queries.tocHandle(name: $0.name, text: $0.text) }
-            }
-            guard let url = ExportPanels.saveFile(
-                defaultName: ExportModel.blockExportFileName(handle: handle),
-                type: .markdownFile) else { return }
-            let exporter = ExportModel(session: session)
-            if let markdown = await exporter.markdown(forBlock: blockID) {
-                exporter.writeMarkdown(markdown, to: url)
-            }
-            if let failure = exporter.lastError {
-                status.refuse("Export failed: \(failure)")
-            } else {
-                // J37: "Exported 0 files." wrote nothing, so nothing landed.
-                status.say(
-                    exporter.lastReport ?? "Export finished.",
-                    refusing: exporter.lastReportIsRefusal)
-            }
+        Task { await Self.exportBlock(session: session, postID: postID, blockID: blockID) }
+    }
+
+    /// **Export one block as Markdown** — every door that exports a named
+    /// block runs this: the note's pending typing landed first, the save
+    /// panel (an app-modal window of its own, so it presents over a sheet
+    /// too), the block's export, and what it says. `destination` is the pins'
+    /// seam (`NoteExport`'s): the doors pass nil and get the save panel; a
+    /// pin hands a file URL.
+    static func exportBlock(
+        session: AppSession, postID: String, blockID: String,
+        destination: ((String) -> URL?)? = nil
+    ) async {
+        // The file says what she sees: words still in the autosave debounce
+        // land before the rows are read — Export Note's posture
+        // (`NoteExport.export`), its outcome not consulted.
+        _ = await session.flushExistingAutosave(forPost: postID)
+        // Default filename from the block's read-time HANDLE (name else
+        // first sentence — the A6 tocHandle, one brain).
+        let handle: String? = try? await session.database.read { db in
+            try Queries.blockTOC(db, post: postID)
+                .first { $0.blockID == blockID }
+                .map { Queries.tocHandle(name: $0.name, text: $0.text) }
+        }
+        let choose = destination ?? { name in
+            ExportPanels.saveFile(defaultName: name, type: .markdownFile)
+        }
+        guard let url = choose(ExportModel.blockExportFileName(handle: handle)) else { return }
+        let exporter = ExportModel(session: session)
+        if let markdown = await exporter.markdown(forBlock: blockID) {
+            exporter.writeMarkdown(markdown, to: url)
+        }
+        if let failure = exporter.lastError {
+            session.status.refuse("Export failed: \(failure)")
+        } else {
+            // J37: "Exported 0 files." wrote nothing, so nothing landed.
+            session.status.say(
+                exporter.lastReport ?? "Export finished.",
+                refusing: exporter.lastReportIsRefusal)
         }
     }
 

@@ -424,6 +424,11 @@ extension EditorView {
             // a book spread's inline note a way into its tray at all.
             model.requestNoteTray()
             return true
+        case .exportBlock, .adjacentBlock:
+            // The caret's export and block jumps run on the shell's caret
+            // road (`ShellActions`), which reaches the inline editors too; a
+            // routed claim is for a surface naming its own block.
+            return false
         case .showNoteVersions:
             // The post-13l polish round (rows 16/23): the note's saved moments.
             model.requestNoteVersions()
