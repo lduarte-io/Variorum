@@ -496,6 +496,19 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **Session 2b's Mac window (2026-12-03, 17:06:13–17:06:51 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** `xcodebuild test-without-building` over fourteen types (session 2a's thirteen and `BookcaseViewModelTests`) on the bundle built at `1bd1e74c6` — one launch, no restart, exit 0. `Tools/assert-tests-ran` on the bundle and the log: `executed 97 (passed 97, failed 0, expected failures 0) - skipped 0`, `VERDICT: GREEN`; fourteen suites passed in the log, the new Bookcase pin among them. No instance before or after, no crash report. **Batch 2 closes here** (VX-1060, VX-1061).
 
+### Batch 3, session 3a — diverge a note for one book
+
+**Not done in this session (first line, by the protocol):** the session opened under vx-1166's QUIET window — no `swift build`, `swift test` or `xcodebuild` until the orchestrator lifts it — so every piece is typed first and compiled after; the Mac suites need a stage window (the list at the end once the bundle is built). `duplicate_book` (A-1168-8) is session 3b's and is not built here. Not touched, as briefed: `notes/MCPSpec.md`, the guide's MCP chapter, `MCPSession.instructions`, `BookSettingsSheet.swift`, the §9 ledger.
+
+**LIVE STATUS** (opus-implementer, session 3a; every count is PENDING until its run lands here):
+
+| Piece | Status |
+|---|---|
+| 1 — the operation's wire form: her body extracted (`writeDiverge`, `registerDivergeEntry` in `Operations+Diverge.swift`), `divergePostForReadingForClient` (`Operations+MCPDiverge.swift`), `MCPWriteAct.diverge`; the acts suite `MCPDivergeActsTests` | NOT-STARTED |
+| 2 — the tool `diverge_note_for_book` (A-1168-9): catalog (`MCPToolCatalog+Diverge.swift`), the job and its lines in `MCPWriteTools`' switches, `MCPWriteTools+Diverge.swift`; `MCPDivergeServerTests`, the flush pin grown (`MCPHerEditorServerTests`), the edit list and the completeness walk, the two-store arms (`MCPTwoStoreCatalogArms+Diverge.swift`) | NOT-STARTED |
+| 3 — her side: Activity words, the receipt and its twins (`MCPPaneCopy`); `MCPDivergeFacesTests` | NOT-STARTED |
+| 4 — verification (after the quiet lifts): `swift build`, the touched suites, the whole MCP module, `build-for-testing`, the Mac type list | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
