@@ -697,19 +697,19 @@ struct MintArrivalScrollTests {
             let placeholders = onPage.filter { first.faces[$0] == false }
             facesAtFirst = "\(placeholders.count) of \(onPage.count) on the page drawn as placeholders"
         }
-        print("W-3 TRACE \(label):", "viewport=\(viewport)", "mark0=\(mark0)",
+        print("BELOW-THE-FOLD LANDING \(label):", "viewport=\(viewport)", "mark0=\(mark0)",
               "markNow=\(BookPageScroll.mark(scroll))", "samples=\(frames.count)",
               "firstFrame=\(String(describing: firstIndex))", "faces@first=\(facesAtFirst)")
-        print("W-3 TRACE \(label) keep:", "reports top/h=\(story.reports.prefix(12).map { "\(Int($0.top))/\($0.height.map { String(Int($0)) } ?? "?")" })",
+        print("BELOW-THE-FOLD LANDING \(label) keep:", "reports top/h=\(story.reports.prefix(12).map { "\(Int($0.top))/\($0.height.map { String(Int($0)) } ?? "?")" })",
               "moves=\(story.moves)")
-        print("W-3 TRACE \(label) row by frame:", perFrame.prefix(24).joined(separator: " | "))
-        print("W-3 TRACE \(label) rows above that settled after the new row first stood:",
+        print("BELOW-THE-FOLD LANDING \(label) row by frame:", perFrame.prefix(24).joined(separator: " | "))
+        print("BELOW-THE-FOLD LANDING \(label) rows above that settled after the new row first stood:",
               settledAbove.isEmpty ? "none" : settledAbove.joined(separator: " "))
         for (index, move) in moves.moves.enumerated() {
-            print("W-3 TRACE \(label) page move \(index): d=\(move.delta) to mark=\(move.mark)")
+            print("BELOW-THE-FOLD LANDING \(label) page move \(index): d=\(move.delta) to mark=\(move.mark)")
             for frame in move.frames { print("    \(frame)") }
         }
-        print("W-3 TRACE \(label) authority:",
+        print("BELOW-THE-FOLD LANDING \(label) authority:",
               BookOutlineGeometry.trace.dropFirst(min(traceStart, BookOutlineGeometry.trace.count))
                 .filter { $0.hasPrefix(anchor) && !$0.contains(" KEEP ") }.prefix(12).joined(separator: " | "))
     }
@@ -725,19 +725,18 @@ struct MintArrivalScrollTests {
         var gap: CGFloat { viewport - (top + height) }
     }
 
-    /// **The walk's press, in this host**: a laned week, optionally an earlier
-    /// mint first (monday's "+", on the page — that note left expanded
-    /// above), then the "+" of the lane whose heading stands low on the page
-    /// with its notes below the fold (`placeBelowTheFold`).
-    /// `deliveredFirst`: the mint's two halves in the order the live trace
-    /// showed — the write (the lane "+"'s own call), then the book's
-    /// observation delivering the new note, whose row stands and reports as a
-    /// CARD, and only then the arrival (`BookViewModel.arrive`) — where the
-    /// press's own task usually reaches the arrival before the delivery.
-    /// Prints the `W-3 TRACE <label>` story and returns where the new note
+    /// **The walk's press, in this host**: a laned week, then the "+" of the
+    /// lane whose heading stands low on the page with its notes below the
+    /// fold (`placeBelowTheFold`). `deliveredFirst`: the mint's two halves in
+    /// the order the live trace showed — the write (the lane "+"'s own call),
+    /// then the book's observation delivering the new note, whose row stands
+    /// and reports as a CARD, and only then the arrival
+    /// (`BookViewModel.arrive`) — where the press's own task usually reaches
+    /// the arrival before the delivery. Prints the
+    /// `BELOW-THE-FOLD LANDING <label>` story and returns where the new note
     /// settled.
     private static func pressBelowTheFold(
-        _ label: String, earlierMint: Bool, deliveredFirst: Bool = false
+        _ label: String, deliveredFirst: Bool = false
     ) async throws -> BelowTheFoldPress {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)
@@ -751,18 +750,6 @@ struct MintArrivalScrollTests {
             let viewport = try #require(rig.viewport, "the page reported its height")
             let scroll = try #require(rig.pageScroll, "the page's scroll view")
             let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
-            var earlier: String?
-            if earlierMint {
-                let first = Set(rig.model.entries.map(\.postID))
-                press(0)
-                await rig.settle(until: {
-                    guard let minted = rig.model.focusedPostID, !first.contains(minted) else { return false }
-                    return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
-                }, turns: 400)
-                let focused = try #require(rig.model.focusedPostID, "the premise: monday's \"+\" made and focused a note")
-                earlier = focused
-                await rig.hold(seconds: 0.3)
-            }
             let placed = await placeBelowTheFold(rig, byLane, viewport: viewport, scroll: scroll)
             let chosen = try #require(placed.chosen,
                                       "the premise: a lane whose heading stands low on the page with its notes below the fold (headings at the top \(placed.headings) of \(viewport); aim \(placed.aim))")
@@ -785,7 +772,7 @@ struct MintArrivalScrollTests {
                 let cardTop = try #require(BookOutlineGeometry.anchorTops[card],
                                            "the premise: the new note's row reported before its arrival (the entries delivered first)")
                 let cardHeight = try #require(BookOutlineGeometry.rowHeights[card])
-                print("W-3 TRACE \(label) delivered first:", "card top=\(cardTop) h=\(cardHeight)",
+                print("BELOW-THE-FOLD LANDING \(label) delivered first:", "card top=\(cardTop) h=\(cardHeight)",
                       "foot past the page=\(cardTop + cardHeight - viewport)", "moved=\(BookPageScroll.mark(scroll) - mark0)")
                 try #require(rig.model.focusedPostID != id, "the premise: the row stood as a card, not yet focused")
                 try #require(cardTop + cardHeight > viewport + BookView.landingTolerance,
@@ -806,9 +793,8 @@ struct MintArrivalScrollTests {
             moves.stop()
 
             let anchor = BookOutlineRows.Row.noteAnchor(minted)
-            print("W-3 TRACE \(label): lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
+            print("BELOW-THE-FOLD LANDING \(label): lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
                   "headings at the top=\(placed.headings) aim=\(placed.aim)",
-                  "earlier=\(earlier.map { "expanded \(rig.model.isExpanded($0)) h \(String(describing: BookOutlineGeometry.rowHeights[BookOutlineRows.Row.noteAnchor($0)]))" } ?? "none")",
                   "responder=\(rig.window.firstResponder.map { String(describing: type(of: $0)) } ?? "none")",
                   "windowKey=\(rig.window.isKeyWindow) appActive=\(NSApp.isActive)")
             landingStory(
@@ -816,7 +802,7 @@ struct MintArrivalScrollTests {
                 sampler: sampler, moves: moves, traceStart: traceStart)
             let top = try #require(BookOutlineGeometry.anchorTops[anchor], "the new note's row reported")
             let height = try #require(BookOutlineGeometry.rowHeights[anchor])
-            print("W-3 TRACE \(label): final top=\(top) h=\(height) gap=\(viewport - (top + height))")
+            print("BELOW-THE-FOLD LANDING \(label): final top=\(top) h=\(height) gap=\(viewport - (top + height))")
             return BelowTheFoldPress(
                 viewport: viewport, top: top, height: height,
                 moved: BookPageScroll.mark(scroll) - mark0, moves: moves.moves)
@@ -850,7 +836,7 @@ struct MintArrivalScrollTests {
     /// the page from its first frame), this one's landing place is below the
     /// fold — the new note's top is below the page when it first stands.
     @Test func aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot() async throws {
-        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("live-shape", earlierMint: false))
+        Self.expectFootAtTheFoot(try await Self.pressBelowTheFold("lane-below-the-fold"))
     }
 
     /// **The live order — the new note delivered before its arrival** (RED ON
@@ -863,14 +849,7 @@ struct MintArrivalScrollTests {
     /// guard's.
     @Test func aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot() async throws {
         Self.expectFootAtTheFoot(try await Self.pressBelowTheFold(
-            "delivered-first", earlierMint: false, deliveredFirst: true))
-    }
-
-    /// A TRACE (premises only): the walk's sequence — a note minted on the
-    /// page first (monday's "+", the page still), then the below-the-fold
-    /// lane's "+", the first note still expanded above.
-    @Test func traceABelowTheFoldPressAfterAnEarlierMint() async throws {
-        _ = try await Self.pressBelowTheFold("after-a-mint", earlierMint: true)
+            "delivered-first", deliveredFirst: true))
     }
 }
 

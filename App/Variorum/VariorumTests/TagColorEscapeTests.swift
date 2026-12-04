@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("W-1 — ⎋ in the colour popover abandons the draft, held or not", .serialized)
+@Suite("⎋ in the colour popover abandons the draft, held or not", .serialized)
 struct TagColorEscapeTests {
     /// What the door wrote, in order.
     @MainActor
@@ -204,7 +204,7 @@ struct TagColorEscapeTests {
             CommentPanelKeys.delivers(toPanelIn: shown.popover, keyWindow: $0.key, eventWindow: $0.window)
         }
         let staleAfter = reader.flatMap(Self.listening)
-        print("W-1 TRACE \(label):",
+        print("TAG COLOUR ESCAPE \(label):",
               "active=\(NSApp.isActive)", "key=\(Self.describe(NSApp.keyWindow))",
               "parent=\(Self.describe(shown.window))", "popover=\(Self.describe(shown.popover))",
               "popover.parent=\(Self.describe(shown.popover.parent))",
@@ -245,7 +245,7 @@ struct TagColorEscapeTests {
     /// draft (the walk), or, where nothing routes the key on (this host),
     /// stayed open.
     @Test func escapeAbandonsTheDraft() async throws {
-        let shown = try await present("t-w1-escape-plain")
+        let shown = try await present("t-escape-plain")
         defer { shown.close() }
         try await pressEscape(shown, to: try Self.liveAddress(shown), label: "plain")
         #expect(shown.writes.all.isEmpty, "⎋ wrote nothing: \(shown.writes.all)")
@@ -261,7 +261,7 @@ struct TagColorEscapeTests {
     /// the panel go. RED ON OLD: the reader passed the parent-addressed ⎋
     /// on, and the held popover declined its own close — nothing happened.
     @Test func escapeAbandonsTheHeldDraft() async throws {
-        let shown = try await present("t-w1-escape-held")
+        let shown = try await present("t-escape-held")
         defer { shown.close() }
         shown.well.activate(true)
         await Self.turns(5)
@@ -309,13 +309,17 @@ struct TagColorEscapeTests {
         #expect(Self.listening(next) == true, "the next opening's reader listens")
     }
 
-    /// The control (a trace, no claim beyond its premises): ⎋ addressed to
-    /// the popover's OWN window — the address the reader was built for. What
-    /// the reader does there, beside what it does with the live address
-    /// above, says whether the address is the whole difference.
-    @Test func traceEscapeAddressedToThePopoversOwnWindow() async throws {
-        let shown = try await present("t-w1-escape-own-window")
+    /// **⎋ addressed to the popover's OWN window abandons the draft too** —
+    /// the popover made key, which `CommentPanelKeys.delivers` counts as the
+    /// popover's: nothing written and the selector closed (the click-away's
+    /// road would have written the draft). A guard, green before and after
+    /// the live address was taught to the reader: the address is the whole
+    /// difference between the two roads.
+    @Test func escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() async throws {
+        let shown = try await present("t-escape-own-window")
         defer { shown.close() }
         try await pressEscape(shown, to: shown.popover, label: "own-window")
+        #expect(shown.writes.all.isEmpty && !shown.selector.isOpen,
+                "⎋ on the popover's own window abandoned the draft: writes \(shown.writes.all), open \(shown.selector.isOpen)")
     }
 }
