@@ -814,7 +814,7 @@ Traced: `TagsViewModel.createTag` read `session.wing.currentID`; the pane lists 
 | 6 | VX-1134 sweep table | DONE (below) |
 | 7 | build-for-testing ×2 (`Variorum` · `VariorumMobile`) | **OWED** — Variorum green at `6238680ee`'s tree; at the tip (`2bb1dc8eb`) NOT run (QUIET NOW); VariorumMobile NOT run |
 | 8 | core swift test | **OWED** — stopped by QUIET NOW (912 passes logged in `VariorumMCPTests`, no failure seen); `LaneTagUsesTests` 2/1 GREEN alone |
-| 9 | CLOSER (a narrow verify-and-close session from tip `229b323d3`; compile fixes only, no design latitude): build-for-testing Variorum · build-for-testing VariorumMobile · the whole core `swift test` | IN PROGRESS — all three PENDING |
+| 9 | CLOSER (a narrow verify-and-close session from tip `229b323d3`; compile fixes only, no design latitude): build-for-testing Variorum · build-for-testing VariorumMobile · the whole core `swift test` | IN PROGRESS — `build-for-testing -scheme Variorum -destination 'platform=macOS'` at `4d6e5cd25` (code tree = `2bb1dc8eb`): **TEST BUILD SUCCEEDED**, zero errors, no compile fix needed (warnings in batch-touched files are pre-existing lines: `BookIndexView.swift` 1417, `BookView.swift` 4397/4452) · `build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator'`: **TEST BUILD SUCCEEDED**, zero errors, no fix · core `swift test` RUNNING |
 
 ##### The VX-1134 sweep table (the ticket's list, then the siblings found)
 
