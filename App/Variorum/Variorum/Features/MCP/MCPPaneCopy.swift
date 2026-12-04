@@ -619,6 +619,9 @@ nonisolated enum MCPPaneCopy {
         case "set_shelf_glyph": return "setting the glyph of " + shelfWords(target)
         case "move_shelf": return "moving " + shelfWords(target)
         case "delete_shelf": return "deleting " + shelfWords(target)
+        // A book's own copy of a note: TWO-SIDED (UXR1-1) — the note and the
+        // book, both at edit — so the line says the side that refused as itself.
+        case "diverge_note_for_book": return kind == "book" ? "diverging a note for \(at)" : "diverging \(at) for a book"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -803,6 +806,9 @@ nonisolated enum MCPPaneCopy {
         case "set_shelf_glyph": return "changed the glyph of " + shelfWords(target) + times
         case "move_shelf": return "moved " + shelfWords(target) + times
         case "delete_shelf": return "deleted " + shelfWords(target) + times
+        // A book's own copy of a note, logged on the BOOK (where the act
+        // happened), so a run of them in one book reads as one line.
+        case "diverge_note_for_book": return n == 1 ? "diverged a note for \(at)" : "diverged \(n) notes for \(at)"
         // VX-168: a known name's first setup key, bound as it connected.
         case "connect_bound": return "connected with a new setup, now bound to its name" + times
         // VX-198 (R-VX184-5): the newest copied setup took the name.
@@ -1696,6 +1702,16 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) \(words)\(tail)"
             if short.count <= budget { return short }
         }
+        // ONE diverge keeps WHICH BOOK holds the copy, dropping only the note's
+        // title (Open › opens the copy) — the filed duplicate's rule — and past
+        // that the book's name too, never the act.
+        if run.count == 1, first.act == .diverge {
+            let book = first.detail.map { "diverged a note for \u{201C}\($0)\u{201D}" }
+            for words in [book, "diverged a note for a book"].compactMap({ $0 }) {
+                let short = "\(first.clientName) \(words)\(tail)"
+                if short.count <= budget { return short }
+            }
+        }
         // A run of ONE configuration act keeps what it did, its titles dropped.
         if let words = titleFreeConfigurationPhrase(run) {
             let short = "\(first.clientName) \(words)\(tail)"
@@ -2045,6 +2061,11 @@ nonisolated enum MCPReceiptCopy {
             let shelf = quoted(receipts[0].targetTitle)
             guard n == 1 else { return "deleted the shelf \(shelf) \(n) times" }
             return "deleted the shelf \(shelf)" + unshelvedBooks(receipts[0].count)
+        // A book's own copy of a note, keyed on the COPY (its title the note's),
+        // its detail the book that holds it now — her door's "Diverge for “B”".
+        case .diverge:
+            return n == 1 ? "diverged \(quoted(receipts[0].targetTitle)) for \(quoted(receipts[0].detail))"
+                : "diverged \(n) notes"
         }
     }
 
