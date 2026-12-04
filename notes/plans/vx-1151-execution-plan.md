@@ -1619,8 +1619,8 @@ R2-F1: press the well, drag in the Colors panel — the popover stays, the custo
 |---|---|
 | R3-F1 — the well's size pin (rig `mount` + the door's popover well) | DONE (pin) — `TagColorWellTests.expectDrawn` in `mount` (every rig test) and on the door's popover well; the size fix NOT built, written below ready to apply; `build-for-testing` OWED (QUIET); the hosted verdict OWED (it decides round 4) |
 | R3-F4 — `laneTagUses(wingID:)` from the snapshot's own wing; doc; view-model pin; revert | DONE (code + pin) — the read takes the wing its boxes were listed in (`unusedWingID`, set with each delivery, taken at the press); the docs true; `VX1157UnusedTagLanesTests.theLaneReadNamesTheWingTheBoxesListInASwitchsGap`; `build-for-testing` OWED (QUIET); hosted green + red OWED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | OWED (QUIET) |
-| core swift test | OWED (QUIET) |
+| build-for-testing ×2 (Variorum · VariorumMobile) | DONE at QUIET OFF (04:30–04:33) on `0992e3e80` — `Variorum` (`platform=macOS`) TEST BUILD SUCCEEDED (`.build/vx1151-r3f/bft-mac.log`; no warning in a touched file); `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED (`bft-phone.log`) |
+| core swift test | DONE (04:33–04:42) on `0992e3e80` — 4,559 tests / 630 suites passed with the 15 standing known issues (the fold's armed pins and soak, VX-1186's: `termsNamingTheRetiredDuplicateReachNothingAfterTheFold`, `randomWeavesLoseNoTagNoWearingAndNoColour`, `aRejectedDeleteHoldsTheRecreationBehindIt`; the Castle pair `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy`, `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords`); the second bundle 925 tests / 159 suites passed; 0 failures; `PerfBenchmarkTests` passed first time (`.build/vx1151-r3f/core.log`) |
 
 ##### R3-F1 — the popover's well is pinned to draw at a pressable size (pin only; the fix written, not built)
 
