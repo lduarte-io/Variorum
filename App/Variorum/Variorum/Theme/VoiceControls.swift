@@ -137,6 +137,11 @@ struct VoicedMenu<Content: View>: View {
     let tokens: VoiceTokens
     let label: String
     var role: VoicedButtonStyle.Role = .secondary
+    /// A thing NAMED after `label` — a tag, in the Snippets filter's target
+    /// (VX-1134): its words wear `termInk` where one is given, while the label
+    /// and the "▾" keep the menu's ink; nil draws the label exactly as before.
+    var term: String? = nil
+    var termInk: Color? = nil
     @ViewBuilder var content: () -> Content
     @State private var hovering = false
 
@@ -144,7 +149,7 @@ struct VoicedMenu<Content: View>: View {
         Menu {
             content()
         } label: {
-            Text(tokens.chromeLabel(label) + " ▾")
+            labelText
                 .font(tokens.small)
                 .foregroundStyle(ink)
         }
@@ -175,6 +180,27 @@ struct VoicedMenu<Content: View>: View {
         case .secondary: tokens.ink
         case .quiet: tokens.muted
         }
+    }
+
+    private var labelText: Text {
+        guard term != nil else { return Text(tokens.chromeLabel(label) + " ▾") }
+        return Text(VoicedMenuLabel.words(tokens: tokens, label: label, term: term, termInk: termInk))
+    }
+}
+
+/// **A voiced menu's label words with a named term** (VX-1134): the label,
+/// then the term in `termInk` where one is given, then "▾" — voiced alike, so
+/// the words read exactly as the one voiced label always did.
+enum VoicedMenuLabel {
+    static func words(tokens: VoiceTokens, label: String, term: String?, termInk: Color?) -> AttributedString {
+        var line = AttributedString(tokens.chromeLabel(label))
+        if let term {
+            var named = AttributedString(tokens.chromeLabel(term))
+            if let termInk { named.swiftUI.foregroundColor = termInk }
+            line += named
+        }
+        line += AttributedString(" \u{25BE}")
+        return line
     }
 }
 

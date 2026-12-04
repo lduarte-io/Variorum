@@ -197,9 +197,12 @@ struct BlockTagAssignmentSheet: View {
                     .font(tokens.small)
                     .foregroundStyle(tokens.chosen)
                     .frame(width: 12, alignment: .leading)
-                Text(tag.path)
+                // The tag's path in its chosen colour (VX-1134), else the
+                // row's ink — the applied one's, or muted.
+                TagNameText(
+                    text: tag.path, tag: .row(tag),
+                    fallback: model.isApplied(tag.id) ? tokens.ink : tokens.muted)
                     .font(tokens.body)
-                    .foregroundStyle(model.isApplied(tag.id) ? tokens.ink : tokens.muted)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)

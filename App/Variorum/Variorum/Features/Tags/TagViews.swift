@@ -66,7 +66,9 @@ struct TagAssignmentSheet: View {
                         get: { model.isApplied(tag.id) },
                         set: { _ in Task { await model.toggle(tag.id) } })
                 ) {
-                    Text(tag.path)
+                    // The tag's path in its chosen colour (VX-1134), else the
+                    // sheet's own ink.
+                    TagNameText(text: tag.path, tag: .row(tag), fallback: .primary)
                 }
             }
             .frame(minHeight: 200)

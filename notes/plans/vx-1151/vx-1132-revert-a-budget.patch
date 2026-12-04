@@ -1,0 +1,17 @@
+diff --git a/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift b/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift
+index 682ecccca..c1c8c92bd 100644
+--- a/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift
++++ b/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift
+@@ -296,7 +296,11 @@ struct WingMarquee: View {
+             .clipped()
+             .overlay(alignment: .leading) {
+                 if case .ticker(let ticker) = plan {
+-                    WingMarqueeTrack(words: words, wordsWidth: wordsWidth ?? 0, ticker: ticker, pass: pass)
++                    HStack(spacing: WingMarqueePlan.gap) { Text(words).lineLimit(1).fixedSize(); Text(words).lineLimit(1).fixedSize() }
++                        .offset(x: pass > 0 ? -ticker.travel : 0)
++                        .animation(pass > 0 ? .linear(duration: ticker.duration) : nil, value: pass)
++                        .frame(width: viewport, alignment: .leading)
++                        .clipped()
+                 }
+             }
+             .background(alignment: .leading) {

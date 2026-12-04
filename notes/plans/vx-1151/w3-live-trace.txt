@@ -1,0 +1,39 @@
+arrival page-B5EF1683 mark=0 viewport=709 clip=709 key=true active=true responder=AppKitWindow
+move d=149 mark=149
+  by 0: Variorum.debug.dylib $sxs5Error_pIgrzo_xsAA_pIegrzo_s8SendableRzlTR + 24
+  by 1: Variorum.debug.dylib $sxs5Error_pIgrzo_xsAA_pIegrzo_s8SendableRzlTRTA + 40
+  by 2: CoreFoundation __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 128
+  by 3: CoreFoundation ___CFXRegistrationPost_block_invoke + 92
+  by 4: CoreFoundation _CFXRegistrationPost + 440
+  by 5: AppKit -[NSView translateOriginToPoint:] + 268
+  by 6: AppKit -[NSClipView _immediateScrollToPoint:] + 448
+  by 7: AppKit -[NSClipView scrollToPoint:] + 192
+  by 8: Variorum.debug.dylib $s8Variorum14BookPageScrollO4move_2byySo12NSScrollViewC_12CoreGraphics7CGFloatVtFZ + 532
+  by 9: Variorum.debug.dylib $s8Variorum16BookPageKeepHomeC3act_4topsSbSS_SDySS12CoreGraphics7CGFloatVGtF + 888
+  by 10: Variorum.debug.dylib $s8Variorum8BookViewV11landOutline33_8FA84FD73DD7A9AE10C4D6221E7EE9D7LL__13homingOnBlock10keepingTop13showingWhollyySS_7SwiftUI06ScrollC5ProxyVSS6postID_SS7blockIDtSg12CoreGraphics7CGFloatVSgSbtFySScf
+  by 11: Variorum.debug.dylib $s8Variorum16LandingAuthorityC4land_5facts9mayFinish5reach3aimySS_AA0B5FactsVSbycAA0B5ReachVSgycySSctF + 204
+  by 12: Variorum.debug.dylib $s8Variorum8BookViewV11landOutline33_8FA84FD73DD7A9AE10C4D6221E7EE9D7LL__13homingOnBlock10keepingTop13showingWhollyySS_7SwiftUI06ScrollC5ProxyVSS6postID_SS7blockIDtSg12CoreGraphics7CGFloatVSgSbtF + 34
+  by 13: Variorum.debug.dylib $s8Variorum8BookViewV17landOutlineReveal33_8FA84FD73DD7A9AE10C4D6221E7EE9D7LLyy7SwiftUI06ScrollC5ProxyVF + 2368
+  by 14: Variorum.debug.dylib $s8Variorum8BookViewV11outlineBody33_8FA84FD73DD7A9AE10C4D6221E7EE9D7LLQrvg7SwiftUI0C0PAFE8onChange2of7initial_Qrqd___Sbyqd___qd__tctSQRd__lFQOyAhFEAijK_Qrqd___Sbyqd___qd__tctSQRd__lFQOyAhFEAijK_Qrqd_
+arriving top=808 h=104 foot=912 was=-1
+move d=203 mark=352
+  by 0: Variorum.debug.dylib $sxs5Error_pIgrzo_xsAA_pIegrzo_s8SendableRzlTR + 24
+  by 1: Variorum.debug.dylib $sxs5Error_pIgrzo_xsAA_pIegrzo_s8SendableRzlTRTA + 40
+  by 2: CoreFoundation __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 128
+  by 3: CoreFoundation ___CFXRegistrationPost_block_invoke + 92
+  by 4: CoreFoundation _CFXRegistrationPost + 440
+  by 5: AppKit -[NSView translateOriginToPoint:] + 268
+  by 6: AppKit -[NSClipView _immediateScrollToPoint:] + 448
+  by 7: AppKit -[NSClipView scrollToPoint:] + 192
+  by 8: Variorum.debug.dylib $s8Variorum14BookPageScrollO4move_2byySo12NSScrollViewC_12CoreGraphics7CGFloatVtFZ + 532
+  by 9: Variorum.debug.dylib $s8Variorum16BookPageKeepHomeC6report_3top6height8viewport9authoritySbSS_12CoreGraphics7CGFloatVAKSgAlA16LandingAuthorityCtF + 1884
+  by 10: Variorum.debug.dylib $s8Variorum8BookViewV18outlineAnchorMoved33_8FA84FD73DD7A9AE10C4D6221E7EE9D7LL_3top6height_ySS_12CoreGraphics7CGFloatVAJ7SwiftUI06ScrollC5ProxyVtF + 4260
+  by 11: Variorum.debug.dylib $s7SwiftUI4ViewP8VariorumE13outlineAnchor33_8FA84FD73DD7A9AE10C4D6221E7EE9D7LL_2in_QrSS_AD04BookC0VAA06ScrollC5ProxyVtFyAD07OutlineF8GeometryAFLLVcfU0_ + 248
+  by 12: SwiftUICore $s7SwiftUI23_GeometryActionModifierV6action8oldValue03newH0yx_xtFTf4dnn_n + 28
+  by 13: SwiftUICore $s7SwiftUI20GeometryActionBinderV11updateValueyyFyycfU0_TA + 268
+  by 14: SwiftUICore $s7SwiftUI11UpdateGroupC6Action33_6733BA79212FB37D3E5D979DE425452BLLV14callAsFunctionyyF + 184
+arriving top=456 h=104 foot=560 was=104
+arriving top=456 h=102 foot=558 was=104
+arriving top=456 h=88 foot=544 was=102
+arriving top=456 h=102 foot=558 was=88
+end of watch

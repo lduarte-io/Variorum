@@ -294,15 +294,20 @@ extension Operations {
 
     // MARK: - A tag's colour (VX-1109)
 
-    /// **SET A TAG'S COLOUR** — a token of the one fixed family (`TagColor`),
-    /// or nil for none. Identity-level metadata: no-op guarded (nothing
-    /// written when the stored value is already this token — or already none),
-    /// no touch, no churn, no undo entry (Settings ▸ Tags' picker puts it back).
-    /// A stored token this build does not know reads as none, and setting none
-    /// over it clears the column. A colour is per TAG ROW — never its subtree,
-    /// never a same-path twin in another wing (each wing's vocabulary is its
-    /// own, R-13ia-1).
-    public func setTagColor(_ tagID: String, _ color: TagColor?) throws {
+    /// **SET A TAG'S COLOUR** — one of the twelve defaults or a custom colour
+    /// (`TagColorChoice`, stored in its canonical form), or nil for none.
+    /// Identity-level metadata: no-op guarded on the canonical stored string
+    /// (nothing written when the row already holds it — or already none), no
+    /// touch, no churn, no undo entry (Settings ▸ Tags' picker puts it back).
+    /// A custom value outside 24 bits refuses `invalidTint` before anything is
+    /// written (the door validates first and speaks). A stored value this
+    /// build cannot read counts as none, and setting none over it clears the
+    /// column. A colour is per TAG ROW — never its subtree, never a same-path
+    /// twin in another wing (each wing's vocabulary is its own, R-13ia-1).
+    public func setTagColor(_ tagID: String, _ color: TagColorChoice?) throws {
+        if let color, !color.isColour {
+            throw OperationError.invalidTint(value: color.stored)
+        }
         try database.write { db in
             _ = try writeTagColor(db, tagID, color)
         }
@@ -312,12 +317,12 @@ extension Operations {
     /// value it replaced and whether it changed anything.
     @discardableResult
     func writeTagColor(
-        _ db: Database, _ tagID: String, _ color: TagColor?
+        _ db: Database, _ tagID: String, _ color: TagColorChoice?
     ) throws -> (previous: String?, changed: Bool) {
         var tag = try liveTag(db, tagID)
         let previous = tag.color
-        guard previous != color?.rawValue else { return (previous, false) }
-        tag.color = color?.rawValue
+        guard previous != color?.stored else { return (previous, false) }
+        tag.color = color?.stored
         tag.updatedAt = date.now
         try tag.update(db)
         return (previous, true)

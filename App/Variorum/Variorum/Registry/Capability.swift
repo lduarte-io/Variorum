@@ -980,9 +980,10 @@ nonisolated enum CapabilityID: String, CaseIterable, Sendable {
     /// has
     /// an unused tag (P-2), its label carrying the count.
     case deleteUnusedTags
-    /// Settings ▸ Tags' colour door (VX-1109) — each row's
-    /// swatch opens the fixed family (six tokens) and "none"; a pick writes
-    /// that ONE tag row through `Operations.setTagColor` (never its subtree;
+    /// Settings ▸ Tags' colour door (VX-1150) — each row's swatch opens the
+    /// selector (the twelve defaults, "none", a custom hex and the colour
+    /// well); a settled pick writes that ONE tag row through
+    /// `Operations.setTagColor` (never its subtree;
     /// no-op guarded; no undo entry — the door puts it back). `.surface`,
     /// `.deleteTag`'s home: the pane is its only renderer. Deliberately NOT
     /// `.palette` or `.contextMenu`: a tag's colour is chosen where the

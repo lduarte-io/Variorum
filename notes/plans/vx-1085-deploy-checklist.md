@@ -8,9 +8,10 @@ there by its shape pins (`LanesTagColorArtifactTests`) and the drift pin (`AuthR
 to the client's `SyncSchema.lockstepVersion` = 16).
 
 **What the event is, in one breath.** Two additive, nullable columns on the mirror, nothing else: `reading.lanes`
-(a gathering's lanes — ENCRYPTED, so the mirror only ever sees ciphertext there) and `tag.color` (a tag's colour as a
-theme-token name — PLAIN: that a tag has a colour and which one, never words). No new table, no RPC change, no grant
-change. The lockstep marker moves 15 → 16.
+(a gathering's lanes — ENCRYPTED, so the mirror only ever sees ciphertext there) and `tag.color` (a tag's colour —
+one of the twelve defaults by name, or a custom `#RRGGBB` (VX-1150, before this window ever ran) — PLAIN: that a tag
+has a colour and which default or hex, never words). No new table, no RPC change, no grant change. The lockstep marker
+moves 15 → 16.
 
 **Until your window runs, nothing breaks — on purpose.** Production stays at marker 15, your installed 1.6 on both
 Macs (marker 15) keeps syncing, and your phone too. Every build from `main` after VX-1085 merges speaks marker 16 and
@@ -28,6 +29,9 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 ## Before the window
 
 - [ ] VX-1085 merged to `main`, its ladder closed and the gate green (the run's handoff says so).
+- [ ] VX-1151 (the lanes and colour polish) and VX-1186 (the tag fold) merged to `main` too — the window and 1.7 wait
+      for both (R-1151-10, `notes/plans/vx-1151-execution-plan.md` §2); if VX-1186 adds a column to this event, this
+      checklist gains it in that run.
 - [ ] The release is ready to cut from `main`:
       `App/Variorum/Variorum/Features/WhatsNew/ReleaseNotes-1.7.md` exists and `MARKETING_VERSION = 1.7` is committed
       (the run drafts both on its branch; the label 1.7 is yours to keep or change).
@@ -86,7 +90,7 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 > `Server/supabase/19_vx1085_lanes.sql` — THE LANES & TAG COLOUR columns (the design record
 > `notes/plans/vx-1036-organizing-inside-a-book.md` §4b L-2 under her R-1036-5; her R-1085-4 for the colour): two
 > additive nullable columns, `reading.lanes` (ENCRYPTED — a gathering's lanes as canonical JSON, a lane's name being
-> her words) and `tag.color` (PLAIN — a theme-token name), no table, no RPC change. The marker fences the client
+> her words) and `tag.color` (PLAIN — a default's name or a custom `#RRGGBB`, VX-1150), no table, no RPC change. The marker fences the client
 > semantics riding `v1_39` (a marker-15 client's whole-row CAS push would silently null either column out from under
 > a marker-16 writer — the 13i-e class). NO new §7 repair (CAS metadata, server-wins — the lanes on the whole value;
 > the seeded-furniture fold reads a gathering's lanes as her engagement). The deploy landed [`[]` on the first run];
@@ -95,7 +99,7 @@ same grammar, outbox intact, nothing lost. So run the mirror and the publish in 
 > marker-16 build on (date)]. Her first rounds: [result]. The E2EE disclosure delta: that a gathering carries lanes
 > (a non-NULL ciphertext, whose length — like every encrypted column's — tracks the size of what it seals: roughly
 > how many lanes and how long their names; never a lane's words or rule), and that a tag carries a colour and which
-> theme token.
+> default or custom hex.
 
 ## THE `!` ROAD (the 13i-e checklist's commands with the file and the checks swapped; these run by YOUR hand, output read in-conversation; each sources the stored token; run from the repo root)
 

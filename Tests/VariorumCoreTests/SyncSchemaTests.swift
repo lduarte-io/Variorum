@@ -167,7 +167,7 @@ struct SyncSchemaTests {
             // L-2): a gathering's LANES carry each lane's NAME, which is her
             // words; the lane rules ride inside the same sealed value (the
             // query_spec class). (`tag.color`, the event's other column, is
-            // a theme-token name — PLAIN, pinned below.)
+            // a default's name or a custom `#RRGGBB` — PLAIN, pinned below.)
             "reading.lanes",
         ])
     }

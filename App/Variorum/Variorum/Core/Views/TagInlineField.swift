@@ -39,10 +39,6 @@ struct TagInlineField: View {
 
     @State private var typed = ""
     @FocusState private var focused: Bool
-    /// VX-1109: a suggested tag with a chosen colour names itself in its ink
-    /// (on the field's card — the voice's own, light or dark).
-    @Environment(\.tagColorBook) private var colorBook
-    @Environment(\.colorScheme) private var scheme
 
     /// The field's width — room for a nested path, never a search bar.
     static let width: CGFloat = 190
@@ -89,12 +85,9 @@ struct TagInlineField: View {
                             Button {
                                 apply(tag.path)
                             } label: {
-                                Text(tokens.chromeLabel(tag.path))
-                                    .font(tokens.small)
-                                    .foregroundStyle(
-                                        TagChipTint.chosen(tag, book: colorBook, dark: scheme == .dark)
-                                            ?? TagChipColor.color(forPath: tag.path, dark: false))
-                                    .lineLimit(1)
+                                // The row's words, drawn where the popover's
+                                // are (`TagSuggestionText`).
+                                TagSuggestionText(tokens: tokens, tag: tag)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
                                     .frame(width: Self.width, alignment: .leading)

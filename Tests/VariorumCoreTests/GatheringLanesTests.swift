@@ -122,11 +122,65 @@ struct GatheringLanesTests {
 
     // MARK: - The colour family
 
-    @Test func theColourFamilyIsSixTokensAndAnUnknownTokenReadsAsNone() {
-        #expect(TagColor.allCases.map(\.rawValue) == ["sea", "clay", "ochre", "plum", "slate", "rose"])
-        #expect(TagColor(stored: "ochre") == .ochre)
-        #expect(TagColor(stored: "#ff0000") == nil, "never a literal")
-        #expect(TagColor(stored: "teal") == nil, "a token this build does not know reads as no colour")
-        #expect(TagColor(stored: nil) == nil)
+    /// The twelve defaults, around the wheel: the six first shipped keep their
+    /// names (their stored values must keep reading), six fill the gaps.
+    @Test func theColourFamilyIsTwelveDefaultsAroundTheWheel() {
+        #expect(TagColor.allCases.map(\.rawValue) == [
+            "brick", "clay", "sand", "ochre", "moss", "sea",
+            "lagoon", "slate", "cobalt", "iris", "plum", "rose",
+        ])
+        for shipped in ["sea", "clay", "ochre", "plum", "slate", "rose"] {
+            #expect(TagColor(rawValue: shipped) != nil, "\(shipped) is a stored value in the wild")
+        }
+    }
+}
+
+/// VX-1150 — what `tag.color` holds, read once: a default's name or `#RRGGBB`.
+@Suite("Tag colour — the stored value (VX-1150)")
+struct TagColorChoiceTests {
+    @Test func aDefaultsNameAndACustomHexBothRead() {
+        #expect(TagColorChoice(stored: "ochre") == .token(.ochre))
+        #expect(TagColorChoice(stored: "#3E8C77") == .custom(0x3E8C77))
+        #expect(TagColorChoice(stored: "#3e8c77") == .custom(0x3E8C77), "the one hex rule's case-folding")
+    }
+
+    /// NULL, an unknown name and a malformed hex are NO colour, and the
+    /// forms stay disjoint: a bare six digits is not a hex here (the `#` is
+    /// the custom form's mark), and a name is never read as a colour value.
+    @Test func everythingElseReadsAsNoColour() {
+        for stored: String? in [nil, "", "teal", "Sea", "3E8C77", "#3E8C7", "#3E8C777", "##3E8C77",
+                                "#GGGGGG", "rgb(1,2,3)", " sea"] {
+            #expect(TagColorChoice(stored: stored) == nil, "\(String(describing: stored)) is no colour")
+        }
+    }
+
+    /// The canonical stored form: a name as itself, a custom colour as `#`
+    /// and six UPPERCASE digits — two devices that typed one colour two ways
+    /// converge on one string. It reads back to itself.
+    @Test func theStoredFormIsCanonicalAndRoundTrips() {
+        #expect(TagColorChoice.token(.sea).stored == "sea")
+        #expect(TagColorChoice.custom(0x3E8C77).stored == "#3E8C77")
+        #expect(TagColorChoice.custom(0x00000A).stored == "#00000A")
+        #expect(TagColorChoice.custom(0x3E8C77).hex == "3E8C77")
+        #expect(TagColorChoice.token(.sea).hex == nil)
+        for choice in TagColor.allCases.map(TagColorChoice.token) + [.custom(0), .custom(0xFFFFFF), .custom(0x12AB9F)] {
+            #expect(TagColorChoice(stored: choice.stored) == choice)
+        }
+    }
+
+    /// What she types: the one hex rule (`ThemeTint`) — a leading `#`,
+    /// surrounding spaces and either case accepted; anything else nil.
+    @Test func aTypedHexReadsByTheOneRule() {
+        #expect(TagColorChoice(hex: "3e8c77") == .custom(0x3E8C77))
+        #expect(TagColorChoice(hex: " #3E8C77 ") == .custom(0x3E8C77))
+        for typed in ["", "sea", "#12345", "1234567", "zzzzzz", "#"] {
+            #expect(TagColorChoice(hex: typed) == nil, "\(typed) is not a colour")
+        }
+    }
+
+    @Test func onlyA24BitValueIsAColour() {
+        #expect(TagColorChoice.custom(0xFFFFFF).isColour)
+        #expect(!TagColorChoice.custom(0x1000000).isColour)
+        #expect(TagColorChoice.token(.rose).isColour)
     }
 }

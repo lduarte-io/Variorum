@@ -1297,13 +1297,12 @@ extension AppDatabase {
         //   metadata, server-wins on the WHOLE value — two devices' offline
         //   lane edits converge to one device's whole list, never merged lane
         //   by lane (L-2's deliberate choice over a `reading_lane` table).
-        // - `tag.color` — the tag's colour as a THEME-TOKEN NAME (the callout
-        //   frame's precedent, `block.presentation`'s color: never a literal
-        //   colour — no literal exists outside the token layer). NULL = no
-        //   colour; a stored token the theme does not know reads as NO colour
-        //   at read time. PLAIN under E2EE — that a tag carries a colour and
-        //   which token, never words (PROVISIONAL — the run's QUESTIONS
-        //   bundle). CAS metadata, server-wins.
+        // - `tag.color` — the tag's colour: a default's NAME or a custom
+        //   `#RRGGBB` (`Domain/TagColorChoice`); the faces derive every ink
+        //   in the token layer. NULL = no colour; a value no build can read
+        //   is NO colour at read time. PLAIN under E2EE — that a tag carries a
+        //   colour and which, never words (P-1085-B2-1). CAS metadata,
+        //   server-wins.
         //
         // The marker moves because a marker-15 client's whole-row CAS push
         // would silently null either column out from under a marker-16 writer

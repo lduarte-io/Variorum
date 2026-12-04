@@ -97,6 +97,47 @@ nonisolated enum BookLanes {
             position: key(lane.index), createdAt: .distantPast, updatedAt: .distantPast)
     }
 
+    // MARK: - The room under an empty lane's heading (VX-1146)
+
+    /// The air a heading stands under on the Outline's page — a chapter
+    /// heading's, a lane heading's and "unfiled"'s alike.
+    static let headingAir: CGFloat = 28
+
+    /// **Whose drop the room under an EMPTY lane's heading takes, on the
+    /// Outline's page.** The lane move is "a drag under another lane's
+    /// heading"; under a lane holding notes that room is its notes, each a
+    /// target for its lane. Under an EMPTY lane the room is the next heading's
+    /// air (or, at the page's end, nothing), so that air takes the EMPTY lane's
+    /// drop, and a page that ends on an empty lane draws a room of the same
+    /// height after it. Pure, over the one row source.
+    struct EmptyLaneRooms: Equatable {
+        /// Per heading row (a lane's, "unfiled"'s): the empty lane right above
+        /// it, whose drop the heading's air takes.
+        var airAbove: [String: Queries.LaneHeading] = [:]
+        /// The empty lane the page ends on — the end room's.
+        var end: Queries.LaneHeading?
+    }
+
+    static func emptyLaneRooms(rows: [BookOutlineRows.Row]) -> EmptyLaneRooms {
+        var rooms = EmptyLaneRooms()
+        // The lane whose heading is the row just above, while it holds no note.
+        var emptyAbove: Queries.LaneHeading?
+        for row in rows {
+            switch row {
+            case .lane(let lane):
+                if let emptyAbove { rooms.airAbove[row.id] = emptyAbove }
+                emptyAbove = lane
+            case .unfiledHeading:
+                if let emptyAbove { rooms.airAbove[row.id] = emptyAbove }
+                emptyAbove = nil
+            case .chapter, .tagHeading, .note:
+                emptyAbove = nil
+            }
+        }
+        rooms.end = emptyAbove
+        return rooms
+    }
+
     // MARK: - The general doors' lane (L-7)
 
     /// **The lane a general mint door fills on a laned gathering** (L-7: "the
@@ -214,6 +255,12 @@ nonisolated enum BookLanesCopy {
     }
     /// A lane row: "‹name› — ‹the rule as a sentence›".
     static func row(name: String, rule: String) -> String { "\(name) \u{2014} \(rule)" }
+    /// The same row as runs: the rule's tag terms carry their tags, and the
+    /// NAME carries `nameTag` — a one-tag lane's tag, the colour its headings
+    /// wear (P-1151-B4-1); joined, they are `row`.
+    static func rowRuns(name: String, nameTag: TagRef?, rule: [TagWordsRun]) -> [TagWordsRun] {
+        [TagWordsRun(text: name, tag: nameTag), .words(" \u{2014} ")] + rule
+    }
     static func removedLane(_ name: String) -> String {
         "Removed the lane \u{201C}\(name)\u{201D} \u{2014} no note was untagged."
     }
@@ -361,33 +408,238 @@ final class LaneMoveDoor {
 // MARK: - The drop targets and drag sources (L-6)
 
 /// **A lane heading's drop** (the navigator's row, the page's heading, the
-/// List's heading, and the trailing group's): the drop goes to the book's one
-/// dispatcher (`BookStructureModel.acceptDrop`), and the heading wears the
-/// drop bar only while `lit` — targeted AND the move can work for the note in
-/// flight (the false-offer rule). `enabled` false leaves the view untouched
+/// List's heading, and the trailing group's — and the room under an EMPTY
+/// lane's heading, `EmptyLaneRooms`): the drop goes to the book's one
+/// dispatcher (`BookStructureModel.acceptDrop`), and the target wears the
+/// drop line only while `lit` — targeted AND the move can work for the note in
+/// flight (the false-offer rule). Its hit area is its whole frame, never its
+/// glyphs: a host that draws no background (List's heading at rest) takes the
+/// drop across its row (VX-1146). `enabled` false leaves the view untouched
 /// (a book's, or a gathering's without lanes).
+///
+/// **The lit line stands under the name of the lane the drop moves the note
+/// into** (`LineSeat`; R-1151-12): a heading target that reaches up into the
+/// air above it would otherwise draw its line under the previous lane's last
+/// note, where it reads as that lane's end.
 struct LaneDropTarget: ViewModifier {
+    /// Where the lit line draws.
+    enum LineSeat: Equatable {
+        /// A heading: its name is the target's last line, so the line hangs
+        /// from the target's foot, below it.
+        case underName
+        /// A room under an EMPTY lane's heading: its top already stands just
+        /// under that lane's name, so the line hangs from the room's top,
+        /// inside it.
+        case roomTop
+
+        /// The edge the line hangs from.
+        var alignment: Alignment { self == .underName ? .bottom : .top }
+    }
+
     let tokens: VoiceTokens
     var enabled = true
     let lit: Bool
     let accept: ([String]) -> Bool
     let targeted: (Bool) -> Void
+    var line: LineSeat = .underName
+    /// Where this target stands, for the DEBUG drop-region oracle
+    /// (`LaneDropProbe`); nil records nothing.
+    var probe: LaneDropSite? = nil
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if enabled {
             content
+                .contentShape(Rectangle())
                 .dropDestination(for: String.self) { items, _ in accept(items) } isTargeted: { targeted($0) }
-                .overlay(alignment: .top) {
+                .overlay(alignment: line.alignment) {
                     if lit {
                         Rectangle().fill(tokens.ring).frame(height: 2)
+                            .laneDropLineProbe(probe)
+                            // A ZERO-HEIGHT frame on the seat's edge, its content
+                            // top-aligned: the line hangs DOWN from that edge —
+                            // under a heading, just under the name, clear of its
+                            // descenders. (An explicit `alignmentGuide` inside
+                            // this overlay's conditional content did not take:
+                            // the line drew inside the foot, pinned red by
+                            // `LaneDropLineTests`.)
+                            .frame(height: 0, alignment: .top)
+                            .allowsHitTesting(false)
                     }
                 }
+                .laneDropProbe(probe, accept: accept, targeted: targeted)
         } else {
             content
         }
     }
 }
+
+/// **Where a lane drop target stands** — its book, its face, its own name
+/// there (a heading's key; a room's own name) and what a drop on it means to
+/// the one dispatcher. Read only by the DEBUG oracle (`LaneDropProbe`).
+struct LaneDropSite: Equatable {
+    enum Face: String, Equatable, Sendable { case page, navigator, list }
+    let readingID: String
+    let face: Face
+    let name: String
+    let site: BookStructureModel.PostDropSite
+}
+
+extension View {
+    /// The DEBUG drop-region oracle's recorder (`LaneDropProbe`); nothing in
+    /// a Release build.
+    @ViewBuilder
+    func laneDropProbe(
+        _ site: LaneDropSite?, accept: @escaping ([String]) -> Bool,
+        targeted: @escaping (Bool) -> Void
+    ) -> some View {
+        #if DEBUG
+        if let site {
+            modifier(LaneDropProbeRecorder(site: site, accept: accept, targeted: targeted))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
+    /// The DEBUG recorder of where a target's LIT line draws
+    /// (`LaneDropProbe.line`); nothing in a Release build.
+    @ViewBuilder
+    func laneDropLineProbe(_ site: LaneDropSite?) -> some View {
+        #if DEBUG
+        if let site {
+            modifier(LaneDropLineRecorder(site: site))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}
+
+#if DEBUG
+/// **WHERE EACH LANE DROP TARGET STANDS, AS A TEST ORACLE.** A SwiftUI
+/// `dropDestination` cannot be driven by a synthetic drag in this host (no
+/// fake dragging info reaches it), so a pin asks the next best facts: which
+/// target's frame holds a point on the face, what a drop there means, the
+/// target's own drop act — the closure the real drop would call — its hover
+/// act (the closure a drag's arrival and departure call), and where its lit
+/// line draws while it is lit. Frames are in the window's SwiftUI space
+/// (`.global`), comparable within one face.
+@MainActor
+enum LaneDropProbe {
+    struct Region {
+        let site: LaneDropSite
+        var frame: CGRect
+        let accept: ([String]) -> Bool
+        let targeted: (Bool) -> Void
+    }
+
+    /// Keyed by the target's site AND its view's own token, so a target's
+    /// view leaving never withdraws the view that replaced it.
+    private static var store = OwnedRegistrations<String, Region>()
+    /// The lit lines standing now, keyed as the targets are.
+    private static var lines = OwnedRegistrations<String, (site: LaneDropSite, frame: CGRect)>()
+
+    static func key(_ site: LaneDropSite, _ token: UUID) -> String {
+        "\(site.readingID)|\(site.face.rawValue)|\(site.name)|\(token)"
+    }
+
+    /// Every target standing on `face` of `readingID`'s book.
+    static func regions(_ readingID: String, _ face: LaneDropSite.Face) -> [Region] {
+        store.current.values.filter { $0.site.readingID == readingID && $0.site.face == face }
+    }
+
+    /// The target named `name` on that face, if it stands.
+    static func region(_ readingID: String, _ face: LaneDropSite.Face, named name: String) -> Region? {
+        regions(readingID, face).first { $0.site.name == name }
+    }
+
+    /// The target whose frame holds `point` on that face (the smallest, were
+    /// two ever to overlap); nil where no target stands.
+    static func region(at point: CGPoint, _ readingID: String, _ face: LaneDropSite.Face) -> Region? {
+        regions(readingID, face)
+            .filter { $0.frame.contains(point) }
+            .min { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
+    }
+
+    /// The lit line of the target named `name` on that face, while it draws.
+    static func line(_ readingID: String, _ face: LaneDropSite.Face, named name: String) -> CGRect? {
+        lines.current.values.first {
+            $0.site.readingID == readingID && $0.site.face == face && $0.site.name == name
+        }?.frame
+    }
+
+    static func record(
+        _ site: LaneDropSite, token: UUID, frame: CGRect,
+        accept: @escaping ([String]) -> Bool, targeted: @escaping (Bool) -> Void, owner: UUID
+    ) {
+        store.publish(
+            Region(site: site, frame: frame, accept: accept, targeted: targeted),
+            for: key(site, token), owner: owner)
+    }
+
+    static func withdraw(_ site: LaneDropSite, token: UUID, owner: UUID) {
+        store.withdraw(key(site, token), owner: owner)
+    }
+
+    static func recordLine(_ site: LaneDropSite, token: UUID, frame: CGRect, owner: UUID) {
+        lines.publish((site, frame), for: key(site, token), owner: owner)
+    }
+
+    static func withdrawLine(_ site: LaneDropSite, token: UUID, owner: UUID) {
+        lines.withdraw(key(site, token), owner: owner)
+    }
+
+    /// A `BookView` leaving: its own targets and lines only.
+    static func release(owner: UUID) {
+        store.release(owner: owner)
+        lines.release(owner: owner)
+    }
+
+    /// A pin's door, unconditional.
+    static func forgetAll() {
+        store.forgetAll()
+        lines.forgetAll()
+    }
+}
+
+private struct LaneDropProbeRecorder: ViewModifier {
+    let site: LaneDropSite
+    let accept: ([String]) -> Bool
+    let targeted: (Bool) -> Void
+    @Environment(\.debugOracleOwner) private var owner
+    @State private var token = UUID()
+
+    func body(content: Content) -> some View {
+        let owner = owner ?? DebugOracleOwner.unowned
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [token] frame in
+                LaneDropProbe.record(
+                    site, token: token, frame: frame, accept: accept, targeted: targeted, owner: owner)
+            }
+            .onDisappear { LaneDropProbe.withdraw(site, token: token, owner: owner) }
+    }
+}
+
+private struct LaneDropLineRecorder: ViewModifier {
+    let site: LaneDropSite
+    @Environment(\.debugOracleOwner) private var owner
+    @State private var token = UUID()
+
+    func body(content: Content) -> some View {
+        let owner = owner ?? DebugOracleOwner.unowned
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [token] frame in
+                LaneDropProbe.recordLine(site, token: token, frame: frame, owner: owner)
+            }
+            .onDisappear { LaneDropProbe.withdrawLine(site, token: token, owner: owner) }
+    }
+}
+#endif
 
 /// **A List row's drag** in a laned gathering (mockup-3 frame 9b — "the drop
 /// is the same retag as the Outline's"): the row drags its note with the
@@ -562,11 +814,18 @@ nonisolated enum GatheringLaneEdits {
         }
     }
 
-    /// **New Gathering's quick path** (L-8): a rule that gathers ANY of two or
-    /// more tags, picked in order, offers one lane per tag in that order — the
-    /// tags' ids; nil for any other rule (the offer is not drawn).
+    /// **New Gathering's quick path**: a rule of two or more tags,
+    /// picked in order — all of them or any of them — offers one lane per tag
+    /// in that order: the tags' ids; nil for any other rule (the offer is not
+    /// drawn). A lane per tag needs "any of these" (R-1151-14), which the
+    /// offer's press switches to (`RuleEditorModel.turnLanePerTag`).
     static func quickPathTagIDs(_ term: RuleTerm?) -> [String]? {
-        guard case .or(let terms)? = term, terms.count >= 2 else { return nil }
+        let terms: [RuleTerm]
+        switch term {
+        case .or(let group)?, .and(let group)?: terms = group
+        default: return nil
+        }
+        guard terms.count >= 2 else { return nil }
         let ids = terms.compactMap { term -> String? in
             if case .tag(let id) = term, !id.isEmpty { return id }
             return nil

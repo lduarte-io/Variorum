@@ -92,30 +92,30 @@ nonisolated enum TagChipShape {
     static let variants: [CGFloat] = [0, 2, 3, 5]
 }
 
-/// **The window's live tag colours** (VX-1109 — her R-1085-4: *"the colour
-/// shows wherever a tag pill or tag name renders"*). A tag's colour is its
-/// row's `tag.color`, a `TagColor` token chosen in Settings ▸ Tags; this book
-/// holds the CURRENT WING's live vocabulary's tokens (`TagsViewModel`, already
-/// observed and wing-keyed by every host that holds one), handed to every pill
-/// in the window through the environment (`\.tagColorBook`). It exists because
-/// the Library's and the Pool's rows are ONE-SHOT reads: without it a colour
-/// chosen in Settings would stand on their pills only from their next
-/// question. With it, no host re-reads anything for a colour — the change
-/// reaches the realized pills through the one value (P-8: ∝ realized rows).
+/// **The window's live tag colours** (VX-1150). A tag's colour is
+/// its row's `tag.color`, read as a `TagColorChoice` — a default or her own
+/// hex, chosen in Settings ▸ Tags; this book holds the CURRENT WING's live
+/// vocabulary's choices (`TagsViewModel`, already observed and wing-keyed by
+/// every host that holds one), handed to every pill in the window through the
+/// environment (`\.tagColorBook`). It exists because the Library's and the
+/// Pool's rows are ONE-SHOT reads: without it a colour chosen in Settings
+/// would stand on their pills only from their next question. With it, no host
+/// re-reads anything for a colour — the change reaches the realized pills
+/// through the one value (P-8: ∝ realized rows).
 ///
 /// A pill reads the book FIRST and its own row SECOND: a tag the book does not
 /// know (another wing's — a note window's own read, a capture pick's landing
-/// wing) wears its row's stored token. An unknown stored token reads as no
-/// colour either way (`TagColor(stored:)`).
+/// wing) wears its row's stored choice. A value no build can read is no colour
+/// either way (`TagColorChoice(stored:)`).
 nonisolated struct TagColorBook: Equatable, Sendable {
     /// The vocabulary's tags that HAVE a colour, by id and by path.
-    private var byID: [String: TagColor] = [:]
-    private var byPath: [String: TagColor] = [:]
+    private var byID: [String: TagColorChoice] = [:]
+    private var byPath: [String: TagColorChoice] = [:]
     /// Every tag the book speaks for — so a colour TAKEN OFF reads as none at
-    /// once, never as a one-shot row's stale token.
+    /// once, never as a one-shot row's stale choice.
     private var known: Set<String> = []
 
-    /// The book that knows nothing: every pill wears its row's own token
+    /// The book that knows nothing: every pill wears its row's own choice
     /// (the environment's default — a host with no vocabulary).
     static let empty = TagColorBook()
 
@@ -124,24 +124,24 @@ nonisolated struct TagColorBook: Equatable, Sendable {
     init(_ vocabulary: [Tag]) {
         for tag in vocabulary {
             known.insert(tag.id)
-            if let token = TagColor(stored: tag.color) {
-                byID[tag.id] = token
-                byPath[tag.path] = token
+            if let choice = TagColorChoice(stored: tag.color) {
+                byID[tag.id] = choice
+                byPath[tag.path] = choice
             }
         }
     }
 
     /// The colour a tag pill wears.
-    func color(for tag: Tag) -> TagColor? {
-        known.contains(tag.id) ? byID[tag.id] : TagColor(stored: tag.color)
+    func color(for tag: Tag) -> TagColorChoice? {
+        known.contains(tag.id) ? byID[tag.id] : TagColorChoice(stored: tag.color)
     }
 
     /// A tag named by id alone (a one-tag lane's heading — VX-1037's lanes).
-    func color(forTagID id: String) -> TagColor? { byID[id] }
+    func color(forTagID id: String) -> TagColorChoice? { byID[id] }
 
     /// A tag named by its path alone (the search band's `#tag` chips and its
     /// offers — the field's words, never a row).
-    func color(forPath path: String) -> TagColor? { byPath[path] }
+    func color(forPath path: String) -> TagColorChoice? { byPath[path] }
 }
 
 private struct TagColorBookKey: EnvironmentKey {
@@ -156,10 +156,10 @@ extension EnvironmentValues {
     }
 }
 
-/// **The ONE tint a tag's name is drawn in** (VX-1109): the chosen token's
-/// ink (`TagColorInk`, the token layer) where the tag has one, else the
-/// hashed identity hue it has always worn (`TagChipColor`) — so a tag with no
-/// colour draws byte for byte what it drew.
+/// **The ONE tint a tag's name is drawn in** (VX-1109): the chosen colour's
+/// ink (`TagColorInk`, the token layer — a default's, or her own hex's derived
+/// ink) where the tag has one, else the hashed identity hue it has always worn
+/// (`TagChipColor`) — so a tag with no colour draws byte for byte what it drew.
 nonisolated enum TagChipTint {
     /// The chosen colour's ink, or nil where the tag has none.
     @MainActor
@@ -578,9 +578,6 @@ struct TagChipAdder: View {
 
     @State private var typed = ""
     @FocusState private var focused: Bool
-    /// VX-1109: a suggested tag with a chosen colour names itself in its ink.
-    @Environment(\.tagColorBook) private var colorBook
-    @Environment(\.colorScheme) private var scheme
 
     /// The autocomplete list — case-insensitive substring over paths, the
     /// already-applied removed, capped so the popover never grows into a
@@ -634,12 +631,7 @@ struct TagChipAdder: View {
             } else {
                 ForEach(suggestions, id: \.id) { tag in
                     Button { apply(tag.path) } label: {
-                        Text(tokens.chromeLabel(tag.path))
-                            .font(tokens.small)
-                            .foregroundStyle(
-                                TagChipTint.chosen(tag, book: colorBook, dark: scheme == .dark)
-                                    ?? TagChipColor.color(forPath: tag.path, dark: false))
-                            .lineLimit(1)
+                        TagSuggestionText(tokens: tokens, tag: tag)
                             .frame(width: 234, alignment: .leading)
                             .contentShape(Rectangle())
                     }
@@ -655,5 +647,26 @@ struct TagChipAdder: View {
         let trimmed = path.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
         onApply(trimmed)
+    }
+}
+
+/// **A suggestion row's words** — the tag's path in the one tint
+/// (`TagChipTint.color`: its chosen colour's ink, else its hashed hue) for the
+/// appearance the list is drawn in, so a row on a dark card never wears the
+/// light hue (VX-1136). Both suggestion lists (this popover's and
+/// `TagInlineField`'s) draw their rows' words here, so the two can never
+/// disagree about a row's ink.
+struct TagSuggestionText: View {
+    let tokens: VoiceTokens
+    let tag: Tag
+
+    @Environment(\.tagColorBook) private var colorBook
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Text(tokens.chromeLabel(tag.path))
+            .font(tokens.small)
+            .foregroundStyle(TagChipTint.color(tag, book: colorBook, dark: scheme == .dark))
+            .lineLimit(1)
     }
 }
