@@ -1,9 +1,11 @@
 #include "CSQLiteMemoryStatistics.h"
 
 // SQLite's memory statistics run every allocation and free in the process,
-// from every connection, inside one global mutex. Nothing in the app, GRDB or
-// SQLCipher reads them, so they are turned off for the whole process
-// (VX-941).
+// from every connection, inside one global mutex, so they are turned off for
+// the whole process. Nothing in this code base reads them, and that is the
+// rule `SQLiteMemoryStatisticsSourcePinTests` keeps: with them off their
+// readers read zero and the heap limits limit nothing, so a reader turns them
+// back on here first.
 //
 // SQLCipher's umbrella header imports Foundation, which a C file cannot build,
 // so the one function and the one constant used here are declared exactly as
