@@ -540,7 +540,24 @@ Searched for `sqlite3_memory_used`, `sqlite3_status`, `sqlite3_soft_heap_limit`,
 | R1 | on | 17.7 → 25.3 (36.2 at core +45 s, 34.4 at +150 s) · start 12 `swift-frontend`, 1 `swift-build`, 2 `xcodebuild`; core +45 s 23 · 1 · 2; core +150 s 12 · 0 · 2 and one other session's `swift test`; end 13 · 1 · 2 | 621.8 s · 96.1 s · 521.6 s | 1,213.5 s · **1,853.1 s** · 118.5 M | MCP ✔ 768 / 143 · core ✔ 4,409 / 613, 5 known issues (4,406 + the probe's 3, skipped), 0 failed | 7,344 · **4,191 (57.1%)** · MEM **4,120** · PCACHE 69 | 6,674 · **5,086 (76.2%)** · MEM **5,042** · PCACHE 43 |
 | R2 | off | 24.8 → 24.1 (31.2 at core +45 s, 28.6 at +150 s) · start 13 `swift-frontend`, 2 `swift-build`, 2 `xcodebuild`; core +45 s 15 · 2 · 2; core +150 s 13 · 1 · 2 and one other session's `swift test`; end 1 · 1 · 2 and one other `swift test` | **343.4 s** · **36.9 s** · **302.2 s** | 929.0 s · **34.2 s** · **2.6 M** | MCP ✔ 768 / 143 · core ✔ 4,409 / 613, 5 known issues, 0 failed | 8,068 · **776 (9.6%)** · MEM **0** · PCACHE 591 (and 185 outside SQLite: `NSRecursiveLock`, `std::mutex`) | 7,615 · **3 (0.0%)** · MEM **0** · PCACHE 2 |
 | R3 | on | 22.7 → 23.0 (31.6 at core +45 s, 37.8 at +150 s; 41.9 at its peak) · start 1 `swift-frontend`, 1 `swift-build`, 3 `xcodebuild`; core +45 s 25 · 1 · 4 and one `clang`; core +150 s 14 · 1 · 3; end 3 · 1 · 2 and one other `swift test` | 650.1 s · 98.2 s · 548.8 s | 1,212.2 s · **1,100.5 s** · 106.6 M | MCP ✔ 768 / 143 · core ✔ 4,409 / 613, 5 known issues, 0 failed | 5,917 · **4,104 (69.4%)** · MEM **3,984** · PCACHE 37 | 7,652 · **5,307 (69.4%)** · MEM **5,218** · PCACHE 58 |
-| R4 | off | PENDING | | | | | |
+| R4 | off | 21.5 → 14.8 (28.3 at core +45 s, 19.2 at +150 s) · start 4 `swift-frontend`, 1 `swift-build`, 2 `xcodebuild` and one other `swift test`; core +45 s 13 · 0 · 2 and two other `swift test`s; core +150 s 0 · 0 · 1; end 1 · 0 · 1 | **204.9 s** · **34.9 s** · **168.2 s** | 752.8 s · **23.8 s** · **2.6 M** | MCP ✔ 768 / 143 · core ✔ 4,409 / 613, 5 known issues, 0 failed; `SearchP1Tests` ✔, `SearchTagListingTests` ✔ | 8,308 · **89 (1.1%)** · MEM **0** · PCACHE 73 | 1,889 · **0 (0.0%)** · MEM **0** · PCACHE 0 |
+
+**The whole package, read across the four runs.** The load was not even — the two off runs met somewhat less of it (R4 especially, 15–28 against the on runs' 18–42) — so the WALL numbers carry load and are not the proof; the sample shares and the system CPU are, and they do not overlap at all:
+
+| Reading | on (R1 · R3) | off (R2 · R4) |
+|---|---|---|
+| Database threads' samples waiting on a mutex (+45 s / +150 s) | 57.1% / 76.2% · 69.4% / 69.4% | 9.6% / 0.0% · 1.1% / 0.0% |
+| …of those waits, under the memory-statistics mutex | 98.3% / 99.1% · 97.1% / 98.3% | none — the mutex is not taken |
+| …under the page-cache group mutex | 1.6% / 0.8% · 0.9% / 1.1% of the waits | 591 and 73 samples at +45 s (most of the residual), 0–2 at +150 s |
+| System CPU | 1,853.1 s · 1,100.5 s | 34.2 s · 23.8 s |
+| User CPU | 1,213.5 s · 1,212.2 s | 929.0 s · 752.8 s |
+| Involuntary context switches | 118.5 M · 106.6 M | 2.6 M · 2.6 M |
+| MCP bundle | 96.1 s · 98.2 s | 36.9 s · 34.9 s |
+| Core bundle | 521.6 s · 548.8 s | 302.2 s · 168.2 s |
+| Whole `swift test` wall | 621.8 s · 650.1 s | 343.4 s · 204.9 s |
+| Result | green · green (5 known issues each) | green · green (5 known issues each) |
+
+**The lever removes about 98% of the database threads' mutex waits** — the memory-statistics mutex is 97–99% of them in every on-arm sample, and absent in every off-arm sample — leaving a residual of 0–10%, most of it the page-cache group mutex, which this lever does not touch. With it go ~1,000–1,800 s of system CPU per whole run and ~100 M involuntary context switches. The MCP bundle, whose load barely varied between its windows, runs in about 36% of its on-arm time (35–37 s against 96–98 s); the core bundle in 31–58% (the spread is the load).
 
 The MCP helper's +45 s sample, for the record: R1 3,796 GRDB-queue samples · 2,881 (75.9%) · MEM 2,860 · PCACHE 10; R3 6,639 · 4,926 (74.2%) · MEM 4,918 · PCACHE 7 (R2's MCP helper ended at 36.9 s, before its +45 s sample). The mutex's callers in R1's core samples: `sqlite3Malloc` 2,672 + 3,240, `sqlite3_free` 1,337 + 1,610, `sqlite3Realloc` 112 + 202; page-cache `pcache1Fetch` 58 + 38. In R2 the memory-statistics mutex is absent from both samples — the off arm took in the whole-run helpers too — and the page-cache group mutex becomes the larger residual at +45 s (`pcache1Fetch` 542 of 591), the next lock in line once the first is gone. A sample at "+150 s" is not at the same place in the suite in both arms (the off arm runs ahead), so the two samples per run are read as two readings of the run's weather, not as paired moments. **The four `sqlite3_db_status` suites in R2 (off):** `SearchP1Tests` ✔, `SearchTagListingTests` ✔; `SearchForkMeasurementTests` and `SearchGatheringScopeMeasurementTests` are env-gated measurement suites, skipped in every ordinary run in both arms (their counters are R0's, unchanged).
 
