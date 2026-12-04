@@ -34,11 +34,13 @@ struct WriteTakesPanel: View {
     /// VX-154: the panel's report to the registry while it is up (the verbs
     /// that act where she writes are grey for as long as it holds).
     @State private var attachToken: UUID?
-    /// The window's ⌘K palette while it stands over this panel, and the one
-    /// presentation whose `afterDismiss` is owed once its sheet has gone. The
-    /// window composed it; the panel only renders it (A-982-8).
+    /// The window's ⌘K palette while it stands over this panel, the one
+    /// presentation whose `afterDismiss` is owed once its sheet has gone, and
+    /// the one palette held while a sheet of the panel's own is up. The window
+    /// composed it; the panel only renders it (A-982-8).
     @State private var paletteOverPanel: PaletteOverPanel?
     @State private var paletteOwed: PaletteOverPanel?
+    @State private var paletteHeld: PaletteOverPanel?
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
@@ -258,9 +260,12 @@ struct WriteTakesPanel: View {
         .sheet(item: $paletteOverPanel, onDismiss: paletteDismissed) { palette in
             palette.view
         }
+        // The panel's own sheets. A ⌘K palette offered while one is up is
+        // held, and each sheet's dismissal presents it (`presentHeldPalette`).
         .sheet(item: Binding(
             get: { model.takeLabelRequest },
-            set: { model.takeLabelRequest = $0 })
+            set: { model.takeLabelRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { request in
             TakeLabelSheet(currentLabel: request.currentLabel) { label in
                 Task { await model.setTakeLabel(request.variantID, label: label) }
@@ -274,7 +279,8 @@ struct WriteTakesPanel: View {
         // (`TakesViewModel.presentBlockHistory`, R-982-4).
         .sheet(item: Binding(
             get: { model.commentsRequest },
-            set: { model.commentsRequest = $0 })
+            set: { model.commentsRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { target in
             CommentsPanel(session: session, blockID: target.blockID)
         }
@@ -282,7 +288,8 @@ struct WriteTakesPanel: View {
         // origin door keeps the panel through its own slot (gate G2).
         .sheet(item: Binding(
             get: { model.blockHistoryRequest },
-            set: { model.blockHistoryRequest = $0 })
+            set: { model.blockHistoryRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { request in
             BlockHistorySurface(
                 session: session, request: request,
@@ -293,13 +300,17 @@ struct WriteTakesPanel: View {
         }
         .sheet(item: Binding(
             get: { model.trayRequest },
-            set: { model.trayRequest = $0 })
+            set: { model.trayRequest = $0 }),
+            onDismiss: presentHeldPalette
         ) { request in
             TrayPanel(
                 session: session, postID: request.postID,
                 revealBlockID: request.revealBlockID)
         }
         .onDisappear {
+            // A palette still held for one of the panel's own sheets goes with
+            // the panel; detaching clears the router's fact with it.
+            paletteHeld = nil
             if let commandToken {
                 session.commandRouter.unregisterHandler(commandToken)
             }
@@ -522,23 +533,44 @@ struct WriteTakesPanel: View {
         return true
     }
 
-    // MARK: - ⌘K over the panel (A-982-8 · A-982-10)
+    // MARK: - ⌘K over the panel (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`)
 
-    /// Whether the panel is presenting a sheet of its own — a palette asked
-    /// for then is declined, and the window's own sheet waits behind the panel
-    /// as it always has (A-982-10).
+    /// Whether the panel is presenting a sheet of its own — a second sheet
+    /// asked of it then would collide with that one.
     private var presentsItsOwnSheet: Bool {
         model.takeLabelRequest != nil || model.commentsRequest != nil
             || model.blockHistoryRequest != nil || model.trayRequest != nil
     }
 
-    /// The router's offer of the window's palette: taken while the panel
-    /// presents nothing of its own.
+    /// The router's offer of the window's palette, always taken, so the
+    /// window opens nothing: presented over the panel now, or — while a sheet
+    /// of the panel's own is up — held, the one offer pending, until that
+    /// sheet has gone (PROVISIONAL P-982-4). The router counts a held palette
+    /// as up, so ⌘K meanwhile does nothing.
     private func takePalette(_ palette: PaletteOverPanel) -> Bool {
-        guard !presentsItsOwnSheet else { return false }
+        if presentsItsOwnSheet {
+            paletteHeld = palette
+        } else {
+            present(palette)
+        }
+        return true
+    }
+
+    private func present(_ palette: PaletteOverPanel) {
         paletteOwed = palette
         paletteOverPanel = palette
-        return true
+    }
+
+    /// One of the panel's own sheets has gone: the palette held for it is
+    /// presented over the panel. On the next main-actor turn, so a panel
+    /// leaving together with that sheet has dropped the palette first
+    /// (`onDisappear`) and nothing is asked of a panel on its way out.
+    private func presentHeldPalette() {
+        Task { @MainActor in
+            guard let held = paletteHeld, !presentsItsOwnSheet else { return }
+            paletteHeld = nil
+            present(held)
+        }
     }
 
     /// The palette's sheet has gone (⎋, a pick, any road): the router hears

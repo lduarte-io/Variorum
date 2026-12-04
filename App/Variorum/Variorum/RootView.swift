@@ -1754,9 +1754,9 @@ struct RootView: View {
     }
 
     /// ⌘K's one decision, made at the request from the router's state: over
-    /// the take panel attached in THIS window when it takes the palette, else
-    /// this window's own sheet; nothing while a palette is up (A-982-8 ·
-    /// A-982-9 · A-982-10).
+    /// the take panel attached in THIS window when there is one, else this
+    /// window's own sheet; nothing while this window's palette is up
+    /// (`PaletteAdoption`).
     private func adoptPaletteRequest() {
         let presentation = PaletteAdoption.adopt(
             router: session.commandRouter, window: windowID, rootPaletteOpen: paletteOpen

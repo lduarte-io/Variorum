@@ -7,8 +7,7 @@
 //  attached in this window, over itself, or the window's own sheet. The
 //  decision reads the router's attachment, never a broadcast (P-4); the panel
 //  renders what it is handed and never constructs, holds or calls the
-//  palette's model. The rulings are A-982-8, A-982-9 and A-982-10
-//  (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
+//  palette's model (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
 //
 
 import SwiftUI
@@ -47,9 +46,10 @@ enum PalettePresentation: Equatable {
     /// A palette is already up — over a panel or as the window's sheet — and
     /// ⌘K does nothing.
     case alreadyUp
-    /// The take panel attached in this window presents it over itself.
+    /// The take panel attached in this window presents it over itself — at
+    /// once, or once a sheet of the panel's own has gone.
     case overPanel
-    /// The window presents its own sheet (with a panel up it waits behind it).
+    /// No take panel in this window took it: the window presents its own sheet.
     case root
 }
 
