@@ -381,20 +381,30 @@ struct WriteTakesPanel: View {
             guard slot != nil else { return refuseBlockGone() }
             Task { await model.archiveFocusedBlock(blockID: blockID) }
         // File ▸ Export Block: this block, never Write's caret block beneath
-        // the sheet (A-982-2).
+        // the sheet — but only in the panel's own window: pressed in a window
+        // she is in instead, the door is that window's, so the panel lets it
+        // pass (A-982-11).
         case .exportBlock:
+            guard standsInActiveWindow else { return false }
             guard slot != nil else { return refuseBlockGone() }
             Task {
                 await ShellActions.exportBlock(
                     session: session, postID: postID, blockID: blockID,
                     destination: exportDestination)
             }
-        // The verbs that cut, join or add blocks where she writes, and the
-        // block jumps that move her caret there: GREY while the panel is up
-        // (the registry's `outsideWritesTakesPanel`), so a dispatch only
-        // reaches here by a road that bypasses the menu — and it is consumed
-        // with the panel's line, never handed to Write's caret.
-        case .structural, .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd, .adjacentBlock:
+        // The block jumps move her caret where she writes: grey while the
+        // panel is up in her window (the registry's `outsideWritesTakesPanel`),
+        // so a jump reaching here past the grey is consumed with the panel's
+        // line, never handed to Write's caret beneath the sheet. A jump from
+        // another window is that window's, as Export Block's is.
+        case .adjacentBlock:
+            guard standsInActiveWindow else { return false }
+            model.refuse(Self.actsInTheNoteNote)
+        // The verbs that cut, join or add blocks where she writes: GREY while
+        // the panel is up (the registry's `outsideWritesTakesPanel`), so a
+        // dispatch only reaches here by a road that bypasses the menu — and it
+        // is consumed with the panel's line, never handed to Write's caret.
+        case .structural, .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd:
             model.refuse(Self.actsInTheNoteNote)
         // The NOTE's own commands — the same note the panel shows — and
         // `.pageFan`, which the registry greys in Write (the board's alone).
@@ -402,6 +412,12 @@ struct WriteTakesPanel: View {
             return false
         }
         return true
+    }
+
+    /// Whether the panel's own window is the one she is in — the window that
+    /// was active when it attached (`CommandRouter.writeTakesPanelIsInActiveWindow`).
+    private var standsInActiveWindow: Bool {
+        attachToken.map { session.commandRouter.writeTakesPanelIsInActiveWindow($0) } ?? false
     }
 
     /// The take the panel's ring is in — nil when no card is live (the ring

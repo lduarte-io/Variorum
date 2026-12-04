@@ -1303,7 +1303,7 @@ Per finding, in order R1-M1 → R1-m1 → R1-m2 → R1-m4 → R1-m3 → the NITs
 | Finding | Member | Status |
 |---|---|---|
 | — | Record opened, required reading done | DONE (this commit) |
-| R1-M1 | VX-320 / VX-334 — A-982-11: the panel answers `.exportBlock` and `.adjacentBlock` only in its attachment's window; `writeTakesPanelAttached` means attached in the ACTIVE window | IN-PROGRESS — the three pins on the PRE-FIX code (this commit; the harness gains `withPanel(activeWindow:)`, nil everywhere else): `exportBlockInAnotherWindowIsNotThePanels`, `aBlockJumpInAnotherWindowIsNotThePanels`, `theTakePanelsGreyIsTheActiveWindowsOnly`. Compile and runs PENDING. Next: the fix |
+| R1-M1 | VX-320 / VX-334 — A-982-11: the panel answers `.exportBlock` and `.adjacentBlock` only in its attachment's window; `writeTakesPanelAttached` means attached in the ACTIVE window | DONE (built; runs PENDING the window) — the three pins on the PRE-FIX code (`5029ed856`, the red-on-old SHA; compiled there — `build-for-testing` into `DerivedData/vx982-fix1` green); the fix (this commit; incremental build green): the router's attachments one stamped list, the fact computed against `activeWindowID()`, the panel's two arms gated by `writeTakesPanelIsInActiveWindow` |
 | R1-m1 | VX-325 — the palette-over-panel fact scoped to the presenting attachment's window | NOT-STARTED |
 | R1-m2 | VX-325 — P-982-4: on a decline the window opens nothing; the panel holds one pending offer, presents it when its own sheet closes, drops it if the panel closes first; pin 8 carries the window's flag across both halves | NOT-STARTED |
 | R1-m4 | VX-1197 — the owned book's delete-with-notes lands members' typing first (Note delete's posture: land, not consulted) | NOT-STARTED |
