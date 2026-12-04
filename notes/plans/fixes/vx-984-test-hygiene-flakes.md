@@ -666,14 +666,51 @@ Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --nam
 
 | # | Step | Status |
 |---|---|---|
-| W1 | Step 1 — the knob as read on this toolchain: name, meaning, where read, a malformed value | PENDING |
-| W2 | Step 1 — does the scheme's test environment reach the hosted run; what `shouldUseLaunchSchemeArgsEnv = "YES"` means | PENDING |
-| W3 | Step 1 — the scratch proof: max tests in flight at the default width and at 24 | PENDING |
+| W1 | Step 1 — the knob as read on this toolchain: name, meaning, where read, a malformed value | **DONE** — W1 below; the hosted run's in-process proof PENDING (the gate) |
+| W2 | Step 1 — does the scheme's test environment reach the hosted run; what `shouldUseLaunchSchemeArgsEnv = "YES"` means | IN PROGRESS — the four scheme arms are named below (W2) before they run; each reads the `.xctestrun` a headless `build-for-testing` writes |
+| W3 | Step 1 — the scratch proof: max tests in flight at the default width and at 24 | **DONE** — W3 below: bodies in flight 400 unbounded, 24 at 24; the console's started-and-not-finished count does NOT see the cap (a finding for the gate's read) |
 | W4 | Step 2 — the scheme line, test action only | PENDING |
 | W5 | Step 2 — `Tools/assert-tests-ran`'s invocation convention | PENDING |
 | W6 | Step 2 — the pin, red on the scheme without the variable and green with it | PENDING |
 | W7 | Step 2 — the canon lines drafted (CLAUDE.md, the skills) | PENDING |
 | W8 | Step 3 — the WINDOW PLAN line for the gate | PENDING |
+
+#### W1 — THE KNOB AS READ
+
+This toolchain: Xcode 27.1 (27A9275), Swift 6.4 (`swiftlang-6.4.0.34.1`); the Testing framework is the MacOSX platform's (module version 2084 — the runner prints "Testing Library Version: 2084" under `swift test` and under `xcrun xctest` alike). The source lines below are swift-testing `swift-6.4.0-RELEASE`, read by the one Sonnet lookup (quoted there, not re-read line by line here; the files that matter are byte-identical through 6.4.3); what this binary does is measured in W3.
+
+- **The name:** `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH` — in the toolchain's Testing binary (`strings`), beside the argument `--experimental-maximum-parallelization-width` and the public interface's `__CommandLineArguments_v0.experimentalMaximumParallelizationWidth`.
+- **Where it is read:** once per process, on first use — the global `defaultParallelizationWidth` (`Sources/Testing/Support/Serializer.swift`): the value parsed with `Int.init` and taken when it is > 0, otherwise `.max` (the `cpuCount × 2` default is commented out). `Configuration.maximumParallelizationWidth` starts at it (`Sources/Testing/Running/Configuration.swift`). Setting `isParallelizationEnabled = true` makes the width `max(width, default)` — the variable's value; `= false` makes it 1, which beats the variable. An explicit width ARGUMENT (consulted only when the `parallel` field is absent) wins over the variable.
+- **What it bounds:** the test CASES whose bodies run at once — one run-wide `Serializer` around each case body (`Sources/Testing/Running/Runner.swift`, `_runTestCases`), installed only for widths 2 … `Int.max − 1`. Every suite's and test's TASK is still created at once; a `.serialized` scope serializes its own subtree and still shares the run-wide limiter.
+- **A malformed value is silently ignored:** a non-integer, an empty string, a trailing space, 0 or a negative falls back to unbounded with no message and exit 0 (measured, W3); `+24` reads as 24. (Only the argument form refuses: `Invalid value "0" for argument --experimental-maximum-parallelization-width`, exit failure.) A typo in the scheme would quietly restore today's unbounded run — the reason the pin (W6) reads the exact value.
+- **The hosted road:** under Xcode the test host runs Swift Testing through XCTest's Swift support (`usr/lib/libXCTestSwiftSupport.dylib` in the platform), which builds a `Testing.Configuration()` itself and drives `Runner.init(configuration:)` / `run()`; among the configuration members it imports are `isParallelizationEnabled`'s getter and setter and no width setter (`nm -m -u`, demangled). So the hosted width is 1 with parallelization off, and the variable's value (unbounded without it) with it on. Today's hosted Mac runs have it ON: the 11-06 gate log held 331 tests started and not yet finished at once (the vx-926 record, STAGE-READY (2)), where a run with parallelization off holds 1 (W3, XCTest's own road). The variable must be in the test host's environment when it launches (the global is read once). **PENDING:** the in-process proof on the hosted run — THE WINDOW PLAN.
+- *(An aside from the lookup, unverified here: in 6.4.0–6.4.2 the environment lookup on Apple platforms also matches a variable whose name is a PREFIX of the one asked for — fixed in 6.4.3. No variable in our runs is such a prefix.)*
+
+#### W3 — THE SCRATCH PROOF (`scratchpad/vx984-uW/probe`, never committed)
+
+A Swift Testing package: 400 tests (20 suites × 20), each body raising an in-flight counter, sleeping 100 ms (`Task.sleep`), lowering it; every start and end appended to a file with the counter. `swift test --skip-build` per arm; load average 16–30 (six efforts building beside). "Bodies" = the counter's maximum; "console" = the most tests started and not yet finished in the console log, counted as a multiset.
+
+| Arm | The variable | Bodies in flight (max) | Console: started, not finished (max) | Run | Exit |
+|---|---|---|---|---|---|
+| d1 · d2 | unset | 400 · 400 | 400 · 400 | 0.130 s · 0.131 s | 0 |
+| w24a · w24b | `24` | **24 · 24** | 400 · 400 | 1.829 s · 1.840 s | 0 |
+| w12 | `12` | 12 | 400 | 3.644 s | 0 |
+| w1 | `1` | 1 | 1 | 42.685 s | 0 |
+| malformed | `abc` · `0` · `-1` · `24 ` · empty | 400 each | 400 each | 0.119–0.127 s | 0, no message |
+| plus sign | `+24` | 24 | 400 | 1.831 s | 0 |
+| XCTest's own road (`xcrun xctest` on the built bundle, no Xcode test configuration) | unset · `24` | 1 · 1 | 1 · 1 | 42.529 s · 42.640 s | 0 |
+
+What it shows: the cap takes on this binary and bounds bodies exactly; a malformed value is silent; XCTest's road without Xcode's configuration runs Swift Testing with parallelization OFF (so the variable cannot matter there), which is what makes the 11-06 log's 331 the proof that Xcode's hosted runs have it ON.
+
+**A finding the gate's read depends on: the console's started-and-not-finished count does NOT see the cap.** Swift Testing prints "Test … started" when the test's task starts, and every test's task is created at once at any width of 2 or more; the cap holds back only the case BODIES, after that line. At 24 the console reads 400, the same as unbounded, while the bodies read 24; only width 1 (parallelization off) moves it. So that count tells parallelization on from off and never the cap's value — the brief's read for the hosted gate cannot show the cap (FOR THE ORCHESTRATOR). A second trap in the same count: a console line names a function, not its suite (here `t05()` comes from 20 suites), so counting names as a SET saturates at the number of distinct names — my first read said 20 for every arm; the multiset count above is exact.
+
+#### W2 — THE SCHEME ARMS (named before they run)
+
+Each arm edits ONLY the tracked `Variorum.xcscheme`, runs `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx984-uW` (headless), and reads the `.xctestrun` it writes under `Build/Products/` — the run description `xcodebuild test` hands the test host — for the environment the hosted run would get. After each variant arm the scheme is restored with `git restore --staged --worktree` and `git diff` is checked empty.
+- **B0** — the scheme as committed (`shouldUseLaunchSchemeArgsEnv = "YES"`, no variables): the baseline `.xctestrun`.
+- **B1** — the flip alone (`"NO"`, no variables). Predicted: the `.xctestrun` identical to B0 (the launch action has no arguments and no variables, so the flip carries nothing today).
+- **B2** — `"YES"` kept, the variable in the TEST action's own `<EnvironmentVariables>`. Predicted: the variable ABSENT (with `YES` the test action takes the launch action's arguments and variables and ignores its own).
+- **B3** — `"NO"`, the variable in the test action's `<EnvironmentVariables>` (the intended change). Predicted: the variable PRESENT, value `24`.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
