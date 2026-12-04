@@ -784,7 +784,7 @@ final class TakesViewModel {
 
     /// **VX-154 — the ONE block this model serves when it is Write's take
     /// panel's** (set only by `WriteTakesPanel`; nil on the boards, where
-    /// nothing here changes). Two consequences of "the panel shows one block":
+    /// nothing here changes). The consequences of "the panel shows one block":
     /// - the ring never stands outside it (`ringMayStand`): the board's
     ///   delete/archive and take-to-block arms park the ring on a survivor or
     ///   a minted block (`parkFocus`), a pane the panel never renders, and

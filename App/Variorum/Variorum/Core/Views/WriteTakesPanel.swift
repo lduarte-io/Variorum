@@ -83,7 +83,7 @@ struct WriteTakesPanel: View {
 
     /// `model` is a pin's road in (it reads the request state the panel's
     /// acts set); the app passes nil and the panel builds its own, exactly as
-    /// before — the construction P39b moved here stays here.
+    /// before — the construction stays in the panel (the header says why).
     init(
         session: AppSession, postID: String, blockID: String,
         onClose: (() -> Void)? = nil, model: TakesViewModel? = nil,
@@ -285,8 +285,8 @@ struct WriteTakesPanel: View {
         ) { target in
             CommentsPanel(session: session, blockID: target.blockID)
         }
-        // VX-801 (VX-827 U3a): the history fallback is the Commits face; the
-        // origin door keeps the panel through its own slot (gate G2).
+        // VX-801 (VX-827 U3a): the panel's history sheet is the Commits face;
+        // the origin door keeps the panel through its own slot (gate G2).
         .sheet(item: Binding(
             get: { model.blockHistoryRequest },
             set: { model.blockHistoryRequest = $0 }),

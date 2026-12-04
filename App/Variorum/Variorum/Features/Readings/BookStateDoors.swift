@@ -743,8 +743,10 @@ final class BookStateDoors {
     func cancel() { pending = nil }
 
     /// **THE ACT** — exactly one operation per door, its receipt on success,
-    /// its own refusal (named for the book) on failure. Returns whether it
-    /// landed (the rule editor closes after a delete).
+    /// its own refusal (named for the book) on failure. Seal and Own refuse
+    /// before it, in the board's sentence, when a member's typing cannot land
+    /// (`landMembersTyping`). Returns whether it landed (the rule editor
+    /// closes after a delete).
     @discardableResult
     func perform(_ act: CapabilityID, readingID: String, alternate: Bool = false) async -> Bool {
         let named = (try? await session.database.read { db in

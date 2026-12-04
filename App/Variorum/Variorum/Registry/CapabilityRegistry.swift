@@ -177,9 +177,9 @@ nonisolated enum CapabilityRegistry {
     /// native insert/divide hand the ring to a block the panel does not render.
     /// So while the panel is up these doors are not live (P-2: a door that can
     /// never act in its context isn't rendered) — and the panel consumes any
-    /// dispatch that still reaches it, so none falls to Write's caret beneath
-    /// the sheet. The rule wraps each verb's own rule: with the panel down,
-    /// nothing changes.
+    /// dispatch that still reaches it in its own window, so none falls to
+    /// Write's caret beneath the sheet. The rule wraps each verb's own rule:
+    /// with the panel down, nothing changes.
     private static func outsideWritesTakesPanel(
         _ rule: @escaping @Sendable (CapabilityContext) -> Capability.Availability
     ) -> @Sendable (CapabilityContext) -> Capability.Availability {

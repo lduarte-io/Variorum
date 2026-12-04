@@ -7,7 +7,7 @@
 //  attached in this window, over itself, or the window's own sheet. The
 //  decision reads the router's attachment, never a broadcast (P-4); the panel
 //  renders what it is handed and never constructs, holds or calls the
-//  palette's model (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
+//  palette's model.
 //
 
 import SwiftUI
