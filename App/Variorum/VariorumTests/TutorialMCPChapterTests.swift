@@ -513,11 +513,21 @@ struct TutorialMCPChapterTests {
                                   + "a note, duplicate a note to work on a copy, and link two notes as versions by "
                                   + "naming which paragraphs match."))
             #expect(!text.contains("or remove a link it made"), "the write-new card no longer teaches the unlink")
+            // A book made from a book (`duplicate_book`) joins the card and the
+            // loop, its two forms read from its own description. RED ON OLD by
+            // absence.
+            #expect(text.contains("It can also make a new book from a book, holding the same notes or copies of the "
+                                  + "notes it can read."))
             for name in ["create_note", "create_book", "create_section", "apply_tag", "add_note_to_book",
                          "file_note_in_chapter", "set_book_rule", "insert_blocks", "duplicate_note", "link_versions",
-                         "create_gathering"] {
+                         "create_gathering", "duplicate_book"] {
                 #expect(MCPToolFacts.rung(of: name) == .writeNew, "\(name) is a write-new act")
             }
+            #expect(try tool("duplicate_book").description.contains("the new book holds the same notes as the book"),
+                    "plain: the same notes")
+            #expect(try tool("duplicate_book").description.contains(
+                "with_copies: true fills the new book with copies of the notes you can read instead"),
+                    "with copies: copies of the notes it can read")
             // A JUSTIFIED EDIT (the VX-915 ladder's F-3): the description no longer
             // claims the link must be one "link_versions made" — the act takes any
             // live version link by its id — so the truth it pins is the id and
@@ -581,6 +591,46 @@ struct TutorialMCPChapterTests {
                 another wing.
                 """
             #expect(text.contains(editStep))
+            // A book's settings, pins and shelf, a note diverged for one book and
+            // the put backs join the card; the acts decided only on a whole wing
+            // (its name, its shelves, a gathering's hide-owned setting) are said
+            // with that place (`notes/plans/vx-1168-execution-plan.md`). RED ON
+            // OLD by absence.
+            let configurationStep = """
+                another wing. It can set a word target on a note or a book and a book's note cap, pin a note to \
+                the top of a book, turn a book's date-stamped entries on or off, give one book its own copy of a \
+                note, put a book on a shelf, bring a note, a book or a gathering back from the Trash, and restore \
+                a deleted chapter. With Edit on a whole wing, it can rename the wing, make, rename, move or delete \
+                its shelves and set a shelf's glyph, and choose whether a gathering there shows or hides owned \
+                notes. When it rewrites
+                """
+            #expect(text.contains(configurationStep))
+            for name in ["set_word_target", "pin_note_in_book", "set_book_journal", "diverge_note_for_book",
+                         "set_book_shelf", "restore_note", "restore_book", "restore_chapter"] {
+                #expect(MCPToolFacts.rung(of: name) == .edit, "\(name) is an edit-rung act")
+            }
+            // "With Edit on a whole wing": each of these is decided on the wing
+            // alone, so only a wing grant lists it.
+            for name in ["rename_wing", "create_shelf", "rename_shelf", "set_shelf_glyph", "move_shelf",
+                         "delete_shelf", "set_hide_owned"] {
+                #expect(MCPToolFacts.rung(of: name) == .edit && MCPToolFacts.scopes(of: name) == [.wing],
+                        "\(name) is an edit act on a whole wing")
+            }
+            // Each act the sentences name, as its tool says it.
+            #expect(try tool("set_word_target").description.contains(
+                "note_id and words for a note, or book_id for a book with words, max_notes or both"),
+                    "a word target on a note or a book, and a book's note cap")
+            #expect(try tool("pin_note_in_book").description.contains("Pin a note to the top of one book"))
+            #expect(try tool("set_book_journal").description.contains("Turn a book's date-stamped entries on or off"))
+            #expect(try tool("diverge_note_for_book").description.contains("Give one book its own copy of a note"))
+            #expect(try tool("set_book_shelf").description.contains("Put a book or a gathering on one of its wing's "
+                                                                      + "shelves"))
+            #expect(try tool("restore_note").description.contains("Put a note back from the Trash"))
+            #expect(try tool("restore_book").description.contains("Put a book or a gathering back from the Trash"))
+            #expect(try tool("restore_chapter").description.contains("Restore a deleted chapter of a book"))
+            #expect(try tool("set_shelf_glyph").description.contains("Set or clear a shelf's glyph"))
+            #expect(try tool("set_hide_owned").description.contains(
+                "Choose whether a gathering shows the notes an owned book holds"), "shows or hides owned notes")
             for name in ["edit_take", "choose_take", "save_commit", "archive_take", "delete_take", "restore_commit",
                          "adopt_lens", "divide_block", "merge_blocks", "move_block", "delete_block", "edit_comment",
                          "remove_tag", "rename_note", "archive_note", "delete_note", "rename_book", "archive_book",
