@@ -1076,8 +1076,8 @@ struct TagManagerPane: View {
     /// write, so the list need not move under her while she decides); nil
     /// while the sheet is down.
     @State private var sweep: UnusedTagSelection?
-    /// VX-1157: the wing's lanes that name a tag, read when the sheet opens —
-    /// the sheet says which of them name a checked tag.
+    /// VX-1157: the lanes that name a tag in the wing the boxes list, read
+    /// when the sheet opens — the sheet says which of them name a checked tag.
     @State private var sweepLanes: [Queries.LaneTagUse] = []
     /// VX-840: what the sweep said — its receipt or its refusal — in the
     /// pane's own message line (the Settings window has no status bar).
@@ -1182,7 +1182,9 @@ struct TagManagerPane: View {
                         sweepLine = nil
                         sweepLanes = []
                         sweep = Self.selection(for: tags.unused)
-                        Task { sweepLanes = await tags.laneTagUses() }
+                        if let wing = tags.unusedWingID {
+                            Task { sweepLanes = await tags.laneTagUses(wingID: wing) }
+                        }
                     }
                     .help(TagManagerCopy.doorHelp)
                     .accessibilityLabel(CapabilityRegistry.capability(.deleteUnusedTags).verb)

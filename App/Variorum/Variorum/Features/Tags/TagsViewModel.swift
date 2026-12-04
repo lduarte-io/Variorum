@@ -175,12 +175,20 @@ final class TagsViewModel {
     /// the observation's region never wakes on a keystroke (P1).
     private(set) var unused: [Tag] = []
 
+    /// **The wing `unused` lists** — set with each delivery, so until a
+    /// switch's new listing lands it still names the wing of the tags listed
+    /// (the app's current wing has already moved). nil before any listing has
+    /// landed. A row's own `wingId` is no stand-in: Home's listing also holds
+    /// a dangling wing's tags, whose stored wing is the dead one.
+    @ObservationIgnored private(set) var unusedWingID: String?
+
     /// Runs while the pane shows, keyed on the wing like `start()` — the wing
     /// is read once, so the host restarts it on a switch.
     func startUnused() async {
         let wingID = session.wing.currentID
         do {
             for try await value in session.database.observeUnusedTags(wingID: wingID) {
+                unusedWingID = wingID
                 if value != unused { unused = value }
             }
         } catch is CancellationError {
@@ -189,11 +197,13 @@ final class TagsViewModel {
         }
     }
 
-    /// **The lanes the sweep's tags are named by** (VX-1157) — one read of the
-    /// wing `startUnused` lists, taken when the sheet opens (a snapshot, like
-    /// its boxes). A failed read names no lane and says so on the pane's line.
-    func laneTagUses() async -> [Queries.LaneTagUse] {
-        let wingID = session.wing.currentID
+    /// **The lanes the sweep's tags are named by** (VX-1157) — one read of
+    /// `wingID`'s lanes, taken when the sheet opens (a snapshot, like its
+    /// boxes). The pane hands the wing its boxes were listed in
+    /// (`unusedWingID`, taken at the same press), so the lines and the boxes
+    /// name one wing even in a switch's gap. A failed read names no lane and
+    /// says so on the pane's line.
+    func laneTagUses(wingID: String) async -> [Queries.LaneTagUse] {
         do {
             return try await session.database.read { try Queries.laneTagUses($0, wingID: wingID) }
         } catch {

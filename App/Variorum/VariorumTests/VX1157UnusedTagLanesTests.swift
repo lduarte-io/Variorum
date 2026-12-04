@@ -103,11 +103,59 @@ struct VX1157UnusedTagLanesTests {
             let unused = try await session.database.read { try Queries.unusedTags($0, wingID: "") }
             #expect(unused.map(\.id) == [monday.id], "the premise: an empty lane's tag counts unused")
             var selection = TagManagerPane.selection(for: unused)
-            let uses = await model.laneTagUses()
+            let uses = await model.laneTagUses(wingID: "")
             #expect(TagManagerCopy.laneLines(uses, checked: Set(selection.checkedIDs))
                     == ["Also named by the lane \u{201C}monday\u{201D} in \u{201C}week\u{201D} \u{2014} the lane will stay, empty."])
             selection.toggle(monday.id)
             #expect(TagManagerCopy.laneLines(uses, checked: Set(selection.checkedIDs)).isEmpty)
+        }
+    }
+
+    /// **The lane read names the wing the boxes list, not the app's wing.**
+    /// A wing switch restarts the pane's unused listing, and until the new
+    /// wing's listing lands the door's boxes are still the old wing's tags.
+    /// The press hands the read the listing's own wing (`unusedWingID`), so
+    /// the lines speak of the lanes those boxes' tags are named by; a read of
+    /// the app's current wing would find the other wing's lanes, and the
+    /// warning would be silently missing.
+    ///
+    /// RED ON OLD by behavioural revert — the read's wing back to the app's:
+    /// `let wingID = session.wing.currentID` as the first line of
+    /// `TagsViewModel.laneTagUses(wingID:)`.
+    @Test func theLaneReadNamesTheWingTheBoxesListInASwitchsGap() async throws {
+        try await withSweepWorld { session, _ in
+            let ops = session.operations
+            let monday = try ops.createTag(name: "monday")
+            let worn = try ops.createTag(name: "worn")
+            let note = try ops.createPost(title: "a note")
+            try ops.applyTag(worn.id, toPost: note.id)
+            let gathering = try ops.createReading(
+                name: "week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(worn.id)))
+            try ops.setGatheringLanes(gathering.id, lanes: [.init(rule: .tag(monday.id))])
+            let garden = try ops.createWing(name: "Garden")
+
+            let model = TagsViewModel(session: session)
+            let listing = Task { await model.startUnused() }
+            defer { listing.cancel() }
+            let deadline = Date().addingTimeInterval(5)
+            while model.unused.map(\.id) != [monday.id], Date() < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(model.unused.map(\.id) == [monday.id], "the premise: Home's listing landed")
+
+            // The switch from the main window: the app's wing moves at once;
+            // the pane's new listing has not landed.
+            session.wing.switchTo(garden.id)
+            #expect(session.wing.currentID == garden.id, "the premise: the app's wing moved")
+
+            // The door's press: the boxes and the wing they are listed in.
+            let selection = TagManagerPane.selection(for: model.unused)
+            let wing = try #require(model.unusedWingID, "the listing names its wing")
+            #expect(wing == "", "the boxes are Home's tags, so the listing's wing is Home")
+            let uses = await model.laneTagUses(wingID: wing)
+            #expect(TagManagerCopy.laneLines(uses, checked: Set(selection.checkedIDs))
+                    == ["Also named by the lane \u{201C}monday\u{201D} in \u{201C}week\u{201D} \u{2014} the lane will stay, empty."],
+                    "the lines name the lanes of the wing the boxes list: \(uses.map(\.gatheringName))")
         }
     }
 }

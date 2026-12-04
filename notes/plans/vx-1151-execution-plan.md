@@ -1618,7 +1618,7 @@ R2-F1: press the well, drag in the Colors panel — the popover stays, the custo
 | Item | Status |
 |---|---|
 | R3-F1 — the well's size pin (rig `mount` + the door's popover well) | DONE (pin) — `TagColorWellTests.expectDrawn` in `mount` (every rig test) and on the door's popover well; the size fix NOT built, written below ready to apply; `build-for-testing` OWED (QUIET); the hosted verdict OWED (it decides round 4) |
-| R3-F4 — `laneTagUses(wingID:)` from the snapshot's own wing; doc; view-model pin; revert | NOT STARTED |
+| R3-F4 — `laneTagUses(wingID:)` from the snapshot's own wing; doc; view-model pin; revert | DONE (code + pin) — the read takes the wing its boxes were listed in (`unusedWingID`, set with each delivery, taken at the press); the docs true; `VX1157UnusedTagLanesTests.theLaneReadNamesTheWingTheBoxesListInASwitchsGap`; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | OWED (QUIET) |
 | core swift test | OWED (QUIET) |
 
@@ -1649,3 +1649,18 @@ R2-F1: press the well, drag in the Colors panel — the popover stays, the custo
 ```
 
 The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depends on the proposal; H-5's lint stays satisfied). Its red-on-old is the R3-F1 pin itself (red at this tip, if it is); its one-line revert: `return own.width > 0 && own.height > 0 ? own : Self.classicSize` → `return nil` ⇒ the pin RED again. The walk then sees the well at its size in the popover.
+
+##### R3-F4 — the sweep's lane read names the wing its boxes list
+
+**The mechanism (the reviewer's, confirmed by reading).** `startUnused()` reads the wing once when it starts and never clears `unused` on a switch; the host restarts it on a switch, and until the new wing's first delivery lands `unused` is still the old wing's tags. `laneTagUses()` read `session.wing.currentID` when called. So in a switch's gap the sweep door's press snapshotted wing A's tags as the sheet's boxes (`sweep = selection(for: tags.unused)`) while the lane read named wing B: `laneLines` matched nothing and VX-1157's warning was silently missing (the deletion stays right — the op re-checks). VX-960's class, which this run fixed for `createTag` with `listedWingID`.
+
+**One deviation from the brief's letter, and why.** The brief (after the reviewer) says to feed the read from the snapshot's rows' wing (`UnusedTagSelection.Row.wingID`). A row's `wingID` is the tag's STORED wing, and Home's listing also holds a dangling wing's tags (`Queries.unusedTags` reads `allTags`' scope — the dangling-wing rule), whose stored wing is the dead one: `rows.first?.wingID` could then be a dead wing's id, and `laneTagUses(wingID: deadID)` scopes `wing_id = deadID` — Home's own gatherings missed. The wing the LISTING was read for is the snapshot's own wing exactly, so the model keeps it with the listing.
+
+**The fix.**
+- `Features/Tags/TagsViewModel.swift`: `unusedWingID: String?` (`@ObservationIgnored`, `private(set)`) — set with each delivery of `startUnused`'s observation to the wing that run reads, so in a switch's gap it still names the listed tags' wing; nil before any listing has landed; its doc says why a row's `wingId` is no stand-in. `laneTagUses()` becomes `laneTagUses(wingID: String)` — the app's wing is no longer read; its doc made true (the pane hands the wing its boxes were listed in, taken at the same press).
+- `Features/Settings/AppSettingsView.swift` (`TagManagerPane`): the sweep door's press takes the boxes and `tags.unusedWingID` in the same synchronous act and starts the read with that wing (a door drawn only while `unused` is non-empty always has a landed listing, so the `if let` never skips in practice). Taken at the press, not inside the `Task`, so a new listing landing before the task runs cannot split them. `sweepLanes`' doc names the wing the boxes list.
+- `VX1157UnusedTagLanesTests.theSheetFollowsItsBoxes` passes the wing it listed (`""`).
+
+**The pin** (`VX1157UnusedTagLanesTests.theLaneReadNamesTheWingTheBoxesListInASwitchsGap`, top-level type `VX1157UnusedTagLanesTests`; an in-memory store, no window): Home holds an unused tag `monday` named by a one-tag lane of Home's gathering `week`; a wing `Garden` exists. The model's `startUnused()` runs in Home until its listing lands (premise); the session switches to Garden with no listing restart (the gap; premise: the app's wing moved); the press's snapshot — the boxes from `model.unused`, the wing from `model.unusedWingID` (expected `""`) — then the read: the lines name `monday` in `week` (the lane will stay, empty).
+
+**One-line revert (behavioural):** in `TagsViewModel.laneTagUses(wingID:)`, add `let wingID = session.wing.currentID` as the body's first line (the old read of the app's wing) ⇒ the read names Garden, no lane line ⇒ RED at "the lines name the lanes of the wing the boxes list". The pane's own argument (`tags.unusedWingID`) is read, not pinned.
