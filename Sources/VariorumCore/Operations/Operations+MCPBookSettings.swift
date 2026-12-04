@@ -5,9 +5,10 @@ import GRDB
 // THE MCP DOOR's BOOK SETTINGS AND PINS (`notes/plans/vx-1168-execution-plan.md`).
 // Her doors here are undo-less setters: a note's word target
 // (`setPostWordTarget`), a book's Length & Extent (`setReadingWordTarget`,
-// `setReadingMaxPosts`), Pin to Top / Unpin (`setMembershipPinned`) and
+// `setReadingMaxPosts`), Pin to Top / Unpin (`setMembershipPinned`),
 // Date-Stamped Entries (`setJournalTrait`, with the order her door sets beside
-// it — `JournalTraitOrder`). Each wire act runs HER body inside
+// it — `JournalTraitOrder`) and a gathering's Show or Hide Owned Notes
+// (`setReadingHideOwned`). Each wire act runs HER body inside
 // one transaction behind the caller's `WriteGuard`, run first; a value already
 // as asked writes nothing and registers nothing; otherwise the act registers
 // ONE client-named entry whose halves are COMPARE-AND-SET — a half writes only
