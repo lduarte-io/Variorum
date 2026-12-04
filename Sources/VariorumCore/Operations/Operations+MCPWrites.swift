@@ -182,6 +182,9 @@ extension Operations {
         // Book…): pointing at the same notes, or holding copies of them.
         case bookDuplicate = "book duplicate"
         case bookDuplicateWithCopies = "book duplicate with copies"
+        // A note put back from the Trash (`Operations+MCPRestore` — her Put
+        // Back): its undo sends it back to the Trash where it stood.
+        case noteRestore = "put back from the Trash"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

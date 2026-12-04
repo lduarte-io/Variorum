@@ -651,17 +651,24 @@ extension Operations {
     /// The `deleteContainer` body — the note and its saved versions on ONE
     /// stamp — shared with `deleteReadingWithNotes`, whose notes go to the
     /// Trash exactly as this door sends one, versions riding.
-    func tombstoneNoteFamily(_ db: Database, id: String, now: Date) throws {
+    ///
+    /// `deletedAt` is the stamp the family goes down on (`now` when nil): a
+    /// wire restore's undo passes the note's ORIGINAL stamp, so the cascade
+    /// re-stamps the live family with it and the Trash shows the note where it
+    /// stood (`notes/plans/vx-1168-execution-plan.md`, A-1168-14). `updated_at`
+    /// is always `now`.
+    func tombstoneNoteFamily(_ db: Database, id: String, now: Date, deletedAt: Date? = nil) throws {
+        let stamp = deletedAt ?? now
         var container = try liveContainer(db, id)
         for versionID in try Queries.noteVersionIDs(db, of: id) {
             guard var version = try Container.fetchOne(db, key: versionID),
                   version.deletedAt == nil
             else { continue }
-            version.deletedAt = now
+            version.deletedAt = stamp
             version.updatedAt = now
             try version.update(db)
         }
-        container.deletedAt = now
+        container.deletedAt = stamp
         container.updatedAt = now
         try container.update(db)
     }

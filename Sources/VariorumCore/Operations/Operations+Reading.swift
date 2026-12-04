@@ -489,11 +489,16 @@ extension Operations {
     /// entries never migrate into a re-minted Journal. Shared by
     /// `deleteReadingRow`, `deleteReadingWithNotes` and the folder import's
     /// undo (`revertImportedBook`).
-    func tombstoneReadingRow(_ db: Database, _ reading: inout Reading, now: Date) throws {
+    ///
+    /// `deletedAt` is the stamp the book goes down on (`now` when nil) — a wire
+    /// restore's undo passes the book's ORIGINAL stamp, so the cascade
+    /// re-stamps its chapters and memberships with it (`tombstoneNoteFamily`'s
+    /// twin; `notes/plans/vx-1168-execution-plan.md`, A-1168-14).
+    func tombstoneReadingRow(_ db: Database, _ reading: inout Reading, now: Date, deletedAt: Date? = nil) throws {
         if Queries.isDailyJournalMintShape(reading) {
             reading.profile = Queries.dailyJournalDeletedProfile
         }
-        reading.deletedAt = now
+        reading.deletedAt = deletedAt ?? now
         reading.updatedAt = now
         try reading.update(db)
     }
