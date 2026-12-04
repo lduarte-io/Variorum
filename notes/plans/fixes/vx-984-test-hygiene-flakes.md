@@ -2,7 +2,7 @@
 
 Ticket: VX-984 (umbrella; the members are its sub-issues) · Branch: `vx-984-test-hygiene-flakes` · Worktree: `~/dev/variorum-vx-984` (the Pro) · One PR, titled `VX-984: …` — plus VX-978's own early PR (R-984-1) · Shape: `/architect-phase` · Stage coordinator: dec3 (claim name `vx-984`)
 
-**STATUS: OPEN — kicked off 2026-12-03. Read LIVE STATUS, then the unit whose row is open.**
+**STATUS: CLOSED 2026-12-04 — PR #59, merge `81406a289` (merge commit; the gate tree `ddd7919cf`); VX-978 earlier as PR #55, merge `472e2bab5`. Read FOR A LATER READER.**
 
 ## FOR A LATER READER
 
@@ -227,7 +227,7 @@ dec3's calls, 2026-12-03, as given:
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | **CLOSED RECORD-ONLY in this run; VX-701 itself stays OPEN** (A-984-24): it recurred in vx-1168's whole-Mac gate an hour after A-984-20 — the same two-issue signature on a serial host. Moved to VX-1216 with an instrumented whole-target trace as its next step; no fix without a red |
 | 8 | The ladder (Opus) | **CLOSED at two rounds** — round 1 (`a8935fd32`: 1 MAJOR · 2 MINOR · 3 NIT; her R-984-6 on the MAJOR) fixed and verified; round 2 (`7d0859bab`: 0 BLOCKER · 0 MAJOR · 1 MINOR · 3 NIT); the final fixes in a small pass, checked line by line by the orchestrator |
 | 9 | The merge gate | **GREEN** at `ddd7919cf` (THE MERGE GATE — the headless half, the hosted half): core + MCP with the cap; A′ red 12/12, B′ 34/34; whole Mac 6,826 with VX-701's named red green alone; whole phone 1,335/239 at main's 6 known |
-| 10 | Closeout | IN PROGRESS — canon on the branch (`38b83fd9e`), tickets triaged (VX-1216), FOR A LATER READER written, the handoff `notes/handoffs/vx-984-handoff.md`; the PR, dec3's merge slot, then the merge-moment ledgers on main |
+| 10 | Closeout | DONE 2026-12-04 — PR #59 merged at dec3's GO (`81406a289`); the merge-moment ledgers on main (the master plan's row retired and closeout, the AppSpecRecord entry, the run-finals line, QUESTIONS #272's addendum, this banner); the worktree and branch removed |
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
