@@ -182,7 +182,7 @@ nonisolated enum BookIndexGroupingBrain {
         var result = byChild.keys.sorted().map { child in
             BookIndexColumn.Group(
                 id: "fam:" + child, title: BookIndexGroupingCopy.family(child),
-                entries: byChild[child] ?? [], tagPath: child)
+                entries: byChild[child] ?? [], tag: .path(child))
         }
         if !rest.isEmpty {
             result.append(BookIndexColumn.Group(

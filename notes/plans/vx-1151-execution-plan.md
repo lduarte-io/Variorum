@@ -1240,7 +1240,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | H-3 — the flash pin is hollow (evidence only) | **STOP** — the re-trace (by reading) says the flattening was NOT the cause of the flash she saw: H-2's 800-pt first frame was (below). The evidence pin is written; the decisive hosted runs are listed; the flattening is untouched. Everything after H-3 HELD for the orchestrator's word. **The orchestrator's ruling on the STOP: ACCEPTED as evidence work, not a blocker — the flattening stays as it is for now; the three decisive hosted runs decide it at the next stage window (if run 3, the flattening reversed with H-2's fix kept, leaves `aLanesPlusDrawsNoBlankFrame` green, the orchestrator rules then on keeping or reverting it); the work list continues from R1-F1** |
 | R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | DONE (code) — the well AppKit's own, the hold, ⎋'s reader; brain + hosted + wiring pins; `build-for-testing` OWED (QUIET); hosted green + reds OWED; the walk step owed |
 | R1-F4 — the empty lane's room carries the next lane's menu | DONE (code) — the menu on the title line, the room the empty lane's; wiring pin; `build-for-testing` OWED; hosted OWED |
-| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | DONE (code) — the Index's groups carry a `TagRef`; a one-tag lane names its tag by id; pin + changed assertions; `build-for-testing` OWED; hosted OWED |
 | R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F7 — ⏎ on an empty hex field | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — resumed at the orchestrator's ruling |
@@ -1336,4 +1336,20 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 - PROVISIONAL **P-1151-R1-1**. Alternative: the room carries no menu. The navigator and List were not touched (their heading targets already carry their own lane's menu).
 
 **The pin:** `EmptyLaneDropTests.theRoomUnderAnEmptyLaneOffersThatLanesMenu` (existing top-level type), a wiring read. Under an empty lane, the title line's menu stands before its own drop target, never on the pair; `laneRoom` carries a lane menu. **Red on old:** the menu followed the stack (after the title's drop target) and the room had none. **One-line reverts:** delete `.contextMenu { laneMenu(lane) }` in `laneRoom` ⇒ the room claim RED; or delete it on the title line in `laneHeader` ⇒ the title claim RED.
+
+##### R1-F3 row 21 — the Index's one-tag lane headings wear their tag's colour
+
+**The mechanism (read).** A laned gathering's Index builds its groups from `BookStructureModel.readGroups`, each lane a display section keyed `BookLanes.key`, through `BookIndexColumn.groups(chapters:)`. That names no tag, and the flat road nils any entry with a `laneIndex`. A heading named its tag only BY PATH (`Group.tagPath`), while a lane names its tag by id. So the same lane's heading wore its colour on the page and in List (`BookLanes.oneTagID`) but not in the Index.
+
+**The fix** (`BookIndexView.swift`, `BookIndexGrouping.swift`):
+- `BookIndexColumn.Group` and `Row` carry `tag: TagRef?` (was `tagPath: String?`). A tag-path run and a family child name `.path`, as before.
+- The new `BookIndexColumn.groups(lanes:headings:)` gives a one-tag lane's group `.id(oneTagID)`; a longer rule and "unfiled" name none.
+- The shipped grouping reads it while lanes are active. The column's heading row and the pane's heading draw `TagNameText(tag: row.tag / group.tag)`, the one road.
+- Rows 13/14/17, 19 and 20 go to HER as a choice (the orchestrator's bundle, by the disposition). Nothing of them is built.
+
+**The pins** (`VX1134TagNameInkTests`, existing top-level type):
+- NEW `theIndexsOneTagLaneHeadingsNameTheirTag`: a one-tag lane's group names `.id`, a longer rule and unfiled none, the column row carries it.
+- **Legitimately changed** (the type change only, same claims): `theIndexHeadingsAndLabelNameTheirTags`' `tagPath` assertions now read `tag` (`.path(…)`). `everyFixedHostDrawsTagNamesThroughTheRoad`'s Index needles now read `tag: group.tag, fallback: tokens.accent` · `tag: row.tag,` · `headings: structure.lanes)`.
+
+**One-line reverts:** in `BookIndexColumn.groups(lanes:headings:)`, delete `group.tag = BookLanes.oneTagID(heading.lane).map(TagRef.id)` ⇒ the new pin RED. Or in `shippedGroups`, call `groups(chapters:)` again ⇒ the sweep RED.
 

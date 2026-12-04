@@ -301,9 +301,10 @@ nonisolated enum BookIndexColumn {
         var title: String?
         var entries: [Queries.ReadingEntry]
         /// The tag the heading names — a tag-path run's or a tag family
-        /// child's path — whose chosen colour the title wears (VX-1134); nil
-        /// for a chapter, "unfiled", "other" and a flat run.
-        var tagPath: String? = nil
+        /// child's path, a one-tag lane's tag — whose chosen colour the title
+        /// wears (VX-1134); nil for a chapter, "unfiled", "other", a longer
+        /// lane rule and a flat run.
+        var tag: TagRef? = nil
     }
 
     enum RowKind: Equatable {
@@ -315,8 +316,8 @@ nonisolated enum BookIndexColumn {
         var id: String
         var groupID: String?
         var kind: RowKind
-        /// A heading row's group's `tagPath` (VX-1134); nil on a note row.
-        var tagPath: String? = nil
+        /// A heading row's group's `tag` (VX-1134); nil on a note row.
+        var tag: TagRef? = nil
     }
 
     /// Groups from REAL chapters (`BookStructureModel.grouped`'s shape —
@@ -330,6 +331,24 @@ nonisolated enum BookIndexColumn {
                 return Group(id: section.id, title: section.name, entries: group.entries)
             }
             return Group(id: "unfiled", title: "unfiled", entries: group.entries)
+        }
+    }
+
+    /// A laned gathering's groups (`BookStructureModel.readGroups` — each lane
+    /// a section keyed `BookLanes.key`): a one-tag lane's heading names its
+    /// tag, so it wears the tag's chosen colour here as on the page and in
+    /// List (`BookLanes.oneTagID`; VX-1134).
+    static func groups(
+        lanes: [(section: ReadingSection?, entries: [Queries.ReadingEntry])],
+        headings: [Queries.LaneHeading]
+    ) -> [Group] {
+        groups(chapters: lanes).map { group in
+            var group = group
+            if let index = BookLanes.index(ofKey: group.id),
+               let heading = headings.first(where: { $0.index == index }) {
+                group.tag = BookLanes.oneTagID(heading.lane).map(TagRef.id)
+            }
+            return group
         }
     }
 
@@ -351,8 +370,8 @@ nonisolated enum BookIndexColumn {
                     ?? "run:\(result.count)"
                 // The path names a tag only where no chapter or lane governs
                 // the entry (`ReadingEntry.sectionPath`'s three meanings).
-                let tagPath = entry.sectionID == nil && entry.laneIndex == nil ? path : nil
-                result.append(Group(id: id, title: path, entries: [entry], tagPath: tagPath))
+                let tag = entry.sectionID == nil && entry.laneIndex == nil ? path.map(TagRef.path) : nil
+                result.append(Group(id: id, title: path, entries: [entry], tag: tag))
             }
         }
         return result
@@ -413,7 +432,7 @@ nonisolated enum BookIndexColumn {
                     id: "sec-\(group.id)", groupID: group.id,
                     kind: .chapter(
                         title: title, count: group.entries.count, folded: folded),
-                    tagPath: group.tagPath))
+                    tag: group.tag))
                 if !folded {
                     let kids = (needle.isEmpty || titleMatches) ? group.entries : hits
                     result.append(contentsOf: kids.map {
@@ -612,7 +631,8 @@ struct BookIndexView<Masthead: View>: View {
         // opening a section as a chapter does (the unfiled last), from the
         // assembly's own resolution — `readGroups`.
         if structure.lanesActive {
-            return BookIndexColumn.groups(chapters: structure.readGroups(entries: model.entries))
+            return BookIndexColumn.groups(
+                lanes: structure.readGroups(entries: model.entries), headings: structure.lanes)
         }
         return structure.chaptersActive
             ? BookIndexColumn.groups(chapters: structure.grouped(entries: model.entries))
@@ -1032,7 +1052,7 @@ struct BookIndexView<Masthead: View>: View {
             }
             // A heading that names a tag wears its chosen colour (VX-1134).
             TagNameText(
-                text: tokens.chromeLabel(title), tag: row.tagPath.map(TagRef.path),
+                text: tokens.chromeLabel(title), tag: row.tag,
                 fallback: tokens.accent)
                 .font(tokens.small.weight(.semibold))
                 .lineLimit(1)
@@ -1188,7 +1208,7 @@ struct BookIndexView<Masthead: View>: View {
                                 // colour (VX-1134).
                                 TagNameText(
                                     text: tokens.chromeLabel(group.title ?? ""),
-                                    tag: group.tagPath.map(TagRef.path), fallback: tokens.accent)
+                                    tag: group.tag, fallback: tokens.accent)
                                     .font(tokens.title)
                                     .padding(.top, 26)
                             case .note(let entry):

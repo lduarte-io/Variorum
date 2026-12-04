@@ -199,6 +199,29 @@ struct VX1134TagNameInkTests {
         #expect(BookOutlineRows.Row.note(Self.entry("n")).namedTag == nil)
     }
 
+    /// **The Index's lane headings name their tag as the page's and List's
+    /// do** (`BookLanes.oneTagID`): a one-tag lane's heading carries its tag
+    /// by id — so it wears the tag's chosen colour — and so does its column
+    /// row; a longer rule and "unfiled" name none. RED ON OLD: the Index built
+    /// a laned gathering's groups as chapters, naming no tag.
+    @Test func theIndexsOneTagLaneHeadingsNameTheirTag() {
+        let headings = [
+            Queries.LaneHeading(index: 0, name: "monday", lane: .init(rule: .tag("a"))),
+            Queries.LaneHeading(index: 1, name: "midweek", lane: .init(rule: .or([.tag("b"), .tag("c")]))),
+        ]
+        let lanes: [(section: ReadingSection?, entries: [Queries.ReadingEntry])] = [
+            (BookLanes.displaySection(headings[0], readingID: "g"), [Self.entry("n1", laneIndex: 0)]),
+            (BookLanes.displaySection(headings[1], readingID: "g"), [Self.entry("n2", laneIndex: 1)]),
+            (nil, [Self.entry("n3")]),
+        ]
+        let groups = BookIndexColumn.groups(lanes: lanes, headings: headings)
+        #expect(groups.map(\.title) == ["monday", "midweek", "unfiled"], "the lanes' order and names, unchanged")
+        #expect(groups.map(\.tag) == [.id("a"), nil, nil],
+                "a one-tag lane names its tag; a longer rule and unfiled none")
+        let rows = BookIndexColumn.rows(groups: groups, collapsed: [], filter: "")
+        #expect(rows.first?.tag == .id("a"), "the column's lane row carries its tag")
+    }
+
     /// The Index: a tag-path run's heading names its path — never a chapter's
     /// or a lane's name riding `sectionPath` — and its column row carries it; a
     /// family child names its path, "other" none; the label names the family.
@@ -208,17 +231,17 @@ struct VX1134TagNameInkTests {
             Self.entry("c", path: "One", sectionID: "s1"), Self.entry("d", path: "monday", laneIndex: 0),
         ])
         #expect(runs.map(\.title) == ["week", nil, "One", "monday"])
-        #expect(runs.map(\.tagPath) == ["week", nil, nil, nil])
+        #expect(runs.map(\.tag) == [.path("week"), nil, nil, nil])
         let rows = BookIndexColumn.rows(groups: runs, collapsed: [], filter: "")
-        #expect(rows.first?.tagPath == "week", "the column's heading row carries its group's tag")
-        #expect(BookIndexColumn.groups(chapters: [(nil, [Self.entry("a")])]).map(\.tagPath) == [nil])
+        #expect(rows.first?.tag == .path("week"), "the column's heading row carries its group's tag")
+        #expect(BookIndexColumn.groups(chapters: [(nil, [Self.entry("a")])]).map(\.tag) == [nil])
 
         let status = Self.tag("s", "status")
         let family = BookIndexGroupingBrain.groups(
             entries: [Self.entry("n1"), Self.entry("n2"), Self.entry("n3")],
             sections: ["n1": "status/draft", "n2": "status/done"], family: status)
         #expect(family.map(\.title) == ["#status/done", "#status/draft", "other"])
-        #expect(family.map(\.tagPath) == ["status/done", "status/draft", nil])
+        #expect(family.map(\.tag) == [.path("status/done"), .path("status/draft"), nil])
 
         #expect(BookIndexGroupingBrain.labelTag(.tagFamily(status), chaptersActive: false, stored: nil) == status)
         #expect(BookIndexGroupingBrain.labelTag(.shipped, chaptersActive: false, stored: status) == status)
@@ -314,7 +337,7 @@ struct VX1134TagNameInkTests {
             ("Variorum/Features/BookView/BookListView.swift", ["TagNameInk.chosen(heading.kind.namedTag"]),
             ("Variorum/Features/BookView/BookView.swift", ["TagNameText(text: path, tag: row.namedTag"]),
             ("Variorum/Features/BookView/BookIndexView.swift",
-             ["tag: group.tagPath.map(TagRef.path)", "tag: row.tagPath.map(TagRef.path)"]),
+             ["tag: group.tag, fallback: tokens.accent", "tag: row.tag,", "headings: structure.lanes)"]),
             ("Variorum/Features/BookView/BookIndexGrouping.swift", ["labelTag.map { .tag(label, .row($0)) }"]),
             ("Variorum/Features/Readings/RuleEditor.swift", ["tag: model.namedTag(id)", "tag: .row($0)"]),
             ("Variorum/Features/Readings/OutflowChooser.swift",
