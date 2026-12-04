@@ -658,6 +658,23 @@ Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --nam
 
 **What you return:** the knob as read (name, meaning, where read, malformed value) · where the scheme line went and why · the scratch measurement · the pin and its two-way result · the drafted canon lines · the WINDOW PLAN line · the tip SHA.
 
+### UNIT W RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen — the hosted half rides the merge gate (THE WINDOW PLAN below); CLAUDE.md and the skills NOT edited (the drafts are under FOR THE ORCHESTRATOR); the phone scheme NOT touched; no wrapper script built; dec3 not messaged (the coordinator's own log already holds the notice: the scheme line is committed on this branch only and governs no gate until the merge); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
+
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none (the scratch package lives in the ignored `scratchpad/vx984-uW/`).
+
+| # | Step | Status |
+|---|---|---|
+| W1 | Step 1 — the knob as read on this toolchain: name, meaning, where read, a malformed value | PENDING |
+| W2 | Step 1 — does the scheme's test environment reach the hosted run; what `shouldUseLaunchSchemeArgsEnv = "YES"` means | PENDING |
+| W3 | Step 1 — the scratch proof: max tests in flight at the default width and at 24 | PENDING |
+| W4 | Step 2 — the scheme line, test action only | PENDING |
+| W5 | Step 2 — `Tools/assert-tests-ran`'s invocation convention | PENDING |
+| W6 | Step 2 — the pin, red on the scheme without the variable and green with it | PENDING |
+| W7 | Step 2 — the canon lines drafted (CLAUDE.md, the skills) | PENDING |
+| W8 | Step 3 — the WINDOW PLAN line for the gate | PENDING |
+
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
 **The unit.** Her ruling R-984-5, built: SQLite's memory statistics are turned off when VariorumCore's image loads, before any database in the process opens, with the call's return code recorded and checked. Everything unit 2 measured stands as the reason; nothing in the code base, GRDB or SQLCipher reads the statistics (unit 2's THE READERS).
