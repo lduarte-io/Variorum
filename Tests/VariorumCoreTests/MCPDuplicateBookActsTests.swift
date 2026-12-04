@@ -262,6 +262,87 @@ struct MCPDuplicateBookActsTests {
         }
     }
 
+    /// The redo revives exactly the rows its undo took and rings nothing. A
+    /// duplicate carries its source's rule but none of its arrivals or
+    /// dismissals, so a resume catch-up at the revived book would ring every
+    /// rule match it holds no row for — a dismissed arrival of the source, one
+    /// finishing dismissed, a match the finished source never rang, and (with
+    /// copies) the source's own member — rows the act never wrote
+    /// (`notes/plans/vx-1168-execution-plan.md`, A-1168-13).
+    @Test(arguments: [false, true])
+    func theRedoRevivesExactlyWhatTheUndoTookAndRingsNoArrival(deep: Bool) throws {
+        try withUndo { ops, stack, db in
+            let tag = try ops.createTag(name: "letters")
+            let book = try ops.createReading(
+                name: "Letters", kind: .book, querySpec: try RuleGrammar.encode(.tag(tag.id)), intakeSeating: .arrivals)
+            func note(_ title: String) throws -> String {
+                let note = try ops.createPost(title: title)
+                _ = try ops.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false)
+                return note.id
+            }
+            func arrivalRow(_ postID: String) throws -> String {
+                try #require(try db.read { db in
+                    try String.fetchOne(
+                        db,
+                        sql: """
+                            SELECT id FROM reading_post
+                            WHERE reading_id = ? AND post_id = ? AND status = 'arrival' AND deleted_at IS NULL
+                            """,
+                        arguments: [book.id, postID])
+                })
+            }
+            let member = try note("member")
+            _ = try ops.addPostToReading(member, to: book.id)
+            _ = try ops.applyTag(tag.id, toPost: member)
+            let dismissed = try note("dismissed")
+            _ = try ops.applyTag(tag.id, toPost: dismissed)
+            try ops.dismissArrival(try arrivalRow(dismissed))
+            let waiting = try note("waiting")
+            _ = try ops.applyTag(tag.id, toPost: waiting)
+            _ = try arrivalRow(waiting)
+            try ops.lockReading(book.id)  // finishing dismisses the waiting arrival
+            let unrung = try note("unrung")
+            _ = try ops.applyTag(tag.id, toPost: unrung)  // a finished book's intake is paused: no row
+
+            let landed = try ops.duplicateReadingForClient(
+                book.id, name: "Letters again", deep: deep, keeping: deep ? { _, _ in true } : nil,
+                namesCountedBy: nil, undoLabel: label(deep))
+            let duplicateID = landed.duplicate.reading.id
+            func pairRows() throws -> [Row] {
+                try db.read { db in
+                    try Row.fetchAll(
+                        db, sql: "SELECT * FROM reading_post WHERE reading_id = ? ORDER BY id", arguments: [duplicateID])
+                }
+            }
+            func arrivals() throws -> Int {
+                try db.read { db in
+                    try Int.fetchOne(
+                        db, sql: "SELECT COUNT(*) FROM reading_post WHERE reading_id = ? AND status = 'arrival'",
+                        arguments: [duplicateID]) ?? 0
+                }
+            }
+            let written = try pairRows()
+            #expect(written.count == 1, "the act writes one member row")
+            #expect(try arrivals() == 0, "and rings nothing")
+            let chapters = try liveChapters(db, duplicateID)
+            let notesAfterAct = try liveNoteCount(db)
+
+            #expect(try stack.undo(with: ops) == label(deep))
+            #expect(try stack.redo(with: ops) == label(deep))
+            #expect(try pairRows() == written, "the redo revives exactly the rows the act wrote")
+            #expect(try arrivals() == 0, "and rings no arrival at the duplicate")
+            #expect(try liveChapters(db, duplicateID) == chapters)
+            #expect(try liveNoteCount(db) == notesAfterAct)
+            for source in [member, dismissed, waiting, unrung] {
+                #expect(try db.read { db in
+                    try Int.fetchOne(
+                        db, sql: "SELECT COUNT(*) FROM reading_post WHERE reading_id = ? AND post_id = ?",
+                        arguments: [duplicateID, source]) ?? 0
+                } == (source == member && !deep ? 1 : 0), "\(source)")
+            }
+        }
+    }
+
     /// A plain duplicate's undo leaves the shared notes alone (it minted none),
     /// and a copy she deleted by hand stays deleted through undo and redo —
     /// the undo passes over what is already dead.
