@@ -104,7 +104,7 @@ extension MCPWriteTools {
                 .refusal(onWing, .wing, standing: standing, ask: ask)))
         }
         let act: Operations.MCPWriteAct = withCopies ? .bookDuplicateWithCopies : .bookDuplicate
-        let authorized = MCPDuplicateBookStanding()
+        let authorized = MCPAuthorizedStanding()
         // A landed act is logged on the SOURCE book (the id the client sent);
         // its receipt is keyed on the NEW book, so the line logs its own title.
         return try land(job, clientName: clientName, kind: "book", id: bookID, title: bookName,
@@ -157,7 +157,7 @@ extension MCPWriteTools {
     /// authorized are spent), then the once grants of both sides are stamped
     /// as one union. A refusal rolls the whole transaction back.
     func guardDuplicateBook(
-        _ clientName: String, bookID: String, authorized: MCPDuplicateBookStanding
+        _ clientName: String, bookID: String, authorized: MCPAuthorizedStanding
     ) -> Operations.WriteGuard {
         { db in
             let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
@@ -178,7 +178,7 @@ extension MCPWriteTools {
     /// while this client can READ it), decided on the standing the act's guard
     /// authorized, so a reading the client reads through a once grant the act
     /// spent still counts.
-    static func readableBooks(_ authorized: MCPDuplicateBookStanding) -> Operations.BookNameReach {
+    static func readableBooks(_ authorized: MCPAuthorizedStanding) -> Operations.BookNameReach {
         { db, readingID in
             guard let standing = authorized.value else { return true }
             return MCPGrantAuthority.decide(
@@ -190,7 +190,7 @@ extension MCPWriteTools {
     /// The member rule with copies — `duplicate_note`'s: a member is copied only
     /// where this client can READ it on the act's own standing (never
     /// consuming) and it is not fenced (a copy would shed the fence).
-    static func copyable(_ authorized: MCPDuplicateBookStanding) -> Operations.DuplicateMemberFilter {
+    static func copyable(_ authorized: MCPAuthorizedStanding) -> Operations.DuplicateMemberFilter {
         { db, postID in
             guard let standing = authorized.value else { return false }
             let facts = try Queries.mcpNoteFacts(db, noteID: postID)
@@ -200,9 +200,10 @@ extension MCPWriteTools {
     }
 }
 
-/// The standing the act's guard decided on, handed to the member filter that
-/// runs after it in the same transaction.
-final class MCPDuplicateBookStanding: @unchecked Sendable {
+/// The standing an act's guard decided on, kept before any once grant it spends
+/// for what reads it after the guard: `duplicate_book`'s member filter and name
+/// predicate in the same transaction, and the restores' answers.
+final class MCPAuthorizedStanding: @unchecked Sendable {
     private let lock = NSLock()
     private var standing: MCPGrantAuthority.Standing?
 

@@ -111,7 +111,7 @@ extension MCPWriteTools {
     }
 
     private func restoreNoteAct(_ noteID: String, ops: Operations, clientName: String) throws -> Act {
-        let authorized = MCPDuplicateBookStanding()
+        let authorized = MCPAuthorizedStanding()
         let edit = guardEdit(clientName) { _ in [noteID] }
         let restored: Operations.MCPNoteRestore
         do {
@@ -174,7 +174,7 @@ extension MCPWriteTools {
         // The undo label only: a reading's kind never changes while it is dead,
         // and the label is hers, never said on the wire.
         let isGathering = try database.read { try Reading.fetchOne($0, key: bookID)?.kind == .gathering }
-        let authorized = MCPDuplicateBookStanding()
+        let authorized = MCPAuthorizedStanding()
         let restored: Operations.MCPBookRestore
         do {
             restored = try ops.restoreBookForClient(
@@ -209,7 +209,7 @@ extension MCPWriteTools {
     /// decided on is kept before that spend, so the answer lists the notes the
     /// act's own reach reads.
     func guardRestoredReading(
-        _ clientName: String, _ readingID: String, authorized: MCPDuplicateBookStanding
+        _ clientName: String, _ readingID: String, authorized: MCPAuthorizedStanding
     ) -> Operations.WriteGuard {
         { db in
             let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
