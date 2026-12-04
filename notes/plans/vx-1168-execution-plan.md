@@ -523,6 +523,8 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **Found that the plan did not anticipate:** (1) her copy's `postHasNoBlocks` reaches the wire (a blockless member) — already worded and walked by `MCPWireRefusalSweepTests`; no new `OperationError` case becomes reachable, and `wrongReadingKind` stays unreachable on this road (a gathering never passes the book's decision), so the sweep is unchanged. (2) `MCPWriteAct.diverge` needs its arm in `MCPPaneCopy`'s exhaustive `phrase` switch for the app to build — added in piece 3.
 
+**The orchestrator on session 3a's phase 1 (2026-12-03, 18:10):** five commits `2ca51a611`…`4ac6693aa`, pushed, the tree clean, every code commit named WIP and uncompiled (vx-1166's QUIET gate). The session ended phase 1 at about 571k tokens, past the 500k guideline, so phase 2 (build, test, fix, finish) goes to a FRESH narrow closer briefed from this sub-section and the diff `16c4aa3e3..4ac6693aa`, not back to it. dec3 lifted the quiet at 18:10.
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
