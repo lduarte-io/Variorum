@@ -530,6 +530,19 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **The orchestrator's verification of session 3a's closer (2026-12-03):** two commits `b1b206467`, `ebe6e3c39`, pushed, the tree clean; nothing outside `notes/` changed after `b1b206467`, where the bundle `DerivedData/vx1168-b3` was built; her `DivergeForBookTests` file unchanged since `16c4aa3e3` (its diff is empty). The typed code compiled and passed as typed; the flush pin was proven red with the flush answer reverted, then restored. Main has not moved since `51e451dd8`. The closer ended at about 229k tokens — the narrow-brief closer is the road for every remaining session's mechanical half.
 
+### Batch 3, session 3b — duplicate a book
+
+**Not done (first line, by the protocol):** the Mac suites have NOT run (one stage window; the type list at the end of this sub-section once the bundle is built). Not touched, as briefed: `notes/MCPSpec.md`, the guide's MCP chapter, `MCPSession.instructions`, `BookSettingsSheet.swift`, the §9 ledger.
+
+**LIVE STATUS** (opus-implementer, session 3b; every count PENDING until its run lands here):
+
+| Piece | Status |
+|---|---|
+| 1 — the operation's wire form: her body extracted (`writeDuplicateReading`, taking a member filter; her `duplicateReading` passes none), `duplicateReadingForClient` (`Operations+MCPDuplicateBook.swift`: the guard first, the wire's name check, her body, ONE client-named entry on `importBook`'s pair), `MCPWriteAct.bookDuplicate` / `.bookDuplicateWithCopies`; the acts suite `MCPDuplicateBookActsTests`; her duplicate suites unmodified | NOT-STARTED |
+| 2 — the tool `duplicate_book` (A-1168-8): catalog (`MCPToolCatalog+DuplicateBook.swift`), the job and its lines in `MCPWriteTools`' switches, `MCPWriteTools+DuplicateBook.swift`, `with_copies` classified, `hidesTarget`'s wing-side row; `MCPDuplicateBookServerTests`, the flush pin grown, the write-new list, the suggest-grant walk, the two-store arms (`MCPTwoStoreCatalogArms+DuplicateBook.swift`) | NOT-STARTED |
+| 3 — her side: Activity words (landed, refused, the with-copies line that says how many were not copied), the receipts and their twins (`MCPPaneCopy`); `MCPDuplicateBookFacesTests` | NOT-STARTED |
+| 4 — verification: `swift build`, the touched suites, the whole MCP module, `build-for-testing`, the comment pass, the Mac type list | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
