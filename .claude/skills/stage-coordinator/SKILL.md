@@ -52,7 +52,7 @@ The history behind every rule: `notes/handoffs/coordinator-2026-10-07-handoff.md
 - Only stage traffic comes to you; ladder traffic stays in the session's own run.
   Subagents relay through their orchestrator.
 - Headless `swift build`/`swift test` and `xcodebuild build`/`build-for-testing`
-  never need the stage; EVERY `xcodebuild test` does.
+  never need the stage; EVERY `xcodebuild test` does. A gate's whole-package `swift test` runs under the width cap (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`, QUESTIONS #272); an `xcodebuild` run takes nothing — the Mac and phone schemes run their tests serially.
 - Sessions assume they can take screenshots and drive the GUI; on a real failure they
   tell you and you tell her (she restarts that session). A locked screen looks like a
   capture failure, so check that first.

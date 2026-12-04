@@ -70,7 +70,7 @@ SwiftUI + Observation + swift-dependencies (no TCA); the editor core is a TextKi
 Domain rules land with Swift Testing tests; operations get exact state-transition tests; view models focused coverage; UI-only changes may be untested early. Tests run at the END of a step — never the full suite at the start of a session (the previous closeout is the baseline). Editor milestones re-verify after each macOS point release (TEXTKIT2_NOTES §5).
 
 ## Commands
-`swift build` · `swift test [--filter Name]` is the fast core loop. Mac app from `App/Variorum/`: `xcodebuild -scheme Variorum -destination 'platform=macOS' build|test` with suite-level `-only-testing`; never add a custom build configuration (anything not named exactly "Debug" builds the packages Release and strips the DEBUG oracles).
+`swift build` · `swift test [--filter Name]` is the fast core loop; a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` (the width cap, QUESTIONS #272 — core runs only; the hosted schemes run their tests serially). Mac app from `App/Variorum/`: `xcodebuild -scheme Variorum -destination 'platform=macOS' build|test` with suite-level `-only-testing`; never add a custom build configuration (anything not named exactly "Debug" builds the packages Release and strips the DEBUG oracles).
 
 ## Environment
 - Repo at `~/dev/variorum`, outside iCloud, permanently (`~/Desktop/variorum` is a symlink); mobile efforts use `vm-N` worktrees off `main` like every effort (the long-lived `mobile` branch is retired). Never build into an iCloud folder.
