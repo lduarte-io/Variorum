@@ -276,6 +276,61 @@ struct TagColorWellTests {
                 "…and its well lets the panel go (the well still shown: \(Self.visibleWells().contains { $0 === well }))")
     }
 
+    /// **The row's own swatch pressed while its popover is held changes
+    /// nothing** (P-1151-R4-1). A held popover does not close on a click
+    /// outside it, and the swatch it hangs from is outside it, so that press
+    /// lands on the door. Starting a fresh selector there drops the draft
+    /// unwritten, and the fresh one does not hold while the panel still edits
+    /// the well — her next click in the panel closes the popover. The real
+    /// door, its popover opened by the swatch's own act, the panel holding a
+    /// drafted colour; then the swatch's act again. RED ON OLD: a new brain,
+    /// not holding, over a well still the panel's, nothing written.
+    @Test func pressingTheOpenDoorAgainChangesNothing() throws {
+        let stamp = Date(timeIntervalSince1970: 1_782_864_000)
+        let tag = VariorumCore.Tag(
+            id: "t-r4-door-pressed-again", name: "week", path: "week", color: "sea",
+            createdAt: stamp, updatedAt: stamp)
+        var writes: [TagColorChoice?] = []
+        let hosting = NSHostingView(rootView: AnyView(
+            TagColorDoor(tag: tag) { writes.append($0) }.padding(24)))
+        let window = NSWindow(
+            contentRect: NSRect(x: 120, y: 160, width: 240, height: 120),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        defer {
+            hosting.rootView = AnyView(EmptyView())
+            window.orderOut(nil)
+            window.contentView = nil
+            window.close()
+            if NSColorPanel.sharedColorPanelExists { NSColorPanel.shared.orderOut(nil) }
+        }
+        spin(0.2)
+        let door = try #require(TagColorDoorProbe.doors[tag.id], "the premise: the door stands")
+        let before = Set(Self.visibleWells().map(ObjectIdentifier.init))
+        door.open()
+        var opened: TagColorWell.Well?
+        let deadline = Date().addingTimeInterval(2)
+        while opened == nil, Date() < deadline {
+            spin(0.05)
+            opened = Self.visibleWells().first { !before.contains(ObjectIdentifier($0)) }
+        }
+        let well = try #require(opened, "the premise: the swatch's act opened the popover with its well")
+        let selector = try #require(door.selector(), "the premise: the open popover's brain")
+        well.activate(true)
+        #expect(selector.holdsOpen, "the premise: the panel edits the well — the popover holds")
+        panelMoves(well, to: 0x3E8C77)
+        #expect(near(selector.draft, 0x3E8C77) && writes.isEmpty, "the premise: a drafted colour, nothing written yet")
+        door.open()
+        spin(0.3)
+        #expect(door.selector() === selector, "the press left the open popover's brain in place")
+        #expect(selector.holdsOpen, "…still holding while the panel edits the well")
+        #expect(near(selector.draft, 0x3E8C77) && writes.isEmpty,
+                "…its draft kept and nothing written: \(String(describing: selector.draft)), \(writes)")
+        #expect(well.isActive, "…and the well still the panel's")
+    }
+
     /// **The face's wiring, read**: the popover's content holds while the
     /// selector says so, and ⎋ — heard by the popover's own key reader — takes
     /// the abandoning road, never the click-away's.
