@@ -220,6 +220,8 @@ struct MCPHerEditorServerTests {
                 ("delete_book", ["book_id": id]),
                 ("set_take_label", ["take_id": id, "label": .string("l")]),
                 ("duplicate_book", ["book_id": id, "name": .string("copy")]),
+                // A note in the Trash holds no take she can be typing in.
+                ("restore_note", ["note_id": id]),
             ]
             for (name, arguments) in safe { _ = await w.call(name, arguments) }
             #expect(!w.log.value.contains { $0.hasPrefix("flush:") }, "\(w.log.value)")

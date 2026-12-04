@@ -133,6 +133,8 @@ extension MCPWriteTools.Job {
         case .divergeNote: 0
         // A duplicated book's name is prose the act strips; copies are of stored text.
         case .duplicateBook(_, let name, _): MCPNullCharacters.count(name)
+        // A put back writes no text.
+        case .restoreNote: 0
         }
     }
 }

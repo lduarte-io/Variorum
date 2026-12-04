@@ -90,6 +90,12 @@ struct CatalogWorld: Sendable {
     // client duplicates toward.
     var duplicable = "", duplicableMember = ""
     var privateDuplicable = "", twinDuplicate = ""
+    // VX-1168: a note of the Interleaved book (held at read) in the Trash
+    // (every store), and (A only) notes in the Trash beyond reach once back —
+    // an ungranted Home note, a Private Studio note, a Studio note a hidden
+    // Private book takes back, a note of the hidden wing.
+    var trashedRead = ""
+    var trashedSecret = "", trashedPrivate = "", trashedInDiary = "", trashedAttic = ""
 }
 
 /// One call of the walk.
@@ -266,6 +272,13 @@ struct MCPTwoStoreCatalogServerTests {
             let gathered = try ops.createPost(title: name, wingId: studio.id)
             _ = try ops.applyTag(interleave.id, toPost: gathered.id)
         }
+        // VX-1168: a note of the Interleaved book (held at READ) in the Trash —
+        // minted last, so no readable row's position follows it.
+        let trashedRead = try ops.createPost(title: "trashed read")
+        _ = try ops.newBlock(in: trashedRead.id, text: "A page read, then deleted.", registeringUndo: false)
+        _ = try ops.addPostToReading(trashedRead.id, to: w.interleaved)
+        try ops.deleteContainer(trashedRead.id)
+        w.trashedRead = trashedRead.id
         return w
     }
 
@@ -438,6 +451,23 @@ struct MCPTwoStoreCatalogServerTests {
             let twinDuplicate = try ops.createReading(name: "Twin duplicate", kind: .book, wingId: w.studio)
             _ = try ops.setBookPrivate(twinDuplicate.id, true)
             w.twinDuplicate = twinDuplicate.id
+            // VX-1168: notes in the Trash beyond reach once back — an ungranted
+            // Home note, a Private Studio note, a Studio note the hidden Private
+            // Diary takes back, and a note of the hidden wing.
+            let secret = try ops.createPost(title: "trashed secret")
+            let privateNote = try ops.createPost(title: "trashed private", wingId: w.studio)
+            _ = try ops.setNotePrivate(privateNote.id, true)
+            let inDiary = try ops.createPost(title: "trashed diary page", wingId: w.studio)
+            _ = try ops.addPostToReading(inDiary.id, to: w.diary)
+            let atticPage = try ops.createPost(title: "trashed attic page", wingId: w.attic)
+            for note in [secret, privateNote, inDiary, atticPage] {
+                _ = try ops.newBlock(in: note.id, text: "zebra words, deleted.", registeringUndo: false)
+                try ops.deleteContainer(note.id)
+            }
+            w.trashedSecret = secret.id
+            w.trashedPrivate = privateNote.id
+            w.trashedInDiary = inDiary.id
+            w.trashedAttic = atticPage.id
         }
     }
 
@@ -631,5 +661,7 @@ extension CatalogWorld {
         rungHiddenLink = a.rungHiddenLink
         atticShelf = a.atticShelf
         privateDuplicable = a.privateDuplicable; twinDuplicate = a.twinDuplicate
+        trashedSecret = a.trashedSecret; trashedPrivate = a.trashedPrivate
+        trashedInDiary = a.trashedInDiary; trashedAttic = a.trashedAttic
     }
 }

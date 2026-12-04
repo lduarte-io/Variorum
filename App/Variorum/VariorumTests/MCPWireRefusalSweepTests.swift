@@ -179,7 +179,9 @@ struct MCPWireRefusalSweepTests {
         "emptyImport": "insert_blocks and the import's book form refuse emptiness at the parse",
         "commentNotFound": "the comment acts decide on a live comment's note, again first in the transaction",
         "sectionNotDeleted": "no wire tool restores a chapter",
-        "containerNotDeleted": "restoreContainerRows runs only inside her undo's inverses",
+        "containerNotDeleted": "restore_note answers a live note before her body runs (notInTrash, past the edit "
+            + "decision), and its dead road turns every failure before the decision into the one shape "
+            + "(restoreFromTrash); elsewhere restoreContainerRows runs only inside her undo's inverses",
         "wrongContainerKind": "kind is never rewritten, and every wire id was decided as a live post",
         "mcpInvalidClientName": "admission's catch answers the handshake's own sentence, never a tool answer",
         "mcpClientNotFound": "admission's catch answers the handshake's own sentence, never a tool answer",

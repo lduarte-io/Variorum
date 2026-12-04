@@ -181,6 +181,8 @@ struct MCPWriteTools: Sendable {
         /// A book duplicated, pointing at its notes or holding copies of them
         /// (`MCPWriteTools+DuplicateBook`).
         case duplicateBook(bookID: String, name: String, withCopies: Bool)
+        /// A note put back from the Trash (`MCPWriteTools+Restore`).
+        case restoreNote(noteID: String)
 
         var tool: String {
             switch self {
@@ -217,6 +219,7 @@ struct MCPWriteTools: Sendable {
             case .shelves(let job): job.tool
             case .divergeNote: MCPToolCatalog.divergeNoteForBook.name
             case .duplicateBook: MCPToolCatalog.duplicateBook.name
+            case .restoreNote: MCPToolCatalog.restoreNote.name
             }
         }
 
@@ -310,6 +313,10 @@ struct MCPWriteTools: Sendable {
             // tombstoned, so her flush lands where she typed it.
             case .duplicateBook(_, _, let withCopies):
                 withCopies
+            // A note in the Trash holds no take she can be typing in, and the
+            // put back writes no live take's text.
+            case .restoreNote:
+                false
             }
         }
     }
@@ -469,6 +476,7 @@ struct MCPWriteTools: Sendable {
             if let job = try parseShelves(name, args) { return .shelves(job) }
             if name == MCPToolCatalog.divergeNoteForBook.name { return try parseDivergeNote(args) }
             if name == MCPToolCatalog.duplicateBook.name { return try parseDuplicateBook(args) }
+            if name == MCPToolCatalog.restoreNote.name { return try parseRestoreNote(args) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -863,6 +871,8 @@ struct MCPWriteTools: Sendable {
         case .duplicateBook(let bookID, let name, let withCopies):
             return try performDuplicateBook(
                 bookID: bookID, name: name, withCopies: withCopies, job: job, ops: ops, clientName: clientName)
+        case .restoreNote(let noteID):
+            return try performRestoreNote(noteID: noteID, job: job, ops: ops, clientName: clientName)
         }
     }
 
