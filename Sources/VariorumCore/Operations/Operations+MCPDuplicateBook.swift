@@ -3,7 +3,7 @@ import Foundation
 import GRDB
 
 // HER DUPLICATE BOOK… on the wire (`notes/plans/vx-1168-execution-plan.md`,
-// A-1168-8, R-1168-2): her door's body (`writeDuplicateReading`) behind the
+// A-1168-8): her door's body (`writeDuplicateReading`) behind the
 // caller's guard, the wire's book-name check, and ONE client-named entry where
 // her door has none. Who may act, and which members a duplicate with copies may
 // copy, is the server's per-call rule (`MCPWriteTools+DuplicateBook`).

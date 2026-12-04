@@ -4,7 +4,7 @@ import MCP
 import VariorumCore
 
 /// **`duplicate_book` — her Duplicate Book… on the wire**
-/// (`notes/plans/vx-1168-execution-plan.md`, A-1168-8, R-1168-2). A thin
+/// (`notes/plans/vx-1168-execution-plan.md`, A-1168-8). A thin
 /// projection of `Operations.duplicateReadingForClient` (her body, one
 /// transaction, ONE client-named undo entry where her door has none).
 ///
@@ -19,7 +19,7 @@ import VariorumCore
 ///
 /// **Plain:** her shallow duplicate whole — every member rides, hidden ones
 /// included; nothing is copied, so each note keeps its own fence. **With
-/// copies (R-1168-2):** a member is copied only where `duplicate_note` would
+/// copies:** a member is copied only where `duplicate_note` would
 /// copy it — readable to this client, decided on the act's own standing, and
 /// not fenced; every other member is left out of the new book, neither copied
 /// nor pointed at. The copies' tags ride as her deep duplicate's do: rows,
@@ -53,7 +53,7 @@ extension MCPWriteTools {
         "This book owns its notes, so a duplicate has to carry copies of them \u{2014} call duplicate_book again "
         + "with with_copies: true."
 
-    /// The fixed sentence every duplicate with copies answers (R-1168-2).
+    /// The fixed sentence every duplicate with copies answers.
     static let beyondReachNotCopiedWords = "Notes beyond your reach, if any, were not copied."
 
     // MARK: - The parse
@@ -187,7 +187,7 @@ extension MCPWriteTools {
         }
     }
 
-    /// R-1168-2's member rule — `duplicate_note`'s: a member is copied only
+    /// The member rule with copies — `duplicate_note`'s: a member is copied only
     /// where this client can READ it on the act's own standing (never
     /// consuming) and it is not fenced (a copy would shed the fence).
     static func copyable(_ authorized: MCPDuplicateBookStanding) -> Operations.DuplicateMemberFilter {
