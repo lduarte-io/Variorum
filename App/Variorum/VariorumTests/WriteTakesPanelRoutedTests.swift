@@ -1252,12 +1252,13 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    /// RED ON OLD. ⌃⌘↑ / ⌃⌘↓ in another window: the grey read the app-wide
-    /// panel fact, so both items were grey there while the panel stood in its
-    /// own window, and a jump that reached the router was consumed by the
-    /// lingering panel with its line. ORACLE: in another window both items are
-    /// live and a jump passes the panel to the surface beneath it; in the
-    /// panel's own window both stay grey (the single-window pins').
+    /// ⌃⌘↑ / ⌃⌘↓ in another window. ORACLE: while the panel is up both items
+    /// are grey in EVERY window — the panel's grey is app-wide, since which
+    /// window she is in is not always known while a sheet holds the keyboard
+    /// (A-982-13) — and a jump that reaches the router anyway in another
+    /// window passes the panel to the surface beneath it. RED ON OLD by its
+    /// last two lines (the lingering panel consumed the jump with its line);
+    /// its grey lines in the other window are red on a window-scoped grey.
     @Test func aBlockJumpInAnotherWindowIsNotThePanels() async throws {
         let panelWindow = UUID()
         let active = LockIsolated<UUID?>(panelWindow)
@@ -1268,7 +1269,7 @@ struct WriteTakesPanelRoutedCommandTests {
             }
             active.setValue(UUID())
             for id in [CapabilityID.previousBlock, .nextBlock] {
-                #expect(router.isEnabled(id), "RED ON OLD: \(id) is live in another window")
+                #expect(!router.isEnabled(id), "\(id) is grey in another window too")
             }
             ShellActions(session: fixture.session, shell: ShellRouter()).jumpToAdjacentBlock(1)
             await settle(window, hosting, until: { false }, maxTurns: 4)
@@ -1322,17 +1323,20 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    /// RED ON OLD. The registry's panel fact was app-wide: a panel attached in
-    /// one window greyed the verbs that act where she writes in EVERY window.
-    /// It is now "a panel is attached in the ACTIVE window", read from the
-    /// window each attachment records. ORACLE: router-level — the eleven
-    /// wrapped verbs grey in the panel's window, live when another window is
-    /// the active one, grey again on the way back, live once it detaches.
-    @Test func theTakePanelsGreyIsTheActiveWindowsOnly() {
+    /// RED ON OLD. The panel fact was "a panel is attached in the ACTIVE
+    /// window", and the registry learns the active window only from a root
+    /// window's own becoming key — a sheet holding the keyboard can leave it
+    /// naming another window, where the wrapped verbs then went live and a
+    /// structural verb fell to that window's Write. The fact is app-wide
+    /// (A-982-13). ORACLE: router-level — a panel attached while its own
+    /// window was active, then ANOTHER window the active one: the fact holds
+    /// and the eleven wrapped verbs are grey there exactly as in the panel's
+    /// own window; live again once the panel detaches.
+    @Test func aTakePanelInAnyWindowGreysTheWrappedVerbsEverywhere() {
         let router = CommandRouter()
         router.writeEditorAttached = { true }
-        let here = UUID()
-        let active = LockIsolated<UUID?>(here)
+        let panelWindow = UUID()
+        let active = LockIsolated<UUID?>(panelWindow)
         router.activeWindowID = { active.value }
         let wrapped: [CapabilityID] = [
             .divide, .divideWithCeremony, .extract, .makeBlock, .merge, .mergeWithCeremony,
@@ -1342,18 +1346,15 @@ struct WriteTakesPanelRoutedCommandTests {
             #expect(router.isEnabled(id), "fixture: \(id) is live with no panel")
         }
         let panel = router.attachWriteTakesPanel()
-        #expect(router.currentContext().writeTakesPanelAttached, "a panel in the active window: the fact holds")
         for id in wrapped {
-            #expect(!router.isEnabled(id), "\(id) is grey in the panel's window")
+            #expect(!router.isEnabled(id), "fixture: \(id) is grey in the panel's own window")
         }
         active.setValue(UUID())
-        #expect(!router.currentContext().writeTakesPanelAttached,
-                "RED ON OLD: another window is active, and it holds no panel")
+        #expect(router.currentContext().writeTakesPanelAttached,
+                "RED ON OLD: another window is the active one, and the fact still holds")
         for id in wrapped {
-            #expect(router.isEnabled(id), "RED ON OLD: \(id) is live in another window")
+            #expect(!router.isEnabled(id), "RED ON OLD: \(id) is grey in that window too")
         }
-        active.setValue(here)
-        #expect(router.currentContext().writeTakesPanelAttached, "back in the panel's window the fact holds")
         router.detachWriteTakesPanel(panel)
         #expect(!router.currentContext().writeTakesPanelAttached, "detached: no panel anywhere")
         for id in wrapped {
