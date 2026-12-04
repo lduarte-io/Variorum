@@ -30,6 +30,8 @@
 //    drew no background and set no content shape). RED ON OLD.
 //  - `theRoomUnderAnEmptyLaneIsTheNextHeadingsAirOrThePagesEnd` — the pure
 //    rule the page's rooms read (`BookLanes.emptyLaneRooms`).
+//  - `theRoomUnderAnEmptyLaneOffersThatLanesMenu` — the wiring, read: a
+//    room's right-click is the empty lane's, the title line's its own lane's.
 //
 
 import AppKit
@@ -374,5 +376,35 @@ struct EmptyLaneDropTests {
         let drop = try #require(body.range(of: ".dropDestination("))
         #expect(shape != nil, "the target's hit area is its whole row")
         if let shape { #expect(shape.lowerBound < drop.lowerBound, "…given before the drop destination") }
+    }
+
+    /// **The wiring, read: a region's right-click is the lane its drop moves
+    /// a note into.** Under an EMPTY lane the heading below splits into the
+    /// empty lane's room and its own title line; the menu belonged to the
+    /// pair, so a right-click in the room opened the NEXT lane's menu while a
+    /// drop there moved the note into the empty lane. Now the title line
+    /// carries its lane's menu (inside its own drop target) and the room
+    /// carries the empty lane's (PROVISIONAL P-1151-R1-1).
+    @Test func theRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Variorum")
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Features/BookView/BookView.swift"), encoding: .utf8)
+        let header = try #require(source.range(of: "private func laneHeader("))
+        let branch = try #require(source.range(of: "if let emptyAbove {", range: header.upperBound..<source.endIndex))
+        let other = try #require(source.range(of: "} else {", range: branch.upperBound..<source.endIndex))
+        let split = String(source[branch.upperBound..<other.lowerBound])
+        let menu = split.range(of: ".contextMenu { laneMenu(lane) }")
+        let titleDrop = try #require(split.range(of: ".modifier(laneDropTarget(.chapter(key)"))
+        #expect(menu != nil, "the title line under an empty lane carries its own lane's menu")
+        if let menu {
+            #expect(menu.lowerBound < titleDrop.lowerBound,
+                    "…on the title line itself, never on the pair the empty lane's room shares")
+        }
+        let room = try #require(source.range(of: "private func laneRoom("))
+        let roomEnd = try #require(source.range(of: "\n    }\n", options: [], range: room.upperBound..<source.endIndex))
+        #expect(source[room.upperBound..<roomEnd.lowerBound].contains(".contextMenu { laneMenu(lane) }"),
+                "the room carries the EMPTY lane's own menu")
     }
 }

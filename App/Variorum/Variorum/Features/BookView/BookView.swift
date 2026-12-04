@@ -3289,7 +3289,9 @@ struct BookView: View {
     /// chapter heading's reach) — except under an EMPTY lane: then that air is
     /// the room under the empty lane's heading, and takes ITS drop
     /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`; VX-1146), the same height,
-    /// so the page lays out as before.
+    /// so the page lays out as before. Each region's right-click is the lane
+    /// its drop moves a note into: the title line's is this lane's, the
+    /// room's the empty lane's (`laneRoom`).
     @ViewBuilder
     private func laneHeader(_ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?) -> some View {
         let key = BookLanes.key(lane.index)
@@ -3298,9 +3300,10 @@ struct BookView: View {
                 laneRoom(emptyAbove, name: "air-" + key)
                 laneTitleLine(lane)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .contextMenu { laneMenu(lane) }
                     .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
             }
-            .contextMenu { laneMenu(lane) }
         } else {
             laneTitleLine(lane)
                 .padding(.top, BookLanes.headingAir)
@@ -3338,11 +3341,15 @@ struct BookView: View {
 
     /// **VX-1146 — the room under an EMPTY lane's heading** on the page: a
     /// heading's air (`headingAir`) whose drop moves the note into `lane`,
-    /// lit only where that move can work; it draws nothing else.
+    /// lit only where that move can work; it draws nothing else. Its
+    /// right-click is that empty lane's menu too, so the region acts for one
+    /// lane (PROVISIONAL P-1151-R1-1).
     private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
         Color.clear
             .frame(height: BookLanes.headingAir)
             .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .contextMenu { laneMenu(lane) }
             .modifier(laneDropTarget(
                 .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
                 line: .roomTop))

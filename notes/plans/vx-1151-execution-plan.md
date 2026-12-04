@@ -1239,7 +1239,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | H-2 — VX-1147 does not hold in the app | DONE (code) — traced by reading (below); the fix and the mechanism pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-3 — the flash pin is hollow (evidence only) | **STOP** — the re-trace (by reading) says the flattening was NOT the cause of the flash she saw: H-2's 800-pt first frame was (below). The evidence pin is written; the decisive hosted runs are listed; the flattening is untouched. Everything after H-3 HELD for the orchestrator's word. **The orchestrator's ruling on the STOP: ACCEPTED as evidence work, not a blocker — the flattening stays as it is for now; the three decisive hosted runs decide it at the next stage window (if run 3, the flattening reversed with H-2's fix kept, leaves `aLanesPlusDrawsNoBlankFrame` green, the orchestrator rules then on keeping or reverting it); the work list continues from R1-F1** |
 | R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | DONE (code) — the well AppKit's own, the hold, ⎋'s reader; brain + hosted + wiring pins; `build-for-testing` OWED (QUIET); hosted green + reds OWED; the walk step owed |
-| R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F4 — the empty lane's room carries the next lane's menu | DONE (code) — the menu on the title line, the room the empty lane's; wiring pin; `build-for-testing` OWED; hosted OWED |
 | R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F7 — ⏎ on an empty hex field | NOT STARTED — resumed at the orchestrator's ruling |
@@ -1325,4 +1325,15 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 - (d) In the door, `.background(EscapeKeyReader { cancel() })` → `.background(EscapeKeyReader { close() })` ⇒ the wiring read RED.
 
 **Red on the old tree** for the finding itself is not pinnable headless: a real click in the panel closing a transient popover. The acceptance walk carries the step: open a tag's colour popover, press the well, drag around the wheel in the Colors panel — the popover stays and the custom swatch and hex follow; close the panel, click away — one write; reopen, draft a colour, ⎋ — nothing written.
+
+##### R1-F4 — a region's right-click is the lane its drop moves a note into
+
+**The mechanism (read).** On the page, a lane heading under an EMPTY lane is a `VStack { laneRoom(emptyAbove); laneTitleLine(lane) }` with `.contextMenu { laneMenu(lane) }` on the whole stack. The room is hit-testable (its drop target's content shape), so a right-click in the room opened the menu of the lane BELOW (rename, remove…) while a drop in the same 28 pt moved the note into the EMPTY lane above.
+
+**The fix** (`BookView.swift`):
+- `laneHeader`'s empty-above branch gives `laneTitleLine(lane)` its own content shape and `.contextMenu { laneMenu(lane) }`, inside its drop target (the else-branch's order).
+- `laneRoom` carries the EMPTY lane's own menu (`.contextMenu { laneMenu(lane) }`). That covers every room: a heading's air, the "unfiled" heading's air under an empty last lane, and the page's end room.
+- PROVISIONAL **P-1151-R1-1**. Alternative: the room carries no menu. The navigator and List were not touched (their heading targets already carry their own lane's menu).
+
+**The pin:** `EmptyLaneDropTests.theRoomUnderAnEmptyLaneOffersThatLanesMenu` (existing top-level type), a wiring read. Under an empty lane, the title line's menu stands before its own drop target, never on the pair; `laneRoom` carries a lane menu. **Red on old:** the menu followed the stack (after the title's drop target) and the room had none. **One-line reverts:** delete `.contextMenu { laneMenu(lane) }` in `laneRoom` ⇒ the room claim RED; or delete it on the title line in `laneHeader` ⇒ the title claim RED.
 
