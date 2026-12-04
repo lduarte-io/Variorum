@@ -402,9 +402,33 @@ struct EmptyLaneDropTests {
             #expect(menu.lowerBound < titleDrop.lowerBound,
                     "…on the title line itself, never on the pair the empty lane's room shares")
         }
+        // Exactly one menu in the branch: a second on the pair (the old
+        // wiring) would open the next lane's menu over the room again.
+        #expect(split.components(separatedBy: ".contextMenu { laneMenu(lane) }").count - 1 == 1,
+                "one menu under an empty lane — the title line's, never also the pair's")
         let room = try #require(source.range(of: "private func laneRoom("))
         let roomEnd = try #require(source.range(of: "\n    }\n", options: [], range: room.upperBound..<source.endIndex))
         #expect(source[room.upperBound..<roomEnd.lowerBound].contains(".contextMenu { laneMenu(lane) }"),
                 "the room carries the EMPTY lane's own menu")
+    }
+
+    /// **The wiring, read: List keeps the same rule.** The gap under an EMPTY
+    /// lane's List heading is that lane's drop target (VX-1146), so its
+    /// right-click is that lane's menu too — one rule on both faces
+    /// (PROVISIONAL P-1151-R1-1). RED ON OLD: the List's room carried no menu.
+    @Test func theListsRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Variorum")
+        let source = try String(
+            contentsOf: root.appendingPathComponent("Features/BookView/BookListView.swift"), encoding: .utf8)
+        let gap = try #require(source.range(of: "private func sectionGap("))
+        let branch = try #require(source.range(of: "if group.entries.isEmpty, case .lane(let lane)?", range: gap.upperBound..<source.endIndex))
+        let other = try #require(source.range(of: "} else {", range: branch.upperBound..<source.endIndex))
+        let room = String(source[branch.upperBound..<other.lowerBound])
+        let menu = room.range(of: ".contextMenu { if let laneMenu { laneMenu(lane) } }")
+        let drop = try #require(room.range(of: ".modifier(laneTarget("))
+        #expect(menu != nil, "List's room under an empty lane carries that lane's menu")
+        if let menu { #expect(menu.lowerBound < drop.lowerBound, "…on the room itself, inside its drop target") }
     }
 }

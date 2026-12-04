@@ -1461,8 +1461,8 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 | R2-F2 — the door's disappearance settles the draft | DONE (code) — `.onDisappear { close() }` on the door (P-1151-R2-1); a DEBUG door probe; the hosted pin on the real door; P-1151-R1-3 re-worded below; `build-for-testing` OWED (QUIET); hosted green + red OWED; two walk steps |
 | AR-H3 with R2-F3 — the flattening reverted, the rows built once, the comments | DONE (code) — the committed patch applied, then the rows bound once for the rooms and the segments, every restored or neighbouring comment made true, the retired pin restored; `build-for-testing` OWED (QUIET); hosted OWED |
 | H-2b — the below-the-fold arm's 7-pt over-scroll | DONE (trace + pin) — traced by reading: the arrival row's first frame stands its read surface on the read tier's 40-pt pre-measurement height, the settled empty note's surface is 33 pt (40 − 33 = the window's 7); NO code fix (the root is the read tier — the editor seam; the keep home's road costs a second motion), P-1151-R2-2; the pin made exact about the mechanism; the keep home's DEBUG report line carries the row's height; hosted verdict OWED |
-| R2-F7 — List's room carries the empty lane's menu | NOT STARTED |
-| R2-F8 — the menu wiring read counts exactly one | NOT STARTED |
+| R2-F7 — List's room carries the empty lane's menu | DONE (code) — `sectionGap`'s empty-lane room takes the lane's menu (content shape, then the menu, inside its drop target); wiring pin; `build-for-testing` OWED (QUIET); hosted OWED |
+| R2-F8 — the menu wiring read counts exactly one | DONE (pin) — exactly one `.contextMenu { laneMenu(lane) }` in the empty-above branch; hosted OWED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED (QUIET) |
 | core swift test | NOT STARTED (QUIET) |
 
@@ -1539,3 +1539,15 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 - `BookPageScroll.swift`: `noteReport` takes the height the host gave (DEBUG only; `BookTagsSwitchPlaceTests`' parser reads its keys by name, so the added `h=` moves nothing there).
 
 **PROVISIONAL P-1151-R2-2 — the new note's settling under a below-the-fold landing.** Built: (a) the least move reads the row as it first stands; when the row then settles shorter (the empty note's 7 pt), the page does not move again, leaving that much more air under the note. Others: (b) the keep home follows the settling — the page moves back by the shrink in the same update (exact final place; a second small motion of the whole visible page); (c) the first frame made honest — the read tier's pre-measurement height (40 pt) answered by the note's real empty height for a note with no blocks, so the one move is exact (an editor-seam change, for that seam's cast); (d) the arrival's move waits for the row's surfaces to settle (one exact move a few frames later, the note below the fold until then).
+
+##### R2-F7 — List's room under an empty lane carries that lane's menu
+
+**The mechanism (read).** P-1151-R1-1 made the page's room under an empty lane carry that lane's menu; List's room (`BookListView.sectionGap`, the gap under an empty lane's heading — the same drop target, VX-1146) carried none, so the rule held on one face only. No menu is not a wrong menu; the one rule on both faces is the disposition.
+
+**The fix** (`Features/BookView/BookListView.swift`, `sectionGap`): the empty-lane room gives itself a full content shape, then `.contextMenu { if let laneMenu { laneMenu(lane) } }` (the book's own lane menu, the heading's road), inside its drop target — the page's `laneRoom` order. The doc says the rule.
+
+**The pin:** `EmptyLaneDropTests.theListsRoomUnderAnEmptyLaneOffersThatLanesMenu` (existing top-level type `EmptyLaneDropTests`; a wiring read of `sectionGap`'s empty-lane branch: the menu present, before the room's drop target). **One-line revert:** delete the line `.contextMenu { if let laneMenu { laneMenu(lane) } }` in `sectionGap` ⇒ RED.
+
+##### R2-F8 — the menu wiring read counts exactly one
+
+**The change** (`EmptyLaneDropTests.theRoomUnderAnEmptyLaneOffersThatLanesMenu`): besides the first menu standing before the title line's drop target, the empty-above branch of `laneHeader` holds EXACTLY ONE `.contextMenu { laneMenu(lane) }` — the old bug (the menu on the pair) added back beside the title line's would now read red. **One-line revert:** in `laneHeader`'s empty-above branch add `.contextMenu { laneMenu(lane) }` after the `VStack`'s closing brace ⇒ RED at "one menu under an empty lane".
