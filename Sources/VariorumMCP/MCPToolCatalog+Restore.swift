@@ -71,10 +71,11 @@ extension MCPToolCatalog {
             Restore a deleted chapter of a book, as the author's Restore Last Deleted Chapter does \
             for the newest one: section_id names any deleted chapter of a book that is not itself in \
             the Trash (put the book back first with restore_book), however long ago it was deleted — \
-            chapters are not Trash items. Its notes are filed under it again: they never left the \
-            book. Needs edit on the book; a finished book refuses until it is reopened. A chapter that \
-            is not deleted says so. One undo for the author deletes it again. Returns JSON: \
-            section_id, book_id, restored.
+            chapters are not Trash items. The notes it held come back under it, except any re-filed \
+            or taken out of the book since it was deleted: those stay where they are. Needs edit on \
+            the book; a finished book refuses until it is reopened. A chapter that is not deleted \
+            says so. One undo for the author deletes it again. Returns JSON: section_id, book_id, \
+            restored.
             """,
         inputSchema: .object([
             "type": "object",
