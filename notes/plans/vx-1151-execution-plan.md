@@ -1708,8 +1708,8 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 | H-6 — `MintArrivalScrollTests`' below-the-fold fixture premise made robust | DONE (test fixture) — the place re-aimed from the page's own report until it stands still; the premise states what the claims need (the landing in the page's last stretch), not a 2-pt aim; the claims unchanged; `build-for-testing` OWED; hosted re-run OWED |
 | H-7 — the door leaving while held lets the panel go | DONE (code) — every close road of the door lets the well go through a weak handle (`TagColorWell.Handle`); the pin is the existing door test (its doc and message updated); `build-for-testing` OWED; hosted green + red OWED |
 | H-8 — `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` gets its dependencies | DONE (test harness) — `withSweepWorld` sets a seeded `withRandomNumberGenerator`; no product change; `build-for-testing` OWED; hosted re-run OWED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
-| core swift test (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | DONE (04:48–04:53) on `04c63cfd0` (main's VX-984 merge in) — `Variorum` (`platform=macOS`) TEST BUILD SUCCEEDED (`.build/vx1151-fu/bft-mac.log`; no warning in a touched file); `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED (`bft-phone.log`) |
+| core swift test (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) | DONE (04:53–04:57) on `04c63cfd0` — 4,567 tests / 633 suites passed with the 15 standing known issues (`termsNamingTheRetiredDuplicateReachNothingAfterTheFold` 6 · `randomWeavesLoseNoTagNoWearingAndNoColour` 3 · `aRejectedDeleteHoldsTheRecreationBehindIt` 1 · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` 4 · `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` 1); the second bundle 925 / 159 passed; 0 failures; the perf suite passed first time (`.build/vx1151-fu/core.log`) |
 
 ##### H-8 — the sweep tests' world gives the random generator a test value
 
@@ -1741,3 +1741,9 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 - The claims are byte-unchanged. The `VX-1147 REVEAL` print gains `aim=[…]` and `landing=` — expected `aim` ≈ `[large, ±4, 0]` (the first move, the rows' settling, then still).
 
 **No behavioural revert** — a fixture, not a product line. Its red-on-old is the window's run (the premise failed at 4 pt against 2). The hosted re-run must reach the claims (the print shows `aim` and the claims are evaluated) and be GREEN. If `aim`'s second value is not a few points, the mechanism above is wrong, and the record says so then.
+
+##### Hosted runs OWED (exact TOP-LEVEL type names; `-only-testing:VariorumTests/<Type>`)
+
+- `(MintArrivalScrollTests TagColorWellTests VX1157UnusedTagLanesTests)` — H-6 (the premise passes and the claims are reached; the print's `aim`), H-7 (`theDoorLeavingWhileHeldSettlesTheDraftOnce` whole), H-8 (no dependency issue; R3-F4's pin GREEN).
+- The surfaces the H-7 change touches: `TagColorSelectorTests` · `TagColorDoorTests` · `TagColorFacesTests` · `VX1149RowSwatchTests` · `SettingsTagsWingFollowTests` · `MCPPaneTabsTests` · `ChromeLineLimitTests` · `NoLiteralColourTests`. As one array: `(MintArrivalScrollTests TagColorWellTests VX1157UnusedTagLanesTests TagColorSelectorTests TagColorDoorTests TagColorFacesTests VX1149RowSwatchTests SettingsTagsWingFollowTests MCPPaneTabsTests ChromeLineLimitTests NoLiteralColourTests)`.
+- **The red — one line, from a committed tree, restored with `git restore --worktree <file>` and both diffs checked empty:** H-7: `TagColorDoor.swift`, `close()` — delete `wellHandle.letGo()` ⇒ `theDoorLeavingWhileHeldSettlesTheDraftOnce` RED at "…and its well lets the panel go". H-6 and H-8 are test-only (their red-on-old is the window's run).
