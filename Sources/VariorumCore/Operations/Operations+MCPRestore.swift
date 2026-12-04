@@ -3,10 +3,12 @@ import Foundation
 import GRDB
 
 // THE TRASH'S PUT BACK on the wire (`notes/plans/vx-1168-execution-plan.md`,
-// A-1168-10): her own restore bodies, run inside
-// the act's transaction BEFORE the caller's guard, so the guard decides the
-// RESTORED rows by the one rule and a refusal rolls the whole act back. Who may
-// act is the server's per-call rule (`MCPWriteTools+Restore`).
+// A-1168-10): her own restore bodies, inside the act's transaction. A dead note
+// or book takes the dead-row road (`restoreFromTrash`): her body first, then the
+// caller's guard on the RESTORED rows, so it decides them by the one rule and a
+// refusal rolls the whole act back. A chapter (its book is live) and any live id
+// are decided first, before anything is written. Who may act is the server's
+// per-call rule (`MCPWriteTools+Restore`).
 extension Operations {
     /// The restores' own refusals, each worded by the wire.
     public enum MCPRestoreRefusal: Error, Equatable, Sendable {
