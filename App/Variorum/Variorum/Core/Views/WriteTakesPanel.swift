@@ -252,8 +252,8 @@ struct WriteTakesPanel: View {
             commandToken = session.commandRouter.registerHandler { handleRouted($0) }
             attachToken = session.commandRouter.attachWriteTakesPanel(presentPalette: { takePalette($0) })
         }
-        // ⌘K over the panel (R-982-3): the window's palette, handed over to
-        // stand here rather than wait behind this sheet. A row picked in it is
+        // ⌘K over the panel: the window's palette, handed over to stand here
+        // rather than wait behind this sheet. A row picked in it is
         // held by the window and runs here, once the palette's sheet has gone
         // — the one point where a surface the act presents cannot collide
         // with a sheet still leaving (A-982-8).
@@ -545,7 +545,7 @@ struct WriteTakesPanel: View {
     /// The router's offer of the window's palette, always taken, so the
     /// window opens nothing: presented over the panel now, or — while a sheet
     /// of the panel's own is up — held, the one offer pending, until that
-    /// sheet has gone (PROVISIONAL P-982-4). The router counts a held palette
+    /// sheet has gone (P-982-4). The router counts a held palette
     /// as up, so ⌘K meanwhile does nothing.
     private func takePalette(_ palette: PaletteOverPanel) -> Bool {
         if presentsItsOwnSheet {

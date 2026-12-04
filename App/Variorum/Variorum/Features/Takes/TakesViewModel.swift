@@ -3708,7 +3708,7 @@ extension TakesViewModel: DivideWCeremonyHost {
     func flushPendingText() async -> Bool {
         await autosave.flushNow()
         guard !autosave.isDirty else {
-            refuse("Unsaved changes couldn't be written — resolve that first, then retry.")
+            refuse(OpsRefusalCopy.unsavedChanges)
             return false
         }
         return true
