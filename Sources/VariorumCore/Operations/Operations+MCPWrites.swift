@@ -163,6 +163,9 @@ extension Operations {
         case shelfGlyph = "shelf glyph"
         case shelfMove = "shelf move"
         case shelfDelete = "shelf deletion"
+        // A note's copy given its place in one book, the note leaving that
+        // book alone (`Operations+MCPDiverge` — her Diverge for This Book).
+        case diverge = "diverge for a book"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 
