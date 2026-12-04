@@ -68,6 +68,11 @@ struct TagColorWellTests {
             return nil
         }
         let well = try #require(find(hosting), "the popover's well is AppKit's own colour well")
+        // RED ON OLD: the well was built by `init(style:)`, AppKit's class
+        // factory, which returns a plain `NSColorWell` — no override of
+        // `TagColorWell.Well` ran, so the selector never heard the panel.
+        #expect(type(of: well) == TagColorWell.Well.self,
+                "the well is the subclass that says when the panel takes it: \(type(of: well))")
         return Rig(selector: selector, window: window, hosting: hosting, well: well)
     }
 

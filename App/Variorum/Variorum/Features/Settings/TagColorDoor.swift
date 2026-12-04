@@ -292,7 +292,12 @@ struct TagColorWell: NSViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeNSView(context: Context) -> Well {
-        let well = Well(style: .default)
+        // `init(frame:)`, never `init(style:)`: that one is AppKit's class
+        // factory, which builds a plain `NSColorWell` whatever class it is
+        // called on — none of `Well`'s overrides would run, so the popover
+        // would never hear the panel take the well.
+        let well = Well(frame: .zero)
+        well.colorWellStyle = .default
         well.supportsAlpha = false
         well.isContinuous = true
         well.color = NSColor(TagColorInk.literal(value))

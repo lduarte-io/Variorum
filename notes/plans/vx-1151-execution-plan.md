@@ -1454,7 +1454,7 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 
 | Item | Status |
 |---|---|
-| R2-F1 — the colour well is a real `Well` | NOT STARTED |
+| R2-F1 — the colour well is a real `Well` | DONE (code) — `Well(frame:)` + `colorWellStyle = .default`; the rig's type pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | R2-F4 — the activation echo guard pinned on the AppKit road | NOT STARTED |
 | R2-F6 — `thePopoverClosingLetsGoOfThePanel` reads the teardown | NOT STARTED |
 | H-5 — the line policy at `TagColorDoor.swift`'s bare `.fixedSize()` | NOT STARTED |
@@ -1465,3 +1465,12 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 | R2-F8 — the menu wiring read counts exactly one | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED (QUIET) |
 | core swift test | NOT STARTED (QUIET) |
+
+##### R2-F1 — the popover's well is the subclass that hears the panel
+
+**The mechanism (the reviewer's, confirmed by reading; the window's H-4 is its observation).** `TagColorWell.makeNSView` built the well with `Well(style: .default)`. Swift imports AppKit's `+colorWellWithStyle:` as `convenience init(style:)`, which `Well` inherits; it is a class factory, and AppKit builds a plain `NSColorWell` inside it whatever class it is called on (the lookup's probe: `type(of:) == NSColorWell` for every style). So none of `Well`'s overrides ran: `activate` never reported, `holdsOpen` never turned true, the popover stayed transient and closed on her first click in the Colors panel — R1-F1's MAJOR unfixed in the app. And `onActive` and `panelClosing` were written into an object allocated at `NSColorWell`'s size.
+
+**The fix** (`Features/Settings/TagColorDoor.swift`, `TagColorWell.makeNSView`): `Well(frame: .zero)`, then `colorWellStyle = .default` (settable; the style the popover asked for). A comment at the line says why `init(style:)` must not come back.
+
+**The pin** (`TagColorWellTests`, top-level type, `.serialized`): the rig's `mount` expects `type(of: well) == TagColorWell.Well.self` — every rig test reads it. With it, the window's two H-4 reds (`thePanelTakingTheWellHoldsThePopoverAndItsChangesDraft`, `thePopoverClosingLetsGoOfThePanel`) are the second evidence and are expected GREEN. **One-line revert:** in `TagColorWell.makeNSView`, replace `let well = Well(frame: .zero)` with `let well = Well(style: .default)` ⇒ the type expectation RED in every rig test, and both H-4 tests RED at their first `holdsOpen` read (as at the window). What no pin reaches: a real click on the well reaching the override, and a real click in the panel leaving the popover standing — the walk's step.
+
