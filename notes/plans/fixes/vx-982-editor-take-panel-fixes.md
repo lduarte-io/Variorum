@@ -1429,3 +1429,19 @@ Verified: sixteen commits `486ecc6d6…898ab32cb`, pushed, tree clean; product d
 ## ROUND 2 FIX LEG BRIEF (a fresh implementer)
 
 **You are the round-2 fixer for VX-982.** Read: KICKOFF, THE CONSTITUTION, ENVIRONMENT TRAPS, LADDER ROUND 1 and its fix-leg record's R1-M1 section and ADJUDICATION (A-982-11, A-982-12), **LADDER ROUND 2** above (your work list; A-982-13 binds as written), `notes/plans/fixes/vx-982-ladder-round2.md` whole. Open `### ROUND 2 FIX LEG RECORD` at the very end first, commit and push. In order: A-982-13 (the pin first on the current tree: a panel attached stamped A with the active window B greys the wrapped verbs — red now; then `writeTakesPanelAttached` → attached in any window; retire `theTakePanelsGreyIsTheActiveWindowsOnly` with a line in the record; every other window pin stays green) → VX-1203 (two probes red on old, then both `copyIn`s through `runCopying(from:)`) → the three NITs. Then headless `build-for-testing` into `DerivedData/vx982-fix2`, revert products `vx982-fix2-ra13` and `vx982-fix2-r1203` (named first, restored at once, `git diff` empty), and a WINDOW PLAN (TYPE names checked, not nested; `WriteTakesPanelRoutedCommandTests`, `CapabilityRegistryTests`, `ShellChromeTests`, the window, palette and sidebar-search suites, the four book-door flush suites, `BookStateDoorsTests`, the membership-choice and Arrivals suites, every suite exercising a changed source file), and the walk rows W12(c2) (a wrapped verb in A after clicking back in) and W12(c3) (⌘K there). Same checkpoint rules; no `xcodebuild test`; your own PIDs; never touch `vx982-gate` or `vx982-fix1*`. STOP-AND-RETURN: a design question the dispositions do not answer; any edit under `Sources/VariorumCore/` outside `Tests/`, `Operations/`, `Sync/`, `App/Variorum/Shared/`, or `Workspace/WindowRegistry.swift`. End with `READY FOR WINDOW — round 2 fixes`.
+
+### ROUND 2 FIX LEG RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** NO hosted test has RUN in this session (no stage, no `xcodebuild test`) — every pin's red and green, the green pass and the revert legs are PENDING the orchestrator's window; the walk rows are PENDING the run's acceptance walk. Nothing built yet. NO REVERT IN FLIGHT.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and the loaded canon; this file's KICKOFF, THE CONSTITUTION, ENVIRONMENT TRAPS, HER BUNDLE, LADDER ROUND 1, the ROUND 1 FIX LEG RECORD (its R1-M1 row, THE REVERTS, the WINDOW PLAN, THE WALK SCRIPT, the SELF-ASSESSMENT), its ADJUDICATION (A-982-11, A-982-12) and THE FIXER, RESUMED, the round-1 window, LADDER ROUND 2 and the ROUND 2 FIX LEG BRIEF; `notes/plans/fixes/vx-982-ladder-round2.md` whole; `notes/SessionResiliencyProtocol.md`.
+
+**LIVE STATUS (flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Finding | Member | Status |
+|---|---|---|
+| — | Record opened, required reading done | DONE (this commit) |
+| A-982-13 | VX-334 — `writeTakesPanelAttached` returns to "a panel attached in ANY window"; the pin (a panel stamped A, the active window B: the wrapped verbs grey) red on the current tree first; `theTakePanelsGreyIsTheActiveWindowsOnly` retired; A-982-12's handler gate stays | NOT STARTED |
+| VX-1203 (R2-m1) | VX-1203 — `MembershipDoors.copyIn` and `BookArrivalsModel.copyIn` through `AppSession.runCopying(from:)`; two probes red on old first | NOT STARTED |
+| NITs | VX-982 — R2-n1 (status words and batch ids out of the run's test comments, oracle explanations kept), R2-n2 (the any-window `paletteOverWriteTakesPanel` accessor removed, its pins on the window-scoped read), R2-n3 (the panel header says why it lives in `Core/Views`) | NOT STARTED |
+| Products | `build-for-testing` into `DerivedData/vx982-fix2`; revert products `vx982-fix2-ra13`, `vx982-fix2-r1203`; WINDOW PLAN; walk rows W12(c2), W12(c3) | NOT STARTED |
