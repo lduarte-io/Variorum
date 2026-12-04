@@ -274,18 +274,19 @@ struct VX1134TagNameInkTests {
         #expect(OutflowChooser.namedTag("gone", in: [work]) == nil)
 
         let db = try AppDatabase.inMemory()
-        try await withDependencies {
+        let editor: RuleEditorModel = await withDependencies {
             $0.database = db
             $0.uuid = .incrementing
             $0.date = .constant(Self.dates)
         } operation: { @MainActor in
-            let editor = RuleEditorModel(session: AppSession(database: db), mintingIn: "")
-            editor.adoptMint(tags: [work, home])
-            #expect(editor.tagOptions.map(\.tag) == [.row(work), .row(home)])
-            #expect(editor.namedTag("a") == .row(work))
-            #expect(editor.namedTag("gone") == nil)
-            #expect(editor.namedTag("") == nil)
+            await Task.yield()
+            return RuleEditorModel(session: AppSession(database: db), mintingIn: "")
         }
+        editor.adoptMint(tags: [work, home])
+        #expect(editor.tagOptions.map(\.tag) == [.row(work), .row(home)])
+        #expect(editor.namedTag("a") == .row(work))
+        #expect(editor.namedTag("gone") == nil)
+        #expect(editor.namedTag("") == nil)
 
         let tokens = VoiceTokens.resolve(voice: .terminal, dark: false)
         let rose = TagColorInk.color(.rose, dark: false)
