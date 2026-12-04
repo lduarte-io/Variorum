@@ -423,9 +423,12 @@ struct TagColorWell: NSViewRepresentable {
 }
 
 /// **⎋ in the open colour popover, heard before the popover's own close** —
-/// a key-down monitor that acts only on ⎋ delivered to its own window (the
-/// popover's) and takes it there, so the face can tell ⎋ (abandon the draft)
-/// from a click away (keep it) and closes the popover itself, held or not.
+/// a key-down monitor that acts only on ⎋ the popover will be delivered and
+/// takes it there, so the face can tell ⎋ (abandon the draft) from a click
+/// away (keep it) and closes the popover itself, held or not. Whose key it
+/// is, is `CommentPanelKeys.delivers`: a popover's window is a child of the
+/// window it hangs from, which stays key, so the keyboard addresses her ⎋ to
+/// that parent, never to the popover's own window.
 struct EscapeKeyReader: NSViewRepresentable {
     let onEscape: () -> Void
 
@@ -468,8 +471,10 @@ struct EscapeKeyReader: NSViewRepresentable {
         private func start() {
             guard monitor == nil else { return }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                guard let self, let window = self.window, event.window === window,
-                      EscapeKeyReader.isEscape(keyCode: event.keyCode, modifiers: event.modifierFlags)
+                guard let self, let window = self.window,
+                      EscapeKeyReader.isEscape(keyCode: event.keyCode, modifiers: event.modifierFlags),
+                      CommentPanelKeys.delivers(
+                          toPanelIn: window, keyWindow: NSApp.keyWindow, eventWindow: event.window)
                 else { return event }
                 self.onEscape()
                 return nil
