@@ -38,7 +38,7 @@ The fix session (a fresh Opus implementer) applies the CONFIRMED fixes only — 
 
 | Fix | State |
 |---|---|
-| F1 — a purged note no longer wedges a book restore's undo (`retrashBook`'s guard) | NOT-STARTED — the pin first (`MCPRestoreBookActsTests`: restore with N1, N2; delete N1; Delete Now; the local purge sweep; ⌥⌘Z), committed and seen RED, then the guard's fetched-row form |
+| F1 — a purged note no longer wedges a book restore's undo (`retrashBook`'s guard) | IN-PROGRESS — the pin `MCPRestoreBookActsTests.aReturnedNoteSincePurgedIsSkippedAndTheUndoLands` (restore with both notes; she deletes one, Delete Now, `LocalPurge` sweeps the row away; ⌥⌘Z) committed RED on the pre-fix tree: `Caught error: .containerNotFound(id: …0006)` thrown out of the undo, the entry left on top. Next: the guard's fetched-row form, then green |
 | F3 — one shared "notes deleted with this book" query | NOT-STARTED — `Queries.notesDeletedWithBook(db, readingID:, stamp:)` called by `restoreReadingRows` and the wire's restore; one pin that the undo's re-delete set equals the set her body revived |
 | F6 — `Operations+MCPRestore.swift`'s header | NOT-STARTED — comment only |
 | F7 — `MCPWriteTools+HideOwned.swift`'s logging comment | NOT-STARTED — comment only |

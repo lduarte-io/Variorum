@@ -393,6 +393,37 @@ struct MCPRestoreBookActsTests {
         }
     }
 
+    /// **RED ON OLD.** A note the act brought back that she then deleted and
+    /// Delete Now'd is physically GONE once the purge runs: the undo skips it,
+    /// sends the book and the other note back on the original stamp, and the
+    /// entry leaves the undo stack. (Old: the inverse read the missing row as
+    /// live, her note delete body threw `containerNotFound`, and the throwing
+    /// entry stayed on top, so every later ⌥⌘Z threw.)
+    @Test func aReturnedNoteSincePurgedIsSkippedAndTheUndoLands() async throws {
+        try await withOperationsAsync { _, db in
+            let stack = UndoStack()
+            let ops = Operations(undoStack: stack)
+            let w = try trashedWithNotes(ops, db)
+            _ = try ops.restoreBookForClient(w.book, undoLabel: label)
+            try ops.deleteContainer(w.second)
+            _ = try ops.requestPurge([SyncPurgeTarget(table: "container", rowID: w.second)])
+            _ = try await LocalPurge(database: db).sweep()
+            #expect(try await db.read { try Container.fetchOne($0, key: w.second) } == nil,
+                    "non-vacuity: the purge removed the note's row")
+            let depth = stack.depth
+
+            #expect(try stack.undo(with: ops) == label, "RED ON OLD: the undo lands")
+            for (table, id) in [("reading", w.book), ("reading_section", w.chapter), ("container", w.first),
+                                ("container", w.version)] {
+                #expect(try F.deletedAt(db, table, id) == w.stamp, "\(table) \(id) on the ORIGINAL stamp")
+            }
+            #expect(try await db.read {
+                try String.fetchAll($0, sql: "SELECT deleted_at FROM reading_post WHERE reading_id = ?", arguments: [w.book])
+            } == [w.stamp], "the purged note's membership went with it")
+            #expect(stack.depth == depth - 1 && stack.redoDepth == 1, "RED ON OLD: the entry left the undo stack")
+        }
+    }
+
     /// A book that became THE daily Journal since is never sent to the Trash
     /// by the undo — the wire's delete fence, `redeleteBook`'s own — and the
     /// entry stays for after she moves the Journal.
