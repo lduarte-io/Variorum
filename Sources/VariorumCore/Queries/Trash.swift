@@ -864,6 +864,25 @@ extension Queries {
             arguments: ["id": id, "cutoff": TrashWindow.cutoffStamp(now: now)]) ?? false
     }
 
+    /// **The notes deleted TOGETHER with a book** — each a member note dead on
+    /// the book's own `stamp` with its membership here on the same stamp
+    /// (`deleteReadingWithNotes`' one stamp), by post id. The ONE rule for
+    /// which notes a book's Put back brings back with it: `restoreReadingRows`
+    /// revives exactly these, and the wire's restore reads them first, so its
+    /// undo sends back exactly what her body revived. ∝ the book's memberships.
+    static func notesDeletedWithBook(_ db: Database, readingID: String, stamp: Date) throws -> [String] {
+        let spelled = DateFormatter.variorumISO8601.string(from: stamp)
+        return try String.fetchAll(
+            db,
+            sql: """
+                SELECT DISTINCT rp.post_id FROM reading_post rp
+                JOIN container c ON c.id = rp.post_id AND c.deleted_at = ?
+                WHERE rp.reading_id = ? AND rp.deleted_at = ? AND rp.status = 'member'
+                ORDER BY rp.post_id
+                """,
+            arguments: [spelled, readingID, spelled])
+    }
+
     /// **Every table `Queries.trash` reads, in any arm, under any fence**
     /// (VX-670) — the Trash's held observations' NAMED region. `container`
     /// (notes, snippet groups, a row's home, a version's peer), `reading`

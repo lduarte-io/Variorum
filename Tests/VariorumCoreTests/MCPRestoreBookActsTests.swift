@@ -339,6 +339,48 @@ struct MCPRestoreBookActsTests {
         }
     }
 
+    /// GUARD (one rule, `Queries.notesDeletedWithBook`): the undo sends back
+    /// EXACTLY the notes her Put back body revived — two deleted with the
+    /// book; not one put back alone before (live already), one deleted on its
+    /// own before the book (its own stamp), or one outside the book — and her
+    /// receipt counts that same set.
+    @Test func theUndoSendsBackExactlyTheNotesHerBodyRevived() throws {
+        try F.withUndo { ops, stack, db in
+            let book = try ops.createReading(name: "Letters", kind: .book)
+            var notes: [String] = []
+            for title in ["with one", "with two", "alone", "before"] {
+                let note = try ops.createPost(title: title)
+                _ = try ops.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false)
+                _ = try ops.addPostToReading(note.id, to: book.id)
+                notes.append(note.id)
+            }
+            let outside = try ops.createPost(title: "outside")
+            try ops.deleteContainer(notes[3])
+            _ = try ops.deleteReadingWithNotes(book.id)
+            try ops.restoreContainer(notes[2])
+            let stamp = try #require(try F.deletedAt(db, "reading", book.id))
+            func live() throws -> Set<String> {
+                try db.read {
+                    Set(try String.fetchAll($0, sql: "SELECT id FROM container WHERE kind = 'post' AND deleted_at IS NULL"))
+                }
+            }
+
+            let before = try live()
+            let landed = try ops.restoreBookForClient(book.id, undoLabel: label)
+            let restored = try live()
+            let revived = restored.subtracting(before)
+            #expect(revived == [notes[0], notes[1]], "her body revived the two deleted with the book")
+            #expect(landed.notesBack == revived.count, "her receipt counts that set")
+
+            #expect(try stack.undo(with: ops) == label)
+            let reDeleted = restored.subtracting(try live())
+            #expect(reDeleted == revived, "the undo re-deleted exactly what her body revived")
+            for id in reDeleted { #expect(try F.deletedAt(db, "container", id) == stamp, "on the original stamp") }
+            #expect(try live().isSuperset(of: [notes[2], outside.id]), "the rest untouched")
+            #expect(try F.deletedAt(db, "container", notes[3]) != stamp, "the one deleted before keeps its own stamp")
+        }
+    }
+
     /// An undo must never end a book's recovery: past the window the inverse
     /// writes its own clock — the book and its notes together — and the redo
     /// keys on it.

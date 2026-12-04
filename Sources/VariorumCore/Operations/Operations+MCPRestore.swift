@@ -164,7 +164,7 @@ extension Operations {
                     guard let stamp = try Reading.fetchOne(db, key: readingID)?.deletedAt else {
                         throw MCPRestoreRefusal.notRestorable
                     }
-                    let notesBack = try Self.notesDeletedWithBook(db, readingID, stamp: stamp)
+                    let notesBack = try Queries.notesDeletedWithBook(db, readingID: readingID, stamp: stamp)
                     try restoreReadingRows(db, id: readingID)
                     return (stamp, notesBack)
                 },
@@ -196,23 +196,6 @@ extension Operations {
             },
             redo: { try $0.revertDeletedBook(readingID, deletedOn: deletedOn.value) })
         return landed.restored
-    }
-
-    /// The notes deleted TOGETHER with a book (`deleteReadingWithNotes`: each
-    /// note and its membership here on the book's own stamp) — the set her
-    /// `restoreReadingRows` brings back first, read by the same join before it
-    /// runs.
-    static func notesDeletedWithBook(_ db: Database, _ readingID: String, stamp: Date) throws -> [String] {
-        let spelled = DateFormatter.variorumISO8601.string(from: stamp)
-        return try String.fetchAll(
-            db,
-            sql: """
-                SELECT DISTINCT rp.post_id FROM reading_post rp
-                JOIN container c ON c.id = rp.post_id AND c.deleted_at = ?
-                WHERE rp.reading_id = ? AND rp.deleted_at = ? AND rp.status = 'member'
-                ORDER BY rp.post_id
-                """,
-            arguments: [spelled, readingID, spelled])
     }
 
     /// A book restore's inverse — `redeleteBook`'s body (the wire's Journal

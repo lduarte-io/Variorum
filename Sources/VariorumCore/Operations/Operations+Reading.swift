@@ -797,15 +797,7 @@ extension Operations {
         // deleted independently carries a different stamp and stays dead
         // (the standing documented corner); a note put back alone earlier
         // is live already, and its membership revives below.
-        let notesDeletedWithBook = try String.fetchAll(
-            db,
-            sql: """
-                SELECT DISTINCT rp.post_id FROM reading_post rp
-                JOIN container c ON c.id = rp.post_id AND c.deleted_at = ?
-                WHERE rp.reading_id = ? AND rp.deleted_at = ? AND rp.status = 'member'
-                ORDER BY rp.post_id
-                """,
-            arguments: [stamp, id, stamp])
+        let notesDeletedWithBook = try Queries.notesDeletedWithBook(db, readingID: id, stamp: deletedAt)
         for postID in notesDeletedWithBook {
             try restoreNoteFamily(db, id: postID)
         }
