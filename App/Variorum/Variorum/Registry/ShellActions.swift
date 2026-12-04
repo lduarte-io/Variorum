@@ -468,18 +468,20 @@ struct ShellActions {
 
     /// ⌃⌘↑ / ⌃⌘↓ — the caret to the previous or next block of the note she
     /// is writing in (`editingOrActive`, which reaches the inline editors).
-    /// The routed road first: while Write's take panel is up the pair is grey
-    /// (the registry), and a press that reaches the router anyway is the
-    /// panel's, consumed with its line — never Write's caret beneath the
-    /// sheet (P-982-1).
+    /// The routed road first: while a take panel is up in any window the pair
+    /// is grey (the registry), and a press that reaches the router anyway is
+    /// the panel's only in the panel's own window — consumed with its line,
+    /// never Write's caret beneath the sheet; in another window the panel
+    /// lets it pass (P-982-1).
     func jumpToAdjacentBlock(_ step: Int) {
         if router.dispatch(.adjacentBlock(step), speakingWhenUnhandled: false) { return }
         session.editorRouter.editingOrActive?.jumpToAdjacentBlock(step)
     }
 
     /// File ▸ Export Block as Markdown…. The routed road first: a surface on
-    /// top that names its own block answers — Write's take panel exports the
-    /// block it shows, never Write's caret block beneath its sheet (A-982-2).
+    /// top that names its own block answers — Write's take panel, in its own
+    /// window, exports the block it shows, never Write's caret block beneath
+    /// its sheet; in another window it lets the press pass (A-982-2).
     /// With none claiming it, the block she is in: the inline editors (the
     /// book's Outline) register with the editor router and no routed handler,
     /// so the caret road is the only one that reaches them.

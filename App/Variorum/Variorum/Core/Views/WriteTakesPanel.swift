@@ -422,8 +422,9 @@ struct WriteTakesPanel: View {
         return true
     }
 
-    /// Whether the panel's own window is the one she is in — the window that
-    /// was active when it attached (`CommandRouter.writeTakesPanelIsInActiveWindow`).
+    /// Whether the panel's own window — the one active when it attached — is
+    /// the registry's last-known-key root window
+    /// (`CommandRouter.writeTakesPanelIsInActiveWindow`).
     private var standsInActiveWindow: Bool {
         attachToken.map { session.commandRouter.writeTakesPanelIsInActiveWindow($0) } ?? false
     }

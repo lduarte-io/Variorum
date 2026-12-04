@@ -2635,9 +2635,9 @@ final class TakesViewModel {
     }
 
     /// **The Block History pane's pending target** (ledger row 17) — the
-    /// router first, this bar's sheet as the fallback. Write's twin carries
-    /// the reasoning; the only difference here is which block is "the one
-    /// you're in".
+    /// router first, this bar's sheet as the fallback; in Write's take panel,
+    /// always the panel's own sheet (`presentBlockHistory` states the rule).
+    /// Write's twin carries the fallback's reasoning.
     var blockHistoryRequest: BlockHistoryRequest?
 
     /// Where every history door of this model opens the surface. Scoped to

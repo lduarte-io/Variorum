@@ -769,7 +769,8 @@ final class CommandRouter {
     var writeTakesPanelAttached: Bool { !writeTakesPanels.isEmpty }
 
     /// Whether the panel attached under `token` stands in the active window —
-    /// where she is; the panel answers routed commands only there.
+    /// the registry's last-known-key root window; the panel answers routed
+    /// commands only there.
     func writeTakesPanelIsInActiveWindow(_ token: UUID) -> Bool {
         guard let panel = writeTakesPanels.first(where: { $0.token == token }) else { return false }
         return panel.window == activeWindowID()
