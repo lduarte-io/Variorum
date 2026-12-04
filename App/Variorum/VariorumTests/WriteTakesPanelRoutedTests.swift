@@ -174,9 +174,13 @@ struct WriteTakesPanelRoutedCommandTests {
     /// way Write's host does in the app (`PostDetailView`), its history seam
     /// recording what reaches the full pane beneath the sheet; off, no detail
     /// is mounted — the book Index's shape.
+    /// `activeWindow` wires the router's active window the way the shell does
+    /// (`WindowRegistry.activeWindowID`), read live, so a pin can make another
+    /// window the active one after the panel attached in its own; nil leaves
+    /// the router's default (no window wiring — one window).
     private func withPanel(
         seed: UInt64, mergedPanelBlock: Bool = false, detailBeneath: Bool = false,
-        exportTo: URL? = nil,
+        exportTo: URL? = nil, activeWindow: LockIsolated<UUID?>? = nil,
         _ body: (Fixture, NSWindow, NSHostingView<WriteTakesPanel>) async throws -> Void
     ) async throws {
         let db = try AppDatabase.inMemory()
@@ -198,6 +202,9 @@ struct WriteTakesPanelRoutedCommandTests {
             // Write's full-document editor is mounted beneath the sheet in the
             // app — the registry's context says so (the router's own wire).
             session.commandRouter.writeEditorAttached = { true }
+            if let activeWindow {
+                session.commandRouter.activeWindowID = { activeWindow.value }
+            }
             let ops = session.operations
             let post = try ops.createPost(title: "the routed commands post")
             let caret = try ops.newBlock(in: post.id, text: "the caret block — Write's caret is here")
@@ -1088,6 +1095,122 @@ struct WriteTakesPanelRoutedCommandTests {
                     "RED ON OLD: the panel says the grey verbs' line (\(fixture.model.status?.text ?? "nil"))")
             #expect(fixture.model.status?.isRefusal == true, "RED ON OLD: …as a refusal")
             #expect(fixture.writeSaw.value.isEmpty, "nothing reached Write (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    // MARK: - A panel left up in a window she is not in (A-982-11)
+    //
+    // The book Index's take panel survives its window losing key (the book is
+    // mounted in read-cheap panes too, and nothing closes the Index's sheet),
+    // so its routed handler stays on the app-wide stack and its attachment
+    // stays on the router. The pins attach the panel while its own window is
+    // the active one (the badge's click made it key), then make ANOTHER window
+    // the active one, as her click into that window does.
+
+    /// RED ON OLD. File ▸ Export Block pressed in another window walked past
+    /// that window's own surface (Write answers false by design) to the
+    /// lingering panel, which exported ITS block — another note's block, not
+    /// the one she was in. ORACLE: in another window the panel lets the
+    /// command pass — the handler beneath it receives it (in the app the door
+    /// then takes that window's caret road) — and no file is written from the
+    /// panel's block; back in its own window the panel exports its block as
+    /// before.
+    @Test func exportBlockInAnotherWindowIsNotThePanels() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("vx982-m1-\(UUID().uuidString).md")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let panelWindow = UUID()
+        let active = LockIsolated<UUID?>(panelWindow)
+        try await withPanel(seed: 1583, exportTo: url, activeWindow: active) { fixture, window, hosting in
+            let actions = ShellActions(session: fixture.session, shell: ShellRouter())
+            active.setValue(UUID())
+            actions.exportCaretBlock()
+            for _ in 0..<40 where !FileManager.default.fileExists(atPath: url.path) {
+                await settle(window, hosting, until: { false }, maxTurns: 1)
+            }
+            let leaked = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            #expect(!FileManager.default.fileExists(atPath: url.path),
+                    "RED ON OLD: the panel in another window exported its own block (read \(leaked.debugDescription))")
+            #expect(fixture.writeSaw.value == [.exportBlock],
+                    "RED ON OLD: the panel let it pass to the surface beneath (saw \(fixture.writeSaw.value))")
+
+            let passed = fixture.writeSaw.value.count
+            active.setValue(panelWindow)
+            actions.exportCaretBlock()
+            for _ in 0..<60 where !FileManager.default.fileExists(atPath: url.path) {
+                await settle(window, hosting, until: { false }, maxTurns: 1)
+            }
+            let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            #expect(text.contains("the shown take"),
+                    "in its own window the panel exports its block (read \(text.debugDescription))")
+            #expect(fixture.writeSaw.value.count == passed,
+                    "…and nothing passes beneath it there (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    /// RED ON OLD. ⌃⌘↑ / ⌃⌘↓ in another window: the grey read the app-wide
+    /// panel fact, so both items were grey there while the panel stood in its
+    /// own window, and a jump that reached the router was consumed by the
+    /// lingering panel with its line. ORACLE: in another window both items are
+    /// live and a jump passes the panel to the surface beneath it; in the
+    /// panel's own window both stay grey (the single-window pins').
+    @Test func aBlockJumpInAnotherWindowIsNotThePanels() async throws {
+        let panelWindow = UUID()
+        let active = LockIsolated<UUID?>(panelWindow)
+        try await withPanel(seed: 1584, activeWindow: active) { fixture, window, hosting in
+            let router = fixture.session.commandRouter
+            for id in [CapabilityID.previousBlock, .nextBlock] {
+                #expect(!router.isEnabled(id), "fixture: \(id) is grey in the panel's own window")
+            }
+            active.setValue(UUID())
+            for id in [CapabilityID.previousBlock, .nextBlock] {
+                #expect(router.isEnabled(id), "RED ON OLD: \(id) is live in another window")
+            }
+            ShellActions(session: fixture.session, shell: ShellRouter()).jumpToAdjacentBlock(1)
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(fixture.model.status?.text != WriteTakesPanel.actsInTheNoteNote,
+                    "RED ON OLD: the panel in another window took the jump with its line")
+            #expect(fixture.writeSaw.value == [.adjacentBlock(1)],
+                    "RED ON OLD: the jump passed the panel to the surface beneath (saw \(fixture.writeSaw.value))")
+        }
+    }
+
+    /// RED ON OLD. The registry's panel fact was app-wide: a panel attached in
+    /// one window greyed the verbs that act where she writes in EVERY window.
+    /// It is now "a panel is attached in the ACTIVE window", read from the
+    /// window each attachment records. ORACLE: router-level — the eleven
+    /// wrapped verbs grey in the panel's window, live when another window is
+    /// the active one, grey again on the way back, live once it detaches.
+    @Test func theTakePanelsGreyIsTheActiveWindowsOnly() {
+        let router = CommandRouter()
+        router.writeEditorAttached = { true }
+        let here = UUID()
+        let active = LockIsolated<UUID?>(here)
+        router.activeWindowID = { active.value }
+        let wrapped: [CapabilityID] = [
+            .divide, .divideWithCeremony, .extract, .makeBlock, .merge, .mergeWithCeremony,
+            .deleteInEveryTake, .insertBlockBelow, .addBlockAtEnd, .previousBlock, .nextBlock,
+        ]
+        for id in wrapped {
+            #expect(router.isEnabled(id), "fixture: \(id) is live with no panel")
+        }
+        let panel = router.attachWriteTakesPanel()
+        #expect(router.currentContext().writeTakesPanelAttached, "a panel in the active window: the fact holds")
+        for id in wrapped {
+            #expect(!router.isEnabled(id), "\(id) is grey in the panel's window")
+        }
+        active.setValue(UUID())
+        #expect(!router.currentContext().writeTakesPanelAttached,
+                "RED ON OLD: another window is active, and it holds no panel")
+        for id in wrapped {
+            #expect(router.isEnabled(id), "RED ON OLD: \(id) is live in another window")
+        }
+        active.setValue(here)
+        #expect(router.currentContext().writeTakesPanelAttached, "back in the panel's window the fact holds")
+        router.detachWriteTakesPanel(panel)
+        #expect(!router.currentContext().writeTakesPanelAttached, "detached: no panel anywhere")
+        for id in wrapped {
+            #expect(router.isEnabled(id), "\(id) is live once the panel has gone")
         }
     }
 
