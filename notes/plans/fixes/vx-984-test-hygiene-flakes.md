@@ -198,7 +198,7 @@ dec3's calls, 2026-12-03, as given:
 | 1 | Kickoff: preflight, both worktrees and branches, the in-flight row on main (`530ad416d`, amended with her rulings at `d02626ee0`), dec3 announced and acknowledged, her four rulings, VX-726 seated, eight tickets In Progress | DONE 2026-12-03. Main `0b46e4c0e` (VX-1162's merge) merged into this branch the same day, before any unit's code |
 | 2 | Unit 0 — VX-978 on its own PR | READY TO MERGE — PR #55, tip `4172e8c94`, ladder closed at two rounds (round 2: 0 BLOCKER · 0 MAJOR); merge ask sent to dec3. Earlier:  built, evidence taken on the merged tree (`3a029b93b`); the orchestrator's adjudication recorded (A-978-1…4); round 1 DONE (1 MAJOR · 2 MINOR · 4 NIT — the teardown did not open the late-arrival park its own exit pin adds); dispositions recorded in its record; the fix pass is live; round 2 follows. Status lives in its own record. Main moved while it worked (VX-1162: merge `e5d77d30f`, ledger `0b46e4c0e`; dec3's broadcast): the implementer was told to merge main in at its next clean seam, before its final whole-package runs, so the merge ask's counts are on the merged tree. The orchestrator verifies `--is-ancestor origin/main` before the ask |
 | 3 | Unit 1 — the perf pin and the folded helpers (VX-942 · VX-1124 · VX-1182) | **UNIT CLOSED pending the ladder** (its two owed final-tree runs DONE after QUIET OFF — owed-1 and owed-2 green, row 942-4) — built at `218782c96` (main with VX-978 merged in at `6ec46c840`); VX-942 trace: the scheduler moves the thread between core classes across the two consecutive halves; the paired sampler keeps the bounds (two-direction proof R-942 red 5/5, M-942 red 3/3); VX-1124 folded with zero expectation edits (33/6 before and after) and the comment-only `Shared/` sentence; VX-1182 folded (R-1182 red 2/2). The orchestrator's adjudication A-984-6/-7. The two owed runs, taken by the orchestrator after QUIET OFF: both green (core 4,406 / 612, MCP 768 / 143) |
-| 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | IN PROGRESS — a fresh opus-implementer, reading during dec3's quiet; builds only after the orchestrator's BUILD GO, on its own scratch path |
+| 4 | Unit 2 — the memory-statistics mutex, measured (VX-941) | **DONE — nothing landed** (`18096277e`): statistics are ON as compiled and at runtime; nobody reads them; in the whole package they are 97–99% of the database threads' mutex waits (system CPU 1,100–1,853 s → 24–34 s per run; core bundle 522–549 s → 168–302 s; MCP 96–98 s → 35–37 s); the product cannot feel it. The options page is THE OPTIONS; her pick is owed (HER BUNDLE). Adjudication A-984-8/-9; F-941-1 → VX-1199 |
 | 5 | Unit W — the runner's width (VX-1180) | WILL RUN — unit 0's verdict: `RUNNER-QUEUE CLASS: YES` (VX-978's record, Step 1). The brief is written (UNIT W BRIEF); dec3 is told before the scheme line lands; the canon lines land at the closeout |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | NOT STARTED |
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | NOT STARTED — TEXTKIT2_NOTES read first |
@@ -208,7 +208,7 @@ dec3's calls, 2026-12-03, as given:
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
-- **VX-941 — her choice once unit 2 has the numbers:** leave SQLite's memory statistics on · off for test processes only · off in the store's init. Nothing lands before she picks (A-984-1).
+- **VX-941 — her choice, the numbers in hand (unit 2's THE OPTIONS):** leave SQLite's memory statistics on · off for test processes only · off in the store's init. Nothing lands before she picks (A-984-1).
 - **Unit W, if adopted — the phone scheme:** her ruling's text names the Mac scheme's test environment. Default: the phone scheme is not touched (A-984-5). The alternative: set it there too.
 - **VX-1182 (born at VX-978's round 1):** the test harness's bound and backlog tidy, folded into unit 1 beside VX-1124's helper fold unless she says otherwise.
 - **To know:** dec3's conditional waiver of the phone suites at this run's gate, for a comment-only `Shared/` delta (STAGE & COORDINATION).
@@ -618,6 +618,16 @@ Every pin's verdict and paired ratio is unchanged between the arms (timeline ×1
 - **F-941-1, a born-ticket candidate:** the exit-time SIGSEGV in `sqlite3FreeCodecArg`. SQLCipher's destructor (`sqlcipher_fini` → `sqlcipher_extra_shutdown`) appears to race a keyed GRDB pool still closing during `exit()`. Seen once in 15 runs; mechanism inferred, not forced; not traced to the app's quit. Suggested labels: Bug · Suspected (the product reach) · Low, Area your call (Tests & tooling unless the app's quit is shown to reach it). I filed nothing.
 - **My mistake, repaired:** my first unit 2 record edit (`26295bc38`) swallowed the `### UNIT W BRIEF` heading — the anchor ended at the heading and my replacement did not re-add it. It was restored at `a3c8dda44`, and that section now matches its text at `10527f37e` byte for byte. Unit W's implementer will find the heading where it was.
 - **The scratch footprint, kept pending your quiet-window decision** (all under the ignored `scratchpad/`, none in the tracked tree): `build-941` (2.0 GB, the instrumented build), `vx941-store` (40 MB, the throwaway keyed probe store), `vx941` (163 MB, the runs' logs and samples), `vx941-shim` (8 KB). If no re-run is wanted they go with `rm -rf scratchpad/build-941 scratchpad/vx941-store scratchpad/vx941 scratchpad/vx941-shim`; say the word, or remove them at the closeout.
+
+
+#### UNIT 2 — THE ORCHESTRATOR'S ADJUDICATION (2026-12-03, repo-first)
+
+Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --name-only 10527f37e HEAD` outside `notes/` is EMPTY (nothing of the instrument landed); no unit-2 process is alive; the UNIT W BRIEF section is line-identical to its text at `10527f37e` (the heading the first record edit swallowed is restored).
+
+- **A-984-8 — no quiet window for the four-reader throughput.** The samples already bound the product-side gain (the statistics mutex holds 4.8–7.5% of reader time under four saturating readers, and the lever removes 38–41% of the readers' waits), so a quieter throughput number would not change which option is which. This run is the lowest priority on the stage; a quiet costs every other effort.
+- **A-984-9 — F-941-1 is VX-1199** (minted 2026-12-03, Castle & sync · Bug · Suspected · Low, related to VX-855, VX-657 and VX-941; Backlog, seated at the closeout's triage). Not traced, not this run's.
+- **The options go to her as they stand** (HER BUNDLE). The run builds nothing for VX-941 before her pick.
+- **The scratch build (2.0 GB) and the probe store are removed now; the logs and samples stay until the merge** (her ruling: run evidence is deleted once the PR has merged).
 
 ### UNIT W BRIEF — the test runner's width cap, adopted (VX-1180)
 
