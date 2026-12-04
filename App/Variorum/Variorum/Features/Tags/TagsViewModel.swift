@@ -239,7 +239,8 @@ final class TagsViewModel {
     /// Refusal copy for every tag face: the tag faces' own sentences (a bad
     /// name, a duplicate path, a tag gone), and every other operations-layer
     /// refusal in the shared table's words — the Mac's own arms first, else
-    /// the table, else its one plain fallback — so no face shows a raw case.
+    /// the table, else the Mac's shipped last resort (the phone's plain
+    /// sentence stays off the Mac; `VM62MacRefusalWordsPinTests`).
     static func message(_ error: Error) -> String {
         guard let op = error as? OperationError else {
             return "Operation failed: \(error)"
@@ -252,7 +253,7 @@ final class TagsViewModel {
         case .tagNotFound:
             return "That tag no longer exists."
         default:
-            return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.sentence(for: op, roads: .mac)
+            return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
         }
     }
 }
