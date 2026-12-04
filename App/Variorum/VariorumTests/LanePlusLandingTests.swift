@@ -306,7 +306,7 @@ struct MintArrivalScrollTests {
     /// from the press to the arrival's end — and the new note stands wholly
     /// on it.
     @Test func aPressWhoseLandingPlaceIsOnThePageNeverMovesThePage() async throws {
-        try await withLanedWeek { session, db, gathering, _ in
+        try await withLanedWeek(perLane: [1, 3, 3, 3, 3]) { session, db, gathering, _ in
             let rig = try await LaneRig.mount(session, db, gathering)
             defer { rig.close() }
             let tuesday = BookOutlineRows.Row.chapterAnchor(BookLanes.key(1))
@@ -319,7 +319,9 @@ struct MintArrivalScrollTests {
             // Monday's "+" files the note at monday's end — where tuesday's
             // heading stands now — well inside the page.
             let landing = try #require(BookOutlineGeometry.anchorTops[tuesday])
-            try #require(landing > 0 && landing < viewport - 280,
+            // A new, empty note's row is a header and a line (~110 pt): room
+            // for it under the landing place, with margin.
+            try #require(landing > 0 && landing < viewport - 180,
                          "the premise: the landing place is on the page (\(landing) of \(viewport))")
             let mark0 = BookPageScroll.mark(scroll)
 
