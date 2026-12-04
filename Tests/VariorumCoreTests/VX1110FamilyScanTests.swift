@@ -88,23 +88,14 @@ private struct LineageWorld {
 
 // MARK: - The plan reader
 
-private final class StatementCapture: @unchecked Sendable {
-    private let lock = NSLock()
-    private var statements: [String] = []
-    func append(_ sql: String) { lock.withLock { statements.append(sql) } }
-    var all: [String] { lock.withLock { statements } }
-}
-
 /// Every distinct statement `expand` ran for these roots (bound values
 /// inlined), each with its plan's details.
 private func plans(
     _ db: AppDatabase, _ roots: [SyncPurgeTarget]
 ) throws -> [(sql: String, details: [String])] {
     try db.read { db in
-        let capture = StatementCapture()
-        db.trace { event in
-            if case .statement(let statement) = event { capture.append(statement.expandedSQL) }
-        }
+        let capture = StatementLog()
+        capture.record(db)
         _ = try PurgeFamily.expand(db, roots: roots)
         db.trace(options: [], nil)
         var seen: Set<String> = []

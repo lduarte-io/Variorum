@@ -45,15 +45,20 @@ func onTheObservationLane<T: Sendable>(
 /// runs at (measured: 21), so its jobs never queue behind the run's backlog.
 let observationLanePriority: TaskPriority = .high
 
+/// The harness's one bound for a wait on an EVENT — an observation's
+/// delivery, a held read's park, a witness's watch (the MCP harness's
+/// `HarnessDeadline.seconds` precedent): generous, because a healthy event
+/// lands in milliseconds when nothing queues it, so the bound only ever ends a
+/// hang.
+let harnessEventBound: Duration = .seconds(30)
+
 /// One held observation's deliveries, in order, consumed on a Task of its
 /// own (the app's shape: a view model holds an observation the same way).
 /// Construct it ON THE LANE (`onTheObservationLane`) — the consumer Task
 /// inherits the lane's priority from its creator.
 final class HeldValues<Value: Sendable>: Sendable {
-    /// The harness's one bound for an observation's delivery (the MCP
-    /// harness's `HarnessDeadline.seconds` precedent): generous, because it
-    /// waits for an EVENT — on the lane a healthy delivery takes milliseconds.
-    static var defaultBound: Duration { .seconds(30) }
+    /// An observation's delivery is an event: the harness's one bound.
+    static var defaultBound: Duration { harnessEventBound }
 
     private let delivered = LockIsolated<[Value]>([])
     private let consumer: Task<Void, Never>

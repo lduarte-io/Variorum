@@ -323,7 +323,7 @@ extension BookTagsSwitchPlaceTests {
         try #require(tags.position == .hidden, "the default: hidden")
         BookOutlineGeometry.forgetAnchorTops()
         BookOutlineGeometry.forgetRowHeights()
-        BookOutlineGeometry.forgetOutlinePins()
+        BookOutlineGeometry.forgetOutlinePins(readingID)
         BookOutlineGeometry.trace = []
         let window = NSWindow(
             contentRect: NSRect(x: 60, y: 60, width: placeWindowWidth, height: placeWindowHeight),

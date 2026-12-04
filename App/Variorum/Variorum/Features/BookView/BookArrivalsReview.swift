@@ -512,10 +512,13 @@ enum ArrivalsReviewProbe {
             width: geometry?.width ?? 0, frames: geometry?.frames ?? [:])
     }
 
+    /// A review leaving: each slot only while it is the caller's — a second
+    /// review's geometry can stand in `pendingGeometry` before its `onAppear`
+    /// takes `drawn`, and a closed review's late teardown must leave it.
     static func forget(_ readingID: String, owner: UUID) {
+        if pendingGeometry[readingID]?.owner == owner { pendingGeometry[readingID] = nil }
         guard drawn[readingID]?.owner == owner else { return }
         drawn[readingID] = nil
-        pendingGeometry[readingID] = nil
     }
 }
 #endif

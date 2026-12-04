@@ -310,7 +310,9 @@ by STORE, not path — NEVER quit/kill one; no Release builds or
 /Applications installs while one lives; `xcodebuild build-for-testing`
 compiles without the runner; Mac tests from `App/Variorum/`,
 suite-level `-only-testing` only, confirm the "Test run with N tests"
-line; zsh `pipestatus`; NEVER add a custom build configuration (Xcode
+line; a whole-package `swift test` is prefixed
+`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` (core runs only — QUESTIONS #272);
+zsh `pipestatus`; NEVER add a custom build configuration (Xcode
 builds SPM package dependencies RELEASE under any configuration not
 named exactly "Debug" — silently stripping VariorumCore's DEBUG-gated
 oracles out from under the tests, the 4G-recorded trap); suites running

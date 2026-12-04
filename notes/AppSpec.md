@@ -26,7 +26,7 @@ Settled, with the why-nots in OverallModel §8: SQLite rows as truth via GRDB 7 
 
 **P1: cost is proportional to what is on screen and what is being edited, never to the size of the document or the corpus.**
 
-- Storage: tiny writes (an edit writes one `variant` row), indexed reads, never the blob. WAL and a connection pool; all database I/O off the main thread (P2).
+- Storage: tiny writes (an edit writes one `variant` row), indexed reads, never the blob. WAL and a connection pool; all database I/O off the main thread (P2). SQLite's memory statistics are off in every process, turned off as the core library loads and before any connection opens, because with them on every SQLite allocation in the process runs inside one global mutex. Nothing in the code base reads them (pinned): with them off their readers read zero and the heap limits limit nothing, so a reader turns them back on first (VX-941).
 - Editing: TextKit 2 viewport layout; block IDs ride block ranges as text attributes so edits stay scoped; keystroke cost is bounded by the visible region.
 - Rendering: long views virtualize; unfocused units render as lightweight read-only text and only the focused unit is a live `NSTextView` (P3, the same architecture as "calm default, one block blooms").
 - An escape hatch exists but is unbuilt: within-post virtualization at 100k+ words.

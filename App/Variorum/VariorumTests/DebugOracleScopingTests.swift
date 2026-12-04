@@ -129,7 +129,7 @@ struct DebugOracleScopingTests {
         mine.reset(); theirs.reset()
 
         BlocksWorkbenchOracle.recordFocus("block-1", in: "scope-A")
-        BlocksWorkbenchOracle.recordPanel(true, in: "scope-A")
+        BlocksWorkbenchOracle.recordPanel(true, in: "scope-A", owner: UUID())
         BlocksWorkbenchOracle.recordRow("block-1", rect(1), in: "scope-A")
 
         #expect(mine.focusedBlockID == "block-1")

@@ -53,9 +53,11 @@ let package = Package(
         // - HERE, for `swift build` / `swift test` (this package is the root):
         //   every remote package in the resolved graph is constrained EXACT
         //   at the committed versions, so even a pin-free resolution lands on
-        //   the committed set. These lines are constraints only. No target
-        //   links them (GRDB, the SDK and swift-dependencies already pull
-        //   every one of them in), so nothing new is linked or fetched.
+        //   the committed set. These lines are constraints only: GRDB, the SDK
+        //   and swift-dependencies already pull every one of them in, so
+        //   nothing new is fetched through them, and a target that names one
+        //   of their products (CSQLiteMemoryStatistics names SQLCipher's)
+        //   links the copy the graph already holds.
         // - IN THE XCODE PROJECT, for the apps: there this package is a LOCAL
         //   DEPENDENCY, and SwiftPM keeps one of its declarations only when a
         //   target of a product the app links uses it, so these lines alone do
@@ -103,10 +105,20 @@ let package = Package(
                 .headerSearchPath("include"),
             ]
         ),
+        // SQLite's memory statistics, turned off by a load-time constructor
+        // before any connection in the process opens (VX-941). C because
+        // `sqlite3_config` is variadic and binds only before the library
+        // initializes; SQLCipher's product so the call reaches the copy of
+        // SQLite every connection uses.
+        .target(
+            name: "CSQLiteMemoryStatistics",
+            dependencies: [.product(name: "SQLCipher", package: "SQLCipher.swift")]
+        ),
         .target(
             name: "VariorumCore",
             dependencies: [
                 "CArgon2",
+                "CSQLiteMemoryStatistics",
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "Dependencies", package: "swift-dependencies"),
             ],

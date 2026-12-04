@@ -154,6 +154,10 @@ struct BlocksWorkbenchView: View {
     @AppStorage(BlocksWorkbenchView.panelWidthKey) private var panelWidth: Double
         = BlocksWorkbenchLayout.defaultPanelWidth
     @State private var totalWidth: CGFloat = 0
+    #if DEBUG
+    /// This workbench's name in `BlocksWorkbenchOracle`'s panel record.
+    @State private var oracleOwner = UUID()
+    #endif
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
     /// VX-1134: a row's tag marks wear their tags' chosen colours.
@@ -278,11 +282,13 @@ struct BlocksWorkbenchView: View {
         .onDisappear {
             model.teardown()
             #if DEBUG
-            // VX-827 (the window's fix leg 2): a workbench that LEAVES takes its
-            // panel with it — the History & Lineage surface replaces the whole
-            // workbench, and the oracle (recorded only on a CHANGE while the
-            // workbench stands) went on reading the panel as standing.
-            BlocksWorkbenchOracle.recordPanel(false, in: session.debugProbeScope)
+            // A workbench that LEAVES takes its panel record with it (VX-827):
+            // the History & Lineage surface replaces the whole workbench, and
+            // the oracle is recorded only on a CHANGE while the workbench
+            // stands, so without this it would go on reading the panel as
+            // standing. Its OWN record only: another workbench of the session
+            // that has since recorded its panel keeps it.
+            BlocksWorkbenchOracle.withdrawPanel(in: session.debugProbeScope, owner: oracleOwner)
             #endif
         }
         .onChange(of: focusedBlockID) { _, new in
@@ -292,7 +298,7 @@ struct BlocksWorkbenchView: View {
         }
         .onChange(of: panelShown, initial: true) { _, shown in
             #if DEBUG
-            BlocksWorkbenchOracle.recordPanel(shown, in: session.debugProbeScope)
+            BlocksWorkbenchOracle.recordPanel(shown, in: session.debugProbeScope, owner: oracleOwner)
             #endif
         }
         .onChange(of: model.rows) { _, rows in
@@ -1143,11 +1149,16 @@ extension View {
 /// id, which `.incrementing` uuids make identical in every test world at
 /// once. The scope travels by environment (`DebugProbeScope.swift`); a pin
 /// reads its own session's.
+///
+/// The panel's record names the workbench that wrote it, and a workbench's
+/// teardown withdraws only its own (`Core/Views/DebugOracleOwnership.swift`):
+/// a pin that mounts the workbench twice in one session (Blocks, the History
+/// face, Blocks again) must never have the first one's late `onDisappear`
+/// close the second one's panel.
 @MainActor
 enum BlocksWorkbenchOracle {
     private struct World {
         var focusedBlockID: String?
-        var panelMounted = false
         var rowFrames: [String: CGRect] = [:]
         /// Row 83: when the list's first row was laid out (the arrival's
         /// first painted row) — nil until then.
@@ -1160,8 +1171,16 @@ enum BlocksWorkbenchOracle {
         worlds[scope, default: World()].focusedBlockID = blockID
     }
 
-    static func recordPanel(_ shown: Bool, in scope: String) {
-        worlds[scope, default: World()].panelMounted = shown
+    /// Per scope: whether each standing workbench shows its panel.
+    private static var panels = OwnedRegistrations<String, Bool>()
+
+    static func recordPanel(_ shown: Bool, in scope: String, owner: UUID) {
+        panels.publish(shown, for: scope, owner: owner)
+    }
+
+    /// A workbench leaving: its panel record, and no other workbench's.
+    static func withdrawPanel(in scope: String, owner: UUID) {
+        panels.withdraw(scope, owner: owner)
     }
 
     static func recordRow(_ blockID: String, _ frame: CGRect, in scope: String) {
@@ -1177,12 +1196,15 @@ enum BlocksWorkbenchOracle {
         let scope: String
 
         var focusedBlockID: String? { BlocksWorkbenchOracle.worlds[scope]?.focusedBlockID }
-        var panelMounted: Bool { BlocksWorkbenchOracle.worlds[scope]?.panelMounted ?? false }
+        var panelMounted: Bool { BlocksWorkbenchOracle.panels[scope] ?? false }
         var rowFrames: [String: CGRect] { BlocksWorkbenchOracle.worlds[scope]?.rowFrames ?? [:] }
         var firstRowPaintedAt: Date? { BlocksWorkbenchOracle.worlds[scope]?.firstRowPaintedAt }
 
         /// A pin resets before its mount — its OWN scope and no other.
-        func reset() { BlocksWorkbenchOracle.worlds[scope] = nil }
+        func reset() {
+            BlocksWorkbenchOracle.worlds[scope] = nil
+            BlocksWorkbenchOracle.panels.forget(scope)
+        }
     }
 
     static func reader(_ scope: String) -> Reader { Reader(scope: scope) }

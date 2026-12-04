@@ -275,8 +275,8 @@ struct BadgeFamilySplitTests {
             let tokens = VoiceTokens.studyLight
 
             @MainActor func mount(aiMarksOn: Bool) -> SharedIconRig {
-                PrivateMarkProbe.faces[secret.id] = nil
-                PrivateMarkProbe.drawn[secret.id] = nil
+                PrivateMarkProbe.forgetFace(secret.id)
+                PrivateMarkProbe.forgetDrawn(secret.id)
                 return SharedIconRig(
                     VStack(alignment: .trailing, spacing: 8) {
                         MCPNoteIndicator(session: session, postID: open.id, tokens: tokens)

@@ -43,14 +43,24 @@
 //      references' own precedent (`PostDetailOracle.resetStamp`: "a pin owns
 //      nothing, and 'start from empty' is exactly what it is asking for").
 //
-//  WHO THE OWNER IS. The view whose code performs the write: a surface's own
-//  `@State` token (MastheadStamp's `oracleOwner`, the S2 shape), or — when
-//  the writes come from ROW views or probe modifiers under a surface — the
-//  surface's token, handed down by environment (`debugOracleOwner`, below:
-//  the `debugProbeScope` road, one level down), so a row's registration
-//  lives exactly as long as the surface that drew it and no shorter. A probe
-//  mounted with no owning surface above it falls back to `unowned`, which no
-//  teardown ever releases — the pre-C4 behaviour, kept for that case only.
+//  WHO THE OWNER IS. The view whose code performs the write, by one of two
+//  roads, chosen by how long its record must live:
+//    · As long as the SURFACE: the surface's own `@State` token
+//      (MastheadStamp's `oracleOwner`), which it hands down by environment
+//      (`debugOracleOwner`, below: the `debugProbeScope` road, one level
+//      down) to the ROW views and probe modifiers that write for it; the
+//      surface's teardown releases every record under that token.
+//    · As long as the VIEW: a row, a door or a per-row mark whose record
+//      leaves on its own `onDisappear` may mint its own `@State` token in
+//      the modifier that writes it, so its withdraw takes only its own
+//      record. It MUST when one surface draws one key from two of its views
+//      in turn (`RuleEditorProbe`'s root add door): under one shared token
+//      the arriving view's publish replaces the entry in place, and the
+//      leaving view's withdraw — its `onDisappear` can land after the
+//      arrival's `onAppear` — then deletes the live record.
+//  A probe mounted with no owning surface above it falls back to `unowned`,
+//  which no teardown ever releases — the pre-C4 behaviour, kept for that
+//  case only.
 //
 //  WHAT THIS DOES NOT FIX (said so nobody reads it as fixed): two LIVE
 //  owners in two different TESTS on one unscoped slot. The newest registrant
