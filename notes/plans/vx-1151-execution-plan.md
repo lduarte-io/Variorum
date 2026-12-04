@@ -1402,3 +1402,20 @@ A grep of this run's ADDED lines (`git diff 80755536e..HEAD`) for batch, round a
 - **The lints and the registry:** `NoLiteralColourTests` · `ChromeLineLimitTests` · `ChromeMenuRowSizeTests` · `CapabilityRegistryTests` · `ShellChromeTests`.
 - **The reds:** each item's one-line revert in its section above. H-3's three decisive runs are in H-3's section; run 3 uses `notes/plans/vx-1151/vx-1148-revert-flattening.patch`, which compiles.
 
+### THE ROUND-1 FIXES' HOSTED WINDOW (2026-12-04 02:54–03:03, claim `vx-1151`, dec3's GO; from the pinned checkout at the merged tip `61606aab6` — main `920121086`, VX-1168, merged in)
+
+- **Green pass:** 381 tests / 60 suites, 60 of 60 executed, 0 restarts, 4 issues in 3 suites:
+  - `LaneDropLineTests` — now GREEN (H-1 fixed).
+  - `MintArrivalScrollTests` — the on-the-page arm now GREEN; **H-2b: the below-the-fold arm still RED** — the new note's foot stands at 727 against the page's foot at 734 (7 pt, tolerance 4).
+  - `LanePlusFlashTests` — GREEN on the fixed tree, both tests.
+  - **H-4: `TagColorWellTests` ×2 RED on the fixed tree** (`thePanelTakingTheWellHoldsThePopoverAndItsChangesDraft`, `thePopoverClosingLetsGoOfThePanel`: `holdsOpen` false after the panel takes the well) — the AppKit well's report does not reach the selector in the hosted rig; the brain's own pin (`theWellBeingEditedHoldsThePopoverOpen`) is green.
+  - **H-5: `ChromeLineLimitTests` RED** — `Features/Settings/TagColorDoor.swift:221 — .fixedSize()` with no line policy (P-8).
+  - `CapabilityRegistryTests` + `ShellChromeTests` GREEN on the merged tree.
+- **Variant A (eight one-line reverts):** 41 tests / 7 suites, 27 issues — every reverted pin RED as expected: `LaneDropLineTests` (3), `MintArrivalScrollTests` (both arms + the pre-mount claims), `LanePlusFlashTests.aLanesPlusNeverEmptiesThePageUnderTheNewNote` (and `aLanesPlusDrawsNoBlankFrame` green, as predicted), `TagColorSelectorTests` (the ⎋, hold and empty-⏎ pins), `TagColorWellTests.theHeldPopoverAndEscapeAreWiredInTheFace`, `EmptyLaneDropTests.theRoomUnderAnEmptyLaneOffersThatLanesMenu`, `VX1134TagNameInkTests.theIndexsOneTagLaneHeadingsNameTheirTag`.
+- **Variant B — the decisive H-3 run (the flattening `ebc577e19` reversed by the re-based patch, H-2's fix kept):** `LanePlusFlashTests` 2/2 and `BookOutlineCostTests` 3/3 GREEN. **The flattening is not what removes the flash; H-2's pre-mount is** (variant A: `aLanesPlusNeverEmptiesThePageUnderTheNewNote` red with only H-2 reverted).
+- Restored after each variant: `git diff` and `git diff --cached` empty, HEAD `61606aab6`.
+
+### THE ARCHITECT'S RULINGS ON THE WINDOW (2026-12-04 03:05)
+
+- **AR-H3 — revert the flattening (P-1151-R1-4, PROVISIONAL).** Her report was the flash; the evidence shows its cause was the new row standing on the 800-pt placeholder (H-2), fixed by the arrival's pre-mount and pinned both ways. The flattening's own pin was hollow on both trees, it changed the Outline column's structure for every book, and its other benefit (an expansion no longer remounting the rows below) is unpinned. A structural change with no red pin does not stay (the hallucination guard). Revert it with `notes/plans/vx-1151/vx-1148-revert-flattening.patch`, keeping VX-1146's rooms, R1-F8's single build of the rows and H-2's pre-mount; restore any pin the flattening retired. *Alternative:* keep it for the unproven expansion benefit — recorded for her.
+- **H-2b, H-4, H-5** go to the next fix session with round 2's findings: H-2b trace the 7-pt over-scroll (P-1151-B5-3's "the whole row including its bottom air" is the first suspect) and fix the code or the pin's tolerance with the mechanism stated; H-4 trace whether the AppKit well's activation report reaches the selector in the app (a real bug) or only fails in the rig (a test bug) — the walk checks it by hand either way; H-5 add the line policy.
