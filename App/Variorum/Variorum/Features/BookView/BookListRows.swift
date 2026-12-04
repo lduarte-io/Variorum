@@ -23,6 +23,17 @@ nonisolated enum BookListRows {
             /// VX-1037 — a laned gathering's LANE (its own "+ new note", its
             /// count; an empty lane keeps its heading — R-1036-41).
             case lane(Queries.LaneHeading)
+
+            /// The tag whose chosen colour the heading's title wears: a
+            /// tag-path section's tag (VX-1134), a one-tag lane's tag
+            /// (`BookLanes.oneTagID`); a chapter and "unfiled" name none.
+            var namedTag: TagRef? {
+                switch self {
+                case .tagPath(let path): .path(path)
+                case .lane(let lane): BookLanes.oneTagID(lane.lane).map(TagRef.id)
+                case .chapter, .unfiled: nil
+                }
+            }
         }
 
         var kind: Kind

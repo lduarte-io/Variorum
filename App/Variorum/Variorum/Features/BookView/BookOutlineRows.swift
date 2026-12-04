@@ -52,6 +52,14 @@ nonisolated enum BookOutlineRows {
 
         static func chapterAnchor(_ sectionID: String) -> String { "chapter-\(sectionID)" }
         static func noteAnchor(_ postID: String) -> String { "page-\(postID)" }
+
+        /// The tag a tag-path heading names (VX-1134 — its title wears the
+        /// tag's chosen colour); every other row names none here (a lane's
+        /// heading reads its one tag through `BookLanes.oneTagID`).
+        var namedTag: TagRef? {
+            if case .tagHeading(let path, _) = self { return .path(path) }
+            return nil
+        }
     }
 
     /// Chaptered books: each group's heading (or the unfiled heading), then

@@ -88,7 +88,10 @@ nonisolated enum SnippetsCopy {
     /// bulk tag menu's own idiom (a quiet disabled row, two screens away in
     /// this same file) and in the field guide's own words.
     static let tagNoneYet = "no snippet here wears a tag yet \u{2014} right-click one \u{25B8} Tags\u{2026}"
-    static func tagFilter(_ path: String) -> String { "tag: \(path)" }
+    static func tagFilter(_ path: String) -> String { tagFilterLead + path }
+    /// The filter's words before the tag it names (VX-1134 — the path wears
+    /// the tag's chosen colour).
+    static let tagFilterLead = "tag: "
     static func sortLabel(_ sort: SnippetSort) -> String { "sort: \(sort.rawValue)" }
 
     /// 17o batch e (row 39): the tag chip on a card IS the tag door — her

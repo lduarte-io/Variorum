@@ -50,6 +50,8 @@ struct BlocksAreaView: View {
 
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    /// VX-1134: the tag filter's target wears the tag's chosen colour.
+    @Environment(\.tagColorBook) private var colorBook
     @State private var area: SnippetsAreaModel
     @State private var importer: ImportModel?
 
@@ -206,10 +208,14 @@ struct BlocksAreaView: View {
             .background(tokens.card, in: RoundedRectangle(cornerRadius: 8))
             .overlay(
                 RoundedRectangle(cornerRadius: 8).stroke(tokens.line, lineWidth: 1))
+            // The filter's target names its tag in the tag's chosen colour
+            // (VX-1134) — "tag: " and "▾" stay the menu's ink.
             VoicedMenu(
                 tokens: tokens,
-                label: tagFilter.map(SnippetsCopy.tagFilter) ?? SnippetsCopy.tagAny,
-                role: tagFilter == nil ? .quiet : .primary
+                label: tagFilter == nil ? SnippetsCopy.tagAny : SnippetsCopy.tagFilterLead,
+                role: tagFilter == nil ? .quiet : .primary,
+                term: tagFilter,
+                termInk: TagNameInk.chosen(tagFilter.map(TagRef.path), book: colorBook, dark: scheme == .dark)
             ) {
                 Button(SnippetsCopy.tagAny) { tagFilter = nil }
                 let paths = SnippetFilter.tagPaths(area.items)

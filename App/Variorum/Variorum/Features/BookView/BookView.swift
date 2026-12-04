@@ -260,7 +260,8 @@ struct BookView: View {
     // environment — fall back to the leading voice's tokens.
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
-    /// VX-1109: the window's live tag colours (a one-tag lane's headings).
+    /// VX-1109: the window's live tag colours (a one-tag lane's headings; a
+    /// tag-path heading reads them through `TagNameText`).
     @Environment(\.tagColorBook) private var colorBook
     /// VX-887: the masthead's mode row measures its STABLE widths in the
     /// view's own font context (`BookMastheadStableWidths.row`).
@@ -2871,14 +2872,15 @@ struct BookView: View {
                                         }
                                     case .tagHeading(let path, _):
                                         // Smart books keep tag-path sectioning
-                                        // (`grouping_tag_id`) — same heading voice.
+                                        // (`grouping_tag_id`) — same heading
+                                        // voice, in the tag's chosen colour
+                                        // where it has one (VX-1134).
                                         OutlineRunRow(
                                             anchorID: row.id, shape: .tagHeading,
                                             book: self, model: model, proxy: proxy
                                         ) {
-                                            Text(path)
+                                            TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
                                                 .font(tokens.title)
-                                                .foregroundStyle(tokens.accent)
                                                 .padding(.top, 28)
                                         }
                                     case .note(let entry):

@@ -67,12 +67,20 @@ struct OutflowChooser: View {
     /// adopts create at its next touch, R-17y-3).
     var onCreate: ((String) async -> String?)? = nil
 
-    /// The picker's options: the wing's live tags not yet chosen, by path.
-    private var offered: [SearchPickerOption] {
+    /// The picker's options: the wing's live tags not yet chosen, by path,
+    /// each row in its tag's chosen colour (VX-1134).
+    static func offered(_ tags: [Tag], draft: OutflowDraft) -> [SearchPickerOption] {
         tags.filter { !draft.ids.contains($0.id) }.map { tag in
             SearchPickerOption(
-                id: tag.id, label: RuleEditorCopy.tag(path: tag.path), searchText: tag.path)
+                id: tag.id, label: RuleEditorCopy.tag(path: tag.path), searchText: tag.path,
+                tag: .row(tag))
         }
+    }
+
+    /// A chosen row's tag, for its colour (VX-1134): the wing's live row; nil
+    /// for a "(deleted tag)" row.
+    static func namedTag(_ id: String, in tags: [Tag]) -> TagRef? {
+        tags.first { $0.id == id }.map(TagRef.row)
     }
 
     /// The create row's words — only where the host can make a tag.
@@ -111,7 +119,7 @@ struct OutflowChooser: View {
                 SearchPicker(
                     tokens: tokens, label: RuleEditorCopy.addTag,
                     prompt: SearchPickerCopy.tagPrompt,
-                    options: offered,
+                    options: Self.offered(tags, draft: draft),
                     emptyText: RuleEditorCopy.noTagsYet,
                     createLabel: createLabel,
                     key: SearchPickerCopy.tagKey(_:),
@@ -120,11 +128,12 @@ struct OutflowChooser: View {
             }
             ForEach(draft.ids, id: \.self) { id in
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    // A tag's path is her vocabulary — never `chromeLabel`'d.
-                    Text(label(id))
+                    // A tag's path is her vocabulary — never `chromeLabel`'d —
+                    // in its chosen colour (VX-1134).
+                    TagNameText(
+                        text: label(id), tag: Self.namedTag(id, in: tags),
+                        fallback: label(id) == RuleEditorCopy.deadTag ? tokens.faint : tokens.ink)
                         .font(tokens.small)
-                        .foregroundStyle(label(id) == RuleEditorCopy.deadTag
-                                         ? tokens.faint : tokens.ink)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 8)

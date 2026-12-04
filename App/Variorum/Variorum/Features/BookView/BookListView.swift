@@ -158,8 +158,8 @@ struct BookListView<ChapterDoor: View>: View {
 
     /// ⏎ opens the selected note while the List holds the keyboard.
     @FocusState private var holdsKeys: Bool
-    /// VX-1109: the window's live tag colours — a one-tag lane's heading
-    /// wears its tag's chosen ink.
+    /// VX-1109: the window's live tag colours — a heading that names a tag
+    /// wears its chosen ink.
     @Environment(\.tagColorBook) private var colorBook
     @Environment(\.colorScheme) private var scheme
 
@@ -271,7 +271,9 @@ struct BookListView<ChapterDoor: View>: View {
     private func header(_ heading: BookListRows.Heading) -> some View {
         let title: String
         var door: AnyView?
-        var titleInk: Color?
+        // A heading that names a tag — a tag-path section, a one-tag lane —
+        // wears that tag's chosen colour (VX-1109, VX-1134).
+        let titleInk = TagNameInk.chosen(heading.kind.namedTag, book: colorBook, dark: scheme == .dark)
         // VX-1037 (L-6): a laned gathering's lane headings and its "unfiled"
         // take the same drop as the Outline's (the book's one dispatcher).
         var drop: (site: BookStructureModel.PostDropSite, key: String)?
@@ -288,9 +290,6 @@ struct BookListView<ChapterDoor: View>: View {
             // empty ones too, and its own "+ new note" (`laneDoor`, the book's).
             title = tokens.chromeLabel(lane.name)
             door = laneDoor?(lane)
-            titleInk = BookLanes.oneTagID(lane.lane).flatMap {
-                TagChipTint.chosen(tagID: $0, book: colorBook, dark: scheme == .dark)
-            }
             drop = (.chapter(BookLanes.key(lane.index)), BookLanes.key(lane.index))
         }
         if case .unfiled = heading.kind, structure.lanesActive { drop = (.unfiled, "unfiled") }

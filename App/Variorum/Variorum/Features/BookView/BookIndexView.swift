@@ -300,6 +300,10 @@ nonisolated enum BookIndexColumn {
         /// nil ⇒ a flat run — no heading row, nothing to fold.
         var title: String?
         var entries: [Queries.ReadingEntry]
+        /// The tag the heading names — a tag-path run's or a tag family
+        /// child's path — whose chosen colour the title wears (VX-1134); nil
+        /// for a chapter, "unfiled", "other" and a flat run.
+        var tagPath: String? = nil
     }
 
     enum RowKind: Equatable {
@@ -311,6 +315,8 @@ nonisolated enum BookIndexColumn {
         var id: String
         var groupID: String?
         var kind: RowKind
+        /// A heading row's group's `tagPath` (VX-1134); nil on a note row.
+        var tagPath: String? = nil
     }
 
     /// Groups from REAL chapters (`BookStructureModel.grouped`'s shape —
@@ -343,7 +349,10 @@ nonisolated enum BookIndexColumn {
                 // is session view state, so positional identity is enough.
                 let id = path.map { "path:\(result.count):\($0)" }
                     ?? "run:\(result.count)"
-                result.append(Group(id: id, title: path, entries: [entry]))
+                // The path names a tag only where no chapter or lane governs
+                // the entry (`ReadingEntry.sectionPath`'s three meanings).
+                let tagPath = entry.sectionID == nil && entry.laneIndex == nil ? path : nil
+                result.append(Group(id: id, title: path, entries: [entry], tagPath: tagPath))
             }
         }
         return result
@@ -403,7 +412,8 @@ nonisolated enum BookIndexColumn {
                 result.append(Row(
                     id: "sec-\(group.id)", groupID: group.id,
                     kind: .chapter(
-                        title: title, count: group.entries.count, folded: folded)))
+                        title: title, count: group.entries.count, folded: folded),
+                    tagPath: group.tagPath))
                 if !folded {
                     let kids = (needle.isEmpty || titleMatches) ? group.entries : hits
                     result.append(contentsOf: kids.map {
@@ -1020,9 +1030,11 @@ struct BookIndexView<Masthead: View>: View {
                 guard let groupID = row.groupID else { return }
                 if folded { collapsed.remove(groupID) } else { collapsed.insert(groupID) }
             }
-            Text(tokens.chromeLabel(title))
+            // A heading that names a tag wears its chosen colour (VX-1134).
+            TagNameText(
+                text: tokens.chromeLabel(title), tag: row.tagPath.map(TagRef.path),
+                fallback: tokens.accent)
                 .font(tokens.small.weight(.semibold))
-                .foregroundStyle(tokens.accent)
                 .lineLimit(1)
             Spacer(minLength: 4)
             Text("\(count)")
@@ -1172,9 +1184,12 @@ struct BookIndexView<Masthead: View>: View {
                         ) {
                             switch row {
                             case .heading(let group):
-                                Text(tokens.chromeLabel(group.title ?? ""))
+                                // A heading that names a tag wears its chosen
+                                // colour (VX-1134).
+                                TagNameText(
+                                    text: tokens.chromeLabel(group.title ?? ""),
+                                    tag: group.tagPath.map(TagRef.path), fallback: tokens.accent)
                                     .font(tokens.title)
-                                    .foregroundStyle(tokens.accent)
                                     .padding(.top, 26)
                             case .note(let entry):
                                 BookIndexPaneNote(

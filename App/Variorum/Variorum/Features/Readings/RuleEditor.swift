@@ -310,6 +310,15 @@ final class RuleEditorModel: Identifiable {
         return RuleEditorCopy.tag(path: id.isEmpty ? nil : path)
     }
 
+    /// **The tag a term names, for its colour** (VX-1134): the wing's live
+    /// row, else a referenced tag by id (the window's book); nil for a dead
+    /// term, which reads "(deleted tag)" in the faint ink.
+    func namedTag(_ id: String) -> TagRef? {
+        guard !id.isEmpty else { return nil }
+        if let row = tags.first(where: { $0.id == id }) { return .row(row) }
+        return referencedPaths[id] == nil ? nil : .id(id)
+    }
+
     /// An outflow tag's words: "#path" for a live tag of the wing, else
     /// "(deleted tag)" (the chooser drops it at the next save).
     func outflowLabel(_ id: String) -> String {
@@ -318,10 +327,11 @@ final class RuleEditorModel: Identifiable {
 
     // MARK: The searchable picker's choices (17y B3 (g))
 
-    /// The "+ tag" picker's options — the wing's live tags, by path.
+    /// The "+ tag" picker's options — the wing's live tags, by path, each
+    /// row in its tag's chosen colour (VX-1134).
     var tagOptions: [SearchPickerOption] {
         tags.map { SearchPickerOption(id: $0.id, label: RuleEditorCopy.tag(path: $0.path),
-                                      searchText: $0.path) }
+                                      searchText: $0.path, tag: .row($0)) }
     }
 
     /// The wing a tag made here is born in — the book's (or the gathering
@@ -840,11 +850,13 @@ struct RuleTreeEditor: View {
                 Button(RuleEditorCopy.anyOf) { model.setCombinator(.any, of: row) }
             }
         case .tag(let id):
-            // A tag's path is her vocabulary — never `chromeLabel`'d.
-            Text(model.label(forTag: id))
+            // A tag's path is her vocabulary — never `chromeLabel`'d — in its
+            // chosen colour (VX-1134); a dead term in the faint ink.
+            let label = model.label(forTag: id)
+            TagNameText(
+                text: label, tag: model.namedTag(id),
+                fallback: id.isEmpty || label == RuleEditorCopy.deadTag ? tokens.faint : tokens.ink)
                 .font(tokens.small)
-                .foregroundStyle(id.isEmpty || model.label(forTag: id) == RuleEditorCopy.deadTag
-                                 ? tokens.faint : tokens.ink)
                 .lineLimit(1)
                 .truncationMode(.middle)
         case .star:
