@@ -1801,6 +1801,8 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 - **The fix** is the reveal's aim (or the estimate it uses). **If the fix needs a change inside the editor seam** (`EditorTextView`, `BlockRangeIndex`, `PaneSurface`, the read tier, a TK2 measurement), STOP and report with the proposal — do not build it.
 - The same reveal serves a chapter's "+" in a book (R-1151-13): state whether the fix covers it, with the reason.
 
+**Traces run through the orchestrator (§5):** an instrumented hosted run is a stage act. Write the diagnostic test (prints that name what you need), commit and push it, and END your turn with the exact `-only-testing` array and what each print should settle; the orchestrator runs it at a dec3 window from the pinned checkout and resumes you with the output verbatim. Batch both findings' traces into one such run when you can.
+
 **Order:** W-1's trace and pin, its fix; W-3's trace and pin, its fix; then `build-for-testing` both schemes (`Variorum` `platform=macOS`; `VariorumMobile` `generic/platform=iOS Simulator`), no warning in a touched file. No core change is expected; if one lands, the whole core run prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`.
 
 **Hosted runs OWED** (the orchestrator's — exact TOP-LEVEL type names verified by grep, as one zsh array): every new pin's type; `TagColorWellTests` · `TagColorDoorTests` · `TagColorSelectorTests` · `TagColorFacesTests` · `VX1149RowSwatchTests`; `MintArrivalScrollTests` · `LanePlusLandingTests` (if a separate type) · `LanePlusFlashTests` · `LaneDropLineTests`; the chrome lints `ChromeLineLimitTests` · `NoLiteralColourTests`; the readers of every file you change. **For each fix, the one-line behavioural revert** that turns its pin red.
