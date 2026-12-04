@@ -632,6 +632,9 @@ nonisolated enum MCPPaneCopy {
         // A book's duplicate: TWO-SIDED — the book at read, its wing at write
         // new — so the line says the side that refused as itself.
         case "duplicate_book": return kind == "wing" ? "duplicating a book in \(at)" : "duplicating \(at)"
+        // A note put back from the Trash: a refused one logs no title (the
+        // note is still in the Trash), so the line says "a note".
+        case "restore_note": return "putting back \(at) from the Trash"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -835,6 +838,8 @@ nonisolated enum MCPPaneCopy {
         // sent); with copies, her own line beside it names the new book and
         // how many of the source's notes the client could not copy.
         case "duplicate_book": return "duplicated \(at)" + times
+        // A note put back from the Trash, logged on the note.
+        case "restore_note": return "put back \(at) from the Trash" + times
         case _ where MCPDuplicateBookActivity.leftOut(inAct: act) != nil:
             return "filled \(at) with copies of the notes"
                 + MCPReceiptCopy.leftOutWords(MCPDuplicateBookActivity.leftOut(inAct: act) ?? 0, form: .activity) + times
@@ -1750,6 +1755,12 @@ nonisolated enum MCPReceiptCopy {
                 if short.count <= budget { return short }
             }
         }
+        // ONE note put back keeps what it did, its title dropped (Open › opens
+        // the note).
+        if run.count == 1, first.act == .noteRestore {
+            let short = "\(first.clientName) put back a note from the Trash\(tail)"
+            if short.count <= budget { return short }
+        }
         // A run of ONE configuration act keeps what it did, its titles dropped.
         if let words = titleFreeConfigurationPhrase(run) {
             let short = "\(first.clientName) \(words)\(tail)"
@@ -2124,6 +2135,9 @@ nonisolated enum MCPReceiptCopy {
             return n == 1
                 ? "duplicated \(quoted(receipts[0].detail)) with copies as \(quoted(receipts[0].targetTitle))" + left
                 : "duplicated \(n) books with copies" + left
+        // A note put back from the Trash, keyed on the note (Open › opens it).
+        case .noteRestore:
+            return n == 1 ? "put back \(quoted(receipts[0].targetTitle)) from the Trash" : "put back \(n) notes from the Trash"
         }
     }
 
