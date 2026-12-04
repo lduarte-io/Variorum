@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. All seventeen tools BUILT; the ladder (one round, 0 BLOCKER, 0 MAJOR) and its fixes DONE; every Mac window GREEN, the last at `78c34aace` (518 of 518, VX-982 merged in); the closeout texts drafted. Owed: the closing wire walk, the merge gate (Mac + phone), the merge.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. All seventeen tools BUILT; the ladder and its fixes DONE; every Mac window GREEN (the last 518/518 at `78c34aace`); the closing wire walk GREEN on every line; the closeout texts drafted. Owed: the merge gate (whole Mac + whole phone, both prebuilt at `78c34aace`), then the merge.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -295,8 +295,8 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | DONE (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified; headless and the merged-tree Mac window green |
 | 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | the design ruled (A-1168-14…20); `restore_note` DONE in session 4a (`dfde672bb`…`5aa71179a`; Mac window green); `restore_book` and `restore_chapter` BUILT in session 4b (`fa520bda0`, `5c810ce3a`, `446ec0262`, `a46979b55`), headless green, the Mac run folded into session 4c's window; `restore_note`'s `in_books` to read the guard's standing (4b's finding 2) in 4c |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | DONE in session 4c — MCPSpec `f7570da2f` (and its lesson-3 sentence in `1f573c50f`); the guide `1f573c50f` (its Mac run PENDING the window); the audit `24791147e` |
-| 12 | The use-shaped round on the Debug door — the closing wire walk (brief in §10) | a fresh Opus walker under the orchestrator's claim, after the ladder | open |
-| 13 | The ladder (`opus-reviewer`) | orchestrator | open |
+| 12 | The use-shaped round on the Debug door — the closing wire walk (brief in §10) | a fresh Opus walker under the orchestrator's claim, after the ladder | DONE — every line GREEN (2026-12-04, 00:26–00:50; §10's walk result) |
+| 13 | The ladder (`opus-reviewer`) | orchestrator | DONE — one round, 0 BLOCKER · 0 MAJOR · 7 MINOR · 4 NIT, fixed or held (`notes/plans/fixes/vx-1168-ladder-round1.md`) |
 | 13a | Batch 1's two red receipt tests (`MCPBookSettingsFacesTests`) — trace, fix, re-run in a window | session 2a, first piece | DONE — fixed `cfe021565` (the bar's 72-character budget, not a missing arm); green in session 2a's window |
 | 14 | Canon deltas, `notes/AppSpecRecord.md` entry, QUESTIONS bundle (P-1168-1…), `Tools/canon-size` | orchestrator, at closeout | open |
 | 15 | MOBILE PARITY line | orchestrator, at closeout | open — expected "nothing mobile-visible" unless the guide's chapter is shared with the phone |
@@ -908,6 +908,31 @@ The other eleven types are green, the four name pins with their exemption among 
 **Main merged in twice more (2026-12-04, ~00:20):** VX-982's merge (`12ab7cea2`, PR #57) and its ledger commit — 37 Mac-app files, nothing under `Shared/` or `Sources/`; the only shared files `notes/OperationContracts.md` and `notes/SurfaceContracts.md`, auto-merged with this run's eleven clauses and one sentence intact (counted). The merged tip `78c34aace`: `swift build` clean; the whole MCP module 925/925 in 159 suites; `build-for-testing` into `DerivedData/vx1168-m2` `** TEST BUILD SUCCEEDED **` (the interrupted `vx1168-r1b` and the superseded `vx1168-r1` deleted). The 63-type window requested at that SHA.
 
 **The 63-type Mac window on the merged tree (2026-12-04, 00:23:06–00:25:41 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** the 63 types on the bundle built at `78c34aace` (sessions 4b and 4c, ladder round 1's fixes and the two text fixes, VX-982 merged in) — one launch, no restart, exit 0; `Tools/assert-tests-ran`: `executed 518 (passed 518, failed 0, expected failures 0) - skipped 2`, `VERDICT: GREEN`; 63 suites, 61 passed, the two capture harnesses skipped by trait. No instance before or after, no crash report. **Batch 4, the closing piece and the ladder's fixes close here** (`PENDING(window)` in the drafts = this paragraph). The walk requested.
+
+### THE CLOSING WIRE WALK — the result (2026-12-04, 00:26:06–00:50:38 MST, claim `vx-1168` by dec3's GO; a fresh Opus walker)
+
+Evidence (local, gitignored): `App/Variorum/DerivedData/vx1168-walk-evidence/` — `WALK.md` (every call with its whole answer, her side, the verdicts, both posture lines), region captures, the prefs exports. The app: the dev-store Debug build at `78c34aace` (`DerivedData/vx1168-m2`), its embedded `variorum-mcp` the only door; client `vx1168-walk`, approved by hand with EDIT on Home and on a second wing, DENIED at the end.
+
+| Line | Verdict | What was seen |
+|---|---|---|
+| W0 seed | GREEN | the walk book, three notes, a chapter with Walk two filed; Walk three marked Private BY HAND (note ▾), and `list_notes` hides it |
+| W1 `set_word_target` | GREEN | note: "…set a word target of 1,200 words on “Walk one”"; book: "…set the length and extent of “vx1168 walk”", `list_books` 5000 and 10; each ⌥⌘Z named and undone |
+| W2 `pin_note_in_book` | GREEN | Walk two first in Chapter A with the pin mark, `pinned: true`; undone |
+| W3 `set_book_journal` | GREEN | the answer's order entry date desc; receipt "…turned date-stamped entries on, newest first"; Book Settings and the navigator agree; ⌥⌘Z put back the trait AND manual order |
+| W4 `set_hide_owned` | GREEN | receipt "…set “vx1168 walk gathering” to hide owned notes" (a first try folded with `create_gathering` into "made 2 changes" — the 120 s receipt run, the walker's pacing; re-walked once); Activity in words; undone |
+| W5 shelves | GREEN | made (✦), book placed, renamed, moved to the start (`list_shelves` agrees), deleted — her board on All, the book unshelved; each ⌥⌘Z named in turn and undone |
+| W6 `rename_wing` | GREEN | Home: the Home sentence, nothing written; the second wing renamed, the switcher shows it; undone |
+| W7 `diverge_note_for_book` | GREEN | the copy in the original's exact place; the original live, bookless; undone |
+| W8 `duplicate_book` | GREEN | plain: all three notes, Walk three included; with copies: the answer's fixed sentence, copies of Walk one and Walk two only; HER receipt "…duplicated a book with copies — 1 left out" and her Activity "…1 note it may not copy was left out"; each undone |
+| W9 put back | GREEN | `restore_note` back in its book, its ⌥⌘Z back in the Trash at the ORIGINAL time (12:44 shown at 12:45); `restore_chapter` with Walk two under it; `restore_book` with Walk two and the Private Walk three; each undone |
+| W10 refusals | GREEN | three in words ("That note isn't in the Trash…" · the book's hide-owned sentence · the gathering-not-duplicated sentence); `read_note`/`list_books` byte-identical before and after |
+| W11 the end | GREEN | the walk's notes, books and gathering deleted to the Trash (Walk three by hand — fenced by design); the client DENIED; the shim stopped and the key file removed; the app quit by its menu |
+
+**Left, verified by the orchestrator before the release (00:50:34):** zero Variorum instances, no `variorum-mcp`, her `/Applications` app not running, no Problem Reporter, 0 Variorum `.ips`; the worktree's porcelain empty; the Debug prefs exported again — 1,383 keys, byte-identical to the pre-walk export (the walker removed one added caret key and wrote three changed values back while the app was down). The store unlocked, signed out, never in Castle, Resume Sync never pressed; the MCP server and marks ON as found; every other client untouched. Possibly a tag "walk" left live in Home (dev-store content).
+
+**Seen beyond the lines (not this run's code; ticketed at the closeout):** after a wing rename the sidebar's Open list kept the wing's old name; a book pane showing a book whose mint or put-back her ⌥⌘Z undid stays on a ghost ("This book has no notes yet."). **Walker facts:** the receipt folds one client's acts on one target for 120 s (`MCPReceiptRun.window`) — space acts or interleave targets to read each act's own words; Book Settings opens by AX press and closes by its Close button; the pane's Deny confirm needs an AX press.
+
+**Both gate legs prebuilt at `78c34aace`:** Mac `DerivedData/vx1168-m2`; phone `DerivedData/vx1168-phone` (generic iOS Simulator, `** TEST BUILD SUCCEEDED **`). READY sent; dec3 gates it after vx-1151's window.
 
 ## 11. Sitting records
 
