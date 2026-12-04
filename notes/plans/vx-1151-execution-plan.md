@@ -1457,7 +1457,7 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 | R2-F1 — the colour well is a real `Well` | DONE (code) — `Well(frame:)` + `colorWellStyle = .default`; the rig's type pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | R2-F4 — the activation echo guard pinned on the AppKit road | DONE (pins) — two pins on the AppKit road; the verdict is the hosted run's (green ⇒ hollow, kept as guards; red ⇒ the fix named below, by arm); `build-for-testing` OWED (QUIET) |
 | R2-F6 — `thePopoverClosingLetsGoOfThePanel` reads the teardown | DONE (pin) — the face's order (`dismiss()`, then the content goes), a premise that the well is still active before the teardown; the revert listed; `build-for-testing` OWED (QUIET); hosted OWED |
-| H-5 — the line policy at `TagColorDoor.swift`'s bare `.fixedSize()` | NOT STARTED |
+| H-5 — the line policy at `TagColorDoor.swift`'s bare `.fixedSize()` | DONE (code) — `.lineLimit(1)` on the well; the lint's rule replicated headless over `Variorum/`: 157 sites, 0 offenders; hosted `ChromeLineLimitTests` OWED |
 | R2-F2 — the door's disappearance settles the draft | NOT STARTED |
 | AR-H3 with R2-F3 — the flattening reverted, the rows built once, the comments | NOT STARTED |
 | H-2b — the below-the-fold arm's 7-pt over-scroll | NOT STARTED |
@@ -1494,3 +1494,12 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 
 **One-line revert:** in `TagColorWell.dismantleNSView`, delete `if well.isActive { well.deactivate() }` ⇒ RED at "the well left with the popover and let the panel go". If AppKit deactivates a well that leaves its window on its own, that claim is green on both sides — hollow for the dismantle line — and the hosted run says so.
 
+
+
+##### H-5 — the well's `fixedSize` states its line policy
+
+**The mechanism (the window's red, read).** `ChromeLineLimitTests` (P-8) requires every bare `.fixedSize()` in the Mac app's sources to state a line policy within the four lines above it; the popover's well (`TagColorDoor.hexEntry`) had none — the window's one offender, `TagColorDoor.swift:221`.
+
+**The fix:** `.lineLimit(1)` before the well's `.fixedSize()`, with a one-line comment (the well draws no text; the rule binds every bare site). The rule replicated headless (a script, not a build) over `App/Variorum/Variorum`: 157 sites, 0 offenders.
+
+**The pin:** `ChromeLineLimitTests` (top-level type), RED at the window, GREEN expected. **One-line revert:** delete that `.lineLimit(1)` ⇒ RED naming `TagColorDoor.swift`.

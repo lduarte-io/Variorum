@@ -218,6 +218,9 @@ struct TagColorDoor: View {
                 value: selector.wellValue,
                 onChange: { selector.wellChanged($0) },
                 onActive: { selector.wellActivity($0) })
+                // P-8: the well draws no text, but every bare `fixedSize`
+                // states a line policy.
+                .lineLimit(1)
                 .fixedSize()
                 .help(TagManagerCopy.wellHelp)
                 .accessibilityLabel(TagManagerCopy.wellHelp)
