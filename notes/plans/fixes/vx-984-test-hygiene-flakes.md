@@ -1387,6 +1387,11 @@ Read against each finding, line by line, at `1aac32cbc`:
 - **Owed at QUIET OFF (the resumed implementer):** that one comment line; `swift build --build-tests`; the five touched suites filtered; P-NIT2's planted reader (red naming exactly the two planted lines outside the C target, the C target's plant not named), restored, `git diff` empty, green; one whole-package `swift test` at the default width.
 
 
+
+#### FINAL FIX PASS — CLOSED (the orchestrator, 2026-12-04 ~02:45)
+
+Verified at `2ace5d1de`: the one accepted comment line (`RuleEditor.swift` points at the header's second road, `d609838b9`, comment-only); the source-walk pin's prefilter (`6e1601aab`) read line by line — a file holding neither `sqlite3_` nor `heap_limit` returns no hits, and every alternative of the pin's expression contains one of the two, so no verdict can change (the walk 20.5 s → 1.8 s); P-NIT2 red once exactly as predicted (the two plants outside the C target named, the C target's not), restored, green; the whole package on `edd4597d3` (default width): MCP 815 / 150, core 4,438 / 618, 5 known issues. **The ladder's final fixes are closed.** Nothing code-side is owed before the gate.
+
 #### VX-701 RECURRED — A-984-24 (the orchestrator, 2026-12-04 ~02:10, PROVISIONAL under her overnight mandate)
 
 dec3's evidence: vx-1168's whole-Mac merge gate (01:03:55–02:01:18, 6,845 tests, under QUIET, serial by the scheme) failed `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` on `model.find.fieldHoldsKeyboard` — the `:400` precondition — and its known issues read 13 against the usual 14 (the `:428` known issue unrecorded): the sightings' exact two-issue signature, one hour after A-984-20 closed VX-701 record-only. Solo twice under the same claim right after: green.
