@@ -2057,3 +2057,23 @@ From `App/Variorum/`, as one zsh array:
 **Hosted runs OWED** (the orchestrator's, at the gate window before the gate): the new pins' types, `TagColorEscapeTests`, `TagColorWellTests`, `TagColorDoorTests`, `MintArrivalScrollTests`, `BookPageKeepHomeTests`, `ChromeLineLimitTests`, `NoLiteralColourTests`, and the readers of any file the comment pass changed beyond comments (there should be none); each fix's one-line revert.
 
 **The record:** `#### ROUND 4'S FIXES — RECORD` under this brief — LIVE STATUS first, per item the pin, the fix, the revert; the comment pass as a list of files and what changed.
+
+#### ROUND 4'S FIXES — RECORD
+
+*(A fresh `opus-implementer`, started at tip `d9b63af3b`. Code and builds only; every hosted run is the orchestrator's at a dec3 window. No revert is in flight unless a row below says so.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| Required reading (CLAUDE.md + loaded canon; §2, §5, §6; the resiliency protocol; round 4's findings and dispositions; R3-F3 and its disposition; THE WALK FIXES — RECORD; THE W-3 FIX — RECORD) | DONE (read in this session's own context before any code) |
+| R4-F1 — the pin (hold, draft, press the door again: the same brain still holds, nothing written, the well still the panel's) | NOT STARTED |
+| R4-F1 — the fix (`open()` begins `guard selector == nil else { return }`) | NOT STARTED |
+| R4-F2 — the pin (open, close, spin: `listening == false`) | NOT STARTED |
+| R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | NOT STARTED |
+| R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | NOT STARTED |
+| R4-N2 — `BookPageScroll.swift`'s header words | NOT STARTED |
+| R4-N3 — the control as a guard; the after-a-mint trace arm; suite names and print labels by behaviour | NOT STARTED |
+| The final comment pass over the run's whole diff against main | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
+| core `swift build` / the whole core run (only where a core line changed) | NOT STARTED |
