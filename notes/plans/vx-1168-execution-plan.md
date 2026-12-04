@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batches 1, 2 and 3 DONE (fourteen tools). Batch 4: the design return ruled (A-1168-14…20); session 4a builds the shared pieces and `restore_note`, a fresh session `restore_book` and `restore_chapter`, then the closing piece.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batches 1, 2 and 3 DONE (fourteen tools). Batch 4: session 4a BUILT the shared pieces and `restore_note` (headless green, MCP 909/909); its Mac window requested; a fresh session 4b builds `restore_book` and `restore_chapter` after it; then the closing piece.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -285,7 +285,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | DONE (`12d17a2bd`); headless and Mac window green |
 | 8 | VX-1058 `duplicate_book` (R-1168-2) | session 3b; the redo fix in the merge-in session | DONE (`5d18e2c63`, `237f1cd02`, `f3098bfce`; the redo fix A-1168-13 `b451cf12f` red, `48c39a70d` green); headless and the merged-tree Mac window green |
 | 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | DONE (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified; headless and the merged-tree Mac window green |
-| 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | open |
+| 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | the design ruled (A-1168-14…20); the shared pieces and `restore_note` BUILT in session 4a (`dfde672bb`, `42e5f76b7`, `b45d6c5d8`, `5aa71179a`), headless green, its Mac window requested; `restore_book` and `restore_chapter` for session 4b |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
 | 13 | The ladder (`opus-reviewer`) | orchestrator | open |
@@ -793,6 +793,8 @@ The other eleven types are green, the four name pins with their exemption among 
 **What remains — the fresh session 4b** (from the design return, A-1168-14…20 and these pieces): `restore_book` (the fail-closed road over `isTrashRow(_:book:now:)` with `refuseRestoringTheDailyJournalOnTheWire` inside it; read the stamp, the profile and the notes on the book's stamp before her `restoreReadingRows`; the guard routed by the RESTORED row's kind — `guardBooks(.edit)` or `guardGathering(.edit)`; the inverse sending the returned notes back through `tombstoneNoteFamily(…, deletedAt:)` and the book through `tombstoneReadingRow(…, deletedAt:)`, its `daily_deleted` mark put back compare-and-set, the window fallback; the redo `revertDeletedBook`), `restore_chapter` (`onBook` at edit on `mcpBookOf(anySection:)`'s book, guard first, her `restoreSectionRow`, the inverse through `deleteSectionRow(…, deletedAt:)`, the redo `reviveDeletedChapter`), their `MCPWriteAct` cases, words, faces, server suites, two-store arms and the sweep's proofs; then the closing piece (4c).
 
 **Mac window (ONE stage claim; TYPE names, `-only-testing` as a zsh array, the executed count read; the bundle `App/Variorum/DerivedData/vx1168-b4`, built at `c2c684d10`):** the merged-tree window's 58 types (listed under "The VX-1166 merge-in and A-1168-13" above — `MCPWireRefusalSweepTests` among them, whose proof text changed) plus `MCPRestoreFacesTests` — 59 types. Optional, not required (the listing's SQL is byte-identical): her Trash faces `TrashMultiSelectTests`, `TrashSearchModelTests`, `TrashEmptyBlockSweepTests`, `IAAndTrashShapeTests`.
+
+**The orchestrator's verification of session 4a's build (2026-12-03, night):** seven commits `a57e88213`…`b63042325`, pushed, the tree clean; nothing outside `notes/` changed after `c2c684d10`, where the bundle `DerivedData/vx1168-b4` was built; no file under `Sync/`, custody or the editor seam. The listing's SQL byte-identity was proven by a statement trace (twelve calls, `cmp` identical; the capture not committed). Sustained as built: P-1168-B4-1…8 (B4-1 — `restore_chapter` keeps the ordinary decide-first order, since its book is live and her op's own words are owed on a finished book). The four Trash suites join the window because the listing's SQL moved into fragments. The session ended at about 655k cumulative tokens; 4b is a fresh session.
 
 ## 11. Sitting records
 
