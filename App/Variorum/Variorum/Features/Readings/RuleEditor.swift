@@ -954,6 +954,15 @@ extension RuleEditing.Row {
 /// The settings, each row and each add door are separate registrations, so
 /// while two editors on one reading stand, every field still answers from its
 /// newest writer, and `drawn` assembles them into one entry per reading.
+///
+/// Each row and add door registers under its OWN token, not the sheet's (the
+/// ownership type's header hands rows their surface's): the root's add door is
+/// drawn by two views of one editor in turn under one key — the empty editor's
+/// own door, then the rows' root door once a lone term stands — so under one
+/// token the leaving door's withdraw would take the arriving door's record
+/// whenever its `onDisappear` lands after the arrival's `onAppear`. So the
+/// sheet's teardown releases the sheet's settings, and every row and door
+/// withdraws its own.
 @MainActor
 enum RuleEditorProbe {
     struct DrawnRow: Equatable {
@@ -1054,12 +1063,11 @@ enum RuleEditorProbe {
             for: readingID, owner: owner)
     }
 
-    /// A sheet leaving: everything it registered, and nothing another editor
-    /// still answers for.
+    /// A sheet leaving: its settings, and nothing another editor still answers
+    /// for. Its rows and add doors are not under its token — each withdraws
+    /// its own (the type's doc says why).
     static func release(owner: UUID) {
         settingsStore.release(owner: owner)
-        rowStore.release(owner: owner)
-        adderStore.release(owner: owner)
     }
 
     static func key(_ target: RuleEditing.Path?) -> String {
