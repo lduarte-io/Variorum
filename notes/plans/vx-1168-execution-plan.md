@@ -975,3 +975,6 @@ Evidence (local, gitignored): `App/Variorum/DerivedData/vx1168-walk-evidence/` �
   - Remainder: none owed — the diff has no `Sync/`, custody, editor-seam or schema line, so CLAUDE.md requires no Fable review.
 
 - **Her model word — "I've changed your model to opus because we hit the Fable limit - continue your work. Opus only reviews are fine."** Shipped exactly: the orchestrator continued on Opus, no Fable agent was spawned for the rest of the run, and the one review round was Opus. Remainder: none.
+
+**Her word for the night, 2026-12-04 ~01:10 MST (verbatim):** "i'm going to sleep overnight. continue provisionally overnight and I will address all handoffs and issues in the morning." Read as: the run proceeds as an away run — the merge gate, then the merge at dec3's GO if the gate is green, then the closeout and its handoff — with every open call PROVISIONAL and bundled for her morning (QUESTIONS #292, VX-1206, VX-1207, VX-1211's seat); anything genuinely hers (a red the run cannot settle, a merge the harness refuses) is HELD for her, never improvised around.
+
