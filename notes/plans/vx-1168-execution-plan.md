@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batches 1 and 2 DONE. Session 3a (diverge) BUILT, headless green (the whole MCP module 843 of 843); its Mac run folds into session 3b's window (the stage is contended tonight). Session 3b (`duplicate_book`) building.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batches 1 and 2 DONE. Batch 3 (diverge, duplicate) BUILT, headless green (the whole MCP module 855 of 855). VX-1166 merged to main first: the merge-in session (main merged in, the overlap resolved, and duplicate's redo fix A-1168-13) runs now, then ONE Mac window on the merged tree.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -182,10 +182,10 @@ Tool names, argument names and decisions below are ruled. Sentences are the impl
 - The name is checked with `rename_book`'s predicate (books the client can read, in the target's wing — VX-259, VX-816).
 - Plain: her shallow duplicate whole. Every membership rides, hidden members included: nothing is copied and each note keeps its own fence.
 - With copies — **R-1168-2**: a member is copied only where `duplicate_note` would copy it (readable to this client and not fenced); every other member is LEFT OUT of the duplicate, neither copied nor pointed at (one rule for owned and plain sources). The answer always carries one fixed sentence, on every with-copies duplicate, whether or not anything stayed out. Her receipt and her Activity line say how many notes were not copied whenever any were.
-- The copies' tags ride as her deep duplicate's do, through the one application road heard as the client (A-809-11: a would-be seat into a fenced book bells).
+- The copies' tags ride as her deep duplicate's do: her `ceremonyCopy` copies them as rows (`copyLiveTags`), which no book's intake hears, so no copy is seated or belled anywhere by the act (A-809-11 holds with nothing to bell; P-1168-B3-6 found it).
 - G-11: with copies flushes her pending typing first.
 - The duplicate carries configuration and never state (her op): born open, unsealed, not owned, unshelved, unarchived. It grants nothing; the wing grant reaches it.
-- Undo: ONE entry whose inverse tombstones exactly what the act minted on one stamp and whose redo revives those exact rows (`import_document`'s book form is the pattern).
+- Undo: ONE entry whose inverse tombstones exactly what the act minted on one stamp and whose redo revives those exact rows and NOTHING ELSE — no intake catch-up rings at the revived duplicate (A-1168-13; `import_document`'s book pair is the pattern, minus its catch-up).
 - Answer: `book_id` (the new book), `source_book_id`, `name`, `wing_id`, `with_copies`, and the members the client can read — plain: `note_ids`; with copies: `copies` as `{note_id, source_note_id}` — the first 200 with a count, as `move_book_to_wing` answers its lists, beside the always-present sentence.
 - No size cap (her door has none; `move_book_to_wing` moves a whole book the same way).
 
@@ -281,8 +281,8 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 5 | VX-1061 `rename_wing` | session 2a | DONE (`68af7c0be`); headless and Mac window green |
 | 6 | VX-1060 the shelf family and `list_shelves` | session 2b | DONE (`40d5a7ba0`, `f71a560a5`, `9ca02c953`, `b5cde3251`); headless and Mac window green |
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | DONE (`12d17a2bd`); headless and Mac window green |
-| 8 | VX-1058 `duplicate_book` (R-1168-2) | batch 3 | open |
-| 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | BUILT (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified and green; the Mac suites await session 3b's window (3a's folded in) |
+| 8 | VX-1058 `duplicate_book` (R-1168-2) | session 3b; the redo fix in the merge-in session | BUILT (`5d18e2c63`, `237f1cd02`, `f3098bfce`); headless green; the redo fix A-1168-13 owed; the Mac suites await the merged-tree window |
+| 9 | VX-1059 `diverge_note_for_book` | session 3a (typed) and its closer | BUILT (`96aeb6b2c`, `a9d808fbe`, `5794569f8`; compiled and green unchanged at `b1b206467`); her `DivergeForBookTests` unmodified and green; the Mac suites await the merged-tree window |
 | 10 | VX-1052 `restore_note`, `restore_book`, `restore_chapter` (R-1168-3) | batch 4 | open |
 | 11 | MCPSpec's new bullet; the guide's lesson 3; the audit rows closed | batch 4's closing piece | open |
 | 12 | The use-shaped round on the Debug door | orchestrator, after batch 4 | open |
@@ -297,6 +297,8 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 20 | FOUND, batch 1: her Length & Extent door and her Date-Stamped Entries door each run two writes as separate operations, so a refused second step leaves the first in place (the wire's forms are one transaction) | orchestrator, at closeout | to ticket (Books, Debt) with row 18 |
 | 21 | The four name pins' new comments carry process words ("justified edit, the ritual") | the closing piece's comment pass | open |
 | 21a | `copyPost`'s comment in `Operations+Versions.swift` names `divergePostForReading` as the composer where `writeDiverge` now is (not false, less exact) | the closing piece's comment pass | open |
+| 21b | FOUND, session 3b: `rename_book`'s name check (`guardPlace` spends a once grant, then `readableBooks` re-reads standing) may stop counting a colliding book the client reads only through the once grant the rename just spent — not traced to a pin | orchestrator, at closeout | to ticket (MCP, Bug, Suspected), pre-existing since VX-259 |
+| 23 | The VX-1166 merge-in: four conflicts, six semantic reads, the merged catalog and name-pin lists read whole; then the whole MCP module and ONE Mac window on the merged tree | the merge-in session, then the orchestrator | open |
 | 22 | SEEN ONCE, batch 1: `MCPConnectionEndServerTests.aStopThatLetsGoOfItsHostStillSaysEachConnectionsEnd` failed in a 13-suite concurrent run, then passed alone and in the whole module; no connection code touched here | orchestrator, at closeout | check for an open flake ticket before filing (VX-984's umbrella) |
 
 ## 10. Batch records
@@ -563,6 +565,15 @@ The other eleven types are green, the four name pins with their exemption among 
 - **Wordings (PROVISIONAL, her copy pass):** the description; `gatheringDuplicateWords`; `ownedBookDuplicateWords`; `beyondReachNotCopiedWords` (R-1168-2's sentence as put to her); the receipts, their twins and the Activity lines above.
 
 **Found that the plan did not anticipate:** (1) her deep duplicate's tags are a row copy (P-1168-B3-6). (2) A once grant the guard spends inside the act is gone from any standing read after it in the same transaction, so a reach predicate that re-reads standing (`readableBooks`) stops counting a book readable only through that grant — this tool's own name check met it and decides on the guard's standing instead. `rename_book` composes the same way (`guardPlace` spends, then `renameBookForClient` asks `readableBooks`, which re-reads), so its name check may pass a colliding book the client reads only through the once grant the rename spent — NOT traced to a pin here (not this unit); for the orchestrator to trace and ticket. (3) No new `OperationError` case becomes reachable: `ownedBookDuplicatesDeep` and `duplicateBookName` were already worded and walked by `MCPWireRefusalSweepTests`, `wrongReadingKind` stays unreachable (a gathering never passes the book's decision), so the sweep is unchanged.
+
+**The orchestrator's verification of session 3b and its rulings (2026-12-03, evening):** seven commits `8fad60409`…`0728e0f50`, pushed, the tree clean; nothing outside `notes/` changed after `a9c8b5aac`, where the bundle `DerivedData/vx1168-b3b` was built; her duplicate suites unmodified. The session ended at about 597k tokens.
+- **P-1168-B3-6 sustained, the contract amended in place:** her deep duplicate copies tags as rows no intake hears; the wire is her body, so A-1168-8's tags line now says so.
+- **A-1168-13 — P-1168-B3-15 OVERRULED: the duplicate's redo runs no catch-up.** Read in the code: the redo reuses `reapplyImportedBook`, which calls `restoreReadingRows`, whose last line is `intakeSweep(… occasion: .catchUp …)`. A duplicate copies its source's rule but never its arrivals or dismissal records, so after an undo the redo would bell every rule match the duplicate never held — rows the act itself never wrote. OperationContracts' structural-undo law is that a redo re-applies exactly what its undo un-did. The fix: the duplicate's redo revives exactly the rows its undo took and runs no intake sweep — a defaulted parameter on the shared revival body (callers unchanged; authorized here as the one shared-helper change) or the duplicate's own revival body; a red-on-old pin over a duplicate carrying a rule whose source held a dismissal or an unseated match. Assigned to the merge-in session as its second piece. The import pair's own redo keeps its catch-up (an imported book carries no rule from its folder — said, not traced; the ladder may look).
+- **P-1168-B3-7 sustained PROVISIONAL and put to her (P-1168-7 in her bundle):** her Activity says how many notes were left out through a second row on every with-copies duplicate (act `duplicate_book_copies`, `:N` when any stayed out), written always so a client's own listing cannot tell the two stores apart; `list_my_activity` never lists it. The alternative is the receipt alone (a fading line) with Activity silent on it.
+- **Sustained as built:** P-1168-B3-8 … -14.
+- **Found:** `rename_book`'s once-grant corner — ledger row 21b, a ticket at closeout.
+
+**VX-1166 merged first; this run is the SECOND MERGER (dec3's early warning, 2026-12-03 evening).** Its trial merge against vx-1166's tip `f843f5b26` shows four textual conflicts — `Sources/VariorumCore/Operations/Operations+MCPWrites.swift`, `Sources/VariorumMCP/MCPNullIdentifiers.swift`, `Sources/VariorumMCP/MCPToolCatalog.swift`, `Tests/VariorumMCPTests/MCPServerTests.swift` — and six shared files that auto-merge but need a by-hand semantic read: `MCPPaneCopy.swift` (the word tables), `TutorialMCPChapterTests.swift` (its edit-step literal against the `set_hide_owned` exemption), `MCPNullCharacters.swift`, `MCPHerEditorServerTests.swift`, `MCPTwoStoreCatalogArms.swift`, `MCPWriteServerTests.swift`. **The plan:** after session 3b hands back, a fresh narrow MERGE-IN session merges main in and resolves them (every entry of both runs kept, none double-seated, the catalog's order and count pins and the name-pin lists read whole); then the whole MCP module headless and ONE Mac window on the merged tree covering 3a, 3b and the merge (the fifteen types, 3b's faces, and vx-1166's own MCP face suites as the merge names them). The merge gate later runs on the merged tree regardless.
 
 ## 11. Sitting records
 
