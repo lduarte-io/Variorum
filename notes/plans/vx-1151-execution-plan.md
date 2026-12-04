@@ -931,8 +931,8 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 | VX-1148 — the page flash on a lane's "+" | DONE (headless) — pins-only tree `35a9848c5`, the fix `ebc577e19`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
 | VX-1147 — the minimal landing scroll | DONE (headless) — pins-only tree `5aa262fee`, the fix `92bad8e83`; `build-for-testing` green; the hosted red/green PENDING the stage (below) |
 | VX-1139 — the New Gathering sheet's quick path | DONE (headless) — traced; the pin committed (`NewGatheringQuickPathTests`, the chip added to the sheet's DEBUG probe); expected GREEN ⇒ record-only, no product line (PENDING the stage) |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT-STARTED |
-| core swift test | NOT-STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | DONE — `Variorum` TEST BUILD SUCCEEDED at every piece (last at `d1c8da729`'s tree, `.build/vx1151-b5/bft10.log`), no warning in a touched file beyond the two pre-existing `outlineSpace` ones and `BookOutlineLandingTests`' pre-existing two; `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED (`bft-phone.log`) — no `Shared/` file changed |
+| core swift test | IN-PROGRESS — the whole package running (no core line changed in this batch) |
 
 ##### VX-1146 — an empty lane takes a drop
 
@@ -990,6 +990,28 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 **The pin** (`App/Variorum/VariorumTests/NewGatheringQuickPathTests.swift`, suite TYPE `NewGatheringQuickPathTests`, hosted; the chip is now part of the sheet's DEBUG probe, `MintGatheringProbe.Drawn.quickPath`): `oneParentTagPickedOffersNoQuickPath` (the walk's state — no chip) and `tagsPickedInOrderAsAnyOfOfferTheQuickPathAndMakeOneLanePerTag` (monday then tuesday: "all of these", no chip; "any of these": the chip, off; on, Create makes the gathering gathering any of them with one lane per tag, in the order picked). **Expected GREEN at the tip ⇒ VX-1139 is HOLLOW as a defect: record-only, no fix** (the hallucination guard — nothing to revert; a RED would reopen it). The orchestrator's hosted run decides.
 
 **PROVISIONAL P-1151-B5-2 — for her (nothing built): is the quick path discoverable enough?** L-8 reads "pick tags in order → the gathering gathers any of them and gets one lane per tag"; the built sheet asks one more act — picking tags gives "all of these", and the chip shows only after "any of these" is chosen — and offers nothing for a single family tag. Options: (a) as built; (b) once two or more plain tags are picked under "all of these", offer the chip too, turning it on switches the rule to "any of these" (said in the chip's line); (c) when the rule is one tag with children, offer "a lane for each tag under ‹family›" in the sheet as the settings sheet does (the walk's own instinct). (b) and (c) can both stand.
+
+##### Hosted runs OWED (exact TOP-LEVEL type names, verified by grep; `-only-testing:VariorumTests/<Type>`)
+
+- **This batch's pins:** `EmptyLaneDropTests` (VX-1146) · `LanePlusFlashTests` and `MintArrivalScrollTests` (both in `LanePlusLandingTests.swift`; VX-1148, VX-1147) · `NewGatheringQuickPathTests` (VX-1139). Their red-on-old recipes are in each member's section above: the pins-only trees `fb9d5180b` (VX-1146), `35a9848c5` (VX-1148), `5aa262fee` (VX-1147); VX-1139 is expected GREEN (record-only).
+- **The brief's list:** `LaneMoveFacesTests` · `LaneMintFacesTests` · `LaneEditFacesTests` · `NewNoteInBookTests` · `CapabilityRegistryTests` · `ShellChromeTests` · `ChromeLineLimitTests` · `ChromeMenuRowSizeTests`.
+- **The book page's landing and place-keeping (the column flattened, the keep home's second place, the arrival's mark):** `BookOutlineRowsTests` · `BookOutlineLandingTests` · `BookTagsSwitchPlaceTests` · `BookPageKeepHomeTests` · `OutlinePlaceKeepingTests` · `BookMintLandingTests` · `BookMintArrivalTests` · `BookOutlineTravelTests` · `OutlineLandingTeardownTests` · `ReadingFlowLandingTests` · `ReadingFlowTitlesPlaceTests` · `BookCardHeightStabilityTests` · `OutlineRoomTests` · `BookViewTests` · `BookFocusFoldTests` · `OutlineWritingSurfaceTests` · `SpreadBookViewTests` · `BookNavigatorFollowTests` · `BookNavigatorViewedPairTests` · `DebugOracleTwoWindowTests`.
+- **Lanes and List (the drop targets, the List's gap):** `BookLanesFacesTests` · `LaneTagsSwitchTests` · `BookListRowsTests` · `BookListModeRulesTests` · `BookListSelectionTests` · `BookListMountedTests` · `BookListTitleClickTests` · `BookListTagsSwitchPlaceTests`.
+- **The mint sheet (its probe gained the chip):** `GatheringRuleGateTests` · `NewBookSheetTests`.
+- **Retired with VX-1148's mechanism:** `BookOutlineLandingTests`' (the `BookOutlineRowsTests` type's) `segmentsSplitAtEveryExpandedNoteAndKeepRunsWhole` — its subject (`BookOutlineRows.segments`) is gone.
+
+##### PROVISIONALs (for the run's QUESTIONS bundle; none written there — merge-moment work)
+
+- **P-1151-B5-1 — the end room** (VX-1146): a page that ends on an EMPTY lane draws one clear room a heading's air tall after it. Others: (b) none — the last empty lane takes drops on its title line only; (c) every empty lane draws a visible empty slot under its heading (a face change).
+- **P-1151-B5-2 — the quick path's discoverability** (VX-1139, nothing built): (a) as built — "any of these" first; (b) offer the chip under "all of these" too, its "on" switching the rule to "any of these"; (c) offer "a lane for each tag under ‹family›" when the rule is one tag with children.
+- **P-1151-B5-3 — what "the new note" is, for the least move** (VX-1147): the note's whole row, its 26-pt air below included (the row's frame — the same row a landing addresses), so the page shows the note with its air. Other: (b) the note's header and text only, the air allowed to stand below the fold.
+
+##### Found outside the batch (reported, not fixed)
+
+- **List rows take no lane drop.** In a laned gathering List's rows drag (batch 4's `LaneDragSource`) but only the headings (and now an empty lane's gap) receive; "a drag under another lane's heading" onto a filled lane's ROWS in List does nothing. Not her report; P-1085-B4-9's territory.
+- **A filled lane's drop bar reads as the lane above it.** On the page a lane heading's target includes the 28-pt air above it and draws its bar at the air's top — directly under the previous lane's last card — so hovering "the end of monday" lights tuesday and moves the note into tuesday. The empty-lane case is fixed here; the filled case is the same shape, milder (the bar lights the heading it names).
+- **Every expansion mid-page re-mounted the rows below it** (the same segment split as VX-1148: a card's ▸, a navigator note click, "expand all"). Fixed by VX-1148's flattening as a consequence — worth the walk's eye.
+- `OutlineRunRow` now names one small row, not a run — the type name is kept to keep the diff small.
 
 ### BATCH 6 — the wing-name marquee's idle cost (VX-1132)
 
