@@ -105,10 +105,11 @@ extension MCPWriteTools {
         }
         let act: Operations.MCPWriteAct = withCopies ? .bookDuplicateWithCopies : .bookDuplicate
         let authorized = MCPAuthorizedStanding()
+        var leftOutLineFailure: MCPActivityLogFailure?
         // A landed act is logged on the SOURCE book (the id the client sent);
         // its receipt is keyed on the NEW book, so the line logs its own title.
-        return try land(job, clientName: clientName, kind: "book", id: bookID, title: bookName,
-                        logsReceiptTitle: false) {
+        let result = try land(job, clientName: clientName, kind: "book", id: bookID, title: bookName,
+                              logsReceiptTitle: false) {
             let made: Operations.MCPBookDuplicate
             do {
                 made = try ops.duplicateReadingForClient(
@@ -138,9 +139,16 @@ extension MCPWriteTools {
                 // HER Activity's own line for this act: the new book, and how
                 // many members stayed out. Written on every duplicate with
                 // copies, so the log's shape never depends on what the client
-                // cannot reach; `list_my_activity` never lists it.
-                try? log(clientName, MCPDuplicateBookActivity.copiesAct(leftOut: made.leftOut), "book", book.id,
-                         book.name, allowed: true)
+                // cannot reach; `list_my_activity` never lists it. The act has
+                // landed, so a failure writing it is hers to hear, never the
+                // client's (VX-775, below).
+                do {
+                    try log(clientName, MCPDuplicateBookActivity.copiesAct(leftOut: made.leftOut), "book", book.id,
+                            book.name, allowed: true)
+                } catch {
+                    leftOutLineFailure = MCPActivityLogFailure(
+                        clientName: clientName, tool: job.tool, unrecorded: 1, storeWords: MCPStoreFailure(error)?.detail)
+                }
             } else {
                 answer["note_ids"] = Array(listed.prefix(Self.duplicateBookListCap))
                 answer["note_count"] = listed.count
@@ -149,6 +157,13 @@ extension MCPWriteTools {
                 clientName: clientName, act: act, targetID: book.id, targetTitle: book.name, detail: bookName,
                 count: withCopies ? made.leftOut : 1, show: .book(bookID: book.id, sectionID: nil)))
         }
+        // VX-775: a failed line of hers rides the landed call's one failure
+        // signal, as `land`'s own does — ONE act unrecorded whichever of its two
+        // lines failed (`land`'s failure, when its line failed too, stands).
+        guard case .success(let landed) = result, landed.activityLogFailure == nil, let leftOutLineFailure else {
+            return result
+        }
+        return .success(Landed(answer: landed.answer, receipts: landed.receipts, activityLogFailure: leftOutLineFailure))
     }
 
     /// The act's guard: the book at READ and its wing at WRITE NEW, decided
