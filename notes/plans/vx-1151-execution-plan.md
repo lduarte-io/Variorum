@@ -1248,8 +1248,8 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F8 — `outlineRows` built once per Outline body | DONE (code) — bound once; no pin (a cost NIT); `build-for-testing` OWED. It moves two lines `ebc577e19` touched, so H-3's run 3 takes a committed revert patch (below) |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
 | R1-F10 — batch ids in two test comments | DONE (code) — comment-only; `build-for-testing` OWED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began. The work list is code-complete at `9452c835f`; at QUIET OFF: both legs, then the flattening revert patch's compile check (apply → `build-for-testing` → restore) |
-| core swift test | OWED — dec3's QUIET (no core line changed) |
+| build-for-testing ×2 (Variorum · VariorumMobile) | DONE at QUIET OFF (02:28) on the tip `ececb4e1f` (code `d5973a806`) — `Variorum` TEST BUILD SUCCEEDED first time (`.build/vx1151-r1f/bft1.log`; no warning in a touched file beyond the pre-existing `outlineSpace` pair and `BookIndexView.swift:1437`'s, from 2026-09); `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED (`bft-phone.log`); the flattening revert patch applied, `Variorum` TEST BUILD SUCCEEDED on it (`bft-revert.log`), restored — `git diff` and `git diff --cached` empty; the tip rebuilt after (`bft2.log`, SUCCEEDED) |
+| core swift test | DONE — `VariorumCoreTests` **4,446 tests / 621 suites** with the **15 standing known issues** (`aRejectedDeleteHoldsTheRecreationBehindIt` ×1 · `randomWeavesLoseNoTagNoWearingAndNoColour` ×3 · `termsNamingTheRetiredDuplicateReachNothingAfterTheFold` ×6 · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` ×4 · `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` ×1), 0 failures, no PerfBenchmark miss; the second binary **815 / 150** green (`.build/vx1151-r1f/core-test.log`). The +1 over batch 5b's 4,445 is main's VX-982 merge (`RedoStackTests`); no core line changed here |
 
 ##### H-1 — the lit line hangs below the heading's foot
 
@@ -1383,4 +1383,22 @@ Comment-only, so no pin:
 - `TagColorSelectorTests.swift`'s header lost "BATCH 3 RECORD" (found by the same grep).
 
 A grep of this run's ADDED lines (`git diff 80755536e..HEAD`) for batch, round and ladder ids finds nothing else, save the mockup file's own name (`mockup-3-round-2.html`, a path pointer). The older comments that carry other efforts' ids are the final comment pass's, as owed.
+
+##### Hosted runs OWED (exact TOP-LEVEL type names, verified by grep; `-only-testing:VariorumTests/<Type>`)
+
+- **This session's pins:**
+  - `LaneDropLineTests` (H-1);
+  - `MintArrivalScrollTests` and `LanePlusFlashTests` (H-2, H-3; both in `LanePlusLandingTests.swift`);
+  - `TagColorSelectorTests` and `VX1149RowSwatchTests` (one file; R1-F1 brain, R1-F5, R1-F7);
+  - `TagColorWellTests` (NEW; R1-F1; it opens and closes the shared Colors panel);
+  - `EmptyLaneDropTests` (R1-F4);
+  - `VX1134TagNameInkTests` (R1-F3 row 21 and the changed assertions);
+  - `TagColourSheetTests` (R1-F6: `theCommittedSheetIsTheGeneratorsOutput` SKIPPED without the switch);
+  - `VX960CreateTagWingTests` (comment only).
+- **The reveal request and the arrival's pre-mount** (every suite whose source reads the reveal, the travel, the arrival or the pre-mount): `BookCarryLiveBlockTests` · `BookCarryTests` · `BookIndexCarryBlockTests` · `BookIndexColumnHeightsTests` · `BookIndexEditingTests` · `BookIndexLandingTests` · `BookIndexToOutlineBlockLandingTests` · `BookIndexToOutlineCarryTests` · `BookLeavingSavepointTests` · `BookListMountedTests` · `BookListSelectionTests` · `BookMintArrivalTests` · `BookMintLandingTests` · `BookNoteStepTests` · `BookOpenDoorMountTests` · `BookOutlineLandingTests` · `BookOutlineRowsTests` · `BookOutlineTravelTests` · `BookOutlineViewedTests` · `BookPinStoreTests` · `BookTagsSwitchPlaceTests` · `CommandRouterTests` · `IndexLandingCaretTests` · `LandingOffsetTests` · `NavigatorReadRowsTests` · `OutlineLandingTeardownTests` · `PagedReadViewTests` · `NewNoteInBookTests` · `BookPageKeepHomeTests` · `OutlinePlaceKeepingTests` · `BookOutlineCostTests` · `BookViewTests` · `SpreadBookViewTests`.
+- **The lane faces (H-1, R1-F4, R1-F8):** `BookLanesFacesTests` · `LaneMoveFacesTests` · `LaneMintFacesTests` · `LaneEditFacesTests` · `LaneTagsSwitchTests` · `BookListRowsTests`.
+- **The Index (R1-F3):** `BookIndexColumnTests` · `BookIndexGroupingTests`.
+- **The colour door (R1-F1):** `TagColorDoorTests` · `TagColorFacesTests`.
+- **The lints and the registry:** `NoLiteralColourTests` · `ChromeLineLimitTests` · `ChromeMenuRowSizeTests` · `CapabilityRegistryTests` · `ShellChromeTests`.
+- **The reds:** each item's one-line revert in its section above. H-3's three decisive runs are in H-3's section; run 3 uses `notes/plans/vx-1151/vx-1148-revert-flattening.patch`, which compiles.
 
