@@ -862,6 +862,8 @@ final class BookStateDoors {
                 db,
                 sql: """
                     SELECT rp.post_id FROM reading_post rp
+                    JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
+                     AND c.kind = 'post'
                     WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
                     """,
                 arguments: [readingID])
