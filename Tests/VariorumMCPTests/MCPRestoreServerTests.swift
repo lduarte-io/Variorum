@@ -291,6 +291,28 @@ struct MCPRestoreServerTests {
         }
     }
 
+    /// The answer's reach is the standing the act's guard decided on, read
+    /// before its once grant is spent (`restore_book`'s rule): a book the
+    /// client reads only through the once grant this restore spent is named
+    /// in `in_books`, and a book beyond reach still is not.
+    @Test func aOnceGrantRestoreNamesTheBookItReadForTheAct() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try trashed(h)
+            let connection = try await h.connect(as: "claude-code")
+            let once = try #require(try h.approve("claude-code", spec(.edit, .book, w.alpha, .once)))
+            let landed = try await call(connection, "restore_note", restore(w.note))
+            #expect(landed.isError != true, "\(text(landed))")
+            #expect(try consumedAt(h, once) != nil, "the act spent its once grant")
+            let books = try #require(try object(landed)["in_books"] as? [[String: Any]])
+            #expect(books.map { $0["book_id"] as? String } == [w.alpha],
+                    "Alpha, read through the grant the act spent, is named; Beta is not")
+            #expect(books.first?["name"] as? String == "Alpha")
+            await h.hangUp(connection)
+        }
+    }
+
     // MARK: - Private, Seal and Own stay hers
 
     /// A put back writes none of the three: a sealed note comes back sealed,
