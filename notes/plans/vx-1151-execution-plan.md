@@ -1823,8 +1823,8 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 | W-3 trace — the reveal's aim against the just-minted expanded live note's settled height; the ≈175 pt | WRITTEN (`MintArrivalScrollTests.traceABelowTheFoldPressAfterAnEarlierMint`, and the live-shape pin's own `W-3 TRACE` lines: every page move with the stack that made it, the keep home's story, the new row frame by frame, the rows above that settled) — hardened (a fallback place, the first responder); `build-for-testing` green; the hosted run PENDING (window 1 below) |
 | W-3 pin — the live shape (a just-minted note landing expanded and live below the fold); the foot at the page's foot, no second motion | WRITTEN as a candidate (`MintArrivalScrollTests.aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot`) — RED expected if the rig reproduces the walk; the hosted run decides |
 | W-3 fix — the reveal's aim (or its estimate); the chapter "+" stated | NOT STARTED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
-| core swift test | NOT EXPECTED (no core change planned) |
+| build-for-testing ×2 (Variorum · VariorumMobile) | IN PROGRESS — `Variorum` TEST BUILD SUCCEEDED at `cd60e020c`, `d6b556c40` and the tip `cd3971cd3` (`.build/vx1151-wf/bft1–3.log`; no warning in a touched file); both owed again after W-3's fix (no `Shared/` line so far) |
+| core swift test | NOT EXPECTED (no core line changed) |
 
 ##### W-1 — the reader never took the live ⎋: it listened for keys addressed to the popover's own window
 
