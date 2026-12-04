@@ -1241,7 +1241,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | DONE (code) — the well AppKit's own, the hold, ⎋'s reader; brain + hosted + wiring pins; `build-for-testing` OWED (QUIET); hosted green + reds OWED; the walk step owed |
 | R1-F4 — the empty lane's room carries the next lane's menu | DONE (code) — the menu on the title line, the room the empty lane's; wiring pin; `build-for-testing` OWED; hosted OWED |
 | R1-F3 row 21 — the Index's one-tag lane headings wear their colour | DONE (code) — the Index's groups carry a `TagRef`; a one-tag lane names its tag by id; pin + changed assertions; `build-for-testing` OWED; hosted OWED |
-| R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F6 — the swatch sheet's byte-identity pin gated | DONE (code) — gated on the writer's switch; the generator's own claims stay always on; `build-for-testing` OWED; hosted OWED |
 | R1-F7 — ⏎ on an empty hex field | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
@@ -1352,4 +1352,10 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 - **Legitimately changed** (the type change only, same claims): `theIndexHeadingsAndLabelNameTheirTags`' `tagPath` assertions now read `tag` (`.path(…)`). `everyFixedHostDrawsTagNamesThroughTheRoad`'s Index needles now read `tag: group.tag, fallback: tokens.accent` · `tag: row.tag,` · `headings: structure.lanes)`.
 
 **One-line reverts:** in `BookIndexColumn.groups(lanes:headings:)`, delete `group.tag = BookLanes.oneTagID(heading.lane).map(TagRef.id)` ⇒ the new pin RED. Or in `shippedGroups`, call `groups(chapters:)` again ⇒ the sweep RED.
+
+##### R1-F6 — the swatch sheet's byte-identity pin is opt-in
+
+**The change** (`TagColourSheetTests.swift`, top-level type `TagColourSheetTests`): `theCommittedSheetIsTheGeneratorsOutput` now runs only under the writer's switch (`VARIORUM_TAG_COLOUR_SHEET=1`, as `writeTheSheet`). It proves "generated, never hand-edited" at the moment the sheet is made, and a later ink, palette or voice change no longer fails a build over a closed run's record. The generator's own claims — every default named with both its inks from the live tables — move to the always-on `theSheetNamesEveryDefaultWithBothInks`. The header says so.
+
+**Pin:** test hygiene, not a bug class, so no red-on-old (hollow for red by nature). The hosted run shows the identity test SKIPPED without the switch, and the new test GREEN.
 

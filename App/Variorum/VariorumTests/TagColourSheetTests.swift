@@ -6,9 +6,11 @@
 //  (P-1151-B3-2): `notes/plans/vx-1151/tag-colours.html`, GENERATED from the
 //  real tables (`TagColorInk`, `VoiceTokens.resolve`) — never hand-edited.
 //  Regenerate: `TEST_RUNNER_VARIORUM_TAG_COLOUR_SHEET=1 xcodebuild test …
-//  -only-testing:VariorumTests/TagColourSheetTests`. The always-on pin holds
-//  the committed file to the generator's output, so a moved ink, palette or
-//  voice turns it red until the sheet is regenerated.
+//  -only-testing:VariorumTests/TagColourSheetTests`. The same switch holds
+//  the committed file to the generator's output; it is off by default
+//  because the sheet is a run's record (the look she ruled from), so a later
+//  ink, palette or voice change never fails a build over a record. Always on:
+//  the generator names every default with both its inks.
 //
 
 import Foundation
@@ -171,13 +173,18 @@ struct TagColourSheetTests {
         try TagColourSheet.html().write(to: TagColourSheet.committedURL, atomically: true, encoding: .utf8)
     }
 
-    /// The committed sheet IS the generator's output — it names every
-    /// default with both its inks, so a moved table turns this red until the
-    /// sheet is regenerated.
-    @Test func theCommittedSheetIsTheGeneratorsOutput() throws {
+    /// Opt-in, with the writer: the committed sheet IS the generator's output
+    /// — generated, never hand-edited — at the moment the sheet is made.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["VARIORUM_TAG_COLOUR_SHEET"] == "1"))
+    func theCommittedSheetIsTheGeneratorsOutput() throws {
         let committed = try String(contentsOf: TagColourSheet.committedURL, encoding: .utf8)
+        #expect(committed == TagColourSheet.html(), "regenerate the sheet (this file's header says how)")
+    }
+
+    /// The generator names every default with both its inks, from the live
+    /// tables.
+    @Test func theSheetNamesEveryDefaultWithBothInks() {
         let generated = TagColourSheet.html()
-        #expect(committed == generated, "regenerate the sheet (this file's header says how)")
         for token in TagColor.allCases {
             #expect(generated.contains(">\(token.rawValue)</span>"))
             for dark in [false, true] {
