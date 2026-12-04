@@ -798,6 +798,19 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **Session 4a's Mac window (2026-12-03, 21:03:12–21:06:01 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** 63 types (the merged-tree window's 58, `MCPRestoreFacesTests`, and the four Trash suites) on the bundle built at `c2c684d10` — one launch, no restart, exit 0; `Tools/assert-tests-ran`: `executed 513 (passed 513, failed 0, expected failures 0) - skipped 2`, `VERDICT: GREEN`; 63 suites, 61 passed, the two capture harnesses skipped by trait. No instance before or after, no crash report.
 
+### Batch 4, session 4b — a book and a chapter put back
+
+**Not done (first line, by the protocol):** everything below is PENDING until its row says DONE; the Mac suites are never run by this session (a stage window, the orchestrator's).
+
+**LIVE STATUS** (opus-implementer, session 4b, from `4c38e4846`):
+
+| Piece | Status |
+|---|---|
+| 1 — the acts: `restoreBookForClient` (the live arm decided then `notInTrash`; the dead arm through `restoreFromTrash` with the Journal fence inside, the stamp and the notes on it read before her `restoreReadingRows`, the guard routed by the restored row's kind) and its inverse `retrashBook` / redo `revertDeletedBook`; `restoreChapterForClient` (the guard first, her `restoreSectionRow`) and its inverse `retrashChapter` / redo `reviveDeletedChapter`; `MCPWriteAct.bookRestore`, `.gatheringRestore`, `.chapterRestore`; the core acts suites | NOT-STARTED |
+| 2 — the tools: `restore_book`, `restore_chapter` (catalog, `Job` cases, parse, dispatch, words, flush, null characters, `list_my_activity`'s hidden target, the edit list); the server suites; the suggest-grant walk; the safe list; the two-store arms | NOT-STARTED |
+| 3 — her side: `MCPPaneCopy` (Activity landed and refused, receipts, the bar's twins), `MCPRestoreFacesTests`, the refusal sweep's proofs | NOT-STARTED |
+| 4 — verification: `swift build`, the touched suites, her restore/Journal/section/Trash suites unmodified, the whole MCP module, `build-for-testing` into `DerivedData/vx1168-b4b` | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
