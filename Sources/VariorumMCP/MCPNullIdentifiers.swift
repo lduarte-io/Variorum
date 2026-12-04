@@ -87,8 +87,9 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
     static let identifierKeys: Set<String> = [
         "after_block_id", "after_note_id", "after_section_id", "before_block_id", "before_note_id",
         "before_section_id", "block_a", "block_b", "block_id", "book_id", "comment_id", "commit_id",
-        "commit_ids", "edge_id", "first_block_id", "lens_id", "note_a", "note_b", "note_id", "note_ids", "peer_ids",
-        "second_block_id", "section_id", "take_id", "take_ids", "version_id", "wing_id",
+        "carry_take_ids", "commit_ids", "edge_id", "first_block_id", "first_take_id", "lens_id", "note_a", "note_b",
+        "note_id", "note_ids", "peer_ids", "second_block_id", "second_take_id", "section_id", "take_id", "take_ids",
+        "version_id", "wing_id",
         // A book's shelf.
         "shelf_id",
         // A shelf's move among its wing's shelves.
@@ -105,13 +106,14 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
     /// refuse honestly at their op), the containers the walk descends into, and
     /// `cursor` — opaque here, its ids checked at its own parse.
     static let otherKeys: Set<String> = [
-        "allow_removing", "at", "blocks", "book", "brief", "chapters", "comments", "cursor", "document", "documents",
-        "entry_date", "expected_text", "ids_only", "include_archived", "include_commits", "include_reads",
-        "label", "lane_index", "lanes", "limit", "message", "name", "new_matches", "new_str", "old_str", "order",
-        "outflow", "pairs",
+        "allow_removing", "at", "blocks", "book", "brief", "chapters", "comments", "cursor", "cuts", "document",
+        "documents",
+        "ends_with", "entry_date", "expected_text", "ids_only", "include_archived", "include_commits", "include_reads",
+        "join", "label", "lane_index", "lanes", "limit", "message", "name", "new_matches", "new_str", "old_str", "order",
+        "outflow", "pairings", "pairs", "passage",
         "pin_chosen", "query", "reason", "rule", "second_half_starts_with", "select", "sort_dir", "sort_field",
-        "starred", "tag", "tags", "takes", "target", "text", "title", "unfiled", "with", "with_commits", "with_ids",
-        "with_lenses", "with_lineage", "with_tags", "with_tray", "with_versions",
+        "starred", "starts_with", "tag", "tags", "takes", "target", "text", "title", "unfiled", "with", "with_commits",
+        "whole_on", "with_ids", "with_lenses", "with_lineage", "with_tags", "with_tray", "with_versions",
         // A book's settings and pins: numbers and flags.
         "hide_owned", "journal", "max_notes", "pinned", "words",
         // A shelf's glyph: prose her body strips.

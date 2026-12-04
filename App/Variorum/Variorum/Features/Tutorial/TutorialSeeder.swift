@@ -2525,8 +2525,9 @@ enum TutorialSeeder {
 
             // Edit's reach as built (R-VX184-1 — as capable as her at the
             // keyboard), inside a note and across the library, every edit-rung act
-            // named one by one (the truth-pass rule: a new edit-rung tool joins this
-            // card). The commits sentence is true of take WORDS only — the first
+            // named one by one (the truth-pass rule: a new edit-rung tool, or a new
+            // form of one, joins this card). The commits sentence is true of take
+            // WORDS only, as `edit_take` and `restore_commit` rewrite them — the first
             // commit skipped when the latest already holds them
             // (`editTakeUnderInsurance`'s dedupe) — and of both forms of a take's
             // edit (the old_str/new_str replace is the wire's mechanic and stays the
@@ -2536,7 +2537,14 @@ enum TutorialSeeder {
             + "delete takes, restore a commit or rename it, make a lens the note or "
             + "delete a lens, add blocks anywhere, divide, merge, move, name or "
             + "delete blocks, put a deleted block or take back from the note's tray, "
-            + "set the note's date, and edit, delete or restore any comment. Across "
+            + "set the note's date, and edit, delete or restore any comment. It can "
+            + "pull a passage at the start or end of a block out into a block of its "
+            + "own, move a passage out of a take into a new take, and turn a take "
+            + "into a block of its own, or every take a block has except the one it "
+            + "shows. When it divides a block that has other takes, it can keep them "
+            + "on the top block or the bottom one, copy them to both, or decide where "
+            + "each take goes; when it merges two blocks, it can bring every take "
+            + "along, join only the two shown, or choose which takes to join. Across "
             + "the library, it can take a tag off a note, swap one tag for another "
             + "across a wing or rename a tag, unlink two notes as versions, take a "
             + "note out of a book, star, unstar, rename, "

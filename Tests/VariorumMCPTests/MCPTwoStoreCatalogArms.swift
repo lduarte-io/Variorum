@@ -317,8 +317,28 @@ extension MCPTwoStoreCatalogServerTests {
             ["block_id": s(w.workBlock1), "second_half_starts_with": s("Beta")] },
         CatalogArm(label: "divide_block · a hidden block", tool: "divide_block") { w, _ in
             ["block_id": s(w.secretBlock), "second_half_starts_with": s("words")] },
+        // VX-1047 / VX-1048: the passage acts — work's first block (its first
+        // half since the divide, "Alpha sentence.") and card's edited take; a
+        // hidden block and a hidden take answer the one shape; a locator's
+        // refusal reads only reachable text.
+        CatalogArm(label: "extract_block · work's first block, from its start", tool: "extract_block") { w, _ in
+            ["block_id": s(w.workBlock1), "ends_with": s("Alpha")] },
+        CatalogArm(label: "extract_block · a passage that is the whole take", tool: "extract_block") { w, _ in
+            ["block_id": s(w.workBlock1), "starts_with": s("sentence.")] },
+        CatalogArm(label: "extract_block · a hidden block", tool: "extract_block") { w, _ in
+            ["block_id": s(w.secretBlock), "starts_with": s("words")] },
+        CatalogArm(label: "move_span_to_take · card's take", tool: "move_span_to_take") { w, _ in
+            ["take_id": s(w.cardTake), "passage": s(", edited")] },
+        CatalogArm(label: "move_span_to_take · a hidden take", tool: "move_span_to_take") { w, _ in
+            ["take_id": s(w.secretTake), "passage": s("zebra")] },
         CatalogArm(label: "merge_blocks · a hidden block", tool: "merge_blocks") { w, _ in
             ["first_block_id": s(w.workBlock2), "second_block_id": s(w.secretBlock)] },
+        // VX-1179: the call naming no form beside a FANNED first block (card's second
+        // block) — the hidden second block is decided before the carry-all is
+        // composed, so store A's hidden block and store B's id naming nothing
+        // answer the one shape.
+        CatalogArm(label: "merge_blocks · card's fanned block with a hidden block", tool: "merge_blocks") { w, _ in
+            ["first_block_id": s(w.cardBlock2), "second_block_id": s(w.secretBlock)] },
         CatalogArm(label: "move_block · work's last to its start", tool: "move_block") { w, _ in
             ["block_id": s(w.workBlock2), "note_id": s(w.work), "at": s("start")] },
         CatalogArm(label: "move_block · a hidden block", tool: "move_block") { w, _ in ["block_id": s(w.secretBlock), "at": s("start")] },
@@ -329,6 +349,43 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "put_back · work's block", tool: "put_back") { w, _ in ["block_id": s(w.workBlock2)] },
         CatalogArm(label: "delete_block · a hidden block", tool: "delete_block") { w, _ in ["block_id": s(w.secretBlock)] },
         CatalogArm(label: "put_back · a hidden block", tool: "put_back") { w, _ in ["block_id": s(w.secretBlock)] },
+        // VX-159: divide_block's two new forms — work's block back from the
+        // tray ("Gamma.", one take: the plain divide), a cuts entry naming a
+        // hidden take (judged by the block's own fan alone), and a hidden block
+        // in each form answering the one shape.
+        // VX-159 (justified edit): the second block's id is captured
+        // for merge_blocks' landed arm below (the answer is unchanged).
+        CatalogArm(label: "divide_block · work's block, takes bottom", tool: "divide_block",
+                   args: { w, _ in
+                       ["block_id": s(w.workBlock2), "second_half_starts_with": s("mma."), "takes": s("bottom")] },
+                   capture: { answer in ["workTail": answer["second_block_id"] as? String ?? ""] }),
+        CatalogArm(label: "divide_block · work's block, cuts naming a hidden take", tool: "divide_block") { w, _ in
+            ["block_id": s(w.workBlock2),
+             "cuts": .array([.object(["take_id": s(w.secretTake), "second_half_starts_with": s("words")])])] },
+        CatalogArm(label: "divide_block · a hidden block, takes both", tool: "divide_block") { w, _ in
+            ["block_id": s(w.secretBlock), "second_half_starts_with": s("words"), "takes": s("both")] },
+        CatalogArm(label: "divide_block · a hidden block, cuts", tool: "divide_block") { w, _ in
+            ["block_id": s(w.secretBlock),
+             "cuts": .array([.object(["take_id": s(w.secretTake), "second_half_starts_with": s("words")])])] },
+        // VX-159: merge_blocks's two new forms — work's divided block
+        // put back by its two shown takes (one take each: the plain merge,
+        // LANDED); a pairing naming a hidden take and a carry of one, judged by
+        // the named blocks' own fans; a hidden SECOND block in the hand pairing
+        // naming its real take (decided before any entry is judged) and a
+        // hidden first block with takes shown — the one shape.
+        CatalogArm(label: "merge_blocks · work's divided block back, takes shown", tool: "merge_blocks") { w, c in
+            ["first_block_id": s(w.workBlock2), "second_block_id": s(c["workTail"] ?? ""), "takes": s("shown")] },
+        CatalogArm(label: "merge_blocks · card's blocks, a pairing naming a hidden take", tool: "merge_blocks") { w, _ in
+            ["first_block_id": s(w.cardBlock), "second_block_id": s(w.cardBlock2),
+             "pairings": .array([.object(["first_take_id": s(w.secretTake), "second_take_id": s(w.cardTake2)])])] },
+        CatalogArm(label: "merge_blocks · card's blocks, carrying a hidden take", tool: "merge_blocks") { w, _ in
+            ["first_block_id": s(w.cardBlock), "second_block_id": s(w.cardBlock2),
+             "carry_take_ids": .array([s(w.cardTake2), s(w.secretTake)])] },
+        CatalogArm(label: "merge_blocks · a hidden second block, a pairing naming its take", tool: "merge_blocks") { w, _ in
+            ["first_block_id": s(w.cardBlock), "second_block_id": s(w.secretBlock),
+             "pairings": .array([.object(["first_take_id": s(w.cardTake), "second_take_id": s(w.secretTake)])])] },
+        CatalogArm(label: "merge_blocks · a hidden first block, takes shown", tool: "merge_blocks") { w, _ in
+            ["first_block_id": s(w.secretBlock), "second_block_id": s(w.cardBlock), "takes": s("shown")] },
         CatalogArm(label: "set_entry_date · card", tool: "set_entry_date") { w, _ in ["note_id": s(w.card), "entry_date": s("2026-06-01")] },
         CatalogArm(label: "set_entry_date · a hidden note", tool: "set_entry_date") { w, _ in
             ["note_id": s(w.secretNote), "entry_date": s("2026-06-01")] },
@@ -375,6 +432,16 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "unarchive_take · a hidden take", tool: "unarchive_take") { w, _ in ["take_id": s(w.secretTake)] },
         CatalogArm(label: "delete_take · its own take", tool: "delete_take") { _, c in ["take_id": s(c["aiTake"] ?? "")] },
         CatalogArm(label: "delete_take · a hidden take", tool: "delete_take") { w, _ in ["take_id": s(w.secretTake)] },
+        // VX-1049: takes made blocks — card's second block's CHOSEN other take
+        // (the block then shows another take, named), then that block's other
+        // takes; a hidden take and a hidden block answer the one shape.
+        CatalogArm(label: "take_to_block · card's chosen other take", tool: "take_to_block") { w, _ in
+            ["take_id": s(w.cardTake2)] },
+        CatalogArm(label: "take_to_block · card's second block, its other takes", tool: "take_to_block") { w, _ in
+            ["block_id": s(w.cardBlock2)] },
+        CatalogArm(label: "take_to_block · a hidden take", tool: "take_to_block") { w, _ in ["take_id": s(w.secretTake)] },
+        CatalogArm(label: "take_to_block · a hidden block", tool: "take_to_block") { w, _ in
+            ["block_id": s(w.secretBlock)] },
         CatalogArm(label: "restore_commit · card", tool: "restore_commit") { w, _ in ["commit_id": s(w.cardCommit)] },
         CatalogArm(label: "restore_commit · a hidden commit", tool: "restore_commit") { w, _ in ["commit_id": s(w.secretCommit)] },
         CatalogArm(label: "rename_commit · card", tool: "rename_commit") { w, _ in ["commit_id": s(w.cardCommit), "message": s("renamed")] },

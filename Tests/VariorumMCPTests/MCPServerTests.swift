@@ -428,6 +428,12 @@ struct MCPServerTests {
                     // VX-1050 (the VX-1085 run, batch 6 — justified edit, the
                     // ritual): a tag and its subtree renamed, at edit on its wing.
                     "rename_tag",
+                    // VX-1047 / VX-1048 (justified edit, the ritual): a passage
+                    // made its own block, and a passage moved into a new take.
+                    "extract_block", "move_span_to_take",
+                    // VX-1049 (justified edit, the ritual): a take, or a block's
+                    // other takes, made blocks.
+                    "take_to_block",
                     // VX-1168 (justified edit, the ritual): a note's or a
                     // book's word target and note cap, and a note's pin in a book.
                     "set_word_target", "pin_note_in_book",

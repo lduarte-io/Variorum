@@ -52,6 +52,31 @@ struct UniqueReplacementTests {
         #expect(UniqueReplacement.apply("\u{00E9}", with: "e", in: "caf\u{00E9}") == .replaced("cafe"))
     }
 
+    // MARK: - locate (the wire's quoted locators — VX-1047, VX-1048)
+
+    /// The one occurrence's UTF-16 range; zero or several say how many, by
+    /// `apply`'s own count (overlaps included, an empty passage nowhere).
+    @Test func locateAnswersTheOneOccurrencesUTF16RangeByTheSameRule() {
+        #expect(UniqueReplacement.locate("second", in: "the first, the second, the third") == .found(15..<21))
+        #expect(UniqueReplacement.locate("the", in: "the cat, the hat") == .notUnique(occurrences: 2))
+        #expect(UniqueReplacement.locate("aa", in: "aaa") == .notUnique(occurrences: 2))
+        #expect(UniqueReplacement.locate("fourth", in: "first") == .notUnique(occurrences: 0))
+        #expect(UniqueReplacement.locate("", in: "anything") == .notUnique(occurrences: 0))
+        #expect(UniqueReplacement.locate("\u{0}", in: "stored text never holds one") == .notUnique(occurrences: 0))
+    }
+
+    /// The offsets count UTF-16 units, past multi-byte characters: an emoji is
+    /// two units, an accented letter one or two as spelled — byte-matched,
+    /// never canonical.
+    @Test func locateCountsUTF16UnitsPastMultiByteCharacters() {
+        #expect(UniqueReplacement.locate("glass", in: "sea \u{1F30A} glass") == .found(7..<12))
+        #expect(UniqueReplacement.locate("forte", in: "Um cafe\u{0301} forte.") == .found(9..<14))
+        #expect(UniqueReplacement.locate("caf\u{00E9}", in: "Um cafe\u{0301}") == .notUnique(occurrences: 0))
+        // A match may end inside a grapheme cluster ("e" of "e" + U+0301):
+        // the range is exact in scalars; the caller checks clusters.
+        #expect(UniqueReplacement.locate("cafe", in: "Um cafe\u{0301} forte.") == .found(3..<7))
+    }
+
     /// Linear in the two lengths: a repetitive take and passage stay cheap.
     @Test func aRepetitiveTakeIsLinear() {
         let take = String(repeating: "a", count: 200_000) + "b"
