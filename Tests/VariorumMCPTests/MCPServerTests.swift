@@ -434,7 +434,9 @@ struct MCPServerTests {
                     // VX-1168: a wing renamed, at edit on the wing; a book's shelf.
                     "rename_wing", "set_book_shelf",
                     // VX-1168: the shelves themselves, at edit on their wing.
-                    "create_shelf", "rename_shelf", "set_shelf_glyph", "move_shelf", "delete_shelf"])
+                    "create_shelf", "rename_shelf", "set_shelf_glyph", "move_shelf", "delete_shelf",
+                    // VX-1168: a book's own copy of a note, in the note's place.
+                    "diverge_note_for_book"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])

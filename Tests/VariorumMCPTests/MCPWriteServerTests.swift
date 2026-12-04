@@ -405,6 +405,9 @@ struct MCPWriteServerTests {
             calls.append(("set_shelf_glyph", ["shelf_id": .string(hersShelf.id), "glyph": .null]))
             calls.append(("move_shelf", ["shelf_id": .string(hersShelf.id), "after_shelf_id": .string(hersOtherShelf.id)]))
             calls.append(("delete_shelf", ["shelf_id": .string(hersShelf.id)]))
+            // VX-1168: her note diverged for her book, refusing at the rung (an
+            // edit on the book and the note).
+            calls.append(("diverge_note_for_book", ["book_id": .string(book.id), "note_id": .string(note.id)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).

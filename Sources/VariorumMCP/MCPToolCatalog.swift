@@ -202,6 +202,8 @@ enum MCPToolCatalog {
         renameWing, setBookShelf,
         // …and the shelves themselves, at edit on their wing.
         createShelf, renameShelf, setShelfGlyph, moveShelf, deleteShelf,
+        // A book's own copy of a note in the note's place (`MCPToolCatalog+Diverge`).
+        divergeNoteForBook,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.

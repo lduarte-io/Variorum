@@ -27,6 +27,7 @@ extension MCPTwoStoreCatalogServerTests {
         + cursorArms + lanesArms
         + bookSettingsArms
         + shelvesArms
+        + divergeArms
 
     // MARK: - READ
 

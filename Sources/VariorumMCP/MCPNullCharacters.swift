@@ -129,6 +129,8 @@ extension MCPWriteTools.Job {
         case .bookSettings: 0
         // The Bookcase's furniture: a wing's new name is prose her body strips.
         case .shelves(let job): job.nullCharactersWritten
+        // A diverge copies stored text: none written.
+        case .divergeNote: 0
         }
     }
 }

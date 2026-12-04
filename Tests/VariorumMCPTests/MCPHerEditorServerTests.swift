@@ -186,6 +186,7 @@ struct MCPHerEditorServerTests {
                 ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id")]),
                 ("save_commit", ["take_id": id, "message": .string("keep")]),
                 ("save_version", ["note_id": id]),
+                ("diverge_note_for_book", ["book_id": id, "note_id": .string("other-id")]),
             ]
             for (name, arguments) in calls { _ = await w.call(name, arguments) }
             #expect(w.log.value.filter { $0.hasPrefix("flush:") } == calls.map { "flush:\($0.0)" })
@@ -579,6 +580,31 @@ struct MCPHerEditorServerTests {
             #expect(copied.isError != true, "\(copied.text)")
             #expect(w.log.value == ["flush:copy_note_to_wing", "act"], "her flush, THEN the act's own turn")
             let copyID = try #require(try w.json(copied)["note_id"] as? String)
+            #expect(try await w.rendered(copyID) == "Her line. Her last words.", "the copy carries her latest words")
+            #expect(try await w.rendered(note.id) == "Her line. Her last words.")
+        }
+    }
+
+    // MARK: - COPY: diverge_note_for_book (VX-1168)
+
+    /// Her Diverge for This Book COPIES every take (`copyPost`) and her own
+    /// door flushes first (`AppSession.runCopying`), so the wire's flushes
+    /// first too, in its own turn before the act's. **RED on old:** `Unknown
+    /// tool: diverge_note_for_book.` — no flush, no copy.
+    @Test func aWireDivergeAsksForHerFlushAndCopiesHerLatestText() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let w = try World(h)
+            let book = try h.operations.createReading(name: "Orbit", kind: .book)
+            let note = try h.operations.newPostInReading(book.id, title: "ch 1")
+            let block = try h.operations.newBlock(in: note.id, text: "Her line.", registeringUndo: false)
+            w.editor.type(block.variant.id, "Her line. Her last words.")
+
+            let diverged = await w.call("diverge_note_for_book", ["book_id": .string(book.id), "note_id": .string(note.id)])
+            #expect(diverged.isError != true, "\(diverged.text)")
+            #expect(w.log.value == ["flush:diverge_note_for_book", "act"], "her flush, THEN the act's own turn")
+            let copyID = try #require(try w.json(diverged)["note_id"] as? String)
             #expect(try await w.rendered(copyID) == "Her line. Her last words.", "the copy carries her latest words")
             #expect(try await w.rendered(note.id) == "Her line. Her last words.")
         }

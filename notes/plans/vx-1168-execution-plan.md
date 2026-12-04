@@ -505,7 +505,7 @@ The other eleven types are green, the four name pins with their exemption among 
 | Piece | Status |
 |---|---|
 | 1 — the operation's wire form: her body extracted (`writeDiverge`, `registerDivergeEntry` in `Operations+Diverge.swift`), `divergePostForReadingForClient` (`Operations+MCPDiverge.swift`), `MCPWriteAct.diverge`; the acts suite `MCPDivergeActsTests` | TYPED — not compiled (the quiet window); its run PENDING |
-| 2 — the tool `diverge_note_for_book` (A-1168-9): catalog (`MCPToolCatalog+Diverge.swift`), the job and its lines in `MCPWriteTools`' switches, `MCPWriteTools+Diverge.swift`; `MCPDivergeServerTests`, the flush pin grown (`MCPHerEditorServerTests`), the edit list and the completeness walk, the two-store arms (`MCPTwoStoreCatalogArms+Diverge.swift`) | NOT-STARTED |
+| 2 — the tool `diverge_note_for_book` (A-1168-9): catalog (`MCPToolCatalog+Diverge.swift`), the job and its lines in `MCPWriteTools`' switches, `MCPWriteTools+Diverge.swift`; `MCPDivergeServerTests`, the flush pin grown (`MCPHerEditorServerTests`), the edit list and the completeness walk, the two-store arms (`MCPTwoStoreCatalogArms+Diverge.swift`) | TYPED — not compiled (the quiet window); every run PENDING |
 | 3 — her side: Activity words, the receipt and its twins (`MCPPaneCopy`); `MCPDivergeFacesTests` | NOT-STARTED |
 | 4 — verification (after the quiet lifts): `swift build`, the touched suites, the whole MCP module, `build-for-testing`, the Mac type list | NOT-STARTED |
 

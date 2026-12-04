@@ -175,6 +175,9 @@ struct MCPWriteTools: Sendable {
         case bookSettings(BookSettingsJob)
         /// The Bookcase's furniture (`MCPWriteTools+Shelves`).
         case shelves(ShelvesJob)
+        /// A book's own copy of one of its notes, in the note's place
+        /// (`MCPWriteTools+Diverge`).
+        case divergeNote(bookID: String, noteID: String)
 
         var tool: String {
             switch self {
@@ -209,6 +212,7 @@ struct MCPWriteTools: Sendable {
             case .renameTag: MCPToolCatalog.renameTag.name
             case .bookSettings(let job): job.tool
             case .shelves(let job): job.tool
+            case .divergeNote: MCPToolCatalog.divergeNoteForBook.name
             }
         }
 
@@ -290,6 +294,11 @@ struct MCPWriteTools: Sendable {
                 false
             case .bookSettings(let job): job.flushesHerEditorFirst
             case .shelves(let job): job.flushesHerEditorFirst
+            // A diverge COPIES every take of the note (`copyPost`), as her
+            // Duplicate does, and her own Diverge door flushes first
+            // (`AppSession.runCopying`) — the copy family's answer.
+            case .divergeNote:
+                true
             }
         }
     }
@@ -447,6 +456,7 @@ struct MCPWriteTools: Sendable {
             if let job = try parseLibraryEdit(name, args) { return .libraryEdit(job) }
             if let job = try parseBookSettings(name, args) { return .bookSettings(job) }
             if let job = try parseShelves(name, args) { return .shelves(job) }
+            if name == MCPToolCatalog.divergeNoteForBook.name { return try parseDivergeNote(args) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -836,6 +846,8 @@ struct MCPWriteTools: Sendable {
             return try performBookSettings(settings, job: job, ops: ops, clientName: clientName)
         case .shelves(let shelves):
             return try performShelves(shelves, job: job, ops: ops, clientName: clientName)
+        case .divergeNote(let bookID, let noteID):
+            return try performDivergeNote(bookID: bookID, noteID: noteID, job: job, ops: ops, clientName: clientName)
         }
     }
 
