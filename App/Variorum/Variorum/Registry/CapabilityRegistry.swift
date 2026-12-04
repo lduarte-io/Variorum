@@ -1143,7 +1143,7 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: "⌃⌘↑", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
             // Grey while Write's take panel is up: the caret would move
-            // beneath the sheet (PROVISIONAL P-982-1).
+            // beneath the sheet (P-982-1).
             availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .nextBlock, verb: "Next Block", scope: .block,
@@ -1151,7 +1151,7 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: "⌃⌘↓", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
             // Grey while Write's take panel is up: the caret would move
-            // beneath the sheet (PROVISIONAL P-982-1).
+            // beneath the sheet (P-982-1).
             availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .blockComments, verb: "Comments…", scope: .block,

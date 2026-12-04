@@ -756,7 +756,7 @@ final class BookStateDoors {
         do {
             if act == .sealBook || act == .ownBook,
                try await landMembersTyping(readingID) == false {
-                // PROVISIONAL P-982-2: the board's standing sentence.
+                // P-982-2: the board's standing sentence.
                 session.status.refuse(OpsRefusalCopy.unsavedChanges)
                 return false
             }
