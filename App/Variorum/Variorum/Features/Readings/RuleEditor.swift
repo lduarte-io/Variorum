@@ -623,6 +623,10 @@ struct RuleEditorSheet: View {
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
+    #if DEBUG
+    /// This sheet's name in `RuleEditorProbe` (its teardown takes only its own).
+    @State private var oracleOwner = UUID()
+    #endif
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -694,7 +698,7 @@ struct RuleEditorSheet: View {
         }
         #if DEBUG
         .onAppear { recordSettings() }
-        .onDisappear { RuleEditorProbe.forget(model.readingID) }
+        .onDisappear { RuleEditorProbe.release(owner: oracleOwner) }
         .onChange(of: model.isDirty) { _, _ in recordSettings() }
         .onChange(of: model.outflow) { _, _ in recordSettings() }
         .onChange(of: model.gatheringNeedsRule) { _, _ in recordSettings() }
@@ -755,7 +759,8 @@ struct RuleEditorSheet: View {
                 : RuleEditorCopy.malformedNotice,
             outflow: model.isBook ? model.outflow.ids.map(model.outflowLabel) : [],
             gate: model.gatheringNeedsRule ? RuleEditorCopy.gatheringNeedsRule : nil,
-            gateDoor: model.gatheringNeedsRule ? BookStateCopy.deleteGatheringDoor : nil)
+            gateDoor: model.gatheringNeedsRule ? BookStateCopy.deleteGatheringDoor : nil,
+            owner: oracleOwner)
     }
     #endif
 }
@@ -822,8 +827,8 @@ struct RuleTreeEditor: View {
             }
             .padding(.leading, CGFloat(row.depth) * 18)
             #if DEBUG
-            .onAppear { RuleEditorProbe.recordRow(model.readingID, row.identity, drawn(row)) }
-            .onDisappear { RuleEditorProbe.forgetRow(model.readingID, row.identity) }
+            .modifier(RuleEditorRowRecord(
+                readingID: model.readingID, identity: row.identity, row: drawn(row)))
             #endif
         }
     }
@@ -891,12 +896,9 @@ struct RuleTreeEditor: View {
         }
         .padding(.leading, CGFloat(depth) * 18)
         #if DEBUG
-        .onAppear {
-            RuleEditorProbe.recordAdder(
-                model.readingID, target: target,
-                offered: model.offeredTerms.map(\.label))
-        }
-        .onDisappear { RuleEditorProbe.forgetAdder(model.readingID, target: target) }
+        .modifier(RuleEditorAdderRecord(
+            readingID: model.readingID, target: target,
+            offered: model.offeredTerms.map(\.label)))
         #endif
     }
 
@@ -943,6 +945,24 @@ extension RuleEditing.Row {
 /// honest answer. The add doors record the choices their menus list (menus
 /// are not evaluated until opened; the list is the same array the menu draws).
 /// DEBUG only.
+///
+/// Every record names the sheet, row or add door that drew it, and a teardown
+/// takes only its own (`Core/Views/DebugOracleOwnership.swift`): the key is a
+/// reading id every `.incrementing` world mints again, so a closed editor's
+/// late `onDisappear` — another window's, or an earlier test's — would
+/// otherwise erase a live editor's rows.
+/// The settings, each row and each add door are separate registrations, so
+/// while two editors on one reading stand, every field still answers from its
+/// newest writer, and `drawn` assembles them into one entry per reading.
+///
+/// Each row and add door registers under its OWN token, not the sheet's (the
+/// ownership type's header's second road): the root's add door is
+/// drawn by two views of one editor in turn under one key — the empty editor's
+/// own door, then the rows' root door once a lone term stands — so under one
+/// token the leaving door's withdraw would take the arriving door's record
+/// whenever its `onDisappear` lands after the arrival's `onAppear`. So the
+/// sheet's teardown releases the sheet's settings, and every row and door
+/// withdraws its own.
 @MainActor
 enum RuleEditorProbe {
     struct DrawnRow: Equatable {
@@ -965,44 +985,125 @@ enum RuleEditorProbe {
         var gateDoor: String?
     }
 
-    private(set) static var drawn: [String: Drawn] = [:]
-
-    static func reset() { drawn = [:] }
-
-    static func recordRow(_ readingID: String, _ identity: String, _ row: DrawnRow) {
-        drawn[readingID, default: Drawn()].rows[identity] = row
+    /// The sheet's own fields of `Drawn`.
+    private struct Settings {
+        var collecting: Bool
+        var saveEnabled: Bool
+        var notice: String?
+        var outflow: [String]
+        var gate: String?
+        var gateDoor: String?
     }
 
-    static func forgetRow(_ readingID: String, _ identity: String) {
-        drawn[readingID]?.rows[identity] = nil
+    /// A row's or an add door's place: its reading and its name there.
+    private struct Place: Hashable {
+        let readingID: String
+        let name: String
     }
 
-    static func recordAdder(_ readingID: String, target: RuleEditing.Path?, offered: [String]) {
-        drawn[readingID, default: Drawn()].adders[key(target)] = offered
+    private static var settingsStore = OwnedRegistrations<String, Settings>()
+    private static var rowStore = OwnedRegistrations<Place, DrawnRow>()
+    private static var adderStore = OwnedRegistrations<Place, [String]>()
+
+    /// Per reading, what its editor drew — assembled from the three stores.
+    static var drawn: [String: Drawn] {
+        var result: [String: Drawn] = [:]
+        for (readingID, settings) in settingsStore.current {
+            var entry = Drawn()
+            entry.collecting = settings.collecting
+            entry.saveEnabled = settings.saveEnabled
+            entry.notice = settings.notice
+            entry.outflow = settings.outflow
+            entry.gate = settings.gate
+            entry.gateDoor = settings.gateDoor
+            result[readingID] = entry
+        }
+        for (place, row) in rowStore.current {
+            result[place.readingID, default: Drawn()].rows[place.name] = row
+        }
+        for (place, offered) in adderStore.current {
+            result[place.readingID, default: Drawn()].adders[place.name] = offered
+        }
+        return result
     }
 
-    static func forgetAdder(_ readingID: String, target: RuleEditing.Path?) {
-        drawn[readingID]?.adders[key(target)] = nil
+    /// A PIN's door, unconditional (a pin owns nothing).
+    static func reset() {
+        settingsStore.forgetAll()
+        rowStore.forgetAll()
+        adderStore.forgetAll()
+    }
+
+    static func recordRow(_ readingID: String, _ identity: String, _ row: DrawnRow, owner: UUID) {
+        rowStore.publish(row, for: Place(readingID: readingID, name: identity), owner: owner)
+    }
+
+    static func withdrawRow(_ readingID: String, _ identity: String, owner: UUID) {
+        rowStore.withdraw(Place(readingID: readingID, name: identity), owner: owner)
+    }
+
+    static func recordAdder(
+        _ readingID: String, target: RuleEditing.Path?, offered: [String], owner: UUID
+    ) {
+        adderStore.publish(offered, for: Place(readingID: readingID, name: key(target)), owner: owner)
+    }
+
+    static func withdrawAdder(_ readingID: String, target: RuleEditing.Path?, owner: UUID) {
+        adderStore.withdraw(Place(readingID: readingID, name: key(target)), owner: owner)
     }
 
     static func recordSettings(
         _ readingID: String, collecting: Bool, saveEnabled: Bool, notice: String?,
-        outflow: [String] = [], gate: String? = nil, gateDoor: String? = nil
+        outflow: [String] = [], gate: String? = nil, gateDoor: String? = nil, owner: UUID
     ) {
-        var entry = drawn[readingID, default: Drawn()]
-        entry.collecting = collecting
-        entry.saveEnabled = saveEnabled
-        entry.notice = notice
-        entry.outflow = outflow
-        entry.gate = gate
-        entry.gateDoor = gateDoor
-        drawn[readingID] = entry
+        settingsStore.publish(
+            Settings(
+                collecting: collecting, saveEnabled: saveEnabled, notice: notice,
+                outflow: outflow, gate: gate, gateDoor: gateDoor),
+            for: readingID, owner: owner)
     }
 
-    static func forget(_ readingID: String) { drawn[readingID] = nil }
+    /// A sheet leaving: its settings, and nothing another editor still answers
+    /// for. Its rows and add doors are not under its token — each withdraws
+    /// its own (the type's doc says why).
+    static func release(owner: UUID) {
+        settingsStore.release(owner: owner)
+    }
 
     static func key(_ target: RuleEditing.Path?) -> String {
         target.map { "\($0)" } ?? "root"
+    }
+}
+
+/// A row's record, as a modifier so each drawn row names itself: written on
+/// appear, withdrawn on disappear — its own, never a twin's under the same
+/// identity.
+private struct RuleEditorRowRecord: ViewModifier {
+    let readingID: String
+    let identity: String
+    let row: RuleEditorProbe.DrawnRow
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { RuleEditorProbe.recordRow(readingID, identity, row, owner: owner) }
+            .onDisappear { RuleEditorProbe.withdrawRow(readingID, identity, owner: owner) }
+    }
+}
+
+/// An add door's record, the same shape.
+private struct RuleEditorAdderRecord: ViewModifier {
+    let readingID: String
+    let target: RuleEditing.Path?
+    let offered: [String]
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                RuleEditorProbe.recordAdder(readingID, target: target, offered: offered, owner: owner)
+            }
+            .onDisappear { RuleEditorProbe.withdrawAdder(readingID, target: target, owner: owner) }
     }
 }
 #endif

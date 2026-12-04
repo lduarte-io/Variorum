@@ -42,6 +42,11 @@ struct TourOverlay: View {
     @State private var badgeFrame: CGRect?
     /// VX-307 U2b — the closing asks, made when the close first shows (VX-735: both closing cards read it).
     @State private var library: TourEndLibraryModel?
+    #if DEBUG
+    /// This overlay's name in `TourOracle` — its cards register under it (by
+    /// environment), and its teardown takes only its own.
+    @State private var oracleOwner = UUID()
+    #endif
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -109,16 +114,11 @@ struct TourOverlay: View {
         .task(id: engine.flipInterestKey) { await engine.watchFlipFacts() }
         .task(id: badgeBlockID) { await followBadge() }
         #if DEBUG
-        .onAppear { TourOracle.overlay = engine }
-        .onDisappear {
-            if TourOracle.overlay === engine {
-                TourOracle.overlay = nil
-                TourOracle.cardFrame = nil
-                // Round 1 NIT-2 (the U2 ladder): the door frames leave with
-                // their overlay — a later mount's pin must never read this one's.
-                TourOracle.endDoorFrames = [:]
-            }
-        }
+        .environment(\.debugOracleOwner, oracleOwner)
+        .onAppear { TourOracle.register(engine, owner: oracleOwner) }
+        // The card's and the doors' frames leave with their overlay — a later
+        // mount's pin must never read this one's — and only this overlay's go.
+        .onDisappear { TourOracle.release(owner: oracleOwner) }
         #endif
     }
 
@@ -263,13 +263,16 @@ struct TourOverlay: View {
 /// frame for the pins (`TourOracle.cardFrame`).
 private struct MeasuredCard: ViewModifier {
     @Binding var size: CGSize
+    #if DEBUG
+    @Environment(\.debugOracleOwner) private var oracleOwner
+    #endif
 
     func body(content: Content) -> some View {
         content
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
             #if DEBUG
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                TourOracle.cardFrame = $0
+                TourOracle.recordCardFrame($0, owner: oracleOwner ?? DebugOracleOwner.unowned)
             }
             #endif
     }
@@ -367,6 +370,10 @@ struct TourEndCard: View {
     /// The readme honesty gate (extra-pass MINOR-1).
     let readmeExists: Bool
     let onChoose: (Tour.EndChoice) -> Void
+    #if DEBUG
+    /// The overlay's token, for the doors' frames in `TourOracle`.
+    @Environment(\.debugOracleOwner) private var oracleOwner
+    #endif
 
     /// The aside's one choice, pure so the pin can hold it: the full
     /// approved aside while a readme exists, the journal sentence alone
@@ -457,7 +464,8 @@ struct TourEndCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 #if DEBUG
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                    TourOracle.endDoorFrames[door.key] = $0
+                    TourOracle.recordEndDoor(
+                        door.key, $0, owner: oracleOwner ?? DebugOracleOwner.unowned)
                 }
                 #endif
         }
@@ -687,12 +695,49 @@ enum TourBadgeLocator {
 /// The running tour this process last drew — the Mac pins' handle on the
 /// engine a mounted shell holds in `@State` (the `BookOutlineGeometry` focus
 /// door's precedent: a pin that mounts the real shell has no other road).
+///
+/// Every record names the overlay that drew it, and an overlay's teardown
+/// takes only its own (`Core/Views/DebugOracleOwnership.swift`): the slots are
+/// process-wide and two tours stand at once in one run, so a closed overlay's
+/// teardown must not erase the card or doors another overlay drew.
 @MainActor
 enum TourOracle {
-    static weak var overlay: TourEngine?
+    /// The engine, held weakly: the overlay's own state keeps it alive.
+    private struct Engine {
+        weak var engine: TourEngine?
+    }
+
+    private static var overlaySlot = OwnedSlot<Engine>()
+    private static var cardSlot = OwnedSlot<CGRect>()
+    private static var endDoorStore = OwnedRegistrations<String, CGRect>()
+
+    static var overlay: TourEngine? { overlaySlot.value?.engine }
     /// The card's last frame, `.global`.
-    static var cardFrame: CGRect?
+    static var cardFrame: CGRect? { cardSlot.value }
     /// The end card's doors' words, as drawn (by `TourEndCard.Door.key`).
-    static var endDoorFrames: [String: CGRect] = [:]
+    static var endDoorFrames: [String: CGRect] { endDoorStore.current }
+
+    static func register(_ engine: TourEngine, owner: UUID) {
+        overlaySlot.publish(Engine(engine: engine), owner: owner)
+    }
+
+    static func recordCardFrame(_ frame: CGRect, owner: UUID) { cardSlot.publish(frame, owner: owner) }
+
+    static func recordEndDoor(_ key: String, _ frame: CGRect, owner: UUID) {
+        endDoorStore.publish(frame, for: key, owner: owner)
+    }
+
+    /// An overlay leaving: its engine, its card and its doors, and nothing
+    /// another overlay drew.
+    static func release(owner: UUID) {
+        overlaySlot.release(owner: owner)
+        cardSlot.release(owner: owner)
+        endDoorStore.release(owner: owner)
+    }
+
+    /// A PIN's doors, unconditional (a pin owns nothing).
+    static func forgetCardFrame() { cardSlot.forget() }
+
+    static func forgetEndDoorFrames() { endDoorStore.forgetAll() }
 }
 #endif

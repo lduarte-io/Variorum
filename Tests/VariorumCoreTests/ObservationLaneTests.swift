@@ -57,7 +57,7 @@ struct ObservationLaneTests {
                 // THE BACKLOG and its probe first, so everything the
                 // observation makes below is enqueued behind both unless it
                 // rides the lane.
-                let backlog = Backlog(seconds: Self.backlogSeconds)
+                let backlog = ForcedBacklog(.oneShot(seconds: Self.backlogSeconds))
                 let held = HeldValues(db.observeReading(gathering.id))
                 let initial = try await held.value(1)   // HeldValues' 30 s bound: the hang-ender
                 let probeBeforeInitial = backlog.probeHasStarted   // read at the return, before anything else
@@ -76,40 +76,6 @@ struct ObservationLaneTests {
                 #expect(queued > Self.premiseFloor,
                         "the default-priority probe posted behind the backlog waited \(queued) — longer than \(Self.premiseFloor)")
             }
-        }
-    }
-}
-
-/// A forced backlog on the cooperative pool's DEFAULT-priority queue: enough
-/// 50 ms blocking slices that the pool's threads (one per active processor)
-/// are held `seconds` in all, plus one probe job posted last that records how
-/// long it waited to start. Blocking (`usleep`), not spinning: it holds
-/// threads without loading the CPU.
-private final class Backlog: Sendable {
-    private let started = LockIsolated<Duration?>(nil)
-
-    init(seconds: Double) {
-        let slice: UInt32 = 50_000
-        let slices = Int((seconds / 0.05).rounded(.up)) * ProcessInfo.processInfo.activeProcessorCount
-        for _ in 0..<slices {
-            Task.detached(priority: .medium) { usleep(slice) }
-        }
-        let posted = ContinuousClock.now
-        let started = started
-        Task.detached(priority: .medium) { started.setValue(ContinuousClock.now - posted) }
-    }
-
-    /// Whether the probe, posted behind every slice, has started yet (a read,
-    /// never a wait).
-    var probeHasStarted: Bool { started.value != nil }
-
-    /// How long the probe, posted behind every slice, waited to start —
-    /// POLLED, never awaited: awaiting its task from the lane would escalate
-    /// it to the lane's priority and it would jump the very backlog it times.
-    func probeWait() async throws -> Duration {
-        while true {
-            if let wait = started.value { return wait }
-            try await Task.sleep(for: .milliseconds(10))
         }
     }
 }

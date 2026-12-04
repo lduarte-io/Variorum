@@ -84,44 +84,6 @@ func vx1110StoreDump(_ db: AppDatabase) throws -> [String] {
     }
 }
 
-/// Every deletion event moved to its own old stamp (2026-05-01 onward, one second apart, order kept)
-/// across every tombstoned table, so the cascade-victim discriminator (stamp equality) holds.
-func vx1110Backdate(_ db: AppDatabase) throws {
-    try db.write { db in
-        var stamps: Set<String> = []
-        for table in SyncSchema.tables where table.hasTombstone {
-            stamps.formUnion(try String.fetchAll(
-                db, sql: "SELECT DISTINCT deleted_at FROM \(table.name) WHERE deleted_at IS NOT NULL"))
-        }
-        let base = ISO8601DateFormatter().date(from: "2026-05-01T00:00:00Z")!
-        for (index, stamp) in stamps.sorted().enumerated() {
-            let old = DateFormatter.variorumISO8601.string(from: base.addingTimeInterval(Double(index)))
-            for table in SyncSchema.tables where table.hasTombstone {
-                try db.execute(sql: "UPDATE \(table.name) SET deleted_at = ? WHERE deleted_at = ?",
-                               arguments: [old, stamp])
-            }
-        }
-    }
-}
-
-/// Quiescent and fully synced: every synced row published at or below `horizon`, the cursor far
-/// ahead, the outbox empty.
-func vx1110LaySeqs(_ db: AppDatabase, horizon: Int64) throws {
-    try db.write { db in
-        try db.execute(sql: "DELETE FROM sync_row_seq")
-        for table in SyncSchema.tables {
-            try db.execute(sql: """
-                INSERT INTO sync_row_seq (table_name, row_id, server_seq)
-                SELECT '\(table.name)', \(table.primaryKey), 1 + (rowid % \(horizon)) FROM \(table.name)
-                """)
-        }
-        try db.execute(
-            sql: "INSERT OR REPLACE INTO sync_state (key, value) VALUES ('last_server_seq', ?)",
-            arguments: [String(horizon * 10)])
-        try db.execute(sql: "DELETE FROM sync_outbox")
-    }
-}
-
 // MARK: - The pins
 
 @Suite("VX-1110 A3 — a transported sweep purges at most 16 families, in today's order")

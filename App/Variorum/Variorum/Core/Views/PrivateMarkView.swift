@@ -397,9 +397,16 @@ nonisolated struct ClosedEyeGlyph: Shape {
 /// **WHICH MARK EACH SUBJECT DREW, AS A TEST ORACLE** (the
 /// `OwnershipBadgeProbe` pattern): recorded on appear, cleared on disappear —
 /// an absent subject is an honest "no mark drawn". DEBUG only.
+///
+/// Every record names the mark that drew it, and a teardown takes only its own
+/// (`Core/Views/DebugOracleOwnership.swift`): a remount, or a later test's mark
+/// on the same `.incrementing` subject id, is a twin that can draw the SAME
+/// mark, so a closed mark's late teardown clearing by an equal value would
+/// erase the live twin's record.
 @MainActor
 enum PrivateMarkProbe {
-    static var drawn: [String: PrivateMarkFace.Mark] = [:]
+    private static var drawnStore = OwnedRegistrations<String, PrivateMarkFace.Mark>()
+    static var drawn: [String: PrivateMarkFace.Mark] { drawnStore.current }
     /// **VX-900 — the face each subject's mark wears** (dimmed or not, and
     /// the hover — the accessibility label is the same string), kept beside
     /// `drawn` on the same appear/change/disappear rule.
@@ -407,10 +414,50 @@ enum PrivateMarkProbe {
         let dimmed: Bool
         let help: String
     }
-    static var faces: [String: Face] = [:]
+    private static var faceStore = OwnedRegistrations<String, Face>()
+    static var faces: [String: Face] { faceStore.current }
+
+    static func record(_ mark: PrivateMarkFace.Mark, for subjectID: String, owner: UUID) {
+        drawnStore.publish(mark, for: subjectID, owner: owner)
+    }
+
+    static func record(_ face: Face, for subjectID: String, owner: UUID) {
+        faceStore.publish(face, for: subjectID, owner: owner)
+    }
+
+    static func withdraw(_ subjectID: String, owner: UUID) {
+        drawnStore.withdraw(subjectID, owner: owner)
+        faceStore.withdraw(subjectID, owner: owner)
+    }
+
+    /// A PIN's doors, unconditional (a pin owns nothing).
     static func reset() {
-        drawn = [:]
-        faces = [:]
+        drawnStore.forgetAll()
+        faceStore.forgetAll()
+    }
+
+    static func forgetDrawn(_ subjectID: String) { drawnStore.forget(subjectID) }
+
+    static func forgetFace(_ subjectID: String) { faceStore.forget(subjectID) }
+}
+
+/// The mark's record, as a modifier so its owner token is minted once per
+/// view identity.
+private struct PrivateMarkProbeRecord: ViewModifier {
+    let id: String
+    let mark: PrivateMarkFace.Mark
+    let face: PrivateMarkProbe.Face
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                PrivateMarkProbe.record(mark, for: id, owner: owner)
+                PrivateMarkProbe.record(face, for: id, owner: owner)
+            }
+            .onChange(of: mark) { _, now in PrivateMarkProbe.record(now, for: id, owner: owner) }
+            .onChange(of: face) { _, now in PrivateMarkProbe.record(now, for: id, owner: owner) }
+            .onDisappear { PrivateMarkProbe.withdraw(id, owner: owner) }
     }
 }
 #endif
@@ -419,19 +466,9 @@ extension View {
     @ViewBuilder
     fileprivate func privateMarkProbe(_ door: PrivateMarkDoor, dimmed: Bool, help: String) -> some View {
         #if DEBUG
-        let id = door.subjectID
-        let mark = door.mark
-        let face = PrivateMarkProbe.Face(dimmed: dimmed, help: help)
-        onAppear {
-            PrivateMarkProbe.drawn[id] = mark
-            PrivateMarkProbe.faces[id] = face
-        }
-        .onChange(of: mark) { _, now in PrivateMarkProbe.drawn[id] = now }
-        .onChange(of: face) { _, now in PrivateMarkProbe.faces[id] = now }
-        .onDisappear {
-            if PrivateMarkProbe.drawn[id] == mark { PrivateMarkProbe.drawn[id] = nil }
-            if PrivateMarkProbe.faces[id] == face { PrivateMarkProbe.faces[id] = nil }
-        }
+        self.modifier(PrivateMarkProbeRecord(
+            id: door.subjectID, mark: door.mark,
+            face: PrivateMarkProbe.Face(dimmed: dimmed, help: help)))
         #else
         self
         #endif

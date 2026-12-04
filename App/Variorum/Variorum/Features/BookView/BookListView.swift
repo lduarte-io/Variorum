@@ -399,6 +399,11 @@ struct BookListNoteRow: View {
     let noteRoads: BookNoteRoads
     let onSelect: () -> Void
     let onOpen: () -> Void
+    #if DEBUG
+    /// This row's name in `BookListProbe.appeared` (its teardown takes only
+    /// its own).
+    @State private var probeOwner = UUID()
+    #endif
 
     var body: some View {
         #if DEBUG
@@ -462,8 +467,8 @@ struct BookListNoteRow: View {
                 currentLane: BookStructureModel.destination(of: entry))
         }
         #if DEBUG
-        .onAppear { BookListProbe.appeared.insert(entry.postID) }
-        .onDisappear { BookListProbe.appeared.remove(entry.postID) }
+        .onAppear { BookListProbe.recordAppeared(entry.postID, owner: probeOwner) }
+        .onDisappear { BookListProbe.withdrawAppeared(entry.postID, owner: probeOwner) }
         #endif
     }
 }
@@ -489,10 +494,26 @@ struct BookListNoteRow: View {
 /// (`measuredBooks` — keyed by the book, so a pin in a parallel suite never
 /// turns them on under another suite's List): every other List, every other
 /// pin's, draws exactly the row the shipped List draws.
+///
+/// **The realized rows name themselves**
+/// (`Core/Views/DebugOracleOwnership.swift`): keyed by note ids every
+/// `.incrementing` world mints again, a closed List's late `onDisappear` —
+/// another window's, or an earlier test's — must not take a live List's row
+/// out of `appeared`.
 @MainActor
 enum BookListProbe {
     static var rowBodies = 0
-    static var appeared: Set<String> = []
+    private static var appearedStore = OwnedRegistrations<String, Bool>()
+    /// The notes whose rows stand realized now, in any List.
+    static var appeared: Set<String> { Set(appearedStore.current.keys) }
+
+    static func recordAppeared(_ postID: String, owner: UUID) {
+        appearedStore.publish(true, for: postID, owner: owner)
+    }
+
+    static func withdrawAppeared(_ postID: String, owner: UUID) {
+        appearedStore.withdraw(postID, owner: owner)
+    }
 
     /// The books whose List carries the geometry probes — a pin's own
     /// registration, made before it mounts and removed when it is done.
@@ -530,7 +551,7 @@ enum BookListProbe {
 
     static func reset() {
         rowBodies = 0
-        appeared = []
+        appearedStore.forgetAll()
     }
 
     /// A PIN's door, unconditional (a pin owns nothing).

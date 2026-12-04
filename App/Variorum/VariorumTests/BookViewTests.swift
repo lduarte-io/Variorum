@@ -19,9 +19,13 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
+/// `uuid` defaults to `.incrementing`; a pin that reads a process-wide DEBUG
+/// oracle by this world's reading id passes the live generator, because every
+/// `.incrementing` world mints the same ids, and a record an earlier test's
+/// book left under one would answer for this one (`OutlineRoomTests`).
 @MainActor
 private func withBookWorld<T>(
-    posts: Int, blocksPerPost: Int = 3,
+    posts: Int, blocksPerPost: Int = 3, uuid: UUIDGenerator = .incrementing,
     _ body: @MainActor (AppSession, AppDatabase, _ readingID: String, _ postIDs: [String]) async throws -> T
 ) async throws -> T {
     let db = try AppDatabase.inMemory()
@@ -29,7 +33,7 @@ private func withBookWorld<T>(
     let tick = LockIsolated(0)
     return try await withDependencies {
         $0.database = db
-        $0.uuid = .incrementing
+        $0.uuid = uuid
         $0.date = DateGenerator {
             let seconds = tick.withValue { value -> Int in
                 defer { value += 1 }
@@ -557,14 +561,14 @@ struct OutlineWritingSurfaceTests {
     /// to observe the default state itself.
     private func withHostedBook<T>(
         posts: Int, width: CGFloat = 1100, height: CGFloat = 800,
-        expanded: Bool = true,
+        expanded: Bool = true, uuid: UUIDGenerator = .incrementing,
         _ body: @MainActor (
             AppSession, AppDatabase, _ readingID: String, _ postIDs: [String],
             _ window: NSWindow, _ hosting: NSHostingView<BookView>,
             _ model: BookViewModel
         ) async throws -> T
     ) async throws -> T {
-        try await withBookWorld(posts: posts) { session, db, readingID, postIDs in
+        try await withBookWorld(posts: posts, uuid: uuid) { session, db, readingID, postIDs in
             let model = BookViewModel(session: session, readingID: readingID)
             await model.adopt(try await db.read { [readingID] in
                 try Queries.assembleReading($0, readingID: readingID, limit: 300)
@@ -629,9 +633,15 @@ struct OutlineWritingSurfaceTests {
     /// record's 4b) moved the bar back above the page and exactly these
     /// three arms went red (`below page=0.0` against the bar's 26 pt; the
     /// bar at y 32) — that run is this pin's bite.
+    ///
+    /// Its book's ids are LIVE, so the bar it reads under the reading id is
+    /// its own and never one an earlier test's book left there (every
+    /// `.incrementing` world mints the same id), and it clears nothing first:
+    /// the id is fresh, so no record of its own can stand, and a wipe would
+    /// take other books' records
+    /// (`thePositionBarPinLeavesEveryOtherBooksRecordsStanding`).
     @Test func outlinesOnlyBottomChromeIsThePositionBar() async throws {
-        BookOutlineGeometry.forgetOutlinePins()
-        try await withHostedBook(posts: 6) { _, _, readingID, _, window, hosting, _ in
+        try await withHostedBook(posts: 6, uuid: UUIDGenerator { UUID() }) { _, _, readingID, _, window, hosting, _ in
             await settle(window, hosting, until: {
                 countReadSurfaces(in: hosting) > 0
                     && BookOutlineGeometry.outlinePinFrames[readingID] != nil
@@ -702,6 +712,36 @@ struct OutlineWritingSurfaceTests {
             #expect(abs(bar.maxY - windowHeight) <= 0.5,
                     "the bar's bottom is the pane's foot: bar \(bar), window height \(windowHeight)")
         }
+    }
+
+    /// **The position-bar pin leaves every other book's records standing**
+    /// (VX-726). Any other Outline standing in the process — another window,
+    /// or one an earlier test left open — records its bar's words, its frame
+    /// and its page's scroll, and re-reports them only when its geometry
+    /// moves, so a pin that wipes the three stores takes records their owner
+    /// still holds. The other book here is a registration under its own id
+    /// and owner — what a mounted Outline's `OutlineBottomBar` and page
+    /// write — standing while the real pin runs; a store-wide wipe anywhere
+    /// in that pin reads all three expectations nil.
+    @Test func thePositionBarPinLeavesEveryOtherBooksRecordsStanding() async throws {
+        let other = UUID().uuidString
+        let owner = UUID()
+        let bar = BookOutlineViewed.Bar(position: "note 2 of 9", counts: "book · 9 notes")
+        let frame = CGRect(x: 3, y: 5, width: 7, height: 11)
+        let scroll = BookOutlineViewed.Scroll(viewport: 13, offset: 17, travel: 19)
+        BookOutlineGeometry.recordOutlinePin(other, bar: bar, owner: owner)
+        BookOutlineGeometry.recordOutlinePinFrame(other, frame, owner: owner)
+        BookOutlineGeometry.recordOutlineScroll(other, scroll, owner: owner)
+        defer { BookOutlineGeometry.release(owner: owner) }
+
+        try await outlinesOnlyBottomChromeIsThePositionBar()
+
+        #expect(BookOutlineGeometry.outlinePinLines[other] == bar,
+                "the other book's bar words stand: \(String(describing: BookOutlineGeometry.outlinePinLines[other]))")
+        #expect(BookOutlineGeometry.outlinePinFrames[other] == frame,
+                "the other book's bar frame stands: \(String(describing: BookOutlineGeometry.outlinePinFrames[other]))")
+        #expect(BookOutlineGeometry.outlineScrolls[other] == scroll,
+                "the other book's page scroll stands: \(String(describing: BookOutlineGeometry.outlineScrolls[other]))")
     }
 
     /// A39's "literally looks like write mode", measured: the text that

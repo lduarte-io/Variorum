@@ -43,20 +43,6 @@ import Testing
 
 @testable import VariorumCore
 
-/// Waits for `semaphore` on a GCD thread — never a cooperative-pool one — for
-/// at most `bound`. An EVENT wait: the bound runs on that thread, so the run's
-/// queue cannot eat it; only the caller's own resumption afterwards queues,
-/// and nothing is measured across that hop.
-private func awaitSignal(_ semaphore: DispatchSemaphore, within bound: Duration) async -> Bool {
-    let (seconds, attoseconds) = bound.components
-    let timeout = DispatchTime.now() + .nanoseconds(Int(seconds * 1_000_000_000 + attoseconds / 1_000_000_000))
-    return await withCheckedContinuation { continuation in
-        DispatchQueue.global().async {
-            continuation.resume(returning: semaphore.wait(timeout: timeout) == .success)
-        }
-    }
-}
-
 /// Parks a reader connection's thread inside `sqlite3_step` — once, when armed —
 /// until released. Installed as the connection's progress handler. Its parks
 /// (the gate, and the exit pin's late arrival) are semaphores, so a release
@@ -102,10 +88,10 @@ private final class ReaderHold: @unchecked Sendable {
     }
 
     /// Waits for the reader to be parked — an event wait under the harness's
-    /// one bound (`HeldValues.defaultBound`), off the cooperative pool. The
+    /// one bound (`harnessEventBound`), off the cooperative pool. The
     /// sweep's own road to the park rides the lane (`World.startSweep`), so
     /// neither side of this wait queues behind the run.
-    func awaitEntered(within bound: Duration = HeldValues<Bool>.defaultBound) async -> Bool {
+    func awaitEntered(within bound: Duration = harnessEventBound) async -> Bool {
         await awaitSignal(entered, within: bound)
     }
 
@@ -121,7 +107,7 @@ private final class ReaderHold: @unchecked Sendable {
     /// The late read (`arriveLate`) is in flight — it holds the pool's
     /// reader — and has not parked.
     func awaitArrival() async -> Bool {
-        await awaitSignal(arrived, within: HeldValues<Bool>.defaultBound)
+        await awaitSignal(arrived, within: harnessEventBound)
     }
 
     /// The progress handler's body, on the reader's own thread.
@@ -521,7 +507,7 @@ struct PurgeSweepTeardownTests {
         let world = try World.make()
         defer { world.cleanUp() }
         let hold = try world.plantHold()
-        let backlog = RefillingBacklog(hopSeconds: Self.backlogHop)
+        let backlog = ForcedBacklog(.refilling(hopSeconds: Self.backlogHop))
         defer { backlog.stop() }
 
         // Started from the test task itself, as the two tests above start it.
@@ -589,7 +575,7 @@ private final class TeardownWitness: @unchecked Sendable {
         }
         guard let watched else { return }
         let (binding, hold, late) = watched
-        let bound = HeldValues<Bool>.defaultBound
+        let bound = harnessEventBound
         Thread { [self] in
             let deadline = ContinuousClock.now + bound
             var opened = !late
@@ -617,51 +603,7 @@ private final class TeardownWitness: @unchecked Sendable {
     /// The verdict, once the witness has one (it always does within its bound).
     func verdict() async -> Verdict {
         guard lock.withLock({ started }) else { return .neverLeft }
-        _ = await awaitSignal(done, within: HeldValues<Bool>.defaultBound * 2)
+        _ = await awaitSignal(done, within: harnessEventBound * 2)
         return lock.withLock { result } ?? .hung
-    }
-}
-
-/// A DEFAULT-priority backlog shaped like the runner's queue: it REFILLS —
-/// each 50 ms blocking slice re-posts itself at the back until stopped — so a
-/// job posted into it waits about `hopSeconds` however late it is posted (a
-/// one-shot backlog drains before the sweep's second hop is enqueued, and
-/// cannot model it). One probe, posted last, records when it started and how
-/// long it waited. Blocking (`usleep`), not spinning: it holds the pool's
-/// threads without loading the CPU; it stops by itself after four hops.
-private final class RefillingBacklog: @unchecked Sendable {
-    private let stopped = LockIsolated(false)
-    private let probeStart = LockIsolated<ContinuousClock.Instant?>(nil)
-    private let probeStarted = DispatchSemaphore(value: 0)
-    private let posted: ContinuousClock.Instant
-
-    init(hopSeconds: Double) {
-        let slices = ProcessInfo.processInfo.activeProcessorCount * (1 + Int((hopSeconds / 0.05).rounded(.up)))
-        let cap = ContinuousClock.now + .seconds(hopSeconds * 4)
-        for _ in 0..<slices { Self.post(stopped, until: cap) }
-        posted = ContinuousClock.now
-        let probeStart = probeStart, probeStarted = probeStarted
-        Task.detached(priority: .medium) {
-            probeStart.setValue(ContinuousClock.now)
-            probeStarted.signal()
-        }
-    }
-
-    private static func post(_ stopped: LockIsolated<Bool>, until cap: ContinuousClock.Instant) {
-        Task.detached(priority: .medium) {
-            usleep(50_000)
-            if !stopped.value, ContinuousClock.now < cap { post(stopped, until: cap) }
-        }
-    }
-
-    func stop() { stopped.setValue(true) }
-
-    /// When the probe started and how long it waited — an event wait off the
-    /// pool, never an `await` on the probe's task (that would escalate it past
-    /// the very backlog it times).
-    func probe() async -> (startedAt: ContinuousClock.Instant, waited: Duration)? {
-        guard await awaitSignal(probeStarted, within: HeldValues<Bool>.defaultBound),
-              let startedAt = probeStart.value else { return nil }
-        return (startedAt, startedAt - posted)
     }
 }

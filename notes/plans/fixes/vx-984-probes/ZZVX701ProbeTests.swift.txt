@@ -1,0 +1,533 @@
+//
+//  ZZVX701ProbeTests.swift — a THROWAWAY trace instrument (VX-701), never committed.
+//
+//  The Esc-boundary pin's body (`TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`)
+//  copied verbatim, with its harness, plus logging: every first-responder change of the probe's
+//  windows with its caller's stack, the find flag / ring / landing / projection changes with the
+//  setter's stack, and one state line per turn of the precondition's settle and of Esc's settle.
+//  Five forcings, each made inside this process: none · a main-actor flood · foreign nested pumps ·
+//  a key-window thief · the board's DB queue held until the bar opens.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import Observation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+/// The probe's window: every `makeFirstResponder` through it is logged with its caller.
+final class ZZVX701Window: NSWindow {
+    var onMakeFirstResponder: ((NSResponder?, Bool, [String]) -> Void)?
+
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let ok = super.makeFirstResponder(responder)
+        onMakeFirstResponder?(responder, ok, Thread.callStackSymbols)
+        return ok
+    }
+}
+
+enum ZZVX701Forcing: String, Sendable {
+    case control, flood, pump, keySteal, dbHeldToOpen
+}
+
+@MainActor
+final class ZZVX701Trace {
+    let label: String
+    let start = CFAbsoluteTimeGetCurrent()
+    var openedAt: CFAbsoluteTime?
+    var stopped = false
+    var names: [String: String] = [:]
+    weak var window: NSWindow?
+
+    init(_ label: String) { self.label = label }
+
+    func say(_ text: String) {
+        let now = CFAbsoluteTimeGetCurrent()
+        let t = Int((now - start) * 1000)
+        let o = openedAt.map { " o=\(Int((now - $0) * 1000))" } ?? ""
+        print("VX701|\(label)|t=\(t)\(o)|\(text)")
+    }
+
+    func name(_ id: String?) -> String {
+        guard let id else { return "?" }
+        return names[id] ?? String(id.suffix(4))
+    }
+
+    static func tag(_ object: AnyObject) -> String {
+        String(UInt(bitPattern: ObjectIdentifier(object).hashValue) & 0xFFFFF, radix: 16)
+    }
+
+    func describe(_ responder: NSResponder?) -> String {
+        guard let responder else { return "nil" }
+        if let w = responder as? NSWindow {
+            return w === window ? "WINDOW" : "otherWindow(\(type(of: w)))"
+        }
+        if let pane = responder as? PaneTextView {
+            let parts = (pane.identifier?.rawValue ?? "?|?").split(separator: "|")
+            let role = (parts.first.map(String.init) ?? "?").replacingOccurrences(of: "pane:", with: "")
+            let variant = parts.count > 1 ? String(parts[1]) : "?"
+            return "PANE[\(role)|\(name(variant))#\(Self.tag(pane)) live=\(pane.isEditable) win=\(pane.window != nil)]"
+        }
+        if let text = responder as? NSTextView, text.isFieldEditor {
+            let owner = text.delegate.map { "\(type(of: $0))#\(Self.tag($0 as AnyObject))" } ?? "nil"
+            return "FIELD_EDITOR(for=\(owner))"
+        }
+        return "\(type(of: responder))#\(Self.tag(responder))"
+    }
+
+    /// The caller frames, innermost first, with the run-time plumbing dropped.
+    nonisolated static func frames(_ stack: [String], skip: Int = 1, limit: Int = 24) -> String {
+        let plumbing: Set<String> = [
+            "libdispatch.dylib", "libsystem_pthread.dylib", "libswift_Concurrency.dylib",
+            "libdyld.dylib", "dyld", "libswiftCore.dylib", "libobjc.A.dylib",
+        ]
+        return stack.dropFirst(skip).compactMap { line -> String? in
+            let cols = line.split(separator: " ", omittingEmptySubsequences: true)
+            guard cols.count >= 4 else { return nil }
+            let image = String(cols[1])
+            if plumbing.contains(image) { return nil }
+            let symbol = cols[3...].joined(separator: " ").components(separatedBy: " + ").first ?? ""
+            return "\(image):\(symbol)"
+        }.prefix(limit).joined(separator: " < ")
+    }
+}
+
+/// Logs every change of one observable read, with the setter's stack, until the trace stops.
+@MainActor
+func zzvx701Watch(_ name: String, _ trace: ZZVX701Trace, _ read: @escaping @MainActor @Sendable () -> String) {
+    guard !trace.stopped else { return }
+    _ = withObservationTracking {
+        read()
+    } onChange: {
+        let stack = Thread.callStackSymbols
+        Task { @MainActor in
+            guard !trace.stopped else { return }
+            trace.say("\(name) -> \(read()) by \(ZZVX701Trace.frames(stack))")
+            zzvx701Watch(name, trace, read)
+        }
+    }
+}
+
+@MainActor
+final class ZZVX701Forcer {
+    let kind: ZZVX701Forcing
+    private(set) var stop = false
+    private var tasks: [Task<Void, Never>] = []
+    private var stealer: NSWindow?
+    let release = LockIsolated(false)
+    let holding = LockIsolated(false)
+
+    init(_ kind: ZZVX701Forcing) { self.kind = kind }
+
+    func begin(db: AppDatabase, trace: ZZVX701Trace) async {
+        switch kind {
+        case .control:
+            break
+        case .flood:
+            // Foreign main-actor jobs: eight loops, each 25 ms of synchronous work then a yield.
+            for _ in 0..<8 {
+                tasks.append(Task { @MainActor in
+                    while !self.stop {
+                        let until = CFAbsoluteTimeGetCurrent() + 0.025
+                        while CFAbsoluteTimeGetCurrent() < until {}
+                        await Task.yield()
+                    }
+                })
+            }
+        case .pump:
+            // Foreign nested pumps: four loops, each a 40-ms nested run of the main run loop.
+            for _ in 0..<4 {
+                tasks.append(Task { @MainActor in
+                    while !self.stop {
+                        ZZVX701Harness.pump(0.04)
+                        await Task.yield()
+                    }
+                })
+            }
+        case .keySteal:
+            let thief = NSWindow(
+                contentRect: NSRect(x: 1180, y: 80, width: 260, height: 160),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            thief.isReleasedWhenClosed = false
+            thief.title = "vx701 thief"
+            stealer = thief
+            tasks.append(Task { @MainActor in
+                while !self.stop {
+                    thief.makeKeyAndOrderFront(nil)
+                    try? await Task.sleep(for: .milliseconds(10))
+                }
+            })
+        case .dbHeldToOpen:
+            // The board's DB queue held from before the mount until the bar opens (cap 6 s):
+            // the board's `.task` reads (`start()`'s first delivery among them) land after `open()`.
+            let release = self.release
+            let holding = self.holding
+            tasks.append(Task.detached {
+                _ = try? await db.write { _ in
+                    holding.setValue(true)
+                    let cap = CFAbsoluteTimeGetCurrent() + 6
+                    while !release.value, CFAbsoluteTimeGetCurrent() < cap {
+                        Thread.sleep(forTimeInterval: 0.002)
+                    }
+                }
+            })
+            let by = Date().addingTimeInterval(3)
+            while !holding.value, Date() < by { try? await Task.sleep(for: .milliseconds(2)) }
+        }
+        trace.say("forcing \(kind.rawValue) begun holding=\(holding.value)")
+    }
+
+    func releaseHold(_ trace: ZZVX701Trace) {
+        guard kind == .dbHeldToOpen else { return }
+        release.setValue(true)
+        trace.say("forcing dbHeldToOpen released")
+    }
+
+    func end() async {
+        stop = true
+        release.setValue(true)
+        for task in tasks { await task.value }
+        tasks = []
+        stealer?.orderOut(nil)
+        stealer?.close()
+        stealer = nil
+    }
+}
+
+// MARK: - The pin's harness, copied (`TakesFindBoardTests`' private helpers)
+
+@MainActor
+enum ZZVX701Harness {
+    static func pump(_ seconds: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    static func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        until predicate: () -> Bool, maxTurns: Int = 40
+    ) async {
+        for _ in 0..<maxTurns {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return }
+        }
+    }
+
+    static func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    static func pane(_ variantID: String, role: String = "article", in view: NSView) -> PaneTextView? {
+        panes(in: view).first { $0.identifier?.rawValue == "pane:\(role)|\(variantID)" }
+    }
+
+    static func articleScrollView(in root: NSView) -> NSScrollView? {
+        guard let pane = panes(in: root)
+            .first(where: { $0.identifier?.rawValue.hasPrefix("pane:article|") == true })
+        else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    static func isOnScreen(_ pane: PaneTextView, _ article: NSScrollView) -> Bool {
+        let frame = pane.convert(pane.bounds, to: article.contentView)
+        let visible = article.contentView.bounds
+        return frame.minY >= visible.minY - 2 && frame.maxY <= visible.maxY + 2
+    }
+
+    static func findField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable,
+           field.placeholderString == TakesFindCopy.fieldPrompt
+            || field.placeholderAttributedString?.string == TakesFindCopy.fieldPrompt {
+            return field
+        }
+        for sub in view.subviews {
+            if let field = findField(in: sub) { return field }
+        }
+        return nil
+    }
+
+    static func proseText(_ i: Int) -> String {
+        "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+            + "once at the article's measure so the rows have real height."
+    }
+
+    struct Fixture: @unchecked Sendable {
+        let postID: String
+        let blocks: [(block: String, variant: String)]
+        let defaults: UserDefaults
+    }
+
+    static func withSession(
+        blocks: Int,
+        trace: ZZVX701Trace,
+        _ body: @MainActor (
+            _ session: AppSession, _ fixture: Fixture, _ db: AppDatabase,
+            _ mount: @MainActor (TakesViewModel) async -> (ZZVX701Window, NSHostingView<TakesBoardView>)
+        ) async throws -> Void
+    ) async throws {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX701Probe-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "find fixture")
+            var made: [(block: String, variant: String)] = []
+            for i in 1...blocks {
+                let minted = try session.operations.newBlock(
+                    in: post.id, text: proseText(i), registeringUndo: false)
+                made.append((minted.block.id, minted.variant.id))
+            }
+            for (index, pair) in made.enumerated() { trace.names[pair.variant] = "b\(index + 1)" }
+            let fixture = Fixture(postID: post.id, blocks: made, defaults: defaults)
+
+            var windows: [ZZVX701Window] = []
+            var observations: [NSKeyValueObservation] = []
+            defer {
+                observations.forEach { $0.invalidate() }
+                for window in windows {
+                    window.onMakeFirstResponder = nil
+                    window.orderOut(nil)
+                    window.close()
+                }
+            }
+            let mount: @MainActor (TakesViewModel) async -> (
+                ZZVX701Window, NSHostingView<TakesBoardView>
+            ) = { model in
+                let window = ZZVX701Window(
+                    contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                    styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                let w = "w\(windows.count + 1)"
+                window.onMakeFirstResponder = { [weak window] responder, ok, stack in
+                    trace.say("\(w) makeFirstResponder(\(trace.describe(responder))) ok=\(ok) now=\(trace.describe(window?.firstResponder)) by \(ZZVX701Trace.frames(stack))")
+                }
+                observations.append(window.observe(\.firstResponder, options: [.new]) { observed, _ in
+                    MainActor.assumeIsolated {
+                        trace.say("\(w) KVO firstResponder=\(trace.describe(observed.firstResponder))")
+                    }
+                })
+                trace.window = window
+                let hosting = NSHostingView(
+                    rootView: TakesBoardView(session: session, postID: post.id, model: model))
+                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+                window.contentView = hosting
+                window.makeKeyAndOrderFront(nil)
+                windows.append(window)
+                await settle(window, hosting, until: {
+                    panes(in: hosting).contains {
+                        $0.identifier?.rawValue.hasPrefix("pane:article|") == true
+                    }
+                })
+                await settle(window, hosting, until: { false }, maxTurns: 8)
+                return (window, hosting)
+            }
+            try await body(session, fixture, db, mount)
+        }
+    }
+
+    static func landingModel(
+        session: AppSession, fixture: Fixture, db: AppDatabase
+    ) async throws -> TakesViewModel {
+        let model = TakesViewModel(
+            session: session, postID: fixture.postID, defaults: fixture.defaults)
+        model.landingEnabled = true
+        model.adopt(try await db.read { try Queries.takesProjection($0, post: fixture.postID) })
+        return model
+    }
+
+    static func enterOn(
+        _ block: (block: String, variant: String), _ router: CommandRouter, _ postID: String
+    ) -> UUID {
+        router.forgetCurrentBlock(for: postID)
+        let token = router.registerDetail(postID: postID, mode: .write) { _ in }
+        router.noteFocusedBlock(block.block, variantID: block.variant, postID: postID, utf16Offset: 0)
+        return token
+    }
+}
+
+// MARK: - The pin's body, logged
+
+@MainActor
+func zzvx701EscBody(_ forcing: ZZVX701Forcing, label: String) async throws {
+    typealias H = ZZVX701Harness
+    let trace = ZZVX701Trace(label)
+    let forcer = ZZVX701Forcer(forcing)
+    trace.say("BEGIN forcing=\(forcing.rawValue) active=\(NSApp.isActive) appKey=\(NSApp.keyWindow.map { "\(type(of: $0))" } ?? "nil") visibleWindows=\(NSApp.windows.filter(\.isVisible).count)")
+    do {
+        try await H.withSession(blocks: 60, trace: trace) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let target = fixture.blocks[39]
+            let token = H.enterOn(target, router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            // Showing 1: the entry reveals block 40; she scrolls to the top; leaves.
+            let first = try await H.landingModel(session: session, fixture: fixture, db: db)
+            let (window1, hosting1) = await mount(first)
+            let article1 = try #require(H.articleScrollView(in: hosting1))
+            let deadline1 = Date().addingTimeInterval(4)
+            while !(H.pane(target.variant, in: hosting1).map { H.isOnScreen($0, article1) } ?? false),
+                  Date() < deadline1 {
+                await H.settle(window1, hosting1, until: { false }, maxTurns: 2)
+            }
+            trace.say("s1 revealed fr=\(trace.describe(window1.firstResponder)) key=\(window1.isKeyWindow) active=\(NSApp.isActive)")
+            first.clearArticleLanding()   // her hand (see the pin above)
+            article1.contentView.scroll(to: .zero)
+            article1.reflectScrolledClipView(article1.contentView)
+            await H.settle(window1, hosting1, until: { false }, maxTurns: 12)
+            window1.contentView = nil
+            first.teardown()
+            window1.orderOut(nil)
+            trace.say("s1 left")
+
+            // Showing 2 — the round trip: R-18l-13 reveals block 40 (road A gone).
+            let model = try await H.landingModel(session: session, fixture: fixture, db: db)
+            zzvx701Watch("fieldHoldsKeyboard", trace) { "\(model.find.fieldHoldsKeyboard)" }
+            zzvx701Watch("isPresented", trace) { "\(model.find.isPresented)" }
+            zzvx701Watch("ring", trace) { model.focusedPane.map { "\(trace.name($0.variantID))@\($0.columnID)" } ?? "nil" }
+            zzvx701Watch("landing", trace) { model.articleLanding == nil ? "nil" : "pending" }
+            zzvx701Watch("projection", trace) { "adopted slots=\(model.projection.slots.count)" }
+            await forcer.begin(db: db, trace: trace)
+            let (window, hosting) = await mount(model)
+            @MainActor func state() -> String {
+                let p40 = H.pane(target.variant, in: hosting)
+                let field = H.findField(in: hosting)
+                let fieldFace = field.map { "#\(ZZVX701Trace.tag($0)) win=\($0.window != nil) ed=\($0.currentEditor() != nil)" } ?? "none"
+                let p40Face = p40.map { "#\(ZZVX701Trace.tag($0)) live=\($0.isEditable)" } ?? "none"
+                let appKey = NSApp.keyWindow.map { $0 === window ? "ours" : "\(type(of: $0))" } ?? "nil"
+                return "fhk=\(model.find.fieldHoldsKeyboard) bar=\(TakesFindFaces.bar != nil) field=\(fieldFace) fr=\(trace.describe(window.firstResponder)) p40=\(p40Face) key=\(window.isKeyWindow) appKey=\(appKey) active=\(NSApp.isActive) landing=\(model.articleLanding != nil)"
+            }
+            @MainActor func settleLogged(_ phase: String, until predicate: () -> Bool, maxTurns: Int) async {
+                for turn in 1...maxTurns {
+                    hosting.layoutSubtreeIfNeeded()
+                    window.layoutIfNeeded()
+                    window.displayIfNeeded()
+                    H.pump(0.02)
+                    await Task.yield()
+                    try? await Task.sleep(for: .milliseconds(20))
+                    let done = predicate()
+                    trace.say("\(phase) turn=\(turn) \(state()) done=\(done)")
+                    if done { return }
+                }
+            }
+            trace.say("s2 mounted \(state())")
+            let article = try #require(H.articleScrollView(in: hosting))
+            let revealedBy = Date().addingTimeInterval(4)
+            var revealTurns = 0
+            while !(H.pane(target.variant, in: hosting).map { H.isOnScreen($0, article) } ?? false),
+                  Date() < revealedBy {
+                revealTurns += 2
+                await H.settle(window, hosting, until: { false }, maxTurns: 2)
+            }
+            trace.say("s2 revealed after \(revealTurns) turns \(state())")
+            let ring = try #require(model.focusedPane, "precondition: the entry ring landed")
+            #expect(ring.blockID == target.block && model.isPaneLive(ring),
+                    "precondition: the authority says LIVE")
+            #expect(H.pane(target.variant, in: hosting) != nil,
+                    "R-18l-13: the mode round trip BUILDS the ring's pane — the entry road into this boundary is gone")
+
+            // ⌘F — the field takes the keyboard — then her scroll far away.
+            trace.openedAt = CFAbsoluteTimeGetCurrent()
+            trace.say("OPEN \(state())")
+            model.find.open()
+            forcer.releaseHold(trace)
+            await settleLogged("pre", until: { model.find.fieldHoldsKeyboard }, maxTurns: 20)
+            let pre = model.find.fieldHoldsKeyboard
+            trace.say("PRECONDITION \(pre ? "HELD" : "STARVED") \(state())")
+            #expect(model.find.fieldHoldsKeyboard, "precondition: the field took the keyboard")
+            let landingOverBy = Date().addingTimeInterval(4)
+            while model.articleLanding != nil, Date() < landingOverBy {
+                await H.settle(window, hosting, until: { false }, maxTurns: 2)
+            }
+            let far = fixture.blocks[55]
+            model.landAuthorityFocus(TakesViewModel.PaneKey(
+                columnID: TakesViewModel.takesMainColumnID,
+                blockID: far.block, variantID: far.variant))
+            await H.settle(window, hosting, until: { false }, maxTurns: 6)
+            trace.say("staged \(state())")
+            let farRing = try #require(model.focusedPane, "precondition: the ring moved")
+            #expect(farRing.blockID == far.block && model.isPaneLive(farRing),
+                    "precondition: the authority says block 56's take is LIVE")
+            #expect(H.pane(far.variant, in: hosting) == nil,
+                    "precondition: the column never built block 56's row — no pane for the live take")
+
+            // Esc — the hand-back has nowhere to land.
+            trace.say("ESC \(state())")
+            model.find.close()
+            await settleLogged("esc", until: { window.firstResponder is PaneTextView }, maxTurns: 12)
+            let reached = window.firstResponder is PaneTextView
+            withKnownIssue(
+                "R1-M1 (b): Esc's hand-back has no built pane to reach — the window keeps the keyboard until a click or the row scrolls back (HONEST BOUNDARIES 8, QUESTIONS #157 (7))"
+            ) {
+                #expect(window.firstResponder is PaneTextView,
+                        "the keyboard reached a pane — (b) was flipped or U8 landed: re-read the boundary")
+            }
+            #expect(H.pane(far.variant, in: hosting) == nil,
+                    "Esc never moves the page (decision 1's 'her place kept')")
+            trace.say("SUMMARY forcing=\(forcing.rawValue) precondition=\(pre ? "HELD" : "STARVED") afterEsc=\(trace.describe(window.firstResponder)) knownIssue=\(reached ? "NOT-RECORDED" : "recorded") pageKept=\(H.pane(far.variant, in: hosting) == nil)")
+            trace.stopped = true
+        }
+    } catch {
+        trace.stopped = true
+        await forcer.end()
+        throw error
+    }
+    trace.stopped = true
+    await forcer.end()
+    trace.say("END")
+}
+
+@MainActor
+@Suite("VX-701 probe — the pin's body under forcings (throwaway)", .serialized)
+struct ZZVX701ProbeTests {
+    @Test(arguments: [
+        "control-1", "control-2", "flood-1", "flood-2", "pump-1", "pump-2",
+        "keySteal-1", "dbHeldToOpen-1", "dbHeldToOpen-2",
+    ])
+    func escBoundaryUnderForcing(_ label: String) async throws {
+        let kind = try #require(ZZVX701Forcing(rawValue: String(label.split(separator: "-")[0])))
+        try await zzvx701EscBody(kind, label: label)
+    }
+}
+
+@MainActor
+@Suite("VX-701 probe — the pin's body, repeated inside a slice (throwaway)", .serialized)
+struct ZZVX701SliceProbeTests {
+    @Test(arguments: 1...4)
+    func escBoundaryInASlice(_ n: Int) async throws {
+        try await zzvx701EscBody(.control, label: "slice-\(n)")
+    }
+}

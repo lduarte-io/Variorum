@@ -238,6 +238,11 @@ struct OwnershipBadgeView: View {
     let tokens: VoiceTokens
     let badge: OwnershipBadgeFace.Badge
     let postID: String
+    #if DEBUG
+    /// This badge's name in `OwnershipBadgeProbe` (its teardown takes only its
+    /// own).
+    @State private var probeOwner = UUID()
+    #endif
 
     var body: some View {
         Group {
@@ -261,8 +266,8 @@ struct OwnershipBadgeView: View {
             }
         }
         #if DEBUG
-        .onAppear { OwnershipBadgeProbe.drawn[postID] = badge }
-        .onDisappear { if OwnershipBadgeProbe.drawn[postID] == badge { OwnershipBadgeProbe.drawn[postID] = nil } }
+        .onAppear { OwnershipBadgeProbe.recordDrawn(badge, for: postID, owner: probeOwner) }
+        .onDisappear { OwnershipBadgeProbe.withdrawDrawn(postID, owner: probeOwner) }
         #endif
     }
 }
@@ -281,6 +286,11 @@ private struct SharedMarkDoor: View {
     let books: [SharedBook]
     let postID: String
     @State private var listShown = false
+    #if DEBUG
+    /// This door's name in `OwnershipBadgeProbe` (its teardown takes only its
+    /// own).
+    @State private var probeOwner = UUID()
+    #endif
 
     /// The target's side: the 9-pt glyph's ~10-pt box grown outward by
     /// ~3 pt a side.
@@ -320,9 +330,7 @@ private struct SharedMarkDoor: View {
                 #if DEBUG
                 .onAppear { register(books) }
                 .onChange(of: books) { _, now in register(now) }
-                .onDisappear {
-                    if OwnershipBadgeProbe.doors[postID]?.books == books { OwnershipBadgeProbe.doors[postID] = nil }
-                }
+                .onDisappear { OwnershipBadgeProbe.withdrawDoor(postID, owner: probeOwner) }
                 #endif
             }
     }
@@ -332,9 +340,11 @@ private struct SharedMarkDoor: View {
     /// function a list row's press calls.
     private func register(_ books: [SharedBook]) {
         let postID = postID
-        OwnershipBadgeProbe.doors[postID] = .init(
-            help: OwnershipBadgeCopy.sharedHelp(books.map(\.shownName)), books: books,
-            open: { Self.open($0, at: postID) })
+        OwnershipBadgeProbe.registerDoor(
+            .init(
+                help: OwnershipBadgeCopy.sharedHelp(books.map(\.shownName)), books: books,
+                open: { Self.open($0, at: postID) }),
+            for: postID, owner: probeOwner)
     }
     #endif
 }
@@ -372,9 +382,16 @@ private struct SharedBooksList: View {
 /// **WHICH BADGE EACH ROW DREW, AS A TEST ORACLE** (the `PoolTuckProbe`
 /// pattern): recorded on appear, cleared on disappear — an absent row is an
 /// honest "no badge drawn". DEBUG only.
+///
+/// Every record names the badge or door that drew it, and a teardown takes
+/// only its own (`Core/Views/DebugOracleOwnership.swift`): a remount, or a
+/// later test's row on the same `.incrementing` note id, is a twin that can
+/// draw the SAME badge, so a closed row's late teardown clearing by an equal
+/// value would erase the live twin's record.
 @MainActor
 enum OwnershipBadgeProbe {
-    static var drawn: [String: OwnershipBadgeFace.Badge] = [:]
+    private static var drawnStore = OwnedRegistrations<String, OwnershipBadgeFace.Badge>()
+    static var drawn: [String: OwnershipBadgeFace.Badge] { drawnStore.current }
     /// **VX-1075 — each drawn shared mark's DOOR, by note** (the
     /// `MembershipChipProbe` shape): registered by the mark's own control —
     /// its hover, the books its list names, and the very function a list
@@ -384,10 +401,29 @@ enum OwnershipBadgeProbe {
         let books: [SharedBook]
         let open: (SharedBook) -> Void
     }
-    static var doors: [String: SharedDoor] = [:]
+    private static var doorStore = OwnedRegistrations<String, SharedDoor>()
+    static var doors: [String: SharedDoor] { doorStore.current }
+
+    static func recordDrawn(_ badge: OwnershipBadgeFace.Badge, for postID: String, owner: UUID) {
+        drawnStore.publish(badge, for: postID, owner: owner)
+    }
+
+    static func withdrawDrawn(_ postID: String, owner: UUID) {
+        drawnStore.withdraw(postID, owner: owner)
+    }
+
+    static func registerDoor(_ door: SharedDoor, for postID: String, owner: UUID) {
+        doorStore.publish(door, for: postID, owner: owner)
+    }
+
+    static func withdrawDoor(_ postID: String, owner: UUID) {
+        doorStore.withdraw(postID, owner: owner)
+    }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
     static func reset() {
-        drawn = [:]
-        doors = [:]
+        drawnStore.forgetAll()
+        doorStore.forgetAll()
     }
 }
 #endif

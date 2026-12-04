@@ -90,13 +90,6 @@ private func purgersPage(
     }
 }
 
-private final class StatementLog: @unchecked Sendable {
-    private let lock = NSLock()
-    private var statements: [String] = []
-    func append(_ sql: String) { lock.withLock { statements.append(sql) } }
-    var all: [String] { lock.withLock { statements } }
-}
-
 private func scanPoint(_ db: AppDatabase) throws -> Int64 {
     Int64(try db.fetchString("SELECT value FROM sync_state WHERE key = 'last_purge_seq'") ?? "0") ?? 0
 }
@@ -121,10 +114,7 @@ struct VX1110LedgerGroupTests {
         try #require(purger.groups == 5)
         try await withOperationsAsync { ops, db in
             let notes = try notesWorld(ops, db, count: 5)
-            let log = StatementLog()
-            try await db.write { db in
-                db.trace { event in if case .statement(let s) = event { log.append(s.expandedSQL) } }
-            }
+            let log = try traceStatements(db)
             let transport = VX1110RecordingPurgeTransport(horizon: 1_000)
             await transport.setLedger(purger.page)
 

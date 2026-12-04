@@ -507,6 +507,11 @@ struct MembershipChoiceSheet: View {
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
+    #if DEBUG
+    /// This sheet's name in `MembershipChoiceProbe` (its teardown takes only
+    /// its own).
+    @State private var probeOwner = UUID()
+    #endif
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -549,8 +554,8 @@ struct MembershipChoiceSheet: View {
         .frame(width: 480, alignment: .leading)
         .background(tokens.surface)
         #if DEBUG
-        .onAppear { MembershipChoiceProbe.shown = choice }
-        .onDisappear { if MembershipChoiceProbe.shown == choice { MembershipChoiceProbe.shown = nil } }
+        .onAppear { MembershipChoiceProbe.record(choice, owner: probeOwner) }
+        .onDisappear { MembershipChoiceProbe.release(owner: probeOwner) }
         #endif
     }
 }
@@ -583,9 +588,22 @@ extension View {
 #if DEBUG
 /// **WHAT THE MOUNTED CHOICE SAID, AS A TEST ORACLE** (the `BookStateProbe`
 /// pattern): recorded on appear, cleared on disappear. DEBUG only.
+///
+/// The record names the sheet that drew it, and a teardown takes only its own
+/// (`Core/Views/DebugOracleOwnership.swift`): the slot is process-wide and a
+/// re-asked choice is EQUAL to the one before it, so clearing by an equal
+/// value would erase the live sheet's record.
 @MainActor
 enum MembershipChoiceProbe {
-    static var shown: MembershipChoice?
+    private static var slot = OwnedSlot<MembershipChoice>()
+    static var shown: MembershipChoice? { slot.value }
+
+    static func record(_ choice: MembershipChoice, owner: UUID) { slot.publish(choice, owner: owner) }
+
+    static func release(owner: UUID) { slot.release(owner: owner) }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
+    static func forget() { slot.forget() }
 }
 #endif
 

@@ -379,7 +379,7 @@ struct MembershipChoiceTests {
             let doors = MembershipDoors(session: session)
             _ = try await doors.addOrOffer(world.shared.id, to: world.mine.id)
             let item = try #require(doors.pending)
-            MembershipChoiceProbe.shown = nil
+            MembershipChoiceProbe.forget()
             try await mounted(MembershipChoiceSheet(choice: item, onCopy: {}, onMove: {})) {
                 #expect(MembershipChoiceProbe.shown == item)
             }
@@ -392,7 +392,7 @@ struct MembershipChoiceTests {
     @Test func row14_theChipsAddOffersTheChoice() async throws {
         try await withChoiceWorld { session, db in
             let world = try shelf(session)
-            MembershipChoiceProbe.shown = nil
+            MembershipChoiceProbe.forget()
             MembershipChipProbe.addDoor = nil
             try await mounted(MembershipChip(session: session, postID: world.shared.id)) {
                 await settle(until: { MembershipChipProbe.addDoor != nil })
@@ -479,7 +479,7 @@ struct MembershipChoiceTests {
         try await withChoiceWorld { session, db in
             let world = try shelf(session)
             let model = PoolPostsModel(session: session)
-            MembershipChoiceProbe.shown = nil
+            MembershipChoiceProbe.forget()
             try await mounted(PoolPostsView(
                 session: session, model: model,
                 onDuplicateAsVersion: { _, _ in }, onArchive: { _ in },
@@ -504,7 +504,7 @@ struct MembershipChoiceTests {
         try await withChoiceWorld { session, db in
             let world = try shelf(session)
             let model = ShelfViewModel(session: session)
-            MembershipChoiceProbe.shown = nil
+            MembershipChoiceProbe.forget()
             try await mounted(ShelfView(
                 session: session, model: model,
                 readings: ReadingsViewModel(session: session),
@@ -524,7 +524,7 @@ struct MembershipChoiceTests {
         try await withChoiceWorld { session, db in
             let world = try shelf(session)
             let readings = ReadingsViewModel(session: session)
-            MembershipChoiceProbe.shown = nil
+            MembershipChoiceProbe.forget()
             try await mounted(ManageReadingPostsSheet(
                 session: session, model: readings, reading: world.plain)
             ) {

@@ -284,6 +284,10 @@ struct PoolPostsView: View {
     @State private var pendingDelete: NoteDeleteConfirm?
     /// 13i-d U5: the move's confirm (the books the note would leave).
     @State private var wingMove: WingsModel.MoveAsk?
+    #if DEBUG
+    /// This page's name in `PoolTuckProbe` (its teardown takes only its own).
+    @State private var oracleOwner = UUID()
+    #endif
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -396,7 +400,7 @@ struct PoolPostsView: View {
         #if DEBUG
         .onAppear { recordMasthead() }
         .onChange(of: PoolTuckProbe.Face(model)) { _, _ in recordMasthead() }
-        .onDisappear { PoolTuckProbe.forgetFace() }
+        .onDisappear { PoolTuckProbe.releaseFace(owner: oracleOwner) }
         #endif
         .deleteNoteConfirmDialog($pendingDelete) { confirm in
             NoteDeletion.fire(session: session, postIDs: confirm.postIDs)
@@ -456,7 +460,8 @@ struct PoolPostsView: View {
             toggle: model.tuckedCount > 0 ? PoolTuckCopy.toggle(showing: model.showsTucked) : nil,
             empty: PoolTuckCopy.empty(loose: model.looseCount, tucked: model.tuckedCount),
             tuckedSection: model.showsTucked && !model.tucked.isEmpty,
-            looseSection: model.showsTucked && !model.tucked.isEmpty && !model.posts.isEmpty)
+            looseSection: model.showsTucked && !model.tucked.isEmpty && !model.posts.isEmpty,
+            owner: oracleOwner)
     }
     #endif
 
@@ -539,8 +544,7 @@ struct PoolPostsView: View {
         .onTapGesture { onOpen(.post(item.postID)) }
         .draggable(item.postID)
         #if DEBUG
-        .onAppear { PoolTuckProbe.recordRow(item.postID, tucked: tucked) }
-        .onDisappear { PoolTuckProbe.forgetRow(item.postID, tucked: tucked) }
+        .modifier(PoolTuckRowRecord(postID: item.postID, tucked: tucked))
         #endif
         .contextMenu {
             Button("Open") { onOpen(.post(item.postID)) }
@@ -677,7 +681,13 @@ nonisolated enum PoolTuckCopy {
 /// are recorded from the page's own `onAppear`/`onChange`; each card from its
 /// own `onAppear`, cleared on disappear — so an absent row is an honest "not
 /// drawn". DEBUG only; the shipping face carries none of it. One Pool page is
-/// mounted at a time (the sidebar's one destination), so it is unkeyed.
+/// the sidebar's one destination, so the page's facts are unkeyed.
+///
+/// Every record names the page or card that drew it, and a teardown takes
+/// only its own (`Core/Views/DebugOracleOwnership.swift`): a page in another
+/// window, a remount, and a page an earlier test left behind all write the
+/// same unkeyed slot, so a closed page's late `onDisappear` would otherwise
+/// erase a live page's facts.
 @MainActor
 enum PoolTuckProbe {
     struct Drawn: Equatable {
@@ -705,37 +715,84 @@ enum PoolTuckProbe {
         }
     }
 
-    private(set) static var drawn = Drawn()
+    /// The page's own fields of `Drawn`.
+    private struct Page {
+        var masthead: String
+        var toggle: String?
+        var empty: String?
+        var tuckedSection: Bool
+        var looseSection: Bool
+    }
 
-    static func reset() { drawn = Drawn() }
+    /// A card's place: its note and its run. Per run because SwiftUI may mount
+    /// a card's NEW place before it unmounts the old one (an untucked note
+    /// moving runs).
+    private struct Card: Hashable {
+        let postID: String
+        let tucked: Bool
+    }
+
+    private static var pageSlot = OwnedSlot<Page>()
+    private static var cardStore = OwnedRegistrations<Card, Bool>()
+
+    /// What the Pool drew — the newest page's facts and every drawn card.
+    static var drawn: Drawn {
+        var result = Drawn()
+        if let page = pageSlot.value {
+            result.masthead = page.masthead
+            result.toggle = page.toggle
+            result.empty = page.empty
+            result.tuckedSection = page.tuckedSection
+            result.looseSection = page.looseSection
+        }
+        for card in cardStore.current.keys {
+            if card.tucked {
+                result.tuckedRows.insert(card.postID)
+            } else {
+                result.looseRows.insert(card.postID)
+            }
+        }
+        return result
+    }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
+    static func reset() {
+        pageSlot.forget()
+        cardStore.forgetAll()
+    }
 
     static func recordFace(
         masthead: String, toggle: String?, empty: String?, tuckedSection: Bool,
-        looseSection: Bool
+        looseSection: Bool, owner: UUID
     ) {
-        drawn.masthead = masthead
-        drawn.toggle = toggle
-        drawn.empty = empty
-        drawn.tuckedSection = tuckedSection
-        drawn.looseSection = looseSection
+        pageSlot.publish(
+            Page(
+                masthead: masthead, toggle: toggle, empty: empty,
+                tuckedSection: tuckedSection, looseSection: looseSection),
+            owner: owner)
     }
 
-    static func forgetFace() {
-        drawn.masthead = nil
-        drawn.toggle = nil
-        drawn.empty = nil
-        drawn.tuckedSection = false
-        drawn.looseSection = false
+    static func releaseFace(owner: UUID) { pageSlot.release(owner: owner) }
+
+    static func recordRow(_ postID: String, tucked: Bool, owner: UUID) {
+        cardStore.publish(true, for: Card(postID: postID, tucked: tucked), owner: owner)
     }
 
-    static func recordRow(_ postID: String, tucked: Bool) {
-        if tucked { drawn.tuckedRows.insert(postID) } else { drawn.looseRows.insert(postID) }
+    static func withdrawRow(_ postID: String, tucked: Bool, owner: UUID) {
+        cardStore.withdraw(Card(postID: postID, tucked: tucked), owner: owner)
     }
+}
 
-    /// Per class: SwiftUI may mount a card's NEW place before it unmounts the
-    /// old one (an untucked note moving runs), so a forget clears only its own.
-    static func forgetRow(_ postID: String, tucked: Bool) {
-        if tucked { drawn.tuckedRows.remove(postID) } else { drawn.looseRows.remove(postID) }
+/// A card's record, as a modifier so each drawn card names itself.
+private struct PoolTuckRowRecord: ViewModifier {
+    let postID: String
+    let tucked: Bool
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { PoolTuckProbe.recordRow(postID, tucked: tucked, owner: owner) }
+            .onDisappear { PoolTuckProbe.withdrawRow(postID, tucked: tucked, owner: owner) }
     }
 }
 #endif

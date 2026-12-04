@@ -146,6 +146,13 @@ struct TakesFindOffScopeMarker: View {
 /// declaration (the `TakesCellChrome` pattern). Not DEBUG-scoped per session:
 /// the find is one board at a time in every pin that reads it, and each pin
 /// resets first.
+///
+/// Every record names the bar or marker that drew it, and a teardown takes
+/// only its own (`Core/Views/DebugOracleOwnership.swift`): the bar slot is
+/// process-wide and the markers are keyed by block ids every `.incrementing`
+/// world mints again, so a closed board's late `onDisappear` — another
+/// window's, or an earlier test's — would otherwise erase a live board's
+/// record.
 @MainActor
 enum TakesFindFaces {
     struct Bar: Equatable {
@@ -156,16 +163,75 @@ enum TakesFindFaces {
         var currentOffScope = false
     }
 
-    static var bar: Bar?
-    static var markers: [String: String] = [:]
+    private static var barSlot = OwnedSlot<Bar>()
+    private static var markerStore = OwnedRegistrations<String, String>()
+    private static var markerFrameStore = OwnedRegistrations<String, CGRect>()
+
+    static var bar: Bar? { barSlot.value }
+    static var markers: [String: String] { markerStore.current }
     /// Where each marker is drawn, in window space (SwiftUI's `.global`) — the
     /// pin that holds it OUT of the prose (her R-Q2) reads the x.
-    static var markerFrames: [String: CGRect] = [:]
+    static var markerFrames: [String: CGRect] { markerFrameStore.current }
 
+    static func recordBar(_ bar: Bar, owner: UUID) { barSlot.publish(bar, owner: owner) }
+
+    static func releaseBar(owner: UUID) { barSlot.release(owner: owner) }
+
+    static func recordMarker(_ words: String, blockID: String, owner: UUID) {
+        markerStore.publish(words, for: blockID, owner: owner)
+    }
+
+    static func recordMarkerFrame(_ frame: CGRect, blockID: String, owner: UUID) {
+        markerFrameStore.publish(frame, for: blockID, owner: owner)
+    }
+
+    static func withdrawMarker(_ blockID: String, owner: UUID) {
+        markerStore.withdraw(blockID, owner: owner)
+        markerFrameStore.withdraw(blockID, owner: owner)
+    }
+
+    /// A PIN's door, unconditional (a pin owns nothing).
     static func reset() {
-        bar = nil
-        markers = [:]
-        markerFrames = [:]
+        barSlot.forget()
+        markerStore.forgetAll()
+        markerFrameStore.forgetAll()
+    }
+}
+
+/// The bar's record, as a modifier so its owner token is minted once per
+/// view identity.
+private struct TakesFindBarRecorder: ViewModifier {
+    let face: TakesFindFacesKey
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: face, initial: true) { _, face in
+                TakesFindFaces.recordBar(
+                    .init(
+                        count: face.count, chosenOnly: face.chosenOnly, chip: face.chip,
+                        currentOffScope: face.currentOffScope),
+                    owner: owner)
+            }
+            .onDisappear { TakesFindFaces.releaseBar(owner: owner) }
+    }
+}
+
+/// A marker's record, the same shape.
+private struct TakesFindMarkerRecorder: ViewModifier {
+    let blockID: String
+    let words: String
+    @State private var owner = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: words, initial: true) { _, words in
+                TakesFindFaces.recordMarker(words, blockID: blockID, owner: owner)
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                TakesFindFaces.recordMarkerFrame(frame, blockID: blockID, owner: owner)
+            }
+            .onDisappear { TakesFindFaces.withdrawMarker(blockID, owner: owner) }
     }
 }
 #endif
@@ -176,16 +242,8 @@ extension View {
         count: String, chosenOnly: Bool, chip: String, currentOffScope: Bool
     ) -> some View {
         #if DEBUG
-        self.onChange(
-            of: TakesFindFacesKey(
-                count: count, chosenOnly: chosenOnly, chip: chip, currentOffScope: currentOffScope),
-            initial: true
-        ) { _, face in
-            TakesFindFaces.bar = .init(
-                count: face.count, chosenOnly: face.chosenOnly, chip: face.chip,
-                currentOffScope: face.currentOffScope)
-        }
-        .onDisappear { TakesFindFaces.bar = nil }
+        self.modifier(TakesFindBarRecorder(face: TakesFindFacesKey(
+            count: count, chosenOnly: chosenOnly, chip: chip, currentOffScope: currentOffScope)))
         #else
         self
         #endif
@@ -194,16 +252,7 @@ extension View {
     @ViewBuilder
     func recordTakesFindMarker(blockID: String, words: String) -> some View {
         #if DEBUG
-        self.onChange(of: words, initial: true) { _, words in
-            TakesFindFaces.markers[blockID] = words
-        }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-            TakesFindFaces.markerFrames[blockID] = frame
-        }
-        .onDisappear {
-            TakesFindFaces.markers[blockID] = nil
-            TakesFindFaces.markerFrames[blockID] = nil
-        }
+        self.modifier(TakesFindMarkerRecorder(blockID: blockID, words: words))
         #else
         self
         #endif
