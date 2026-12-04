@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. Batch 1 and session 2a DONE (headless and Mac window green). Session 2b (the shelf family) BUILT, headless green; its Mac window next. Session 3a (diverge) after it.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. Batches 1 and 2 DONE (all twelve of their tools; headless and Mac windows green). Session 3a (diverge) next, typing under vx-1166's QUIET gate and compiling after it.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -279,7 +279,7 @@ One fresh `opus-implementer` per batch; each batch is one operations-family unit
 | 3 | VX-1062 `set_book_journal`; `journal` on `list_books` | batch 1, second session | BUILT to A-1168-11 (`a834e26e0`, `0d3c2d438`, `4f7a8459e`); headless green; Mac window green at `bfd356c5b` (batch 1's window RED 77/79 on two receipt lines, fixed in session 2a) |
 | 4 | VX-1062 `set_hide_owned` (R-1168-1); `hide_owned` on `list_books` | batch 1, second session | BUILT to A-1168-12 (`9320af047`, `4f7a8459e`, `fbdc20c00`); headless green; Mac window green at `bfd356c5b` (batch 1's window RED 77/79 on two receipt lines, fixed in session 2a) |
 | 5 | VX-1061 `rename_wing` | session 2a | DONE (`68af7c0be`); headless and Mac window green |
-| 6 | VX-1060 the shelf family and `list_shelves` | session 2b | BUILT (`40d5a7ba0`, `f71a560a5`, `9ca02c953`, `b5cde3251`); headless green; the Mac suites await session 2b's window |
+| 6 | VX-1060 the shelf family and `list_shelves` | session 2b | DONE (`40d5a7ba0`, `f71a560a5`, `9ca02c953`, `b5cde3251`); headless and Mac window green |
 | 7 | VX-1060 `set_book_shelf`; `shelf_id`, `shelf` on `list_books` | session 2a | DONE (`12d17a2bd`); headless and Mac window green |
 | 8 | VX-1058 `duplicate_book` (R-1168-2) | batch 3 | open |
 | 9 | VX-1059 `diverge_note_for_book` | batch 3 | open |
@@ -493,6 +493,8 @@ The other eleven types are green, the four name pins with their exemption among 
 **The bundle's commit:** `build-for-testing` into `App/Variorum/DerivedData/vx1168-b2b`, `** TEST BUILD SUCCEEDED **` at `1bd1e74c6`'s tree (the last commit touching code; nothing outside `notes/` changed after it). Session 2b ends here, green and committed; the Mac window is the orchestrator's.
 
 **The orchestrator's verification of session 2b (2026-12-03):** seven commits `8753aa899`…`573cd0d23`, pushed, the tree clean; nothing outside `notes/` changed after `1bd1e74c6`, where its bundle was built; no file under `Sync/`, custody or the editor seam, and `BookSettingsSheet.swift`, `notes/MCPSpec.md` and `MCPSession` untouched. The Bookcase finding accepted as recorded: a shelf deleted from outside the board leaves her solo'd scope and her default-shelf preference holding the dead id, and every draw reads them through `BookcaseBoard.effectiveScope` as All — sound, pinned in `BookcaseViewModelTests`; the phone's Bookcase shares `BookcaseBoard` and is not separately checked. Sustained as built: P-1168-B2-9…20. **Main merged in at the seam** (`51e451dd8` — VX-978's merge `472e2bab5`, which changes only core tests and notes); on the merged tree the shelf suites and `PurgeSweepTeardownTests` re-ran green headless (33 and 27). The session ended at about 610k tokens.
+
+**Session 2b's Mac window (2026-12-03, 17:06:13–17:06:51 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** `xcodebuild test-without-building` over fourteen types (session 2a's thirteen and `BookcaseViewModelTests`) on the bundle built at `1bd1e74c6` — one launch, no restart, exit 0. `Tools/assert-tests-ran` on the bundle and the log: `executed 97 (passed 97, failed 0, expected failures 0) - skipped 0`, `VERDICT: GREEN`; fourteen suites passed in the log, the new Bookcase pin among them. No instance before or after, no crash report. **Batch 2 closes here** (VX-1060, VX-1061).
 
 ## 11. Sitting records
 
