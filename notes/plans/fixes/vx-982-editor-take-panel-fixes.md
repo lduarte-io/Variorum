@@ -1624,13 +1624,13 @@ The product diff `179faa33a..416680784` read whole, six files, 43 lines each way
 
 ### FINAL COMMENT PASS RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
 
-**Not done (said first; kept current):** comments only — no code, no behavior, no test expectation changed; no hosted test run (no stage, no `xcodebuild test`). Scope: the 37 files the run touched (`git diff origin/main...HEAD`), the comments this run wrote or changed, and the neighbouring comments its behavior falsified (CLAUDE.md's comment rule, VX-1141).
+**Not done (said first; kept current):** no code, behavior, test expectation or test message changed; no hosted test run (no stage, no `xcodebuild test`); nothing listed as needing a code change. Done: ten comment edits in ten files, the build green at `6c29ab35f`. Scope: the 37 files the run touched (`git diff origin/main...HEAD`), the comments this run wrote or changed, and the neighbouring comments its behavior falsified (CLAUDE.md's comment rule, VX-1141).
 
 **LIVE STATUS**
 
 | Item | Work | Status |
 |---|---|---|
 | — | Record opened; read CLAUDE.md's comment rule and this record's rulings as they stand at the end (A-982-7 withdrawn; A-982-10 superseded by P-982-4; A-982-11's scoped grey withdrawn by A-982-13, its own-window half folded into A-982-12) | DONE (this commit) |
-| App files | the comment corrections and reductions | PENDING |
-| Test files | the comment corrections and reductions | PENDING |
-| Build | incremental headless `build-for-testing` into `DerivedData/vx982-final` | PENDING |
+| App files | the comment corrections and reductions | DONE (`bcff42c6c`) — `EditorCommands` (the block-jump items' `editingOrActive` note points at `ShellActions.jumpToAdjacentBlock`, which now holds the call) · `CapabilityRegistry.outsideWritesTakesPanel` (the panel consumes a dispatch past the grey "in its own window" — A-982-12) · `TakesViewModel.writePanelBlockID` ("Two consequences" → "The consequences"; the run added a third) · `WriteTakesPanel` (the init note no longer says P39b moved the construction "here"; the history sheet is "the panel's history sheet", no longer "the history fallback" — R-982-4) · `PaletteOverPanel` header (one pointer, R-982-3) · `BookStateDoors.perform` (Seal and Own can refuse before the operation when a member's typing cannot land). Every other app file read: no change |
+| Test files | the comment corrections and reductions | DONE (`6c29ab35f`) — `WriteTakesPanelRoutedTests` (the ⌘K MARK: one pointer, R-982-3; the lingering-panel MARK cites A-982-12 in A-982-11's place; the block-jump oracle's "nine verbs" → "block verbs") · `BookDeleteWithNotesFlushFirstTests` header (one pointer) · `UndoDoorFlushFirstTests` header (one pointer, A-982-1; R-683-2 dropped) · `PaneEditsSinceSuspicionTests` ("today's three conditions" → "the other three conditions"). RED ON OLD oracle texts, A JUSTIFIED EDIT and every DEBUG oracle doc kept. Every other test file read: no change |
+| Build | incremental headless `build-for-testing` into `DerivedData/vx982-final` | DONE — at `6c29ab35f` (scheme `Variorum`, `platform=macOS`, Debug): "** TEST BUILD SUCCEEDED **", zero errors, no warning in a changed file; tree clean after. This commit is record-only |
