@@ -2854,8 +2854,11 @@ struct BookView: View {
                     // `OutlineRunRow`, an expanded note through its own surface — so no
                     // lazy container estimates a row's height (an estimate moves the page
                     // out from under a landing that has already arrived).
-                    let rooms = laneRooms
-                    ForEach(outlineRows) { row in
+                    // The rows are built once per body (∝ entries) and read by
+                    // the rooms and the column alike.
+                    let rows = outlineRows
+                    let rooms = laneRooms(rows)
+                    ForEach(rows) { row in
                         if case .note(let entry) = row, model.isExpanded(entry.postID) {
                             // An expanded note stands on its own — the row
                             // virtualizes its surface (near the viewport ⇒
@@ -3606,10 +3609,11 @@ struct BookView: View {
         }
     }
 
-    /// VX-1146 — the room under each EMPTY lane's heading on the page
-    /// (`BookLanes.emptyLaneRooms`); none off a laned gathering.
-    private var laneRooms: BookLanes.EmptyLaneRooms {
-        structure.lanesActive ? BookLanes.emptyLaneRooms(rows: outlineRows) : .init()
+    /// VX-1146 — the room under each EMPTY lane's heading on the page, over
+    /// the body's own rows (`BookLanes.emptyLaneRooms`); none off a laned
+    /// gathering.
+    private func laneRooms(_ rows: [BookOutlineRows.Row]) -> BookLanes.EmptyLaneRooms {
+        structure.lanesActive ? BookLanes.emptyLaneRooms(rows: rows) : .init()
     }
 
     /// Outline's flat row list (`BookOutlineRows`): chapters from the

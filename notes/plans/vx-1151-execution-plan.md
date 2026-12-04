@@ -1243,7 +1243,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F3 row 21 — the Index's one-tag lane headings wear their colour | DONE (code) — the Index's groups carry a `TagRef`; a one-tag lane names its tag by id; pin + changed assertions; `build-for-testing` OWED; hosted OWED |
 | R1-F6 — the swatch sheet's byte-identity pin gated | DONE (code) — gated on the writer's switch; the generator's own claims stay always on; `build-for-testing` OWED; hosted OWED |
 | R1-F7 — ⏎ on an empty hex field | DONE (code) — the custom swatch's line; brain pin; `build-for-testing` OWED; hosted OWED |
-| R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F8 — `outlineRows` built once per Outline body | DONE (code) — bound once; no pin (a cost NIT); `build-for-testing` OWED. It moves two lines `ebc577e19` touched, so H-3's run 3 takes a committed revert patch (below) |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
 | R1-F10 — batch ids in two test comments | NOT STARTED — resumed at the orchestrator's ruling |
 | build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began |
@@ -1366,4 +1366,10 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 **The fix:** `submitHex` mirrors `pickCustom`'s empty arm. An empty or blank field speaks `TagManagerCopy.customNeedsAColour` ("Type a hex, or pick a colour with the colour well." — P-1151-B3-6's words, unchanged). A malformed hex still speaks its refusal. Nothing writes and the popover stays.
 
 **The pin:** `TagColorSelectorTests.returnOnAnEmptyFieldSaysHowToMakeAColour` (existing top-level type). **One-line revert:** in `submitHex`, replace the `line = hexText…isEmpty ? … : …` expression's first arm by `TagManagerCopy.hexRefusal(hexText)` (i.e. `line = TagManagerCopy.hexRefusal(hexText)`) ⇒ RED at the first claim.
+
+##### R1-F8 — the Outline's rows built once per body
+
+**The change** (`BookView.swift`): the column's body binds `let rows = outlineRows` once and hands it to the rooms (`laneRooms(_:)`, now a function over the rows) and the `ForEach`. It was two builds per body, each ∝ entries. No pin is possible (a cost NIT — hollow for red by nature); the hosted regression suites that mount the Outline cover it (`BookOutlineRowsTests` · `BookOutlineLandingTests` · `EmptyLaneDropTests` · `BookOutlineCostTests` · `LanePlusFlashTests`).
+
+**H-3's run 3 at this tip:** the bind sits on the lines `ebc577e19` changed, so `git show ebc577e19 -- … | git apply -R` no longer applies cleanly. The flattening's reverse, re-based on this tip, is committed as `notes/plans/vx-1151/vx-1148-revert-flattening.patch`. Apply it from the worktree root (`git apply notes/plans/vx-1151/vx-1148-revert-flattening.patch`), run, then restore with `git restore --worktree` on the files it names, and check that `git diff` is empty.
 
