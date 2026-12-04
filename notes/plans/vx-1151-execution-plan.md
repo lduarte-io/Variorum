@@ -1246,7 +1246,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F8 — `outlineRows` built once per Outline body | DONE (code) — bound once; no pin (a cost NIT); `build-for-testing` OWED. It moves two lines `ebc577e19` touched, so H-3's run 3 takes a committed revert patch (below) |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
 | R1-F10 — batch ids in two test comments | DONE (code) — comment-only; `build-for-testing` OWED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began |
+| build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began. The work list is code-complete at `9452c835f`; at QUIET OFF: both legs, then the flattening revert patch's compile check (apply → `build-for-testing` → restore) |
 | core swift test | OWED — dec3's QUIET (no core line changed) |
 
 ##### H-1 — the lit line hangs below the heading's foot
