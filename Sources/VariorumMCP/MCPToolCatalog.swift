@@ -114,6 +114,8 @@ enum MCPToolCatalog {
         listWings,
         // VX-827 U1 — VX-817: a note's lineage peers, one hop, both ends readable.
         listNoteLineage,
+        // A wing's shelves in strip order (`MCPToolCatalog+Shelves`).
+        listShelves,
     ]
     static let suggest: [MCPToolDeclaration] = [
         addTake, addComment, saveLens,
@@ -142,6 +144,8 @@ enum MCPToolCatalog {
         // VX-771 batch 3 — VX-769 (R-771-B): a gathering minted with its rule
         // (write new on the wing — create_book's decision).
         createGathering,
+        // Her Duplicate Book (read on the book, write new on its wing).
+        duplicateBook,
     ]
     static let edit: [MCPToolDeclaration] = [
         editTake, divideBlock, mergeBlocks, moveBlock, deleteBlock, setBlockName,
@@ -194,6 +198,20 @@ enum MCPToolCatalog {
         extractBlock, moveSpanToTake,
         // A take, or a block's other takes, made blocks of their own.
         takeToBlock,
+        // A book's settings and pins (`MCPToolCatalog+BookSettings`).
+        setWordTarget, pinNoteInBook,
+        // A book's journal setting; a gathering's hide-owned setting (at edit
+        // on its whole wing).
+        setBookJournal, setHideOwned,
+        // The Bookcase's furniture (`MCPToolCatalog+Shelves`): a wing renamed;
+        // a book or gathering put on a shelf or taken off one.
+        renameWing, setBookShelf,
+        // …and the shelves themselves, at edit on their wing.
+        createShelf, renameShelf, setShelfGlyph, moveShelf, deleteShelf,
+        // A book's own copy of a note in the note's place (`MCPToolCatalog+Diverge`).
+        divergeNoteForBook,
+        // The Trash's Put Back (`MCPToolCatalog+Restore`), and a deleted chapter brought back.
+        restoreNote, restoreBook, restoreChapter,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -284,8 +302,13 @@ enum MCPToolCatalog {
             {"not": …}), its outflow (the tags notes written there wear), new_matches ("join" or \
             "wait" at Arrivals), word_target / max_notes, its order (sort_field, sort_dir — what \
             set_book_order sets), and whether it is finished, sealed, owned or collecting now. \
+            A book whose entries are date-stamped says journal: true (absent when they are not). \
             A gathering with lanes lists them (lanes: lane_index, heading, rule, and name when \
             set — as set_gathering_lanes takes them back). \
+            A gathering set to hide or show the notes an owned book holds says hide_owned: true \
+            or false (absent: it follows the author's default; set_hide_owned sets it). \
+            A book or gathering on a shelf says shelf_id and shelf, the shelf's name (absent when \
+            it is unshelved; set_book_shelf sets it). \
             Archived books appear only with include_archived: true. The daily \
             Journal and Private books are never listed. A gathering shared with you — its own grant, \
             its wing's, or the open book — lists too (kind "gathering"): a saved rule that gathers \
@@ -311,7 +334,8 @@ enum MCPToolCatalog {
             Notes this client can read. With book_id: that book's notes in the order the author \
             sees them — the book's order (list_books shows it; set_book_order sets it), its pinned \
             notes first, chapter by chapter with the unfiled last — each with the chapter it is \
-            filed under (section_id, section_name) when it has one, and the book's chapters in \
+            filed under (section_id, section_name) when it has one and pinned: true when it is \
+            pinned to the top (pin_note_in_book; absent otherwise), and the book's chapters in \
             order (chapters: section_id, name — empty ones too); archived notes, with \
             include_archived, come after them — or a gathering's notes, in its own order: lane by \
             lane when it has lanes (set_gathering_lanes), each note with its lane_index and lane \
@@ -362,7 +386,8 @@ enum MCPToolCatalog {
             chosen, text — each text once, on its take) and its comments — the ids add_take, \
             add_comment and save_lens address — plus the note's \
             entry_date, its tag_ids and tags (the paths of the tags the note itself wears, as the \
-            header lists them) and the books (and chapters) holding it that you can read. Ids are live: the \
+            header lists them), its word_target when it has one (set_word_target sets it) and the \
+            books (and chapters) holding it that you can read. Ids are live: the \
             author's own merges and divides make new blocks, so an id can go stale between calls \
             (a write with a stale id is refused) — read again to get current ids. with_commits: true \
             adds each take's commits (saved moments), newest first, with their text; past about \
@@ -2232,7 +2257,8 @@ enum MCPToolCatalog {
         description: """
             Delete one of a book's chapters, as the author's Delete Chapter does: its notes stay in \
             the book, unfiled. A finished book refuses. One undo for the author brings the chapter \
-            back with its notes filed under it again. Returns JSON.
+            back. The notes it held come back under it, except any re-filed or taken out of the book \
+            since it was deleted: those stay where they are. Returns JSON.
             """,
         inputSchema: .object([
             "type": "object",

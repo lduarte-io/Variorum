@@ -118,7 +118,11 @@ struct MCPEditParityFacesTests {
         }
         #expect(MCPToolFacts.rung(of: "delete_comment") == .suggest)
         // R-VX184-2: Private, Seal and Own stay hers alone — no tool mints them.
-        for tool in MCPToolFacts.toolNames {
+        // `set_hide_owned` is this name check's one exception, by exact name:
+        // it writes a gathering's `hide_owned` display setting, never a book's
+        // ownership, so the rule is pinned on that act itself
+        // (`MCPHideOwnedServerTests.everyArmLeavesOwnedSealedAndPrivateAsTheyWere`).
+        for tool in MCPToolFacts.toolNames where tool != "set_hide_owned" {
             for hers in ["private", "seal", "own"] {
                 #expect(!tool.contains(hers), "\(tool) — \(hers) is hers alone")
             }

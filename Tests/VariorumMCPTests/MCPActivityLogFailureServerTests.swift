@@ -51,6 +51,14 @@ private let onlyTheLandedLineFails = """
     BEGIN SELECT RAISE(ABORT, 'the store refused'); END
     """
 
+/// Only HER own second line of a duplicate with copies aborts (the members left
+/// out — `MCPDuplicateBookActivity`); the act's landed line lands.
+private let onlyTheLeftOutLineFails = """
+    CREATE TEMP TRIGGER vx775_log_failure BEFORE INSERT ON mcp_activity
+    WHEN NEW.act LIKE 'duplicate_book_copies%'
+    BEGIN SELECT RAISE(ABORT, 'the store refused'); END
+    """
+
 private let dropTrigger = "DROP TRIGGER vx775_log_failure"
 
 /// The store's words the app is handed (VX-369's form: SQLite's code and message).
@@ -309,6 +317,66 @@ struct MCPActivityLogFailureServerTests {
             #expect(h.tailReceipts.value.isEmpty && h.onWriteReceipts.value.isEmpty && h.receipts.value.isEmpty,
                     "the tail carried the failure with no receipts; nothing reached onWrite")
             await h.hangUp(connection)
+        }
+    }
+
+    /// "Orbit" in Home with an open note and a Private one, a client at write new
+    /// on Home: a duplicate with copies copies the open note and leaves the
+    /// Private one out, so the act writes HER second line beside its own.
+    private func duplicateWithCopies(_ h: ServerHarness, failing trigger: String) async throws
+        -> (content: [Tool.Content], isError: Bool?) {
+        let book = try h.operations.createReading(name: "Orbit", kind: .book)
+        for title in ["open", "secret"] {
+            let note = try h.operations.newPostInReading(book.id, title: title)
+            _ = try h.operations.newBlock(in: note.id, text: "\(title) words.", registeringUndo: false)
+            if title == "secret" { _ = try h.operations.setNotePrivate(note.id, true) }
+        }
+        let connection = try await h.connect(as: "claude-code")
+        _ = try h.approve("claude-code", spec(.writeNew, .wing, ""))
+        try await h.database.write { db in try db.execute(sql: trigger) }
+        let result = try await call(connection, "duplicate_book", [
+            "book_id": .string(book.id), "name": .string("Orbit copied"), "with_copies": .bool(true),
+        ])
+        try await h.database.write { db in try db.execute(sql: dropTrigger) }
+        await h.hangUp(connection)
+        return result
+    }
+
+    /// **RED ON OLD.** `duplicate_book` with copies writes her own second
+    /// Activity line beside the act's (the members left out); when only that
+    /// line fails she is told as for any landed act's line — the act's own
+    /// answer, its receipt riding the tail with the failure, counting the ONE
+    /// act. (Old: the line was written with `try?`, so its failure was dropped
+    /// unsaid and the receipt went through `onWrite`.)
+    @Test func aDuplicateWithCopiesWhoseLeftOutLineFailsTellsHer() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let result = try await duplicateWithCopies(h, failing: onlyTheLeftOutLineFails)
+            #expect(result.isError != true, "\(text(result))")
+            #expect((try? json(result))?["copy_count"] as? Int == 1, "the act's own answer")
+            #expect(try activityLines(h, "duplicate_book") == ["allowed"], "the act's own line landed")
+            #expect(try activityLines(h, "duplicate_book_copies:1").isEmpty, "her line did not — nothing synthesized")
+            #expect(h.activityLogFailures.value == [
+                MCPActivityLogFailure(clientName: "claude-code", tool: "duplicate_book", unrecorded: 1, storeWords: storeWords),
+            ], "RED ON OLD: she is told, once, for the one act")
+            #expect(h.onWriteReceipts.value.isEmpty && h.tailReceipts.value.map(\.act) == [.bookDuplicateWithCopies],
+                    "RED ON OLD: the receipt rides the tail with the failure, never onWrite")
+        }
+    }
+
+    /// GUARD (green on both sides): both of the act's lines failing still count
+    /// ONE landed act — her line says one change, never two.
+    @Test func aDuplicateWithCopiesWhoseTwoLinesFailCountsTheActOnce() async throws {
+        let h = try ServerHarness()
+        defer { h.tearDown() }
+        try await h.within {
+            let result = try await duplicateWithCopies(h, failing: everyLineFails)
+            #expect(result.isError != true, "\(text(result))")
+            #expect(h.activityLogFailures.value == [
+                MCPActivityLogFailure(clientName: "claude-code", tool: "duplicate_book", unrecorded: 1, storeWords: storeWords),
+            ])
+            #expect(h.onWriteReceipts.value.isEmpty && h.tailReceipts.value.map(\.act) == [.bookDuplicateWithCopies])
         }
     }
 

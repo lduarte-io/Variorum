@@ -351,9 +351,10 @@ struct MCPServerTests {
         // wings the caller holds a grant on — R-VX348-5).
         // VX-827 U1 (justified edit, the ritual): and VX-817's
         // list_note_lineage (a note's lineage peers, both ends readable).
+        // VX-1168: and list_shelves (a wing's shelves in strip order).
         #expect(Set(MCPToolCatalog.read.map(\.name))
                 == ["list_books", "list_notes", "read_note", "search", "export_note", "list_my_activity",
-                    "list_wings", "list_note_lineage"])
+                    "list_wings", "list_note_lineage", "list_shelves"])
         // VX-184 U3 (justified edit, the ritual): suggest gains VX-173's batch
         // doors, add_takes and add_comments, and VX-188's delete_comment.
         #expect(Set(MCPToolCatalog.suggest.map(\.name))
@@ -379,7 +380,10 @@ struct MCPServerTests {
         #expect(Set(MCPToolCatalog.writeNew.map(\.name))
                 == ["create_note", "import_document", "apply_tag", "create_book", "add_note_to_book", "create_section",
                     "save_version", "file_note_in_chapter", "set_book_rule", "link_versions",
-                    "insert_blocks", "duplicate_note", "copy_note_to_wing", "create_gathering"])
+                    "insert_blocks", "duplicate_note", "copy_note_to_wing", "create_gathering",
+                    // VX-1168: her Duplicate Book (read on the book, write new
+                    // on its wing).
+                    "duplicate_book"])
         // 13n-c U6 (justified edit, the ritual): edit gains the per-item
         // note move across wings (VX-160). VX-168 U2 (justified
         // edit, the ritual): and the deliberate acts — VX-169's save_commit,
@@ -429,7 +433,22 @@ struct MCPServerTests {
                     "extract_block", "move_span_to_take",
                     // VX-1049 (justified edit, the ritual): a take, or a block's
                     // other takes, made blocks.
-                    "take_to_block"])
+                    "take_to_block",
+                    // VX-1168: a note's or a book's word target and note cap, and
+                    // a note's pin in a book.
+                    "set_word_target", "pin_note_in_book",
+                    // VX-1168: a book's journal setting and a gathering's
+                    // hide-owned setting.
+                    "set_book_journal", "set_hide_owned",
+                    // VX-1168: a wing renamed, at edit on the wing; a book's shelf.
+                    "rename_wing", "set_book_shelf",
+                    // VX-1168: the shelves themselves, at edit on their wing.
+                    "create_shelf", "rename_shelf", "set_shelf_glyph", "move_shelf", "delete_shelf",
+                    // VX-1168: a book's own copy of a note, in the note's place.
+                    "diverge_note_for_book",
+                    // VX-1168: a note put back from the Trash; a book or a gathering;
+                    // a deleted chapter brought back.
+                    "restore_note", "restore_book", "restore_chapter"])
         // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
         // read rung's one WRITE, its own list (A-808-8): never read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])

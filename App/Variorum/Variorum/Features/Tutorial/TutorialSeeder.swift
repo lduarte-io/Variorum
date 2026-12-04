@@ -2513,15 +2513,17 @@ enum TutorialSeeder {
             + "word you wrote.",
 
             // The truth-pass rule on the write-new acts: a gathering minted on a
-            // wing (create_gathering, VX-769) and a note born wearing its tags
-            // (create_note's tags, VX-814). Unlinking versions is an EDIT act, taught
+            // wing (create_gathering, VX-769), a note born wearing its tags
+            // (create_note's tags, VX-814) and a book made from a book
+            // (duplicate_book). Unlinking versions is an EDIT act, taught
             // on the Edit card below (VX-977).
             "Write new: it can also make new notes, books, gatherings, chapters and "
             + "tags, file notes into books and chapters, and give a book a rule that "
             + "collects notes by tag. A note it makes can wear its tags from the "
             + "start. It can add blocks at the end of a note, duplicate a "
             + "note to work on a copy, and link two notes as versions by naming "
-            + "which paragraphs match.",
+            + "which paragraphs match. It can also make a new book from a book, "
+            + "holding the same notes or copies of the notes it can read.",
 
             // Edit's reach as built (R-VX184-1 — as capable as her at the
             // keyboard), inside a note and across the library, every edit-rung act
@@ -2531,7 +2533,9 @@ enum TutorialSeeder {
             // commit skipped when the latest already holds them
             // (`editTakeUnderInsurance`'s dedupe) — and of both forms of a take's
             // edit (the old_str/new_str replace is the wire's mechanic and stays the
-            // tool description's).
+            // tool description's). The acts decided only on a whole wing at edit —
+            // its name, its shelves, a gathering's hide-owned setting — are said with
+            // that place.
             "Edit: it can also do most of what you can do at the keyboard. In a "
             + "note, it can change, choose, commit, lock or unlock, archive or "
             + "delete takes, restore a commit or rename it, make a lens the note or "
@@ -2551,7 +2555,14 @@ enum TutorialSeeder {
             + "archive or delete notes, books and gatherings, finish or reopen a "
             + "book, set a book's order, reorder a book's notes and chapters, rename "
             + "or delete a chapter, set a gathering's lanes and move a note from one "
-            + "lane to another, and move a whole book to another wing. When it "
+            + "lane to another, and move a whole book to another wing. It can set a "
+            + "word target on a note or a book and a book's note cap, pin a note to "
+            + "the top of a book, turn a book's date-stamped entries on or off, give "
+            + "one book its own copy of a note, put a book on a shelf, bring a note, "
+            + "a book or a gathering back from the Trash, and restore a deleted "
+            + "chapter. With Edit on a whole wing, it can rename the wing, make, "
+            + "rename, move or delete its shelves and set a shelf's glyph, and "
+            + "choose whether a gathering there shows or hides owned notes. When it "
             + "rewrites the words "
             + "of a take, Variorum first commits the words it replaces, unless the "
             + "take's latest commit already holds them, and then commits the new "
