@@ -1142,6 +1142,78 @@ At release: zero instances by path; no Problem Reporter; `.ips` 0; `git status` 
 
 **What you return:** per file, edited or untouched-with-reason; the violations removed by kind; any comment you judged a falsified claim and how it now reads; the comment-only proof; the tip SHA.
 
+### COMMENT PASS RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line):** no build and no test run of any kind (dec3's machine-wide QUIET) — the build check is the orchestrator's after QUIET OFF; canon, skills, `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` and `notes/AppSpecRecord.md` not edited; LIVE STATUS not flipped (no row of mine). Everything else in the brief is done.
+
+**The range.** Pre-pass tree `6ba9c4d20`; the pass is two commits, `8761a2241` (the core package) and `e531f8ccb` (the Mac app), each pushed. 13 of the 46 files edited, 58 lines in, 58 out, every one a whole-line `//` or `///` comment. Read first, myself: CLAUDE.md's comment rule, `notes/plans/vx-1141-execution-plan.md`'s FOR A LATER READER, this record's KICKOFF, THE UNITS, every unit's record and adjudication (A-984-6/-7, -10…-21), then the run's diff file by file (`git diff origin/main...HEAD`), and around each changed hunk the file's own comments that the change could have made false.
+
+**The comment-only proof (per file, all 13 edited files):** `diff <(git show 6ba9c4d20:$f | grep -v '^[[:space:]]*//') <(git show e531f8ccb:$f | grep -v '^[[:space:]]*//')` prints nothing for each — whole-line comments stripped (Swift `//` and `///`, C `//`), the rest byte-identical. Belt: `git diff -U0 6ba9c4d20 e531f8ccb | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vcE '^[+-][[:space:]]*//'` reads **0** — no changed line in the range is anything but a whole-line comment (no comment tail beside code was touched). The other 33 files: `git diff --name-only 6ba9c4d20 e531f8ccb` names only the 13. The `App/Variorum/Shared/` delta against `origin/main` is still `SyncSession.swift`'s four `//` lines alone (not touched here).
+
+| File | Disposition |
+|---|---|
+| `App/Variorum/Shared/SyncSession.swift` | untouched — the four `//` lines state the one-transport rule and why, one pointer (`SyncRoundContext.swift`) |
+| `…/xcschemes/Variorum.xcscheme` | untouched — XML, no comments |
+| `…/Core/Views/MembershipChoice.swift` | untouched — the token doc, the ownership paragraph (one pointer) and the pin door's doc are present-tense; "recorded on appear, cleared on disappear" stays true |
+| `…/Core/Views/OwnershipBadge.swift` | untouched — same shape; the VX-1075 door paragraph still true |
+| `…/Core/Views/PrivateMarkView.swift` | untouched — same shape; the VX-900 face doc's "same appear/change/disappear rule" is what the new modifier does |
+| `…/Features/BookView/BookArrivalsReview.swift` | untouched — `forget`'s doc states the per-slot owner rule and why |
+| `…/Features/BookView/BookListView.swift` | untouched — the row token doc and the added paragraph (one pointer) present-tense; "which rows stand realized now" and the VX-1111 paragraph stay true |
+| `…/Features/BookView/BookView.swift` | untouched — `forgetOutlinePins(_:)`'s doc, rewritten in place by the run, says what it forgets and why; one pointer (VX-562) |
+| `…/Features/Onboarding/TourOverlay.swift` | untouched — the run already replaced the ladder-id comment ("Round 1 NIT-2 (the U2 ladder)") with a present-tense one; `TourOracle`'s docs present-tense, one pointer |
+| `…/Features/Pool/PoolPostsView.swift` | untouched — the run corrected the falsified "One Pool page is mounted at a time" in place itself; the `Card` doc keeps the measured SwiftUI mount-order mechanism |
+| `…/Features/Readings/BookStateDoors.swift` | untouched — the `MembershipChoice` shape |
+| `…/Features/Readings/RuleEditor.swift` | **EDITED** — a description of the replaced design ("— the merge the one shared entry gave") → "and `drawn` assembles them into one entry per reading" |
+| `…/Features/TOC/BlocksWorkbenchView.swift` | **EDITED** — the teardown comment carried a leg id ("VX-827 (the window's fix leg 2)"), the old symptom in the past tense ("went on reading the panel as standing") and the run's sentence appended under it; rewritten in place as one present-tense comment, VX-827 its one pointer. The token and oracle docs untouched |
+| `…/Features/Takes/TakesFindBar.swift` | untouched — the added docs present-tense, one pointer; "(her R-Q2)" predates the run, on a line it did not touch, and is not falsified |
+| `…/VariorumTests/BadgeFamilySplitTests.swift` | untouched — two code lines (the pin doors); no comment names the old assignments |
+| `…/VariorumTests/BookDeleteAndDuplicateTests.swift` | untouched — one code line |
+| `…/VariorumTests/BookOutlineLandingTests.swift` | untouched — seven code lines; no comment names the store-wide door |
+| `…/VariorumTests/BookStateDoorsTests.swift` | untouched — one code line |
+| `…/VariorumTests/BookTagsSwitchPlaceTests.swift` | untouched — one code line |
+| `…/VariorumTests/BookViewTests.swift` | **EDITED** — the drill's doc: a tombstone for a deleted door and a status label ("Red on old: the pin opened with `forgetOutlinePins()`, a store-wide wipe, …") and the past tense ("took them from under it") → present tense: "…so a pin that wipes the three stores takes them from under it … a store-wide wipe anywhere in that pin reads all three expectations nil". The `withBookWorld` doc and the position-bar pin's added paragraph untouched (true, one pointer each) |
+| `…/VariorumTests/DebugOracleScopingTests.swift` | untouched — one code line |
+| `…/VariorumTests/DebugOracleTeardownTests.swift` | **EDITED** — the header carried two pointers, one a batch-named section ("`notes/plans/fixes/vx-915-recents-sweep.md`, BATCH 1 — FOLLOW-UP") → VX-945 kept, the measured mechanism kept ("measured on the MCP pane"); the tour pin's doc told the old code's history ("was always guarded by the engine … took the live overlay's card and doors") → the oracle in the present: the pin's order is the one a clear guarded by the engine alone gets wrong, and why |
+| `…/VariorumTests/MCPIconTwinsTests.swift` | untouched — code lines only |
+| `…/VariorumTests/MembershipChoiceTests.swift` | untouched — code lines only |
+| `…/VariorumTests/TourTests.swift` | untouched — code lines only |
+| `Package.swift` | **EDITED** — the pin belt's corrected sentence carried an inventory no pin derives ("the one target naming one of them, CSQLiteMemoryStatistics, …") → "a target that names one of their products (CSQLiteMemoryStatistics names SQLCipher's) links the copy the graph already holds". The new target's comment untouched (what and why, one pointer); the rest of the belt predates the run and is not falsified |
+| `Sources/CSQLiteMemoryStatistics/MemoryStatisticsOff.c` | **EDITED** — two pointers ("VX-941; the measurement is notes/…") → one (VX-941). The constructor's SQLite-mechanism comment untouched |
+| `Sources/CSQLiteMemoryStatistics/include/CSQLiteMemoryStatistics.h` | untouched — the sentinel's and the accessor's docs state each code's meaning |
+| `Sources/VariorumCore/Persistence/AppDatabase.swift` | untouched — one code line, no comment added; nothing in the file falsified (FOR THE ORCHESTRATOR (3)) |
+| `Sources/VariorumCore/Persistence/SQLiteMemoryStatistics.swift` | **EDITED** — one home per rule: the reason (one global mutex; nothing reads them) restated from the C target → "for the reason that target's file states (VX-941)". `problem`'s and `checkedOnce`'s docs untouched |
+| `Tests/VariorumCoreTests/ObservationLaneTests.swift` | untouched — code lines only; "`HeldValues`' 30 s bound" is still 30 s (`harnessEventBound`); FOR THE ORCHESTRATOR (2) |
+| `…/P1SamplerTests.swift` | **EDITED** — a status label ("**Direction 1 — RED ON OLD.**") → "**Direction 1 — weather is not cost.**" plus what the pin catches ("A sampler that takes the halves as two consecutive runs reads this probe past its bound" — R-942's measured red); a quotation of the unit brief ("contention only while the large half is measured") → "it covers exactly the whole large half"; the trace pointer written as one pointer with its section ("VX-942's trace found (`notes/…`)") |
+| `…/PerfBenchmarkTests.swift` | **EDITED — two falsified claims** (below) |
+| `…/PurgeSweepTeardownTests.swift` | untouched — the run's lines are code and one bound's name in a doc, which reads true; FOR THE ORCHESTRATOR (2) |
+| `…/RunnerWidthSchemeTests.swift` | **EDITED — a claim true only of a parallel run** (below); the paragraph reflowed |
+| `…/SQLiteMemoryStatisticsTests.swift` | **EDITED** — two pointers ("VX-941; the measurement and the reasons are notes/…") → one (VX-941). The oracle explanations untouched |
+| `…/Support/ForcedBacklog.swift` | untouched — present-tense model docs; FOR THE ORCHESTRATOR (2) |
+| `…/Support/ObservationLane.swift` | untouched — `harnessEventBound`'s doc present-tense, one precedent pointer |
+| `…/Support/P1Sampler.swift` | **EDITED** — the incident told in the past tense ("the scheduler moved the test thread … a probe well inside its bound read past it") → the measured mechanism in the present ("can move … then reads past it"); one pointer |
+| `…/Support/PurgeSweepFixtures.swift` | **EDITED** — a date ("2026-05-01 onward"; the literal stays in the code) → "one second apart from a fixed base"; **one falsified claim** (below) |
+| `…/Support/StatementLog.swift` | untouched — the lock's why and the one-connection GRDB mechanism, present tense |
+| `…/VX1110DrainBoundTests.swift` | untouched — the helpers left with their docs; no comment names them |
+| `…/VX1110FamilyScanTests.swift` | untouched — code lines only |
+| `…/VX1110LedgerGroupTests.swift` | untouched — code lines only |
+| `…/VX1110SweepSkipTests.swift` | untouched — the private helpers left with their docs; no remaining comment names `laySeqs`, `backdateEveryDeletion` or the private log (grep) |
+| `Tools/assert-tests-ran` | untouched — THE WIDTH CAP block is help text, present tense, one pointer (QUESTIONS #272); FOR THE ORCHESTRATOR (1) |
+
+**The violations removed, by kind:** two pointers in one comment → one: 3 (`MemoryStatisticsOff.c`, `SQLiteMemoryStatisticsTests`, `DebugOracleTeardownTests`' header) · a ladder/batch/leg id: 2 ("the window's fix leg 2"; the "BATCH 1 — FOLLOW-UP" section pointer) · a status label: 2 ("RED ON OLD"; "Red on old:") · the replaced code's history or a tombstone: 4 (`RuleEditor`'s "the merge the one shared entry gave"; `BookViewTests`' deleted `forgetOutlinePins()`; the tour pin's "was always guarded … took"; `P1Sampler`'s past-tense incident) · an amendment appended under an older sentence: 1 (`BlocksWorkbenchView`) · a date: 1 (`PurgeSweepFixtures`) · an inventory no pin derives: 1 (`Package.swift`) · a quotation of the brief: 1 (`P1SamplerTests`' weather) · a rule's reason in a second home: 1 (`SQLiteMemoryStatistics.swift`).
+
+**The falsified claims, and how each now reads:**
+- `PerfBenchmarkTests`, the suite doc — "`expectFlat` prints and reports which term actually bound on this run" → "`expectFlat` prints which term is the larger allowance on this run beside the paired ratio". And `expectFlat`'s doc — "**Reports which term bound**" → "**Reports which term is the larger allowance, beside the paired ratio**". Why false (A-984-7): the decision is now `pairedRatio ≤ factor OR largeMedian ≤ budget`, so a line labelled "bound by BUDGET" can pass on its paired ratio with its large median over 1 ms — the label (still computed from the medians, as before) is the larger allowance, no longer necessarily what decided.
+- `PurgeSweepFixtures`, `vx1110LaySeqs` — "Quiescent and fully synced: …" → "Quiescent: every synced row published as `publication` says (`.everyRow` is the fully synced store), the cursor far ahead, the outbox empty." Why false: the run's `.nothing` lays no seq rows at all (the never-synced store).
+- `RunnerWidthSchemeTests` — "With no cap Swift Testing runs every case body of a target at once" → "With no cap, every case body of a target runs at once whenever Swift Testing runs in parallel". Why: with parallelization off the width is 1 whatever the variable says (unit W, W1/W3), and whether the hosted road runs parallel is A-984-19's open question — the sentence now holds whichever way the gate reads it.
+
+#### COMMENT PASS — FOR THE ORCHESTRATOR
+
+1. **Two comments ride A-984-19's gate read, left as they are:** `Tools/assert-tests-ran`'s THE WIDTH CAP ("whole-target runs of the Mac tests and of the core package cap Swift Testing at 24 case bodies in flight"; "every xcodebuild run of the Mac tests carries it") and `RunnerWidthSchemeTests`' first line ("The Mac app's test runs cap Swift Testing's width"). Both are true however the gate reads — a cap of 24 bounds a serial run too, and the run description does hand the variable to the test host (W2's B3) — so neither was changed. If the gate reads the hosted road SERIAL, both describe a setting that does nothing there, and one clause saying so is owed in each, worded with the ruling you take then.
+2. **The default width, described as unbounded, in four files the run touched:** `PurgeSweepTeardownTests`' queue pin ("in a full run, where Swift Testing's unbounded width keeps the queue refilled", from VX-978), `ObservationLane.swift`'s and `ObservationLaneTests`' "Swift Testing's default … width is unbounded", and `ForcedBacklog`'s run-added "as every running test's next hop does under Swift Testing's unbounded width". All remain true of the DEFAULT width, which an unprefixed or filtered `swift test` still runs at and which these pins are built to survive; under unit W's convention a whole run is capped, and VX-978's trace measured the queue much shorter at 24, not gone. I read none of them as falsified and changed none. If you want them to say "at the default width" explicitly, it is four comment edits.
+3. **Seen, not touched (they predate the run and it did not falsify them):** `AppDatabase`'s "The database stack: the only gateway to SQLite" was already loose before the run (unit S's S0 lists the other open sites); the run's addition is a library-level `sqlite3_config` call, not a connection. `PerfBenchmarkTests`' 17f/P48 history paragraph ("This docstring used to claim …") and `ObservationLaneTests`' ladder ids (VX-926 U3, F-R1-6, round 2, E3/E4) are outside this pass's scope. Candidates for a repo-wide pass, not this run's.
+4. **One pointer chosen for `DebugOracleTeardownTests`' header:** VX-945 stays; the MCP-pane measurement's source (vx-915's follow-up section) is reachable through VX-945's record (UNIT 3 BRIEF names it). If you would rather the header carry the measurement's pointer than the ticket's, it is a one-line swap.
+5. **The build check after QUIET OFF:** the diff is comment-only (the proof above), so `swift build --build-tests` and the Mac `build-for-testing` recompile the 13 files and change nothing they produce; no suite's behaviour can move.
+
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
 
