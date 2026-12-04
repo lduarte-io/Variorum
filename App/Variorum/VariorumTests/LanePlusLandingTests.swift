@@ -8,21 +8,19 @@
 //  pressing a lane's "+" makes the whole book page flash before the fresh note
 //  appears — one insert should not re-render the page.
 //
-//  The traced mechanism (the record, batch 5): the Outline's column was split
-//  into SEGMENTS at every expanded note — runs of small rows, each run its own
-//  container keyed by its first row. The mint focuses the new note (focus
-//  expands), so when the entries deliver it the run it lands in splits in two,
-//  and the run after it is a NEW container: every row below the new note is a
-//  new view, and a new small row draws its far placeholder until its first
-//  geometry report decides it is near (`OutlineRunRow`'s rule) — a committed
-//  frame with every row below the new note blank.
-//
-//  The pin watches FRAME BY FRAME (`FrameSampler` — a run-loop observer
-//  ordered after Core Animation's commit, `BookTagsSwitchPlaceTests`' VX-1126
-//  sampler): from the press to the arrival's end, no frame shows a row that was
-//  on the page, drawn, as its placeholder (`BookOutlineGeometry.runRowFaces`,
-//  recorded in each row's body). The press is the lane "+"'s own act
-//  (`BookOutlineGeometry.laneMintDoors`).
+//  Two ways a committed frame can show the page blank under the new note, each
+//  pinned FRAME BY FRAME (`FrameSampler` — a run-loop observer ordered after
+//  Core Animation's commit, `BookTagsSwitchPlaceTests`' VX-1126 sampler), from
+//  the press to the arrival's end:
+//  - the new note's row standing its first frame on the unmeasured guess
+//    (`expandedUnknown`, 800 pt), every row under it pushed off the page
+//    (`aLanesPlusNeverEmptiesThePageUnderTheNewNote`, read off each row's top);
+//  - a row on the page re-made by the insert around it, drawing its far
+//    placeholder until its first geometry report decides it is near
+//    (`OutlineRunRow`'s rule; the column is one flat `ForEach`, so a row keeps
+//    its identity) — `aLanesPlusDrawsNoBlankFrame`, read off each small row's
+//    face (`BookOutlineGeometry.runRowFaces`, recorded in its body).
+//  The press is the lane "+"'s own act (`BookOutlineGeometry.laneMintDoors`).
 //
 
 import AppKit
@@ -227,9 +225,12 @@ private struct LaneRig {
 @MainActor
 @Suite("VX-1148 — a lane's \"+\" lands its note without a flash", .serialized)
 struct LanePlusFlashTests {
-    /// **RED ON OLD.** At the top of a laned gathering, monday's "+": from the
-    /// press to the arrival's end, no committed frame shows a row that stood
-    /// on the page, drawn, as its blank placeholder.
+    /// At the top of a laned gathering, monday's "+": from the press to the
+    /// arrival's end, no committed frame shows a row that stood on the page,
+    /// drawn, as its blank placeholder. While the new row's first frame stood
+    /// on the unmeasured guess, the rows a re-make would blank were pushed off
+    /// the page in that very frame, so this claim could not see them there
+    /// (green with the column's flattening reversed).
     @Test func aLanesPlusDrawsNoBlankFrame() async throws {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)
@@ -284,6 +285,74 @@ struct LanePlusFlashTests {
             #expect(BookOutlineGeometry.anchorTops[BookOutlineRows.Row.noteAnchor(minted)] != nil,
                     "non-vacuity: the new note's row stood on the page")
             #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
+        }
+    }
+
+    /// **RED ON OLD** (every tree before the arrival's row mounted from its
+    /// first frame): at the top of a laned gathering, monday's "+": every row
+    /// that stood on the page before the press and stands on it after the
+    /// arrival stands on it in EVERY frame between — the new note pushes the
+    /// rows under it down by its own height, never off the page. The new row's
+    /// first frame on the unmeasured guess (`expandedUnknown`, 800 pt) pushed
+    /// them off for a frame: the page empty under the new note's header.
+    @Test func aLanesPlusNeverEmptiesThePageUnderTheNewNote() async throws {
+        try await withLanedWeek { session, db, gathering, byLane in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            let tuesday = BookOutlineRows.Row.chapterAnchor(BookLanes.key(1))
+            await rig.settle(until: {
+                rig.structure.lanes.count == 5 && BookOutlineGeometry.runRowFaces[tuesday] == true
+                    && rig.viewport != nil
+            })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            func onPage(_ anchor: String, _ tops: [String: CGFloat], _ heights: [String: CGFloat]) -> Bool {
+                guard let top = tops[anchor], let height = heights[anchor] else { return false }
+                return top + height > 0 && top < viewport
+            }
+            let mine = Set(BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id))
+            let before = mine.filter {
+                onPage($0, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights)
+            }
+            try #require(before.contains(tuesday), "the premise: tuesday's heading stands on the page")
+            try #require(before.contains(BookOutlineRows.Row.noteAnchor(byLane[1][0])),
+                         "the premise: a row below monday's end is on the page")
+
+            let sampler = FrameSampler(scroll: rig.pageScroll)
+            defer { sampler.stop() }
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            let notes = Set(rig.model.entries.map(\.postID))
+            press(0)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !notes.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
+            try #require(!notes.contains(minted), "a new note")
+            await rig.hold(seconds: 0.3)
+            sampler.stop()
+
+            // The rows on the page before the press AND after the arrival —
+            // with 60 pt to spare at the page's foot, so a line's settling in
+            // the new note's surfaces can never decide the claim; the guess
+            // pushed rows 800 pt.
+            let kept = before.filter {
+                onPage($0, BookOutlineGeometry.anchorTops, BookOutlineGeometry.rowHeights)
+                    && (BookOutlineGeometry.anchorTops[$0] ?? viewport) < viewport - 60
+            }
+            try #require(kept.contains(tuesday),
+                         "the premise: tuesday's heading, right under the new note, is still on the page")
+            var gone: [String] = []
+            for (n, sample) in sampler.samples.enumerated() {
+                for anchor in kept where !onPage(anchor, sample.tops, sample.heights) {
+                    gone.append("frame \(n): \(anchor.prefix(18)) at \(sample.tops[anchor].map { Int($0) } ?? -1)")
+                }
+            }
+            let newAnchor = BookOutlineRows.Row.noteAnchor(minted)
+            print("VX-1148 PAGE:", "samples=\(sampler.samples.count)", "kept=\(kept.count)",
+                  "new row stood=\(sampler.samples.compactMap { $0.heights[newAnchor] }.prefix(8).map { Int($0) })",
+                  "gone=\(gone.prefix(12))")
+            #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
+            #expect(gone.isEmpty, "no frame pushes a row of the page off it: \(gone.prefix(12))")
         }
     }
 }

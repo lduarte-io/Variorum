@@ -1237,17 +1237,17 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 |---|---|
 | H-1 — the lit line drawn inside the heading's foot | DONE (code) — the fix below; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-2 — VX-1147 does not hold in the app | DONE (code) — traced by reading (below); the fix and the mechanism pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
-| H-3 — the flash pin is hollow (evidence only) | NOT STARTED |
-| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED |
-| R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED |
-| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED |
-| R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED |
-| R1-F7 — ⏎ on an empty hex field | NOT STARTED |
-| R1-F8 — `outlineRows` built once per Outline body | NOT STARTED |
+| H-3 — the flash pin is hollow (evidence only) | **STOP** — the re-trace (by reading) says the flattening was NOT the cause of the flash she saw: H-2's 800-pt first frame was (below). The evidence pin is written; the decisive hosted runs are listed; the flattening is untouched. Everything after H-3 HELD for the orchestrator's word |
+| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED — held at H-3's STOP |
+| R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED — held at H-3's STOP |
+| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED — held at H-3's STOP |
+| R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — held at H-3's STOP |
+| R1-F7 — ⏎ on an empty hex field | NOT STARTED — held at H-3's STOP |
+| R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — held at H-3's STOP |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
-| R1-F10 — batch ids in two test comments | NOT STARTED |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
-| core swift test | NOT STARTED |
+| R1-F10 — batch ids in two test comments | NOT STARTED — held at H-3's STOP |
+| build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began |
+| core swift test | OWED — dec3's QUIET (no core line changed) |
 
 ##### H-1 — the lit line hangs below the heading's foot
 
@@ -1274,4 +1274,23 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 - **One-line revert:** in `BookViewModel.outlineRowPreMounts` delete the line `if travel == RevealRequest(postID: postID, isArrival: true) { return true }` ⇒ both road pins RED, the `stood` claim RED, the two pre-mount claims in `onlyAMintsArrivalAsksForTheLeastMove` RED.
 
 **No editor-seam file** (the pre-mount mounts the same `EditorView` the row mounts a turn later anyway); no `Shared/` line.
+
+##### H-3 — the flash, re-traced: the flattening was not what she saw (STOP)
+
+**The verdict (by reading; the hosted runs below decide).** The flash she reported — "the whole book page flash[es] before the fresh note appears" — is H-2's mechanism. In the press's first committed frame after the entries deliver the new note, its row stands on the unmeasured guess (800 pt, `expandedUnknown`): every row under the new note's header is pushed 800 pt down — off a page of ordinary height — and on every tree before H-2's fix the arrival's landing also put the new note at the page's top (the shipped `.top` act before batch 5; the least move read off the guess after it). So that frame shows the new note's title over an empty page. A turn later its surfaces mount (`nearViewport` flips), the row shrinks to its real height and the page comes back with the note in it: a flash, then the fresh note.
+
+**Why `LanePlusFlashTests.aLanesPlusDrawsNoBlankFrame` was hollow (green with `ebc577e19` reversed).** The segment split batch 5 traced is real by reading — the run after the new note re-made, its rows drawing their far placeholders for one frame — but in that same frame those rows stood 800 pt lower, below the page, so the claim (a row ON the page drawn as its placeholder) could not see them; by the next turn their `near` had flipped with the new row's. The split never reached her eye while the guess frame stood in front of it.
+
+**What H-2's fix changes for the flattening (predicted, not measured).** With the arrival's row mounting from its first frame, nothing pushes the rows under it off the page, so a segment split WOULD now show its re-made rows blank ON the page. The flattening (`ebc577e19`) is then load-bearing for no-flash — and `aLanesPlusDrawsNoBlankFrame` should stop being hollow: RED with `ebc577e19` reversed on the tip, GREEN on the tip. That is the orchestrator's evidence to rule on; the flattening is untouched here, by the brief.
+
+**The new pin** (`LanePlusLandingTests.swift`, top-level type `LanePlusFlashTests`): `aLanesPlusNeverEmptiesThePageUnderTheNewNote` — monday's "+" at the top of the laned week; every row on the page before the press that is still on it after the arrival (60 pt clear of the page's foot) stands on the page in EVERY sampled frame between; it prints the new row's heights frame by frame (`VX-1148 PAGE: … new row stood=…`). Expected: RED wherever the arrival's row stands on the guess (the pins-only tree `35a9848c5` does not carry it; `b00e6cf9e` + this file would be RED), GREEN at the tip. **One-line revert:** H-2's (delete `if travel == RevealRequest(postID: postID, isArrival: true) { return true }` in `BookViewModel.outlineRowPreMounts`) ⇒ RED. The file's header and the old pin's doc now say the two mechanisms and which claim reads which (the batch id in the header is gone — part of R1-F10).
+
+**The decisive hosted runs (the orchestrator's, at a stage window, after the builds):**
+1. Tip: `-only-testing:VariorumTests/LanePlusFlashTests` and `…/MintArrivalScrollTests` — all GREEN expected (H-2's pins and the new one).
+2. Tip + H-2's one-line revert: `aLanesPlusNeverEmptiesThePageUnderTheNewNote` RED, `aLanesPlusDrawsNoBlankFrame` GREEN (the re-made rows pushed off the page again), `MintArrivalScrollTests`' road pins and `stood` RED, the two pre-mount claims RED.
+3. Tip + `ebc577e19` reversed (`git show ebc577e19 -- App/Variorum/Variorum/Features/BookView/BookView.swift App/Variorum/Variorum/Features/BookView/BookOutlineRows.swift App/Variorum/Variorum/Features/BookView/BookOutlineHeights.swift App/Variorum/VariorumTests/BookOutlineLandingTests.swift | git apply -R` — `--check` applies clean at this commit): `aLanesPlusDrawsNoBlankFrame` RED expected (the flattening load-bearing once H-2 holds), `aLanesPlusNeverEmptiesThePageUnderTheNewNote` GREEN. A GREEN there leaves the flattening unproven either way.
+
+**The walk recipe that shows the flash on the old build** (if the pins cannot): the dev-store Debug build of `b00e6cf9e` (or main); a laned gathering whose first lane holds two notes and whose page runs past the fold; a screen recording at 60 fps (QuickTime ▸ New Screen Recording, or `screencapture -v`) over the book page; press the first lane's "+ new note". Step the recording frame by frame: one frame shows the new note's title alone at the page's top over an empty page, then the note and the rows come back. On the tip: the page does not move and no frame empties.
+
+**STOP (the brief's condition).** H-3 shows the flattening was not the cause of the flash she saw. Per the brief I build nothing further: R1-F1 with R1-F5, R1-F4, R1-F3 row 21, R1-F6, R1-F7, R1-F8 and R1-F10 (save the one header line above) are NOT STARTED and wait for the orchestrator's word; R1-F9 landed inside H-2. No build has run (dec3's QUIET).
 
