@@ -1323,7 +1323,8 @@ struct BookView: View {
     /// `targetKey` is the heading's own drop-state key; `site` what it means.
     private func laneDropTarget(
         _ site: BookStructureModel.PostDropSite, targetKey: String,
-        state: Binding<String?>, face: LaneDropSite.Face
+        state: Binding<String?>, face: LaneDropSite.Face,
+        line: LaneDropTarget.LineSeat = .underName
     ) -> LaneDropTarget {
         LaneDropTarget(
             tokens: tokens, lit: state.wrappedValue == targetKey
@@ -1336,6 +1337,7 @@ struct BookView: View {
                     state.wrappedValue = nil
                 }
             },
+            line: line,
             probe: LaneDropSite(readingID: readingID, face: face, name: targetKey, site: site))
     }
 
@@ -3342,7 +3344,8 @@ struct BookView: View {
             .frame(height: BookLanes.headingAir)
             .frame(maxWidth: .infinity)
             .modifier(laneDropTarget(
-                .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page))
+                .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
+                line: .roomTop))
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**

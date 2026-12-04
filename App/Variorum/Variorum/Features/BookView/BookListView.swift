@@ -303,7 +303,10 @@ struct BookListView<ChapterDoor: View>: View {
     /// **VX-1037 (L-6) — a lane drop target in List**: the book's one
     /// dispatcher, lit only where the move can work for the note in flight
     /// (the false-offer rule); nil `drop` leaves the view untouched.
-    private func laneTarget(_ drop: (site: BookStructureModel.PostDropSite, key: String)?) -> LaneDropTarget {
+    private func laneTarget(
+        _ drop: (site: BookStructureModel.PostDropSite, key: String)?,
+        line: LaneDropTarget.LineSeat = .underName
+    ) -> LaneDropTarget {
         LaneDropTarget(
             tokens: tokens, enabled: drop != nil,
             lit: drop.map { laneDropTarget == $0.key && structure.dropLights($0.site, entries: model.entries) }
@@ -322,6 +325,7 @@ struct BookListView<ChapterDoor: View>: View {
                     laneDropTarget = nil
                 }
             },
+            line: line,
             probe: drop.map {
                 LaneDropSite(readingID: model.readingID, face: .list, name: $0.key, site: $0.site)
             })
@@ -338,7 +342,7 @@ struct BookListView<ChapterDoor: View>: View {
             Color.clear
                 .frame(height: LibraryListFace.sectionGap)
                 .frame(maxWidth: .infinity)
-                .modifier(laneTarget((.chapter(key), "room-" + key)))
+                .modifier(laneTarget((.chapter(key), "room-" + key), line: .roomTop))
         } else {
             Color.clear.frame(height: LibraryListFace.sectionGap)
         }

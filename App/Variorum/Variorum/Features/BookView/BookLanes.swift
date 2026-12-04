@@ -411,17 +411,35 @@ final class LaneMoveDoor {
 /// List's heading, and the trailing group's — and the room under an EMPTY
 /// lane's heading, `EmptyLaneRooms`): the drop goes to the book's one
 /// dispatcher (`BookStructureModel.acceptDrop`), and the target wears the
-/// drop bar only while `lit` — targeted AND the move can work for the note in
+/// drop line only while `lit` — targeted AND the move can work for the note in
 /// flight (the false-offer rule). Its hit area is its whole frame, never its
 /// glyphs: a host that draws no background (List's heading at rest) takes the
 /// drop across its row (VX-1146). `enabled` false leaves the view untouched
 /// (a book's, or a gathering's without lanes).
+///
+/// **The lit line stands under the name of the lane the drop moves the note
+/// into** (`LineSeat`; R-1151-12): a heading target that reaches up into the
+/// air above it would otherwise draw its line under the previous lane's last
+/// note, where it reads as that lane's end.
 struct LaneDropTarget: ViewModifier {
+    /// Where the lit line draws.
+    enum LineSeat: Equatable {
+        /// A heading: its name is the target's last line, so the line hangs
+        /// from the target's foot.
+        case underName
+        /// A room under an EMPTY lane's heading: its top already stands just
+        /// under that lane's name.
+        case roomTop
+
+        var alignment: Alignment { self == .underName ? .bottom : .top }
+    }
+
     let tokens: VoiceTokens
     var enabled = true
     let lit: Bool
     let accept: ([String]) -> Bool
     let targeted: (Bool) -> Void
+    var line: LineSeat = .underName
     /// Where this target stands, for the DEBUG drop-region oracle
     /// (`LaneDropProbe`); nil records nothing.
     var probe: LaneDropSite? = nil
@@ -432,9 +450,14 @@ struct LaneDropTarget: ViewModifier {
             content
                 .contentShape(Rectangle())
                 .dropDestination(for: String.self) { items, _ in accept(items) } isTargeted: { targeted($0) }
-                .overlay(alignment: .top) {
+                .overlay(alignment: line.alignment) {
                     if lit {
                         Rectangle().fill(tokens.ring).frame(height: 2)
+                            // Aligned by the foot, the line's TOP meets it: the
+                            // line hangs just under the name, clear of its
+                            // descenders.
+                            .alignmentGuide(.bottom) { $0[.top] }
+                            .allowsHitTesting(false)
                             .laneDropLineProbe(probe)
                     }
                 }
