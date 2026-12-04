@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. All seventeen tools BUILT and the closing piece DONE; ladder round 1 (0 BLOCKER, 0 MAJOR) fixed; the closeout texts drafted. Owed: the Mac window over 4b, 4c and the round's fixes (63 types), the closing wire walk, the merge gate (Mac + phone), the merge.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. All seventeen tools BUILT; the ladder (one round, 0 BLOCKER, 0 MAJOR) and its fixes DONE; every Mac window GREEN, the last at `78c34aace` (518 of 518, VX-982 merged in); the closeout texts drafted. Owed: the closing wire walk, the merge gate (Mac + phone), the merge.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -906,6 +906,8 @@ The other eleven types are green, the four name pins with their exemption among 
 **The orchestrator on the closeout drafts (2026-12-03, ~23:20):** four commits `247f7961d`, `7b1ba5ade`, `6ec97962e`, `ea3156523`. Settled here: the run built SEVENTEEN tools, not eighteen (four book settings, eight shelf-and-wing tools, two copies, three restores) — the earlier "eighteen" in this record's status lines and commit `0c45775c6`'s message was a miscount; the ticket facts filled from Linear (VX-1207 Low Improvement Needs Lillian; VX-1208, -1209, -1210 Bug, -1211 Backlog); P-1168-3's alternative as the drafts write it (placing a book on a shelf would also ask a grant on the wing) confirmed; the handoff's site-guide item kept, VX-1201 widened to this run's acts. Canon read by the orchestrator: OperationContracts' eleven clauses and SurfaceContracts' one sentence, true to what shipped.
 
 **Main merged in twice more (2026-12-04, ~00:20):** VX-982's merge (`12ab7cea2`, PR #57) and its ledger commit — 37 Mac-app files, nothing under `Shared/` or `Sources/`; the only shared files `notes/OperationContracts.md` and `notes/SurfaceContracts.md`, auto-merged with this run's eleven clauses and one sentence intact (counted). The merged tip `78c34aace`: `swift build` clean; the whole MCP module 925/925 in 159 suites; `build-for-testing` into `DerivedData/vx1168-m2` `** TEST BUILD SUCCEEDED **` (the interrupted `vx1168-r1b` and the superseded `vx1168-r1` deleted). The 63-type window requested at that SHA.
+
+**The 63-type Mac window on the merged tree (2026-12-04, 00:23:06–00:25:41 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** the 63 types on the bundle built at `78c34aace` (sessions 4b and 4c, ladder round 1's fixes and the two text fixes, VX-982 merged in) — one launch, no restart, exit 0; `Tools/assert-tests-ran`: `executed 518 (passed 518, failed 0, expected failures 0) - skipped 2`, `VERDICT: GREEN`; 63 suites, 61 passed, the two capture harnesses skipped by trait. No instance before or after, no crash report. **Batch 4, the closing piece and the ladder's fixes close here** (`PENDING(window)` in the drafts = this paragraph). The walk requested.
 
 ## 11. Sitting records
 
