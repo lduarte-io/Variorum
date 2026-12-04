@@ -42,6 +42,8 @@ struct TagColorDoor: View {
 
     /// The open popover's brain; nil while it is closed.
     @State private var selector: TagColorSelector?
+    /// The open popover's well, so every close road lets the panel go itself.
+    @State private var wellHandle = TagColorWell.Handle()
     @Environment(\.colorScheme) private var scheme
 
     /// **The defaults in the popover's two rows**, around the wheel. Data, so
@@ -111,23 +113,30 @@ struct TagColorDoor: View {
         selector = TagColorSelector(stored: current, wellStart: wellStart) { pick($0) }
     }
 
-    /// The popover is going (a click away): an unsettled draft settles (or
-    /// not) once; the selector goes inert, so a late change from the colour
-    /// panel writes nothing.
+    /// The popover is going (a click away, or the door itself leaving): an
+    /// unsettled draft settles (or not) once; the selector goes inert, so a
+    /// late change from the colour panel writes nothing; and the well lets the
+    /// panel go — when the door itself leaves, the popover's content is not
+    /// torn down with it (measured: the well stayed the panel's), so the
+    /// well's own teardown cannot be the one road.
     private func close() {
         selector?.dismiss()
         selector = nil
+        wellHandle.letGo()
     }
 
     /// ⎋: the popover closes and its draft is abandoned (P-1151-R1-2).
     private func cancel() {
         selector?.cancel()
         selector = nil
+        wellHandle.letGo()
     }
 
     /// A press settled the pick: the popover closes behind it.
     private func closeIfSettled(_ selector: TagColorSelector) {
-        if !selector.isOpen { self.selector = nil }
+        guard !selector.isOpen else { return }
+        self.selector = nil
+        wellHandle.letGo()
     }
 
     // MARK: - The popover
@@ -226,7 +235,8 @@ struct TagColorDoor: View {
             TagColorWell(
                 value: selector.wellValue,
                 onChange: { selector.wellChanged($0) },
-                onActive: { selector.wellActivity($0) })
+                onActive: { selector.wellActivity($0) },
+                handle: wellHandle)
                 // P-8: the well draws no text, but every bare `fixedSize`
                 // states a line policy.
                 .lineLimit(1)
@@ -317,6 +327,8 @@ struct TagColorWell: NSViewRepresentable {
     let onChange: (UInt32) -> Void
     /// The panel started (true) or stopped (false) editing it.
     let onActive: (Bool) -> Void
+    /// The host's handle on the well, so its own close can let the panel go.
+    var handle: Handle?
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -334,6 +346,7 @@ struct TagColorWell: NSViewRepresentable {
         well.action = #selector(Coordinator.changed(_:))
         let coordinator = context.coordinator
         well.onActive = { [weak coordinator] active in coordinator?.parent.onActive(active) }
+        handle?.well = well
         return well
     }
 
@@ -350,6 +363,19 @@ struct TagColorWell: NSViewRepresentable {
     static func dismantleNSView(_ well: Well, coordinator: Coordinator) {
         well.onActive = nil
         if well.isActive { well.deactivate() }
+    }
+
+    /// **The host's handle on its popover's well** — held weakly; the door
+    /// keeps one and every close road asks it to let the panel go, silently
+    /// (the selector is already closed, so the well's report is ignored).
+    @MainActor
+    final class Handle {
+        weak var well: NSColorWell?
+
+        func letGo() {
+            guard let well, well.isActive else { return }
+            well.deactivate()
+        }
     }
 
     final class Coordinator: NSObject {

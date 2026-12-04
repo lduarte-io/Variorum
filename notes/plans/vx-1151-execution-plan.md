@@ -1706,7 +1706,7 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 | Item | Status |
 |---|---|
 | H-6 — `MintArrivalScrollTests`' below-the-fold fixture premise made robust | NOT STARTED |
-| H-7 — the door leaving while held lets the panel go | NOT STARTED |
+| H-7 — the door leaving while held lets the panel go | DONE (code) — every close road of the door lets the well go through a weak handle (`TagColorWell.Handle`); the pin is the existing door test (its doc and message updated); `build-for-testing` OWED; hosted green + red OWED |
 | H-8 — `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` gets its dependencies | DONE (test harness) — `withSweepWorld` sets a seeded `withRandomNumberGenerator`; no product change; `build-for-testing` OWED; hosted re-run OWED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
 | core swift test (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) | NOT STARTED |
@@ -1718,3 +1718,15 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 **The fix** (`VariorumTests/VX1157UnusedTagLanesTests.swift`, `withSweepWorld`): `$0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1157))`, as `VX960CreateTagWingTests`' world does. No product change. The other tests in the file make no wing, so the line changes nothing for them.
 
 **The check:** the hosted re-run of `VX1157UnusedTagLanesTests` — no issue from the dependency; R3-F4's pin GREEN (its revert was already seen RED at the window). Deleting the line brings the window's issue back.
+
+##### H-7 — the door leaving lets the colour panel go
+
+**The mechanism (the window's red, read against the code).** The well lets the panel go in one place: `TagColorWell.dismantleNSView` (`if well.isActive { well.deactivate() }`), which runs when the popover's content is torn down. The rig proves it for a content change (`thePopoverClosingLetsGoOfThePanel`, GREEN at the window). When the DOOR itself leaves while the popover is held, `onDisappear { close() }` runs (the probe's entry is gone; the draft settled once — both GREEN), but the popover's content is not torn down with it: 0.3 s later the well was still active — the dismantle had not run. So the Colors panel stayed bound to a well no longer shown, and her next moves in the panel would land on a well of a door that no longer exists.
+
+**The fix** (`Features/Settings/TagColorDoor.swift`): the door holds `@State private var wellHandle = TagColorWell.Handle()`; `TagColorWell` gains `var handle: Handle?` (default nil — the rig's face passes none) and `makeNSView` sets `handle?.well = well` (weak). `Handle.letGo()` deactivates the well if it is active. Every close road calls it after the selector closes: `close()` (a click away, the binding's setter, the door's `onDisappear`), `cancel()` (⎋) and `closeIfSettled` (a settling press). The selector is closed first, so the well's `onActive(false)` report only sets `wellActive = false` on an inert selector — nothing writes. When the content is torn down normally, `dismantleNSView` then finds the well inactive and does nothing. `close()`'s doc says why the dismantle cannot be the one road.
+
+**The pin** (`TagColorWellTests.theDoorLeavingWhileHeldSettlesTheDraftOnce`, top-level type `TagColorWellTests` — unchanged claims): its last claim `!well.isActive` ("…and its well lets the panel go") was the window's red; expected GREEN. Its message now also prints whether the well is still in a visible window after the door left (diagnostic only — no new claim). The doc names the release.
+
+**One-line revert:** in `TagColorDoor.close()`, delete `wellHandle.letGo()` ⇒ RED at "…and its well lets the panel go" (as at the window).
+
+**Walk step:** with the popover held and a colour drafted, switch Settings panes, then drag in the Colors panel — the tag keeps the settled draft and nothing else moves.

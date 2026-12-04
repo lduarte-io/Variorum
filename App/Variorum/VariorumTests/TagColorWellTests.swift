@@ -225,7 +225,10 @@ struct TagColorWellTests {
     /// the host then removes the door. RED ON OLD if SwiftUI tears the
     /// popover down without writing `false` through its `isPresented` binding
     /// (the only road to `close()` before the door's own `onDisappear`): the
-    /// draft would be dropped silently.
+    /// draft would be dropped silently. And the well lets the panel go: the
+    /// popover's content is not torn down with the door (the well's own
+    /// teardown did not run — measured), so the door's close road releases
+    /// it (`TagColorWell.Handle`); RED ON OLD without that release.
     @Test func theDoorLeavingWhileHeldSettlesTheDraftOnce() throws {
         let stamp = Date(timeIntervalSince1970: 1_782_864_000)
         let tag = VariorumCore.Tag(
@@ -269,7 +272,8 @@ struct TagColorWellTests {
         #expect(TagColorDoorProbe.doors[tag.id] == nil, "the premise: the door left")
         #expect(writes.count == 1 && near(writes.first ?? nil, 0x3E8C77),
                 "the door leaving settles the drafted colour exactly once: \(writes)")
-        #expect(!well.isActive, "…and its well lets the panel go")
+        #expect(!well.isActive,
+                "…and its well lets the panel go (the well still shown: \(Self.visibleWells().contains { $0 === well }))")
     }
 
     /// **The face's wiring, read**: the popover's content holds while the
