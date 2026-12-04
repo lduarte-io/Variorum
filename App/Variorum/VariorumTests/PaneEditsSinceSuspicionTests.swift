@@ -59,7 +59,7 @@ struct PaneEditsSinceSuspicionTests {
         let captured = authority.liveEdits
         authority.bufferEdited(variantID: "v", text: "Hers. And more.")
         // Her write has landed (nothing pending) and the read's photograph is
-        // still the outside words: today's three conditions all hold.
+        // still the outside words: the other three conditions all hold.
         #expect(authority.confirmsOutsideWrite(
             pane, storedText: "Written from outside.", isPending: nothingPending),
             "without the count (nil): the three conditions confirm — the corner")

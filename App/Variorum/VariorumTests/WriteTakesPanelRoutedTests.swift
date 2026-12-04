@@ -651,7 +651,7 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    // MARK: - ⌘K over the panel (R-982-3; A-982-8 · A-982-9 · P-982-4)
+    // MARK: - ⌘K over the panel (R-982-3)
     //
     // THE MECHANISM: ⌘K's palette is the WINDOW's (`RootView` composes it),
     // presented as a sheet on the window. With the take panel up, Write's
@@ -1155,7 +1155,7 @@ struct WriteTakesPanelRoutedCommandTests {
 
     /// RED ON OLD. The block-jump pair's rule read only "a Write editor is
     /// attached", so with the panel up both menu items stayed live. The panel
-    /// fact greys them — registry data, the nine verbs' wrap; with the panel
+    /// fact greys them — registry data, the block verbs' wrap; with the panel
     /// down every answer is unchanged.
     @Test func theBlockJumpsAreGreyOnlyWhileThePanelIsUp() {
         var write = CapabilityContext()
@@ -1196,7 +1196,7 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    // MARK: - A panel left up in a window she is not in (A-982-11)
+    // MARK: - A panel left up in a window she is not in (A-982-12)
     //
     // The book Index's take panel survives its window losing key (the book is
     // mounted in read-cheap panes too, and nothing closes the Index's sheet),

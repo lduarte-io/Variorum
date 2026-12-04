@@ -4,11 +4,11 @@
 //
 //  An owned book's "delete with its notes" lands her typing in its member
 //  notes BEFORE it deletes them — Note delete's posture (`NoteDeletion`):
-//  land, not consulted (the record `notes/plans/fixes/vx-982-editor-take-panel-fixes.md`,
-//  VX-1197). `deleteReadingWithNotes` tombstones every member note on the
-//  book's stamp; a member's words still in its coordinator's debounce then
-//  meet a dead take, the guarded autosave refuses them and keeps them pending,
-//  and Put back (`restoreReading`) returns the note without them — a delete is
+//  land, not consulted (`notes/plans/fixes/vx-982-editor-take-panel-fixes.md`).
+//  `deleteReadingWithNotes` tombstones every member note on the book's stamp;
+//  a member's words still in its coordinator's debounce then meet a dead
+//  take, the guarded autosave refuses them and keeps them pending, and Put
+//  back (`restoreReading`) returns the note without them — a delete is
 //  reversible only for what landed.
 //
 //  ORACLE: her typing is recorded in the member note's ONE coordinator, as any

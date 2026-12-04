@@ -16,7 +16,7 @@
 //    guarded write finds the row changed and RESCUES — her words keep the
 //    row (the undo is undone by her own keystrokes) and the undo's restored
 //    words become a `'conflict'` take, a card minted by a deliberate act of
-//    hers (R-683-2's premise).
+//    hers.
 //  With the flush first, the rows hold her words when the door reads them:
 //  the confirm is asked, the standing insurance savepoint keeps her words,
 //  the inverse's text is the take's text, and nothing is left to rescue.
