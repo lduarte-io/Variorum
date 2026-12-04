@@ -10,7 +10,8 @@
 //  choice reads as selected at a glance — a ring in the label ink and its name
 //  in the label ink — and carries the selected trait. A settled pick writes
 //  that ONE tag row (`TagsViewModel.setTagColor` → `Operations.setTagColor`);
-//  the draft and its settling are `TagColorSelector`'s. The pane's listing is
+//  the draft, its settling, the popover's hold while the colour panel edits
+//  the well, and ⎋'s abandon are `TagColorSelector`'s. The pane's listing is
 //  live, so the swatch, and every pill in every window, follow.
 //
 //  Its own file because `AppSettingsView` is a long file and a door that
@@ -19,6 +20,7 @@
 //  layer's (`TagColorInk`, `TagChipColor`), never a second spelling.
 //
 
+import AppKit
 import SwiftUI
 import VariorumCore
 
@@ -76,7 +78,16 @@ struct TagColorDoor: View {
             isPresented: Binding(get: { selector != nil }, set: { if !$0 { close() } }),
             arrowEdge: .bottom
         ) {
-            if let selector { selectorFace(selector) }
+            if let selector {
+                selectorFace(selector)
+                    // A popover closes on a click outside it, and the colour
+                    // panel is outside it: held open while the panel edits
+                    // the well (a non-transient popover), transient otherwise.
+                    .interactiveDismissDisabled(selector.holdsOpen)
+                    // ⎋, heard before the popover's own close, so it can be
+                    // told from a click away: it abandons the draft.
+                    .background(EscapeKeyReader { cancel() })
+            }
         }
         // Another window or device moved the row under an open popover.
         .onChange(of: tag.color) { _, stored in
@@ -91,11 +102,17 @@ struct TagColorDoor: View {
         selector = TagColorSelector(stored: current, wellStart: wellStart) { pick($0) }
     }
 
-    /// The popover is going: an unsettled draft settles (or not) once; the
-    /// selector goes inert, so a late change from the colour panel writes
-    /// nothing.
+    /// The popover is going (a click away): an unsettled draft settles (or
+    /// not) once; the selector goes inert, so a late change from the colour
+    /// panel writes nothing.
     private func close() {
         selector?.dismiss()
+        selector = nil
+    }
+
+    /// ⎋: the popover closes and its draft is abandoned (P-1151-R1-2).
+    private func cancel() {
+        selector?.cancel()
         selector = nil
     }
 
@@ -197,13 +214,11 @@ struct TagColorDoor: View {
                     closeIfSettled(selector)
                 }
                 .accessibilityLabel(TagManagerCopy.hexFieldLabel)
-            ColorPicker(
-                TagManagerCopy.wellHelp,
-                selection: Binding(
-                    get: { TagColorInk.literal(selector.wellValue) },
-                    set: { selector.wellChanged(TagColorInk.srgb($0)) }),
-                supportsOpacity: false)
-                .labelsHidden()
+            TagColorWell(
+                value: selector.wellValue,
+                onChange: { selector.wellChanged($0) },
+                onActive: { selector.wellActivity($0) })
+                .fixedSize()
                 .help(TagManagerCopy.wellHelp)
                 .accessibilityLabel(TagManagerCopy.wellHelp)
         }
@@ -255,6 +270,155 @@ struct TagColorDoor: View {
             Circle()
                 .strokeBorder(Color.secondary, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
                 .frame(width: size, height: size)
+        }
+    }
+}
+
+// MARK: - The well and ⎋
+
+/// **The popover's colour well** — AppKit's own `NSColorWell`, so the selector
+/// hears when the system colour panel starts and stops editing it (the
+/// popover holds open meanwhile) and the well lets go of the panel when the
+/// popover closes (the panel stays open, inert for this tag — P-1151-B3-5).
+/// Its colours cross through the token layer's one conversion (`TagColorInk`).
+struct TagColorWell: NSViewRepresentable {
+    /// The colour it shows (the draft, the custom colour, or where it starts).
+    let value: UInt32
+    /// The panel moved it (continuous — every step of a drag).
+    let onChange: (UInt32) -> Void
+    /// The panel started (true) or stopped (false) editing it.
+    let onActive: (Bool) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> Well {
+        let well = Well(style: .default)
+        well.supportsAlpha = false
+        well.isContinuous = true
+        well.color = NSColor(TagColorInk.literal(value))
+        well.target = context.coordinator
+        well.action = #selector(Coordinator.changed(_:))
+        let coordinator = context.coordinator
+        well.onActive = { [weak coordinator] in coordinator?.parent.onActive($0) }
+        return well
+    }
+
+    func updateNSView(_ well: Well, context: Context) {
+        context.coordinator.parent = self
+        // Only a real difference is set: the panel's own change already
+        // stands in the well, and setting it back would be a second change.
+        if TagColorInk.srgb(Color(nsColor: well.color)) != value & 0xFFFFFF {
+            well.color = NSColor(TagColorInk.literal(value))
+        }
+    }
+
+    /// The popover closed: the panel stops editing this well, silently.
+    static func dismantleNSView(_ well: Well, coordinator: Coordinator) {
+        well.onActive = nil
+        if well.isActive { well.deactivate() }
+    }
+
+    final class Coordinator: NSObject {
+        var parent: TagColorWell
+
+        init(_ parent: TagColorWell) {
+            self.parent = parent
+        }
+
+        @objc func changed(_ sender: NSColorWell) {
+            parent.onChange(TagColorInk.srgb(Color(nsColor: sender.color)))
+        }
+    }
+
+    /// A well that says when the panel takes it and lets it go: AppKit
+    /// activates it on her press and deactivates it when another well takes
+    /// the panel; the panel CLOSING lets it go too (observed here, so the
+    /// popover's hold can never outlive the panel).
+    final class Well: NSColorWell {
+        var onActive: ((Bool) -> Void)?
+        private var panelClosing: NSObjectProtocol?
+
+        override func activate(_ exclusive: Bool) {
+            super.activate(exclusive)
+            if panelClosing == nil {
+                panelClosing = NotificationCenter.default.addObserver(
+                    forName: NSWindow.willCloseNotification, object: NSColorPanel.shared, queue: .main
+                ) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        guard let self, self.isActive else { return }
+                        self.deactivate()
+                    }
+                }
+            }
+            onActive?(true)
+        }
+
+        override func deactivate() {
+            super.deactivate()
+            if let panelClosing { NotificationCenter.default.removeObserver(panelClosing) }
+            panelClosing = nil
+            onActive?(false)
+        }
+    }
+}
+
+/// **⎋ in the open colour popover, heard before the popover's own close** —
+/// a key-down monitor that acts only on ⎋ delivered to its own window (the
+/// popover's) and takes it there, so the face can tell ⎋ (abandon the draft)
+/// from a click away (keep it) and closes the popover itself, held or not.
+struct EscapeKeyReader: NSViewRepresentable {
+    let onEscape: () -> Void
+
+    /// ⎋ with no command, option or control held. Pure; pinned.
+    nonisolated static func isEscape(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> Bool {
+        keyCode == 53 && modifiers.intersection([.command, .option, .control]).isEmpty
+    }
+
+    func makeNSView(context: Context) -> ReaderView {
+        ReaderView(onEscape: onEscape)
+    }
+
+    func updateNSView(_ view: ReaderView, context: Context) {
+        view.onEscape = onEscape
+    }
+
+    static func dismantleNSView(_ view: ReaderView, coordinator: ()) {
+        view.stop()
+    }
+
+    final class ReaderView: NSView {
+        var onEscape: () -> Void
+        private var monitor: Any?
+
+        init(onEscape: @escaping () -> Void) {
+            self.onEscape = onEscape
+            super.init(frame: .zero)
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("not used") }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window == nil { stop() } else { start() }
+        }
+
+        private func start() {
+            guard monitor == nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                guard let self, let window = self.window, event.window === window,
+                      EscapeKeyReader.isEscape(keyCode: event.keyCode, modifiers: event.modifierFlags)
+                else { return event }
+                self.onEscape()
+                return nil
+            }
+        }
+
+        func stop() {
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
         }
     }
 }

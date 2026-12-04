@@ -11,9 +11,15 @@
 //
 //  A pick settles on: a swatch press (a default, none, or custom with a
 //  colour drafted), ⏎ in the hex field, or the popover closing with a
-//  drafted colour that differs from the tag's. Nothing settles after the
+//  drafted colour that differs from the tag's — a click away. ⎋ closes it and
+//  abandons the draft (PROVISIONAL P-1151-R1-2). Nothing settles after the
 //  popover closed: the system colour panel is a floating window that can
 //  outlive it, and a change arriving from it then is ignored.
+//
+//  While the panel edits the well, the popover is HELD open (`holdsOpen`): a
+//  popover closes on a click outside it, and the panel is outside it — without
+//  the hold, her first click in the panel closed the popover and every
+//  adjustment after it was lost.
 //
 
 import Foundation
@@ -34,6 +40,14 @@ final class TagColorSelector {
     private(set) var line: String?
     /// False once the popover settled or closed — nothing writes after.
     private(set) var isOpen = true
+    /// True while the system colour panel edits this popover's well — from
+    /// her press on the well until the well lets go (the panel closed,
+    /// another well took it, the popover closed).
+    private(set) var wellActive = false
+
+    /// The face holds the popover open — no close on a click outside it —
+    /// while the panel edits the well.
+    var holdsOpen: Bool { isOpen && wellActive }
 
     /// What the well shows before anything is drafted (the host's choice —
     /// the colour the tag wears now).
@@ -99,6 +113,12 @@ final class TagColorSelector {
         line = nil
     }
 
+    /// The well became (or stopped being) the one the colour panel edits.
+    /// Nothing holds after the popover closed.
+    func wellActivity(_ active: Bool) {
+        wellActive = isOpen && active
+    }
+
     // MARK: - Settling (one write)
 
     /// A default or none, pressed: it settles and the popover closes.
@@ -139,7 +159,19 @@ final class TagColorSelector {
     func dismiss() {
         guard isOpen else { return }
         isOpen = false
+        wellActive = false
         if let draft, draft != stored { write(draft) }
+    }
+
+    /// ⎋: the popover closes and the draft is ABANDONED — nothing writes
+    /// (PROVISIONAL P-1151-R1-2: ⎋ is the platform's cancel; a click away
+    /// keeps the draft, `dismiss`). After this, the selector is inert.
+    func cancel() {
+        guard isOpen else { return }
+        isOpen = false
+        wellActive = false
+        draft = nil
+        line = nil
     }
 
     /// The tag's row moved under the open popover (another window, another
@@ -151,6 +183,7 @@ final class TagColorSelector {
 
     private func settle(_ choice: TagColorChoice?) {
         isOpen = false
+        wellActive = false
         draft = nil
         if choice != stored { write(choice) }
         stored = choice

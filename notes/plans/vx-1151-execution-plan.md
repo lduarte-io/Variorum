@@ -1238,7 +1238,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | H-1 — the lit line drawn inside the heading's foot | DONE (code) — the fix below; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-2 — VX-1147 does not hold in the app | DONE (code) — traced by reading (below); the fix and the mechanism pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-3 — the flash pin is hollow (evidence only) | **STOP** — the re-trace (by reading) says the flattening was NOT the cause of the flash she saw: H-2's 800-pt first frame was (below). The evidence pin is written; the decisive hosted runs are listed; the flattening is untouched. Everything after H-3 HELD for the orchestrator's word. **The orchestrator's ruling on the STOP: ACCEPTED as evidence work, not a blocker — the flattening stays as it is for now; the three decisive hosted runs decide it at the next stage window (if run 3, the flattening reversed with H-2's fix kept, leaves `aLanesPlusDrawsNoBlankFrame` green, the orchestrator rules then on keeping or reverting it); the work list continues from R1-F1** |
-| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | DONE (code) — the well AppKit's own, the hold, ⎋'s reader; brain + hosted + wiring pins; `build-for-testing` OWED (QUIET); hosted green + reds OWED; the walk step owed |
 | R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — resumed at the orchestrator's ruling |
@@ -1293,4 +1293,36 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 **The walk recipe that shows the flash on the old build** (if the pins cannot): the dev-store Debug build of `b00e6cf9e` (or main); a laned gathering whose first lane holds two notes and whose page runs past the fold; a screen recording at 60 fps (QuickTime ▸ New Screen Recording, or `screencapture -v`) over the book page; press the first lane's "+ new note". Step the recording frame by frame: one frame shows the new note's title alone at the page's top over an empty page, then the note and the rows come back. On the tip: the page does not move and no frame empties.
 
 **STOP (the brief's condition).** H-3 shows the flattening was not the cause of the flash she saw. Per the brief I build nothing further: R1-F1 with R1-F5, R1-F4, R1-F3 row 21, R1-F6, R1-F7, R1-F8 and R1-F10 (save the one header line above) are NOT STARTED and wait for the orchestrator's word; R1-F9 landed inside H-2. No build has run (dec3's QUIET).
+
+##### R1-F1 with R1-F5 — the popover holds while the colour panel edits its well; ⎋ abandons the draft
+
+**The mechanism (the reviewer's, confirmed by reading; its premise is external — the walk shows it).** SwiftUI's macOS popover is transient: a click outside it closes it. The system Colors panel is outside it. Her first click in the panel closed the popover → `close()` → `dismiss()` → the selector went inert (`isOpen = false`), so every later panel change was dropped. And the face could not hold the popover, because SwiftUI's `ColorPicker` never says when the panel starts or stops editing its well. ⎋ closed the popover through the same `isPresented` setter as a click away, so it wrote the draft too.
+
+**The fix:**
+- **The well is AppKit's own** (`TagColorWell` in `Features/Settings/TagColorDoor.swift`). It is an `NSColorWell` (`.default` style, no alpha, continuous) whose subclass reports `activate` and `deactivate`. It also lets go when the panel CLOSES: it observes the panel's `willClose` while it is active, so the hold can never outlive the panel. Its action carries the panel's colour through `TagColorInk.srgb`. The well is deactivated when the popover closes (`dismantleNSView`); the panel stays open, inert for this tag. That makes P-1151-B3-5 built as its alternative (b), for this finding's reason.
+- **The brain** (`TagColorSelector`): `wellActive`, set through `wellActivity(_:)`, and `holdsOpen` = `isOpen && wellActive`. Settling and closing clear it.
+- **The face:** the popover's content carries `.interactiveDismissDisabled(selector.holdsOpen)`. Per Apple's documentation that makes a macOS popover non-transient; whether SwiftUI applies the change while the popover is up is the walk's to confirm.
+- **⎋ (R1-F5, P-1151-R1-2):** `EscapeKeyReader` is a key-down monitor that acts only on ⎋ delivered to the popover's own window. It takes the key before the popover's own close and calls the door's `cancel()` → `TagColorSelector.cancel()`, which drops the draft and writes nothing. The door then closes the popover itself, so ⎋ works held or not. A click away keeps the draft: one write at the close, as built.
+
+**PROVISIONAL P-1151-R1-3 — the ways out while the popover is held.** While the panel edits the well, a click outside the popover does nothing. The ways out are a swatch, the custom swatch (it settles the drafted colour), ⏎ in the field, ⎋ (abandons), or closing the Colors panel (the hold ends; a click away then closes and keeps the draft). Alternatives:
+- (b) a visible "done" door in the popover;
+- (c) semitransient (Crest's road): close on a click in the Settings window but not in the panel. SwiftUI's popover exposes no such behaviour without reaching into AppKit's private popover.
+
+**The pins:**
+- `TagColorSelectorTests` (brain; hosted like every `VariorumTests` suite):
+  - `theWellBeingEditedHoldsThePopoverOpen`;
+  - `escapeAbandonsTheDraftAndAClickAwayKeepsIt`.
+- `TagColorWellTests` (NEW top-level type, `.serialized`; it opens the shared Colors panel and closes it):
+  - `thePanelTakingTheWellHoldsThePopoverAndItsChangesDraft`: AppKit's `activate`, then the panel's colour handed in by `takeColorFrom` plus the well's action;
+  - `thePopoverClosingLetsGoOfThePanel`;
+  - `theHeldPopoverAndEscapeAreWiredInTheFace` (a wiring read);
+  - `escapeIsTheBareEscapeKey` (pure).
+
+**One-line reverts:**
+- (a) `TagColorSelector.holdsOpen` → `var holdsOpen: Bool { false }` ⇒ `theWellBeingEditedHoldsThePopoverOpen` RED and `thePanelTakingTheWell…` RED at "the popover holds".
+- (b) In `TagColorDoor`'s popover content, delete `.interactiveDismissDisabled(selector.holdsOpen)` ⇒ the wiring read RED.
+- (c) In `TagColorSelector.cancel()`, replace `draft = nil` with `if let draft, draft != stored { write(draft) }` ⇒ `escapeAbandonsTheDraftAndAClickAwayKeepsIt` RED (⎋ writes like a click away).
+- (d) In the door, `.background(EscapeKeyReader { cancel() })` → `.background(EscapeKeyReader { close() })` ⇒ the wiring read RED.
+
+**Red on the old tree** for the finding itself is not pinnable headless: a real click in the panel closing a transient popover. The acceptance walk carries the step: open a tag's colour popover, press the well, drag around the wheel in the Colors panel — the popover stays and the custom swatch and hex follow; close the panel, click away — one write; reopen, draft a colour, ⎋ — nothing written.
 

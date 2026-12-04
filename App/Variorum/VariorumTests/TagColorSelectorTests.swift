@@ -204,6 +204,54 @@ struct TagColorSelectorTests {
         #expect(writes.isEmpty)
     }
 
+    /// **The colour panel editing the well holds the popover open** — a
+    /// popover closes on a click outside it, and the panel is outside it, so
+    /// without the hold her first click in the panel closed the popover and
+    /// every adjustment after it was lost. The panel's changes still draft;
+    /// the hold ends with the well's activity, and nothing holds once closed.
+    @Test func theWellBeingEditedHoldsThePopoverOpen() {
+        let (selector, writes) = make(.token(.sea))
+        #expect(!selector.holdsOpen, "a popover at rest closes on a click away")
+        selector.wellActivity(true)
+        #expect(selector.holdsOpen, "the panel edits the well: the popover holds")
+        selector.wellChanged(0x3E8C77)
+        selector.wellChanged(0x3E8C78)
+        #expect(selector.draft == .custom(0x3E8C78) && writes().isEmpty, "the panel's changes draft, never write")
+        selector.wellActivity(false)
+        #expect(!selector.holdsOpen, "the panel let go of the well: a click away closes again")
+        selector.wellActivity(true)
+        selector.dismiss()
+        #expect(!selector.holdsOpen && writes() == [.custom(0x3E8C78)], "closed: the draft settled once, nothing holds")
+        selector.wellActivity(true)
+        #expect(!selector.holdsOpen, "a closed popover never holds")
+    }
+
+    /// **⎋ abandons the draft; a click away keeps it** (PROVISIONAL
+    /// P-1151-R1-2). ⎋ closes the popover and writes nothing — a drafted
+    /// colour from the well or the field is dropped — and the selector is
+    /// inert after it.
+    @Test func escapeAbandonsTheDraftAndAClickAwayKeepsIt() {
+        let (well, wellWrites) = make(.token(.sea))
+        well.wellActivity(true)
+        well.wellChanged(0x123456)
+        well.cancel()
+        #expect(wellWrites().isEmpty, "⎋ abandons the panel's draft")
+        #expect(!well.isOpen && !well.holdsOpen && well.draft == nil)
+        well.wellChanged(0x654321)
+        well.dismiss()
+        #expect(wellWrites().isEmpty, "inert after ⎋: a late panel change and a close write nothing")
+
+        let (field, fieldWrites) = make(nil)
+        field.hexEdited("#3E8C77")
+        field.cancel()
+        #expect(fieldWrites().isEmpty, "⎋ abandons a typed colour too")
+
+        let (away, awayWrites) = make(nil)
+        away.hexEdited("#3E8C77")
+        away.dismiss()
+        #expect(awayWrites() == [.custom(0x3E8C77)], "a click away keeps the draft — one write")
+    }
+
     /// The row moving under an open popover (another window's pick) moves
     /// what reads as stored; the close then compares against it.
     @Test func theStoredColourFollowsTheRowWhileOpen() {
