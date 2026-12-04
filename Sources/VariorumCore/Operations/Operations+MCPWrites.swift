@@ -185,6 +185,13 @@ extension Operations {
         // A note put back from the Trash (`Operations+MCPRestore` — her Put
         // Back): its undo sends it back to the Trash where it stood.
         case noteRestore = "put back from the Trash"
+        // A book or a gathering put back from the Trash, with what came back
+        // with it; its undo sends it back where it stood.
+        case bookRestore = "book put back from the Trash"
+        case gatheringRestore = "gathering put back from the Trash"
+        // A deleted chapter brought back into its book (her Restore Last
+        // Deleted Chapter's act; chapters are never in the Trash).
+        case chapterRestore = "chapter restore"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 
