@@ -2,19 +2,23 @@
 
 **Ticket** VX-1151 (Umbrella, Books, High) · **Branch** `vx-1151-lanes-colour-polish` · **Worktree** `~/dev/variorum-vx-1151` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** dec3 (claim name `vx-1151`) · **Predecessor** VX-1085 (`notes/plans/vx-1085-execution-plan.md`, FOR A LATER READER at its top) · **Design record** `notes/plans/vx-1036-organizing-inside-a-book.md` (§4f over §4d over §4b)
 
-**STATUS — OPEN (kicked off 2026-12-03 at her sitting; an away run; the PR is HELD for her look before any merge).**
+**STATUS — GATE GREEN, PR HELD for her look (kicked off 2026-12-03 at her sitting; an away run; nothing merges without her word, R-1151-1).**
 
 ---
 
 ## FOR A LATER READER
 
-*(Written whole at closeout. Until then, the state in five lines.)*
+*(Written at the closeout, 2026-12-04, from the settled facts. Everything below this section is the run's working record.)*
 
-- The run polishes what VX-1085 shipped, before the marker-16 deploy and the 1.7 release, which both wait for this merge.
-- Her kickoff rulings are §2 (R-1151-1…6). The roster is §1; the batches are §3; LIVE STATUS is §7; each batch's brief and record are §8.
-- The tag fold LEFT this run at her ruling (R-1151-8…11): VX-1156 and its findings became **VX-1186**, choice A (a fold pointer), its own run; the marker-16 deploy and 1.7 wait for it too. This run carries NO `Sources/VariorumCore/Sync/` line; it carries the fold's tests (the soak and two pin files, armed known issues), its two sketches and its memo for VX-1186 to start from. dec3 released the `Sync/`-custody slot from this run at 16:40.
-- `tag.color` widens from six token names to "a default's name or a six-digit hex" inside the still-undeployed marker-16 event: no new column, no marker move.
-- Nothing merges without her word (R-1151-1).
+**What it did.** Polished VX-1085's lanes and tag colour before 1.7. A tag's colour is now one of twelve defaults (the six shipped inks byte-identical) or any `#RRGGBB`, stored in the same `tag.color` column (the still-undeployed marker-16 event widens its meaning; no new column). Settings ▸ Tags has a colour popover: the twelve swatches, none, custom with a hex field and an AppKit colour well; ⏎ settles, a click away keeps the draft, ⎋ abandons it, the popover holds while the Colors panel edits the well, a press on the open door changes nothing. The tag's name wears its colour on book headings, the rule editor, a book's settings and the pickers. Lanes: an empty lane takes a drop, the drop line hangs under the destination's own name (empty or filled), the quick path offers a lane per tag once two are picked, a lane's "+" never greys falsely in VX-1138's shape, and every new-note door moves the page only as far as it must (R-1151-13). The wing-name marquee idles at 0.0–0.2 % CPU.
+
+**The mechanisms worth keeping.** (1) **⎋ in a popover** arrives addressed to the window the popover hangs from, not the popover's own window — a key monitor must ask the repo's one whose-key rule (`CommentPanelKeys.delivers`), and release itself on its host popover's close (SwiftUI never tears a closed popover's content down). (2) **The below-the-fold mint** moved the page twice in the live app: the landing authority's reveal (`act`) before the row reported, then the row's report measured before that move — the first move counted twice. Fix: a mint's arrival makes one least move (`BookPageKeepHome`'s `firstAimPending`). **The hosted test host cannot be activated** (no key window, app never active), so the live ordering was found only by a DEBUG, env-gated page-move log (`PageMoveTrace`, `VARIORUM_TRACE_PAGE_MOVES=1`) on the dev-store app; the hosted pin reproduces it by delivering the mint first (`aMintDeliveredBeforeItsArrivalLandsTheNotesFootAtThePagesFoot`). (3) **The tag fold** loses tags on four roads in the shipped code (R1–R4, `TagPathFoldSoakTests`): it LEFT this run for VX-1186 (choice A, a fold pointer — R-1151-8…11); its soak's exact red map reaches main with this merge (VX-1186's to re-baseline).
+
+**Her rulings:** R-1151-1…16 in §2 (the PR held for her look; Opus implements and, after R-1151-7, reviews; the hex + colour picker; the fold moved out; every new-note door; the chip with two tags; VX-1221 for her look; the overnight provisional run).
+
+**Evidence.** Four Opus ladder rounds (`vx-1151-ladder-r{1,2,3,4}-opus.md`; round 4 closed it with no blocker or major). The acceptance walk and two live re-walks (§9). The merge gate (§9): whole Mac 6,939 / 1,213 at `a97393a49` (13 known; VX-701 green alone; one red of the run's own — the tag faces took the phone's refusal road — fixed at `18ea24ca3` by the standing pin's rule, P-1151-B4-4 → (b)), whole phone 1,335 / 239 with 6 known, the targeted re-run 20 / 5 and the artifact's core readers 103 / 5 at `3035393b1`.
+
+**Open items.** The QUESTIONS bundle (every P-1151 PROVISIONAL; the twelve colours' names and hues lead) and the merge-moment ledgers are drafted in `notes/plans/vx-1151/merge-ledgers.md`; her checklist is `notes/handoffs/vx-1151-handoff.md`. The marker-16 deploy and 1.7 wait for this merge and VX-1186. Leftovers: VX-1232 (lanes & tags residuals: VX-1183, VX-1185, VX-1196, VX-1221, VX-1225, VX-1228–VX-1231) and VX-1227 under VX-1216; VX-1226 closes with this merge.
 
 ---
 
@@ -186,9 +190,9 @@ Then: the ladder over the COMBINED diff (`opus-reviewer`, R-1151-7 — the dual 
 | 10 | The acceptance walk | **DONE** (05:03–05:31, §9): green across colours, lanes, the quick path and the marquee's idle cost; two reds — W-1 (the live ⎋) and W-3 (a below-the-fold lane "+" over-scrolled) |
 | 10b | The walk fixes (W-1 · W-3) | **DONE and RE-WALKED** (§9): W-1 fixed (`d6b556c40`, the ⎋ reader asks the repo's one whose-key rule), red at `cd60e020c` / green at the tip; W-3's mechanism settled by a live trace and fixed (`2f33881c4`, one least move per arrival), red on revert in a hosted pin; the 06:38 window re-walked W-3, a chapter "+", W-1 plain and held, and R2-F5 GREEN live |
 | 10c | Round 4's fixes and the final comment pass | **BUILT headless** (the record under §9's brief, `#### ROUND 4'S FIXES — RECORD`): R4-F1 and R4-F2 fixed with pins, R4-F3 and R4-N2 done, R4-N3 done, the comment pass done (comment lines only); both test builds and the whole core run green. Hosted runs and the two reverts OWED (the record's list) |
-| 10d | The merge gate (whole Mac + whole phone, QUIET) | NOT STARTED — after 10c |
+| 10d | The merge gate (whole Mac + whole phone, QUIET) | **GREEN** (07:35–09:03, §9): whole Mac 6,939/1,213 at `a97393a49` (VX-701 green alone; the one red of the run's own fixed at `18ea24ca3`), whole phone 1,335/239 with 6 known, targeted 20/5 + core readers 103/5 at `3035393b1`; the pinned checkout removed |
 | 10e | The dev-store dressing | **DONE** (named in the walk's release: tag colours, "this week" laned, "outdoors", the chapter "walk chapter" in "Shared name") |
-| 11 | Closeout; the PR HELD for her | NOT STARTED |
+| 11 | Closeout; the PR HELD for her | **IN PROGRESS** — FOR A LATER READER written; canon deltas on the branch; the merge-moment ledgers drafted (`notes/plans/vx-1151/merge-ledgers.md`); the handoff `notes/handoffs/vx-1151-handoff.md`; tickets filed and seated (VX-1232); the PR opened and HELD; the shared ledgers wait for the merge |
 
 **Baselines (main `957c54696`, from VX-1141's gate on the same code, 2026-12-02):** whole Mac 6,748 tests / 1,182 suites with main's 14 known issues; whole phone 1,335 / 239 with 6 known; core counts are taken at batch 1's first full run and recorded here.
 
