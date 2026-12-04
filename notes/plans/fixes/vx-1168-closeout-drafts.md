@@ -124,3 +124,5 @@ Tickets filed:
 - [ ] VX-1209 (Low, Bug, Backlog): an AI's book rename may miss a name clash with a book it can read only through the one-time grant the rename used up (suspected).
 - [ ] VX-1210 (Low, Bug, Backlog): a test of an AI connection's end failed once during a heavy run of many suites at once, then passed alone and in the full run.
 - [ ] VX-1211 (Low, Debt, Backlog): your Length & Extent and Date-Stamped Entries doors save their two parts separately, and the date-stamped door should read the app's one sort-by-date rule.
+- [ ] VX-1222 (Low, Bug, Backlog): after a wing is renamed, the sidebar's Open list keeps the wing's old name (seen in the walk; under the Wings umbrella).
+- [ ] VX-1223 (Low, Bug, Backlog): a book pane stays on an empty ghost after ⌥⌘Z undoes the book's creation or put back (seen in the walk; no umbrella fits — with VX-1211's seat).

@@ -952,6 +952,8 @@ Evidence (local, gitignored): `App/Variorum/DerivedData/vx1168-walk-evidence/` �
 - **`Tools/canon-size`** on the merged tree: "125330 total (harness limit 150000, headroom 24670)" — unchanged, no crossing.
 - **Left for the merge:** `PENDING(PR)` and `PENDING(merge)` in the pasted ledgers, the handoff and FOR A LATER READER, `PENDING(branch)` in the handoff; the STATUS line; Linear. **Owed at the merge, not in the drafts' ticket list:** the two things the walk saw beyond its lines (the sidebar's Open list keeping a renamed wing's old name; a book pane on a ghost after an undone mint or put back), recorded as "ticketed at the closeout" — no ticket for either is named anywhere in this record yet.
 
+**The walk's two sightings ticketed (2026-12-04, ~02:50):** VX-1222 (the sidebar's Open list keeps a renamed wing's old name; Library & sidebar, Bug, Confirmed, Low, under the Wings umbrella VX-1086) · VX-1223 (a book pane stays on an empty ghost after ⌥⌘Z undoes the book's mint or put back; Books, Bug, Confirmed, Low; no umbrella fits — offered beside VX-1211's seat). Both added to the handoff's ticket list.
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
