@@ -1808,3 +1808,20 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 **Hosted runs OWED** (the orchestrator's — exact TOP-LEVEL type names verified by grep, as one zsh array): every new pin's type; `TagColorWellTests` · `TagColorDoorTests` · `TagColorSelectorTests` · `TagColorFacesTests` · `VX1149RowSwatchTests`; `MintArrivalScrollTests` · `LanePlusLandingTests` (if a separate type) · `LanePlusFlashTests` · `LaneDropLineTests`; the chrome lints `ChromeLineLimitTests` · `NoLiteralColourTests`; the readers of every file you change. **For each fix, the one-line behavioural revert** that turns its pin red.
 
 **The record:** `#### THE WALK FIXES — RECORD` under this brief — LIVE STATUS first (every item NOT STARTED, flipped in the same commit as each piece), then per finding: the mechanism with its evidence, the pin, the fix, the revert, PROVISIONALs (`P-1151-W-<k>`).
+
+#### THE WALK FIXES — RECORD
+
+*(A fresh `opus-implementer`, started at tip `f3cb3ba2e`. Code and builds only; every hosted run is the orchestrator's at a dec3 window.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| W-1 trace — which road keeps ⎋ from `EscapeKeyReader` (instrumented hosted test) | NOT STARTED |
+| W-1 pin — a real ⎋ posted to a real popover: nothing written, the popover closed (and the held case if the rig holds the well) | NOT STARTED |
+| W-1 fix — ⎋ abandons the draft, held or not | NOT STARTED |
+| W-3 trace — the reveal's aim against the just-minted expanded live note's settled height; the ≈175 pt | NOT STARTED |
+| W-3 pin — the live shape (a just-minted note landing expanded and live below the fold); the foot at the page's foot, no second motion | NOT STARTED |
+| W-3 fix — the reveal's aim (or its estimate); the chapter "+" stated | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
+| core swift test | NOT EXPECTED (no core change planned) |
