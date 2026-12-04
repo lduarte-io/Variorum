@@ -1395,6 +1395,6 @@ Verified: sixteen commits `486ecc6d6…898ab32cb`, pushed, tree clean; product d
 
 | Piece | Member | Status |
 |---|---|---|
-| A-982-12 | VX-325 — the take panel's whole `handleRouted` returns false while its attachment's window is not the active one; the per-arm checks fold into the one guard | NOT-STARTED — pin first on the fix-leg tree `898ab32cb`'s code (red there), then the guard |
+| A-982-12 | VX-325 — the take panel's whole `handleRouted` returns false while its attachment's window is not the active one; the per-arm checks fold into the one guard | IN-PROGRESS — the pin `outsideItsWindowThePanelAnswersNoRoutedCommand` on the fix-leg code (this commit; compiled into `vx982-fix1`): with another window active, Divide, New Block Below, Block History and Delete Block all pass the panel to the surface beneath, no line, no sheet, the panel's block stands; back in its own window Divide speaks the panel's line. Predicted red on this code: 4 issues. Next: the guard |
 | Status words | VX-982 — `PROVISIONAL P-982-n` → the number alone at `BookStateDoors.swift` (the Seal/Own guard), `ShellActions.swift` (`jumpToAdjacentBlock`'s doc), `CapabilityRegistry.swift` (the two block-jump declarations) | NOT-STARTED |
 | Products | the green `vx982-fix1` rebuilt at the new code tip; `vx982-fix1-rgate` (the guard removed); leg F; leg A's totals; the four earlier revert products re-judged | NOT-STARTED |

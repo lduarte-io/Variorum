@@ -1279,6 +1279,49 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
+    /// RED ON OLD (A-982-12). Outside its own window the panel answered every
+    /// routed command but Export Block and the block jumps: with the grey now
+    /// the active window's, a verb pressed in a window whose surface claims no
+    /// routed command (the inline editors) walked down to the lingering panel
+    /// and heard its line about a panel she cannot see — and its block arms
+    /// acted on ANOTHER note's block. ORACLE: with another window active,
+    /// every command dispatched passes the panel to the surface beneath it,
+    /// the panel speaks no line, opens nothing and deletes nothing; back in
+    /// its own window it answers again.
+    @Test func outsideItsWindowThePanelAnswersNoRoutedCommand() async throws {
+        let panelWindow = UUID()
+        let active = LockIsolated<UUID?>(panelWindow)
+        try await withPanel(seed: 1586, activeWindow: active) { fixture, window, hosting in
+            let router = fixture.session.commandRouter
+            active.setValue(UUID())
+            let commands: [RoutedCommand] = [
+                .structural(.divide), .insertBlockBelow, .showBlockHistory, .deleteBlock,
+            ]
+            for command in commands { router.dispatch(command) }
+            await settle(window, hosting, until: { false }, maxTurns: 6)
+            #expect(fixture.writeSaw.value == commands,
+                    "RED ON OLD: every command passed the panel to the surface beneath (saw \(fixture.writeSaw.value))")
+            #expect(fixture.model.status?.text == nil,
+                    "RED ON OLD: the panel spoke no line (\(fixture.model.status?.text ?? "nil"))")
+            #expect(fixture.model.blockHistoryRequest == nil, "RED ON OLD: the panel opened nothing")
+            var deletedAt: String?
+            try await waitForStore(window, hosting) {
+                deletedAt = try await blockColumn(fixture.db, "deleted_at", blockID: fixture.panelBlockID)
+                return deletedAt != nil
+            }
+            #expect(deletedAt == nil, "RED ON OLD: the panel's block — another note's, from there — stands")
+
+            let passed = fixture.writeSaw.value.count
+            active.setValue(panelWindow)
+            router.dispatch(.structural(.divide))
+            await settle(window, hosting, until: { false }, maxTurns: 4)
+            #expect(fixture.model.status?.text == WriteTakesPanel.actsInTheNoteNote,
+                    "in its own window the panel answers again (\(fixture.model.status?.text ?? "nil"))")
+            #expect(fixture.writeSaw.value.count == passed,
+                    "…and nothing passes beneath it there (saw \(fixture.writeSaw.value))")
+        }
+    }
+
     /// RED ON OLD. The registry's panel fact was app-wide: a panel attached in
     /// one window greyed the verbs that act where she writes in EVERY window.
     /// It is now "a panel is attached in the ACTIVE window", read from the
