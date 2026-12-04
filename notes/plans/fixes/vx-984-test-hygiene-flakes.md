@@ -667,11 +667,11 @@ Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --nam
 | # | Step | Status |
 |---|---|---|
 | W1 | Step 1 — the knob as read on this toolchain: name, meaning, where read, a malformed value | **DONE** — W1 below; the hosted run's in-process proof PENDING (the gate) |
-| W2 | Step 1 — does the scheme's test environment reach the hosted run; what `shouldUseLaunchSchemeArgsEnv = "YES"` means | IN PROGRESS — the four scheme arms are named below (W2) before they run; each reads the `.xctestrun` a headless `build-for-testing` writes |
+| W2 | Step 1 — does the scheme's test environment reach the hosted run; what `shouldUseLaunchSchemeArgsEnv = "YES"` means | **DONE** — W2 below: with `YES` the test action's own variable is dropped (B2); the flip alone changes nothing the run is handed (B1); the flip plus the variable adds exactly that one entry to the test host's environment (B3). The process-level proof is the gate's (PENDING) |
 | W3 | Step 1 — the scratch proof: max tests in flight at the default width and at 24 | **DONE** — W3 below: bodies in flight 400 unbounded, 24 at 24; the console's started-and-not-finished count does NOT see the cap (a finding for the gate's read) |
-| W4 | Step 2 — the scheme line, test action only | PENDING |
+| W4 | Step 2 — the scheme line, test action only | **DONE** (this commit) — W4 below |
 | W5 | Step 2 — `Tools/assert-tests-ran`'s invocation convention | PENDING |
-| W6 | Step 2 — the pin, red on the scheme without the variable and green with it | PENDING |
+| W6 | Step 2 — the pin, red on the scheme without the variable and green with it | IN PROGRESS — `RunnerWidthSchemeTests` committed with the scheme line (this commit); green on it, red on the scheme as it stood before (3 issues, run before the commit); the named revert arms R-W1 … R-W4 run next (W6 below) |
 | W7 | Step 2 — the canon lines drafted (CLAUDE.md, the skills) | PENDING |
 | W8 | Step 3 — the WINDOW PLAN line for the gate | PENDING |
 
@@ -711,6 +711,35 @@ Each arm edits ONLY the tracked `Variorum.xcscheme`, runs `xcodebuild build-for-
 - **B1** — the flip alone (`"NO"`, no variables). Predicted: the `.xctestrun` identical to B0 (the launch action has no arguments and no variables, so the flip carries nothing today).
 - **B2** — `"YES"` kept, the variable in the TEST action's own `<EnvironmentVariables>`. Predicted: the variable ABSENT (with `YES` the test action takes the launch action's arguments and variables and ignores its own).
 - **B3** — `"NO"`, the variable in the test action's `<EnvironmentVariables>` (the intended change). Predicted: the variable PRESENT, value `24`.
+
+**The results** (each `build-for-testing` ended `** TEST BUILD SUCCEEDED **`; the first, B0, was a full build — 11 min under load 14–67, six efforts building beside; the rest were incremental, 1–2 min each). Compared section by section on the sorted JSON of each `.xctestrun`:
+
+| Arm | The test target's `EnvironmentVariables` (what xcodebuild gives the test host process) | Against the baseline |
+|---|---|---|
+| B0 — as committed | 10 Xcode-supplied entries (`TERM`, `SQLITE_ENABLE_THREAD_ASSERTIONS`, `OS_ACTIVITY_DT_MODE`, …); the variable ABSENT | — |
+| B1 — the flip alone | the same 10; ABSENT | `TestConfigurations` and `TestPlan` **identical** |
+| B2 — `YES` + the variable in the test action | the same 10; **ABSENT** — dropped | `TestConfigurations` and `TestPlan` identical |
+| B0r — B0 again (the noise check) | the same 10; ABSENT | `TestConfigurations` and `TestPlan` identical |
+| **B3 — `NO` + the variable in the test action** | **11: the 10 plus `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH = 24`** | the ONE added entry is the whole difference (nothing removed, nothing changed; `TestingEnvironmentVariables` and `CommandLineArguments` unchanged) |
+
+The only other difference in any pair is `CodeCoverageBuildableInfos`' fourth entry (`VariorumMCP` · `VariorumMCPSocket` · `VariorumCore`), which differs between B0 and B0r on the SAME scheme: build-system noise, not the scheme (coverage is not enabled in this scheme). `man xcodebuild.xctestrun`: `EnvironmentVariables` are "the environment variables from the scheme test action that xcodebuild will provide to the test host process".
+
+**What `shouldUseLaunchSchemeArgsEnv = "YES"` means, and what the flip carries:** with `YES` the test action takes the RUN (launch) action's arguments and variables and its own are left out of the run (B2). So the variable can go in only two places: the launch action (with `YES`), which would also set it on every launch of the Debug app — refused by the brief — or the test action with the flip to `NO`. The flip carries nothing today: the launch action has no `<CommandLineArguments>` and no `<EnvironmentVariables>`, and B1's run description equals B0's. If a later session adds a launch-action variable meant for tests too, it must add it to the test action as well (the pin's doc says why the flip is there). Nothing was dropped, so the brief's stop does not apply.
+
+#### W4 — THE SCHEME LINE
+
+`App/Variorum/Variorum.xcodeproj/xcshareddata/xcschemes/Variorum.xcscheme`, the TEST action only: `shouldUseLaunchSchemeArgsEnv` `"YES"` → `"NO"`, and one `<EnvironmentVariables>` block after `<Testables>` holding `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH = "24"`, `isEnabled = "YES"` (B3's exact text). The launch, profile, analyze and archive actions are untouched; `VariorumMobile.xcscheme` and `TK2SpikeUITests.xcscheme` are untouched. The scheme still autocreates its test plan (`shouldAutocreateTestPlan = "YES"`); B3 shows the autocreated plan carries the variable.
+
+#### W6 — THE PIN (`Tests/VariorumCoreTests/RunnerWidthSchemeTests.swift`)
+
+`theTestActionAloneSetsTheCap` reads the shared scheme (a pure file read, `XMLDocument`, beside the repo-file pins `PinBeltTests` and `TestRunGateTests`) and expects: the test action's `shouldUseLaunchSchemeArgsEnv` is `"NO"`; exactly one `EnvironmentVariable` with the key in the test action, value exactly `24`, enabled; and the key nowhere else in the scheme (the launch action's environment is the Debug app's own).
+- **Before the commit, on the scheme as it stood (`HEAD` before this commit):** RED, 3 issues — the flip, the count, the `#require` on the element (`swift test --filter RunnerWidthSchemeTests`).
+- **On this commit's scheme:** GREEN, 1 test in 1 suite.
+- **The revert arms, named before they run** (each a hand edit of the scheme only; the pin reads the file at run time, so no rebuild; restored with `git restore --staged --worktree`, `git diff` checked empty):
+  - **R-W1 — the old scheme** (the flip back to `YES`, the block removed). Predicted RED: the flip, the count, the element.
+  - **R-W2 — the silent-drop trap** (`YES` kept with the variable in the test action — B2's shape). Predicted RED on the flip alone.
+  - **R-W3 — a malformed value** (`"24 "`, which Swift Testing ignores silently). Predicted RED on the value alone.
+  - **R-W4 — the variable also in the launch action** (the Debug app's own launch would carry it). Predicted RED on "nowhere else" alone.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
