@@ -268,6 +268,15 @@ struct MCPWriteServerTests {
             calls.append(("edit_take", ["take_id": .string(branch.id), "text": .string("x"),
                                         "expected_text": .string("her other take")]))
             calls.append(("divide_block", ["block_id": .string(one.block.id), "second_half_starts_with": .string("first")]))
+            // VX-1047 / VX-1048 (justified edit, the ritual — the proof's
+            // completeness grows with the catalog): the passage acts, aimed at
+            // her block and her take, each refusing at the rung.
+            calls.append(("extract_block", ["block_id": .string(one.block.id), "starts_with": .string("first")]))
+            calls.append(("move_span_to_take", ["take_id": .string(branch.id), "passage": .string("other")]))
+            // VX-1049 (justified edit, the ritual): takes made blocks, both
+            // forms, aimed at her take and her block, each refusing at the rung.
+            calls.append(("take_to_block", ["take_id": .string(branch.id)]))
+            calls.append(("take_to_block", ["block_id": .string(one.block.id)]))
             calls.append(("merge_blocks", ["first_block_id": .string(one.block.id), "second_block_id": .string(two.block.id)]))
             calls.append(("move_block", ["block_id": .string(two.block.id), "before_block_id": .string(one.block.id)]))
             calls.append(("delete_block", ["block_id": .string(two.block.id)]))
