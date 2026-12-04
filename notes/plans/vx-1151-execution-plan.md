@@ -1126,6 +1126,19 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 
 **The record:** `#### BATCH 5b RECORD` under this brief — LIVE STATUS first, the pins and verdicts, the fix, hosted suites owed with exact top-level type names, PROVISIONALs (`P-1151-B5b-<k>`).
 
+#### BATCH 5b RECORD
+
+*(A fresh `opus-implementer`, started at tip `9ad5b4779`, under dec3's QUIET: code and commits first, every build OWED until the orchestrator's QUIET OFF.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| 1 — the filled lane's drop line (R-1151-12) | NOT STARTED |
+| 2 — the quick path's chip with two tags (R-1151-14) | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED (OWED until QUIET OFF) |
+| core swift test | NOT STARTED (OWED until QUIET OFF) |
+
 ## 9. THE LADDER
 
 *(Opens after batch 6.)*
