@@ -718,8 +718,10 @@ extension Operations {
     /// `restoreReading`'s body at db level (13n-a: an imported book's REDO
     /// revives its notes and then the book in ONE transaction —
     /// `reapplyImportedBook`). Byte-identical to the body it was, but for
-    /// VX-436's Journal rule below (R-805-2).
-    func restoreReadingRows(_ db: Database, id: String) throws {
+    /// VX-436's Journal rule below (R-805-2). `catchingUp: false` leaves out
+    /// the resume catch-up, for a redo that must revive exactly the rows its
+    /// undo took and ring nothing (`reapplyDuplicatedBook`).
+    func restoreReadingRows(_ db: Database, id: String, catchingUp: Bool = true) throws {
         guard var reading = try Reading.fetchOne(db, key: id) else {
             throw OperationError.readingNotFound(id: id)
         }
@@ -849,6 +851,7 @@ extension Operations {
         // had decided (members, waiting arrivals — both revived — and
         // its older tombstones) stays decided. A finished book restores
         // finished, its intake still paused.
+        guard catchingUp else { return }
         try intakeSweep(db, book: reading, occasion: .catchUp, cause: arrivalCause(.catchup, after: .restore), now: now)
     }
 

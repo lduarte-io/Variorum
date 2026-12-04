@@ -33,8 +33,9 @@ extension Operations {
     /// ONE entry under `undoLabel` where her door registers none: the inverse
     /// tombstones exactly what the act minted — the book (its chapters and
     /// memberships with it, on its stamp) and, with copies, each copy's whole
-    /// family — on one stamp, passing over what is already dead; the redo
-    /// revives exactly the rows that died on that stamp. `importBook`'s pair.
+    /// family — on one stamp, passing over what is already dead
+    /// (`importBook`'s inverse); the redo revives exactly the rows that died
+    /// on that stamp and rings nothing (`reapplyDuplicatedBook`).
     @discardableResult
     public func duplicateReadingForClient(
         _ id: String, name: String, deep: Bool, keeping filter: DuplicateMemberFilter?,
@@ -59,7 +60,39 @@ extension Operations {
                 undoneOn.setValue(stamp)
                 return true
             },
-            redo: { try $0.reapplyImportedBook(readingID, posts: copies, undoneOn: undoneOn.value) })
+            redo: { try $0.reapplyDuplicatedBook(readingID, copies: copies, undoneOn: undoneOn.value) })
         return made
+    }
+
+    /// **The duplicate's REDO** — `reapplyImportedBook`'s exact-stamp revival
+    /// keyed on the stamp the inverse wrote (the copies that died on it, then
+    /// the book when its own tombstone is that stamp; what is live or died
+    /// on another stamp passes over, quiet) with NO resume catch-up. A
+    /// duplicate carries its source's rule but none of its arrivals or
+    /// dismissals, so a catch-up at the revived book would ring matches the
+    /// act never wrote; a redo re-applies exactly what its undo un-did
+    /// (AppSpec §9, structural undo and redo).
+    @discardableResult
+    func reapplyDuplicatedBook(_ readingID: String, copies postIDs: [String], undoneOn stamp: String?) throws -> Bool {
+        guard let stamp else { return false }
+        func diedOnTheUndo(_ deletedAt: Date?) -> Bool {
+            deletedAt.map { DateFormatter.variorumISO8601.string(from: $0) } == stamp
+        }
+        return try database.write { db in
+            var revived: [String] = []
+            for postID in postIDs {
+                guard let post = try Container.fetchOne(db, key: postID), diedOnTheUndo(post.deletedAt)
+                else { continue }
+                try restoreNoteFamily(db, id: postID)
+                revived.append(postID)
+            }
+            var revivedBook = false
+            if let reading = try Reading.fetchOne(db, key: readingID), diedOnTheUndo(reading.deletedAt) {
+                try restoreReadingRows(db, id: readingID, catchingUp: false)
+                revivedBook = true
+            }
+            try enforceOwnershipAfterRevival(db, postIDs: revived, now: date.now)
+            return revivedBook || !revived.isEmpty
+        }
     }
 }
