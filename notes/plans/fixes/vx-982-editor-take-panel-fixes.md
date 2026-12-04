@@ -2,11 +2,24 @@
 
 Ticket: VX-982 (umbrella; the members are its sub-issues) · Branch: `vx-982-editor-take-panel-fixes` · Worktree: `~/dev/variorum-vx-982` (the Pro) · One PR, titled `VX-982: …` · Shape: `/architect-phase` · Stage coordinator: dec3 (claim name `vx-982`)
 
-**STATUS: OPEN — kicked off 2026-12-03. Read LIVE STATUS, then the batch whose row is open.**
+**STATUS: OPEN — built, ladder closed, walked; the merge gate pending. FOR A LATER READER below is the summary.**
 
 ## FOR A LATER READER
 
-*(Written at the closeout from the settled facts. Until then this record is live.)*
+**What this run was.** An /architect-phase umbrella over the editor seam (no `Sync/`, no custody, no core source, no `Shared/`): four build batches, two fix legs, a three-round ladder, one acceptance walk. Kicked off 2026-12-03 by her; Fable orchestrated until her Fable limit, then Opus — and at that point her word made every review Opus (R-982-5: "Opus only reviews are fine."). Seventeen members by the end (eight seated, her two riders, VX-403 by rule, six born in the run).
+
+**The mechanisms, as settled — one pointer each:**
+- **Her own doors land her typing first** (the run's main class). ⌥⌘Z/⇧⌥⌘Z flush every open note inside the one latch before the warning read (VX-966, `ShellActions.structuralUndo`/`structuralRedo`). A take's Lock/Archive/Delete and the boards' Seal flush first and CONSULT — a freezing door refuses in the board's sentence when a write cannot land (VX-324, VX-1173; A-982-4; `TakesViewModel.landTypingBeforeFreezingATake`). A book's Seal and Own land every member's typing first and consult; delete-with-notes lands and goes ahead (VX-1174, VX-1175, VX-1197; `BookStateDoors.landMembersTyping`, which reads the book's own members because a refused write outlives its last holder — A-982-7 was wrong, proven by run). Export Block and both Copy In doors land the source first, not consulted (VX-1181, VX-1203). Three more copy doors remain: VX-1204.
+- **A pane's snapshot is what the pane knows:** Takes and Canvas hand the guarded autosave nil, never a fabricated "", for a take they have not projected (VX-972); the outside-write confirmation declines once she has typed since the suspicion — a count on `PaneTextAuthority` (`liveEdits`, A-982-5), closing VX-968 Mac-only.
+- **The take panel's doors** (`Core/Views/WriteTakesPanel.swift`, moved there — VX-403): History & Lineage opens over the panel for its block, from its own header door and the routed doors (VX-971; R-982-4, R-982-6); Export Block is routed first and the panel exports its block (VX-320); ⌘K opens over the panel through one decision read from the router's attachment, a pick running from the palette's `onDismiss`, the panel holding the palette while one of its own sheets is up (VX-325; A-982-8/-9, P-982-4; `Registry/PaletteOverPanel.swift`). Outside its own window the panel answers no routed command (A-982-12), and while a panel is up in ANY window the wrapped verbs and ⌃⌘↑/↓ are grey (A-982-13) — because the window registry cannot see a sheet becoming key (VX-1198, observed on the walk).
+- **The margin rail glides** (VX-967; R-982-8): layout takes the new measure at once, a drawn shift animates, keyed on the engagement fact only (`Features/Takes/TakesRailGlide.swift`).
+- **VX-608** was the pin, already fixed by `c5cd4d9bc`; no product change.
+
+**Her rulings by id:** R-982-1 (the cast) · R-982-2 (riders) · R-982-3 (⌘K over the panel) · R-982-4 (History over the panel) · R-982-5 (Opus reviews after the Fable limit) · R-982-6 (the panel's own history door) · R-982-7 (build the copy pair) · R-982-8 (ease the glide). Provisionals P-982-1…4 in QUESTIONS #292.
+
+**The evidence that matters:** every member's pin red on old by a revert product run hosted (windows 1–4, 3b, the two fix legs — every leg red exactly as predicted); the ladder closed at round 3 (R1 1 MAJOR, R2 1 MAJOR, R3 none); the acceptance walk 31 PASS · 2 OBSERVED · 0 FAIL in both voices for the face rows; the merge gate — PENDING (the whole Mac target on `6c29ab35f`).
+
+**Open items:** VX-1198 (the stale Index panel and the registry's sheet blindness — confirmed on the walk) · VX-1204 (three more copy doors) · VX-1205 (Terminal's Takes header wraps at mid width — pre-existing) · QUESTIONS #292's four provisionals · VX-687 (close on this run's evidence or keep).
 
 ## KICKOFF (2026-12-03, author-attended)
 
