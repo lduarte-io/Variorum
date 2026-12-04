@@ -1,5 +1,9 @@
 # VX-1166 handoff — MCP parity, the structural acts (2026-12-03)
 
+## Handled with you (2026-12-03)
+
+Everything below is ruled, by your picks at the handoff: the AI's cuts stay exact; both counting rules stay; the new refusal sentences stay; the other 25 calls and all the run's words stand as built (the wrong-order sentence too); the typing race is accepted (VX-1190 closed); the three undo lines get fixed, OverallModel included (VX-1192, Todo); the missing contracts entry is ticketed beside VX-1191 (VX-1200); the site's MCP page is ticketed (VX-1201); the Trash after undo is fine as it is; a whitespace-only take will count as blank (VX-1194, Todo). The one thing still yours: re-seed your real store's field guide when you like (item 7). QUESTIONS #291's addendum carries your picks word for word.
+
 ## Your checklist
 
 1. **Decide the run's 29 provisional calls** — QUESTIONS #291 in `notes/QUESTIONS.md`, each built to the option named with the alternatives beside it. The three that matter most:
@@ -37,12 +41,14 @@ The record (FOR A LATER READER at its top): `notes/plans/vx-1166-execution-plan.
 
 Tickets filed:
 - [x] VX-1179 (Medium, Bug, Done): the AI's merge could tell a hidden second block from a missing one when the first block had several takes — found and fixed in the run.
-- [ ] VX-1189 (Low, Umbrella, Todo): MCP residuals — the small leftovers from the parity runs, to run after the four parity umbrellas merge.
-- [ ] VX-1190 (Low, Improvement, Needs Lillian): an AI act that lands while your keystrokes are still arriving leaves its change and your typing side by side, with a conflict take.
-- [ ] VX-1192 (Low, Debt, Needs Lillian): canon says structural undo is for structural operations only, which three operations contradict; one of the lines is in OverallModel.
-- [ ] VX-1194 (Low, Improvement, Needs Lillian): turning takes into blocks makes a block of a take that holds only spaces or line breaks.
+- [x] VX-1189 (Low, Umbrella, Canceled): MCP residuals — dissolved at your word; its doc tickets moved to the docs pass VX-1202, the MCP comment pass to the parity umbrella VX-1046.
+- [ ] VX-1202 (Low, Umbrella, Todo): your docs pass — every ticket that updates the canon, the specs, runbooks and READMEs, or the site's copy, each tagged Docs.
+- [x] VX-1190 (Low, Improvement, Canceled — accepted as the safety net): an AI act that lands while your keystrokes are still arriving leaves its change and your typing side by side, with a conflict take.
+- [ ] VX-1192 (Low, Debt, Todo — fix all three, OverallModel too): canon says structural undo is for structural operations only, which three operations contradict; one of the lines is in OverallModel.
+- [ ] VX-1194 (Low, Improvement, Todo — count whitespace as blank): turning takes into blocks makes a block of a take that holds only spaces or line breaks.
 - [ ] VX-1191 (Low, Debt, Todo): OperationContracts' divide line doesn't say the AI's divide reaches it on a block with one take.
 - [ ] VX-1193 (Low, Improvement, Todo): the walk's lessons, for the walk kit's README.
 - [ ] VX-1195 (Low, Debt, Todo): Delete and Replace in Every Take have no SurfaceContracts line, and their operation file's comments break the comment rule.
 - [ ] VX-1184 (Low, Debt, Backlog): a comment pass over the MCP code and tests after the parity umbrellas merge — your pick.
-
+- [ ] VX-1200 (Low, Debt, Todo): OperationContracts has no entry for Move Take into a Block Below and Turn All Takes into Blocks.
+- [ ] VX-1201 (Low, Improvement, Todo): the site's MCP guide page names the five new acts.
