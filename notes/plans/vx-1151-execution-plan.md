@@ -1135,7 +1135,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | Item | Status |
 |---|---|
 | 1 — the filled lane's drop line (R-1151-12) | DONE (headless) — pins-only tree `058015abc` (the pin + its DEBUG oracle; `build-for-testing` SUCCEEDED, `bft1.log`), the fix in the next commit (`build-for-testing` SUCCEEDED, `bft2.log`). Hosted red/green PENDING the orchestrator's stage |
-| 2 — the quick path's chip with two tags (R-1151-14) | IN PROGRESS |
+| 2 — the quick path's chip with two tags (R-1151-14) | IN PROGRESS — the pin + the chip's press in the sheet's DEBUG probe (the pins-only tree; `build-for-testing` SUCCEEDED, `bft3.log`); the fix next |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED on the final tree (QUIET OFF at 00:15) |
 | core swift test | NOT STARTED |
 

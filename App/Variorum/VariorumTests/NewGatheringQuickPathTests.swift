@@ -141,4 +141,62 @@ extension GatheringRuleGateTests {
             }
         }
     }
+
+    /// **R-1151-14 — the chip with two tags.** It is offered as soon as two
+    /// tags are picked, under "all of these" too; pressing it ON switches the
+    /// rule to "any of these" (a lane per tag needs that); pressing it OFF
+    /// leaves the rule as it stands; and a lane per tag is never born under
+    /// "all of these". RED ON OLD: two picks make "all of these", where the
+    /// chip was not drawn.
+    @Test func twoTagsPickedOfferTheChipAndTurningItOnGathersAnyOfThem() async throws {
+        try await withQuickPathTags { session, db, _, days in
+            let readings = ReadingsViewModel(session: session)
+            let model = RuleEditorModel(session: session, mintingIn: "")
+            await model.load()
+            model.mintName = "this week"
+            MintGatheringProbe.drawn = nil
+            MintGatheringProbe.pressQuickPath = nil
+            let any = RuleTerm.or([.tag(days[0]), .tag(days[1])])
+            let all = RuleTerm.and([.tag(days[0]), .tag(days[1])])
+            try await quickPathMounted(MintGatheringSheet(model: model, readings: readings)) {
+                model.add(.tag(days[0]), into: nil)
+                model.add(.tag(days[1]), into: nil)
+                await quickPathSettle(until: { MintGatheringProbe.drawn?.createEnabled == true })
+                try #require(RuleGrammar.decode(model.mintSpec) == all, "the premise: two picks make \"all of these\"")
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false),
+                        "two tags picked: the chip is drawn, off — under \"all of these\" too")
+                #expect(model.quickPathTagIDs == [days[0], days[1]], "the tags in the order picked")
+
+                // On: the rule switches to "any of these".
+                let press = try #require(MintGatheringProbe.pressQuickPath, "the chip's own press")
+                press()
+                await quickPathSettle(until: { MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: true) })
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: true), "pressed: on")
+                #expect(RuleGrammar.decode(model.mintSpec) == any, "turning it on switches the rule to \"any of these\"")
+
+                // Off: the rule stays as it stands.
+                let pressOff = try #require(MintGatheringProbe.pressQuickPath, "the chip's own press")
+                pressOff()
+                await quickPathSettle(until: { MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false) })
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false), "pressed again: off")
+                #expect(RuleGrammar.decode(model.mintSpec) == any, "turning it off leaves the rule as it stands")
+
+                // On again, then "all of these" chosen on the group row: the
+                // chip reads off there, and Create makes no lane.
+                let pressOn = try #require(MintGatheringProbe.pressQuickPath, "the chip's own press")
+                pressOn()
+                await quickPathSettle(until: { MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: true) })
+                let group = try #require(quickPathGroupRow(model), "the rule's group row")
+                model.setCombinator(.all, of: group)
+                await quickPathSettle(until: { RuleGrammar.decode(model.mintSpec) == all })
+                #expect(RuleGrammar.decode(model.mintSpec) == all, "\"all of these\" is hers to choose")
+                await quickPathSettle(until: { MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false) })
+                #expect(MintGatheringProbe.drawn?.quickPath == BookLanesCopy.quickPathChip(on: false),
+                        "under \"all of these\" the chip reads off")
+                let id = try #require(await model.mint(through: readings), "Create made the gathering")
+                let lanes = try await db.read { try Queries.gatheringLanes($0, readingID: id) }
+                #expect(lanes.isEmpty, "no lane per tag is born under \"all of these\"")
+            }
+        }
+    }
 }

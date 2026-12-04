@@ -59,7 +59,7 @@ struct MintGatheringSheet: View {
                         VoicedChip(
                             tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.mintLanePerTag),
                             on: model.mintLanePerTag,
-                            action: { model.mintLanePerTag.toggle() }, lines: 1)
+                            action: pressQuickPath, lines: 1)
                             .lineLimit(1)
                             .fixedSize()
                         Text(BookLanesCopy.quickPathLine(tagIDs.map { id in
@@ -112,8 +112,14 @@ struct MintGatheringSheet: View {
         #endif
     }
 
+    /// The quick path chip's press.
+    private func pressQuickPath() {
+        model.mintLanePerTag.toggle()
+    }
+
     #if DEBUG
     private func record() {
+        MintGatheringProbe.pressQuickPath = model.quickPathTagIDs == nil ? nil : { pressQuickPath() }
         MintGatheringProbe.drawn = .init(
             title: RuleEditorCopy.mintTitle, createEnabled: canCreate,
             emptyNotice: model.rows.isEmpty ? RuleEditorCopy.mintEmpty : nil,
@@ -140,5 +146,7 @@ enum MintGatheringProbe {
     }
 
     static var drawn: Drawn?
+    /// The drawn chip's own press (nil while it is not offered).
+    static var pressQuickPath: (() -> Void)?
 }
 #endif
