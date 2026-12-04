@@ -52,6 +52,21 @@ struct MCPDivergeServerTests {
         try h.database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM container") ?? 0 }
     }
 
+    /// Whether a note is live (a sync read — the async overload would win
+    /// inside the test bodies).
+    private func isLive(_ h: ServerHarness, _ noteID: String) throws -> Bool? {
+        try h.database.read { db in
+            try Bool.fetchOne(db, sql: "SELECT deleted_at IS NULL FROM container WHERE id = ?", arguments: [noteID])
+        }
+    }
+
+    /// A grant's `consumed_at` (a sync read).
+    private func consumedAt(_ h: ServerHarness, _ grantID: String) throws -> String? {
+        try h.database.read {
+            try String.fetchOne($0, sql: "SELECT consumed_at FROM mcp_grant WHERE id = ?", arguments: [grantID])
+        }
+    }
+
     /// The live MEMBER notes of a book, in its order (`list_notes`' set).
     private func members(_ h: ServerHarness, _ bookID: String) throws -> [String] {
         try h.database.read { try Queries.assembleReading($0, readingID: bookID).map(\.postID) }
@@ -132,10 +147,7 @@ struct MCPDivergeServerTests {
             // Her undo puts the note back in its place and takes the copy away.
             #expect(try h.undoStack.undo(with: h.writeOperations) == "claude-code's diverge for a book")
             #expect(try members(h, w.book) == order, "the note back in its exact place")
-            let copyLive = try h.database.read { db in
-                try Bool.fetchOne(db, sql: "SELECT deleted_at IS NULL FROM container WHERE id = ?", arguments: [copyID])
-            }
-            #expect(copyLive == false)
+            #expect(try isLive(h, copyID) == false)
             await h.hangUp(connection)
         }
     }
@@ -274,10 +286,7 @@ struct MCPDivergeServerTests {
             let elsewhere = try await call(connection, "diverge_note_for_book", diverge(missingID, privateMember.id))
             #expect(text(elsewhere) == MCPWriteTools.duplicateFencedWords, "the fence before the book")
             #expect(h.asks.value.isEmpty, "no ask for an act that can never land")
-            let consumed = try h.database.read {
-                try String.fetchOne($0, sql: "SELECT consumed_at FROM mcp_grant WHERE id = ?", arguments: [once])
-            }
-            #expect(consumed == nil, "a refusal spends nothing")
+            #expect(try consumedAt(h, once) == nil, "a refusal spends nothing")
             #expect(try containerCount(h) == before && h.undoStack.depth == 0)
             #expect(try members(h, w.book).contains(privateMember.id), "the note stays in its book")
             await h.hangUp(connection)
@@ -417,9 +426,9 @@ struct MCPDivergeServerTests {
                 connections.append(try await h.connect(as: name))
                 _ = try h.approve(name, grant)
             }
-            let decisions = { (noteID: String) in
-                try h.database.read { db in
-                    try clients.flatMap { client, _ in
+            let decisions = { (noteID: String) throws -> [Bool] in
+                try h.database.read { db -> [Bool] in
+                    try clients.map(\.0).flatMap { client -> [Bool] in
                         let standing = try MCPGrantAuthority.standing(db, clientName: client)
                         let facts = try Queries.mcpNoteFacts(db, noteID: noteID)
                         return MCPGrantRule.Rung.allCases.map { rung in
