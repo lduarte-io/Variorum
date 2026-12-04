@@ -1557,3 +1557,10 @@ The product diff `179faa33a..416680784` read whole, six files, 43 lines each way
 **Release (the walk card):** quit the Debug app by its own menu (never kill); `pgrep` empty; restore the voice and `appearanceChoice` read at the start; `defaults export` again and DIFF against the before-file — any walk-added key is removed (`defaults import` merges, it never replaces); no Problem Reporter (`pgrep -fl "Problem Reporter"`), count new `Variorum-*.ips`; `git status --porcelain` in the worktree shows nothing (captures ignored); dev-store residue (the walk's notes and books) named in the report, left in place.
 
 **The walker's record:** `### THE ACCEPTANCE WALK — RESULTS` appended at the very end of this file, one line per row — PASS / FAIL (a finding: what was seen, the capture) / OBSERVED (W12(c), W12(c3)) / NOT WALKED (why) — written as it goes, committed and pushed per group. The walker never edits code, never runs `xcodebuild test`, never fixes a finding.
+
+### THE ACCEPTANCE WALK — RESULTS (an Opus walker under the orchestrator's `vx-982` claim; the dev-store Debug build `App/Variorum/DerivedData/vx982-final/Build/Products/Debug/Variorum.app`; captures in `notes/plans/walk-shots-vx982/`, git-ignored, local only)
+
+**Preconditions (21:54–21:58):** zero Variorum instances (`pgrep -lx`, `pgrep -lf "MacOS/Variorum$"` empty), her app absent; prefs exported to `~/.variorum/vx982-walk-prefs-before.plist`; `appearanceChoice` = `dark`; the voice read in Settings ▸ Theme by AX after launch = **Study** (Appearance radio = Dark); grants AX true, Screen Recording true; HID idle ≈ 17,000 s. Launched by `open -n`, pid 23075, one window 1270×840 at (229,155). No What's New sheet. The Bookcase shows a twelve-words card and a "Resume Sync" bar — neither touched. The words guard withholds on this build (`AXError -25200`, the README's known macOS 27.0.1 limit), so no Settings capture is taken; Settings is read by AX only.
+
+**Voices:** the dev store holds Study, so every row is walked in Study; the FACE rows (W5a, W10, W11, W11i) then get their Terminal pass after one switch, and the voice goes back to Study.
+
