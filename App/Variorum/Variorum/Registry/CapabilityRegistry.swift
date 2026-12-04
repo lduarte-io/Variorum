@@ -1142,16 +1142,16 @@ nonisolated enum CapabilityRegistry {
             doors: [.menuBar],
             shortcutLabel: "⌃⌘↑", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
-            // Grey while Write's take panel is up: the caret would move
-            // beneath the sheet (P-982-1).
+            // Grey while a take panel is up in ANY window: the panel's
+            // grey is app-wide, the block verbs' own wrap (P-982-1).
             availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .nextBlock, verb: "Next Block", scope: .block,
             doors: [.menuBar],
             shortcutLabel: "⌃⌘↓", takesAccess: nil,
             unavailableNote: "Block-to-block caret jumps live in Write.",
-            // Grey while Write's take panel is up: the caret would move
-            // beneath the sheet (P-982-1).
+            // Grey while a take panel is up in ANY window: the panel's
+            // grey is app-wide, the block verbs' own wrap (P-982-1).
             availability: outsideWritesTakesPanel(writeEditor)),
         Capability(
             id: .blockComments, verb: "Comments…", scope: .block,

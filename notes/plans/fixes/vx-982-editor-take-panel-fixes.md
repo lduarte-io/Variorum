@@ -1516,7 +1516,7 @@ run vx982-fix2 $LOG_A $G
 
 ### FINAL FIX PASS RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
 
-**Not done (said first; kept current):** NO hosted test has RUN in this session (no stage, no `xcodebuild test`) — every pin's green is PENDING the gate's whole-Mac run. Comments, plus the one dead road's removal; no behavior change. Not started: every item below.
+**Not done (said first; kept current):** NO hosted test has RUN in this session (no stage, no `xcodebuild test`) — every pin's green is PENDING the gate's whole-Mac run. Comments, plus the one dead road's removal; no behavior change. Done: R3-m1. Not started: R3-n1, R3-n2, the build.
 
 **Required reading, done in this session (never delegated):** CLAUDE.md and its comment rule (VX-1141) and the loaded canon; this file's ENVIRONMENT TRAPS and LADDER ROUND 3 (the dispositions — the work list); `notes/plans/fixes/vx-982-ladder-round3.md` whole.
 
@@ -1525,7 +1525,7 @@ run vx982-fix2 $LOG_A $G
 | Item | Work | Status |
 |---|---|---|
 | — | Record opened, required reading done | DONE (this commit) |
-| R3-m1 (b) | The two block-jump declarations' comments in `Registry/CapabilityRegistry.swift`: grey while a take panel is up in ANY window (the panel's grey is app-wide), not "the caret would move beneath the sheet" | NOT STARTED |
+| R3-m1 (b) | The two block-jump declarations' comments in `Registry/CapabilityRegistry.swift`: grey while a take panel is up in ANY window (the panel's grey is app-wide), not "the caret would move beneath the sheet" | DONE (this commit) — both declarations read "Grey while a take panel is up in ANY window: the panel's grey is app-wide, the block verbs' own wrap (P-982-1)." Comment only. |
 | R3-n1 | `CommandRouter.writeTakesPanelIsInActiveWindow` and `WriteTakesPanel.standsInActiveWindow` say "the registry's last-known-key root window"; `ShellActions.jumpToAdjacentBlock` and `exportCaretBlock` say a routed press is the panel's only in its own window; `TakesViewModel.blockHistoryRequest` names the panel's exception to "the router first" | NOT STARTED |
 | R3-n2 | `outsideItsWindowThePanelAnswersNoRoutedCommand`'s oracle stops citing the withdrawn active-window grey; the ⌘K MARK and `onePresenterDecided…`'s doc stop citing A-982-10; the router's decline road removed (the panel's palette presenter returns nothing; `presentPaletteOverWriteTakesPanel` answers whether a panel is attached there; the `busy` stand-in retired) | NOT STARTED |
 | Build | headless `build-for-testing` into `DerivedData/vx982-final` at the final commit | NOT STARTED |
