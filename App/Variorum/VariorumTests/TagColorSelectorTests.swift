@@ -2,8 +2,8 @@
 //  TagColorSelectorTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-1149 and VX-1150 — Settings ▸ Tags' colour door. The run record:
-//  `notes/plans/vx-1151-execution-plan.md`, BATCH 3 RECORD.
+//  VX-1149 and VX-1150 — Settings ▸ Tags' colour door
+//  (`notes/plans/vx-1151-execution-plan.md`).
 //
 //  VX-1149 — THE MECHANISM (traced at the code, and on the VX-1085 walk's own
 //  captures): a tag with no chosen colour WEARS a colour everywhere a pill

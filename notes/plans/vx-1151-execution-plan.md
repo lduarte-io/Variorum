@@ -1245,7 +1245,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F7 — ⏎ on an empty hex field | DONE (code) — the custom swatch's line; brain pin; `build-for-testing` OWED; hosted OWED |
 | R1-F8 — `outlineRows` built once per Outline body | DONE (code) — bound once; no pin (a cost NIT); `build-for-testing` OWED. It moves two lines `ebc577e19` touched, so H-3's run 3 takes a committed revert patch (below) |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
-| R1-F10 — batch ids in two test comments | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F10 — batch ids in two test comments | DONE (code) — comment-only; `build-for-testing` OWED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began |
 | core swift test | OWED — dec3's QUIET (no core line changed) |
 
@@ -1372,4 +1372,13 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 **The change** (`BookView.swift`): the column's body binds `let rows = outlineRows` once and hands it to the rooms (`laneRooms(_:)`, now a function over the rows) and the `ForEach`. It was two builds per body, each ∝ entries. No pin is possible (a cost NIT — hollow for red by nature); the hosted regression suites that mount the Outline cover it (`BookOutlineRowsTests` · `BookOutlineLandingTests` · `EmptyLaneDropTests` · `BookOutlineCostTests` · `LanePlusFlashTests`).
 
 **H-3's run 3 at this tip:** the bind sits on the lines `ebc577e19` changed, so `git show ebc577e19 -- … | git apply -R` no longer applies cleanly. The flattening's reverse, re-based on this tip, is committed as `notes/plans/vx-1151/vx-1148-revert-flattening.patch`. Made by a three-way reverse of `ebc577e19` with its one conflict resolved by hand: the segmented column back, its rooms read as `laneRooms(outlineRows)`, and `smallRow` gone. Apply it from the worktree root (`git apply notes/plans/vx-1151/vx-1148-revert-flattening.patch`; `--check` is clean at `d34dfd605`), run, then restore with `git restore --worktree` on the four files it names, and check that `git diff` is empty. Its compile check is OWED with the builds (apply → `build-for-testing` → restore).
+
+##### R1-F10 — run and batch ids out of this run's test comments
+
+Comment-only, so no pin:
+- `LanePlusLandingTests.swift`'s header lost "the record, batch 5" with H-3's rewrite.
+- `VX960CreateTagWingTests.swift`'s header lost "the VX-1151 run, batch 3 — a rider" and "BATCH 3 RECORD"; the plan path stays as its one pointer.
+- `TagColorSelectorTests.swift`'s header lost "BATCH 3 RECORD" (found by the same grep).
+
+A grep of this run's ADDED lines (`git diff 80755536e..HEAD`) for batch, round and ladder ids finds nothing else, save the mockup file's own name (`mockup-3-round-2.html`, a path pointer). The older comments that carry other efforts' ids are the final comment pass's, as owed.
 

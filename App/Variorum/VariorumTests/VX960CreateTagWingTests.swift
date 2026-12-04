@@ -2,10 +2,9 @@
 //  VX960CreateTagWingTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-960 (Bug, Suspected; the VX-1151 run, batch 3 — a rider): Settings ▸
-//  Tags' New Tag… minted a root tag in the APP's current wing, where the pane
-//  shows ANOTHER wing's list in the gesture window VX-889 named. The run
-//  record: `notes/plans/vx-1151-execution-plan.md`, BATCH 3 RECORD.
+//  VX-960: Settings ▸ Tags' New Tag… minted a root tag in the APP's current
+//  wing, where the pane shows ANOTHER wing's list in the gesture window VX-889
+//  named (`notes/plans/vx-1151-execution-plan.md`).
 //
 //  THE MECHANISM (traced at the code): the pane lists the wing its model last
 //  read (`TagsViewModel.shownWing`, R-828-2), re-read only when its keyed task
