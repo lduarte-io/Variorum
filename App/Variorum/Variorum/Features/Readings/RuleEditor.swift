@@ -952,7 +952,7 @@ extension RuleEditing.Row {
 /// editor's late `onDisappear` would otherwise erase a live editor's rows.
 /// The settings, each row and each add door are separate registrations, so
 /// while two editors on one reading stand, every field still answers from its
-/// newest writer — the merge the one shared entry gave.
+/// newest writer, and `drawn` assembles them into one entry per reading.
 @MainActor
 enum RuleEditorProbe {
     struct DrawnRow: Equatable {

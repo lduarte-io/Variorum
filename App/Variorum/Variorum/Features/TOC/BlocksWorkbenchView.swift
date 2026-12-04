@@ -280,12 +280,12 @@ struct BlocksWorkbenchView: View {
         .onDisappear {
             model.teardown()
             #if DEBUG
-            // VX-827 (the window's fix leg 2): a workbench that LEAVES takes its
-            // panel with it — the History & Lineage surface replaces the whole
-            // workbench, and the oracle (recorded only on a CHANGE while the
-            // workbench stands) went on reading the panel as standing. Its OWN
-            // record only: another workbench of the session that has since
-            // recorded its panel keeps it.
+            // A workbench that LEAVES takes its panel record with it (VX-827):
+            // the History & Lineage surface replaces the whole workbench, and
+            // the oracle is recorded only on a CHANGE while the workbench
+            // stands, so without this it would go on reading the panel as
+            // standing. Its OWN record only: another workbench of the session
+            // that has since recorded its panel keeps it.
             BlocksWorkbenchOracle.withdrawPanel(in: session.debugProbeScope, owner: oracleOwner)
             #endif
         }

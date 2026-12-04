@@ -715,13 +715,11 @@ struct OutlineWritingSurfaceTests {
     /// **The position-bar pin leaves every other book's records standing**
     /// (VX-726). Another suite's Outline records its bar's words, its frame
     /// and its page's scroll, and re-reports them only when its geometry
-    /// moves; a pin that wiped the three stores took them from under it. The
-    /// other book here is a registration under its own id and owner — what a
-    /// mounted Outline's `OutlineBottomBar` and page write — standing while
-    /// the real pin runs.
-    ///
-    /// Red on old: the pin opened with `forgetOutlinePins()`, a store-wide
-    /// wipe, and all three expectations read nil.
+    /// moves, so a pin that wipes the three stores takes them from under it.
+    /// The other book here is a registration under its own id and owner —
+    /// what a mounted Outline's `OutlineBottomBar` and page write — standing
+    /// while the real pin runs; a store-wide wipe anywhere in that pin reads
+    /// all three expectations nil.
     @Test func thePositionBarPinLeavesEveryOtherBooksRecordsStanding() async throws {
         let other = UUID().uuidString
         let owner = UUID()

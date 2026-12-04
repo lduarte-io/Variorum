@@ -8,10 +8,9 @@
 //  another window, in a parallel suite's world on the same `.incrementing`
 //  ids, or as a second mount of the surface in one scope — and then the
 //  closed mount's teardown runs LATE, after the twin's record, which is
-//  when a closed window's `onDisappear` arrives (measured on the MCP pane,
-//  `notes/plans/fixes/vx-915-recents-sweep.md`, BATCH 1 — FOLLOW-UP). The
-//  twin's record must still answer; then the twin's own teardown must take
-//  it, so a teardown that does nothing cannot pass.
+//  when a closed window's `onDisappear` arrives (measured on the MCP pane).
+//  The twin's record must still answer; then the twin's own teardown must
+//  take it, so a teardown that does nothing cannot pass.
 //
 //  Where the twin writes a value EQUAL to the closed mount's, the pin uses
 //  equal values on purpose: a clear that compares values instead of owners
@@ -243,11 +242,12 @@ struct DebugOracleTeardownTests {
         #expect(BookStateProbe.shown != confirm, "the live sheet's own teardown takes it")
     }
 
-    /// The overlay slot was always guarded by the engine, so the hole is the
-    /// other order: the LIVE tour is the older overlay, the closing one the
-    /// newer, and the live card and doors report again after both registered
-    /// (their frames are geometry writes) — the closing overlay's teardown,
-    /// still the registered engine, took the live overlay's card and doors.
+    /// The pin's order is the one a clear guarded by the engine alone gets
+    /// wrong: the LIVE tour is the older overlay, the closing one the newer,
+    /// and the live card and doors report again after both registered (their
+    /// frames are geometry writes). The closing overlay is still the
+    /// registered engine, so such a clear would take the live overlay's card
+    /// and doors.
     @Test func theTourOracleAnswersForTheLiveOverlay() throws {
         let db = try AppDatabase.inMemory()
         withDependencies {
