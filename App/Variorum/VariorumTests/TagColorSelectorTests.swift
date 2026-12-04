@@ -160,6 +160,22 @@ struct TagColorSelectorTests {
         #expect(closingWrites().isEmpty, "a malformed field never writes on the close")
     }
 
+    /// **⏎ on an EMPTY field** says how to make a colour — the custom
+    /// swatch's line — never that "“” isn't a colour"; it writes nothing and
+    /// keeps the popover. Spaces alone are empty too.
+    @Test func returnOnAnEmptyFieldSaysHowToMakeAColour() {
+        let (selector, writes) = make(.token(.sea))
+        selector.submitHex()
+        #expect(selector.line == TagManagerCopy.customNeedsAColour, "RED ON OLD: it said “” isn't a colour")
+        #expect(writes().isEmpty && selector.isOpen)
+        selector.hexEdited("   ")
+        selector.submitHex()
+        #expect(selector.line == TagManagerCopy.customNeedsAColour)
+        selector.hexEdited("#zz")
+        selector.submitHex()
+        #expect(selector.line == TagManagerCopy.hexRefusal("#zz"), "a malformed hex still speaks its refusal")
+    }
+
     /// The custom swatch: it settles the draft; with a custom colour already
     /// stored and nothing drafted it is that colour (no write); with nothing
     /// at all it says how to make one, and a malformed field speaks its refusal.

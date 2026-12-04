@@ -128,11 +128,14 @@ final class TagColorSelector {
     }
 
     /// ⏎ in the hex field: a colour settles; a malformed hex speaks the line
-    /// and writes nothing (the popover stays, so she can correct it).
+    /// and writes nothing (the popover stays, so she can correct it); an
+    /// empty field says how to make a colour, as the custom swatch does.
     func submitHex() {
         guard isOpen else { return }
         guard let typed = TagColorChoice(hex: hexText) else {
-            line = TagManagerCopy.hexRefusal(hexText)
+            line = hexText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? TagManagerCopy.customNeedsAColour
+                : TagManagerCopy.hexRefusal(hexText)
             return
         }
         settle(typed)

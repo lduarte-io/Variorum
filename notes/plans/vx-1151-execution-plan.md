@@ -1242,7 +1242,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F4 — the empty lane's room carries the next lane's menu | DONE (code) — the menu on the title line, the room the empty lane's; wiring pin; `build-for-testing` OWED; hosted OWED |
 | R1-F3 row 21 — the Index's one-tag lane headings wear their colour | DONE (code) — the Index's groups carry a `TagRef`; a one-tag lane names its tag by id; pin + changed assertions; `build-for-testing` OWED; hosted OWED |
 | R1-F6 — the swatch sheet's byte-identity pin gated | DONE (code) — gated on the writer's switch; the generator's own claims stay always on; `build-for-testing` OWED; hosted OWED |
-| R1-F7 — ⏎ on an empty hex field | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F7 — ⏎ on an empty hex field | DONE (code) — the custom swatch's line; brain pin; `build-for-testing` OWED; hosted OWED |
 | R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
 | R1-F10 — batch ids in two test comments | NOT STARTED — resumed at the orchestrator's ruling |
@@ -1358,4 +1358,12 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 **The change** (`TagColourSheetTests.swift`, top-level type `TagColourSheetTests`): `theCommittedSheetIsTheGeneratorsOutput` now runs only under the writer's switch (`VARIORUM_TAG_COLOUR_SHEET=1`, as `writeTheSheet`). It proves "generated, never hand-edited" at the moment the sheet is made, and a later ink, palette or voice change no longer fails a build over a closed run's record. The generator's own claims — every default named with both its inks from the live tables — move to the always-on `theSheetNamesEveryDefaultWithBothInks`. The header says so.
 
 **Pin:** test hygiene, not a bug class, so no red-on-old (hollow for red by nature). The hosted run shows the identity test SKIPPED without the switch, and the new test GREEN.
+
+##### R1-F7 — ⏎ on an empty hex field
+
+**The mechanism (read).** `TagColorSelector.submitHex` sent every unreadable field to `hexRefusal`, so ⏎ on an empty field said "“” isn't a colour — type six hex digits, like 3E8C77." The custom swatch's own empty arm already said `customNeedsAColour`.
+
+**The fix:** `submitHex` mirrors `pickCustom`'s empty arm. An empty or blank field speaks `TagManagerCopy.customNeedsAColour` ("Type a hex, or pick a colour with the colour well." — P-1151-B3-6's words, unchanged). A malformed hex still speaks its refusal. Nothing writes and the popover stays.
+
+**The pin:** `TagColorSelectorTests.returnOnAnEmptyFieldSaysHowToMakeAColour` (existing top-level type). **One-line revert:** in `submitHex`, replace the `line = hexText…isEmpty ? … : …` expression's first arm by `TagManagerCopy.hexRefusal(hexText)` (i.e. `line = TagManagerCopy.hexRefusal(hexText)`) ⇒ RED at the first claim.
 
