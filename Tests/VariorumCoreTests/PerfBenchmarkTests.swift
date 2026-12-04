@@ -56,9 +56,13 @@ struct PerfBenchmarkTests {
     /// Why tightening it does not flake: the budget binds only when
     /// `small × 3 < 1 ms`, i.e. when the small median is under ~0.33 ms — which
     /// means a fast host, on which the large median is correlated and far below
-    /// the budget too. The dangerous case (a load spike inside one half only)
-    /// is what the median of 20 iterations absorbs. The former 2 ms value was
-    /// the whole of P48: it left `library` a 6.45× tolerated regression.
+    /// the budget too. The dangerous case (load that falls on the large
+    /// probe's samples and not the small's) is absorbed by the interleaved
+    /// pairs (`P1Sampler`), not by the large median: both samples of a pair
+    /// meet the same load, so the paired ratio keeps the probe's own value and
+    /// passes, and the budget clause decides alone only when the pairs read
+    /// past `factor`. The former 2 ms value was the whole of P48: it left
+    /// `library` a 6.45× tolerated regression.
     static let queryBudget = Duration.milliseconds(1)
 
     /// The P1 assertion: `large` must not scale with the corpus —
