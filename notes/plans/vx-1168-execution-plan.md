@@ -2,7 +2,7 @@
 
 **Ticket: VX-1168 (umbrella run) · Branch: `vx-1168-mcp-books-shelves-wings` · Worktree: `~/dev/variorum-vx-1168` · the Pro · Shape: /architect-phase**
 
-**STATUS: OPEN — kicked off 2026-12-03. All eighteen tools BUILT; the closing piece DONE (MCPSpec's new bullet, the guide, the audit, the comment pass); headless green at `da324b6f7` (MCP 923/923). Next: the 63-type Mac window (4b and 4c), then the `opus-reviewer` ladder, the closing wire walk, the merge gate, the closeout.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
+**STATUS: OPEN — kicked off 2026-12-03. All seventeen tools BUILT and the closing piece DONE; ladder round 1 (0 BLOCKER, 0 MAJOR) fixed; the closeout texts drafted. Owed: the Mac window over 4b, 4c and the round's fixes (63 types), the closing wire walk, the merge gate (Mac + phone), the merge.** Cast since 2026-12-03 afternoon: **Opus orchestrates** (her word on the Fable limit, §11) · a fresh `opus-implementer` per session · `opus-reviewer` on the ladder (R-1168-4). Stage coordinator: `dec3`. No `Sync/`, custody, editor seam or schema.
 
 ## FOR A LATER READER
 
@@ -902,6 +902,8 @@ The other eleven types are green, the four name pins with their exemption among 
 **Your report:** per line GREEN or RED with the evidence file names; the posture lines (found and left); anything the walk taught.
 
 **Tickets filed during vx-982's quiet gate (2026-12-03, ~23:10):** VX-1206 (her Put back — and the wire's — revives what she Delete-Now'd; ladder F2 and row 24; Needs Lillian) · VX-1207 (an AI's book-mint undo deletes a book made her daily Journal while a restore's undo refuses; ladder F5; Needs Lillian) · VX-1208 (row 17) · VX-1209 (row 21b) · VX-1210 (row 22) · VX-1211 (rows 18 and 20). Ladder F4 goes to her bundle only.
+
+**The orchestrator on the closeout drafts (2026-12-03, ~23:20):** four commits `247f7961d`, `7b1ba5ade`, `6ec97962e`, `ea3156523`. Settled here: the run built SEVENTEEN tools, not eighteen (four book settings, eight shelf-and-wing tools, two copies, three restores) — the earlier "eighteen" in this record's status lines and commit `0c45775c6`'s message was a miscount; the ticket facts filled from Linear (VX-1207 Low Improvement Needs Lillian; VX-1208, -1209, -1210 Bug, -1211 Backlog); P-1168-3's alternative as the drafts write it (placing a book on a shelf would also ask a grant on the wing) confirmed; the handoff's site-guide item kept, VX-1201 widened to this run's acts. Canon read by the orchestrator: OperationContracts' eleven clauses and SurfaceContracts' one sentence, true to what shipped.
 
 ## 11. Sitting records
 

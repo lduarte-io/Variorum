@@ -119,8 +119,8 @@ The record (FOR A LATER READER at its top): `notes/plans/vx-1168-execution-plan.
 
 Tickets filed:
 - [ ] VX-1206 (Medium, Bug, Needs Lillian): Put back — yours and the AI's — brings back a saved version or a note you had sent with Delete Now before the purge ran (suspected, from reading the code).
-- [ ] VX-1207 (PENDING(Linear), PENDING(Linear), Needs Lillian): an undo that would remove a book you have since made your daily Journal refuses on one road and deletes on another — one behaviour for all.
-- [ ] VX-1208 (Low, Improvement, PENDING(Linear)): an AI's new note in a date-stamped book is dated only when it passes a date, while your own new notes there are dated entries named by their day.
-- [ ] VX-1209 (Low, Bug, PENDING(Linear)): an AI's book rename may miss a name clash with a book it can read only through the one-time grant the rename used up (suspected).
-- [ ] VX-1210 (Low, PENDING(Linear), PENDING(Linear)): a test of an AI connection's end failed once during a heavy run of many suites at once, then passed alone and in the full run.
-- [ ] VX-1211 (Low, Debt, PENDING(Linear)): your Length & Extent and Date-Stamped Entries doors save their two parts separately, and the date-stamped door should read the app's one sort-by-date rule.
+- [ ] VX-1207 (Low, Improvement, Needs Lillian): an undo that would remove a book you have since made your daily Journal refuses on one road and deletes on another — one behaviour for all.
+- [ ] VX-1208 (Low, Improvement, Backlog): an AI's new note in a date-stamped book is dated only when it passes a date, while your own new notes there are dated entries named by their day.
+- [ ] VX-1209 (Low, Bug, Backlog): an AI's book rename may miss a name clash with a book it can read only through the one-time grant the rename used up (suspected).
+- [ ] VX-1210 (Low, Bug, Backlog): a test of an AI connection's end failed once during a heavy run of many suites at once, then passed alone and in the full run.
+- [ ] VX-1211 (Low, Debt, Backlog): your Length & Extent and Date-Stamped Entries doors save their two parts separately, and the date-stamped door should read the app's one sort-by-date rule.
