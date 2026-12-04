@@ -7,16 +7,18 @@
 //  outside it: with SwiftUI's `ColorPicker` the popover had no way to know the
 //  panel was editing its well, so her first click in the panel closed the
 //  popover and every adjustment after it was lost. The well is now AppKit's
-//  own (`TagColorWell`), which says when the panel takes it and lets it go; the
-//  selector holds the popover open meanwhile (`TagColorSelector.holdsOpen`,
-//  read by the popover's `interactiveDismissDisabled`), and ⎋ is heard before
-//  the popover's own close so it abandons the draft (PROVISIONAL P-1151-R1-2).
+//  own (`TagColorWell` — a subclass, so it must be built by `init(frame:)`),
+//  which says when the panel takes it and lets it go; the selector holds the
+//  popover open meanwhile (`TagColorSelector.holdsOpen`, read by the
+//  popover's `interactiveDismissDisabled`), and ⎋ is heard before the
+//  popover's own close so it abandons the draft (PROVISIONAL P-1151-R1-2).
 //
-//  What a pin can reach here: the well's own activation and its action
-//  (AppKit's `activate`, the panel's colour handed in by `takeColorFrom`, the
-//  well's action — the road the panel drives), the panel's close, the
-//  popover's teardown, and the face's wiring read from its source. That a real
-//  click in the panel leaves the popover standing is the walk's to show.
+//  What a pin can reach here: the well's class, its own activation and its
+//  action (AppKit's `activate`, the panel's colour handed in by
+//  `takeColorFrom`, the well's action — the road the panel drives), the
+//  panel's answer to the well's own colour, the panel's close, the popover's
+//  teardown, and the face's wiring read from its source. That a real click
+//  in the panel leaves the popover standing is the walk's to show.
 //
 
 import AppKit
@@ -46,15 +48,26 @@ struct TagColorWellTests {
         }
     }
 
-    private func mount(stored: TagColorChoice?, writes: @escaping (TagColorChoice?) -> Void) throws -> Rig {
-        let selector = TagColorSelector(stored: stored, wellStart: 0x2C6354, write: writes)
-        let hosting = NSHostingView(rootView: AnyView(
+    /// The well as the popover's face draws it: its value read from the live
+    /// selector in the body, so a draft reaches the well (`updateNSView`) the
+    /// way it does in the popover.
+    private struct Face: View {
+        let selector: TagColorSelector
+
+        var body: some View {
             TagColorWell(
                 value: selector.wellValue,
                 onChange: { selector.wellChanged($0) },
                 onActive: { selector.wellActivity($0) })
+                .lineLimit(1)
                 .fixedSize()
-                .padding(8)))
+                .padding(8)
+        }
+    }
+
+    private func mount(stored: TagColorChoice?, writes: @escaping (TagColorChoice?) -> Void) throws -> Rig {
+        let selector = TagColorSelector(stored: stored, wellStart: 0x2C6354, write: writes)
+        let hosting = NSHostingView(rootView: AnyView(Face(selector: selector)))
         let window = NSWindow(
             contentRect: NSRect(x: 80, y: 80, width: 200, height: 120),
             styleMask: [.titled], backing: .buffered, defer: false)
@@ -114,16 +127,65 @@ struct TagColorWellTests {
         #expect(!rig.selector.holdsOpen, "…and the hold with it: a click away closes again")
     }
 
+    /// Lets AppKit and SwiftUI deliver what they queued: the panel's answer
+    /// to an activation or a set colour, and the face's update of the well.
+    private func spin(_ seconds: TimeInterval = 0.1) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    /// **Opening the panel drafts nothing** — on the AppKit road, where the
+    /// well hands its colour to the panel as it activates and the panel may
+    /// hand it back through the well's action. The selector's echo guard
+    /// compares exactly; a panel that carries the colour through its own
+    /// colour space would hand back a neighbour, which would draft a custom
+    /// colour one step from the default — and a click away would then write
+    /// it over the default and lose its designed dark ink.
+    @Test func openingThePanelDraftsNothingAndAClickAwayWritesNothing() throws {
+        var writes: [TagColorChoice?] = []
+        let rig = try mount(stored: .token(.sea)) { writes.append($0) }
+        defer { rig.close() }
+        rig.well.activate(true)
+        #expect(rig.selector.holdsOpen, "the premise: the panel took the well")
+        spin()
+        #expect(rig.selector.draft == nil,
+                "the panel's answer to the well's own colour is an echo, never a draft: \(String(describing: rig.selector.draft)) — hex \(rig.selector.hexText)")
+        rig.selector.dismiss()
+        #expect(writes.isEmpty, "a click away after only opening the panel keeps the default: \(writes)")
+    }
+
+    /// **Typing in the hex field while the panel holds the well keeps her
+    /// text** — her draft reaches the well (the face's update sets its
+    /// colour), and the panel answering that set must not rewrite the field
+    /// under her (her lowercase digits into the canonical spelling) or move
+    /// the draft.
+    @Test func typingWhileThePanelHoldsTheWellKeepsHerText() throws {
+        let rig = try mount(stored: nil) { _ in }
+        defer { rig.close() }
+        rig.well.activate(true)
+        #expect(rig.selector.holdsOpen, "the premise: the panel took the well")
+        spin()
+        rig.selector.hexEdited("3e8c77")
+        spin()
+        #expect(near(.custom(TagColorInk.srgb(Color(nsColor: rig.well.color))), 0x3E8C77),
+                "the premise: her draft reached the well")
+        #expect(rig.selector.hexText == "3e8c77", "her text stands: \(rig.selector.hexText)")
+        #expect(rig.selector.draft == .custom(0x3E8C77),
+                "her draft stands: \(String(describing: rig.selector.draft))")
+    }
+
     /// **The popover closing lets go of the panel**: its well is deactivated
-    /// as it leaves, so the panel — which stays open — edits nothing of this
-    /// tag, and the closed selector hears nothing.
+    /// as it leaves (`TagColorWell.dismantleNSView`), so the panel — which
+    /// stays open — edits nothing of this tag, and the closed selector hears
+    /// nothing. The close runs in the face's order: the selector dismisses,
+    /// then the popover's content (the well with it) goes.
     @Test func thePopoverClosingLetsGoOfThePanel() throws {
         var writes: [TagColorChoice?] = []
         let rig = try mount(stored: nil) { writes.append($0) }
         defer { rig.close() }
         rig.well.activate(true)
-        #expect(rig.selector.holdsOpen)
-        rig.selector.cancel()
+        #expect(rig.selector.holdsOpen, "the premise: the panel took the well")
+        rig.selector.dismiss()
+        #expect(rig.well.isActive, "the premise: dismissing the selector alone leaves the well with the panel")
         rig.hosting.rootView = AnyView(EmptyView())
         rig.hosting.layoutSubtreeIfNeeded()
         #expect(!rig.well.isActive, "the well left with the popover and let the panel go")

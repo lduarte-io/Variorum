@@ -1455,8 +1455,8 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 | Item | Status |
 |---|---|
 | R2-F1 — the colour well is a real `Well` | DONE (code) — `Well(frame:)` + `colorWellStyle = .default`; the rig's type pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
-| R2-F4 — the activation echo guard pinned on the AppKit road | NOT STARTED |
-| R2-F6 — `thePopoverClosingLetsGoOfThePanel` reads the teardown | NOT STARTED |
+| R2-F4 — the activation echo guard pinned on the AppKit road | DONE (pins) — two pins on the AppKit road; the verdict is the hosted run's (green ⇒ hollow, kept as guards; red ⇒ the fix named below, by arm); `build-for-testing` OWED (QUIET) |
+| R2-F6 — `thePopoverClosingLetsGoOfThePanel` reads the teardown | DONE (pin) — the face's order (`dismiss()`, then the content goes), a premise that the well is still active before the teardown; the revert listed; `build-for-testing` OWED (QUIET); hosted OWED |
 | H-5 — the line policy at `TagColorDoor.swift`'s bare `.fixedSize()` | NOT STARTED |
 | R2-F2 — the door's disappearance settles the draft | NOT STARTED |
 | AR-H3 with R2-F3 — the flattening reverted, the rows built once, the comments | NOT STARTED |
@@ -1473,4 +1473,24 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 **The fix** (`Features/Settings/TagColorDoor.swift`, `TagColorWell.makeNSView`): `Well(frame: .zero)`, then `colorWellStyle = .default` (settable; the style the popover asked for). A comment at the line says why `init(style:)` must not come back.
 
 **The pin** (`TagColorWellTests`, top-level type, `.serialized`): the rig's `mount` expects `type(of: well) == TagColorWell.Well.self` — every rig test reads it. With it, the window's two H-4 reds (`thePanelTakingTheWellHoldsThePopoverAndItsChangesDraft`, `thePopoverClosingLetsGoOfThePanel`) are the second evidence and are expected GREEN. **One-line revert:** in `TagColorWell.makeNSView`, replace `let well = Well(frame: .zero)` with `let well = Well(style: .default)` ⇒ the type expectation RED in every rig test, and both H-4 tests RED at their first `holdsOpen` read (as at the window). What no pin reaches: a real click on the well reaching the override, and a real click in the panel leaving the popover standing — the walk's step.
+
+##### R2-F4 — the panel's answer to the well's own colour (pins first; SPECULATIVE)
+
+**The mechanism to test (by reading; AppKit's side is undocumented).** `TagColorSelector.wellChanged` drops an echo only when it is EXACT and nothing is drafted (`draft == nil, value & 0xFFFFFF == wellValue`). On the AppKit road two sets of the well's colour can come back through its action: (1) `activate(_:)` hands the well's colour to the Colors panel, and the panel may answer through its target, possibly carried through its own colour space — a neighbour one step off would draft a custom colour beside the default, and a click away would write it over the default and lose its designed dark ink; (2) while the panel holds the well, a hex typed in the field drafts, the face's update sets the well's colour (`updateNSView`), and the panel answering that set would rewrite her field text into the canonical spelling under her (or move the draft by a step).
+
+**The pins** (`TagColorWellTests`, top-level type). The rig now mounts the well through a small `Face` that reads the selector in its body, as the popover's face does, so a draft reaches the well:
+- `openingThePanelDraftsNothingAndAClickAwayWritesNothing` — sea stored; `activate(true)`, premise held; a run-loop spin; the draft is nil (it prints the draft and the field); `dismiss()` writes nothing.
+- `typingWhileThePanelHoldsTheWellKeepsHerText` — nothing stored; held; `hexEdited("3e8c77")`; a spin; premise: the well shows ≈ `#3E8C77` (the update reached it); her text stands as `3e8c77` and the draft is exactly `custom(0x3E8C77)`.
+
+**The verdict is the hosted run's.** GREEN ⇒ the finding is HOLLOW on this macOS; nothing is fixed and both stay as guards. RED ⇒ the fix, by arm (nothing of it is built — no pin has been seen red):
+- the activation arm: the guard's compare in `wellChanged` allows one step per channel (the suite's own `near`), still only while nothing is drafted — never after, since a slow drag moves one step at a time (`manyWellChangesThenTheCloseAreOneWrite` steps by one);
+- the typing arm: the face's own set must not come back as a pick — `TagColorWell` marks its coordinator around the set in `updateNSView` and `Coordinator.changed` ignores an action arriving inside it (if the printed values show the answer comes a turn later, the next session traces that first).
+
+##### R2-F6 — the teardown pin reads the teardown
+
+**The mechanism (read).** `thePopoverClosingLetsGoOfThePanel` called `selector.cancel()` before the teardown, so `writes.isEmpty` and `!holdsOpen` held by `cancel()` alone; only `!well.isActive` read `dismantleNSView`, and no revert was listed for it.
+
+**The change** (`TagColorWellTests`): the close runs in the face's order — `dismiss()` (the click-away's road; nothing drafted, so nothing writes), then the content goes; a new premise between them, the well still active after `dismiss()` alone, so the claim after the teardown can only be the teardown's.
+
+**One-line revert:** in `TagColorWell.dismantleNSView`, delete `if well.isActive { well.deactivate() }` ⇒ RED at "the well left with the popover and let the panel go". If AppKit deactivates a well that leaves its window on its own, that claim is green on both sides — hollow for the dismantle line — and the hosted run says so.
 
