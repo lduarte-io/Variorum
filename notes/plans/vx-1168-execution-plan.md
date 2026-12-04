@@ -609,6 +609,147 @@ The other eleven types are green, the four name pins with their exemption among 
 
 **The merged-tree Mac window (2026-12-03, 19:59:03–20:01:44 MST, claim `vx-1168` at dec3's GO; run by the orchestrator):** `xcodebuild test-without-building` over 58 types (every Mac suite reading `MCPPaneCopy`, `MCPReceiptCopy` or `MCPActivityFace`, the tutorial suites that read the MCP chapter's seed, and this run's own) on the bundle built at `48c39a70d` — one launch, no restart, exit 0. `Tools/assert-tests-ran`: `executed 458 (passed 458, failed 0, expected failures 0) - skipped 2`, `VERDICT: GREEN`; 58 suites in the run, 56 passed, the two capture harnesses (`MCPGrantSheetU2CaptureTests`, `TutorialMCPChapterCaptureTests`) skipped by their trait, one test each — the run's two skips. No instance before or after, no crash report. **Batch 3 and the VX-1166 merge-in close here** (VX-1058, VX-1059). Main's two notes-only VX-1166 handoff commits merged in afterwards.
 
+### Batch 4, session 4a — the design return
+
+**Not done (first line, by the protocol):** no code and no test run. Nothing is built until the architect rules on the stamp fork (item 4) and the contract points (item 7). Read for this page: §2, §3, A-1168-10, §7, §8; `notes/MCPSpec.md` whole; `notes/OperationContracts.md` whole; the resiliency protocol's implementer section; the code named below.
+
+| Piece | Status |
+|---|---|
+| The design return (this sub-section) | DONE (this commit) |
+| The build (4a/4b) | NOT-STARTED — waiting on the rulings below |
+
+**1. The transaction's shape.** Each tool gets a wire form in a new `Operations+MCPRestore.swift`. Each form is one `database.write`:
+- `restore_note`, dead id: (a) the Trash-row check (item 2). On a miss it throws, and the tool says the one shape. (b) Her `restoreContainer` whole: `restoreNoteFamily`, then `enforceOwnershipAfterRevival(postIDs: [id])`. (c) The guard `guardEdit { [id] }`. Its `mcpNoteFacts` reads the restored row: the wing after any re-home, the revived memberships and the fence. A once grant is spent here. (d) The answer's facts are read in the same transaction. The entry is registered after the commit.
+- `restore_book`, dead id: (a) the check. (b) For the undo, read the stamp, the profile and the ids of the notes dead on the book's stamp. This is `trashBookNoteCount`'s join, which her Put back door reads in the same way before her restore. (c) Her `restoreReadingRows(db, id:)` whole, catch-up included. (d) The guard, routed by the RESTORED row's kind: `guardBooks(.edit) { [id] }` or `guardGathering(.edit, id)`.
+- `restore_chapter`: the book is live, so the ordinary G-1 order applies. First `guardBooks(.edit)` on the chapter's book, read dead-tolerant. Then her `restoreSectionRow`. Its `sectionNotDeleted` and `lockedReading` are said only to an edit holder.
+- **Sound: every write the bodies make is inside the transaction.** That covers the outbox and search-index triggers, `consumeMCPOnceGrant(db, …)`, `setDailyJournalBook`'s setting row, the catch-up's arrivals, the revival pass's demotions and `voidPurgeIntents`. Three things sit outside, and each happens only when the act lands or after the rollback. `undoStack.register` runs after the commit. The refused Activity line is written by `land`'s catch after the rollback. The receipt is landed-only. `restoreContainer` clears no redo future.
+- **Two new rules are needed.** (i) **Fail-closed before the decision.** The Trash check rules out every refusal her bodies can throw before the guard runs: `containerNotFound`/`NotDeleted` and `readingNotFound`/`NotDeleted`. A store failure in the body, for example a live-unique index meeting a revived row, would still speak about a thing the client may not reach. So anything thrown before the guard has decided answers the one shape. (ii) **Standing first.** The client's standing (pending or denied) is read before the Trash check, so those words never depend on the id.
+
+**2. "In the Trash": the predicate reused.**
+- **What the listing uses.** The listing is `Queries.trash` (`Queries/Trash.swift`). Its note arm keeps a row when:
+  - `kind = 'post'`;
+  - the row is dead, with `deleted_at >= TrashWindow.cutoffStamp(now)`;
+  - no purge intent covers the tombstone (the stamp-aware `NOT EXISTS`).
+  Its book arm keeps the same terms on `reading`.
+- **Why it can't be called per act.** `deleted_at` has no index, so a call is a scan of the whole table (P1, focus 7).
+- **The reuse.** Each arm's `WHERE` moves into a named fragment, `trashNoteRowSQL` and `trashBookRowSQL` (the shared `strandedFamilyWalk` text is the precedent). The listing interpolates the fragment, so its SQL stays byte-identical; the Trash suites, unmodified, are the proof. A by-key read, `Queries.isTrashRow(db, kind:, id:, now:)`, asks the same text of one row (∝ 1), with `now` from the op's clock.
+- **No wing fence.** The per-wing Trash is how the surface scopes; reach is decided after the restore.
+- **What answers missing.** Each of these is the one shape, with nothing written:
+  - past the window;
+  - a live intent, or a completed one covering the tombstone (Delete Now);
+  - purged, or never existed;
+  - a snippet group (`kind = 'pool'`);
+  - a block or take id.
+- **A saved version.** A version IS a Trash row (the listing's `born_archived`). It restores, the guard reads no facts (`mcpNoteFacts` excludes versions), and the transaction rolls back. The answer is the one shape with no second rule.
+- **Cascade members.** "A cascade member that is not its own row" is an empty class for these tools. Notes deleted with their owned book are rows of their own; the book's row says "and N notes".
+- **A live id** goes to the live arm (item 3).
+
+**3. The refusal arms, in order.** Each answer depends only on what the client reaches once the thing is back (R-1168-3's reach). The exception is 7c.
+- **`restore_note`:**
+  1. The call door.
+  2. The standing words.
+  3. **A live id.** This mirrors `put_back`'s posture, as the contract asks. `onNote` decides at EDIT, raising the ask as it does for any live note. Then the guard. Then her op's `containerNotDeleted`, said as one new sentence ("That note isn't in the Trash."). Unreachable answers the one shape. A read-only holder hears the rung-too-low sentence and the ask. The contract's other phrase ("a readable live thing hears one sentence") would need a non-consuming READ decision instead, with no ask. That pick is the architect's; I recommend `put_back`'s.
+  4. Not a Trash row: the one shape.
+  5. **Restored, then decided.** The one shape, rolled back, for: no grant; a revived membership in a live Private book or THE daily Journal (fenced); a live wing beyond reach; a version. A thing readable but not editable once back hears the guard's own words, "This client may only read here.", with no ask.
+  6. **A wing that died meanwhile.** Her body re-homes the note to Home, and it is decided there (or under a note grant). A holder of the dead wing only hears the one shape, and nothing is asked.
+  7. **Landed.** `{note_id, restored: true, books, beyond_reach}`. `books` names the live books it returned into that the client can read. I add no `wing_id`.
+- **`restore_book`:**
+  - **Live arm.** `onBookOrGathering` decides at EDIT, then `readingNotDeleted` is said as "not in the Trash".
+  - **Dead arm.** The restored kind picks the guard:
+    - A Private-marked book is fenced: the one shape.
+    - A wing that died: re-homed to Home and unshelved, then decided there. The book's own grant still names its id.
+    - A gathering is decided as a place.
+    - THE daily Journal: see 7c.
+    - An owned book deleted with its notes returns whole. The act is the book's. The answer lists the members the client can read (first 200, a readable count, `beyond_reach`).
+    - Finished and sealed books come back as they were. Her body refuses neither.
+  - G-6 is pinned on every arm: `owned`, `sealed_at` and `ai_private_at` read as before.
+- **`restore_chapter`:**
+  - **Finding the book.** The book comes from a dead-tolerant read. `Queries.mcpBookOf(section:)` reads live chapters only, so it needs a twin that reads any chapter.
+  - **The snapshot.** It is `onBook` at EDIT, as `rename_chapter`'s is, with the ask.
+  - **Its arms.** All of these come after the book decision, so R-825 holds:
+    - A readable gathering: the gathering sentence. A reverted laned bind leaves dead chapters on a gathering.
+    - A book in the Trash: the one shape (P-1168-5; no facts).
+    - A live chapter: a "not deleted" sentence.
+    - A finished book: her `lockedReading` words.
+
+**4. The undo pair and the reserved fork.**
+- **The pairs.** Each pair is the delete tools' pair, mirrored, with ONE client-named entry per tool:
+  - `restore_note`: the inverse is `redeleteNote`'s body (`tombstoneNoteFamily`), quiet unless the note is live. The redo is `revertDeletedNote(id, deletedOn:)`.
+  - `restore_chapter`: the inverse is `redeleteChapter`'s body (`deleteSectionRow`). A finished book refuses it and the entry stays. The redo is `reviveDeletedChapter(id, deletedOn:)`.
+  - `restore_book`: the redo is `revertDeletedBook(id, deletedOn:)`, her whole restore again. Its catch-up rings only pairs undecided at that moment: the act's own arrivals go down with the book and revive on the stamp. This differs from A-1168-13's duplicate, which never held its source's decisions. The inverse needs more than `redeleteBook`; see 7b.
+- **Does the exact-stamp machinery let the inverse write the original stamp S to exactly the revived rows?** Yes. The cascade triggers copy the parent's exact `deleted_at` onto its LIVE children (`Persistence/Triggers.swift`). So her delete body, handed S, does this:
+  - It stamps exactly the family that is live now. That is the revived rows, plus anything added since the restore, which must go with the thing anyway.
+  - Every row that died independently since keeps its own stamp.
+  - The redo keys on whatever stamp the inverse wrote, through the delete pairs' existing `LockIsolated` stamp.
+  - What neither fork reverses: the revival pass's writes to other rows (7d).
+- **(i) The original stamp: recommended.**
+  - **Why:**
+    - A restore followed by her ⌥⌘Z is a no-op to the Trash: the row, its clock and its place in the newest-first listing are as before.
+    - The family stays whole. Rows the restore could not revive keep S with the family, so her later Put back still returns them. Examples: a membership whose book was dead then; a tag application whose tag was dead. Under (ii) they strand on S while the rest move to the fresh stamp. Concretely, undoing a client's restore of a note deleted with its owned book would detach it from the book's whole return: `restoreReadingRows` takes only notes dead on the book's stamp.
+  - **Costs:**
+    - A defaulted `deletedAt:` parameter on three of her delete bodies: `tombstoneNoteFamily`, `tombstoneReadingRow` and `deleteSectionRow`. `updated_at` stays the inverse's clock, and every existing caller is byte-identical. These are the architect's to authorize, as with A-1168-13's.
+    - **A window rule.** If S has left the window when the inverse runs, writing S would put the thing past recovery and make it a purge root at once (`PurgeJanitor.collect`'s `deleted_at < cutoff`). An undo must never end recovery, so past the window the inverse writes its own clock. PROVISIONAL.
+    - The voided-intent corner (7e).
+    - I found no SyncSpec rule keyed on a tombstone's value. The conflict table's tombstone row turns on whether a tombstone is present. The purge horizon is ranked by sequence number.
+- **(ii) A fresh stamp.** No new parameters for notes or chapters. The book still needs a new inverse (7b). The clock restarts by her own ⌥⌘Z, the row jumps to the top of the Trash, and the family strands.
+
+**5. Her side.**
+- **New acts.** Four `MCPWriteAct` cases: `.noteRestore`, `.bookRestore`, `.gatheringRestore`, `.chapterRestore`. Each needs its arm in `MCPPaneCopy`'s exhaustive `phrase` switch, plus the Activity and receipt words. Those words are PROVISIONAL.
+- **Receipts.** Open › opens what came back: `.note`, `.book`, or `.book(sectionID:)` for a chapter. A book returned whole counts EVERY note that came back, since her side says what the client can't hear (R-1168-2's precedent).
+- **Activity.**
+  - A landed line names the target.
+  - A refused line is logged on the id the client sent, with no title, because `mcpScopeTitle` reads live rows only.
+  - `list_my_activity` lists all three tools.
+- **Arrivals.** Arrivals rung by `restore_book`'s catch-up carry the client's name, because the ops run heard as the wire client (`arrivalCause`). Her Arrivals review says who.
+- **The inverse.** Her panes need nothing new. Her undo door already runs `leaveNotesTheActLeftDead()` after any undo or redo that leaves a shown note dead (`ShellActions`), and that covers the notes that came back with a book. No flush (G-11).
+
+**6. The tests.**
+- **Core (`MCPRestoreActsTests`):**
+  - **The rollback pin.** A guard refusing after the body leaves every row as before, row by row: the container family, `reading`, `reading_section`, `reading_post` (the catch-up's arrivals and the pass's demotions included), `setting.daily_journal_book` and `purge_intent`. It also leaves no `sync_outbox` row, the search index unchanged, the once grant unspent and no undo entry.
+  - Both undo halves:
+    - the family exactly on S;
+    - the quiet compare-and-set arms;
+    - the window fallback;
+    - the book returned whole, both ways;
+    - a finished book's chapter keeping its entry.
+  - Her `RestoreReadingTests`, `JournalPutBackTests` and the Trash suites, unmodified.
+- **The Trash-predicate pins.** Clock-injected. Day 29 lands and day 31 is missing. Each of these is missing: a live intent, a completed intent, a snippet group, a block id, a version. A voided intent before a re-delete still lands. The listing's SQL is unchanged.
+- **Server (`MCPRestoreServerTests`).**
+  - Every arm in item 3, each with its exact words.
+  - The once grant spent only by a landed act.
+  - The Activity rows.
+  - The decision-on-restored-state pins:
+    - a book grant reaches a note only through its revived membership;
+    - a note returning into a live Private book;
+    - the wing-died re-home;
+    - the Journal arms.
+  - The G-6 pin.
+- **The two-store arms (`MCPTwoStoreCatalogArms+Restore.swift`).** Each tool's landed and refused arms. A trashed thing the client could read once back counts as reachable in both stores (R-1168-3); the arms pin hidden against missing for trashed things beyond that reach, and for a chapter of a hidden book.
+- **The refusal sweep** walks `containerNotDeleted`, `readingNotDeleted` and `sectionNotDeleted`.
+- **Mac:** `MCPRestoreFacesTests`.
+
+**7. Where the contract meets the code differently.** None of these touches `Sync/` or the schema.
+- **(a) Chapters are never Trash rows.** Her one door is the book's Restore Last Deleted Chapter (`BookStructureModel.restoreLastDeletedChapter`) over `Queries.deletedReadingSections`. It restores the newest; her op takes any. It has no window and no intent, and chapters are purged only with their book (`PurgeFamily`). Proposed: `restore_chapter` reaches any dead chapter of a live book, which is her op's population. Its description must not promise a 30-day Trash for chapters.
+- **(b) The book's inverse.** "This act's inverse does what `delete_book`'s redo does" is wrong for a book that returned whole. `redeleteBook` is book-only, and it releases an owned book's notes to the Pool, so the undo would leave the returned notes live. The inverse must also send back the notes the act brought with it, on the same stamp, through `tombstoneNoteFamily` each (`deleteContainer`'s body). That is never through `deleteReadingWithNotes`, so the header rule "never called" holds. Under (i) the inverse also puts back the `daily_deleted` profile the restore normalized, compare-and-set.
+- **(c) THE daily Journal breaks R-825 under the one rule.** With no Journal standing, her body returns it as THE Journal: fenced, so the one shape. With one standing, it comes back demoted to the trait and lands for an edit holder. The outcome turns on a hidden, fenced entity: whether a daily Journal stands. Two stores differing only in that Journal would answer differently. **Proposed:** a book whose dead row wears `'daily'` or `'daily_deleted'` answers the one shape on the wire. It would be a shared check read inside the act, like R-805-5's fences (`refuseRestoringTheDailyJournalOnTheWire`). Her own Put back is unchanged. PROVISIONAL. This is the architect's under R-825 and R-805-5, or **hers** if the architect wants her word on whether a client may ever put back her deleted Journal.
+- **(d) The revival pass is a recorded residual.**
+  - **The corner.** `enforceOwnershipAfterRevival` can demote the restored note's membership in a book the client reads, because an UNREADABLE book's membership is earlier. That happens only after a broken ownership promise: a book made owned while the note lay in the Trash, or a sync race. The decision then reads the demoted state, so in that corner the answer depends on an unreadable book. Deciding before the pass would be a second rule.
+  - **On undo.** Neither fork reverses the pass's demotions or tombstones. The delete pairs' redos already carry the same gap.
+- **(e) FOUND, Suspected (read, not pinned; already in her Put back).** Her Put back revives a family member she Delete-Now'd while the purge has not yet run:
+  - `restoreNoteFamily` takes the versions dead on the note's stamp, and `restoreReadingRows` takes the notes dead on the book's stamp. Neither checks for an intent, and each voids the intent (`restoreContainerRows`' `voidPurgeIntents`).
+  - The wire inherits this through her body.
+  - Under (i), such a row re-stamped with S reads as fenced by its own voided intent, since it was voided at the restore, after S. It leaves the listing while still dead.
+  - For the orchestrator to trace and ticket.
+- **(f) G-1's order is inverted for notes and books**, as A-1168-10 rules: restore, then decide. Two things follow. Rule 1(i) is needed. And `onNote`/`onBook`'s snapshot cannot serve a dead id: it reads no facts and would speak the one shape before the act. So the dead arm runs through `land` with no snapshot decision, and no ask is raised (as ruled).
+- **Shared-helper changes this design asks for:**
+  - the two Trash fragments in `Trash.swift`;
+  - (i)'s three defaulted `deletedAt:` parameters;
+  - `mcpBookOf` for any chapter;
+  - under 7c, one shared check.
+- **No question is hers except 7c**, and only at the architect's word.
+
+## 11. Sitting records
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
