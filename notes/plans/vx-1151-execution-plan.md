@@ -1617,7 +1617,35 @@ R2-F1: press the well, drag in the Colors panel — the popover stays, the custo
 
 | Item | Status |
 |---|---|
-| R3-F1 — the well's size pin (rig `mount` + the door's popover well) | NOT STARTED |
+| R3-F1 — the well's size pin (rig `mount` + the door's popover well) | DONE (pin) — `TagColorWellTests.expectDrawn` in `mount` (every rig test) and on the door's popover well; the size fix NOT built, written below ready to apply; `build-for-testing` OWED (QUIET); the hosted verdict OWED (it decides round 4) |
 | R3-F4 — `laneTagUses(wingID:)` from the snapshot's own wing; doc; view-model pin; revert | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | OWED (QUIET) |
 | core swift test | OWED (QUIET) |
+
+##### R3-F1 — the popover's well is pinned to draw at a pressable size (pin only; the fix written, not built)
+
+**The mechanism to test (the reviewer's, by reading; undocumented on AppKit's side).** `TagColorWell` has no `sizeThatFits`, and the popover wraps it in `.fixedSize()`, so its size is the `NSColorWell`'s own ideal size — its `intrinsicContentSize`. If AppKit's well reports `noIntrinsicMetric` (NSView's default; no header or page says what `NSColorWell` reports), the well lays out at 0×0: invisible, R-1151-4's door to the colour panel gone. No pin read the frame — every rig test calls `activate(true)` directly, which works on a 0×0 view.
+
+**The pin** (`TagColorWellTests`, top-level type): a helper `expectDrawn(_:)` — `#expect(well.frame.width >= 20 && well.frame.height >= 16, …)`, its message carrying the frame, `intrinsicContentSize` and `fittingSize` — called (1) in the rig's `mount` after `layoutSubtreeIfNeeded()`, right after the type check, so every rig test reads it (`thePanelTakingTheWellHoldsThePopoverAndItsChangesDraft`, `openingThePanelDraftsNothingAndAClickAwayWritesNothing`, `typingWhileThePanelHoldsTheWellKeepsHerText`, `thePopoverClosingLetsGoOfThePanel`), and (2) in `theDoorLeavingWhileHeldSettlesTheDraftOnce` on the real door's popover well, as soon as it is found in the popover's window. The rig's `Face` wraps the well exactly as the popover does (`.lineLimit(1).fixedSize()`). The header's "what a pin can reach" names the size.
+
+**Reading the hosted verdict.**
+- GREEN in all five ⇒ R3-F1 is HOLLOW on this macOS; the lines stay as a guard; the ladder closes on it.
+- RED with `intrinsic (-1.0, -1.0)` (or zero) and `fitting (0.0, 0.0)` ⇒ a product red, a BLOCKER: apply the fix below; round 4 earned.
+- RED in the rig only, with a real intrinsic size and a zero frame, while the door's well (read after spins in a shown popover) is GREEN ⇒ suspect the rig's read racing layout, not the product: add `spin()` and a second `hosting.layoutSubtreeIfNeeded()` before the read in `mount` and re-run before calling it a product red.
+
+**The fix, ready (NOT built — the hosted run decides).** In `App/Variorum/Variorum/Features/Settings/TagColorDoor.swift`, inside `struct TagColorWell`, after `makeCoordinator()`:
+
+```swift
+    /// Its size: the well's own when AppKit reports one, else the classic
+    /// well's — the popover asks for the ideal size (`fixedSize`), and a well
+    /// with no size of its own would lay out at zero.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView well: Well, context: Context) -> CGSize? {
+        let own = well.intrinsicContentSize
+        return own.width > 0 && own.height > 0 ? own : Self.classicSize
+    }
+
+    /// AppKit's classic colour well (Interface Builder's default frame).
+    static let classicSize = CGSize(width: 44, height: 23)
+```
+
+The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depends on the proposal; H-5's lint stays satisfied). Its red-on-old is the R3-F1 pin itself (red at this tip, if it is); its one-line revert: `return own.width > 0 && own.height > 0 ? own : Self.classicSize` → `return nil` ⇒ the pin RED again. The walk then sees the well at its size in the popover.

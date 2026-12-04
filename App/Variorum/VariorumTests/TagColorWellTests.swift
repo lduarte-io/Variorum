@@ -13,9 +13,9 @@
 //  popover's `interactiveDismissDisabled`), and ⎋ is heard before the
 //  popover's own close so it abandons the draft (P-1151-R1-2).
 //
-//  What a pin can reach here: the well's class, its own activation and its
-//  action (AppKit's `activate`, the panel's colour handed in by
-//  `takeColorFrom`, the well's action — the road the panel drives), the
+//  What a pin can reach here: the well's class and laid-out size, its own
+//  activation and its action (AppKit's `activate`, the panel's colour handed
+//  in by `takeColorFrom`, the well's action — the road the panel drives), the
 //  panel's answer to the well's own colour, the panel's close, the popover's
 //  teardown, the real door leaving while its popover is held, and the face's
 //  wiring read from its source. That a real click in the panel leaves the
@@ -87,7 +87,19 @@ struct TagColorWellTests {
         // `TagColorWell.Well` ran, so the selector never heard the panel.
         #expect(type(of: well) == TagColorWell.Well.self,
                 "the well is the subclass that says when the panel takes it: \(type(of: well))")
+        Self.expectDrawn(well)
         return Rig(selector: selector, window: window, hosting: hosting, well: well)
+    }
+
+    /// **The well draws at a size she can press.** Under `.fixedSize()` a
+    /// representable takes its own ideal size, which `TagColorWell` leaves to
+    /// the `NSColorWell`; a well reporting no size of its own would lay out at
+    /// zero — invisible, the popover's door to the colour panel gone, while
+    /// every pin that calls `activate` on it still passes. The message carries
+    /// what AppKit reports, for the size the representable would then give it.
+    private static func expectDrawn(_ well: NSColorWell) {
+        #expect(well.frame.width >= 20 && well.frame.height >= 16,
+                "the well draws: \(well.frame) — intrinsic \(well.intrinsicContentSize), fitting \(well.fittingSize)")
     }
 
     /// The panel's colour handed to the well the way the panel hands it: the
@@ -246,6 +258,7 @@ struct TagColorWellTests {
             opened = Self.visibleWells().first { !before.contains(ObjectIdentifier($0)) }
         }
         let well = try #require(opened, "the premise: the swatch's act opened the popover with its well")
+        Self.expectDrawn(well)
         let selector = try #require(door.selector(), "the premise: the open popover's brain")
         well.activate(true)
         #expect(selector.holdsOpen, "the premise: the panel edits the well — the popover holds")
