@@ -32,7 +32,8 @@
 //    belongs anywhere WHOLLY on the page (`Place.onPage`): the page moves only
 //    as far as it must to show the new note, and not at all where it already
 //    stands on the page — ONE move per arrival, made by the new row's report,
-//    never by the reveal's first aim (`act`).
+//    or by the backstop a turn later where it reports nothing new; never by
+//    the reveal's first aim (`act`).
 //
 
 import AppKit

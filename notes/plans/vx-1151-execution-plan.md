@@ -2072,7 +2072,7 @@ From `App/Variorum/`, as one zsh array:
 | R4-F2 — the pin (open, close, spin: `listening == false`) | DONE (pins-only; its hash is named in the fix's row) — `TagColorEscapeTests.aClosedPopoversReaderStopsListening`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING |
 | R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | DONE (this commit; the pin's pins-only tree is `231776d2f`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING. Closes VX-1226 at the merge (the orchestrator's ticket act) |
 | R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | DONE (this commit) — `build-for-testing` (Variorum) SUCCEEDED |
-| R4-N2 — `BookPageScroll.swift`'s header words | NOT STARTED |
+| R4-N2 — `BookPageScroll.swift`'s header words | DONE (this commit) — the VX-1147 bullet: "made by the new row's report, or by the backstop a turn later where it reports nothing new; never by the reveal's first aim" (comment only) |
 | R4-N3 — the control as a guard; the after-a-mint trace arm; suite names and print labels by behaviour | NOT STARTED |
 | The final comment pass over the run's whole diff against main | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
