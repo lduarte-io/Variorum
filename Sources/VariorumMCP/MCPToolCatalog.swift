@@ -190,6 +190,10 @@ enum MCPToolCatalog {
         // VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling): a tag and its
         // subtree renamed, at edit on its whole wing.
         renameTag,
+        // A passage made its own block, and a passage moved into a new take.
+        extractBlock, moveSpanToTake,
+        // A take, or a block's other takes, made blocks of their own.
+        takeToBlock,
     ]
     /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
@@ -1086,44 +1090,237 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
+    /// Her divide on the wire, with her divide sheet's presets and its
+    /// per-take placement (`MCPWriteTools+DivideForms`; R-1166-3).
     static let divideBlock = MCPToolDeclaration(
         name: "divide_block", rung: .edit, title: "Divide a block",
         description: """
-            Divide one block in two, at the place in its shown take where second_half_starts_with \
-            begins (those words must appear exactly once in that text). A block with other takes \
-            divides the way the author's own divide does: the shown take splits, and every other \
-            take stays whole on the first block. The halves are new blocks — ids change; read again. \
-            Returns JSON with both block ids.
+            Divide one block in two. Cuts are named by quoted words, never offsets, read in the text as it \
+            stands when the divide lands (read_note with with_ids: true gives every take's text), and fall \
+            exactly where the words begin. Two forms, never both in one call. second_half_starts_with: the \
+            block's shown take is cut where these words begin (they must appear exactly once in that text), \
+            and takes says where its other takes go — "top" (the default, as the author's own divide does) \
+            keeps each whole on the first block, "bottom" on the second, "both" copies each onto both (a take \
+            with no text stays behind under top and bottom). Or cuts: one entry per take you place — \
+            {take_id, second_half_starts_with} cuts that take where those words begin in its own text, \
+            {take_id, whole_on: "first" or "second"} sends it whole to that block; a take not named stays \
+            with the original block; each block needs a take, so cut one or send takes to both. On a block \
+            with one take either form is the plain divide: the block keeps its id as the first half. \
+            Otherwise the original is kept in the note's history and both halves are new blocks — ids \
+            change; read again. Each new block shows the shown take's half where it has one, else its first \
+            take. One undo for the author. Returns JSON with both block ids and counts: kept_on_top or \
+            kept_below with stayed_behind, copied_to_both, or for cuts: cut, whole_on_first, \
+            whole_on_second and stayed_behind.
             """,
         inputSchema: .object([
             "type": "object",
             "properties": .object([
                 "block_id": .object(["type": "string", "description": "The block to divide."]),
                 "second_half_starts_with": .object([
-                    "type": "string", "description": "The words the second block begins with.",
+                    "type": "string",
+                    "description": "The words the second block begins with, in the block's shown take (not with cuts).",
+                ]),
+                "takes": .object([
+                    "type": "string", "enum": .array(["top", "bottom", "both"]),
+                    "description": "With second_half_starts_with: where the other takes go — top (default), bottom, or both.",
+                ]),
+                "cuts": .object([
+                    "type": "array", "minItems": .int(1), "maxItems": .int(MCPWriteTools.listCap),
+                    "items": .object([
+                        "type": "object",
+                        "properties": .object([
+                            "take_id": .object(["type": "string", "description": "One of the block's takes."]),
+                            "second_half_starts_with": .object([
+                                "type": "string",
+                                "description": "Cut this take where these words begin in its own text.",
+                            ]),
+                            "whole_on": .object([
+                                "type": "string", "enum": .array(["first", "second"]),
+                                "description": "Send this take whole to the first or the second block.",
+                            ]),
+                        ]),
+                        "required": .array(["take_id"]),
+                        "additionalProperties": false,
+                    ]),
+                    "description": "Each take you place, once (instead of second_half_starts_with).",
                 ]),
             ]),
-            "required": .array(["block_id", "second_half_starts_with"]),
+            // R-1166-3: one form or the other — the call door refuses a mixed
+            // form in words; a call with neither is missing its words.
+            "required": .array(["block_id"]),
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
+    /// Her merge on the wire, with her merge sheet's presets and its hand
+    /// pairing (`MCPWriteTools+MergeForms`; R-1166-3).
     static let mergeBlocks = MCPToolDeclaration(
         name: "merge_blocks", rung: .edit, title: "Merge two blocks",
         description: """
             Merge two ADJACENT blocks of one note (first_block_id directly before second_block_id) \
-            into one new block, joined by a newline. Where either has other takes, every take comes \
-            along (the two shown takes are joined; the rest ride whole), as the author's own merge \
-            does. The two sources stay in the note's history; the merged block has a NEW id. \
-            Returns JSON with its block_id.
+            into one new block. The two sources stay in the note's history; the merged block has a NEW \
+            id. Two forms, never both in one call. takes: "all" (the default, as the author's own merge \
+            does) joins the two shown takes by a newline and brings every other take along whole; \
+            "shown" joins only the two shown takes, and the other takes stay with the sources. Or name \
+            each take (read_note with with_ids: true lists every block's takes): each entry in pairings \
+            — {first_take_id, a take of the first block; second_take_id, a take of the second; join: \
+            "newline" (the default), "space" or "none"} — becomes one joined take, and each id in \
+            carry_take_ids, a take of either block, rides whole with its label. A take goes in one \
+            pairing or one carry at most; name at least one; a take not named stays with the sources. \
+            The merged block shows the pairing of the two shown takes when you give it, else your first \
+            pairing, else the first carried take (the first block's before the second's). One undo for \
+            the author. Returns JSON with its block_id and counts: carried for takes "all", or paired, \
+            carried and stayed_behind.
             """,
         inputSchema: .object([
             "type": "object",
             "properties": .object([
                 "first_block_id": .object(["type": "string", "description": "The earlier block."]),
                 "second_block_id": .object(["type": "string", "description": "The block right after it."]),
+                "takes": .object([
+                    "type": "string", "enum": .array(["all", "shown"]),
+                    "description": "Which takes come along — all (default) or only the two shown (not with pairings).",
+                ]),
+                "pairings": .object([
+                    "type": "array", "maxItems": .int(MCPWriteTools.listCap),
+                    "items": .object([
+                        "type": "object",
+                        "properties": .object([
+                            "first_take_id": .object(["type": "string", "description": "A take of the first block."]),
+                            "second_take_id": .object([
+                                "type": "string", "description": "A take of the second block.",
+                            ]),
+                            "join": .object([
+                                "type": "string", "enum": .array(["newline", "space", "none"]),
+                                "description": "How the two meet: newline (default), space, or none.",
+                            ]),
+                        ]),
+                        "required": .array(["first_take_id", "second_take_id"]),
+                        "additionalProperties": false,
+                    ]),
+                    "description": "Each joined take the merged block gets, one take of each block (instead of takes).",
+                ]),
+                "carry_take_ids": .object([
+                    "type": "array", "maxItems": .int(MCPWriteTools.listCap),
+                    "items": .object(["type": "string"]),
+                    "description": "Takes of either block that ride whole onto the merged block (instead of takes).",
+                ]),
             ]),
+            // R-1166-3: one form or the other — the call door refuses a mixed
+            // form in words; a call naming neither form is the default, `takes: "all"`.
             "required": .array(["first_block_id", "second_block_id"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
+
+    /// Her Extract on the wire (`MCPWriteTools+Passages`), in the shape
+    /// R-1166-4 fixes.
+    static let extractBlock = MCPToolDeclaration(
+        name: "extract_block", rung: .edit, title: "Extract a passage into its own block",
+        description: """
+            Make a passage of one block's shown take a block of its own, right beside it — the \
+            author's Extract. Pass exactly one of: starts_with — the passage runs from these words to \
+            the END of the shown take, and the new block stands right after this one; or ends_with — \
+            the passage runs from the START of the take through these words, and the new block stands \
+            right before it. The quoted words must occur exactly once in the shown take, matched byte \
+            for byte, in its text as it stands when the extract lands (read_note with with_ids: true \
+            gives it); none, or more than one, is refused naming the count — give more of the words \
+            around them. The cut falls exactly at their edge; whitespace at the cut and at the passage's \
+            far end is trimmed (a blank line at the cut stays with the earlier block). A passage that is all of the take's words \
+            is refused: move_block moves a whole block. This block keeps its id and every other take — \
+            only the shown take loses the passage, and other_takes_untouched counts the takes that keep \
+            their copy. The new block is recorded as derived from this one, and the extract is one \
+            undo for the author. Returns JSON with new_block_id, new_take_id and placed ("before" or \
+            "after").
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "block_id": .object(["type": "string", "description": "The block whose shown take the passage leaves."]),
+                "starts_with": .object([
+                    "type": "string",
+                    "description": "The words the passage begins with; it runs to the end of the take (not with ends_with).",
+                ]),
+                "ends_with": .object([
+                    "type": "string",
+                    "description": "The words the passage ends with; it runs from the start of the take (not with starts_with).",
+                ]),
+            ]),
+            // R-1166-4: one locator or the other — the call door refuses both
+            // or neither in words.
+            "required": .array(["block_id"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
+
+    /// Her "Move into a New Take" on the wire (`MCPWriteTools+Passages`);
+    /// the argument's name is P-1166-1.
+    static let moveSpanToTake = MCPToolDeclaration(
+        name: "move_span_to_take", rung: .edit, title: "Move a passage into a new take",
+        description: """
+            Move a passage out of one take into a NEW take on the same block — the author's Move into \
+            a New Take. passage is the exact words to move: they must occur exactly once in the take's \
+            current text, matched byte for byte (none, or more than one, is refused naming the count — \
+            give more of the words around them); they are found in the take as it stands when the move \
+            lands, so the author's latest typing is included. They leave the take exactly as quoted, \
+            nothing trimmed, and the new take — at the end of the block's takes, unlabeled, never the \
+            one the note shows — holds them. Variorum first commits the take's words as they were \
+            (unless its latest commit already holds them — then the answer has no savepoint_commit_id), \
+            so the author can always come back; that commit stays even if the move is undone. A passage \
+            that is all of the take's words is refused: a take is never left blank (add_take makes a new \
+            take of any text). The move is one undo for the author. Returns JSON with sha256 (the take's \
+            text as it now stands), new_take_id and new_take_sha256. \(digestSentence)
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "take_id": .object(["type": "string", "description": "The take the passage leaves."]),
+                "passage": .object([
+                    "type": "string",
+                    "description": "The exact words to move, as they stand in the take — they must occur exactly once.",
+                ]),
+            ]),
+            "required": .array(["take_id", "passage"]),
+            "additionalProperties": false,
+        ]),
+        scopes: MCPToolDeclaration.everyScope)
+
+    /// Her Move Take into a Block Below and Turn All Takes into Blocks on the
+    /// wire (`MCPWriteTools+TakeBlocks`); the tool's name is P-1166-1.
+    static let takeToBlock = MCPToolDeclaration(
+        name: "take_to_block", rung: .edit, title: "Turn a take, or a block's other takes, into blocks",
+        description: """
+            Turn takes into blocks of their own — the author's Move Take into a Block Below and Turn \
+            All Takes into Blocks. Pass exactly one of: take_id — that take becomes a block right below \
+            its block; or block_id — every OTHER take of the block becomes a block below it, in the \
+            order of the block's takes, while the take the block shows stays on it. Each new block holds \
+            a copy of its take's words as they stand when the act lands (the author's latest typing \
+            included) and its label — never its lock or its commits — gets a copy of the block's \
+            comments, and is recorded as derived from the block. Each original take is archived on its \
+            block, keeping its commits, label and lock (read_note with include_archived: true lists it; \
+            unarchive_take brings it back) — nothing is deleted. A take with no text never becomes a \
+            block: take_id refuses one, block_id skips them (skipped_blank_takes counts them). A block's \
+            only take can't move out, and block_id on a block with no other take holding text is \
+            refused. When take_id names the take the block shows, the block then shows another of its \
+            takes, named by shown_take_id. The act is one undo for the author. Returns JSON — for \
+            take_id: new_block_id, new_take_id, archived_take_id and shown_take_id; for block_id: \
+            kept_take_id, blocks (each block_id, take_id and source_take_id, in order) and \
+            skipped_blank_takes.
+            """,
+        inputSchema: .object([
+            "type": "object",
+            "properties": .object([
+                "take_id": .object([
+                    "type": "string",
+                    "description": "The take that becomes a block right below its block (not with block_id).",
+                ]),
+                "block_id": .object([
+                    "type": "string",
+                    "description": "The block whose other takes each become a block below it (not with take_id).",
+                ]),
+            ]),
+            // One argument or the other — the call door refuses both or
+            // neither in words.
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope)

@@ -2,8 +2,7 @@
 
 ## Your checklist
 
-1. **Three merged remote branches need your hands** (the permission classifier refused the deletes twice; local copies and worktrees are already gone):
-   `git push origin --delete vx-1161-canon-doc-pass vx-1140-ambient-pointer vx-1162-doc-residuals`
+1. ~~Three merged remote branches need your hands~~ — DONE 2026-12-03 by your hand: `vx-1161-canon-doc-pass` and `vx-1162-doc-residuals` deleted; `vx-1140-ambient-pointer` was already gone. Verified: none remain on GitHub.
 2. **VX-790's remainder is yours when you feel like it:** the three odd-form undo labels (Pool Copy · Convert to Book · Sample Library) want your wordings; the Archive Variant and allow-list halves closed with this run.
 3. **VX-1158 (the rotation era's custody-side remnants)** runs as its own Fable-reviewed custody effort right after VX-1151 merges — now a standalone ticket marked blocked by VX-1151; its sequencing comment is on it.
 4. **Closed out at your handoff sitting (2026-12-03, on Opus after your Fable limit):** the VX-1162 umbrella is Done with nothing orphaned — VX-1176 and VX-1177 re-parented under VX-1166 (the MCP structural-acts run, which edits the same canon files; VX-1177 relayed to it through dec3 as your rider); VX-1158 detached to stand alone, blocked by VX-1151. VX-978 (the core-suite hang) was already In Review in the VX-984 run — no act needed.

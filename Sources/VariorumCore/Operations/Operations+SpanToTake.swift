@@ -33,6 +33,8 @@ extension Operations {
     public struct SpanToTakeResult: Sendable {
         public let take: Variant
         public let insuranceSavepoint: CommitPoint?
+        /// The take the span left, as it now stands (its remainder).
+        public let source: Variant
     }
 
     /// Moves `span` (intra-take UTF-16 offsets) out of `variantID`'s buffer
@@ -83,11 +85,16 @@ extension Operations {
     /// all carried by the shipped outbox triggers. Zero engine lines, zero
     /// schema, no repair class (a `fan_position` is plain metadata CAS and a
     /// residual tie is stable by SyncSpec §8's own promise).
+    ///
+    /// `guardedBy`: the caller's in-transaction precondition (`WriteGuard`),
+    /// run before any row is read; nil on her doors.
     @discardableResult
     public func moveSpanToNewTake(
-        from variantID: String, span: Range<Int>, expectedText: String? = nil
+        from variantID: String, span: Range<Int>, expectedText: String? = nil,
+        guardedBy guardian: WriteGuard? = nil
     ) throws -> SpanToTakeResult {
         let (result, preImage): (SpanToTakeResult, TextPreImage) = try database.write { db in
+            try guardian?(db)
             var source = try editableVariant(db, variantID)
             _ = try liveBlock(db, source.blockId)
             let text = source.workingText
@@ -136,7 +143,7 @@ extension Operations {
             try take.insert(db)
 
             return (
-                SpanToTakeResult(take: take, insuranceSavepoint: savepoint),
+                SpanToTakeResult(take: take, insuranceSavepoint: savepoint, source: source),
                 TextPreImage(variantID: source.id, text: text, postOpText: remainder)
             )
         }

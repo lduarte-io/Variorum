@@ -27,6 +27,11 @@ struct MCPEditActsTests {
 
     private func label(_ act: Operations.MCPWriteAct) -> String { act.undoLabel(client: client) }
 
+    /// A block's live active fan in one read — the fan a divide is measured in.
+    private func liveActiveFan(_ db: AppDatabase, _ blockID: String) throws -> [Variant] {
+        try db.read { try Queries.liveActiveFan($0, blockID: blockID) }
+    }
+
     private func commits(_ db: AppDatabase, _ variantID: String) throws -> [Row] {
         try db.read { db in
             try Row.fetchAll(
@@ -256,8 +261,9 @@ struct MCPEditActsTests {
             let plain = try ops.seedBlock(in: note.id, text: "First half. Second half.")
             let cut = "First half. ".utf16.count
             let single = try ops.divideBlock(
-                plain.block.id, cut: cut, shownTakeID: plain.variant.id, expectedText: "First half. Second half.",
-                undoLabel: label(.divide))
+                plain.block.id, arranging: .shown(cut: cut, others: .onTop),
+                measuredFan: liveActiveFan(db, plain.block.id), shownTakeID: plain.variant.id,
+                expectedText: "First half. Second half.", undoLabel: label(.divide))
             #expect(single.firstBlockID == plain.block.id && single.keptOnTop == 0)
             #expect(try db.fetchString("SELECT working_text FROM variant WHERE id = ?", [plain.variant.id]) == "First half.")
             #expect(stack.depth == 1 && stack.topLabel == "claude-code's divide")
@@ -269,8 +275,9 @@ struct MCPEditActsTests {
             let alt = try ops.branchVariant(fanned.block.id, from: fanned.variant.id)
             try ops.autosave(alt.id, text: "Another take entirely.", charDelta: 5)
             let kept = try ops.divideBlock(
-                fanned.block.id, cut: "One. ".utf16.count, shownTakeID: fanned.variant.id, expectedText: "One. Two.",
-                undoLabel: label(.divide))
+                fanned.block.id, arranging: .shown(cut: "One. ".utf16.count, others: .onTop),
+                measuredFan: liveActiveFan(db, fanned.block.id), shownTakeID: fanned.variant.id,
+                expectedText: "One. Two.", undoLabel: label(.divide))
             #expect(kept.keptOnTop == 1, "keep-on-top: the other take rides whole onto the first block")
             let firstFan = try db.read { db in
                 try String.fetchAll(
@@ -284,8 +291,9 @@ struct MCPEditActsTests {
             let stale = try ops.seedBlock(in: note.id, text: "Changed since. The read.")
             #expect(throws: OperationError.bufferChangedSinceGesture(variantID: stale.variant.id)) {
                 try ops.divideBlock(
-                    stale.block.id, cut: 4, shownTakeID: stale.variant.id, expectedText: "What it said. Before.",
-                    undoLabel: label(.divide))
+                    stale.block.id, arranging: .shown(cut: 4, others: .onTop),
+                    measuredFan: liveActiveFan(db, stale.block.id), shownTakeID: stale.variant.id,
+                    expectedText: "What it said. Before.", undoLabel: label(.divide))
             }
         }
     }
@@ -343,7 +351,8 @@ struct MCPEditActsTests {
             }
             #expect(throws: OperationError.bufferChangedSinceGesture(variantID: fanned.variant.id)) {
                 try ops.divideBlock(
-                    fanned.block.id, cut: "One. ".utf16.count, shownTakeID: fanned.variant.id,
+                    fanned.block.id, arranging: .shown(cut: "One. ".utf16.count, others: .onTop),
+                    measuredFan: liveActiveFan(db, fanned.block.id), shownTakeID: fanned.variant.id,
                     expectedText: "One. Two.", undoLabel: label(.divide), guardedBy: grows)
             }
             #expect(try db.deletedAt("block", fanned.block.id) == nil, "nothing divided")
@@ -376,7 +385,8 @@ struct MCPEditActsTests {
             }
             #expect(throws: OperationError.bufferChangedSinceGesture(variantID: single.variant.id)) {
                 try ops.divideBlock(
-                    single.block.id, cut: "One. ".utf16.count, shownTakeID: single.variant.id,
+                    single.block.id, arranging: .shown(cut: "One. ".utf16.count, others: .onTop),
+                    measuredFan: liveActiveFan(db, single.block.id), shownTakeID: single.variant.id,
                     expectedText: "One. Two.", undoLabel: label(.divide), guardedBy: swap)
             }
             #expect(try db.fetchInt(
