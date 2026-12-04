@@ -350,9 +350,9 @@ struct WingMarquee: View {
 /// again, drawn ONCE by SwiftUI in a hosting view of their own, and moved by
 /// a Core Animation animation on that view's layer. A pass changes no frame
 /// and runs no view update while it travels, so nothing in the window is laid
-/// out or re-rendered per frame: an offset animated by SwiftUI re-ran the
-/// enclosing host's view graph every frame of every pass — in the toolbar,
-/// the toolbar's and the window's layout with it.
+/// out or re-rendered per frame — an offset animated by SwiftUI would re-run
+/// the enclosing host's view graph every frame of every pass, and in the
+/// toolbar the toolbar's and the window's layout with it.
 struct WingMarqueeTrack: NSViewRepresentable {
     let words: String
     /// The words' own width: the copy behind them starts one `travel` along.
