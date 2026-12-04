@@ -35,6 +35,33 @@ public enum UniqueReplacement {
         return .replaced(String(decoding: replaced, as: UTF8.self))
     }
 
+    /// Where a quoted passage stands, by the same rule.
+    public enum Location: Equatable, Sendable {
+        /// The one occurrence, as UTF-16 offsets into the text (the unit the
+        /// structural operations cut by).
+        case found(Range<Int>)
+        /// The passage occurs this many times (0, or 2 or more).
+        case notUnique(occurrences: Int)
+    }
+
+    /// **The one occurrence of `passage` in `text`** — the wire's quoted
+    /// locators (`extract_block`'s `starts_with` / `ends_with`,
+    /// `move_span_to_take`'s `passage`) read their place by `apply`'s rule:
+    /// exactly once, byte for byte, overlaps counted, an empty passage found
+    /// nowhere. A match of valid UTF-8 starts and ends on a scalar boundary, so
+    /// its UTF-16 range is exact; it may still fall inside a grapheme cluster
+    /// (a combining accent, an emoji sequence), which the caller checks.
+    public static func locate(_ passage: String, in text: String) -> Location {
+        let haystack = Array(text.utf8), needle = Array(passage.utf8)
+        guard !needle.isEmpty, needle.count <= haystack.count else { return .notUnique(occurrences: 0) }
+        let starts = occurrences(of: needle, in: haystack)
+        guard starts.count == 1, let start = starts.first else { return .notUnique(occurrences: starts.count) }
+        let utf8 = text.utf8
+        let lower = utf8.index(utf8.startIndex, offsetBy: start)
+        let upper = utf8.index(lower, offsetBy: needle.count)
+        return .found(lower.utf16Offset(in: text)..<upper.utf16Offset(in: text))
+    }
+
     /// Every start offset of `needle` in `haystack`, overlapping ones included
     /// — Knuth–Morris–Pratt, so the cost is linear in the two lengths whatever
     /// the bytes (a naive scan is quadratic on a repetitive take).

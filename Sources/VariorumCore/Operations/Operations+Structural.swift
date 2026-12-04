@@ -66,10 +66,15 @@ extension Operations {
     /// deliberately the editor's contract — the operation checks
     /// well-formedness only (bounds, grapheme alignment, edge adjacency,
     /// surviving remainder), never that the span sits on a sentence mark.
+    /// `guardedBy`: the caller's in-transaction precondition (`WriteGuard`),
+    /// run before any row is read; nil on her doors.
     @discardableResult
-    public func extract(_ blockID: String, span: Range<Int>) throws -> ExtractResult {
+    public func extract(
+        _ blockID: String, span: Range<Int>, guardedBy guardian: WriteGuard? = nil
+    ) throws -> ExtractResult {
         let (result, sourcePreImage): (ExtractResult, TextPreImage) =
             try database.write { db in
+                try guardian?(db)
                 let context = try placedContext(db, blockID: blockID)
                 try ensureEditable(context.rendered)
                 let text = context.rendered.workingText
@@ -524,12 +529,15 @@ extension Operations {
     /// (the divideW precedent: the editor picks the gesture, the op doesn't
     /// second-guess) and degenerates to a divide with release-A semantics
     /// and no duplicates — PROVISIONAL PA2-1
-    /// (`notes/plans/mobile-parity-round.md`).
+    /// (`notes/plans/mobile-parity-round.md`). `guardedBy`: the caller's
+    /// in-transaction precondition (`WriteGuard`), run before any row is
+    /// read; nil on her doors.
     @discardableResult
     public func divideDuplicating(
-        _ blockID: String, displayedVariantID: String, cut: Int
+        _ blockID: String, displayedVariantID: String, cut: Int, guardedBy guardian: WriteGuard? = nil
     ) throws -> DivideDuplicatingResult {
         let result: DivideDuplicatingResult = try database.write { db in
+            try guardian?(db)
             let context = try placedContext(db, blockID: blockID)
 
             // The displayed take must be a live ACTIVE take of THIS block
