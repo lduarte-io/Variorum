@@ -50,6 +50,9 @@ struct SQLiteMemoryStatisticsSourcePinTests {
     /// `relative:line` for every non-comment line of `relative` that names a reader.
     private static func readers(in relative: String) throws -> [String] {
         let text = try String(contentsOf: repoRoot.appendingPathComponent(relative), encoding: .utf8)
+        // Every alternative of `reader` contains one of these, so a file holding neither cannot
+        // match; the expression is compiled per call, so it runs only on files that might.
+        guard text.contains("sqlite3_") || text.contains("heap_limit") else { return [] }
         var found: [String] = []
         for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
         where !isComment(line) && line.range(of: reader, options: .regularExpression) != nil {
