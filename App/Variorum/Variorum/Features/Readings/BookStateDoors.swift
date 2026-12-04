@@ -33,6 +33,7 @@
 //  never name a different set than the act forks.
 //
 
+import GRDB
 import SwiftUI
 import VariorumCore
 
@@ -742,8 +743,10 @@ final class BookStateDoors {
     func cancel() { pending = nil }
 
     /// **THE ACT** — exactly one operation per door, its receipt on success,
-    /// its own refusal (named for the book) on failure. Returns whether it
-    /// landed (the rule editor closes after a delete).
+    /// its own refusal (named for the book) on failure. Seal and Own refuse
+    /// before it, in the board's sentence, when a member's typing cannot land
+    /// (`landMembersTyping`). Returns whether it landed (the rule editor
+    /// closes after a delete).
     @discardableResult
     func perform(_ act: CapabilityID, readingID: String, alternate: Bool = false) async -> Bool {
         let named = (try? await session.database.read { db in
@@ -753,6 +756,18 @@ final class BookStateDoors {
         let owned = named?.owned ?? false
         let database = session.database
         do {
+            if act == .sealBook || act == .ownBook,
+               try await landMembersTyping(readingID) == false {
+                // P-982-2: the board's standing sentence.
+                session.status.refuse(OpsRefusalCopy.unsavedChanges)
+                return false
+            }
+            // The owned book's delete with its notes lands her typing in them
+            // first, so Put back returns it — Note delete's posture: not
+            // consulted, the delete goes ahead whatever lands (`NoteDeletion`).
+            if act == .deleteBook, alternate {
+                _ = try? await landMembersTyping(readingID)
+            }
             let receipt: String = try await session.runner.run { ops in
                 switch act {
                 case .finishBook:
@@ -820,6 +835,47 @@ final class BookStateDoors {
                 for: error, name: name, sealed: named?.sealedAt != nil))
             return false
         }
+    }
+
+    /// **The book's Seal, Own and delete-with-notes land her typing in its
+    /// member notes first** (A-982-6). Sealing seals every member and forks
+    /// every shared one from its rows, and a sealed note refuses every later
+    /// write — so a member's words still in its autosave debounce would reach
+    /// neither its row nor the seal's savepoint, and a shared member's sealed
+    /// fork would lack them. Owning forks every shared member from its rows
+    /// the same way, so the owned copy would lack them (they would land on
+    /// the original). Deleting the notes tombstones their takes, so the words
+    /// would meet a dead take and Put back would return the note without
+    /// them. Each member note with an OPEN coordinator flushes through the
+    /// session's per-post road, which never creates one (a note no surface
+    /// holds has nothing pending). Answers false when a member's write will
+    /// not land: the Seal and Own consult it, refusing rather than sealing or
+    /// copying without her words; the delete does not. ∝ the book's members —
+    /// the set the acts walk.
+    ///
+    /// The candidates are the book's members, never the notes some surface
+    /// holds: a refused write keeps its bytes after the note's last holder
+    /// lets go (`AppSession.releaseAutosave` keeps a dirty entry), and the
+    /// session names only the held ones — pinned by
+    /// `BookSealFlushFirstTests.aRefusedMemberWriteNoSurfaceHoldsStillRefusesTheSeal`.
+    private func landMembersTyping(_ readingID: String) async throws -> Bool {
+        let members = try await session.database.read { db in
+            try String.fetchAll(
+                db,
+                sql: """
+                    SELECT rp.post_id FROM reading_post rp
+                    JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
+                     AND c.kind = 'post'
+                    WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
+                    """,
+                arguments: [readingID])
+        }
+        var landed = true
+        for postID in members {
+            let clean = await session.flushExistingAutosave(forPost: postID)
+            if !clean { landed = false }
+        }
+        return landed
     }
 }
 

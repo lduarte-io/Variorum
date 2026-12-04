@@ -249,6 +249,9 @@ struct CommandPaletteView: View {
     /// block landing, the road does nothing).
     var onLand: ((SidebarSelection, String, EditorFindSeed?) -> Void)? = nil
     var onSearchLibrary: ((String) -> Void)? = nil
+    /// Over Write's take panel the window holds a picked row's act until the
+    /// palette's sheet has gone (A-982-8); nil runs it at once, then dismisses.
+    var deferPick: PalettePickDeferral? = nil
     @Environment(\.dismiss) private var dismiss
     // Optional: test hosts (and future embeddings) may lack the
     // environment — fall back to the leading voice's tokens.
@@ -258,6 +261,35 @@ struct CommandPaletteView: View {
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
+    }
+
+    /// A picked row (⏎ or a click): its act, then the palette goes.
+    private func pick(_ item: PaletteItem) {
+        Self.pick(
+            item, model: model, onOpen: onOpen, onLand: onLand,
+            onSearchLibrary: onSearchLibrary, deferPick: deferPick)
+        dismiss()
+    }
+
+    /// A picked row's act — run now, or held by `deferPick` for the window to
+    /// run once the palette's sheet has gone.
+    static func pick(
+        _ item: PaletteItem, model: PaletteModel,
+        onOpen: @escaping (SidebarSelection, _ blockID: String?) -> Void,
+        onLand: ((SidebarSelection, String, EditorFindSeed?) -> Void)?,
+        onSearchLibrary: ((String) -> Void)?,
+        deferPick: PalettePickDeferral?
+    ) {
+        let act: @MainActor () -> Void = {
+            model.execute(
+                item, onOpen: { selection, blockID in onOpen(selection, blockID) },
+                onLand: onLand, onSearchLibrary: onSearchLibrary)
+        }
+        if let deferPick {
+            deferPick(act)
+        } else {
+            act()
+        }
     }
 
     var body: some View {
@@ -285,19 +317,13 @@ struct CommandPaletteView: View {
                 }
                 .onSubmit {
                     if let selected = model.selectedItem {
-                        model.execute(
-                            selected, onOpen: { selection, blockID in onOpen(selection, blockID) },
-                            onLand: onLand, onSearchLibrary: onSearchLibrary)
-                        dismiss()
+                        pick(selected)
                     }
                 }
             Divider().overlay(tokens.line)
             List(model.items) { item in
                 Button {
-                    model.execute(
-                        item, onOpen: { selection, blockID in onOpen(selection, blockID) },
-                        onLand: onLand, onSearchLibrary: onSearchLibrary)
-                    dismiss()
+                    pick(item)
                 } label: {
                     HStack(spacing: 8) {
                         // N11 (13b 3E): ⏎ runs the SELECTED row — the ›

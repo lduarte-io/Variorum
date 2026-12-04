@@ -51,7 +51,8 @@ struct TakesBoardView: View {
     @State private var articleScroll = ScrollPosition()
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
-    /// 18l-c U8 (a): the arrival flash's discreet, unanimated variant.
+    /// Reduce Motion: the arrival flash's discreet, unanimated variant, and
+    /// the rail's engagement moving the column at once instead of gliding.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tokens: VoiceTokens {
@@ -451,6 +452,8 @@ struct TakesBoardView: View {
             // The architect's adjudication 1: the ⌘K row onto the note's tray.
             model.requestNoteTray()
             return true
+        case .exportBlock, .adjacentBlock:
+            return false  // Write's caret acts (the registry greys them here)
         case .showNoteVersions:
             // The post-13l polish round (rows 16/23): the note's saved moments.
             model.requestNoteVersions()
@@ -568,11 +571,9 @@ struct TakesBoardView: View {
                 HStack(spacing: 8) { headerControls }
             }
         }
-        // Batch 14 (her alignment ask): the control line shares the
-        // article's measure and left edge — one column, like the mockup.
-        .frame(maxWidth: articleMeasure, alignment: .leading)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 24)
+        // The control line shares the article's measure and left edge — one
+        // column, through the article's own road, so the two glide together.
+        .modifier(articleColumn(part: "header"))
         .padding(.vertical, 6)
     }
 
@@ -853,9 +854,7 @@ struct TakesBoardView: View {
                         .padding(.leading, Self.articleTextLeadingInset)
                     }
                 }
-                .frame(maxWidth: articleMeasure, alignment: .leading)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, Self.articleSidePadding)
+                .modifier(articleColumn(part: "article"))
                 // 18l-c U8: the article's resting top air is ONE named constant
                 // (KnownIssues row 94's sketch) — the comfort band's top edge
                 // reads the same number this padding draws.
@@ -1006,7 +1005,8 @@ struct TakesBoardView: View {
     /// 3F, D2/AD-6): only while some fan is actually open — the at-rest
     /// page must never shift for an empty reserve. Follow-the-scroll keeps
     /// the measure stable whenever the post has any fan at all (blooms
-    /// come and go with scrolling; the prose must not wobble).
+    /// come and go with scrolling; the prose must not wobble). Its change,
+    /// and nothing else, glides the column (`articleColumn`).
     private var railEngaged: Bool {
         guard model.projection.fanStyle == .marginGrid else { return false }
         // VX-170: under the `show ▾` filter the rail is engaged exactly while
@@ -1023,6 +1023,16 @@ struct TakesBoardView: View {
     /// article sits exactly where Write and stack put it).
     private var articleMeasure: CGFloat {
         Self.articleMeasure(engagedRailWidth: railEngaged ? marginRailWidth : nil)
+    }
+
+    /// **The measure's one layout road** for both readers that draw it — the
+    /// header's control line and the article, whose rows carry the comment
+    /// faces — so when the rail engages or lets go they glide together, and
+    /// under Reduce Motion they move at once (`TakesRailGlide`, R-982-8).
+    private func articleColumn(part: String) -> TakesRailGlideColumn {
+        TakesRailGlideColumn(
+            measure: articleMeasure, engaged: railEngaged,
+            animation: TakesRailGlide.animation(reduceMotion: reduceMotion), part: part)
     }
 
     /// The article cell's own breathing room around its pane (the washed
