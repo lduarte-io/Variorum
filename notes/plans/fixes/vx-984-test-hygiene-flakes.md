@@ -454,7 +454,13 @@ Verified by spot-check, not trusted: the tip `218782c96` is pushed and clean; `g
 
 **NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything that needs a build or a run is OWED behind the BUILD GATE — the runtime read (step 1's second half), the four whole-package runs (step 4), the product-shaped probe (step 5) and the options' numbers (step 6). No build, no run, no tracked-file edit but this record until the orchestrator's "BUILD GO". Done by reading: the setting as compiled, the mechanism, the readers, the plan.
 
-**Instrument state: NONE CREATED.** `Package.swift` untouched; no file under `Tests/` added; no run of mine alive; no revert (this unit has none — it lands nothing).
+**HOLD (18:13, the orchestrator's correction to its 18:12 BUILD GO):** the stage coordinator holds the full build and the measurement series until another effort's merge-gating phone leg releases (about 19:00). No build, no compile, no run, no instrument window until a fresh GO. My build had NOT started; nothing was stopped. When the GO comes, the 18:12 condition still binds: the measurement runs (R0 onward) wait for the orchestrator's "OWED RUNS DONE" (unit 1's two whole runs on `.build`).
+
+**Instrument state: DRAFTED, NOT IN THE TREE.** I-1 (`scratchpad/vx941-shim/`), I-3's draft (`scratchpad/vx941/drafts/ZZVX941MemstatProbe.swift`), I-4 (`scratchpad/vx941/share.py`, checked against a synthetic call tree) and I-5 (`scratchpad/vx941/run.sh` + `launch.sh`, `bash -n` clean) exist under the ignored `scratchpad/`; nothing compiled. **Window state: CLOSED** — `Package.swift` untouched, no file under `Tests/` added; no run of mine alive; no revert (this unit has none — it lands nothing).
+
+**Environment facts read during the hold (they shape I-4 and I-5):** this Mac has no `setsid(1)`, so `launch.sh` starts the run through `perl -MPOSIX -e 'POSIX::setsid(); exec …'` — a new session the caller's shell cannot take down; `/usr/bin/time -l -o FILE` works, so the rusage report stays out of the test log; the shipped SQLCipher binary keeps its local symbols (`sqlite3Malloc`, `pcache1Fetch`, `pthreadMutexEnter` are in its own symbol table), so `sample` names those frames without the dSYM.
+
+**The orchestrator's answers at BUILD GO (18:12), as given:** split the waits by caller and report "the lever removes X of Y"; the windows accepted as planned, no `swift build` on `.build` while one is open (LIVE STATUS is the contract); the build's weight fine at `--jobs 6`; option 3's constraint stated exactly that plainly — it is her decision what to build.
 
 | Step | What | Status |
 |---|---|---|
@@ -462,7 +468,7 @@ Verified by spot-check, not trusted: the tip `218782c96` is pushed and clean; `g
 | 941-1a | The setting AS COMPILED, read from the linked binary (both platform slices) | DONE — "THE SETTING" below: statistics ON (`bMemstat` = 1) |
 | 941-1b | The setting AT RUNTIME, from connections the test target opens (`PRAGMA compile_options`, the readers' values) | OWED (BUILD GO) — PENDING |
 | 941-2 | Every reader of the statistics, and what off would cost each | DONE by grep and by cross-reference in the binary — "THE READERS"; the `sqlite3_db_status` row's non-dependence PENDING its empirical check in the off arm |
-| 941-3 | The instrument (named in THE PLAN before it exists) | NOT STARTED — gate |
+| 941-3 | The instrument (named in THE PLAN before it exists) | DRAFTED in the ignored `scratchpad/` during the HOLD (nothing compiled; no window opened); the build and the windows wait for the fresh GO |
 | 941-4 | Whole package, statistics on / off / on / off | NOT STARTED — gate |
 | 941-5 | Product shape: the perf suite alone on / off / on / off · the four-reader keyed on-disk probe on / off / on / off | NOT STARTED — gate |
 | 941-6 | The options page, with the numbers | NOT STARTED — its shape and the costs known by reading are drafted below; numbers PENDING |
