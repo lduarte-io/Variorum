@@ -223,8 +223,9 @@ extension Operations {
     /// book where it stood and her Put back returns it whole again. An
     /// original stamp past the window by now would end the book's recovery,
     /// so then the inverse writes its own clock. A returned note no longer
-    /// live is hers and stays as it is. Quiet when the book is gone. Returns
-    /// the stamp it wrote.
+    /// live — deleted by her since, or purged and gone from the store — is
+    /// hers and stays as it is. Quiet when the book is gone. Returns the stamp
+    /// it wrote.
     func retrashBook(_ readingID: String, notes: [String], onOriginal original: Date) throws -> String? {
         try database.write { db in
             guard var reading = try Reading.fetchOne(db, key: readingID), reading.deletedAt == nil else { return nil }
@@ -232,7 +233,7 @@ extension Operations {
             let now = date.now
             let stamp = original >= TrashWindow.cutoff(now: now) ? original : now
             for postID in notes {
-                guard try Container.fetchOne(db, key: postID)?.deletedAt == nil else { continue }
+                guard let note = try Container.fetchOne(db, key: postID), note.deletedAt == nil else { continue }
                 try tombstoneNoteFamily(db, id: postID, now: now, deletedAt: stamp)
             }
             try tombstoneReadingRow(db, &reading, now: now, deletedAt: stamp)
