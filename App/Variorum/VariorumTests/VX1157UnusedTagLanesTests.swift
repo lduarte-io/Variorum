@@ -37,6 +37,8 @@ private func withSweepWorld<T>(
             }
             return start.addingTimeInterval(Double(seconds))
         }
+        // A new wing's position is a fractional index with per-call jitter.
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1157))
     } operation: { @MainActor in
         try await body(AppSession(database: db), db)
     }

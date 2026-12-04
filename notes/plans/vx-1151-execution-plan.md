@@ -1707,6 +1707,14 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 |---|---|
 | H-6 — `MintArrivalScrollTests`' below-the-fold fixture premise made robust | NOT STARTED |
 | H-7 — the door leaving while held lets the panel go | NOT STARTED |
-| H-8 — `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` gets its dependencies | NOT STARTED |
+| H-8 — `theLaneReadNamesTheWingTheBoxesListInASwitchsGap` gets its dependencies | DONE (test harness) — `withSweepWorld` sets a seeded `withRandomNumberGenerator`; no product change; `build-for-testing` OWED; hosted re-run OWED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
 | core swift test (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`) | NOT STARTED |
+
+##### H-8 — the sweep tests' world gives the random generator a test value
+
+**The mechanism (read).** R3-F4's pin is the first test in `VX1157UnusedTagLanesTests` that makes a wing: `createWing` places it with `FractionalIndex.between`, which draws its jitter through `@Dependency(\.withRandomNumberGenerator)`. The file's `withSweepWorld` set `database`, `uuid` and `date` only, so in the test context the generator had no test value and swift-dependencies reported the issue the window saw. The pin's claim was never reached by that issue's cause — it is the harness.
+
+**The fix** (`VariorumTests/VX1157UnusedTagLanesTests.swift`, `withSweepWorld`): `$0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1157))`, as `VX960CreateTagWingTests`' world does. No product change. The other tests in the file make no wing, so the line changes nothing for them.
+
+**The check:** the hosted re-run of `VX1157UnusedTagLanesTests` — no issue from the dependency; R3-F4's pin GREEN (its revert was already seen RED at the window). Deleting the line brings the window's issue back.
