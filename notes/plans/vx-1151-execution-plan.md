@@ -1227,3 +1227,24 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 
 **The record:** `#### ROUND-1 FIXES — RECORD` under this brief — LIVE STATUS first (one line per item), then per item the pin, the mechanism and the fix; the hosted suites owed; PROVISIONALs.
 
+#### ROUND-1 FIXES — RECORD
+
+*(A fresh `opus-implementer`, started at tip `b00e6cf9e` under dec3's QUIET from 01:04 — reading, code and git only until QUIET OFF; every build after it.)*
+
+##### LIVE STATUS
+
+| Item | Status |
+|---|---|
+| H-1 — the lit line drawn inside the heading's foot | NOT STARTED |
+| H-2 — VX-1147 does not hold in the app | NOT STARTED |
+| H-3 — the flash pin is hollow (evidence only) | NOT STARTED |
+| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED |
+| R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED |
+| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED |
+| R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED |
+| R1-F7 — ⏎ on an empty hex field | NOT STARTED |
+| R1-F8 — `outlineRows` built once per Outline body | NOT STARTED |
+| R1-F9 — the arrival folded into the pending reveal | NOT STARTED |
+| R1-F10 — batch ids in two test comments | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
+| core swift test | NOT STARTED |
