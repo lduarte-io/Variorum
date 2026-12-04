@@ -513,9 +513,8 @@ struct TutorialMCPChapterTests {
                                   + "a note, duplicate a note to work on a copy, and link two notes as versions by "
                                   + "naming which paragraphs match."))
             #expect(!text.contains("or remove a link it made"), "the write-new card no longer teaches the unlink")
-            // A book made from a book (`duplicate_book`) joins the card and the
-            // loop, its two forms read from its own description. RED ON OLD by
-            // absence.
+            // The Write new card names a book made from a book (`duplicate_book`);
+            // its two forms are read from the tool's own description.
             #expect(text.contains("It can also make a new book from a book, holding the same notes or copies of the "
                                   + "notes it can read."))
             for name in ["create_note", "create_book", "create_section", "apply_tag", "add_note_to_book",
@@ -591,11 +590,10 @@ struct TutorialMCPChapterTests {
                 another wing.
                 """
             #expect(text.contains(editStep))
-            // A book's settings, pins and shelf, a note diverged for one book and
-            // the put backs join the card; the acts decided only on a whole wing
-            // (its name, its shelves, a gathering's hide-owned setting) are said
-            // with that place (`notes/plans/vx-1168-execution-plan.md`). RED ON
-            // OLD by absence.
+            // The Edit card names a book's settings, pins and shelf, a note
+            // diverged for one book and the put backs; the acts decided only on a
+            // whole wing (its name, its shelves, a gathering's hide-owned setting)
+            // are said with that place.
             let configurationStep = """
                 another wing. It can set a word target on a note or a book and a book's note cap, pin a note to \
                 the top of a book, turn a book's date-stamped entries on or off, give one book its own copy of a \
@@ -725,10 +723,9 @@ struct TutorialMCPChapterTests {
             for act in ["marking something Private", "sealing a book", "making a book own its notes"] {
                 #expect(MCPSession.instructions.contains(act), "the advice names \u{201C}\(act)\u{201D} too (D-2)")
             }
-            // A-1168-12 (justified edit, the ritual): `set_hide_owned` is this
-            // name proxy's one exemption, by exact name — it writes a gathering's
-            // `hide_owned` display setting and no book's ownership, and R-VX184-2
-            // is pinned on that act itself
+            // `set_hide_owned` is this name check's one exception, by exact name:
+            // it writes a gathering's `hide_owned` display setting, never a book's
+            // ownership, so the rule is pinned on that act itself
             // (`MCPHideOwnedServerTests.everyArmLeavesOwnedSealedAndPrivateAsTheyWere`).
             for name in MCPToolFacts.toolNames where name != "set_hide_owned" {
                 let words = Set(name.split(separator: "_").map(String.init))

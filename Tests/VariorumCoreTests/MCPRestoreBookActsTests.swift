@@ -281,7 +281,7 @@ struct MCPRestoreBookActsTests {
         }
     }
 
-    // MARK: - The undo pair (A-1168-14, A-1168-18)
+    // MARK: - The undo pair (A-1168-10)
 
     /// The inverse sends the book AND the notes it brought back to the Trash
     /// on the original stamp — the chapter, the memberships, a note's saved

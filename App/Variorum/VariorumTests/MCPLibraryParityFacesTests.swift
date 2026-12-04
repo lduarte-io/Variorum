@@ -157,10 +157,9 @@ struct MCPLibraryParityFacesTests {
         }
         // R-VX184-2: Private, Seal and Own stay hers alone — and so do her
         // owned book's second choices (book AND notes): no tool mints them.
-        // A-1168-12 (justified edit, the ritual): `set_hide_owned` is this
-        // name proxy's one exemption, by exact name — it writes a gathering's
-        // `hide_owned` display setting and no book's ownership, and R-VX184-2
-        // is pinned on that act itself
+        // `set_hide_owned` is this name check's one exception, by exact name:
+        // it writes a gathering's `hide_owned` display setting, never a book's
+        // ownership, so the rule is pinned on that act itself
         // (`MCPHideOwnedServerTests.everyArmLeavesOwnedSealedAndPrivateAsTheyWere`).
         for tool in MCPToolFacts.toolNames where tool != "set_hide_owned" {
             for hers in ["private", "seal", "own", "with_notes"] {

@@ -112,8 +112,7 @@ struct MCPRestoreSharedTests {
     }
 
     /// The listing interpolates the fragments, so the two drivers read ONE
-    /// text (the run record shows the listing's SQL byte-identical across the
-    /// change).
+    /// text.
     @Test func theListingRunsTheSharedPredicates() throws {
         try withOperations { _, db in
             let statements = LockIsolated<[String]>([])

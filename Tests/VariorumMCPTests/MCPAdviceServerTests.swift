@@ -276,10 +276,9 @@ struct MCPAdviceServerTests {
         #expect(advice.contains(
             "Three acts are the author's alone: marking something Private, sealing a book (finished, its text "
                 + "frozen) and making a book own its notes. You can't do them, but suggest one when it would help."))
-        // A-1168-12 (justified edit, the ritual): `set_hide_owned` is this
-        // name proxy's one exemption, by exact name — it writes a gathering's
-        // `hide_owned` display setting and no book's ownership, and R-VX184-2
-        // is pinned on that act itself
+        // `set_hide_owned` is this name check's one exception, by exact name:
+        // it writes a gathering's `hide_owned` display setting, never a book's
+        // ownership, so the rule is pinned on that act itself
         // (`MCPHideOwnedServerTests.everyArmLeavesOwnedSealedAndPrivateAsTheyWere`).
         let words = Set(MCPToolCatalog.all.filter { $0.name != "set_hide_owned" }
             .flatMap { $0.name.split(separator: "_").map(String.init) })

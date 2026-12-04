@@ -680,8 +680,8 @@ extension Operations {
                     originalID: membership.postId, copyID: postID,
                     elsewhereNames: [source.name]))
             }
-            // VX-803 (A-808-12 (f)): the arrangement is configuration —
-            // positions, chapters AND pins ride the duplicate.
+            // The arrangement is configuration — positions, chapters AND pins
+            // ride the duplicate (A-808-12).
             try ReadingPost(
                 id: newID(), readingId: duplicate.id, postId: postID,
                 position: membership.position,
@@ -720,12 +720,12 @@ extension Operations {
         try database.write { db in try restoreReadingRows(db, id: id) }
     }
 
-    /// `restoreReading`'s body at db level (13n-a: an imported book's REDO
-    /// revives its notes and then the book in ONE transaction —
-    /// `reapplyImportedBook`). Byte-identical to the body it was, but for
-    /// VX-436's Journal rule below (R-805-2). `catchingUp: false` leaves out
-    /// the resume catch-up, for a redo that must revive exactly the rows its
-    /// undo took and ring nothing (`reapplyDuplicatedBook`).
+    /// `restoreReading`'s body at db level, so an imported book's REDO
+    /// revives its notes and then the book in ONE transaction
+    /// (`reapplyImportedBook`); the daily Journal's rule is below (R-805-2).
+    /// `catchingUp: false` leaves out the resume catch-up, for a redo that
+    /// must revive exactly the rows its undo took and ring nothing
+    /// (`reapplyDuplicatedBook`).
     func restoreReadingRows(_ db: Database, id: String, catchingUp: Bool = true) throws {
         guard var reading = try Reading.fetchOne(db, key: id) else {
             throw OperationError.readingNotFound(id: id)

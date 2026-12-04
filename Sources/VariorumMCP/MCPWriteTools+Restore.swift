@@ -46,7 +46,7 @@ extension MCPWriteTools {
         .restoreChapter(sectionID: try requiredString(args, "section_id"))
     }
 
-    // MARK: - The wire's words (PROVISIONAL, her copy pass)
+    // MARK: - The wire's words
 
     /// A live note named to `restore_note` — said only past the edit decision.
     static let noteNotInTrashWords =

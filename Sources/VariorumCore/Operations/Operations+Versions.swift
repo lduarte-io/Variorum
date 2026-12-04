@@ -781,11 +781,11 @@ extension Operations {
     /// The one copy machine both operations share — they differ ONLY in
     /// `chosenPicks` (nil = the source's own chosen; a map = the lens's
     /// effective picks overlaying it) and `carryFans`.
-    /// Internal (not private) since 13f batch 5: `divergePostForReading`
-    /// composes THIS copy inside its own transaction — the whole point of
-    /// W23 is that the copy and the membership swap are one act, so the
-    /// copy body cannot be reached through `duplicateAsVersion` (which
-    /// opens its own write and registers its own undo entry).
+    /// Internal (not private): `writeDiverge`, the body her Diverge and its
+    /// wire form share, composes THIS copy inside its own transaction — the
+    /// whole point of W23 is that the copy and the membership swap are one
+    /// act, so the copy body cannot be reached through `duplicateAsVersion`
+    /// (which opens its own write and registers its own undo entry).
     ///
     /// `keepingNamedDay` (VX-759, PROVISIONAL P-771-1): the copy's
     /// `entry_date` by `DuplicateDay` — an undated, untitled source's copy

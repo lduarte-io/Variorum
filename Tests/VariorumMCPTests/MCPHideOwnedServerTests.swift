@@ -333,8 +333,8 @@ struct MCPHideOwnedServerTests {
 
     /// Under the wing at edit, a flip changes no decision of that client's for
     /// any note: the wing already reaches every unfenced note in it. (Another
-    /// client's GATHERING grant moves with the flip — the recorded consequence
-    /// P-1168-1 — as it moves when anyone tags a note into the gathering.)
+    /// client's GATHERING grant moves with the flip, as it moves when anyone
+    /// tags a note into the gathering — P-1168-1.)
     @Test func underTheWingAtEditAFlipChangesNoDecisionOfThatClientsForAnyNote() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

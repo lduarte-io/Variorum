@@ -96,8 +96,8 @@ extension Operations {
             throw OperationError.postNotInReading(postID: postID, readingID: readingID)
         }
 
-        // VX-845 (her F-1(c) ruling): a diverged copy of an undated,
-        // untitled note keeps the day its source is named for.
+        // A diverged copy of an undated, untitled note keeps the day its
+        // source is named for (VX-845).
         let copy = try copyPost(
             db, sourceID: postID, chosenPicks: nil, carryFans: true, keepingNamedDay: true)
 
@@ -105,8 +105,8 @@ extension Operations {
         // its chapter. Position is copied verbatim rather than computed —
         // `(position, id)` is the sort key, and the original's row leaves
         // in this same transaction, so nothing is ever ambiguous.
-        // VX-803 (A-808-12 (f)): and its PIN — the slot is where the reader
-        // sees it, so a pinned original's copy stays in the pinned group.
+        // And its PIN: the slot is where the reader sees it, so a pinned
+        // original's copy stays in the pinned group (A-808-12).
         let now = date.now
         let membership = ReadingPost(
             id: newID(), readingId: readingID, postId: copy.post.id,

@@ -196,8 +196,8 @@ struct MCPWireRefusalSweepTests {
         // — the core re-throws it as MCPLaneMoveRemovesTags before any write).
         "duplicateTagPath": "rename_tag words it (takenTagWords) on its one road",
         "laneMoveRemovesTags": "move_note_to_lane words it (removesTagsWords) on its one road",
-        // (A JUSTIFIED EDIT: restore_chapter reaches sectionNotDeleted past its
-        // book's edit decision, and words it — it left the by-hand set.)
+        // restore_chapter reaches sectionNotDeleted past its book's edit
+        // decision, and words it.
         "sectionNotDeleted": "restore_chapter words it (chapterNotDeletedWords) on its one road",
     ]
 

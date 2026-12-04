@@ -381,8 +381,8 @@ struct MCPServerTests {
                 == ["create_note", "import_document", "apply_tag", "create_book", "add_note_to_book", "create_section",
                     "save_version", "file_note_in_chapter", "set_book_rule", "link_versions",
                     "insert_blocks", "duplicate_note", "copy_note_to_wing", "create_gathering",
-                    // VX-1168 (justified edit, the ritual): her Duplicate Book
-                    // (read on the book, write new on its wing).
+                    // VX-1168: her Duplicate Book (read on the book, write new
+                    // on its wing).
                     "duplicate_book"])
         // 13n-c U6 (justified edit, the ritual): edit gains the per-item
         // note move across wings (VX-160). VX-168 U2 (justified
@@ -434,11 +434,11 @@ struct MCPServerTests {
                     // VX-1049 (justified edit, the ritual): a take, or a block's
                     // other takes, made blocks.
                     "take_to_block",
-                    // VX-1168 (justified edit, the ritual): a note's or a
-                    // book's word target and note cap, and a note's pin in a book.
+                    // VX-1168: a note's or a book's word target and note cap, and
+                    // a note's pin in a book.
                     "set_word_target", "pin_note_in_book",
-                    // VX-1168 (justified edit, the ritual): a book's journal
-                    // setting and a gathering's hide-owned setting.
+                    // VX-1168: a book's journal setting and a gathering's
+                    // hide-owned setting.
                     "set_book_journal", "set_hide_owned",
                     // VX-1168: a wing renamed, at edit on the wing; a book's shelf.
                     "rename_wing", "set_book_shelf",

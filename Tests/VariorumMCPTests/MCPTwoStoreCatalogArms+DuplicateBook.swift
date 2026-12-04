@@ -4,7 +4,7 @@ import MCP
 @testable import VariorumMCP
 
 // THE CATALOG'S ARMS for `duplicate_book` (`notes/plans/vx-1168-execution-plan.md`,
-// A-1168-8, R-1168-2) — the two-store rule on the act: the Studio book
+// A-1168-8) — the two-store rule on the act: the Studio book
 // duplicated plain (in A its Private member rides, unlisted) and the client's
 // listing of that duplicate; duplicated with copies (in A its Private member is
 // left out, and the answer's sentence is the same whether or not it was);

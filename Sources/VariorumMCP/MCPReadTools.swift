@@ -667,8 +667,8 @@ struct MCPReadTools: Sendable {
     /// is no fence key and holds no notes, so every live shelf of a reached
     /// wing is listed; no book is counted (a count would need a reach-scoped
     /// read per shelf — a client reads a shelf's books from `list_books`'
-    /// `shelf_id`). F3's shape: one read snapshot, then the activity line in its
-    /// own short write. P1: ∝ the wing's shelves.
+    /// `shelf_id`). Like every listing here: one read snapshot, then the
+    /// activity line in its own short write. P1: ∝ the wing's shelves.
     private func listShelves(_ args: [String: Value], clientName: String) throws -> Outcome {
         guard let wingID = try optionalString(args, "wing_id") else {
             throw ArgumentFailure(message: "wing_id is required (\"\" is Home).")

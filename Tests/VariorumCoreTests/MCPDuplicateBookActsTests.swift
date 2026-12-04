@@ -6,7 +6,7 @@ import Testing
 @testable import VariorumCore
 
 // HER DUPLICATE BOOK… on the wire — the act (`notes/plans/vx-1168-execution-plan.md`,
-// A-1168-8, R-1168-2): `duplicateReadingForClient`, her door's body behind the
+// A-1168-8): `duplicateReadingForClient`, her door's body behind the
 // caller's guard and the wire's name check, one transaction, ONE entry under
 // the client's label where her door has none. Exact state transitions: the
 // configuration copied, never the state; a plain duplicate pointing at every

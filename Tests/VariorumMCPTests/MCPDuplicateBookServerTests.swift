@@ -9,7 +9,7 @@ import Testing
 @testable import VariorumMCPSocket
 
 // HER DUPLICATE BOOK… on the wire, end to end over the socket
-// (`notes/plans/vx-1168-execution-plan.md`, A-1168-8, R-1168-2): `duplicate_book`
+// (`notes/plans/vx-1168-execution-plan.md`, A-1168-8): `duplicate_book`
 // at READ on the book and WRITE NEW on its wing. A plain duplicate pointing at
 // every member, hidden ones included, its answer naming only what the client
 // reads; a duplicate with copies holding copies of the readable unfenced

@@ -3,7 +3,7 @@
 //  VariorumTests
 //
 //  HER DUPLICATE BOOK… on the wire, in the app's voice
-//  (`notes/plans/vx-1168-execution-plan.md`, A-1168-8, R-1168-2): the two
+//  (`notes/plans/vx-1168-execution-plan.md`, A-1168-8): the two
 //  acts' receipts — keyed on the new book, naming the book it came from, and
 //  with copies counting the notes left out — within the bar's budget (the
 //  source's name dropped first, then the new book's, never the count), the
