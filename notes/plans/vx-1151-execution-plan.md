@@ -799,13 +799,13 @@ Traced: `TagsViewModel.createTag` read `session.wing.currentID`; the pane lists 
 
 | # | Item | Status |
 |---|---|---|
-| 1 | VX-1134 — a tag's colour on the remaining name-renderings | DONE (code) — wiring `6238680ee` (compiled: `build-for-testing` Variorum green on that tree); pins + `VoicedMenuLabel` `91901f4b5` (compile PENDING — QUIET NOW stopped the build); the sweep table below. Hosted runs PENDING |
+| 1 | VX-1134 — a tag's colour on the remaining name-renderings | DONE (code) — wiring `6238680ee` (compiled: `build-for-testing` Variorum green on that tree); pins + `VoicedMenuLabel` `91901f4b5`, desk-check fixes `c9aa5283e` · `2bb1dc8eb` (compile PENDING — QUIET NOW stopped the build); the sweep table below. Hosted runs PENDING |
 | 2 | VX-1136 — the suggestion lists' dark-mode fallback (pin first) | DONE — pin `1c707add3` (both lists' row words extracted byte-identically into `TagSuggestionText`, the OLD ink kept; `VX1136SuggestionInkTests` expected RED there in its dark arms) · fix `3cb21df81` (`TagChipTint.color` at the real appearance). Compiled. Hosted run and red-on-old PENDING (the orchestrator's) |
 | 3 | VX-1157 — Delete Unused Tags names the lanes that use a checked tag | DONE — core read `5565d7e59` (`Queries.laneTagUses`; `LaneTagUsesTests` 2/1 GREEN headless) · the sheet `d94b65f6b`: `TagManagerCopy.laneLines` over the CHECKED boxes, the pane's one-shot read at the door's press (`TagsViewModel.laneTagUses`), the lines above the sheet's buttons (PROVISIONAL words P-1151-B4-2). Compiled. Hosted pin `VX1157UnusedTagLanesTests` PENDING |
 | 4 | VX-399 — the tag-delete confirm's undo line | DONE `d0f2b6a46` — `TagDeletion.undoLine` "You can undo this with Undo Delete Tag." ends both arms, built from `Operations.deleteTagUndoLabel`; both platforms read it (the phone's tag manager confirm too, by intent). Pin `TagAndFolderTests.theDeleteDoorIsUndoableThroughTheSessionsStack` legitimately changed (it asserted no "undo" word at all). Compiled (Mac). Hosted run PENDING; phone compile + `MobileTagsTests` OWED |
 | 5 | Batch 3's finding 2 — `TagsViewModel.message` routes `invalidTint` through the shared refusal words | DONE — pin `ac9b767d8` (`TagsRefusalWordsTests`, committed against the UNCHANGED model: expected RED there, the line being "The operation was refused: invalidTint(…)") · fix `2c4d430ea`. Compiled. Hosted run PENDING |
 | 6 | VX-1134 sweep table | DONE (below) |
-| 7 | build-for-testing ×2 (`Variorum` · `VariorumMobile`) | **OWED** — Variorum green at `6238680ee`'s tree; at the tip (`91901f4b5` + this record) NOT run (QUIET NOW); VariorumMobile NOT run |
+| 7 | build-for-testing ×2 (`Variorum` · `VariorumMobile`) | **OWED** — Variorum green at `6238680ee`'s tree; at the tip (`2bb1dc8eb`) NOT run (QUIET NOW); VariorumMobile NOT run |
 | 8 | core swift test | **OWED** — stopped by QUIET NOW (912 passes logged in `VariorumMCPTests`, no failure seen); `LaneTagUsesTests` 2/1 GREEN alone |
 
 ##### The VX-1134 sweep table (the ticket's list, then the siblings found)
