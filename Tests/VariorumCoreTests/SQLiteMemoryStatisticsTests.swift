@@ -8,7 +8,7 @@ import Testing
 
 /// SQLite's memory statistics are off for the whole process: `CSQLiteMemoryStatistics`'s
 /// load-time constructor calls `sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0)` before any connection
-/// opens (VX-941; the measurement and the reasons are notes/plans/fixes/vx-984-test-hygiene-flakes.md).
+/// opens (VX-941).
 ///
 /// Two readings, because a call can answer OK and still not be the setting the process runs
 /// with: the code the constructor recorded, and SQLite's own allocation counters after real

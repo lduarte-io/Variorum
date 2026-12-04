@@ -3,7 +3,7 @@ import GRDB
 
 @testable import VariorumCore
 
-/// Every deletion event moved to its own old stamp (2026-05-01 onward, one second apart, order kept)
+/// Every deletion event moved to its own old stamp (one second apart from a fixed base, order kept)
 /// across every tombstoned table, so the cascade-victim discriminator (stamp equality) holds.
 func vx1110Backdate(_ db: AppDatabase) throws {
     try db.write { db in
@@ -34,8 +34,8 @@ enum VX1110Publication {
     case nothing
 }
 
-/// Quiescent and fully synced: every synced row published as `publication` says, the cursor far ahead,
-/// the outbox empty.
+/// Quiescent: every synced row published as `publication` says (`.everyRow` is the fully synced
+/// store), the cursor far ahead, the outbox empty.
 func vx1110LaySeqs(_ db: AppDatabase, horizon: Int64, publication: VX1110Publication = .everyRow) throws {
     try db.write { db in
         try db.execute(sql: "DELETE FROM sync_row_seq")

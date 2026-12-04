@@ -3,7 +3,7 @@
 // SQLite's memory statistics run every allocation and free in the process,
 // from every connection, inside one global mutex. Nothing in the app, GRDB or
 // SQLCipher reads them, so they are turned off for the whole process
-// (VX-941; the measurement is notes/plans/fixes/vx-984-test-hygiene-flakes.md).
+// (VX-941).
 //
 // SQLCipher's umbrella header imports Foundation, which a C file cannot build,
 // so the one function and the one constant used here are declared exactly as

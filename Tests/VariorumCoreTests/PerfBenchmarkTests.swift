@@ -26,8 +26,9 @@ extension Testing.Tag {
 /// (`MobilePerfWalkTests`' bounds comment: *"a pin named 'flat' whose floor is
 /// the only binding bound is the record-claim class"*) and renamed those pins;
 /// the core suite never got that pass. It has one now: the names say
-/// flat-OR-under-budget, `expectFlat` prints and reports which term actually
-/// bound on this run, and the budget is derived below instead of round.
+/// flat-OR-under-budget, `expectFlat` prints which term is the larger
+/// allowance on this run beside the paired ratio, and the budget is derived
+/// below instead of round.
 ///
 /// Three corpora: `small` (100 posts × 10 blocks), `large` (1000 × 10 — the
 /// corpus-size axis), and `tall` (100 × 100 — same post count as small, 10×
@@ -61,8 +62,9 @@ struct PerfBenchmarkTests {
 
     /// The P1 assertion: `large` must not scale with the corpus —
     /// `large ≤ max(small × factor, budget)`, the ratio read on the pairs
-    /// (`P1Measurement.verdict`). **Reports which term bound**, so no reader
-    /// (and no closeout) can mistake a budget pass for a flatness measurement.
+    /// (`P1Measurement.verdict`). **Reports which term is the larger allowance,
+    /// beside the paired ratio**, so no reader (and no closeout) can mistake a
+    /// budget pass for a flatness measurement.
     private func expectFlat(
         _ measured: P1Measurement,
         factor: Double = PerfBenchmarkTests.ratioFactor, floor: Duration = PerfBenchmarkTests.queryBudget,

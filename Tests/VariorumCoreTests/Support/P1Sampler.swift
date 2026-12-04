@@ -61,9 +61,9 @@ struct P1Verdict {
 ///
 /// **The halves are taken in interleaved pairs, never as two consecutive runs.** Consecutive runs sit in
 /// two windows tens of milliseconds apart, and a loaded machine changes between them: inside a
-/// whole-package run the scheduler moved the test thread onto the efficiency cores (where these
+/// whole-package run the scheduler can move the test thread onto the efficiency cores (where these
 /// queries take over twice the CPU time) for one window and not the other, and a probe well inside
-/// its bound read past it. A pair is taken back to back, so both of its samples meet the same
+/// its bound then reads past it. A pair is taken back to back, so both of its samples meet the same
 /// placement and the same load; the median of the pairs' own ratios cannot be moved by a change
 /// between pairs, while a cost that really grows with the corpus is in every pair's ratio. The order
 /// alternates inside the pairs, so neither half always runs second. The measurements are in

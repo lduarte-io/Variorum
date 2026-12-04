@@ -6,8 +6,8 @@ import Testing
 /// A mutex a synthetic body takes before every unit of its work, and a thread that holds it for long
 /// stretches while the contention is on. The body then runs only in the holder's short gaps, so its
 /// wall time stretches by about the same factor whatever its size: the test thread given a fraction
-/// of the machine — the shape the trace found (`notes/plans/fixes/vx-984-test-hygiene-flakes.md`,
-/// VX-942) — forced inside this process, and costing no CPU (the holder sleeps while it holds).
+/// of the machine — the shape VX-942's trace found (`notes/plans/fixes/vx-984-test-hygiene-flakes.md`)
+/// — forced inside this process, and costing no CPU (the holder sleeps while it holds).
 private final class Contention: @unchecked Sendable {
     let gate = NSLock()
     private let state = NSCondition()
@@ -87,9 +87,9 @@ private struct Work {
 
 /// The weather: the contention arrives halfway through the MEASURED samples, in the order the sampler
 /// takes them, and stays. Each body's first call is its warm-up and is never counted. Laid over
-/// consecutive halves this is exactly "contention only while the large half is measured"; laid over
-/// interleaved pairs it falls on the later pairs, both of their samples alike — the same weather, as
-/// a function of time rather than of which corpus is being read.
+/// consecutive halves it covers exactly the whole large half; laid over interleaved pairs it falls on
+/// the later pairs, both of their samples alike — the same weather, as a function of time rather than
+/// of which corpus is being read.
 private final class Weather: @unchecked Sendable {
     let contention = Contention()
     private let lock = NSLock()
@@ -160,10 +160,11 @@ struct P1SamplerTests {
         return verdict
     }
 
-    /// **Direction 1 — RED ON OLD.** Two bodies of the same cost. Contention that arrives halfway through
-    /// the samples and stays — on consecutive halves, the whole large half — stretches every sample it
-    /// meets by more than the bound's factor (asserted: the premise). The sampler must still read the
-    /// probe as flat: the weather fell between the halves, not inside the cost.
+    /// **Direction 1 — weather is not cost.** Two bodies of the same cost. Contention that arrives
+    /// halfway through the samples and stays — on consecutive halves, the whole large half — stretches
+    /// every sample it meets by more than the bound's factor (asserted: the premise). The sampler must
+    /// still read the probe as flat: the weather fell between the halves, not inside the cost. A
+    /// sampler that takes the halves as two consecutive runs reads this probe past its bound.
     @Test func contentionArrivingHalfwayNeverReadsAsCorpusCost() {
         let weather = Weather(arrivesAt: Self.iterations)
         let flat = Work(units: Self.units, gate: weather.contention.gate)

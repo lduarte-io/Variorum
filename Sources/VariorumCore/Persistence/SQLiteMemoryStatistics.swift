@@ -4,9 +4,8 @@ import os
 
 /// SQLite's memory statistics are off for the whole process: `CSQLiteMemoryStatistics`'s
 /// load-time constructor calls `sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0)` before any
-/// connection opens, because with them on every SQLite allocation in the process runs inside
-/// one global mutex, and nothing reads them (VX-941). This is the one place that reads what
-/// that call answered.
+/// connection opens, for the reason that target's file states (VX-941). This is the one place
+/// that reads what that call answered.
 enum SQLiteMemoryStatistics {
     /// The code the load-time call returned, recorded when the image loaded.
     static var configCode: Int32 { variorum_sqlite_memstatus_config_rc() }

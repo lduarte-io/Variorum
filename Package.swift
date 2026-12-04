@@ -55,9 +55,9 @@ let package = Package(
         //   at the committed versions, so even a pin-free resolution lands on
         //   the committed set. These lines are constraints only: GRDB, the SDK
         //   and swift-dependencies already pull every one of them in, so
-        //   nothing new is linked or fetched through them (the one target
-        //   naming one of them, CSQLiteMemoryStatistics, names SQLCipher's
-        //   product, the copy GRDB already links).
+        //   nothing new is fetched through them, and a target that names one
+        //   of their products (CSQLiteMemoryStatistics names SQLCipher's)
+        //   links the copy the graph already holds.
         // - IN THE XCODE PROJECT, for the apps: there this package is a LOCAL
         //   DEPENDENCY, and SwiftPM keeps one of its declarations only when a
         //   target of a product the app links uses it, so these lines alone do

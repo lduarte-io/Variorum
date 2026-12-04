@@ -3,15 +3,15 @@ import Testing
 
 /// The Mac app's test runs cap Swift Testing's width, set where the hosted run reads it.
 ///
-/// With no cap Swift Testing runs every case body of a target at once, and a test's own
-/// cooperative-pool hop then waits behind the whole run's queue (the reading and the measurements:
-/// `notes/plans/fixes/vx-984-test-hygiene-flakes.md`). The hosted Mac run takes the cap
-/// from the test host's launch environment, which the shared scheme's TEST action supplies —
-/// never the launch action, whose environment is the Debug app's own launch. The test action's
-/// own variables count only with `shouldUseLaunchSchemeArgsEnv = "NO"`: with `"YES"` it takes the
-/// launch action's instead, and xcodebuild leaves its own out of the run it hands the test host.
-/// Swift Testing ignores a malformed value without a word (anything but a positive integer runs
-/// unbounded), so the pin reads the exact value.
+/// With no cap, every case body of a target runs at once whenever Swift Testing runs in
+/// parallel, and a test's own cooperative-pool hop then waits behind the whole run's queue (the
+/// reading and the measurements: `notes/plans/fixes/vx-984-test-hygiene-flakes.md`). The hosted
+/// Mac run takes the cap from the test host's launch environment, which the shared scheme's TEST
+/// action supplies — never the launch action, whose environment is the Debug app's own launch.
+/// The test action's own variables count only with `shouldUseLaunchSchemeArgsEnv = "NO"`: with
+/// `"YES"` it takes the launch action's instead, and xcodebuild leaves its own out of the run it
+/// hands the test host. Swift Testing ignores a malformed value without a word (anything but a
+/// positive integer runs unbounded), so the pin reads the exact value.
 @Suite("The Mac scheme's test action caps the test runner's width")
 struct RunnerWidthSchemeTests {
     static let key = "SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH"
