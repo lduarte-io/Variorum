@@ -2229,7 +2229,7 @@ struct TourEndCardTests {
                 let engine = Self.engineAtTheEndCard(session)
                 #expect(engine.state.step == .endCard)
                 let tokens = VoiceTokens.fallback(for: scheme)
-                TourOracle.endDoorFrames = [:]
+                TourOracle.forgetEndDoorFrames()
                 let window = NSWindow(
                     contentRect: NSRect(x: 40, y: 40, width: 1100, height: 720),
                     styleMask: [.titled], backing: .buffered, defer: false)
@@ -2357,7 +2357,7 @@ struct TourClosingCardTests {
         let library = TourEndLibraryModel(standing: standing)
         let engine = TourEndCardTests.engineAtTheClose(session)
         #expect(engine.state.step == .protectPassphrase)
-        TourOracle.cardFrame = nil
+        TourOracle.forgetCardFrame()
         TourClosingOracle.copiedCaveatFrame = nil
         TourClosingOracle.stackedLookFrame = nil
         let window = NSWindow(
@@ -2452,7 +2452,7 @@ struct TourClosingCardTests {
         #expect(TourEndLibraryModel.asks(standing) == .init(passphrase: false, words: true))
         let library = TourEndLibraryModel(standing: standing)
         let engine = TourEndCardTests.engineAtTheClose(session)
-        TourOracle.cardFrame = nil
+        TourOracle.forgetCardFrame()
         TourClosingOracle.askDoorFrames = [:]
         let window = NSWindow(
             contentRect: NSRect(x: 40, y: 40, width: 1100, height: 720),

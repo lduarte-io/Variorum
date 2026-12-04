@@ -211,7 +211,7 @@ struct BookDeleteAndDuplicateTests {
 
     @Test func theConfirmSheetDrawsTheSecondChoice() async throws {
         try await withBooksWorld { _, _ in
-            BookStateProbe.shown = nil
+            BookStateProbe.forget()
             let item = BookStateCopy.deleteOwnedBook(readingID: "o", name: "Mine", notes: 2)
             let window = NSWindow(
                 contentRect: NSRect(x: 60, y: 60, width: 600, height: 400),

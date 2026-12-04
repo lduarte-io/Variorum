@@ -377,7 +377,7 @@ struct BookStateDoorsTests {
 
     @Test func theConfirmSheetDrawsExactlyItsItem() async throws {
         try await withStateWorld { _, _ in
-            BookStateProbe.shown = nil
+            BookStateProbe.forget()
             let item = BookStateCopy.finish(readingID: "b", name: "Poems", pendingArrivals: 3)
             try await mounted(BookStateConfirmSheet(confirm: item, onConfirm: {})) {
                 #expect(BookStateProbe.shown == item)

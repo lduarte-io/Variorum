@@ -245,7 +245,7 @@ struct MCPIconTwinsTests {
     @Test func whileTheServerIsOffBothMarksDrawDimmedAndTheirHoversSaySo() async throws {
         try await withTwinsWorld { session, _ in
             #if DEBUG
-            for id in Self.eyeIDs { PrivateMarkProbe.faces[id] = nil }
+            for id in Self.eyeIDs { PrivateMarkProbe.forgetFace(id) }
             let rig = SharedIconRig(faces(session, road: road(serverOn: false)), width: 420, height: 200)
             defer { rig.close() }
             let drawn = await rig.poll(timeout: 6) {
@@ -274,7 +274,7 @@ struct MCPIconTwinsTests {
             #if DEBUG
             let roads: [(String, MCPShareRoad?)] = [("server on", road(serverOn: true)), ("no road", nil)]
             for (label, theRoad) in roads {
-                for id in Self.eyeIDs { PrivateMarkProbe.faces[id] = nil }
+                for id in Self.eyeIDs { PrivateMarkProbe.forgetFace(id) }
                 let rig = SharedIconRig(faces(session, road: theRoad), width: 420, height: 200)
                 let drawn = await rig.poll(timeout: 6) {
                     MCPSharedIconProbe.faces(in: rig.window).count == 1 && drawnEyes().count == 3
@@ -317,7 +317,7 @@ struct MCPIconTwinsTests {
             _ = try ops.grantMCPAccess(client.id, .init(rung: .read, scopeKind: .wing, scopeID: "", duration: .always))
             let shared = "Shared with claude-code (read) \u{2014} click for details"
             for (on, label) in [(false, "server OFF"), (true, "server ON")] {
-                PrivateMarkProbe.faces[secret.id] = nil
+                PrivateMarkProbe.forgetFace(secret.id)
                 let tokens = VoiceTokens.studyLight
                 let rig = SharedIconRig(
                     VStack(alignment: .trailing, spacing: 8) {
@@ -388,7 +388,7 @@ struct MCPIconTwinsTests {
                 // Mounted, under every gate a window could hand it (a lagging
                 // `canShare` included): neither mark draws.
                 for gate in [false, true] {
-                    PrivateMarkProbe.faces[secret.id] = nil
+                    PrivateMarkProbe.forgetFace(secret.id)
                     let tokens = VoiceTokens.studyLight
                     let rig = SharedIconRig(
                         VStack(alignment: .trailing, spacing: 8) {
@@ -410,7 +410,7 @@ struct MCPIconTwinsTests {
             // approved under the switch OFF, and both marks arrive, dimmed
             // (the open book reaches the unfenced note; the eye is the
             // Private note's).
-            PrivateMarkProbe.faces[secret.id] = nil
+            PrivateMarkProbe.forgetFace(secret.id)
             let tokens = VoiceTokens.studyLight
             let rig = SharedIconRig(
                 VStack(alignment: .trailing, spacing: 8) {
