@@ -352,7 +352,7 @@ extension Operations {
     /// (`writeReadingHideOwned`: a book refuses `wrongReadingKind`, the same
     /// value writes nothing). The guard first. ONE entry on the three-state
     /// value, compare-and-set. Which client may run it is the caller's rule
-    /// (`MCPWriteTools+BookSettings` decides it on the gathering's whole wing).
+    /// (`MCPWriteTools+HideOwned` decides it on the gathering's whole wing).
     @discardableResult
     public func setReadingHideOwnedForClient(
         _ readingID: String, hideOwned: Bool?, undoLabel: String, guardedBy guardian: WriteGuard? = nil
