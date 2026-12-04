@@ -1049,8 +1049,8 @@ The rule as built: **only the tag's NAME wears its colour** — a lone name thro
 | The fix | DONE (`d76f9a107`) — (a) built: a pass travels on a Core Animation layer of its own (`WingMarqueeTrack`), both rests (P-1151-B6-1); (b) built: the probe reads per pass and schedules a report only on a move; (c) NOT BUILT (why below). Compiled; hosted green OWED — PENDING |
 | The red-on-old reverts | DONE — two patches, compile-checked applied together, tree restored and both diffs empty: `notes/plans/vx-1151/vx-1132-revert-a-budget.patch` · `notes/plans/vx-1151/vx-1132-revert-b-probe.patch` (below). Their hosted reds OWED — PENDING |
 | The measurement recipe (for the orchestrator's live check) | DONE (below) |
-| `build-for-testing` ×2 (Variorum · VariorumMobile) | Variorum SUCCEEDED on the fix (`d76f9a107`); VariorumMobile PENDING |
-| Core `swift test` | PENDING |
+| `build-for-testing` ×2 (Variorum · VariorumMobile) | DONE — both SUCCEEDED on the fix (`d76f9a107`; the record commits after it touch no code). The phone compiles `VariorumMobile/` + `Shared/` only (the project's synchronized groups), so `Core/Views/WingToolbarLabel.swift` is Mac-only |
+| Core `swift test` | DONE — 4,445 tests / 621 suites passed with the 15 standing known issues (`aRejectedDeleteHoldsTheRecreationBehindIt` ×1 · `randomWeavesLoseNoTagNoWearingAndNoColour` ×3 · `termsNamingTheRetiredDuplicateReachNothingAfterTheFold` ×6 · `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` ×4 · `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords` ×1), 0 failures; and 815 tests / 150 suites passed. The batch changes no core line |
 
 **REVERT STATE:** none in flight. The tree is the fix; both reverts live only as the patch files.
 
