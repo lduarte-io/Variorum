@@ -96,7 +96,7 @@ struct TagColorDoor: View {
         // The door itself leaving (a pane switch, the row deleted, the window
         // closing — reachable while the popover is held, since a held
         // popover's outside click still lands) closes the popover as a click
-        // away does: a drafted colour settles once (PROVISIONAL P-1151-R2-1).
+        // away does: a drafted colour settles once (P-1151-R2-1).
         .onDisappear { close() }
         #if DEBUG
         .onAppear { TagColorDoorProbe.doors[tag.id] = .init(open: { open() }, selector: { selector }) }

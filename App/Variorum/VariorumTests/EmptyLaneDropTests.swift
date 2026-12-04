@@ -415,7 +415,7 @@ struct EmptyLaneDropTests {
     /// **The wiring, read: List keeps the same rule.** The gap under an EMPTY
     /// lane's List heading is that lane's drop target (VX-1146), so its
     /// right-click is that lane's menu too — one rule on both faces
-    /// (PROVISIONAL P-1151-R1-1). RED ON OLD: the List's room carried no menu.
+    /// (P-1151-R1-1). RED ON OLD: the List's room carried no menu.
     @Test func theListsRoomUnderAnEmptyLaneOffersThatLanesMenu() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()

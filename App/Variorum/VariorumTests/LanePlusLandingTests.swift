@@ -575,11 +575,15 @@ struct MintArrivalScrollTests {
             let firstHeight = first?.height ?? height
             let firstMove = story.moves.first ?? 0
             let settling = firstHeight - height
+            let reportLines: [String] = story.reports.prefix(10).map { report in
+                let stood = report.height.map { String(Int($0)) } ?? "?"
+                return "\(Int(report.top))/\(stood)"
+            }
+            let rowLines = Array(BookOutlineGeometry.trace.filter { $0.hasPrefix(String(anchor.prefix(13))) }.prefix(16))
             print("VX-1147 REVEAL:", "new top=\(top)", "height=\(height)", "viewport=\(viewport)",
                   "moved=\(BookPageScroll.mark(scroll) - mark0)", "wednesday=\(String(describing: heading))",
                   "first=\(String(describing: first))", "home moves=\(story.moves)",
-                  "reports=\(story.reports.prefix(10).map { "\(Int($0.top))/\($0.height.map { Int($0) } ?? -1)" })",
-                  "rows=\(BookOutlineGeometry.trace.filter { $0.hasPrefix(String(anchor.prefix(13))) }.prefix(16))")
+                  "reports top/height=\(reportLines)", "rows=\(rowLines)")
             #expect(BookPageScroll.mark(scroll) - mark0 > 0.5, "the page moved to show the note")
             #expect(top >= 0, "the new note's top is on the page")
             #expect(top + height <= viewport + 1, "the new note stands wholly on the page: \(top) + \(height) vs \(viewport)")

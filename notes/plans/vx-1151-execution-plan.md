@@ -1551,3 +1551,45 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 ##### R2-F8 — the menu wiring read counts exactly one
 
 **The change** (`EmptyLaneDropTests.theRoomUnderAnEmptyLaneOffersThatLanesMenu`): besides the first menu standing before the title line's drop target, the empty-above branch of `laneHeader` holds EXACTLY ONE `.contextMenu { laneMenu(lane) }` — the old bug (the menu on the pair) added back beside the title line's would now read red. **One-line revert:** in `laneHeader`'s empty-above branch add `.contextMenu { laneMenu(lane) }` after the `VStack`'s closing brace ⇒ RED at "one menu under an empty lane".
+
+##### Comment hygiene (this session's added lines)
+
+The added code comments carry no status word, run, batch or round id and no date (CLAUDE.md's comment rule — the P-ids stand alone, status lives in QUESTIONS); the one pre-existing "PROVISIONAL" this session re-flowed (`TagColorWellTests.swift`'s header) lost the word with it. Checked by `git diff 16801a4d9 -- App/` over the added lines.
+
+##### Hosted runs OWED (exact TOP-LEVEL type names, verified by grep; `-only-testing:VariorumTests/<Type>`)
+
+- **This session's pins:**
+  - `TagColorWellTests` — R2-F1 (the rig's type expectation; the two H-4 tests expected GREEN now), R2-F4 (`openingThePanelDraftsNothingAndAClickAwayWritesNothing`, `typingWhileThePanelHoldsTheWellKeepsHerText` — verdict tests), R2-F6 (`thePopoverClosingLetsGoOfThePanel`), R2-F2 (`theDoorLeavingWhileHeldSettlesTheDraftOnce`). It opens and closes the shared Colors panel and a real popover.
+  - `ChromeLineLimitTests` (H-5).
+  - `MintArrivalScrollTests` (H-2b — the below-the-fold arm's new claims; its print now carries the row's report heights).
+  - `EmptyLaneDropTests` (R2-F7's new test, R2-F8's added claim).
+  - `BookOutlineRowsTests` (the restored `segmentsSplitAtEveryExpandedNoteAndKeepRunsWhole`) · `LanePlusFlashTests` (both, on the segmented column).
+- **The surfaces the changes touch:** the colour door — `TagColorSelectorTests` · `VX1149RowSwatchTests` · `TagColorDoorTests` · `TagColorFacesTests` · `SettingsTagsWingFollowTests` · `MCPPaneTabsTests` (they mount the Tags pane or the door); the Outline column and the keep home — `BookOutlineLandingTests` · `BookOutlineCostTests` · `LaneDropLineTests` · `VX1134TagNameInkTests` (reads `BookView.swift`'s needles) · `BookTagsSwitchPlaceTests` (parses the keep home's `KEEP` lines) · `BookPageKeepHomeTests` · `OutlinePlaceKeepingTests` · `BookMintLandingTests` · `BookMintArrivalTests` · `BookOutlineTravelTests` · `OutlineLandingTeardownTests` · `ReadingFlowLandingTests` · `ReadingFlowTitlesPlaceTests` · `BookCardHeightStabilityTests` · `OutlineRoomTests` · `BookViewTests` · `BookFocusFoldTests` · `OutlineWritingSurfaceTests` · `SpreadBookViewTests` · `BookNavigatorFollowTests` · `BookNavigatorViewedPairTests` · `DebugOracleTwoWindowTests` · `BookOutlineViewedTests` · `NewNoteInBookTests`; List and the lanes — `BookListRowsTests` · `BookListMountedTests` · `BookListSelectionTests` · `BookListTitleClickTests` · `BookListTagsSwitchPlaceTests` · `BookListModeRulesTests` · `LaneMoveFacesTests` · `LaneMintFacesTests` · `BookLanesFacesTests` · `LaneTagsSwitchTests`; the lints and the registry — `ChromeMenuRowSizeTests` · `NoLiteralColourTests` · `CapabilityRegistryTests` · `ShellChromeTests`.
+- As one zsh array: `(TagColorWellTests ChromeLineLimitTests MintArrivalScrollTests EmptyLaneDropTests BookOutlineRowsTests LanePlusFlashTests TagColorSelectorTests VX1149RowSwatchTests TagColorDoorTests TagColorFacesTests SettingsTagsWingFollowTests MCPPaneTabsTests BookOutlineLandingTests BookOutlineCostTests LaneDropLineTests VX1134TagNameInkTests BookTagsSwitchPlaceTests BookPageKeepHomeTests OutlinePlaceKeepingTests BookMintLandingTests BookMintArrivalTests BookOutlineTravelTests OutlineLandingTeardownTests ReadingFlowLandingTests ReadingFlowTitlesPlaceTests BookCardHeightStabilityTests OutlineRoomTests BookViewTests BookFocusFoldTests OutlineWritingSurfaceTests SpreadBookViewTests BookNavigatorFollowTests BookNavigatorViewedPairTests DebugOracleTwoWindowTests BookOutlineViewedTests NewNoteInBookTests BookListRowsTests BookListMountedTests BookListSelectionTests BookListTitleClickTests BookListTagsSwitchPlaceTests BookListModeRulesTests LaneMoveFacesTests LaneMintFacesTests BookLanesFacesTests LaneTagsSwitchTests ChromeMenuRowSizeTests NoLiteralColourTests CapabilityRegistryTests ShellChromeTests)`.
+- **The reds — each one line, from a committed tree, restored with `git restore --worktree <file>` and both diffs checked empty:**
+  - R2-F1: `TagColorDoor.swift`, `makeNSView` — `let well = Well(frame: .zero)` → `let well = Well(style: .default)` ⇒ the type expectation RED in every `TagColorWellTests` rig test, the two H-4 tests RED at `holdsOpen`.
+  - H-5: `TagColorDoor.swift`, `hexEntry` — delete the well's `.lineLimit(1)` ⇒ `ChromeLineLimitTests` RED.
+  - R2-F6: `TagColorDoor.swift`, `dismantleNSView` — delete `if well.isActive { well.deactivate() }` ⇒ `thePopoverClosingLetsGoOfThePanel` RED at "let the panel go" (or green both sides ⇒ that line is hollow; say so).
+  - R2-F2: `TagColorDoor.swift`, `body` — delete `.onDisappear { close() }` ⇒ `theDoorLeavingWhileHeldSettlesTheDraftOnce` RED at "exactly once" (or green ⇒ SwiftUI writes through the binding on teardown; the line is a belt — the orchestrator's call).
+  - R2-F7: `BookListView.swift`, `sectionGap` — delete `.contextMenu { if let laneMenu { laneMenu(lane) } }` ⇒ `theListsRoomUnderAnEmptyLaneOffersThatLanesMenu` RED.
+  - R2-F8: `BookView.swift`, `laneHeader`'s empty-above branch — add `.contextMenu { laneMenu(lane) }` after the `VStack`'s closing brace ⇒ `theRoomUnderAnEmptyLaneOffersThatLanesMenu` RED at "one menu".
+  - H-2b's teeth: `BookView.swift`, `landOutlineReveal` — `showingWholly: arrival && block == nil)` → `showingWholly: false)` ⇒ `aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote` RED (and the on-page arm too).
+  - R2-F4: no revert — verdict tests (see its section).
+
+##### PROVISIONALs (for the run's QUESTIONS bundle; none written there — merge-moment work)
+
+- **P-1151-R2-1 — the colour door leaving while its popover is open** (R2-F2): built (a) it settles the drafted colour once, as a click away does. Other: (b) it abandons the draft, as ⎋ does.
+- **P-1151-R2-2 — a below-the-fold new note's settling** (H-2b): built (a) the least move reads the row as it first stands; the row then settling shorter (an empty note: 7 pt) leaves that much more air under it, no second move. Others: (b) the keep home follows the settling (exact place, a second small motion of the page); (c) the first frame made honest in the read tier (an editor-seam change); (d) the arrival's move waits for the row's surfaces to settle.
+- **P-1151-R1-3, re-worded** (R2-F2's words for her, in that section) and **P-1151-R1-2's QUESTIONS entry gains R2-F5's case** (⎋ while the Colors panel is key — after typing in the panel's own fields — closes the panel, not the popover; the draft stays and a click away writes it; a walk step).
+- **P-1151-R1-4 — the flattening reverted** (AR-H3): alternative for her — keep the flat column for its unpinned expansion benefit.
+
+##### Walk steps this session owes the acceptance walk
+
+R2-F1: press the well, drag in the Colors panel — the popover stays, the custom swatch and the hex follow. R2-F2: while held, press another tag's swatch (a second popover opens beside it); while held with a colour drafted, switch Settings panes (the popover closes; one write — the tag wears the draft). R2-F5: type in the Colors panel's own hex field, then ⎋ (the panel closes, the popover stays, the draft stays). H-2b: a lane "+" below the fold — the new note lands with its foot near the page's foot (about 7 pt of extra air for an empty note) and no second motion.
+
+##### When QUIET OFF arrives (the remaining steps)
+
+1. `xcodebuild build-for-testing` for `Variorum` (`-destination 'platform=macOS'`) and `VariorumMobile` (`-destination 'generic/platform=iOS Simulator'`) from `App/Variorum/`, logs under `.build/vx1151-r2f/`.
+2. The R2-F1 revert compiled once (apply → `build-for-testing` → restore → both diffs empty), as the earlier rounds did for theirs.
+3. The core `swift test` (`PerfBenchmarkTests` re-run alone first on a miss).
+4. LIVE STATUS flipped with the results; commit; push.

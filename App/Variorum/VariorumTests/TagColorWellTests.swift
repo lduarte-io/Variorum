@@ -11,7 +11,7 @@
 //  which says when the panel takes it and lets it go; the selector holds the
 //  popover open meanwhile (`TagColorSelector.holdsOpen`, read by the
 //  popover's `interactiveDismissDisabled`), and ⎋ is heard before the
-//  popover's own close so it abandons the draft (PROVISIONAL P-1151-R1-2).
+//  popover's own close so it abandons the draft (P-1151-R1-2).
 //
 //  What a pin can reach here: the well's class, its own activation and its
 //  action (AppKit's `activate`, the panel's colour handed in by
@@ -205,7 +205,7 @@ struct TagColorWellTests {
     }
 
     /// **The door leaving while the popover is held settles the draft once**,
-    /// as a click away does (PROVISIONAL P-1151-R2-1). A held popover does not
+    /// as a click away does (P-1151-R2-1). A held popover does not
     /// close on a click outside it, but that click still lands on what it hits
     /// — a Settings pane switch, the row's delete, the window's close — and
     /// those remove the door itself. The real door, mounted; its popover
