@@ -116,6 +116,8 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         "hide_owned", "journal", "max_notes", "pinned", "words",
         // A shelf's glyph: prose her body strips.
         "glyph",
+        // A book's duplicate: a flag.
+        "with_copies",
     ]
 
     // MARK: - The walk (the published schema, read back — VX-606's road)

@@ -18,6 +18,8 @@ import VariorumCore
 /// refusals without `target_*`:
 /// - `duplicate_note`'s wing-side refusal logs the source's RESOLVED wing (F7) —
 ///   P-VX261-5 (b), RULED by the orchestrator: the oracle rule's strict letter.
+///   `duplicate_book`'s wing-side refusal logs its book's resolved wing the same
+///   way, and answers the same.
 /// - **PROVISIONAL P-VX261-6 (builder A — the same class, missed by the design's
 ///   trace):** the chapter acts (`rename_chapter`, `delete_chapter`,
 ///   `move_chapter`) log the chapter's BOOK, resolved from the section id even
@@ -59,6 +61,8 @@ enum MCPOwnActivity {
         guard !row.allowed else { return false }
         switch row.act {
         case MCPToolCatalog.duplicateNote.name: return row.targetKind == "wing"
+        // The book's wing, resolved from the book the client sent.
+        case MCPToolCatalog.duplicateBook.name: return row.targetKind == "wing"
         case MCPToolCatalog.renameChapter.name, MCPToolCatalog.deleteChapter.name,
              MCPToolCatalog.moveChapter.name, MCPToolCatalog.deleteTake.name,
              MCPToolCatalog.unlinkVersions.name:

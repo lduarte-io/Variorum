@@ -85,6 +85,11 @@ struct CatalogWorld: Sendable {
     // VX-1168: a shelf in Home and one in Studio (every store), and (A only) a
     // shelf of the hidden wing.
     var homeShelf = "", studioShelf = "", atticShelf = ""
+    // VX-1168: a Studio book `duplicate_book`'s arms duplicate (every store),
+    // and (A only) a Private member of it and a hidden twin of a name the
+    // client duplicates toward.
+    var duplicable = "", duplicableMember = ""
+    var privateDuplicable = "", twinDuplicate = ""
 }
 
 /// One call of the walk.
@@ -235,6 +240,14 @@ struct MCPTwoStoreCatalogServerTests {
         // hidden half, which seats hidden books on them in A.
         w.homeShelf = try ops.createShelf(name: "Home shelf").id
         w.studioShelf = try ops.createShelf(name: "Studio shelf", wingID: studio.id).id
+        // VX-1168: the Studio book the duplicate arms duplicate — one readable
+        // member here; in A the hidden half files a Private member after it.
+        let duplicable = try ops.createReading(name: "Duplicable", kind: .book, wingId: studio.id)
+        w.duplicable = duplicable.id
+        let duplicableMember = try ops.createPost(title: "duplicable member", wingId: studio.id)
+        _ = try ops.newBlock(in: duplicableMember.id, text: "A page to duplicate.", registeringUndo: false)
+        _ = try ops.addPostToReading(duplicableMember.id, to: duplicable.id)
+        w.duplicableMember = duplicableMember.id
         if hidden { try buildHidden(h, &w, board: board.id, idea: idea.id) }
 
         // VX-859 (red on old): the interleaved book's READABLE members, minted
@@ -413,6 +426,18 @@ struct MCPTwoStoreCatalogServerTests {
             try ops.setReadingShelf(w.diary, shelf: w.studioShelf)
             w.atticShelf = try ops.createShelf(name: "Attic shelf", wingID: w.attic).id
             try ops.setReadingShelf(w.atticBook, shelf: w.atticShelf)
+            // VX-1168: a PRIVATE member of the Studio book the duplicate arms
+            // duplicate (a plain duplicate points at it; a duplicate with copies
+            // leaves it out), and a hidden Studio twin of a name the client
+            // duplicates toward.
+            let lurker = try ops.createPost(title: "private duplicable", wingId: w.studio)
+            _ = try ops.newBlock(in: lurker.id, text: "zebra words, set aside.", registeringUndo: false)
+            _ = try ops.setNotePrivate(lurker.id, true)
+            _ = try ops.addPostToReading(lurker.id, to: w.duplicable)
+            w.privateDuplicable = lurker.id
+            let twinDuplicate = try ops.createReading(name: "Twin duplicate", kind: .book, wingId: w.studio)
+            _ = try ops.setBookPrivate(twinDuplicate.id, true)
+            w.twinDuplicate = twinDuplicate.id
         }
     }
 
@@ -605,5 +630,6 @@ extension CatalogWorld {
         privateLink = a.privateLink; journalLink = a.journalLink
         rungHiddenLink = a.rungHiddenLink
         atticShelf = a.atticShelf
+        privateDuplicable = a.privateDuplicable; twinDuplicate = a.twinDuplicate
     }
 }

@@ -144,6 +144,8 @@ enum MCPToolCatalog {
         // VX-771 batch 3 — VX-769 (R-771-B): a gathering minted with its rule
         // (write new on the wing — create_book's decision).
         createGathering,
+        // Her Duplicate Book (read on the book, write new on its wing).
+        duplicateBook,
     ]
     static let edit: [MCPToolDeclaration] = [
         editTake, divideBlock, mergeBlocks, moveBlock, deleteBlock, setBlockName,

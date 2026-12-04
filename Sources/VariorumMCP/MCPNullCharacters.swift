@@ -131,6 +131,8 @@ extension MCPWriteTools.Job {
         case .shelves(let job): job.nullCharactersWritten
         // A diverge copies stored text: none written.
         case .divergeNote: 0
+        // A duplicated book's name is prose the act strips; copies are of stored text.
+        case .duplicateBook(_, let name, _): MCPNullCharacters.count(name)
         }
     }
 }

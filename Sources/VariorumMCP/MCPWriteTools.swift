@@ -178,6 +178,9 @@ struct MCPWriteTools: Sendable {
         /// A book's own copy of one of its notes, in the note's place
         /// (`MCPWriteTools+Diverge`).
         case divergeNote(bookID: String, noteID: String)
+        /// A book duplicated, pointing at its notes or holding copies of them
+        /// (`MCPWriteTools+DuplicateBook`).
+        case duplicateBook(bookID: String, name: String, withCopies: Bool)
 
         var tool: String {
             switch self {
@@ -213,6 +216,7 @@ struct MCPWriteTools: Sendable {
             case .bookSettings(let job): job.tool
             case .shelves(let job): job.tool
             case .divergeNote: MCPToolCatalog.divergeNoteForBook.name
+            case .duplicateBook: MCPToolCatalog.duplicateBook.name
             }
         }
 
@@ -299,6 +303,13 @@ struct MCPWriteTools: Sendable {
             // (`AppSession.runCopying`) — the copy family's answer.
             case .divergeNote:
                 true
+            // With copies it COPIES every take of each copied note
+            // (`ceremonyCopy`), the copy family's answer. A plain duplicate
+            // writes a book, its chapters and memberships pointing at the same
+            // notes — no take's text read, rewritten, copied, frozen or
+            // tombstoned, so her flush lands where she typed it.
+            case .duplicateBook(_, _, let withCopies):
+                withCopies
             }
         }
     }
@@ -457,6 +468,7 @@ struct MCPWriteTools: Sendable {
             if let job = try parseBookSettings(name, args) { return .bookSettings(job) }
             if let job = try parseShelves(name, args) { return .shelves(job) }
             if name == MCPToolCatalog.divergeNoteForBook.name { return try parseDivergeNote(args) }
+            if name == MCPToolCatalog.duplicateBook.name { return try parseDuplicateBook(args) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -848,6 +860,9 @@ struct MCPWriteTools: Sendable {
             return try performShelves(shelves, job: job, ops: ops, clientName: clientName)
         case .divergeNote(let bookID, let noteID):
             return try performDivergeNote(bookID: bookID, noteID: noteID, job: job, ops: ops, clientName: clientName)
+        case .duplicateBook(let bookID, let name, let withCopies):
+            return try performDuplicateBook(
+                bookID: bookID, name: name, withCopies: withCopies, job: job, ops: ops, clientName: clientName)
         }
     }
 

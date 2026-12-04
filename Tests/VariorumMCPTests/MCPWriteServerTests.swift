@@ -408,6 +408,11 @@ struct MCPWriteServerTests {
             // VX-1168: her note diverged for her book, refusing at the rung (an
             // edit on the book and the note).
             calls.append(("diverge_note_for_book", ["book_id": .string(book.id), "note_id": .string(note.id)]))
+            // VX-1168: her book duplicated, with copies and without, refusing at
+            // the rung (the new book is a write new on the wing).
+            calls.append(("duplicate_book", ["book_id": .string(book.id), "name": .string("x")]))
+            calls.append(("duplicate_book", ["book_id": .string(book.id), "name": .string("y"),
+                                             "with_copies": .bool(true)]))
             // …and the read rung's navigation tool (it moves a window, never a row).
             calls.append(("show_in_app", ["note_id": .string(note.id), "block_id": .string(one.block.id)]))
             // And the read rung, for completeness (reads write no take).
