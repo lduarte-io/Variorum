@@ -206,7 +206,7 @@ dec3's calls, 2026-12-03, as given:
 | 5b | Unit S — SQLite's memory statistics off at library load (VX-941, R-984-5) | **UNIT CLOSED pending the ladder and the gate's hosted and phone legs** — built at `4335d920f`: the `CSQLiteMemoryStatistics` target (one load-time constructor, `sqlite3_config` resolving to SQLCipher in both test bundles and both apps), the once-per-process check at the first `AppDatabase` (A-984-13: one line ahead of the key, a log line plus a DEBUG assertion), three pins (R-S1 red on both runtime pins; R-S2 a recorded trap naming −1, not a hang); the Mac `build-for-testing` and the phone `build` headless, both succeeded; two whole-package runs at the default width green (MCP 815 / 150, core 4,436 / 618) with system CPU 20–31 s against unit 2's on-arm 1,100–1,853 s; lockfiles unchanged; nothing under `Sync/` or `Protection/`. The orchestrator verified the `AppDatabase` diff (one line) and the lockfiles |
 | 6 | Unit 3 — the oracle sweep (VX-945 · VX-726) | **UNIT CLOSED pending the ladder** — the window (THE COMBINED HOSTED WINDOW): leg A red 12/12 on the reverted products, leg B green 268 executed on the committed tree |
 | 7 | Unit 4 — the Esc-boundary pin (VX-701) | **CLOSED RECORD-ONLY** (A-984-20) — the trace and the probe in the record; nothing reddened in the window (13 cases held, the pin green alone and in a 94-suite slice); no code; A-984-18's narrowing withdrawn and written on the ticket for a recurrence |
-| 8 | The ladder (Opus) | NOT STARTED — after the comment pass (BEFORE THE LADDER); round 1 a fresh opus-reviewer over the whole run diff |
+| 8 | The ladder (Opus) | IN PROGRESS — the comment pass DONE and verified (13 files, comment lines only); round 1's fresh opus-reviewer reading (THE LADDER — ROUND 1) |
 | 9 | The merge gate | NOT STARTED |
 | 10 | Closeout | NOT STARTED |
 
@@ -1213,6 +1213,17 @@ At release: zero instances by path; no Problem Reporter; `.ips` 0; `git status` 
 3. **Seen, not touched (they predate the run and it did not falsify them):** `AppDatabase`'s "The database stack: the only gateway to SQLite" was already loose before the run (unit S's S0 lists the other open sites); the run's addition is a library-level `sqlite3_config` call, not a connection. `PerfBenchmarkTests`' 17f/P48 history paragraph ("This docstring used to claim …") and `ObservationLaneTests`' ladder ids (VX-926 U3, F-R1-6, round 2, E3/E4) are outside this pass's scope. Candidates for a repo-wide pass, not this run's.
 4. **One pointer chosen for `DebugOracleTeardownTests`' header:** VX-945 stays; the MCP-pane measurement's source (vx-915's follow-up section) is reachable through VX-945's record (UNIT 3 BRIEF names it). If you would rather the header carry the measurement's pointer than the ticket's, it is a one-line swap.
 5. **The build check after QUIET OFF:** the diff is comment-only (the proof above), so `swift build --build-tests` and the Mac `build-for-testing` recompile the 13 files and change nothing they produce; no suite's behaviour can move.
+
+
+#### COMMENT PASS — THE ORCHESTRATOR'S CHECK AND RULINGS (2026-12-03)
+
+Verified: `git diff -U0 6ba9c4d20 cbe94e683` over the 13 edited non-notes files has ZERO changed lines that are not whole-line comments; the other 33 are untouched.
+- Its item (1) — the two comments whose wording depends on A-984-19 (`Tools/assert-tests-ran`'s THE WIDTH CAP block, `RunnerWidthSchemeTests`' first line) — wait for the gate's answer; a "serial" answer adds a clause to each before the merge, with her ruling.
+- Items (2)–(4) stand as the pass left them (true at the default width; older comments the run did not falsify belong to a repo-wide pass; VX-945 as the header's one pointer).
+
+#### THE LADDER — ROUND 1 (opus-reviewer, R-984-2)
+
+The diff under review: `git diff 657462c9e...cbe94e683` — the merge-base with main at the spawn (`657462c9e`) to the comment pass's tip. `notes/REVIEW_PROMPT.md` verbatim, zero framing; the reviewer reads during dec3's QUIET and runs nothing until the orchestrator relays QUIET OFF. Findings repo-first in `notes/plans/fixes/vx-984-review-round-1.md`.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
