@@ -2,24 +2,14 @@
 //  BookOutlineRows.swift
 //  Variorum
 //
-//  Outline's rows, FLATTENED: one row per chapter heading, unfiled heading,
-//  tag-path heading, lane heading and note, each carrying the anchor id the
-//  page lands on — and each ONE direct child of the column (`BookView`'s one
-//  flat `ForEach`), so a landing reaches any row by its identity and a row
-//  keeps that identity whatever is inserted, expanded or collapsed around it.
-//  Pure, so the flattening is pinned rather than observed; the grouping itself
-//  is still `BookStructureModel.grouped` (chapters), `BookLanes.grouped`
-//  (lanes) and `sectionHeader(at:)`'s rule (tag paths) — nothing here
-//  re-decides an order.
-//
-//  Why no lazy container (measured on the dev store): a `LazyVStack`
-//  estimates every row it has not realized at the AVERAGE of the rows it has
-//  measured. Cards are ~100 pt and an expanded story ~20,000 pt; once a few
-//  stories were measured its content estimate inflated toward rows × average
-//  (26 rows → ~126,000 pt against ~50,000 real), every far target's position
-//  was off by tens of thousands of points, and no scroll request could
-//  realize it. So every row virtualizes ITSELF at a height the manifest knows
-//  (`OutlineRunRow` for headings and cards; an expanded note's own surface).
+//  Outline's rows: one row per chapter heading, unfiled heading, tag-path
+//  heading, lane heading and note, in the page's order, each carrying the
+//  anchor id the page lands on — and the column's SEGMENTS over them (runs
+//  of small rows, each expanded note on its own). Pure, so both are pinned
+//  rather than observed; the grouping itself is still
+//  `BookStructureModel.grouped` (chapters), `BookLanes.grouped` (lanes) and
+//  `sectionHeader(at:)`'s rule (tag paths) — nothing here re-decides an
+//  order.
 //
 
 import Foundation
@@ -113,6 +103,53 @@ nonisolated enum BookOutlineRows {
             }
             result.append(contentsOf: group.entries.map { .note($0) })
         }
+        return result
+    }
+
+    // MARK: - The column's SEGMENTS
+
+    /// A stretch of Outline's column: a RUN of small rows (headings, cards)
+    /// drawn in one plain `VStack`, or ONE expanded note standing as a direct
+    /// child of the column. A row's identity lives inside its segment, so an
+    /// expansion or an insert mid-run re-keys the run after it and re-makes
+    /// that run's rows as new views (P-1151-R1-4).
+    ///
+    /// Why no lazy container (measured on the dev store): a `LazyVStack`
+    /// estimates every row it has not realized at the AVERAGE of the rows it
+    /// has measured. Cards are ~100 pt and an expanded story ~20,000 pt; once
+    /// a few stories were measured its content estimate inflated toward
+    /// rows × average (26 rows → ~126,000 pt against ~50,000 real), every far
+    /// target's position was off by tens of thousands of points, and no
+    /// scroll request could realize it. So every row virtualizes ITSELF at a
+    /// height the manifest knows: a small row through `OutlineRunRow`, an
+    /// expanded note through its own row (`OutlinePostRow`: a placeholder of
+    /// its remembered height when far from the viewport, the real surface
+    /// when near — P3 for the heavy unit, exact geometry for the column).
+    enum Segment: Identifiable, Equatable {
+        case run([Row])
+        case expanded(Queries.ReadingEntry)
+
+        var id: String {
+            switch self {
+            case .run(let rows): "run-" + (rows.first?.id ?? "empty")
+            case .expanded(let entry): Row.noteAnchor(entry.postID)
+            }
+        }
+    }
+
+    /// Split the flat row list at every expanded note. Pure — pinned.
+    static func segments(rows: [Row], isExpanded: (String) -> Bool) -> [Segment] {
+        var result: [Segment] = []
+        var run: [Row] = []
+        for row in rows {
+            if case .note(let entry) = row, isExpanded(entry.postID) {
+                if !run.isEmpty { result.append(.run(run)); run = [] }
+                result.append(.expanded(entry))
+            } else {
+                run.append(row)
+            }
+        }
+        if !run.isEmpty { result.append(.run(run)) }
         return result
     }
 

@@ -227,8 +227,8 @@ final class BookOutlineHeights {
     /// preview's measure is the text's measure and not the row's.
     static let cardHorizontalPadding: CGFloat = 16
     /// The gap the Outline's column puts between rows — its `VStack(spacing:)`
-    /// — so the manifest's offsets are the column's own arithmetic and not a
-    /// second number.
+    /// at both levels (the segments' and each run's), so the manifest's
+    /// offsets are the column's own arithmetic and not a second number.
     static let rowSpacing: CGFloat = 10
 }
 

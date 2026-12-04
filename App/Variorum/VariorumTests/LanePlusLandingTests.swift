@@ -15,11 +15,12 @@
 //  - the new note's row standing its first frame on the unmeasured guess
 //    (`expandedUnknown`, 800 pt), every row under it pushed off the page
 //    (`aLanesPlusNeverEmptiesThePageUnderTheNewNote`, read off each row's top);
-//  - a row on the page re-made by the insert around it, drawing its far
-//    placeholder until its first geometry report decides it is near
-//    (`OutlineRunRow`'s rule; the column is one flat `ForEach`, so a row keeps
-//    its identity) — `aLanesPlusDrawsNoBlankFrame`, read off each small row's
-//    face (`BookOutlineGeometry.runRowFaces`, recorded in its body).
+//  - a row on the page re-made as a new view, drawing its far placeholder
+//    until its first geometry report decides it is near (`OutlineRunRow`'s
+//    rule; an insert re-keys the run after the new note,
+//    `BookOutlineRows.Segment`) — `aLanesPlusDrawsNoBlankFrame`, a guard,
+//    read off each small row's face (`BookOutlineGeometry.runRowFaces`,
+//    recorded in its body).
 //  The press is the lane "+"'s own act (`BookOutlineGeometry.laneMintDoors`).
 //
 
@@ -227,10 +228,11 @@ private struct LaneRig {
 struct LanePlusFlashTests {
     /// At the top of a laned gathering, monday's "+": from the press to the
     /// arrival's end, no committed frame shows a row that stood on the page,
-    /// drawn, as its blank placeholder. While the new row's first frame stood
-    /// on the unmeasured guess, the rows a re-make would blank were pushed off
-    /// the page in that very frame, so this claim could not see them there
-    /// (green with the column's flattening reversed).
+    /// drawn, as its blank placeholder. A GUARD, measured green on this
+    /// segmented column with the arrival's pre-mount in place (and on a flat
+    /// column alike): the insert re-keys the run after the new note, and a
+    /// change that lets a re-made row's placeholder reach a committed frame
+    /// on the page turns it red.
     @Test func aLanesPlusDrawsNoBlankFrame() async throws {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)

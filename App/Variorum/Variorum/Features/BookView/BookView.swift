@@ -2791,12 +2791,12 @@ struct BookView: View {
     // (`OutlineBottomBar`, R-724-1): a sibling below the page's scroll, never
     // an inset on it.
 
-    /// The column is a plain `VStack` whose rows are its direct children, one
-    /// per row of the row source — small rows (headings, cards) virtualizing
-    /// themselves at heights the manifest knows (`OutlineRunRow`), each
-    /// expanded note virtualized by its own row. No lazy container estimates
-    /// a row's height, so the column's geometry is exact wherever it matters
-    /// (the `BookOutlineRows` header has the trace).
+    /// The column is a plain `VStack` of SEGMENTS — each run of small rows
+    /// (headings, cards) a plain `VStack` whose rows virtualize themselves at
+    /// heights the manifest knows (`OutlineRunRow`), each expanded note a
+    /// direct child virtualized by the row itself (`BookOutlineRows.Segment`
+    /// has the trace). No lazy container estimates a row's height, so the
+    /// column's geometry is exact wherever it matters.
     private var outlineBody: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -2843,33 +2843,101 @@ struct BookView: View {
                         Text(BookEmptyStateCopy.line(for: structure.reading))
                             .foregroundStyle(tokens.muted)
                     }
-                    // ONE flat ForEach over the rows, whose identities ARE the
-                    // landing anchors (`BookOutlineRows`): a chapter heading, the
-                    // unfiled heading, a tag-path heading, a lane heading and a note
-                    // are each one child of this column, so a landing reaches any row
-                    // by its identity, and a row keeps that identity — and its state —
-                    // whatever is inserted, removed, expanded or collapsed around it:
-                    // one insert mounts one row (VX-1148). Every row virtualizes ITSELF
-                    // at a height the manifest knows — a small row through
-                    // `OutlineRunRow`, an expanded note through its own surface — so no
-                    // lazy container estimates a row's height (an estimate moves the page
-                    // out from under a landing that has already arrived).
-                    // The rows are built once per body (∝ entries) and read by
-                    // the rooms and the column alike.
+                    // The rows are built once per body (∝ entries) and read by the
+                    // rooms and the column alike. The column draws them in SEGMENTS
+                    // (`BookOutlineRows.segments`): each run of small rows (headings,
+                    // collapsed cards) one plain `VStack`, each expanded note a direct
+                    // child. Every row carries its own landing anchor and no lazy
+                    // container stands anywhere, so every anchor exists whether its row
+                    // is on screen or not and a landing reaches any row by its id.
                     let rows = outlineRows
                     let rooms = laneRooms(rows)
-                    ForEach(rows) { row in
-                        if case .note(let entry) = row, model.isExpanded(entry.postID) {
+                    ForEach(BookOutlineRows.segments(rows: rows, isExpanded: model.isExpanded)) { segment in
+                        switch segment {
+                        case .run(let run):
+                            // A plain `VStack`, and each row virtualizes ITSELF at a height the
+                            // manifest knows (`OutlineRunRow` carries the trace): a lazy
+                            // container's average estimate for its unrealized rows moves the page
+                            // out from under a landing that has already arrived.
+                            VStack(alignment: .leading, spacing: BookOutlineHeights.rowSpacing) {
+                                ForEach(run) { row in
+                                    switch row {
+                                    case .chapter(let section):
+                                        OutlineRunRow(
+                                            anchorID: row.id, shape: .chapterHeading,
+                                            book: self, model: model, proxy: proxy
+                                        ) {
+                                            chapterHeader(section)
+                                        }
+                                    case .unfiledHeading:
+                                        // UNFILED trails the chapters (ratified,
+                                        // QUESTIONS #26(b)) — the grouping brain's
+                                        // order, rendered, never re-decided here.
+                                        OutlineRunRow(
+                                            anchorID: row.id, shape: .unfiledHeading,
+                                            book: self, model: model, proxy: proxy
+                                        ) {
+                                            if structure.lanesActive {
+                                                // VX-1037: a lane move's target too.
+                                                laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id])
+                                            } else {
+                                                Text(tokens.chromeLabel("unfiled"))
+                                                    .font(tokens.heading)
+                                                    .foregroundStyle(tokens.muted)
+                                                    .padding(.top, 28)
+                                            }
+                                        }
+                                    case .lane(let lane):
+                                        // VX-1037 (L-4): a lane heading where a
+                                        // chapter heading stands — the empty
+                                        // ones too (a drop target and a "+").
+                                        OutlineRunRow(
+                                            anchorID: row.id, shape: .chapterHeading,
+                                            book: self, model: model, proxy: proxy
+                                        ) {
+                                            laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
+                                        }
+                                    case .tagHeading(let path, _):
+                                        // Smart books keep tag-path sectioning
+                                        // (`grouping_tag_id`) — same heading
+                                        // voice, in the tag's chosen colour
+                                        // where it has one (VX-1134).
+                                        OutlineRunRow(
+                                            anchorID: row.id, shape: .tagHeading,
+                                            book: self, model: model, proxy: proxy
+                                        ) {
+                                            TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
+                                                .font(tokens.title)
+                                                .padding(.top, 28)
+                                        }
+                                    case .note(let entry):
+                                        // A note inside a RUN is collapsed by
+                                        // construction (`segments` splits at
+                                        // every expanded one), so its shape is
+                                        // its card's.
+                                        OutlineRunRow(
+                                            anchorID: row.id,
+                                            shape: model.outlineCardShape(entry.postID),
+                                            book: self, model: model, proxy: proxy
+                                        ) {
+                                            postRow(entry)
+                                        }
+                                        .zIndex(tagFieldLift([entry.postID]))
+                                    }
+                                }
+                            }
+                            .zIndex(tagFieldLift(run.compactMap {
+                                if case .note(let entry) = $0 { entry.postID } else { nil }
+                            }))
+                        case .expanded(let entry):
                             // An expanded note stands on its own — the row
                             // virtualizes its surface (near the viewport ⇒
                             // real; far ⇒ a placeholder of its remembered
                             // height), so the column's geometry is exact
                             // and only near-viewport text surfaces exist.
                             postRow(entry)
-                                .outlineAnchor(row.id, in: self, proxy)
+                                .outlineAnchor(segment.id, in: self, proxy)
                                 .zIndex(tagFieldLift([entry.postID]))
-                        } else {
-                            smallRow(row, rooms: rooms, proxy)
                         }
                     }
                     if let end = rooms.end {
@@ -3541,73 +3609,6 @@ struct BookView: View {
     //  Outline marks the note the page is showing, every other mode the
     //  shipped rule — the focused post, and in the SPREAD both pages on
     //  screen.)
-
-    /// **One SMALL row of the Outline's column** — a heading or a collapsed
-    /// note's card — virtualized by `OutlineRunRow` at the height the manifest
-    /// knows for its shape.
-    @ViewBuilder
-    private func smallRow(
-        _ row: BookOutlineRows.Row, rooms: BookLanes.EmptyLaneRooms, _ proxy: ScrollViewProxy
-    ) -> some View {
-        switch row {
-        case .chapter(let section):
-            OutlineRunRow(
-                anchorID: row.id, shape: .chapterHeading,
-                book: self, model: model, proxy: proxy
-            ) {
-                chapterHeader(section)
-            }
-        case .unfiledHeading:
-            // UNFILED trails the chapters (ratified, QUESTIONS #26(b)) — the
-            // grouping brain's order, rendered, never re-decided here.
-            OutlineRunRow(
-                anchorID: row.id, shape: .unfiledHeading,
-                book: self, model: model, proxy: proxy
-            ) {
-                if structure.lanesActive {
-                    // VX-1037: a lane move's target too.
-                    laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id])
-                } else {
-                    Text(tokens.chromeLabel("unfiled"))
-                        .font(tokens.heading)
-                        .foregroundStyle(tokens.muted)
-                        .padding(.top, 28)
-                }
-            }
-        case .lane(let lane):
-            // VX-1037 (L-4): a lane heading where a chapter heading stands —
-            // the empty ones too (a drop target and a "+").
-            OutlineRunRow(
-                anchorID: row.id, shape: .chapterHeading,
-                book: self, model: model, proxy: proxy
-            ) {
-                laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
-            }
-        case .tagHeading(let path, _):
-            // Smart books keep tag-path sectioning (`grouping_tag_id`) — same
-            // heading voice, in the tag's chosen colour where it has one
-            // (VX-1134).
-            OutlineRunRow(
-                anchorID: row.id, shape: .tagHeading,
-                book: self, model: model, proxy: proxy
-            ) {
-                TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
-                    .font(tokens.title)
-                    .padding(.top, 28)
-            }
-        case .note(let entry):
-            // A small row's note is collapsed (the column draws an expanded
-            // one on its own), so its shape is its card's.
-            OutlineRunRow(
-                anchorID: row.id,
-                shape: model.outlineCardShape(entry.postID),
-                book: self, model: model, proxy: proxy
-            ) {
-                postRow(entry)
-            }
-            .zIndex(tagFieldLift([entry.postID]))
-        }
-    }
 
     /// VX-1146 — the room under each EMPTY lane's heading on the page, over
     /// the body's own rows (`BookLanes.emptyLaneRooms`); none off a laned
@@ -4534,14 +4535,9 @@ private extension View {
 /// **What it is NOT:** it is not the closed "one row scale per lazy run"
 /// road. The expanded notes — and therefore the ONE live editor — keep their
 /// exact identity and position as direct children of the column (P-3's
-/// fence); only headings and collapsed cards take this form, and no liveness
-/// mechanism is touched. Anchors are kept on every row, realized or not, so
-/// `scrollTo(id:)` reaches any row.
-///
-/// A row keeps its identity — and with it `near` — whatever is inserted,
-/// expanded or collapsed around it (the column is one flat `ForEach` over the
-/// rows): a row re-made by its neighbours would draw its placeholder for a
-/// frame before its first report, a blank page under an insert (VX-1148).
+/// fence); only runs of headings and collapsed cards change form, and no
+/// liveness mechanism is touched. Anchors are kept on every row, realized or
+/// not, so `scrollTo(id:)` is unchanged and no landing pin's mechanism moves.
 private struct OutlineRunRow<Content: View>: View {
     let anchorID: String
     let shape: BookOutlineHeights.Shape
