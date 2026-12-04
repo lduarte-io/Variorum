@@ -1388,3 +1388,13 @@ Verified: sixteen commits `486ecc6d6…898ab32cb`, pushed, tree clean; product d
 2. **The status words come out of code comments** (CLAUDE.md's comment rule: status lives in QUESTIONS, cite the number): `BookStateDoors.swift:759`, `ShellActions.swift:474`, `CapabilityRegistry.swift:1146` and `:1154` — "PROVISIONAL P-982-n" → the number alone.
 3. **Recorded, accepted:** the unscoped `paletteOverWriteTakesPanel` now means "in any window" and no product code reads it; the router's attachment list and shown-palette set are observed, so `RootView` re-renders per panel or palette event, never per keystroke (P1 holds).
 4. **The resume:** the same fixer builds A-982-12 (pin first on the current tree, then the guard), the status words, a rebuilt green `vx982-fix1` and one more revert product (`vx982-fix1-rgate`), and adds a leg to the WINDOW PLAN.
+
+#### THE FIXER, RESUMED — A-982-12 and the status words (the ROUND 1 FIX LEG — ADJUDICATION's item 4)
+
+**Not done (said first; kept current):** nothing of this resume is built or run yet. NO REVERT IN FLIGHT.
+
+| Piece | Member | Status |
+|---|---|---|
+| A-982-12 | VX-325 — the take panel's whole `handleRouted` returns false while its attachment's window is not the active one; the per-arm checks fold into the one guard | NOT-STARTED — pin first on the fix-leg tree `898ab32cb`'s code (red there), then the guard |
+| Status words | VX-982 — `PROVISIONAL P-982-n` → the number alone at `BookStateDoors.swift` (the Seal/Own guard), `ShellActions.swift` (`jumpToAdjacentBlock`'s doc), `CapabilityRegistry.swift` (the two block-jump declarations) | NOT-STARTED |
+| Products | the green `vx982-fix1` rebuilt at the new code tip; `vx982-fix1-rgate` (the guard removed); leg F; leg A's totals; the four earlier revert products re-judged | NOT-STARTED |
