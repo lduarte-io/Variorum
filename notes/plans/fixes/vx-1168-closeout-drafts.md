@@ -111,7 +111,7 @@ Each shipped as you ruled, with these named where they go past or short of your 
 
 `Tools/canon-size`: 125,330 / 150,000 (headroom 24,670) on the branch — this run changes no file the tool counts; re-read on the merged tree: 125,330 / 150,000, no crossing.
 
-MOBILE PARITY: nothing mobile-visible — the MCP door runs only in the Mac app, the operations it wraps behave the same for the phone, and lesson 3's new sentences reach a phone only as synced note text after your re-seed.
+MOBILE PARITY: nothing mobile-visible — the MCP door runs only in the Mac app, the operations it wraps behave the same for the phone, and lesson 3's new sentences reach a phone only as synced note text after your re-seed; no `notes/MobileSoul.md` row is owed.
 
 The record (FOR A LATER READER at its top): `notes/plans/vx-1168-execution-plan.md`.
 
