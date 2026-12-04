@@ -125,6 +125,16 @@ extension MCPWriteTools.Job {
         // VX-943: an unlink writes no text either.
         case .addNoteToBook, .deleteComment, .removeTag, .linkVersions, .unlinkVersions, .duplicateNote,
              .setStarred, .copyNoteToWing: 0
+        // A book's settings and pins: numbers and flags, no text.
+        case .bookSettings: 0
+        // The Bookcase's furniture: a wing's new name is prose her body strips.
+        case .shelves(let job): job.nullCharactersWritten
+        // A diverge copies stored text: none written.
+        case .divergeNote: 0
+        // A duplicated book's name is prose the act strips; copies are of stored text.
+        case .duplicateBook(_, let name, _): MCPNullCharacters.count(name)
+        // A put back writes no text.
+        case .restoreNote, .restoreBook, .restoreChapter: 0
         }
     }
 }

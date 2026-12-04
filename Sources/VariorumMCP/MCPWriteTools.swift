@@ -171,6 +171,22 @@ struct MCPWriteTools: Sendable {
         /// VX-1050 (the VX-1085 run, batch 6): a tag and its subtree renamed,
         /// at edit on its wing (`MCPWriteTools+TagRename`).
         case renameTag(wingID: String, path: String, name: String)
+        /// A book's settings and pins (`MCPWriteTools+BookSettings`).
+        case bookSettings(BookSettingsJob)
+        /// The Bookcase's furniture (`MCPWriteTools+Shelves`).
+        case shelves(ShelvesJob)
+        /// A book's own copy of one of its notes, in the note's place
+        /// (`MCPWriteTools+Diverge`).
+        case divergeNote(bookID: String, noteID: String)
+        /// A book duplicated, pointing at its notes or holding copies of them
+        /// (`MCPWriteTools+DuplicateBook`).
+        case duplicateBook(bookID: String, name: String, withCopies: Bool)
+        /// A note put back from the Trash (`MCPWriteTools+Restore`).
+        case restoreNote(noteID: String)
+        /// A book or a gathering put back from the Trash, and a deleted chapter
+        /// brought back (`MCPWriteTools+Restore`).
+        case restoreBook(bookID: String)
+        case restoreChapter(sectionID: String)
 
         var tool: String {
             switch self {
@@ -203,6 +219,13 @@ struct MCPWriteTools: Sendable {
             case .setGatheringLanes: MCPToolCatalog.setGatheringLanes.name
             case .moveNoteToLane: MCPToolCatalog.moveNoteToLane.name
             case .renameTag: MCPToolCatalog.renameTag.name
+            case .bookSettings(let job): job.tool
+            case .shelves(let job): job.tool
+            case .divergeNote: MCPToolCatalog.divergeNoteForBook.name
+            case .duplicateBook: MCPToolCatalog.duplicateBook.name
+            case .restoreNote: MCPToolCatalog.restoreNote.name
+            case .restoreBook: MCPToolCatalog.restoreBook.name
+            case .restoreChapter: MCPToolCatalog.restoreChapter.name
             }
         }
 
@@ -281,6 +304,29 @@ struct MCPWriteTools: Sendable {
                 false
             // VX-1050: tag rows' names and paths — no take's text.
             case .renameTag:
+                false
+            case .bookSettings(let job): job.flushesHerEditorFirst
+            case .shelves(let job): job.flushesHerEditorFirst
+            // A diverge COPIES every take of the note (`copyPost`), as her
+            // Duplicate does, and her own Diverge door flushes first
+            // (`AppSession.runCopying`) — the copy family's answer.
+            case .divergeNote:
+                true
+            // With copies it COPIES every take of each copied note
+            // (`ceremonyCopy`), the copy family's answer. A plain duplicate
+            // writes a book, its chapters and memberships pointing at the same
+            // notes — no take's text read, rewritten, copied, frozen or
+            // tombstoned, so her flush lands where she typed it.
+            case .duplicateBook(_, _, let withCopies):
+                withCopies
+            // A note in the Trash holds no take she can be typing in, and the
+            // put back writes no live take's text.
+            case .restoreNote:
+                false
+            // A book put back writes no take's text: the notes it brings back
+            // were in the Trash, so none holds a take she can be typing in; a
+            // chapter is a book's metadata row.
+            case .restoreBook, .restoreChapter:
                 false
             }
         }
@@ -437,6 +483,13 @@ struct MCPWriteTools: Sendable {
             }
             if let job = try parseNoteEdit(name, args) { return .noteEdit(job) }
             if let job = try parseLibraryEdit(name, args) { return .libraryEdit(job) }
+            if let job = try parseBookSettings(name, args) { return .bookSettings(job) }
+            if let job = try parseShelves(name, args) { return .shelves(job) }
+            if name == MCPToolCatalog.divergeNoteForBook.name { return try parseDivergeNote(args) }
+            if name == MCPToolCatalog.duplicateBook.name { return try parseDuplicateBook(args) }
+            if name == MCPToolCatalog.restoreNote.name { return try parseRestoreNote(args) }
+            if name == MCPToolCatalog.restoreBook.name { return try parseRestoreBook(args) }
+            if name == MCPToolCatalog.restoreChapter.name { return try parseRestoreChapter(args) }
             throw ArgumentFailure(message: "Unknown tool: \(name).")
         }
     }
@@ -822,6 +875,21 @@ struct MCPWriteTools: Sendable {
                 clientName: clientName)
         case .renameTag(let wingID, let path, let name):
             return try performRenameTag(wingID: wingID, path: path, name: name, job: job, ops: ops, clientName: clientName)
+        case .bookSettings(let settings):
+            return try performBookSettings(settings, job: job, ops: ops, clientName: clientName)
+        case .shelves(let shelves):
+            return try performShelves(shelves, job: job, ops: ops, clientName: clientName)
+        case .divergeNote(let bookID, let noteID):
+            return try performDivergeNote(bookID: bookID, noteID: noteID, job: job, ops: ops, clientName: clientName)
+        case .duplicateBook(let bookID, let name, let withCopies):
+            return try performDuplicateBook(
+                bookID: bookID, name: name, withCopies: withCopies, job: job, ops: ops, clientName: clientName)
+        case .restoreNote(let noteID):
+            return try performRestoreNote(noteID: noteID, job: job, ops: ops, clientName: clientName)
+        case .restoreBook(let bookID):
+            return try performRestoreBook(bookID: bookID, job: job, ops: ops, clientName: clientName)
+        case .restoreChapter(let sectionID):
+            return try performRestoreChapter(sectionID: sectionID, job: job, ops: ops, clientName: clientName)
         }
     }
 

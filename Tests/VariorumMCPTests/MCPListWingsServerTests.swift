@@ -340,7 +340,11 @@ struct MCPListWingsServerTests {
         // rename_tag takes the wing whose tag it renames.
         #expect(Set(taking) == ["list_notes", "create_note", "import_document", "create_book", "move_note_to_wing",
                                 "show_in_app", "copy_note_to_wing", "create_gathering", "move_book_to_wing",
-                                "replace_tag", "rename_tag"],
+                                "replace_tag", "rename_tag",
+                                // VX-1168: rename_wing takes the wing it renames,
+                                // list_shelves the wing whose shelves it lists,
+                                // create_shelf the wing its shelf is made in.
+                                "rename_wing", "list_shelves", "create_shelf"],
                 "the tools that take a wing_id: \(taking)")
         #expect(MCPToolCatalog.listWings.rung == .read && MCPToolCatalog.listWings.scopes == [.wing])
         #expect(MCPToolCatalog.listWings.grantOnly && !MCPToolCatalog.listWings.listedWhenApproved)

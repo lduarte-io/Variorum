@@ -544,16 +544,25 @@ extension Operations {
     /// seal) — is one guard-line away.
     public func setPostWordTarget(_ id: String, wordTarget: Int?) throws {
         try database.write { db in
-            var post = try livePost(db, id)
-            try ensureUnlocked(post)
-            if let wordTarget, wordTarget <= 0 {
-                throw OperationError.invalidExtent(value: wordTarget)
-            }
-            guard post.wordTarget != wordTarget else { return }
-            post.wordTarget = wordTarget
-            post.updatedAt = date.now
-            try post.update(db)
+            _ = try writePostWordTarget(db, id, wordTarget: wordTarget)
         }
+    }
+
+    /// `setPostWordTarget`'s row work inside a caller's transaction (the MCP
+    /// door's `set_word_target` runs it under its guard). Returns whether it
+    /// wrote (false = the no-op guard held).
+    @discardableResult
+    func writePostWordTarget(_ db: Database, _ id: String, wordTarget: Int?) throws -> Bool {
+        var post = try livePost(db, id)
+        try ensureUnlocked(post)
+        if let wordTarget, wordTarget <= 0 {
+            throw OperationError.invalidExtent(value: wordTarget)
+        }
+        guard post.wordTarget != wordTarget else { return false }
+        post.wordTarget = wordTarget
+        post.updatedAt = date.now
+        try post.update(db)
+        return true
     }
 
     /// Floating notes are post *content*, so a locked post refuses the edit
@@ -642,17 +651,24 @@ extension Operations {
     /// The `deleteContainer` body — the note and its saved versions on ONE
     /// stamp — shared with `deleteReadingWithNotes`, whose notes go to the
     /// Trash exactly as this door sends one, versions riding.
-    func tombstoneNoteFamily(_ db: Database, id: String, now: Date) throws {
+    ///
+    /// `deletedAt` is the stamp the family goes down on (`now` when nil): a
+    /// wire restore's undo passes the note's ORIGINAL stamp, so the cascade
+    /// re-stamps the live family with it and the Trash shows the note where it
+    /// stood (`notes/plans/vx-1168-execution-plan.md`, A-1168-14). `updated_at`
+    /// is always `now`.
+    func tombstoneNoteFamily(_ db: Database, id: String, now: Date, deletedAt: Date? = nil) throws {
+        let stamp = deletedAt ?? now
         var container = try liveContainer(db, id)
         for versionID in try Queries.noteVersionIDs(db, of: id) {
             guard var version = try Container.fetchOne(db, key: versionID),
                   version.deletedAt == nil
             else { continue }
-            version.deletedAt = now
+            version.deletedAt = stamp
             version.updatedAt = now
             try version.update(db)
         }
-        container.deletedAt = now
+        container.deletedAt = stamp
         container.updatedAt = now
         try container.update(db)
     }

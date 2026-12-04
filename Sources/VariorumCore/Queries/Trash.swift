@@ -207,17 +207,7 @@ extension Queries {
                            (archived_at IS NOT NULL AND archived_at = created_at)
                              AS born_archived
                     FROM container
-                    WHERE kind = 'post' AND deleted_at IS NOT NULL AND deleted_at >= :cutoff\(
-                        fence("wing_id"))
-                      -- The fence is STAMP-AWARE (13j ladder B, B1): a LIVE
-                      -- intent fences, and a completed one fences only rows
-                      -- it actually covered (completed at-or-after the
-                      -- row's tombstone — the purged-elsewhere ledger lag).
-                      -- A VOIDED intent from before a re-delete never hides
-                      -- the fresh tombstone's row.
-                      AND NOT EXISTS (SELECT 1 FROM purge_intent pi
-                        WHERE pi.table_name = 'container' AND pi.row_id = container.id
-                          AND (pi.deleted_at IS NULL OR pi.deleted_at >= container.deleted_at))
+                    WHERE \(trashNoteRowSQL(wingFence: fence("wing_id")))
                     ORDER BY deleted_at \(dir), id \(dir)\(limitClause)
                     """,
                 arguments: arguments
@@ -275,10 +265,7 @@ extension Queries {
                 db,
                 sql: """
                     SELECT id, name, kind, deleted_at FROM reading
-                    WHERE deleted_at IS NOT NULL AND deleted_at >= :cutoff\(fence("wing_id"))
-                      AND NOT EXISTS (SELECT 1 FROM purge_intent pi
-                        WHERE pi.table_name = 'reading' AND pi.row_id = reading.id
-                          AND (pi.deleted_at IS NULL OR pi.deleted_at >= reading.deleted_at))
+                    WHERE \(trashBookRowSQL(wingFence: fence("wing_id")))
                     ORDER BY deleted_at \(dir), id \(dir)\(limitClause)
                     """,
                 arguments: arguments
@@ -824,6 +811,78 @@ extension Queries {
 }
 
 extension Queries {
+    /// **What makes a note a Trash row** — the listing's note arm's own
+    /// predicate, the ONE text both drivers read: `trash` scans the window with
+    /// it (its wing fence spliced in), and `isTrashRow(_:note:now:)` asks it of
+    /// one row by key. Binds `:cutoff`; reads the outer `container` row.
+    static func trashNoteRowSQL(wingFence: String = "") -> String {
+        """
+        kind = 'post' AND deleted_at IS NOT NULL AND deleted_at >= :cutoff\(wingFence)
+          -- The fence is STAMP-AWARE (13j ladder B, B1): a LIVE
+          -- intent fences, and a completed one fences only rows
+          -- it actually covered (completed at-or-after the
+          -- row's tombstone — the purged-elsewhere ledger lag).
+          -- A VOIDED intent from before a re-delete never hides
+          -- the fresh tombstone's row.
+          AND NOT EXISTS (SELECT 1 FROM purge_intent pi
+            WHERE pi.table_name = 'container' AND pi.row_id = container.id
+              AND (pi.deleted_at IS NULL OR pi.deleted_at >= container.deleted_at))
+        """
+    }
+
+    /// **What makes a book or a gathering a Trash row** — the listing's book
+    /// arm's predicate, shared the same way (`trashNoteRowSQL`'s twin). Binds
+    /// `:cutoff`; reads the outer `reading` row.
+    static func trashBookRowSQL(wingFence: String = "") -> String {
+        """
+        deleted_at IS NOT NULL AND deleted_at >= :cutoff\(wingFence)
+          AND NOT EXISTS (SELECT 1 FROM purge_intent pi
+            WHERE pi.table_name = 'reading' AND pi.row_id = reading.id
+              AND (pi.deleted_at IS NULL OR pi.deleted_at >= reading.deleted_at))
+        """
+    }
+
+    /// **Is this note one of the Trash's own rows right now?** — the listing's
+    /// note arm asked of one id, wing-blind (the per-wing Trash is a surface's
+    /// scope): deleted inside the 30-day window and fenced by no purge intent.
+    /// A live note, a snippet group, a block's id and an id naming nothing
+    /// answer false; a saved version answers true, as the listing rows it.
+    /// ∝ 1: a key seek. (`notes/plans/vx-1168-execution-plan.md`, A-1168-20.)
+    public static func isTrashRow(_ db: Database, note id: String, now: Date) throws -> Bool {
+        try Bool.fetchOne(
+            db,
+            sql: "SELECT EXISTS (SELECT 1 FROM container WHERE id = :id AND \(trashNoteRowSQL()))",
+            arguments: ["id": id, "cutoff": TrashWindow.cutoffStamp(now: now)]) ?? false
+    }
+
+    /// **Is this book or gathering one of the Trash's own rows right now?** —
+    /// `isTrashRow(_:note:now:)`'s twin over the listing's book arm.
+    public static func isTrashRow(_ db: Database, book id: String, now: Date) throws -> Bool {
+        try Bool.fetchOne(
+            db,
+            sql: "SELECT EXISTS (SELECT 1 FROM reading WHERE id = :id AND \(trashBookRowSQL()))",
+            arguments: ["id": id, "cutoff": TrashWindow.cutoffStamp(now: now)]) ?? false
+    }
+
+    /// **The notes deleted TOGETHER with a book** — each a member note dead on
+    /// the book's own `stamp` with its membership here on the same stamp
+    /// (`deleteReadingWithNotes`' one stamp), by post id. The ONE rule for
+    /// which notes a book's Put back brings back with it: `restoreReadingRows`
+    /// revives exactly these, and the wire's restore reads them first, so its
+    /// undo sends back exactly what her body revived. ∝ the book's memberships.
+    static func notesDeletedWithBook(_ db: Database, readingID: String, stamp: Date) throws -> [String] {
+        let spelled = DateFormatter.variorumISO8601.string(from: stamp)
+        return try String.fetchAll(
+            db,
+            sql: """
+                SELECT DISTINCT rp.post_id FROM reading_post rp
+                JOIN container c ON c.id = rp.post_id AND c.deleted_at = ?
+                WHERE rp.reading_id = ? AND rp.deleted_at = ? AND rp.status = 'member'
+                ORDER BY rp.post_id
+                """,
+            arguments: [spelled, readingID, spelled])
+    }
+
     /// **Every table `Queries.trash` reads, in any arm, under any fence**
     /// (VX-670) — the Trash's held observations' NAMED region. `container`
     /// (notes, snippet groups, a row's home, a version's peer), `reading`

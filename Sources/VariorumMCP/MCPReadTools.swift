@@ -59,6 +59,7 @@ struct MCPReadTools: Sendable {
             case MCPToolCatalog.listMyActivity.name: return try listMyActivity(args, clientName: clientName)
             case MCPToolCatalog.listWings.name: return try listWings(clientName: clientName)
             case MCPToolCatalog.listNoteLineage.name: return try listNoteLineage(args, clientName: clientName)
+            case MCPToolCatalog.listShelves.name: return try listShelves(args, clientName: clientName)
             default: return Outcome(text: "Unknown tool: \(name).", isError: true)
             }
         } catch let failure as ArgumentFailure {
@@ -76,6 +77,8 @@ struct MCPReadTools: Sendable {
         "list_wings",
         // VX-827 U1 — VX-817.
         "list_note_lineage",
+        // A wing's shelves (`MCPToolCatalog+Shelves`).
+        "list_shelves",
     ]
 
     // MARK: - read_note / export_note
@@ -482,6 +485,10 @@ struct MCPReadTools: Sendable {
         // otherwise). Configuration, never a count: nothing hidden rides it.
         let lanes = try MCPBookFacts.lanes(db, readingID: id)
         if !lanes.isEmpty { entry["lanes"] = lanes }
+        // Its hide-owned setting, present only while set (`set_hide_owned`).
+        if let hide = bookFacts["hide_owned"] { entry["hide_owned"] = hide }
+        // Its shelf, present only while it sits on one (`set_book_shelf`).
+        for key in ["shelf_id", "shelf"] { if let value = bookFacts[key] { entry[key] = value } }
         return entry
     }
 
@@ -647,6 +654,38 @@ struct MCPReadTools: Sendable {
             }
         }
         return (books, gatherings)
+    }
+
+    // MARK: - list_shelves
+
+    /// **A wing's shelves, in strip order** (A-1168-6). The wing is decided
+    /// EXACTLY as `list_notes(wing_id:)` decides
+    /// it: `decideWing` at read, NON-consuming — a once wing grant lists and is
+    /// never spent by a listing, the open book reads any wing, and a wing beyond
+    /// reach answers the rule's own refusal, the one not-shared shape for a
+    /// hidden wing and an id naming nothing alike, with no ask raised. A shelf
+    /// is no fence key and holds no notes, so every live shelf of a reached
+    /// wing is listed; no book is counted (a count would need a reach-scoped
+    /// read per shelf — a client reads a shelf's books from `list_books`'
+    /// `shelf_id`). Like every listing here: one read snapshot, then the
+    /// activity line in its own short write. P1: ∝ the wing's shelves.
+    private func listShelves(_ args: [String: Value], clientName: String) throws -> Outcome {
+        guard let wingID = try optionalString(args, "wing_id") else {
+            throw ArgumentFailure(message: "wing_id is required (\"\" is Home).")
+        }
+        let outcome: Outcome = try database.read { db in
+            let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
+            let decision = MCPGrantAuthority.decideWing(standing, wingID: wingID, rung: .read)
+            guard decision.isAllowed else { return refusal(decision, .wing) }
+            let shelves: [[String: Any]] = try Queries.shelves(db, wingID: wingID).map { shelf in
+                var entry: [String: Any] = ["shelf_id": shelf.id, "name": shelf.name]
+                if let glyph = shelf.glyph { entry["glyph"] = glyph }
+                return entry
+            }
+            return Outcome(text: try encode(["shelves": shelves]), isError: false)
+        }
+        try logAfter(clientName, MCPToolCatalog.listShelves.name, "wing", wingID, allowed: !outcome.isError)
+        return outcome
     }
 
     // MARK: - list_notes
@@ -887,6 +926,8 @@ struct MCPReadTools: Sendable {
                     note["also_lanes"] = row.alsoLanes.map(name)
                 }
                 if row.archived { note["archived"] = true }
+                // A note pinned to the top of the listed book (absent: not pinned).
+                if row.pinned { note["pinned"] = true }
                 notes.append(note)
             }
             var answer: [String: Any] = ["notes": notes]
@@ -931,6 +972,8 @@ struct MCPReadTools: Sendable {
         /// also matches — the one order home's facts (`ReadingEntry`).
         var lane: Int? = nil
         var alsoLanes: [Int] = []
+        /// In a BOOK's listing, whether the note's membership there is pinned.
+        var pinned = false
     }
 
     /// **The notes a book listing lists, in THE ORDER SHE SEES** (VX-1026 — the
@@ -981,7 +1024,7 @@ struct MCPReadTools: Sendable {
             sql: """
                 SELECT c.id, c.title, c.entry_date, c.created_at, c.archived_at IS NOT NULL AS archived,
                        COALESCE(c.last_touched_at, c.created_at) AS touched,
-                       s.id AS section_id, s.name AS section_name
+                       s.id AS section_id, s.name AS section_name, rp.pinned_at IS NOT NULL AS pinned
                 FROM json_each(:ids) j
                 CROSS JOIN container c ON c.id = j.value
                 LEFT JOIN reading_post rp
@@ -999,7 +1042,7 @@ struct MCPReadTools: Sendable {
             return PageRow(id: id, title: displayTitle(row), touched: row["touched"],
                            cursor: PageCursor(shape: .book, key: String(start + offset), id: id),
                            section: (row["section_id"] as String?).map { ($0, row["section_name"] as String) },
-                           archived: row["archived"], entryDate: row["entry_date"])
+                           archived: row["archived"], entryDate: row["entry_date"], pinned: row["pinned"])
         }
     }
 
