@@ -450,7 +450,96 @@ Verified by spot-check, not trusted: the tip `218782c96` is pushed and clean; `g
 
 **What you return:** the setting as read · the readers list · the table (four runs, plus the product-shaped probe) · the options page · the clean-tree lines · the tip SHA (the record's commits only).
 
-### UNIT W BRIEF — the test runner's width cap, adopted (VX-1180)
+### UNIT 2 RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything that needs a build or a run is OWED behind the BUILD GATE — the runtime read (step 1's second half), the four whole-package runs (step 4), the product-shaped probe (step 5) and the options' numbers (step 6). No build, no run, no tracked-file edit but this record until the orchestrator's "BUILD GO". Done by reading: the setting as compiled, the mechanism, the readers, the plan.
+
+**Instrument state: NONE CREATED.** `Package.swift` untouched; no file under `Tests/` added; no run of mine alive; no revert (this unit has none — it lands nothing).
+
+| Step | What | Status |
+|---|---|---|
+| 941-0 | Read the brief's sections, the VX-926 U3 record (its measurements and F-U3-1), `AppDatabase.swift`, `Package.swift`, the GRDB and SQLCipher manifests; plan | DONE (this commit) |
+| 941-1a | The setting AS COMPILED, read from the linked binary (both platform slices) | DONE — "THE SETTING" below: statistics ON (`bMemstat` = 1) |
+| 941-1b | The setting AT RUNTIME, from connections the test target opens (`PRAGMA compile_options`, the readers' values) | OWED (BUILD GO) — PENDING |
+| 941-2 | Every reader of the statistics, and what off would cost each | DONE by grep and by cross-reference in the binary — "THE READERS"; the `sqlite3_db_status` row's non-dependence PENDING its empirical check in the off arm |
+| 941-3 | The instrument (named in THE PLAN before it exists) | NOT STARTED — gate |
+| 941-4 | Whole package, statistics on / off / on / off | NOT STARTED — gate |
+| 941-5 | Product shape: the perf suite alone on / off / on / off · the four-reader keyed on-disk probe on / off / on / off | NOT STARTED — gate |
+| 941-6 | The options page, with the numbers | NOT STARTED — its shape and the costs known by reading are drafted below; numbers PENDING |
+| 941-7 | Teardown: instrument gone, `git status --porcelain` empty, `git diff 10527f37e..HEAD -- Sources Package.swift Tests App` empty | NOT STARTED |
+
+#### VX-941 — THE SETTING (step 1; the compiled half read, the runtime half owed)
+
+- **What links, and where its flags live.** `SQLCipher.swift` 4.18.0 is a BINARY target: its manifest is one `binaryTarget` pointing at Zetetic's prebuilt `SQLCipher.xcframework` (checksum-pinned). No manifest in the graph compiles SQLite — the GRDB fork's defines (`SQLITE_HAS_CODEC`, `SQLCipher`, `SQLITE_ENABLE_FTS5`, `SQLITE_ENABLE_SNAPSHOT`) govern GRDB's own Swift compile only, and the root `Package.swift` says nothing about SQLite's compile. So "the SQLCipher package's flags" are whatever Zetetic compiled in, readable only from the binary. Inside: SQLite **3.53.4** (the version string in the binary).
+- **The compile-option table** (the binary's strings): `THREADSAFE=1` · `MUTEX_PTHREADS` · `SYSTEM_MALLOC` · `ENABLE_MEMORY_MANAGEMENT` · `HAS_CODEC` · `TEMP_STORE=2` · `DEFAULT_CACHE_SIZE=-2000` · `DEFAULT_WAL_SYNCHRONOUS=1` · `MAX_WORKER_THREADS=8` and the rest; **no `DEFAULT_MEMSTATUS` entry**, so upstream's default (1) stands. Both slices the apps use (macOS arm64/x86_64, iOS arm64) carry the same list for the entries checked.
+- **The compiled initial value, read from the data section, not inferred.** `_sqlite3Config` (macOS arm64 slice `0x1182c0`; iOS arm64 slice `0x11f7a8`) begins `00000001 01010101 00000100 7ffffffe 00000000 000004b0 00000028` on both: `bMemstat` 1 · `bCoreMutex` 1 · `bFullMutex` 1 · `bOpenUri` 1 · `bUseCis` 1 · `bSmallMalloc` 0 · `bExtraSchemaChecks` 1 · `mxStrlen` 0x7ffffffe · `neverCorrupt` 0 · `szLookaside` 1200 · `nLookaside` 40 — upstream's `Sqlite3Config` field order with every field at its known default, so the first word is `bMemstat`. **Statistics are ON at the first open, on the Mac and on the phone.**
+- **Nobody changes it before the first open.** SQLCipher has no load-time initializer (no `__mod_init_func` / `__init_offsets` section). Inside `sqlite3_initialize` the library calls `sqlite3_config` only to install the default allocator, SQLCipher's allocator wrapper (`sqlcipher_init_memmethods`) and the default page cache — never `SQLITE_CONFIG_MEMSTATUS`. `sqlite3_config` appears nowhere in `Sources/`, `App/`, `Tests/` or GRDB's checkout.
+- **The mechanism, read in the arm64 disassembly.** `sqlite3Malloc`: when `bMemstat` is set it enters `mem0.mutex`, rounds the size, updates the high-water mark, checks the soft limit, calls `xMalloc` (SQLCipher's wrapper, then the system `malloc`) INSIDE the mutex, reads `xSize`, bumps the counters and leaves; when clear it tail-calls `xMalloc` with no lock. `sqlite3_free`: when set it enters `mem0.mutex`, reads `xSize`, lowers the counters and calls `xFree` (the system `free`) INSIDE the mutex; when clear it calls `xFree` directly. **So with statistics on, every SQLite allocation and free in the process, from every connection, runs the system allocator inside one global mutex** — F-U3-1's shape, now read rather than inferred from a stack. GRDB opens every connection in multi-thread mode (`SQLITE_OPEN_NOMUTEX`, `SerializedDatabase`), so no per-connection mutex sits in these paths to be confused with it.
+- **SQLCipher's allocator wrapper** (`sqlcipher_mem_malloc` / `_free` / `_realloc`) takes no lock and reads no statistics; it mlocks, wipes and munlocks only while `sqlcipher_mem_security_on` is set (zero-initialized; Zetetic's API page: `cipher_memory_security` "Due to performance impact, this feature is disabled by default"; nothing in the repo issues it).
+- **A second global mutex in the same build, which this lever does NOT remove.** `ENABLE_MEMORY_MANAGEMENT` puts every connection's page cache into ONE group under one global mutex (upstream `pcache1.c`, `pcache1Init`: "Always use a unified cache (mode-2) if ENABLE_MEMORY_MANAGEMENT"; "Mode 2 requires a mutex in order to be threadsafe … its mutex is SQLITE_MUTEX_STATIC_LRU"). Page fetches and unpins take it. So the measurement attributes each mutex wait by the CALLER of `sqlite3_mutex_enter` — `mem0` (under `sqlite3Malloc` / `sqlite3_free`) versus the page-cache group (under `pcache1*`) — never just "under SQLite".
+- **The runtime half (PENDING, after BUILD GO):** the probe reads `PRAGMA compile_options`, `sqlite_version()`, `PRAGMA cipher_version`, `sqlite3_memory_used()` and `sqlite3_status64(SQLITE_STATUS_MALLOC_COUNT)` after an in-memory open and a keyed on-disk open. Non-zero = statistics live. In the off arm both read 0 and the instrument's `sqlite3_config` return code is 0 (`SQLITE_OK`) — the proof the instrument took.
+
+**External facts (the unit's one Sonnet lookup, read-only; verbatim, source named):**
+- sqlite.org, `c3ref/c_config_covering_index_scan.html`, SQLITE_CONFIG_MEMSTATUS: "When memory allocation statistics are disabled, the following SQLite interfaces become non-operational: sqlite3_hard_heap_limit64(), sqlite3_memory_used(), sqlite3_memory_highwater(), sqlite3_soft_heap_limit64(), sqlite3_status64(). Memory allocation statistics are enabled by default unless SQLite is compiled with SQLITE_DEFAULT_MEMSTATUS=0 in which case memory allocation statistics are disabled by default."
+- sqlite.org, `compile.html`, Recommended Compile-time Options: "SQLITE_DEFAULT_MEMSTATUS=0. This setting causes the sqlite3_status() interfaces that track memory usage to be disabled. This helps the sqlite3_malloc() routines run much faster, and since SQLite uses sqlite3_malloc() internally, this helps to make the entire library faster." And under SQLITE_DEFAULT_MEMSTATUS: "The default value is 1 … the SQLITE_MAX_MEMORY compile-time option [is] non-functional when memory usage tracking is disabled."
+- sqlite.org, `c3ref/db_status.html`: does not mention memory statistics — so `sqlite3_db_status` is checked empirically in the off arm (THE READERS).
+
+#### VX-941 — THE READERS (step 2)
+
+Searched for `sqlite3_memory_used`, `sqlite3_status`, `sqlite3_soft_heap_limit`, `sqlite3_hard_heap_limit`, `sqlite3_memory_highwater`, `releaseMemory`, `release_memory`, the `soft_heap_limit` / `hard_heap_limit` pragmas, `cipher_memory_security`, `cipher_status`, `sqlite3_config`, `MEMSTATUS`, `sqlite3_db_status`.
+
+| Reader | Where | What statistics OFF would cost it |
+|---|---|---|
+| Variorum's own code | `Sources/` (Core, MCP, MCPSocket), `App/` (Mac, `Shared/`, the phone), `Tools/`, `Server/` | none found — nothing to lose |
+| Four measurement suites | `sqlite3_db_status(… CACHE_HIT / CACHE_MISS …)` in `SearchP1Tests`, `SearchForkMeasurementTests`, `SearchTagListingTests`, `SearchGatheringScopeMeasurementTests` | expected nothing: per-connection pager counters, not among the five interfaces SQLite names. **PENDING** — the probe reads them non-zero with statistics off, and those suites run green in the off whole-package runs |
+| GRDB 7.11.1+sqlcipher.1 | none of the statistics interfaces; `releaseMemory()` / `releaseMemoryEventually()` call `sqlite3_db_release_memory` per connection (on iOS also at memory warnings and backgrounding) | nothing — a per-connection cache shrink, not a statistics read |
+| SQLCipher 4.18.0 itself (callers found by cross-reference in the arm64 disassembly) | `sqlite3_soft_heap_limit64` / `_hard_heap_limit64` only from `sqlite3Pragma` (the two heap-limit pragmas, which nothing issues); `sqlite3_release_memory` only from `sqlite3MallocAlarm` (which fires only under a soft limit) and the soft-limit setter; `sqlite3_status64` only from the `sqlite3_status` wrapper; the allocator wrapper reads no statistics | nothing today |
+
+**So what off loses:** the five interfaces read zero or stop enforcing, and `SQLITE_MAX_MEMORY` stops working. Nothing in the graph reads or sets any of them today. The cost is a future one: a memory readout or a heap cap would need statistics back.
+
+#### VX-941 — THE PLAN (written during the quiet; every step below waits for BUILD GO)
+
+**The instrument, named before it exists (all local, all uncommitted; gone at 941-7):**
+- **I-1** `scratchpad/vx941-shim/vx941_memstatus.c` + `scratchpad/vx941-shim/include/vx941_memstatus.h` (gitignored): one `__attribute__((constructor))` that, ONLY when the environment carries `VX941_MEMSTATUS=0`, calls `sqlite3_config(SQLITE_CONFIG_MEMSTATUS, 0)` against SQLCipher's own header and records the return code (an exported `vx941_memstatus_config_rc()`, and `setenv("VX941_CONFIG_RC", …)`). Without the variable it does nothing, so ONE build serves both arms and the arm is chosen per process.
+- **I-2** a LOCAL, UNCOMMITTED `Package.swift` edit, live ONLY while I build: `.target(name: "VX941MemstatShim", dependencies: [.product(name: "SQLCipher", package: "SQLCipher.swift")], path: "scratchpad/vx941-shim")`, its name added to both test targets' dependencies. Restored (`git restore Package.swift`, `git diff --quiet Package.swift`) the moment the build ends; every run is `--skip-build` on my scratch path. If SwiftPM refuses `--skip-build` under the restored manifest, the edit stays for the run window and this record says so with its start and end.
+- **I-3** `Tests/VariorumCoreTests/ZZVX941MemstatProbe.swift` (untracked; `.enabled(if:)` on `VX941_PROBE=1`, so a whole run counts it skipped in both arms): (a) the runtime read — compile options, versions, the readers' values, the instrument's return code, `sqlite3_db_status` CACHE_HIT / CACHE_MISS after a read; (b) the product shape — a keyed on-disk `AppDatabase.onDisk` store under `scratchpad/vx941-store/` (a fixed throwaway key, never committed), seeded once with `CorpusFactory`'s 1,000 × 10 shape through Operations and reused by later processes; per round, one reader alone for 15 s, then four concurrent readers (`await db.read`, GRDB's reader queues — the app's road) plus one light writer (an autosave every 100 ms) for 15 s, the perf suite's four bounded reads (renderPost 50, assembleReading 50, the keyset timeline page, library limit 50) in rotation; per-query latency (median, p90, p99), queries per second, the process's user and system CPU; three rounds per process; at the first four-reader phase it runs `/usr/bin/sample` on its own pid for 3 s into `scratchpad/vx941/`. It imports nothing of the shim (the return code rides the environment), so it compiles in any tree; it sits in `Tests/` ONLY while I build and is moved to `scratchpad/vx941/instrument-copies/` after, so no other build of this worktree compiles it.
+- **I-4** `scratchpad/vx941/share.py`: reads a `sample` call tree and gives, per thread class (cooperative pool · GRDB queues · other), the total samples, the samples whose leaf is `__psynch_mutexwait`, and those split by the caller of `sqlite3_mutex_enter` — MEM (`sqlite3Malloc`, `sqlite3_free`, `sqlite3Realloc` and their callers' inlined forms) · PCACHE (`pcache1*`) · OTHER.
+- **I-5** `scratchpad/vx941/run.sh`: one run, started with `setsid` and polled in short calls — `/usr/bin/time -l swift test --skip-build --scratch-path scratchpad/build-941 [--filter …]` under the arm's environment; `uptime` and the counts of other build and test processes (`swift-frontend`, `swift-build`, `xcodebuild`, other `swiftpm-testing-helper`s) at start and end; the test process found as a CHILD of my own pid, never by pattern; `sample` 3 s at +45 s (the brief's) and at +150 s (a second reading, since one sample is what the ticket faults); the watchdog (0% CPU for 3 min → `sample` into `scratchpad/`, stop only my pid).
+
+**The build:** `swift build --build-tests --scratch-path scratchpad/build-941 --jobs 6` (a fresh scratch path is a full build, swift-syntax included; `--jobs 6` to be a lighter neighbour on the shared Mac), polled in short calls; then `nm -m` on the test bundle to confirm `_sqlite3_config` binds to SQLCipher and not to a system `libsqlite3`; `git status --porcelain` showing exactly `Package.swift` and the probe file, then both put back.
+
+**The runs, in order; every number with `uptime` and the other processes beside it:**
+- R0 — the runtime read, probe (a): on, then off. Confirms the setting and that the instrument took.
+- R1–R4 — the whole package: on, off, on, off. Per run: wall, user and system CPU (`/usr/bin/time -l`), the count lines, the two samples' MEM / PCACHE / OTHER shares.
+- R5–R8 — the perf suite alone (one connection): on, off, on, off. The six printed lines, wall, CPU.
+- R9–R12 — the product probe (b): on, off, on, off. Latency and throughput at one reader and at four, CPU, the self-sample's shares.
+
+**The tables these fill (PENDING):**
+
+| Run | Arm | Load start → end · others | Wall | User · sys CPU | Count line(s) | +45 s sample: pool samples · mutexwait · MEM · PCACHE · OTHER | +150 s sample |
+|---|---|---|---|---|---|---|---|
+| R1 | on | PENDING | | | | | |
+| R2 | off | PENDING | | | | | |
+| R3 | on | PENDING | | | | | |
+| R4 | off | PENDING | | | | | |
+
+| Run | Arm | Load | 1 reader: q/s · p50 · p99 | 4 readers + writer: q/s · p50 · p99 | CPU | Self-sample: mutexwait · MEM · PCACHE |
+|---|---|---|---|---|---|---|
+| R9–R12 | on / off / on / off | PENDING | | | | |
+
+#### VX-941 — THE OPTIONS (step 6; the shape and the costs known by reading — numbers PENDING)
+
+1. **Leave it.** Cost: whatever R1–R4 measure in the suite's CPU and wall, and nothing in the product unless R9–R12 say otherwise.
+2. **Off for test processes only.** Where the line would live: `swift test` has no package-level environment seam, so it would be a small C target with a load-time constructor linked only by the two test targets — a `Package.swift` line. For the hosted Mac target the test bundle loads into the running app, so whether it could run before the app's first open is unverified and doubtful; it would likely need the app's own line. Honesty: the tests would exercise an allocator path the app does not ship — locking and accounting only, no SQL behaviour differs — but the perf suite's timings would then describe a configuration the product never runs.
+3. **Off in the store's init.** The call must precede the process's FIRST SQLite open, and several product opens bypass `AppDatabase.configuration` (`LibraryClassifier`, `StoreEncryptionMigration`'s source queue, `ProtectionCopyPeek`'s own configuration), so a once-gate inside `configuration()` is not early enough by construction. The robust home is a load-time constructor in a small C target `VariorumCore` links — both apps and every test bundle then get it. A late call returns `SQLITE_MISUSE` and changes nothing, so its return code must be checked (an assertion in DEBUG). It is a `Package.swift` line and a new C target, not a new dependency. The phone inherits it through `VariorumCore` (its slice has the same default). What it loses: nothing read today (THE READERS).
+- *Not offered:* compiling SQLCipher ourselves with `DEFAULT_MEMSTATUS=0` — it replaces a pinned prebuilt binary dependency (author-only), and the runtime call reaches the same state.
+
+#### UNIT 2 — FOR THE ORCHESTRATOR (at the gate)
+
+- **The lever exists by reading:** statistics are ON in the linked library on both platforms (`bMemstat` = 1 in the data section; no `DEFAULT_MEMSTATUS` in the option table), and with them on every SQLite allocation and free runs the system allocator inside `mem0.mutex`. Whether turning it off moves anything is the measurement's to say.
+- **A second global mutex shares these paths and this lever does not touch it:** the page-cache group's mutex (`ENABLE_MEMORY_MANAGEMENT`). If the samples put much of the wait there, the honest result is "the lever removes X of Y", and the options page will say so.
+- **The instrument's footprint in this shared worktree, so your owed `.build` runs are not surprised:** `Package.swift` is edited only for my build's duration, and the probe file sits in `Tests/` only while I build; each window is opened and closed in this record's LIVE STATUS. A `swift build` on `.build` inside one of those windows would compile my inert constructor and add the probe's skipped tests to your counts; `swift test --skip-build` on `.build` is unaffected.
+- **The build's weight:** a fresh scratch path is a full build of the graph, swift-syntax included. I will run it at `--jobs 6`. If the stage coordinator would rather it wait for a quieter moment, that is your word to give with BUILD GO. — the test runner's width cap, adopted (VX-1180)
 
 **The unit.** Her ruling, carried out: QUESTIONS #272's addendum (2026-11-10) — the width cap `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` "is ADOPTED AT THE NEXT RECURRENCE of the interleaving class" — and R-984-4. The recurrence is VX-978's trace (`RUNNER-QUEUE CLASS: YES`; its record, Step 1 — THE VERDICT). Scope is the three places her ruling's text names (P-926-U3-1 (b), A-984-5): **the gate's invocation lines, the `Tools/` scripts, the Mac scheme's test environment.** The phone scheme is NOT touched.
 
