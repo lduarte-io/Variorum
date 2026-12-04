@@ -776,13 +776,21 @@ final class CommandRouter {
         return panel.window == activeWindowID()
     }
 
-    /// The attachment whose panel is presenting a palette now.
-    @ObservationIgnored private var paletteShownBy: UUID?
+    /// The attachments whose panel has taken a palette now — one per window
+    /// at most, since ⌘K does nothing in a window whose palette is up.
+    /// Observable: ⌘K and the window's sidebar field read it.
+    private var palettesShownBy: Set<UUID> = []
 
-    /// Whether a ⌘K palette is up over a take panel. Observable: ⌘K reads it
-    /// (a palette already up means ⌘K does nothing) and so does the sidebar's
-    /// search field (it drives nothing while a palette is up).
-    private(set) var paletteOverWriteTakesPanel = false
+    /// Whether a ⌘K palette is up over a take panel in ANY window.
+    var paletteOverWriteTakesPanel: Bool { !palettesShownBy.isEmpty }
+
+    /// **Whether a ⌘K palette is up over a take panel in `window`** — the
+    /// window of the attachment that took it. ⌘K in that window does nothing
+    /// and its sidebar field drives nothing; another window's are its own
+    /// (`PaletteAdoption.paletteIsUp`).
+    func paletteOverWriteTakesPanel(inWindow window: UUID?) -> Bool {
+        writeTakesPanels.contains { $0.window == window && palettesShownBy.contains($0.token) }
+    }
 
     func attachWriteTakesPanel(presentPalette: ((PaletteOverPanel) -> Bool)? = nil) -> UUID {
         let token = UUID()
@@ -795,30 +803,23 @@ final class CommandRouter {
         writeTakesPanels.removeAll { $0.token == token }
         // A panel that leaves under its palette takes the palette with it, so
         // the fact must not outlive it (⌘K would stay dead).
-        if paletteShownBy == token { paletteWentAway() }
+        palettesShownBy.remove(token)
     }
 
     /// **Offers a window's palette to the take panel attached in THAT window**
-    /// (A-982-9): the most recent such attachment answers, and it may decline
-    /// (A-982-10 — a panel presenting a sheet of its own). True only when a
-    /// panel took it; the window then opens nothing itself.
+    /// (A-982-9): the most recent such attachment answers. True only when its
+    /// panel took the palette; the window then opens nothing itself.
     func presentPaletteOverWriteTakesPanel(_ palette: PaletteOverPanel, inWindow window: UUID?) -> Bool {
         guard let presenter = writeTakesPanels.last(where: { $0.window == window && $0.present != nil }),
               presenter.present?(palette) == true
         else { return false }
-        paletteShownBy = presenter.token
-        paletteOverWriteTakesPanel = true
+        palettesShownBy.insert(presenter.token)
         return true
     }
 
     /// The panel's palette sheet has gone (its dismissal, any road).
     func writeTakesPanelPaletteDismissed(_ token: UUID) {
-        if paletteShownBy == token { paletteWentAway() }
-    }
-
-    private func paletteWentAway() {
-        paletteShownBy = nil
-        paletteOverWriteTakesPanel = false
+        palettesShownBy.remove(token)
     }
 
     // MARK: - Surface command handlers (LIFO — last mounted wins)

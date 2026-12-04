@@ -71,6 +71,6 @@ enum PaletteAdoption {
     /// panel. ⌘K then does nothing, and the window's sidebar field drives
     /// nothing.
     static func paletteIsUp(router: CommandRouter, window: UUID?, rootPaletteOpen: Bool) -> Bool {
-        rootPaletteOpen || router.paletteOverWriteTakesPanel
+        rootPaletteOpen || router.paletteOverWriteTakesPanel(inWindow: window)
     }
 }
