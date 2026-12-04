@@ -1418,7 +1418,7 @@ extension BookOutlineLandingTests {
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
             BookOutlineGeometry.resetNavigator()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }
@@ -1560,7 +1560,7 @@ extension BookOutlineLandingTests {
             })
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }
@@ -1666,7 +1666,7 @@ extension BookOutlineLandingTests {
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
             BookOutlineGeometry.resetNavigator()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }
@@ -1779,7 +1779,7 @@ extension BookOutlineLandingTests {
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
             BookOutlineGeometry.resetNavigator()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }
@@ -1897,7 +1897,7 @@ extension BookOutlineLandingTests {
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
             BookOutlineGeometry.resetNavigator()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }
@@ -2042,7 +2042,7 @@ extension BookOutlineLandingTests {
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
             BookOutlineGeometry.resetNavigator()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }
@@ -2137,7 +2137,7 @@ extension BookOutlineLandingTests {
             let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
             BookOutlineGeometry.forgetAnchorTops()
             BookOutlineGeometry.resetNavigator()
-            BookOutlineGeometry.forgetOutlinePins()
+            BookOutlineGeometry.forgetOutlinePins(readingID)
             BookOutlineGeometry.trace = []
             let watchdog = MainThreadWatchdog()
             defer { watchdog.stop() }

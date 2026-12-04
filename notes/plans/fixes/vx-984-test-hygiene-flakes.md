@@ -834,7 +834,7 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | U3-1 | The population: every teardown site in `App/Variorum/Variorum/` (`onDisappear`, `dismantle…`, `deinit`, `viewDidMoveToWindow`/`viewWillMove(toWindow:)`), each body and each helper it calls read for a DEBUG oracle write | **DONE** — THE POPULATION below |
 | U3-2 | The sweep table, every row verdicted | **DONE** (verdicts) — THE SWEEP TABLE below; each FIXED row's pin PENDING until U3-3 |
 | U3-3 | The fixes (onto `OwnedRegistrations` / `OwnedSlot`), one pure pin each | **BUILT** — all eleven FIXED rows (`6337af2cd` the first five; this commit the other six and the 17 pin lines whose assignment became a named reset door, C4's precedent); the pure pins `DebugOracleTeardownTests` (11 tests, next commit). `build-for-testing` SUCCEEDED (21:45), no new warning in a touched file. Every run PENDING — the window |
-| U3-4 | VX-726 | PENDING |
+| U3-4 | VX-726 | **BUILT** (this commit) — a REAL deterministic red-on-old exists for the forget arm (U3 — VX-726 below); the shared-key read arm lands as hygiene with its reason. Runs PENDING — the window |
 | U3-5 | `build-for-testing` headless (`DerivedData/vx984-uS`) | PENDING |
 | U3-6 | THE WINDOW PLAN | PENDING |
 
@@ -892,6 +892,19 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | 37 | `BookIndexGeometry` (`Features/BookView/BookIndexView.swift`) | `BookIndexView.swift:724`, `:760`, `:1803` | `release(owner:)`, `withdrawTakes…(_, owner:)` | — | **SAFE** — on the type |
 | 38 | `StatusToastOracle` (`Registry/StatusToast.swift`) | `StatusToast.swift:181`, `:242` | `release(owner:)`, `releaseBand(owner:)` | — | **SAFE** — on the type |
 | 39 | `MonitorView.installedMonitors` (`Core/Views/CommentsPanel.swift`) | `CommentsPanel.swift:807` (`viewDidMoveToWindow` → `release()`) | `−1` | — | **SAFE** — a counter |
+
+#### U3 — VX-726 (the rider)
+
+**The trace.** `OutlineWritingSurfaceTests.outlinesOnlyBottomChromeIsThePositionBar` (`App/Variorum/VariorumTests/BookViewTests.swift`) did two things the ticket names. (1) It read `BookOutlineGeometry.outlinePinFrames[readingID]` with a reading id `withBookWorld`'s `.incrementing` generator mints identically in every suite's world, so another suite's Outline on screen at the same moment could be the newest writer under that key and answer the pin. (2) It opened with `forgetOutlinePins()`, a store-wide wipe of three stores (the bar's words, its frame, the page's scroll). The ticket said no red was possible under a serial scheme; that premise is gone — the hosted run interleaves suites in one process (unit W: parallelization ON; the width cap bounds the bodies in flight at 24, it does not serialize them).
+- **Arm (2) has a deterministic red, and it is the harm the pin does to OTHER suites:** an Outline's bar and page re-report only when their geometry moves, so a book another suite has on screen and settled does not re-register after the wipe — its records are simply gone while it stands. Deterministic because nothing has to interleave INSIDE the pin: the other book's records stand before the pin starts and are read after it ends.
+- **Arm (1) lands as hygiene, with its reason:** a deterministic red would need a twin to publish under the shared `.incrementing` key between the pin's own record and its read, and that key is the very key every other `.incrementing` Outline suite reads — a drill that published there would itself be the interference it demonstrates, reddening those suites. The live uuid removes the shared key by construction (the `OutlineRoomTests` precedent).
+
+**The fix (test side, plus one DEBUG door):**
+- `withBookWorld` and `withHostedBook` take a `uuid:` parameter (default `.incrementing`, so every other pin in the file is unchanged); this pin passes the live generator.
+- The pin no longer clears anything first: its reading id is fresh, so no record of its own can stand, and a forget after the mount would take its own first report (`withHostedBook` mounts before it hands over the id). Its doc says so.
+- `BookOutlineGeometry.forgetOutlinePins()` (store-wide) is REPLACED by `forgetOutlinePins(_ readingID:)`, which forgets that book's three records only (`Features/BookView/BookView.swift`, inside `#if DEBUG`). Its other eight callers — seven in `BookOutlineLandingTests`, one in `BookTagsSwitchPlaceTests` — each pass the `readingID` already in scope at the call, one line per site; with the store-wide door gone, no pin can wipe another book's records. (Those eight keep `.incrementing` worlds: their key-scoped forget still meets other `.incrementing` books under the same id — the parallel-suites axis C4 named, not widened here; NOTICED.)
+
+**The pin:** `OutlineWritingSurfaceTests.thePositionBarPinLeavesEveryOtherBooksRecordsStanding` (same suite, `.serialized`): another book's three records are registered under a fresh id and owner (what a mounted Outline's bar and page write), the real position-bar pin runs (called directly), and all three must still stand. Green on this tree by construction (nothing store-wide remains); its red-on-old is R-726 in the window.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
