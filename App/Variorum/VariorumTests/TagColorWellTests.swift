@@ -17,8 +17,9 @@
 //  action (AppKit's `activate`, the panel's colour handed in by
 //  `takeColorFrom`, the well's action — the road the panel drives), the
 //  panel's answer to the well's own colour, the panel's close, the popover's
-//  teardown, and the face's wiring read from its source. That a real click
-//  in the panel leaves the popover standing is the walk's to show.
+//  teardown, the real door leaving while its popover is held, and the face's
+//  wiring read from its source. That a real click in the panel leaves the
+//  popover standing is the walk's to show.
 //
 
 import AppKit
@@ -190,6 +191,72 @@ struct TagColorWellTests {
         rig.hosting.layoutSubtreeIfNeeded()
         #expect(!rig.well.isActive, "the well left with the popover and let the panel go")
         #expect(writes.isEmpty && !rig.selector.holdsOpen)
+    }
+
+    /// Every `TagColorWell.Well` in the app's visible windows — a popover's
+    /// content stands in a window of its own.
+    private static func visibleWells() -> [TagColorWell.Well] {
+        func find(_ view: NSView?) -> [TagColorWell.Well] {
+            guard let view else { return [] }
+            if let well = view as? TagColorWell.Well { return [well] }
+            return view.subviews.flatMap { find($0) }
+        }
+        return NSApp.windows.filter(\.isVisible).flatMap { find($0.contentView?.superview ?? $0.contentView) }
+    }
+
+    /// **The door leaving while the popover is held settles the draft once**,
+    /// as a click away does (PROVISIONAL P-1151-R2-1). A held popover does not
+    /// close on a click outside it, but that click still lands on what it hits
+    /// — a Settings pane switch, the row's delete, the window's close — and
+    /// those remove the door itself. The real door, mounted; its popover
+    /// opened by the swatch's own act; the panel takes its well and drafts;
+    /// the host then removes the door. RED ON OLD if SwiftUI tears the
+    /// popover down without writing `false` through its `isPresented` binding
+    /// (the only road to `close()` before the door's own `onDisappear`): the
+    /// draft would be dropped silently.
+    @Test func theDoorLeavingWhileHeldSettlesTheDraftOnce() throws {
+        let stamp = Date(timeIntervalSince1970: 1_782_864_000)
+        let tag = VariorumCore.Tag(
+            id: "t-r2-door-leaving", name: "week", path: "week", color: "sea",
+            createdAt: stamp, updatedAt: stamp)
+        var writes: [TagColorChoice?] = []
+        let hosting = NSHostingView(rootView: AnyView(
+            TagColorDoor(tag: tag) { writes.append($0) }.padding(24)))
+        let window = NSWindow(
+            contentRect: NSRect(x: 120, y: 160, width: 240, height: 120),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        defer {
+            hosting.rootView = AnyView(EmptyView())
+            window.orderOut(nil)
+            window.contentView = nil
+            window.close()
+            if NSColorPanel.sharedColorPanelExists { NSColorPanel.shared.orderOut(nil) }
+        }
+        spin(0.2)
+        let door = try #require(TagColorDoorProbe.doors[tag.id], "the premise: the door stands")
+        let before = Set(Self.visibleWells().map(ObjectIdentifier.init))
+        door.open()
+        var opened: TagColorWell.Well?
+        let deadline = Date().addingTimeInterval(2)
+        while opened == nil, Date() < deadline {
+            spin(0.05)
+            opened = Self.visibleWells().first { !before.contains(ObjectIdentifier($0)) }
+        }
+        let well = try #require(opened, "the premise: the swatch's act opened the popover with its well")
+        let selector = try #require(door.selector(), "the premise: the open popover's brain")
+        well.activate(true)
+        #expect(selector.holdsOpen, "the premise: the panel edits the well — the popover holds")
+        panelMoves(well, to: 0x3E8C77)
+        #expect(near(selector.draft, 0x3E8C77) && writes.isEmpty, "the premise: a drafted colour, nothing written yet")
+        hosting.rootView = AnyView(EmptyView())
+        spin(0.3)
+        #expect(TagColorDoorProbe.doors[tag.id] == nil, "the premise: the door left")
+        #expect(writes.count == 1 && near(writes.first ?? nil, 0x3E8C77),
+                "the door leaving settles the drafted colour exactly once: \(writes)")
+        #expect(!well.isActive, "…and its well lets the panel go")
     }
 
     /// **The face's wiring, read**: the popover's content holds while the

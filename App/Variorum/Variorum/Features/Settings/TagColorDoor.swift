@@ -93,6 +93,15 @@ struct TagColorDoor: View {
         .onChange(of: tag.color) { _, stored in
             selector?.storedChanged(TagColorChoice(stored: stored))
         }
+        // The door itself leaving (a pane switch, the row deleted, the window
+        // closing — reachable while the popover is held, since a held
+        // popover's outside click still lands) closes the popover as a click
+        // away does: a drafted colour settles once (PROVISIONAL P-1151-R2-1).
+        .onDisappear { close() }
+        #if DEBUG
+        .onAppear { TagColorDoorProbe.doors[tag.id] = .init(open: { open() }, selector: { selector }) }
+        .onDisappear { TagColorDoorProbe.doors[tag.id] = nil }
+        #endif
     }
 
     // MARK: - Opening and closing
@@ -276,6 +285,23 @@ struct TagColorDoor: View {
         }
     }
 }
+
+#if DEBUG
+/// **The mounted colour doors, for pins** (the `MintGatheringProbe`
+/// pattern): each standing door's own swatch press and its open popover's
+/// brain, by tag id.
+@MainActor
+enum TagColorDoorProbe {
+    struct Door {
+        /// The row swatch's act — what its button performs.
+        let open: () -> Void
+        /// The open popover's brain; nil while it is closed.
+        let selector: () -> TagColorSelector?
+    }
+
+    static var doors: [String: Door] = [:]
+}
+#endif
 
 // MARK: - The well and ⎋
 

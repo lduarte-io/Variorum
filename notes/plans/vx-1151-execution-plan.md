@@ -1458,7 +1458,7 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 | R2-F4 — the activation echo guard pinned on the AppKit road | DONE (pins) — two pins on the AppKit road; the verdict is the hosted run's (green ⇒ hollow, kept as guards; red ⇒ the fix named below, by arm); `build-for-testing` OWED (QUIET) |
 | R2-F6 — `thePopoverClosingLetsGoOfThePanel` reads the teardown | DONE (pin) — the face's order (`dismiss()`, then the content goes), a premise that the well is still active before the teardown; the revert listed; `build-for-testing` OWED (QUIET); hosted OWED |
 | H-5 — the line policy at `TagColorDoor.swift`'s bare `.fixedSize()` | DONE (code) — `.lineLimit(1)` on the well; the lint's rule replicated headless over `Variorum/`: 157 sites, 0 offenders; hosted `ChromeLineLimitTests` OWED |
-| R2-F2 — the door's disappearance settles the draft | NOT STARTED |
+| R2-F2 — the door's disappearance settles the draft | DONE (code) — `.onDisappear { close() }` on the door (P-1151-R2-1); a DEBUG door probe; the hosted pin on the real door; P-1151-R1-3 re-worded below; `build-for-testing` OWED (QUIET); hosted green + red OWED; two walk steps |
 | AR-H3 with R2-F3 — the flattening reverted, the rows built once, the comments | NOT STARTED |
 | H-2b — the below-the-fold arm's 7-pt over-scroll | NOT STARTED |
 | R2-F7 — List's room carries the empty lane's menu | NOT STARTED |
@@ -1494,8 +1494,6 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 
 **One-line revert:** in `TagColorWell.dismantleNSView`, delete `if well.isActive { well.deactivate() }` ⇒ RED at "the well left with the popover and let the panel go". If AppKit deactivates a well that leaves its window on its own, that claim is green on both sides — hollow for the dismantle line — and the hosted run says so.
 
-
-
 ##### H-5 — the well's `fixedSize` states its line policy
 
 **The mechanism (the window's red, read).** `ChromeLineLimitTests` (P-8) requires every bare `.fixedSize()` in the Mac app's sources to state a line policy within the four lines above it; the popover's well (`TagColorDoor.hexEntry`) had none — the window's one offender, `TagColorDoor.swift:221`.
@@ -1503,3 +1501,15 @@ Disclosed by the reviewer: its one Sonnet lookup ran three small headless Swift 
 **The fix:** `.lineLimit(1)` before the well's `.fixedSize()`, with a one-line comment (the well draws no text; the rule binds every bare site). The rule replicated headless (a script, not a build) over `App/Variorum/Variorum`: 157 sites, 0 offenders.
 
 **The pin:** `ChromeLineLimitTests` (top-level type), RED at the window, GREEN expected. **One-line revert:** delete that `.lineLimit(1)` ⇒ RED naming `TagColorDoor.swift`.
+
+##### R2-F2 — the held popover, said truly; the door's disappearance settles the draft
+
+**The mechanism (the reviewer's; the teardown half SPECULATIVE).** `.interactiveDismissDisabled(true)` makes the popover non-transient: an outside click no longer closes it, but it still lands on what it hits. While the popover is held, (a) a press on another row's swatch opens that row's own popover beside it (each door owns its `@State` selector and its `.popover`), and (b) a Settings pane switch, the row's delete or the window's close removes the door itself. `close()` — the one road that settles a draft at a close — ran only from the `isPresented` binding's setter; whether SwiftUI writes `false` through it when the presenting view is removed is undocumented, and if it does not, the drafted colour was dropped silently, against the click-away-keeps rule.
+
+**The fix** (`Features/Settings/TagColorDoor.swift`): the door's body ends with `.onDisappear { close() }` — the door leaving closes its popover as a click away does: a drafted colour that differs settles once, and the selector goes inert (a second `close()`, from the binding, finds no selector). **PROVISIONAL P-1151-R2-1** (alternative: the door's leaving abandons the draft, as ⎋ does). A DEBUG `TagColorDoorProbe` (the `MintGatheringProbe` pattern) publishes each standing door's own swatch act and its open popover's brain by tag id, registered on appear and removed on disappear.
+
+**The pin** (`TagColorWellTests.theDoorLeavingWhileHeldSettlesTheDraftOnce`, the top-level type `TagColorWellTests`): the real `TagColorDoor` (sea) mounted in a window; its popover opened by the swatch's own act (the probe); the popover's own well found in the app's visible windows; the panel takes it (premise: held) and drafts `#3E8C77` (premise: nothing written); the host removes the door; then: the door left (the probe's entry is gone — the `onDisappear` road ran), exactly ONE write, ≈ `#3E8C77`, and the well let the panel go. **One-line revert:** delete `.onDisappear { close() }` in `TagColorDoor.body` ⇒ RED at "settles the drafted colour exactly once" IF SwiftUI removes the popover without writing through the binding. If it is GREEN with the line deleted, the teardown half is HOLLOW on this macOS (SwiftUI does write `false`): the line is then a belt over a documented-nowhere behaviour, the orchestrator's call to keep or drop.
+
+**P-1151-R1-3, re-worded for QUESTIONS (what really happens while the popover is held):** while the Colors panel edits the well, a click outside the popover does not close it — but the click still lands where it falls: on another tag's swatch it opens that tag's popover beside this one; on a Settings pane, the sidebar or the window's close it removes this door, and the popover closes with its drafted colour settled once (P-1151-R2-1). The ways to close it in place are a swatch, the custom swatch (settles the draft), ⏎ in the field, ⎋ (abandons — while the popover's own window is key; R2-F5's case aside) and closing the Colors panel (the hold ends; a click away then closes and keeps the draft). Alternatives as before: (b) a visible "done" door; (c) semitransient (close on a click in the Settings window but not in the panel — not reachable through SwiftUI's popover).
+
+**Walk steps owed:** with the popover held, press another tag's swatch (a second popover opens; the first stays); with the popover held and a colour drafted, switch Settings panes (the popover closes; the tag wears the drafted colour — one write).
