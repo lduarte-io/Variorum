@@ -636,6 +636,35 @@ struct MintArrivalScrollTests {
         return chosen
     }
 
+    /// The walk's place: the page at its top with a lane's heading low on it
+    /// and its notes below the fold. Where this fixture's layout puts no
+    /// heading in the page's low half at the top, the first heading below the
+    /// page's three-quarter line is brought to it (re-aimed from the page's
+    /// own report, `aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote`'s road) —
+    /// the shape, not the top, is what the press needs.
+    private static func placeBelowTheFold(
+        _ rig: LaneRig, _ byLane: [[String]], viewport: CGFloat, scroll: NSScrollView
+    ) async -> (chosen: (lane: Int, heading: CGFloat, landing: CGFloat)?, aim: [Int], headings: [Int]) {
+        func heading(_ lane: Int) -> CGFloat? {
+            BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key(lane))]
+        }
+        let headings = (0..<byLane.count).map { heading($0).map { Int($0) } ?? -1 }
+        if let chosen = laneBelowTheFold(byLane, viewport: viewport) { return (chosen, [], headings) }
+        let line = viewport * 0.75
+        guard let lane = (0..<byLane.count).first(where: { (heading($0) ?? -1) > line }) else {
+            return (nil, [], headings)
+        }
+        var aim: [Int] = []
+        for _ in 0..<4 {
+            guard let now = heading(lane) else { break }
+            aim.append(Int((now - line).rounded()))
+            if abs(now - line) < 1 { break }
+            BookPageScroll.move(scroll, by: now - line)
+            await rig.settle(until: { abs((heading(lane) ?? 0) - line) < 1 }, turns: 60)
+        }
+        return (laneBelowTheFold(byLane, viewport: viewport), aim, headings)
+    }
+
     /// What one below-the-fold landing did, for the record: the page's every
     /// move and who made it, the keep home's story, the new row frame by
     /// frame, and every row above it whose height moved after the new row
@@ -709,13 +738,11 @@ struct MintArrivalScrollTests {
             })
             let viewport = try #require(rig.viewport, "the page reported its height")
             let scroll = try #require(rig.pageScroll, "the page's scroll view")
+            let placed = await Self.placeBelowTheFold(rig, byLane, viewport: viewport, scroll: scroll)
+            let headings = placed.headings
+            let chosen = try #require(placed.chosen,
+                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings at the top \(headings) of \(viewport); aim \(placed.aim))")
             let mark0 = BookPageScroll.mark(scroll)
-            try #require(abs(mark0) < 1, "the premise: the page stands at its top (\(mark0))")
-            let headings = (0..<5).map {
-                BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))].map { Int($0) } ?? -1
-            }
-            let chosen = try #require(Self.laneBelowTheFold(byLane, viewport: viewport),
-                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings \(headings) of \(viewport))")
 
             let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
             let before = Set(rig.model.entries.map(\.postID))
@@ -736,7 +763,10 @@ struct MintArrivalScrollTests {
             moves.stop()
 
             let anchor = BookOutlineRows.Row.noteAnchor(minted)
-            print("W-3 TRACE live-shape: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing) headings=\(headings)")
+            print("W-3 TRACE live-shape: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
+                  "headings at the top=\(headings) aim=\(placed.aim)",
+                  "responder=\(rig.window.firstResponder.map { String(describing: type(of: $0)) } ?? "none")",
+                  "windowKey=\(rig.window.isKeyWindow) appActive=\(NSApp.isActive)")
             Self.landingStory(
                 "live-shape", anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
                 sampler: sampler, moves: moves, traceStart: traceStart)
@@ -777,9 +807,10 @@ struct MintArrivalScrollTests {
             }, turns: 400)
             let earlier = try #require(rig.model.focusedPostID, "the premise: monday's \"+\" made and focused a note")
             await rig.hold(seconds: 0.3)
+            let placed = await Self.placeBelowTheFold(rig, byLane, viewport: viewport, scroll: scroll)
+            let chosen = try #require(placed.chosen,
+                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings \(placed.headings); aim \(placed.aim))")
             let mark0 = BookPageScroll.mark(scroll)
-            let chosen = try #require(Self.laneBelowTheFold(byLane, viewport: viewport),
-                                      "the premise: a lane whose heading stands low on the page with its notes below the fold")
 
             let before = Set(rig.model.entries.map(\.postID))
             let traceStart = BookOutlineGeometry.trace.count
@@ -801,7 +832,8 @@ struct MintArrivalScrollTests {
             let anchor = BookOutlineRows.Row.noteAnchor(minted)
             let earlierAnchor = BookOutlineRows.Row.noteAnchor(earlier)
             print("W-3 TRACE after-a-mint: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
-                  "earlier expanded=\(rig.model.isExpanded(earlier))",
+                  "aim=\(placed.aim) earlier expanded=\(rig.model.isExpanded(earlier))",
+                  "responder=\(rig.window.firstResponder.map { String(describing: type(of: $0)) } ?? "none")",
                   "earlier h=\(String(describing: BookOutlineGeometry.rowHeights[earlierAnchor]))")
             Self.landingStory(
                 "after-a-mint", anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
@@ -850,7 +882,7 @@ private final class PageMoves {
         guard abs(delta) > 0.25 else { return }
         last = now
         let frames = Thread.callStackSymbols.dropFirst(2).compactMap(Self.readable)
-        moves.append(Move(mark: now, delta: delta, frames: Array(frames.prefix(18))))
+        moves.append(Move(mark: now, delta: delta, frames: Array(frames.prefix(30))))
     }
 
     func stop() {
@@ -871,6 +903,7 @@ private final class PageMoves {
         let image = String(parts[1])
         let symbol = parts[3...].joined(separator: " ")
         let named = demangle(symbol)
+        if image.contains("VariorumTests") { return nil }  // this recorder's own frames
         let ours = image.contains("Variorum")
         guard ours || keywords.contains(where: { named.contains($0) }) else { return nil }
         return "\(image) \(named.prefix(220))"
