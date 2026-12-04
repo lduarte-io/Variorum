@@ -96,6 +96,16 @@ struct CatalogWorld: Sendable {
     // Private book takes back, a note of the hidden wing.
     var trashedRead = ""
     var trashedSecret = "", trashedPrivate = "", trashedInDiary = "", trashedAttic = ""
+    // VX-1168: a Studio gathering in the Trash, a Studio book in the Trash with
+    // its chapter, a Studio book finished over a deleted chapter and a deleted
+    // chapter of the Interleaved book (held at read) — every store — and (A
+    // only) books in the Trash beyond reach once back — an ungranted Home book,
+    // a Private Studio book, a book of the hidden wing, a Studio book wearing
+    // the deleted-Journal mark — and a deleted chapter of a hidden book.
+    var trashedGathering = "", trashedChapterBook = "", trashedBookChapter = "", finishedChapter = ""
+    var interleavedChapter = ""
+    var trashedHomeBook = "", trashedPrivateBook = "", trashedAtticBook = "", trashedJournal = ""
+    var deadHiddenChapter = ""
 }
 
 /// One call of the walk.
@@ -279,6 +289,24 @@ struct MCPTwoStoreCatalogServerTests {
         _ = try ops.addPostToReading(trashedRead.id, to: w.interleaved)
         try ops.deleteContainer(trashedRead.id)
         w.trashedRead = trashedRead.id
+        // VX-1168: what the book and chapter put back arms name — minted last.
+        let trashedGathering = try ops.createReading(
+            name: "Trashed gathering", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(idea.id)),
+            wingId: studio.id)
+        try ops.deleteReading(trashedGathering.id)
+        w.trashedGathering = trashedGathering.id
+        let chaptered = try ops.createReading(name: "Chaptered", kind: .book, wingId: studio.id)
+        w.trashedBookChapter = try ops.createSection(in: chaptered.id, name: "Its chapter").id
+        try ops.deleteReading(chaptered.id)
+        w.trashedChapterBook = chaptered.id
+        let finishedBook = try ops.createReading(name: "Finished over a chapter", kind: .book, wingId: studio.id)
+        let finishedPart = try ops.createSection(in: finishedBook.id, name: "Gone part")
+        try ops.deleteSection(finishedPart.id)
+        try ops.lockReading(finishedBook.id)
+        w.finishedChapter = finishedPart.id
+        let readPart = try ops.createSection(in: w.interleaved, name: "Read part")
+        try ops.deleteSection(readPart.id)
+        w.interleavedChapter = readPart.id
         return w
     }
 
@@ -468,6 +496,26 @@ struct MCPTwoStoreCatalogServerTests {
             w.trashedPrivate = privateNote.id
             w.trashedInDiary = inDiary.id
             w.trashedAttic = atticPage.id
+            // VX-1168: books in the Trash beyond reach once back — an ungranted
+            // Home book, a Private Studio book, a book of the hidden wing, a Studio
+            // book wearing the deleted-Journal mark (THE Journal stands, so her
+            // body would return it demoted) — and a deleted chapter of a hidden book.
+            let homeBook = try ops.createReading(name: "Trashed home book", kind: .book)
+            let privateBook = try ops.createReading(name: "Trashed private book", kind: .book, wingId: w.studio)
+            _ = try ops.setBookPrivate(privateBook.id, true)
+            let atticTrashed = try ops.createReading(name: "Trashed attic book", kind: .book, wingId: w.attic)
+            let days = try ops.createReading(name: "Trashed days", kind: .book, wingId: w.studio)
+            for book in [homeBook, privateBook, atticTrashed, days] { try ops.deleteReading(book.id) }
+            try h.database.write { db in
+                try db.execute(sql: "UPDATE reading SET profile = 'daily_deleted' WHERE id = ?", arguments: [days.id])
+            }
+            w.trashedHomeBook = homeBook.id
+            w.trashedPrivateBook = privateBook.id
+            w.trashedAtticBook = atticTrashed.id
+            w.trashedJournal = days.id
+            let deadChapter = try ops.createSection(in: w.secretBoard, name: "Deleted hidden chapter")
+            try ops.deleteSection(deadChapter.id)
+            w.deadHiddenChapter = deadChapter.id
         }
     }
 
@@ -663,5 +711,8 @@ extension CatalogWorld {
         privateDuplicable = a.privateDuplicable; twinDuplicate = a.twinDuplicate
         trashedSecret = a.trashedSecret; trashedPrivate = a.trashedPrivate
         trashedInDiary = a.trashedInDiary; trashedAttic = a.trashedAttic
+        trashedHomeBook = a.trashedHomeBook; trashedPrivateBook = a.trashedPrivateBook
+        trashedAtticBook = a.trashedAtticBook; trashedJournal = a.trashedJournal
+        deadHiddenChapter = a.deadHiddenChapter
     }
 }
