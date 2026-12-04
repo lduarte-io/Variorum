@@ -635,6 +635,11 @@ nonisolated enum MCPPaneCopy {
         // A note put back from the Trash: a refused one logs no title (the
         // note is still in the Trash), so the line says "a note".
         case "restore_note": return "putting back \(at) from the Trash"
+        // A book or a gathering put back from the Trash (a refused dead id logs
+        // no title, so the line says "a book"); a chapter restored, logged on
+        // its book.
+        case "restore_book": return "putting back \(at) from the Trash"
+        case "restore_chapter": return "restoring a chapter of \(at)"
         // VX-168 — a connection the setup key turned away, said precisely
         // here (the client hears one sentence for all of them).
         case "connect_bare": return "connecting without a setup key"
@@ -840,6 +845,11 @@ nonisolated enum MCPPaneCopy {
         case "duplicate_book": return "duplicated \(at)" + times
         // A note put back from the Trash, logged on the note.
         case "restore_note": return "put back \(at) from the Trash" + times
+        // A book or a gathering put back, logged on it; a chapter restored,
+        // logged on its book.
+        case "restore_book": return "put back \(at) from the Trash" + times
+        case "restore_chapter":
+            return n == 1 ? "restored a chapter of \(at)" : "restored \(n) chapters of \(at)"
         case _ where MCPDuplicateBookActivity.leftOut(inAct: act) != nil:
             return "filled \(at) with copies of the notes"
                 + MCPReceiptCopy.leftOutWords(MCPDuplicateBookActivity.leftOut(inAct: act) ?? 0, form: .activity) + times
@@ -1761,6 +1771,14 @@ nonisolated enum MCPReceiptCopy {
             let short = "\(first.clientName) put back a note from the Trash\(tail)"
             if short.count <= budget { return short }
         }
+        // ONE book or gathering put back, or chapter restored, keeps what it did
+        // — a book with every note that came back with it — its titles dropped.
+        if run.count == 1 {
+            for words in titleFreeRestorePhrases(first) {
+                let short = "\(first.clientName) \(words)\(tail)"
+                if short.count <= budget { return short }
+            }
+        }
         // A run of ONE configuration act keeps what it did, its titles dropped.
         if let words = titleFreeConfigurationPhrase(run) {
             let short = "\(first.clientName) \(words)\(tail)"
@@ -2138,7 +2156,38 @@ nonisolated enum MCPReceiptCopy {
         // A note put back from the Trash, keyed on the note (Open › opens it).
         case .noteRestore:
             return n == 1 ? "put back \(quoted(receipts[0].targetTitle)) from the Trash" : "put back \(n) notes from the Trash"
+        // A book put back, keyed on it, its count HER count: every note that came
+        // back from the Trash with it. A gathering holds none. A chapter
+        // restored, keyed on its book, its detail the chapter's name.
+        case .bookRestore:
+            return n == 1
+                ? "put back the book \(quoted(receipts[0].targetTitle)) from the Trash" + notesBack(receipts[0].count)
+                : "put back \(n) books from the Trash"
+        case .gatheringRestore:
+            return n == 1 ? "put back the gathering \(quoted(receipts[0].targetTitle)) from the Trash"
+                : "put back \(n) gatherings from the Trash"
+        case .chapterRestore:
+            return n == 1 ? "restored the chapter \(quoted(receipts[0].detail))" : "restored \(n) chapters"
         }
+    }
+
+    /// One book or gathering put back, or chapter restored, said without its
+    /// titles, longest first — a book's count of the notes that came back with
+    /// it in every form; empty for every other act.
+    private static func titleFreeRestorePhrases(_ receipt: MCPWriteReceipt) -> [String] {
+        switch receipt.act {
+        case .bookRestore:
+            let notes = notesBack(receipt.count)
+            return ["put back a book from the Trash" + notes, "put back a book" + notes]
+        case .gatheringRestore: return ["put back a gathering from the Trash"]
+        case .chapterRestore: return ["restored a chapter"]
+        default: return []
+        }
+    }
+
+    /// The notes a book put back brought back with it — nothing while none.
+    private static func notesBack(_ count: Int) -> String {
+        count == 0 ? "" : " with its \(count) note\(count == 1 ? "" : "s")"
     }
 
     /// One duplicate's shorter forms, longest first: the new book's name

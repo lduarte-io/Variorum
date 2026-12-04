@@ -66,9 +66,9 @@ extension MCPToolCatalog {
     /// Decided at edit on the chapter's book (`delete_chapter`'s scopes).
     /// Chapters are never Trash items, so no window is promised.
     static let restoreChapter = MCPToolDeclaration(
-        name: "restore_chapter", rung: .edit, title: "Bring back a deleted chapter",
+        name: "restore_chapter", rung: .edit, title: "Restore a deleted chapter",
         description: """
-            Bring back a deleted chapter of a book, as the author's Restore Last Deleted Chapter does \
+            Restore a deleted chapter of a book, as the author's Restore Last Deleted Chapter does \
             for the newest one: section_id names any deleted chapter of a book that is not itself in \
             the Trash (put the book back first with restore_book), however long ago it was deleted — \
             chapters are not Trash items. Its notes are filed under it again: they never left the \

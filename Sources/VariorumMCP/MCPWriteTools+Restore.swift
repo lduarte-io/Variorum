@@ -10,22 +10,29 @@ import VariorumCore
 ///
 /// **Restore, then decide** (`Operations.restoreFromTrash`): inside the act's
 /// transaction her Put back body runs first and the standing guard then decides
-/// the RESTORED rows at edit by the one rule — the note's wing after a re-home,
-/// its revived memberships, its fence — so no second rule for a dead row's
-/// facts exists. A refusal rolls the whole act back. Nothing is decided before
-/// the act on a dead id (a dead place has no grant sheet to ask on), so no ask
-/// is raised; a client that would read the thing but not edit it hears the
-/// guard's rung-too-low words with no ask. The client's standing is read first
-/// and anything failing before the guard decided fails closed to the one shape.
+/// the RESTORED rows at edit by the one rule — the wing after a re-home, the
+/// revived memberships, the fence; a reading by its own kind, a book's or a
+/// gathering's place — so no second rule for a dead row's facts exists. THE
+/// daily Journal fails closed with the rest (its answer would otherwise turn on
+/// whether a hidden Journal stands). A refusal rolls the whole act back.
+/// Nothing is decided before the act on a dead id (a dead place has no grant
+/// sheet to ask on), so no ask is raised; a client that would read the thing
+/// but not edit it hears the guard's rung-too-low words with no ask. The
+/// client's standing is read first and anything failing before the guard
+/// decided fails closed to the one shape.
 ///
 /// **A live id takes `put_back`'s posture**: the ordinary snapshot
 /// at edit, her ask raised for a holder below edit, the guard again inside the
 /// act, then one sentence — it is not in the Trash — said only to a client that
 /// reaches it at edit.
 ///
+/// **A chapter is never a Trash row**: its book is live, so `restore_chapter`
+/// decides the book first in the ordinary order and runs her chapter restore
+/// after the guard; any deleted chapter of a live book, with no window.
+///
 /// **No write widens reach**: the act lands only where the client's
-/// grants already reach the restored note; the revival pass may demote a
-/// membership, never add one. The answer names only books the client can read.
+/// grants already reach the restored thing; the revival pass may demote a
+/// membership, never add one. The answers name only what the client can read.
 extension MCPWriteTools {
     func parseRestoreNote(_ args: [String: Value]) throws -> Job {
         .restoreNote(noteID: try requiredString(args, "note_id"))
@@ -55,7 +62,7 @@ extension MCPWriteTools {
     /// A chapter named to `restore_chapter` that is not deleted — said only
     /// past the edit decision on its book.
     static let chapterNotDeletedWords =
-        "That chapter isn't deleted \u{2014} it's in its book, so there is nothing to bring back."
+        "That chapter isn't deleted \u{2014} it's in its book, so there is nothing to restore."
 
     /// `restore_book`'s list cap (the door's 200 — `duplicateBookListCap`'s).
     static let restoreBookListCap = 200
