@@ -822,6 +822,22 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 
 **What you return:** the sweep table · each fix with its pin and revert result (pure ones run headless already) · VX-726's verdict (a real red, or hygiene with the reason) · the WINDOW PLAN · the tip SHA.
 
+### UNIT 3 RECORD
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen — every pin of this unit lives in `App/Variorum/VariorumTests` (the oracles are app-module types), so every green and every red-on-old is the WINDOW's (THE WINDOW PLAN, below); the stage not claimed, dec3 not messaged; canon, skills, `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` and `notes/AppSpecRecord.md` not edited.
+
+**Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none (the sweep's scripts live in the session scratchpad, never tracked).
+
+| # | Step | Status |
+|---|---|---|
+| U3-0 | Reading: KICKOFF, THE CAST, THE CONSTITUTION (the delivery law, the sweep-table form), ENVIRONMENT TRAPS, STAGE & COORDINATION, UNIT W's WINDOW PLAN (4) and A-984-10, this brief; `Core/Views/DebugOracleOwnership.swift` whole; the 18k UNIT C4 RECORD whole; the VX-915 BATCH 1 FOLLOW-UP; `PrivateMarkProbe` / `OwnershipBadgeProbe`; VX-945 and VX-726 on Linear (no comments on either); the VX-724 record's R2-F-1; `OutlineRoomTests`' live-UUID precedent | DONE (this commit) |
+| U3-1 | The population: every teardown site in `App/Variorum/Variorum/` (`onDisappear`, `dismantle…`, `deinit`, `viewDidMoveToWindow`/`viewWillMove(toWindow:)`), each body and each helper it calls read for a DEBUG oracle write | IN PROGRESS |
+| U3-2 | The sweep table, every row verdicted | PENDING |
+| U3-3 | The fixes (onto `OwnedRegistrations` / `OwnedSlot`), one pure pin each | PENDING |
+| U3-4 | VX-726 | PENDING |
+| U3-5 | `build-for-testing` headless (`DerivedData/vx984-uS`) | PENDING |
+| U3-6 | THE WINDOW PLAN | PENDING |
+
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
 **The unit.** Her ruling R-984-5, built: SQLite's memory statistics are turned off when VariorumCore's image loads, before any database in the process opens, with the call's return code recorded and checked. Everything unit 2 measured stands as the reason; nothing in the code base, GRDB or SQLCipher reads the statistics (unit 2's THE READERS).
