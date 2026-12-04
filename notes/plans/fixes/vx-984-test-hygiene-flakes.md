@@ -833,7 +833,7 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 
 ### UNIT S RECORD
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** everything below is PENDING until its line flips. The return-code CHECK is not built: its placement is the fork reserved for the orchestrator (FOR THE ORCHESTRATOR). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** STOPPED AT THE FORK — the return-code CHECK is not built; its placement is proposed under UNIT S — FOR THE ORCHESTRATOR (1) and waits for the answer. Not yet run, all after the answer: the Mac `build-for-testing` and the phone `build` (S6), the two whole-package runs (S7), the four `sqlite3_db_status` suites' counts (S8). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
 
 **Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none.
 
@@ -842,13 +842,13 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | S0 | Read: KICKOFF (R-984-5), THE CAST, ENVIRONMENT TRAPS, the whole UNIT 2 RECORD (THE SETTING, THE READERS, I-1, THE OPTIONS) and its adjudication, UNIT W's adjudication (A-984-11), this brief; `Package.swift` and CArgon2's declaration; `AppDatabase.swift` and every other open site; SyncSpec §12's opening; CastleRules through rule 24. The readers re-grepped | DONE (this commit) — S0 below |
 | S1 | The C target, its `Package.swift` lines, the load-time constructor | **DONE** (this commit) — S1 below |
 | S2 | The two pins (the recorded code is `SQLITE_OK`; the counters read 0 after a real keyed on-disk store's reads and write), green | **DONE** (this commit) — `SQLiteMemoryStatisticsTests`: 2 tests in 1 suite passed (20:38, load 8.9) |
-| S3 | The revert R-S1, named before it runs: the constructor's call removed, both pins red | **DONE** — both RED as predicted, restored, green (S3 below). R-S1b (the same revert, to read the counters' values in the messages) NAMED, not yet run |
+| S3 | The revert R-S1, named before it runs: the constructor's call removed, both pins red | **DONE** — R-S1 and R-S1b both RED as predicted (−1 recorded; 2,671,840 bytes, high-water 2,676,976, 16,596 allocations counted), each restored, `git diff` empty, green (S3 below) |
 | S4 | `nm -m` on both test bundles (`_sqlite3_config` from SQLCipher, the constructor present); `Package.resolved` (both lockfiles) diff empty | **DONE for the test bundles** (S1 below); the lockfiles' diff EMPTY after the build. The apps' binaries are S6's |
-| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | PENDING — the fork |
+| S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | **PROPOSED** (FOR THE ORCHESTRATOR (1)) — waiting for the answer; nothing of it built |
 | S6 | Headless builds: the Mac `build-for-testing` and the phone `build` (simulator); `nm -m` on both apps' binaries | PENDING (after S5) |
 | S7 | Two whole-package runs at the DEFAULT width (A-984-11), beside unit 2's R1 and R3 | PENDING (after S5) |
 | S8 | The four `sqlite3_db_status` suites, named with their counts | PENDING |
-| S9 | Any canon line, drafted | PENDING |
+| S9 | Any canon line, drafted | DRAFTED (FOR THE ORCHESTRATOR (3)); final once the check is built |
 
 #### S0 — WHAT THE READING SETTLED
 
@@ -875,3 +875,27 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 - **Then:** the counters' expectations did not print their values (Swift Testing shows `→ false` for a captured local), so their messages now carry the value. **R-S1b, named:** the same one-line revert, rebuild, the same filtered run; predicted the same two REDs with each counter's non-zero value printed; restored the same way.
 
 **A correction to unit 2's THE SETTING, found here (not a statistics reader, not a STOP):** `sqlite3_config` DOES appear in GRDB's checkout — the inline wrapper `_registerErrorLogCallback` in `Sources/GRDBSQLCipher/include/SQLCipher_config.h` calls `sqlite3_config(SQLITE_CONFIG_LOG, callback, 0)`, reached only from the setter of `Database.logError`, which nothing in `Sources`, `App` or `Tests` sets (grep). It is why `_sqlite3_config` stays an undefined symbol in the bundles with the constructor's call removed. It reads no statistics and opens nothing. GRDB's own warning on it ("must be set before any database connection is opened … Setting it after a connection has been opened is an SQLite misuse, and has no effect") is the same ordering rule this target meets by loading first.
+- **R-S1b's result (20:40, load 15.1; the rebuild 2.13 s):** the same two REDs, now with the values — "recorded -1: the load-time constructor never made the call"; "bytes SQLite counts as in use: 2671840"; "the high-water mark of those bytes: 2676976"; "allocations SQLite counts as outstanding: 16596". **Restored** (`git restore --staged --worktree`, `git diff` empty), rebuilt (2.84 s), the constructor back in the bundle (`nm -m`), GREEN, 2 tests in 1 suite (20:41, load 19.6).
+
+#### UNIT S — FOR THE ORCHESTRATOR
+
+**(1) THE FORK — where and how the recorded code is checked. My proposal (NOT built):**
+
+- **Where: once per process, at the first `AppDatabase` the process makes.** One line in `AppDatabase`'s private `init(_:key:)` — the one init `onDisk` and `inMemory` both pass through, nowhere near the keying — touching a `static let` whose initializer runs the check exactly once (Swift's lazy global initialization: once per process, thread-safe). The rest in a new file, `Sources/VariorumCore/Persistence/SQLiteMemoryStatistics.swift`:
+  - `configCode` — `variorum_sqlite_memstatus_config_rc()`;
+  - a pure `problem(forConfigCode:) -> String?` — nil for `SQLITE_OK`; otherwise one sentence naming the code and its meaning (21: the library initialized before VariorumCore loaded, statistics stay on · −1: the constructor never made the call · anything else: unexpected, statistics stay on). The pin `theLoadTimeCallTook` then uses this mapping instead of its own copy (one home), and a small pure pin covers the three classes;
+  - `checkedOnce` — reads the code; on a problem, ONE `Logger(subsystem: "io.lduarte.Variorum", category: "database").error` line in every build (the code marked public), then `assertionFailure` with the same sentence (compiled out of optimized builds by the language — no `#if DEBUG`). Never throws, never refuses the open: a failed call only leaves statistics on, which is the library's default and today's state.
+- **Why there rather than "the store's first open":** the process's first SQLite open is not always a store open — `LibraryClassifier`, `StoreEncryptionMigration`'s bare source, `ProtectionCopyPeek`, `ProtectionLibraryFiles` and `LocalMachineryRecreation` open their own queues, and the classifier runs before the store opens. But the code was fixed when the image loaded and nothing afterwards can change it, so the check is a REPORT, not a gate, and can sit at any point every product process passes once. `AppDatabase.init` is that point for the Mac app, the phone and the MCP door (all reach the store through it), and for every test that makes a store.
+- **Not chosen:** (b) the two composition roots — two homes, the phone's a non-comment line in its app code or `Shared/`, and no test passes through them; (c) inside the C constructor — only a C log line before `main` is possible there, and an abort before `main` is a launch crash with nothing shown; (d) inside `configuration(key:)` — it would see more of the opens, but it puts a side effect into a builder many call sites use, for nothing more learned.
+- **Consequences to weigh:**
+  - **The DEBUG assertion and the revert proof.** With the call removed (R-S1), every `AppDatabase` in a DEBUG process would trap at its first construction. That is why `theCountersReadZero` already opens through GRDB with the store's own configuration and migrations rather than through `AppDatabase.onDisk`: both pins red cleanly under R-S1 whichever way you answer. With the check built I would add **R-S2**, named before it runs: the same revert, one filtered run of a suite that makes an `AppDatabase`; predicted: the process traps at the assertion, its message naming −1 — the check's own evidence (a recorded trap, never a hang).
+  - **The hosted gate.** The Debug app opens the dev store through `AppDatabase.onDisk` at launch, so if Xcode's link of an app ever lost the constructor, the test host would trap at launch and the gate would read a crash rather than a named red. That is loud and early, which is the point: the SwiftPM pins cannot see the apps' own link, and this assertion would be the only standing guard on it (S6's `nm -m` proves it once, at this unit).
+  - **Linkage.** The check's call to the accessor also anchors the C object in any link model. SwiftPM's bundles carry the constructor even unreferenced (`VariorumMCPTests`); Xcode's link of a package target is not measured yet (S6).
+  - **The log line** would be the core's second (`PullStage.log`, category `sync`, is the first); `database` is a new category.
+- **If you prefer no assertion** (log only, the pins as the guard): the same placement and the same revert proof; an Xcode-side loss of the constructor would then show only in a unified-log line.
+
+**(2) A correction to unit 2, for the closeout's reading of it:** unit 2's THE SETTING says `sqlite3_config` appears nowhere in GRDB's checkout. It does: `SQLITE_CONFIG_LOG`, behind `Database.logError`, which nothing sets (S3). It reads no statistics and opens nothing, so it is not a STOP.
+
+**(3) The canon line, drafted (nothing edited):** AppSpec §4, at the end of the Storage bullet ("…all database I/O off the main thread (P2).") add: "SQLite's memory statistics are off in every process, turned off as the core library loads and before any connection opens; nothing reads them, and with them on every SQLite allocation in the process runs inside one global mutex (VX-941)." The dated narrative and her R-984-5 go to `notes/AppSpecRecord.md` at the closeout.
+
+**(4) Built so far** (each commit pushed): the target, its `Package.swift` lines and the two pins (`c94e8f2cc`); the revert evidence (`be9b1f001` and this commit). The lockfiles unchanged. The scratch logs are under the ignored `scratchpad/uS/`.
