@@ -833,9 +833,9 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 
 ### UNIT S RECORD
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the fork was ruled (A-984-13) and the check is built (S5) and R-S2 ran (a recorded trap, as predicted). Not yet run: the Mac `build-for-testing` and the phone `build` (S6), the two whole-package runs (S7), the four `sqlite3_db_status` suites' counts (S8). No `xcodebuild test`, nothing on screen; canon, skills and the shared ledgers not edited.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen — the Mac target's hosted suites and the phone's suites run at the merge gate, on the stage; the AppSpec §4 line is drafted, not landed (accepted for the closeout); canon, skills, `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` and `notes/AppSpecRecord.md` not edited. The scratch footprint is KEPT for the ladder (UNIT S — FOR THE ORCHESTRATOR (5)). Everything else in the brief is done.
 
-**Runs of mine alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none.
+**Runs of mine alive:** none (the last, S8's filtered run, ended 21:09). **Reverts in flight:** none (R-S1, R-S1b, R-S2 each restored, `git diff` empty after each). **Uncommitted instruments in the tree:** none (`scratchpad/uS/` is ignored).
 
 | # | Step | Status |
 |---|---|---|
@@ -846,9 +846,9 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 | S4 | `nm -m` on both test bundles (`_sqlite3_config` from SQLCipher, the constructor present); `Package.resolved` (both lockfiles) diff empty | **DONE for the test bundles** (S1 below); the lockfiles' diff EMPTY after the build. The apps' binaries are S6's |
 | S5 | The check's placement: the proposal under FOR THE ORCHESTRATOR, built only after the answer | **BUILT** (`3c91ed21d`) as ruled (A-984-13) — S5 below; **R-S2 DONE**: the predicted TRAP naming −1, restored, green |
 | S6 | Headless builds: the Mac `build-for-testing` and the phone `build` (simulator); `nm -m` on both apps' binaries | **DONE** (S6 below): both SUCCEEDED; in each app's own image the constructor is present, `sqlite3_config` binds to SQLCipher, and the only other load-time initializer is the coverage runtime |
-| S7 | Two whole-package runs at the DEFAULT width (A-984-11), beside unit 2's R1 and R3 | IN PROGRESS — S7a then S7b, one after the other, on `.build` at the code of `3c91ed21d` (every commit since is the record); the method below |
-| S8 | The four `sqlite3_db_status` suites, named with their counts | PENDING |
-| S9 | Any canon line, drafted | DRAFTED (FOR THE ORCHESTRATOR (3)); final once the check is built |
+| S7 | Two whole-package runs at the DEFAULT width (A-984-11), beside unit 2's R1 and R3 | **DONE** — both green; S7a 159.4 s / sys 20.3 s, S7b 306.5 s / sys 30.8 s, against R1 / R3's 621.8 / 650.1 s and sys 1,853.1 / 1,100.5 s; the statistics mutex absent from every sample (the table below) |
+| S8 | The four `sqlite3_db_status` suites, named with their counts | **DONE** — the two ungated suites green in S7a, S7b and a filtered run; the two gated ones skipped as in every ordinary run (S8 below) |
+| S9 | Any canon line, drafted | **DONE** — the AppSpec §4 line (FOR THE ORCHESTRATOR (3)), unchanged by the check as built; accepted for the closeout (A-984-13) |
 
 #### S0 — WHAT THE READING SETTLED
 
@@ -930,3 +930,31 @@ Verified by spot-check: the tip `dc0816737` is clean and pushed; unit W's non-no
 #### S7 — THE TWO WHOLE-PACKAGE RUNS (the method, written before they run)
 
 `scratchpad/uS/run.sh` (ignored; unit 2's I-5 with the arms removed): `/usr/bin/time -l swift test --skip-build` on the worktree's `.build` (current — `swift build --build-tests` a no-op at 21:00), **no width prefix** (the environment carries no `SWT_` variable; the script writes that into each run's meta), started in its own session; `uptime` and the other build and test processes at the start and end; each test helper sampled 3 s at +45 s and +150 s of its life and read with unit 2's `share.py` (the database threads' samples, the mutex waits, split MEM / PCACHE); the watchdog stops only this run's own processes after 3 min at 0% CPU. Each run's wall, user and system CPU, involuntary context switches, count lines and the per-bundle walls (from the helpers' start and end) set beside unit 2's R1 and R3 (statistics on, the default width) and R2 and R4 (its instrument's off arm). The two runs go back to back; "interleaved" here can only mean each carries its own load, since both are the same arm.
+
+**The results.** Both runs on the code of `3c91ed21d` (the record's later commits change no code; `HEAD 418a5687d` in each meta), **at the default width** (no `SWT_` variable in the environment, written into each meta). One tree difference from unit 2's runs: main (VX-1166) was merged into this branch at 19:40, after unit 2's R1–R4, so the package now holds more tests (MCP 815 / 150 against 768 / 143; core 4,436 / 618 against 4,409 / 613 with unit 2's 3 probe tests). The walls are therefore not exactly like-for-like with unit 2's; the system CPU, the context switches and the samples carry the comparison. "Core" and "MCP" are Swift Testing's own run lines; the helper lifetimes agree within a second.
+
+| Run | Statistics | Load start → end (at the samples) · others | Wall: total · MCP · core | User · sys CPU · involuntary ctx switches | Count lines | Core +45 s sample: database-thread samples · mutexwait · MEM · PCACHE | Core +150 s sample |
+|---|---|---|---|---|---|---|---|
+| unit 2 R1 | on (as shipped before this unit) | 17.7 → 25.3 (36.2, 34.4) | 621.8 · 96.1 · 521.6 s | 1,213.5 · 1,853.1 s · 118.5 M | MCP 768 / 143 · core 4,409 / 613 | 7,344 · 4,191 (57.1%) · 4,120 · 69 | 6,674 · 5,086 (76.2%) · 5,042 · 43 |
+| unit 2 R3 | on | 22.7 → 23.0 (31.6, 37.8) | 650.1 · 98.2 · 548.8 s | 1,212.2 · 1,100.5 s · 106.6 M | the same | 5,917 · 4,104 (69.4%) · 3,984 · 37 | 7,652 · 5,307 (69.4%) · 5,218 · 58 |
+| unit 2 R2 | off (its instrument) | 24.8 → 24.1 (31.2, 28.6) | 343.4 · 36.9 · 302.2 s | 929.0 · 34.2 s · 2.6 M | the same | 8,068 · 776 (9.6%) · 0 · 591 | 7,615 · 3 (0.0%) · 0 · 2 |
+| unit 2 R4 | off (its instrument) | 21.5 → 14.8 (28.3, 19.2) | 204.9 · 34.9 · 168.2 s | 752.8 · 23.8 s · 2.6 M | the same | 8,308 · 89 (1.1%) · 0 · 73 | 1,889 · 0 · 0 · 0 |
+| **S7a** | **off (this unit, as built)** | 15.1 → 7.1 (11.9 at +45 s) · start: no other compiler, one other session's `swift test`; at +45 s none; end: 1 `swift-frontend`, 1 `swift-build`, 1 `xcodebuild` | **159.4 · 30.6 · 124.4 s** | 663.3 · **20.3 s** · **2.3 M** | ✔ MCP 815 / 150 · ✔ core 4,436 / 618, 5 known issues, 0 failed | 2,231 · 104 (4.7%) · **0** · 10 (the rest `NSRecursiveLock`, outside SQLite) | — (the core helper ended at +124 s) |
+| **S7b** | **off (this unit, as built)** | 6.1 → 22.4 (16.8 at +45 s, 22.7 at +150 s) · start: 1 `swift-frontend`, 1 `swift-build`, 1 `xcodebuild`; +45 s: 5 · 1 · 2 and one other `swift test`; +150 s: 13 · 1 · 1 and one other `swift test`; end: none | **306.5 · 25.0 · 279.8 s** | 931.8 · **30.8 s** · **2.1 M** | ✔ MCP 815 / 150 · ✔ core 4,436 / 618, 5 known issues, 0 failed | 7,203 · 701 (9.7%) · **0** · 500 (the rest outside SQLite: `NSRecursiveLock`, a test's `CatalogNames.stamp`, `std::mutex`) | 10,590 · 12 (0.1%) · **0** · 8 |
+
+**How they read.** The built road reaches the state unit 2's instrument measured: the memory-statistics mutex is absent from every sample (MEM 0), the residual waits are the page-cache group mutex and locks outside SQLite (0.1–9.7%, unit 2's off arm 0–9.6%), the system CPU is 20–31 s against R1 / R3's 1,100–1,853 s, and the involuntary context switches 2.1–2.3 M against 106–119 M. The MCP bundle runs in 25–31 s against 96–98 s, with 47 more tests. The core bundle's wall follows the load as unit 2's off arm did: 124 s in the quieter S7a (load 7–15), 280 s in S7b, whose core run met up to 13 other compiles (unit 2's R2, at load 24–31, took 302 s). Both runs green, every count line as above; no crash, no watchdog.
+
+#### S8 — THE FOUR `sqlite3_db_status` SUITES
+
+- `SearchP1Tests` ("13o — P1: the search family's cost shape") — ✔ in S7a (90.0 s inside the whole run) and S7b (244.8 s).
+- `SearchTagListingTests` and its seam suite `SearchTagListingSeamTests` (same file; the helper both use reads the counters) — ✔ in S7a and S7b.
+- `SearchForkMeasurementTests` ("13o fork measurements (gated)") and `SearchGatheringScopeMeasurementTests` ("13o U3 — the gathering-scope measurement (gated)") — skipped in both runs, as in every ordinary run at either setting (their gate is an environment switch; unit 2 read their counters unchanged with statistics off, R0).
+- **Filtered, on the final code** (`swift test --skip-build --filter "SearchP1Tests|SearchTagListingTests|…|SearchForkMeasurementTests|SearchGatheringScopeMeasurementTests"`, 21:09, load 15.1): **19 tests in 5 suites passed**, 16 test lines passed and the gated suites' 4 skipped (`bench(notes:)`, `probeTheLinkedSQLite()`, `prefixSizing(prefix:)`, `memberIDPredicateVersusTheJoin()`), 6.84 s.
+
+**The touched files' suites at the end** (the code is final at `3c91ed21d`): `SQLiteMemoryStatisticsTests` (3) and `StoreBindingTests` (10, through the checked `AppDatabase` init) — 13 tests in 2 suites passed after R-S2's restore (20:48); the whole package green twice (S7). `PinBeltTests` ran green inside both whole runs (the `Package.swift` change).
+
+#### UNIT S — FOR THE ORCHESTRATOR (after the build)
+
+5. **The scratch footprint, kept for the ladder** (all ignored, none tracked): `App/Variorum/DerivedData/vx984-uS` (3.1 GB, the Mac `build-for-testing`), `App/Variorum/DerivedData/vx984-uS-phone` (2.3 GB, the phone build), `scratchpad/uS/` (48 MB: the build and pin logs, R-S2's log, the two whole runs with their samples, `run.sh`, `share.py`, `launch.sh`). The crash report R-S2 made is `~/Library/Logs/DiagnosticReports/swiftpm-testing-helper-2026-12-03-204808.ips` (expected — the predicted trap). Removal is your call: they can go now with `rm -rf` on the three paths, or at the merge with the run's other evidence.
+6. **For the gate:** the Debug app's first store open now runs the check, so a Mac or phone hosted run whose app lost the constructor would stop at launch with the sentence naming the code (R-S2's shape, signal 5) — read such a stop as this unit's guard firing, not a flake. `nm -m` on both apps today shows the constructor in place (S6).
+7. **Unit 2's off-arm comparison holds for the product road:** the numbers above sit inside unit 2's off-arm envelope on every reading, so nothing in the shipped road differs from what her R-984-5 pick was shown.
