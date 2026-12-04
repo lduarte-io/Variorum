@@ -25,27 +25,28 @@ struct P1Measurement {
         values.sorted()[values.count / 2]
     }
 
-    /// The P1 assertion with its two bounds: `large ≤ small × factor` — read as `pairedRatio` — or
-    /// `large ≤ budget`, read on the large half's median. `line` is the run-log line: the two medians,
-    /// their ratio and which term is the larger allowance, as every earlier run printed them, then the
-    /// paired reading the ratio term decides on.
+    /// The P1 assertion with its two bounds: `pairedRatio ≤ factor`, or `largeMedian ≤ budget`.
+    /// `line` is the run-log line, with every field earlier runs printed so their numbers compare: the
+    /// two medians, their ratio, and the medians' larger allowance (`small × factor` or the budget, and
+    /// its value) — a reference figure that neither clause compares against — then the paired ratio
+    /// the ratio clause decides on.
     func verdict(factor: Double, budget: Duration, label: String) -> P1Verdict {
         let s = Self.seconds(smallMedian)
         let l = Self.seconds(largeMedian)
         let paired = pairedRatio
         let budgetSeconds = Self.seconds(budget)
-        let ratioBound = s * factor
-        let bound = max(ratioBound, budgetSeconds)
-        let binding = ratioBound >= budgetSeconds
+        let ratioAllowance = s * factor
+        let allowance = max(ratioAllowance, budgetSeconds)
+        let largerTerm = ratioAllowance >= budgetSeconds
             ? String(format: "RATIO ×%.1f", factor)
             : String(format: "BUDGET %.1fms", budgetSeconds * 1000)
         let passes = paired <= factor || l <= budgetSeconds
         let line = String(
-            format: "P1 %@ — small: %.3fms, big: %.3fms (%.2f×) — bound by %@ at %.3fms · paired ×%.2f over %ld pairs",
-            label, s * 1000, l * 1000, s > 0 ? l / s : 0, binding, bound * 1000, paired, small.count)
+            format: "P1 %@ — small: %.3fms, big: %.3fms (%.2f×) — larger allowance %@ at %.3fms · paired ×%.2f over %ld pairs",
+            label, s * 1000, l * 1000, s > 0 ? l / s : 0, largerTerm, allowance * 1000, paired, small.count)
         let failure = """
             \(label): small=\(s * 1000)ms large=\(l * 1000)ms paired=\(paired)× \
-            — over ×\(factor) and over the \(budgetSeconds * 1000)ms budget (\(binding) is the larger allowance)
+            — over ×\(factor) and over the \(budgetSeconds * 1000)ms budget (\(largerTerm) is the larger allowance)
             """
         return P1Verdict(passes: passes, line: line, failure: failure)
     }

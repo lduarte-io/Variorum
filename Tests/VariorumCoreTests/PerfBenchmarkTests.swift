@@ -10,11 +10,12 @@ extension Testing.Tag {
 }
 
 /// P1 asserted, not hoped (AppSpec §4): the same fixed-size probes are
-/// measured against a 1k-block and a 10k-block corpus, and the large-corpus
-/// median must stay `≤ max(small × factor, budget)` — flat by RATIO (3× for a
-/// 10× corpus), or under an absolute BUDGET on a host fast enough that the
-/// small median × 3 falls below it. The two corpora are sampled in
-/// interleaved pairs and the ratio is read on the pairs (`P1Sampler`).
+/// measured against a 1k-block and a 10k-block corpus, sampled in interleaved
+/// pairs (`P1Sampler`), and each pin passes when the large probe stays flat by
+/// RATIO — the median of the pairs' own ratios within `factor`
+/// (`pairedRatio ≤ factor`, 3× for a 10× corpus) — or under an absolute
+/// BUDGET (`largeMedian ≤ budget`), the larger allowance on a host fast enough
+/// that the small median × 3 falls below it.
 ///
 /// **WHICH TERM BINDS DEPENDS ON THE HOST, AND EVERY RUN SAYS SO (17f/P48).**
 /// This docstring used to claim "absolute timings are machine noise, ratios
@@ -61,7 +62,7 @@ struct PerfBenchmarkTests {
     static let queryBudget = Duration.milliseconds(1)
 
     /// The P1 assertion: `large` must not scale with the corpus —
-    /// `large ≤ max(small × factor, budget)`, the ratio read on the pairs
+    /// `pairedRatio ≤ factor` or `largeMedian ≤ budget`
     /// (`P1Measurement.verdict`). **Reports which term is the larger allowance,
     /// beside the paired ratio**, so no reader (and no closeout) can mistake a
     /// budget pass for a flatness measurement.
@@ -72,9 +73,10 @@ struct PerfBenchmarkTests {
     ) {
         let verdict = measured.verdict(factor: factor, budget: floor, label: "\(label)")
         // Medians land in the run log so closeouts and post-macOS-update
-        // re-verifications have numbers to compare — and the binding term
-        // rides with them, because "0.4 ms, flat" and "0.4 ms, under a budget
-        // that would also have passed 1.0 ms" are different facts.
+        // re-verifications have numbers to compare — and the larger allowance
+        // and the paired ratio ride with them, because "0.4 ms, flat" and
+        // "0.4 ms, under a budget that would also have passed 1.0 ms" are
+        // different facts.
         print(verdict.line)
         #expect(verdict.passes, "\(verdict.failure)")
     }
