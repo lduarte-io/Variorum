@@ -835,6 +835,21 @@ The other eleven types are green, the four name pins with their exemption among 
 - **Findings 1, 3, 4, 5:** recorded; nothing owed (5 is `rename_chapter`'s standing ask behaviour).
 - **The Mac run folds into 4c's window** (the 3a precedent): 4b adds no Mac type and the 63-type set covers every suite reading what it changed. The session ended at about 260k tokens of context.
 
+### Session 4c — the closing piece
+
+**Not done (first line, by the protocol):** everything below is PENDING until its row says DONE. Not touched, as briefed: `MCPSession.instructions`, `BookSettingsSheet.swift`; no shared symbol renamed.
+
+**LIVE STATUS** (opus-implementer, session 4c, from `0c45775c6`):
+
+| Piece | Status |
+|---|---|
+| 1 — `restore_note`'s `in_books` reads the standing the guard decided on (4b's finding 2): the red pin first, then the fix | NOT-STARTED |
+| 2 — `notes/MCPSpec.md`: the run's new bullet at the file's end; existing sentences this run falsified corrected in place | NOT-STARTED |
+| 3 — the guide's MCP chapter, lesson 3: this run's acts on the rung cards; `TutorialMCPChapterTests`' expectations | NOT-STARTED |
+| 4 — the parity audit: act rows 6, 8, 10, 18–22 and reads rows 5, 6, 7, 12 closed in place | NOT-STARTED |
+| 5 — the final comment pass over every file this effort touched (ledger rows 21, 21a) | NOT-STARTED |
+| 6 — verification: `swift build`, the restore suites, the whole MCP module, the touched core suites, `build-for-testing` into `DerivedData/vx1168-b4c` | NOT-STARTED |
+
 ## 11. Sitting records
 
 **The kickoff sitting, 2026-12-03.** Four questions by the question tool; her answers are §2, verbatim. Said to her beside them: the batching (four batches, a fresh Opus implementer each), the one use-shaped round at the end, and that no rider was found unowned.
