@@ -660,7 +660,7 @@ Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --nam
 
 ### UNIT W RECORD
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen — the hosted half rides the merge gate (THE WINDOW PLAN below); CLAUDE.md and the skills NOT edited (the drafts are under FOR THE ORCHESTRATOR); the phone scheme NOT touched; no wrapper script built; dec3 not messaged (the coordinator's own log already holds the notice: the scheme line is committed on this branch only and governs no gate until the merge); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** no `xcodebuild test` and nothing on screen — the hosted half rides the merge gate (THE WINDOW PLAN below), and the cap's in-process proof is NOT taken (the brief's log read cannot show it — FOR THE ORCHESTRATOR (1)); CLAUDE.md and the skills NOT edited (the drafts are under FOR THE ORCHESTRATOR); the phone scheme NOT touched; no wrapper script built; dec3 not messaged (the coordinator's own log already holds the notice: the scheme line is committed on this branch only and governs no gate until the merge); nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md` or `notes/AppSpecRecord.md`.
 
 **Runs I started that are still alive:** none. **Reverts in flight:** none. **Uncommitted instruments in the tree:** none (the scratch package lives in the ignored `scratchpad/vx984-uW/`).
 
@@ -671,9 +671,9 @@ Verified by spot-check: the tip `18096277e` is clean and pushed; `git diff --nam
 | W3 | Step 1 — the scratch proof: max tests in flight at the default width and at 24 | **DONE** — W3 below: bodies in flight 400 unbounded, 24 at 24; the console's started-and-not-finished count does NOT see the cap (a finding for the gate's read) |
 | W4 | Step 2 — the scheme line, test action only | **DONE** (this commit) — W4 below |
 | W5 | Step 2 — `Tools/assert-tests-ran`'s invocation convention | **DONE** (this commit) — a THE WIDTH CAP block after THE INVOCATION CONVENTION: the Mac scheme carries it (nothing on the command line), a whole-package or whole-target core run prefixes `swift test` with it, a run of named suites needs nothing, the phone scheme does not carry it, a malformed value is silent. `--help` prints it (checked); `TestRunGateTests` reads no docstring text. No wrapper script (FOR THE ORCHESTRATOR) |
-| W6 | Step 2 — the pin, red on the scheme without the variable and green with it | IN PROGRESS — `RunnerWidthSchemeTests` committed with the scheme line (this commit); green on it, red on the scheme as it stood before (3 issues, run before the commit); the named revert arms R-W1 … R-W4 run next (W6 below) |
-| W7 | Step 2 — the canon lines drafted (CLAUDE.md, the skills) | PENDING |
-| W8 | Step 3 — the WINDOW PLAN line for the gate | PENDING |
+| W6 | Step 2 — the pin, red on the scheme without the variable and green with it | **DONE** — `RunnerWidthSchemeTests` (committed with the scheme line, `a4399c140`): GREEN on it; RED on the scheme before it (3 issues); the four named revert arms each RED exactly as predicted, restored green, `git diff` empty after each (W6 below) |
+| W7 | Step 2 — the canon lines drafted (CLAUDE.md, the skills) | **DONE** — drafted under UNIT W — FOR THE ORCHESTRATOR; nothing edited |
+| W8 | Step 3 — the WINDOW PLAN line for the gate | **DONE** — THE WINDOW PLAN below; the brief's started-and-not-finished read cannot show the cap (W3), so the in-process proof is an option for the orchestrator |
 
 #### W1 — THE KNOB AS READ
 
@@ -740,6 +740,55 @@ The only other difference in any pair is `CodeCoverageBuildableInfos`' fourth en
   - **R-W2 — the silent-drop trap** (`YES` kept with the variable in the test action — B2's shape). Predicted RED on the flip alone.
   - **R-W3 — a malformed value** (`"24 "`, which Swift Testing ignores silently). Predicted RED on the value alone.
   - **R-W4 — the variable also in the launch action** (the Debug app's own launch would carry it). Predicted RED on "nowhere else" alone.
+- **The results** (`swift test --filter RunnerWidthSchemeTests`, each run 0.008–0.009 s inside the test; every prediction met, no pin hollow, none adjusted):
+
+| Arm | The scheme's diff | Result | The issues |
+|---|---|---|---|
+| R-W1 — the old scheme | +1 −8 | **RED**, 3 issues | the flip (`:29`), the count (`:34`), the element's `#require` (`:35`) |
+| R-W2 — `YES` with the variable in the test action | +1 −1 | **RED**, 1 issue | the flip alone (`:29`) |
+| R-W3 — `value = "24 "` | +1 −1 | **RED**, 1 issue | the value alone (`:36`) |
+| R-W4 — the variable also in the launch action | +7 | **RED**, 1 issue | "nowhere else" alone (`:40`) |
+| restored after the four | — | **GREEN**, 1 test in 1 suite | — |
+
+#### THE WINDOW PLAN (the hosted half rides the merge gate; no window of its own)
+
+1. **The tree and products:** the gate's own — the run's final tip, built by the gate session. This unit's headless build (`App/Variorum/DerivedData/vx984-uW`, 3.1 GB, at `a4399c140`'s scheme) is NOT meant for it.
+2. **The read, on the gate's whole-Mac run (nothing to add on its command line — the scheme carries the variable):**
+   - Swift Testing's run line ("Test run with N tests in M suites … after X seconds") and xcodebuild's start → end, beside the recent whole-Mac gates, all at the default width: VX-1166 at `1cc125b3f` (2026-12-03, 17:13–18:42, "one quiet claim"): 6,748 tests / 1,182 suites, **3,234.698 s** · VX-1085 at `def30c7c1` (2026-11-29, ~21:44–23:10, load not recorded): 6,748 / 1,182, **3,215 s** · VX-1110 leg 1 at `f714009c3` (2026-11-29, 03:10:50 → 04:09:08, load not recorded): 6,699 / 1,172, **3,337.056 s** · VX-1101 at `a10675de7` (2026-11-29, 00:38–02:09, the machine asked quiet): 6,697 / 1,171, **3,380 s** · VX-1082 at `d65254b80` (2026-11-25, 06:08 → 07:04, load not recorded): 6,532 / 1,132, **3,208.818 s**. The gate records `uptime` at its start and end and what else ran beside it.
+   - The most tests started and not yet finished, counted from the log as a MULTISET (`◇ Test X started.` raises it, `✔`/`✘ Test X passed/failed/skipped` lowers it, by name with repeats — a SET saturates at the distinct names): expected far above 24 AT ANY WIDTH — it reads parallelization ON, not the cap (W3). A reading of 1 would mean parallelization went off and is read before the gate is accepted.
+   - Every red named and read against the class (the reds of the last gates: the spelling arm, the masthead pair, the sidebar window mount — VX-1082's three).
+3. **No revert cycle at the gate.** The pin's reverts ran headless (W6); the scheme's effect on the run description ran headless (W2).
+4. **OPTIONAL — the in-process proof of the cap (only at the orchestrator's word; see FOR THE ORCHESTRATOR (1)):** a throwaway suite, never committed — `App/Variorum/VariorumTests/ZZWidthProbeTests.swift`, 60 `@Test` functions in one suite, each body raising an in-flight counter, printing it, sleeping 100 ms (`Task.sleep`), lowering it; one `-only-testing:VariorumTests/ZZWidthProbeTests` run on the committed scheme (predicted: the printed maximum is **24**) and one with R-W1 applied (predicted: **60**), then the file deleted and `git restore --staged --worktree` on the scheme, `git diff` empty. Minutes, honestly: about 2 per `build-for-testing` (incremental) and about 1–2 per run with the host's launch — **about 8 in all**, short enough to ride unit 3's pin window.
+
+#### UNIT W — FOR THE ORCHESTRATOR
+
+1. **The brief's hosted read cannot show the cap (measured, W3).** Swift Testing prints "Test … started" when a test's TASK starts, and creates every test's task at once at any width of 2 or more; the cap holds back only the case BODIES, after that line. So the VX-926 method (tests started and not yet finished) reads parallelization on or off and never the cap's value. The gate's log will show the wall and the counts; nothing in it shows 24. Three roads, yours:
+   - **(a) the throwaway probe in a short hosted window** (THE WINDOW PLAN (4), about 8 minutes; it could ride unit 3's pin window): the decisive proof — the cap's EFFECT in the hosted process, through XCTest's own road. **My recommendation.**
+   - (b) a committed hosted pin in `App/Variorum/VariorumTests` reading `ProcessInfo.processInfo.environment` for the variable (`== "24"`): proves REACH at every later run, not effect; its red-on-old is a hosted run on R-W1 (a window too). Not built.
+   - (c) accept what is already measured: B3 (the `.xctestrun` hands the test host exactly this variable), the source and symbol reading (XCTest's road keeps the width the variable sets whenever parallelization is on, and the 11-06 log proves it on), and the gate's wall. Nothing then shows the value inside the process.
+2. **Unit S's comparison and the convention.** Unit S's brief sets its two whole-package runs "beside unit 2's on-arm numbers (R1, R3)", which were taken at the DEFAULT width. If unit S follows the new convention (the prefix), its walls are not like-for-like with unit 2's; if it runs at the default, it is not on the convention. Which one is your call; a third option is one run each.
+3. **No wrapper script for `swift test`** — I do not think one is needed: the convention is one prefix, written where gates are invoked (`Tools/assert-tests-ran`, and CLAUDE.md and the skills at the closeout). A wrapper would be one more home for the value. Not built.
+4. **dec3:** its own log of the 19:30 notice says the scheme line is committed on this branch only and governs no gate until the merge, and that it versions the gate convention at the merge ask — the reminder at the merge ask is yours.
+5. **The phone scheme is untouched** (A-984-5; HER BUNDLE carries the alternative). The new `Tools/` text says so in one clause.
+6. **The canon lines, drafted (nothing edited; each carries the one pointer QUESTIONS #272):**
+   - **CLAUDE.md, Commands** — replace
+     `` `swift build` · `swift test [--filter Name]` is the fast core loop. Mac app from `App/Variorum/`: ``
+     with
+     `` `swift build` · `swift test [--filter Name]` is the fast core loop; a whole-package or whole-target run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` (the width cap, QUESTIONS #272; the Mac scheme's test action carries it for `xcodebuild`). Mac app from `App/Variorum/`: ``
+     (the rest of the line unchanged).
+   - **`.claude/skills/architect-phase/SKILL.md`, the Environment section** — replace
+     `` line; zsh `pipestatus`; NEVER add a custom build configuration (Xcode ``
+     with
+     `` line; a whole-package `swift test` is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` (the Mac scheme carries it); zsh `pipestatus`; NEVER add a custom build configuration (Xcode ``
+     (re-wrapped to the paragraph's width).
+   - **`.claude/skills/run-phase/SKILL.md`, the implementer brief's stage line** — replace
+     `` headless `swift build`/`swift test` on the core package never does and runs freely. ``
+     with
+     `` headless `swift build`/`swift test` on the core package never does and runs freely (a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24` — the width cap, `Tools/assert-tests-ran`). ``
+   - **`.claude/skills/stage-coordinator/SKILL.md`, the protocol's stage bullet** — after `` never need the stage; EVERY `xcodebuild test` does. `` add
+     `` A gate's whole-package `swift test` runs under the width cap (`SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`); the Mac scheme carries it for `xcodebuild`, the phone scheme does not. ``
+7. **The scratch footprint** (all ignored, none tracked): `scratchpad/vx984-uW/` (86 MB — the probe package, its logs, the six `.xctestrun` copies and their JSON, the reader scripts) and `App/Variorum/DerivedData/vx984-uW/` (3.1 GB). Kept for the ladder's reviewer; they go at the merge with the run's other evidence, or sooner at your word.
+8. **For any later record reading a "started and not finished" count as width evidence** (the vx-926 record's 331, VX-978's trace used body-side stamps and is not affected): that count says parallelization is on; it says nothing about the width.
 
 ### UNIT S BRIEF — SQLite's memory statistics off at library load (VX-941, R-984-5)
 
