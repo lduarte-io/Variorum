@@ -166,6 +166,10 @@ extension Operations {
         // A note's copy given its place in one book, the note leaving that
         // book alone (`Operations+MCPDiverge` — her Diverge for This Book).
         case diverge = "diverge for a book"
+        // A book duplicated (`Operations+MCPDuplicateBook` — her Duplicate
+        // Book…): pointing at the same notes, or holding copies of them.
+        case bookDuplicate = "book duplicate"
+        case bookDuplicateWithCopies = "book duplicate with copies"
 
         public func undoLabel(client: String) -> String { "\(client)'s \(rawValue)" }
 

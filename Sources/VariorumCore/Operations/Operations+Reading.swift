@@ -586,77 +586,108 @@ extension Operations {
         _ id: String, name: String, deep: Bool
     ) throws -> BookDuplicateResult {
         try database.write { db in
-            let source = try liveReading(db, id)
-            guard source.kind == .book else {
-                throw OperationError.wrongReadingKind(id: id, expected: .book)
-            }
-            if source.owned && !deep {
-                throw OperationError.ownedBookDuplicatesDeep(id: id)
-            }
-            let now = date.now
-            let profile = source.profile == Queries.dailyJournalBookProfile
-                ? Queries.journalTraitProfile : source.profile
-            let duplicate = Reading(
-                id: newID(), ownerId: currentOwnerID(), name: StoredText.stripped(name), kind: .book,  // VX-357
-                profile: profile, sortField: source.sortField, sortDir: source.sortDir,
-                groupingTagId: source.groupingTagId, querySpec: source.querySpec,
-                maxPosts: source.maxPosts, wordTarget: source.wordTarget,
-                wingId: source.wingId, intakeSeating: source.intakeSeating,
-                autoTagIds: source.autoTagIds,
-                // VX-1037: the lanes value is configuration too — it rides as
-                // the rule does (on a book it is a bound gathering's kept value).
-                lanes: source.lanes,
-                createdAt: now, updatedAt: now)
-            try duplicate.insert(db)
-
-            var chapterMap: [String: String] = [:]
-            let chapters = try ReadingSection.fetchAll(
-                db,
-                sql: """
-                    SELECT * FROM reading_section
-                    WHERE reading_id = ? AND deleted_at IS NULL
-                    ORDER BY position, id
-                    """,
-                arguments: [id])
-            for chapter in chapters {
-                let copy = ReadingSection(
-                    id: newID(), readingId: duplicate.id, name: chapter.name,
-                    position: chapter.position, createdAt: now, updatedAt: now)
-                try copy.insert(db)
-                chapterMap[chapter.id] = copy.id
-            }
-
-            let memberships = try ReadingPost.fetchAll(
-                db,
-                sql: """
-                    SELECT rp.* FROM reading_post rp
-                    JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
-                     AND c.kind = 'post'
-                    WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
-                    ORDER BY rp.position, rp.id
-                    """,
-                arguments: [id])
-            var copied: [OwnershipFork] = []
-            for membership in memberships {
-                var postID = membership.postId
-                if deep {
-                    postID = try ceremonyCopy(db, sourceID: membership.postId, now: now).id
-                    copied.append(OwnershipFork(
-                        originalID: membership.postId, copyID: postID,
-                        elsewhereNames: [source.name]))
-                }
-                // VX-803 (A-808-12 (f)): the arrangement is configuration —
-                // positions, chapters AND pins ride the duplicate.
-                try ReadingPost(
-                    id: newID(), readingId: duplicate.id, postId: postID,
-                    position: membership.position,
-                    sectionId: membership.sectionId.flatMap { chapterMap[$0] },
-                    createdAt: now,
-                    pinnedAt: membership.pinnedAt
-                ).insert(db)
-            }
-            return BookDuplicateResult(reading: duplicate, copied: copied)
+            try writeDuplicateReading(db, id, name: name, deep: deep, keeping: nil).result
         }
+    }
+
+    /// Which members a duplicate takes: asked of each live member note, in
+    /// the book's order — true rides (pointed at, or copied when deep), false
+    /// is left out of the duplicate entirely. Nil takes every member.
+    public typealias DuplicateMemberFilter = (Database, _ postID: String) throws -> Bool
+
+    /// What `writeDuplicateReading` made: her result, the duplicate's member
+    /// notes in its order (the copies when deep), and how many members the
+    /// filter left out.
+    struct DuplicateWrite {
+        let result: BookDuplicateResult
+        let memberIDs: [String]
+        let leftOut: Int
+    }
+
+    /// `duplicateReading`'s body inside the caller's transaction — her door
+    /// passes no filter (every member rides); the wire's
+    /// `duplicateReadingForClient` passes the members its client may copy.
+    func writeDuplicateReading(
+        _ db: Database, _ id: String, name: String, deep: Bool, keeping filter: DuplicateMemberFilter?
+    ) throws -> DuplicateWrite {
+        let source = try liveReading(db, id)
+        guard source.kind == .book else {
+            throw OperationError.wrongReadingKind(id: id, expected: .book)
+        }
+        if source.owned && !deep {
+            throw OperationError.ownedBookDuplicatesDeep(id: id)
+        }
+        let now = date.now
+        let profile = source.profile == Queries.dailyJournalBookProfile
+            ? Queries.journalTraitProfile : source.profile
+        let duplicate = Reading(
+            id: newID(), ownerId: currentOwnerID(), name: StoredText.stripped(name), kind: .book,  // VX-357
+            profile: profile, sortField: source.sortField, sortDir: source.sortDir,
+            groupingTagId: source.groupingTagId, querySpec: source.querySpec,
+            maxPosts: source.maxPosts, wordTarget: source.wordTarget,
+            wingId: source.wingId, intakeSeating: source.intakeSeating,
+            autoTagIds: source.autoTagIds,
+            // VX-1037: the lanes value is configuration too — it rides as
+            // the rule does (on a book it is a bound gathering's kept value).
+            lanes: source.lanes,
+            createdAt: now, updatedAt: now)
+        try duplicate.insert(db)
+
+        var chapterMap: [String: String] = [:]
+        let chapters = try ReadingSection.fetchAll(
+            db,
+            sql: """
+                SELECT * FROM reading_section
+                WHERE reading_id = ? AND deleted_at IS NULL
+                ORDER BY position, id
+                """,
+            arguments: [id])
+        for chapter in chapters {
+            let copy = ReadingSection(
+                id: newID(), readingId: duplicate.id, name: chapter.name,
+                position: chapter.position, createdAt: now, updatedAt: now)
+            try copy.insert(db)
+            chapterMap[chapter.id] = copy.id
+        }
+
+        let memberships = try ReadingPost.fetchAll(
+            db,
+            sql: """
+                SELECT rp.* FROM reading_post rp
+                JOIN container c ON c.id = rp.post_id AND c.deleted_at IS NULL
+                 AND c.kind = 'post'
+                WHERE rp.reading_id = ? AND rp.deleted_at IS NULL AND rp.status = 'member'
+                ORDER BY rp.position, rp.id
+                """,
+            arguments: [id])
+        var copied: [OwnershipFork] = []
+        var memberIDs: [String] = []
+        var leftOut = 0
+        for membership in memberships {
+            if let filter, try !filter(db, membership.postId) {
+                leftOut += 1
+                continue
+            }
+            var postID = membership.postId
+            if deep {
+                postID = try ceremonyCopy(db, sourceID: membership.postId, now: now).id
+                copied.append(OwnershipFork(
+                    originalID: membership.postId, copyID: postID,
+                    elsewhereNames: [source.name]))
+            }
+            // VX-803 (A-808-12 (f)): the arrangement is configuration —
+            // positions, chapters AND pins ride the duplicate.
+            try ReadingPost(
+                id: newID(), readingId: duplicate.id, postId: postID,
+                position: membership.position,
+                sectionId: membership.sectionId.flatMap { chapterMap[$0] },
+                createdAt: now,
+                pinnedAt: membership.pinnedAt
+            ).insert(db)
+            memberIDs.append(postID)
+        }
+        return DuplicateWrite(
+            result: BookDuplicateResult(reading: duplicate, copied: copied), memberIDs: memberIDs, leftOut: leftOut)
     }
 
     /// Undo a `deleteReading` (13b Stage 4, 4F — N37, the author's
