@@ -2075,8 +2075,8 @@ From `App/Variorum/`, as one zsh array:
 | R4-N2 — `BookPageScroll.swift`'s header words | DONE (this commit) — the VX-1147 bullet: "made by the new row's report, or by the backstop a turn later where it reports nothing new; never by the reveal's first aim" (comment only) |
 | R4-N3 — the control as a guard; the after-a-mint trace arm; suite names and print labels by behaviour | DONE (this commit) — `build-for-testing` (Variorum) SUCCEEDED; hosted PENDING |
 | The final comment pass over the run's whole diff against main | DONE (this commit) — comment lines only (`git diff` of the pass has no code line); 27 files, listed below; builds PENDING (the next rows) |
-| build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
-| core `swift build` / the whole core run (only where a core line changed) | NOT STARTED |
+| build-for-testing ×2 (Variorum · VariorumMobile) | DONE at `217338891` (the final tree) — `Variorum` TEST BUILD SUCCEEDED (`.build/vx1151-r4f/bft-mac-final.log`; warnings only in untouched lines — the two `outlineSpace` ones in `BookView.swift` and main's own); `VariorumMobile` (`generic/platform=iOS Simulator`) TEST BUILD SUCCEEDED (`bft-phone-final.log`; no warning in a touched file). Every piece before it built green on its own (`bft-pin1`, `bft-fix1`, `bft-pin2`, `bft-fix2`, `bft-f3`, `bft-n3`) |
+| core `swift build` / the whole core run (only where a core line changed) | DONE at `217338891` — core lines changed in comments only (`TagColor.swift`, `Migrations.swift`, `GatheringMint.swift`, `LanesTagColorSchemaEventTests.swift`), so the whole core run was made: `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test` — **4,567 tests / 633 suites passed with the 15 standing known issues** (`.build/vx1151-r4f/core.log`) |
 
 ##### R4-F1 — the row's own swatch pressed while its popover is held
 
@@ -2129,4 +2129,24 @@ Removed from `App/Variorum/VariorumTests/LanePlusLandingTests.swift` (type `Mint
 **The retired vocabulary, grepped repo-wide.** The flattened Outline column ("flat ForEach", "one flat", "keeps its identity whatever is inserted", "direct children", "FLATTENED", "one insert mounts one row"): the only stale mention was `LanePlusFlashTests`' "(and on a flat column alike)" — corrected; `RootView`'s "flat column" is the sidebar's, unrelated. The 800-pt placeholder: `expandedUnknown` is still 800 pt (`Surface/BookHeightManifest.swift`), so every "800 pt" mention of it this run wrote (`BookViewModel.outlineRowPreMounts`' doc, `LanePlusLandingTests`) is still true; the rest are main's (`ReadingFlowView`, `StableSurface`, `BookHeightManifestTests`) and unrelated to this run.
 
 **Not touched by the pass (stated so nobody reads silence as a check):** `Sources/VariorumCore/Sync/` (no line in this run); comments the run did not add or touch.
+
+##### Hosted runs OWED (the orchestrator's; exact TOP-LEVEL type names, verified by grep; `-only-testing:VariorumTests/<Type>`)
+
+From `App/Variorum/`, as one zsh array:
+`T=(TagColorEscapeTests TagColorWellTests TagColorDoorTests MintArrivalScrollTests BookPageKeepHomeTests ChromeLineLimitTests NoLiteralColourTests EmptyLaneDropTests VX1134TagNameInkTests LaneEditFacesTests)` then `xcodebuild -scheme Variorum -destination 'platform=macOS' test ${T/#/-only-testing:VariorumTests/}`.
+
+- `TagColorDoorTests` lives in `TagColorFacesTests.swift`; `MintArrivalScrollTests` in `LanePlusLandingTests.swift`.
+- **Expected at the tip: every type GREEN** — `TagColorEscapeTests` 4 tests (the two ⎋ claims, the new release pin, the own-window guard); `TagColorWellTests` with `pressingTheOpenDoorAgainChangesNothing`; `MintArrivalScrollTests` 6 tests, **no premise failure left** (the two key-window arms are gone). `EmptyLaneDropTests`, `VX1134TagNameInkTests` and `LaneEditFacesTests` are the comment pass's most region-sensitive source readers (they read `BookView`/`BookListView`/`BookLanes`/`RuleEditor`/`BookSettingsSheet` text); the pass changed comments only and none of their read regions, so GREEN — the whole-Mac gate covers every other source reader.
+- **Red-on-old, each by its one-line revert at the tip** (commit first; restore with `git restore --worktree <file>`, both diffs checked empty):
+  - **R4-F1:** delete `guard selector == nil else { return }` in `TagColorDoor.open()` (`App/Variorum/Variorum/Features/Settings/TagColorDoor.swift`) ⇒ `TagColorWellTests.pressingTheOpenDoorAgainChangesNothing` RED on three claims (not the same brain; not holding; no draft), the well's claim green.
+  - **R4-F2:** in `EscapeKeyReader.ReaderView.start()`'s `willClose` observer (same file), replace `self.stop()` with `_ = self` ⇒ `TagColorEscapeTests.aClosedPopoversReaderStopsListening` RED on its first claim (the monitor outlived the close); the re-open claim green. (Or the pins-only tree `231776d2f`, `T=(TagColorEscapeTests)`.)
+  - One run covers both: the two reverts in one rebuild, `T=(TagColorWellTests TagColorEscapeTests)`.
+- The trace lines the suites print are now labelled `TAG COLOUR ESCAPE <case>:` and `BELOW-THE-FOLD LANDING <label>` (were `W-1 TRACE` / `W-3 TRACE`).
+
+##### Found outside the batch (reported, not fixed)
+
+- **`Sources/VariorumCore/Domain/GatheringMint.swift`, main's lines this run did not touch, still carry VX-1085's ladder ids** — `walk`'s docs and comments: "(ladder round 2, R2-F1)", "(ladder round 3, R3-F1 …)", "ladder rounds 2–3's decisions", "THE MUSTS (ladder round 2, R2-F1)", "THE PICK (ladder round 2, R2-F1 piece 2b; round 3, R3-F1)", "(R2-F1)". The pass corrected only `outcome`'s doc and `belted`, the lines this run touched; the rest is a comment-hygiene item for the next pass over that file (a Docs-umbrella ticket if wanted).
+- **Main's own lines with batch or ladder ids, untouched here:** `BookPageScroll.swift`'s header ("adoption (R1-1)", "R1-1 happened"); suite display names `BookOutlineLandingTests` ("Act 10 correction round, batch B", twice) and `LaneCarriedContractsTests` ("VX-1085 batch 3"); `LanesTagColorSchemaEventTests`' header ("batch 2").
+- **Kept on purpose:** `LanesSoakTests`' invariant list names its findings (R2-F1, R3-F1, O-F1, R3-F4) as each invariant's provenance — a test oracle; `TagPathDrainConvergenceTests`' "RUN B F-3's contract" names the contract its oracle asserts. Multi-pointer file headers and docs that predate the run (`TagAndFolderTests`' VX-247 doc, `WingToolbarLabel`'s header, `Migrations.swift`'s v1_39 block, `GatheringMintQueries`' header) are left as they stand.
+- **For the merge moment (the orchestrator's):** R4-F2 closes VX-1226; P-1151-R4-1 (the swatch press on an open door: built — changes nothing; the alternative — it toggles the popover closed, settling the draft as a click away does) joins the QUESTIONS bundle; P-1151-R2-2's words gain the rows-above number recorded under R4-N3 (R4-N1).
 
