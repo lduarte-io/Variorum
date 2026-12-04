@@ -2068,7 +2068,7 @@ From `App/Variorum/`, as one zsh array:
 |---|---|
 | Required reading (CLAUDE.md + loaded canon; §2, §5, §6; the resiliency protocol; round 4's findings and dispositions; R3-F3 and its disposition; THE WALK FIXES — RECORD; THE W-3 FIX — RECORD) | DONE (read in this session's own context before any code) |
 | R4-F1 — the pin (hold, draft, press the door again: the same brain still holds, nothing written, the well still the panel's) | DONE (pins-only; its hash is named in the fix's row) — `TagColorWellTests.pressingTheOpenDoorAgainChangesNothing`; `build-for-testing` (Variorum) SUCCEEDED; hosted red at the pins-only tree PENDING (the orchestrator's) |
-| R4-F1 — the fix (`open()` begins `guard selector == nil else { return }`) | NOT STARTED |
+| R4-F1 — the fix (`open()` begins `guard selector == nil else { return }`) | DONE (this commit; the pin's pins-only tree is `772207424`) — `build-for-testing` (Variorum) SUCCEEDED; hosted green PENDING |
 | R4-F2 — the pin (open, close, spin: `listening == false`) | NOT STARTED |
 | R4-F2 — the fix (`ReaderView` stops on its host popover's close, `LibraryWhenDoor`'s `hostClosing` road) | NOT STARTED |
 | R4-F3 — the two key-window arms removed, `activated:` dropped, the neighbouring doc re-worded | NOT STARTED |
@@ -2077,3 +2077,14 @@ From `App/Variorum/`, as one zsh array:
 | The final comment pass over the run's whole diff against main | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
 | core `swift build` / the whole core run (only where a core line changed) | NOT STARTED |
+
+##### R4-F1 — the row's own swatch pressed while its popover is held
+
+**The mechanism (the reviewer's, read against the code).** A held popover (`interactiveDismissDisabled(selector.holdsOpen)`) declines its close on an outside click, and the click still lands where it falls. The row's swatch is the popover's anchor, outside it: its `Button` ran `open()`, which assigned a fresh `TagColorSelector` over the open one — `draft == nil`, `wellActive == false` — so the popover turned transient, the old brain was never dismissed (its draft dropped, no write), and the well stayed the panel's (`isActive`) under a popover that no longer held: her next click in the panel would close it.
+
+**The pin** (`App/Variorum/VariorumTests/TagColorWellTests.swift`, type `TagColorWellTests`): `pressingTheOpenDoorAgainChangesNothing` — the real door in a window (the `theDoorLeavingWhileHeldSettlesTheDraftOnce` rig), its popover opened by the swatch's own act (`TagColorDoorProbe`), the well activated, `#3E8C77` drafted through the panel's road; then the swatch's act again and a 0.3 s spin. Claims: the door's selector is the SAME brain; it still holds; its draft kept and nothing written; the well still the panel's. **Expected RED at the pins-only tree `772207424`** (a new selector, not holding — the first claim and the second); GREEN at the fix. Hosted PENDING.
+
+**The fix** (`App/Variorum/Variorum/Features/Settings/TagColorDoor.swift`, `TagColorDoor.open()`): `guard selector == nil else { return }` — a press on an open door changes nothing. The alternative, for her (**P-1151-R4-1**, the disposition's): the press toggles the popover closed, settling the draft as a click away does (`guard selector == nil else { close(); return }`).
+
+**One-line behavioural revert:** delete the `guard selector == nil else { return }` line in `TagColorDoor.open()` ⇒ `TagColorWellTests.pressingTheOpenDoorAgainChangesNothing` RED.
+

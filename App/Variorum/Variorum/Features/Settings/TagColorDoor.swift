@@ -108,7 +108,12 @@ struct TagColorDoor: View {
 
     // MARK: - Opening and closing
 
+    /// The row's swatch, pressed. While the popover is open the press changes
+    /// nothing: the swatch is outside the popover, so a held popover lets the
+    /// press land here, and a fresh selector would drop the draft unwritten
+    /// and stop holding while the panel still edits the well (P-1151-R4-1).
     private func open() {
+        guard selector == nil else { return }
         let pick = onPick
         selector = TagColorSelector(stored: current, wellStart: wellStart) { pick($0) }
     }
