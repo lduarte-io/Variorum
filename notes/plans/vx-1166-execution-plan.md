@@ -2,7 +2,7 @@
 
 **Ticket: VX-1166 (umbrella under VX-1046) · Branch: `vx-1166-mcp-structural-acts` · Worktree: `~/dev/variorum-vx-1166` · the Pro**
 
-**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Seven batches built and checked; gates A, B and C green; the ladder closed after round 1 (0 BLOCKER · 0 MAJOR), its fixes checked; the code tree is final. The closing wire walk and the merge gate remain.**
+**STATUS: OPEN — /architect-phase, kicked off 2026-12-03. Seven batches built and checked; gates A, B and C green; the ladder closed after round 1 (0 BLOCKER · 0 MAJOR); the closing wire walk GREEN. The merge gate and the closeout remain.**
 
 ## FOR A LATER READER
 
@@ -246,7 +246,7 @@ Then the ladder over `git diff origin/main...HEAD` (R-1166-1, amended by R-1166-
 | 4 | VX-159 the divide forms | BUILT (batch 3); app pins green in gate B |
 | 5 | VX-159 the merge forms | BUILT (batch 4); app pins green in gate C |
 | 6 | The guide's MCP chapter, the canon lines, the comment pass | BUILT (batch 5); the guide's pins and the tutorial walk green in gate C; the older markers → VX-1184 (her pick) |
-| 7 | The closing wire walk | owed, after the ladder, on the final tree |
+| 7 | The closing wire walk | GREEN — every line, the last in pass 4 (records below) |
 | 8 | The ladder (R-1166-1 as amended by R-1166-5: every round `opus-reviewer`) | CLOSED after round 1 — no round 2 earned; F1 and F7 fixed and checked |
 | 9 | P-1166-1…9, PB1–PB4 and the authored sentences → `notes/QUESTIONS.md` | the merge moment |
 | 10 | Handoff notes: the missing OperationContracts bullet for `takeToBlockBelow` / `takesToBlocks`; the site's MCP guide page; the real store's field-guide re-seed (lesson 3 changed); OverallModel §3's own list naming only the edit bracket | the closeout |
@@ -1252,3 +1252,17 @@ Left after pass 1 (the walker's lines): no instance; unlocked, not in Castle, si
 **W6′ RED as driven — the typing never reached her editor.** The walker clicked the caret to the end of B4 in Write and typed " Typed now." through `keys.sh`; 40 AX polls over 7.7 s never showed the words, and no field in the app held them (the WalkKit fact: synthetic typing into the full-document editor can drop characters). The walker's wait loop then fell through and sent the call anyway — a breach of the STOP rule, recorded. The call (`extract_block {block_id: B4, ends_with: "block."}`) landed as designed: "Gamma block." before B4, B4 "Delta tail.", no conflict take, the Edit menu naming `vx1166-walk2`'s extract. W7 and W8 not run; cleanup as in pass 1: `vx1166-walk2` denied, quit by the menu, the prefs diff empty against both before-files (1,383 keys), no instance, no Problem Reporter, 0 `.ips`, the gate tree's porcelain empty; the walk note left in Home (seven blocks, the pass-2 extract not undone — the app quit, so its undo stack is gone).
 
 **Pass 3** drives her pending edit by PASTE (the clipboard: her word) rather than synthetic typing, and quotes the pasted words as the locator, so the act can only land if the door flushed her pending edit first: paste " Typed now." at the end of B4, wait until the editor's AX text shows it (STOP, no call, if it never does), then at once `extract_block {block_id: B4, starts_with: "Typed"}`. GREEN: the act lands; "Typed now." stands after B4; B4 reads "Delta tail."; no conflict take.
+
+## THE CLOSING WIRE WALK — passes 3 and 4, and the result (16:56–17:05 MST)
+
+**Pass 3 stopped correctly before any act.** Pass 2's typed words had reached her editor late — after the act had answered — and saved cleanly onto the text the act left, with no rescue (a quiet savepoint at the pass's leaving reads "Delta tail. Typed now."). So the line's premise ("Typed" only in her pending edit) no longer held, and the walker stopped rather than improvise. Pass 2's "landed nowhere" is corrected in `WALK.md`. Unproven but likely: pass 2's poll walked the whole accessibility tree about five times a second and starved the queued key events.
+
+**Pass 4 — W6‴ GREEN.** At the end of B4 ("Delta tail. Typed now."), " Pasted now." was pasted (⌘V through `keys.sh`) and the focused element's value showed it 0.14 s later; at once `extract_block {block_id: B4, starts_with: "Pasted"}` — a word that existed only in her unsaved paste — landed (`placed: "after"`): her page showed "Pasted now." as its own block after B4, B4 read "Delta tail. Typed now.", and the rows held no conflict take, then or after a 4 s settle. The Edit menu read "Undo vx1166-walk4's extract"; ⌥⌘Z put B4 back whole, same take id. **W7 GREEN:** `starts_with: "e"` refused "starts_with occurs 3 times in the block's shown take — it must occur exactly once, so give more of the words around it. Nothing was written."; `read_note` byte-identical before and after. **W8 GREEN:** `delete_note` → her seam "vx1166-walk4 deleted “vx1166 walk” (it's in the Trash) · ⌥⌘Z undoes"; the Trash lists the note, 30 days left.
+
+**The walk's result: every line GREEN** — W0–W5 in pass 1, W6 by pass 4, W7, W8. Passes 1–3's W6 attempts were driving artifacts, recorded above; the race pass 1 exposed (keystrokes still in flight when an act lands) is a ticket at the closeout for her.
+
+**Left, verified by the orchestrator before the release (17:05:51):** no Variorum instance, no `variorum-mcp`, no Problem Reporter, 0 `.ips` (0 before); the Debug prefs exported again — 1,383 keys, no key added, removed or changed against the pre-walk export; the gate tree's `git status --porcelain` empty; the clipboard empty. The walker's lines: unlocked, not in Castle, signed out, Resume Sync never pressed, the MCP server and marks ON as found; clients `vx1166-walk`, `-walk2`, `-walk3`, `-walk4` DENIED, `variorum-de` and `claude-code` approved as found and untouched.
+
+**Observed, not this run's:** each structural undo leaves the blocks its act had minted in the Trash as deleted blocks (the inverse tombstones exactly what was minted), so a walk of undone acts leaves a handful of small blocks there beside the note. Her own ⌥⌘Z does the same; noted for the handoff.
+
+**Walker facts worth keeping (WalkKit README candidates, for a later effort):** the quiet receipt fades in about 6 s (⌥⌘O is its twin); `vis-ax … press` exits 2 even when the press lands; a whole-tree AX poll may starve key events — poll the focused element only; paste is a reliable way to stage pending text in the editor; `read_note` with ids is the cheap state witness.
