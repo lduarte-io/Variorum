@@ -1237,15 +1237,15 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 |---|---|
 | H-1 — the lit line drawn inside the heading's foot | DONE (code) — the fix below; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-2 — VX-1147 does not hold in the app | DONE (code) — traced by reading (below); the fix and the mechanism pin; `build-for-testing` OWED (QUIET); hosted green + red OWED |
-| H-3 — the flash pin is hollow (evidence only) | **STOP** — the re-trace (by reading) says the flattening was NOT the cause of the flash she saw: H-2's 800-pt first frame was (below). The evidence pin is written; the decisive hosted runs are listed; the flattening is untouched. Everything after H-3 HELD for the orchestrator's word |
-| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED — held at H-3's STOP |
-| R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED — held at H-3's STOP |
-| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED — held at H-3's STOP |
-| R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — held at H-3's STOP |
-| R1-F7 — ⏎ on an empty hex field | NOT STARTED — held at H-3's STOP |
-| R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — held at H-3's STOP |
+| H-3 — the flash pin is hollow (evidence only) | **STOP** — the re-trace (by reading) says the flattening was NOT the cause of the flash she saw: H-2's 800-pt first frame was (below). The evidence pin is written; the decisive hosted runs are listed; the flattening is untouched. Everything after H-3 HELD for the orchestrator's word. **The orchestrator's ruling on the STOP: ACCEPTED as evidence work, not a blocker — the flattening stays as it is for now; the three decisive hosted runs decide it at the next stage window (if run 3, the flattening reversed with H-2's fix kept, leaves `aLanesPlusDrawsNoBlankFrame` green, the orchestrator rules then on keeping or reverting it); the work list continues from R1-F1** |
+| R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F4 — the empty lane's room carries the next lane's menu | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F3 row 21 — the Index's one-tag lane headings wear their colour | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F6 — the swatch sheet's byte-identity pin gated | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F7 — ⏎ on an empty hex field | NOT STARTED — resumed at the orchestrator's ruling |
+| R1-F8 — `outlineRows` built once per Outline body | NOT STARTED — resumed at the orchestrator's ruling |
 | R1-F9 — the arrival folded into the pending reveal | DONE (code) — with H-2 (`RevealRequest`, one value written whole); `build-for-testing` OWED |
-| R1-F10 — batch ids in two test comments | NOT STARTED — held at H-3's STOP |
+| R1-F10 — batch ids in two test comments | NOT STARTED — resumed at the orchestrator's ruling |
 | build-for-testing ×2 (Variorum · VariorumMobile) | OWED — dec3's QUIET; nothing built since the session began |
 | core swift test | OWED — dec3's QUIET (no core line changed) |
 
