@@ -668,15 +668,18 @@ struct WriteTakesPanelRoutedCommandTests {
     /// The palette as the window composes it for the panel: a real model
     /// listing `rows`, offered through the window's one decision. Returns the
     /// decision, the model, and the pick deferral the composed view holds.
+    /// `rootPaletteOpen` is the window's own flag (`RootView.paletteOpen`) —
+    /// a pin that asks twice carries it across, as the window does.
     private func offerPalette(
-        _ fixture: Fixture, rows: [(title: String, action: @MainActor () -> Void)]
+        _ fixture: Fixture, rows: [(title: String, action: @MainActor () -> Void)],
+        rootPaletteOpen: Bool = false
     ) async -> (presentation: PalettePresentation, model: PaletteModel, deferPick: PalettePickDeferral?) {
         let palette = PaletteModel(session: fixture.session)
         palette.commands = rows
         await palette.refresh()
         var held: PalettePickDeferral?
         let presentation = PaletteAdoption.adopt(
-            router: fixture.session.commandRouter, window: nil, rootPaletteOpen: false
+            router: fixture.session.commandRouter, window: nil, rootPaletteOpen: rootPaletteOpen
         ) { deferPick in
             held = deferPick
             return AnyView(CommandPaletteView(model: palette, onOpen: { _, _ in }, deferPick: deferPick))
@@ -973,32 +976,89 @@ struct WriteTakesPanelRoutedCommandTests {
         }
     }
 
-    /// A-982-10: a panel already presenting a sheet of its own (History &
-    /// Lineage here) declines the palette and the window opens its own, which
-    /// waits as it always has; once the panel's own sheet has gone, ⌘K opens
-    /// over the panel again. RED ON OLD by the second half only.
-    @Test func aPanelPresentingItsOwnSheetDeclinesAndTheWindowOpensItsOwn() async throws {
+    /// RED ON OLD (PROVISIONAL P-982-4). ⌘K pressed while the panel presents
+    /// a sheet of its own (History & Lineage here): the panel HOLDS the one
+    /// palette offered and presents it over itself once that sheet has gone;
+    /// the window opens nothing. On old the panel declined, so the window
+    /// opened its own sheet — which waited behind the panel — and from then
+    /// every ⌘K over the bare panel found the window's palette up and did
+    /// nothing. ORACLE: the window's own flag (`RootView.paletteOpen`) is
+    /// carried across both halves exactly as the window sets it — true once
+    /// the decision answers `.root`.
+    @Test func aPanelPresentingItsOwnSheetHoldsThePaletteUntilThatSheetHasGone() async throws {
         try await withPanel(seed: 1580) { fixture, window, hosting in
+            let router = fixture.session.commandRouter
+            var rootOpen = false
+            @MainActor func commandK() async -> PalettePresentation {
+                let offered = await offerPalette(fixture, rows: [], rootPaletteOpen: rootOpen)
+                if offered.presentation == .root { rootOpen = true }
+                return offered.presentation
+            }
             press(.showBlockHistory, fixture)
             await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
             let history = try #require(window.attachedSheet, "fixture: History & Lineage is over the panel")
 
-            let busy = await offerPalette(fixture, rows: [])
-            #expect(busy.presentation == .root, "a panel presenting its own sheet declines: the window's own")
-            #expect(!fixture.session.commandRouter.paletteOverWriteTakesPanel, "no palette is up over the panel")
+            let held = await commandK()
+            #expect(held == .overPanel,
+                    "RED ON OLD: the panel holds the palette and the window opens nothing (\(held))")
+            #expect(router.paletteOverWriteTakesPanel, "RED ON OLD: one palette is held over the panel")
             await settle(window, hosting, until: { false }, maxTurns: 4)
-            #expect(window.attachedSheet === history, "the panel's own sheet is untouched")
+            #expect(window.attachedSheet === history, "History stays up; the palette waits for it")
+            let again = await commandK()
+            #expect(again == .alreadyUp, "⌘K again while it waits does nothing (\(again))")
 
             fixture.model.blockHistoryRequest = nil
-            await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 20)
-            let free = await offerPalette(fixture, rows: [])
-            #expect(free.presentation == .overPanel,
-                    "RED ON OLD: with its own sheet gone, the panel presents the palette (\(free.presentation))")
-            if free.presentation == .overPanel {
+            await settle(window, hosting, until: {
+                window.attachedSheet != nil && window.attachedSheet !== history
+            }, maxTurns: 40)
+            let palette = window.attachedSheet
+            #expect(palette != nil && palette !== history,
+                    "RED ON OLD: once History has gone, the held palette is over the panel")
+            if let palette, palette !== history {
+                await escape(palette, window, hosting)
+                await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 40)
+            }
+            #expect(window.attachedSheet == nil, "nothing is left over the panel")
+            #expect(!router.paletteOverWriteTakesPanel, "the palette's dismissal cleared the fact")
+
+            let next = await commandK()
+            #expect(next == .overPanel, "RED ON OLD: a later ⌘K over the bare panel opens over it (\(next))")
+            if next == .overPanel {
                 await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
-                if let palette = window.attachedSheet { await escape(palette, window, hosting) }
+                if let shown = window.attachedSheet { await escape(shown, window, hosting) }
                 await settle(window, hosting, until: { window.attachedSheet == nil }, maxTurns: 20)
             }
+        }
+    }
+
+    /// P-982-4's other half: a palette held while the panel presents its own
+    /// sheet is DROPPED if the panel closes first — its host goes (a
+    /// navigation takes Write) with History still over it. ORACLE: the held
+    /// palette's fact goes with the panel (⌘K is never left dead), no palette
+    /// appears as it leaves, and the next ⌘K is the window's own. RED ON OLD
+    /// by its first two lines (the panel declined; nothing was held).
+    @Test func aHeldPaletteIsDroppedWhenThePanelClosesFirst() async throws {
+        try await withPanel(seed: 1585) { fixture, window, hosting in
+            let router = fixture.session.commandRouter
+            press(.showBlockHistory, fixture)
+            await settle(window, hosting, until: { window.attachedSheet != nil }, maxTurns: 20)
+            let history = try #require(window.attachedSheet, "fixture: History & Lineage is over the panel")
+            let held = await offerPalette(fixture, rows: [])
+            #expect(held.presentation == .overPanel,
+                    "RED ON OLD: the panel holds the palette (\(held.presentation))")
+            #expect(router.paletteOverWriteTakesPanel, "RED ON OLD: one palette is held over the panel")
+
+            window.contentView = NSView()
+            await settle(window, hosting, until: { !router.writeTakesPanelAttached }, maxTurns: 40)
+            await settle(window, hosting, until: { false }, maxTurns: 6)
+            #expect(!router.writeTakesPanelAttached, "fixture: the panel left with its host")
+            #expect(!router.paletteOverWriteTakesPanel, "the held palette went with the panel")
+            #expect(window.attachedSheet == nil || window.attachedSheet === history,
+                    "no palette appeared as the panel left")
+            let next = PaletteAdoption.adopt(router: router, window: nil, rootPaletteOpen: false) { _ in
+                AnyView(EmptyView())
+            }
+            #expect(next == .root, "no presenter answers: the next ⌘K is the window's own sheet")
         }
     }
 
