@@ -1662,3 +1662,8 @@ The product diff `179faa33a..416680784` read whole, six files, 43 lines each way
 **The rulings reconciled:** R-982-3 — ⌘K over the panel, picked rows on the panel's block, leaving takes the panel with Write; the nine verbs grey in the menu bar and, picked from the palette over the panel, speak the panel's line (said to her). R-982-4, R-982-6 — History over the panel, its own door; walked in both hosts. R-982-7 — both copy doors built, two more found and built (VX-1203), three left (VX-1204). R-982-8 — the glide on engaging and letting go, as she worded it; a rail width change still moves at once (said to her). R-982-2 — VX-324 confirmed and fixed on all three doors; VX-608 already fixed. Nothing she ruled is left unbuilt.
 
 **Tickets filed by this run, triaged:** VX-1173 · VX-1174 · VX-1175 · VX-1181 · VX-1197 · VX-1203 (built, closed with the run) · VX-1212 (residual umbrella, Todo) holding VX-1198 · VX-1204 · VX-1205.
+
+## HER HANDOFF RULINGS (2026-12-04)
+
+In chat, her words verbatim (QUESTIONS #292's addendum): P-982-1 → VX-1217 (⌃⌘↑/↓ step the panel, after VX-1198; VX-1198 to Todo) · P-982-2 → VX-1218 (Low) · P-982-3 → VX-1219 (Needs Lillian, her look at the released build) · P-982-4 → VX-1220 (⌘K closes the panel's sheet and opens the palette). The behavior as built stands until those land.
+

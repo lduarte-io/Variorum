@@ -1,5 +1,9 @@
 # VX-982 handoff — editor & take-panel fixes (2026-12-03)
 
+## Handled with you (2026-12-04) — SETTLED
+
+Everything below is ruled, by your words in chat (QUESTIONS #292's addendum). The four provisional calls: ⌃⌘↑/↓ stay grey for now, and a ticket makes them step the panel to the next or previous paragraph's takes once VX-1198 is fixed (VX-1217, Todo); the book doors keep the board's sentence for now, with a Low ticket for words of their own (VX-1218); the glide's speed waits for your look at the released build (VX-1219, Needs Lillian); and ⌘K over History or another sheet on the take panel will close that sheet and open the palette (VX-1220). VX-1198 moved to Todo. You saw where the take panel opens in a book's Index and how it stays open across two windows. Every open ticket from this run sits under the residual umbrella VX-1212, in Todo. VX-687 stays as it is until you say otherwise. Nothing in the checklist below waits on you any longer except VX-1219 and your eventual call on VX-687.
+
 ## Your checklist
 
 1. **Decide the run's four provisional calls** — QUESTIONS #292 in `notes/QUESTIONS.md`, each built as described with the alternatives beside it:
@@ -45,6 +49,10 @@ Tickets filed:
 - [x] VX-1197 (Low, Bug, Done): an owned book's delete-with-its-notes now saves the last keystrokes first, so Put back returns them.
 - [x] VX-1203 (Low, Bug, Done): Copy In from the membership choice and from Arrivals now saves the last keystrokes first.
 - [ ] VX-1212 (Low, Umbrella, Todo): editor & take-panel residuals — holds the three below.
-- [ ] VX-1198 (Low, Bug, Backlog): after clicking back onto a take panel's sheet, the app still thinks you're in the other window.
+- [ ] VX-1198 (Low, Bug, Todo): after clicking back onto a take panel's sheet, the app still thinks you're in the other window.
 - [ ] VX-1204 (Low, Bug, Backlog): three more copy doors can miss your last half-second of typing.
 - [ ] VX-1205 (Low, Bug, Backlog): Takes in Terminal at a mid-size window — the header line wraps (predates this run).
+- [ ] VX-1217 (Medium, Improvement, Todo): with the take panel open, ⌃⌘↑/↓ step it to the previous or next paragraph's takes (after VX-1198).
+- [ ] VX-1220 (Medium, Improvement, Backlog): ⌘K over History (or another sheet on the take panel) closes that sheet and opens the palette.
+- [ ] VX-1218 (Low, Improvement, Backlog): a book's Seal and Own get words of their own when an unsaved change stops them.
+- [ ] VX-1219 (Low, Task, Needs Lillian): your look at the margin grid's glide speed in the released build.
