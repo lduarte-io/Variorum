@@ -79,8 +79,8 @@ struct SQLiteMemoryStatisticsTests {
             _ = sqlite3_status64(SQLITE_STATUS_MEMORY_USED, &used, &usedHighWater, 0)
             _ = sqlite3_status64(SQLITE_STATUS_MALLOC_COUNT, &allocations, &allocationsHighWater, 0)
         }
-        #expect(used == 0, "bytes SQLite counts as in use")
-        #expect(usedHighWater == 0, "the high-water mark of those bytes")
-        #expect(allocations == 0, "allocations SQLite counts as outstanding")
+        #expect(used == 0, "bytes SQLite counts as in use: \(used)")
+        #expect(usedHighWater == 0, "the high-water mark of those bytes: \(usedHighWater)")
+        #expect(allocations == 0, "allocations SQLite counts as outstanding: \(allocations)")
     }
 }
