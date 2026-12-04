@@ -814,6 +814,7 @@ Traced: `TagsViewModel.createTag` read `session.wing.currentID`; the pane lists 
 | 6 | VX-1134 sweep table | DONE (below) |
 | 7 | build-for-testing ×2 (`Variorum` · `VariorumMobile`) | **OWED** — Variorum green at `6238680ee`'s tree; at the tip (`2bb1dc8eb`) NOT run (QUIET NOW); VariorumMobile NOT run |
 | 8 | core swift test | **OWED** — stopped by QUIET NOW (912 passes logged in `VariorumMCPTests`, no failure seen); `LaneTagUsesTests` 2/1 GREEN alone |
+| 9 | CLOSER (a narrow verify-and-close session from tip `229b323d3`; compile fixes only, no design latitude): build-for-testing Variorum · build-for-testing VariorumMobile · the whole core `swift test` | IN PROGRESS — all three PENDING |
 
 ##### The VX-1134 sweep table (the ticket's list, then the siblings found)
 
