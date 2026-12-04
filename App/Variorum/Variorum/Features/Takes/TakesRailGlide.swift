@@ -71,13 +71,13 @@ nonisolated enum TakesRailGlide {
     }
 }
 
-private struct TakesRailGlideMark: TransactionKey {
+nonisolated private struct TakesRailGlideMark: TransactionKey {
     static let defaultValue = false
 }
 
 extension Transaction {
     /// The transaction carries the rail glide's animation (`TakesRailGlide.engage`).
-    var isTakesRailGlide: Bool {
+    nonisolated var isTakesRailGlide: Bool {
         get { self[TakesRailGlideMark.self] }
         set { self[TakesRailGlideMark.self] = newValue }
     }
