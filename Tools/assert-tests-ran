@@ -27,18 +27,18 @@ THE INVOCATION CONVENTION (every app-suite run a gate reads; from App/Variorum):
   ../../Tools/assert-tests-ran "$R" "$LOG" --expect-at-least <the tests the named suites hold>
   (test-without-building takes the same -resultBundlePath; the phone's runs are the same shape.)
 
-THE WIDTH CAP (QUESTIONS #272): whole-target runs of the Mac tests and of the core package cap Swift
-Testing at 24 case bodies in flight.
-  - The Mac scheme's TEST action sets SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24, so every
-    xcodebuild run of the Mac tests carries it with nothing on the command line. The phone scheme
-    does not.
-  - A whole-package or whole-target core run passes it itself (SwiftPM has no package-level seam),
-    from the repo root:
+THE WIDTH CAP (QUESTIONS #272): a whole-package `swift test` caps Swift Testing at 24 case bodies
+in flight.
+  - The run passes it itself (SwiftPM has no package-level seam), from the repo root:
       SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24 swift test 2>&1 | tee "$LOG"
       print -r -- "swift test exit: ${pipestatus[1]}"
       Tools/assert-tests-ran "$LOG"
-    The same prefix goes on `swift test --filter VariorumCoreTests` or `--filter VariorumMCPTests`.
-    A run of named suites needs nothing.
+    The same prefix goes on a whole-target core run (`swift test --filter VariorumCoreTests` or
+    `--filter VariorumMCPTests`). A run of named suites needs nothing.
+  - xcodebuild runs need nothing: the Mac and phone schemes mark their test bundles
+    `parallelizable = "NO"`, which xcodebuild hands the test host as
+    `InProcessParallelizationEnabled = False`, so Swift Testing runs their tests one at a time and
+    the variable has nothing to bound.
   - Anything but a positive integer is ignored silently and the run goes unbounded, so the value
     is spelled exactly.
 
