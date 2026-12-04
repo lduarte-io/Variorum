@@ -185,7 +185,7 @@ Then: the ladder over the COMBINED diff (`opus-reviewer`, R-1151-7 — the dual 
 | 9 | The ladder (Opus-only, R-1151-7) | **CLOSED AT ROUND 4** (rounds 1–3: 1 MAJOR and 1 BLOCKER found and fixed, R3-F1 hollow; the follow-ups H-6 · H-7 · H-8 GREEN at the 05:03 window; ROUND 4 over the walk fixes' new code: no BLOCKER/MAJOR, 5 MINOR + 4 NIT, dispositions in §9 — its fixes OWED, read line by line by the orchestrator) |
 | 10 | The acceptance walk | **DONE** (05:03–05:31, §9): green across colours, lanes, the quick path and the marquee's idle cost; two reds — W-1 (the live ⎋) and W-3 (a below-the-fold lane "+" over-scrolled) |
 | 10b | The walk fixes (W-1 · W-3) | **DONE and RE-WALKED** (§9): W-1 fixed (`d6b556c40`, the ⎋ reader asks the repo's one whose-key rule), red at `cd60e020c` / green at the tip; W-3's mechanism settled by a live trace and fixed (`2f33881c4`, one least move per arrival), red on revert in a hosted pin; the 06:38 window re-walked W-3, a chapter "+", W-1 plain and held, and R2-F5 GREEN live |
-| 10c | Round 4's fixes and the final comment pass | NOT STARTED (brief in §9) |
+| 10c | Round 4's fixes and the final comment pass | **BUILT headless** (the record under §9's brief, `#### ROUND 4'S FIXES — RECORD`): R4-F1 and R4-F2 fixed with pins, R4-F3 and R4-N2 done, R4-N3 done, the comment pass done (comment lines only); both test builds and the whole core run green. Hosted runs and the two reverts OWED (the record's list) |
 | 10d | The merge gate (whole Mac + whole phone, QUIET) | NOT STARTED — after 10c |
 | 10e | The dev-store dressing | **DONE** (named in the walk's release: tag colours, "this week" laned, "outdoors", the chapter "walk chapter" in "Shared name") |
 | 11 | Closeout; the PR HELD for her | NOT STARTED |
@@ -2059,6 +2059,8 @@ From `App/Variorum/`, as one zsh array:
 **The record:** `#### ROUND 4'S FIXES — RECORD` under this brief — LIVE STATUS first, per item the pin, the fix, the revert; the comment pass as a list of files and what changed.
 
 #### ROUND 4'S FIXES — RECORD
+
+**NOT DONE BY THE IMPLEMENTER (read first):** no `xcodebuild test`, no walk, no capture, no Debug launch, no stage claim — every hosted green and red below is PENDING the orchestrator's dec3 window; no behavioural revert was run (the two reverts are named for that window); no canon, `notes/QUESTIONS.md` or ticket edit (VX-1226's close and P-1151-R4-1's entry are merge-moment work); nothing under `Sources/VariorumCore/Sync/`; the comment pass changed no code line and left the comments named under "Found outside the batch"; no subagent.
 
 *(A fresh `opus-implementer`, started at tip `d9b63af3b`. Code and builds only; every hosted run is the orchestrator's at a dec3 window. No revert is in flight unless a row below says so.)*
 
