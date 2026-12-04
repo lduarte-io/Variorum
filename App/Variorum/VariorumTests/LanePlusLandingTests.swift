@@ -612,4 +612,285 @@ struct MintArrivalScrollTests {
             #expect((heading ?? -1) >= 0, "wednesday's heading stays on the page: \(String(describing: heading))")
         }
     }
+
+    /// The lane whose heading stands low on the page at its top and whose
+    /// notes run below the fold — the walk's shape (thursday's heading near
+    /// the page's foot, its notes below it): a press of its "+" lands the new
+    /// note at the lane's end, below the fold. The LAST such lane, so the new
+    /// note lands as deep as the shape allows.
+    private static func laneBelowTheFold(
+        _ byLane: [[String]], viewport: CGFloat
+    ) -> (lane: Int, heading: CGFloat, landing: CGFloat)? {
+        var chosen: (lane: Int, heading: CGFloat, landing: CGFloat)?
+        for (lane, notes) in byLane.enumerated() {
+            guard let last = notes.last,
+                  let heading = BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key(lane))],
+                  let lastTop = BookOutlineGeometry.anchorTops[BookOutlineRows.Row.noteAnchor(last)],
+                  let lastHeight = BookOutlineGeometry.rowHeights[BookOutlineRows.Row.noteAnchor(last)]
+            else { continue }
+            let landing = lastTop + lastHeight
+            if heading >= viewport * 0.45, heading <= viewport - 30, landing > viewport + 20 {
+                chosen = (lane, heading, landing)
+            }
+        }
+        return chosen
+    }
+
+    /// What one below-the-fold landing did, for the record: the page's every
+    /// move and who made it, the keep home's story, the new row frame by
+    /// frame, and every row above it whose height moved after the new row
+    /// first stood.
+    private static func landingStory(
+        _ label: String, anchor: String, viewport: CGFloat, mark0: CGFloat, scroll: NSScrollView,
+        sampler: FrameSampler, moves: PageMoves, traceStart: Int
+    ) {
+        let story = keepStory(of: anchor, since: traceStart)
+        let frames = sampler.samples
+        let firstIndex = frames.firstIndex { $0.heights[anchor] != nil }
+        var perFrame: [String] = []
+        var lastLine = ""
+        for (index, frame) in frames.enumerated() {
+            let line = "mark=\(Int(frame.mark ?? -1)) top=\(frame.tops[anchor].map { String(Int($0)) } ?? "-")"
+                + " h=\(frame.heights[anchor].map { String(Int($0)) } ?? "-")"
+            if line != lastLine { perFrame.append("#\(index) \(line)") }
+            lastLine = line
+        }
+        var settledAbove: [String] = []
+        var facesAtFirst = "-"
+        if let firstIndex, let last = frames.last, let newTop = last.tops[anchor] {
+            let first = frames[firstIndex]
+            for (id, height) in last.heights {
+                guard id != anchor, let top = last.tops[id], top < newTop,
+                      let before = first.heights[id], abs(before - height) > 0.5 else { continue }
+                settledAbove.append("\(id.prefix(14)):\(Int(before))→\(Int(height))@\(Int(top))")
+            }
+            let onPage = first.tops.filter { $0.value >= 0 && $0.value < viewport }.map(\.key)
+            let placeholders = onPage.filter { first.faces[$0] == false }
+            facesAtFirst = "\(placeholders.count) of \(onPage.count) on the page drawn as placeholders"
+        }
+        print("W-3 TRACE \(label):", "viewport=\(viewport)", "mark0=\(mark0)",
+              "markNow=\(BookPageScroll.mark(scroll))", "samples=\(frames.count)",
+              "firstFrame=\(String(describing: firstIndex))", "faces@first=\(facesAtFirst)")
+        print("W-3 TRACE \(label) keep:", "reports top/h=\(story.reports.prefix(12).map { "\(Int($0.top))/\($0.height.map { String(Int($0)) } ?? "?")" })",
+              "moves=\(story.moves)")
+        print("W-3 TRACE \(label) row by frame:", perFrame.prefix(24).joined(separator: " | "))
+        print("W-3 TRACE \(label) rows above that settled after the new row first stood:",
+              settledAbove.isEmpty ? "none" : settledAbove.joined(separator: " "))
+        for (index, move) in moves.moves.enumerated() {
+            print("W-3 TRACE \(label) page move \(index): d=\(move.delta) to mark=\(move.mark)")
+            for frame in move.frames { print("    \(frame)") }
+        }
+        print("W-3 TRACE \(label) authority:",
+              BookOutlineGeometry.trace.dropFirst(min(traceStart, BookOutlineGeometry.trace.count))
+                .filter { $0.hasPrefix(anchor) && !$0.contains(" KEEP ") }.prefix(12).joined(separator: " | "))
+    }
+
+    /// **The walk's shape — a lane's "+" whose lane runs below the fold, the
+    /// page at its top** (the walk pressed the navigator's thursday "+"; every
+    /// lane "+" is the one act): the new note lands at the lane's end, below
+    /// the fold, expanded and live with the caret in it, empty. The page moves
+    /// ONCE, as far as the new note's foot standing at the page's foot, and
+    /// no further: the walk measured the page moving about 351 pt where about
+    /// 174 pt shows the note's foot, leaving about 175 pt under it.
+    ///
+    /// Beside `aPressBelowTheFoldScrollsOnlyAsFarAsTheNewNote`, whose landing
+    /// place stands ON the page in its last stretch (the new note's top on
+    /// the page from its first frame), this one's landing place is below the
+    /// fold — the new note's top is below the page when it first stands.
+    @Test func aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot() async throws {
+        try await withLanedWeek { session, db, gathering, byLane in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            await rig.settle(until: {
+                rig.structure.lanes.count == 5 && rig.viewport != nil && rig.pageScroll != nil
+                    && (0..<5).allSatisfy {
+                        BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))] != nil
+                    }
+            })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let scroll = try #require(rig.pageScroll, "the page's scroll view")
+            let mark0 = BookPageScroll.mark(scroll)
+            try #require(abs(mark0) < 1, "the premise: the page stands at its top (\(mark0))")
+            let headings = (0..<5).map {
+                BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))].map { Int($0) } ?? -1
+            }
+            let chosen = try #require(Self.laneBelowTheFold(byLane, viewport: viewport),
+                                      "the premise: a lane whose heading stands low on the page with its notes below the fold (headings \(headings) of \(viewport))")
+
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            let before = Set(rig.model.entries.map(\.postID))
+            let traceStart = BookOutlineGeometry.trace.count
+            let sampler = FrameSampler(scroll: scroll)
+            defer { sampler.stop() }
+            let moves = PageMoves(scroll: scroll)
+            defer { moves.stop() }
+            press(chosen.lane)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
+            try #require(!before.contains(minted), "a new note")
+            await rig.hold(seconds: 0.5)
+            sampler.stop()
+            moves.stop()
+
+            let anchor = BookOutlineRows.Row.noteAnchor(minted)
+            print("W-3 TRACE live-shape: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing) headings=\(headings)")
+            Self.landingStory(
+                "live-shape", anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
+                sampler: sampler, moves: moves, traceStart: traceStart)
+            let top = try #require(BookOutlineGeometry.anchorTops[anchor], "the new note's row reported")
+            let height = try #require(BookOutlineGeometry.rowHeights[anchor])
+            let gap = viewport - (top + height)
+            #expect(BookPageScroll.mark(scroll) - mark0 > 0.5, "the page moved to show the note")
+            #expect(top >= 0 && gap >= -1, "the new note stands wholly on the page: \(top) + \(height) vs \(viewport)")
+            #expect(gap <= 10,
+                    "…its foot at the page's foot, no further (the empty note's own settling aside): \(gap) pt under it")
+            #expect(moves.moves.count == 1,
+                    "the page moved once: \(moves.moves.map { Int($0.delta) })")
+        }
+    }
+
+    /// A TRACE (premises only): the walk's sequence — a note minted on the
+    /// page first (monday's "+", the page still), then the below-the-fold
+    /// lane's "+", the first note still expanded above. What the landing does
+    /// when an earlier mint's note stands open above the new one.
+    @Test func traceABelowTheFoldPressAfterAnEarlierMint() async throws {
+        try await withLanedWeek { session, db, gathering, byLane in
+            let rig = try await LaneRig.mount(session, db, gathering)
+            defer { rig.close() }
+            await rig.settle(until: {
+                rig.structure.lanes.count == 5 && rig.viewport != nil && rig.pageScroll != nil
+                    && (0..<5).allSatisfy {
+                        BookOutlineGeometry.anchorTops[BookOutlineRows.Row.chapterAnchor(BookLanes.key($0))] != nil
+                    }
+            })
+            let viewport = try #require(rig.viewport, "the page reported its height")
+            let scroll = try #require(rig.pageScroll, "the page's scroll view")
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            let first = Set(rig.model.entries.map(\.postID))
+            press(0)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !first.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let earlier = try #require(rig.model.focusedPostID, "the premise: monday's \"+\" made and focused a note")
+            await rig.hold(seconds: 0.3)
+            let mark0 = BookPageScroll.mark(scroll)
+            let chosen = try #require(Self.laneBelowTheFold(byLane, viewport: viewport),
+                                      "the premise: a lane whose heading stands low on the page with its notes below the fold")
+
+            let before = Set(rig.model.entries.map(\.postID))
+            let traceStart = BookOutlineGeometry.trace.count
+            let sampler = FrameSampler(scroll: scroll)
+            defer { sampler.stop() }
+            let moves = PageMoves(scroll: scroll)
+            defer { moves.stop() }
+            press(chosen.lane)
+            await rig.settle(until: {
+                guard let minted = rig.model.focusedPostID, !before.contains(minted) else { return false }
+                return rig.landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(rig.model.focusedPostID, "the press made and focused a note")
+            try #require(!before.contains(minted), "a new note")
+            await rig.hold(seconds: 0.5)
+            sampler.stop()
+            moves.stop()
+
+            let anchor = BookOutlineRows.Row.noteAnchor(minted)
+            let earlierAnchor = BookOutlineRows.Row.noteAnchor(earlier)
+            print("W-3 TRACE after-a-mint: lane=\(chosen.lane) heading=\(chosen.heading) landing=\(chosen.landing)",
+                  "earlier expanded=\(rig.model.isExpanded(earlier))",
+                  "earlier h=\(String(describing: BookOutlineGeometry.rowHeights[earlierAnchor]))")
+            Self.landingStory(
+                "after-a-mint", anchor: anchor, viewport: viewport, mark0: mark0, scroll: scroll,
+                sampler: sampler, moves: moves, traceStart: traceStart)
+            if let top = BookOutlineGeometry.anchorTops[anchor], let height = BookOutlineGeometry.rowHeights[anchor] {
+                print("W-3 TRACE after-a-mint: final top=\(top) h=\(height) gap=\(viewport - (top + height))")
+            }
+        }
+    }
+}
+
+/// **Every move of the page, and who made it** — the page's clip view posts
+/// its bounds change synchronously inside the scroll that moved it, so the
+/// observer's stack IS the mover's: the keep home's move, the reveal's
+/// `scrollTo`, the editor's caret reveal up the clip chain, SwiftUI's own
+/// re-application of its offset. Each move keeps the frames that name a
+/// scroll, a reveal, a responder or this app's own code, demangled.
+@MainActor
+private final class PageMoves {
+    struct Move {
+        let mark: CGFloat
+        let delta: CGFloat
+        let frames: [String]
+    }
+
+    private(set) var moves: [Move] = []
+    private var observer: NSObjectProtocol?
+    private weak var scroll: NSScrollView?
+    private var last: CGFloat
+
+    init(scroll: NSScrollView) {
+        self.scroll = scroll
+        last = BookPageScroll.mark(scroll)
+        scroll.contentView.postsBoundsChangedNotifications = true
+        observer = NotificationCenter.default.addObserver(
+            forName: NSView.boundsDidChangeNotification, object: scroll.contentView, queue: nil
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.record() }
+        }
+    }
+
+    private func record() {
+        guard let scroll else { return }
+        let now = BookPageScroll.mark(scroll)
+        let delta = now - last
+        guard abs(delta) > 0.25 else { return }
+        last = now
+        let frames = Thread.callStackSymbols.dropFirst(2).compactMap(Self.readable)
+        moves.append(Move(mark: now, delta: delta, frames: Array(frames.prefix(18))))
+    }
+
+    func stop() {
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
+    }
+
+    private static let keywords = [
+        "scroll", "Scroll", "Responder", "Selected", "Visible", "reveal", "Reveal", "Landing", "landing",
+        "KeepHome", "Caret", "caret", "Typewriter", "proxy", "Proxy",
+    ]
+
+    /// One stack line as `<image> <symbol>`, the symbol demangled, or nil for
+    /// a frame that names neither this app nor a scroll-ish act.
+    private static func readable(_ line: String) -> String? {
+        let parts = line.split(separator: " ", omittingEmptySubsequences: true)
+        guard parts.count >= 4 else { return nil }
+        let image = String(parts[1])
+        let symbol = parts[3...].joined(separator: " ")
+        let named = demangle(symbol)
+        let ours = image.contains("Variorum")
+        guard ours || keywords.contains(where: { named.contains($0) }) else { return nil }
+        return "\(image) \(named.prefix(220))"
+    }
+
+    private typealias Demangle = @convention(c) (
+        UnsafePointer<CChar>?, Int, UnsafeMutablePointer<CChar>?, UnsafeMutablePointer<Int>?, UInt32
+    ) -> UnsafeMutablePointer<CChar>?
+
+    private static let demangler: Demangle? = {
+        guard let handle = dlopen(nil, RTLD_NOW), let symbol = dlsym(handle, "swift_demangle") else { return nil }
+        return unsafeBitCast(symbol, to: Demangle.self)
+    }()
+
+    private static func demangle(_ symbol: String) -> String {
+        let token = symbol.split(separator: " ").first.map(String.init) ?? symbol
+        guard token.hasPrefix("$s"), let demangler,
+              let result = token.withCString({ demangler($0, strlen($0), nil, nil, 0) })
+        else { return symbol }
+        defer { free(result) }
+        return String(cString: result)
+    }
 }

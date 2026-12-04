@@ -1817,11 +1817,11 @@ The `.lineLimit(1).fixedSize()` at the call site stay (the size no longer depend
 
 | Item | Status |
 |---|---|
-| W-1 trace — which road keeps ⎋ from `EscapeKeyReader` (instrumented hosted test) | NOT STARTED |
-| W-1 pin — a real ⎋ posted to a real popover: nothing written, the popover closed (and the held case if the rig holds the well) | NOT STARTED |
+| W-1 trace — which road keeps ⎋ from `EscapeKeyReader` (instrumented hosted test) | WRITTEN (`TagColorEscapeTests`, every test prints a `W-1 TRACE` line; the control `traceEscapeAddressedToThePopoversOwnWindow`) — `build-for-testing` green; the hosted run PENDING |
+| W-1 pin — a real ⎋ posted to a real popover: nothing written, the popover closed (and the held case if the rig holds the well) | WRITTEN (`TagColorEscapeTests.escapeAbandonsTheDraft` · `escapeAbandonsTheHeldDraft`) — expected RED on this tree; the hosted run PENDING |
 | W-1 fix — ⎋ abandons the draft, held or not | NOT STARTED |
-| W-3 trace — the reveal's aim against the just-minted expanded live note's settled height; the ≈175 pt | NOT STARTED |
-| W-3 pin — the live shape (a just-minted note landing expanded and live below the fold); the foot at the page's foot, no second motion | NOT STARTED |
+| W-3 trace — the reveal's aim against the just-minted expanded live note's settled height; the ≈175 pt | WRITTEN (`MintArrivalScrollTests.traceABelowTheFoldPressAfterAnEarlierMint`, and the live-shape pin's own `W-3 TRACE` lines: every page move with the stack that made it, the keep home's story, the new row frame by frame, the rows above that settled) — the hosted run PENDING |
+| W-3 pin — the live shape (a just-minted note landing expanded and live below the fold); the foot at the page's foot, no second motion | WRITTEN as a candidate (`MintArrivalScrollTests.aPressWhoseLaneRunsBelowTheFoldLandsTheNotesFootAtThePagesFoot`) — RED expected if the rig reproduces the walk; the hosted run decides |
 | W-3 fix — the reveal's aim (or its estimate); the chapter "+" stated | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
 | core swift test | NOT EXPECTED (no core change planned) |
