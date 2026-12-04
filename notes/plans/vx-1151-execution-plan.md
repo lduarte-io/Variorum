@@ -1235,7 +1235,7 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 
 | Item | Status |
 |---|---|
-| H-1 — the lit line drawn inside the heading's foot | NOT STARTED |
+| H-1 — the lit line drawn inside the heading's foot | DONE (code) — the fix below; `build-for-testing` OWED (QUIET); hosted green + red OWED |
 | H-2 — VX-1147 does not hold in the app | NOT STARTED |
 | H-3 — the flash pin is hollow (evidence only) | NOT STARTED |
 | R1-F1 + R1-F5 — the well inside a transient popover; ⎋ abandons the draft | NOT STARTED |
@@ -1248,3 +1248,14 @@ git restore --worktree App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift &
 | R1-F10 — batch ids in two test comments | NOT STARTED |
 | build-for-testing ×2 (Variorum · VariorumMobile) | NOT STARTED |
 | core swift test | NOT STARTED |
+
+##### H-1 — the lit line hangs below the heading's foot
+
+**The mechanism (measured by the window, read in the code).** Batch 5b seated the line with `.overlay(alignment: .bottom)` and an explicit `.alignmentGuide(.bottom) { $0[.top] }` on the line inside the overlay's `if lit { … }`. The window measured the line's top at the target's foot minus 1.5–2 pt: the explicit guide did not reach the overlay's placement, so the line sat at the plain bottom alignment — INSIDE the heading, its foot on the foot. The repo already held the same measurement: `TakesBoardView`'s off-scope marker ("an `alignmentGuide(.trailing)` here did not take — the walk found the marker over the prose, pinned red"), fixed there by a zero-size frame whose alignment places its content.
+
+**The fix** (`BookLanes.swift`, `LaneDropTarget.body`): the line (2 pt, its probe on the line itself) sits in a ZERO-HEIGHT frame, its content top-aligned; the overlay seats that frame on the seat's edge (`LineSeat.alignment`, unchanged — the foot for a heading, the top for a room). The line's LAYOUT frame now hangs down from the edge, so the probe reads where it draws. The rooms' lines (`.roomTop`) draw exactly where they did (the zero frame at the room's top, the line 0–2 pt inside it). The comments say what is true now.
+
+**The pin:** `LaneDropLineTests` (top-level type, `.serialized`; unchanged) — its three face tests RED on the fixed tree before this commit (the window's H-1), GREEN expected after. **One-line revert:** in `LaneDropTarget.body` delete the line `.frame(height: 0, alignment: .top)` ⇒ the three heading claims RED (the line back inside the foot), the room guards green.
+
+**For the walk's eye:** under a heading the line now really hangs 2 pt below the name — over the page's 10-pt row gap; in the navigator (rows 1 pt apart) and List (a pinned section header over its first row) a later sibling may draw over the line's lower point; look in both voices.
+

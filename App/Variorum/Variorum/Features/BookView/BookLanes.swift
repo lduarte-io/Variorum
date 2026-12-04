@@ -425,12 +425,14 @@ struct LaneDropTarget: ViewModifier {
     /// Where the lit line draws.
     enum LineSeat: Equatable {
         /// A heading: its name is the target's last line, so the line hangs
-        /// from the target's foot.
+        /// from the target's foot, below it.
         case underName
         /// A room under an EMPTY lane's heading: its top already stands just
-        /// under that lane's name.
+        /// under that lane's name, so the line hangs from the room's top,
+        /// inside it.
         case roomTop
 
+        /// The edge the line hangs from.
         var alignment: Alignment { self == .underName ? .bottom : .top }
     }
 
@@ -453,12 +455,16 @@ struct LaneDropTarget: ViewModifier {
                 .overlay(alignment: line.alignment) {
                     if lit {
                         Rectangle().fill(tokens.ring).frame(height: 2)
-                            // Aligned by the foot, the line's TOP meets it: the
-                            // line hangs just under the name, clear of its
-                            // descenders.
-                            .alignmentGuide(.bottom) { $0[.top] }
-                            .allowsHitTesting(false)
                             .laneDropLineProbe(probe)
+                            // A ZERO-HEIGHT frame on the seat's edge, its content
+                            // top-aligned: the line hangs DOWN from that edge —
+                            // under a heading, just under the name, clear of its
+                            // descenders. (An explicit `alignmentGuide` inside
+                            // this overlay's conditional content did not take:
+                            // the line drew inside the foot, pinned red by
+                            // `LaneDropLineTests`.)
+                            .frame(height: 0, alignment: .top)
+                            .allowsHitTesting(false)
                     }
                 }
                 .laneDropProbe(probe, accept: accept, targeted: targeted)
