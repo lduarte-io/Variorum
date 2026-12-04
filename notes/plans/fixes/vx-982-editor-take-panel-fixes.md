@@ -1513,3 +1513,19 @@ run vx982-fix2 $LOG_A $G
 - **R3-n1, R3-n2 (NIT) — accepted:** the comments that state a withdrawn premise (`writeTakesPanelIsInActiveWindow` and `standsInActiveWindow` say "the registry's last-known-key root window", not "where she is"; `jumpToAdjacentBlock` and `exportCaretBlock` say "the panel's, in its own window"; `blockHistoryRequest`'s "router first" names the panel's exception; the test oracle and the ⌘K MARK stop citing withdrawn A-982-11's grey and A-982-10); the router's unused decline road (the `Bool` the panel's presenter returns) is dropped, with its `busy` stand-in.
 
 **The final fix pass** (no later round reads it, so the orchestrator checks it line by line): a fresh implementer applies R3-m1's two comments, R3-n1 and R3-n2 — comments and one dead-road removal, no behavior change — builds the green `DerivedData/vx982-final` on the final tree, and the gate's whole-Mac run is its proof. Then the acceptance walk (WALK BRIEF below) and the merge gate.
+
+### FINAL FIX PASS RECORD (the implementer — Opus, xhigh; opened 2026-12-03)
+
+**Not done (said first; kept current):** NO hosted test has RUN in this session (no stage, no `xcodebuild test`) — every pin's green is PENDING the gate's whole-Mac run. Comments, plus the one dead road's removal; no behavior change. Not started: every item below.
+
+**Required reading, done in this session (never delegated):** CLAUDE.md and its comment rule (VX-1141) and the loaded canon; this file's ENVIRONMENT TRAPS and LADDER ROUND 3 (the dispositions — the work list); `notes/plans/fixes/vx-982-ladder-round3.md` whole.
+
+**LIVE STATUS (flipped in the same commit as each piece; every unverified claim PENDING)**
+
+| Item | Work | Status |
+|---|---|---|
+| — | Record opened, required reading done | DONE (this commit) |
+| R3-m1 (b) | The two block-jump declarations' comments in `Registry/CapabilityRegistry.swift`: grey while a take panel is up in ANY window (the panel's grey is app-wide), not "the caret would move beneath the sheet" | NOT STARTED |
+| R3-n1 | `CommandRouter.writeTakesPanelIsInActiveWindow` and `WriteTakesPanel.standsInActiveWindow` say "the registry's last-known-key root window"; `ShellActions.jumpToAdjacentBlock` and `exportCaretBlock` say a routed press is the panel's only in its own window; `TakesViewModel.blockHistoryRequest` names the panel's exception to "the router first" | NOT STARTED |
+| R3-n2 | `outsideItsWindowThePanelAnswersNoRoutedCommand`'s oracle stops citing the withdrawn active-window grey; the ⌘K MARK and `onePresenterDecided…`'s doc stop citing A-982-10; the router's decline road removed (the panel's palette presenter returns nothing; `presentPaletteOverWriteTakesPanel` answers whether a panel is attached there; the `busy` stand-in retired) | NOT STARTED |
+| Build | headless `build-for-testing` into `DerivedData/vx982-final` at the final commit | NOT STARTED |
