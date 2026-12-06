@@ -319,8 +319,13 @@ struct TagColorEscapeTests {
     /// popover's: nothing written and the selector closed (the click-away's
     /// road would have written the draft). A guard, green before and after
     /// the live address was taught to the reader: the address is the whole
-    /// difference between the two roads.
-    @Test func escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() async throws {
+    /// difference between the two roads. It runs in the normal (background)
+    /// host only: in an active test app the harness cannot make the popover's
+    /// own window key (`notes/plans/vx-1260/unit-3-active-host.md`).
+    @Test(.disabled(
+        if: ActiveHostRoad.requested,
+        "in an active test app the harness cannot make the popover's own window key — makeKeyAndOrderFront with its field first responder and canBecomeKey true still leaves the door's window key — so this test runs in the normal-host pass"))
+    func escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() async throws {
         let shown = try await present("t-escape-own-window")
         defer { shown.close() }
         // The popover made key the way her click in its field makes it: the field first
