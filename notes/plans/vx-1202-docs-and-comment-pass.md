@@ -198,7 +198,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
 | 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
-| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) IN PROGRESS: see its LIVE STATUS |
+| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 … 2A-4 (the suites) to come |
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, the rows 44 + 58 commit) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
@@ -922,7 +922,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Group 6 — `MCPWriteTools+DuplicateNote`, `+Edit`, `+InsertBlocks`, `+Lanes`, `+LensRule`, `+LibraryEdits` changed; `+DivideForms`, `+DuplicateBook`, `+HideOwned` read whole and left as they are | DONE (`50bfaa8c0`) |
 | Group 7 — `MCPWriteTools+LinkVersions`, `+NoteEdits`, `+Propose`, `+RemoveTag`, `+Star` changed; `+MergeForms`, `+Passages`, `+Restore`, `+Shelves` read whole and left as they are | DONE (`e80da15b2`) |
 | Group 8 — `MCPWriteTools+TagRename`, `+TagReplace`, `+UnlinkVersions`, `+WingCopy`, `+WingMove`, `VariorumMCP.swift` changed; `+TakeBlocks` read whole and left as it is | DONE (`3c4f16c3c`) |
-| Group 9 — `MCPWriteTools.swift`, the last file | DONE (this commit) — **all 65 files read; 54 changed, 11 left as they were** |
+| Group 9 — `MCPWriteTools.swift`, the last file | DONE (this commit) — **all 65 files read; 50 changed, 15 left as they were** |
 
 **Row 58 — the trace.** `apply_tag`'s single call (`MCPWriteTools.perform`, `.applyTag`) runs `onNote(noteID, rung: .writeNew, …)` with the default `spendsAfter: true` and no `WriteGuard`: the grant is decided on the snapshot just before the act, and `land(…spending:)` stamps a once grant right after the act lands, in the same turn. `delete_note` (`MCPWriteTools+LibraryEdits`), `move_note_to_wing` (`guardWingMove`) and `remove_tag` (`guardEdit`) re-decide and spend inside the act's own transaction. MCPSpec's List forms sentence ("its guard and its once-grant stamp exactly as the single call's") is the truth; the header now says each item takes the single call's posture and names both.
 
@@ -965,6 +965,15 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | `MCPWriteTools.swift` (`apply_tag`'s no-op comment) | "seven catch `alreadyTagged` and move on" | "each catches `alreadyTagged` and moves on" | a count no pin derives |
 | `MCPWriteTools.swift` (`picksSQL`'s doc) | "with plain JOINs the planner drove … Membership per id is the old statement's …, so every refusal `picks` speaks is unchanged" | "the planner drives … Membership per id: a live take of a block live-placed in this note" | the statement beside it; `MCPPicksPlanTests` pins the plan |
 
-**Left because it could not be confirmed:** none yet.
+**Left because it could not be confirmed (unchanged, listed):**
+- `MCPWriteTools+RemoveTag.swift` header: "Un-tagging stays a NON-EVENT for intake (OverallModel §2; §19)" — OverallModel has no §19; which document's §19 the pointer means was not found. Left as it is.
+- `MCPHandshake.swift` header: "Claude Code 2.1.296 pipelines a `server/discover` request ahead of it on every connection" — an outside client's behaviour at one version; not checkable from here. Left.
+- `MCPWriteTools+LibraryEdits.swift` (`renameBook`'s doc): "E13's name guard first" — the E13 id was not traced to its ruling. Left.
 
-**Verification:** PENDING — the quiet order. `swift build` and `swift test --filter VariorumMCPTests` are the orchestrator's to run, or this session's once the quiet lifts.
+**Counts:** 50 of the 65 files changed, 15 read whole and left as they were (`MCPToolCatalog+BookSettings`, `+Diverge`, `+DuplicateBook`, `+Restore`, `+Shelves`; `MCPWriteTools+BookSettings`, `+Diverge`, `+DivideForms`, `+DuplicateBook`, `+HideOwned`, `+MergeForms`, `+Passages`, `+Restore`, `+Shelves`, `+TakeBlocks`). `git diff --numstat` over the folder from the batch's base `6f38547cb`: 1,738 comment lines removed or rewritten, 1,529 written — 209 fewer. Every changed line is a comment line (one trailing comment in `MCPReadTools.swift`, its code unchanged).
+
+**The proof, whole batch:** the lexer's stripped comparison of all 50 changed files against `6f38547cb`: 50 IDENTICAL.
+
+**Verification (the quiet lifted, run in the foreground at the batch's end):** `swift build` — `Build complete! (26.54 sec)`; `swift test --filter VariorumMCPTests` — `✔ Test run with 925 tests in 159 suites passed after 29.395 seconds.` One build warning sits in this folder and is code, untouched: `MCPWriteTools+TagReplace.swift:62` — `immutable value 'standing' was never used`.
+
+**Found beyond the brief (for the orchestrator; nothing changed):** the VX-827 record (`notes/plans/fixes/vx-827-lineage.md`, its BATCH text near line 636) cites "#264" for the lineage wordings, as the code did — QUESTIONS #266 is the VX-827 bundle · the unused `standing` binding above (a code fix, outside a comment pass) · `MCPSession.instructions`' undo sentence ("Every change you make is one undo for the author, named after you; commits stay.") is the string VX-1253's draft concerns; the doc beside it now says only what the sentence holds to.
