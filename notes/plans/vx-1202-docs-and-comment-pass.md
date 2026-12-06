@@ -1090,7 +1090,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Group 1 — `MCPNoteEditOnceServerTests` … `MCPPagedReadServerTests` (13 files, all changed) | DONE (`6b1537c50`) |
 | Group 2 — `MCPPassageActsServerTests` … `MCPReceiptUndoEntryServerTests` (13 files; `MCPPassageActsServerTests` read whole and left as it is) | DONE (`3b43429cc`) |
 | Group 3 — `MCPRemoveTagServerTests` … `MCPServerHostReuseTests` (8 files; `MCPRestoreBookServerTests`, `MCPRestoreServerTests` read whole and left as they are) | DONE (`ec6b2e17c`) |
-| Group 4 — `MCPServerTests` … `MCPShelvesServerTests` (6 files; `MCPShelvesServerTests` read whole and left as it is) | DONE (this commit) — **all 40 files read; 36 changed, 4 left as they were** |
+| Group 4 — `MCPServerTests` … `MCPShelvesServerTests` (6 files; `MCPShelvesServerTests` read whole and left as it is) | DONE (`4029996ea`) — **all 40 files read; 36 changed, 4 left as they were** |
 | Verification — `swift build`, `swift test --filter VariorumMCPTests` | **PENDING** — the QUIET ORDER from the stage coordinator (relayed in the orchestrator's brief) held for the whole session and no lift message arrived: no `swift build`, `swift test` or `xcodebuild` ran in this session. The orchestrator runs both when quiet lifts; the count to hold is "925 tests in 159 suites". |
 
 **Corrected because the code or the spec falsified the comment (file · before · after · what was read):**
@@ -1115,6 +1115,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 - `MCPProposeServerTests.swift` (the listing pin's doc): "(it could never reach a book: P-2)" — the `P-2` id was not traced. Left.
 - `MCPRawSocketHangUpTests.swift` (header): "the other `isHungUp()` calls keep the strict check (nothing in their tests moves the store-wide grants fingerprint, so no notice is owed to their connections …)" — the reason was not re-traced through each of the six strict callers' tests; only the stale count and the line pointers were corrected. Left.
 - `MCPRawSocketHangUpTests.swift` ("`readToHangUp` with TODAY's one-byte verdict") — time-relative phrasing carrying none of the forbidden markers (the twin of the "today's call" 2A-2 and 2A-3 left). Left.
+- The outside client's pipelining claim (`Claude Code 2.1.296 …`) and the untraced `E13` do not stand in this batch's files.
 - `MCPOwnActivityServerTests.swift` and `MCPPagedReadServerTests.swift`: the record's pin labels (`P-261-n`, `P-256-n`, `F-256-7`, `G-256-1`) stay as each pin's name in the record; a label carrying a unit id (`P-U7c-n` in `MCPPageAnswerBudgetServerTests.swift`) went. Whether a later pass wants the ticket-numbered labels gone too is a wording call.
 
 **Counts:** 36 of the 40 files changed, 4 read whole and left as they were (`MCPPassageActsServerTests`, `MCPRestoreBookServerTests`, `MCPRestoreServerTests`, `MCPShelvesServerTests`). `git diff --numstat c9f373c80 -- Tests/VariorumMCPTests/`: 372 comment lines removed or rewritten, 312 written — 60 fewer. Every changed line is a comment line (`git diff -U0` shows no `+`/`-` line that is not a `//` or `///` line).
