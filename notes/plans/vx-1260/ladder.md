@@ -82,7 +82,7 @@ Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) ·
 | F5 | NIT 1 — unit 5's record on `try? #require`: what was measured where | NOT STARTED |
 | F6 | NIT 2 — `isIntermittent` dropped in the misroute branch, with the reason | DONE (this commit) — the flag gone, a comment line says why, the helper's doc no longer says "intermittent"; no behaviour change (the branch runs only when `fieldTook` is false); the suite's run is the window's (PENDING), the forced-state probe's NEW-branch rows are unchanged by it |
 | F7 | NIT 3 — "the command ended before the act" its own code, listed and pinned; the INT/TERM traps remove the working folder | DONE (this commit) — code 91, listed and pinned ("0 failing of 49"; the pre-fix script "1 failing of 49", that case, exit 81); the traps wait for the watcher and remove the working folder (a by-hand check: new 0 folders left, old 1) |
-| F8 | NIT 4 — the arrival poll's doc covers its three callers | NOT STARTED |
+| F8 | NIT 4 — the arrival poll's doc covers its three callers | DONE (this commit) — a comment only; the suite's run is the window's (PENDING) |
 | F9 | MINOR 6 check — unit 3's PIECE 5 cost line says what the disposition says | NOT STARTED |
 | W | The window (MINOR 3's forced bad setups; the flash pin under the knob; the changed suites once each) — WINDOW PLAN, READY | NOT STARTED |
 | Z | After the window: the probe deleted, the final products (`DerivedData/vx1260-final`, `-final-phone` only if a phone file changed, `swift build`), the final SHA | NOT STARTED |
@@ -139,3 +139,7 @@ After each: `git restore --staged --worktree Tests/VariorumCoreTests/TagPathFold
 ### F6 — NIT 2, the misroute branch (`App/Variorum/VariorumTests/TakesFindBoardTests.swift`)
 
 `expectTheFieldTookTheKeyboardOrTheTracedMisroute`: `isIntermittent: true` removed from the VX-1293 known issue; a comment beside it says why — the branch runs only when the field did not take the keyboard (`guard !fieldTook else { return true }`), so the wrapped `#expect(fieldTook, …)` always fails there; the misroute's intermittency is whether the branch runs at all. The helper's doc said "records an intermittent known issue" and now says "records VX-1293's known issue". No behaviour change: with the flag or without it, the branch records exactly one known issue (unit 3's window-3 BAD leg read `newBranchOnTheTracedMisroute` "PASSED with its one known issue"). The plan's A-1260-9 and unit 3's A-1260-9 AS BUILT say "an INTERMITTENT known issue" — the orchestrator's text and the session's record, left as written.
+
+### F8 — NIT 4, the arrival poll's doc (`App/Variorum/VariorumTests/TakesEntryBandTests.swift`)
+
+`TakesEntryBandTests.arrival`'s doc scoped: the ENTRY landing's arrival (the flash pin and the setting-off pin) is measured to come inside the shared mount's own turns, before the poll begins (VX-1312); a restore's landing (the third caller) is made only after the mount, once the article shows the restored words (`TakesViewModel.landParkedRestore` — TRACED, read only: the parcel is parked at `consumeRestoreLanding` and landed when a projection holding the words is applied), so its arrival follows the mount. Comment only.

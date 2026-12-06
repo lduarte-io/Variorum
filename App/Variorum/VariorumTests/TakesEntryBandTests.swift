@@ -229,10 +229,12 @@ struct TakesEntryBandTests {
     /// it lives `ArrivalFlash.stateLifetime` (1.2 s) before its own task
     /// clears it. A look runs only at an await, so the fine poll reads the
     /// state after every await, and no draw stands between the look and the
-    /// read. On this harness the arrival is measured to come inside the shared
+    /// read. The ENTRY landing's arrival is measured to come inside the shared
     /// mount's own turns, before this poll begins: should those turns outlast
-    /// its life, nothing reads it (VX-1312). Returns whether it came; the
-    /// caller reads it with no await between.
+    /// its life, nothing reads it (VX-1312). A restore's landing is made only
+    /// after the mount, once the article shows the restored words
+    /// (`TakesViewModel.landParkedRestore`), so its arrival follows the mount.
+    /// Returns whether it came; the caller reads it with no await between.
     static func arrival(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView) async -> Bool {
         await HostedEventWait.poll(window, hosting) { model.board.article.articleArrival != nil }
     }
