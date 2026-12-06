@@ -85,7 +85,7 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 |---|---|---|
 | D1 | VX-1202's nine members by the sub-issue listing (2026-12-05): VX-1192 · VX-1200 · VX-1191 · VX-1195 · VX-1201 · VX-1193 · VX-1030 · VX-485 · VX-949 — all Todo, Low, Docs | TICKET |
 | D2 | The MCP code's comment pass (VX-1184, Backlog, under VX-1046) — "the MCP area never got its comments removed" | The plan decides whether it joins the round |
-| D3 | Other doc and comment debt on the board that the round could take (VX-1215, VX-1231, VX-1188's canon-vs-code umbrella, QUESTIONS #289 and #290) | MINE to gather for the plan |
+| D3 | Other doc and comment debt the round could take: VX-1215 and VX-1231 (comments); QUESTIONS #289 and #290; and the canon-vs-code findings of the Making of Variorum course's accuracy read (about forty, sorted in that private repo's `STATUS.md`: a doc run · her call · Castle wording · public copy · history — the umbrella for the first two waits on her yes; the course repo is on the Air, not this Mac) | MINE to gather for the plan |
 | D4 | What this sitting finds stale (row B7; anything the investigation shows a record says wrongly) | MINE to ticket, Docs, under VX-1202 |
 | D5 | The round's plan and its kickoff message for her fresh session | MINE, with her |
 
@@ -124,7 +124,7 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 
 ### Found by this sitting (each to be ticketed or ruled before the close)
 
-- **VX-746 sits in Linear state Duplicate** (since 2026-11-09) and is still the ticket a recurrence was written on at VX-982's gate. A recurring failure has no open ticket.
+- **VX-746 sits in Linear state Duplicate** (since 2026-11-09) **of VX-337, which is Done** (closed under VX-601), and is still the ticket a recurrence was written on at VX-982's gate. The soak's failure has recurred three times since VX-337 closed (2026-11-02, 11-28, 12-03) and has no open ticket.
 - **The Debug app's dressing is intact on PR #60's build** (seen 2026-12-05 20:15, the Bookcase and "this week": five lanes, `monday` in its custom colour, "friday retro" in monday). The Bookcase rows' rule words (`#garden #walk`, `#week`) show uncoloured there — one of VX-1221's seven places, as its ticket says.
 
 ## SITTING RECORD
@@ -137,6 +137,13 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-4 — VX-1168's handoff: "Yes, after the five".** Section F joins this sitting as its last group.
 
 ## THE INVESTIGATION — the orchestrator's readings (repo-first)
+
+### INV-701's interim correction, verified by the orchestrator (its findings file §1; the unit is still building products)
+
+- **VX-1151's whole-Mac gate did not pass.** Its console log (still on the Pro in that session's scratch; read by me) ends "Test run with 6939 tests in 1213 suites failed after 3282.631 seconds with 16 issues (including 13 known issues)", with two failed tests: `VM62MacRefusalWordsPinTests.noMacDoorTakesThePhonesRoad` (the run's own red, fixed by one call and re-run targeted, as its handoff says) and **`TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`, `:400` + `:428`** (read as VX-701's named flake, green alone). The handoff's "the whole Mac target passes (6,939 tests)" and dec3's "gated GREEN" both rest on that read.
+- **So the Esc pin was red in three whole-Mac runs in a row** (VX-1168's, VX-984's, VX-1151's gates), after at least seven whole-Mac runs that recorded its boundary normally (2026-11-25 → 12-03, VX-982's own gate the last — INV-701's survey, a READING from the records' known-issue counts except where it names a log). Each of the three was read green as the known flake.
+- **What the night's runs can and cannot attribute:** VX-982's code alone held the pin once; every red tree carries VX-1168's code too. INV-701's static trace finds no hunk of VX-982 on the pin's focus road and nothing its suites leave before the pin (TRACED, its §2–§3), and says the same of VX-1168's added suites. Something changed that night; the records cannot say whether it is VX-982, VX-1168, the two together, or the machine. Its A/B trees stand at `ea1651659` (before VX-982), `12ab7cea2` (with it), `b4fb8cafc` (with VX-1168 too) and main.
+- **R-1233-2's second tick was given before this was known.** My question described VX-1151's targeted re-run without saying that the same whole-Mac run also had the Esc pin red. Put back to her.
 
 ### INV-746's first return (static trace written, products built, nothing hosted run) — `notes/plans/vx-1233/inv-vx-746.md`
 
@@ -156,7 +163,7 @@ Spot-checked before relying on it: its commits are on the branch and pushed (thr
 Two different tests, two tickets:
 
 - **VX-746 — `TakesBoardSoakTests.randomizedBoardSoakHoldsEveryInvariant(seed: 21)`, "Expectation failed: count == fanCount" (`TakesBoardSoakTests.swift:168`).** Sightings the records hold: VX-736's merge gate on main (2026-11-02; that diff touched no Takes-board code), vm-260's whole-Mac run (2026-11-28), and **VX-982's own merge gate (2026-12-03 23:13, whole Mac, 6,801 tests)**. Green alone twice in the same claim each time. dec3 read VX-982's gate GREEN on the precedent, with the caveat that VX-982's diff touches `TakesViewModel`, the soak's subject (the take doors' flush-first, `paneEdited`'s snapshot). The ticket sits in Linear state **Duplicate** (since 2026-11-09) and still took the recurrence comment.
-- **VX-701 — `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`, the `:400` precondition (`model.find.fieldHoldsKeyboard` false) with `:428` ("Known issue was not recorded").** Seven whole-target sightings from 2026-10-15 to 2026-11-20 (the table in `notes/plans/fixes/vx-984-test-hygiene-flakes.md`, UNIT 4 RECORD, "THE SIGHTINGS, RE-READ"). VX-984's unit 4 traced it and forced it without a red (thirteen probe cases, five forcings, a 94-suite slice). Then it failed in **two of the three whole-Mac runs made after VX-982 merged** — VX-1168's gate (02:01) and VX-984's gate (04:05) — and not in VX-1151's gate (07:36–09:03, green; its tree contains VX-982's merge). In the two whole-Mac runs before the merge that night (VX-1166's at 17:13, VX-982's own at 23:13) it recorded as its usual known issue. VX-701's Linear comments carry each sighting and the two open readings (state an earlier suite left in the host, or focus arriving late under load).
+- **VX-701 — `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`, the `:400` precondition (`model.find.fieldHoldsKeyboard` false) with `:428` ("Known issue was not recorded").** Seven whole-target sightings from 2026-10-15 to 2026-11-20 (the table in `notes/plans/fixes/vx-984-test-hygiene-flakes.md`, UNIT 4 RECORD, "THE SIGHTINGS, RE-READ"). VX-984's unit 4 traced it and forced it without a red (thirteen probe cases, five forcings, a 94-suite slice). Then it failed in **all three whole-Mac runs made after VX-982 merged** — VX-1168's gate (02:01), VX-984's gate (04:05) and VX-1151's gate (07:39–08:36; the handoffs' "not in VX-1151's gate" was wrong — see the orchestrator's readings below). All three trees carry VX-1168's code as well as VX-982's. In the two whole-Mac runs before them that night (VX-1166's at 17:13, VX-982's own at 23:13, the one run with VX-982's code and without VX-1168's) it recorded as its usual known issue. VX-701's Linear comments carry each sighting and the two open readings (state an earlier suite left in the host, or focus arriving late under load).
 
 **VX-982's merge:** `12ab7cea2` (PR #57), first parent `ea1651659` (main just before it). Non-test files it changed on or near the Takes board: `Features/Takes/TakesViewModel.swift` (81 lines), `TakesBoardView.swift` (30), `TakesRailGlide.swift` (new, 184 — the margin rail's 0.2 s glide), `TakesBottomBar.swift`, `LensesBoardView.swift`, `Surface/PaneTextAuthority.swift` (34), `WriteTakesPanel.swift` (moved to `Core/Views/`), `Registry/PaletteOverPanel.swift` (new). Test files: 13 changed, 2,718 lines added.
 
