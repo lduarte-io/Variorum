@@ -2,9 +2,8 @@
 //  MCPGonePlaceNamesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-858 (the VX-878 run, batch 3 — the record
-//  `notes/plans/fixes/vx-878-book-doors-faces.md`, BATCH 3 RECORD): A MOVED
-//  NOTE'S GONE PLACE IS NAMED, NEVER THE WING IT MOVED TO. Bug class, red on
+//  VX-858: A MOVED NOTE'S GONE PLACE IS NAMED, NEVER THE WING IT MOVED TO (the
+//  record `notes/plans/fixes/vx-878-book-doors-faces.md`). Bug class, red on
 //  old. The traced mechanism: a wire `move_note_to_wing`'s receipt is keyed on
 //  the DESTINATION WING (`targetID`/`targetTitle` — so a sweep's moves coalesce
 //  into one line) while its landing is the NOTE; `MCPDoor.landReceipt` named
@@ -18,8 +17,7 @@
 //
 //  Every pin drives the door's REAL roads (`landReceipt`, the quiet line's
 //  Open ›, `showLastChange`). Every read is bound before an assertion reads
-//  it (the VX-677 record's F-B3-1 — no closure inside a testing macro in these
-//  nested closures).
+//  it (no closure inside a testing macro in these nested closures).
 //
 
 import Dependencies

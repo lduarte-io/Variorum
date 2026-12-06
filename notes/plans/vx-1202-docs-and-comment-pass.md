@@ -1186,7 +1186,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Files | State |
 |---|---|
-| Group 1 — `BookPanelMCPMarksTests` … `MCPDoorErgonomicsFacesTests` (12 files; `MCPBookSettingsFacesTests`, `MCPDivergeFacesTests` read whole and left as they are) | DONE (this commit) |
-| Group 2 — `MCPDuplicateBookFacesTests` … `MCPGrantSheetU2CaptureTests` (12 files) | TODO |
+| Group 1 — `BookPanelMCPMarksTests` … `MCPDoorErgonomicsFacesTests` (12 files; `MCPBookSettingsFacesTests`, `MCPDivergeFacesTests` read whole and left as they are) | DONE (`b4f93c85e`) |
+| Group 2 — `MCPDuplicateBookFacesTests` … `MCPGrantSheetU2CaptureTests` (12 files; `MCPDuplicateBookFacesTests` read whole and left as it is) | DONE (this commit) |
 | Group 3 — `MCPHerEditorDoorTests` … `MCPPrivateRowVisibilityTests` (10 files) | TODO |
 | Verification — `xcodebuild build-for-testing` | TODO |

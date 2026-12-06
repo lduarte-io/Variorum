@@ -2,16 +2,14 @@
 //  MCPGrantSheetTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U2 — THE GRANT SHEET REBUILT (VX-156 items 1 + 6; her kickoff's
-//  "hundreds of books and notes … sort by shelf … favorites"; round 2's
-//  "recently edited"; the approved mockup §1/§1b/§11): the ONE picker's
-//  sections (quick sections only before typing; a match once, under its home),
-//  the book picker's two layouts in the Bookcase's order, the distinguisher on
-//  a collision, the durations a target can take with the why, the confirm with
+//  THE GRANT SHEET (VX-156; the mockup §1/§1b/§11): the ONE picker's sections
+//  (quick sections only before typing; a match once, under its home), the book
+//  picker's two layouts in the Bookcase's order, the distinguisher on a
+//  collision, the durations a target can take with the why, the confirm with
 //  the distinguisher (and "on" for a note), VX-272's words with L1, R2-3's
 //  inert row, F2's clause on the ask road, and the door's reads behind them.
-//  A ruled BUILD — the walk (or, while the session is locked, the gated
-//  capture harness) shows the faces.
+//  The walk (or the gated capture harness, `MCPGrantSheetCaptureTests`) shows
+//  the faces.
 //
 
 import Dependencies
@@ -116,7 +114,7 @@ struct MCPGrantSheetTests {
         #expect(SearchPickerBrain.returnChoice(sections: sections, query: "zzz") == .nothing)
     }
 
-    // MARK: - The book picker's layouts (her "sort by shelf … favorites")
+    // MARK: - The book picker's layouts (by shelf, starred, a–z)
 
     private var places: MCPGrantPlaces {
         MCPGrantPlaces(
@@ -169,7 +167,7 @@ struct MCPGrantSheetTests {
         #expect(percy?.detail == "variorum wing \u{00B7} worksheets \u{00B7} 1 note \u{00B7} edited Oct 7")
     }
 
-    /// **13n-c UX walk W-UX-16:** the Welcome sherlock said "Welcome" twice —
+    /// **W-UX-16:** the Welcome sherlock said "Welcome" twice —
     /// its context line's shelf and its distinguisher. A fact the
     /// distinguisher says is said once, there (emphasized).
     @Test func aDistinguisherIsNeverSaidTwiceOnItsRow() {
@@ -202,10 +200,9 @@ struct MCPGrantSheetTests {
                 == [MCPPaneCopy.whileConnectedNote])
         #expect(MCPGrantPicker.durationWhys(connected: false, clientChosen: false, note: nil).isEmpty,
                 "no client chosen yet ⇒ nothing to say about its connection")
-        // 13n-c +4b (her ruling, sitting round 5; the pin grown as the
-        // ritual): a mark that comes through a Private BOOK names the book and
-        // says where it is changed; the own-mark and daily-Journal whys are
-        // untouched.
+        // A mark that comes through a Private BOOK names the book and says
+        // where it is changed; the own-mark and daily-Journal whys keep their
+        // own sentences.
         #expect(MCPGrantPicker.durationWhys(
             connected: true, clientChosen: true, note: ("2026-10-11", .privateMark), throughBooks: ["diary"])
                 == ["\u{201C}2026-10-11\u{201D} is in \u{201C}diary\u{201D}, which is marked Private \u{2014} it's only ever shared one ask at a time, so always isn't offered. The book's mark is changed in its Book Settings."])
@@ -218,7 +215,7 @@ struct MCPGrantSheetTests {
                 == MCPPaneCopy.alwaysWithheld("x", .journal), "the daily Journal's why is untouched")
     }
 
-    /// 13n-c +4b — the why's read is the lock popover's OWN pair
+    /// The why's read is the lock popover's OWN pair
     /// (`isNotePrivate` + `privateBooksHolding`), display-only: a note marked
     /// itself names no book; one Private through a book names it; a plain
     /// note names none — and the fence (always withheld or not) is still
@@ -274,9 +271,9 @@ struct MCPGrantSheetTests {
     // MARK: - VX-272 and L1
 
     @Test func theSettingsClassWordsSayNoAIAndTheBoundaryIsSaid() {
-        // Her sitting's second round (A JUSTIFIED EDIT, the ritual): the
-        // Shared section's title is her carve-out — "AI" is fair inside the
-        // MCP pane — so it leaves the no-"AI" list and is pinned to her words.
+        // The Shared section's title is her carve-out — "AI" is fair inside
+        // the MCP pane — so it stays off the no-"AI" list and is pinned to its
+        // words.
         let words = [
             MCPPaneCopy.enableBlurb, MCPPaneCopy.sheetLead,
             MCPPaneCopy.sheetTitleChoosing, MCPPaneCopy.noApprovedClient, MCPPaneCopy.fencedBooksNote,
@@ -289,25 +286,16 @@ struct MCPGrantSheetTests {
             #expect(line.range(of: #"\bAI\b"#, options: .regularExpression) == nil, "VX-272: \(line)")
         }
         #expect(MCPPaneCopy.sharedSection == "Shared with AI", "P-13nc-U2-2 reversed in-pane, her ruling")
-        // 13n-c U6 JOB 4c (ladder R2-N2): Revoke's unavailable note names the
-        // section by the noun she now reads there (PROVISIONAL — final words
-        // hers at the copy pass).
+        // Revoke's unavailable note names the section by the noun she reads
+        // there.
         #expect(CapabilityRegistry.capability(.mcpRevokeGrant).unavailableNote
                 == "Sharing with AI is revoked in Settings \u{25B8} MCP.",
                 "R2-N2: the note's noun follows the \(MCPPaneCopy.sharedSection) section")
-        // VX-168 (A JUSTIFIED EDIT, the ritual): L1 made TRUE-ER by the setup
-        // key, never promising more (the brief §12's condition) — the binding
-        // said, and K2's recorded non-defeat said with it.
-        // VX-198 (A JUSTIFIED EDIT, the ritual — R-VX184-5): "a connection
-        // under the name without that key is refused" was falsified for a
-        // NEWER setup's key, which now re-binds the name; L1 says the rule as
-        // built — the newer setup moves the name, any other key or none is
-        // refused — and still no truer.
-        // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1b; her ruling "tie
-        // keys to their tab … the re-bind waits for my ok"): the client's OWN
-        // setup, run again, moves the name; a setup copied for any MCP client
-        // waits for her OK before it takes a name she approved; any other
-        // key, or none, is refused — still no truer.
+        // L1 — true of the build and never promising more: the setup key binds
+        // the name (VX-168), K2's recorded non-defeat said with it; the
+        // client's OWN setup, run again, moves the name (R-VX184-5); a setup
+        // copied for any MCP client waits for her OK before it takes a name
+        // she approved (VX-258); any other key, or none, is refused.
         #expect(MCPPaneCopy.clientBoundary
                 == "A client names itself when it connects. Each setup copied here carries a key that binds "
                 + "that name to it. Running the client's own setup again moves the name to the new key; a setup "
@@ -324,8 +312,8 @@ struct MCPGrantSheetTests {
                 == "inert \u{2014} the book is marked Private, which always asks")
         #expect(MCPPaneCopy.inertDetail(.journal, kind: .book)
                 == "inert \u{2014} it's your daily Journal now, which always asks")
-        // 13n-c UX walk W-UX-10 (A JUSTIFIED EDIT, the ritual): the count is
-        // of grants, and says so ("2 shared places" before).
+        // W-UX-10: the count is of grants, and says so (never "2 shared
+        // places").
         #expect(MCPPaneCopy.reads(2, inert: 0) == "2 grants")
         #expect(MCPPaneCopy.reads(2, inert: 1) == "2 grants \u{00B7} 1 inert")
         #expect(MCPPaneCopy.reads(1) == "1 grant")
@@ -339,9 +327,9 @@ struct MCPGrantSheetTests {
                 == "claude-code asks to suggest in “the adventures of sherlock holmes” (made Oct 11)",
                 "mockup §1b's ask title")
         #expect(MCPAskCopy.title(ask(.book)) == "claude-code asks to suggest in “the adventures of sherlock holmes”")
-        // Stage B R1 B9 (A JUSTIFIED EDIT — the ritual + the truth pin): "Any
-        // answer below grants it" was false for Don't allow, which grants
-        // nothing; the line names the answers that grant.
+        // A truth pin: the line names the answers that grant — "any answer
+        // below grants it" would be false for Don't allow, which grants
+        // nothing.
         #expect(MCPAskCopy.reachLine(ask(.book))
                 == "Allowing grants it in “the adventures of sherlock holmes”, including to future entries.",
                 "F2: VX-269's clause where an answer MINTS a book grant")
@@ -437,14 +425,14 @@ struct MCPGrantSheetTests {
         }
     }
 
-    // MARK: - 13n-c UX walk W-UX-2 — APPROVE ALONE, GRANT SEPARATE (her ruling, round 6)
+    // MARK: - W-UX-2 — APPROVE ALONE, GRANT SEPARATE
 
-    /// **W-UX-2 (her ruling at the sitting, sixth round; red-on-old):** the
+    /// **W-UX-2 (red-on-old):** the
     /// approval sheet pre-picked the most recently edited book at Read ·
     /// Always, so one Return on a first approval handed a new client a
     /// standing grant on a place she never chose, and no road approved
     /// without sharing (the walker could not stage a grantless client).
-    /// Approving now admits the client with ZERO reach: the sheet may offer a
+    /// Approving admits the client with ZERO reach: the sheet may offer a
     /// grant, but it starts on nothing picked and never on Always — and the
     /// knock-ons become reachable: an approved client with no grant renders
     /// the share doors (VX-272's gate is ≥1 APPROVED client) and ⌥⌘A with no
@@ -499,10 +487,10 @@ struct MCPGrantSheetTests {
         }
     }
 
-    /// **13n-c UX walk W-UX-4:** one press of a client row's "Revoke" denied
-    /// the client AND dropped every grant, with no confirm, under the same
-    /// word a grant row uses for taking back ONE grant. The client row's act
-    /// now has its own verb and asks first, naming what it takes.
+    /// **W-UX-4:** one press of a client row's "Revoke" denied the client AND
+    /// dropped every grant, with no confirm, under the same word a grant row
+    /// uses for taking back ONE grant (the red). The client row's act has its
+    /// own verb and asks first, naming what it takes.
     @Test func theClientRowsDenyHasItsOwnVerbAndAsksNamingWhatItTakes() {
         let deny = CapabilityRegistry.capability(.mcpRevokeClient).verb
         #expect(deny == "Deny\u{2026}", "its own verb, with the ellipsis of a door that asks")

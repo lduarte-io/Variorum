@@ -2,7 +2,7 @@
 //  MCPEditFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-b U3 — the app half of the edit rung: the ACTIVITY face (the coarse
+//  The app half of the edit rung: the ACTIVITY face (the coarse
 //  log, coalesced and capped with its "all N ›" road — R-13n-10), "Allow AI
 //  here" (R-13n-11's connected push gesture; AF-10 (e)) and their registry
 //  declarations (P-1).
@@ -52,10 +52,10 @@ struct MCPEditFacesTests {
     // MARK: - The activity face (R-13n-10)
 
     @Test func theActivityFaceCoalescesARunAndSaysWhoDidWhatWhere() {
-        // Newest first, as the log reads. (U3 ladder round 1, F4 — justified
-        // edit: a coalesced CREATION run spans different creations, whose log
-        // rows share the PLACE as target but carry each creation's own title,
-        // so the plural line speaks the count plainly, never one title.)
+        // Newest first, as the log reads. (A coalesced CREATION run spans
+        // different creations, whose log rows share the PLACE as target but
+        // carry each creation's own title, so the plural line speaks the count
+        // plainly, never one title.)
         let lines = MCPActivityFace.lines([
             row(12, "create_note", target: "b1", title: "note b", kind: "book"),
             row(11, "create_note", target: "b1", title: "note a", kind: "book"),
@@ -73,9 +73,8 @@ struct MCPEditFacesTests {
             "claude-code added a chapter to \u{201C}drafts\u{201D}",
             "claude-code added 3 takes to \u{201C}ch 7\u{201D}",
             "claude-code read \u{201C}ch 7\u{201D}",
-            // 13n-c UX walk W-UX-13 (A JUSTIFIED EDIT, the ritual): a refused
-            // row speaks the act table's words, never the tool's id ("…was
-            // refused add_take on “ch 8”" before).
+            // W-UX-13: a refused row speaks the act table's words, never the
+            // tool's id (the red: "…was refused add_take on “ch 8”").
             "claude-code was refused adding a take to \u{201C}ch 8\u{201D}",
             "claude-code edited \u{201C}ch 7\u{201D}",
             "claude-code listed its shared notes",
