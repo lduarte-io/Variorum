@@ -1,6 +1,10 @@
 # VX-1260 — What the gate sees: the two failing Takes tests, an active test app, the waits and known-issue sweeps
 
-**STATUS: NOT STARTED.** A starting plan, written at the close of the VX-1233 sitting from its evidence. The kickoff session confirms the units with her before anything is built.
+**STATUS: OPEN — RUNNING since 2026-12-06 (overnight, the author away; /architect-phase). LIVE STATUS below says where it stands.** Worktree `~/dev/variorum-vx-1260`, branch `vx-1260-what-the-gate-sees`, the Pro. One PR for the five units (R-1233-43).
+
+## FOR A LATER READER
+
+*(Written at the closeout from the settled facts. Until then: LIVE STATUS, then the unit records under `notes/plans/vx-1260/`.)*
 
 ## Kickoff message (pasted 2026-12-06 into the `vx-1260` window)
 
@@ -12,12 +16,15 @@
 >
 > The stage coordinator is dec5, a session on this Mac: announce yourself to it and take every stage act through it. The docs and comment pass (VX-1202) runs beside you: the fence is in the plan file. The faster-test-runs umbrella VX-1261 runs after this one; the coordinator starts it when your PR has merged.
 
+Her word in the session, after the preflight (2026-12-06): "ok I want you to run overnight, as stated. let me know now if there's any issue you need help with, before I'm away". Answered: no blocker; the two defaults named to her are the riders line below and A-1260-4.
+
 ## Her words that bind this run
 
 - "we should address the test app not bringing up issues that the real app is showing."
 - "we should definitely try bringing it forward from outside." (Tried at VX-1233: it works.)
 - "yeah ok we should definitely improve the testing process … fixing these test runs is very important. I'm happy to make this harness effort now."
 - The gate rule she agreed to (four lines; VX-1235 lands them in the skills — this run reads them, it does not write them): a failure is a known flake only if the test is on a short written list with an open ticket and passes alone right after; it is never called green — the gate line quotes the run's own result; no pass when the run's own changes touch the code that test covers; twice in a row and it stops being a flake.
+- Her kickoff defaults (R-1233-38, `notes/handoffs/vx-1233-handoff.md`, which governs): **1** — "aim for the whole-Mac gate running with the test app brought forward from outside, so every test runs where the real app runs. The run first measures one whole activated run and reports what breaks; it adopts that shape only if the breakage is a small named set it can fix … Otherwise it stops at a helper for the focus-dependent tests and brings you the list." **2** — the Esc race's app-side fix is not in this run: it is VX-1293, under Takes & Compare; "The harness run does the test side and adds a test that deliberately hits the race, marked as a known issue against the fix's ticket". **3** — "The gate's shape follows from 1; nothing else about gates changes in this run."
 
 ## What is settled going in (each with its evidence in the sitting's record)
 
@@ -27,31 +34,155 @@
 - **The host keeps its windows:** 21 at a solo leg's start, 146 after 35 suites, 1,150 by suite 992 of a whole run. Whether that is what slows each turn is a READING; it belongs to VX-1266 unless this run needs it.
 - **A second focus-arrival red in a whole run:** VX-1287 (`BookMintLandingTests`, seen once).
 
-## Units offered
+## THE ROSTER (the sub-issue listing, read 2026-12-06 at kickoff; re-listed before the ladder)
+
+VX-701 (High, Bug) · VX-1262 (Medium, Bug) · VX-1263 (High, Improvement) · VX-1264 (Medium, Debt) · VX-1227 (Low, Bug) · VX-1287 (Medium, Bug) · VX-1265 (Low, Debt). Seven members, all Todo at the listing. Related, not a member: VX-1293 (the Esc race's app-side fix, under VX-1170).
+
+**Riders (CLAUDE.md's rule): offered, not taken.** The one adjacent open ticket in this run's Area is VX-333 ("pump() runs no main-queue hop inside a main-actor test — sweep pins that rely on it"). It was named to her before she left, with "not taken" as the default; unit 4's implementer reads it as context for its inventory and changes nothing for it; it is in HER BUNDLE.
+
+## THE UNITS
 
 **Her answer before the kickoff (R-1233-43, by the question tool): "All five, in order (Recommended)"** — one run, one PR, each unit closed on its own evidence. The sizing rule's two-unit ceiling was put to her in that question.
 
-| # | Unit | Members | Evidence that closes it |
-|---|---|---|---|
-| 1 | The Esc pin tells the truth | VX-701 | A forced pin red on today's code; the pin's own wait made to wait for the landing; the oracle narrowed to the ring's take; a whole-target run |
-| 2 | The soak waits for the thing | VX-1262 | The forced probe as a pin, red on old; the soak's settle waiting for the adoption and the draw |
-| 3 | An active test app, as she chooses it | VX-1263 | The road as a tool; the suites that assume the inactive host named and handled; one whole-target run in the chosen shape |
-| 4 | Waits that count turns, swept | VX-1264 · VX-1227 · VX-1287 | The inventory; each changed wait with its forcing or its reason |
-| 5 | Known-issue checks a broken setup can satisfy, swept | VX-1265 | The inventory; each narrowed check red on a forced bad setup |
+| # | Unit | Members | Evidence that closes it | Record |
+|---|---|---|---|---|
+| 1 | The Esc pin tells the truth | VX-701 | A forced pin red on today's code; the pin's own wait made to wait for the landing; the oracle narrowed to the ring's take; a whole-target run | `notes/plans/vx-1260/unit-1-esc-pin.md` |
+| 2 | The soak waits for the thing | VX-1262 | The forced probe as a pin, red on old; the soak's settle waiting for the adoption and the draw | `notes/plans/vx-1260/unit-2-soak.md` |
+| 3 | An active test app, as she chooses it | VX-1263 | The road as a tool; the suites that assume the inactive host named and handled; one whole-target run in the chosen shape | `notes/plans/vx-1260/unit-3-active-host.md` |
+| 4 | Waits that count turns, swept | VX-1264 · VX-1227 · VX-1287 | The inventory; each changed wait with its forcing or its reason | `notes/plans/vx-1260/unit-4-waits.md` |
+| 5 | Known-issue checks a broken setup can satisfy, swept | VX-1265 | The inventory; each narrowed check red on a forced bad setup | `notes/plans/vx-1260/unit-5-known-issues.md` |
+
+One acceptance unit per implementer session, strictly sequential. Unit 3 is two sessions around the orchestrator's measuring run (the tool; then the named set's handling). A unit's record lives in its own file so this plan stays short enough to read whole; this file carries the briefs, the rulings, LIVE STATUS and the closes.
 
 ## Three decisions for her at the kickoff
 
-**Answered before the kickoff (R-1233-38; the defaults in `notes/handoffs/vx-1233-handoff.md`, which govern):** 1 — aim for the whole-Mac gate with the test app brought forward from outside, adopted only if the breakage is a small named set this run can fix; 2 — with Takes & Compare: the fix's ticket is VX-1293, and this run adds the test that hits the race on purpose, a known issue against it; 3 — follows from 1.
+**Answered before the kickoff (R-1233-38; the defaults quoted under "Her words that bind this run" govern):** 1 — the active test app's shape; 2 — the Esc race's app-side fix goes to VX-1293; 3 — follows from 1.
 
-1. **The active test app's shape:** the stage brings the host forward for named runs · a helper that focus-dependent pins call · an activated lane beside the normal gate · leave it and keep live walks.
-2. **The Esc race's app-side fix** (the bar asks for focus once more, or is presented a turn later, or its field claims focus as it attaches; read panes refusing the keyboard is the least contained): here, or with Takes & Compare (VX-1170), which shares the machinery.
-3. **Whether a whole-target gate changes shape in this run** (for example one activated run beside the normal one), or only its tests do.
+## THE CAST
+
+Fable orchestrates (this session, the architect). `opus-implementer` (xhigh), a fresh one per unit, one at a time. `opus-reviewer` (xhigh), fresh per ladder round, running `notes/REVIEW_PROMPT.md` verbatim. No Fable review was asked for. Implementer and reviewer may each run at most one Sonnet subagent, read-only, for an EXTERNAL fact.
+
+## PREFLIGHT (2026-12-06; said plainly where it was partial)
+
+Read whole by the orchestrator: CLAUDE.md and its loaded canon; this plan; the VX-1233 sitting record; `inv-vx-701.md`, `inv-vx-746.md`, `inv-front.md`; `notes/handoffs/vx-1233-handoff.md`; `notes/SessionResiliencyProtocol.md`; `notes/REVIEW_PROMPT.md`; `notes/PhaseSizingGuidance.md`; the seven member tickets and VX-1293. Read in part: the master plan (the in-flight table and the latest closeout); `notes/TICKETS.md` (this run's Area); `notes/QUESTIONS.md` (searched for the harness's terms, not read whole — it is 4,400 lines and this run touches no product behaviour). Not owed: SurfaceContracts, OperationContracts, SyncSpec, MCPSpec, CastleRules — no surface, operation or seam of theirs is changed. `notes/TEXTKIT2_NOTES.md` §0, §3's 27.0 findings and §4 are required reading for the implementers of units 1 and 2, whose tests sit on the pane surface.
+
+## BINDING PRINCIPLES
+
+The 13b constitution P-1…P-9 and its application notes bind every unit, byte-verbatim from the `/architect-phase` skill (read them there; carried by reference, as `notes/plans/vx-1085-execution-plan.md` §6 did, to keep this file readable whole). The principle this run is about is **P-7 — find bugs before she does**; the rest bind unchanged, and no unit touches a rendered door. This run adds:
+
+- **H-1 — a wait is for the event.** A test waits for the thing itself, under one generous wall-clock bound, and a bound that expires fails BY NAME ("the landing never ended in 10 s"), apart from the claim the test pins. A count of turns or a fixed sleep stands only where nothing paced by a clock or another queue can outrun it, with that reason written beside it.
+- **H-2 — a forcing is by construction.** A test that hits a race on purpose reaches the losing order by waiting for each step's own signal and then acting with no await between; it never relies on a delay being long or short enough. Its premises are plain expectations that fail by name; a rep whose premise did not hold is a red, never a pass.
+- **H-3 — a known issue admits one state.** A `withKnownIssue` wraps only the one expectation the traced defect or ruled boundary fails, and the state beside it is pinned plainly, so a broken setup fails by name instead of being recorded as the known issue or surfacing as "Known issue was not recorded". Each carries the ticket or QUESTIONS number it waits on.
+- **H-4 — nothing here weakens a pin.** A changed wait or a narrowed check pins at least what it pinned before. Where a test stops pinning something (the Esc pin's ⌘F inside a pending landing), the record names the test that now carries it.
+- **H-5 — the gate rule is read, not written.** Her four lines bind every result line this run reads; a rule this run wants worded goes to the docs pass or to her.
+
+## ARCHITECT'S RULINGS (repo-first; A-1260-n)
+
+- **A-1260-1 — records.** This file is the run's one plan; each unit's working record is its own file under `notes/plans/vx-1260/`, opened by the implementer's NOT DONE line and LIVE STATUS from its first commit. Probe sources that produced evidence are kept there as text (`notes/plans/vx-1260/probes/*.swift.txt`), never compiled into a committed tree.
+- **A-1260-2 — who runs what on the stage.** An implementer runs its own targeted windows (prebuilt products, `test-without-building`) on a GO the orchestrator relays from dec5. The whole-target runs are the orchestrator's hands: they are the unit's acceptance evidence, read against the unit's claims and the gate rule.
+- **A-1260-3 — unit 1's whole-target run comes after unit 2 is built.** One whole-Mac run on the tree holding units 1 and 2 serves as unit 1's closing evidence and reads the soak in a whole run for unit 2 at no further cost. Unit 1's record stays open until that run is read; unit 2's implementer starts on unit 1's committed tree meanwhile. Each unit still closes on its own evidence.
+- **A-1260-4 — "a small named set it can fix" (her default 1), fixed before the measuring run.** The activated shape is adopted for the whole-Mac gate only if every red of the measuring run (a) is traced to a named premise about the inactive host or the key window, or to a named product difference, (b) can be handled without the test pinning less, and (c) fits one implementer session — as a guide, about ten suites. A red that shows the PRODUCT behaving differently when the app is active is a finding with its own ticket; its test is not bent to pass. Anything wider stops at the helper for the focus-dependent tests, and the list goes to her (HER BUNDLE).
+- **A-1260-5 — no product file changes without a ruling here.** The run owns test targets, `Tools/` and the schemes. A unit that believes it needs a line in the app (a DEBUG-gated signal a wait can read, for example) stops and returns with the proposal; the architect rules it before it is written. Never the editor seam, `Sync/`, custody, an operation, a schema or `App/Variorum/Shared/`.
+
+## Review foci (written at plan time, before any implementation; each is a mandatory check for the cold reviewer)
+
+1. Every wait this run changed waits for the event it names, under a bound whose expiry fails by name; none became a longer sleep or a larger turn count (H-1).
+2. Every forced test reaches its order by construction and fails by name when a premise does not hold; none can pass by missing its moment (H-2).
+3. Every `withKnownIssue` this run added or narrowed can be satisfied by exactly one state, and the record shows the forced bad setup that proves it (H-3).
+4. No test pins less than before; where a claim moved from one test to another the record says where (H-4).
+5. The tool that brings the test host forward can act only on the hosted test process it started watching (matched by path and pid), runs the author guard first, and fails closed: a run asked to be active that is not active, or that lost the front, says so and is not a pass. It can never touch an installed app or the dev-store Debug app.
+6. Nothing outside the hosted test targets, `Tools/` and the schemes changed, except this run's records under `notes/plans/`; no canon line, no skill, no product behaviour.
+7. Comments in the touched test files follow CLAUDE.md's comment rule; test oracle explanations and measured AppKit/TextKit mechanism notes are kept.
 
 ## The fence with the docs and comment pass (VX-1202), which runs beside this run
 
-This run owns the hosted test targets' code, the scripts in `Tools/` and the schemes. The docs pass owns canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files it makes comment-only edits (the MCP suites for VX-1184; `NoLiteralColourTests` for VX-1240's A-24) and edits the Castle lifecycle fixture under `Tests/VariorumCoreTests` (VX-1251, VX-485); in `Tools/` it touches only `WalkKit/README.md` (VX-1193). Where the two meet in one file, the docs pass's edit yields. This run changes no canon line: a rule it wants worded goes to the docs pass or to her.
+This run owns the hosted test targets' code, the scripts in `Tools/` and the schemes. The docs pass owns canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files it makes comment-only edits (the MCP suites for VX-1184; `NoLiteralColourTests` for VX-1240's A-24) and edits the Castle lifecycle fixture under `Tests/VariorumCoreTests` (VX-1251, VX-485); in `Tools/` it touches only `WalkKit/README.md` (VX-1193). Where the two meet in one file, the docs pass's edit yields. This run changes no canon line: a rule it wants worded goes to the docs pass or to her. An implementer here that must change an MCP test suite, `NoLiteralColourTests` or the Castle fixture names the file in its record first, so the orchestrator can tell the docs pass.
 
 ## Kept for this run
 
-- The probe sources: `notes/plans/vx-1233/probes/` (six files, as text).
-- The window's logs and the one surviving red gate log: in the main checkout's ignored build folder, `App/Variorum/DerivedData/vx1233-evidence/` (local to the Pro; kept until VX-701 closes — VX-1268 carries the rule).
+- The VX-1233 probe sources: `notes/plans/vx-1233/probes/` (six files, as text).
+- The VX-1233 window's logs and the one surviving red gate log: in the main checkout's ignored build folder, `App/Variorum/DerivedData/vx1233-evidence/` (local to the Pro; kept until VX-701 closes — VX-1268 carries the rule). READ ONLY from this run.
+
+## ENVIRONMENT TRAPS (binding; every unit brief carries this section — an implementer reads it here)
+
+- Work ONLY in `~/dev/variorum-vx-1260` on branch `vx-1260-what-the-gate-sees`. Never touch `~/dev/variorum` (main's checkout, except to READ `notes/TICKETS.md` and the kept evidence folder), `~/dev/variorum-vx-1202` or `~/dev/variorum-vm-271`. Other sessions build on this Mac at the same time.
+- Instance checks: `pgrep -lx Variorum` and `pgrep -lf "MacOS/Variorum$"`, discriminated by PATH (the test host matches mid-run). Never quit or kill a real-store instance. No Release build, nothing into `/Applications`. Never put the literal path of the installed app's executable folder in a command line — write it with a bracket, `/Applications/[V]ariorum.app/Contents/MacOS`.
+- Headless work needs no stage and runs freely: `swift build` / `swift test` on the package (a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`), and `xcodebuild build` / `build-for-testing` from `App/Variorum/` (scheme `Variorum`, destination `platform=macOS`, configuration exactly `Debug`; `-derivedDataPath DerivedData/vx1260-u<N>` — gitignored, one per unit). NEVER add a custom build configuration.
+- **EVERY `xcodebuild test` / `test-without-building` run and anything on screen needs a HELD stage claim, and the claim comes only through the orchestrator** (dec5 coordinates; claim name `vx-1260`). An implementer never claims on its own, never messages dec5, and never runs a hosted test until the orchestrator's message carries the GO with the exact claim line. It prepares a WINDOW PLAN (below), commits and pushes, and ends its turn with the word READY; the orchestrator resumes it inside the window. After the window: `Tools/stage release --who vx-1260`, then the result line.
+- **The result line of every hosted run quotes the run's own line** ("Test run with N tests in M suites passed|failed after … with K issues (including J known issues)"), names EVERY failing test, and adds: zero instances by path, the count of new `~/Library/Logs/DiagnosticReports/Variorum-*.ips`, and `pgrep -fl "Problem Reporter"`.
+- No machine-wide load generator (`yes` or the like). Contention forced inside one test process is the instrument. Every timing recorded carries `uptime`'s load and what else was running.
+- Hosted tests: suite-level `-only-testing` with TYPE names (never file names — a wrong name runs 0 tests silently; a nested suite is named by its PARENT), the list a zsh ARRAY; every run through `Tools/assert-tests-ran` with a fresh result bundle (`Tools/assert-tests-ran --help` prints the invocation convention); read the `skipped:` lines; "Executed 0" is no verdict; "Restarting after unexpected exit" means a missing verdict; Swift Testing's count includes skipped tests. zsh `pipestatus` for piped exits. A knob reaches the test host as `TEST_RUNNER_<NAME>=…` in front of `xcodebuild` (the prefix is removed in the host).
+- Waiting: synchronous foreground waits only. Start a long run in its own session (perl `POSIX::setsid`) and poll its log in separate short calls, each well under three minutes (`grep -q '<EXIT LINE>' <log> && break; sleep 5`); never `tail -f | grep -m1`; never `&` or `run_in_background` for a run whose result you act on. A build or test is stopped only by the PID your own command started — never `pkill` or `killall` by pattern.
+- A whole-suite run gets a watchdog you own: a run at 0% CPU for three minutes is `sample`d into the ignored `scratchpad/`, the stack goes in the record, and ONLY your own PID is stopped.
+- Throwaway probes live ONLY under the ignored `App/Variorum/VariorumTests/scratchpad/` (every file under `VariorumTests/` compiles into the hosted target), are named `ZZ…` so they sort last, are deleted before the unit's final build, and their source is kept as text under `notes/plans/vx-1260/probes/` when they produced evidence.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commit, never bypassed); the unit record's LIVE STATUS from the FIRST commit, flipped in the same commit as each piece; every unverified claim marked PENDING; commit BEFORE any behavioural revert, name the revert in the record before it starts, restore with `git restore --staged --worktree <file>` and verify with `git diff` empty. Never `git checkout <commit> -- <file>`. Never `git add -A`; add by path. Never rewrite pushed history. No attribution trailer on any commit.
+- Commit messages say `Part of VX-<member>` and state the traced mechanism and the pin. The repo is PUBLIC: every commit message and note is public copy — no personal identifiers, no absolute home paths (write `~/…`), no session scratch paths in tracked files.
+- **STOP-AND-RETURN (say what and why in the unit record, commit, push, end your turn, before writing the line):** any file outside `App/Variorum/VariorumTests/`, `App/Variorum/VariorumMobileTests/`, `App/Variorum/VariorumUITests/`, `App/Variorum/VariorumMobileUITests/`, `Tests/`, `Tools/` (never `Tools/WalkKit/README.md`), the schemes under `App/Variorum/Variorum.xcodeproj/xcshareddata/`, and your unit's record and probe files under `notes/plans/vx-1260/`. That means: no product source (`App/Variorum/Variorum/`, `App/Variorum/Shared/`, `Sources/`), no `Package.swift`, no dependency, no canon or skill file, no CLAUDE.md (A-1260-5).
+- Decisions the brief does not make come back to the orchestrator in the unit's record under FOR THE ORCHESTRATOR. Do NOT write to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md`, this plan file or Linear — the orchestrator owns them.
+- Comments in code follow CLAUDE.md's comment rule: what is true now and why, at most one pointer; no dates, no ladder, round or unit ids, no status words. Test oracle explanations and measured TextKit/AppKit mechanism notes are kept.
+- No subagents, except at most one Sonnet subagent (`model: "sonnet"`), read-only, for an EXTERNAL fact. Repo reading is never delegated.
+- Watch your context: past about 400k tokens, commit, write what remains in the record's LIVE STATUS, and return.
+
+**The WINDOW PLAN an implementer leaves in its unit record before READY:** (1) the built tree's SHA and the DerivedData path; (2) each leg — the TYPE-name array, the knobs, the expected totals, and the predicted reading named before it runs; (3) each forced or reverted leg — exactly what is forced or reverted, what is predicted RED and what stays green; (4) minutes per leg, honestly; (5) whether the leg wants a QUIET machine.
+
+## STAGE & COORDINATION
+
+dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol, as dec5 gave it: REQUEST early (done at the announce) · READY separately, only when built and able to start NOW, with the tested SHA, the TYPE-name array, minutes, and whether it wants QUIET · GO only from dec5 with the exact claim line · RELEASE, then one result line quoting the run's own line, the executed count and every failing test by name, the new `.ips` count and Problem Reporter. dec5 pre-approves one renew at T−10 in each GO and spells the N. Strict instance checks. For the activated whole-Mac run dec5 confirms Ambient off before the GO; if the author guard does not pass, stop and tell dec5 — never override. The phone leg at the gate: name the simulator; an iOS 27 simulator needs `intelligencetasksd` disabled in the device and a five-minute settle; a zero-executed simulator launch is one fresh boot and a retry, never a verdict. dec5 reads every gate by her gate rule. Merges serialize through dec5.
+
+## LIVE STATUS (the orchestrator flips rows; an implementer flips its own unit record's lines in its own commits)
+
+| # | Item | State |
+|---|---|---|
+| 0 | Kickoff: preflight, the worktree and branch, the in-flight row, the announce to dec5, the roster | DONE 2026-12-06 |
+| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | BRIEFED; the implementer starting |
+| 2 | Unit 2 — the soak waits for the thing (VX-1262) | NOT STARTED — the settled direction is under UNIT 2 below |
+| 3 | Unit 3 — an active test app (VX-1263) | NOT STARTED — A-1260-4 fixes the adoption test |
+| 4 | Unit 4 — waits that count turns (VX-1264 · VX-1227 · VX-1287) | NOT STARTED |
+| 5 | Unit 5 — known-issue checks (VX-1265) | NOT STARTED |
+| 6 | The final comment pass over every touched file | NOT STARTED |
+| 7 | The ladder (one, over the whole diff) | NOT STARTED |
+| 8 | The merge gate (core package · whole Mac · the phone leg) and the merge ask | NOT STARTED |
+| 9 | Closeout | NOT STARTED |
+
+## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
+
+- **Riders not taken:** VX-333 sits beside unit 4's sweep; say the word and it joins the next harness run.
+
+## UNIT BRIEFS
+
+### UNIT 1 BRIEF — the Esc pin tells the truth (VX-701)
+
+**You build test code only.** The app-side fix of this race is VX-1293 and is not yours; you change no product file (A-1260-5). Your record is `notes/plans/vx-1260/unit-1-esc-pin.md`: its first line a NOT DONE line kept current, then LIVE STATUS, from your first commit.
+
+**Required reading, yourself, before any code:** CLAUDE.md and the canon it loads · this plan whole · `notes/SessionResiliencyProtocol.md` · `notes/plans/vx-1233/inv-vx-701.md` — §9 whole first, then §4 and §6 · in `notes/plans/vx-1233-dec-5-sitting.md`: THE WINDOW's table and "INV-701-READ's return" · `notes/TEXTKIT2_NOTES.md` §0, §3's macOS 27.0 findings, §4 · in `notes/plans/fixes/vx-984-test-hygiene-flakes.md`: UNIT 4 RECORD's focus road and "who else moves the keyboard" (C1–C5), and the adjudication lines A-984-18 and A-984-20 · `notes/QUESTIONS.md` #157, item (7) · `notes/plans/vx-1233/probes/ZZVX701ProbeTests.swift.txt` (the `hop2` moment and how it reads the landing's story) · `App/Variorum/VariorumTests/TakesFindBoardTests.swift` whole · READ ONLY, the product files the trace names: `TakesFindController`, `TakesFindBar`, `TakesArticleScroll`'s landing and `LandingAuthority`'s watch, `PaneSurface`'s keyboard claims · `Tools/assert-tests-ran --help`.
+
+**The three pieces.**
+
+1. **The forced pin — a test that hits the race on purpose (H-2), a known issue against VX-1293 (H-3).** A new test beside the Esc pin, on its showing 2. In place of the reveal loop it reaches the order every starved case had, by construction: the entry landing's second correction is DECIDED (`articleLandingCorrections == 2`) while the landing is still pending; the column's re-estimate pass that follows that correction has RUN (force one layout pass if the landing's story does not yet show it; the story's last line a `content=` after `HOP 2`, or the equivalent signal you find); then `find.open()` with NO await between that check and the call. Poll for the second correction at the finest grain the harness gives (the probe's one-millisecond poll), not in whole settle turns: the starved window's far edge is unmeasured between 66 and 118 ms after the correction, so ⌘F must follow the pass at once.
+   - Premises, each a plain expectation that fails by name: two corrections counted; the landing pending at ⌘F; the re-estimate seen after the second correction; block 40's pane live and holding the keyboard at ⌘F.
+   - Pinned plainly, outside the known issue: `open()` ended the landing (the viewport arm — the claim the boundary pin stops carrying, H-4); the bar is on screen with its field attached.
+   - The known issue wraps only "the field took the keyboard" (the model's `fieldHoldsKeyboard` and the first responder being the field's editor). Not intermittent: when VX-1293 lands the known issue stops being recorded, the test fails, and its fixer unwraps it as that fix's red-on-old.
+   - Beside it, plainly: the state is the traced misroute and nothing else — a READ pane (not live) holds the keyboard, and no pane claim moved it. Any third state fails by name.
+   - Each rep's failure text carries what the next reader needs: the milliseconds from the correction to ⌘F on the landing's own clock, which pane holds the keyboard, and `NSApp.isActive` with the window's key state (unit 3 will run this in an active host, where the misroute is not yet shown).
+   - A repetition knob (`TEST_RUNNER_…`, default one rep) so a window can run it many times in one host; the committed default stays one.
+   - **Red first.** This construction is untested. Before the other two pieces are trusted to it, a window runs it: at least three fresh host launches, at least five reps each, and EVERY rep must record the known issue with every premise holding. If any rep holds the field, or a premise fails, STOP AND RETURN with the reps' lines — the architect rules before anything else is built on it.
+   - If you find that ⌘F inside a pending landing BEFORE any late correction can also be reached by construction (the order all 54 held cases had), propose it under FOR THE ORCHESTRATOR as a plain pin; do not build it unasked.
+2. **The boundary pin's own wait (H-1).** `escWithNoBuiltPaneForTheRingIsANamedBoundary` lets the entry landing END before ⌘F: it waits for `model.articleLanding == nil` under one generous wall-clock bound and fails that premise by name when the bound expires. Then `open()`, and the wait for the field to take the keyboard becomes a wait for that event under a wall-clock bound, not twenty turns. Re-read every other wait in this one test the same way and change those a product clock can outrun; leave the suite's other tests to unit 4's sweep, and say in your record which waits you left and why. The pin's comment about pressing ⌘F inside the landing is corrected in place.
+3. **The boundary's oracle, narrowed (A-984-18, now earned — H-3).** The pin's doc and QUESTIONS #157 (7) say the ruled boundary is that the WINDOW keeps the keyboard. So: pinned plainly, the window (or nothing) holds the keyboard after Esc — never a pane, never the field's editor; and the known issue narrows to the RING's take receiving the keyboard. **Each narrowed check red on a forced bad setup:** with a throwaway probe (ignored scratchpad, source kept as text under `notes/plans/vx-1260/probes/`) stage at least these two and show the narrowed pin fails BY NAME where the old oracle did not name it: a READ pane holding the keyboard at Esc (the starved signature); the field's editor still holding it (Esc's hand-back never ran). Share the check between the pin and the probe through a small helper in the test file, so the probe exercises the very lines the pin runs.
+
+**The evidence that closes your part (the whole-target run is the orchestrator's, A-1260-3):**
+- The forced pin: the red-first window above, its lines in the record.
+- `TakesFindBoardTests` whole, three fresh launches: every test green, the boundary's known issue and the forced pin's known issue both recorded in each; the run's own result lines quoted.
+- The two forced bad setups, each naming its failure.
+- The suites that exercise what you touched beyond this file (grep the tests for any shared helper you changed): green once.
+- The final tree: probes deleted, `git status --porcelain` empty, one last `build-for-testing` at the final SHA in `DerivedData/vx1260-u1` (the orchestrator's whole-target run uses those products), the SHA in your record.
+
+**What you return:** the forced pin's construction in a paragraph and its rep table (launch × rep: premises, ms from the correction to ⌘F, who held the keyboard, known issue recorded) · the waits you changed and the ones you left, each with its reason · the two forced bad setups and what each read before and after · the result lines · the final SHA and DerivedData path · anything under FOR THE ORCHESTRATOR · what you did not verify.
+
+### UNIT 2 — the settled direction (the full brief is written before its spawn)
+
+The soak's settle waits for the adoption (the model's projection has caught up with the store's fans, under a bound that fails by name) and then draws once more with no await between that draw and the check. Two pins, each red on old by revert: a mint behind a dirty autosave is not yet adopted when the old settle returns; and an adoption that lands after the settle's last draw is read stale by the old check ("strips 4 cards for a fan of 5"), by the VX-1233 probe's forced adoption.
+
+### UNITS 3–5
+
+Briefed just in time, each from this plan's table, A-1260-4 and the unit before it.
