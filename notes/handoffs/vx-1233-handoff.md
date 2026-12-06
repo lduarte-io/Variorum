@@ -8,7 +8,7 @@
    - **Wave 3:** Wings (VX-1086) · lanes & tags polish, round 2 (VX-1232).
    - **Then:** your final look (VX-1286), the server deploy, the notes (VX-1259), 1.7.
    - **The harness runs' kickoff defaults below:** you said yes ("yes that's fine"), so both can run overnight.
-2. **Wave 1 was started for you on 2026-12-06** (your word: "I want all three efforts to run overnight"), each in its own window of the Pro's `variorum` tmux session — `dec5`, `vx-1260`, `vx-1202`. The messages pasted:
+2. **Wave 1 was started for you on 2026-12-06** (your word: "I want all three efforts to run overnight"), each in its own window of the Pro's `variorum` tmux session — `dec5`, `vx-1260`, `vx-1202`, and then `vx-1278` for the tag-delete memo. The messages pasted:
    - The wave's stage coordinator — the message is below; it starts harness part two itself when part one has merged.
    - The harness, part one — the kickoff message is at the top of `notes/plans/vx-1260-what-the-gate-sees.md`.
    - The docs and comment pass — the message is below. Start it after PR #62 is merged: it applies your rulings, it does not ask again.
@@ -59,6 +59,16 @@
 > **The fence with the harness run (VX-1260, then VX-1261), which runs beside you.** It owns the hosted test targets' code, the scripts in `Tools/` and the schemes. You own canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files you make comment-only edits (VX-1184's MCP suites, VX-1240's A-24) and you edit the Castle lifecycle fixture (VX-1251, VX-485). In `Tools/` you touch only `WalkKit/README.md` (VX-1193). Where one of your edits meets a file the harness run has changed, yours yields: drop it and list it. VX-1235 and VX-1268 are rules I have already worded: land them as written.
 >
 > This is an overnight run and I am away: do not wait for me. The cast is CLAUDE.md's: you orchestrate on Fable; Opus implements and cold-reviews. No kickoff sitting is needed: the shape is settled above. What needs me (the two drafts, anything you list) is held and bundled for the morning while the rest continues. The stage coordinator is dec5, a session on this Mac: announce yourself to it, and ask it before any hosted test run and before each merge.
+
+### Kickoff for the tag-delete memo (pasted 2026-12-06 into the `vx-1278` window, at your word)
+
+> /architect-phase VX-1278
+>
+> The tag-delete design memo: when a tag goes away, what happens to every lane, rule, gathering, book and note that names it. Read first: the ticket VX-1278 (my words, what is traced so far, and what is still to trace); `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER, and in THE LOOK step 10 with R-1233-17 and R-1233-39; the tag fold's memo `notes/plans/vx-1151/memo-tag-fold.md`, because the fold is the same question arriving by sync and I will rule on both at one sitting; `notes/OperationContracts.md` in full and SurfaceContracts' sections for tags, lanes, gatherings and books; SyncSpec in full before the memo says anything about two devices.
+>
+> This is writing only. Nothing in the app, the tests or canon changes, no stage is needed, and nothing is decided here: the memo is for my understanding first. Trace every case in the code before you state it (what happens today, and the file that does it); mark anything you could not trace as a reading. Then lay it out in plain words: each thing that can name a tag; what happens to it today under each of the three ways a tag goes away (I delete it, the unused sweep takes it, sync folds two same-named tags); and for each, the options, with what each would do to the phone, to sync, to undo and to an AI client. End with the questions I must answer, the most important first, each one answerable by itself. No build plan and no review ladder: those come after I have ruled.
+>
+> The memo is `notes/plans/vx-1278/memo-tag-delete.md`, on its own branch, in a PR that holds only the memo and its record. You write it yourself; an Opus reader may help with inventory only. This is an overnight run and I am away: do not wait for me. When the memo is written, write the handoff with the memo's path at its top and stop: the design sitting is mine to start. The stage coordinator is dec5, a session on this Mac: you need no stage, so announce yourself, and ask it before your merge.
 
 ## What the investigation found (your worry: "982 merged when it shouldn't have")
 
