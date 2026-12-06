@@ -2,32 +2,40 @@
 
 **Ticket** VX-1236 · **Umbrella** VX-1202 (the docs pass) · **Branch** `vx-1236-course-findings-intake` · the Air's clone
 
-**STATUS: the list is complete and every item is seated under VX-1202. Records only: no canon line, comment or code changed on this branch.**
+**STATUS: complete. The list is seated and her sitting on it is closed (2026-12-06, R-1236-1 to R-1236-33). Records only: no canon line, comment or code changed on this branch. PR 62 waits for her merge.**
 
 ## FOR A LATER READER
 
-**What this is.** The course about Variorum's design (a private repo, on the Air) had every page checked against this repo's canon and code. Along the way its authors and reviewers found places where the canon, the comments, the public copy and the code disagree. Nothing was changed here at the time. This file brings all of them into this repo, each re-checked against `main` at `83e793193`, so the docs round can take them without the course repo.
+**What this is.** The Making of Variorum course (a private repo; the Pro has a read clone at `~/dev/makingofvariorum`) had every page checked against this repo's canon and code. Its reviewers listed the places where canon, comments, public copy and code disagree. This file brings all of them here, each re-checked on `main` at `83e793193`, and then records her ruling on every one that needed her (the SITTING RECORD, R-1236-1 to R-1236-33, her words quoted).
 
-**How to use it.** Every item has an id (A-05, B-02, …), the sentence as it stands, what the build does, where both live, and its ticket. The tickets are the roster (list VX-1202's sub-issues); this file is the evidence behind each line. Quoted sentences are exact and searchable. No line numbers are given, because they move.
+**How to use it.** Each item has an id (A-05, B-02, …), the sentence as it stands, what the build does, where both live, its ticket, and its ruling where there is one. Quoted sentences are exact and searchable; no line numbers are given. Where she ruled a wording, the sentence to land is quoted in the sitting record and on the ticket: land it exactly.
 
-**The five kinds, by the road each needs.**
+**What the docs pass takes. Nothing in it waits on her.**
 
-| Kind | What it is | Items | Tickets |
-|---|---|---|---|
-| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 34 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
-| B | Canon and code disagree on behaviour: her call first, then a code fix or a canon line | 10 | VX-1241 to VX-1250, one each. Ruled at the sitting: all but B-09 (VX-1249). B-10 was not a disagreement (VX-1250 closed) |
-| C | Castle wording: the rules and the walk are frozen, so any word change is hers alone | 4 | VX-1251 (Needs Lillian) |
-| D | Public copy that says more than the build does | 6 | VX-1252 (the letter) · VX-1253 ("commits stay") · VX-1254 (a hidden note's count) · VX-1255 (the sealed-column count) |
-| E | Records that tell history differently: append a dated correction, or leave | 11 | VX-1256 |
-| F | Questions about built behaviour that are not doc fixes yet | 9 | VX-1257 (Needs Lillian) |
+| Ticket | What lands | Her rulings |
+|---|---|---|
+| VX-1237 | OverallModel's I3, I4, I5 and CoreDescription's pillars 3 and 7: five sentences, each in her wording | R-1236-2, -18, -23, -24, -25, -26 |
+| VX-1238 | AppSpec, SurfaceContracts, OperationContracts and the TextKit notes: eleven lines (A-05 to A-14, A-34) | A-34 is R-1236-27 |
+| VX-1239 | SyncSpec: five sentences (A-15 to A-19) | none needed |
+| VX-1240 | Thirteen stale comments (A-20 to A-31, A-33) | none needed |
+| VX-1241 to VX-1248 | The canon line each ruling settled: Save a Version's undo, the snippet's name, a branched take's place, undoing an AI's text edit, the grant check, SyncSpec §6's metadata row, SyncSpec's phone premise, the unknown-tool answer | R-1236-5 to -11; VX-1242 by S4-27e |
+| VX-1251 | Castle wording: rule 8, the ledger line, the walk's stages 1 and 11, each in her wording; the walk page regenerated from its fixture | R-1236-16, -17, -19, -21, -22 |
+| VX-1253 | An AI edit's commits named as quiet commits; where people learn the 90-day tidying (drafts come to her) | R-1236-4 |
+| VX-1254 | The MCP guide's two count sentences narrowed (a draft comes to her; the site deploys at her word) | R-1236-3 |
 
-**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, VX-1256 if she wants the corrections appended, every item ruled in the sitting record below (VX-1241 to VX-1248, VX-1253, VX-1254), all four Castle sentences in her wording (VX-1251), and all five OverallModel and CoreDescription sentences in her wording (VX-1237). **What still waits on her** (the sitting is open; she says when she is ready for each round): VX-1257's last four questions (F-02, F-04, F-05, F-09). VX-1249 turned out not to be her call (a small code tidy, out of this pass). The letter is settled: it stays as written (VX-1252 closed). "Quiet roads" named plainly wherever a person reads it is its own wording ticket, VX-1285, not this pass.
+**Closed:** VX-1250 (the Library's sort was never a disagreement), VX-1252 (the letter stays as written, all three sentences), VX-1257 (every question answered).
 
-**What the re-check changed.** Four of the course's items were dropped or closed (the last section). One comment site was added to A-28 and two small items were seen while re-checking (marked "seen here").
+**Moved out of the docs pass, each its own work:** VX-1249 (a small code tidy, never her call) · VX-1279 (sync: keep a detail change the other device did not touch) · VX-1280 (the sync analysis before the phone's public release) · VX-1281 (two devices dividing one block, after VM-271) · VX-1284 (a field-guide chapter on undoing) · VX-1285 ("quiet roads" named plainly wherever a person reads it; Needs Lillian) · VX-1289 (the unbuilt September memo for Lenses and Compare; its button words come back to her at kickoff) · VX-1290 (word marks in Compare) · VX-1291 (shortcut letters stay capital in the Terminal voice) · VX-1292 (a look at the newer MCP revision). VX-1255 (the sealed-column count) went to the copy umbrella VX-1288 in her other session.
 
-**Spec reading inside the comment ticket.** A-29 is in `Sources/VariorumCore/Sync/` and A-28 in the custody files under `Protection/`; A-25 is on the editor seam. Comment-only, but the reviewer reads that seam's spec in full first (CLAUDE.md's cast rule).
+**Not hers to answer again, and one thing never asked.** QUESTIONS 289 and 290 were ruled on 2026-12-03 (keep as built); a planning note that listed them as open was stale. Never asked: **VX-1256**, whether the eleven history records (section E) each get a dated correction appended or are left as they are. Leaving them is a fair outcome.
 
-**Not done here.** The in-flight row for this effort was not added: the push to `main` was refused by the session's permission layer. The effort touches one new file and Linear only.
+**Standing words of hers from this sitting that outlive it.** A take choice per book is not being added (R-1236-26). A draft for her names what happens plainly, never a coined term or a vague filler: "quiet roads" was "too vague", "there when wanted" was "too vague". Her letter keeps its sentences where the spirit is right.
+
+**What the re-check and the sitting corrected in the course's own list.** Four items were dropped or already closed (the last section). The course's claim that Canvas cards keep their own take choice did not hold: only a lens stores one. Two of the "her call" items were not hers to make: VX-1242 was already ruled, and VX-1249 was a code tidy. This file's own first framing of the Library's sort was wrong and is corrected under B-10.
+
+**Marks.** "Holds" means both sides were found on `main` as reported. "As reported" means the canon side was found and the code side rests on the course's read: a fix still owes its own trace.
+
+**Not done here.** No in-flight row was added for this effort (the push to `main` was refused by the session's permission layer); it touched one new file and Linear only.
 
 ## Her words (2026-12-05, the kickoff)
 
@@ -171,7 +179,7 @@ Each answer becomes a canon line, a ticket of its own, or nothing.
 | F-02 | Where should the caret rest inside a block after a take switch in Write? | No ruling. The code leaves it where AppKit puts it. **Ruled R-1236-32: leave it; no rule.** |
 | F-03 | Should Compare mark changed words between its columns? | Word-level marking (`Domain/TextCompare`) is used by a block's History, as SurfaceContracts says. Compare ties paragraphs by lineage, and its diff door is a line diff. **Ruled R-1236-28: ticketed as VX-1290.** |
 | F-04 | Is "commit ⌘s" intended in the Terminal voice? | `chromeLabel` lowercases the whole label, the shortcut letter with it. **Ruled R-1236-30: shortcut letters stay capital; ticketed as VX-1291.** |
-| F-05 | Is moving the door to the 2026-07-28 MCP revision on the map? | The pinned SDK speaks up to 2025-11-25; the newer revision drops the handshake and says tool lists must not vary per connection. A pinned version moves only at her word (QUESTIONS 260). As the course read the specification. |
+| F-05 | Is moving the door to the 2026-07-28 MCP revision on the map? | The pinned SDK speaks up to 2025-11-25; the newer revision drops the handshake and says tool lists must not vary per connection. A pinned version moves only at her word (QUESTIONS 260). As the course read the specification. **Ruled R-1236-33: a look is ticketed as VX-1292.** |
 | F-06 | Does the 1.7 draft's line about the List-view scroll say what happened? | `ReleaseNotes-1.7.md` says changing which tags a book shows "could scroll the page in a book's List … Fixed". The course read the run record as saying that ticket needed no fix. Not re-checked here. Belongs to VX-1151's look before 1.7. **Covered: she had already ticketed it as VX-1259 (R-1236-12).** |
 | F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. **Covered: the rewrite is VM-213.** |
 | F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. **Ruled R-1236-27: the behaviour stands; the contract says so (A-34).** |
@@ -274,6 +282,12 @@ With this, all five sentences in VX-1237 are settled; it is ready for the docs p
 - **R-1236-30 — F-04, shortcut letters in the Terminal voice: "Keep shortcut letters capital (Recommended)".** Ticketed as **VX-1291** (a small wording ticket under VX-983): in Terminal the words stay lowercase and a shortcut's letter stays capital. Read here: `VoiceTokens.chromeLabel` lowercases the whole label, and the labels that carry a shortcut are the commit button in Write's bar and the Takes bar and the two Bookcase hint lines.
 - **R-1236-31 — F-09, how a major edit is measured: "Fine as it is (Recommended)".** The threshold stays fixed at 80% with no Settings control, and a replacement goes on counting both the characters removed and those typed. Nothing is ticketed.
 - **R-1236-32 — F-02, the caret after a take switch in Write: "Leave it (Recommended)".** No rule is made. Nothing is ticketed.
+
+**Batch 10 (the last question):**
+
+- **R-1236-33 — F-05, the newer MCP revision: "Ticket a look (Recommended)".** Ticketed as **VX-1292** (Exploration, under the MCP parity umbrella VX-1046): read the 2026-07-28 revision at its source, say what the door and its pinned toolkit would need and when it could start to matter, bring her a memo. Checked here: the toolkit is pinned at exactly 0.12.1 (`Package.swift`). The revision's contents are as the course's reviewers reported them and were not read here.
+
+**THE SITTING IS CLOSED (2026-12-06).** Every item that waited on her is ruled, already owned, or closed. One choice was never put to her and is named in FOR A LATER READER: whether VX-1256's eleven history records get a dated correction each or are left.
 
 ## Closed or dropped on the re-check
 
