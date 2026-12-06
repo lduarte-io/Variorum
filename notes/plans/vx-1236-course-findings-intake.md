@@ -2,7 +2,7 @@
 
 **Ticket** VX-1236 · **Umbrella** VX-1202 (the docs pass) · **Branch** `vx-1236-course-findings-intake` · the Air's clone
 
-**STATUS: complete. The list is seated and her sitting on it is closed (2026-12-06, R-1236-1 to R-1236-33). Records only: no canon line, comment or code changed on this branch. PR 62 waits for her merge.**
+**STATUS: complete. The list is seated and her sitting on it is closed (2026-12-06, R-1236-1 to R-1236-33). Records only: no canon line, comment or code changed on this branch. PR 62 merged at her word on 2026-12-06 (`94bb68d66`).**
 
 ## FOR A LATER READER
 

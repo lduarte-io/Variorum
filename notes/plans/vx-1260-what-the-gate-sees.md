@@ -2,11 +2,15 @@
 
 **STATUS: NOT STARTED.** A starting plan, written at the close of the VX-1233 sitting from its evidence. The kickoff session confirms the units with her before anything is built.
 
-## Kickoff message (paste into a fresh session)
+## Kickoff message (pasted 2026-12-06 into the `vx-1260` window)
 
 > /architect-phase VX-1260
 >
-> The test harness, part one: what the gate sees. Read first: this file; `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER, THE TEST HARNESS, and "THE INVESTIGATION — the orchestrator's readings" with THE WINDOW's table; then the three findings files under `notes/plans/vx-1233/` (`inv-vx-701.md` §9 first, `inv-vx-746.md`, `inv-front.md`). The members are VX-1260's sub-issues (list them; the listing is the roster). The cast is CLAUDE.md's: I orchestrate, Opus implements and cold-reviews. Bring me the units before any build; the three decisions below are answered by my kickoff defaults in `notes/handoffs/vx-1233-handoff.md` (R-1233-38), and after the units it is an overnight run under them. The docs and comment pass (VX-1202) runs beside you: the fence is in this file. The faster-test-runs umbrella VX-1261 runs after this one.
+> The test harness, part one: what the gate sees. Read first: `notes/plans/vx-1260-what-the-gate-sees.md`; `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER, THE TEST HARNESS, and "THE INVESTIGATION — the orchestrator's readings" with THE WINDOW's table; then the three findings files under `notes/plans/vx-1233/` (`inv-vx-701.md` §9 first, `inv-vx-746.md`, `inv-front.md`). The members are VX-1260's sub-issues (list them; the listing is the roster). The cast is CLAUDE.md's: you orchestrate on Fable; Opus implements and cold-reviews.
+>
+> This is an overnight run and I am away: do not wait for me. My answers are in already. The units: all five in the plan's table, in order, each closed on its own evidence, one PR (R-1233-43). The three decisions: my kickoff defaults in `notes/handoffs/vx-1233-handoff.md` (R-1233-38). Anything else that needs me is held and bundled for the morning while the rest continues.
+>
+> The stage coordinator is dec5, a session on this Mac: announce yourself to it and take every stage act through it. The docs and comment pass (VX-1202) runs beside you: the fence is in the plan file. The faster-test-runs umbrella VX-1261 runs after this one; the coordinator starts it when your PR has merged.
 
 ## Her words that bind this run
 
@@ -23,7 +27,9 @@
 - **The host keeps its windows:** 21 at a solo leg's start, 146 after 35 suites, 1,150 by suite 992 of a whole run. Whether that is what slows each turn is a READING; it belongs to VX-1266 unless this run needs it.
 - **A second focus-arrival red in a whole run:** VX-1287 (`BookMintLandingTests`, seen once).
 
-## Units offered (the kickoff sitting confirms or cuts; at most two phase-sized units a run, so expect a split)
+## Units offered
+
+**Her answer before the kickoff (R-1233-43, by the question tool): "All five, in order (Recommended)"** — one run, one PR, each unit closed on its own evidence. The sizing rule's two-unit ceiling was put to her in that question.
 
 | # | Unit | Members | Evidence that closes it |
 |---|---|---|---|

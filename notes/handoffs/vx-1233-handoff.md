@@ -8,11 +8,11 @@
    - **Wave 3:** Wings (VX-1086) · lanes & tags polish, round 2 (VX-1232).
    - **Then:** your final look (VX-1286), the server deploy, the notes (VX-1259), 1.7.
    - **The harness runs' kickoff defaults below:** you said yes ("yes that's fine"), so both can run overnight.
-2. **Start wave 1, each from a paste:**
+2. **Wave 1 was started for you on 2026-12-06** (your word: "I want all three efforts to run overnight"), each in its own window of the Pro's `variorum` tmux session — `dec5`, `vx-1260`, `vx-1202`. The messages pasted:
    - The wave's stage coordinator — the message is below; it starts harness part two itself when part one has merged.
    - The harness, part one — the kickoff message is at the top of `notes/plans/vx-1260-what-the-gate-sees.md`.
    - The docs and comment pass — the message is below. Start it after PR #62 is merged: it applies your rulings, it does not ask again.
-3. **Merge PR #62 first** (the other session's intake of the course's findings; held for you). The docs pass reads its record from main. It merges clean (one new file; branch tip `77f5abfd4`), and its title names only its own ticket.
+3. **Done: PR #62 merged at your word** (`94bb68d66`; the other session's intake of the course's findings). The docs pass reads its record from main. It merges clean (one new file; branch tip `77f5abfd4`), and its title names only its own ticket.
 4. **Yours, later:** the design sitting for the tag fold and the tag-delete memo together; your final look before 1.7 (VX-1286 — VX-687 and the glide are its first items); the Ambient sitting (VX-1213); the roadmap session, where VX-1289 (the unbuilt September memo for Lenses and Compare) and VX-1290 (word marks in Compare) wait for a seat.
 
 ### The harness runs overnight: the kickoff defaults you approved
@@ -22,19 +22,25 @@
 3. **The gate's shape** follows from 1; nothing else about gates changes in this run.
 4. **Faster test runs (VX-1261):** it may change tests and test helpers freely; any change to how the test targets are split or run in parallel comes back to you as a report first.
 
-### Kickoff for the wave's stage coordinator (paste into a fresh session on the Pro)
+### Kickoff for the wave's stage coordinator (pasted 2026-12-06 into the `dec5` window; Opus 5.5 at your word)
 
-> /stage-coordinator wave1
+> /stage-coordinator dec5
 >
-> Wave 1: the harness part one (VX-1260), then part two (VX-1261), beside the docs and comment pass (VX-1202) and the tag-delete memo (VX-1278). Read `notes/handoffs/vx-1233-handoff.md` first. One standing instruction from me, beyond the skill: **when VX-1260's PR has merged and its session has closed, open a new tmux session on the Pro and start VX-1261 in it** with the kickoff message in that handoff — do not wait for me. Both harness runs are overnight runs. The gate rule I ruled on 2026-12-05 binds every gate you read (VX-1235): a failure is a known flake only if it is on the written list with an open ticket and passes alone; never call such a gate green — quote the run's own result line; no pass when the run's own changes touch the code that test covers; twice in a row and the next merge waits.
+> Wave 1, an overnight window: the harness part one (VX-1260), then part two (VX-1261), beside the docs and comment pass (VX-1202). Read `notes/handoffs/vx-1233-handoff.md` first. Each effort runs in its own window of the Pro's `variorum` tmux session, named for the effort and started with `claude --name <effort>`: `vx-1260` and `vx-1202` start tonight and will announce themselves to you. I am away overnight: your calls are yours, and anything that needs me is held for the morning.
+>
+> One standing instruction from me, beyond the skill: **when VX-1260's PR has merged and its session has closed, start VX-1261 yourself — do not wait for me.** Open a window for it (`tmux new-window -d -t variorum: -n vx-1261 -c ~/dev/variorum`), start `claude --name vx-1261 --model fable` in it, and paste the VX-1261 kickoff message from that handoff (`tmux load-buffer`, then `tmux paste-buffer -p`, then Enter). It runs overnight too.
+>
+> The gate rule I ruled on 2026-12-05 binds every gate you read (VX-1235): a failure is a known flake only if it is on the written list with an open ticket and passes alone; never call such a gate green — quote the run's own result line; no pass when the run's own changes touch the code that test covers; twice in a row and the next merge waits.
 
 ### Kickoff for faster test runs (the coordinator pastes this when VX-1260 has merged)
 
 > /architect-phase VX-1261
 >
 > The test harness, part two: faster test runs. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — THE TEST HARNESS and THE WINDOW's readings (where the hosted hour goes; the 1,150 unreleased windows) — and VX-1260's record, which changed how the slow tests wait. The members are VX-1261's sub-issues. An overnight run under my defaults in `notes/handoffs/vx-1233-handoff.md`: tests and test helpers may change freely; a change to how the test targets are split or run in parallel comes back to me as a report first. Measure before and after with one whole-Mac run each and put both result lines in the handoff. The fence with the docs and comment pass (VX-1202), if it is still open: you own the hosted test targets' code, the scripts in `Tools/` and the schemes; it makes comment-only edits in test files, edits the Castle lifecycle fixture, and in `Tools/` touches only `WalkKit/README.md`. Where the two meet in one file, its edit yields.
+>
+> This is an overnight run and I am away: do not wait for me. The cast is CLAUDE.md's: you orchestrate on Fable; Opus implements and cold-reviews. The stage coordinator is dec5, a session on this Mac: announce yourself to it and take every stage act through it. What needs me is held and bundled for the morning while the rest continues.
 
-### Kickoff for the docs and comment pass (paste into a fresh session, AFTER PR #62 is merged)
+### Kickoff for the docs and comment pass (pasted 2026-12-06 into the `vx-1202` window, after PR #62 merged)
 
 > /architect-phase VX-1202
 >
@@ -51,6 +57,8 @@
 > **Out of this run:** the site's and the launch notes' copy (VX-1288); my letter stays as written. The site sentences that VX-1244, VX-1253 and VX-1254 settle are on VX-1201, so the site's page is edited once, later; nothing in the site's repo is touched here. A field-guide sentence about the 90 days goes onto VX-1284.
 >
 > **The fence with the harness run (VX-1260, then VX-1261), which runs beside you.** It owns the hosted test targets' code, the scripts in `Tools/` and the schemes. You own canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files you make comment-only edits (VX-1184's MCP suites, VX-1240's A-24) and you edit the Castle lifecycle fixture (VX-1251, VX-485). In `Tools/` you touch only `WalkKit/README.md` (VX-1193). Where one of your edits meets a file the harness run has changed, yours yields: drop it and list it. VX-1235 and VX-1268 are rules I have already worded: land them as written.
+>
+> This is an overnight run and I am away: do not wait for me. The cast is CLAUDE.md's: you orchestrate on Fable; Opus implements and cold-reviews. No kickoff sitting is needed: the shape is settled above. What needs me (the two drafts, anything you list) is held and bundled for the morning while the rest continues. The stage coordinator is dec5, a session on this Mac: announce yourself to it, and ask it before any hosted test run and before each merge.
 
 ## What the investigation found (your worry: "982 merged when it shouldn't have")
 
