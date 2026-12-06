@@ -34,7 +34,14 @@ import Testing
 ///    soak's, not a law of every rule.
 ///    The quick path's lane set (one lane per option of the gathering's own
 ///    any-of rule, L-8) is among the sets, so the soak reaches the shape the
-///    review measured — in the rule's option order AND reordered (R2-F1);
+///    review measured — in the rule's option order AND reordered (R2-F1).
+///    The NOT-COUPLED sets run on a gathering of their own, `#b OR #a OR #c`
+///    (`notCoupledLaneSequencesPreserveTheInvariants`): lanes
+///    `[#a AND NOT #c, NOT #a, #c AND NOT #b]`, where the third lane's own `#c`
+///    meets the gathering's group, the plan it makes files under `NOT #a`, and
+///    only the lane door's last resort plans `#a` and `#c` (VX-1138). The
+///    `#week OR #a` gathering cannot hold that shape — it needs an option the
+///    lane rules out standing before the tag the note must wear;
 /// 8. (ladder round 2, R2-F1) a one-tag lane on an option of the gathering's
 ///    any-of plans that tag ALONE (or greys) — the walk's order never puts the
 ///    gathering's first option on a note her press did not ask for;
@@ -47,7 +54,8 @@ import Testing
 ///    pick asked one direction only and the note wore `#week` beside
 ///    `#a/x`). The planner is greedy (P-1085-R2-2): a rule of three or more
 ///    groups coupled by NOTs can still plan more than the least. And the
-///    soak's gathering is always `#week OR #a`, never a plain PARENT tag with
+///    soak's gatherings are any-of rules (`#week OR #a`, `#b OR #a OR #c`),
+///    never a plain PARENT tag with
 ///    a family of child lanes (`#week` with lanes `#week/mon`, …): there a
 ///    plain parent conjunct beside its child plans both, `[week, week/mon]`
 ///    (a plain tag is always taken; the groups read through the subtree), so
@@ -56,19 +64,42 @@ import Testing
 struct LanesSoakTests {
     @Test(arguments: [1, 7, 42, 2026] as [UInt64])
     func randomLaneSequencesPreserveTheInvariants(seed: UInt64) throws {
+        try soak(seed: seed, .weekOrA)
+    }
+
+    /// The NOT-coupled lane sets on their own gathering (invariant 7's note).
+    @Test(arguments: [1, 7, 42, 2026] as [UInt64])
+    func notCoupledLaneSequencesPreserveTheInvariants(seed: UInt64) throws {
+        try soak(seed: seed, .notCoupled)
+    }
+
+    private func soak(seed: UInt64, _ shape: LaneSoak.Shape) throws {
         try withOperations(seed: seed) { _, db in
             let stack = UndoStack()
             let ops = Operations(undoStack: stack)
-            var soak = try LaneSoak(ops: ops, stack: stack, db: db, rng: SeededGenerator(seed: seed &* 0x9E37_79B9))
+            var soak = try LaneSoak(
+                ops: ops, stack: stack, db: db, rng: SeededGenerator(seed: seed &* 0x9E37_79B9), shape: shape)
             for step in 0..<220 { try soak.step(step) }
             #expect(soak.seen.contains("moved"), "no lane move landed (seed \(seed))")
             #expect(soak.seen.contains("refused"), "no lane move was refused (seed \(seed))")
-            #expect(soak.seen.contains("undone"), "no undo ran (seed \(seed))")
+            switch shape {
+            case .weekOrA:
+                #expect(soak.seen.contains("undone"), "no undo ran (seed \(seed))")
+            case .notCoupled:
+                // Invariant 7 looked at the measured shape's third lane.
+                #expect(soak.seen.contains("lane 2 held a note"), "the third lane never held a note (seed \(seed))")
+            }
         }
     }
 }
 
 private struct LaneSoak {
+    /// The gathering and the lane sets it draws from.
+    enum Shape {
+        case weekOrA
+        case notCoupled
+    }
+
     let ops: Operations
     let stack: UndoStack
     let db: AppDatabase
@@ -79,7 +110,7 @@ private struct LaneSoak {
     let gathering: String
     var laneSets: [[GatheringLanes.Lane]] = []
 
-    init(ops: Operations, stack: UndoStack, db: AppDatabase, rng: SeededGenerator) throws {
+    init(ops: Operations, stack: UndoStack, db: AppDatabase, rng: SeededGenerator, shape: Shape) throws {
         self.ops = ops
         self.stack = stack
         self.db = db
@@ -87,10 +118,41 @@ private struct LaneSoak {
         for name in ["week", "a", "b", "c", "done"] { tags[name] = try ops.createTag(name: name).id }
         tags["a/x"] = try ops.createTag(parent: tags["a"]!, name: "x").id
         let t = tags
-        gathering = try ops.createReading(
-            name: "soak", kind: .gathering,
-            querySpec: try RuleGrammar.encode(.or([.tag(t["week"]!), .tag(t["a"]!)]))).id
-        laneSets = [
+        let rule: RuleTerm = switch shape {
+        case .weekOrA: .or([.tag(t["week"]!), .tag(t["a"]!)])
+        case .notCoupled: .or([.tag(t["b"]!), .tag(t["a"]!), .tag(t["c"]!)])
+        }
+        gathering = try ops.createReading(name: "soak", kind: .gathering, querySpec: try RuleGrammar.encode(rule)).id
+        switch shape {
+        case .weekOrA: laneSets = Self.weekOrALaneSets(t)
+        case .notCoupled: laneSets = Self.notCoupledLaneSets(t)
+        }
+        for i in 0..<10 {
+            let note = try ops.createPost(title: "n\(i)").id
+            notes.append(note)
+            try ops.applyTag(t["week"]!, toPost: note)
+        }
+        try ops.setGatheringLanes(gathering, lanes: laneSets[0])
+    }
+
+    private static func notCoupledLaneSets(_ t: [String: String]) -> [[GatheringLanes.Lane]] {
+        let (a, b, c) = (RuleTerm.tag(t["a"]!), RuleTerm.tag(t["b"]!), RuleTerm.tag(t["c"]!))
+        return [
+            // The measured shape, and its two earlier lanes swapped: the
+            // third lane's "+" plans by the last resort alone.
+            [.init(name: "a not c", rule: .and([a, .not(c)])), .init(name: "not a", rule: .not(a)),
+             .init(name: "c not b", rule: .and([c, .not(b)]))],
+            [.init(name: "not a", rule: .not(a)), .init(name: "a not c", rule: .and([a, .not(c)])),
+             .init(name: "c not b", rule: .and([c, .not(b)]))],
+            // A guard the steered ask already plans: without the lane that
+            // blocks #a before #c is planned, the walk without the decisions
+            // keeps #a.
+            [.init(name: "not a", rule: .not(a)), .init(name: "c not b", rule: .and([c, .not(b)]))],
+        ]
+    }
+
+    private static func weekOrALaneSets(_ t: [String: String]) -> [[GatheringLanes.Lane]] {
+        [
             [.init(rule: .tag(t["a"]!)), .init(rule: .tag(t["b"]!)), .init(rule: .tag(t["c"]!))],
             [.init(rule: .tag(t["a/x"]!)), .init(rule: .or([.tag(t["a"]!), .tag(t["c"]!)])),
              .init(rule: .and([.tag(t["b"]!), .not(.tag(t["done"]!))]))],
@@ -107,12 +169,6 @@ private struct LaneSoak {
             // gathering's option (#a/x inside #a), standing first.
             [.init(name: "ax or c", rule: .or([.tag(t["a/x"]!), .tag(t["c"]!)])), .init(rule: .tag(t["week"]!))],
         ]
-        for i in 0..<10 {
-            let note = try ops.createPost(title: "n\(i)").id
-            notes.append(note)
-            try ops.applyTag(t["week"]!, toPost: note)
-        }
-        try ops.setGatheringLanes(gathering, lanes: laneSets[0])
     }
 
     private mutating func pick<T>(_ xs: [T]) -> T { xs[Int.random(in: 0..<xs.count, using: &rng)] }
@@ -214,12 +270,13 @@ private struct LaneSoak {
         } catch is OperationError {
             // A typed refusal is a guard working.
         }
-        try assertInvariants(index)
+        for held in try assertInvariants(index) { seen.insert("lane \(held) held a note") }
     }
 
-    private func assertInvariants(_ index: Int) throws {
-        try db.read { db in
-            guard let reading = try Reading.fetchOne(db, key: gathering) else { return }
+    /// Asserts every invariant; returns the lanes holding a note.
+    private func assertInvariants(_ index: Int) throws -> Set<Int> {
+        try db.read { db -> Set<Int> in
+            guard let reading = try Reading.fetchOne(db, key: gathering) else { return [] }
             let lanes = GatheringLanes.decode(reading.lanes)
             let page = try Queries.assembleReading(db, readingID: gathering)
             // 1. the two evaluators agree
@@ -289,6 +346,7 @@ private struct LaneSoak {
                 SELECT COUNT(*) FROM (SELECT 1 FROM post_tag WHERE deleted_at IS NULL
                 GROUP BY tag_id, post_id HAVING COUNT(*) > 1)
                 """) == 0)
+            return Set(page.compactMap(\.laneIndex))
         }
     }
 }

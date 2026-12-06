@@ -30,9 +30,11 @@
 --     convention). No server-side ciphertext registry exists to join: its one
 --     home was `key_vault_update`'s rotation completion guard, which 17
 --     retired with rotation itself.
---   * `tag.color text` — the tag's colour as a theme-token NAME (never a
---     literal). PLAIN — disclosed structure only (that a tag carries a colour
---     and which token, never its words).
+--   * `tag.color text` — the tag's colour: one of the client's twelve
+--     defaults by NAME, or a custom colour written `#RRGGBB` (VX-1150 widened
+--     it before this file ever ran; the client reads an unknown name or a
+--     malformed hex as no colour). PLAIN — disclosed structure only (that a
+--     tag carries a colour and which default or hex, never its words).
 --   * Both are ADDITIVE, NULLABLE, CONSTRAINT-FREE mirror columns (SyncSpec
 --     §2's dumb mirror — no uniqueness, no FK). NOTHING ELSE server-side: no
 --     new table, no RPC change, so the allowlists, the owner-table arrays and

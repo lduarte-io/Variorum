@@ -58,10 +58,13 @@ nonisolated struct SearchPickerOption: Identifiable, Equatable, Sendable {
     /// whole fact of a stamp the row says in glance words (a note's day, a
     /// book's "edited …"); nil = no hover, as ever.
     var help: String?
+    /// VX-1134 — the tag the row names (a tag picker's rows): its label
+    /// wears the tag's chosen colour; nil = the row's own ink, as ever.
+    var tag: TagRef?
 
     init(
         id: String, label: String, annotation: String? = nil, searchText: String? = nil,
-        detail: String? = nil, emphasized: Bool = false, help: String? = nil
+        detail: String? = nil, emphasized: Bool = false, help: String? = nil, tag: TagRef? = nil
     ) {
         self.id = id
         self.label = label
@@ -70,6 +73,7 @@ nonisolated struct SearchPickerOption: Identifiable, Equatable, Sendable {
         self.detail = detail
         self.emphasized = emphasized
         self.help = help
+        self.tag = tag
     }
 }
 
@@ -268,6 +272,9 @@ struct SearchPicker: View {
     @State private var shown = false
     @State private var query = ""
     @FocusState private var focused: Bool
+    /// VX-1134: a row that names a tag wears its chosen colour.
+    @Environment(\.tagColorBook) private var colorBook
+    @Environment(\.colorScheme) private var scheme
 
     private var canCreate: Bool { createLabel != nil && onCreate != nil }
 
@@ -327,7 +334,7 @@ struct SearchPicker: View {
                     ForEach(matches) { option in
                         row(
                             text: option.label, annotation: option.annotation, emphasis: false,
-                            help: option.help
+                            help: option.help, tag: option.tag
                         ) {
                             pick(option.id)
                         }
@@ -353,13 +360,16 @@ struct SearchPicker: View {
 
     private func row(
         text: String, annotation: String?, emphasis: Bool, help: String? = nil,
-        action: @escaping () -> Void
+        tag: TagRef? = nil, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                // Her vocabulary (a tag's path, a book's name) — never chrome.
+                // Her vocabulary (a tag's path, a book's name) — never chrome;
+                // a tag's in its chosen colour (VX-1134).
                 Text(text)
-                    .foregroundStyle(emphasis ? tokens.accent : tokens.ink)
+                    .foregroundStyle(emphasis
+                        ? tokens.accent
+                        : TagNameInk.chosen(tag, book: colorBook, dark: scheme == .dark) ?? tokens.ink)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 8)

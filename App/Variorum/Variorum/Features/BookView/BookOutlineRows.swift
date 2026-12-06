@@ -2,22 +2,14 @@
 //  BookOutlineRows.swift
 //  Variorum
 //
-//  The Act 10 correction round, batch B (rows 9/12/14/44/47) — Outline's
-//  rows, FLATTENED: one lazy item per chapter heading, unfiled heading,
-//  tag-path heading and note, each carrying the anchor id the page lands
-//  on. Pure, so the flattening is pinned rather than observed.
-//
-//  Why flat: `ScrollViewProxy.scrollTo` reaches an UNREALIZED row of a
-//  `LazyVStack` only through the row's own `ForEach` identity — an explicit
-//  `.id` on a view that has not been built yet is unknown to the reader
-//  (measured in this round's harness: a reveal of an off-screen card moved
-//  nothing; the same reveal by the ForEach identity landed). With nested
-//  `ForEach`es (groups, then entries) the chapter heading's identity was an
-//  `Optional<String>` group id shared with its entries' container, and the
-//  card's `page-<id>` anchor lived INSIDE the row. One flat list makes every
-//  landing target a first-class lazy identity — the grouping itself is
-//  still `BookStructureModel.grouped` (chapters) and `sectionHeader(at:)`'s
-//  rule (tag paths); nothing here re-decides an order.
+//  Outline's rows: one row per chapter heading, unfiled heading, tag-path
+//  heading, lane heading and note, in the page's order, each carrying the
+//  anchor id the page lands on — and the column's SEGMENTS over them (runs
+//  of small rows, each expanded note on its own). Pure, so both are pinned
+//  rather than observed; the grouping itself is still
+//  `BookStructureModel.grouped` (chapters), `BookLanes.grouped` (lanes) and
+//  `sectionHeader(at:)`'s rule (tag paths) — nothing here re-decides an
+//  order.
 //
 
 import Foundation
@@ -52,6 +44,14 @@ nonisolated enum BookOutlineRows {
 
         static func chapterAnchor(_ sectionID: String) -> String { "chapter-\(sectionID)" }
         static func noteAnchor(_ postID: String) -> String { "page-\(postID)" }
+
+        /// The tag a tag-path heading names (VX-1134 — its title wears the
+        /// tag's chosen colour); every other row names none here (a lane's
+        /// heading reads its one tag through `BookLanes.oneTagID`).
+        var namedTag: TagRef? {
+            if case .tagHeading(let path, _) = self { return .path(path) }
+            return nil
+        }
     }
 
     /// Chaptered books: each group's heading (or the unfiled heading), then
@@ -106,26 +106,25 @@ nonisolated enum BookOutlineRows {
         return result
     }
 
-    // MARK: - The column's SEGMENTS (row 53 — one container per row scale)
+    // MARK: - The column's SEGMENTS
 
-    /// A stretch of Outline's column: a RUN of small rows (chapter headings,
-    /// cards) that share one lazy container, or ONE expanded note standing
-    /// as a direct child of the column.
+    /// A stretch of Outline's column: a RUN of small rows (headings, cards)
+    /// drawn in one plain `VStack`, or ONE expanded note standing as a direct
+    /// child of the column. A row's identity lives inside its segment, so an
+    /// expansion or an insert mid-run re-keys the run after it and re-makes
+    /// that run's rows as new views (P-1151-R1-4).
     ///
-    /// Why the split exists (the orchestrator's walk, row 53 — traced on
-    /// the dev store): a `LazyVStack` estimates every row it has not
-    /// realized at the AVERAGE of the rows it has measured. Cards are
-    /// ~100 pt and an expanded story ~20,000 pt; once a few stories have
-    /// been measured the average is thousands of points per card, the
-    /// container's content estimate inflates toward rows × average (the
-    /// trace's asymptote: 26 rows → ~126,000 pt against ~50,000 real), and
-    /// every far target's position is off by tens of thousands of points —
-    /// no scroll request can realize it. Runs of small rows keep their own
-    /// lazy container (uniform rows, honest estimates); an expanded note
-    /// leaves the lazy containers entirely and is virtualized by the book
-    /// itself (`OutlinePostRow`: a placeholder of its remembered height
-    /// when far from the viewport, the real surface when near — P3 for the
-    /// heavy unit, exact geometry for the column).
+    /// Why no lazy container (measured on the dev store): a `LazyVStack`
+    /// estimates every row it has not realized at the AVERAGE of the rows it
+    /// has measured. Cards are ~100 pt and an expanded story ~20,000 pt; once
+    /// a few stories were measured its content estimate inflated toward
+    /// rows × average (26 rows → ~126,000 pt against ~50,000 real), every far
+    /// target's position was off by tens of thousands of points, and no
+    /// scroll request could realize it. So every row virtualizes ITSELF at a
+    /// height the manifest knows: a small row through `OutlineRunRow`, an
+    /// expanded note through its own row (`OutlinePostRow`: a placeholder of
+    /// its remembered height when far from the viewport, the real surface
+    /// when near — P3 for the heavy unit, exact geometry for the column).
     enum Segment: Identifiable, Equatable {
         case run([Row])
         case expanded(Queries.ReadingEntry)

@@ -1,0 +1,13 @@
+diff --git a/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift b/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift
+index 682ecccca..c0168b929 100644
+--- a/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift
++++ b/App/Variorum/Variorum/Core/Views/WingToolbarLabel.swift
+@@ -599,7 +599,7 @@ struct WindowLeadingEdgeProbe: NSViewRepresentable {
+         /// mid-update) — one at a time, however many reads ask before it
+         /// lands. A pass whose edge held costs this read and nothing more.
+         func measureSoon() {
+-            guard window != nil, edgeMoved else { return }
++            guard window != nil else { return }
+             guard !reportPending else { return }
+             reportPending = true
+             #if DEBUG

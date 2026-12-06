@@ -315,6 +315,43 @@ struct MintInLaneTests {
         }
     }
 
+    /// VX-1138 — a NOT-coupled lane set where a must meets the gathering's
+    /// group: a gathering of #b OR #a OR #c, lanes [a not c = #a AND NOT #c,
+    /// not a = NOT #a, c not b = #c AND NOT #b], lane 2's "+". The lane's own
+    /// #c meets the gathering's group, so the first ask plans #c alone, which
+    /// files under "not a"; the steered ask (each earlier lane as a NOT) has no
+    /// way in on either walk; the door greyed "would file under not a" while a
+    /// note wearing #a and #c sits in lane 2. The only notes that land there
+    /// wear #a and #c and not #b — the walk without the decisions plans
+    /// exactly that over the first ask.
+    @Test func aLaneWhoseFirstPlanFilesUnderAnEarlierNotLaneStillPlansIntoItself() throws {
+        try withOperations { ops, db in
+            let b = try ops.createTag(name: "b"), a = try ops.createTag(name: "a")
+            let c = try ops.createTag(name: "c")
+            let g = try gathering(ops, rule: .or([.tag(b.id), .tag(a.id), .tag(c.id)]),
+                                  lanes: [.init(name: "a not c", rule: .and([.tag(a.id), .not(.tag(c.id))])),
+                                          .init(name: "not a", rule: .not(.tag(a.id))),
+                                          .init(name: "c not b", rule: .and([.tag(c.id), .not(.tag(b.id))]))])
+            let held = try ops.createPost(title: "already there")
+            try ops.applyTag(a.id, toPost: held.id)
+            try ops.applyTag(c.id, toPost: held.id)
+            #expect(try db.read { try Queries.assembleReading($0, readingID: g.id) }
+                .first { $0.postID == held.id }?.laneIndex == 2, "the premise: a note wearing #a and #c files in lane 2")
+            let both = GatheringMint.Outcome.plan(.init(tagIDs: [a.id, c.id], star: false))
+            let app = try db.read { try Queries.gatheringMintOutcome($0, reading: g, lane: 2) }
+            #expect(app == both, "her door: \(app)")
+            let wire = try db.read { try Queries.gatheringWireMintOutcome($0, reading: g, lane: 2) }
+            #expect(wire == both, "the wire: \(wire)")
+            let before = try liveNotes(db)
+            let result = try? ops.newPostInGathering(g.id, inLane: 2)
+            #expect(result?.appliedTagPaths == ["a", "c"] && result?.starred == false)
+            let entry = try db.read { try Queries.assembleReading($0, readingID: g.id) }
+                .first { $0.postID == result?.post.id }
+            #expect(entry?.laneIndex == 2 && entry?.alsoLanes == [], "files under c not b")
+            #expect(try liveNotes(db) == before + (result == nil ? 0 : 1))
+        }
+    }
+
     /// The star re-walk KEPT (R2-F1's fix moves the walk's order): ★ OR #a
     /// with lanes [★, #a] — the #a lane plans #a alone and unstarred on both
     /// planners (the wire spends no star where a tag gets the note in); the

@@ -182,7 +182,7 @@ nonisolated enum BookIndexGroupingBrain {
         var result = byChild.keys.sorted().map { child in
             BookIndexColumn.Group(
                 id: "fam:" + child, title: BookIndexGroupingCopy.family(child),
-                entries: byChild[child] ?? [])
+                entries: byChild[child] ?? [], tag: .path(child))
         }
         if !rest.isEmpty {
             result.append(BookIndexColumn.Group(
@@ -226,6 +226,19 @@ nonisolated enum BookIndexGroupingBrain {
             if chaptersActive { return BookIndexGroupingCopy.chapters }
             if let storedGroupingPath { return BookIndexGroupingCopy.family(storedGroupingPath) }
             return BookIndexGroupingCopy.none
+        }
+    }
+
+    /// The family root the label names, where it names one — the chosen
+    /// family, or the shipped look's stored grouping tag — whose chosen
+    /// colour the family's words wear (VX-1134); nil for chapters and none.
+    static func labelTag(
+        _ resolved: Resolved, chaptersActive: Bool, stored: VariorumCore.Tag?
+    ) -> VariorumCore.Tag? {
+        switch resolved {
+        case .chapters, .none: return nil
+        case .tagFamily(let tag): return tag
+        case .shipped: return chaptersActive ? nil : stored
         }
     }
 }
@@ -348,6 +361,9 @@ struct BookIndexGroupingControl: View {
             resolved, chaptersActive: chaptersActive, storedGroupingID: stored?.id)
         let label = BookIndexGroupingBrain.label(
             resolved, chaptersActive: chaptersActive, storedGroupingPath: stored?.path)
+        // VX-1134: a family's words wear the family tag's chosen colour.
+        let labelTag = BookIndexGroupingBrain.labelTag(
+            resolved, chaptersActive: chaptersActive, stored: stored)
         // Deliberately NOT `VoicedMenu` (the order control's reason: its
         // `.fixedSize()` would push the 190–300 pt column wider than its frame
         // on a long family path). The label truncates; the menu says it all.
@@ -391,9 +407,14 @@ struct BookIndexGroupingControl: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            Text(tokens.chromeLabel("\(BookIndexGroupingCopy.label) \u{00B7} ") + label + " \u{25BE}")
+            TagWordsText(
+                runs: [
+                    .words(tokens.chromeLabel("\(BookIndexGroupingCopy.label) \u{00B7} ")),
+                    labelTag.map { .tag(label, .row($0)) } ?? .words(label),
+                    .words(" \u{25BE}"),
+                ],
+                fallback: grouping.choice == nil ? tokens.muted : tokens.accent)
                 .font(tokens.small)
-                .foregroundStyle(grouping.choice == nil ? tokens.muted : tokens.accent)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)

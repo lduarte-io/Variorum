@@ -2668,10 +2668,11 @@ nonisolated enum CapabilityRegistry {
             shortcutLabel: nil, takesAccess: nil,
             unavailableNote: TagManagerCopy.nothingLeftToDelete,
             availability: always),
-        // VX-1109: a tag's colour — `.deleteTag`'s
-        // home and shape, one door: each row's swatch (its popover the family
-        // and "none"). The note is where the act lives, spoken by a door that
-        // could not act (P-2's refusal road is the op's own `tagNotFound`).
+        // VX-1150: a tag's colour — `.deleteTag`'s home and shape, one door:
+        // each row's swatch (its popover the twelve defaults, "none", a
+        // custom hex and the colour well). The note is where the act lives,
+        // spoken by a door that could not act (P-2's refusal road is the op's
+        // own `tagNotFound`).
         Capability(
             id: .setTagColor, verb: TagManagerCopy.colourVerb, scope: .app,
             doors: [.surface],

@@ -123,7 +123,7 @@ struct LanesMetadataOperationsTests {
             let tag = try ops.createTag(name: "monday")
             let child = try ops.createTag(parent: tag.id, name: "morning")
             try db.clearOutbox()
-            try ops.setTagColor(tag.id, .ochre)
+            try ops.setTagColor(tag.id, .token(.ochre))
             #expect(try db.fetchString("SELECT color FROM tag WHERE id = ?", [tag.id]) == "ochre")
             #expect(try db.fetchString("SELECT color FROM tag WHERE id = ?", [child.id]) == nil,
                     "a colour is per tag row — never its subtree")
@@ -131,7 +131,7 @@ struct LanesMetadataOperationsTests {
             let stamped = try db.fetchString("SELECT updated_at FROM tag WHERE id = ?", [tag.id])
 
             try db.clearOutbox()
-            try ops.setTagColor(tag.id, .ochre)
+            try ops.setTagColor(tag.id, .token(.ochre))
             #expect(!(try db.outboxContains("tag", tag.id)), "the same token writes nothing")
             #expect(try db.fetchString("SELECT updated_at FROM tag WHERE id = ?", [tag.id]) == stamped)
 
@@ -140,12 +140,62 @@ struct LanesMetadataOperationsTests {
 
             // A token this build does not know reads as none; setting none clears it.
             try db.write { try $0.execute(sql: "UPDATE tag SET color = 'teal' WHERE id = ?", arguments: [tag.id]) }
-            #expect(TagColor(stored: try db.fetchString("SELECT color FROM tag WHERE id = ?", [tag.id])) == nil)
+            #expect(TagColorChoice(stored: try db.fetchString("SELECT color FROM tag WHERE id = ?", [tag.id])) == nil)
             try ops.setTagColor(tag.id, nil)
             #expect(try db.fetchString("SELECT color FROM tag WHERE id = ?", [tag.id]) == nil)
 
             try ops.deleteTag(child.id)
-            #expect(throws: OperationError.tagNotFound(id: child.id)) { try ops.setTagColor(child.id, .sea) }
+            #expect(throws: OperationError.tagNotFound(id: child.id)) { try ops.setTagColor(child.id, .token(.sea)) }
+        }
+    }
+
+    /// VX-1150 — a CUSTOM colour: stored as `#` + six uppercase digits; the
+    /// no-op guard compares that canonical string (the same colour again
+    /// writes nothing; the same colour stored in another spelling is written
+    /// once, in canonical form); a value outside 24 bits refuses
+    /// `invalidTint` and writes nothing; a default replaces a custom colour
+    /// and back; reading never rewrites a malformed stored hex.
+    @Test func setTagColorStoresACustomHexCanonicallyAndRefusesANonColour() throws {
+        try withOperations { ops, db in
+            let tag = try ops.createTag(name: "harbour")
+            func stored() throws -> String? { try db.fetchString("SELECT color FROM tag WHERE id = ?", [tag.id]) }
+            try db.clearOutbox()
+            try ops.setTagColor(tag.id, .custom(0x3E8C77))
+            #expect(try stored() == "#3E8C77")
+            #expect(try db.outboxContains("tag", tag.id))
+            let stamped = try db.fetchString("SELECT updated_at FROM tag WHERE id = ?", [tag.id])
+
+            try db.clearOutbox()
+            let retyped = TagColorChoice(hex: "#3e8c77")
+            #expect(retyped == .custom(0x3E8C77))
+            try ops.setTagColor(tag.id, retyped)
+            #expect(!(try db.outboxContains("tag", tag.id)), "the same colour typed another way writes nothing")
+            #expect(try db.fetchString("SELECT updated_at FROM tag WHERE id = ?", [tag.id]) == stamped)
+
+            #expect(throws: OperationError.invalidTint(value: "#1000000")) {
+                try ops.setTagColor(tag.id, .custom(0x1000000))
+            }
+            #expect(try stored() == "#3E8C77", "a refusal writes nothing")
+            #expect(!(try db.outboxContains("tag", tag.id)))
+
+            try ops.setTagColor(tag.id, .token(.cobalt))
+            #expect(try stored() == "cobalt")
+            try ops.setTagColor(tag.id, .custom(0x00000A))
+            #expect(try stored() == "#00000A")
+
+            // A lowercase spelling that reached the row by another road reads
+            // as its colour; picking that colour writes the canonical form once.
+            try db.write { try $0.execute(sql: "UPDATE tag SET color = '#a1b2c3' WHERE id = ?", arguments: [tag.id]) }
+            #expect(TagColorChoice(stored: try stored()) == .custom(0xA1B2C3))
+            #expect(try stored() == "#a1b2c3", "reading never rewrites")
+            try ops.setTagColor(tag.id, .custom(0xA1B2C3))
+            #expect(try stored() == "#A1B2C3")
+
+            // A malformed stored hex reads as none; none clears it.
+            try db.write { try $0.execute(sql: "UPDATE tag SET color = '#12' WHERE id = ?", arguments: [tag.id]) }
+            #expect(TagColorChoice(stored: try stored()) == nil)
+            try ops.setTagColor(tag.id, nil)
+            #expect(try stored() == nil)
         }
     }
 }

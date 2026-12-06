@@ -257,8 +257,15 @@ final class BookViewModel {
         guard let arriving = pendingArrival,
               entries.contains(where: { $0.postID == arriving }) else { return }
         pendingArrival = nil
-        requestReveal(arriving)
+        request(RevealRequest(postID: arriving, isArrival: true))
     }
+
+    /// **VX-1147 — the pending reveal is a mint's arrival**: the Outline lands
+    /// it moving the page only as far as it must to show the new note — not at
+    /// all where its row already stands wholly on the page — never putting it
+    /// at the page's top (`BookPageKeepHome.Place.onPage`). Part of the
+    /// request's own value, so only the arrival's request carries it.
+    var pendingRevealIsArrival: Bool { pendingRevealRequest?.isArrival == true }
 
     // MARK: - The cards' previews, primed with the entries
     //
@@ -644,8 +651,17 @@ final class BookViewModel {
     /// book — an arm read from it would lapse before the first aim.
     /// `travelingTo` is set with every reveal and held for the landing's
     /// lifetime (pinned: `BookOutlineTravelTests`).
+    ///
+    /// **A mint's arrival mounts from its first frame, memory or none**
+    /// (VX-1147): the note was made a moment ago, so its row has never stood
+    /// as a placeholder there is to collapse, and its birth height IS its
+    /// height. Without this its first frame stands on the unmeasured guess
+    /// (`expandedUnknown`, 800 pt): every row below it stands that much lower
+    /// until the surfaces mount a turn later, and a row taller than the page
+    /// makes the arrival's least move put the new note at the page's top.
     func outlineRowPreMounts(_ postID: String) -> Bool {
         guard liveFocusedPostID == postID || travelingTo == postID else { return false }
+        if travel == RevealRequest(postID: postID, isArrival: true) { return true }
         guard let remembered = rememberedSurfaceSize(postID),
               abs(remembered.width - outlineContentWidth) <= stableSurfaceWidthTolerance
         else { return false }
@@ -1164,10 +1180,21 @@ final class BookViewModel {
     /// Scroll's answer while its page views nothing (VX-681; see `BookAnchor`'s
     /// header).
     private(set) var standingAnchorPostID: String?
-    /// The post a mode switch asked the ARRIVING surface to land on. One
-    /// slot, consumed by whichever surface mounts — never a queue, because a
-    /// book shows exactly one mode at a time.
-    private(set) var pendingReveal: String?
+    /// The post a mode switch asked the ARRIVING surface to land on, and the
+    /// request's kind (`RevealRequest`). One slot, consumed by whichever
+    /// surface mounts — never a queue, because a book shows exactly one mode
+    /// at a time.
+    private(set) var pendingRevealRequest: RevealRequest?
+    var pendingReveal: String? { pendingRevealRequest?.postID }
+
+    /// **A note reveal's request** — the note, and whether it is a mint's
+    /// arrival (VX-1147: the Outline lands it moving the page only as far as
+    /// it must, and its row mounts from its first frame). One value, written
+    /// whole by every road.
+    struct RevealRequest: Equatable {
+        let postID: String
+        var isArrival = false
+    }
 
     /// The paginated reader's report (not a decision — the address is its).
     func notePagedAnchor(_ postID: String?) {
@@ -1333,8 +1360,8 @@ final class BookViewModel {
         else { return }
         pendingArrival = nil   // VX-1039: the carry is a later navigation
         standingAnchorPostID = target.postID
-        pendingReveal = target.postID
-        travelingTo = target.postID   // VX-96: the carry's road travels too
+        pendingRevealRequest = RevealRequest(postID: target.postID)
+        travel = RevealRequest(postID: target.postID)   // VX-96: the carry's road travels too
         // VX-304: leaving Outline with her caret live in the carried note, the
         // BLOCK rides beside the note — the slot the Index consumes (the Read
         // click's road); every other surface consumes the note half
@@ -1381,20 +1408,29 @@ final class BookViewModel {
     /// scroll (the authority's `onFinish`) — where a landing on another row
     /// supersedes it, where its foreign-reveal drop finds nothing to travel
     /// to, where it appears with nothing to land, and where it leaves the
-    /// screen. Observed: the rows' pre-mount consult reads it.
-    private(set) var travelingTo: String?
+    /// screen. Observed: the rows' pre-mount consult reads it — with the
+    /// request's kind (a mint's arrival pre-mounts its row from its first
+    /// frame, `outlineRowPreMounts`).
+    private(set) var travel: RevealRequest?
+    var travelingTo: String? { travel?.postID }
 
     /// The Outline's landing for the travelling note is over (or it never
     /// will travel): the pre-mount's reveal arm lets go.
     func travelEnded() {
-        travelingTo = nil
+        travel = nil
     }
 
     /// An outside door (an ascent into this book) asking it to open AT a post.
     func requestReveal(_ postID: String) {
-        standingAnchorPostID = postID
-        pendingReveal = postID
-        travelingTo = postID   // VX-96: held past the consume, for the landing's lifetime
+        request(RevealRequest(postID: postID))
+    }
+
+    /// Every note reveal's one write: the request WHOLE — its note and its
+    /// kind — so no road can leave an earlier request's kind behind.
+    private func request(_ reveal: RevealRequest) {
+        standingAnchorPostID = reveal.postID
+        pendingRevealRequest = reveal
+        travel = reveal   // VX-96: held past the consume, for the landing's lifetime
         pendingLanding = nil
         pendingOutlineBlockLanding = nil   // VX-680: a new navigation
         pendingArrival = nil               // VX-1039: a new navigation (or the arrival's own landing)
@@ -1403,7 +1439,7 @@ final class BookViewModel {
     /// The arriving surface took the landing. Idempotent. A block-precise
     /// landing (`pendingLanding`) dies with the note landing it rode.
     func consumeReveal() {
-        pendingReveal = nil
+        pendingRevealRequest = nil
         pendingLanding = nil
     }
 
@@ -1419,8 +1455,8 @@ final class BookViewModel {
     /// The caller switches the mode; the arriving surface lands both halves.
     func requestLanding(_ target: LandingTarget) {
         standingAnchorPostID = target.postID
-        pendingReveal = target.postID
-        travelingTo = target.postID   // VX-96
+        pendingRevealRequest = RevealRequest(postID: target.postID)
+        travel = RevealRequest(postID: target.postID)   // VX-96
         pendingLanding = target
         pendingOutlineBlockLanding = nil   // VX-680: a new navigation
         pendingArrival = nil               // VX-1039: a new navigation
