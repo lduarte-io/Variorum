@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-813 (the VX-809 run, batch 2 — her R-813) — a book's ORDER on the wire, end
+// VX-813 (R-813) — a book's ORDER on the wire, end
 // to end over the socket: `set_book_order` at EDIT on the book or the gathering
 // place (her navigator's Save as This Book's Order draws on both — R-VX184-1's
 // parity); the answer, `changed: false` with nothing written for the order

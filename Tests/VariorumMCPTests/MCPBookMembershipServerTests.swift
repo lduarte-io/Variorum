@@ -8,8 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U5 — VX-196, A BOOK's MEMBERSHIP AND ORDER at EDIT (R-VX184-1, her
-// picks): `remove_note_from_book` (her `removePostFromReading` — "Release" on an
+// VX-196 — A BOOK's MEMBERSHIP AND ORDER at EDIT (R-VX184-1):
+// `remove_note_from_book` (her `removePostFromReading` — "Release" on an
 // owned book, the bookless return) and `move_note_in_book` (her
 // `reorderReadingPost`, gated as her doors gate it: a book that sorts itself
 // takes no hand placing). Both TWO-SIDED at edit — the book AND the note (a note
@@ -24,8 +24,8 @@ private func spec(
     .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
-/// VX-184 ladder round 1 (the `hersAlone` overclaim): every wire call in this
-/// suite expects the hers-alone columns byte-identical across it.
+/// Every wire call in this suite expects the hers-alone columns byte-identical
+/// across it.
 private func call(
     _ h: ServerHarness, _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value],
     sourceLocation: SourceLocation = #_sourceLocation

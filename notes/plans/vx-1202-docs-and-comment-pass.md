@@ -991,8 +991,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Files | State |
 |---|---|
-| Group 1 — `MCPAcceptLoopServerTests` … `MCPBookListingOrderServerTests` (13 files; `MCPBookJournalServerTests` read whole and left as it is) | DONE (this commit) |
-| Group 2 — `MCPBookMembershipServerTests` … `MCPCommentEditServerTests` (12 files) | NOT-STARTED |
+| Group 1 — `MCPAcceptLoopServerTests` … `MCPBookListingOrderServerTests` (13 files; `MCPBookJournalServerTests` read whole and left as it is) | DONE (`f717a378d`) |
+| Group 2 — `MCPBookMembershipServerTests` … `MCPCommentEditServerTests` (12 files; `MCPBookSettingsServerTests` read whole and left as it is) | DONE (this commit) |
 | Group 3 — `MCPCommentHersServerTests` … `MCPDeliberateServerTests` (10 files) | NOT-STARTED |
 | Group 4 — `MCPDiscoverProbeServerTests` … `MCPDuplicateBriefServerTests` (7 files) | NOT-STARTED |
 | Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING |
@@ -1002,5 +1002,9 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | File | Before | After | Read |
 |---|---|---|---|
 | `MCPAdviceServerTests.swift` (`theAdviceSaysAQuitEndsEveryConnectionAndALockKeepsThem`'s doc) | "(provider-neutral — O-4: no client's own command is named in the advice; the guide's setup lesson names Claude Code's)" | "(provider-neutral — O-4: no provider is named in the advice, the reconnect command only as an example; the guide's setup lesson names Claude Code's road)" | the test's own `#expect` on the sentence "…reconnect once it's back (e.g. with /mcp)…" and its provider-name regex; RB-13 (the comment beside it: O-4 bans names, not the command) |
+| `MCPBookNameReachServerTests.swift` (`renameBooksDescriptionSaysOnlyBooksYouCanReadCount`'s doc) | "…while her own rename counts every one." | "…while her own rename counts every one in the wing." | AppSpec §9's per-wing name guard (VX-816); MCPSpec "her own doors keep the full guard, itself scoped to the target's wing"; the doc's own VX-816 paragraph |
+| `MCPBookStateServerTests.swift` (header) | "A GATHERING is read, never changed (VX-273)" | "A GATHERING is never finished or reopened (its rename, archive, unarchive and delete are VX-639's — `MCPGatheringBookActsServerTests`)" | the file's own gathering test (its comment: rename/archive/unarchive/delete LAND on a gathering at edit on its place, finish and reopen refuse); MCPSpec's VX-639 clause |
+| `MCPCarriageServerTests.swift` (header) | "lineage and take ancestry (with AF-11 F-4's ONE uniform stub beyond the grant)" | "lineage and take ancestry (a far side beyond the grant absent — F-U1-1)" | `lineageAndAncestryAreExactAndBeyondTheGrantIsAbsent` and its doc (the stub retired, the far side absent, `beyond_reach` always said); MCPSpec's lineage clause |
+| `MCPCloseReasonTests.swift` (`theActivitySideIsUntouched`'s doc; `theLockRoadsWordsReachTheClientsStderr`'s doc) | "the lock road writes exactly its one line, once" / "the library locks under a live session … the lock road's words" | "the closing road writes exactly its one line, once" / "the library closes under a live session … the closing road's words" | both tests drive `recordConnectionEnds(.libraryClosed)` + `stop(ending: .libraryClosed)` on a running host; a lock of a running server SUSPENDS it and ends no connection (VX-818 — MCPSpec "THE SERVER SURVIVES THE LOCK"; 2A-1's `MCPCloseWords`/`MCPServerHost` rows). The `#expect` messages and the enum case `libraryLocks` still say "lock" — string and identifier, untouched |
 
 **Left because it could not be confirmed (unchanged, listed):** none yet.

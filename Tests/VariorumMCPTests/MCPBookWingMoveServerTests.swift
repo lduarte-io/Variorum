@@ -8,8 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-807 (the VX-809 run, batch 2 — her R-807; the orchestrator's A-809-2/-14/-15/
-// -16; R-805-5) — `move_book_to_wing` end to end over the socket: EDIT on the
+// VX-807 (R-807; A-809-2/-14/-15/-16; R-805-5) — `move_book_to_wing` end to end over the socket: EDIT on the
 // book + WRITE NEW on the destination wing (the note move's R1, one level up),
 // once grants of both sides spent together; the reach-scoped answer (hidden
 // members, hidden stay-behind books, hidden waiting notes neither named nor
@@ -146,12 +145,11 @@ struct MCPBookWingMoveServerTests {
     }
 
     /// **R-805-5 — THE WIRE KEEPS A JOURNAL REFUSAL, pinned at the TOOL level**
-    /// (the merge-order belt with VX-805/VX-435, which makes the daily Journal
-    /// movable for HER doors): with the strongest standing reach a client can
+    /// (VX-435 makes the daily Journal movable for HER doors): with the strongest standing reach a client can
     /// hold — an ALWAYS edit grant on Home, write new on the destination — the
     /// daily Journal answers the ONE not-shared shape, byte-identical to a
-    /// missing id's, and never moves. Whichever run merges second: this pin
-    /// goes red if the wire stops refusing.
+    /// missing id's, and never moves. This pin goes red if the wire stops
+    /// refusing.
     @Test func theDailyJournalRefusesAtTheWireWithTheOneNotSharedShape() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
