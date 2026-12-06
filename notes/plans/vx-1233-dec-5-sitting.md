@@ -35,7 +35,7 @@ States: **HERS** (a ruling or a look only she gives) · **TICKET** (already carr
 |---|---|---|
 | A1 | Her look on the dev store, the Debug app built from the PR's branch | MINE to dress (row 7 of LIVE STATUS), then HERS |
 | A2 | The twelve colours' names and hues (P-1151-B3-2, the bundle's lead) | HERS, at the look |
-| A3 | The refreshed 1.7 release notes draft; the one line to weigh (the dark-mode tag-suggestion fix, hard to see until VX-1225) | HERS |
+| A3 | The refreshed 1.7 release notes draft; the one line to weigh (the dark-mode tag-suggestion fix, hard to see until VX-1225); the List-scroll line that claims a fix never made | HERS — TICKET VX-1259 carries the draft and the correction; 1.7 is held (R-1233-6) |
 | A4 | A custom colour's ink (P-1151-B3-3) | HERS, at the look |
 | A5 | The colour popover's ways out (P-1151-R1-2, -R1-3, -R2-1, -R4-1) | HERS, at the look |
 | A6 | `tag.color`'s privacy class — plain, or encrypted before the marker-16 deploy (would ride VX-1186's `Sync/` diff) | HERS |
@@ -43,7 +43,7 @@ States: **HERS** (a ruling or a look only she gives) · **TICKET** (already carr
 | A8 | The smaller calls (P-1151-B3-1, -4, -5, -7, -8, -9, -10 · B4-1, -3, -4 · B5-1, -3 · B5b-1, -2 · R1-1 · R1-4 · B6-1 · W-1) | HERS — accept as built, or name any |
 | A9 | The wording family (the popover's words, the Delete Unused Tags lines, the confirm's undo sentence) | HERS |
 | A10 | VX-1221 — the seven places a tag's name still shows uncoloured | HERS, at the look (TICKET VX-1221, Needs Lillian) |
-| A11 | VX-1230 — a laned gathering's List takes no drop on a filled lane's rows | HERS (TICKET VX-1230) |
+| A11 | VX-1230 — a laned gathering's List takes no drop on a filled lane's rows | RULED (R-1233-8) — List takes it; TICKET VX-1230, Todo |
 | A12 | The dangling-wing family VX-1021 · VX-1133: should deleting a wing delete its books? | HERS (both Needs Lillian) |
 | A13 | The merge, at her word; then `merge-ledgers.md` pasted on latest main with its FILLs (the QUESTIONS number, the PR and merge SHA, canon-size re-read) and the handoff's three FILL marks | MINE at her word |
 | A14 | After the merge: the tag fold VX-1186 (designed with her first); the marker-16 deploy and 1.7 wait for it | TICKET VX-1186 (High, Todo) |
@@ -136,6 +136,16 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-3 — VX-984's provisional calls: "Confirm all four".** A-984-21, A-984-14, A-984-22 and the heap-limit pragmas in the source-walk pin stand as built. Rows E3–E6 are RULED; E2 (A-984-24) is overtaken by the investigation.
 - **R-1233-4 — VX-1168's handoff: "Yes, after the five".** Section F joins this sitting as its last group.
 
+### Batch 2 (2026-12-05, in chat, during her look; her words verbatim)
+
+- **R-1233-5 — bring the test app forward from outside: yes.** "we should definitely try bringing it forward from outside." INV-FRONT's outside legs run in tonight's window. Read by me as covering its second outside road (`open` on the host's bundle, if System Events fails) and its cost slice (leg F) if either works — she is away from the Pro's keyboard while the window runs. Said to her as my reading.
+- **R-1233-6 — 1.7 is held until it is solid.** "we will be holding 1.7 until everything is great and smooth with it, polished, ready, it'll probably be released after the comment / doc pass, after these tests are fixed, I'm not worried about releasing it quickly i'm more concerned with it being solid."
+- **R-1233-7 — the test app must show what the real app shows.** "we should address the test app not bringing up issues that the real app is showing." And her stock-taking ask: "are there other testing harness issues that we should fix? part of how we're doing the foc fix / sweep next is that I'm about to re-enter more active development on Variorum (getting more changes out, polishing more, etc.) and I'm taking this as a bit of a midway point where we can take stock of the major issues, etc. that's why I'm going to have a different session that I will be doing some roadmap planning in, after the handoffs are handled and we've prepared for the doc pass and that's underway." → THE TEST HARNESS section below.
+- **R-1233-8 — VX-1230: List takes the drop among a lane's notes.** "i'd say that the list should accept the drop among a lane's notes, but it's fine for it to be sorted in whatever way that the gathering says." VX-1230 moved to Todo with her words.
+- **Her question, answered in chat:** "not sure what 'as collected' means though - like based on how recently it was added to that group?" It is the order the notes were written, oldest first (TRACED: a gathering has no hand order, and its stored `manual` falls back to `created_at` ascending in `Queries/ReadingAssembly.swift`; the label's home is `BookOrderAndConversion.asCollectedName`). The name reads to her as the order notes joined the group — a wording finding, offered to her as a ticket, not filed.
+- **Flagged to her by another session, checked here:** "1.7 draft notes: one of those nine says the List-view scroll line reads "Fixed" where the course read the run record as "needed no fix". I did not re-check it; worth a look before PR #60 merges." Checked: true. VX-1085's record closed VX-1111 (the List) record-only — no door reaches the case, nothing was changed — and fixed only the outline's flash (VX-1126). The line is already on main (VX-1085's merge); PR #60 does not touch the notes file. → VX-1259 (Medium, Todo), which also carries the refreshed draft.
+- **Her order of work:** "I'll wait for this message and all the threads in it to be resolved before handling #4 outdoors, so we don't have too many threads active at once."
+
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
 Her word (2026-12-05): "I need you to keep track of every other step we have to go through, because I will give you feedback on them one by one or a couple at a time."
@@ -144,7 +154,7 @@ Her word (2026-12-05): "I need you to keep track of every other step we have to 
 |---|---|---|---|
 | 1 | "this week" — drag a note onto another lane's heading | The drop line under the lane's name (P-1151-B5b-1) | **DONE — "dragging a note looks good."** Accepted as built. |
 | 2 | "this week" — a lane's "+" on screen, then one below the bottom edge; the gap under the new note | The least move (R-1151-13); the air under a new note (P-1151-R2-2) | **DONE, with a finding.** On screen: "when i hit new note, the whole page briefly flashed like all the content disappeared (but only the content BELOW the note, not the content above, and the screen didn't move)." → VX-1258. Below the edge: "the page did move just enough to show the new note." The air: "the air under the new note was fine." — P-1151-R2-2 stays as built (one move, never a second). |
-| 3 | "this week" ▸ List — let go of a dragged note over the notes of a lane that already has some | VX-1230: should List take that drop | **ASKED — explained to her; her call owed.** Her words: "i don't know what 'drop a note onto a filled lane's rows' means … on the left it can be dragged in between other notes but on the right in list it can only be brought right below the top." |
+| 3 | "this week" ▸ List — let go of a dragged note over the notes of a lane that already has some | VX-1230: should List take that drop | **DONE — RULED (R-1233-8):** "i'd say that the list should accept the drop among a lane's notes, but it's fine for it to be sorted in whatever way that the gathering says." VX-1230 → Todo. |
 | 4 | "outdoors" — drag a note into the empty walk lane, just under its heading; right-click the empty room under it | The empty lane's drop (VX-1146); the room's own menu (P-1151-R1-1) | NEXT |
 | 5 | "Shared name" ▸ "walk chapter" — the chapter's "+"; drag a note toward the chapter's heading | The least move on a chapter; VX-1228 (the drop line reads as the end of the chapter above) | — |
 | 6 | Settings ▸ Tags — press a swatch: the twelve | The names and hues (P-1151-B3-2) | — |
@@ -162,14 +172,34 @@ After the look, not tied to a step: `tag.color`'s privacy class (A6) · the smal
 
 - **F-L1 — a lane's "+" still flashes the notes below the new note (step 2; VX-1258, Medium, Todo, under VX-1232).** VX-1148 was her own report of this flash. VX-1151's record names two mechanisms and shipped the fix for one; the second fix (a flatter Outline column) was built and then reverted as P-1151-R1-4 because its hosted pin stayed green without it — and the same record predicted that with the first fix in, the second mechanism would show as rows going blank ON the page. Her report matches that prediction (a READING until a live trace or a frame-by-frame recording confirms it). The hosted pin passes on this build while the live app flashes. **Hers to choose:** whether this gates PR #60's merge or 1.7, and whether P-1151-R1-4's revert is overturned.
 
+## THE TEST HARNESS — taking stock, for her roadmap session (R-1233-7)
+
+What this sitting and the records it read show about the harness itself. Evidence: MEASURED or checked here unless marked.
+
+1. **The test app is never active and never holds a key window** (INV-FRONT). Tests of focus, key windows and activation run in a state the real app is never in. From VX-1151's run alone: a scroll pin green at 7 pt while the real app moved 175; a flash pin green while her eyes see the flash (VX-1258); a first flash pin green with and without its fix. The outside road to an active test app has never been tried; it runs tonight (R-1233-5).
+2. **A gate has no rule for a named flake.** The Esc pin was red in three whole-Mac gates in a row and each was read green because it "passes alone"; VX-982's gate was read green over the soak's red. Nothing says when a flake stops being one, or what a gate does when the run's own diff touches the flake's subject. (Hers to rule; VX-1235 lands the rule.)
+3. **Waits that count turns instead of waiting for the thing.** The soak's settle counts turns against a 500 ms autosave debounce (INV-746, TRACED); the Esc pin's precondition is a 20-turn budget; VX-1227's hold is one second. How many harness waits share the shape is not counted.
+4. **A known-issue wrapper a failed staging can satisfy.** The Esc pin's boundary accepts any pane as "the keyboard reached a pane", so its failed precondition hides the boundary (VX-984's unit 4, TRACED). Whether other `withKnownIssue` sites are looser than their docs is not swept.
+5. **Evidence leaves before its question does.** Closeouts delete a run's logs while its flake is open: the step VX-982's gate reddened the soak at is gone; the window server's focus log lasts about a day, so the green gates of 12-03 could not be set beside the red ones.
+6. **A recurring failure can have no open ticket.** VX-337 is Done and VX-746 is its Duplicate; the soak has recurred three times since.
+7. **Handoffs say "green" for a run that failed with a named flake** (VX-1151's, dec3's): the run's own result line is not what gets quoted.
+8. **One host process, about an hour, 6,900 tests in file-name order.** A failure at minute 44 has not been reproduced by any slice; state earlier suites leave (VX-945's eleven oracles, VX-964's plists, defaults shared with the Debug app) is the standing suspicion (a READING). And each gate holds the Pro's screen about an hour plus the phone leg — five gates filled the night of 12-03.
+9. **Already ticketed under VX-1216:** VX-701, VX-1227, VX-1210 and VX-1018 (the MCP socket harness under load), VX-1199, VX-1214, VX-1215, VX-953, VX-964.
+
+**The shape offered to her (an umbrella mints only at her word; tonight's runs decide what the fixes are):** one harness effort ahead of the next feature runs — the active-host road if it holds (1), the gate rule (2), waits and known-issue oracles swept as classes (3, 4), a keep-the-red's-log rule (5), flake tickets that stay open while the failure recurs (6), the result line quoted in every handoff (7) — with VX-1216's members folded in or beside it.
+
+### What 1.7 now waits for (R-1233-6; a list for her roadmap session, not a ruling)
+
+The tag fold VX-1186 and the marker-16 deploy (her R-1151-10) · the docs and comment pass · the tests fixed (VX-701, the soak, the harness seeing what the real app does) · VX-1258 (the flash under a lane's "+") · VX-1259 (the notes) · whatever her look still rules on VX-1221, VX-1225 and the rest of THE LOOK.
+
 ## THE DOCS RECONCILIATION ROUND — inputs gathered, a draft shape for her (nothing here is ruled)
 
 Her words: "once the handoffs are handled, my plan is to do a round of docs reconcillation because there are a lot of docs out of date, the MCP area never got its comments removed, etc. I will start that in a fresh session but plan the work for it with you."
 
 ### What exists to reconcile (gathered 2026-12-05)
 
-1. **The docs pass umbrella VX-1202** — ten members now: VX-1192 (the three undo lines, OverallModel included — ruled) · VX-1200 · VX-1191 · VX-1195 (a SurfaceContracts line, and that operation file's comments) · VX-1201 (the site's MCP page) · VX-1193 (the walk kit's README) · VX-1030 · VX-485 (the Castle lifecycle page's never-list) · VX-949 (RESTORE.md) · VX-1235 (the coordinator skill's missing lessons; filed by this sitting).
-2. **The Making of Variorum course's accuracy read** (its private repo's `STATUS.md`, "Found in Variorum along the way", sorted by its orchestrator on 2026-12-03; none of it is ticketed here, and every item is that run's claim until this repo re-checks it):
+1. **The docs pass umbrella VX-1202** — thirty-two members by the sub-issue listing at 21:35 (these ten, and VX-1236's intake with its twenty-one, item 2): VX-1192 (the three undo lines, OverallModel included — ruled) · VX-1200 · VX-1191 · VX-1195 (a SurfaceContracts line, and that operation file's comments) · VX-1201 (the site's MCP page) · VX-1193 (the walk kit's README) · VX-1030 · VX-485 (the Castle lifecycle page's never-list) · VX-949 (RESTORE.md) · VX-1235 (the coordinator skill's missing lessons; filed by this sitting).
+2. **The Making of Variorum course's accuracy read** — SEATED the same evening by another session at her word (VX-1236, "Docs pass intake": each finding re-checked on main, the record `notes/plans/vx-1236-course-findings-intake.md` on branch `vx-1236-course-findings-intake`, PR #62 held for her merge; the tickets VX-1237 … VX-1257 under VX-1202, the her-call ones in Needs Lillian). The classes as that course's own status file sorted them, kept here for the shape:
    - **A — stale canon or comment; the code is the ruled behaviour (about 27 items).** Loaded canon among them: OverallModel's I3 and I4 wording, CoreDescription's "Home holds the daily Journal", AppSpec §4 (one row per edit), §6 (every uniqueness rule a partial index), §9 ("every change is an operation"), §12 (the Library's views; "no literal colour outside the token layer"; one ⌥⌘Z per AI write). Unloaded: SyncSpec §2, §3 and §7 (five items), SurfaceContracts (Takes' scroll memory, palette counts), `RuleGrammar.swift`'s header, `TextCompare`, and a list of stale code comments.
    - **B — canon and code disagree on behaviour; her call first (9 items):** undo for a saved whole-note version; a scrap's name copied from Snippets; where a branched take lands; the undo after an AI rewrite; where the grant check runs for suggest-rung acts; a refused metadata push re-applying local intent; SyncSpec's "mobile's surface is deliberately narrow" against CoreDescription's pillar 8; an unknown MCP tool's answer; voice switches outside the tokens. For each, the canon wins (a code ticket) or the code wins (the line joins A).
    - **C — Castle wording (4 items), hers alone:** rule 8's "login keychain"; the ledger's "detects and refuses" against rule 21; the lifecycle walk's stage 1 and stage 11.
