@@ -12,11 +12,11 @@ Evidence classes, on every claim: **TRACED** (in code or a committed file) · **
 |---|---|---|
 | 1 | Required reading (CLAUDE.md and its canon; the sitting record's kickoff, facts, INV-FRONT brief, environment traps; `SessionResiliencyProtocol`; INV-701's and INV-746's findings; `WindowsTests`' host facts; VX-1151's W-3 rows and live trace; VX-984's unit 4 record; the walk kit) | DONE (`993b975c8`) |
 | 2 | Build tree `~/dev/variorum-vx-1233-front` (detached, `origin/main` = `83e793193`, code-identical to main) | DONE (`993b975c8`) |
-| 3 | Question 1 — the host's state and why: the system log of past hosted runs read; the external facts (one Sonnet lookup) | DONE (this commit) — §1 |
-| 4 | Question 3 — what an active host would cost | DONE (this commit) — §3; the activated slice in §6 (leg F) measures it |
-| 5 | The probe (two throwaway files, ignored scratchpad path of the build tree) and its products | DONE (this commit) — §5; `TEST BUILD SUCCEEDED` 21:18, symbols in the product, tree clean |
-| 6 | Question 2 + the window plan — candidates cheapest first, each leg's command and predicted reading | DONE (this commit) — §2, §6 |
-| 7 | Question 4 — the options for her | DONE (this commit) — §4 |
+| 3 | Question 1 — the host's state and why: the system log of past hosted runs read; the external facts (one Sonnet lookup) | DONE (`56ffea221`) — §1 |
+| 4 | Question 3 — what an active host would cost | DONE (`56ffea221`) — §3; the activated slice in §6 (leg F) measures it |
+| 5 | The probe (two throwaway files, ignored scratchpad path of the build tree) and its products | DONE (`56ffea221`) — §5; `TEST BUILD SUCCEEDED` 21:18, symbols in the product, tree clean |
+| 6 | Question 2 + the window plan — candidates cheapest first, each leg's command and predicted reading | DONE (`56ffea221`) — §2, §6 |
+| 7 | Question 4 — the options for her | DONE (`56ffea221`) — §4 |
 | 8 | The window's legs (the orchestrator's GO) | NOT STARTED — waits for the GO |
 
 ## 1. THE HOST'S STATE, AND WHY
