@@ -25,7 +25,7 @@ The argument may be a **phase name** (13o), a **Linear ticket id** (vx-5 / VX-5 
 
 - **One ticket id:** resolve it in the board snapshot (`~/dev/variorum/notes/TICKETS.md` — main's copy, by that absolute path; the Linear MCP for live detail). A **FLAGSHIP** ticket (a project's first issue, titled the effort's name) means the WHOLE EFFORT — identical to naming the phase: its description carries the plan file and branch, the in-flight table the worktree/machine. A **non-flagship** ticket means that one ticket's work: branch `vx-N-<slug>`, PR titled `VX-N: …`, record per CLAUDE.md's small-fix rule (commit message + PR; a ladder, or a `Sync/`/custody/editor-seam diff, adds `notes/plans/fixes/vx-N-<slug>.md`).
 - **A described bug or ask with NO ticket yet** (her words, no id — ruled 2026-10-07 at VX-75's close): mint the VX ticket FIRST (the Linear MCP; her words, faithful, as the description's one-liner; label `Bug` for a defect; state In Progress; assigned to her), then proceed exactly as for **one ticket id** above — the minted number names the branch, the worktree and the PR. A mobile ask mints on **VM** instead. Never start work, a branch or a worktree before the number exists.
-- **Several ticket ids = a RUN** (the standing-fix runs' successor — RUN A/B's and 17y's shape, lettered no more): mint ONE fresh **RUN TICKET** titled `Run: <theme>` listing the members, make the members its SUB-ISSUES (they keep their own numbers and close one by one as their fixes land — commit messages say `Part of VX-<member>`), and the run ticket's number names the ONE branch (`vx-NNN-<run-slug>`) and ONE PR for the whole run. The run's record file is `notes/plans/fixes/vx-NNN-<run-slug>.md`; a run row joins the in-flight table at kickoff and retires at merge. **Pin-before-fix binds PER MEMBER; the cold review covers the run's whole diff** (Fable whenever ANY member touches `Sync/`, custody/keychain or the editor seam). **MEMBER RESOLUTION IS THE SUB-ISSUE LISTING, NEVER THE DESCRIPTION (her rule, 2026-10-27 — the VX-548 lesson):** at kickoff, and again before the ladder, LIST the run (or flagship) ticket's sub-issues via the Linear MCP and treat that listing as the member roster — she seats members as sub-issues while descriptions go stale, and the board snapshot carries no parentage (VX-548 closed missing five seated members its description never named; the remainder ran as VX-620).
+- **Several ticket ids = a RUN** (the standing-fix runs' successor — RUN A/B's and 17y's shape, lettered no more): mint ONE fresh **RUN TICKET** titled `Run: <theme>` listing the members, make the members its SUB-ISSUES (they keep their own numbers and close one by one as their fixes land — commit messages say `Part of VX-<member>`), and the run ticket's number names the ONE branch (`vx-NNN-<run-slug>`) and ONE PR for the whole run. The run's record file is `notes/plans/fixes/vx-NNN-<run-slug>.md`; a run row joins the in-flight table at kickoff and retires at merge. **Pin-before-fix binds PER MEMBER; the cold review covers the run's whole diff** (Opus by the standing cast, whatever the members touch — `Sync/`, custody/keychain and the editor seam included; Fable at the author's word). **MEMBER RESOLUTION IS THE SUB-ISSUE LISTING, NEVER THE DESCRIPTION (her rule, 2026-10-27 — the VX-548 lesson):** at kickoff, and again before the ladder, LIST the run (or flagship) ticket's sub-issues via the Linear MCP and treat that listing as the member roster — she seats members as sub-issues while descriptions go stale, and the board snapshot carries no parentage (VX-548 closed missing five seated members its description never named; the remainder ran as VX-620).
 - **Linear duties either way:** the effort's ticket(s) move In Progress at kickoff, In Review at the ladder, Done rides the PR merge (via the MCP where present, else noted for the author). Work happens on the effort's branch in its worktree; `main` is never pushed directly by build sessions.
 
 ## Workspace setup — the orchestrator's FIRST job (ruled 2026-10-06; IDENTICAL in both phase skills, edit together)
@@ -52,9 +52,10 @@ At closeout, after the PR merges: retire the in-flight row and **remove the effo
   file as binding; deviations are recorded with reasons, never silent.
 - **You never implement — CLAUDE.md's cast rule ("The orchestrator never
   implements") is the one text, and binds here verbatim.** Batches belong to
-  implementer sessions; a `Sync/` batch's implementer (a Fable subagent or Opus)
-  is HER call at kickoff or in the plan file's cast line; its cold reviewer is
-  always Fable. Your records, briefs, kickoff rows and dispositions are yours.
+  implementer sessions; Opus implements and cold-reviews every batch, `Sync/`,
+  custody and the editor seam included, and a Fable review or a Fable design
+  pass is HER call at kickoff or in the plan file's cast line (her ruling
+  2026-12-05). Your records, briefs, kickoff rows and dispositions are yours.
 - **Rulings are settled, not undiscussable.** Author rulings recorded
   in the plan file are built, never re-litigated on no new grounds —
   but a newfound technical constraint, an unanswered question, or a
@@ -159,10 +160,10 @@ At closeout, after the PR merges: retire the in-flight row and **remove the effo
 ## The cast and the context budget
 
 - **The cast is CLAUDE.md's standing default** — Fable orchestrates
-  (you) and cold-reviews (`fable-reviewer`; `opus-reviewer` where the
-  diff has no editor seam, custody, `Sync/` or default's-meaning
-  content), Opus implements (`opus-implementer`), both at xhigh; any
-  change inside `Sources/VariorumCore/Sync/` is Fable work — and the
+  (you); Opus implements (`opus-implementer`) and cold-reviews
+  (`opus-reviewer`), both at xhigh, on every diff — `Sync/`, custody
+  and the editor seam included; `fable-reviewer` runs only where the
+  author calls a Fable review (her ruling 2026-12-05) — and the
   author confirms or redirects it at each phase kickoff. (13b–13c ran
   other casts; that history is `notes/ProcessHistory.md`'s.)
 - **Preflight before the first spawn:** CLAUDE.md and its auto-loaded
@@ -293,7 +294,7 @@ reviewer); each round's new BLOCKER/MAJOR ⇒ the next round; hard cap
 five rounds (author, 2026-11-19);
 disputes adjudicated by you against the canonical docs — the spec
 outranks both agents; every finding gets a written disposition.
-Cross-model (a Fable reviewer, an Opus implementer): the reviewer makes
+Cross-model (a Fable review at the author's word, an Opus implementer): the reviewer makes
 the final call on each finding and the IMPLEMENTER applies the confirmed
 fixes (red-on-old pins), re-checked by the next fresh reviewer; a final
 round's fixes get your line-by-line check; the reviewer writes a fix

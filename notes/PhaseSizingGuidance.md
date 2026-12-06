@@ -78,3 +78,7 @@ run 17 entries a couple at a time as an ad-hoc phase under a **Fable orchestrato
 up with what's happened and lacks the discipline and thoroughness to be an architect or even keep
 track of its own work."* Implement with Fable on key items; Opus implementers only under a Fable
 orchestrator.
+
+*(Relaxed 2026-12-05, R-1233-30 in `notes/plans/vx-1233-dec-5-sitting.md`: Opus cold-reviews every
+diff, `Sync/`, custody/keychain and the editor seam included; a Fable review or a Fable design pass
+runs at her word. The Fable orchestrator stays.)*
