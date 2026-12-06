@@ -197,6 +197,18 @@ Her words: "once the handoffs are handled, my plan is to do a round of docs reco
 - **What the night's runs can and cannot attribute:** VX-982's code alone held the pin once; every red tree carries VX-1168's code too. INV-701's static trace finds no hunk of VX-982 on the pin's focus road and nothing its suites leave before the pin (TRACED, its §2–§3), and says the same of VX-1168's added suites. Something changed that night; the records cannot say whether it is VX-982, VX-1168, the two together, or the machine. Its A/B trees stand at `ea1651659` (before VX-982), `12ab7cea2` (with it), `b4fb8cafc` (with VX-1168 too) and main.
 - **R-1233-2's second tick was given before this was known.** My question described VX-1151's targeted re-run without saying that the same whole-Mac run also had the Esc pin red. Put back to her.
 
+### INV-FRONT's return (the reading written, the probe built, nothing hosted run) — `notes/plans/vx-1233/inv-front.md`
+
+Spot-checked: its commits are on the branch and pushed, only its file added; two of its system-log lines read by me in the Pro's log — at VX-1151's gate launch (2026-12-04 07:39:06) WindowServer logs "CPS: The requested process (pid = 4958) presents 0 windows … Denying the request", and at 06:13:52 and 06:14:01 it rejects the host's own `NSApp.activate()` "due to the activation count being 0".
+
+- **Why the test app cannot come forward (MEASURED in the system log; the macOS rule EXTERNAL and documented):** `xcodebuild` launches the host through LaunchServices asking that it NOT be made frontmost; nothing afterwards grants it activation (no click, no yield from the terminal that stays in front); and since macOS 14 an app's own request to activate is only a request, which the window server refuses here. Nothing in the app, the scheme or the tests causes it, and no code inside the app can change it.
+- **What has never been tried:** bringing the host forward from OUTSIDE — the walk kit's own System Events line, which works on the Debug app in walks. Its legs L0–L6 measure the in-process roads (predicted refused) and that outside road (unknown).
+- **What an active host would cost (TRACED; the outcomes are READINGS until its leg F):** suites written against the inactive host (`WindowsTests`, `QuickEntryLaunchFocusTests`, three key-window premise guards), 178 test files whose `makeKeyAndOrderFront` would start making windows key for real, the app's became-active hook running in the host, and her keyboard going to the host while it is in front.
+- **Its options, not chosen:** (a) leave the host, keep live walks with DEBUG traces for focus-dependent behaviour; (b) the stage road brings the host forward from outside for named runs; (c) a test-side stand-in for focus-dependent pins; (d) an activated lane beside the normal gate.
+- **Not shown:** whether an active host would change VX-701 or the kind of miss VX-1151's scroll pin and the flash pin made.
+- **A-1233-5 — every whole-target leg tonight saves WindowServer's Focus log for its own span** (`/usr/bin/log show … category == "Focus"`, the full path; the store keeps about a day). INV-FRONT found the host takes key focus without activation about 95 times in each red gate's hour, and the green gates of 12-03 had already aged out of the store, so that comparison could not be made.
+- **A-1233-6 — INV-FRONT's legs L0–L6 join the window after INV-746's L1; its O2 (`open` on the host's bundle) and its leg F run only at her word** (a second instance's risk; her keyboard held for about five minutes).
+
 ### INV-701's return (static trace written, four products built, nothing hosted run) — `notes/plans/vx-1233/inv-vx-701.md`
 
 Spot-checked: its commits are on the branch and pushed, only its file added; its §1 correction verified by me in the gate's log (above); its four build trees stand at main's code, `ea1651659`, `12ab7cea2` and `b4fb8cafc`.
@@ -333,7 +345,7 @@ Her words: "I also don't know why the test app can't be brought to the front - m
 | 2 | VX-1233 minted; worktree, branch and in-flight row | DONE |
 | 3 | INV-701 (static trace, then its window plan) | STATIC TRACE AND WINDOW PLAN RETURNED, four products built; its hosted legs wait for the stage (after her look) |
 | 4 | INV-746 (static trace, then its window plan) | STATIC TRACE RETURNED; its hosted legs wait for the stage (after her look) |
-| 5 | INV-FRONT (the test app's activation) | RUNNING (spawned 20:56, after both others returned) |
+| 5 | INV-FRONT (the test app's activation) | RETURNED — the cause measured in the system log; its probe legs wait for the stage |
 | 6 | The handoffs' ledger — every open item, owned | WRITTEN; batch 1 ruled (R-1233-1…4) |
 | 7 | The Debug app dressed for her look (PR #60's branch on the dev store) | UP on the Pro's screen since 20:13, the dressing seen; the stage held under claim `vx-1233` |
 | 8 | The docs reconciliation plan | INPUTS GATHERED, a draft shape written; her decisions owed |
