@@ -11,8 +11,8 @@ Part of VX-1233 (the Dec 5 sitting). The brief is `notes/plans/vx-1233-dec-5-sit
 | 1 | Required reading (CLAUDE.md + canon, the sitting record whole, the resiliency protocol, VX-736's gate, vm-260's whole-Mac line, VX-982's record: FOR A LATER READER + the merge gate + the TakesViewModel members, VX-984's FOR A LATER READER + R-984-6, `TakesBoardSoakTests.swift` whole, `TakesViewModel.swift` whole and VX-982's diff to it) | DONE |
 | 2 | Step 1 — the static trace (below) | DONE (this commit) |
 | 3 | Step 2 — the window plan and its probe design | DONE (this commit) |
-| 4 | Step 2 — the window products, built headless | IN-PROGRESS — W (with-982) building; P (pre-982) next |
-| 5 | The window (orchestrator's GO) | NOT STARTED |
+| 4 | Step 2 — the window products, built headless | DONE (this commit) — both arms `TEST BUILD SUCCEEDED`, the probe linked into each |
+| 5 | The window (orchestrator's GO) | NOT STARTED — waiting for the orchestrator's claim; nothing hosted has run |
 
 **Evidence classes, as used throughout:** TRACED = read in code, hop by hop, with the file and line; MEASURED = read off a named run's log or record; READING = a hypothesis not yet proven. A reading is never a finding.
 
@@ -129,7 +129,7 @@ The two arms are built in this unit's OWN trees (`~/dev/variorum-vx-1233-soak`, 
 
 ### The probe (one file, identical bytes in both trees)
 
-`App/Variorum/VariorumTests/scratchpad/ZZVX746SoakProbeTests.swift`, SHA-256 `b1e6f643f56b97c011a4e7d269a07403a58e30318ca2be3a127a8da6648f6805`, never committed. It reads which tree it is on at run time (`PaneTextAuthority` has `liveEdits` only with VX-982) and prints every line with the prefix `VX746[pre-982]` or `VX746[with-982]`. Its tests record the soak's reds as intermittent KNOWN issues and print them, so a leg's verdict line is green and its data is in the `VX746[` lines. Two suites, selected by TYPE name:
+`App/Variorum/VariorumTests/scratchpad/ZZVX746SoakProbeTests.swift`, SHA-256 `be9d5773b12360c6a1350ca5566393468b323aca7c882a3e1840e33d2184a4cc` in both trees, never committed. (Two compile fixes after the first build, recorded so a later reader does not repeat them: in an async context a bare `db.read {}` resolves to the ASYNC overload — the forced read goes through a synchronous helper, because an await there would let the deferred pipeline settle first; and on Xcode 27 the `matching:` form of `Testing.withKnownIssue` is declared `rethrows`, so a throwing body needs `try`.) It reads which tree it is on at run time (`PaneTextAuthority` has `liveEdits` only with VX-982) and prints every line with the prefix `VX746[pre-982]` or `VX746[with-982]`. Its tests record the soak's reds as intermittent KNOWN issues and print them, so a leg's verdict line is green and its data is in the `VX746[` lines. Two suites, selected by TYPE name:
 - **`ZZVX746ControlTests`** (1 test) — seed 21's own sequence, the soak's harness and actions copied, to step 13; then
   - **FORCED:** reads at step 13's check whether the mint is deferred (coordinator dirty, `projection` m1 = 4, the store's m1 = 5, rendered m1 cards = 4); adopts the stored projection synchronously (`model.adopt`, the test seam) and runs the soak's invariant 5 at once; then reads the rendered m1 cards after each moment of one settle turn — `Task.yield` (r1), a 15 ms `Task.sleep` (r2), a 30 ms run-loop pump (r3), an explicit `layoutSubtreeIfNeeded` (r4). The first moment that shows 5 is the moment that renders the hosting view in this host — the quantity 1.3 hop 5 leaves a READING.
   - **NATURAL:** steps 14 and 15 with the soak's own settle, every sub-step timestamped from step 12's type (rendered m1 cards, `projection` m1, the store's m1, dirty), plus the debounce's settle (an `observe(onSettled:)` witness) and every adoption (an observation witness on `projection`).
@@ -137,12 +137,29 @@ The two arms are built in this unit's OWN trees (`~/dev/variorum-vx-1233-soak`, 
 - **`ZZVX746RealSoakTests`** (1 test) — calls the REAL `TakesBoardSoakTests().randomizedBoardSoakHoldsEveryInvariant(seed:)`, seeds 7 then 21 (the real test's order), repeated; every issue captured, counted and printed with its full text. Knobs: `VX746_REPS` (default 8), `VX746_LOADS` (default "0"; a list of milliseconds the main thread is held in every `VX746_PERIOD`, default 16 — `usleep`, no CPU, inside the test process only).
 - Every knob is passed as `TEST_RUNNER_<NAME>=…` in front of `xcodebuild` (xcodebuild hands `TEST_RUNNER_`-prefixed variables to the test host with the prefix removed). `TEST_RUNNER_VX746_PROBE_OFF=1` skips both suites — it MUST be passed if these products ever run a whole target. **If a leg reads its suite as SKIPPED with no knob set, the variables did not reach the host — stop and tell me; the defaults alone still run every leg below except L3's load.**
 
-### The products — PENDING the builds (this unit's next commit fills paths, sizes and "TEST BUILD SUCCEEDED")
+### The products — BUILT (headless `xcodebuild build-for-testing`, configuration Debug, 2026-12-05 ~20:44)
 
-| Arm | Tree | Products (from the tree's `App/Variorum/`) |
-|---|---|---|
-| P (pre-982) | `~/dev/variorum-vx-1233-soak-pre982` @ `ea1651659` + probe | `-derivedDataPath DerivedData/vx1233-746-pre982` — PENDING |
-| W (with-982) | `~/dev/variorum-vx-1233-soak` @ `12ab7cea2` + probe | `-derivedDataPath DerivedData/vx1233-746-with982` — PENDING |
+| Arm | Tree (HEAD, porcelain empty) | Products, from the tree's `App/Variorum/` | Size |
+|---|---|---|---|
+| P (pre-982) | `~/dev/variorum-vx-1233-soak-pre982` @ `ea1651659` + probe `be9d5773…` | `DerivedData/vx1233-746-pre982` — `Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`; `VariorumTests.xctest` exports the probe's 12 `ZZVX746` symbols | 3.2 GB |
+| W (with-982) | `~/dev/variorum-vx-1233-soak` @ `12ab7cea2` + probe `be9d5773…` | `DerivedData/vx1233-746-with982` — same | 3.2 GB |
+
+**Each leg's command** (zsh, from the arm's `App/Variorum/`; `DD` is the arm's DerivedData; results and logs stay inside the ignored DerivedData so they survive a scratch wipe):
+
+```
+mkdir -p DerivedData/vx1233-746-runs
+LEG=L1a; R=DerivedData/vx1233-746-runs/$LEG.xcresult; LOG=DerivedData/vx1233-746-runs/$LEG.log
+only=(-only-testing:VariorumTests/ZZVX746ControlTests)      # or ZZVX746RealSoakTests
+uptime > "$LOG"
+<knobs> xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' \
+  -derivedDataPath "$DD" -resultBundlePath "$R" "${only[@]}" 2>&1 | tee -a "$LOG"
+print -r -- "xcodebuild exit: ${pipestatus[1]}"
+uptime >> "$LOG"
+../../Tools/assert-tests-ran "$R" "$LOG" --expect-at-least 1
+grep 'VX746\[' "$LOG"
+```
+
+`<knobs>` is empty for L1 and L2's defaults, `TEST_RUNNER_VX746_REPS=8` for L2, `TEST_RUNNER_VX746_REPS=6 TEST_RUNNER_VX746_LOADS=8,12` for L3, `TEST_RUNNER_VX746_CONTROL_LOAD=8` for L4. A probe red is an intermittent KNOWN issue, so every leg's gate verdict is GREEN by construction; the reading is the `VX746[` lines, and a leg whose suite reads SKIPPED or executes 0 is no reading.
 
 ### The legs, in order, each with its prediction named before it runs
 
@@ -174,6 +191,6 @@ Nothing of this unit's probe rides in those runs — they should run the product
 
 ## TREES AND DERIVEDDATA THIS UNIT CREATED (for the cleanup)
 
-- `~/dev/variorum-vx-1233-soak` — detached worktree, created at `origin/main` `fa358e3cf`, re-pointed to `12ab7cea2` for the window; holds the ignored `App/Variorum/VariorumTests/scratchpad/ZZVX746SoakProbeTests.swift` and `App/Variorum/DerivedData/vx1233-746-with982` (PENDING its build).
-- `~/dev/variorum-vx-1233-soak-pre982` — detached worktree at `ea1651659`; holds the same probe and `App/Variorum/DerivedData/vx1233-746-pre982` (PENDING its build).
+- `~/dev/variorum-vx-1233-soak` — detached worktree, created at `origin/main` `fa358e3cf`, re-pointed to `12ab7cea2` for the window; holds the ignored `App/Variorum/VariorumTests/scratchpad/ZZVX746SoakProbeTests.swift` and `App/Variorum/DerivedData/vx1233-746-with982` (3.2 GB; the window adds `DerivedData/vx1233-746-runs/`).
+- `~/dev/variorum-vx-1233-soak-pre982` — detached worktree at `ea1651659`; holds the same probe and `App/Variorum/DerivedData/vx1233-746-pre982` (3.2 GB; the window adds `DerivedData/vx1233-746-runs/`).
 - Remove both with `git -C ~/dev/variorum worktree remove --force <path>` after VX-1233 closes (the force covers the ignored probe and DerivedData; nothing in them is tracked or wanted).
