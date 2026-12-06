@@ -1,5 +1,7 @@
 # VX-1260 UNIT 3, FIRST SESSION — the road as a tool (VX-1263)
 
+*(The SECOND SESSION's record — what the whole activated run found, handled — is the last section of this file.)*
+
 **NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the road built, pinned and read in its window; the whole activated run is the orchestrator's; the handling of what it finds is a second session's. No product file, scheme, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched; `DerivedData/vx1260-u3` left as built for the whole run.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, FIRST SESSION; A-1260-4 says what the road is for; review focus 5 is about the script. Test code and `Tools/` only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
@@ -195,3 +197,26 @@ The one failing test is the intended one. `TakesFindBoardTests` ran after the ta
 - That `xcodebuild` relays the READY line promptly (the VX-1233 Fact leg's act came ≈ 0.9 s after its hold printed — consistent with a live relay, not proven).
 - The locked-screen key live (pinned through the shim only).
 - The wrapper around `xcodebuild test` (build and test) — pinned with the fake command only; every leg here is `test-without-building`.
+
+---
+
+# VX-1260 UNIT 3, SECOND SESSION — what the whole activated run found, handled (VX-1263)
+
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing built yet; the session has read its brief. No product file, scheme, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched; `TakesFindBoardTests.swift` untouched (piece 4 is a measurement); `DerivedData/vx1260-u3` and `vx1260-evidence` left as they are (this session builds into `DerivedData/vx1260-u3b`).
+
+The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, SECOND SESSION; A-1260-4 says what "handled" means; F-1260-3, -4 and -5 and row 3w are the findings. Test code and `Tools/` only (A-1260-5). Evidence classes as in the first session: **TRACED** · **MEASURED** · **READING** · **PENDING**.
+
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
+
+## LIVE STATUS (second session)
+
+| # | Piece | State |
+|---|---|---|
+| S1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; this record whole; `Tools/active-host`, its pins, the hold and the close; `LibraryWhenGridKeysTests.swift`, `TagColorEscapeTests.swift` whole; the posting sites `BookcaseMastheadPopoverTests.swift:336`, `WindowsTests.swift:353` (and `BecameActiveOneRoundTests.swift`'s posts, on a private center); `TakesFindBoardTests.swift`'s boundary pin and unit 1's account of its waits; `inv-vx-701.md` §9; the whole activated run's log, grepped; `Tools/assert-tests-ran --help`) | DONE |
+| S2 | Piece 1 — F-1260-3: the script refuses a whole-target selector (code 80); its pins | NOT STARTED |
+| S3 | Piece 2 — F-1260-4: the hold counts only real resigns (and another app taking the front); the close's verdict one pure function; the recorder's pins | NOT STARTED |
+| S4 | Piece 3 — the premise reds: `LibraryWhenGridKeysPopoverTests` (two), `TagColorEscapeTests` (four), traced and made to hold in both shapes | NOT STARTED |
+| S5 | Piece 4 — F-1260-5: the Esc boundary pin measured in the active host (a throwaway probe for the passes between the landing's end and ⌘F; `TakesFindBoardTests.swift` unchanged) | NOT STARTED |
+| S6 | The products (`build-for-testing`, `DerivedData/vx1260-u3b`), the WINDOW PLAN, READY | NOT STARTED |
+| S7 | The window, read | PENDING the GO |
+| S8 | Piece 5 — the shape's evidence: the proposed gate line and the background list | PENDING the window |
