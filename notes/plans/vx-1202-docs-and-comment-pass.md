@@ -2,11 +2,17 @@
 
 **Ticket** VX-1202 (umbrella; the members are its sub-issues) · **Branches** `vx-1202-docs-pass` (PR 1), then `vx-1202-comment-pass` (PR 2) · **Worktree** `~/dev/variorum-vx-1202` · the Pro · /architect-phase, overnight, the author away
 
-**STATUS: OPEN (2026-12-06). PR 1 building. Nothing merged.**
+**STATUS: OPEN (2026-12-06). PR 1 (#68 — canon, specs and skills) merged 2026-12-06 after its Opus ladder and its Fable 5.2 review. PR 2 (code comments, the Castle wording whole, the restore runbook) is building on `vx-1202-comment-pass`.**
 
 ## FOR A LATER READER
 
-*(Written at the closeout, from the settled facts. Until then: the kickoff, the roster and the ledger below are the state.)*
+*(An interim section, written at PR 1's merge; the closeout of PR 2 rewrites it from the settled facts.)*
+
+**What this run is.** Her docs and comment pass: every ruled disagreement between canon, comments and code is applied, never re-decided. Her rulings are R-1236-1 … R-1236-33 (`notes/plans/vx-1236-course-findings-intake.md`), R-1233-24, -33, -40, -42 (`notes/plans/vx-1233-dec-5-sitting.md`) and this run's own R-1202-1 … R-1202-4 (below, her words).
+
+**PR 1, as merged (#68).** Docs only. Her six sentences in OverallModel and CoreDescription landed character for character. The contract lines each ruling settled are in AppSpec, OperationContracts, SurfaceContracts, MCPSpec and SyncSpec; the gate rule and three run rules are in the three skills and CLAUDE.md; the walker README has the VX-1166 walk's facts. Every changed sentence, before and after, with the code it rests on: the implementers' tables at this file's end ("Batch 1A", "Batch 1B", "Batch 1C", and the two fix records). THE LEDGER rows 1–40 say what closed. The reviews: "PR 1 — THE OPUS LADDER" and "PR 1 — THE FABLE 5.2 REVIEW", with THE COMPARISON she asked for.
+
+**Open.** PR 2: THE LEDGER rows 43–65 and the briefs under "PR 2 — THE COMMENT PASS AND THE CASTLE WORDING". HELD FOR HER lists what waits on her: the VX-1253 and VX-1254 drafts (`notes/plans/vx-1202/drafts-for-her.md`) and the items the run found and did not decide. FOUND BY THE RUN lists what is ticketed at the closeout.
 
 ## HER KICKOFF (2026-12-06, verbatim; the same message is in `notes/handoffs/vx-1233-handoff.md`)
 
@@ -478,6 +484,34 @@ Seen beyond the diff by the reviewer, routed: MCPSpec's "3,061 of 3,100" for the
 
 **Commits:** one per finding, `Part of VX-<member>` as the table maps them, pushed after each. Then `Tools/canon-size` and the changed-sentence table (file and section · before · after · what you read). **Run no `swift build`, `swift test` or `xcodebuild`: a quiet order is in force on this machine.** Then stop.
 
+### THE FABLE 5.2 LADDER CLOSES (2026-12-06) — one round; its fixes checked LINE BY LINE by the orchestrator
+
+The implementer (a fresh Opus session) traced each of its seven findings itself and AGREED with all seven before editing (`30a727fd2`); no dispute went back to the reviewer. Its fixes are `75e95ea7e` … `548e5d3bd`, with two truer wordings than the findings proposed, both accepted: F2's condition set between commas so the sentence that follows keeps its verb, and F5's "was edited or added since" (the code also trays a minted block that gained a take). One rider from its own finding: AppSpec §11 carried a third copy of F4(a)'s "deterministic", dropped the same way (`972a7068f`). The orchestrator read each before and after against its finding and ran an independent word-level diff of `2dafe98f0..HEAD`: the only changed spans are these — the MCP pointer card's one sentence (F1); both text-edit undo clauses (F2); TEXTKIT2_NOTES §5's two row labels (F3); AppSpec §6, §11 and §15 item 5 (F4); OperationContracts' one new sentence on a minted block (F5); "Three operations" in OverallModel §3 (F8); SyncSpec §3's completeness-walk clause (F9). Her six sentences are untouched (script, and no span falls inside them). The one file of the PR outside `notes/`, the root CLAUDE.md, the skills and the walker README is that pointer card, `App/Variorum/Variorum/Features/MCP/CLAUDE.md`: a markdown card the app target does not build (QUESTIONS #290). `Tools/canon-size`: 129,366 / 150,000.
+
+No round found a BLOCKER or a MAJOR, so neither ladder earned a second round.
+
+### THE COMPARISON — PR 1 (her ask, R-1202-4: "as a another opus v. fable test")
+
+The order she set: the Opus ladder ran first and closed; then Fable 5.2 read the fixed product cold. So the Fable findings below are what remained AFTER an Opus cold review and its fixes. The reverse order was not run, so this says nothing about what Opus would find after Fable.
+
+| | Opus round 1 (`claude-opus-5-5`) | Fable 5.2 round 1 (`claude-fable-5-2`) |
+|---|---|---|
+| Read | `origin/main...104eaf4c5` | `origin/main...afea31648`, after the Opus fixes, plus the closeout drafts |
+| Result | 0 BLOCKER · 0 MAJOR · 6 MINOR · 4 NIT | 0 BLOCKER · 0 MAJOR · 7 MINOR · 6 NIT |
+| Fixed | nine; one left for her (OverallModel §8) | seven in PR 1; two routed to PR 2 (seven ledger rows); two in the orchestrator's drafts; one left for her (AppSpec §3); one no change |
+| Reviewer's own cost | about 475k tokens | about 677k tokens |
+
+What Fable 5.2 found that the Opus round had not:
+
+- **Inside lines the Opus reviewer had read and cleared (2):** F2 — the text-edit undo clause read as an unconditional ask, and an existing test (`UndoStackTests.theWarningFiresExactlyOnTheInsuranceClass`) shows the door asks only where it also commits; F9 — SyncSpec §3's new bullet had the completeness walk's direction backwards. Both sentences were written by this PR, and the Opus clean bill names both as traced and true.
+- **Twins outside the diff that the pass had not reached (5):** F1 — a fourth home of the "every AI write" sentence, in the MCP folder's pointer card; F4 — "deterministic" in AppSpec §6 against SyncSpec §7, and §15's copy of the absolute A-06 scoped (the fix pass then found a third copy in §11); F3 — TEXTKIT2_NOTES §5 still saying "Tahoe" under the corrected opening; F6 — six code comments repeating sentences PR 1 corrected; F7 — two pointer cards still stating the review rule R-1233-30 retired.
+- **A missing home (1):** F5 — SurfaceContracts pointed at OperationContracts for a rule OperationContracts did not state.
+- **The run's own wording and records (4):** F8 ("Three acts" naming four), F10 and F11 (the closeout drafts, written after the Opus round, so only Fable could see them), F12 (a third twin of A-07's sentence, for her).
+
+What the Opus round found, all fixed before Fable read: two places where AppSpec's one-line summary disagreed with the fuller contract it summarises (F1, F2), a covered-list omission in two homes (F3), a contradiction inside one entry (F4), an act missing from an exception list (F5), an allow-list that named one platform (F6), and four smaller ones. Fable's clean bill re-read all nine fixes and reopened none.
+
+Read plainly: on this PR the two reviews did not overlap at all, and neither found a BLOCKER or a MAJOR. Opus's findings were all inside the diff. More than half of Fable's were sentences OUTSIDE the diff that say the same thing as a corrected one, found by searching the repo for each corrected claim; and it caught two errors in freshly written sentences that the Opus pass had traced and passed.
+
 ## THE CLOSEOUT DRAFTS — PR 1 (land as written at the merge moment, on latest main; the reviewers read them here first)
 
 ### Draft A — VX-1256's three correction lines (R-1233-42; E-01 traced again by this run: the lanes plan's §9 shows reviewer rounds 1 to 4, round 4 finding one MAJOR, then "ROUND-5 FIXES (FINAL)" with "NO later round reads these fixes", and no fifth findings file exists)
@@ -520,11 +554,11 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 >
 > **Left for her, nothing landed:** drafts for VX-1253 (an AI edit's commits named as quiet commits; where the 90-day rule could be taught) and VX-1254 (the residuals note narrowed) — `notes/plans/vx-1202/drafts-for-her.md`. Said to her and not changed: I5's sentence and Settings' help can each be read as saying that exactly ten remain after 90 days, while the code keeps the ten newest at any age and removes each other quiet commit once it is 90 days old (a take can hold more than ten).
 >
-> **The ladder.** The Opus ladder: one round, 0 BLOCKER · 0 MAJOR · 6 MINOR · 4 NIT — every finding a sentence the code disproves or two copies of a rule that disagree; nine fixed and checked line by line by the orchestrator, one (OverallModel §8's "every mutation is a defined transactional operation", beside §9's new carve-out for sync's own writes) left for her. Then the Fable 5.2 review at her word: PENDING (its result and the comparison). `Tools/canon-size` PENDING / 150,000. MOBILE PARITY: nothing mobile-visible.
+> **The ladder.** The Opus ladder: one round, 0 BLOCKER · 0 MAJOR · 6 MINOR · 4 NIT — every finding a sentence the code disproves or two copies of a rule that disagree; nine fixed and checked line by line by the orchestrator, one (OverallModel §8's "every mutation is a defined transactional operation", beside §9's new carve-out for sync's own writes) left for her. Then the Fable 5.2 review at her word (R-1202-4), reading the product after the Opus fixes: one round, 0 BLOCKER · 0 MAJOR · 7 MINOR · 6 NIT; the implementer agreed with all seven of its findings, no dispute; seven fixed here, two routed to the second PR's ledger, one more left for her (AppSpec §3, the same standing as §8's line). The comparison she asked for is in the record: the two reviews did not overlap; more than half of Fable's findings were twins of corrected sentences outside the diff (a fourth home of the AI-write sentence in the MCP folder's pointer card among them), and two were errors in sentences this PR wrote that the Opus round had read and passed. `Tools/canon-size` 129,366 / 150,000. MOBILE PARITY: nothing mobile-visible.
 
 ### Draft C — the run-finals ledger line (appended at the file's end)
 
-> - **2026-12-06 · VX-1202 — Umbrella: the docs and comment pass, PR 1 of 2** (PR #68, merge `PENDING`): /architect-phase, an away run overnight at her kickoff ("Everything is ruled. Apply; never re-decide."), dec5 coordinating; Fable orchestrated, a fresh opus-implementer per batch (1A the loaded canon and the contracts files, 1B SyncSpec, MCPSpec and the AI-write sentence, 1C the skills, CLAUDE.md and the walker README; riders 7a, 27a, 37a). Docs only: no code, no test, no build. The ladder: one opus-reviewer round (0B/0M/6m/4n, nine fixed, one left for her), then the Fable 5.2 review at her word (R-1202-4): PENDING. Canon: her six sentences in OverallModel and CoreDescription exact; `Tools/canon-size` PENDING. Members closed with it: PENDING. Held for her: the VX-1253 and VX-1254 drafts. Record `notes/plans/vx-1202-docs-and-comment-pass.md`; handoff at the run's end.
+> - **2026-12-06 · VX-1202 — Umbrella: the docs and comment pass, PR 1 of 2** (PR #68, merge `PENDING`): /architect-phase, an away run overnight at her kickoff ("Everything is ruled. Apply; never re-decide."), dec5 coordinating; Fable orchestrated, a fresh opus-implementer per batch (1A the loaded canon and the contracts files, 1B SyncSpec, MCPSpec and the AI-write sentence, 1C the skills, CLAUDE.md and the walker README; riders 7a, 27a, 37a). Docs only: no code, no test, no build. The ladder: one opus-reviewer round (0B/0M/6m/4n, nine fixed, one left for her), then the Fable 5.2 review at her word (R-1202-4) over the fixed product (one round, 0B/0M/7m/6n, no dispute, seven fixed, two routed to PR 2). Canon: her six sentences in OverallModel and CoreDescription exact; `Tools/canon-size` 129,366 / 150,000. Members closed with it: VX-1237 · VX-1192 · VX-1241 · VX-1238 · VX-1242 · VX-1243 · VX-1200 · VX-1191 · VX-1030 · VX-1245 · VX-1244 · VX-1248 · VX-1239 · VX-1247 · VX-1246 · VX-1235 · VX-1268 · VX-1193 · VX-1256. Held for her: the VX-1253 and VX-1254 drafts. Record `notes/plans/vx-1202-docs-and-comment-pass.md`; handoff at the run's end.
 
 ## HELD FOR HER (bundled for the morning)
 
@@ -532,6 +566,8 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 - **A sentence of hers that the code does not quite match (said, not changed):** OverallModel's I5, as she worded it and as it landed (R-1236-25), and Settings' help line both say that once a take's quiet commits are older than 90 days only its newest ten are kept. The code keeps the ten newest at any age and removes each OTHER quiet commit once it is older than 90 days, so a take can hold more than ten (batch 1C's trace of `SavepointPruning.prunable`). The contract lines this pass added (AppSpec §9, OperationContracts) state the code's rule. The drafts file offers her a wording that matches it.
 - **VX-1268's rule (a) names no place for a kept log** (batch 1C): both phase skills remove the effort's worktree after the merge, so a log kept inside it goes too. Her own sitting kept VX-1151's gate log in the main checkout's ignored `App/Variorum/DerivedData/vx1233-evidence/`. Whether that is the place is hers; nothing was written for it.
 - **The gate rule's "short written list" of known flakes does not exist in the repo yet** (batch 1C). Not created here: where it lives, and what is on it, is hers or the harness run's.
+- **Two sentences in sections she marks settled now sit beside AppSpec §9's carve-out for sync's own writes** (the reviews' findings, not changed): OverallModel §8's "every mutation is a defined transactional operation — never ad-hoc row edits" and AppSpec §3's "operations as the only API (never ad-hoc row edits)". Whether either gains the exception is hers.
+- **Two test comments repeat sentences PR 1 corrected** (`SyncRepairTests.swift`: the "move/move race"; `MultiTenantSyncTests.swift`: the endpoints). They are core-package test files, outside the test-file edits her kickoff allowed, so they were left.
 - **The lanes plan's own ledger row 6 also says "round 5 clean at the cap".** Her ruling R-1233-42 names three records; that fourth place is left as it is.
 - *(Anything LEFT or YIELDED is added here as it happens.)*
 
@@ -544,7 +580,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | 1A — loaded canon and the contracts files | DONE (`271790872` … `16bf3698e`); checked by the orchestrator and accepted (the implementer's section below) |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | DONE (`017e6e52e` … `66bd41913`); checked by the orchestrator and accepted |
 | 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a landed (`489d6b680`) |
-| PR 1 ladder | The Opus ladder CLOSED (one round, 0B/0M/6m/4n, nine fixes checked line by line). The Fable 5.2 review: round 1 DONE, 0B/0M/7m/6n; its fixes with a fresh implementer |
+| PR 1 ladder | The Opus ladder CLOSED (one round, 0B/0M/6m/4n, nine fixes). The Fable 5.2 ladder CLOSED (one round, 0B/0M/7m/6n, seven fixes and one rider; no dispute). Both checked line by line. THE COMPARISON written. Merge asked of dec5 |
 | 2A — the MCP comment pass, four sessions | NOT STARTED |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
