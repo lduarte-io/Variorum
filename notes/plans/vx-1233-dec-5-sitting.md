@@ -17,9 +17,7 @@
 **STATE AT THE CUTOVER (verify, do not trust):**
 - Answered by her (batch 9): the waves, with VX-1261 in wave 1 and started by the coordinator; the wave labels; VX-1151's and VX-1168's remaining calls stand. Owed at this sitting's merge: addenda to QUESTIONS #293 and #294 saying so. Her yes to the harness runs' kickoff defaults is R-1233-38.
 - INV-1225 returned: VX-1225 is Debug-only, not a regression (its section below); its findings file is on main with this correction.
-- The stage: claim `vx-1233`, to be released when that walk ends (zero instances first).
-- The closeout still owed: this file's banner to CLOSED; the in-flight row retired and the latest-closeout paragraph on main; the AppSpecRecord entry; QUESTIONS addenda for #293 (R-1233-25, -26, -28 and the accept-as-built answer); the run-finals line; the PR for this branch (a merge commit); the board snapshot; memory.
-- The cleanup owed after the merge: the worktrees `~/dev/variorum-vx-1233-701pre`, `-701at982`, `-701at1168`, `-soak`, `-soak-pre982`, `-front`, any `-1225`, and `~/dev/variorum-vx-1151` with its branch (PR #60 is merged), each with its DerivedData; the probe copies under this worktree's ignored test scratchpad. The window's logs and the one red gate log are copied to the main checkout's ignored `App/Variorum/DerivedData/vx1233-evidence/` and stay until VX-701 closes.
+- DONE at the close (2026-12-06): the stage released; the closeout ledgers on main (`ba9d3c2a2`), PRs #65 and #66 merged; the eight investigation and VX-1151 worktrees and both merged branches removed; the window's logs and the one red gate log kept in the main checkout's ignored `App/Variorum/DerivedData/vx1233-evidence/` until VX-701 closes. Nothing of this sitting is left open.
 
 ## KICKOFF — her words (2026-12-05, verbatim)
 
@@ -244,6 +242,9 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-38 — the overnight defaults: yes; the waves start in a new session.** "yes that's fine, i'll be starting these waves off in a new session though since your context is already full from handling all of this stuff." The four kickoff defaults in the handoff stand for VX-1260 and VX-1261.
 
 - **R-1233-39 — after the merge, her last two words of the sitting.** "I agee with waiting for the tag fold design. i'll do it after the tag-delete memo si written in wave 1. also - the ai book tool calls you brought up seem fine." The tag fold's design sitting is held with VX-1278's memo; P-1168-8 and P-1168-7 are ruled as built (QUESTIONS #293, addendum 2).
+
+- **R-1233-40 — the docs pass's shape, by the question tool (2026-12-06, after the merge; her answers as given).** The cut: "make a ticket for the copy but it doesn't have to be in this run" — two PRs (canon, specs, runbooks and skills; then code comments), the site's, the letter's and the launch notes' copy to its own umbrella, outside this run. The nine canon-against-code tickets: "I'm ruling them in my other session". The Castle wording: "i'm working on it in the other session". The OverallModel and CoreDescription sentences: "im handling them in the other session". QUESTIONS #289 and #290: "I'm handling them in my other session". So the docs pass starts after that session is pushed and applies her rulings; it asks nothing again. Her words on this session's end: "this session will only be over when all of this is clear … i won't launch the wave's stage coordinator til you're done with everything."
+- **A board slip of mine, mended:** PR #66's title named VX-1225, so the board closed that ticket at the merge; reopened to Todo the same hour, and the `1.7` tickets checked — no other was closed that way. A PR's title names its own ticket only.
 
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
