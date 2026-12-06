@@ -40,7 +40,7 @@ Her word in the session, after the preflight (2026-12-06): "ok I want you to run
 
 ## THE ROSTER (the sub-issue listing, read 2026-12-06 at kickoff; re-listed before the ladder)
 
-VX-701 (High, Bug) · VX-1262 (Medium, Bug) · VX-1263 (High, Improvement) · VX-1264 (Medium, Debt) · VX-1227 (Low, Bug) · VX-1287 (Medium, Bug) · VX-1265 (Low, Debt). Seven members, all Todo at the listing. Related, not a member: VX-1293 (the Esc race's app-side fix, under VX-1170).
+VX-701 (High, Bug) · VX-1262 (Medium, Bug) · VX-1263 (High, Improvement) · VX-1264 (Medium, Debt) · VX-1227 (Low, Bug) · VX-1287 (Medium, Bug) · VX-1265 (Low, Debt). Seven members, all Todo at the listing. Related, not a member: VX-1293 (the Esc race's app-side fix, under VX-1170). **Re-listed before the ladder (2026-12-06 15:28): the same seven, all In Progress; nothing seated since.** VX-1260 moved to In Review.
 
 **Riders (CLAUDE.md's rule): offered, not taken.** The one adjacent open ticket in this run's Area is VX-333 ("pump() runs no main-queue hop inside a main-actor test — sweep pins that rely on it"). It was named to her before she left, with "not taken" as the default, and she let the default stand ("I think your defaults can stand and that's fine"); unit 4's implementer reads it as context for its inventory and changes nothing for it; it is in HER BUNDLE.
 
