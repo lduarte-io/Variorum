@@ -198,7 +198,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
 | 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
-| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 (the first 42 suite files) DONE: all 42 read, 36 changed, verified (see its LIVE STATUS); 2A-3 … 2A-7 to come |
+| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 (the first 42 suite files) DONE: all 42 read, 36 changed, verified (see its LIVE STATUS); 2A-3 (the next 40 suite files) IN PROGRESS (see its LIVE STATUS); 2A-4 … 2A-7 to come |
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, `e1b92841c`) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
@@ -1026,3 +1026,19 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 - Several suites' display strings still carry run and unit ids (`"13n-b U4 — the carriage end to end"`, `"VX-168 U2 — …"`, `"VX-762 — B2 part two: …"`) — strings, untouched by rule.
 - `MCPAdviceServerTests.swift`'s header lists what "these pins" keep from drifting; the file pins more than the list names (the quit/lock sentence, the organization advice, the link). Not falsified as a list of examples; left.
 - `MCPBookCursorServerTests.swift` ("A cursor minted before this build") and `MCPDivideUnchangedCallServerTests.swift` ("today's call", "today's three refusal sentences") keep time-relative phrasing that carries none of the forbidden markers; left as the rule asks.
+
+### Batch 2A-3 — LIVE STATUS (the implementer's)
+
+**Scope:** the next 40 Swift files of `Tests/VariorumMCPTests/` in sorted `git ls-files` order, `MCPDuplicateDateTitleServerTests.swift` through `MCPMintedAnswerServerTests.swift`, comment-only; this session's part of ledger row 43. **Base:** `399215a29`. **Read in full before any edit:** CLAUDE.md's "Comments in code"; this file's HER KICKOFF, WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, BATCH 2A — BRIEF and the 2A-1 and 2A-2 LIVE STATUS sections; `notes/MCPSpec.md` in full; `notes/SessionResiliencyProtocol.md`'s implementer rules; the VX-1141 form in `Operations+MCPWrites.swift` and `Operations+Structural.swift`. **The fence:** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` lists four hosted app test files, two `Tools/` scripts and the harness run's notes; no `vx-1261-*` branch exists; no file of this batch meets the harness run. **No quiet order:** builds and tests allowed.
+
+**The file set (40):** `MCPDuplicateDateTitleServerTests`, `MCPDuplicateDatingServerTests`, `MCPDuplicateNoteFilingServerTests`, `MCPDuplicateNoteServerTests`, `MCPEditServerTests`, `MCPEmptyNoteServerTests`, `MCPExpectedTextMismatchRuleTests`, `MCPExpectedTextMismatchServerTests`, `MCPFenceRekeyServerTests`, `MCPGatheringBookActsServerTests`, `MCPGatheringCursorServerTests`, `MCPGatheringGrantServerTests`, `MCPHandlerStoreFailureServerTests`, `MCPHarnessClient`, `MCPHarnessDeadline`, `MCPHarnessHygieneTests`, `MCPHarnessPoolTests`, `MCPHarnessTimeLimitTests`, `MCPHarnessWait`, `MCPHerEditorServerTests`, `MCPHersAloneSupport`, `MCPHiddenCauseServerTests`, `MCPHideOwnedServerTests`, `MCPImportSectionServerTests`, `MCPInsertBlocksServerTests`, `MCPJournalFenceWordsTests`, `MCPLanesServerTests`, `MCPLensByLabelServerTests`, `MCPLensDoorsServerTests`, `MCPLensRulePlanTests`, `MCPLibraryOnceServerTests`, `MCPLinkVersionsServerTests`, `MCPListNoteLineageServerTests`, `MCPListNotesByTagServerTests`, `MCPListWingsServerTests`, `MCPLockPostureServerTests`, `MCPMergeFormsServerTests`, `MCPMergeSecondBlockReachServerTests`, `MCPMergeUnchangedCallServerTests`, `MCPMintedAnswerServerTests` (all `.swift`; 10,863 lines).
+
+**The proof, per file, before each commit:** the lexer 2A-1 and 2A-2 used (string literals, multi-line and raw strings and interpolation honoured; line and nested block comments removed; trailing whitespace and blank lines dropped), copied to this session's scratch, compares each changed file against `399215a29`.
+
+| Files | State |
+|---|---|
+| Group 1 — `MCPDuplicateDateTitleServerTests` … `MCPFenceRekeyServerTests` (9 files) | NOT-STARTED |
+| Group 2 — `MCPGatheringBookActsServerTests` … `MCPHersAloneSupport` (12 files) | NOT-STARTED |
+| Group 3 — `MCPHiddenCauseServerTests` … `MCPLensRulePlanTests` (9 files) | NOT-STARTED |
+| Group 4 — `MCPLibraryOnceServerTests` … `MCPMintedAnswerServerTests` (10 files) | NOT-STARTED |
+| Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING |
