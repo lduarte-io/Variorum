@@ -149,9 +149,9 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 4 | I3, her wording (R-1236-26) | VX-1237 | DONE (1A, the VX-1237 commit) |
 | 5 | CoreDescription pillar 3, her wording (R-1236-23) | VX-1237 | DONE (1A, the VX-1237 commit) |
 | 6 | CoreDescription pillar 7, her wording (R-1236-18) | VX-1237 | DONE (1A, the VX-1237 commit) |
-| 7 | The ⌥⌘Z lines: OperationContracts "Structural undo and redo", AppSpec §9's line, OverallModel §3 — which buffer-writing acts also take a ⌥⌘Z entry; the two stacks still never mix | VX-1192 | TODO |
-| 8 | OverallModel §3's insurance list gains the restore bracket | VX-1192 | TODO |
-| 9 | Save a Version is one ⌥⌘Z entry; Restore and Promote register none (OperationContracts, AppSpec §9) (R-1236-6) | VX-1241 | TODO |
+| 7 | The ⌥⌘Z lines: OperationContracts "Structural undo and redo", AppSpec §9's line, OverallModel §3 — which buffer-writing acts also take a ⌥⌘Z entry; the two stacks still never mix | VX-1192 | DONE (1A, the VX-1192 + VX-1241 commit) |
+| 8 | OverallModel §3's insurance list gains the restore bracket | VX-1192 | DONE (1A, the VX-1192 + VX-1241 commit) |
+| 9 | Save a Version is one ⌥⌘Z entry; Restore and Promote register none (OperationContracts, AppSpec §9) (R-1236-6) | VX-1241 | DONE (1A, the VX-1192 + VX-1241 commit) |
 | 10 | A-05 AppSpec §4: an edit's rows | VX-1238 | TODO |
 | 11 | A-06 AppSpec §6: the uniqueness rule's scope | VX-1238 | TODO |
 | 12 | A-07 AppSpec §9: "every mutation" and the rows sync applies | VX-1238 | TODO |
@@ -324,7 +324,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | Ledger rows | State |
 |---|---|
 | 1–6 (VX-1237, her six sentences) | DONE (this commit) — each checked character for character against the intake's quotes by script |
-| 7–9 (VX-1192 + VX-1241, the ⌥⌘Z lines) | NOT-STARTED |
+| 7–9 (VX-1192 + VX-1241, the ⌥⌘Z lines) | DONE (the VX-1192 + VX-1241 commit) — the registration sites read are under "Traces" below |
 | 10–19 (VX-1238) | NOT-STARTED |
 | 20 (VX-1242) | NOT-STARTED |
 | 21 (VX-1243) | NOT-STARTED |
@@ -333,3 +333,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 24 (VX-1195) | NOT-STARTED |
 | 25 (VX-1030) | NOT-STARTED |
 | `Tools/canon-size` · the changed-sentence table | PENDING (at the end) |
+
+**Traces (what each piece rests on; the changed-sentence table at the end quotes every before and after).**
+
+- **7–9, the registration sites read.** Every `undoStack?.register(` call under `Sources/VariorumCore/Operations/` (87 sites by grep) and the app's `withCompound(` callers. The entries whose inverse restores a buffer (`registerStructuralEntry(… restoringTexts:)`) are the structural ops (divide, extract, Split at Newlines) plus exactly three buffer-writing acts: `editTakesAtomically` (`Operations+TakeEdits.swift`; her Delete in Every Take and Replace in Every Take in `EditorSurfaceController`, and a leg inside the cross-block compound and Make Block), the wire's `edit_take` (`editTakeUnderInsurance`, `Operations+MCPEdits.swift`) and the wire's `restore_commit` (`restoreCommitForClient`, `Operations+MCPNoteEdits.swift`). Her own `restoreCommit` and `autosave` register none. `saveNoteVersion` registers one entry, "Save a Version" (`registerMintedContainerEntry` — the inverse tombstones the copy, `revertMintedContainer`); `restoreNoteVersion` registers none and clears the redo future; `promoteNoteVersion` registers none. `UndoStack.register` is internal, so the app reaches the stack only through these operations and `withCompound`. The wire's other metadata writes (labels, locks, tags, comments …) also register one client-named entry each: batch 1B's sentence, not this one (see "Found beyond the brief").
