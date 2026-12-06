@@ -205,7 +205,7 @@ Two different tests, two tickets:
 |---|---|---|---|
 | INV-701 | VX-701 | `~/dev/variorum-vx-1233` (this branch; probes only under the ignored `App/Variorum/VariorumTests/scratchpad/`) | `notes/plans/vx-1233/inv-vx-701.md` |
 | INV-746 | VX-746 | a detached build tree `~/dev/variorum-vx-1233-soak` at `origin/main` (never committed to) | `notes/plans/vx-1233/inv-vx-746.md` (committed from `~/dev/variorum-vx-1233`, by path) |
-| INV-FRONT | — | queued after the two above | why the hosted test app cannot become active or key, and what would make it so |
+| INV-FRONT | VX-1233 (her ask) | a detached build tree `~/dev/variorum-vx-1233-front` at `origin/main` | `notes/plans/vx-1233/inv-front.md` |
 
 ### INV-701 BRIEF — the Esc pin (VX-701) against VX-982's diff, and the instrumented whole-target run
 
@@ -243,7 +243,31 @@ Two different tests, two tickets:
 
 **Return** when step 1 is written and the products for your window legs are built — with the plan, the predicted reading of each leg named before it runs, and what you need from the orchestrator.
 
-### ENVIRONMENT TRAPS (binding; both briefs carry this section)
+### INV-FRONT BRIEF — why the hosted test app cannot come to the front, and what would let it
+
+Her words: "I also don't know why the test app can't be brought to the front - maybe we should fix that."
+
+**You investigate; you build no fix.** Nothing you write to source, tests, schemes or tools is committed — instruments live under ignored paths and in DerivedData. Your one committed artifact is `notes/plans/vx-1233/inv-front.md`, committed by path from `~/dev/variorum-vx-1233`. Your build tree is a detached worktree you create, `~/dev/variorum-vx-1233-front` (`git -C ~/dev/variorum worktree add --detach ~/dev/variorum-vx-1233-front origin/main`); other investigators' trees are theirs — never build in them.
+
+**What is on record (pointers, to verify, not to trust):**
+- `App/Variorum/VariorumTests/WindowsTests.swift` (its measured host facts near the top): in the test host `NSApp.isActive` is false and no window becomes key by itself — measured on macOS 26.5.2, not re-measured on 27.
+- VX-1151's run: a hosted pin of a page move passed at 7 pt while the live Debug app moved about 175 pt, and only a DEBUG-logged live trace on the Debug app found the double move. dec3's process note says the test host "runs inactive with no key window and cannot be activated". Find what was actually tried, and how, in `notes/plans/vx-1151-execution-plan.md` on the branch `vx-1151-lanes-colour-polish` (read it with `git show origin/vx-1151-lanes-colour-polish:notes/plans/vx-1151-execution-plan.md`; the worktree `~/dev/variorum-vx-1151` is READ ONLY) — the W-3 walk row and its live trace.
+- VX-984's unit 4 (`notes/plans/fixes/vx-984-test-hygiene-flakes.md`, UNIT 4 RECORD): its probe logged `isKeyWindow`, `NSApp.keyWindow` and `NSApp.isActive` per turn and ran a "key steal" forcing; C5 there names the question. The find board's Esc pin (VX-701, INV-701's unit — do not redo it) fails when a SwiftUI field's focus request never lands.
+- The walk kit activates the dev-store Debug app from outside with System Events (`Tools/WalkKit/keys.sh`, `click.sh`: `set frontmost of (first application process whose unix id is <pid>) to true`), and that works for the Debug app in walks. VX-531 (Canceled, not reproduced) once saw the Ambient app's activation "declined" when raised from a background shell.
+- Hosted runs are launched by `xcodebuild` from a terminal session inside tmux on this Mac; the author is usually remote, so no user input precedes the launch.
+
+**Answer these, each claim labelled TRACED (in code), MEASURED (in a run you name) or a READING:**
+1. What state the test host is actually in during a hosted run on macOS 27 — its activation policy, `NSApp.isActive`, its key and main windows, the frontmost process — and WHY: what in the app's launch path, the test bundle's injection, the scheme, or macOS's activation rules for a process the user did not bring forward puts it there. One Sonnet subagent, read-only, may fetch EXTERNAL facts (Apple's documentation on activation since macOS 14, XCTest host launch behaviour).
+2. What could make it active with a key window, as candidates to try in one short window, cheapest first: in-process requests (`NSApp.activate`, `NSRunningApplication.current.activate`, an activation-policy change first, `makeKeyAndOrderFront` after activation); the out-of-process road the walk kit already uses (System Events `set frontmost` on the host's pid); a launch-side setting. For each, what you would measure after it: `isActive`, `keyWindow`, the frontmost pid, and whether a SwiftUI text field's focus request then lands.
+3. What it would cost: which suites assume the inactive host (search for pins of that fact and for harness code that works around it), what an active test host does to the author's keyboard focus when she is at the machine (the walk guard's author check exists for that reason), and what it does to the pointer-injection suites.
+4. The options for her, with what each buys: for example, the stage road bringing the host forward once per run from outside; a helper that focus-dependent pins call; leaving the host as it is and keeping live walks for focus-dependent behaviour. Do not choose for her; say what the evidence supports.
+
+**Step 1 (headless, start now):** the reading and the trace for questions 1 and 3; a throwaway probe suite for question 2's candidates (under the ignored `App/Variorum/VariorumTests/scratchpad/` of YOUR build tree) with its products built by `build-for-testing`.
+**Step 2:** the WINDOW PLAN in your findings file — each leg, its command, its predicted reading named before it runs. You run nothing hosted until the orchestrator's GO.
+
+**Return** when step 1 is written and the probe's products are built.
+
+### ENVIRONMENT TRAPS (binding; every brief carries this section)
 
 - Work only in the trees your brief names. Never touch `~/dev/variorum` (main's checkout) or `~/dev/variorum-vm-271`. `~/dev/variorum-vx-1151` is READ ONLY (its gate evidence); never build, run or write there.
 - Instance checks: `pgrep -lx Variorum` and `pgrep -lf "MacOS/Variorum$"`, discriminated by PATH (the test host matches mid-run). Never quit or kill a real-store instance. No Release build, nothing into `/Applications`. Never put the literal path of the installed app's executable folder in a command line — write it with a bracket, `/Applications/[V]ariorum.app/Contents/MacOS`.
@@ -267,7 +291,7 @@ Two different tests, two tickets:
 | 2 | VX-1233 minted; worktree, branch and in-flight row | DONE |
 | 3 | INV-701 (static trace, then its window plan) | RUNNING |
 | 4 | INV-746 (static trace, then its window plan) | STATIC TRACE RETURNED; its hosted legs wait for the stage (after her look) |
-| 5 | INV-FRONT (the test app's activation) | QUEUED |
+| 5 | INV-FRONT (the test app's activation) | SPAWNED once INV-746 returned (two Opus at once, never three) |
 | 6 | The handoffs' ledger — every open item, owned | WRITTEN; batch 1 ruled (R-1233-1…4) |
 | 7 | The Debug app dressed for her look (PR #60's branch on the dev store) | UP on the Pro's screen since 20:13, the dressing seen; the stage held under claim `vx-1233` |
 | 8 | The docs reconciliation plan | INPUTS GATHERED, a draft shape written; her decisions owed |
