@@ -1949,3 +1949,15 @@ A sitting: her handoffs of 2026-12-03/04 handled with her (VX-1151's, the dec3 c
 **Process rulings:** the gate rule for a named flake, four lines (VX-1235); 1.7 held until it is solid, with a `1.7` label and three wave labels; both harness umbrellas run now, the second started by the wave's coordinator.
 
 **The investigation** (its findings files under `notes/plans/vx-1233/`, its probe sources beside them): VX-982 created neither of the two Takes test failures; the Esc pin's race and the soak's race are named and forced; the hosted test app can be brought forward. `Tools/canon-size` 126,529 / 150,000. MOBILE PARITY: nothing mobile-visible.
+
+## VX-1278 — the tag-delete design memo (2026-12-06, /architect-phase, overnight at her word R-1233-44; branch `vx-1278-tag-delete-memo`; PR #67, merge `14a1ba4d6`; the record `notes/plans/vx-1278/record.md`)
+
+A memo, not a build: `notes/plans/vx-1278/memo-tag-delete.md`, written for her understanding before anything more is built on tag deletion, and read with the tag fold's memo at one design sitting (R-1233-39). Her words that asked for it, at her look on 2026-12-05: "if a tag that a lane depends on is deliberately deleted i feel like that lane should probably be deleted or have the tag rule that was a part of it deleted. and if there was a gathering based on that tag - is that deleted too? i'm having concerns that tag delete hasn't been thought through well enough. are there other things we need to consider with it"
+
+**Canon changed:** nothing. No contract line of the product changed and no ruling was made.
+
+**What it traced** (each with its file in the record's ledger; read in the code, nothing run): a rule term over a deleted tag is false, so "not" over it is true for every note — at a gathering's assembly, a lane, a book's catch-up, and a shared gathering's reach; nothing distinguishes a fold's retired tag from a tag she deleted; tags are never purged, so a put-back door (VX-238) is possible and would move no note between books; every find-or-make-by-name road mints a new tag for a deleted name, which breaks Quicknotes for good when its tag is deleted; the whole-wing move is a fourth way a tag goes away and already re-points rules, lanes, outflow and group-by by path; one per-device store holds a tag id (the Index's group choice).
+
+**Standing rulings it meets, none changed:** the dead-terms rule (the 13i sitting record §19, ratified §24), R-1233-17 (VX-1277), R-1236-27, QUESTIONS #217 (VX-238), R-1151-9 (VX-1186). Its ten questions wait for her sitting.
+
+**Cast.** Fable orchestrated and wrote; one Opus reader built the inventory (`notes/plans/vx-1278/inventory.md`), read-only; no implementer, no reviewer, no ladder (her kickoff: "No build plan and no review ladder"). Born: VX-1294, VX-1295. `Tools/canon-size` 126,529 / 150,000. MOBILE PARITY: nothing mobile-visible.
