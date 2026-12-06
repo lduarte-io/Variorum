@@ -323,12 +323,16 @@ struct TagColorEscapeTests {
     @Test func escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() async throws {
         let shown = try await present("t-escape-own-window")
         defer { shown.close() }
-        // The popover made key, as the road says; an inactive host makes nothing key, and the
-        // event's own window — the popover's — stands in.
-        shown.popover.makeKey()
+        // The popover made key the way her click in its field makes it: the field first
+        // responder in the popover's window, then that window key. An inactive host makes
+        // nothing key, and the event's own window — the popover's — stands in.
+        if let field = Self.views(NSTextField.self, in: shown.popover).first(where: \.isEditable) {
+            shown.popover.makeFirstResponder(field)
+        }
+        shown.popover.makeKeyAndOrderFront(nil)
         await Self.turns(3)
         try #require(NSApp.keyWindow === shown.popover || (NSApp.keyWindow == nil && !NSApp.isActive),
-                     "the premise: the popover is key (or the inactive host has none); the key window is \(Self.describe(NSApp.keyWindow)) and the app is \(NSApp.isActive ? "active" : "inactive")")
+                     "the premise: the popover is key (or the inactive host has none); the key window is \(Self.describe(NSApp.keyWindow)) and the app is \(NSApp.isActive ? "active" : "inactive"); the popover's window canBecomeKey=\(shown.popover.canBecomeKey), its first responder \(shown.popover.firstResponder.map { "\(type(of: $0))" } ?? "none")")
         try await pressEscape(shown, to: shown.popover, label: "own-window")
         #expect(shown.writes.all.isEmpty && !shown.selector.isOpen,
                 "⎋ on the popover's own window abandoned the draft: writes \(shown.writes.all), open \(shown.selector.isOpen)")

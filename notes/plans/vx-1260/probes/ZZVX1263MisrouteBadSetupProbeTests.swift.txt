@@ -1,0 +1,46 @@
+//
+//  ZZVX1263MisrouteBadSetupProbeTests.swift — VX-1260 unit 3, second session (A-1260-9). A THROWAWAY
+//  probe under the ignored test scratchpad; never committed (its source is kept as text under
+//  notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  The Esc boundary pin's new branch, read through the very lines the pin runs
+//  (`TakesFindBoardTests.expectTheFieldTookTheKeyboardOrTheTracedMisroute`), against the states a
+//  bound that expired without the field can meet — each forced by construction — beside the OLD
+//  precondition (`#expect(fieldTook, …)`) copied verbatim in spirit (one plain expectation).
+//  Predicted, per case: the field's editor at the bound, a live pane at the bound, a read pane
+//  reached through a live pane → each FAILS BY NAME ("a third state") with no known issue; the
+//  traced misroute → the known issue recorded, nothing else; the field took it → nothing recorded.
+//  The OLD precondition fails every one of the four bound-expired states the same way.
+//
+
+import Foundation
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("VX1263 probe — the Esc boundary pin's misroute branch on forced states (throwaway)", .serialized)
+struct ZZVX1263MisrouteBadSetupProbeTests {
+    typealias Holder = TakesFindBoardTests.KeyboardHolder
+
+    private func new(_ fieldTook: Bool, _ holder: Holder, _ moves: [Holder]) -> Bool {
+        let going = TakesFindBoardTests().expectTheFieldTookTheKeyboardOrTheTracedMisroute(
+            fieldTook: fieldTook, holder: holder, movesSinceCommandF: moves)
+        print("ZZVX1263BAD|NEW fieldTook=\(fieldTook) holder=\(holder) moves=\(moves) → goesOn=\(going)")
+        return going
+    }
+
+    private func old(_ fieldTook: Bool, _ holder: Holder) {
+        #expect(fieldTook, "precondition: the field took the keyboard — it had not after 10 s (the keyboard: \(holder))")
+    }
+
+    @Test func newBranchOnTheFieldsEditorAtTheBound() { _ = new(false, .findField, [.findField]) }
+    @Test func newBranchOnALivePaneAtTheBound() { _ = new(false, .livePane(block: 40), []) }
+    @Test func newBranchOnAReadPaneReachedThroughALivePane() {
+        _ = new(false, .readPane(block: 30), [.livePane(block: 40), .readPane(block: 30)])
+    }
+    @Test func newBranchOnTheTracedMisroute() { _ = new(false, .readPane(block: 30), [.readPane(block: 30)]) }
+    @Test func newBranchWhenTheFieldTookIt() { #expect(new(true, .findField, [.findField])) }
+
+    @Test func oldPreconditionOnTheFieldsEditorAtTheBound() { old(false, .findField) }
+    @Test func oldPreconditionOnTheTracedMisroute() { old(false, .readPane(block: 30)) }
+}
