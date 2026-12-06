@@ -26,6 +26,7 @@ import AppKit
 import Dependencies
 import Foundation
 import GRDB
+import Observation
 import SwiftUI
 import Testing
 import VariorumCore
@@ -54,6 +55,33 @@ struct TakesFindBoardTests {
             try? await Task.sleep(for: .milliseconds(20))
             if predicate() { return }
         }
+    }
+
+    /// One generous wall-clock bound for every event these pins wait on: a
+    /// whole-target run stretches each turn, so an event is waited for by
+    /// the clock, and one that never comes fails by name.
+    nonisolated private static let eventBound: TimeInterval = 10
+
+    /// A wait for an EVENT: `settle`'s turn (forced layout and display, a
+    /// 20-ms pump, a yield, a 20-ms sleep) until `predicate` holds, under one
+    /// wall-clock bound — never a count of turns, which work paced by the
+    /// wall clock (the article landing's corrections) can outrun in a slow
+    /// host. Returns whether it held; the caller fails by name when it did not.
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        within seconds: TimeInterval, until predicate: () -> Bool
+    ) async -> Bool {
+        let bound = Date().addingTimeInterval(seconds)
+        repeat {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return true }
+        } while Date() < bound
+        return false
     }
 
     private func panes(in view: NSView) -> [PaneTextView] {
@@ -90,6 +118,124 @@ struct TakesFindBoardTests {
         let frame = pane.convert(pane.bounds, to: article.contentView)
         let visible = article.contentView.bounds
         return frame.minY >= visible.minY - 2 && frame.maxY <= visible.maxY + 2
+    }
+
+    /// The find bar's text field — the one field on the board — by its prompt.
+    private func findField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable,
+           field.placeholderString == TakesFindCopy.fieldPrompt
+            || field.placeholderAttributedString?.string == TakesFindCopy.fieldPrompt {
+            return field
+        }
+        for sub in view.subviews {
+            if let field = findField(in: sub) { return field }
+        }
+        return nil
+    }
+
+    /// Who holds the keyboard, in the words a failure needs: a pane by its
+    /// block's number and its liveness at that moment, the find field's
+    /// editor, the window, nothing.
+    private enum KeyboardHolder: Equatable, CustomStringConvertible {
+        case livePane(block: Int)
+        case readPane(block: Int)
+        case findField
+        case window
+        case nothing
+        case other(String)
+
+        var description: String {
+            switch self {
+            case .livePane(let block): "block \(block)'s LIVE pane"
+            case .readPane(let block): "block \(block)'s READ pane"
+            case .findField: "the find field's editor"
+            case .window: "the window"
+            case .nothing: "nothing"
+            case .other(let type): "a \(type)"
+            }
+        }
+
+        var isLivePane: Bool { if case .livePane = self { true } else { false } }
+        var isReadPane: Bool { if case .readPane = self { true } else { false } }
+    }
+
+    private func keyboardHolder(
+        _ responder: NSResponder?, in window: NSWindow, hosting: NSView,
+        blocks: [(block: String, variant: String)]
+    ) -> KeyboardHolder {
+        guard let responder else { return .nothing }
+        if responder === window { return .window }
+        if let pane = responder as? PaneTextView {
+            let variant = pane.identifier?.rawValue.split(separator: "|").last.map(String.init)
+            let block = (blocks.firstIndex { $0.variant == variant } ?? -1) + 1
+            return pane.isEditable ? .livePane(block: block) : .readPane(block: block)
+        }
+        if let text = responder as? NSTextView, text.isFieldEditor,
+           let owner = text.delegate as? NSView, owner.isDescendant(of: hosting) {
+            return .findField
+        }
+        return .other(String(describing: type(of: responder)))
+    }
+
+    /// Every keyboard move in a window from the moment it starts, each
+    /// described when it happened (a pane's liveness then, not later).
+    @MainActor
+    private final class ResponderTrail {
+        private(set) var moves: [KeyboardHolder] = []
+        private var observation: NSKeyValueObservation?
+
+        init(_ window: NSWindow, describe: @escaping @MainActor @Sendable (NSResponder?) -> KeyboardHolder) {
+            observation = window.observe(\.firstResponder, options: [.new]) { [weak self] observed, _ in
+                MainActor.assumeIsolated {
+                    self?.moves.append(describe(observed.firstResponder))
+                }
+            }
+        }
+
+        func stop() {
+            observation?.invalidate()
+            observation = nil
+        }
+    }
+
+    /// When each of a board's landing corrections was DECIDED, on the wall
+    /// clock the landing itself runs on: the observation fires inside the
+    /// watch's decision (the count's write), before the board spends it.
+    @MainActor
+    private final class CorrectionClock {
+        private(set) var decided: [CFAbsoluteTime] = []
+        private var stopped = false
+
+        func watch(_ model: TakesViewModel) {
+            guard !stopped else { return }
+            withObservationTracking {
+                _ = model.articleLandingCorrections
+            } onChange: { [weak self, weak model] in
+                let now = CFAbsoluteTimeGetCurrent()
+                MainActor.assumeIsolated {
+                    guard let self, let model, !self.stopped else { return }
+                    self.decided.append(now)
+                    // Tracking fires once; re-armed after this write lands
+                    // (corrections are spaced by the landing's hold).
+                    Task { @MainActor [weak self, weak model] in
+                        guard let self, let model else { return }
+                        self.watch(model)
+                    }
+                }
+            }
+        }
+
+        func stop() { stopped = true }
+    }
+
+    /// Whether the entry landing's DEBUG story shows the column re-estimating
+    /// (`content=`) after the landing's second correction (`HOP 2`).
+    private func reEstimatedAfterSecondCorrection(_ model: TakesViewModel) -> Bool {
+        let lines = model.board.article.landingStory.lines
+        guard let land = lines.lastIndex(where: { $0.hasSuffix(" LAND") }),
+              let hop2 = lines[land...].firstIndex(where: { $0.hasPrefix("HOP 2 ") })
+        else { return false }
+        return lines[(hop2 + 1)...].contains { $0.hasPrefix("content=") }
     }
 
     private struct Fixture: @unchecked Sendable {
@@ -152,15 +298,7 @@ struct TakesFindBoardTests {
             let mount: @MainActor (TakesViewModel) async -> (
                 NSWindow, NSHostingView<TakesBoardView>
             ) = { model in
-                let window = NSWindow(
-                    contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
-                    styleMask: [.titled], backing: .buffered, defer: false)
-                window.isReleasedWhenClosed = false
-                let hosting = NSHostingView(
-                    rootView: TakesBoardView(session: session, postID: post.id, model: model))
-                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
-                window.contentView = hosting
-                window.makeKeyAndOrderFront(nil)
+                let (window, hosting) = self.bareMount(model, session: session, postID: post.id)
                 windows.append(window)
                 await self.settle(window, hosting, until: {
                     self.panes(in: hosting).contains {
@@ -172,6 +310,60 @@ struct TakesFindBoardTests {
             }
             try await body(session, fixture, db, mount)
         }
+    }
+
+    /// The board in its window with NO settle (the mount's first half). The
+    /// caller closes the window.
+    private func bareMount(
+        _ model: TakesViewModel, session: AppSession, postID: String
+    ) -> (NSWindow, NSHostingView<TakesBoardView>) {
+        let window = NSWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(
+            rootView: TakesBoardView(session: session, postID: postID, model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        return (window, hosting)
+    }
+
+    /// **Showing 1 of the mode round trip the Esc pins stage:** the entry
+    /// reveals her block, her hand ends the landing and scrolls the page to
+    /// the top, and the board leaves — so the next mount's remembered page
+    /// (the TOP) does not hold her block, and its entry landing reveals it.
+    /// Her HAND ends the landing first: in the app her wheel scroll is
+    /// `isPositionedByUser` and ends it, while the harness's clip scroll is
+    /// not seen as hers (the `TakesArticleScrollTests` pattern) — without it
+    /// a still-watched landing corrects the page back before she leaves.
+    private func showTheEntryThenLeaveAtTheTop(
+        _ first: TakesViewModel, target: (block: String, variant: String),
+        mount: @MainActor (TakesViewModel) async -> (NSWindow, NSHostingView<TakesBoardView>)
+    ) async throws {
+        let (window1, hosting1) = await mount(first)
+        let article1 = try #require(articleScrollView(in: hosting1))
+        let revealed = await settle(window1, hosting1, within: Self.eventBound) {
+            self.pane(target.variant, in: hosting1).map { self.isOnScreen($0, article1) } ?? false
+        }
+        try #require(revealed, """
+            showing 1: the entry landing never put her block's row on screen in \
+            \(Int(Self.eventBound)) s
+            """)
+        first.clearArticleLanding()
+        article1.contentView.scroll(to: .zero)
+        article1.reflectScrolledClipView(article1.contentView)
+        let atTheTop = await settle(window1, hosting1, within: Self.eventBound) {
+            first.rememberedArticlePlace == TakesBoardLayout.ArticlePlace.top
+        }
+        try #require(atTheTop, """
+            showing 1: the session never remembered the page at the TOP in \
+            \(Int(Self.eventBound)) s (it holds \(String(describing: first.rememberedArticlePlace)))
+            """)
+        // Leaving: the board unmounts (its handlers go with it).
+        window1.contentView = nil
+        first.teardown()
+        window1.orderOut(nil)
     }
 
     private func landingModel(
@@ -435,6 +627,189 @@ struct TakesFindBoardTests {
             // Esc did not move the page to the ring's row.
             #expect(pane(far.variant, in: hosting) == nil,
                     "Esc never moves the page (decision 1's 'her place kept')")
+        }
+    }
+
+    /// How many times the forced race runs in one host: once, unless a run
+    /// asks for more with `TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=N` in
+    /// front of `xcodebuild` (the host sees it without the prefix).
+    nonisolated static let raceReps: [Int] = {
+        let asked = ProcessInfo.processInfo.environment["VARIORUM_TAKES_FIND_RACE_REPS"]
+            .flatMap { Int($0) } ?? 1
+        return Array(1...max(1, asked))
+    }()
+
+    /// **⌘F right after the entry landing's second correction has re-laid out
+    /// the column: the bar's field never gets the keyboard** — the race the
+    /// Esc pin above used to meet by timing, hit on purpose (the trace:
+    /// `notes/plans/vx-1233/inv-vx-701.md` §9). The bar asks for its field's
+    /// focus ONCE, as it appears; in the update that inserts it, SwiftUI's
+    /// focus bridge carries that request out against a READ pane instead,
+    /// and nothing asks again.
+    ///
+    /// The order is reached by construction, never by a delay: the showing-2
+    /// board is mounted bare so this poll owns every turn; a correction is
+    /// decided on the main queue, which runs only at this body's awaits, so a
+    /// check after every await sees the second one as soon as it can exist;
+    /// then the column's re-estimate after it (the landing story's
+    /// `content=` after `HOP 2` — already run during that await, or forced
+    /// here); then ⌘F, with no await between that check and the call. Every
+    /// premise of the order is a plain expectation; a rep whose order did
+    /// not hold is red, never a pass.
+    ///
+    /// Plain: ⌘F inside the pending landing ends it (the bar's viewport arm),
+    /// the bar is on screen with its field attached, and the state is the
+    /// traced misroute and nothing else — a READ pane holds the keyboard, no
+    /// pane claim moved it (a claim only ever takes it into a LIVE pane), and
+    /// the field never held it. The known issue wraps only "the field took
+    /// the keyboard"; it is not intermittent, so the day the bar's focus is
+    /// fixed it stops being recorded and this pin fails — that fix's
+    /// red-on-old, unwrapped by its fixer.
+    @Test(arguments: TakesFindBoardTests.raceReps)
+    func commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_ rep: Int) async throws {
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let target = fixture.blocks[39]
+            let token = enterOn(target, router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            let first = try await landingModel(session: session, fixture: fixture, db: db)
+            try await showTheEntryThenLeaveAtTheTop(first, target: target, mount: mount)
+
+            // Showing 2 — the round trip: the entry landing reveals block 40.
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            try #require(model.articleLanding != nil, "premise: the entry landing is pending at the mount")
+            let clock = CorrectionClock()
+            clock.watch(model)
+            let (window, hosting) = bareMount(model, session: session, postID: fixture.postID)
+            defer {
+                clock.stop()
+                window.orderOut(nil)
+                window.close()
+            }
+
+            // The second correction, decided. Each turn forces the board's
+            // layout and pumps it as the harness's settle does; the checks run
+            // after every one-millisecond await.
+            let pollBound = Date().addingTimeInterval(Self.eventBound)
+            var reached = false
+            poll: while Date() < pollBound {
+                hosting.layoutSubtreeIfNeeded()
+                window.layoutIfNeeded()
+                window.displayIfNeeded()
+                pump(0.02)
+                let turnEnds = Date().addingTimeInterval(0.02)
+                while Date() < turnEnds {
+                    try? await Task.sleep(for: .milliseconds(1))
+                    if model.articleLandingCorrections >= 2 {
+                        reached = true
+                        break poll
+                    }
+                    if model.articleLanding == nil { break poll }
+                }
+            }
+            try #require(reached, """
+                premise: the entry landing made a second correction — it \
+                \(model.articleLanding == nil ? "ended" : "was still pending after \(Int(Self.eventBound)) s") \
+                with \(model.articleLandingCorrections) (story: \
+                \(model.board.article.landingStory.lines.suffix(8).joined(separator: " | ")))
+                """)
+
+            // Then the column's re-estimate after it: forced here when the
+            // await that saw the correction did not already run it — first
+            // synchronous passes (nothing paced by a clock or another queue
+            // runs between them), then one-millisecond awaits for the run
+            // loop's own pass.
+            var forcedPasses = 0
+            var awaitedMs = 0
+            let reEstimateBound = Date().addingTimeInterval(1)
+            while !reEstimatedAfterSecondCorrection(model) {
+                if forcedPasses < 3 {
+                    forcedPasses += 1
+                    hosting.layoutSubtreeIfNeeded()
+                    window.layoutIfNeeded()
+                    window.displayIfNeeded()
+                } else if Date() < reEstimateBound {
+                    try? await Task.sleep(for: .milliseconds(1))
+                    awaitedMs += 1
+                } else {
+                    break
+                }
+            }
+
+            // The premises, read with no await before ⌘F.
+            let story = model.board.article.landingStory.lines
+            let corrections = model.articleLandingCorrections
+            let pendingAtOpen = model.articleLanding != nil
+            let reEstimated = reEstimatedAfterSecondCorrection(model)
+            let p40 = pane(target.variant, in: hosting)
+            let p40LiveAndHolding = p40.map { $0.isEditable && window.firstResponder === $0 } ?? false
+            let blocks = fixture.blocks
+            let describe: @MainActor @Sendable (NSResponder?) -> KeyboardHolder = { responder in
+                self.keyboardHolder(responder, in: window, hosting: hosting, blocks: blocks)
+            }
+            let trail = ResponderTrail(window, describe: describe)
+            defer { trail.stop() }
+            let openedAt = CFAbsoluteTimeGetCurrent()
+            model.find.open()
+            let openEndedTheLanding = model.articleLanding == nil
+
+            let msAfter = clock.decided.count >= 2
+                ? "\(Int(((openedAt - clock.decided[1]) * 1000).rounded())) ms" : "? ms"
+            let hop2 = story.last { $0.hasPrefix("HOP 2 ") } ?? "no HOP 2 line"
+            let pass = forcedPasses == 0
+                ? "ran before the poll saw the correction"
+                : "after \(forcedPasses) forced pass(es) and \(awaitedMs) ms of awaits"
+            let order = "rep \(rep): \(hop2); ⌘F \(msAfter) after it was decided; the re-estimate \(pass)"
+            #expect(corrections == 2, "premise: two corrections counted at ⌘F (\(corrections)) — \(order)")
+            #expect(pendingAtOpen, "premise: the landing is pending at ⌘F — \(order)")
+            #expect(reEstimated, """
+                premise: the column reported its re-estimate after the second correction — \(order) \
+                (story: \(story.suffix(8).joined(separator: " | ")))
+                """)
+            #expect(p40LiveAndHolding, """
+                premise: block 40's pane is live and holds the keyboard at ⌘F (it is \
+                \(describe(window.firstResponder))) — \(order)
+                """)
+            #expect(openEndedTheLanding, "⌘F inside a pending landing ends it (the bar's viewport arm) — \(order)")
+
+            // The bar's one focus request, carried out: wait for the update that
+            // inserts the bar to resolve it — the field holding the keyboard
+            // (and the model told), or a read pane holding it.
+            @MainActor func fieldTookTheKeyboard() -> Bool {
+                model.find.fieldHoldsKeyboard && describe(window.firstResponder) == .findField
+            }
+            let resolved = await settle(window, hosting, within: Self.eventBound) {
+                guard self.findField(in: hosting)?.window === window else { return false }
+                return describe(window.firstResponder).isReadPane || fieldTookTheKeyboard()
+            }
+            let holder = describe(window.firstResponder)
+            let appKey = NSApp.keyWindow.map { $0 === window ? "this window" : "another window" } ?? "none"
+            let facts = """
+                \(order); the keyboard: \(holder); its moves since ⌘F: \(trail.moves); \
+                fieldHoldsKeyboard=\(model.find.fieldHoldsKeyboard); NSApp.isActive=\(NSApp.isActive), \
+                window key=\(window.isKeyWindow), the app's key window: \(appKey)
+                """
+            #expect(resolved, """
+                the bar's focus request settled nowhere in \(Int(Self.eventBound)) s — neither the \
+                field nor a read pane took the keyboard — \(facts)
+                """)
+            #expect(findField(in: hosting)?.window === window,
+                    "the bar is on screen with its field attached — \(facts)")
+            let held = fieldTookTheKeyboard()
+            let misrouted = holder.isReadPane && !model.find.fieldHoldsKeyboard
+                && !trail.moves.contains { $0.isLivePane || $0 == .findField }
+            #expect(held || misrouted, """
+                a third state: neither the field holding the keyboard nor the traced misroute (a READ \
+                pane holding it, no pane claim on the way, the field never holding it) — \(facts)
+                """)
+            withKnownIssue(
+                "VX-1293: SwiftUI's focus bridge carries the bar's one focus request out against a READ pane when ⌘F follows the landing's late correction"
+            ) {
+                #expect(held, "the find field took the keyboard — \(facts)")
+            }
         }
     }
 
