@@ -496,6 +496,24 @@ Her words: "I also don't know why the test app can't be brought to the front - m
 
 **Return** with the section written and pushed, and a final message: the road in three sentences; the per-tree counts; the answer to her question with its evidence class; the fix's shapes; what you did not verify. Watch your context: past about 400k tokens, write what you have and return.
 
+### INV-1225 BRIEF — which merge put the tag field's match list under the page (a live walk across builds)
+
+Her words: "that looks like a bug - ican't see the tag fill in options", and, with a screenshot of her Air's released 1.6 drawing the list over the page: "this is what it looks like right now, where it looks good". VX-1225 is a regression since 1.6 (published 2026-11-29). This unit names the merge.
+
+**You walk and write findings; you fix nothing and change no tracked file.** Your one committed artifact is `notes/plans/vx-1233/inv-vx-1225.md`, committed by path from `~/dev/variorum-vx-1233` and pushed (`git pull --no-rebase` first; never `git add -A`).
+
+**The stage is held for you:** the orchestrator holds claim `vx-1233` and gives you the GO for this walk in its spawn message; you do not claim or release. Read `Tools/WalkKit/README.md` whole first and drive only with its helpers (`click.sh`, `keys.sh`, the capture helper, `guard.sh`): the author guard before every act, the dev-store Debug build only, zero Variorum instances between launches (quit YOUR instance by its pid's own road, never by pattern), captures into a folder ending `-screens` under this worktree's ignored build folder. Never her installed app, never Settings ▸ Protection, never the "record the twelve words" card.
+
+**The builds already made** (each a Debug app at `<tree>/App/Variorum/DerivedData/<tag>/Build/Products/Debug/Variorum.app`): the tree before VX-982 (`~/dev/variorum-vx-1233-701pre`, tag `vx1233-701pre`, `ea1651659`) · with VX-982 (`~/dev/variorum-vx-1233-701at982`, `vx1233-701at982`, `12ab7cea2`) · with VX-1168 (`~/dev/variorum-vx-1233-701at1168`, `vx1233-701at1168`, `b4fb8cafc`) · main before VX-1151 (`~/dev/variorum-vx-1233`, `vx1233-701main`, `81406a289`) · VX-1151's (`~/dev/variorum-vx-1151`, `vx1151walk`, now main's code).
+
+**The check, per build:** launch it on the dev store, open any note in Write, press the note header's "#" door, type one letter that matches a tag, capture the window, and judge: the match list drawn OVER the page (good, as her 1.6 shows) or UNDER it with only its top edge showing (the bug). Quit, confirm zero instances, next build.
+
+**The bisect:** start with the oldest build made. If it is already broken, go earlier by building older merge commits yourself, headless (`xcodebuild build`, scheme `Variorum`, `platform=macOS`, configuration `Debug`, its own `-derivedDataPath DerivedData/vx1233-1225-<sha>` in a detached worktree `~/dev/variorum-vx-1233-1225`), walking back through main's merge commits toward 1.6 — **but never launch a build older than VX-1085's merge on the dev store** (the store's schema is at that run's version; an older build must not open it). VX-1085's merge is the first after 1.6, so that bound still names the merge. No build runs while a walk is on screen.
+
+**Then, read-only:** in the merge you name, the hunk most likely responsible (the list is meant to hang over the page by the masthead's z-order — `Core/Views/TagInlineField.swift` and its hosts), as a READING unless the diff makes it certain.
+
+**Return** with the findings file pushed and a final message: the first bad build and the last good one, by merge; the likely hunk and how sure; every folder you created; what you did not verify.
+
 ### ENVIRONMENT TRAPS (binding; every brief carries this section)
 
 - Work only in the trees your brief names. Never touch `~/dev/variorum` (main's checkout) or `~/dev/variorum-vm-271`. `~/dev/variorum-vx-1151` is READ ONLY (its gate evidence); never build, run or write there.
