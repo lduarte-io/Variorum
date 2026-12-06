@@ -125,7 +125,10 @@ They serialize. On a merge ask: verify the branch contains `origin/main`
 merging, then send the GO (merge commit only). Also verify that nothing outside
 `notes/` changed between the tree the merge-moment run tested and the branch tip, and
 in main's own delta since then (`git diff --name-only <tested> <tip> | grep -v
-'^notes/'`). A docs-only move needs no re-test. On the SHA: broadcast "main moved:
+'^notes/'`). Where main came in by a merge, read main's delta from that merge's SECOND
+parent, never by diffing the merge commit itself against main: that diff lists the branch's own
+files as main's delta (the 2026-12-03 window caught it before a GO). A docs-only move needs no
+re-test. On the SHA: broadcast "main moved:
 <SHA>, merge it in before your merge" to every open effort. Batch the merge commit
 with its on-main ledger and handoff commits into one broadcast where you can, and send
 the merge SHA alone only when a waiting run can start its merge-in early.
@@ -138,6 +141,15 @@ the merge SHA alone only when a waiting run can start its merge-in early.
   (`git merge-tree --write-tree <a> <b>`). Two branches that both add to
   `Registry/Capability*.swift` is the VX-648 trap: the later merger re-runs CapabilityRegistryTests
   and ShellChromeTests after its merge-in.
+
+## Reading a gate (her gate rule, R-1233-24 — IDENTICAL in run-phase, architect-phase and stage-coordinator; a session loads one skill, so each carries it whole: edit the three together)
+
+The four lines, as put to her and agreed:
+
+1. a failure is a known flake only if the test is on a short written list with an open ticket and passes alone right after — anything else is a red gate;
+2. it is never called green — the gate line quotes the run's own result and says "passed with one named flake: X", and the sighting goes on the flake's ticket that day;
+3. no pass when the run's own changes touch the code that test covers — a short written trace of why it is unrelated, or one more whole run;
+4. twice in a row and it stops being a flake — the next merge waits until it is traced or fixed, unless she says go.
 
 ## /Applications installs (her real store)
 - **`/Applications` holds RELEASES only** (her ruling 2026-11-08, VX-931). No merge, wave
@@ -185,7 +197,9 @@ hard-stopped), make sure it cleaned up, and finish what it missed:
 ## Traps the 2026-10-27/28/29 windows taught (check every result line against them)
 - **Executed counts or no verdict.** `-only-testing` silently drops FILE names
   (`TutorialBooksChapterTests` is a file holding two types; `BookArchiveFacesTests` a file holding
-  three), and the list must be a zsh ARRAY.
+  three), and the list must be a zsh ARRAY. It silently drops a NESTED suite too (the 2026-12-03
+  window: 44 names ran as 42 suites): name the parent, and count the names against the suites executed in
+  every result line.
   "Executed 0" with TEST EXECUTE SUCCEEDED is no verdict. On the simulator, a back-to-back boot can
   refuse the launch (SpringBoard "Busy / failed preflight", 0 executed): a fresh boot plus a settle
   recovers it.
@@ -238,7 +252,11 @@ hard-stopped), make sure it cleaned up, and finish what it missed:
 - **Watchers confirm "free" twice,** a few seconds apart: one read can land between a bridge's
   release and the taker's claim. A bridge claim comes before any investigation.
 - **"Quiet" means:** freeze the other sessions' headless work by message, get the confirmation, and
-  name in the GO whatever cannot be paused.
+  name in the GO whatever cannot be paused. **Quiet holds until the gate's LAST timing-sensitive leg
+  ends** — never lifted at the Mac leg's end when a phone leg follows (in the 2026-12-03 window two phone
+  legs met load ~48 and ~33 from builds resumed at the Mac seam). **A quiet order reaches an
+  orchestrator, not the helpers it already spawned:** the order asks it to pause those too, and its
+  confirmation covers them (that night a reviewer's helper ran three Swift probes inside a freeze).
 
 ## Lessons the 2026-11-29 window taught (`notes/handoffs/coordinator-2026-11-29-handoff.md`; accepted at her 2026-12-01 sitting)
 - **Never put the walk guard's literal pattern in any command line while a walk may run.** Write
