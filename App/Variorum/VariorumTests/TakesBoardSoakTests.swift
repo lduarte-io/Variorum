@@ -19,9 +19,8 @@
 //    real width (the clipped-take class, soaked).
 //  - An empty chosen take still renders its article pane (R103's kept
 //    line).
-//  - The AD-2 invariant: a bloomed block's rail/pager cards never exceed
-//    the visible page capacity — every further take is behind an explicit
-//    door, never silently clipped.
+//  - A bloomed block's strip draws exactly its fan — nothing missing (the
+//    unreachable-take class), nothing duplicated.
 //
 //  Non-vacuity is enforced per seed: the sequence opens with one of each
 //  core action, and the counts are asserted at the end.
@@ -229,14 +228,12 @@ struct TakesBoardSoakTests {
         expectStripsDrawTheirFans(identified, model, tag: tag)
     }
 
-    /// Invariant 5 — the AD-2 class under the S4-24 HYBRID (13b 4D — JUSTIFIED
-    /// EDIT, her ruling): the strip carries EVERY take now (free scroll + the
-    /// ◀ ▶ pager + the counter, one brain), so the invariant flips from "≤ the
-    /// discrete page capacity" to "exactly the fan — nothing missing (the
-    /// unreachable-take class), nothing duplicated". A realized bloom renders
-    /// its whole strip. The count is what the board last DREW; the fan is what
-    /// the model holds now — the two read one projection, so they part only
-    /// when an adoption has not been drawn yet.
+    /// Invariant 5 — the strip carries EVERY take (S4-24's hybrid: free scroll
+    /// + the ◀ ▶ pager + the counter, one brain), so a realized bloom draws
+    /// exactly its fan — nothing missing (the unreachable-take class), nothing
+    /// duplicated. The count is what the board last DREW; the fan is what the
+    /// model holds now — the two read one projection, so they part only when
+    /// an adoption has not been drawn yet.
     private func expectStripsDrawTheirFans(
         _ identified: [PaneIdentity], _ model: TakesViewModel, tag: String
     ) {
@@ -636,7 +633,7 @@ struct TakesBoardSoakTests {
     /// red, built by construction: the mint behind pending typing is DEFERRED
     /// (the debounce never flushes on its own here, so nothing adopts it), and
     /// the stored projection is adopted at the end of the third turn — where
-    /// a settle of three fixed turns returned straight into the check, which
+    /// a settle of three fixed turns would return straight into the check and
     /// read "strips 4 cards for a fan of 5". The settle has to see the reading
     /// move and draw again.
     @Test func anAdoptionAtTheEndOfASettleTurnIsDrawnBeforeTheCheck() async throws {

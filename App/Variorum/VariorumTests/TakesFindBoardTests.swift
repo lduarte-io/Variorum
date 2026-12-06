@@ -553,8 +553,8 @@ struct TakesFindBoardTests {
     /// **⌘F after the entry landing has ENDED: the field took the keyboard, or
     /// the traced misroute and nothing else.** In an active app the bar's one
     /// focus request can still be carried out against a READ pane when the
-    /// update that inserts the bar also re-lays out the column (VX-1293;
-    /// measured after the landing's end, `notes/plans/vx-1260/unit-3-active-host.md`).
+    /// update that inserts the bar also re-lays out the column (measured after
+    /// the landing's end: `notes/plans/vx-1260/unit-3-active-host.md`).
     /// That state — a READ pane holding the keyboard, no live pane and never
     /// the field's editor since ⌘F — records an intermittent known issue and
     /// ends the pin there (`false`); any other state without the field fails
@@ -694,8 +694,8 @@ struct TakesFindBoardTests {
     }()
 
     /// **⌘F right after the entry landing's second correction has re-laid out
-    /// the column: the bar's field never gets the keyboard** — the race the
-    /// Esc pin above used to meet by timing, hit on purpose (the trace:
+    /// the column: the bar's field never gets the keyboard** — the race ⌘F
+    /// pressed inside the pending landing can meet, hit on purpose (the trace:
     /// `notes/plans/vx-1233/inv-vx-701.md` §9). The bar asks for its field's
     /// focus ONCE, as it appears; in the update that inserts it, SwiftUI's
     /// focus bridge carries that request out against a READ pane instead,

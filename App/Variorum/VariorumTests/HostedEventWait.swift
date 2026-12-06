@@ -10,7 +10,7 @@
 //  thing they wait for, take one generous wall-clock bound, and tell the
 //  caller whether it came, so a bound that expires fails BY NAME, apart
 //  from the claim the test pins (`notes/plans/vx-1260-what-the-gate-sees.md`,
-//  H-1 and H-2).
+//  H-1).
 //
 //  **A fixed wait may stand only where no clock races it, and Write's settle
 //  hop is no clock.** Write's arrival parks its landings (the caret's reveal,
