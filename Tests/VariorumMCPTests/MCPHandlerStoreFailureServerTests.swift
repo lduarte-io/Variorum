@@ -7,23 +7,23 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-773 (the VX-981 run, batch 4): DEBUG-only, the whole suite — every test drives
+// VX-773: DEBUG-only, the whole suite — every test drives
 // the host's DEBUG `handlerReadProbe`. The release-configuration test build compiles
 // this target where that seam does not exist.
 #if DEBUG
 
-// VX-776 (the VX-808 run, Unit B5 — the VX-369 sweep's row 19, deferred at the
-// VX-771 run because no headless store can fail a READ): a store read that fails
-// inside `MCPSession`'s SDK handlers — the standing read behind `tools/list`, the
-// waiting-key check behind every `tools/call` — left the handler as a throw, and
-// the SDK answered it with a JSON-RPC internal error carrying the error's
+// VX-776 (the VX-369 sweep's read side — no headless store can fail a READ by
+// itself): a store read that fails inside `MCPSession`'s SDK handlers — the
+// standing read behind `tools/list`, the waiting-key check behind every
+// `tools/call` — left the handler as a throw, and the SDK answered it with a
+// JSON-RPC internal error carrying the error's
 // `localizedDescription`: GRDB's description, the executed SQL included. THE
 // FAILING READER (`MCPServerHost.handlerReadProbe`, DEBUG-only — `MCPSession.
 // handlerRead`) makes such a read fail as a broken store does; both handlers now
 // speak through THE ONE CHAIN (`MCPWireRefusalCopy`, P-771-11's form: SQLite's code
 // and its own message, never the SQL, no claim about what landed). RED ON OLD.
 
-/// The store-failure sentence (PROVISIONAL P-771-11), spelled here so the pins
+/// The store-failure sentence (P-771-11), spelled here so the pins
 /// compile and run on the tree before the words.
 private func storeWords(_ detail: String) -> String {
     "Variorum's library store refused the work (\(detail)), so this call may not have landed — read what it "

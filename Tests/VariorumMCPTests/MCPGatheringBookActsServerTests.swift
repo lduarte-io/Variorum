@@ -8,9 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-639 — A GATHERING GETS A BOOK's ACTS AT EDIT; THE RULE STAYS HERS (the VX-648
-// run, batch 2; her ruling 2026-10-28, QUESTIONS #245 RB-7: "we literally just built
-// set_starred for notes, so why is it not allowed to do it on a gathering?" → book
+// VX-639 — A GATHERING GETS A BOOK's ACTS AT EDIT; THE RULE STAYS HERS (RB-7: book
 // parity at the edit rung, the rule staying hers). At EDIT on the gathering PLACE —
 // its own grant or its wing's — `rename_book`, `archive_book` / `unarchive_book`,
 // `delete_book` and `set_starred` act on a gathering exactly as on a book: her

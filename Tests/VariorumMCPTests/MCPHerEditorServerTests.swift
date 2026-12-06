@@ -7,15 +7,15 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-275 (Run VX-246, U3 — the record `notes/plans/fixes/vx-246-mcp-door-fixes-
-// ai-docs.md`, U3 UNIT RECORD): HER EDITOR vs THE WIRE, headless. Her ruling
-// (a): before a wire delete lands, the app saves what she has typed and moves
-// her pane off the deleted note, exactly as her own Delete door does — and the
-// wider class traced beside it (an act that freezes, rewrites, restructures or
-// copies a take she may be typing in reads the STORED row, never her pending
-// buffer). Written BEFORE the fix, on the seam tree: `MCPHostHooks.beforeWrite`
-// and `MCPWriteReceipt.notesLeftDead` exist and nothing calls or sets them, so
-// every pin here that says "the flush ran first" is RED on old.
+// VX-275 (`notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`): HER EDITOR vs
+// THE WIRE, headless. Her ruling (a): before a wire delete lands, the app saves
+// what she has typed and moves her pane off the deleted note, exactly as her own
+// Delete door does — and the wider class traced beside it (an act that freezes,
+// rewrites, restructures or copies a take she may be typing in reads the STORED
+// row, never her pending buffer). Written BEFORE the fix, on the seam tree:
+// `MCPHostHooks.beforeWrite` and `MCPWriteReceipt.notesLeftDead` exist and
+// nothing calls or sets them, so every pin here that says "the flush ran first"
+// is RED on old.
 //
 // THE MODEL OF HER OPEN EDITOR (`HerOpenEditor`): the app's `AutosaveCoordinator`
 // as the wire meets it — the WHOLE take text held pending per take, and a
@@ -53,7 +53,7 @@ private final class HerOpenEditor: Sendable {
                 try operations.autosave(takeID, text: text, charDelta: 1)
                 pending.withValue { $0[takeID] = nil }
             } catch {
-                // kept pending — the coordinator's posture (Phase 7 MAJOR 1)
+                // kept pending — the coordinator's posture
             }
         }
     }
@@ -183,21 +183,20 @@ struct MCPHerEditorServerTests {
                 ("edit_take", ["take_id": id, "text": .string("new"), "expected_text": .string("old")]),
                 ("restore_commit", ["commit_id": id]),
                 ("divide_block", ["block_id": id, "second_half_starts_with": .string("Two")]),
-                // VX-159 (justified edit, the ritual): the per-take form reads
-                // every take it names as stored.
+                // VX-159: the per-take form reads every take it names as
+                // stored.
                 ("divide_block", ["block_id": id, "cuts": .array([
                     .object(["take_id": id, "second_half_starts_with": .string("Two")])])]),
                 ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id")]),
-                // VX-159 (justified edit, the ritual): the hand pairing joins and
-                // carries the takes it names as stored.
+                // VX-159: the hand pairing joins and carries the takes it names
+                // as stored.
                 ("merge_blocks", ["first_block_id": id, "second_block_id": .string("other-id"), "pairings": .array([
                     .object(["first_take_id": id, "second_take_id": .string("other-id")])])]),
-                // VX-1047 / VX-1048 (justified edit, the ritual): the passage
-                // acts cut the STORED take.
+                // VX-1047 / VX-1048: the passage acts cut the STORED take.
                 ("extract_block", ["block_id": id, "starts_with": .string("Two")]),
                 ("move_span_to_take", ["take_id": id, "passage": .string("Two")]),
-                // VX-1049 (justified edit, the ritual): takes made blocks COPY
-                // the stored words and ARCHIVE the originals.
+                // VX-1049: takes made blocks COPY the stored words and ARCHIVE
+                // the originals.
                 ("take_to_block", ["take_id": id]),
                 ("take_to_block", ["block_id": id]),
                 ("save_commit", ["take_id": id, "message": .string("keep")]),
@@ -361,8 +360,7 @@ struct MCPHerEditorServerTests {
                 "expected_text": .string("Her line."),
             ])
             #expect(edited.isError == true, "the client's read is stale against what she typed: \(edited.text)")
-            // VX-760 (A JUSTIFIED EDIT, the ritual — the VX-771 run, batch 2):
-            // the op's own precondition still refuses; the wire now says the fact
+            // VX-760: the op's own precondition refuses; the wire says the fact
             // pattern the two texts prove — the client's text is the start of
             // hers — keeping the "it has grown since" reading, never the raw case.
             #expect(edited.text.contains("expected_text matches only the start of the take"), "\(edited.text)")
@@ -374,9 +372,9 @@ struct MCPHerEditorServerTests {
         }
     }
 
-    /// VX-761 (the VX-771 run, batch 2): the REPLACE form meets her latest
-    /// text too — the same job, so the same flush, in its own turn ahead of the
-    /// act — and its passage is found in the words she just typed. **RED on
+    /// VX-761: the REPLACE form meets her latest text too — the same job, so
+    /// the same flush, in its own turn ahead of the act — and its passage is
+    /// found in the words she just typed. **RED on
     /// old:** the old parse knows no `old_str` (no text, so it refuses).
     @Test func aWirePassageReplacementMeetsHerLatestTextFirst() async throws {
         let h = try ServerHarness()
@@ -713,11 +711,11 @@ struct MCPHerEditorServerTests {
         }
     }
 
-    // MARK: - COPY: duplicate_note (VX-311, VX-336 U6a — APPENDED; nothing above modified)
+    // MARK: - COPY: duplicate_note (VX-311)
 
-    /// A duplicate COPIES her takes, as a version does — her own Duplicate as
-    /// Version flushes first (`AppSession.runCopying`, 13e E10), so the wire's
-    /// does too, in its own turn before the act's (the run record's D-311-6).
+    /// A duplicate COPIES her takes, as a version does — her own Duplicate
+    /// flushes first (`AppSession.runCopying`), so the wire's does too, in its
+    /// own turn before the act's.
     /// **RED on old:** `Unknown tool: duplicate_note.` — no flush, no copy.
     @Test func aWireDuplicateAsksForHerFlushAndCopiesHerLatestText() async throws {
         let h = try ServerHarness()
@@ -737,14 +735,13 @@ struct MCPHerEditorServerTests {
         }
     }
 
-    // MARK: - COPY: copy_note_to_wing (VX-765 — the VX-771 ladder, round 1's MINOR; APPENDED)
+    // MARK: - COPY: copy_note_to_wing (VX-765)
 
     /// Her Copy to Wing COPIES every take exactly as her Duplicate does
     /// (`copyPost`), so the wire's flushes first too, in its own turn before
     /// the act's (`Job.flushesHerEditorFirst`'s `.copyNoteToWing` arm). The
-    /// behaviour was already right; this pin closes the coverage hole the
-    /// ladder found — GREEN-ONLY by design (no red-on-old is owed: nothing was
-    /// broken).
+    /// behaviour was already right; this pin closes a coverage hole —
+    /// GREEN-ONLY by design (no red-on-old is owed: nothing was broken).
     @Test func aWireWingCopyAsksForHerFlushAndCopiesHerLatestText() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

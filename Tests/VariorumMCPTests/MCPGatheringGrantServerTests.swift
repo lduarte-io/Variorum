@@ -8,13 +8,12 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-549 (VX-548 batch 3) — A GATHERING AS A GRANT PLACE, on the wire. Her
-// sitting (2026-10-27, RATIFIED): "Gathering joins the grant scopes; reach is
-// resolved by assembling the rule at read time … The Private fence wins every
-// tie … Rungs: read/suggest behave normally over members; write_new mints the
-// note bookless in the wing and applies the rule's tags so it assembles in …
-// edit applies to member notes. Starring is not on the wire … so write_new on a
-// rule tagging can't satisfy (star terms) refuses honestly."
+// VX-549 — A GATHERING AS A GRANT PLACE, on the wire: a gathering joins the grant
+// scopes; its reach is resolved by assembling the rule at read time; the Private
+// fence wins every tie; read and suggest behave normally over its members; write new
+// mints the note bookless in the wing wearing the rule's tags, so it assembles in
+// (born starred where only a star lets it in — VX-596, below); edit applies to member
+// notes.
 //
 // Every pin drives a real client over the socket. Red on the old tree by
 // construction: no grant could name a gathering (v1_24's CHECK and the op's
@@ -276,15 +275,14 @@ struct MCPGatheringGrantServerTests {
         }
     }
 
-    /// The pin above's once grant, at `into`'s SEAM (the ladder's round 1,
-    /// finding 3 — a NIT, hollow as a bug): the gathering arm honours
+    /// The pin above's once grant, at `into`'s SEAM: the gathering arm honours
     /// `spendsAfter` exactly as the book arm does — `false` (a caller whose
     /// guard re-decides and spends inside the act's own transaction) leaves the
     /// once grant for that guard; the default spends it by the landed act. No
-    /// tool reaches the gathering arm with `false` today (`create_note` and
-    /// `import_document` keep the default; the two `spendsAfter: false` callers
-    /// never admit a gathering), so this pins the symmetry a future caller
-    /// relies on — never a product road.
+    /// tool reaches the gathering arm with `false` (`create_note` and
+    /// `import_document` keep the default; a caller passing `false` never
+    /// admits a gathering), so this pins the arm's symmetry — never a product
+    /// road.
     @Test func theGatheringArmSpendsAfterExactlyAsTheBookArmDoes() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -353,17 +351,14 @@ struct MCPGatheringGrantServerTests {
         try h.database.read { try Queries.starredNoteIDs($0) }
     }
 
-    /// **A DELIBERATE FLIP (VX-596 — her ruling 2026-10-27: "let's add the star
-    /// over the wire, it might as well be included"; VX-549's refusal "stands
-    /// until this lands", its own text).** Was
-    /// `aRuleThatNeedsAStarRefusesWriteNewInWordsAndWritesNothing`: `create_note`
-    /// into `#parser AND ★` answered "Its rule needs a starred note, and only the
-    /// author can star one." and minted nothing. Now the rule's star is the
-    /// wire's to give: the note lands born STARRED (her gathering door's arm —
+    /// **VX-596: the rule's star is the wire's to give.** `create_note` into
+    /// `#parser AND ★` lands the note born STARRED (her gathering door's arm —
     /// the ONE star write, cap-exempt, so a full Starred list never blocks the
     /// mint), wearing the rule's tags, assembled in, heard by a living book whose
     /// rule is the star, with ONE client-named undo; the answer says
-    /// `starred: true` (RB-1, PROVISIONAL — absent on every other mint).
+    /// `starred: true` (RB-1 — absent on every other mint). RED ON OLD: the
+    /// call answered "Its rule needs a starred note, and only the author can
+    /// star one." and minted nothing.
     @Test func aRuleThatNeedsAStarMintsTheNoteStarredWithOneClientNamedUndo() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -371,9 +366,9 @@ struct MCPGatheringGrantServerTests {
             let w = try world(h) { parser, _ in .and([.tag(parser.id), .star]) }
             let starBook = try h.operations.createReading(
                 name: "starred things", kind: .book, querySpec: try RuleGrammar.encode(.star), wingId: w.wing.id)
-            // Fifteen stars already (the old cap's number — JUSTIFIED EDIT, VX-643:
-            // the cap is retired, so the literal keeps this pin's old premise
-            // without naming the gone `Operations.starLimit`).
+            // Fifteen stars already — the number the retired star cap stopped
+            // at (VX-643), so a full Starred list is shown never blocking the
+            // mint.
             for index in 0..<15 {
                 let filler = try h.operations.createPost(title: "filler \(index)")
                 try h.operations.setStarred(.post(filler.id), starred: true)
@@ -417,7 +412,7 @@ struct MCPGatheringGrantServerTests {
         }
     }
 
-    /// RB-1 as built (PROVISIONAL): the wire plans TAGS FIRST, as VX-549 built it,
+    /// RB-1 as built: the wire plans TAGS FIRST, as VX-549 built it,
     /// and stars only where a star is the only way in — so `★ OR #parser` still
     /// takes the tag and stars nothing (her door would star), every answer on such
     /// a rule byte-unchanged (no `starred` key).
@@ -458,12 +453,10 @@ struct MCPGatheringGrantServerTests {
     }
 
     /// **VX-609 — the just-in-time ask on a star-rule gathering is no dead door.**
-    /// The VX-548 final walk: a READ grant's `create_note` raised the ask
-    /// offering write new ("it can also make new notes in it…"), her answered
-    /// Once minted the grant — and the retry then refused with the star sentence,
-    /// the grant sitting unspent: a door that could never act (P-2). Now her
-    /// answer's grant is honest: the retry lands, starred. RED ON OLD (the
-    /// retry's refusal).
+    /// A READ grant's `create_note` raises the ask offering write new; her
+    /// answered Once mints the grant, and the retry lands, starred — never a
+    /// grant sitting unspent behind a door that could never act (P-2). RED ON
+    /// OLD: the retry refused with the star sentence.
     @Test func anAnsweredAskOnAStarRuleGatheringLandsTheNoteNeverADeadDoor() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

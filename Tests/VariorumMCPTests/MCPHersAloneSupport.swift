@@ -6,16 +6,14 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-184 LADDER ROUND 1 — THE `hersAlone` OVERCLAIM (the opus-reviewer's MINOR,
-// agreed): the U5 record said "the server pins assert the columns byte-identical
-// after every act", and only `rename_book`'s pin read them. This makes the
-// sentence true: the five U5 server suites route EVERY wire call through
-// `callKeepingHersAlone`, which reads the columns R-VX184-2 keeps hers alone —
-// Private (`ai_private_at`), Seal (`sealed_at`, a note's `locked`) and Own
-// (`owned`) — before and after the call and expects them byte-identical, a
-// refused call included. A strengthening of the pins, not a bug fix: no MCP road
-// writes those columns, so these expectations are green on both sides (the run
-// record's ROUND 1 FIX PASS says so, with a mutation that proves they bite).
+// THE HERS-ALONE COLUMNS ACROSS EVERY WIRE CALL: the library-edit server suites
+// route their wire calls through `callKeepingHersAlone`, which reads the columns
+// R-VX184-2 keeps hers alone — Private (`ai_private_at`), Seal (`sealed_at`, a
+// note's `locked`) and Own (`owned`) — before and after the call and expects them
+// byte-identical, a refused call included. A strengthening of the pins, not a bug
+// fix: no MCP road writes those columns, so these expectations are green on both
+// sides (`notes/plans/fixes/vx-184-mcp-launch-polish.md` records a mutation that
+// proves they bite).
 
 extension ServerHarness {
     /// The hers-alone columns (R-VX184-2), read whole: every reading's

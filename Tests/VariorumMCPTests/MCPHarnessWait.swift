@@ -3,8 +3,7 @@ import Foundation
 
 @testable import VariorumMCPSocket
 
-// VX-850 (the VX-926 run, U1 — the record `notes/plans/fixes/vx-926-test-flakes.md`,
-// "## U1 record") — THE HARNESS's ONE WAIT.
+// VX-850 (`notes/plans/fixes/vx-926-test-flakes.md`) — THE HARNESS's ONE WAIT.
 //
 // The server under test runs on this test process's cooperative pool, exactly
 // `activeProcessorCount` threads wide: `MCPServerHost.serve` starts each connection
@@ -14,7 +13,7 @@ import Foundation
 // inside an async test body — so once their waits (plus any other busy test bodies)
 // covered the pool, no server could take a thread to answer any of them until the
 // timeouts expired: a circular wait, red as "got no answer to its initialize", a nil
-// read, a premise miss (Phase 1, C2–C4; pinned by `MCPHarnessPoolTests`).
+// read, a premise miss (pinned by `MCPHarnessPoolTests`).
 //
 // Every wait whose answer depends on the server under test goes through here, on
 // TWO rules:
@@ -24,9 +23,8 @@ import Foundation
 //      cooperative-pool thread").
 //   2. THE HARNESS's ONE BOUND — the wait is bounded by `HarnessDeadline.seconds`
 //      (`receiveSeconds`), the limit every SDK-driven act already carries: O-7's
-//      rule (the VX-771 run, which gave four raw helpers this bound and "took them
-//      out of the family"), carried to every raw wait. A bound exists so a server
-//      that never answers fails a test NAMED instead of hanging the run (VX-132);
+//      rule, carried to every raw wait. A bound exists so a server that never
+//      answers fails a test NAMED instead of hanging the run (VX-132);
 //      an in-process server under a congested pool answers seconds late (8.9 s seen
 //      in a full MCP-target run), so a hand-picked 5 s bound read the pool's queue,
 //      never the server.
@@ -60,8 +58,7 @@ enum HarnessWait {
     }
 }
 
-// MARK: - The raw clients, one copy (VX-850: these were three files' private copies,
-// one of them still on a hand-picked 5 s bound)
+// MARK: - The raw clients, one copy (VX-850)
 
 /// A raw client on `directory`'s socket that NAMES ITSELF: its setup key's
 /// preamble, then an `initialize` as `name`, the server's answer read under the
