@@ -28,7 +28,9 @@
 #   86  Tools/WalkKit/guard.sh --author did not exit 0 (her app running, or someone at the machine) — FINAL, never retried
 # Refused before the command starts: 80 usage (no xcodebuild test command; no --app, -xctestrun or -derivedDataPath to
 # find the app by; a path that is not …/Build/Products/Debug/Variorum.app or holds no executable; the road's own suites
-# skipped) · 83 the app's path, as given or with symlinks resolved, under /Applications or ~/Applications.
+# skipped; an -only-testing or -skip-testing naming the whole VariorumTests target — beside the road's two suites
+# xcodebuild would run only those two, so drop it) · 83 the app's path, as given or with symlinks resolved, under
+# /Applications or ~/Applications.
 # After the act: 87 the frontmost pid is not the host's within 5 s. And 89: the command ended and no READY line came.
 #
 # EXIT: the command's own status when the act was done and read back; otherwise the refusal's code (the command's own
@@ -201,8 +203,16 @@ for (( i = 2; i <= $#cmd; i++ )); do
     -only-testing|-skip-testing) val=${cmd[i+1]-} ;;
     *) continue ;;
   esac
+  # A selector naming the whole target: beside the road's two suites xcodebuild runs only the narrower selection
+  # (measured — a whole-target run shrank to 4 tests in 2 suites), and skipping it skips the hold too.
+  if [[ ${val%%/#} == $TARGET ]]; then
+    shown=$cmd[i]; [[ $shown == *:* ]] || shown="$shown $val"
+    [[ $cmd[i] == -skip-testing* ]] \
+      && refuse 80 "$shown skips the whole $TARGET target, the road's own suites with it — drop it"
+    refuse 80 "$shown names the whole $TARGET target, which the road's two suites would shrink to themselves — drop it: with no -only-testing the whole target runs, the hold first and the close last"
+  fi
   if [[ $cmd[i] == -skip-testing* ]]; then
-    [[ $val == $TARGET || $val == $HOLD || $val == $HOLD/* || $val == $CLOSE || $val == $CLOSE/* ]] \
+    [[ $val == $HOLD || $val == $HOLD/* || $val == $CLOSE || $val == $CLOSE/* ]] \
       && refuse 80 "the road's own suites cannot be skipped ($cmd[i] $val)"
   else
     selects=1

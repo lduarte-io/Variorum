@@ -213,10 +213,23 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, SECOND S
 | # | Piece | State |
 |---|---|---|
 | S1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; this record whole; `Tools/active-host`, its pins, the hold and the close; `LibraryWhenGridKeysTests.swift`, `TagColorEscapeTests.swift` whole; the posting sites `BookcaseMastheadPopoverTests.swift:336`, `WindowsTests.swift:353` (and `BecameActiveOneRoundTests.swift`'s posts, on a private center); `TakesFindBoardTests.swift`'s boundary pin and unit 1's account of its waits; `inv-vx-701.md` §9; the whole activated run's log, grepped; `Tools/assert-tests-ran --help`) | DONE |
-| S2 | Piece 1 — F-1260-3: the script refuses a whole-target selector (code 80); its pins | NOT STARTED |
+| S2 | Piece 1 — F-1260-3: the script refuses a whole-target selector (code 80); its pins | DONE (this commit) — PIECE 1 below: 40 of 40 pins PASS on the new script; on the old one the six new cases FAIL (the four `-only-testing` forms RAN the command and the act; the two `-skip-testing` forms were refused already, with the old sentence) |
 | S3 | Piece 2 — F-1260-4: the hold counts only real resigns (and another app taking the front); the close's verdict one pure function; the recorder's pins | NOT STARTED |
 | S4 | Piece 3 — the premise reds: `LibraryWhenGridKeysPopoverTests` (two), `TagColorEscapeTests` (four), traced and made to hold in both shapes | NOT STARTED |
 | S5 | Piece 4 — F-1260-5: the Esc boundary pin measured in the active host (a throwaway probe for the passes between the landing's end and ⌘F; `TakesFindBoardTests.swift` unchanged) | NOT STARTED |
 | S6 | The products (`build-for-testing`, `DerivedData/vx1260-u3b`), the WINDOW PLAN, READY | NOT STARTED |
 | S7 | The window, read | PENDING the GO |
 | S8 | Piece 5 — the shape's evidence: the proposed gate line and the background list | PENDING the window |
+
+## PIECE 1 — F-1260-3: a whole-target selector is refused (MEASURED, headless)
+
+**The mechanism (TRACED + the orchestrator's MEASURED false start):** the script counted every `-only-testing` as a suite selection and added the hold and the close to it; a target-level selector beside suite-level ones does not make a union — xcodebuild runs the narrower selection ("✔ Test run with 4 tests in 2 suites passed after 0.624 seconds."). A `-skip-testing` naming the target was already refused (code 80), as "the road's own suites cannot be skipped".
+
+**The change (`Tools/active-host`, the selector loop):** any `-only-testing` or `-skip-testing` whose value is the whole `VariorumTests` target — joined (`:VariorumTests`) or two-word (`-only-testing VariorumTests`), alone or beside suite names, a trailing slash ignored — is refused before anything starts, code 80, with a sentence that says to drop it: "… names the whole VariorumTests target, which the road's two suites would shrink to themselves — drop it: with no -only-testing the whole target runs, the hold first and the close last" (`-skip-testing`: "… skips the whole VariorumTests target, the road's own suites with it — drop it"). The header's refusal list says the same.
+
+**The pins (`Tools/active-host-pins.zsh`, six new cases; a new `PIN_SAYS` check — the script's output must hold the sentence):** `-only-testing:VariorumTests` alone · the two-word form · beside a suite · with a trailing slash · `-skip-testing:VariorumTests` alone · `-skip-testing VariorumTests` beside a suite. Each asserts exit 80, the `REFUSED (80)` line, the sentence, the command never started, the act never ran.
+
+| Run | Result |
+|---|---|
+| `zsh Tools/active-host-pins.zsh` (the new script) | "active-host pins: 0 failing of 40" (≈ 31 s) |
+| the same pins on the old script (`git show HEAD:Tools/active-host`, a scratch copy) | "6 failing of 40" — the four `-only-testing` cases: "exit 0, want 80; the act ran 1 time(s); … the command ran"; the two `-skip-testing` cases: refused 80 already, "the script never said 'skips the whole VariorumTests target'" |

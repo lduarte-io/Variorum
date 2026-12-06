@@ -124,7 +124,7 @@ fails=0 n=0
 #   @EXE@ is the case's app executable) · PIN_ENV=$ENV_TEST (pid 4242's environment; 'none': unreadable) ·
 #   PIN_CONSOLE=unlocked|locked|offconsole|otheruser|unreadable · PIN_GUARD_RC=0 · PIN_FRONT_AFTER (default: the acted
 #   pid) · PIN_RC=0 (the command's own status) · PIN_EXPECT (extra checks: ran-command, no-command, road-suites,
-#   no-road-suites, request, guard-once, guard-last)
+#   no-road-suites, request, guard-once, guard-last) · PIN_SAYS (text the script's output must hold)
 #   In the command, @XCTESTRUN@ and @DD@ are the case's products.
 run_case() {
   local name=$1 want=$2 act=$3; shift 3
@@ -168,6 +168,7 @@ exit ${PIN_GUARD_RC:-0}' > $C/Tools/WalkKit/guard.sh
     once) [[ $(grep '^osascript-act' $C/calls) == 'osascript-act 4242' ]] || { ok=0; why+=("the act ran $acts time(s), not once on 4242") } ;;
   esac
   (( want >= 80 )) && [[ $out != *"REFUSED ($want)"* ]] && { ok=0; why+=("no 'REFUSED ($want)' line") }
+  [[ -n ${PIN_SAYS-} && $out != *"$PIN_SAYS"* ]] && { ok=0; why+=("the script never said '$PIN_SAYS'") }
   local e
   for e in ${=PIN_EXPECT-}; do
     case $e in
@@ -244,6 +245,19 @@ PIN_EXPECT=no-command run_case "80: the app path is not a Build/Products/Debug V
 PIN_EXPECT=no-command run_case "80: no executable at the app path" 80 none --app @C@/none/Build/Products/Debug/Variorum.app xcodebuild test $ONLY
 PIN_EXPECT=no-command run_case "80: the hold skipped" 80 none $XC $ONLY -skip-testing:VariorumTests/ActiveHostHoldTests
 PIN_EXPECT=no-command run_case "80: the close skipped" 80 none $XC -skip-testing VariorumTests/ActiveHostCloseTests
+# A selector naming the whole target would shrink the run to the road's two suites (or skip the hold): refused, every form.
+PIN_EXPECT=no-command PIN_SAYS="drop it" \
+  run_case "80: -only-testing:VariorumTests alone (the whole target)" 80 none $XC -only-testing:VariorumTests
+PIN_EXPECT=no-command PIN_SAYS="drop it" \
+  run_case "80: -only-testing VariorumTests, the two-word form" 80 none $XC -only-testing VariorumTests
+PIN_EXPECT=no-command PIN_SAYS="drop it" \
+  run_case "80: the whole target beside a suite" 80 none $XC $ONLY -only-testing:VariorumTests
+PIN_EXPECT=no-command PIN_SAYS="drop it" \
+  run_case "80: the whole target with a trailing slash" 80 none $XC -only-testing:VariorumTests/
+PIN_EXPECT=no-command PIN_SAYS="skips the whole VariorumTests target" \
+  run_case "80: -skip-testing:VariorumTests alone" 80 none $XC -skip-testing:VariorumTests
+PIN_EXPECT=no-command PIN_SAYS="skips the whole VariorumTests target" \
+  run_case "80: -skip-testing VariorumTests beside a suite" 80 none $XC $ONLY -skip-testing VariorumTests
 
 print -r -- "active-host pins: $fails failing of $n (under: $UNDER)"
 (( fails == 0 ))
