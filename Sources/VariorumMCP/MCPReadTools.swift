@@ -3,23 +3,23 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE READ RUNG's tool projections** (13n-b U1 — R-13n-4's "read + search
-/// within scope"; the mockup §9). Thin projections of the queries the app
-/// itself reads through — `read_note` IS `Queries.variorumDocumentText` (the
-/// Level 0 format; VX-168 U3 — through a lens, `variorumDocumentText(…,
-/// throughLens:)`), `export_note` IS `Queries.renderedText`, `search` IS the
-/// 13o engine (`Queries.searchPassages`) — each gated PER CALL by the pure
-/// rule over CURRENT facts.
+/// **THE READ RUNG's tool projections** (R-13n-4). Thin projections of the
+/// queries the app itself reads through — `read_note` IS
+/// `Queries.variorumDocumentText` (the Level 0 format; through a lens,
+/// `variorumDocumentText(…, throughLens:)`), `export_note` IS
+/// `Queries.renderedText`, `search` IS the search engine
+/// (`Queries.searchPassages`) — each gated PER CALL by the pure rule over
+/// CURRENT facts.
 ///
-/// **Transactions (round 1 F3):** `read_note`/`export_note` run in ONE write
+/// **Transactions:** `read_note`/`export_note` run in ONE write
 /// transaction — the once-grant stamp must be atomic with the read it
-/// authorizes, so a once grant can never be read twice. The three
-/// NON-consuming tools (`list_books`, `list_notes`, `search`) assemble their
+/// authorizes, so a once grant can never be read twice. The NON-consuming
+/// tools (the listings and `search`) assemble their
 /// whole answer in ONE read snapshot and then write the activity line in a
 /// short write of its own — the heavy answer never holds the writer, so her
 /// own autosave is never queued behind a client's search (P2). A revocation
-/// landing mid-call is honoured on the very next call, exactly as before;
-/// every refusal is still logged.
+/// landing mid-call is honoured on the very next call; every refusal is
+/// logged.
 ///
 /// P1: every call costs ∝ its scope — a book's members, a wing's page by the
 /// recency index, the grants' own candidates, the search engine's matches —
@@ -28,7 +28,7 @@ struct MCPReadTools: Sendable {
     let database: AppDatabase
     let operations: Operations
     var calendar: Calendar = JournalDay.storeCalendar
-    /// U2: the app's seams — the just-in-time ask (AF-6) rides here.
+    /// The app's seams — the just-in-time ask (AF-6) rides here.
     var hooks = MCPHostHooks()
 
     struct Outcome: Equatable, Sendable {
@@ -41,7 +41,7 @@ struct MCPReadTools: Sendable {
     static let defaultSearchLimit = 20
     static let maxSearchLimit = 50
     /// The one refusal for a cursor this server would not have returned —
-    /// undecodable, or minted by a listing of another order (F5).
+    /// undecodable, or minted by a listing of another order.
     static let staleCursorMessage = "cursor is not a next_cursor this server returned."
 
     /// Route one `tools/call`. Unknown names answer as an error; a KNOWN tool
@@ -73,9 +73,9 @@ struct MCPReadTools: Sendable {
 
     static let handledToolNames: Set<String> = [
         "list_books", "list_notes", "read_note", "export_note", "search", "list_my_activity",
-        // VX-348 U5 — VX-392.
+        // VX-392.
         "list_wings",
-        // VX-827 U1 — VX-817.
+        // VX-817.
         "list_note_lineage",
         // A wing's shelves (`MCPToolCatalog+Shelves`).
         "list_shelves",
@@ -85,9 +85,9 @@ struct MCPReadTools: Sendable {
 
     private func readNote(_ args: [String: Value], clientName: String, plain: Bool) throws -> Outcome {
         let noteID = try requiredString(args, "note_id")
-        // U2 (AF-5): the structured form — the SAME decision, the SAME once
-        // stamp, the SAME transaction; only the answer's shape differs. U3
-        // (R-13nb-7): `with_commits` / `commit_ids` ask for commit history,
+        // AF-5: the structured form — the SAME decision, the SAME once
+        // stamp, the SAME transaction; only the answer's shape differs.
+        // R-13nb-7: `with_commits` / `commit_ids` ask for commit history,
         // which lives ONLY in the structured form (never the Level 0 text —
         // R-13n-8), so either one implies it.
         var options = MCPNoteStructure.Options()
@@ -99,7 +99,7 @@ struct MCPReadTools: Sendable {
             guard options.commitIDs.count <= MCPNoteStructure.maxCommitIDs else {
                 throw ArgumentFailure(message: "commit_ids takes at most \(MCPNoteStructure.maxCommitIDs) ids per call.")
             }
-            // U4 (AF-11 F-4): the carriage, each an explicit ask that implies
+            // AF-11: the carriage, each an explicit ask that implies
             // the structured form (none of it rides the Level 0 text).
             options.includeArchived = try optionalBool(args, "include_archived") ?? false
             options.withTray = try optionalBool(args, "with_tray") ?? false
@@ -108,9 +108,9 @@ struct MCPReadTools: Sendable {
             options.withVersions = try optionalBool(args, "with_versions") ?? false
             options.now = hooks.now()
             versionID = try optionalString(args, "version_id")
-            // VX-168 U3 (VX-172): read THROUGH a lens of this note — either
+            // VX-172: read THROUGH a lens of this note — either
             // form (the text or `with_ids`). A lens belongs to the live note;
-            // a saved version carries none ("lenses never ride any copy"), so
+            // a saved version carries none (lenses never ride any copy), so
             // the pair is an argument error — said the same whether or not
             // the lens exists (no oracle).
             lensID = try optionalString(args, "lens_id")
@@ -118,7 +118,7 @@ struct MCPReadTools: Sendable {
             if versionID != nil, lensID != nil {
                 throw ArgumentFailure(message: "Pass version_id or lens_id, not both: a saved version has no lenses.")
             }
-            // VX-256 (VX-336 U7 — D-256-2/6): PAGES and ids_only, parsed
+            // VX-256: PAGES and ids_only, parsed
             // before any target is read (independent of it, so no oracle):
             // `limit` clamps 1…200 like `list_notes`; a `cursor` this read
             // would not have minted is stale; either asks for pages (a cursor
@@ -152,7 +152,7 @@ struct MCPReadTools: Sendable {
                 }
                 return MCPAsking(onAsk: hooks.onAsk).refusal(decision, .note, standing: standing, ask: ask)
             }
-            // U4 (AF-11 F-4): a saved VERSION of this note, read on the NOTE's
+            // AF-11: a saved VERSION of this note, read on the NOTE's
             // grant (a moment of a note is that note's past — the note is the
             // disclosure unit, R-13nb-12). Asked only after the note itself is
             // allowed, so the words below disclose nothing the client cannot
@@ -162,7 +162,7 @@ struct MCPReadTools: Sendable {
                 return Outcome(text: "version_id isn't a saved version of this note (with_versions lists them).",
                                isError: true)
             }
-            // VX-168 U3 (VX-172): a lens_id must name a LIVE lens of THIS
+            // VX-172: a lens_id must name a LIVE lens of THIS
             // note. Anything else — an id naming nothing, a dead lens, a
             // lens of another note (readable or not), any other row's id —
             // answers EXACTLY as a note id naming nothing does: the same
@@ -175,7 +175,7 @@ struct MCPReadTools: Sendable {
                     MCPGrantAuthority.decide(standing, note: nil, rung: .read, consumes: true), .note,
                     standing: standing, ask: nil)
             }
-            // VX-256 (D-256-6, step 3): a cursor resumes ONLY the container it
+            // VX-256: a cursor resumes ONLY the container it
             // paged — the note, or the saved version read — checked only after
             // the note is allowed (an unreachable note answered the one refusal
             // above, cursor or not) and BEFORE the once spend, so a stale cursor
@@ -190,14 +190,13 @@ struct MCPReadTools: Sendable {
                 text = try Queries.renderedText(db, containerID: noteID)
             } else if let versionID {
                 if withIDs {
-                    // Ladder round 1, F-3: the REAL standing rides in (with
-                    // `versionOf`), so lineage far sides the client can read
-                    // — above all the live note whose grant authorized this
-                    // call — address honestly instead of wearing the
-                    // beyond-grant stub; the `books` answer stays suppressed
-                    // (a moment is membered nowhere, and the key is the live
-                    // read's). U7c: the version's echoes ride INTO the read, so
-                    // a page's answer budget weighs them as the wire sends them.
+                    // The REAL standing rides in (with `versionOf`), so
+                    // lineage far sides the client can read — above all the
+                    // live note whose grant authorized this call — address
+                    // honestly; the `books` answer stays suppressed (a moment
+                    // is membered nowhere, and the key is the live read's).
+                    // The version's echoes ride INTO the read, so a page's
+                    // answer budget weighs them as the wire sends them.
                     var echo = ["version_id": versionID, "version_of": noteID, "note_id": noteID]
                     if let savedAt = try String.fetchOne(
                         db, sql: "SELECT created_at FROM container WHERE id = ?", arguments: [versionID]) {
@@ -220,7 +219,7 @@ struct MCPReadTools: Sendable {
                 text = try Queries.variorumDocumentText(db, postID: noteID, throughLens: lensID)
             }
             try log(db, clientName, act, "note", noteID, title, allowed: true)
-            // VX-827 U2 — VX-815: a TEXT form (the Level 0 document, the plain
+            // VX-815: a TEXT form (the Level 0 document, the plain
             // export, a saved version's text) of a note INSIDE reach that holds
             // nothing answers the one sentence saying so — never the empty
             // string, the core's tolerant read of a note that does not exist (the
@@ -244,30 +243,30 @@ struct MCPReadTools: Sendable {
         text.allSatisfy(\.isNewline)
     }
 
-    /// VX-815 — the empty note's one sentence, naming it (PROVISIONAL wording,
-    /// QUESTIONS #264 — hers to re-cut).
+    /// VX-815 — the empty note's one sentence, naming it (the wording QUESTIONS
+    /// #266).
     static func emptyNoteWords(title: String) -> String {
         "\u{201C}\(title)\u{201D} is an empty note \u{2014} nothing is written in it yet."
     }
 
     /// …and a saved version's (read by `version_id` in the text form) —
-    /// PROVISIONAL, #264.
+    /// QUESTIONS #266.
     static func emptyVersionWords(title: String) -> String {
         "This saved version of \u{201C}\(title)\u{201D} is empty \u{2014} nothing was written in it."
     }
 
-    // MARK: - list_note_lineage (VX-827 U1 — VX-817)
+    // MARK: - list_note_lineage (VX-817)
 
-    /// **A note's lineage peers on the wire** (P-U1-a…g, the U1 ADJUDICATION):
+    /// **A note's lineage peers on the wire** (P-U1-a…g):
     /// `Queries.lineagePeers` — one hop at the block level, both ends live and
     /// placed, notes only, saved versions out — with the SUBJECT decided at
     /// READ by the one rule (`read_note`'s decision, its ask and its once
     /// spend, in one write transaction) and each PEER kept only where the
     /// same rule reads it (`consumes: false` — `MCPNoteStructure.farSides`'
     /// precedent: a peer never spends a grant). A peer beyond reach is simply
-    /// ABSENT — never counted, never stubbed (her VX-817 fence line; R-825) —
+    /// ABSENT — never counted, never stubbed (R-825) —
     /// and `beyond_reach` says so, always present. An archived peer is listed,
-    /// marked (PROVISIONAL, #264). No edge id and no position key crosses.
+    /// marked (QUESTIONS #266). No edge id and no position key crosses.
     ///
     /// `note_ids` (1–200, no repeats, exclusive with `note_id` — VX-812's
     /// idiom): each item is the single call — its own decision, ask, once
@@ -376,12 +375,12 @@ struct MCPReadTools: Sendable {
     // MARK: - list_books
 
     private func listBooks(_ args: [String: Value], clientName: String) throws -> Outcome {
-        // U4 (AF-11 F-4): the archived facet's wire form — an ARCHIVED book
+        // AF-11: the archived facet's wire form — an ARCHIVED book
         // is out of the listing unless asked (the app's resting posture: out
         // of the Bookcase, listed under Archived). Presentation, never reach:
         // an archived book answers under its grant by id whatever this says.
         let includeArchived = try optionalBool(args, "include_archived") ?? false
-        // F3: the whole answer from one read snapshot; the log in its own
+        // The whole answer from one read snapshot; the log in its own
         // short write after.
         let outcome: Outcome = try database.read { db in
             let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
@@ -393,9 +392,9 @@ struct MCPReadTools: Sendable {
             // the prefilter beside the books'; the rule decides each by kind).
             let bookIDs = live.filter { $0.scopeKind == .book || $0.scopeKind == .gathering }.map(\.scopeID)
             let wingIDs = live.filter { $0.scopeKind == .wing }.map(\.scopeID)
-            // 13n-c VX-273: a wing's GATHERINGS list beside its books under
-            // wing-level reach — and since VX-549 a gathering under its own
-            // grant (`decideGathering`, each one).
+            // VX-273: a wing's GATHERINGS list beside its books under
+            // wing-level reach, and a gathering under its own grant
+            // (`decideGathering`, each one).
             let rows = try Row.fetchAll(
                 db,
                 sql: """
@@ -421,16 +420,16 @@ struct MCPReadTools: Sendable {
                     standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read)
                 guard decision.isAllowed else { continue }
                 let wing: String = row["wing"]
-                // Round 1 F2: the count IS what list_notes(book_id:) would
+                // The count IS what list_notes(book_id:) would
                 // emit — the same member rows, the same facts, the same rule
                 // (a fenced member never lists, so it never counts; counting
                 // it would disclose a hidden member's existence ambient and
                 // break honest counts both ways). Never a parallel SQL fence
                 // that could drift from mcpNoteFacts. Cost ∝ the book.
-                // VX-1026 (the VX-1085 run, batch 6): the SAME ids the listing
+                // VX-1026: the SAME ids the listing
                 // lists — every living member in the order she sees, the
                 // archived line with include_archived (`bookListedNoteIDs`, one
-                // rule for both — the set this count always counted).
+                // rule for both).
                 let memberIDs = try Self.bookListedNoteIDs(db, bookID: id, includeArchived: includeArchived)
                 let memberFacts = try Queries.mcpNoteFacts(db, noteIDs: memberIDs)
                 let readable = memberIDs.count { memberID in
@@ -444,7 +443,7 @@ struct MCPReadTools: Sendable {
                     "wing_id": wing,
                     "notes": readable,
                 ]
-                // U4 (R-13nb-26 f): what the book collects and how it stands —
+                // R-13nb-26 f: what the book collects and how it stands —
                 // readable books only (this loop's own decision above).
                 for (key, value) in try MCPBookFacts.facts(db, readingID: id) { entry[key] = value }
                 books.append(entry)
@@ -455,9 +454,9 @@ struct MCPReadTools: Sendable {
         return outcome
     }
 
-    /// **A gathering's `list_books` entry** (13n-c VX-273): listed only when
+    /// **A gathering's `list_books` entry** (VX-273): listed only when
     /// the rule's `decideGathering` reaches it (wing-level reach on its wing,
-    /// or since VX-549 its own grant);
+    /// or its own grant);
     /// `notes` counts exactly what `list_notes(book_id:)` would emit — its
     /// assembly (the ONE membership function, through `assembleReading`)
     /// filtered note by note through the same rule (a fenced member never
@@ -480,9 +479,9 @@ struct MCPReadTools: Sendable {
         let bookFacts = try MCPBookFacts.facts(db, readingID: id)
         // VX-813: a gathering's order too (set_book_order sets it on one).
         for key in ["rule", "rule_unreadable", "order"] { entry[key] = bookFacts[key] }
-        // VX-1079 (the VX-1085 run, batch 6): its lanes, as set_gathering_lanes
-        // takes them back — present only when it has some (byte-unchanged
-        // otherwise). Configuration, never a count: nothing hidden rides it.
+        // VX-1079: its lanes, as set_gathering_lanes
+        // takes them back — present only when it has some. Configuration,
+        // never a count: nothing hidden rides it.
         let lanes = try MCPBookFacts.lanes(db, readingID: id)
         if !lanes.isEmpty { entry["lanes"] = lanes }
         // Its hide-owned setting, present only while set (`set_hide_owned`).
@@ -495,7 +494,7 @@ struct MCPReadTools: Sendable {
     /// **A gathering's `notes` as `list_books` counts it** — its assembly (the
     /// ONE membership function, through `assembleReading`) filtered note by
     /// note through the one rule at read (a fenced member never counts). The
-    /// one count, shared since VX-769 by `create_gathering`'s answer, so the
+    /// one count, shared by `create_gathering`'s answer (VX-769), so the
     /// mint's number is the resting listing's, never a second rule. ∝ the
     /// gathering's assembly.
     static func readableGatheringNoteCount(
@@ -508,16 +507,16 @@ struct MCPReadTools: Sendable {
         }
     }
 
-    // MARK: - list_wings (VX-392 — VX-348 U5, her ruling R-VX348-5)
+    // MARK: - list_wings (R-VX348-5)
 
     /// **The wings this client holds a grant on** — the one listing that can
     /// name a wing holding nothing (an empty wing lists no note and no book,
-    /// so before this a client granted one could never learn its id, and so
+    /// so without it a client granted one could never learn its id, and so
     /// never make its first write there).
     ///
     /// The answer's whole domain is the client's OWN live grants of wing scope
     /// — once grants included, since a listing never spends one and an
-    /// unlisted once wing grant could never be used (PROVISIONAL P-VX392-2) —
+    /// unlisted once wing grant could never be used (P-VX392-2) —
     /// so no oracle arises: a wing it holds no grant on is simply absent, a
     /// gone wing too (its title no longer resolves), and the open book, which
     /// is no grant on any wing, lists none (P-VX392-3). Each wing says its
@@ -526,10 +525,10 @@ struct MCPReadTools: Sendable {
     /// rule), every live grant it holds there, and its contents counted
     /// EXACTLY as `list_notes(wing_id:)` and `list_books` would list them at
     /// rest — each note and book through the ONE rule, so a fenced one never
-    /// counts (counting it would disclose it — Round 1 F2's rule), nothing
+    /// counts (counting it would disclose it), nothing
     /// archived either.
     ///
-    /// F3's shape: one read snapshot, then the activity line in its own short
+    /// One read snapshot, then the activity line in its own short
     /// write. P1: ∝ the GRANTED wings — the readings of each (shelf-scale) and
     /// each one's own notes' facts, batched; the wing filter rides
     /// `container`'s scan as `list_notes(wing_id:)`'s does (no wing index
@@ -582,7 +581,7 @@ struct MCPReadTools: Sendable {
         return outcome
     }
 
-    /// A grant's duration on the wire (PROVISIONAL P-VX392-4 — the advice's
+    /// A grant's duration on the wire (P-VX392-4 — the advice's
     /// own "until you disconnect", as a token).
     static func durationWord(_ duration: MCPGrantRule.Duration) -> String {
         switch duration {
@@ -701,46 +700,46 @@ struct MCPReadTools: Sendable {
         guard bookID == nil || wingID == nil else {
             throw ArgumentFailure(message: "Pass book_id or wing_id, not both.")
         }
-        // U4 (AF-11 F-4): archived notes join only when asked — the facet's
+        // AF-11: archived notes join only when asked — the facet's
         // resting posture on every listing, a book's archived members
         // included (her Index never shows them; her archived line does).
         let includeArchived = try optionalBool(args, "include_archived") ?? false
-        // Round 1 F5: a cursor resumes only the listing ORDER that minted it
+        // A cursor resumes only the listing ORDER that minted it
         // — book order's key is a position, the recency listings' a stamp;
         // crossed, the keyset comparison pages garbage. Same words as an
         // undecodable cursor.
-        // 13n-c VX-273: a book id may name a GATHERING, whose order is its
+        // VX-273: a book id may name a GATHERING, whose order is its
         // assembly's — its own cursor shape, checked once the place is known.
         if let cursor, (bookID != nil) == (cursor.shape == .recency) {
             throw ArgumentFailure(message: Self.staleCursorMessage)
         }
-        // VX-827 U2 — VX-810: `tag`, a PATH in every tag tool's form (`remove_tag`'s
+        // VX-810: `tag`, a PATH in every tag tool's form (`remove_tag`'s
         // parse and words), parsed before any target is read (no oracle).
         let tagPath = try optionalTagPath(args)
         let act = MCPToolCatalog.listNotes.name
-        // F3: one read snapshot; the log in its own short write after.
+        // One read snapshot; the log in its own short write after.
         let outcome: Outcome = try database.read { db in
             let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
-            // VX-825 (her R-825): the page is decided over READABLE rows only.
+            // R-825: the page is decided over READABLE rows only.
             // `fetch` reads one raw page after a cursor (nil = a stale gathering
             // cursor); the walk below keeps the rows this client can read, until
             // `limit` are kept or the order runs out — so a hidden row never
-            // shortens a page, and `next_cursor` names the last KEPT row (before
-            // VX-825 it named the last RAW row, a hidden note's id among them).
+            // shortens a page, and `next_cursor` names the last KEPT row, never a
+            // hidden note's id.
             let fetch: (PageCursor?) throws -> [PageRow]?
-            // VX-859 (the VX-808 run, Unit B5 — id-resume, PRE-RULED at #262):
+            // VX-859 (id-resume, QUESTIONS #262):
             // a BOOK cursor names a NOTE, never a stored position — `bookAfter`
             // is where that note stands in the book now (read once the place is
             // decided), `bookOrdinal` the readable ordinal its next cursor's key
             // carries (the gathering cursor's road).
             var bookAfter: PageCursor?
             var bookOrdinal: Int?
-            // VX-184 U5 (P-VX196-5): a BOOK's chapters, in order — so a chapter
+            // P-VX196-5: a BOOK's chapters, in order — so a chapter
             // with no notes filed is addressable too (the chapter acts).
             var chapters: [[String: Any]]?
             var gatheringOrdinal: Int?
-            // VX-1079 (the VX-1085 run, batch 6): a laned gathering's lanes, in
-            // lane order (empty when it has none — its answer byte-unchanged).
+            // VX-1079: a laned gathering's lanes, in lane order (empty when it
+            // has none — no lane key then rides its answer).
             var laneHeadings: [Queries.LaneHeading] = []
             var laneHeaders: [[String: Any]]?
             var unfiledCount = 0
@@ -761,7 +760,7 @@ struct MCPReadTools: Sendable {
                     if let cursor, cursor.shape != .book {
                         return Outcome(text: Self.staleCursorMessage, isError: true)
                     }
-                    // VX-1026 (the VX-1085 run, batch 6): THE ORDER SHE SEES —
+                    // VX-1026: THE ORDER SHE SEES —
                     // the one order home's page (`bookListing`), read once per
                     // call and paged by the note each page ends on.
                     let ordered = try bookListing(db, bookID: bookID, includeArchived: includeArchived, tagged: tagged)
@@ -794,15 +793,13 @@ struct MCPReadTools: Sendable {
                     if let cursor, cursor.shape != .gathering {
                         return Outcome(text: Self.staleCursorMessage, isError: true)
                     }
-                    // VX-891 (the VX-912 run, B4 — VX-859's rule, the gathering
-                    // form): the cursor resumes only after a note THIS client
-                    // can read now. Its assembly holds notes the fence hides (a
-                    // Private note its rule gathers, a Journal entry), and a
-                    // cursor naming one used to resume after it while an id
-                    // naming nothing answered stale — hidden told from missing.
-                    // Now one that names a hidden member, a member made Private
-                    // since, or nothing at all answers the stale sentence, and
-                    // the listing starts again. `gatheringPage` still says
+                    // VX-891 (VX-859's rule, the gathering form): the cursor
+                    // resumes only after a note THIS client can read now. Its
+                    // assembly holds notes the fence hides (a Private note its
+                    // rule gathers, a Journal entry), so one that names a hidden
+                    // member, a member made Private since, or nothing at all
+                    // answers the stale sentence alike — hidden never told from
+                    // missing — and the listing starts again. `gatheringPage` says
                     // whether the note is in the assembly (a departed one) and
                     // pages on past hidden rows inside the walk — those raw
                     // cursors never cross the wire.
@@ -839,8 +836,8 @@ struct MCPReadTools: Sendable {
                         }
                     }
                     // A gathering cursor resumes by its note's id; its key is the
-                    // READABLE ordinal (VX-825 — it was the assembly index, which
-                    // counted the hidden notes before it).
+                    // READABLE ordinal (R-825 — never the assembly index, which
+                    // counts the hidden notes before it).
                     gatheringOrdinal = cursor.flatMap { Int($0.key) }.map { $0 + 1 } ?? 0
                 }
             } else if let wingID {
@@ -886,9 +883,8 @@ struct MCPReadTools: Sendable {
                 guard raw.count == limit, let last = raw.last else { break }
                 after = last.cursor
             }
-            // VX-825 (her R-825): a note's `book_ids` are the books THIS client
-            // can read — an unreadable book's id never crosses (it did, every
-            // listed note carried every live book holding it).
+            // R-825: a note's `book_ids` are the books THIS client
+            // can read — an unreadable book's id never crosses.
             var readableBook: [String: Bool] = [:]
             func readsBook(_ id: String) throws -> Bool {
                 if let known = readableBook[id] { return known }
@@ -897,7 +893,7 @@ struct MCPReadTools: Sendable {
                 readableBook[id] = reads
                 return reads
             }
-            // VX-827 U2 — VX-810: each row says the tags the note ITSELF wears
+            // VX-810: each row says the tags the note ITSELF wears
             // (`tag_ids` + `tags`, the header's — the mint answers' pairing) and
             // its `entry_date` (null when undated — the VX-758 rider). ∝ the page.
             let worn = try Queries.wornTags(db, noteIDs: kept.map(\.row.id))
@@ -959,15 +955,15 @@ struct MCPReadTools: Sendable {
         let title: String
         let touched: String
         let cursor: PageCursor
-        /// U3 (R-13nb-11 G-1): the chapter this note is filed under in the
+        /// R-13nb-11: the chapter this note is filed under in the
         /// LISTED book (book-order listings only; a dangling pointer reads
         /// unsectioned).
         var section: (id: String, name: String)? = nil
-        /// U4: an archived note (listed only under `include_archived`).
+        /// An archived note (listed only under `include_archived`).
         var archived = false
         /// VX-810 (the VX-758 rider): the note's stored day, nil when undated.
         var entryDate: String? = nil
-        /// VX-1079 (the VX-1085 run, batch 6): in a laned GATHERING's listing,
+        /// VX-1079: in a laned GATHERING's listing,
         /// the lane the note files under (nil = unfiled) and the later lanes it
         /// also matches — the one order home's facts (`ReadingEntry`).
         var lane: Int? = nil
@@ -976,9 +972,9 @@ struct MCPReadTools: Sendable {
         var pinned = false
     }
 
-    /// **The notes a book listing lists, in THE ORDER SHE SEES** (VX-1026 — the
-    /// VX-1085 run, batch 6; Confirmed: the listing used to page the stored hand
-    /// order, `reading_post.position`, whatever the book showed). The ids come
+    /// **The notes a book listing lists, in THE ORDER SHE SEES** (VX-1026 — never
+    /// the stored hand order, `reading_post.position`, whatever the book shows).
+    /// The ids come
     /// from the ONE order home every mode of hers reads (`Queries.assembleReading`
     /// — the book's saved sort or, under manual, its hand order; pinned notes
     /// floating, inside their chapter; chapters in their order, the unfiled
@@ -989,7 +985,7 @@ struct MCPReadTools: Sendable {
     /// (`Queries.bookArchivedMembers`, newest archived first: archive hides a
     /// note from a book's index and outline and keeps it a member). VX-810's
     /// `tagged` keeps only the tag's wearers, still in that order. `list_books`
-    /// counts the same ids (`bookListedNoteIDs` — round 1 F2: the count IS what
+    /// counts the same ids (`bookListedNoteIDs` — the count IS what
     /// this lists). The ORDER is ∝ the book (the gathering listing's own class);
     /// each page's details are read for that page alone (`bookPage`).
     private func bookListing(
@@ -1001,12 +997,11 @@ struct MCPReadTools: Sendable {
         return ids.filter { wearing.contains($0) }
     }
 
-    /// **One page of a book's listing** (ladder round 1, O-F6 — the gathering
-    /// page's shape): the ordered ids sliced after the cursor's NOTE first, then
-    /// the details of THAT page alone — ∝ the page, where every call used to
-    /// read every member's. Each row's chapter is its membership's live chapter
-    /// of THIS book (a dangling pointer reads unsectioned — the old page's join,
-    /// byte for byte); the raw key is the note's index in the whole listing (the
+    /// **One page of a book's listing** (the gathering page's shape): the
+    /// ordered ids sliced after the cursor's NOTE first, then the details of
+    /// THAT page alone — ∝ the page, never every member's. Each row's chapter is
+    /// its membership's live chapter of THIS book (a dangling pointer reads
+    /// unsectioned); the raw key is the note's index in the whole listing (the
     /// wire's cursor carries the readable ordinal instead). nil — the note is no
     /// longer listed (the listing starts again; the caller says so).
     private func bookPage(
@@ -1060,7 +1055,7 @@ struct MCPReadTools: Sendable {
     }
 
     /// **Whether a gathering cursor's note is one this client can read now**
-    /// (VX-891 — the VX-912 run, B4; `bookResumePoint`'s readability half, the
+    /// (VX-891 — `bookResumePoint`'s readability half, the
     /// gathering form): the listing's own keep rule (`decide(…, rung: .read,
     /// consumes: false)` — never spends), so a cursor resumes only after a
     /// note the page itself could have listed. False for a note the fence
@@ -1074,7 +1069,7 @@ struct MCPReadTools: Sendable {
         ).isAllowed
     }
 
-    /// **A GATHERING's notes in its own order** (13n-c VX-273): its assembly
+    /// **A GATHERING's notes in its own order** (VX-273): its assembly
     /// (`assembleReading` — the ONE membership function; living notes only,
     /// so `include_archived` has nothing to add), resumed after the cursor's
     /// note. nil when that note is no longer in the assembly (it moved under
@@ -1129,7 +1124,7 @@ struct MCPReadTools: Sendable {
             "c.deleted_at IS NULL", "c.kind = 'post'",
             "(:after IS NULL OR (COALESCE(c.last_touched_at, c.created_at), c.id) < (:after, :afterID))",
         ]
-        // The living corpus by default; U4's `include_archived` lifts the
+        // The living corpus by default; `include_archived` lifts the
         // archive fence — never the version fence (a saved version is born
         // archived, `archived_at = created_at`, and lists under no facet).
         clauses.append(includeArchived
@@ -1195,7 +1190,7 @@ struct MCPReadTools: Sendable {
                     """,
                 arguments: [try json(bookIDs)]))
         }
-        // VX-549: a granted gathering's notes are its ASSEMBLY now (the ONE
+        // VX-549: a granted gathering's notes are its ASSEMBLY (the ONE
         // membership function, through `assembleReading` — empty while it is
         // archived or rule-less); ∝ each granted gathering's assembly. Every
         // candidate still passes the per-note rule below.
@@ -1228,14 +1223,14 @@ struct MCPReadTools: Sendable {
 
     // MARK: - list_my_activity (VX-261)
 
-    /// **The client's own recent acts** (VX-336 U7 — D-261-1…7): an APPROVED
+    /// **The client's own recent acts** (VX-261): an APPROVED
     /// client's rows logged under its name since its current approval
-    /// (P-VX261-1 — `decided_at`; Deny is her "stop trusting this client" and
+    /// (P-VX261-1 — `decided_at`; Deny stops trusting the client, and
     /// a re-approved name starts with no reach and no history), newest first,
     /// each AS LOGGED (`MCPOwnActivity`). A pending or denied client hears its
     /// standing's own sentence (`list_books`' guard). The parse first (the
     /// cursor's decode, independent of any target), then ONE read snapshot,
-    /// then the activity line in its own short write (F3) — logged like every
+    /// then the activity line in its own short write — logged like every
     /// read, target-less, and never listed in its own answer. Not a `Job`: it
     /// reads the log only, nothing of her text, so no flush; no undo. Cost ∝
     /// the page, over a table bounded by its cap.
@@ -1275,27 +1270,25 @@ struct MCPReadTools: Sendable {
         let limit = min(max(try optionalInt(args, "limit") ?? Self.defaultSearchLimit, 1), Self.maxSearchLimit)
         let bookID = try optionalString(args, "book_id")
         let noteID = try optionalString(args, "note_id")
-        // R2-2 (U1 ladder round 2, riding this touch): the pair refuses here
+        // The pair refuses here
         // exactly as `list_notes` refuses its pair, never silently note-wins.
         guard bookID == nil || noteID == nil else {
             throw ArgumentFailure(message: "Pass book_id or note_id, not both.")
         }
         var query = SearchQueryParser.parse(text, typeAhead: false, calendar: calendar)
         guard !query.isEmpty else { throw ArgumentFailure(message: "Give search some words to look for.") }
-        // U3 (R-13nb-10, her correction): the `+ commits` facet's WIRE form —
+        // R-13nb-10: the `+ commits` facet's WIRE form —
         // explicit per call, default OFF (R-VX83's letter: a savepoint never
         // lists without the facet). Its passages pass the same per-note rule
-        // as every other passage (`passes`), P1 ∝ matches as ever. U1's
-        // search-never-reaches-savepoints state flips here, deliberately.
+        // as every other passage (`passes`), P1 ∝ matches.
         query.includesSavepoints = try optionalBool(args, "include_commits") ?? false
-        // U4 (AF-11 F-4, PROVISIONAL — R-13nb-10 left the archived facet
-        // UI-only and the sitting carried the inventory row): the archived
-        // facet's wire form, built to the facet's letter — living AND
-        // archived when asked (`includingArchived`), each passage marked.
+        // AF-11: the archived facet's wire form, built to the facet's letter —
+        // living AND archived when asked (`includingArchived`), each passage
+        // marked.
         let includeArchived = try optionalBool(args, "include_archived") ?? false
         if includeArchived { query.visibility = .includingArchived }
         let act = MCPToolCatalog.search.name
-        // F3: the whole engine runs on one read snapshot (under the open book
+        // The whole engine runs on one read snapshot (under the open book
         // it is the heaviest call the server serves — it must never hold the
         // writer); the log lands in its own short write after.
         let outcome: Outcome = try database.read { db in
@@ -1305,19 +1298,19 @@ struct MCPReadTools: Sendable {
                 let facts = try Queries.mcpNoteFacts(db, noteID: noteID)
                 let decision = MCPGrantAuthority.decide(standing, note: facts, rung: .read, consumes: false)
                 guard isStandingAllow(decision, standing), let facts else {
-                    // R2-1 (U1 ladder round 2): the synthesized ask reads the
+                    // The synthesized ask reads the
                     // fence — a fenced target's ask never offers "always".
                     return refusal(
                         decision.isAllowed ? .ask(.notShared, offersAlways: facts?.fence == nil) : decision, .note)
                 }
                 scopes = [SearchScope(wingID: facts.wingID, within: .note(id: noteID))]
             } else if let bookID {
-                // 13n-c VX-273: a book OR a gathering (its own scope — the
+                // VX-273: a book OR a gathering (its own scope — the
                 // search composer reads the ONE membership function).
                 let place = try MCPGrantAuthority.readPlace(db, readingID: bookID)
                 let facts = place.facts
                 let decision = MCPGrantAuthority.decide(standing, reading: place)
-                // Round 1 F1: search serves STANDING reach only — a once book
+                // Search serves STANDING reach only — a once book
                 // grant would pass the book decision and then fail every
                 // passage, an eternally empty page; refuse it here instead,
                 // the same rule the catalog's listing reads.
@@ -1356,7 +1349,7 @@ struct MCPReadTools: Sendable {
     /// shared books outside them, then the shared notes outside both (a once
     /// grant never feeds search — search reads words without spending it).
     private func reachedScopes(_ db: Database, _ standing: MCPGrantAuthority.Standing) throws -> [SearchScope] {
-        let live = standing.searchGrants  // F1: the ONE standing-reach rule
+        let live = standing.searchGrants  // the ONE standing-reach rule
         var wings: [String] = live.filter { $0.scopeKind == .wing }.map(\.scopeID)
         if standing.openBook {
             wings = [""] + (try String.fetchAll(db, sql: "SELECT id FROM wing WHERE deleted_at IS NULL ORDER BY position, id"))
@@ -1401,7 +1394,7 @@ struct MCPReadTools: Sendable {
             return isStandingAllow(decision, standing)
         }
         if let readingID = passage.readingID {
-            // 13n-c VX-273: a gathering's own name reads as a fact under
+            // VX-273: a gathering's own name reads as a fact under
             // wing-level reach, as it lists.
             return MCPGrantAuthority.decide(
                 standing, reading: try MCPGrantAuthority.readPlace(db, readingID: readingID)).isAllowed
@@ -1454,7 +1447,7 @@ struct MCPReadTools: Sendable {
             targetTitle: title, allowed: allowed)
     }
 
-    /// F3: the non-consuming tools' activity line, a short write of its own
+    /// The non-consuming tools' activity line, a short write of its own
     /// AFTER the read snapshot that built the answer (the consuming tools log
     /// inside their one write transaction — the once stamp binds them to it).
     private func logAfter(
@@ -1475,9 +1468,9 @@ struct MCPReadTools: Sendable {
     }
 
     private func encode(_ object: [String: Any]) throws -> String {
-        // U4: an answer holding a non-JSON value (a `Date`, say) would raise
+        // An answer holding a non-JSON value (a `Date`, say) would raise
         // an Objective-C exception and take the APP down — refuse it as an
-        // error instead. U7c: the ONE encoding, shared with the page budget
+        // error instead. The ONE encoding, shared with the page budget
         // that measures it (`MCPNoteStructure.answerText`).
         try MCPNoteStructure.answerText(object)
     }
@@ -1516,7 +1509,7 @@ struct MCPReadTools: Sendable {
         }
     }
 
-    /// VX-827 U2 — VX-810: `list_notes`' `tag` — a PATH exactly as every tag
+    /// VX-810: `list_notes`' `tag` — a PATH exactly as every tag
     /// tool takes one (`remove_tag`'s parse: `TagPath.segments`, a leading `#`
     /// tolerated) and refused in its one sentence when it names no path.
     private func optionalTagPath(_ args: [String: Value]) throws -> String? {
@@ -1535,7 +1528,7 @@ struct MCPReadTools: Sendable {
 }
 
 /// A keyset page's resume point — `(shape, sort key, id)`, opaque to the
-/// client. The SHAPE names the listing order that minted it (round 1 F5):
+/// client. The SHAPE names the listing order that minted it:
 /// book order's key is a fractional position, the recency listings' a touched
 /// stamp — replaying one against the other would page garbage (never a leak:
 /// every row still passes the rule), so a mismatched cursor refuses with the
@@ -1549,7 +1542,7 @@ struct PageCursor: Equatable, Sendable {
         case book = "b"
         /// Recency — `(touched, id)`, descending.
         case recency = "r"
-        /// 13n-c VX-273: a GATHERING's assembly order — `(index, post id)`;
+        /// VX-273: a GATHERING's assembly order — `(index, post id)`;
         /// resumes after the note it names.
         case gathering = "g"
     }
@@ -1569,7 +1562,7 @@ struct PageCursor: Equatable, Sendable {
     init?(encoded: String) {
         guard let data = Data(base64Encoded: encoded),
               let text = String(data: data, encoding: .utf8),
-              // VX-396 (the VX-912 run, B4): no cursor this server mints holds
+              // VX-396: no cursor this server mints holds
               // U+0000 (ids, positions, ordinals, stamps), and an id holding one
               // binds as its prefix — such a cursor is not one it returned.
               !StoredText.containsNull(text)

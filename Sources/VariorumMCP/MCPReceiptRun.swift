@@ -1,12 +1,10 @@
 import Foundation
 import VariorumCore
 
-/// **THE RECEIPT RUN — which of a client's landed acts her one line counts** (13n-b U2's run,
-/// moved out of `MCPDoor` by VX-133 — the VX-981 run, batch 2; the record
-/// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 2 RECORD). A pure value the app's door
-/// holds: consecutive acts by ONE client on ONE target (VX-812: a list call's `runKey` in the
-/// target's place) inside `window` speak as one coalesced line ("added 2 takes and saved the lens
-/// …"); any other act starts a new run.
+/// **THE RECEIPT RUN — which of a client's landed acts her one line counts** (VX-133). A pure value
+/// the app's door holds: consecutive acts by ONE client on ONE target (VX-812: a list call's
+/// `runKey` in the target's place) inside `window` speak as one coalesced line ("added 2 takes and
+/// saved the lens …"); any other act starts a new run.
 ///
 /// **VX-133 — the count stays TRUE across her undo.** The line is composed over the receipts that
 /// STAND (`standing`): an undo that walks back one of the run's acts (`walked` — `UndoStack.Walk`,
@@ -16,7 +14,7 @@ import VariorumCore
 /// client's next act on the same key inside the window joins it, so a run walked back to nothing
 /// then reads as that one act — never a stale count.
 public struct MCPReceiptRun: Sendable, Equatable {
-    /// How long a run stays open to the client's next act (13n-b U2).
+    /// How long a run stays open to the client's next act.
     public static let window: TimeInterval = 120
 
     /// Every receipt of the run, walked back or not, in landing order.
@@ -34,7 +32,7 @@ public struct MCPReceiptRun: Sendable, Equatable {
     }
 
     /// A receipt landed: it joins the run (same client, same key, inside the window) or starts
-    /// a new one — 13n-b U2's rule, unchanged.
+    /// a new one.
     public mutating func land(_ receipt: MCPWriteReceipt, now: Date) {
         if let last = receipts.last, last.clientName == receipt.clientName,
            (last.runKey ?? last.targetID) == (receipt.runKey ?? receipt.targetID),
