@@ -143,12 +143,12 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 
 | # | Item | Ticket | Status |
 |---|---|---|---|
-| 1 | I4, her wording (R-1236-24) | VX-1237 | TODO |
-| 2 | OverallModel §7's last sentence follows I4 (R-1236-24) | VX-1237 | TODO |
-| 3 | I5, her wording (R-1236-25) | VX-1237 | TODO |
-| 4 | I3, her wording (R-1236-26) | VX-1237 | TODO |
-| 5 | CoreDescription pillar 3, her wording (R-1236-23) | VX-1237 | TODO |
-| 6 | CoreDescription pillar 7, her wording (R-1236-18) | VX-1237 | TODO |
+| 1 | I4, her wording (R-1236-24) | VX-1237 | DONE (1A, the VX-1237 commit) |
+| 2 | OverallModel §7's last sentence follows I4 (R-1236-24) | VX-1237 | DONE (1A, the VX-1237 commit) |
+| 3 | I5, her wording (R-1236-25) | VX-1237 | DONE (1A, the VX-1237 commit) |
+| 4 | I3, her wording (R-1236-26) | VX-1237 | DONE (1A, the VX-1237 commit) |
+| 5 | CoreDescription pillar 3, her wording (R-1236-23) | VX-1237 | DONE (1A, the VX-1237 commit) |
+| 6 | CoreDescription pillar 7, her wording (R-1236-18) | VX-1237 | DONE (1A, the VX-1237 commit) |
 | 7 | The ⌥⌘Z lines: OperationContracts "Structural undo and redo", AppSpec §9's line, OverallModel §3 — which buffer-writing acts also take a ⌥⌘Z entry; the two stacks still never mix | VX-1192 | TODO |
 | 8 | OverallModel §3's insurance list gains the restore bracket | VX-1192 | TODO |
 | 9 | Save a Version is one ⌥⌘Z entry; Restore and Promote register none (OperationContracts, AppSpec §9) (R-1236-6) | VX-1241 | TODO |
@@ -308,7 +308,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 
 | Batch | State |
 |---|---|
-| 1A — loaded canon and the contracts files | NOT STARTED |
+| 1A — loaded canon and the contracts files | IN-PROGRESS — the implementer's section below |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | NOT STARTED |
 | 1C — skills, CLAUDE.md, the walker README, the drafts' facts | NOT STARTED |
 | PR 1 ladder | NOT STARTED |
@@ -316,3 +316,20 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
 | PR 2 ladder | NOT STARTED |
+
+### Batch 1A — LIVE STATUS (the implementer's)
+
+**Read in full before any edit:** CLAUDE.md and the auto-loaded canon; this file's WHAT GOVERNS THIS RUN, THE LEDGER, ENVIRONMENT TRAPS and BATCH 1A — BRIEF; the intake (`notes/plans/vx-1236-course-findings-intake.md`) whole; `notes/OperationContracts.md` whole; SurfaceContracts' The app, The Library, The note, the book settings sheet and the Library protection line; `notes/SessionResiliencyProtocol.md`'s implementer rules; TEXTKIT2_NOTES' opening and §0–§1. **The fence:** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` lists only `notes/plans/vx-1260-what-the-gate-sees.md`; no `vx-1261-*` branch exists. Nothing of this batch's six files meets the harness run.
+
+| Ledger rows | State |
+|---|---|
+| 1–6 (VX-1237, her six sentences) | DONE (this commit) — each checked character for character against the intake's quotes by script |
+| 7–9 (VX-1192 + VX-1241, the ⌥⌘Z lines) | NOT-STARTED |
+| 10–19 (VX-1238) | NOT-STARTED |
+| 20 (VX-1242) | NOT-STARTED |
+| 21 (VX-1243) | NOT-STARTED |
+| 22 (VX-1200) | NOT-STARTED |
+| 23 (VX-1191) | NOT-STARTED |
+| 24 (VX-1195) | NOT-STARTED |
+| 25 (VX-1030) | NOT-STARTED |
+| `Tools/canon-size` · the changed-sentence table | PENDING (at the end) |
