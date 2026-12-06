@@ -2,19 +2,17 @@
 //  MCPWireRefusalSweepTests.swift
 //  VariorumTests
 //
-//  VX-362 (b) — **NO WIRE ANSWER SHOWS A RAW SWIFT CASE** (the VX-336 run
-//  record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`, the U9 UNIT
-//  RECORD's SWEEP TABLE and THE ORCHESTRATOR'S RULINGS ON U9's FORKS).
+//  VX-362 (b) — **NO WIRE ANSWER SHOWS A RAW SWIFT CASE** (the record
+//  `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`, its SWEEP TABLE).
 //
-//  Seen live in U8's real-client round: `apply_tag` on a worn tag answered
+//  The red, seen live with a real client: `apply_tag` on a worn tag answered
 //  `Refused: alreadyTagged(tagID: "…", targetID: "…")` — the shared table's
 //  fallthrough (`OpsRefusalCopy.message(for:roads:)`). The sweep traced every
 //  `OperationError` case a wire tool can reach (an over-approximate call graph
 //  rooted at every core call the MCP target makes, then the candidates by
-//  hand): 65 worded, 2 worded by their tool on their only road, 17 + 13 proven
-//  unreachable, 1 closed by `apply_tag`'s posture (F-2), and 10 reachable with
-//  no words — worded in this unit (D3: the shared table for a refusal her
-//  doors can meet, `MCPWireRefusalCopy` for one only a client can type).
+//  hand) and worded each reachable one — the shared table for a refusal her
+//  doors can meet, `MCPWireRefusalCopy` for one only a client can type;
+//  `unspokenOnTheWire` below holds the rest, each with its proof.
 //
 //  This pin walks the class, not the instance: it reads `OperationError.swift`
 //  by `#filePath`, holds ONE sample per case (the two sets must be EQUAL — a
@@ -93,8 +91,7 @@ struct MCPWireRefusalSweepTests {
         .noOwnerIdentity,
         .cannotVersionLinkBlockToItself(id: "b"), .versionLinkExists(a: "b", b: "c"),
         .versionLinkNotFound(a: "b", b: "c"), .postHasNoBlocks(id: "p"), .postsAlreadyVersionLinked(a: "p", b: "q"),
-        // VX-827 U3b (A JUSTIFIED EDIT — a new case is a new sample): the
-        // lineage bring-back's fence.
+        // The lineage bring-back's fence (VX-801).
         .notInLineage(sourceBlockID: "b", targetBlockID: "c"),
         .notVersionHistory(version: "v", note: "p"),
         .bufferChangedSinceGesture(variantID: "v"),
@@ -118,8 +115,7 @@ struct MCPWireRefusalSweepTests {
         .purgeTargetNotDeleted(table: "container", id: "p"), .unsupportedPurgeTarget(table: "tag"),
         .deliberateSavepointNeverPruned(id: "m"),
         .smartFilterUnsatisfiable(readingID: "r", reason: "a date bound"),
-        // VX-1079 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT: batch 3's two new
-        // cases are new samples): the lane move's refusals.
+        // The lane move's refusals (VX-1079).
         .laneMoveRefused(postID: "p", readingID: "r", blocker: .noSuchLane),
         .laneMoveRemovesTags(postID: "p", readingID: "r", tagIDs: ["t"]),
         .mcpInvalidClientName(name: ""), .mcpClientNotFound(id: "c"), .mcpGrantNotFound(id: "g"),
@@ -130,10 +126,9 @@ struct MCPWireRefusalSweepTests {
     /// **The cases no wire answer can carry as a refusal**, each with its proof
     /// (the SWEEP TABLE's U-graph, U-hand, X and C rows, verbatim in short).
     static let unspokenOnTheWire: [String: String] = [
-        // U-graph (16 since VX-1047): no function a wire tool reaches throws it (the sweep's
+        // U-graph (16): no function a wire tool reaches throws it (the sweep's
         // call graph, `notes/plans/fixes/vx-336-u9-sweep/callgraph-35f9cd70.json`,
-        // kept in the VX-336 branch's history at `e454a8ef` and removed from main
-        // at the run's closeout).
+        // kept in history at `e454a8ef`).
         "arrivalNotFound": "graph: unreachable",
         "blockAlreadyArchived": "graph: unreachable",
         "blockNotArchived": "graph: unreachable",
@@ -146,8 +141,8 @@ struct MCPWireRefusalSweepTests {
         "mcpGrantScopeNotFound": "graph: unreachable",
         "mcpRebindRequestNotFound": "graph: unreachable",
         "noOwnerIdentity": "graph: unreachable",
-        // VX-827 U3b (A JUSTIFIED EDIT): the lineage bring-back's fence — its
-        // one thrower, `bringBackFromLineage`, has NO wire caller (grep:
+        // The lineage bring-back's fence — its one thrower,
+        // `bringBackFromLineage`, has NO wire caller (grep:
         // `Sources/VariorumMCP` names neither the op nor the case).
         "notInLineage": "graph: unreachable",
         "notVersionHistory": "graph: unreachable",
@@ -156,8 +151,6 @@ struct MCPWireRefusalSweepTests {
         // U-hand (17): reachable by name, proven unreachable by hand.
         "spanNotExtractable": "extract_block refuses every span extract would, in words, by the op's own predicate "
             + "(BoundarySnapping) on the measured text, and its measured guard refuses a moved text first",
-        // (VX-1050 — the VX-1085 run, batch 6, A JUSTIFIED EDIT: duplicateTagPath
-        // left this set — rename_tag reaches it — for C below.)
         "noMarkedVariants": "divideBlock's arrangements always carry a take: KeepOnTopDivide the shown take's cut, "
             + "and divide_block's parse refuses an empty cuts",
         "divideSideWouldBeEmpty": "divide_block's parse refuses cuts that send every take whole to one side; past "
@@ -185,13 +178,13 @@ struct MCPWireRefusalSweepTests {
         "mcpInvalidClientName": "admission's catch answers the handshake's own sentence, never a tool answer",
         "mcpClientNotFound": "admission's catch answers the handshake's own sentence, never a tool answer",
         "mcpGrantNotFound": "a once grant is consumed in the transaction that found it live; land's spend is try?",
-        // X (1): closed by the act's posture (F-2, PROVISIONAL P-VX362-1).
+        // X (1): closed by the act's posture (P-VX362-1).
         "alreadyTagged": "apply_tag (its only wire road) answers changed: false",
         // C (5): worded by the tool on its only wire road.
         "tagNotApplied": "remove_tag words it (notWornWords) on its one road",
         "versionLinkExists": "link_versions words it (alreadyLinked); duplicate_note links fresh blocks",
-        // VX-1050 / VX-1079 (A JUSTIFIED EDIT): rename_tag names the taken path
-        // (takenTagWords; adoptPath still never meets it); move_note_to_lane
+        // VX-1050 / VX-1079: rename_tag names the taken path
+        // (takenTagWords; adoptPath never meets it); move_note_to_lane
         // names the tags by path with allow_removing (removesTagsWords, R-1085-6
         // — the core re-throws it as MCPLaneMoveRemovesTags before any write).
         "duplicateTagPath": "rename_tag words it (takenTagWords) on its one road",
@@ -216,15 +209,9 @@ struct MCPWireRefusalSweepTests {
         let declared = Set(try Self.declaredCases())
         #expect(Set(Self.unspokenOnTheWire.keys).isSubset(of: declared),
                 "\(Set(Self.unspokenOnTheWire.keys).subtracting(declared).sorted())")
-        // VX-549 (A JUSTIFIED EDIT): `smartFilterUnsatisfiable` left the graph's
-        // unreachable set — a new note written into a gathering meets it, and
-        // the wire words it (her door's own sentence, `MCPWireRefusalCopy`).
-        // VX-827 U3b (A JUSTIFIED EDIT): 17 graph since `notInLineage`.
-        // VX-1085 batch 6 (A JUSTIFIED EDIT): duplicateTagPath moved from by-hand
-        // to by-its-tool, and laneMoveRemovesTags joined by-its-tool.
-        // The structural acts (A JUSTIFIED EDIT): spanNotExtractable moved from
-        // graph to by-hand; divideSideWouldBeEmpty, invalidCut, fannedBlock,
-        // mergedBlockWouldHaveNoTake and takePairedTwice from walked to by-hand.
+        // The four rows above, counted. `smartFilterUnsatisfiable` is none of
+        // them: a new note written into a gathering meets it, and the wire
+        // words it (her door's own sentence, `MCPWireRefusalCopy`; VX-549).
         #expect(Self.unspokenOnTheWire.count == 39, "16 graph + 17 by hand + 1 posture + 5 by their tool")
         #expect(Self.unspokenOnTheWire.values.allSatisfy { !$0.isEmpty })
     }
@@ -241,16 +228,12 @@ struct MCPWireRefusalSweepTests {
             #expect(!spoken.contains(name + "("), "\(name): \(spoken)")
             #expect(spoken != String(describing: error), "\(name): \(spoken)")
         }
-        // VX-643 (A JUSTIFIED EDIT — the traced delta, VX-648 batch 3): the
-        // declared cases went 108 → 107 across the run, the ONE change
-        // `starLimitReached` (one of the 65 worded, walked) retired with the
-        // star cap; nothing joined (batch 2's new wire refusals — VX-606's
-        // undeclared-argument words, VX-639's gathering sentence — are not
-        // `OperationError` cases), and `unspokenOnTheWire` is unchanged.
-        // VX-1085 batch 6 (A JUSTIFIED EDIT): laneMoveRefused is walked (the
-        // planner's own reason, worded in the wire's chain and her table alike).
-        // The structural acts (A JUSTIFIED EDIT): five walked cases are proven
-        // unreachable on the wire (the by-hand set above).
+        // Every declared case outside `unspokenOnTheWire` is walked: the
+        // declared cases less the 39 above. `laneMoveRefused` is walked (the
+        // planner's own reason, worded in the wire's chain and her table
+        // alike); the wire's own refusals that are no `OperationError` case
+        // (VX-606's undeclared-argument words, VX-639's gathering sentence)
+        // are not counted here.
         #expect(walked == 71,
                 "65 worded + the 10 this unit words + VX-549's gathering refusal − VX-643's star cap + VX-1079's lane refusal − the structural acts' five")
     }
