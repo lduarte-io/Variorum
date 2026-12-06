@@ -236,6 +236,46 @@ Her words: "we should definitely try bringing it forward from outside." Her defa
 
 **What you return:** the road in a paragraph · the script's usage text · the refusal table with its pins · the legs' result lines and the hold's and close's printed records · what the two suites and the forced Esc test did in the active host · the exact command the orchestrator runs for the whole activated run (a zsh block, from `App/Variorum/`, on your prebuilt products in `DerivedData/vx1260-u3`), with the expected count floor · anything under FOR THE ORCHESTRATOR · what you did not verify.
 
-### UNIT 3'S SECOND SESSION AND UNITS 4–5
+### UNIT 3'S SECOND SESSION
 
-Briefed just in time: unit 3's second session from the measuring run's list and A-1260-4; units 4 and 5 from this plan's table and the units before them.
+Briefed just in time, from the measuring run's list and A-1260-4.
+
+### UNIT 4 BRIEF — waits that count turns, swept (VX-1264 · VX-1227 · VX-1287)
+
+**The size, counted at kickoff (so nobody plans a rewrite):** the Mac test target holds 267 `settle` helpers in 231 files, 577 turn caps and 641 sleeps; the product holds about forty wall-clock timers (five `asyncAfter`, thirty-seven `Task.sleep`). The sweep therefore starts from the TIMERS, not from the helpers: a wait matters here only where a product clock can outrun it or be outrun by it.
+
+**You build test code only** (A-1260-5). Your record is `notes/plans/vx-1260/unit-4-waits.md`. Read units 1 and 2's records first: they changed the first two known cases and each left a wait helper; where one shared helper in the test support serves them all, make it the one and move their sites onto it.
+
+**Required reading, yourself:** CLAUDE.md and the canon it loads · this plan whole · `notes/SessionResiliencyProtocol.md` · units 1 and 2's records · the three tickets' texts, quoted under THE ROSTER's members in Linear and summarized here: VX-1264 (the sweep), VX-1227 (`OutlineLandingTeardownTests.aModeSwitchMidLandingLeavesTheOutlinesLandingNoDoneToWrite`: under load its landing settled at 1,173 ms, past its one-second hold, before the test's mode switch arrived — a legitimate DONE, a false red at `:178`), VX-1287 (`BookMintLandingTests.aMintPressedInTheIndexTurnsToTheOutlineAndArrivesLive`, `:344`, red once in a whole-Mac run, not yet run alone) · VX-333's one line as context only ("pump() runs no main-queue hop inside a main-actor test") · `notes/plans/vx-1233/inv-vx-701.md` §9.3 (the two clocks) · for VX-1287, the whole run's log, READ ONLY: `~/dev/variorum/App/Variorum/DerivedData/vx1233-evidence/` (the 701-E leg).
+
+**The three hazards a wait is read against** (name the hazard in every row):
+- **A — acts too late.** The test acts after N turns on the premise that a product clock has NOT yet fired (the Esc pin's ⌘F; VX-1227's switch). Slow turns break the premise.
+- **B — checks too early.** The test checks after N turns or a fixed sleep on the premise that a product clock HAS fired. A slow clock or a busy queue breaks it.
+- **C — reads between.** A transition paced by a product clock can land between the test's last draw and its check (the soak).
+
+**The pieces.**
+1. **The inventory (the deliverable that closes the unit, with what follows from it).** Table 1: every wall-clock-paced thing in the product (`App/Variorum/Variorum`, `App/Variorum/Shared`, `Sources/`, the phone app) — where, its period, what it decides. Table 2: for each, the test waits that race it in the Mac and phone test targets, one row per wait: the hazard, and SAFE (the mechanism that makes it safe: it waits for the event, the test flushes, the clock is injected) or RACE. Table 3: the helper shapes in use (by shape, with a count — not 267 rows) and which shapes can carry a RACE.
+2. **The two named members.** VX-1227: by construction where the landing offers the signal (H-2: wait for the landing to be pending, switch with no await between), else the premise asserted by name as its ticket says. VX-1287: trace it first — its test, the kept log, which wait counts turns against which clock; a solo run in your window (the gate rule's line 1 wants it); then the wait changed. No fix without the traced mechanism.
+3. **Every RACE row changed (H-1), each with its forcing or its reason.** A forcing is a way to make the OLD wait fail on purpose inside one test process — the order built by construction, or the main thread held some milliseconds of every period — verified by behavioural revert; where no forcing is practical, the two-clock reason is written out and marked as a reason, not a pin. Nothing changed pins less (H-4).
+4. **If the RACE rows are more than one session holds:** change the named members and the rows on today's flaky tests first, then stop at a clean seam and return the remaining rows as a list, each with its mechanism. The orchestrator decides between a second session and a ticket; do not thin the changes to fit.
+
+**Not this unit's:** a wait that is merely slow (VX-1266, the next run), a helper's shape where no product clock races it, comments about parallel suites (VX-1215).
+
+**The evidence that closes your part:** the three tables · each changed wait's forcing result or reason · the changed suites green in three fresh launches (the phone's changed suites once on the simulator the orchestrator names) · VX-1287's solo result line · the final tree built in `DerivedData/vx1260-u4`, its SHA.
+
+### UNIT 5 BRIEF — known-issue checks a broken setup can satisfy, swept (VX-1265)
+
+**The size, counted at kickoff:** thirty `withKnownIssue` sites — eleven in five files of the Mac test target, seven in the phone's, twelve in the core package's tests. The ticket names the Mac and phone targets; the core package's twelve are read too and narrowed where the same fault shows.
+
+**You build test code only** (A-1260-5). Your record is `notes/plans/vx-1260/unit-5-known-issues.md`. Read unit 1's record first: its two narrowed checks (the Esc boundary; the forced race) are the worked examples, and they are already done.
+
+**Required reading, yourself:** CLAUDE.md and the canon it loads · this plan whole (H-3) · `notes/SessionResiliencyProtocol.md` · unit 1's record · VX-1265's text (the sweep: read every site against the state its doc says it pins, and narrow the ones a failed setup can satisfy) · in `notes/plans/fixes/vx-984-test-hygiene-flakes.md`: UNIT 4 RECORD's reading of the Esc pin's oracle and A-984-18 · every site and the ticket or QUESTIONS number its message cites.
+
+**The pieces.**
+1. **The inventory:** one row per site — the file and test; the state its doc says it pins and the number it waits on; exactly which states make the wrapped expectation fail (so the issue is recorded); which states make it pass (so "Known issue was not recorded" fires); whether a FAILED SETUP falls in either set; whether it is intermittent and why. Verdict per row: NARROW (H-3) or HOLDS (with the reason a broken setup cannot satisfy it).
+2. **Each NARROW row narrowed (H-3):** the known issue wraps only the one expectation the defect or boundary fails; the state beside it is pinned plainly; the setup's own premises fail by name. Nothing pins less (H-4), and no known issue is added or removed — a boundary's ruled state is hers.
+3. **Each narrowed check red on a forced bad setup:** a throwaway probe or a temporary edit (committed first, named in the record, reverted, `git diff` empty) that breaks the setup the way the row says it can break, showing the narrowed test fails BY NAME where the old one recorded the known issue or said only "Known issue was not recorded".
+4. A site in an MCP test suite is named in your record before you touch it (the fence: the docs pass makes comment-only edits there).
+
+**The evidence that closes your part:** the inventory · each narrowed row's before and after on its forced bad setup · the touched suites green (hosted ones in your window, three fresh launches; the core package's headless; the phone's once on the simulator the orchestrator names) · the whole-Mac known-issue count predicted for the gate (how many, which) · the final tree built in `DerivedData/vx1260-u5`, its SHA.
+
