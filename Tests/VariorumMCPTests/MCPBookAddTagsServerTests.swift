@@ -19,12 +19,12 @@ import Testing
 // meant to tag the note learned nothing — the gap VX-361 closed for `create_note`
 // and one `import_document`.
 //
-// The answer (VX-361's shape, P-VX361-1) carries `tag_ids` + parallel `tags` (paths) — EVERY tag the note
-// wears when the act lands: the note's own tags first, in the order they were
-// applied, then the outflow's in outflow order, a tag listed once at its first place —
-// composed INSIDE the act's transaction (no read after the commit). Always present
-// (`[]` when the note wears none), as `create_note` answers them. The refusals and the
-// fence are untouched (a guard below).
+// The answer (VX-361's shape, P-VX361-1) carries `tag_ids` + parallel `tags` (paths) —
+// EVERY tag the note wears when the act lands: the note's own tags first, in the order
+// they were applied, then the outflow's in outflow order, a tag listed once at its
+// first place — composed INSIDE the act's transaction (no read after the commit).
+// Always present (`[]` when the note wears none), as `create_note` answers them. The
+// refusals and the fence are untouched (a guard below).
 //
 // Wire only (the SDK's own client over a real socket), so every pin compiles — and
 // runs RED — on the tree before the fix: the old answer lacks both keys.

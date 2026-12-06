@@ -8,15 +8,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-762 — the close reason (P-771-3; A-771-3). As a stop ends a connection the app writes ONE close line on it — 0x1E,
-// the words, a newline — and the shim keeps that line off the client's stdout and
-// says its words on stderr. A-771-3's conditions, each pinned here: (1) the divert
-// never blocks or reorders a relayed byte, its buffer is capped, and overflow or a
-// torn line falls back to the shim's generic sentence; (2) the client's byte stream is
-// byte-identical with and without a close line, a torn line → the generic
-// sentence, a close line mid-session diverts without corrupting what follows, and
-// a contended write lock skips the line without blocking the stop; (3) the
-// Activity side is untouched.
+// VX-762 — the close reason (P-771-3; A-771-3). As a stop ends a connection the app
+// writes ONE close line on it — 0x1E, the words, a newline — and the shim keeps that
+// line off the client's stdout and says its words on stderr. A-771-3's conditions,
+// each pinned here: (1) the divert never blocks or reorders a relayed byte, its buffer
+// is capped, and overflow or a torn line falls back to the shim's generic sentence;
+// (2) the client's byte stream is byte-identical with and without a close line, a torn
+// line → the generic sentence, a close line mid-session diverts without corrupting
+// what follows, and a contended write lock skips the line without blocking the stop;
+// (3) the Activity side is untouched.
 
 // MARK: - The relay, pure
 

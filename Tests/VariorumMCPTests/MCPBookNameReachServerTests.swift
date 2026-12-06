@@ -13,8 +13,9 @@ import Testing
 // and `create_book` refused a name ANY live book wore — a Private book, another
 // wing's — and the refusal echoed the stored name: an oracle on books the client
 // cannot reach (F-7; the advice's "Anything you can't reach answers exactly as if
-// it did not exist"). The door compares against the books it can READ; a readable collider still refuses (her E13 guard, kept
-// where it tells the client nothing it can't see).
+// it did not exist"). The door compares against the books it can READ; a readable
+// collider still refuses (her E13 guard, kept where it tells the client nothing
+// it can't see).
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String

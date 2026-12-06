@@ -9,12 +9,13 @@ import Testing
 @testable import VariorumMCPSocket
 
 // VX-626 — "LAST SEEN" STAMPS THE CLOSE (red on old: seconds after a ~13-minute
-// session closed, Settings ▸ MCP's Clients row read "last seen 13 minutes ago").
-// The mechanism: `mcp_client.last_seen_at` was written at the connection's
-// ADMISSION (`recordMCPContact`) and never again, so a closed session's row read its
-// START. The END is stamped on the ONE road that runs at every ending — the end line (VX-394's family: the client's close,
-// a stop, the lock road's early write) — with the same clock read as the line, so the
-// Clients row and Activity agree. RED ON OLD: the row reads the admission stamp.
+// session closed, Settings ▸ MCP's Clients row read "last seen 13 minutes ago"). The
+// mechanism: `mcp_client.last_seen_at` was written at the connection's ADMISSION
+// (`recordMCPContact`) and never again, so a closed session's row read its START. The
+// END is stamped on the ONE road that runs at every ending — the end line (VX-394's
+// family: the client's close, a stop, the lock road's early write) — with the same
+// clock read as the line, so the Clients row and Activity agree. RED ON OLD: the row
+// reads the admission stamp.
 
 private func spec(_ rung: MCPGrantRule.Rung = .read) -> Operations.MCPGrantSpec {
     .init(rung: rung, scopeKind: .wing, scopeID: "", duration: .always)

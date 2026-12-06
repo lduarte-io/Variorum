@@ -9,17 +9,18 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-605 — A LIVE NAMED CONNECTION READ "last seen …". Settings ▸ MCP ▸ Clients reads "connected now" only for a
-// name in the door's connected set, and the door re-reads that set ONLY when the
-// host signals (`MCPServerHost.onConnectionsChanged` → `MCPDoor.refreshConnected`
-// — a signal, never a decision, P-4). The host signalled when a connection
-// REGISTERED — before it had read its `initialize`, so the read found no name —
-// and the session set its name at `initialize` signalling nothing. A client
-// reconnecting under its already-bound key (her /mcp after a quit) is admitted
-// with no write the grants observation hears (`last_seen_at` is not in the
-// fingerprint, and the observation removes duplicates), so nothing else came:
-// the connection served calls while its row read "last seen 11 seconds ago",
-// until some later event happened to re-read.
+// VX-605 — A LIVE NAMED CONNECTION READ "last seen …". Settings ▸ MCP ▸ Clients
+// reads "connected now" only for a name in the door's connected set, and the door
+// re-reads that set ONLY when the host signals
+// (`MCPServerHost.onConnectionsChanged` → `MCPDoor.refreshConnected` — a signal,
+// never a decision, P-4). The host signalled when a connection REGISTERED —
+// before it had read its `initialize`, so the read found no name — and the
+// session set its name at `initialize` signalling nothing. A client reconnecting
+// under its already-bound key (her /mcp after a quit) is admitted with no write
+// the grants observation hears (`last_seen_at` is not in the fingerprint, and the
+// observation removes duplicates), so nothing else came: the connection served
+// calls while its row read "last seen 11 seconds ago", until some later event
+// happened to re-read.
 //
 // The pins model the door exactly: at every signal, re-read
 // `connectedClientNames`; the LAST read is what the Clients row shows.

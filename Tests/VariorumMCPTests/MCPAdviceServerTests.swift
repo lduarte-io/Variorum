@@ -109,11 +109,12 @@ struct MCPAdviceServerTests {
 
     // MARK: - VX-619: a quit ends every connection — VX-818: a lock keeps them
 
-    /// The advice says it plainly (provider-neutral — O-4: no provider is
-    /// named in the advice, the reconnect command only as an example; the
-    /// guide's setup lesson names Claude Code's road), and the sentence's mechanics are EXECUTED: a stop — the quit's
-    /// (and her switch's) own step — ends every live connection, and once the
-    /// server is back a reconnect is served again.
+    /// The advice says it plainly (provider-neutral — O-4: no provider is named
+    /// in the advice, the reconnect command only as an example; the guide's
+    /// setup lesson names Claude Code's road), and the sentence's mechanics are
+    /// EXECUTED: a stop — the quit's (and her switch's) own step — ends every
+    /// live connection, and once the server is back a reconnect is served
+    /// again.
     ///
     /// VX-818 (R-818, A-809-20): a LOCK ends no connection. The sentence says
     /// so ("…quitting it ends every connection, by design, so reconnect once
@@ -174,8 +175,9 @@ struct MCPAdviceServerTests {
     // author's (R-VX184-2), and ONE link (R-VX184-4)
 
     /// "Tools appear only for what they have shared" would be UNTRUE, since
-    /// list_my_activity lists at zero reach (P-VX261-2). The line says the built rule, tied to the catalog: the
-    /// ONE tool listed on approval alone is list_my_activity.
+    /// list_my_activity lists at zero reach (P-VX261-2). The line says the
+    /// built rule, tied to the catalog: the ONE tool listed on approval alone
+    /// is list_my_activity.
     @Test func theToolsLineSaysWhatIsListedOnApproval() {
         #expect(!advice.contains("Tools appear only for what they have shared"))
         #expect(advice.contains(
@@ -219,9 +221,10 @@ struct MCPAdviceServerTests {
         }
     }
 
-    /// The organization advice (her recipes' spirit): notes over chat, books and chapters, tags and books
-    /// that collect by tag rules, takes over edits, comments for review, and
-    /// duplicate_note for a revision Compare lines up (VX-311 · VX-298).
+    /// The organization advice (her recipes' spirit): notes over chat, books
+    /// and chapters, tags and books that collect by tag rules, takes over
+    /// edits, comments for review, and duplicate_note for a revision Compare
+    /// lines up (VX-311 · VX-298).
     @Test func theAdviceEncouragesOrganization() {
         #expect(advice.contains(
             "Help the author stay organized: put plans, summaries and research into notes, not just chat; "
@@ -345,14 +348,15 @@ struct MCPAdviceServerTests {
 
     // MARK: - Her sitting's ask: the while-connected duration's BUILT meaning
 
-    /// The advice says what "until you disconnect" actually does, so a user
-    /// who asks their AI hears the real answer, and each clause is EXECUTED here against the host's own
-    /// lifecycle: the grant belongs to the client's NAME (a connection opened
-    /// AFTER the grant keeps it alive), it ends when that name's LAST open
-    /// connection closes (`MCPServerHost.ended`), a reconnect does not bring it
-    /// back, and the server stopping ends it (every session hung up; every
-    /// start sweeps). `MCPServerTests.whileConnectedEndsWhenTheClientsLast…`
-    /// pins the two-connections-from-the-start case beside it.
+    /// The advice says what "until you disconnect" actually does, so a user who
+    /// asks their AI hears the real answer, and each clause is EXECUTED here
+    /// against the host's own lifecycle: the grant belongs to the client's NAME
+    /// (a connection opened AFTER the grant keeps it alive), it ends when that
+    /// name's LAST open connection closes (`MCPServerHost.ended`), a reconnect
+    /// does not bring it back, and the server stopping ends it (every session
+    /// hung up; every start sweeps).
+    /// `MCPServerTests.whileConnectedEndsWhenTheClientsLast…` pins the
+    /// two-connections-from-the-start case beside it.
     @Test func untilYouDisconnectSaysTheBuiltMechanics() async throws {
         #expect(advice.contains(
             "Until you disconnect lasts while any connection under your client's name stays open, "

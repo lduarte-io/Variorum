@@ -9,16 +9,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-766 (the VX-771 run, batch 1): `duplicate_note`'s BRIEF FORM. The field
-// report's #12: a 209-block note answered 71k characters and overflowed the
-// client's context — the full answer carries a record per block (VX-252's, with
-// every take's id and sha256). `brief: true` (schema-declared, so VX-606's call
-// door knows it) answers the copy's ids and counts only — `note_id`,
-// `source_note_id`, `tag_ids` + `tags`, `book_id`/`section_id` where given,
-// `landed`, `block_count`, `take_count` — and NO per-block records. Without
-// `brief` (or with `brief: false`) the answer is BYTE-UNCHANGED: pinned against
-// the exact bytes captured on the tree before this change, in the harness's
-// deterministic world.
+// VX-766: `duplicate_note`'s BRIEF FORM. A 209-block note's full answer ran 71k
+// characters and overflowed the client's context — the full answer carries a
+// record per block (VX-252's, with every take's id and sha256). `brief: true`
+// (schema-declared, so VX-606's call door knows it) answers the copy's ids and
+// counts only — `note_id`, `source_note_id`, `tag_ids` + `tags`,
+// `book_id`/`section_id` where given, `landed`, `block_count`, `take_count` —
+// and NO per-block records. Without `brief` (or with `brief: false`) the answer
+// is BYTE-UNCHANGED: pinned against the exact bytes captured on the tree before
+// this change, in the harness's deterministic world.
 //
 // RED ON OLD: every `brief` call refused at the call door ("brief isn't an
 // argument of duplicate_note …"); the golden pin green on both sides by design
@@ -91,7 +90,7 @@ struct MCPDuplicateBriefServerTests {
             #expect(duplicated.isError != true, "\(text(duplicated))")
             let answer = try json(duplicated)
             // A-771-2 (P-771-8): the brief form ALWAYS carries fan_sha256 — never a brief answer without it.
-            // VX-825 (justified edit): and the fixed scope words, on every landed answer.
+            // VX-825: and the fixed scope words, on every landed answer.
             #expect(Set(answer.keys)
                     == ["note_id", "source_note_id", "tag_ids", "tags", "landed", "block_count", "take_count",
                         "fan_sha256", "beyond_reach"],
@@ -140,7 +139,7 @@ struct MCPDuplicateBriefServerTests {
             let answer = try json(duplicated)
             #expect(Set(answer.keys) == ["note_id", "source_note_id", "tag_ids", "tags", "landed", "block_count",
                                          "take_count", "fan_sha256", "book_id", "section_id",
-                                         "beyond_reach"])  // VX-825 (justified edit)
+                                         "beyond_reach"])  // VX-825
             #expect(answer["book_id"] as? String == book.id && answer["section_id"] as? String == chapter.id)
             #expect(answer["landed"] as? String == "the end of \u{201C}drafts\u{201D}, in its chapter \u{201C}part one\u{201D}")
             #expect(answer["block_count"] as? Int == 3 && answer["take_count"] as? Int == 4)
@@ -174,7 +173,7 @@ struct MCPDuplicateBriefServerTests {
         }
     }
 
-    /// **A-771-2 (fork F-2 — PROVISIONAL P-771-8): `fan_sha256`, computed BY HAND.** The text
+    /// **A-771-2 (P-771-8): `fan_sha256`, computed BY HAND.** The text
     /// the description spells — one line per block in note order, each line that block's take
     /// sha256s in fan order separated by single spaces, the SHOWN take's prefixed `*`, lines
     /// joined by `\n`, no trailing newline — and its SHA-256, lowercase hex of the UTF-8 bytes,
@@ -265,9 +264,8 @@ struct MCPDuplicateBriefServerTests {
     }
 
     /// Captured on the tree BEFORE VX-766 (commit 3f2f650d4), this world, no
-    /// `brief` — the bytes the full form must keep.
-    /// VX-825 (the VX-809 run, batch 1 — a JUSTIFIED EDIT, the ritual): every
-    /// landed answer gains the fixed scope words (`beyond_reach`, her R-825),
-    /// spliced in at their sorted place; every other byte is the VX-766 capture.
+    /// `brief` — the bytes the full form must keep, with VX-825's fixed scope
+    /// words (`beyond_reach`, R-825) spliced in at their sorted place; every
+    /// other byte is the VX-766 capture.
     static let goldenFullAnswer = #"{"beyond_reach":"Books beyond your reach, if any, are not listed.","block_ids":["00000000-0000-0000-0000-000000000011","00000000-0000-0000-0000-000000000015","00000000-0000-0000-0000-00000000001B"],"blocks":[{"block_id":"00000000-0000-0000-0000-000000000011","shown_take_id":"00000000-0000-0000-0000-000000000012","source_block_id":"00000000-0000-0000-0000-000000000001","takes":[{"sha256":"70277bfc409b502132d7a48b2a3b386294264b31f7bf024a5fb0cafabb8ac122","take_id":"00000000-0000-0000-0000-000000000012"}]},{"block_id":"00000000-0000-0000-0000-000000000015","shown_take_id":"00000000-0000-0000-0000-000000000017","source_block_id":"00000000-0000-0000-0000-000000000004","takes":[{"sha256":"1eb32d1ee4458814f94f8b92d1bd3e06e16dca6fab43d53f700840321f27fdf4","take_id":"00000000-0000-0000-0000-000000000016"},{"label":"again","sha256":"5c70ad9e0d5befba10f7f51a9220133ee069baa71f7720e09af2f05a2ec889d1","take_id":"00000000-0000-0000-0000-000000000017"}]},{"block_id":"00000000-0000-0000-0000-00000000001B","shown_take_id":"00000000-0000-0000-0000-00000000001C","source_block_id":"00000000-0000-0000-0000-000000000009","takes":[{"sha256":"43c4d94ea2cd4fbece4f396e10852401108971f22e2f37707fbbb688ddc7fe3c","take_id":"00000000-0000-0000-0000-00000000001C"}]}],"landed":"the Pool of Home","note_id":"00000000-0000-0000-0000-000000000010","source_note_id":"00000000-0000-0000-0000-000000000000","tag_ids":["00000000-0000-0000-0000-00000000000C"],"tags":["essay"]}"#
 }
