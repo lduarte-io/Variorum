@@ -4,10 +4,11 @@ import GRDB
 import VariorumCore
 import VariorumMCPSocket
 
-/// **THE SERVER's LIFECYCLE** (13n-b U1, A-8): the socket listener inside the
-/// app. It runs iff the Settings ▸ MCP toggle is ON and a store is open and
-/// unlocked — the app's composition starts it at store-open and stops it at
-/// store close, lock and quit, and on the toggle. Start sweeps every
+/// **THE SERVER's LIFECYCLE** (A-8): the socket listener inside the
+/// app. It runs while the Settings ▸ MCP toggle is ON and a store is open —
+/// the app's composition starts it at store-open and stops it at store
+/// close, at quit and on the toggle; a lock of a running server SUSPENDS it
+/// instead, and the unlock resumes it (VX-818, below). Start sweeps every
 /// while-connected grant (no connection survives a stop or a crash), binds
 /// `<container>/Data/mcp.sock` (`0600`), and accepts; each connection is its
 /// own `MCPSession`. Stop closes the listener, UNLINKS the socket (it dies
@@ -29,8 +30,7 @@ public final class MCPServerHost: @unchecked Sendable {
         /// restarted by itself — the door says so and waits for her switch (or
         /// the next unlock), which starts a fresh host.
         case stoppedByItself(String)
-        /// **VX-818 — the library is LOCKED** (her R-818; A-809-20; the record
-        /// `notes/plans/fixes/vx-809-mcp-door-ergonomics.md` BATCH 4): the
+        /// **VX-818 — the library is LOCKED** (A-809-20): the
         /// listener keeps listening and every connection SURVIVES, but the store
         /// is shut — every call answers the locked sentence at its door, a new
         /// connection is HELD at its admission, nothing is read or written.
@@ -43,7 +43,7 @@ public final class MCPServerHost: @unchecked Sendable {
     private let operations: Operations
     private let directory: URL
     private let version: String
-    /// U2 (AF-8): where the write tools run — the session's runner in the
+    /// AF-8: where the write tools run — the session's runner in the
     /// app, a serial executor over `operations` otherwise. VX-818: through the
     /// SLOT every session holds, so a resumed host is re-pointed at the fresh
     /// session's runner (`resume(executor:)`).
@@ -82,7 +82,7 @@ public final class MCPServerHost: @unchecked Sendable {
     /// stops are the door's acts and never signal here.
     public var onStateChanged: (@Sendable () -> Void)?
 
-    /// U2: the app's seams — refusal words, the just-in-time ask, the write
+    /// The app's seams — refusal words, the just-in-time ask, the write
     /// receipt. Set before `start()`; every session reads them as it opens.
     public var hooks = MCPHostHooks()
 
@@ -121,14 +121,14 @@ public final class MCPServerHost: @unchecked Sendable {
             #if DEBUG
             startStepProbe?(.swept)
             #endif
-            // VX-959 (the VX-981 run, batch 4): from its owed check to its
+            // VX-959: from its owed check to its
             // publish decision, a start walks THE BIND ROAD — one host at a time
             // per socket path (`onTheBindRoad`); nil = it published nothing.
             guard let listener = try onTheBindRoad({ try bindAndPublish(since: begun) }) else { return }
             let thread = Thread { [weak self] in
                 // VX-612: a loop that ends on a FATAL failure says so — the
-                // listener closed, the host flipped, the door signalled — where
-                // it used to return in silence with the pane saying "running".
+                // listener closed, the host flipped, the door signalled — never
+                // returning in silence with the pane saying "running".
                 if case .fatal(let reason)? = self?.acceptLoop(listenFD: listener.fd, wakeFD: listener.wake) {
                     self?.listenerDied(listener.fd, reason: reason)
                 }
@@ -141,8 +141,7 @@ public final class MCPServerHost: @unchecked Sendable {
             // VX-613: a failure is the host's state only while the start is still
             // owed. A start stopped since, or one whose host another start of it
             // already serves (its bind probe met that live listener), ends
-            // quietly — it used to write `.failed("another Variorum is already
-            // serving mcp.sock")` over the host that served.
+            // quietly — never writing `.failed(…)` over the host that serves.
             let owed: Bool = lock.withLock {
                 guard startStillOwed(since: begun) else { return false }
                 _state = .failed(String(describing: error))
@@ -164,7 +163,7 @@ public final class MCPServerHost: @unchecked Sendable {
     /// generation token.
     private var stopCount = 0
 
-    // MARK: - The bind road (VX-959 — the VX-981 run, batch 4)
+    // MARK: - The bind road (VX-959)
 
     /// A published listener: its descriptor, its wake pipe's read end, and the
     /// accept loop's end signal.
@@ -175,12 +174,12 @@ public final class MCPServerHost: @unchecked Sendable {
     }
 
     /// **The bind and the publish decision — always on the bind road.**
-    /// VX-613 (the bind half — the vx-548 record's MB-13 (ii)): the sweep is the
+    /// VX-613: the sweep is the
     /// step that WAITS (a write, queued behind hers), so a stop can land during
     /// it — her switch's OFF → ON, the lock, the library closing — and a start
-    /// the host no longer owes binds nothing and writes no state (it used to
-    /// bind the path and publish `.running` anyway — a host the door had let
-    /// go, serving). Then the bind (`MCPSocketRoad.listen`), and the listener is
+    /// the host no longer owes binds nothing and writes no state (else a host
+    /// the door had let go would bind the path and serve). Then the bind
+    /// (`MCPSocketRoad.listen`), and the listener is
     /// published only while the start is STILL owed: a stop that landed since
     /// found no listener to end (none was published yet), so this start lets
     /// its own go — its socket removed while its listener still holds the path,
@@ -216,17 +215,17 @@ public final class MCPServerHost: @unchecked Sendable {
         return Listener(fd: fd, wake: pipeFDs[0], done: done)
     }
 
-    /// **THE BIND ROAD — one host at a time per socket path** (VX-959; the vx-913
-    /// ladder's F2/F3 and the VX-613 residuals (e)/(f)). `MCPSocketRoad.listen` is
-    /// probe → unlink → bind → chmod → listen, and the publish re-check follows
-    /// it; two hosts on one path (the door's stale host and its fresh one) once
-    /// ran those steps INTERLEAVED: a probe refused in another host's bind →
-    /// listen gap called a live socket stale and stole the path, and the loser's
-    /// cleanup then unlinked the winner's socket by name; two probes could both
-    /// find nothing, and the later "stale-file" unlink removed the earlier host's
-    /// live socket; a probe meeting another host's listener before that host had
-    /// decided to publish it failed "another Variorum is already serving" — even
-    /// against its own host's second start. On this road the probe, the unlink,
+    /// **THE BIND ROAD — one host at a time per socket path** (VX-959).
+    /// `MCPSocketRoad.listen` is probe → unlink → bind → chmod → listen, and the
+    /// publish re-check follows it; two hosts on one path (the door's stale host
+    /// and its fresh one) running those steps INTERLEAVED would race: a probe
+    /// refused in another host's bind → listen gap would call a live socket stale
+    /// and steal the path, and the loser's cleanup then unlink the winner's
+    /// socket by name; two probes could both find nothing, and the later
+    /// "stale-file" unlink remove the earlier host's live socket; a probe meeting
+    /// another host's listener before that host had decided to publish it would
+    /// fail "another Variorum is already serving" — even against its own host's
+    /// second start. On this road the probe, the unlink,
     /// the bind, the listen, the publish re-check and the start's own cleanup are
     /// ONE step per path: no other host's probe can land inside it, and the
     /// check-then-unlink of a start that is no longer owed cannot be raced by a
@@ -268,7 +267,7 @@ public final class MCPServerHost: @unchecked Sendable {
     }
 
     /// Stop: close the listener, unlink its socket, hang up every session (`halt`).
-    /// **VX-394 (VX-348 U5): `reason` is why** — each connection this stop ends
+    /// **VX-394: `reason` is why** — each connection this stop ends
     /// leaves that end in the activity log (`MCPConnectionEnd`), written as the
     /// session ends (the store is open on the switch's road); on the library's
     /// closing road the door has already said it, before the store closed
@@ -278,16 +277,15 @@ public final class MCPServerHost: @unchecked Sendable {
         halt(saying: MCPCloseWords.line(for: reason)) { $0.markEnding(reason) }
     }
 
-    /// **A stop that names no road** (VX-777 — the VX-808 run, Unit B5; the
-    /// VX-771 run's O-5): it REPEATS the road that last stopped this host —
-    /// its close line and its Activity end (the quit's: none) — and a host
-    /// never stopped says the switch's words, as every bare stop always did.
+    /// **A stop that names no road** (VX-777): it REPEATS the road that last
+    /// stopped this host — its close line and its Activity end (the quit's:
+    /// none) — and a host never stopped says the switch's words.
     /// The door's stale start is the caller (`MCPDoor.reconcileServer`'s
     /// completion arm, `fresh.stop()`): the door let the starting host go by
     /// the road's own stop (her switch, the lock, the library closing, the
-    /// quit), its start then completed anyway (VX-613's class), and a
-    /// connection it accepted in those moments heard the SWITCH-OFF words
-    /// whatever had really let it go — honest that it closed, wrong about why.
+    /// quit) and its start then completed anyway (VX-613's class), so a
+    /// connection it accepted in those moments hears why it really closed,
+    /// never the switch-off words by default.
     public func stop() {
         switch lock.withLock({ stoppedBy }) {
         case .ending(let reason)?: stop(ending: reason)
@@ -302,15 +300,13 @@ public final class MCPServerHost: @unchecked Sendable {
     private enum StopRoad { case ending(MCPConnectionEnd), withTheProcess, abandoning }
     private var stoppedBy: StopRoad?
 
-    /// **THE APP QUITS** (VX-394 — VX-548 batch 2b; P-VX394-5, "a QUIT logs
-    /// nothing"): the server stops with the process and NO connection's end is
-    /// said — each live connection's line is forgone before its hang-up, so
-    /// neither its own end nor a late write can say it. Since VX-348's fix leg
-    /// a connection writes its own end through its own store, host or no host,
-    /// so the quit's old stop ("as the library closes" — the door's `detach()`)
-    /// raced the process's exit: "‹client› was disconnected when the library
-    /// locked or closed" on some quits, nothing on others. A connection whose
-    /// client had already left keeps its own line (it was said first).
+    /// **THE APP QUITS** (P-VX394-5): the server stops with the process and NO
+    /// connection's end is said — each live connection's line is forgone before
+    /// its hang-up, so neither its own end nor a late write can say it. A
+    /// connection writes its own end through its own store, host or no host, so
+    /// any other stop here would race the process's exit and say a line on some
+    /// quits only. A connection whose client had already left keeps its own line
+    /// (it was said first).
     public func stopWithTheProcess() {
         lock.withLock { stoppedBy = .withTheProcess }
         halt(saying: MCPCloseWords.quitLine) { $0.forgoEndLine() }
@@ -319,25 +315,24 @@ public final class MCPServerHost: @unchecked Sendable {
     /// **The one stop** (`stop` · `stopWithTheProcess`): close the listener,
     /// remove THIS host's socket, then end every connection the accept loop
     /// registered — `ending` says (or forgoes) each one's end before its
-    /// hang-up. Two findings of VX-548 batch 2b's stop-road sweep
-    /// (`MCPStopRoadsServerTests`), both closed here:
+    /// hang-up. Two rules, pinned by `MCPStopRoadsServerTests`:
     ///   - **The socket file is removed only by the host that bound it**, and
     ///     while its listener still holds the path — no other host can bind a
-    ///     live path (`MCPSocketRoad.listen`'s probe, which since VX-959 runs on
+    ///     live path (`MCPSocketRoad.listen`'s probe, which runs on
     ///     the bind road, one host at a time per path, so no probe can meet a
     ///     listener half-built or undecided), so the file removed is always this
     ///     host's own. This unlink needs no bind-road lock: a stop never waits
     ///     on a start. A host that never served (the door's stale
     ///     start after a quick OFF → ON, which found the path served, or one
-    ///     stopped before its start ran) used to unlink the SERVING host's file:
-    ///     the pane said "running" while every client heard "Variorum must be
-    ///     open".
+    ///     stopped before its start ran) must never unlink the SERVING host's
+    ///     file, or the pane would say "running" while every client heard
+    ///     "Variorum must be open".
     ///   - **The connections are listed after the accept loop has stopped**, so
-    ///     one accepted while the server stops is ended with the rest. It was
-    ///     listed before, and a client accepted in between outlived the stop —
-    ///     served on with the switch OFF, its end never said.
+    ///     one accepted while the server stops is ended with the rest. Listed
+    ///     before, a client accepted in between would outlive the stop — served
+    ///     on with the switch OFF, its end never said.
     ///
-    /// **VX-762 (B2 part two, A-771-3): `closeLine` is said INSIDE the hang-up**
+    /// **VX-762 (A-771-3): `closeLine` is said INSIDE the hang-up**
     /// — each connection's last line, naming why, just before its shutdown
     /// (`MCPSession.hangUp(saying:)`); no step of the stop is added, moved or
     /// reordered, and the line never waits on a frame mid-write.
@@ -380,7 +375,7 @@ public final class MCPServerHost: @unchecked Sendable {
     }
 
     #if DEBUG
-    /// TEST-ONLY (VX-548 batch 2b): runs inside a stop, after the listener's
+    /// TEST-ONLY: runs inside a stop, after the listener's
     /// state is taken and BEFORE the accept loop is woken — the window a
     /// client connecting just as the server stops can land in.
     var stopWindowProbe: (() -> Void)?
@@ -390,33 +385,33 @@ public final class MCPServerHost: @unchecked Sendable {
     /// frame mid-write would.
     var hangUpProbe: ((MCPSession) -> Void)?
 
-    /// TEST-ONLY (VX-776 — the VX-808 run, Unit B5): THE FAILING READER — run
+    /// TEST-ONLY (VX-776): THE FAILING READER — run
     /// by every session this host serves just before each store read its SDK
     /// handlers make (the standing read behind `tools/list`, the waiting-key
     /// check behind every call — `MCPSession.handlerRead`), so a pin can make
     /// such a read fail as a broken store does (a thrown `DatabaseError`): the
     /// one failure a headless store cannot produce by itself (its triggers fail
-    /// writes only — the VX-369 sweep's row 19). Read through the host at each
+    /// writes only). Read through the host at each
     /// read, so a probe set after a connection opened still reaches it.
     var handlerReadProbe: (() throws -> Void)?
 
-    /// TEST-ONLY (VX-613 — the VX-913 run, B3): THE START'S LATE STEPS, where a
+    /// TEST-ONLY (VX-613): THE START'S LATE STEPS, where a
     /// pin holds a start the way a busy writer holds its sweep — `.swept` once
     /// the while-connected sweep has run and before the bind, `.bound` once the
     /// listener is bound and before it is published. Runs on the starting
     /// thread; set before `start()`.
     ///
-    /// VX-959 (the VX-981 run, batch 4): `.waitsForTheDirectory` — a start
+    /// VX-959: `.waitsForTheDirectory` — a start
     /// about to WAIT for another start's bind road on the same socket path
     /// (`onTheBindRoad`), told before it waits, so a pin can let the other one
     /// go without a sleep. `.bound` runs ON the road (the road is held there).
     var startStepProbe: ((StartStep) -> Void)?
     enum StartStep: Equatable, Sendable { case swept, bound, waitsForTheDirectory }
 
-    /// TEST-ONLY (VX-951 — the VX-981 run, batch 3): run by every session this
+    /// TEST-ONLY (VX-951): run by every session this
     /// host serves INSIDE the SDK's `initialize` hook, just after the connection
     /// named itself and before its answer is written — the window a grant change
-    /// landed in. Set before the connection opens.
+    /// can land in. Set before the connection opens.
     var namingProbe: ((MCPSession) async -> Void)?
 
     /// TEST-ONLY (VX-951): told every announce-gate event each session hears,
@@ -424,13 +419,15 @@ public final class MCPServerHost: @unchecked Sendable {
     var gateEventProbe: (@Sendable (MCPSession, MCPAnnounceGate.Event) -> Void)?
     #endif
 
-    /// **VX-394 — say every live connection's end NOW, before the store goes**
-    /// (the library locking or closing — `MCPConnectionEnd.libraryClosed`): one
-    /// activity line per connection that named itself, in ONE write, called by
-    /// the app's lock road while the store is still open (the line a session's
-    /// own end would write races the store's close). Each line is said once:
-    /// the hang-up that follows (`stop(ending:)`) writes nothing more for these
-    /// connections. Synchronous — the caller runs it off the main thread (P2).
+    /// **VX-394 — say every live connection's end NOW, before the store goes** (the
+    /// library closing, or a lock the server does not survive —
+    /// `MCPConnectionEnd.libraryClosed`): one activity line per connection that
+    /// named itself, in ONE write, called by the app's `macWillLock` road
+    /// (`MCPDoor.recordLibraryClosing`) while the store is still open (the line a
+    /// session's own end would write races the store's close). Each line is said
+    /// once: the hang-up that follows (`stop(ending:)`) writes nothing more for
+    /// these connections. Synchronous — the caller runs it off the main thread
+    /// (P2).
     public func recordConnectionEnds(_ reason: MCPConnectionEnd) throws {
         let live = lock.withLock { Array(sessions.values) }
         let claimed = live.compactMap { session in session.claimEndLine(reason).map { (session, $0) } }
@@ -448,11 +445,11 @@ public final class MCPServerHost: @unchecked Sendable {
         }
     }
 
-    // MARK: - The library locked (VX-818 — the VX-809 run, A-809-20)
+    // MARK: - The library locked (VX-818)
 
     /// **THE LIBRARY IS LOCKING — keep every connection, shut the door to the
     /// store.** Called by the lock road while the store is STILL OPEN (the app's
-    /// `macLockTeardown`, in the step that used to stop the host): the latch
+    /// `macLockTeardown`, in its connections step): the latch
     /// shuts FIRST — from this instant every call on every connection answers
     /// `MCPLockedLibrary.words` before reading anything — then the grants store's
     /// fingerprint is taken (the identity belt `resume` checks), and the grants
@@ -461,7 +458,7 @@ public final class MCPServerHost: @unchecked Sendable {
     /// connection is HELD at its admission), every session lives on, and no
     /// while-connected grant ends. Nothing is written. Answers false — and
     /// changes nothing — unless the host was running (a host whose listener
-    /// died, or that never started, is the caller's to stop as before).
+    /// died, or that never started, is the caller's to stop).
     /// Synchronous (one bounded read) — the caller runs it off the main thread.
     @discardableResult
     public func suspend() -> Bool {
@@ -512,7 +509,7 @@ public final class MCPServerHost: @unchecked Sendable {
     /// reconnect held during the lock finds them ended); the latch opens; the
     /// grants observation restarts; every HELD connection's admission runs
     /// (the one op — `MCPSession.admitIfHeld`); and every connection is told
-    /// its tools may have changed (it re-lists from the store — F-15b). A
+    /// its tools may have changed (it re-lists from the store). A
     /// listener that died during the lock is said now (VX-612's state).
     @discardableResult
     public func resume(executor fresh: any MCPWriteExecutor) async -> ResumeOutcome {
@@ -553,18 +550,17 @@ public final class MCPServerHost: @unchecked Sendable {
         }
         guard still else { return .notSuspended }
         startObservingGrants()
-        // VX-944 (the VX-981 run, batch 3): nothing here waits on a client. The
+        // VX-944: nothing here waits on a client. The
         // held admissions run ONE AT A TIME, and none can hold this resume on a
         // client: every step of an admission is store work or a signal that never
         // waits (the one op's write, a close line that only tries its lock, the
-        // naming signal, an announce that only ASKS). Serial on purpose (round 1's
-        // N1, the VX-981 ladder): a task group would return no sooner — it returns
-        // only when every child has, and the store serializes the writes anyway —
-        // while it let up to `sessionCap` synchronous writes sit on cooperative-pool
-        // threads at once behind the one writer, where this loop holds one. Then
-        // every connection is ASKED to announce, so a client that stopped reading
-        // can no longer keep this resume — and the door's unlock face behind it —
-        // from returning.
+        // naming signal, an announce that only ASKS). Serial on purpose: a task
+        // group would return no sooner — it returns only when every child has, and
+        // the store serializes the writes anyway — while it would let up to
+        // `sessionCap` synchronous writes sit on cooperative-pool threads at once
+        // behind the one writer, where this loop holds one. Then every connection
+        // is ASKED to announce, so a client that stopped reading cannot keep this
+        // resume — and the door's unlock face behind it — from returning.
         for session in live where session.isHeld { _ = await session.admitIfHeld() }
         for session in live { session.announceToolsChanged() }
         onConnectionsChanged?()
@@ -601,14 +597,14 @@ public final class MCPServerHost: @unchecked Sendable {
         case fatal(String)
     }
 
-    /// **VX-612 — THE ACCEPT LOOP's failures, classified** (the VX-548 batch 2b
-    /// trace, M1: the loop returned on EMFILE / ENFILE / ENOMEM / ENOBUFS, poll's
-    /// EAGAIN or a listener error, and nothing told the host or the door — the
-    /// pane said "running" while no new client was ever served). Pure; pinned.
+    /// **VX-612 — THE ACCEPT LOOP's failures, classified**, so none ends the
+    /// loop in silence (EMFILE / ENFILE / ENOMEM / ENOBUFS, poll's EAGAIN, a
+    /// listener error — unclassified, the pane would say "running" while no new
+    /// client was ever served). Pure; pinned.
     enum AcceptStep: String, Sendable { case poll, accept }
     enum AcceptFailure: Equatable, Sendable {
         /// Interrupted, or a connection that died before it was accepted: try
-        /// again at once (the loop's old continue).
+        /// again at once.
         case again
         /// A resource the process will get back (descriptors, memory, buffers):
         /// pause — bounded backoff, `pause(afterRetries:)` — and try again.
@@ -736,7 +732,7 @@ public final class MCPServerHost: @unchecked Sendable {
         if !suspended { onStateChanged?() }
     }
 
-    /// Round 1 F7 — the session ceiling: each session costs a reader thread,
+    /// The session ceiling: each session costs a reader thread,
     /// so live sessions are capped; without one, a client stuck in a
     /// reconnect loop grows the app a thread per connection until the APP
     /// dies. Claude Code uses one or two; sixteen is generous.
@@ -783,7 +779,7 @@ public final class MCPServerHost: @unchecked Sendable {
             // VX-279: the host lets go of the session BEFORE its number is
             // freed (`ended` closes it after deregistering), so a stop that
             // snapshots the sessions afterwards never sees it.
-            // VX-394's fix leg: a host already let go of (the door's stop drops
+            // VX-394: a host already let go of (the door's stop drops
             // it at once) still has its session's end said — by the session.
             // VX-400: and its client's while-connected grants end with it — a
             // let-go host was stopped, and a stop ends every connection it
@@ -806,7 +802,7 @@ public final class MCPServerHost: @unchecked Sendable {
     /// makes runs under a 2 s receive timeout (`SO_RCVTIMEO`, per read — so
     /// a silent client holds the thread ~2 s, while a peer that keeps
     /// dripping bytes can hold it longer, bounded by `MCPHandshake`'s
-    /// `lineLimit` and window; ladder R1, NIT 3).
+    /// `lineLimit` and window).
     /// VX-168: the opening read is the handshake's — past a setup key's
     /// preamble to the `initialize` frame — so the refusal still answers the
     /// request by its id (a keyed shim's first line is the preamble).
@@ -832,11 +828,11 @@ public final class MCPServerHost: @unchecked Sendable {
     /// A connection closed: if it was its client's LAST, the client's
     /// while-connected grants end with it (R-13n-4).
     ///
-    /// **VX-279 — deregister, THEN close** (VX-184's ladder, round 2): the
+    /// **VX-279 — deregister, THEN close**: the
     /// session leaves `sessions` under the host lock first, and only then is
-    /// its descriptor closed. Until this fix the descriptor was closed while
-    /// the session was still registered, so `stop()` could snapshot it and
-    /// hang up a number some other socket of the process had just been handed.
+    /// its descriptor closed. Closed while still registered, a session could be
+    /// snapshotted by `stop()`, which would hang up a number some other socket
+    /// of the process had just been handed.
     /// (A stop that snapshotted the session BEFORE it left is safe too: its
     /// hang-up is a no-op once the session has closed — `MCPSession`'s one
     /// lock.)
@@ -862,7 +858,7 @@ public final class MCPServerHost: @unchecked Sendable {
             onConnectionsChanged?()
             return
         }
-        // VX-394 (VX-348 U5): the connection's end, in the activity log, once
+        // VX-394: the connection's end, in the activity log, once
         // — why the host ended it (a stop's reason), else the over-cap answer,
         // else the client's own close. Quiet when the store is already gone
         // (the library's closing road said it first, while it was open).
@@ -890,13 +886,11 @@ public final class MCPServerHost: @unchecked Sendable {
     }
 
     /// **The round a grants-fingerprint change runs:** every live session is
-    /// asked to announce `tools/list_changed`. VX-944 (the VX-981 run, batch 3):
+    /// asked to announce `tools/list_changed`. VX-944:
     /// ASKED, never awaited — each session's own announcer sends it, so a client
     /// that stopped reading delays no other session's notice, nor the next
-    /// change's round (it once awaited each session in series). Internal: the
-    /// announce pins run it directly (a grant change landing exactly where a pin
-    /// needs it, inside a probe — round 1's N4 retired the async test seam that
-    /// only wrapped it).
+    /// change's round. Internal: the announce pins run it directly (a grant
+    /// change landing exactly where a pin needs it, inside a probe).
     func announceGrantsChanged() {
         let live = lock.withLock { Array(sessions.values) }
         for session in live { session.announceToolsChanged() }

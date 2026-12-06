@@ -3,30 +3,31 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **WHERE `show_in_app` (and a receipt's "Open ›") takes her** (13n-b U4 —
-/// R-13nb-23 + R-13nb-26 (g), AF-11 F-3): the v1 targets, each a state her own
-/// doors reach (the ceiling rule) — a note (at a block, with words selected
-/// and the find bar armed: the 13o landing road verbatim), a note's Takes at
-/// a block (her "see takes" road), a saved lens on the Lenses board, a book
-/// (at a chapter: Outline's chapter landing). A SIGNAL value carrying no
-/// decision (P-4): the app's delivery performs it through those roads.
+/// **WHERE `show_in_app` (and a receipt's "Open ›") takes her** (R-13nb-23,
+/// AF-11): each target is a state her own doors reach (the ceiling rule) — a
+/// note (at a block, with words selected and the find bar armed: the search
+/// landing road verbatim), a note's Takes at a block (her "see takes" road), a
+/// saved lens on the Lenses board, a book (at a chapter: Outline's chapter
+/// landing), and the wing, Compare and saved-version targets below. A SIGNAL
+/// value carrying no decision (P-4): the app's delivery performs it through
+/// those roads.
 public enum MCPShowTarget: Sendable, Equatable {
     case note(noteID: String, blockID: String?, select: String?)
     case takes(noteID: String, blockID: String)
     case lens(noteID: String, lensID: String)
     case book(bookID: String, sectionID: String?)
-    /// 13n-c U6 (VX-158 — the brief §8's A, mockup §7): the app's ONE wing,
+    /// VX-158: the app's ONE wing,
     /// switched as her own switcher switches it — carrying the wing's name and
     /// the client's, so the receipt can say who moved her ("Now in “X” —
     /// claude-code showed you this wing."). `wingID` '' is Home.
     case wing(wingID: String, name: String, shownBy: String)
-    /// VX-336 U6a (VX-298 — her answers 2026-10-13): her Compare with `noteID`
+    /// VX-298: her Compare with `noteID`
     /// as the first column and each of `peerIDs` (one to three, in column order)
-    /// beside it, REPLACING the columns open (answer (4)). Any notes her picker
-    /// would offer — no link required (1). A SIGNAL with no posture (P-4): the
-    /// board decides "related blocks only" from its own projection (F-8 (a)).
+    /// beside it, REPLACING the columns open. Any notes her picker
+    /// would offer — no link required. A SIGNAL with no posture (P-4): the
+    /// board decides "related blocks only" from its own projection (P-VX298-1).
     case compare(noteID: String, peerIDs: [String])
-    /// **VX-675 (#249's open item, her word 2026-10-28):** one of `noteID`'s
+    /// **VX-675:** one of `noteID`'s
     /// SAVED VERSIONS, full size — the VX-440 page (R-440-2: the identity band
     /// "A saved version of ‹title› · ‹date›", Back to the note · Promote;
     /// read-only, opening at its start, no per-note memory written — P-440-1).
@@ -72,22 +73,18 @@ public struct MCPShowRequest: Sendable, Equatable {
     }
 }
 
-/// **HOW A SHOW LANDS — her law, as one pure decision** (R-13nb-23's etiquette,
-/// her words: *"moving should not be done while you aren't at the app, should
-/// not be done automatically"*; AF-11 F-3 — AMENDED by VX-676, her sitting and
-/// her mid-run ruling of 2026-10-28). The app reads where it stands — ON THE
-/// MAIN ACTOR, in the same hop as any delivery — and asks this with the dial;
-/// only `.navigate` may move anything, and nothing ever raises a window.
+/// **HOW A SHOW LANDS — one pure decision** (R-13nb-23's etiquette: her view
+/// never moves while she is away from the app, never on its own; VX-676). The
+/// app reads where it stands — ON THE MAIN ACTOR, in the same hop as any
+/// delivery — and asks this with the dial; only `.navigate` may move anything,
+/// and nothing ever raises a window.
 ///
 /// - **never** — nothing is shown or offered (the call answers in words).
 /// - **ask** (the default) — OFFERED on her status seam: the toast at its full
 ///   prominence, then the standing quiet line, taken by her one press.
 /// - **move at once** — moves her view ONLY while Variorum is in front in a
-///   full window; anywhere else it is the ask. The frontmost-only REFUSAL is
-///   retired into the ask (her amendment), and a background arrival is the ask
-///   under every dial value but never — RATIFIED: *"I agree with doing the ask,
-///   even if you've approved auto move. if you've been out of the screen it
-///   would be weird to suddenly be looking at something new."*
+///   full window; anywhere else it is the ask — a background arrival is the
+///   ask under every dial value but never.
 public enum MCPShowRule {
     /// Where the app stands at the moment of the call.
     public enum Standing: Sendable, Equatable {
@@ -110,7 +107,7 @@ public enum MCPShowRule {
         case offer
         /// Nothing was shown or offered, and this says why.
         case refuse(String)
-        /// **The show PARTLY landed** (round 1's F2 — the VX-981 ladder): the
+        /// **The show PARTLY landed**: the
         /// delivery opened the note in front of her, and the rest (the takes, a
         /// lens, Compare's columns) never arrived — answered `partialShowWords`,
         /// `isError`. A DELIVERY's answer only: the etiquette rule
@@ -126,32 +123,31 @@ public enum MCPShowRule {
         }
     }
 
-    // The words (technical register — the MCP room's, P-13n-1; PROVISIONAL,
-    // her copy pass — VX-234).
+    // The words (technical register — the MCP room's, P-13n-1).
 
     /// VX-676 ruling (4) — the offered answer's words: answered at once,
     /// fire-and-forget, nothing told later.
     public static let offeredWords =
         "Offered \u{2014} the author can open it with one press, whenever they like. Nothing moved, "
         + "and nothing follows when they open it."
-    /// VX-676 — the never dial's answer (PROVISIONAL P-676-2).
+    /// VX-676 — the never dial's answer (P-676-2).
     public static let neverWords =
         "The author has set Variorum never to show things for an AI (Settings \u{25B8} MCP), so nothing "
         + "was shown or offered \u{2014} tell them where it is instead."
     public static let unavailableWords =
         "This Variorum can't show things \u{2014} there is no app window to move."
-    /// Ladder round 1, F-4: a delivery that could not FINISH while she was at
+    /// A delivery that could not FINISH while she was at
     /// the app (the note opened but the takes/lens/compare landing never
-    /// arrived) answers honestly instead of claiming shown. VX-676: no longer
-    /// coaches "while the author is at the app" (her amendment — a call again
-    /// is offered, never raced); a delivery she LEFT mid-way lands as the ask.
+    /// arrived) answers honestly instead of claiming shown, and coaches no retry
+    /// "while the author is at the app" (VX-676: a call again is offered, never
+    /// raced); a delivery she LEFT mid-way lands as the ask.
     public static let partialShowWords =
         "Variorum opened the note, but the rest of the show didn't land \u{2014} nothing more was moved."
 
-    /// **VX-705 (the VX-981 run, batch 2):** a move at once whose place died
+    /// **VX-705 (P-981-B2-5):** a move at once whose place died
     /// between the wire's read and the move — the ONE not-shared shape for the
     /// target's kind (hidden = missing: exactly what a call one moment later is
-    /// answered). PROVISIONAL P-981-B2-5.
+    /// answered).
     public static func goneWords(_ target: MCPShowTarget) -> String {
         switch target {
         case .book: MCPRefusalCopy.words(.notShared, .book)
@@ -161,7 +157,7 @@ public enum MCPShowRule {
     }
 }
 
-/// **`show_in_app`** — the READ rung's one navigation tool (AF-11 F-3):
+/// **`show_in_app`** — the READ rung's one navigation tool (AF-11):
 /// decided at READ on the TARGET (a client shows only what it may read),
 /// never spending a once grant (a show discloses and changes nothing), then
 /// handed to the app's `show` hook as an `MCPShowRequest` carrying the dial
@@ -234,10 +230,10 @@ struct MCPShowTool: Sendable {
                     try log(clientName, kind, id, title, allowed: false)
                     return Outcome(text: words, isError: true)
                 case .partial:
-                    // Round 1's F2 (the VX-981 ladder): the note OPENED in front
-                    // of her and the rest never landed — her view moved, so the
-                    // line's failure is hers, never this call's answer (VX-961's
-                    // split); the line is TODAY's row, logged as the refusal it is.
+                    // The note OPENED in front of her and the rest never landed
+                    // — her view moved, so the line's failure is hers, never this
+                    // call's answer (VX-961's split); the line is `show_in_app`'s
+                    // own row, logged as the refusal it is.
                     recordShown(clientName, kind, id, title, act: MCPToolCatalog.showInApp.name, allowed: false)
                     return Outcome(text: MCPShowRule.partialShowWords, isError: true)
                 }
@@ -311,14 +307,13 @@ struct MCPShowTool: Sendable {
         }
     }
 
-    // The version target's words (the MCP room's technical register, P-13n-1;
-    // PROVISIONAL, her copy pass — VX-234).
+    // The version target's words (the MCP room's technical register, P-13n-1).
     static let versionNeedsWords =
         "target version needs note_id and version_id (read_note's with_versions lists a note's saved versions)."
     static let versionNeedsItsTargetWords =
         "version_id goes with target \"version\" (note_id + version_id: that saved version, full size)."
 
-    /// VX-298 (P-VX298-3, F-6 (a)): `note_id` + `peer_ids` — one to three OTHER
+    /// VX-298 (P-VX298-3): `note_id` + `peer_ids` — one to three OTHER
     /// notes (her board holds four columns, `addPeerSlot`'s cap), in column
     /// order. Every malformed form refuses here, before any read, naming what is
     /// wrong (independent of any target — no oracle).
@@ -344,8 +339,7 @@ struct MCPShowTool: Sendable {
     /// Her board's peer columns beside the anchor (`CompareViewModel.addPeerSlot`).
     static let comparePeerCap = 3
 
-    // The compare target's words (the MCP room's technical register, P-13n-1;
-    // PROVISIONAL, her copy pass — VX-234).
+    // The compare target's words (the MCP room's technical register, P-13n-1).
     static let compareNeedsWords = "target compare needs note_id and peer_ids (one to three other notes)."
     static let comparePeerCountWords =
         "peer_ids must name one to three other notes \u{2014} Compare shows a note and up to three beside it."
@@ -390,7 +384,7 @@ struct MCPShowTool: Sendable {
         case .compare(let noteID, let peerIDs):
             return try decideCompare(db, noteID: noteID, peerIDs: peerIDs, standing: standing)
         case .book(let bookID, let sectionID):
-            // 13n-c VX-273: a book OR a gathering (read facts under
+            // VX-273: a book OR a gathering (read facts under
             // wing-level reach — her doors open one like a book; it has no
             // chapters, so a section_id answers as a stranger's).
             let place = try MCPGrantAuthority.readPlace(db, readingID: bookID)
@@ -408,7 +402,7 @@ struct MCPShowTool: Sendable {
             }
             return .allowed(kind: "book", id: bookID, title: title)
         case .wing(let wingID, _, _):
-            // 13n-c U6 (VX-158): decided at READ on the wing with WING-LEVEL
+            // VX-158: decided at READ on the wing with WING-LEVEL
             // reach (`decideWing` — a wing grant on it, or the open book),
             // never spending. A wing that is not live answers the one answer
             // after an allowed decision (the decision already implied reach,
@@ -446,7 +440,7 @@ struct MCPShowTool: Sendable {
         return .allowed(kind: "note", id: noteID, title: title)
     }
 
-    /// **VX-298 — the compare target's decision (D-298-2), on ONE read, never
+    /// **VX-298 — the compare target's decision, on ONE read, never
     /// spending.** Every note at READ in column order — the anchor, then each
     /// peer — and the FIRST refusal answers with that note's refusal: the ONE
     /// not-shared shape for anything unreachable (a version, a scraps group, a
@@ -457,7 +451,7 @@ struct MCPShowTool: Sendable {
     /// anchor's, else one sentence; (2) only notes HER PICKER would offer
     /// (`Queries.notePickerNotes`' WHERE: a live, non-archived post of the
     /// anchor's wing, not the anchor) — an ARCHIVED peer refuses; the anchor may
-    /// be archived (she can open one and press ⌘5 — P-VX298-2, F-7 (a)). Both
+    /// be archived (she can open one and press ⌘5 — P-VX298-2). Both
     /// logged on the refusing peer; an allowed show on the anchor. Cost ∝ the
     /// named notes (≤ 4 facts reads + one archived read), never the corpus.
     private func decideCompare(
@@ -499,13 +493,13 @@ struct MCPShowTool: Sendable {
 
     /// **VX-961 — a LANDED show's Activity line** (the move, the ask — VX-775's
     /// split for the write family, `MCPWriteTools.recordLanded`, on the read
-    /// rung's one acting tool): written as ever; a failure is caught here and
+    /// rung's one acting tool): a failure is caught here and
     /// told to HER through the one tail hook (`MCPHostHooks.onActivityLogFailure`
     /// — the store's words in VX-369's form, no receipts: a show is no write),
     /// while the client is answered the act's own answer byte for byte (R-825 —
     /// her app-side state never reaches the wire). One attempt, nothing
-    /// synthesized: `list_my_activity` simply lacks the row. Round 1's F2 (the
-    /// VX-981 ladder): a PARTIAL show (`.partial` — the note opened, the rest
+    /// synthesized: `list_my_activity` simply lacks the row. A PARTIAL show
+    /// (`.partial` — the note opened, the rest
     /// never landed) takes this road too, its row the refusal it is
     /// (`allowed: false`). The refusal arms where NOTHING landed keep `log` — the
     /// store's failure stays the call's own answer (the write family's
