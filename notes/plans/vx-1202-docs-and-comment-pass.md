@@ -683,7 +683,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 
 | Fix | Member | State |
 |---|---|---|
-| F1 — AppSpec §9's take→block line | VX-1200 | DONE (this commit) — trace below |
+| F1 — AppSpec §9's take→block line | VX-1200 | DONE (`257083a51` opened this record but carried no AppSpec change — the edit had failed unseen; the edit itself is the next commit, which says so) — trace below |
 | F2 — AppSpec §12's Library line | VX-1238 | PENDING |
 | F3 — AppSpec §9's undo line + OverallModel §3 | VX-1192 | PENDING |
 | F4 — OperationContracts' undo entry, Put back | VX-1192 | PENDING |
