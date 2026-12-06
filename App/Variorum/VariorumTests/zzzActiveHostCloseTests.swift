@@ -9,10 +9,12 @@
 //  another file sorts after this one.
 //
 //  A run that does not ask passes through here doing nothing. A run that asked for an active app
-//  is judged here: it passes only if the hold saw this very process become active and the app is
-//  active now with no resign in between. The record is printed either way — how long the app was
-//  active, every resign with its time and the app that was frontmost at that moment. A run asked
-//  to be active that was not active throughout is never a pass.
+//  is judged here (`ActiveHostRoad.judge`): it passes only if the hold saw this very process
+//  become active, nothing counted happened since — a real resign, another app taking the front —
+//  and the app is active and frontmost now. The record is printed either way — how long the app
+//  was active and every event with its time and the app that was frontmost at that moment, a
+//  POSTED resign written down beside the counted ones. A run asked to be active that was not
+//  active throughout is never a pass.
 //
 
 import AppKit
@@ -38,19 +40,23 @@ struct ActiveHostCloseTests {
             return
         }
         let now = Date()
-        let resigns = record.events.filter(\.isResign)
-        let front = ActiveHostRoad.describe(NSWorkspace.shared.frontmostApplication)
+        let events = record.recorder?.events ?? []
+        let activeNow = NSApp.isActive
+        let front = ActiveHostRoad.frontmost()
+        let failures = ActiveHostRoad.judge(events: events, activeNow: activeNow, frontNow: front, pid: pid)
+        func count(_ kind: ActiveHostRoad.Recorder.Kind) -> Int { events.filter { $0.kind == kind }.count }
         ActiveHostRoad.say("CLOSE pid=\(pid) active since \(ActiveHostRoad.stamp(activeAt)) (\(Int(now.timeIntervalSince(activeAt))) s); "
-            + "\(record.events.count) event(s), \(resigns.count) resign(s); active now: \(NSApp.isActive); frontmost: \(front); "
-            + "key window: \(ActiveHostRoad.keyWindowLine())")
-        for event in record.events {
-            ActiveHostRoad.say("CLOSE RECORD \(ActiveHostRoad.stamp(event.at)) (+\(Int(event.at.timeIntervalSince(activeAt))) s) \(event.what); frontmost: \(event.frontmost)")
+            + "\(events.count) event(s): \(count(.resigned)) resign(s), \(count(.otherAppBecameActive)) other app(s) took the front, "
+            + "\(count(.postedResign)) posted resign(s) not counted; active now: \(activeNow); "
+            + "frontmost: \(ActiveHostRoad.describe(front)); key window: \(ActiveHostRoad.keyWindowLine()); "
+            + "verdict: \(failures.isEmpty ? "held the front" : "\(failures.count) failure(s)")")
+        for event in events {
+            ActiveHostRoad.say("CLOSE RECORD \(ActiveHostRoad.stamp(event.at)) (+\(Int(event.at.timeIntervalSince(activeAt))) s) "
+                + "[\(event.kind)] \(event.what); frontmost: \(event.frontmost)")
         }
-        let resignLines = resigns.map { "\(ActiveHostRoad.stamp($0.at)) (frontmost: \($0.frontmost))" }
-        #expect(resigns.isEmpty,
-                "this run was asked to run in an active app and the app resigned active \(resigns.count) time(s) between the hold and the close: \(resignLines)")
-        #expect(NSApp.isActive,
-                "this run was asked to run in an active app and the app is not active at the close; the frontmost app is \(front)")
+        for failure in failures {
+            Issue.record(Comment(rawValue: failure))
+        }
     }
 
     /// The close judges the whole run only because its file name sorts last; a file that sorts

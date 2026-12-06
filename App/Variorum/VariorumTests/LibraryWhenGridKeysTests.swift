@@ -388,7 +388,10 @@ struct LibraryWhenGridKeysPopoverTests {
         container.addSubview(field)
         parent.contentView = container
         let before = Set(NSApp.windows.map(ObjectIdentifier.init))
-        parent.orderFront(nil)  // off every display
+        // Off every display, and made key: in an active host that is the live app's state (the
+        // main window key, the popover its child); an inactive host makes no window key, and the
+        // event's own window stands in (`CommentPanelKeys.delivers`).
+        parent.makeKeyAndOrderFront(nil)
         parent.makeFirstResponder(field)
         await turns()
         guard let editor = parent.firstResponder as? NSTextView else {
@@ -411,9 +414,12 @@ struct LibraryWhenGridKeysPopoverTests {
             presented.close()
             throw PresentationPremise("the popover's window is a CHILD of the window it hangs from")
         }
-        guard NSApp.keyWindow == nil || NSApp.keyWindow === parent else {
+        let key = NSApp.keyWindow
+        guard key === parent || (key == nil && !NSApp.isActive) else {
+            let seen = key.map { $0 === popoverWindow ? "the popover's own window" : "\(type(of: $0)) #\($0.windowNumber), not the rig's" } ?? "none"
             presented.close()
-            throw PresentationPremise("the parent is key (or the inactive host has none) — never the popover's own window")
+            throw PresentationPremise("the parent is key (or the inactive host has none) — never the popover's own window; "
+                + "the key window is \(seen) and the app is \(NSApp.isActive ? "active" : "inactive")")
         }
         return presented
     }
