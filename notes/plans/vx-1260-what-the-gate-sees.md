@@ -120,6 +120,8 @@ The 13b constitution P-1…P-9 and its application notes bind every unit, byte-v
 5. The tool that brings the test host forward can act only on the hosted test process it started watching (matched by path and pid), runs the author guard first, and fails closed: a run asked to be active that is not active, or that lost the front, says so and is not a pass. It can never touch an installed app or the dev-store Debug app.
 6. Nothing outside the hosted test targets, `Tools/` and the schemes changed, except this run's records under `notes/plans/`; no canon line, no skill, no product behaviour.
 7. Comments in the touched test files follow CLAUDE.md's comment rule; test oracle explanations and measured AppKit/TextKit mechanism notes are kept.
+8. (Added before any review, when unit 5's closing session took the Protection test rows.) The diff touches Protection test code (`PairInvariantPinsTests`, `PairCatchUpTests` under `Tests/VariorumCoreTests`): read `notes/CastleRules.md` IN FULL before judging those rows; check no line under `Sources/VariorumCore/Protection/` or custody code changed.
+9. `Tools/active-host` acts on the screen and the keyboard: check its refusals are exhaustive for review focus 5 against its pins (`Tools/active-host-pins.zsh`), and that nothing in the run can bring an app forward except through it.
 
 ## The fence with the docs and comment pass (VX-1202), which runs beside this run
 
