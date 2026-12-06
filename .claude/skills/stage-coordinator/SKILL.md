@@ -151,6 +151,11 @@ The four lines, as put to her and agreed:
 3. no pass when the run's own changes touch the code that test covers — a short written trace of why it is unrelated, or one more whole run;
 4. twice in a row and it stops being a flake — the next merge waits until it is traced or fixed, unless she says go.
 
+Two run rules beside it (VX-1268):
+
+- A recurring failure keeps an open ticket: a sighting reopens the ticket or mints its successor the same day.
+- A handoff and a gate line quote the run's own result line.
+
 ## /Applications installs (her real store)
 - **`/Applications` holds RELEASES only** (her ruling 2026-11-08, VX-931). No merge, wave
   or effort ends in a refresh: merged work is the Debug app's to show. The wave's release
@@ -316,7 +321,7 @@ When every session is silent: `Tools/ambient off`, release your hold, delete any
 `notes/handoffs/coordinator-<date>-handoff.md`:
 1. Her checklist at the top: the real-store state (installed build and A1 path),
    what's held for her hands, tickets born, leftovers.
-2. A merges table.
+2. A merges table, each gate quoting its run's own result line ("Reading a gate").
 3. The stage numbers and timeline (from `stage.log`).
 4. The calls you made.
 5. What went wrong, honestly.

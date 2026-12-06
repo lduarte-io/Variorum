@@ -185,7 +185,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 34 | SyncSpec §6's metadata row, as built, pointing at the fix VX-1279 (R-1236-9) | VX-1246 | DONE (1B, the VX-1246 commit) |
 | 35 | The gate rule's four lines (R-1233-24) in the stage-coordinator skill, architect-phase and run-phase | VX-1235 | DONE (1C, the VX-1235 commit) — one section, IDENTICAL in the three skills (proved by script) |
 | 36 | The Dec 3 window's four lessons in the stage-coordinator skill | VX-1235 | DONE (1C, the VX-1235 commit) |
-| 37 | Three run rules in the phase skills and CLAUDE.md | VX-1268 | TODO |
+| 37 | Three run rules in the phase skills and CLAUDE.md | VX-1268 | DONE (1C, the VX-1268 commit) |
 | 38 | `Tools/WalkKit/README.md`: six walker facts | VX-1193 | TODO |
 | 39 | E-01: a one-line dated correction in the lanes run's handoff, the run-finals ledger and AppSpecRecord (R-1233-42) | VX-1256 | TODO (closeout) |
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | TODO |
@@ -573,7 +573,7 @@ One fresh implementer per session, in order; each session's file set is disjoint
 |---|---|
 | 35 (VX-1235, the gate rule's four lines in the three skills) | DONE (the VX-1235 commit) — a new section "Reading a gate", byte-identical in the three skills (a script compares the three sections, and each of the four lines against R-1233-24's text); stage-coordinator: after Merges; run-phase: after the phase loop; architect-phase: before Closeout; each phase skill's closeout Mac-run sentence gains a pointer to it. Nothing names dec3's VX-982 reading |
 | 36 (VX-1235, the Dec 3 window's four lessons in the stage-coordinator skill) | DONE (the VX-1235 commit) — each where the skill already speaks of the step: the second-parent merge check in Merges; the nested suite in "Executed counts or no verdict"; quiet-through-the-last-leg and the orchestrator's helpers in the "Quiet" means bullet |
-| 37 (VX-1268, three run rules: the phase skills, the stage-coordinator skill, CLAUDE.md) | NOT-STARTED |
+| 37 (VX-1268, three run rules: the phase skills, the stage-coordinator skill, CLAUDE.md) | DONE (the VX-1268 commit) — (a) the phase skills' evidence-deletion sentence carries its one exception, the same words in both; (b) and (c) beside the gate rule in the shared "Reading a gate" section (still byte-identical in the three skills); (b) at each phase skill's ticket clause of the closeout and (c) at each one's handoff clause; (c) at the coordinator's Closing merges table; CLAUDE.md one line each, (c) in the closeout ritual before "Then the PR merges", (b) in Testing, each with the one pointer `notes/plans/vx-1233-dec-5-sitting.md`. The two IDENTICAL sections are untouched (each compared against `origin/main`) |
 | 38 (VX-1193, the six walker facts in `Tools/WalkKit/README.md`) | NOT-STARTED |
 | 40 (VX-1253 and VX-1254, the facts for her two drafts, `notes/plans/vx-1202/drafts-facts.md`) | NOT-STARTED |
 | `Tools/canon-size` · the changed-passage table | NOT-STARTED |
