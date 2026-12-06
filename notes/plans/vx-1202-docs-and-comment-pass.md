@@ -1,0 +1,318 @@
+# VX-1202 — the docs and comment pass
+
+**Ticket** VX-1202 (umbrella; the members are its sub-issues) · **Branches** `vx-1202-docs-pass` (PR 1), then `vx-1202-comment-pass` (PR 2) · **Worktree** `~/dev/variorum-vx-1202` · the Pro · /architect-phase, overnight, the author away
+
+**STATUS: OPEN (2026-12-06). PR 1 building. Nothing merged.**
+
+## FOR A LATER READER
+
+*(Written at the closeout, from the settled facts. Until then: the kickoff, the roster and the ledger below are the state.)*
+
+## HER KICKOFF (2026-12-06, verbatim; the same message is in `notes/handoffs/vx-1233-handoff.md`)
+
+> /architect-phase VX-1202
+>
+> The docs and comment pass. Read first: `notes/plans/vx-1236-course-findings-intake.md` — its FOR A LATER READER, then the SITTING RECORD (my rulings R-1236-1 to R-1236-33); then in `notes/plans/vx-1233-dec-5-sitting.md` the FOR A LATER READER and R-1233-33, R-1233-40 and R-1233-42 (its "THE DOCS RECONCILIATION ROUND" is a draft from before my rulings: background only); then CLAUDE.md's canon-hygiene and comment rules. The members are VX-1202's sub-issues: list them, and skip the Done and Canceled ones and VX-1236 itself.
+>
+> **Everything is ruled. Apply; never re-decide.** My rulings are on each ticket and in the VX-1236 sitting record. Where I worded a sentence, land it exactly as quoted: VX-1237 (five sentences, plus OverallModel §7's last sentence, which follows I4) and VX-1251 (four Castle sentences). VX-1241 to VX-1248: the build stands and the document changes (VX-1242 by S4-27e; its stale sentence stands twice in OperationContracts). VX-1256: a one-line dated correction in the three lanes-run records that say "round 5 clean"; the other ten records stay as they are. QUESTIONS #289 and #290 were ruled on 2026-12-03, as built: nothing lands for them. An item the record marks "as reported" is traced in the code before its line lands; if the trace disagrees, leave the line and list it for me.
+>
+> **What comes to me before it lands:** VX-1253 and VX-1254, as drafts in plain words. For VX-1253, offer me the places where the 90-day rule could be taught and do not assume one: I did not say the AI door's instructions should change.
+>
+> **Two PRs.** First: canon, specs, runbooks and skills. Second: code comments, the MCP comment pass VX-1184 included, with a build and the MCP tests. VX-1251 and VX-485 ride the second whole — the two rule lines, the fixture and the regenerated page together, CastleRules read in full first. Rule 8's old words stand in three more places that follow in the same change (the walk's roads table in `LifecycleProse.swift`, a comment in `LifecycleFixture.swift`, a comment in `Assess.swift`), and the Protection suite under `Tests/VariorumCoreTests` runs with it. Any of VX-1253's strings I approve ride the second PR too, with the tests that pin them. A hosted test run needs the stage: ask the wave's coordinator. When the first PR merges, Linear will mark VX-1202 Done: move it back. A PR's title names no member.
+>
+> **One sentence is edited once,** in one commit naming both tickets: VX-1192 with VX-1241 (the ⌥⌘Z lines); VX-1245 with VX-1238's A-10 and VX-1244's SurfaceContracts clause (the "every AI write" sentence); VX-1247 with VX-1239's A-19 (one SyncSpec §7 paragraph); VX-1184 takes the twin of VX-1240's A-22 in `MCPSession.swift`.
+>
+> **Out of this run:** the site's and the launch notes' copy (VX-1288); my letter stays as written. The site sentences that VX-1244, VX-1253 and VX-1254 settle are on VX-1201, so the site's page is edited once, later; nothing in the site's repo is touched here. A field-guide sentence about the 90 days goes onto VX-1284.
+>
+> **The fence with the harness run (VX-1260, then VX-1261), which runs beside you.** It owns the hosted test targets' code, the scripts in `Tools/` and the schemes. You own canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files you make comment-only edits (VX-1184's MCP suites, VX-1240's A-24) and you edit the Castle lifecycle fixture (VX-1251, VX-485). In `Tools/` you touch only `WalkKit/README.md` (VX-1193). Where one of your edits meets a file the harness run has changed, yours yields: drop it and list it. VX-1235 and VX-1268 are rules I have already worded: land them as written.
+>
+> This is an overnight run and I am away: do not wait for me. The cast is CLAUDE.md's: you orchestrate on Fable; Opus implements and cold-reviews. No kickoff sitting is needed: the shape is settled above. What needs me (the two drafts, anything you list) is held and bundled for the morning while the rest continues. The stage coordinator is dec5, a session on this Mac: announce yourself to it, and ask it before any hosted test run and before each merge.
+
+## HER ANSWERS AT THE KICKOFF (2026-12-06, by the question tool, before she left; her picks as given)
+
+Her words first: "ok I want you to run overnight, as stated. let me know now if there's any issue you need help with, before I'm away".
+
+- **R-1202-1 — VX-949, the restore runbook's §7: "Reuse the guide's sentences (Recommended)".** Asked because the runbook is app wording about keys that she had not worded: the app writes the same text into every backup as `RESTORE.md`, and a test fails if the `notes/` file and the app's copy differ. The lost-device steps are rewritten using only sentences already in the field guide's recipe; it lands in the second PR with its test, and the before and after go in the handoff. If the guide's sentences do not fit the runbook's case, it becomes a draft for her instead.
+- **R-1202-2 — VX-485, the walk's never-list line: "Rule 27's own words (Recommended)".** The line becomes: "Recovery of a library whose every key-file copy and every backup are gone, unless it syncs: the account's passphrase or twelve words recover a synced library from the account [27]". It lands with the other walk sentences.
+- **R-1202-3 — merging overnight: "Yes, merge both (Recommended)".** Each PR merges once its review ladder is clean and the coordinator `dec5` agrees, without waiting for her read. The handoff shows her every changed sentence, before and after.
+
+## WHAT GOVERNS THIS RUN
+
+1. **Everything is ruled. Apply; never re-decide.** Her rulings: `notes/plans/vx-1236-course-findings-intake.md` (the SITTING RECORD, R-1236-1 … R-1236-33) and `notes/plans/vx-1233-dec-5-sitting.md` (R-1233-24, -33, -40, -42). A sentence she worded lands exactly as quoted, character for character.
+2. **A line lands only after its code side is traced by the session that writes it.** An item the intake marks "as reported" is traced before its line lands; if the trace disagrees, the line is left as it is and the item goes on the list for her (HELD FOR HER, below).
+3. **Canon hygiene (CLAUDE.md, the two-file rule).** In CLAUDE.md, AppSpec, OverallModel, CoreDescription, SurfaceContracts and OperationContracts a contract line changes in place, under its own section, with at most ONE pointer (a ruling id, a QUESTIONS number, or a `notes/` path). No dates, none of her words, no tallies, no cast, no ticket narrative. The dated narrative goes to `notes/AppSpecRecord.md` at the closeout, by the orchestrator. A session never removes or compresses canon to make its change fit; `Tools/canon-size` reports.
+4. **One sentence is edited once,** in one commit naming every ticket it serves: VX-1192 with VX-1241 (the ⌥⌘Z lines); VX-1245 with VX-1238's A-10 and VX-1244's SurfaceContracts clause (the "every AI write" sentence); VX-1247 with VX-1239's A-19 (one SyncSpec §7 paragraph); VX-1184 takes the twin of VX-1240's A-22 in `MCPSession.swift`.
+5. **Two PRs, both titled `VX-1202: …`, naming no member.** PR 1: canon, specs, runbooks and skills. PR 2: code comments (VX-1184 included), the Castle wording whole (VX-1251, VX-485), with a build and the MCP and Protection tests.
+6. **The fence with the harness run** (VX-1260, then VX-1261; branch `vx-1260-what-the-gate-sees` and its successor). It owns the hosted test targets' code, the scripts in `Tools/` and the schemes. This run owns canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files this run makes comment-only edits (VX-1184's MCP suites, VX-1240's A-24) and edits the Castle lifecycle fixture (VX-1251, VX-485). In `Tools/` it touches only `WalkKit/README.md` (VX-1193). Where an edit of this run meets a file the harness run has changed, this run's edit yields: it is dropped and listed.
+7. **Out of this run:** the site's and the launch notes' copy (VX-1288); `LETTER.md` stays as written; nothing in the site's repo is touched. Site sentences ride VX-1201; a field-guide sentence about the 90 days rides VX-1284.
+8. **Held for her, never improvised:** VX-1253 and VX-1254 come to her as drafts in plain words before anything of theirs lands.
+
+## THE CAST
+
+CLAUDE.md's standing cast: Fable orchestrates; `opus-implementer` builds each batch, one fresh session per batch; `opus-reviewer` cold-reviews each PR's whole diff by `notes/REVIEW_PROMPT.md` verbatim, a fresh reviewer per round. Strictly one agent at a time. The stage coordinator is `dec5`: it is asked before any hosted test run, for the `Sync/`-custody slot before PR 2's comment edits in `Sync/` and `Protection/`, and before each merge.
+
+## BINDING PRINCIPLES — the 13b constitution (carried verbatim, as the skill requires; this run changes no behaviour, so they bind chiefly as what a doc line must not contradict)
+
+- **P-1 — One capability registry.** Every user-facing act is declared
+  exactly once: verb, scope (block/take/post/book), per-mode availability
+  rule, its doors (menu / context / bar / shortcut / palette), and its
+  refusal copy. Surfaces render their doors FROM the registry; gating is
+  data, never per-view if-statements. A registry-walk test asserts every
+  declared door exists and every rendered door is declared. This kills the
+  D3/D4 class structurally — the capability matrix stays green by
+  construction instead of by audit.
+- **P-2 — Fire-and-DO (R115).** A rendered door either performs the act —
+  including any mode-switch choreography, done visibly for the user — or
+  delivers the operations layer's real refusal. A door that can never act in
+  its context isn't rendered. Lecture-and-redirect is retired.
+- **P-3 — One text surface, one liveness authority.** ONE TK2 surface
+  component (live + read modes; one measurement brain — the width-gated
+  remeasure; the shared canary) that every pane composes; the live editor
+  core's identity machinery (`BlockRangeIndex`, crystallization) becomes its
+  live mode, not a sibling implementation. "What text does this pane show,
+  and is it live" is answered by ONE pure, unit-tested authority
+  (`PaneTextAuthority`); views never re-derive it. Its invariants stated as
+  code: exactly one live pane; the live pane is buffer-authoritative; read
+  panes are projection-authoritative once caught up.
+- **P-4 — Broadcasts carry signals, never decisions.** NotificationCenter
+  may announce that something happened (mode changed, post opened); no
+  listener derives business state or availability from a broadcast, and no
+  flow's correctness depends on broadcast ordering. Cross-feature flows
+  route through composition. (Stage 0's survey enumerates today's
+  notification bus; Stage 1 disciplines it.)
+- **P-5 — The friction doctrine (R116).** Repeated pushback against a rule
+  marks an under-architected feature. The response is never another patch:
+  write the feature's DESIGN MEMO — intended behavior whole, edge cases
+  enumerated on paper, refusal wordings, undo story — get the author's
+  rulings on the product-flavored edges, then build to the memo. Happy path
+  ships first, but the edges are *decided at design time*, not discovered by
+  the author. First two memos owed: **merge** and **the W ceremony**.
+- **P-6 — The tutorial is the executable spec (R113).** The guided tutorial
+  flow is the contract for every happy path. It stays green — automated
+  where the harness allows, screenshot-walked otherwise — and any change
+  that breaks a tutorial step is a regression by definition.
+- **P-7 — Find bugs before she does.** Every layer keeps a proactive
+  harness: the ops-layer soaks (exist), the board/view-model invariant soak
+  (Stage 1), the registry walk (P-1), the per-batch scripted screenshot
+  walkthrough. Red-on-old stays absolute: no bug-class fix without a pin
+  that fails on the pre-fix code.
+- **P-8 — Standing law, consolidated.** P1–P3 performance invariants bind
+  the rebuilt layer exactly as they bind the substrate (invalidation ∝
+  realized rows; one live editor; virtualized long views). Overlays, never
+  rendering attributes. Chrome `fixedSize` texts always carry a `lineLimit`
+  (the b6dae25 class). `Theme/VoiceControls.swift` is THE chrome vocabulary.
+  Complexity lives in the store; restraint lives in the UI.
+- **P-9 — No god objects in the frontend either.** A view model mixing
+  board layout, text authority, and gesture routing splits by concern
+  (`TakesViewModel` at 890 lines is the standing counterexample). Same
+  hygiene rule as the substrate, applied where it was being waived.
+
+## THE ROSTER (the sub-issue listing of VX-1202, 2026-12-06; Done and Canceled skipped: VX-1236, VX-1257, VX-1250)
+
+| Ticket | What lands | PR · batch |
+|---|---|---|
+| VX-1237 | OverallModel I3, I4, I5 and §7's last sentence; CoreDescription pillars 3 and 7 — her wording, exact | 1 · 1A |
+| VX-1192 + VX-1241 | The ⌥⌘Z lines in AppSpec §9, OperationContracts and OverallModel §3; Save a Version is one ⌥⌘Z entry | 1 · 1A |
+| VX-1238 | A-05 … A-09, A-11 … A-14, A-34 (A-10 rides VX-1245) | 1 · 1A |
+| VX-1242 | OperationContracts' "never `name`", both places | 1 · 1A |
+| VX-1243 | A branch lands right after its source | 1 · 1A |
+| VX-1200 | OperationContracts entries for `takeToBlockBelow` and `takesToBlocks`; AppSpec §9's one line | 1 · 1A |
+| VX-1191 | `divide`'s wire clause in OperationContracts | 1 · 1A |
+| VX-1195 | SurfaceContracts' line for Delete and Replace in Every Take (PR 1); `Operations+TakeEdits.swift`'s comments (PR 2) | 1 · 1A, then 2 · 2B |
+| VX-1030 | Three SurfaceContracts lines | 1 · 1A |
+| VX-1245 + A-10 + VX-1244's clause | The "every AI write" sentence: AppSpec §12, SurfaceContracts, MCPSpec | 1 · 1B |
+| VX-1244 | MCPSpec's undo sentence and its SurfaceContracts twin | 1 · 1B |
+| VX-1248 | MCPSpec's one line on an unknown tool name | 1 · 1B |
+| VX-1239 | SyncSpec A-15 … A-18 (A-19 rides VX-1247) | 1 · 1B |
+| VX-1247 + A-19 | SyncSpec §1 and §7: the phone premise and the divide outcome | 1 · 1B |
+| VX-1246 | SyncSpec §6's metadata row | 1 · 1B |
+| VX-1235 | The gate rule and the Dec 3 window's lessons in the three skills | 1 · 1C |
+| VX-1268 | Three run rules in the phase skills and CLAUDE.md | 1 · 1C |
+| VX-1193 | `Tools/WalkKit/README.md`: the walker facts | 1 · 1C |
+| VX-1256 | A one-line dated correction in the three lanes-run records (E-01) | 1 · the closeout (shared ledgers move at the merge moment) |
+| VX-1253 | Drafts for her; nothing lands without her yes | held |
+| VX-1254 | A draft for her of `notes/mcp-invisibility-residuals.md`; nothing lands without her yes | held |
+| VX-1184 | The comment pass over `Sources/VariorumMCP/`, `Tests/VariorumMCPTests/` and the app's `MCP*` suites; A-22's twin | 2 · 2A |
+| VX-1240 | Thirteen stale comments (A-20 … A-31, A-33) | 2 · 2B |
+| VX-1251 + VX-485 | CastleRules rule 8 and the ledger line; the lifecycle fixture, its prose and the regenerated page; the three places rule 8's old words follow | 2 · 2C |
+| VX-949 | The restore runbook's §7 aligned to the guide's recipe. **Moved to PR 2 by the orchestrator:** the runbook is `notes/DataSafetyRunbook.md` AND the app's own copy of it (`DataSafetyCopy.swift`, written into every backup as `RESTORE.md`), and a hosted test (`DataSafetyRunbookTests`) fails when the two differ. It cannot land in a headless docs PR | 2 · 2C |
+
+## THE LEDGER (every item owned; a row closes with its commit, or with its reason)
+
+Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her) · YIELDED (met a harness file; listed) · HELD (hers first).
+
+| # | Item | Ticket | Status |
+|---|---|---|---|
+| 1 | I4, her wording (R-1236-24) | VX-1237 | TODO |
+| 2 | OverallModel §7's last sentence follows I4 (R-1236-24) | VX-1237 | TODO |
+| 3 | I5, her wording (R-1236-25) | VX-1237 | TODO |
+| 4 | I3, her wording (R-1236-26) | VX-1237 | TODO |
+| 5 | CoreDescription pillar 3, her wording (R-1236-23) | VX-1237 | TODO |
+| 6 | CoreDescription pillar 7, her wording (R-1236-18) | VX-1237 | TODO |
+| 7 | The ⌥⌘Z lines: OperationContracts "Structural undo and redo", AppSpec §9's line, OverallModel §3 — which buffer-writing acts also take a ⌥⌘Z entry; the two stacks still never mix | VX-1192 | TODO |
+| 8 | OverallModel §3's insurance list gains the restore bracket | VX-1192 | TODO |
+| 9 | Save a Version is one ⌥⌘Z entry; Restore and Promote register none (OperationContracts, AppSpec §9) (R-1236-6) | VX-1241 | TODO |
+| 10 | A-05 AppSpec §4: an edit's rows | VX-1238 | TODO |
+| 11 | A-06 AppSpec §6: the uniqueness rule's scope | VX-1238 | TODO |
+| 12 | A-07 AppSpec §9: "every mutation" and the rows sync applies | VX-1238 | TODO |
+| 13 | A-08 AppSpec §12 and SurfaceContracts: the Library's Timeline | VX-1238 | TODO |
+| 14 | A-09 AppSpec §12 and SurfaceContracts: the colour pin's allow-list | VX-1238 | TODO |
+| 15 | A-11 SurfaceContracts, Takes: R-18l-13's other half | VX-1238 | TODO |
+| 16 | A-12 SurfaceContracts: the preset count (AS REPORTED — trace first) | VX-1238 | TODO |
+| 17 | A-13 AppSpec §6 and §9 (and OperationContracts): the thinning of old quiet commits gets its contract line | VX-1238 | TODO |
+| 18 | A-14 TEXTKIT2_NOTES: the opening and the dev context | VX-1238 | TODO |
+| 19 | A-34 OperationContracts' intake entry and AppSpec §9's intake line: a rule's "not" (R-1236-27) | VX-1238 | TODO |
+| 20 | OperationContracts "never `name`", the `poolDragCopy` entry and the presentation entry (S4-27e) | VX-1242 | TODO |
+| 21 | AppSpec §9 (and OperationContracts where it repeats it): a branch lands right after its source (R-1236-7) | VX-1243 | TODO |
+| 22 | OperationContracts: entries for `takeToBlockBelow` and `takesToBlocks`; AppSpec §9's one line | VX-1200 | TODO |
+| 23 | OperationContracts: `divide`'s wire clause, in `renameTag`'s form | VX-1191 | TODO |
+| 24 | SurfaceContracts: the line for Delete in Every Take and Replace All in Every Take | VX-1195 | TODO |
+| 25 | SurfaceContracts: the Finished door's quoted words; the two ratified PROVISIONAL marks (P-849-5, P-849-4) | VX-1030 | TODO |
+| 26 | The "every AI write" sentence — AppSpec §12, SurfaceContracts' MCP door paragraph, MCPSpec: decided and run in one uninterrupted turn, edit-rung acts re-check inside the transaction (R-1236-8); `save_commit` registers no undo entry (A-10); undoing an AI's text edit (R-1236-5) | VX-1245 + VX-1238 + VX-1244 | TODO |
+| 27 | MCPSpec's undo sentence: the text restore named as its own case (R-1236-5) | VX-1244 | TODO |
+| 28 | MCPSpec: an unknown tool name is answered as a tool result marked as an error (R-1236-11) | VX-1248 | TODO |
+| 29 | A-15 SyncSpec §2: the endpoints | VX-1239 | TODO |
+| 30 | A-16 SyncSpec §3: the local store, by layer | VX-1239 | TODO |
+| 31 | A-17 SyncSpec §3: the local-only list | VX-1239 | TODO |
+| 32 | A-18 SyncSpec §7: the I2 race's name (the test AS REPORTED — trace first) | VX-1239 | TODO |
+| 33 | SyncSpec §1 and §7: the phone premise goes; §7 states the duplication as what happens today and points at VX-1281 (R-1236-10); A-19 the divide outcome, in the same paragraph (the test AS REPORTED — trace first) | VX-1247 + VX-1239 | TODO |
+| 34 | SyncSpec §6's metadata row, as built, pointing at the fix VX-1279 (R-1236-9) | VX-1246 | TODO |
+| 35 | The gate rule's four lines (R-1233-24) in the stage-coordinator skill, architect-phase and run-phase | VX-1235 | TODO |
+| 36 | The Dec 3 window's four lessons in the stage-coordinator skill | VX-1235 | TODO |
+| 37 | Three run rules in the phase skills and CLAUDE.md | VX-1268 | TODO |
+| 38 | `Tools/WalkKit/README.md`: six walker facts | VX-1193 | TODO |
+| 39 | E-01: a one-line dated correction in the lanes run's handoff, the run-finals ledger and AppSpecRecord (R-1233-42) | VX-1256 | TODO (closeout) |
+| 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | TODO |
+| 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD |
+| 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD |
+| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) |
+| 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | TODO (PR 2) |
+| 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
+| 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
+| 47 | CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | VX-1251 | TODO (PR 2) |
+| 48 | CastleRules' ledger line: "detects and says so, never repairs" (R-1236-17) | VX-1251 | TODO (PR 2) |
+| 49 | The walk's stage 1, her wording (R-1236-22) | VX-1251 | TODO (PR 2) |
+| 50 | The walk's stage 11, her wording (R-1236-19; its Standard half checked against the fixture's scenario first) | VX-1251 | TODO (PR 2) |
+| 51 | Rule 8's old words in the walk's roads table, a `LifecycleFixture.swift` comment and an `Assess.swift` comment | VX-1251 | TODO (PR 2) |
+| 52 | The walk's never-list line reads rule 27's synced-libraries exception, in the words of R-1202-2 | VX-485 | TODO (PR 2) |
+| 53 | The page regenerated from the fixture; the Protection suite green | VX-1251 + VX-485 | TODO (PR 2) |
+| 54 | The restore runbook's §7 aligned to the guide's recipe, reusing only the guide's sentences (R-1202-1); the `notes/` file and the app's copy together | VX-949 | TODO (PR 2) |
+
+## ENVIRONMENT TRAPS (binding; every brief carries this section)
+
+- Work only in `~/dev/variorum-vx-1202`, on the branch your brief names. Never touch `~/dev/variorum` (main's checkout), `~/dev/variorum-vm-271`, or any worktree of the harness run.
+- This run needs no app on screen. Never launch, quit or kill any Variorum instance; no Release build; nothing into `/Applications`. Never put the literal path of the installed app's executable folder in a command line.
+- Headless work needs no stage and runs freely: `swift build` and `swift test` on the package (a whole-package run is prefixed `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=24`), and `xcodebuild build` / `build-for-testing` from `App/Variorum/` (scheme `Variorum`, destination `platform=macOS`, configuration exactly `Debug`, `-derivedDataPath DerivedData/vx1202-<tag>`, which is gitignored). NEVER add a custom build configuration.
+- **EVERY `xcodebuild test` / `test-without-building` run needs a HELD stage claim, and the claim comes only through the orchestrator**, who asks the coordinator `dec5`. An implementer never claims the stage and never runs a hosted test unless the orchestrator's message carries the GO.
+- Waiting: synchronous foreground waits only. Poll a long run's log in short separate calls; never `tail -f | grep -m1`; never `&` or `run_in_background` for a run whose result you act on. Stop a build or test only by the PID your own command started.
+- The resiliency protocol binds (`notes/SessionResiliencyProtocol.md`): commit per coherent piece and push after every commit (the pre-push guard runs; a refusal is fixed in the commit, never bypassed); your LIVE STATUS section in this file from your FIRST commit, flipped in the same commit as each piece; every unverified claim marked PENDING. Never `git add -A`; add by path. Never rewrite pushed history. No attribution trailer on any commit. A commit message says `Part of VX-<member>` for each member it serves and states what changed and the trace behind it.
+- The repo is PUBLIC: every commit message and note is public copy — no personal identifiers, no absolute home paths (write `~/…`), no session scratch paths in tracked files.
+- Do NOT write to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md`, `notes/plans/run-finals-ledger.md` or Linear. What you find beyond your brief comes back in your record; the orchestrator files tickets.
+- **The fence:** before you edit a file, check it against the harness run: `git fetch origin && git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` (and any `origin/vx-1261-*` branch). A file on that list is not edited: record the item as YIELDED with the edit you would have made.
+- No subagents, except at most one Sonnet subagent (`model: "sonnet"`), read-only, for an EXTERNAL fact. Repo reading is never delegated.
+
+## BATCH 1A — BRIEF: the loaded canon and the two contracts files (PR 1, branch `vx-1202-docs-pass`)
+
+**Read first, in full:** CLAUDE.md (the canon-hygiene rule and the comment rule above all); this file's WHAT GOVERNS THIS RUN, THE LEDGER rows 1–25, ENVIRONMENT TRAPS and this brief; `notes/plans/vx-1236-course-findings-intake.md` (FOR A LATER READER, section A, section B rows B-01 to B-03, the SITTING RECORD); `notes/OperationContracts.md` in full; the sections of `notes/SurfaceContracts.md` you edit (The app, The Library, The note's Takes and take-panel lines, the Bookcase's book settings sheet, Library protection); `notes/SessionResiliencyProtocol.md` (the implementer rules).
+
+**What you change:** `notes/OverallModel.md`, `notes/CoreDescription.md`, `notes/AppSpec.md`, `notes/OperationContracts.md`, `notes/SurfaceContracts.md`, `notes/TEXTKIT2_NOTES.md`, and your LIVE STATUS section in this file. Nothing else. No code, no test, no skill, no other record.
+
+**How each line is written.** Find the sentence by its exact text (the intake quotes it). Trace the code side yourself before you write: name the file and symbol in your commit message. Change the sentence in place; keep the paragraph's voice; add at most one pointer, and prefer the ruling id (R-1236-N) or the fix file. Add no date, no quote of hers, no tally and no ticket narrative to these files. Keep every addition as short as the truth allows: the loaded set is 126,529 of 150,000 and every session pays for each word. Do not tidy, re-flow or improve any sentence you were not sent to change.
+
+**The items** (ledger numbers):
+
+- **1–6, VX-1237 — her wording, exact.** The six sentences are quoted in the intake's SITTING RECORD under R-1236-24 (I4, and §7's last sentence: "a newline inside it is content forever" in place of "Enter inside it is pure content forever"), R-1236-25 (I5), R-1236-26 (I3), R-1236-23 (pillar 3: the clause from "the default wing **Home**" through "sent to one."; the sentences around it stay), R-1236-18 (pillar 7: the whole pillar's text after its number). Copy each character for character, including the bold markers; add no pointer inside her sentences. In OverallModel §3 the words "appends — never truncates" stay.
+- **7–9, VX-1192 with VX-1241 — one commit naming both.** Trace every registration on the structural undo stack that a buffer-writing act makes (at least `editTakesAtomically`, the wire's `edit_take` and `restore_commit`, and `saveNoteVersion`; find the others, if any, by reading the registration sites, and say in your record what you read). Then: OperationContracts' "Structural undo and redo" entry, AppSpec §9's "Structural undo and redo" line and OverallModel §3's structural-undo paragraph each say which buffer-writing acts also take a ⌥⌘Z entry, and that the two stacks still never interleave. OverallModel §3's list of insurance savepoints names the wire's restore bracket beside the edit bracket (AppSpec §9 already names both). The whole-note version lines (OperationContracts' entry and AppSpec §9's line) say Save a Version is one ⌥⌘Z entry and Restore and Promote register none. OverallModel is hers and its wording here is yours to draft within "what is true now": change as few words as the truth needs, and quote your before and after in your record so she can read them in the handoff.
+- **10–19, VX-1238.** A-05 to A-09, A-11 to A-14 and A-34, each as the intake's section A states it. A-10 is NOT yours (batch 1B). **A-12 is "as reported": count the presets in the code before you write; if the count agrees with canon's sentence as it stands, leave the sentence and record why.** A-13: one contract line names the thinning (quiet commits older than 90 days, beyond a take's newest ten, removed by default; never a ⌘S commit; off under "keep every one") in AppSpec §9 and its full entry in OperationContracts, and AppSpec §6's "cleaned up only by the purge design" is corrected in place; read `Domain/SavepointPruning.swift` and its caller for the exact rule and say only what the code does. A-34: one line, in OperationContracts' intake entry and AppSpec §9's intake line, saying a rule's "not" is checked when a tag is put on, never when one comes off, so taking the excluded tag off does not bring the note in, and that a gathering is the tool for a list that should change as tags come off (pointer R-1236-27). A-14: TEXTKIT2_NOTES' opening and dev context only; the machine is on macOS 27.0.1 and Xcode 27.1 (CLAUDE.md, Environment); change no measured finding.
+- **20, VX-1242.** Both "never `name`" sentences in OperationContracts say the name is copied (pointer S4-27e). Read `Operations+Pool.swift` first.
+- **21, VX-1243.** AppSpec §9's `branchVariant` line says a branch lands right after its source; a blank take and a take brought back from a commit go to the fan's end, as those lines already say. Read `Operations+Variant.swift` first. Fix OperationContracts' entry too if it repeats "the next fan position".
+- **22, VX-1200.** Derive the contracts of `takeToBlockBelow` and `takesToBlocks` from `Operations+TakeStructure.swift` and its tests: rows, refusals, stamps, undo posture, doors (⌥⌘⏎ and ⇧⌥⌘⏎; the wire's `take_to_block`). Write them in OperationContracts in the form of `editTakesAtomically`'s entry, and add AppSpec §9's one line under "Blocks, variants, savepoints" or "The split taxonomy", whichever its neighbours make right. AppSpec §9's conventions paragraph already names both operations' stamping: keep it consistent.
+- **23, VX-1191.** One clause on `divide`'s line in OperationContracts, in the form `renameTag`'s entry uses for its wire pointer. Read the wire's `divide_block` first and say what it runs on a one-take block.
+- **24, VX-1195 (its SurfaceContracts half).** One line for the two doors, Delete in Every Take and Replace All in Every Take, under the surface they belong to. Their per-take rules are in `notes/QUESTIONS.md` #63 (search the heading) and in the code (`editTakesAtomically`'s callers in the app); write only what is built and ruled.
+- **25, VX-1030.** Three SurfaceContracts lines: the Finished door's quoted words become the shipped words ("N waiting at Arrivals will be dismissed." — read `App/Variorum/Shared/BookStateCopy.swift`); the Takes bullet and the Library protection line each drop the PROVISIONAL mark that QUESTIONS #274's addendum 2 ratified (read that addendum first; keep each line's pointer, minus the word PROVISIONAL and its P-number only if the addendum says it is ratified).
+
+**Commits:** one per ledger group above (1–6 may be one commit or two, one per file; 7–9 is exactly one). Push after each. Flip your LIVE STATUS lines and the ledger rows' Status cells in the same commit.
+
+**When you finish:** run `Tools/canon-size` and put its total line in your record. Write, under your LIVE STATUS, a table of every sentence you changed: file and section · before · after · the code or ruling it rests on. That table is what the orchestrator checks line by line and what the handoff shows her. List anything LEFT or YIELDED with its reason. Then stop; do not start another batch.
+
+## BATCH 1B — BRIEF: SyncSpec, MCPSpec and the AI-write sentence (PR 1, branch `vx-1202-docs-pass`)
+
+**Read first, in full:** CLAUDE.md; this file's WHAT GOVERNS THIS RUN, THE LEDGER rows 26–34, ENVIRONMENT TRAPS and this brief; `notes/plans/vx-1236-course-findings-intake.md` (FOR A LATER READER, section A's SyncSpec table, section B, the SITTING RECORD's R-1236-5, -8, -9, -10, -11); `notes/SyncSpec.md` in full; `notes/MCPSpec.md` in full; SurfaceContracts' Doors section (the MCP door paragraph); `notes/SessionResiliencyProtocol.md` (the implementer rules).
+
+**What you change:** `notes/SyncSpec.md`, `notes/MCPSpec.md`, the one MCP-door sentence in `notes/AppSpec.md` §12, its twin in `notes/SurfaceContracts.md`, and your LIVE STATUS section in this file. Nothing else. No code: nothing under `Sources/`, `Server/` or `App/` changes.
+
+**How each line is written:** as batch 1A's rule — find by exact text, trace the code side yourself, change in place, at most one pointer, nothing but what is true now. SyncSpec and MCPSpec are specs, not loaded canon: they may keep the pointers they have, but add no narrative.
+
+**The items:**
+
+- **26, VX-1245 with VX-1238's A-10 and VX-1244's SurfaceContracts clause — ONE commit naming all three tickets.** The sentence in AppSpec §12 ("every AI write is one of §9's operations with the grant check inside its transaction and one ⌥⌘Z entry naming the client"), its twin in SurfaceContracts' MCP door paragraph, and MCPSpec's statement of the same rule are each edited once, to say: an AI write is one of §9's operations, decided and run in one uninterrupted turn, with edit-rung acts re-checking the grant inside the transaction (R-1236-8); each undoable write is one ⌥⌘Z entry naming the client, and `save_commit` registers none (A-10; `MCPWriteAct.isUndoable`); and, where the SurfaceContracts paragraph speaks of an undo that leaves her change alone, that undoing an AI's text edit asks first, keeps her newer words as a commit, then restores the earlier text (R-1236-5). Trace before writing: `MCPWriteTools`' header (the one serial body), `onNote`'s `spendsAfter`, which tools decide on a read just before the act (the intake's B-05 names eight), `MCPWriteAct.isUndoable`, `revertStructural` and `StructuralUndoCopy`. The sync-instant gap stays as the 13n-b record accepted it (P-13nb-U2-8): do not restate it in loaded canon; MCPSpec may point at it.
+- **27, VX-1244.** MCPSpec's sentence "an MCP undo writes back only while the row still reads the act's value; otherwise it is quiet and retires its entry" stays true of the metadata acts and gains the text restore as its own case (R-1236-5).
+- **28, VX-1248.** MCPSpec gains one line: an unknown tool name is answered as a tool result marked as an error (`MCPReadTools.call`; R-1236-11). Say what the door does. Make no claim about what the outside MCP specification lists: that side is "as reported" and is not traced here.
+- **29–32, VX-1239.** A-15 (§2's endpoints against §5's four calls of a quiet round: read `Sync/` for the calls a round makes and name them as §5 does), A-16 (§3: the file on disk is encrypted with SQLCipher; rows inside the open database are plain until the wire seam seals them), A-17 (§3's local-only list gains `protection_record` and the MCP grants family; read `SyncSchema.localOnlyTables`), A-18 (§7's "move/move race": **the test is "as reported" — read `placementRaceConvergesToTheHigherSeq` and `moveBlock` first**; then name the race for what makes it, two placements of one released block).
+- **33, VX-1247 with A-19 — ONE commit naming VX-1247 and VX-1239.** §1 stops resting hand-rolled sync on "mobile's surface is deliberately narrow"; §7 stops saying "structural editing is desktop-only by product design". §7 states the duplication as what happens today when two devices divide the same block, corrected to what the pinned test shows (**"as reported": read `SyncConvergenceTests.concurrentDivideOfTheSameBlockConvergesToDocumentedDuplication` first**: an everyday one-take divide keeps the original as each device's first half, so three paragraphs, and the two first halves meet as a text race, one becoming a conflict take; a divide that mints both halves gives the B₁C₁B₂C₂ reading), and points at VX-1281 for what is done about it. Check the phone's structural doors exist (`MobileStructural.swift`) before you write.
+- **34, VX-1246.** §6's metadata row says what is built: the server's row wins whole; the device's change is dropped, except a local delete mark and the daily Journal's delete mark; the fix is VX-1279. Read `Sync/Merge.swift` first.
+
+**If a trace disagrees with the intake:** leave the sentence, mark the row LEFT, and write what you found.
+
+**Commits:** one per item, except 26 (one commit, three tickets) and 33 (one commit, two tickets). Push after each. Flip your LIVE STATUS lines and the ledger rows in the same commit.
+
+**When you finish:** run `Tools/canon-size`; write the changed-sentence table (file and section · before · after · what it rests on) under your LIVE STATUS; list anything LEFT or YIELDED. Then stop.
+
+## BATCH 1C — BRIEF: the skills, CLAUDE.md, the walker README; the facts for her two drafts (PR 1, branch `vx-1202-docs-pass`)
+
+**Read first, in full:** CLAUDE.md; this file's WHAT GOVERNS THIS RUN, THE LEDGER rows 35–42, ENVIRONMENT TRAPS and this brief; the three skill files (`.claude/skills/stage-coordinator/SKILL.md`, `.claude/skills/architect-phase/SKILL.md`, `.claude/skills/run-phase/SKILL.md`); `notes/handoffs/coordinator-2026-12-03-handoff.md`; in `notes/plans/vx-1233-dec-5-sitting.md` the entries R-1233-24 and THE TEST HARNESS items 2 and 5–7; `Tools/WalkKit/README.md`; `notes/plans/vx-1166-execution-plan.md`'s "THE CLOSING WIRE WALK — passes 3 and 4"; `notes/SessionResiliencyProtocol.md` (the implementer rules).
+
+**What you change:** the three skill files, `CLAUDE.md`, `Tools/WalkKit/README.md`, one new file `notes/plans/vx-1202/drafts-facts.md`, and your LIVE STATUS section in this file. Nothing else. No code, no script, no test.
+
+**The items:**
+
+- **35, VX-1235 — the gate rule, as she ruled it (R-1233-24).** The four lines land in the stage-coordinator skill, architect-phase and run-phase, in the words put to her and agreed: (1) a failure is a known flake only if the test is on a short written list with an open ticket and passes alone right after — anything else is a red gate; (2) it is never called green — the gate line quotes the run's own result and says "passed with one named flake: X", and the sighting goes on the flake's ticket that day; (3) no pass when the run's own changes touch the code that test covers — a short written trace of why it is unrelated, or one more whole run; (4) twice in a row and it stops being a flake — the next merge waits until it is traced or fixed, unless she says go. One home states the four lines whole; the other two skills carry them whole too (a session loads one skill, never its siblings). Her call on the Dec 3 coordinator's reading of VX-982's gate stands as an outcome and is not a precedent: write no line that makes it one.
+- **36, VX-1235 — the Dec 3 window's lessons, in the stage-coordinator skill:** the quiet period holds until a gate's LAST timing-sensitive leg ends, not at the Mac leg's end when a phone leg follows; `-only-testing` silently drops a nested suite, so name the parent and count names against suites executed; a merge check diffs from the merge's second parent, never the merge commit itself against main; a quiet order reaches an orchestrator, not the helpers it already spawned. Read the coordinator's handoff for each lesson's facts; write each as a rule in the skill's own voice, where the skill already speaks of that step.
+- **37, VX-1268 — three rules, as the ticket words them.** (a) A failing run's log outlives the closeout: a red's log lines (or the log) are kept until the failure's ticket closes. This amends the phase skills' closeout sentence that all run evidence is deleted once the PR merges: change that sentence in place in both phase skills, so the delete-everything rule carries its one exception. (b) A recurring failure keeps an open ticket: a sighting reopens the ticket or mints its successor the same day. (c) A handoff and a gate line quote the run's own result line. (b) and (c) land in both phase skills where they speak of gates, closeouts and handoffs, in the stage-coordinator skill where it speaks of the gate line, and in CLAUDE.md as one short line each, in place, under the section each belongs to (the closeout ritual for (c); "Keeping small tickets moving" or Testing for (b)) — CLAUDE.md is loaded canon: no dates, no narrative, one pointer at most (`notes/plans/vx-1233-dec-5-sitting.md`). The two sections the phase skills mark "IDENTICAL in both phase skills" stay identical: if you touch one, touch its twin the same way.
+- **38, VX-1193.** `Tools/WalkKit/README.md` gains the six walker facts from the VX-1166 closing wire walk, in the README's own form: the quiet receipt fades in about 6 s (⌥⌘O is its twin after the fade); `vis-ax … press` exits 2 even when the press lands; a whole-tree accessibility poll a few times a second can starve queued key events — poll the focused element only; synthetic typing into the full-document editor can arrive late, while a paste lands at once and is the reliable way to stage pending text; `keys.sh` returns when keys are posted, not consumed; `read_note` with ids is a cheap state witness. Check each against the run record's wording before you write it. This is the only file under `Tools/` you touch.
+- **40 — the facts for her two drafts (you gather; the orchestrator writes the drafts; nothing of VX-1253 or VX-1254 lands).** Write `notes/plans/vx-1202/drafts-facts.md`:
+  - *VX-1253.* Quote, with file and symbol, every string in the repo that tells a person or an AI client that commits stay, or how long quiet commits are kept: `MCPSession.instructions`, the tool descriptions in `MCPToolCatalog.swift` that say "commits stay", the Settings line ("Old quiet commits: Tidy them after 90 days (recommended)") and its help line, the field guide's passages that explain commits and quiet commits (the tutorial sources under `App/Variorum/Shared/`), the guide's MCP chapter. For each: what it says today, who reads it, and which tests pin its words (name the test and the assertion). Then list every place in the app where a person learns what a commit or a quiet commit is, whether or not it mentions the 90 days. State the rule itself from `Domain/SavepointPruning.swift` and its caller, exactly. Offer no wording and choose no place.
+  - *VX-1254.* Quote `notes/mcp-invisibility-residuals.md`'s sentences that say an AI cannot count a hidden note, and QUESTIONS #218's ruling text on the capped book (search the heading in `notes/QUESTIONS.md`; quote, do not paraphrase). Trace the code: where a capped book's note limit crosses the wire and where the at-capacity refusal counts hidden members. Offer no wording.
+
+**Commits:** one per item (35 and 36 may share one; 37 is one). Push after each. Flip your LIVE STATUS lines and the ledger rows in the same commit.
+
+**When you finish:** write the changed-passage table (file · before · after) for 35–38 under your LIVE STATUS, and run `Tools/canon-size` (CLAUDE.md is in the loaded set). Then stop.
+
+## REVIEW FOCI — PR 1 (written at plan time, before any implementation)
+
+1. Every sentence the intake's SITTING RECORD quotes as her wording stands in canon character for character (VX-1237's six).
+2. No line this PR adds or changes in CLAUDE.md, AppSpec, OverallModel, CoreDescription, SurfaceContracts or OperationContracts carries a date, her words, a tally, a cast or ticket narrative; each has at most one pointer.
+3. Each changed contract line is true of the code on this branch: pick the code side of every changed line and read it.
+4. No sentence outside the items in THE LEDGER changed (no drive-by rewording, no re-flowed paragraphs).
+5. The paired sentences were edited once, and the twins agree with each other (AppSpec §9 against OperationContracts; AppSpec §12 against SurfaceContracts against MCPSpec; SyncSpec §1 against §7).
+6. The skills' gate rule reads the same in all three skills and matches R-1233-24; the two "IDENTICAL in both phase skills" sections are still identical.
+7. Nothing of VX-1253 or VX-1254 landed; no code, test, script or site file changed; nothing the harness branch changed was edited.
+
+## THE LADDER AND THE CLOSEOUT (the orchestrator's, per PR)
+
+1. After the PR's last batch: the orchestrator checks every changed sentence against its ruling and its trace, line by line.
+2. Round 1: a fresh `opus-reviewer` with `notes/REVIEW_PROMPT.md` verbatim. Findings land here before any fix. Each round that finds a new BLOCKER or MAJOR earns the next; hard cap five.
+3. Fixes by a fresh implementer; a final round's fixes get the orchestrator's line-by-line check.
+4. The closeout, at the merge moment, on latest main: the AppSpecRecord entry and narratives, VX-1256's three correction lines, the run-finals ledger line, `Tools/canon-size`, the master plan (PR 2's merge retires the in-flight row), the handoff. The coordinator `dec5` is asked before the merge, with the tip SHA.
+5. After PR 1 merges: VX-1202 is moved back to In Progress on the board; PR 1's members close; `vx-1202-comment-pass` is cut from the new main.
+
+## HELD FOR HER (bundled for the morning)
+
+- VX-1253: the drafts (`notes/plans/vx-1202/drafts-for-her.md`, written once batch 1C's facts are in).
+- VX-1254: the draft of the residuals note (the same file).
+- *(Anything LEFT or YIELDED is added here as it happens.)*
+
+## LIVE STATUS
+
+**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. Batch 1A is next.
+
+| Batch | State |
+|---|---|
+| 1A — loaded canon and the contracts files | NOT STARTED |
+| 1B — SyncSpec, MCPSpec, the AI-write sentence | NOT STARTED |
+| 1C — skills, CLAUDE.md, the walker README, the drafts' facts | NOT STARTED |
+| PR 1 ladder | NOT STARTED |
+| 2A — the MCP comment pass | NOT STARTED (brief written when PR 1 is in review) |
+| 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
+| 2C — the Castle wording whole; the restore runbook | NOT STARTED |
+| PR 2 ladder | NOT STARTED |
