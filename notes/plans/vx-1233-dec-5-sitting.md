@@ -38,14 +38,14 @@ States: **HERS** (a ruling or a look only she gives) · **TICKET** (already carr
 | A3 | The refreshed 1.7 release notes draft; the one line to weigh (the dark-mode tag-suggestion fix, hard to see until VX-1225); the List-scroll line that claims a fix never made | HERS — TICKET VX-1259 carries the draft and the correction; 1.7 is held (R-1233-6) |
 | A4 | A custom colour's ink (P-1151-B3-3) | RULED as built (R-1233-16) |
 | A5 | The colour popover's ways out (P-1151-R1-2, -R1-3, -R2-1, -R4-1) | RULED as built (R-1233-15) |
-| A6 | `tag.color`'s privacy class — plain, or encrypted before the marker-16 deploy (would ride VX-1186's `Sync/` diff) | HERS |
+| A6 | `tag.color`'s privacy class — plain, or encrypted before the marker-16 deploy (would ride VX-1186's `Sync/` diff) | RULED (R-1233-22) — "Keep it readable" |
 | A7 | The air under a new note (P-1151-R2-2) | RULED — "the air under the new note was fine." (as built; THE LOOK step 2) |
 | A8 | The smaller calls (P-1151-B3-1, -4, -5, -7, -8, -9, -10 · B4-1, -3, -4 · B5-1, -3 · B5b-1, -2 · R1-1 · R1-4 · B6-1 · W-1) | HERS — accept as built, or name any |
 | A9 | The wording family (the popover's words, the Delete Unused Tags lines, the confirm's undo sentence) | HERS |
 | A10 | VX-1221 — the seven places a tag's name still shows uncoloured | RULED (R-1233-19) — left as they are for now; VX-1221 closed at her word |
 | A11 | VX-1230 — a laned gathering's List takes no drop on a filled lane's rows | RULED (R-1233-8) — List takes it; TICKET VX-1230, Todo |
-| A12 | The dangling-wing family VX-1021 · VX-1133: should deleting a wing delete its books? | HERS (both Needs Lillian) |
-| A13 | The merge, at her word; then `merge-ledgers.md` pasted on latest main with its FILLs (the QUESTIONS number, the PR and merge SHA, canon-size re-read) and the handoff's three FILL marks | MINE at her word |
+| A12 | The dangling-wing family VX-1021 · VX-1133: should deleting a wing delete its books? | RULED (R-1233-23) — "It reads as Home's, everywhere"; both to Todo |
+| A13 | The merge, at her word; then `merge-ledgers.md` pasted on latest main with its FILLs (the QUESTIONS number, the PR and merge SHA, canon-size re-read) and the handoff's three FILL marks | DONE (R-1233-21) — merged `5570e4c0e`, ledgers `6d5389a18`, QUESTIONS #294 |
 | A14 | After the merge: the tag fold VX-1186 (designed with her first); the marker-16 deploy and 1.7 wait for it | TICKET VX-1186 (High, Todo) |
 | A15 | VX-1225 (Medium), VX-1232's residuals, VX-1229's measurement | TICKET |
 
@@ -180,6 +180,15 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
   - This is the third time the dead-reference behaviour has been pushed on (flag O-F9 on 2026-12-01, the fold's VX-1172, now): by the friction doctrine the feature gets a design memo before more is built. **VX-1278** (High, Exploration, Todo), written for her understanding first and ruled at a sitting, best the same one as the tag fold's design (VX-1186) — the fold is the same question arriving by sync. **VX-1277 is narrowed** to what she ruled (the unused sweep never offers a depended-on tag); the deliberate delete's behaviour, and where the lane sentence goes, wait for the memo.
 
 - **R-1233-19 — VX-1221's seven places stay uncoloured for now.** "let's just move forward and im fine with all of these locations for now. i'll ask for it to be changed later if i realize i want it changed somewhere later I'll change it then." On VX-1278: "ok. I'm glad you made a ticket for dealing with this properly."
+
+### Batch 4 (2026-12-05 22:32, by the question tool, the look complete; her picks as given)
+
+- **R-1233-20 — the hosted runs start: "Yes, close it and start".** The Debug app quit at 22:33 (zero instances by path); the window began with INV-701's leg A at 22:34.
+- **R-1233-21 — PR #60: "Merge now".** Merged 22:36 as `5570e4c0e` (a merge commit; a trial merge against main showed no file touched by both sides). Its drafted ledgers pasted on main the same hour (`6d5389a18`): the AppSpecRecord entry, QUESTIONS #294 with her rulings from the look as its addendum, the run-finals line, the master plan (the in-flight row retired, VX-984's closeout rolled to the archive), the handoff's "Handled with you" section with the gate's correction, the record's banner CLOSED. `Tools/canon-size` on the merged tree: 126,266 / 150,000, no crossing. VX-1151 and its thirteen members Done on the board. Its worktree, branch and build folders are removed after the tag-field check below has used its Debug build.
+- **R-1233-22 — a tag's colour on the server: "Keep it readable".** `tag.color` stays PLAIN (P-1085-B2-1 re-posed); no sync change.
+- **R-1233-23 — a book whose wing was deleted: "It reads as Home's, everywhere".** VX-1021 and VX-1133 leave Needs Lillian for Todo with her pick.
+- **Her words on VX-1225 after the look:** "ok when i said it doesnt look right i mean that looks like a bug - ican't see the tag fill in options." and, with a screenshot from her Air's released 1.6 showing the list drawn over the page: "this is what it looks like right now, where it looks good (screenshot taken from my air)". **A regression since 1.6**; VX-1225 raised to High. The four Debug builds made for the test runs (before VX-982, with it, with VX-1168, main) and PR #60's are opened on the tag field live, between legs, to name the merge.
+- **Kept, against the closeout's delete-everything rule, until VX-701 closes:** VX-1151's whole-Mac gate log (the one red-and-green pair of this failure still on the Pro), copied into this worktree's ignored build folder. VX-1268 carries the rule's change for her wording.
 
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
