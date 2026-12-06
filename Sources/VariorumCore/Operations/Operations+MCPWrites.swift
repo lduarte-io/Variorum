@@ -5,14 +5,14 @@ import GRDB
 // THE MCP DOOR's WRITE ACTS. A connected client's writes are ORDINARY
 // OPERATIONS: each act is the operations layer's own work (the same fan,
 // comment, lens, mint, application and membership roads her doors use),
-// wrapped so it registers exactly ONE structural-undo entry labeled with THE
-// CLIENT'S NAME — even where her own gesture registers none (a comment, a
-// tag, a lens, a book), so ⌥⌘Z walks an AI session back one act at a time
-// (R-13n-6). Her own gestures keep their own undo posture: these are separate
-// entry points. The server decides WHETHER a client may act (the pure grant
-// rule, per call); these ops decide nothing about clients. A `(_ db: …)`
-// overload is its act's row work inside a caller's transaction, so a batch
-// door or a compound runs the SAME body.
+// wrapped so that every act but `save_commit` registers exactly ONE
+// structural-undo entry labeled with THE CLIENT'S NAME — even where her own
+// gesture registers none (a comment, a tag, a lens, a book), so ⌥⌘Z walks an
+// AI session back one act at a time (R-13n-6). Her own gestures keep their own
+// undo posture: these are separate entry points. The server decides WHETHER a
+// client may act (the pure grant rule, per call); these ops decide nothing
+// about clients. A `(_ db: …)` overload is its act's row work inside a
+// caller's transaction, so a batch door or a compound runs the SAME body.
 //
 // **What the SUGGEST acts can touch, by construction** (the verification
 // bar's heart — R-13n-4's "PROVABLY cannot modify an existing take", pinned
