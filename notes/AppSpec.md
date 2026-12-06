@@ -421,7 +421,7 @@ CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- seeds: ('default_segmentation','paragraph'), ('major_revision_threshold','0.8'), ('idle_commit_hours','2')
 -- NOT seeded (defaults applied at READ time in Queries.ThemeSettings / Queries.AppearanceQueries): theme_voice,
 --   fan_style, receipt_style (toast · quiet · off, default QUIET), theme_palette, theme_tint, theme_accent_tint
---   (validated hex or ''), savepoint_cadence, daily_journal_book (RETIRED-AS-READ — the designation derives
+--   (validated hex or ''), savepoint_cadence, history_pruning, daily_journal_book (RETIRED-AS-READ — the designation derives
 --   from the 'daily' marker; the writers keep the key fresh as a cache), arrival_flash ("1"/"0", default ON — the mode-switch arrival flash),
 --   hide_owned_default ("0" = SHOW badged — gatherings/listings/search, Library EXEMPT), ownership_badges
 --   ("1" = on — the BOOK marks: the in-book shared mark and the owned-by chip; VX-934) and ai_marks
