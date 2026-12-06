@@ -328,6 +328,20 @@ never `git checkout` over uncommitted work; push after every commit
 (CLAUDE.md's push rule + the resiliency protocol) — never force-push,
 never rewrite history.
 
+## Reading a gate (her gate rule, R-1233-24 — IDENTICAL in run-phase, architect-phase and stage-coordinator; a session loads one skill, so each carries it whole: edit the three together)
+
+The four lines, as put to her and agreed:
+
+1. a failure is a known flake only if the test is on a short written list with an open ticket and passes alone right after — anything else is a red gate;
+2. it is never called green — the gate line quotes the run's own result and says "passed with one named flake: X", and the sighting goes on the flake's ticket that day;
+3. no pass when the run's own changes touch the code that test covers — a short written trace of why it is unrelated, or one more whole run;
+4. twice in a row and it stops being a flake — the next merge waits until it is traced or fixed, unless she says go.
+
+Two run rules beside it (VX-1268):
+
+- A recurring failure keeps an open ticket: a sighting reopens the ticket or mints its successor the same day.
+- A handoff and a gate line quote the run's own result line.
+
 ## Closeout (the standing CLAUDE.md ritual, unabridged)
 
 Results + counts in the plan file; master plan table + the effort's
@@ -337,7 +351,7 @@ rolled into `notes/PhaseCloseoutArchive.md` (the canon deltas in CLAUDE.md's two
 as the author ruled them (never beyond — and as a CONTRACT line plus a
 pointer to the plan's ruling, never a paragraph of history: AppSpec's
 size is a context cost every session pays); the effort's board tickets
-closed or re-owned — no orphans; **every ticket the effort FILED
+closed or re-owned — no orphans, a recurring failure's ticket staying open ("Reading a gate"); **every ticket the effort FILED
 triaged before it closes** (her word 2026-10-14) to CLAUDE.md's
 labeling rule (one kind, Evidence on a Bug/Improvement/Debt, one Area,
 a Priority, Pre-launch only at her call, Wording, "Needs Lillian",
@@ -346,11 +360,12 @@ merges to `main` as a MERGE COMMIT;
 the MOBILE PARITY line (a `notes/MobileSoul.md` ledger row, or the
 words "nothing mobile-visible"); the author handoff
 (`notes/handoffs/phase-NN-handoff.md`, her checklist at the top,
+every gate it reports quoting the run's own result line,
 self-contained — if a question would need this session's context, the
 docs are incomplete); the next phase's plan + kickoff message authored
 just-in-time; the build-debris tidy — delete this phase's
 `App/Variorum/DerivedData/<tag>/` walk/build folders (gitignored,
-~1–2 GB each; unswept they reached 84 GB by 2026-10-01), **and once the PR has merged to `main`, ALL of the effort's run and walk evidence is deleted too** — walk screenshots, test and build logs, revert scripts, subagent scratch folders and scratchpad copies (her ruling at the 13x closeout, 2026-10-08: the plan file's record is the evidence of record; nothing else is kept). Keep only a folder a still-open effort uses, and only after confirming no build is running. **The closeout's Mac run covers the suites that exercise every changed SOURCE file — not only the suites whose test files changed** (13x's lesson, VX-106: `ProtectionController` changed, `PostureSwitchTests` did not, so the widened run skipped it and main went red at the merge). When in doubt, grep the tests for the changed types. **The final comment pass (her ruling 2026-12-01, VX-1141):** before the PR, the implementer sweeps the comments of every file the effort touched — claims the effort falsified are corrected IN PLACE, and the touched files' comments are reduced to what is necessary per CLAUDE.md's comment rule (test oracle explanations and measured TK2/AppKit mechanism docs are always necessary). The reviewer's falsified-comments check is the belt, this pass is the fix. **The plan file's STATUS banner (its first lines) is flipped to CLOSED with the date** — a stale OPEN banner is the first thing every later session reads, and it misled sessions about 13o, 13r and 13y for weeks (her catch at the 13x closeout, 2026-10-08). **The merged effort's branch is deleted too — on GitHub and locally** (`git push origin --delete <branch>` + `git branch -D <branch>`, after removing its worktree; her ruling at the 13x closeout, 2026-10-08: "we don't want loose branches"). Its commits stay reachable through the merge commit, so canon's cited SHAs survive.; commit + push; hard stop
+~1–2 GB each; unswept they reached 84 GB by 2026-10-01), **and once the PR has merged to `main`, ALL of the effort's run and walk evidence is deleted too** — walk screenshots, test and build logs, revert scripts, subagent scratch folders and scratchpad copies (her ruling at the 13x closeout, 2026-10-08: the plan file's record is the evidence of record; nothing else is kept) — **with one exception: a failing run's log outlives the closeout, so a red's log lines (or the log) are kept until the failure's ticket closes** (VX-1268). Keep only a folder a still-open effort uses, and only after confirming no build is running. **The closeout's Mac run covers the suites that exercise every changed SOURCE file — not only the suites whose test files changed** (13x's lesson, VX-106: `ProtectionController` changed, `PostureSwitchTests` did not, so the widened run skipped it and main went red at the merge). When in doubt, grep the tests for the changed types. Its result is read under "Reading a gate". **The final comment pass (her ruling 2026-12-01, VX-1141):** before the PR, the implementer sweeps the comments of every file the effort touched — claims the effort falsified are corrected IN PLACE, and the touched files' comments are reduced to what is necessary per CLAUDE.md's comment rule (test oracle explanations and measured TK2/AppKit mechanism docs are always necessary). The reviewer's falsified-comments check is the belt, this pass is the fix. **The plan file's STATUS banner (its first lines) is flipped to CLOSED with the date** — a stale OPEN banner is the first thing every later session reads, and it misled sessions about 13o, 13r and 13y for weeks (her catch at the 13x closeout, 2026-10-08). **The merged effort's branch is deleted too — on GitHub and locally** (`git push origin --delete <branch>` + `git branch -D <branch>`, after removing its worktree; her ruling at the 13x closeout, 2026-10-08: "we don't want loose branches"). Its commits stay reachable through the merge commit, so canon's cited SHAs survive.; commit + push; hard stop
 — the author kicks off what's next.
 
 Two deploy-adjacent rules proven in 13b (added 2026-07-22): schema/

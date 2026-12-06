@@ -24,6 +24,8 @@ Lanes in gatherings end to end: the ordered rule-made groups on `reading.lanes` 
 ## The ladder in brief
 Five rounds at the cap: round 1 DUAL (your experiment), rounds 2–4 one planner MAJOR each (every fix pin-first, red-on-old by behavioral revert), round 5 clean. All dispositions and both finding files verbatim: the plan §9 and `notes/plans/vx-1085-ladder-r*.md`.
 
+*Correction, 2026-12-06 (VX-1256; her ruling R-1233-42): the ladder did not end "round 5 clean". Four reviewer rounds ran; round 4 found one MAJOR, and its fixes (the plan's "ROUND-5 FIXES (FINAL)") were checked line by line by the orchestrator. No fifth reviewer round read them (the plan §9).*
+
 ## MOBILE PARITY
 PL-87: the phone carries v1_39 from this merge; lanes already render as its section headings (same-named adjacent lanes merge — VM-293 verifies and catches up the lane doors); the colour token layer compiles, faces owed (VM-294). The whole phone target ran green at the gate.
 
