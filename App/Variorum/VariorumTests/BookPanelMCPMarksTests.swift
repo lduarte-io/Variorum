@@ -2,11 +2,8 @@
 //  BookPanelMCPMarksTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-330 (RUN VX-336, U6b) — THE BOOK PANEL'S COLLAPSED ONE-NOTE CHAPTER ROW
-//  WEARS ITS NOTE'S TWO MCP MARKS. Her words, verbatim: "It's an issue where
-//  combined chapter / note headings don't show any AI symbol but that's how the
-//  example sherlock holmes looks and i think people might share that book with
-//  AI as an example so i want it fixed pre launch."
+//  VX-330 — THE BOOK PANEL'S COLLAPSED ONE-NOTE CHAPTER ROW WEARS ITS NOTE'S
+//  TWO MCP MARKS.
 //
 //  The row-8 rule collapses a chapter whose ONE note says its name into ONE
 //  line, and that line IS the note's row (its click opens the note, its menu is
@@ -17,7 +14,7 @@
 //    · the ONE decision (`BookPanelBrain.markedNote`), pure: a note line and a
 //      collapsed chapter line stand for their note; a plain heading and
 //      "unfiled" for none;
-//    · the face, MOUNTED and CLICKED (VX-281 ladder R1-5's rig): the collapsed
+//    · the face, MOUNTED and CLICKED (`SharedIconRig`): the collapsed
 //      row draws both marks, the ask glyph's press answers that ask, the icon's
 //      press presents its popover, and the row's open never fires;
 //    · the sweep, MOUNTED: under a book grant, with an ask on every note, the
@@ -25,11 +22,10 @@
 //      stands for a note, the collapsed one included, and no heading.
 //
 //  RED-ON-OLD, stated: the strict pre-fix tree has no `markedNote` and no ask
-//  glyph probe, so the red tree is the SEAM (U6b piece 1): this API with the
-//  OLD behaviour behind it — a chapter line stands for no note, exactly what
-//  the old face drew. The red product `vx336-u6b-red` is the final tree with
-//  ONLY the fix's line reverted; every collapsed-row leg below reads nil, 0 or
-//  a short count there.
+//  glyph probe, so the red tree is the SEAM: this API with the OLD behaviour
+//  behind it — a chapter line stands for no note, exactly what the old face
+//  drew. The red tree is the final tree with ONLY the fix's line reverted;
+//  every collapsed-row leg below reads nil, 0 or a short count there.
 //
 
 import AppKit
@@ -91,7 +87,7 @@ struct BookPanelMCPMarksTests {
         #expect(BookPanelBrain.markedNote(.note(e4, indented: false)) == "p4")
     }
 
-    // MARK: - The world (the R1-5 click pins' shape)
+    // MARK: - The world (the shared-icon click pins' shape)
 
     private func withWorld<T>(_ body: @MainActor (AppSession, AppDatabase) async throws -> T) async throws -> T {
         let db = try AppDatabase.inMemory()
@@ -151,16 +147,17 @@ struct BookPanelMCPMarksTests {
     /// the press, not the sheet it would open).
     private func road(_ answered: AnsweredAsks) -> MCPShareRoad {
         MCPShareRoad(
-            canShare: true, serverOn: true,  // VX-900: the label renamed (was indicatorOn: true — the same state)
-            // VX-934 (A JUSTIFIED EDIT): the road carries the AI-pair switch — ON, her default, the same state.
+            canShare: true, serverOn: true,  // the server on: the marks draw undimmed (VX-900)
+            // VX-934: the road carries the AI-pair switch — ON, her default.
             aiMarksOn: true, open: { _ in },
             sheet: { _, _ in AnyView(EmptyView()) }, revoke: { _ in },
             answerAsk: { answered.ids.append($0) })
     }
 
-    /// The panel's held reads, started by hand (the test host never fires a
-    /// view's `.task`): the membership, the shown book's contents, the reach
-    /// over its entries. Returns the tasks to cancel.
+    /// The panel's held reads, started by hand (a view's `.task` fires only
+    /// in a window ordered front, so no count may ride on it): the membership,
+    /// the shown book's contents, the reach over its entries. Returns the
+    /// tasks to cancel.
     private func holdThePanel(
         _ session: AppSession, open: Container, book: Reading, model: BookPanelModel,
         membership: NoteMembershipModel, notes: Int
@@ -266,20 +263,13 @@ struct BookPanelMCPMarksTests {
     /// that stands for it (a chapter heading has no note to wear) — so no row
     /// shape is left.
     ///
-    /// **A JUSTIFIED EDIT (RUN VX-548 batch 2a's fix leg 2a-F1 — the mid
-    /// window's FINDING MID-1; VX-354, the brief's build).** Since VX-354 the
-    /// panel's HEADER — the shown book's name — wears the book's own shared
-    /// icon whenever an approved client reaches the book; a BOOK grant does. The
-    /// pin as written counted EVERY icon in the window and read "never a fifth",
-    /// so on the 2a tree it saw five — "(icons 5, asks 4)", the mid window's
-    /// isolated run: all four note rows still wore both marks, and the fifth was
-    /// the header's (the view's `.task` holds the reading reach in this rig — the
-    /// harness comment above that says a view's `.task` never fires is not true
-    /// of a window ordered front). The edit splits the count the way the face
-    /// does: the HEADER's one icon (VX-354; no ask waits on the book, so no
-    /// glyph there), on its own row above every table-of-contents row, and the
-    /// four note rows' pairs below it — VX-330's claim unchanged. The reading
-    /// hold is started by hand too, so the count never depends on the `.task`.
+    /// The panel's HEADER — the shown book's name — wears the book's own
+    /// shared icon whenever an approved client reaches the book, as a BOOK
+    /// grant does (VX-354), so the count splits the way the face does: the
+    /// HEADER's one icon (no ask waits on the book, so no glyph there), on its
+    /// own row above every table-of-contents row, and the four note rows' pairs
+    /// below it. The header's reading hold is started by hand too, so the
+    /// count never depends on the `.task`.
     @Test func underABookGrantEveryNotesRowWearsBothMarksTheCollapsedChapterRowIncluded() async throws {
         try await withWorld { session, _ in
             let ops = session.operations
@@ -301,8 +291,8 @@ struct BookPanelMCPMarksTests {
             let model = BookPanelModel(session: session, postID: open.id)
             var tasks = try await holdThePanel(
                 session, open: open, book: book, model: model, membership: membership, notes: 4)
-            // VX-354 (the justified edit): the header's reach, held by hand as
-            // the note rows' is — the count below never rides on the `.task`.
+            // VX-354: the header's reach, held by hand as the note rows' is —
+            // the count below never rides on the `.task`.
             tasks.append(Task {
                 await model.holdReadingReach(BookPanelBrain.markedReadings(
                     shown: book.id, gatherings: [], gatheringsOpen: false))
@@ -354,19 +344,17 @@ struct BookPanelMCPMarksTests {
 
 // MARK: - VX-354 — the readings the panel NAMES wear their marks too
 
-//  RUN VX-548, batch 2a (the run record `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`,
-//  BATCH 2a RECORD; born as the VX-336 U6b sweep's OUTSIDE rows, its OWED 2): the
-//  panel's HEADER (the shown book's name) and the names its "appears in N gatherings"
-//  line opens wore neither `MCPSharedIcon` nor `MCPAskGlyph`, while every note row
-//  did. They wear the Bookcase row's pair now, the reach read through each kind's ONE
+//  The panel's HEADER (the shown book's name) and the names its "appears in N
+//  gatherings" line opens wear the Bookcase row's pair, `MCPSharedIcon` and
+//  `MCPAskGlyph`, as every note row does — the reach read through each kind's ONE
 //  rule (`Queries.mcpBookReaches` — `decide` / `decideGathering`), for the readings
 //  DRAWN only (`BookPanelBrain.markedReadings`), nothing read while no client is
 //  approved; a note- or book-level share never icons a gathering (R-VX185-1).
 //  Red-on-old is by construction: the old panel held no reading reach and drew no mark
-//  beside the header or a gathering's name (and the hold, `holdReadingReach`, is new).
-//  The sweep above was edited for it (fix leg 2a-F1, FINDING MID-1 — its own doc says
-//  why): in this rig the view's `.task` DOES hold the reading reach, so under a book
-//  grant the header wears its icon and the sweep counts it apart from the rows'.
+//  beside the header or a gathering's name (it had no `holdReadingReach`).
+//  In this rig the view's `.task` holds the reading reach too, so under a book grant
+//  the header wears its icon and the sweep above counts it apart from the rows'.
+//  The record: `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`.
 extension BookPanelMCPMarksTests {
     /// The pure decision: the shown book always; the gatherings only while
     /// their line is open; drawing order, each once.

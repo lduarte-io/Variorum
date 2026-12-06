@@ -2,11 +2,10 @@
 //  MCPAnnounceStallDoorTests.swift
 //  VariorumTests
 //
-//  VX-944 (the VX-981 run, batch 3 — the record
-//  `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 3 — RECORD; the VX-940
-//  ladder's F-R1-2) — THE UNLOCK NEVER WAITS ON A CLIENT THAT STOPPED READING: the
-//  door's half. `MCPDoor.resumeSuspended` awaits the host's `resume(executor:)`, and
-//  only on its return does the pane's state run (`serverState`, `refreshConnected`,
+//  VX-944 — THE UNLOCK NEVER WAITS ON A CLIENT THAT STOPPED READING: the door's
+//  half (the record `notes/plans/fixes/vx-981-mcp-door-followups.md`).
+//  `MCPDoor.resumeSuspended` awaits the host's `resume(executor:)`, and only on
+//  its return does the pane's state run (`serverState`, `refreshConnected`,
 //  `reconcileServer`). The old resume announced to each session IN SERIES, and an
 //  announce to a connection whose writer still holds a big frame waits until that
 //  client reads — so one stalled client froze the pane's face at its locked-time

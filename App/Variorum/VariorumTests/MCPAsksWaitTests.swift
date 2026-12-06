@@ -2,13 +2,12 @@
 //  MCPAsksWaitTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U4 — ASKS WAIT QUIETLY + THE KEYBOARD (VX-156 items 4/5; VX-271 · VX-157;
-//  the brief §5/§6). The queue and its keyed projection (pure), ARRIVAL X's
-//  promise that an ask never presents itself (state + source), the two
-//  bug-class rows the trace found (T-U4-4 a denied client's dead ask; T-U4-5
-//  one ask answered twice mints twice — each red-on-old by revert, the U4
-//  record), ⌥⌘, landing at Waiting, the helper's MCP group, the chords'
-//  declarations and the "until it disconnects" words.
+//  ASKS WAIT QUIETLY + THE KEYBOARD (VX-156 · VX-271 · VX-157). The queue and
+//  its keyed projection (pure), ARRIVAL X's promise that an ask never presents
+//  itself (state + source), the two bug-class rows (a denied client's dead ask;
+//  one ask answered twice minting twice — each red-on-old by revert), ⌥⌘,
+//  landing at Waiting, the helper's MCP group, the chords' declarations and the
+//  "until it disconnects" words.
 //
 
 import Dependencies
@@ -169,10 +168,10 @@ struct MCPAsksWaitTests {
         }
     }
 
-    /// The promise, as source: no SCENE hosts the ask sheet any more (13n-b's
+    /// The promise, as source: no SCENE hosts the ask sheet (the retired
     /// `.sheet(item:)` on the main `WindowGroup`, bound to `presentedAsk`, is
-    /// retired), and the window request is set ONLY by a road's `answerAsk`
-    /// (her press) — every other write clears it.
+    /// what the pin keeps out), and the window request is set ONLY by a road's
+    /// `answerAsk` (her press) — every other write clears it.
     @Test func noSceneHostsTheAskSheet() throws {
         let app = try Self.code("VariorumApp.swift")
         #expect(!app.contains("MCPAskSheet("), "no scene presents an ask")
@@ -186,11 +185,11 @@ struct MCPAsksWaitTests {
         }
     }
 
-    // MARK: - The two bug-class rows (red-on-old by revert — the U4 record)
+    // MARK: - The two bug-class rows (red-on-old by revert)
 
-    /// T-U4-5: two sheets on ONE ask (two main windows each presented it under
-    /// 13n-b; under arrival X a window and the pane) — answering both minted
-    /// two grants. Now only an ask still waiting is answered.
+    /// Two sheets on ONE ask (under arrival X, a window and the pane) —
+    /// answering both minted two grants (the red). Only an ask still waiting
+    /// is answered.
     @Test func oneAskAnsweredTwiceMintsOneGrant() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
             let ops = Operations()
@@ -217,17 +216,17 @@ struct MCPAsksWaitTests {
         }
     }
 
-    /// T-U4-4: a denied (or revoked) client's waiting ask could only ever
+    /// A denied (or revoked) client's waiting ask could only ever
     /// refuse — its glyph would be a dead door (P-2). Denying forgets them.
     @Test func denyingAClientForgetsItsAsks() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in
             let ops = Operations()
             let client = try ops.recordMCPContact(name: "claude-code", version: nil)
             try ops.approveMCPClient(client.id, granting: nil)
-            // Stage B R2-1 (A JUSTIFIED EDIT, the ritual): the asks name a REAL
-            // note — the ask watch now re-validates every waiting ask, and an
-            // ask on an id naming nothing (which the wire never raises — AF-6
-            // asks only for targets the client knows exist) is forgotten as gone.
+            // The asks name a REAL note: the ask watch re-validates every
+            // waiting ask, and an ask on an id naming nothing (which the wire
+            // never raises — AF-6 asks only for targets the client knows
+            // exist) is forgotten as gone.
             let note = try ops.createPost(title: "ch 7")
             let door = MCPDoor(serverAllowed: false)
             door.attach(session: session)
@@ -241,9 +240,9 @@ struct MCPAsksWaitTests {
         }
     }
 
-    // MARK: - 13n-c UX walk W-UX-1 — an answered ask never presents itself again
+    // MARK: - W-UX-1 — an answered ask never presents itself again
 
-    /// **W-UX-1 (bug-class, the UX walk's finding 1; red-on-old):** she
+    /// **W-UX-1 (bug-class; red-on-old):** she
     /// answered an ask (Don't allow / Esc, or Once from its mark); the client
     /// asked the SAME thing again (an `MCPAsk.id` is deterministic — client ·
     /// target · rung) and the sheet presented itself, unpressed: the host's
@@ -287,7 +286,7 @@ struct MCPAsksWaitTests {
         }
     }
 
-    // MARK: - Stage B R1 B2 — a waiting ask is answered on CURRENT facts
+    // MARK: - A waiting ask is answered on CURRENT facts
 
     /// A client's re-raise carries the picture its latest call saw: the
     /// waiting ask takes it (title, fence) and keeps its first stamp and its
@@ -384,7 +383,7 @@ struct MCPAsksWaitTests {
         }
     }
 
-    // MARK: - Stage B R2-1 — a dead place's ask: said at her press, gone without one
+    // MARK: - A dead place's ask: said at her press, gone without one
 
     /// (a) Her press opened a sheet whose place is gone — the sheet closes, a
     /// door that did nothing — so it SAYS so, a refusal naming the place, on
@@ -407,10 +406,10 @@ struct MCPAsksWaitTests {
             #expect(said.text == "\u{201C}ch 7\u{201D} is gone, so claude-code's ask was let go.")
             #expect(said.kind == .refusal)
             #expect(said.text == MCPAskCopy.gone(noteAsk))
-            // The pane (Settings has no status seam): its own caption. 13n-c UX
-            // walk W-UX-8 (A JUSTIFIED EDIT, the ritual — T-15): BY WAITING,
-            // where she pressed (it was `.top`, the pane's head inside the
-            // server card — off-screen once ⌥⌘, had scrolled to Waiting).
+            // The pane (Settings has no status seam): its own caption, BY
+            // WAITING, where she pressed (W-UX-8, T-15) — never `.top`, the
+            // pane's head inside the server card, off-screen once ⌥⌘, has
+            // scrolled to Waiting.
             try ops.deleteReading(book.id)
             #expect(await door.refreshAsk(bookAsk.id, from: .pane) == nil)
             #expect(door.note == MCPDoor.Note(text: MCPAskCopy.gone(bookAsk), place: .waiting))
@@ -419,10 +418,10 @@ struct MCPAsksWaitTests {
         }
     }
 
-    /// **The UX-fix ladder's UXR1-6 (round 1, NIT):** Waiting's own caption
-    /// (W-UX-8 — "“ch 7” is gone, so claude-code's ask was let go.") speaks
-    /// about the rows she pressed among, and it outlived them: it sat over an
-    /// empty Waiting, and stale above FRESH asks. It leaves when Waiting's rows
+    /// Waiting's own caption (W-UX-8 — "“ch 7” is gone, so claude-code's ask
+    /// was let go.") speaks about the rows she pressed among, and must not
+    /// outlive them (the red: it sat over an empty Waiting, and stale above
+    /// FRESH asks). It leaves when Waiting's rows
     /// change — an ask arriving, answered or forgotten — and stays while they
     /// stand as she left them. A caption at the pane's HEAD (a refusal) is
     /// never Waiting's to clear.
@@ -564,10 +563,9 @@ struct MCPAsksWaitTests {
         let mcp = try? #require(HelperView.groups.first { $0.title == "MCP" })
         let keys = Set(mcp?.items.map(\.keys) ?? [])
         #expect(keys.isSuperset(of: ["\u{2325}\u{2318},", "\u{2325}\u{2318}A", "\u{2325}\u{2318}O", "\u{2325}\u{2318}Z"]))
-        // 13n-c O-4 (A JUSTIFIED EDIT, the ritual — her ask: no provider
-        // hardwired outside the setup): the client-named undo in the Edit
-        // menu's own words, composed by the menu's own functions over a
-        // PLACEHOLDER name, never one provider's client.
+        // O-4 (no provider hardwired outside the setup): the client-named
+        // undo in the Edit menu's own words, composed by the menu's own
+        // functions over a PLACEHOLDER name, never one provider's client.
         let placeholder = EditorCommands.undoMenuTitle(
             for: Operations.MCPWriteAct.take.undoLabel(client: "\u{2039}name\u{203A}"))
         #expect(placeholder == "Undo \u{2039}name\u{203A}'s take")
@@ -578,19 +576,17 @@ struct MCPAsksWaitTests {
         #expect(!writing.contains("\u{2325}\u{2318}O") && !writing.contains("\u{2325}\u{2318}A"),
                 "moved to the MCP group, not doubled")
         #expect(HelperView.shortcutKeysShown.isSuperset(of: ["\u{2318}L", "\u{2325}\u{2318},"]))
-        // Stage B fix pass (O-3): the ask's mark is named by its ROLE, never
-        // its shape — the glyph may change (O-1 did once); the row stays true.
-        // JUSTIFIED PIN EDIT (VX-572, the VX-677 run — her "no mid-name
-        // breaks in the chord column"): the chord column carries the mark's
-        // NAME ("a small mark", the guide's own words) and where it sits
-        // leads the description — the 40-character key could not fit the
-        // column on one line. The role-naming this pin holds is unchanged.
+        // O-3: the ask's mark is named by its ROLE, never its shape — the
+        // glyph may change (O-1 did once); the row stays true. The chord
+        // column carries the mark's NAME ("a small mark", the guide's own
+        // words) and where it sits leads the description, so no name breaks
+        // mid-word in the chord column (VX-572).
         let markRow = mcp?.items.first { $0.keys == "a small mark" }
         #expect(markRow?.does.hasPrefix("beside a note, book or wing") == true)
         #expect(mcp?.items.allSatisfy { !$0.keys.contains("filled") && !$0.does.contains("filled") } == true)
     }
 
-    // MARK: - "Until it disconnects" (her round-2 ask; PROVISIONAL P-13nc-U4-1)
+    // MARK: - "Until it disconnects" (P-13nc-U4-1)
 
     @Test func theBoundedDurationSaysWhenItEnds() {
         #expect(MCPPaneCopy.durationWord(.connection) == "until it disconnects")

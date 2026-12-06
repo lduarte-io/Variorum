@@ -2,22 +2,21 @@
 //  MCPCompareLandingTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-298 (VX-336 U6a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-//  U6a D-298-3/4/5/8 and THE ORCHESTRATOR'S RULINGS ON U6a's FORKS): the APP half of
-//  `show_in_app`'s Compare target. The delivery rides the lens target's model — the anchor
-//  opened, the landing parked on the router (`CommandRouter.pendingCompareLanding`), then her
-//  Compare mode requested; a refused request clears the landing. The board consumes a landing
-//  stamped with ITS note (one for another note is left alone) and REPLACES its columns with
-//  exactly what was named (her answer (4)), a live pane on a departing column released (4C's
-//  NIT-1); "related blocks only" is the board's to decide from its own projection (F-8 (a)):
-//  OFF while the lineage is read, then — once, on the first projection holding every landed
-//  peer — ON only when EVERY named peer shares lineage with the anchor (F-9 (a), PROVISIONAL
-//  P-VX298-1: no named column opens filtered empty); a later projection never flips it.
+//  VX-298: the APP half of `show_in_app`'s Compare target (the record
+//  `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`). The delivery rides the lens target's
+//  model — the anchor opened, the landing parked on the router
+//  (`CommandRouter.pendingCompareLanding`), then her Compare mode requested; a refused request
+//  clears the landing. The board consumes a landing stamped with ITS note (one for another note
+//  is left alone) and REPLACES its columns with exactly what was named (her answer (4)), a live
+//  pane on a departing column released; "related blocks only" is the board's to decide from its
+//  own projection: OFF while the lineage is read, then — once, on the first projection holding
+//  every landed peer — ON only when EVERY named peer shares lineage with the anchor (P-VX298-1:
+//  no named column opens filtered empty); a later projection never flips it.
 //
 //  RED on the old tree BY COMPILATION (stated, not measured — every symbol below is absent
 //  there: `CompareLanding`, `CommandRouter.pendingCompareLanding`, `CompareViewModel.land`,
 //  `consumePendingCompareLanding`, `CompareComposition.landingShowsRelatedOnly`,
-//  `MCPShowTarget.compare`). Compiled by U6a's `build-for-testing`; RUN in U6b's Mac batch.
+//  `MCPShowTarget.compare`).
 //
 
 import Dependencies
@@ -51,10 +50,10 @@ private func withCompareWorld<T>(
     }
 }
 
-// VX-705 (the VX-981 run, batch 2 — STAGING ONLY, assertions unchanged): a move at once now
-// re-reads its place before it moves (the press roads' gone table), as a real show's place always
-// stands when the wire's read found it — so a pin moving onto a literal id stages that row under
-// the SAME id. Rows only: no operation, no undo, no behaviour.
+// VX-705 — STAGING ONLY: a move at once re-reads its place before it moves (the press roads'
+// gone table), as a real show's place always stands when the wire's read found it — so a pin
+// moving onto a literal id stages that row under the SAME id. Rows only: no operation, no undo,
+// no behaviour.
 private let vx705Stamp = DateFormatter.variorumISO8601.string(from: Date(timeIntervalSince1970: 1_782_864_000))
 
 private func vx705StageNotes(_ db: AppDatabase, _ ids: [String]) async throws {
@@ -70,8 +69,8 @@ private func vx705StageNotes(_ db: AppDatabase, _ ids: [String]) async throws {
 @MainActor
 @Suite("VX-298 — Compare from the wire: the delivery, the board's landing, its posture", .serialized)
 struct MCPCompareLandingTests {
-    /// The anchor, its DUPLICATE (her Duplicate as Version — lineage block by block), and two
-    /// notes unrelated to it.
+    /// The anchor, its DUPLICATE (her Duplicate, `duplicateAsVersion` — lineage block by block),
+    /// and two notes unrelated to it.
     private func makeWorld(_ session: AppSession) async throws
         -> (anchor: String, twin: String, stranger: String, other: String)
     {
@@ -96,7 +95,7 @@ struct MCPCompareLandingTests {
         })
     }
 
-    // MARK: - The posture rule (F-9 (a), the board's pure brain)
+    // MARK: - The posture rule (P-VX298-1, the board's pure brain)
 
     @Test func thePostureOpensRelatedOnlyOnlyWhenEveryNamedPeerSharesLineage() {
         #expect(CompareComposition.landingShowsRelatedOnly(peerKinships: [["b1": "a1"]]),
@@ -108,7 +107,7 @@ struct MCPCompareLandingTests {
         #expect(CompareComposition.landingShowsRelatedOnly(peerKinships: [["b1": "a1"], ["c2": "a2"]]))
     }
 
-    // MARK: - The board's landing (D-298-5)
+    // MARK: - The board's landing
 
     /// Her answer (4): the board shows exactly what was named, REPLACING the columns open —
     /// a live pane on a departing column released, the departed peer LEFT through the board's
@@ -190,7 +189,7 @@ struct MCPCompareLandingTests {
         }
     }
 
-    // MARK: - The delivery (D-298-5: the lens target's model)
+    // MARK: - The delivery (the lens target's model)
 
     /// The anchor opened, the landing parked, then her Compare mode requested — and a show
     /// that cannot finish (the note never registered) refuses with no landing left parked.
@@ -214,8 +213,7 @@ struct MCPCompareLandingTests {
             let restoreWait = MCPNavigator.mountWait
             MCPNavigator.mountWait = .milliseconds(40)
             defer { MCPNavigator.mountWait = restoreWait }
-            // Round 1's F2 (the VX-981 ladder — A JUSTIFIED EDIT, meaning unchanged): the
-            // partial delivery's own verdict; the wire still speaks `partialShowWords`.
+            // The partial delivery's own verdict; the wire speaks `partialShowWords`.
             #expect(await door.agentShow(.pin(.compare(noteID: "n9", peerIDs: ["n2"]), dial: .moveAtOnce))
                     == .partial)
             #expect(session.commandRouter.pendingCompareLanding == nil, "no landing parked for a failed show")
@@ -223,7 +221,7 @@ struct MCPCompareLandingTests {
         }
     }
 
-    // MARK: - The landing's ONE ROUND (THE ORCHESTRATOR'S RULING ON U6a's ONE OPEN DECISION, (a))
+    // MARK: - The landing's ONE ROUND
 
     /// A door for the wire's show, standing as the frontmost main window (the delivery pin's).
     private func showDoor(_ session: AppSession) -> MCPDoor {
@@ -260,8 +258,8 @@ struct MCPCompareLandingTests {
         #expect(board.relatedOnly, "her default stands — no landing posture applied")
     }
 
-    /// **A landing she outruns with another mode is dropped** (Round-2 MINOR-R2's aborted-round
-    /// window — the lens landing's twin): the wire parks a landing and requests Compare, the
+    /// **A landing she outruns with another mode is dropped** (the aborted-round window — the
+    /// lens landing's twin): the wire parks a landing and requests Compare, the
     /// detail reports Compare (the landing KEPT — the ordering-safety half), and she presses ⌘2
     /// before the board takes it. The round is over: the landing goes, and her own ⌘5 later
     /// opens her board, not the AI's columns.
@@ -344,20 +342,19 @@ struct MCPCompareLandingTests {
         }
     }
 
-    // MARK: - The landing POSTURE's round (THE LADDER — ROUND 2, R2-1; fixed in the closeout's PHASE B)
+    // MARK: - The landing POSTURE's round
 
     // `land(peers:)` arms the posture for the peers it named, and `adopt` applies it once, on the
     // first projection holding EVERY named peer. A named peer that never projects (deleted before
     // the board's first projection, its slot leaving) used to leave the posture armed with no
     // expiry, so a projection long after the landing could flip her own "related blocks only".
-    // The round now ends at the first of: the board's teardown, a named peer's slot leaving, or
-    // any set of the toggle by hand. Each test below isolates one ending, and the first is the
-    // review's story whole.
-    // RED on the pre-fix tree BY ASSERTION (the window runs it on the pin-only product): each of
-    // the four fails at its LAST `#expect` with exactly ONE issue (4 tests failed, 4 issues; the
-    // suite's other 7 green). The posture lands there on the old tree and overwrites the toggle.
+    // The round ends at the first of: the board's teardown, a named peer's slot leaving, or any
+    // set of the toggle by hand. Each test below isolates one ending, and the first is the story
+    // whole.
+    // RED on the pre-fix tree BY ASSERTION: each of the four fails at its LAST `#expect` with
+    // exactly ONE issue. The posture lands there on the old tree and overwrites the toggle.
 
-    /// **The review's story.** The AI names the duplicate and a stranger. The stranger is deleted
+    /// **The story whole.** The AI names the duplicate and a stranger. The stranger is deleted
     /// before the board's first projection and its column leaves. She turns "related blocks only"
     /// on herself. Later she restores the stranger and adds it back as a column. Her pick stands:
     /// the first projection to hold both named notes again is no landing any more.

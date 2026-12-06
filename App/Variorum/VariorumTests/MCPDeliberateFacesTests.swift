@@ -2,13 +2,12 @@
 //  MCPDeliberateFacesTests.swift
 //  VariorumTests
 //
-//  VX-168 U2 — THE DELIBERATE ACTS' FACES: VX-169's `save_commit` and VX-174's
+//  VX-168 — THE DELIBERATE ACTS' FACES: VX-169's `save_commit` and VX-174's
 //  `choose_take` / `adopt_lens` (R-MERGE-1), said in the app's voice (P-13n-1).
 //  The receipt line names each act, and "⌥⌘Z undoes" is said ONLY over a run
 //  holding an act ⌥⌘Z walks back: a client's commit is append-only, as her
-//  own (no undo entry — the run record's UNIT 2 RECORD), so a run of commits
-//  alone makes no undo claim. Activity speaks each act in words (W-UX-13 —
-//  never a tool id). PROVISIONAL words, her copy pass.
+//  own (no undo entry), so a run of commits alone makes no undo claim.
+//  Activity speaks each act in words (W-UX-13 — never a tool id).
 //
 
 import Foundation

@@ -2,8 +2,8 @@
 //  MCPConnectionNamingDoorTests.swift
 //  VariorumTests
 //
-//  VX-605 — THE APP'S HALF (the VX-620 run, batch 2; the record
-//  `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`, BATCH 2 RECORD).
+//  VX-605 — THE APP'S HALF (the record
+//  `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`).
 //  Settings ▸ MCP ▸ Clients reads "connected now" for a name in the door's
 //  connected set (`MCPClientRow` — `door.connected.contains(name)`), else "last
 //  seen …"; the door re-reads that set only when its host signals. The headless
@@ -154,8 +154,9 @@ struct MCPConnectionNamingDoorTests {
             #expect(try await settle { door.connected.isEmpty }, "its end is heard: last seen")
             try await Task.sleep(for: .milliseconds(300))
 
-            // The reconnect (her /mcp after a lock): it registers, and the
-            // door's hop for that signal lands while it has no name…
+            // The reconnect (her /mcp after the connection closed): it
+            // registers, and the door's hop for that signal lands while it has
+            // no name…
             let again = try await Task.detached { try openSilently(directory) }.value
             defer { close(again) }
             try await Task.sleep(for: .milliseconds(300))
