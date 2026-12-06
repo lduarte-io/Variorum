@@ -478,11 +478,24 @@ struct CommentPanelReleaseTests {
                 await rig.dismiss()
                 await CommentHostRig.turns(until: { CommentHostRig.alive(h.session).isEmpty }, max: 150)
                 print("VX-229 guard — sheet, after dismissal \(opening): \(CommentHostRig.census(h.session))")
-                let alive = CommentHostRig.alive(h.session)
-                withKnownIssue("the test runner keeps a dismissed sheet's panel alive for the test's lifetime; the running app releases it within ~2 s (VX-282 u5b heap: 0·0·0 after every close)", isIntermittent: false) {
-                    #expect(alive.isEmpty, "opening \(opening): the dismissed sheet's panel is gone")
-                }
+                Self.expectTheDismissedSheetLetGo(
+                    closed: rig.window.attachedSheet == nil, alive: CommentHostRig.alive(h.session).count,
+                    closing: "premise: opening \(opening)'s sheet closed",
+                    gone: "opening \(opening): the dismissed sheet's panel is gone")
             }
+        }
+    }
+
+    /// After a sheet host's dismissal: the sheet left — plain, because a
+    /// dismissal that never ran keeps its panel MOUNTED, which is not the
+    /// runner's retention — and then the retention, the one known issue.
+    static func expectTheDismissedSheetLetGo(
+        closed: Bool, alive: Int, closing: Comment, gone: Comment,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        #expect(closed, closing, sourceLocation: sourceLocation)
+        withKnownIssue("the test runner keeps a dismissed sheet's panel alive for the test's lifetime; the running app releases it within ~2 s (VX-282 u5b heap: 0·0·0 after every close)", isIntermittent: false, sourceLocation: sourceLocation) {
+            #expect(alive == 0, gone, sourceLocation: sourceLocation)
         }
     }
 
@@ -504,10 +517,11 @@ struct CommentPanelReleaseTests {
                 await rig.dismissComments()
                 await CommentHostRig.turns(until: { CommentHostRig.alive(h.session).isEmpty }, max: 150)
                 print("VX-229 guard — nested sheet, after dismissal \(opening): \(CommentHostRig.census(h.session))")
-                let alive = CommentHostRig.alive(h.session)
-                withKnownIssue("the test runner keeps a dismissed sheet's panel alive for the test's lifetime; the running app releases it within ~2 s (VX-282 u5b heap: 0·0·0 after every close)", isIntermittent: false) {
-                    #expect(alive.isEmpty, "opening \(opening): the nested sheet's panel is gone")
-                }
+                Self.expectTheDismissedSheetLetGo(
+                    closed: rig.takePanelSheet != nil && rig.takePanelSheet?.attachedSheet == nil,
+                    alive: CommentHostRig.alive(h.session).count,
+                    closing: "premise: opening \(opening)'s comments sheet closed, the take panel still up",
+                    gone: "opening \(opening): the nested sheet's panel is gone")
             }
         }
     }
