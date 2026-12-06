@@ -97,8 +97,12 @@ enum ActiveHostRoad {
     static func hold() async {
         let pid = getpid()
         let askedAt = Date()
+        // The host's age and window count say whether the hold met a fresh host, as the first suite does.
+        let age = NSRunningApplication.current.launchDate
+            .map { String(format: "%.1f s", askedAt.timeIntervalSince($0)) } ?? "unknown"
         say("READY pid=\(pid) — waiting up to \(Int(holdBound.components.seconds)) s for this app to be "
-            + "brought forward from outside (Tools/active-host); nothing is asked from inside")
+            + "brought forward from outside (Tools/active-host); nothing is asked from inside; "
+            + "the host is \(age) old with \(NSApp.windows.count) window(s)")
         let clock = ContinuousClock()
         let start = clock.now
         while !NSApp.isActive, clock.now - start < holdBound {
