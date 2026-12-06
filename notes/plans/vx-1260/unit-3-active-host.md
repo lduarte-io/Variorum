@@ -221,7 +221,7 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, SECOND S
 | S7 | Window 2, read | DONE — WINDOW 2, RESULT LINES and THE TWO STARVED REPS below; the orchestrator ruled A-1260-8, -9, -10 (the plan file) |
 | S8 | Piece 5 — the shape's evidence: the proposed gate line and the background list | DONE (this commit) — PIECE 5 below; the background list's one possible entry waits on window 3 |
 | S9 | A-1260-8 (one bounded attempt: the popover's field first responder, then its window key) and A-1260-9 (the boundary pin's misroute branch, its shared helper, a forced-state probe) | WRITTEN, COMPILES (this commit; `** TEST BUILD SUCCEEDED **` 11:53, `DerivedData/vx1260-u3b`, no warning in the touched files) — window 3 PENDING |
-| S10 | Window 3, then the final products (no probe) in `DerivedData/vx1260-u3b` and the unit's report | PENDING the GO |
+| S10 | Window 3, then the final products (no probe) in `DerivedData/vx1260-u3b` and the unit's report | WINDOW 3 RUN AND READ (claim 11:55:45 → released 11:59:22) — below; A-1260-8's attempt FAILED 3 of 3 (the trait waits on the orchestrator's one-line ruling); the cleanup and final products PENDING its confirmation |
 
 ## PIECE 1 — F-1260-3: a whole-target selector is refused (MEASURED, headless)
 
@@ -389,3 +389,15 @@ print -r -- "xcodebuild exit: ${pipestatus[1]}"
 
 3. **Order and length:** TA1–TA3, TN1, FA1–FA3, FN1, BAD — ≈ 7 minutes of legs, ≈ 12 with the checks; a claim of **20 minutes** covers it. The legs that take the screen and the keyboard: TA1–TA3, FA1–FA3; the author guard before every act is final.
 4. **After the window (no stage):** the probe's source kept as text, the probe deleted; if A-1260-8's attempt failed, the trait the orchestrator rules; the final `build-for-testing` in `DerivedData/vx1260-u3b` (no probe symbol), its SHA here; the unit's report.
+
+## WINDOW 3, READ (claim `vx-1260`, 11:55:45 → released 11:59:22; NOT quiet — another session built headless; code `4f4e4b9c5` + the forced-state probe)
+
+Pre-checks: zero instances by path, tree clean, nothing outside `notes` after `4f4e4b9c5`, zero Variorum `.ips`, no Problem Reporter, the terminal (2008) frontmost, load 2.71. After every leg and at the end: zero instances by path, the terminal frontmost, zero new `.ips`, no Problem Reporter, the tree clean.
+
+| Leg (1-min load) | The run's own line | Executed | Against the prediction |
+|---|---|---|---|
+| TA1 (2.65) · TA2 (2.39) · TA3 (2.70) — TagColorEscape, active | "✘ Test run with 8 tests in 3 suites failed after 4.006 / 4.001 / 3.775 seconds with 1 issue." | 8 (7 passed, 1 failed) each | the three live-address tests passed, the close "verdict: held the front"; **A-1260-8's attempt FAILED 3 of 3:** `escapeAddressedToThePopoversOwnWindowAbandonsTheDraft` at `:334` — "the premise: the popover is key (or the inactive host has none); the key window is NSWindow#165819(key=true visible=true) and the app is active; the popover's window canBecomeKey=true, its first responder _SystemTextFieldFieldEditor" (TA2 #165847, TA3 #165873): the field holds the popover window's keyboard and the window says it can become key, yet `makeKeyAndOrderFront` leaves the door's window key |
+| TN1 (2.82) — TagColorEscape + road, normal | "✔ Test run with 8 tests in 3 suites passed after 3.629 seconds." | 8 (8 passed) | as predicted |
+| FA1 (2.78) · FA2 (2.55) · FA3 (2.73) — TakesFindBoard, active | "━ Test run with 12 tests in 3 suites passed after 10.002 / 10.070 / 10.003 seconds with 2 known issues." | 12 (10 passed, 2 expected failures) each | as predicted: the boundary's `ringHoldsIt` (now `:682`) and the forced test's (`:865`); **0 of 3 launches recorded the VX-1293 misroute known issue** (the field took the keyboard each time); the close "held the front" |
+| FN1 (2.64) — TakesFindBoard + road, normal | "━ Test run with 12 tests in 3 suites passed after 9.225 seconds with 2 known issues." | 12 (10 passed, 2 expected failures) | as predicted |
+| BAD (2.59) — the forced states, normal, red on purpose | "✘ Test run with 7 tests in 1 suite failed after 0.005 seconds with 6 issues (including 1 known issue)." | 7 (1 passed, 5 failed, 1 expected failure) | EXACTLY as predicted: `newBranchOnTheFieldsEditorAtTheBound`, `newBranchOnALivePaneAtTheBound`, `newBranchOnAReadPaneReachedThroughALivePane` each FAILED by name on the plain `misrouted` expectation ("… a third state: …"), no known issue; `newBranchOnTheTracedMisroute` PASSED with its one known issue (`fieldTook`); `newBranchWhenTheFieldTookIt` PASSED, nothing recorded; `oldPreconditionOnTheFieldsEditorAtTheBound` and `oldPreconditionOnTheTracedMisroute` FAILED alike on `fieldTook` — the old line could not tell the misroute from a third state |
