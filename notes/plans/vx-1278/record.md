@@ -20,7 +20,7 @@
 
 **Her rulings.** None were made here. The memo's ten questions wait for her sitting. Standing rulings it meets: the dead-terms rule (13i sitting record §19, ratified §24), R-1233-17 (VX-1277), R-1236-27, QUESTIONS #217 (VX-238), R-1151-9 (the fold is its own run, VX-1186).
 
-**Tickets filed:** VX-1294 and VX-1295 (both Low, Bug, Suspected, Books; under the lanes and tags polish round VX-1232). The memo's other small findings are settled one way or another by her answers and carry no ticket; they are listed in the memo's §8 and in the handoff.
+**Tickets filed:** VX-1294 and VX-1295 (both Low, Bug, Suspected, Books; under the lanes and tags polish round VX-1232; both labelled `1.7` at her word after the handoff, 2026-12-06: "seat those tickets in pre 1.7"). The memo's other small findings are settled one way or another by her answers and carry no ticket; they are listed in the memo's §8 and in the handoff.
 
 **Open items.** Her read of the memo and her design sitting. Nothing else.
 
