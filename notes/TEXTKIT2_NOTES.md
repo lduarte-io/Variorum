@@ -231,8 +231,8 @@ Because behavior is version-gated, validate the editor core against, at minimum:
 
 | OS | Where | What it proves |
 |----|-------|----------------|
-| Tahoe, current install (M3 — dev = acceptance) | build + iterate + run the real app | everything: logic, fallback behavior, viewport perf, Liquid Glass |
-| Tahoe, after each point-release update | same M3, re-run the milestone checks | catches TK2 regressions introduced mid-cycle — never trust a pre-update result |
+| The current macOS install (M3 — dev = acceptance) | build + iterate + run the real app | everything: logic, fallback behavior, viewport perf, Liquid Glass |
+| After each macOS point-release update | same M3, re-run the milestone checks | catches TK2 regressions introduced mid-cycle — never trust a pre-update result |
 
 For each editor milestone (and after each macOS update), re-run: (a) does it ever silently drop to
 TK1 (canary), (b) does scroll-to-location + height stay stable on a 50k-word post, (c) do
