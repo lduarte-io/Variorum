@@ -8,10 +8,10 @@
 //  quote these constants). The platform's own nouns ride interpolation, both arms kept: on macOS every sentence is
 //  byte-identical to the ruled text.
 //
-//  FLAGGED for the truth-check (the U1 record): `privacyLessonOneParagraphs` / `privacyLessonTwoParagraphs` are copy §7's
-//  chapter, which only the PHONE's pocket guide still seeds (the Mac's guide seeds the protection road's chapter —
-//  `ProtectionWords`' guide section); lesson 2's posture lines describe today's road. Their rewrite is hers/VM-8's,
-//  never this unit's.
+//  `privacyLessonOneParagraphs` / `privacyLessonTwoParagraphs` are copy §7's chapter, which only the PHONE's pocket
+//  guide seeds (the Mac's guide seeds the protection road's chapter — `ProtectionWords`' guide section). Lesson 2's
+//  posture lines describe the road from before CastleRules: they ask for the passphrase and twelve words only "if you
+//  use sync", where every library has its twelve words and is asked for a passphrase (rules 2 and 3) — VM-213.
 //
 
 import Foundation
