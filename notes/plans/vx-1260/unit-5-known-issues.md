@@ -4,7 +4,7 @@
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 5 BRIEF. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree (ignored path, never committed):** `App/Variorum/VariorumTests/scratchpad/ZZVX1258FlashProbeTests.swift` (the flash's instrument) and `…/scratchpad/ZZVX1265BadSetupProbeTests.swift` (the Mac rows' forced bad setups); both built into `DerivedData/vx1260-u5`.
+**Runs I started that are still alive:** none. **Reverts in flight:** C1's forced bad setup, headless, STARTING after `27478f8ec`: `Tests/VariorumCoreTests/TagPathFoldTermsTests.swift` temporarily broken (the gathering's rule pointed at a fresh tag the note never wears), first in the new form, then in the form before this unit (`27478f8ec^`'s file); restored with `git restore --staged --worktree`, `git diff` empty after. **Probes in the tree (ignored path, never committed):** `App/Variorum/VariorumTests/scratchpad/ZZVX1258FlashProbeTests.swift` (the flash's instrument) and `…/scratchpad/ZZVX1265BadSetupProbeTests.swift` (the Mac rows' forced bad setups); both built into `DerivedData/vx1260-u5`.
 
 ## LIVE STATUS
 
