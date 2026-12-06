@@ -1,0 +1,47 @@
+#!/bin/zsh
+# A one-off check of Tools/active-host's INT trap (run by hand, kept as text): the script under test, stopped by INT to its
+# process group while its watcher is inside the (stub) author guard, must exit 130 and leave no working folder.
+emulate -L zsh
+UNDER=${1:A}
+T=$(mktemp -d ${SCRATCH:?set SCRATCH to a scratch folder}/t.XXXXXX)
+C=$T/case; mkdir -p $T/bin $C/Tools/WalkKit $C/tmp $C/dd/Build/Products/Debug/Variorum.app/Contents/MacOS
+EXE=$C/dd/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum
+print -r -- '#!/bin/sh' > $EXE; chmod +x $EXE
+: > $C/dd/Build/Products/x.xctestrun
+cp $UNDER $C/Tools/active-host; chmod +x $C/Tools/active-host
+print -r -- '#!/bin/zsh
+sleep 3; print GUARD-STUB-OK; exit 0' > $C/Tools/WalkKit/guard.sh; chmod +x $C/Tools/WalkKit/guard.sh
+print -r -- '#!/bin/zsh
+case " $* " in
+  *" -E "*) print -r -- "/x XCTestConfigurationFilePath=/x.xctestconfiguration"; exit 0 ;;
+  *" -axww "*) [[ -e '$C'/started ]] && print -r -- "4242 '$EXE'"; exit 0 ;;
+  *) exec /bin/ps "$@" ;;
+esac' > $T/bin/ps
+print -r -- '#!/bin/zsh
+cat <<X
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>IOConsoleUsers</key><array><dict>
+<key>kCGSSessionUserIDKey</key><integer>'$(id -u)'</integer><key>kCGSSessionOnConsoleKey</key><true/></dict></array></dict></plist>
+X' > $T/bin/ioreg
+print -r -- '#!/bin/zsh
+[[ "$*" == *"set frontmost"* ]] && { print 4242 > '$C'/front; exit 0 }
+cat '$C'/front 2>/dev/null || print 2008' > $T/bin/osascript
+print -r -- '#!/bin/zsh
+touch '$C'/started
+print -r -- "◇ Suite \"hold\" started."
+print -r -- "ACTIVE-HOST|READY pid=4242 — waiting"
+for i in {1..300}; do sleep 0.1; done
+exit 0' > $T/bin/xcodebuild
+chmod +x $T/bin/*
+cd $C
+PATH=$T/bin:/usr/bin:/bin:/usr/sbin:/sbin TMPDIR=$C/tmp perl -e 'use POSIX; setsid(); exec @ARGV' \
+  /bin/zsh $C/Tools/active-host xcodebuild test-without-building -xctestrun $C/dd/Build/Products/x.xctestrun > $T/out 2>&1 &
+PID=$!
+for i in {1..100}; do grep -q 'the hold is READY' $T/out 2>/dev/null && break; sleep 0.1; done
+sleep 0.5
+print "before INT: working folders: $(ls $C/tmp | tr '\n' ' ')"
+kill -INT -- -$PID
+wait $PID; rc=$?
+sleep 4
+print "exit: $rc"
+print "after: working folders left: $(ls $C/tmp | wc -l | tr -d ' ') $(ls $C/tmp | tr '\n' ' ')"
+print "--- the script said:"; cat $T/out

@@ -81,7 +81,7 @@ Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) ·
 | F4 | MINOR 4 — `OutlineLandingTeardownTests`' doc (and its premise's message) say only what is shown; unit 4's VX-1227 mechanism paragraph marked | NOT STARTED |
 | F5 | NIT 1 — unit 5's record on `try? #require`: what was measured where | NOT STARTED |
 | F6 | NIT 2 — `isIntermittent` dropped in the misroute branch, with the reason | NOT STARTED |
-| F7 | NIT 3 — "the command ended before the act" its own code, listed and pinned; the INT/TERM traps remove the working folder | NOT STARTED |
+| F7 | NIT 3 — "the command ended before the act" its own code, listed and pinned; the INT/TERM traps remove the working folder | DONE (this commit) — code 91, listed and pinned ("0 failing of 49"; the pre-fix script "1 failing of 49", that case, exit 81); the traps wait for the watcher and remove the working folder (a by-hand check: new 0 folders left, old 1) |
 | F8 | NIT 4 — the arrival poll's doc covers its three callers | NOT STARTED |
 | F9 | MINOR 6 check — unit 3's PIECE 5 cost line says what the disposition says | NOT STARTED |
 | W | The window (MINOR 3's forced bad setups; the flash pin under the knob; the changed suites once each) — WINDOW PLAN, READY | NOT STARTED |
@@ -121,3 +121,11 @@ After each: `git restore --staged --worktree Tests/VariorumCoreTests/TagPathFold
 | the same pins on the old script (`git show 9ff62b0a0:Tools/active-host`, a scratch copy) | "active-host pins: 7 failing of 48" — exactly the seven new refusal cases, each "exit 0, want 90/80; the act ran 1 time(s)" (the flag cases also "the command ran"); the `NO` case passes on both |
 
 **The rule against real runs (MEASURED offline, the very `awk` program):** every activated log this run kept or left — the two in `App/Variorum/DerivedData/vx1260-evidence/` (`active-1`, `active-1-false-start`) and the nineteen window logs in the session scratch (unit 3's legs B, C, D, B-old, C1–C3, E1–E3, G, TA1–TA3, FA1–FA3; unit 5's F3, K3) — shows exactly ONE suite start before its READY line, the hold's, and no XCTest case: 21 of 21 would pass the new check. So the check refuses nothing today's real road prints; its first real run is the window or the gate.
+
+### F7 — NIT 3, the ended-before-the-act code and the traps (`Tools/active-host`, `Tools/active-host-pins.zsh`)
+
+**The change.** "The command ended before the act" is its own code, **91** (listed in the header with the pre-act refusals); 89 and 91 now say "nothing is brought forward; the command has ended" in place of "the run goes on" (it does not, for either). The INT and TERM/HUP traps call one `stopped <code>`: mark the end (the watcher's every wait is bounded and ends on that mark), `wait` for the watcher, remove the working folder, exit 130/143 — before, they exited at once, leaving the folder and a watcher still writing into it.
+
+**Pinned where reachable:** the 91 case — the stub guard, asked (`PIN_GUARD_ENDS`), ends the fake command and returns only once the script has marked the end, so the command is gone before the act BY CONSTRUCTION (the fake stays alive until a verdict in every other case). "active-host pins: 0 failing of 49"; on the script before this fix (`git show 2e0706b18:Tools/active-host`) "1 failing of 49" — that case: "exit 81, want 91; no 'REFUSED (91)' line".
+
+**The traps, checked by hand (headless; the driver kept as text: `notes/plans/vx-1260/probes/ActiveHostTrapCheck.zsh.txt`):** the script under test in its own session (perl `POSIX::setsid`), shims for `ps`/`ioreg`/`osascript`/`xcodebuild`, a stub guard that sleeps 3 s; INT sent to the script's process group while the watcher is in the guard. NEW: "exit: 130", "working folders left: 0". OLD (the pre-fix script): "exit: 130", "working folders left: 1". In both the interrupted guard read as "REFUSED (86) — the author guard exited 130" — no act (fail-closed). Not pinned in the committed pins: a signal to a process group from inside the pins' own capture is not a shape they hold today.

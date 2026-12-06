@@ -31,6 +31,7 @@
 #       app's own test-host launch reads), so the dev-store Debug app at the same path is never touched
 #   85  the screen is locked, this session is not on the console, or the session's state cannot be read
 #   86  Tools/WalkKit/guard.sh --author did not exit 0 (her app running, or someone at the machine) — FINAL, never retried
+#   91  the command ended before the act (it ended while the checks ran)
 # Refused before the command starts: 80 usage (no xcodebuild test command; no --app, -xctestrun or -derivedDataPath to
 # find the app by; a path that is not …/Build/Products/Debug/Variorum.app or holds no executable; the road's own suites
 # skipped; an -only-testing or -skip-testing naming the whole VariorumTests target — beside the road's two suites
@@ -130,6 +131,9 @@ conclude() {  # <code> <message…> — the watcher's one verdict; the copy of t
   elif (( code == 87 )); then
     say "REFUSED ($code) — $*"
     say "the act was made once and is not repeated; the run goes on, and its hold or close says by name what the app was"
+  elif (( code == 89 || code == 91 )); then
+    say "REFUSED ($code) — $*"
+    say "nothing is brought forward; the command has ended"
   else
     say "REFUSED ($code) — $*"
     say "nothing is brought forward; the run goes on, and its hold says by name that the app never became active"
@@ -195,7 +199,7 @@ watch_and_act() {
   esac
   out=$($GUARD --author 2>&1); code=$?
   (( code == 0 )) || { conclude 86 "the author guard exited $code (${out//$'\n'/ | }) — final, never retried"; return }
-  running || { conclude 81 "the command ended before the act"; return }
+  running || { conclude 91 "the command ended before the act"; return }
   osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $ready) to true" >/dev/null 2>&1
   t0=$SECONDS
   while front=$(front_pid); [[ $front != $ready ]] && (( SECONDS - t0 < 5 )); do sleep 0.25; done
@@ -297,8 +301,15 @@ if (( selects )); then say "the selection gains $HOLD and $CLOSE"; else say "no 
 say "the request: TEST_RUNNER_VARIORUM_ACTIVE_HOST=1 — waiting for the hold's READY line"
 watch_and_act &
 WATCHER=$!
-trap 'touch $STATE/done 2>/dev/null; exit 130' INT
-trap 'touch $STATE/done 2>/dev/null; exit 143' TERM HUP
+# Stopped mid-run: the end is marked so the watcher concludes (its waits are bounded), then the working folder goes.
+stopped() {
+  touch $STATE/done 2>/dev/null
+  wait $WATCHER 2>/dev/null
+  [[ $STATE == */active-host.?????? && -d $STATE ]] && rm -rf -- $STATE
+  exit $1
+}
+trap 'stopped 130' INT
+trap 'stopped 143' TERM HUP
 TEST_RUNNER_VARIORUM_ACTIVE_HOST=1 "${cmd[@]}" 2>&1 | tee -a $STATE/out
 cmd_rc=${pipestatus[1]}
 touch $STATE/done

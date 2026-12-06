@@ -12,10 +12,11 @@
 #   osascript   logs every call; answers the frontmost pid the case sets (the act moves it to the case's choice)
 #   xcodebuild  the wrapped command: logs its arguments and the request, prints the case's lines before READY (by
 #               default a kept activated run's own: XCTest's empty pass, Swift Testing's header, the hold's suite and
-#               test starting) and the case's READY line, then stays
-#               alive until the script under test has written its verdict — so every check meets a live command by
-#               construction, never by a delay — and exits the case's status. Split, it writes the READY line in two
-#               parts and the second only after the script has read the first (a logged tail call: the next scan)
+#               test starting) and the case's READY line, then stays alive until the script under test has written
+#               its verdict — so every check meets a live command by construction, never by a delay — and exits the
+#               case's status. Split, it writes the READY line in two parts and the second only after the script has
+#               read the first (a logged tail call: the next scan). In the 91 case the stub guard ends it instead and
+#               returns only once the script has marked the end — the command gone before the act, by construction
 #   tail        logs each scan of the output, then runs the real tail
 # Nothing here touches the GUI, the stage, a store, the real guard or a real process.
 #
@@ -83,9 +84,10 @@ if [[ -n ${PIN_READY-} ]]; then
   for i in {1..400}; do
     v=($TMPDIR/active-host.*/verdict(N))
     (( $#v )) && break
+    [[ -e $PIN_DIR/end-now ]] && break
     sleep 0.1
   done
-  (( $#v )) || print -r -- "FAKE-XCODEBUILD: the script under test wrote no verdict in 40 s"
+  (( $#v )) || [[ -e $PIN_DIR/end-now ]] || print -r -- "FAKE-XCODEBUILD: the script under test wrote no verdict in 40 s"
 fi
 touch $PIN_DIR/ended
 exit ${PIN_RC:-0}' > $T/bin/xcodebuild
@@ -147,7 +149,8 @@ fails=0 n=0
 #   (the lines printed before READY; default $BEFORE_REAL) · PIN_PS_BEFORE='' · PIN_PS_DURING='4242 @EXE@' (lines;
 #   @EXE@ is the case's app executable) · PIN_ENV=$ENV_TEST (pid 4242's environment; 'none': unreadable) ·
 #   PIN_CONSOLE=unlocked|locked|offconsole|otheruser|unreadable · PIN_GUARD_RC=0 · PIN_FRONT_AFTER (default: the acted
-#   pid) · PIN_RC=0 (the command's own status) · PIN_EXPECT (extra checks: ran-command, no-command, road-suites,
+#   pid) · PIN_GUARD_ENDS (set: the stub guard ends the command and returns only once the script has seen it end) ·
+#   PIN_RC=0 (the command's own status) · PIN_EXPECT (extra checks: ran-command, no-command, road-suites,
 #   no-road-suites, request, guard-once, guard-last) · PIN_SAYS (text the script's output must hold)
 #   In the command, @XCTESTRUN@ and @DD@ are the case's products.
 run_case() {
@@ -157,6 +160,10 @@ run_case() {
   cp $UNDER $C/Tools/active-host
   print -r -- '#!/bin/zsh
 print -r -- "guard $*" >> $PIN_DIR/calls
+if [[ -n ${PIN_GUARD_ENDS-} ]]; then
+  touch $PIN_DIR/end-now
+  for i in {1..200}; do d=($TMPDIR/active-host.*/done(N)); (( $#d )) && break; sleep 0.05; done
+fi
 print -r -- "GUARD: stub, exit ${PIN_GUARD_RC:-0}"
 exit ${PIN_GUARD_RC:-0}' > $C/Tools/WalkKit/guard.sh
   chmod +x $C/Tools/WalkKit/guard.sh $C/Tools/active-host
@@ -184,7 +191,8 @@ exit ${PIN_GUARD_RC:-0}' > $C/Tools/WalkKit/guard.sh
   args=("${args[@]//@C@/$C}")
   local out rc
   out=$(cd $C && PATH=$SHIMPATH TMPDIR=$C/tmp PIN_DIR=$C PIN_READY=${PIN_READY-4242} PIN_GUARD_RC=${PIN_GUARD_RC:-0} \
-        PIN_FRONT_AFTER=${PIN_FRONT_AFTER-} PIN_RC=${PIN_RC:-0} PIN_READY_SPLIT=${PIN_READY_SPLIT-} /bin/zsh $C/Tools/active-host "${args[@]}" 2>&1); rc=$?
+        PIN_FRONT_AFTER=${PIN_FRONT_AFTER-} PIN_RC=${PIN_RC:-0} PIN_READY_SPLIT=${PIN_READY_SPLIT-} \
+        PIN_GUARD_ENDS=${PIN_GUARD_ENDS-} /bin/zsh $C/Tools/active-host "${args[@]}" 2>&1); rc=$?
   local acts=$(grep -c '^osascript-act' $C/calls)
   local ok=1 why=()
   [[ $rc == $want ]] || { ok=0; why+=("exit $rc, want $want") }
@@ -250,6 +258,8 @@ PIN_CONSOLE=unreadable run_case "85: the session cannot be read" 85 none $XC $ON
 PIN_GUARD_RC=3 PIN_EXPECT=guard-once run_case "86: the guard says her app is running (3) — never retried" 86 none $XC $ONLY
 PIN_GUARD_RC=4 PIN_EXPECT=guard-once run_case "86: the guard says someone is at the machine (4) — never retried" 86 none $XC $ONLY
 PIN_FRONT_AFTER=2008 run_case "87: after the act another pid is frontmost" 87 once $XC $ONLY
+PIN_GUARD_ENDS=1 PIN_EXPECT="ran-command guard-once" PIN_SAYS="the command ended before the act" \
+  run_case "91: the command ended while the checks ran (during the guard) → no act" 91 none $XC $ONLY
 PIN_READY= PIN_EXPECT=ran-command run_case "89: the command ends and no READY line came" 89 none $XC $ONLY
 # The hold first, read off the run's own lines before READY.
 PIN_BEFORE="$ST_HEAD
