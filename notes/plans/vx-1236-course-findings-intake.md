@@ -14,14 +14,14 @@
 
 | Kind | What it is | Items | Tickets |
 |---|---|---|---|
-| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 31 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
-| B | Canon and code disagree on behaviour: her call first, then a code fix or a canon line | 10 | VX-1241 to VX-1250, one each, all Needs Lillian |
+| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 32 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
+| B | Canon and code disagree on behaviour: her call first, then a code fix or a canon line | 9 open, 1 ruled | VX-1241 to VX-1249, one each, all Needs Lillian (B-10 is ruled; VX-1250 is closed) |
 | C | Castle wording: the rules and the walk are frozen, so any word change is hers alone | 4 | VX-1251 (Needs Lillian) |
 | D | Public copy that says more than the build does | 6 | VX-1252 (the letter) · VX-1253 ("commits stay") · VX-1254 (a hidden note's count) · VX-1255 (the sealed-column count) |
 | E | Records that tell history differently: append a dated correction, or leave | 11 | VX-1256 |
 | F | Questions about built behaviour that are not doc fixes yet | 9 | VX-1257 (Needs Lillian) |
 
-**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, and VX-1256 if she wants the corrections appended. **What waits on her:** VX-1237 (her sentences for the vision and model files), the ten B calls, VX-1251, VX-1252, VX-1253, VX-1254, VX-1257.
+**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, and VX-1256 if she wants the corrections appended. **What waits on her:** VX-1237 (her sentences for the vision and model files), the nine open B calls, VX-1251, VX-1252, VX-1253, VX-1254, VX-1257.
 
 **What the re-check changed.** Four of the course's items were dropped or closed (the last section). One comment site was added to A-28 and two small items were seen while re-checking (marked "seen here").
 
@@ -50,6 +50,7 @@
 | A-02 | OverallModel §4, I3: "The same block can show version A in one reading and version B in another." | A block lives in one note (I2), and `reading_post` has no take-choice column, so a book always shows the note's choices. A per-place choice exists today through lenses and Canvas cards. | Holds |
 | A-03 | CoreDescription, pillar 3: Home "holds quick notes, the daily Journal book, and the tutorial". | Since VX-435 the daily Journal moves like any book (OperationContracts, the Bookcase operations; `BookWingMoveTests.theDailyJournalMovesWithItsEntries`). | Holds |
 | A-04 | OverallModel §3 and I5: a commit "appends — never truncates"; "Commits are append-only per variant." | Quiet commits older than 90 days are thinned to a take's newest ten by default (`Domain/SavepointPruning.swift`; off under "keep every one"). No act rewrites or truncates a commit, so this is a caveat. Pairs with A-13. | Holds |
+| A-32 | CoreDescription, pillar 7: "Sort by when 80%+ of something was edited. Fixing one typo must never reshuffle the library." | The Library has both sorts, as she intends (her words under B-10): "edited", the last-touched stamp, is List and Cards' default, and Major revision is a view in the Library's Timeline mode. Read literally the sentence rules out the default sort. Hers to reword, or to leave. | Holds |
 
 ### AppSpec, SurfaceContracts and the TextKit notes (VX-1238)
 
@@ -108,7 +109,9 @@ For each: the canon wins (a code fix, and the ticket leaves the docs pass) or th
 | B-07 | VX-1247 | SyncSpec §1: "mobile's surface is deliberately narrow"; §7: "structural editing is desktop-only by product design". | CoreDescription pillar 8: the phone is "a complete, comprehensive app"; it divides and merges. §7's acceptance of duplicated text leans on the old premise. | Holds |
 | B-08 | VX-1248 | The MCP specification's tools page lists an unknown tool among protocol errors. | The door answers with a tool result, `isError: true`, "Unknown tool: X." (`MCPReadTools.call`). | Code holds; the specification as reported |
 | B-09 | VX-1249 | AppSpec §12: each voice has "tokens and idioms". | Four views switch on the voice themselves: `SidebarSearchField`, `LibraryCardFace`, `MobileEditorStyle`, `MobileCommentsSheetView`. | The first holds; three as reported |
-| B-10 | VX-1250 | CoreDescription pillar 7: "Fixing one typo must never reshuffle the library." | The Mac Library's default "edited" sort is the last-touched stamp; the major-revision stamp is not offered there (`LibrarySortFace.offered`). It sorts books, the Timeline's view and the phone. | Holds |
+| B-10 | VX-1250, closed | CoreDescription pillar 7: "Fixing one typo must never reshuffle the library." | The Mac Library's `sort ▾` in List and Cards offers edited (last touched, the default), created, date and title. Major revision is a view in the Library's Timeline mode, a sort in books, and "last meaningful edit" on the phone. | **Ruled, not a disagreement** (below) |
+
+**B-10, her words (2026-12-05):** "doesn't the library have both last edited and major revision? last edited can show what was most recently changed, even if not a typo. major revision is a setting that is optionally there for if it improves things." It does have both, so the build is as she intends. The intake had framed this as the build against the vision; that framing was wrong, and it had described the Timeline as if it sat outside the Library. VX-1250 is closed. What is left is pillar 7's own sentence, which is hers: A-32, in VX-1237.
 
 ## C — Castle wording (VX-1251, Needs Lillian)
 
