@@ -150,6 +150,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 5 | CoreDescription pillar 3, her wording (R-1236-23) | VX-1237 | DONE (1A, the VX-1237 commit) |
 | 6 | CoreDescription pillar 7, her wording (R-1236-18) | VX-1237 | DONE (1A, the VX-1237 commit) |
 | 7 | The ⌥⌘Z lines: OperationContracts "Structural undo and redo", AppSpec §9's line, OverallModel §3 — which buffer-writing acts also take a ⌥⌘Z entry; the two stacks still never mix | VX-1192 | DONE (1A, the VX-1192 + VX-1241 commit) |
+| 7a | The same OperationContracts entry's exclusion list: true of her doors only (every wire write takes a client-named entry); `reorderTake` and `archiveBlock` named if the trace confirms they register — found by batch 1A, a rider on VX-1192 | VX-1192 | TODO (batch 1B) |
 | 8 | OverallModel §3's insurance list gains the restore bracket | VX-1192 | DONE (1A, the VX-1192 + VX-1241 commit) |
 | 9 | Save a Version is one ⌥⌘Z entry; Restore and Promote register none (OperationContracts, AppSpec §9) (R-1236-6) | VX-1241 | DONE (1A, the VX-1192 + VX-1241 commit) |
 | 10 | A-05 AppSpec §4: an edit's rows | VX-1238 | DONE (1A, the VX-1238 commit) |
@@ -197,6 +198,8 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 52 | The walk's never-list line reads rule 27's synced-libraries exception, in the words of R-1202-2 | VX-485 | TODO (PR 2) |
 | 53 | The page regenerated from the fixture; the Protection suite green | VX-1251 + VX-485 | TODO (PR 2) |
 | 54 | The restore runbook's §7 aligned to the guide's recipe, reusing only the guide's sentences (R-1202-1); the `notes/` file and the app's copy together | VX-949 | TODO (PR 2) |
+| 55 | `App/Variorum/Shared/BookStateCopy.swift`: the Finished confirm's doc comment still quotes "N waiting at the door will be dismissed" (the string says "at Arrivals") — found by batch 1A, a rider on VX-1030 | VX-1030 | TODO (PR 2, batch 2B) |
+| 56 | `NoLiteralColourTests.swift`: its doc comment lists `SharedPageStyle` among the allowed files, and the allow-list holds no such file — found by batch 1A; the same file as A-24, comment-only | VX-1240 | TODO (PR 2, batch 2B) |
 
 ## ENVIRONMENT TRAPS (binding; every brief carries this section)
 
@@ -252,6 +255,8 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 - **33, VX-1247 with A-19 — ONE commit naming VX-1247 and VX-1239.** §1 stops resting hand-rolled sync on "mobile's surface is deliberately narrow"; §7 stops saying "structural editing is desktop-only by product design". §7 states the duplication as what happens today when two devices divide the same block, corrected to what the pinned test shows (**"as reported": read `SyncConvergenceTests.concurrentDivideOfTheSameBlockConvergesToDocumentedDuplication` first**: an everyday one-take divide keeps the original as each device's first half, so three paragraphs, and the two first halves meet as a text race, one becoming a conflict take; a divide that mints both halves gives the B₁C₁B₂C₂ reading), and points at VX-1281 for what is done about it. Check the phone's structural doors exist (`MobileStructural.swift`) before you write.
 - **34, VX-1246.** §6's metadata row says what is built: the server's row wins whole; the device's change is dropped, except a local delete mark and the daily Journal's delete mark; the fix is VX-1279. Read `Sync/Merge.swift` first.
 
+- **7a, a rider on VX-1192 found by batch 1A (the same OperationContracts entry, "Structural undo and redo", which batch 1A rewrote).** Its last list still reads "Excluded: typing (…), commits, locks, tag applications." That holds for her own doors only: batch 1A's trace found that every MCP-door write registers one client-named entry (`lock_take`, the tag tools, comments, labels, renames — `Operations+MCPNoteEdits.swift`, `Operations+MCPWrites.swift`, `UndoStack`'s header), and that the entry's list of covered operations omits `reorderTake` and `archiveBlock`, which register. Trace both yourself (read the registration sites; say what you read). Then make the entry true in place, in as few words as it takes: the exclusions are her doors', the wire's writes each take one client-named entry (pointer `notes/MCPSpec.md`), and the covered list names the two omitted operations if your trace confirms they register. AppSpec §9's one line needs no change unless it says something your trace falsifies. One commit, `Part of VX-1192`.
+
 **If a trace disagrees with the intake:** leave the sentence, mark the row LEFT, and write what you found.
 
 **Commits:** one per item, except 26 (one commit, three tickets) and 33 (one commit, two tickets). Push after each. Flip your LIVE STATUS lines and the ledger rows in the same commit.
@@ -278,6 +283,80 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 
 **When you finish:** write the changed-passage table (file · before · after) for 35–38 under your LIVE STATUS, and run `Tools/canon-size` (CLAUDE.md is in the loaded set). Then stop.
 
+## PR 2 — THE COMMENT PASS AND THE CASTLE WORDING (branch `vx-1202-comment-pass`, cut from main after PR 1 merges)
+
+### THE NO-BEHAVIOUR RULE (binding on every PR 2 batch)
+
+PR 2 changes comments. It changes no executable token, with exactly three named exceptions, each a string a person reads: the Castle lifecycle fixture and its prose (batch 2C), the restore runbook's app copy (batch 2C), and nothing else. The orchestrator proves it per batch: every changed Swift file, with comments stripped, must be byte-identical before and after, except the files a batch's brief names as string edits. An implementer who finds that a comment cannot be made true without changing code leaves the comment, and reports it.
+
+### THE COMMENT RULE, AS THIS PASS APPLIES IT (CLAUDE.md "Comments in code" is the text)
+
+- A comment states what is true NOW and why it must stay so, plus at most one pointer. Correct in place; never append an amendment under a superseded sentence.
+- OUT, wherever a comment is touched: dates; her verbatim words; ladder, round, batch, unit and run ids ("VX-771 batch 1 —", "the VX-809 run, batch 2", "U3", "round 2's F-4"); tombstones for deleted code; status words (PROVISIONAL, RATIFIED, pending, shipped — cite the number, status lives in QUESTIONS); counts and caller inventories no pin derives; line-number pointers; cross-platform absence claims without a named pin; future tense about plans.
+- The one pointer: a ruling id, a QUESTIONS number or a `notes/` path where the comment has one; a ticket id (VX-n, VM-n) where that is the comment's only anchor. Follow the form the VX-1141 pass left in `Sources/VariorumCore/Operations/` (read three of its files before you start, to see it).
+- ALWAYS KEPT, never stripped: a test's ORACLE explanation (why this assertion proves the rule, what red looks like, why a fixture is shaped as it is) and any measured mechanism doc. Take the forbidden markers out of such a comment and keep its substance. When in doubt, a line STAYS.
+- This is not a rewrite: a comment that carries none of the forbidden content is left exactly as it is, unless the code beside it falsifies it (then it is corrected in place, and listed in your record).
+- Every corrected sentence is re-read against the code beside it at edit time. A claim you cannot confirm is not "fixed" by guess: leave it and list it.
+- Doc comments that are part of a published string (a tool description, `MCPSession.instructions`, any string literal) are NOT comments: do not touch a string literal anywhere.
+
+### BATCH 2A — BRIEF: the MCP comment pass (VX-1184), in four sessions
+
+One fresh implementer per session, in order; each session's file set is disjoint:
+
+- **2A-1:** `Sources/VariorumMCP/` — every Swift file. Includes ledger row 44: the stale claim in `MCPSession.swift` that is the twin of A-22 (a lock stops the server and the client stays disconnected; since VX-818 a lock ends no connection — the door answers every call while locked with one flat sentence and resumes the same connections at the unlock). Read `notes/MCPSpec.md` in full first.
+- **2A-2:** `Tests/VariorumMCPTests/` — the first half of its Swift files in `git ls-files` order (the brief message names the last file of the half).
+- **2A-3:** `Tests/VariorumMCPTests/` — the second half.
+- **2A-4:** the app's `MCP*` test suites — `git ls-files 'App/Variorum/VariorumTests/*MCP*'`. These are hosted test targets, which the harness run owns: comment-only edits, and any file the harness branch has changed is skipped and listed (the fence check, per file, before the first edit and again before your last commit).
+
+**Read first, in full:** CLAUDE.md (the comment rule above all); this file's WHAT GOVERNS THIS RUN, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, ENVIRONMENT TRAPS and this brief; `notes/MCPSpec.md` in full (the door's contract: a corrected comment must agree with it); `notes/SessionResiliencyProtocol.md` (the implementer rules).
+
+**How to work a file.** Find its marker-carrying comments (a grep for batch, round, ladder, run, unit ids, dates, PROVISIONAL/RATIFIED, quotes of hers is the map; read every comment in the file all the same, since a marker has many spellings). Correct each in place. File headers become present purpose: what the file is, its pieces, its invariants, one pointer — ten lines or fewer, unless the header is a mechanism or oracle doc, which keeps its substance. Then prove the file to yourself: with comments stripped it must be byte-identical to its state before your edit (the orchestrator runs the same check; `swift build` and the file's own tests are the second proof).
+
+**Commits:** per coherent group of files (a folder, or about ten files), each pushed. LIVE STATUS names the files done and the files left, so a successor can finish from the record alone.
+
+**Verification before you stop:** `swift build`; for 2A-1 to 2A-3 the MCP package tests (`swift test --filter VariorumMCPTests`), result line quoted in your record; for 2A-4 `xcodebuild build-for-testing` from `App/Variorum/` (no hosted run: the orchestrator asks the coordinator for the stage and runs the MCP suites at the PR's gate). Record the count of comment lines changed and removed, and every comment you left because you could not confirm it.
+
+### BATCH 2B — BRIEF: thirteen stale comments (VX-1240) and `Operations+TakeEdits.swift` (VX-1195)
+
+**Read first, in full:** CLAUDE.md; this file's WHAT GOVERNS THIS RUN, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, ENVIRONMENT TRAPS and this brief; the intake's section A "Comments (VX-1240)" table; and, because three sites sit on guarded seams, each seam's spec IN FULL before you touch its file: `notes/SyncSpec.md` (A-29, `Sync/SyncEncryption.swift`), `notes/CastleRules.md` (A-28, the custody files under `Protection/`; A-33, `ProtectionCopy.swift`), `notes/TEXTKIT2_NOTES.md` (A-25 `BlockRangeIndex`, A-26 `CrossBlockCompound`, both on the editor seam).
+
+**The items (ledger rows 45, 46, 55 and 56).** A-20 to A-31 and A-33 as the intake states each: where, what it says, what is true. Correct each comment in place to what is true now. **A-27 and A-31 are "as reported": trace first** (A-27: where GRDB runs a tracked observation's fetch — read `AppDatabase.observe` and the VX-647 fix record under `notes/plans/fixes/`; A-31: the attribution comes out under the comment rule whatever the record says, since attributions are not code comments' business — say in your record what the use-report record shows). If a trace disagrees with the intake, leave the comment and list it. A-22 is the comment in `Domain/MCPConnectionEnd.swift`; its twin in `MCPSession.swift` was batch 2A-1's. A-24 is a comment-only edit in a hosted test file (`NoLiteralColourTests.swift`): the fence check applies; the line-number pointer becomes a symbol name. A-28 covers `VaultModel.swift` (the header and `rowKey`'s doc) and `Leaves.swift`: what is true is that nothing stored with a row names its key — `SyncEncryption.decryptFromWire` tries the current sync key, then each earlier one in sorted order, and only the right one authenticates; read that function first. VX-1195's comment half: `Sources/VariorumCore/Operations/Operations+TakeEdits.swift`'s comments drop their dates, phase and batch ids and the description of a retired road; what they say is checked against OperationContracts' `editTakesAtomically` entry. Two riders found by batch 1A, each traced before it is edited: row 55, `App/Variorum/Shared/BookStateCopy.swift`'s doc comment on the Finished confirm quotes the old words ("N waiting at the door will be dismissed") while the string says "at Arrivals"; row 56, `NoLiteralColourTests.swift`'s doc comment lists `SharedPageStyle` among the allowed files, and the allow-list holds no such file (comment-only, the fence check applies).
+
+**The `Sync/`-custody slot:** the orchestrator asks the coordinator for it before this batch starts; do not start until the orchestrator's message says the slot is held.
+
+**Commits:** one per item or per file. **Verification:** `swift build`; `swift test --filter` for the suites that exercise each changed source file (name them in your record; at least the Sync, Protection, Operations and Domain suites touched), result lines quoted; `xcodebuild build-for-testing` for the app-side files.
+
+### BATCH 2C — BRIEF: the Castle wording whole (VX-1251, VX-485) and the restore runbook (VX-949)
+
+**Read first, in full:** CLAUDE.md; this file's HER ANSWERS AT THE KICKOFF, WHAT GOVERNS THIS RUN, THE NO-BEHAVIOUR RULE, ENVIRONMENT TRAPS and this brief; `notes/CastleRules.md` IN FULL; the intake's section C and its SITTING RECORD entries R-1236-16, -17, -19, -21, -22; the Lifecycle folder under `Tests/VariorumCoreTests/Protection/Scenario/Lifecycle/` (the fixture, the prose, the page, the checks, the walk and the two test files).
+
+**The Castle rules and the walk are frozen: you change sentences that describe protection, never how it works, and only these sentences.**
+
+- **Row 47, rule 8 (R-1236-21):** in `notes/CastleRules.md`, "(this Mac's login keychain: your login password or Touch ID)" becomes "(this Mac's own keychain: your login password or Touch ID)". Trace first: `Shared/KeychainCustody.swift` saves the on-device copy with `kSecUseDataProtectionKeychain`.
+- **Row 48, the ledger line (R-1236-17):** in CastleRules' "Considered and not pursued", "the app detects and refuses, never repairs" becomes "the app detects and says so, never repairs" (rule 21's own behaviour).
+- CastleRules' status header keeps its own convention (each amendment named with its date and ruling): add one clause for these two, pointing at `notes/plans/vx-1236-course-findings-intake.md` (R-1236-17, R-1236-21).
+- **Row 49, the walk's stage 1 (R-1236-22), her wording, exact:** "A random key is made. The key file is written beside the library, with the key locked under its twelve words and under a key Variorum keeps in your iCloud Keychain. A copy of the library's key is also saved in this Mac's own keychain, so most days the library opens without typing." Keep the fixture's existing markup conventions (the bold on "twelve words" as the sentence has it today, the rule citations the sentence already carries) and say in your record exactly how you carried them.
+- **Row 50, the walk's stage 11 (R-1236-19), her wording, exact:** "The library and its key file move with you. What may not move is what lets Variorum open the library without typing: the key it keeps in your iCloud Keychain, and the copy of the library's key it keeps in the old Mac's own keychain. Whether either arrives is Apple's behaviour, so Variorum cannot guarantee an outcome [25]. In Standard, if either one is there, the first open uses it and saves the other again; if neither is, it asks for your passphrase or your twelve words first [8]. In Castle nothing is kept in iCloud Keychain, and Variorum never saves a Touch ID copy by itself: the new Mac asks for your passphrase or words at every open until you turn Touch ID on again in Settings [9]." It replaces the stage's "What happens" sentences from "This Mac's keychain items may or may not arrive" through "the same way"; the stage's last sentence (nothing is taken over; the device ID) stays. **Before it lands, check its Standard half** ("if either one is there, the first open uses it and saves the other again; if neither is, it asks … first") against the fixture's own scenario and the code (`Assess` and the open path): if the scenario and the code do not bear it out, leave stage 11 as it is and report exactly what you found.
+- **The pinned quotes.** The fixture carries quotes of the old sentences beside the facts the scenario asserts (stage 1's "…and under this Mac's quiet roads.", stage 11's "If the quiet roads didn't survive the move…" and "Castle re-arms Touch ID on the new hardware the same way."). Each quote must become the matching words of her new sentence, bound to a fact the scenario really asserts. Where her new sentence states something the scenario does not walk (for example that the new Mac asks at every open until Touch ID is turned on again), read how `LifecycleChecks` and `LifecycleWalk` bind a quote to a fact, and bind the new quote to the nearest fact the walk truly proves; if no fact proves it, say so in your record and bind nothing false: a quote without a proving fact is listed for the orchestrator, never invented. You may not weaken or delete an assertion to make a sentence fit.
+- **Row 51, rule 8's old words in three more places:** the walk's roads table in `LifecycleProse.swift` ("This Mac's login keychain: your login password or Touch ID [8]" becomes "This Mac's own keychain: your login password or Touch ID [8]"), the comment in `LifecycleFixture.swift` that says "this Mac's login keychain", and the comment in `Assess.swift` that quotes rule 8.
+- **Row 52, the never-list line (VX-485; R-1202-2), exact:** "Recovery of a library whose every key-file copy and every backup are gone, unless it syncs: the account's passphrase or twelve words recover a synced library from the account [27]".
+- **Row 53:** regenerate `notes/plans/vx-266/castle-lifecycle.html` by the road `LifecyclePageTests.swift`'s header gives (never hand-edit the page), then run the whole Protection suite under `Tests/VariorumCoreTests` (`swift test --filter` on its suites; quote the result lines) and `swift build`.
+- **Row 54, the restore runbook's §7 (VX-949; R-1202-1).** The runbook is `notes/DataSafetyRunbook.md` and the app's own copy in `App/Variorum/Variorum/Features/Settings/DataSafetyCopy.swift`; `DataSafetyRunbookTests` fails when they differ. Find the field guide's compromise-recovery recipe (the protection chapter; VX-916 landed it — `notes/plans/fixes/vx-915-recents-sweep.md` BATCH 4 names where). Where §7 advises Replace All Keys for a case the recipe ends in Use Castle, rewrite §7's steps USING ONLY SENTENCES THE GUIDE'S RECIPE ALREADY HAS (her ruling R-1202-1), in both files identically. If the recipe's sentences do not fit the runbook's case (a different scenario, a step the guide does not word), change nothing and return the mismatch with a draft: it is held for her. The hosted `DataSafetyRunbookTests` run is the orchestrator's to arrange (the stage); you run `xcodebuild build-for-testing` only.
+
+**The custody slot** covers `Assess.swift`: do not start until the orchestrator's message says the slot is held.
+
+**Commits:** rows 47–48 one commit; rows 49–53 one commit (the fixture, the prose, the three places and the regenerated page together, so no commit leaves the page test red); row 54 its own. Each says `Part of VX-1251`, `Part of VX-485` or `Part of VX-949`.
+
+### REVIEW FOCI — PR 2 (written at plan time, before any implementation)
+
+1. Any edit that changed BEHAVIOUR rather than comments: an executable token, a string literal outside the three named exceptions, a test assertion.
+2. Any deleted or shortened comment that was load-bearing: a test's oracle explanation, a measured mechanism doc, a guard-order or refusal contract, a coupling warning that names its pin.
+3. Any corrected sentence that is still wrong against the code beside it or against its spec (MCPSpec for the door's files; SyncSpec, CastleRules and TEXTKIT2_NOTES for the three seams — read in full before those files are judged).
+4. The forbidden content is gone from every comment the pass touched, and nothing forbidden was added.
+5. The Castle sentences stand exactly as she worded them (R-1236-19, -21, -22, -17; R-1202-2); every pinned quote is bound to a fact the scenario asserts; no assertion was weakened; the committed page equals the render.
+6. The restore runbook's new sentences are the field guide's own; the `notes/` file and the app's copy are identical.
+7. No file the harness branch changed was edited.
+
 ## REVIEW FOCI — PR 1 (written at plan time, before any implementation)
 
 1. Every sentence the intake's SITTING RECORD quotes as her wording stands in canon character for character (VX-1237's six).
@@ -296,6 +375,13 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 4. The closeout, at the merge moment, on latest main: the AppSpecRecord entry and narratives, VX-1256's three correction lines, the run-finals ledger line, `Tools/canon-size`, the master plan (PR 2's merge retires the in-flight row), the handoff. The coordinator `dec5` is asked before the merge, with the tip SHA.
 5. After PR 1 merges: VX-1202 is moved back to In Progress on the board; PR 1's members close; `vx-1202-comment-pass` is cut from the new main.
 
+## FOUND BY THE RUN (each ticketed or routed at the closeout; nothing here is built unless a row above says so)
+
+- **MCPSpec's one-take divide clause** ("on a block with one take every form is the plain divide"): batch 1A's trace found that a per-take `whole_on` placement on a one-take block does not reach the plain divide (`plainCut` returns nil); it goes to `divideW`, which refuses `divideSideWouldBeEmpty`. A refusal either way, by a different error. To ticket (Docs, Low).
+- **QUESTIONS #63** still reads "Status: open — walk at the checkpoint" though Delete and Replace in Every Take shipped; SurfaceContracts' new line points at it. For her: a status flip in QUESTIONS is hers.
+- **VX-1194** ("count whitespace as blank", ruled, not built): the new `takeToBlockBelow` / `takesToBlocks` contract lines say "empty" and "holding text" because that is what the code does today. A note goes on VX-1194 so its run changes the two lines with the code.
+- Rows 7a, 55 and 56 above are batch 1A's other findings, taken as riders because each sits in a sentence or file this run already edits.
+
 ## HELD FOR HER (bundled for the morning)
 
 - VX-1253: the drafts (`notes/plans/vx-1202/drafts-for-her.md`, written once batch 1C's facts are in).
@@ -304,7 +390,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 
 ## LIVE STATUS
 
-**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. Batch 1A is next.
+**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. **Batch 1A is checked line by line against its rulings and traces (her six sentences verified by exact-text match in the two files; the other 33 rows of its table read against the intake and the ticket rulings): accepted.** Three of its findings became riders (rows 7a, 55, 56); the rest are in FOUND BY THE RUN. PR 2's briefs are written above. Batch 1B is next.
 
 | Batch | State |
 |---|---|
