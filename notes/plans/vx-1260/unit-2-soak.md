@@ -1,6 +1,6 @@
 # VX-1260 UNIT 2 — the soak waits for the thing (VX-1262)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** pieces 1–3 are written and compile (headless) but NOTHING HOSTED HAS RUN — every claim about them is PENDING the window; the probe, the revert's products, the window and the final build are NOT STARTED; no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** pieces 1–3 and the probe are built in both product sets (`DerivedData/vx1260-u2`, `DerivedData/vx1260-u2-old`) but NOTHING HOSTED HAS RUN — every claim about them is PENDING the window (WINDOW PLAN below); the final build is NOT STARTED; no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the design ruling is A-1260-6. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
