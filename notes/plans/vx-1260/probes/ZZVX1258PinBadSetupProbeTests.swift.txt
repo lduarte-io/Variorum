@@ -1,0 +1,92 @@
+//
+//  ZZVX1258PinBadSetupProbeTests.swift — VX-1260 unit 5 (VX-1258, P-1260-1).
+//  A THROWAWAY probe under the ignored test scratchpad; never committed (its source is kept as
+//  text under notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  The flash guard's frames, fed through the guard's OWN judge (`LanePlusFlashTests
+//  .expectOnlyTheTracedFlash`, the NEW form) beside the guard before this unit (OLD: the plain
+//  claim) and a NAIVE known issue (the claim alone wrapped, intermittent — what the pin would be
+//  without the plain state beside it). Each case is a frame story a broken setup or a different
+//  defect leaves: the traced flash (three rows under the new note, one run of 50 ms), a row ABOVE
+//  the new note blank too, the rows still blank at the arrival's end, two separate runs, one run of
+//  270 ms, and no blank at all. Frames 10 ms apart; the arrival ends at frame 30.
+//  Every case prints one "ZZVX1258PIN|<form>|<case>" line.
+//
+
+import Foundation
+import Testing
+@testable import Variorum
+
+enum ZZVX1258PinCase: String, CaseIterable, Sendable, CustomStringConvertible {
+    case traced, aboveToo, stillBlankAtTheEnd, twoRuns, longRun, none
+    var description: String { rawValue }
+
+    /// Which frames show which rows blank.
+    var blank: [Int: [String]] {
+        let below = ["L1", "t0", "t1"]
+        func run(_ frames: ClosedRange<Int>, _ rows: [String] = below) -> [Int: [String]] {
+            Dictionary(uniqueKeysWithValues: frames.map { ($0, rows) })
+        }
+        switch self {
+        case .traced: return run(4...8)
+        case .aboveToo: return run(4...8).merging([6: below + ["m1"]]) { $1 }
+        case .stillBlankAtTheEnd: return run(4...39)
+        case .twoRuns: return run(4...6).merging(run(15...16)) { $1 }
+        case .longRun: return run(2...29)
+        case .none: return [:]
+        }
+    }
+}
+
+@MainActor
+@Suite("ZZVX1258PIN — the flash pin on frame stories it must not admit (throwaway)", .serialized)
+struct ZZVX1258PinBadSetupProbeTests {
+    static let order = ["L0", "m0", "m1", "NEW", "L1", "t0", "t1", "t2"]
+    static let shown: Set<String> = ["L0", "m0", "m1", "L1", "t0", "t1"]
+    static let tops: [String: CGFloat] = ["L0": 150, "m0": 160, "m1": 271, "L1": 489, "t0": 550, "t1": 663]
+    static let heights: [String: CGFloat] = ["L0": 51, "m0": 103, "m1": 103, "L1": 51, "t0": 103, "t1": 103]
+
+    static func frames(_ story: ZZVX1258PinCase) -> [LaneFlashFrame] {
+        (0..<40).map { n in
+            var faces = Dictionary(uniqueKeysWithValues: shown.map { ($0, true) })
+            for anchor in story.blank[n] ?? [] { faces[anchor] = false }
+            return LaneFlashFrame(at: Double(n) * 0.010, faces: faces, tops: tops, heights: heights)
+        }
+    }
+
+    static func blanks(_ story: ZZVX1258PinCase) -> [String] {
+        frames(story).enumerated().flatMap { n, frame in
+            shown.sorted().filter { frame.faces[$0] == false }.map { "frame \(n): \($0)" }
+        }
+    }
+
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("ZZVX1258PIN|" + text + "\n").utf8))
+    }
+
+    @Test(arguments: ZZVX1258PinCase.allCases)
+    func newPin(_ story: ZZVX1258PinCase) {
+        Self.say("new|\(story)")
+        _ = LanePlusFlashTests.expectOnlyTheTracedFlash(
+            Self.frames(story), shown: Self.shown, viewport: 700, order: Self.order,
+            newAnchor: "NEW", arrivalEnd: 30)
+    }
+
+    /// The claim alone wrapped — the pin without its plain state.
+    @Test(arguments: ZZVX1258PinCase.allCases)
+    func naivePin(_ story: ZZVX1258PinCase) {
+        Self.say("naive|\(story)")
+        let blanks = Self.blanks(story)
+        withKnownIssue("VX-1258", isIntermittent: true) {
+            #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
+        }
+    }
+
+    /// The guard before this unit: the plain claim.
+    @Test(arguments: ZZVX1258PinCase.allCases)
+    func oldGuard(_ story: ZZVX1258PinCase) {
+        Self.say("old|\(story)")
+        let blanks = Self.blanks(story)
+        #expect(blanks.isEmpty, "no frame shows a row of the page blank: \(blanks.prefix(12))")
+    }
+}
