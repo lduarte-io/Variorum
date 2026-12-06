@@ -2,7 +2,7 @@
 
 **Ticket** VX-1151 (Umbrella, Books, High) · **Branch** `vx-1151-lanes-colour-polish` · **Worktree** `~/dev/variorum-vx-1151` (Pro) · **Shape** `/architect-phase` · **Stage coordinator** dec3 (claim name `vx-1151`) · **Predecessor** VX-1085 (`notes/plans/vx-1085-execution-plan.md`, FOR A LATER READER at its top) · **Design record** `notes/plans/vx-1036-organizing-inside-a-book.md` (§4f over §4d over §4b)
 
-**STATUS — GATE GREEN, PR HELD for her look (kicked off 2026-12-03 at her sitting; an away run; nothing merges without her word, R-1151-1).**
+**STATUS — CLOSED 2026-12-05: PR #60 merged at her word (`5570e4c0e`) after her look at the VX-1233 sitting; her rulings are QUESTIONS #294's addendum. The gate's whole-Mac run carried one red read as VX-701's named flake (see the handoff's correction). (Kicked off 2026-12-03 at her sitting; an away run held for her look, R-1151-1.)**
 
 ---
 

@@ -1,5 +1,19 @@
 # VX-1151 handoff — lanes & colour polish before 1.7 (2026-12-03/04, an away run held for your look)
 
+## Handled with you (2026-12-05) — the look done, the PR merged
+
+You walked the Debug app step by step at the VX-1233 sitting and said "Merge now": PR #60 merged as `5570e4c0e`. Your rulings are in QUESTIONS #294's addendum, word for word. In short:
+
+- **Stand as built:** the twelve colours and their names, the popover's ways out, a custom colour's ink, the dashed ring, the lanes' drop line, the page moving only as far as it must, the air under a new note, the two-tag quick path. The tag colour stays readable on the server.
+- **You ruled a change:** an empty lane's gap loses its menu (VX-1271); List takes a drop among a lane's notes (VX-1230); a chapter's drop line shows where the note inserts (VX-1228); Delete Unused Tags never offers a tag a lane or a rule still names (VX-1277), and what a deliberate tag delete does waits for the design memo VX-1278; "as collected" is renamed (VX-1269); a book whose wing was deleted reads as Home's everywhere (VX-1021, VX-1133). VX-1221 is closed.
+- **Your look found:** a lane's "+" still flashing the notes below (VX-1258); a one-second stutter on a lane drag (VX-1270); the lanes drag in Gathering Settings (VX-1274); New Gathering's lane names (VX-1275); a sweep of every drag (VX-1276); the gap above the first chapter (VX-1273); the empty book's first note (VX-1272); and that the tag field's match list is a regression since 1.6 (VX-1225, High).
+
+These sit in the polish round VX-1232, which runs after the harness effort. 1.7 is held until it is solid (your word).
+
+**One correction to this page as first written:** the checklist below says the gate is green and the whole Mac target passes. The run's own line was "failed … with 16 issues (including 13 known issues)": the tag-wording test (fixed and re-run targeted, as said) and the find board's Esc test, read at the gate as VX-701's named flake. That test was red in three whole-Mac gates in a row; it is under investigation at VX-1233 and owned by VX-1260.
+
+Still yours from this page: the smaller calls and the rest of the wording (QUESTIONS #294's last line), and the 1.7 notes (VX-1259).
+
 ## Your checklist
 
 The PR is HELD for you (your R-1151-1): nothing merges until you have looked and said so — **PR #60**, https://github.com/lduarte-io/Variorum/pull/60. The gate is green: the whole Mac target (6,939 tests) and the whole phone target (1,335, main's baseline exactly), with one red of the run's own found and fixed at the gate (the tag screens' fallback for an unworded error had taken the phone's wording, which a standing Mac test forbids).
@@ -12,7 +26,7 @@ The PR is HELD for you (your R-1151-1): nothing merges until you have looked and
    - **The chapter "walk chapter"** in the book "Shared name": its "+" lands the new note without moving the page.
    - **New Gathering:** pick two tags — the "a lane for each tag" chip shows at once; turning it on switches the rule to "any of these".
    - **The tag names in colour:** a coloured tag's name now wears its colour on a book's tag headings, in the rule editor, the book settings' "Gathers from" and Lanes rows, the tag pickers, the filter bar and the Tags… sheet.
-2. **The twelve colours' names and hues are yours** — the bundle's lead (QUESTIONS #[FILL: NNN], `notes/QUESTIONS.md`). The six you had keep their exact colours; the six new ones fill the gaps (a red, a warm neutral, a true green, a cyan, a strong blue, a violet). Keep them, rename them, or move any hue.
+2. **The twelve colours' names and hues are yours** — the bundle's lead (QUESTIONS #294, `notes/QUESTIONS.md`). The six you had keep their exact colours; the six new ones fill the gaps (a red, a warm neutral, a true green, a cyan, a strong blue, a violet). Keep them, rename them, or move any hue.
 3. **The 1.7 release notes, for your approval.** The app already carries a 1.7 draft from VX-1085 (`App/Variorum/Variorum/Features/WhatsNew/ReleaseNotes-1.7.md`); this run did NOT change it, because the gate tested the file as it stands. The refreshed draft below adds this run's changes; say yes (or edit) and it lands as one text commit before the release. One line to weigh: "uncoloured tags in the tag suggestion list" is fixed, but that list is hard to see until VX-1225 is fixed — keep it or drop it. Nothing is published: 1.7 waits for the tag fold run (item 6).
 
    > # Variorum 1.7
@@ -60,7 +74,7 @@ In a laned gathering: an empty lane takes a dragged note just under its heading;
 
 The fold of two same-named tags (a new device's first sync dropping your chosen colour, VX-1156) left this run at your word and became VX-1186; no sync code shipped here.
 
-The evidence: four cold review rounds on Opus (round 1 found the colour well's popover closing on your first click in the Colors panel, round 2 found that the well's fix had built the wrong kind of well; both fixed, the ladder closed at round 4 with no blocker or major); ten staged test windows, each fix's test seen failing on the old code and passing on the new; the walk on the dev-store Debug app, green except the ⎋ key and a below-the-fold "+" that moved the page twice — both fixed and walked again green, with a chapter "+" and ⎋ in the Colors panel — and it found the tag field's match list drawing under the page (VX-1225, not this run's code); the core package 4,567 tests in 633 suites with the 15 standing known issues. The merge gate: the targeted Mac tests green at the tested commit; [FILL: the whole Mac target's line and the whole phone target's line].
+The evidence: four cold review rounds on Opus (round 1 found the colour well's popover closing on your first click in the Colors panel, round 2 found that the well's fix had built the wrong kind of well; both fixed, the ladder closed at round 4 with no blocker or major); ten staged test windows, each fix's test seen failing on the old code and passing on the new; the walk on the dev-store Debug app, green except the ⎋ key and a below-the-fold "+" that moved the page twice — both fixed and walked again green, with a chapter "+" and ⎋ in the Colors panel — and it found the tag field's match list drawing under the page (VX-1225, not this run's code); the core package 4,567 tests in 633 suites with the 15 standing known issues. The merge gate: the targeted Mac tests green at the tested commit; the whole Mac target at `a97393a49`: "Test run with 6939 tests in 1213 suites failed after 3282.631 seconds with 16 issues (including 13 known issues)" — two tests red: the run's own `VM62MacRefusalWordsPinTests.noMacDoorTakesThePhonesRoad` (fixed by one call and re-run targeted, 20 tests in 5 suites green at `3035393b1`) and `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` (`:400` + `:428`, read at the gate as VX-701's named flake, green alone — the third whole-Mac gate in a row with it red, found at the VX-1233 sitting); the whole phone target 1,335 tests in 239 suites with 6 known issues, main's baseline..
 
 ## Your rulings, against what shipped
 
@@ -80,7 +94,7 @@ The evidence: four cold review rounds on Opus (round 1 found the colour well's p
 - **Your 2026-12-01 words:** twelve opinionated defaults and a full hex selector — built (the twelve's names and hues yours to confirm); a chosen colour not lost to a new device, 1.7 waiting for it — moved whole to VX-1186, and 1.7 waits; the Delete Unused Tags wording — built; the lane "+" that moves the screen only when it must — built and walked.
 - **VX-1085's colour reach** (a tag's colour wherever a pill or a tag's name shows): the pills and most names now; the seven places in VX-1221 remain, plus Settings ▸ Tags' own rows, left on purpose because each row's swatch already shows the colour.
 
-`Tools/canon-size`: **126,266 / 150,000 (headroom 23,734)** on the branch — +376 over main's 125,890, all AppSpec's three colour lines (§7 `tag.color`, §9 `setTagColor`, §12 the colour's reach). [FILL: re-read on the merged tree.]
+`Tools/canon-size`: **126,266 / 150,000 (headroom 23,734)** on the branch — +376 over main's 125,890, all AppSpec's three colour lines (§7 `tag.color`, §9 `setTagColor`, §12 the colour's reach). Re-read on the merged tree 2026-12-05: 126,266 / 150,000, no crossing.
 
 MOBILE PARITY: `notes/MobileSoul.md` PL-88 — one thing changes on the phone, the tag-delete confirm's new undo sentence; the phone carries the wider tag colour value and reads an unknown one as no colour, and VM-294 will draw tag colours there.
 
