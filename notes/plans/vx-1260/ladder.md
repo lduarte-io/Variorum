@@ -64,3 +64,25 @@ No BLOCKER, no MAJOR: by the ladder's rule round 1 is the FINAL round; its fixes
 | NIT 3 — exit 81 reused unlisted; the traps leave the temp folder | **ACCEPTED, fix:** its own code, listed in the header and pinned where reachable; the INT/TERM traps remove the working folder. |
 | NIT 4 — the arrival doc does not fit the restore caller | **ACCEPTED, fix:** the doc covers all three callers. |
 | NIT 5 — three versions of the same wait remain | **NOTED, no change** — ruled at A-1260-11/-12; for VX-1261 or a later harness run to consolidate. |
+
+## ROUND 1 — FIX PASS (a fresh Opus implementer; started 2026-12-06 15:42 on `d60017e1f`)
+
+**NOT DONE BY THIS PASS (first line, kept current):** everything below is still to do — the eight accepted fixes (MINOR 1–4, NIT 1–4) and the MINOR 6 check of unit 3's PIECE 5; MINOR 5 and 6's own text are the orchestrator's (done at `d60017e1f`), NIT 5 is noted only. Test code, `Tools/` and the records only: no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear; no stage claim and no hosted run by this pass without the orchestrator's GO.
+
+Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a run owes it). **Temporary edits in flight:** none. **Probes in the tree:** none.
+
+### LIVE STATUS (fix pass)
+
+| # | Finding | State |
+|---|---|---|
+| F1 | MINOR 1 — C1's outflow term shown to work before the fold (`TagPathFoldTermsTests`); red-on-old headless; unit 5's "each term" line corrected | NOT STARTED |
+| F2 | MINOR 2 — the watcher reads the order off the run (a suite started before the hold's READY refuses, new code); the parallel-testing flags refused before anything starts; pins; red-on-old on the old script | NOT STARTED |
+| F3 | MINOR 3 — the flash pin's wall-clock bound removed: the run bounded by events (one run, below the new note, ending before the arrival's end); the forced bad setups re-cast; a hosted window owed | NOT STARTED |
+| F4 | MINOR 4 — `OutlineLandingTeardownTests`' doc (and its premise's message) say only what is shown; unit 4's VX-1227 mechanism paragraph marked | NOT STARTED |
+| F5 | NIT 1 — unit 5's record on `try? #require`: what was measured where | NOT STARTED |
+| F6 | NIT 2 — `isIntermittent` dropped in the misroute branch, with the reason | NOT STARTED |
+| F7 | NIT 3 — "the command ended before the act" its own code, listed and pinned; the INT/TERM traps remove the working folder | NOT STARTED |
+| F8 | NIT 4 — the arrival poll's doc covers its three callers | NOT STARTED |
+| F9 | MINOR 6 check — unit 3's PIECE 5 cost line says what the disposition says | NOT STARTED |
+| W | The window (MINOR 3's forced bad setups; the flash pin under the knob; the changed suites once each) — WINDOW PLAN, READY | NOT STARTED |
+| Z | After the window: the probe deleted, the final products (`DerivedData/vx1260-final`, `-final-phone` only if a phone file changed, `swift build`), the final SHA | NOT STARTED |
