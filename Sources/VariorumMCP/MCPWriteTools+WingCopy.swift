@@ -3,13 +3,12 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`copy_note_to_wing` — her Copy to Wing on the wire** (VX-765, the VX-771
-/// run's batch 1; her ⇧⌥⌘L, VX-632; VX-368's parity class). The field report's
-/// #11: copying a note into another wing took `duplicate_note` +
-/// `move_note_to_wing` — two calls, two undo entries, and the duplicate's whole
-/// per-block answer in between. A thin projection of
-/// `Operations.mcpCopyNoteToWing` (her door's body, one transaction, ONE
-/// client-named undo entry).
+/// **`copy_note_to_wing` — her Copy to Wing on the wire** (VX-765; her ⇧⌥⌘L,
+/// VX-632): one call, one undo entry and a brief answer, where a copy into
+/// another wing would otherwise take `duplicate_note` + `move_note_to_wing` —
+/// two calls, two undo entries, and the duplicate's whole per-block answer in
+/// between. A thin projection of `Operations.mcpCopyNoteToWing` (her door's
+/// body, one transaction, ONE client-named undo entry).
 ///
 /// **The reach — `duplicate_note`'s two-sided shape, the landing in another
 /// wing:**
@@ -34,26 +33,26 @@ import VariorumCore
 /// same-wing sentence tells it nothing new.
 ///
 /// The snapshot decides both sides (the source first) and raises ONE ask; the
-/// act runs behind a guard that decides both AGAIN — the fence included — on one
-/// standing read inside its own write transaction and stamps the once grants of
-/// both sides there as ONE union (both spend or neither; a refused act spends
-/// nothing) — `guardDuplicate`'s shape.
+/// act runs behind a guard that decides both AGAIN — the fence included — on
+/// one standing read inside its own write transaction and stamps the once
+/// grants of both sides there as ONE union (both spend or neither; a refused
+/// act spends nothing) — `guardDuplicate`'s shape.
 ///
 /// **The answer:** VX-766's brief record (`briefCopyAnswer` — ids and counts,
-/// no per-block records: the ticket's point) plus `wing_id`. Activity logs the
-/// SOURCE note (the side the client named first — `move_note_to_wing`'s row);
-/// the receipt's target is the DESTINATION wing (a run of copies to one wing
-/// coalesces into one line, the wing move's precedent), its detail the note's
-/// title, and its Open › opens the COPY. P1: the decisions ∝ one note + one
-/// wing; the write and its answer ∝ the copied note.
+/// no per-block records) plus `wing_id`. Activity logs the SOURCE note (the
+/// side the client named first — `move_note_to_wing`'s row); the receipt's
+/// target is the DESTINATION wing (a run of copies to one wing coalesces into
+/// one line, the wing move's precedent), its detail the note's title, and its
+/// Open › opens the COPY. P1: the decisions ∝ one note + one wing; the write
+/// and its answer ∝ the copied note.
 extension MCPWriteTools {
     /// THE FENCE's one sentence — no leg named (technical register, the MCP
-    /// room's; PROVISIONAL words, her copy pass — VX-234).
+    /// room's).
     static let wingCopyFencedWords =
         "This note is shared with you only per ask, so it can't be copied to another wing \u{2014} a copy would "
         + "reach further than the note does. The author can copy it in Variorum."
 
-    /// The wing it already lives in (PROVISIONAL words, her copy pass).
+    /// The wing it already lives in.
     static let wingCopySameWingWords =
         "That note is already in that wing, and copy_note_to_wing copies a note into another wing \u{2014} "
         + "to copy it within its own wing, use duplicate_note."

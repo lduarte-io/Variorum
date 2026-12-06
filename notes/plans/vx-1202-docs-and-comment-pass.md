@@ -920,8 +920,9 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Group 4 — `MCPToolCatalog.swift` (comments only; no tool description, title or schema string touched) | DONE (`086d08ccb`) |
 | Group 5 — `MCPWriteSupport`, `MCPWriteTools+Batches`, `+BookOrder`, `+BookWingMove`, `+Carriage`, `+CommentDelete`, `+CreateGathering`, `+Deliberate` changed; `+BookSettings`, `+Diverge` read whole and left as they are | DONE (`150f25aad`) |
 | Group 6 — `MCPWriteTools+DuplicateNote`, `+Edit`, `+InsertBlocks`, `+Lanes`, `+LensRule`, `+LibraryEdits` changed; `+DivideForms`, `+DuplicateBook`, `+HideOwned` read whole and left as they are | DONE (`50bfaa8c0`) |
-| Group 7 — `MCPWriteTools+LinkVersions`, `+NoteEdits`, `+Propose`, `+RemoveTag`, `+Star` changed; `+MergeForms`, `+Passages`, `+Restore`, `+Shelves` read whole and left as they are | DONE (this commit) |
-| the other 8 files: `MCPWriteTools+TagRename`, `+TagReplace`, `+TakeBlocks`, `+UnlinkVersions`, `+WingCopy`, `+WingMove`, `MCPWriteTools.swift`, `VariorumMCP.swift` | NOT STARTED |
+| Group 7 — `MCPWriteTools+LinkVersions`, `+NoteEdits`, `+Propose`, `+RemoveTag`, `+Star` changed; `+MergeForms`, `+Passages`, `+Restore`, `+Shelves` read whole and left as they are | DONE (`e80da15b2`) |
+| Group 8 — `MCPWriteTools+TagRename`, `+TagReplace`, `+UnlinkVersions`, `+WingCopy`, `+WingMove`, `VariorumMCP.swift` changed; `+TakeBlocks` read whole and left as it is | DONE (this commit) |
+| `MCPWriteTools.swift` — the last file | NOT STARTED |
 
 **Row 58 — the trace.** `apply_tag`'s single call (`MCPWriteTools.perform`, `.applyTag`) runs `onNote(noteID, rung: .writeNew, …)` with the default `spendsAfter: true` and no `WriteGuard`: the grant is decided on the snapshot just before the act, and `land(…spending:)` stamps a once grant right after the act lands, in the same turn. `delete_note` (`MCPWriteTools+LibraryEdits`), `move_note_to_wing` (`guardWingMove`) and `remove_tag` (`guardEdit`) re-decide and spend inside the act's own transaction. MCPSpec's List forms sentence ("its guard and its once-grant stamp exactly as the single call's") is the truth; the header now says each item takes the single call's posture and names both.
 

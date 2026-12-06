@@ -3,16 +3,13 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`unlink_versions` — one version link taken back by its edge id** (VX-943,
-/// the VX-915 run's batch 6; her relay: "an unlink_versions that takes the ID
-/// link_versions already returns"; the record
-/// `notes/plans/fixes/vx-915-recents-sweep.md` BATCH 6 — and VX-977, the VX-981
-/// run's batch 2, `notes/plans/fixes/vx-981-mcp-door-followups.md`: the rung is
-/// EDIT on both notes, her ruling on P-915-B6-1). A thin projection of
-/// `Operations.unlinkVersionForClient` (the link's tombstone through the one
-/// statement link_versions' own undo writes, ONE client-named undo entry).
+/// **`unlink_versions` — one version link taken back by its edge id**
+/// (VX-943; the rung, EDIT on both notes, is P-915-B6-1's — VX-977). A thin
+/// projection of `Operations.unlinkVersionForClient` (the link's tombstone
+/// through the one statement link_versions' own undo writes, ONE client-named
+/// undo entry).
 ///
-/// **THE ORDER — every answer a pure function of the client's reach (VX-825):**
+/// **THE ORDER — every answer a pure function of the client's reach (R-825):**
 /// 1. the id resolves to a `version_of` link between two notes' placed blocks
 ///    (`Queries.mcpVersionLinkEnds`), else the ONE not-shared shape — no ask,
 ///    nothing to ask about;
@@ -23,20 +20,18 @@ import VariorumCore
 ///    tell the client the far side exists. The unreadable side's ask (at the
 ///    act's rung, edit) is raised silently, as `link_versions` raises one on a
 ///    named note it cannot reach (the answer stays the one shape). A SAVED
-///    VERSION's link is
-///    reached through its NOTE alone (`read_note`'s `version_id` posture: the
-///    version rides its note's read);
+///    VERSION's link is reached through its NOTE alone (`read_note`'s
+///    `version_id` posture: the version rides its note's read);
 /// 3. the act's own facts, before any rung — no grant could make either land,
 ///    so neither raises an ask: a saved version's link refuses in words
-///    (PROVISIONAL P-915-B6-2 — her door promotes there, after a confirm; the
-///    wire never bare-unlinks one, which would declassify the version), and a
+///    (P-915-B6-2 — her door promotes there, after a confirm; the wire never
+///    bare-unlinks one, which would declassify the version), and a
 ///    link already gone refuses in words (P-915-B6-3 — `remove_tag`'s not-worn
 ///    precedent);
-/// 4. **EDIT on both notes** (VX-977 — her ruling on P-915-B6-1: "i imagine
-///    with edit to both, they should also be able to unlink something a user
-///    made. I don't think AI links are stored differently."; VX-943 built it
-///    at write new, the agent's relayed ask), in the link's stored order: the
-///    first short side speaks `rungTooLow` + the asked sentence and raises ITS
+/// 4. **EDIT on both notes** (VX-977, P-915-B6-1: a `version_of` edge carries
+///    no author, so a client at edit unlinks one the author made as well), in
+///    the link's stored order: the first short side speaks `rungTooLow` + the
+///    asked sentence and raises ITS
 ///    ask — a write-new holder hears "may only read, suggest and write new",
 ///    as every past-its-rung arm of the door speaks;
 /// 5. the act, behind a guard that decides both notes again at edit on
@@ -48,18 +43,18 @@ import VariorumCore
 /// refused row of this act with no target (`MCPOwnActivity.hidesTarget` — the
 /// logged note is resolved, not sent).
 extension MCPWriteTools {
-    /// **VX-977 — the act's ONE rung** (her ruling on P-915-B6-1): decided on
+    /// **VX-977 — the act's ONE rung** (P-915-B6-1): decided on
     /// both notes in step 4, re-decided by the act's guard, named by every ask
     /// it raises — read from the catalog's declaration, so the listing, the
     /// decision and the asks can never say two rungs.
     static var unlinkRung: MCPGrantRule.Rung { MCPToolCatalog.unlinkVersions.rung }
 
-    /// P-915-B6-2's sentence (PROVISIONAL — her words pass).
+    /// P-915-B6-2's sentence.
     static let savedVersionLinkWords =
         "That link ties a note to one of its saved versions, so only the author can remove it: in Compare, "
         + "unmarking a saved version promotes it to a regular note."
 
-    /// P-915-B6-3's sentence (PROVISIONAL — her words pass).
+    /// P-915-B6-3's sentence.
     static let linkAlreadyGoneWords = "That link is already gone \u{2014} nothing was unlinked."
 
     // MARK: - The serial body
@@ -144,7 +139,7 @@ extension MCPWriteTools {
                 : .compare(noteID: notes[0], peerIDs: [notes[1]])
             // The receipt names the far note as `detail` — and, for a link inside
             // one note, carries the note ONCE (`detail` nil), so her line says
-            // "inside “A”", never "between “A” and “A”" (the VX-915 ladder's F-7).
+            // "inside “A”", never "between “A” and “A”".
             return (["edge_id": edgeID, "note_ids": notes, "block_ids": unlink.ends.blockIDs, "unlinked": true,
                      "still_versions": unlink.stillVersions],
                     MCPWriteReceipt(clientName: clientName, act: .versionUnlink, targetID: notes[0],

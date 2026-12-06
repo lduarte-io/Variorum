@@ -4,34 +4,34 @@ import MCP
 import VariorumCore
 
 /// **`replace_tag` — tag A → tag B across the client's REACH in one wing**
-/// (VX-812 — the VX-809 run, batch 3; her R-812: "'across a wing' means across
-/// the client's REACH in that wing — the sweep acts on and counts only what the
-/// client can see; hidden wearers of tag A are untouched, unmentioned and
-/// uncounted, so the answer's totals never betray that unreadable rows exist").
+/// (R-812): across a wing means across the client's REACH in that wing — the
+/// sweep acts on and counts only what the client can see; hidden wearers of tag
+/// A are untouched, unmentioned and uncounted, so the answer's totals never
+/// betray that unreadable rows exist.
 ///
-/// **The sweep:** tag A is read by its path among the LIVE tags of `wing_id`
-/// (a path naming none there is a sweep of nothing); its wearers — live,
+/// **The sweep:** tag A is read by its path among the LIVE tags of `wing_id` (a
+/// path naming none there is a sweep of nothing); its wearers — live,
 /// non-version notes with a live application of EXACTLY A (never its subtree:
 /// `remove_tag`'s address) — are walked in creation order, each decided at EDIT
 /// through the one rule (`decide`, never consuming), and ONLY the notes this
-/// client may edit are kept (A-809-13: the walk is over READABLE rows — a hidden
-/// wearer is skipped where a store without it has no row, so the order, the cap
-/// and every count are the same in both). The first 200 kept are swept; the
-/// rest are counted (`remaining`, the kept ones beyond the cap — never a
+/// client may edit are kept (A-809-13: the walk is over READABLE rows — a
+/// hidden wearer is skipped where a store without it has no row, so the order,
+/// the cap and every count are the same in both). The first 200 kept are swept;
+/// the rest are counted (`remaining`, the kept ones beyond the cap — never a
 /// hidden one) so the client calls again.
 ///
-/// **Each swept note is its own act** (`Operations.replaceTagForClient`):
-/// the single-note road's snapshot decision (`onNote` at EDIT — its ask, its
+/// **Each swept note is its own act** (`Operations.replaceTagForClient`): the
+/// single-note road's snapshot decision (`onNote` at EDIT — its ask, its
 /// Activity line), its guard re-deciding inside its own transaction and
-/// stamping a once grant there (a once grant covers ONE item — A-809-18 a.1,
-/// P-809-12), its own client-named ⌥⌘Z entry; an item refusing never stops the
-/// rest. The receipts ride one call-scoped run key (A-809-19) — one line at the
-/// app; Open › the last swept note.
+/// stamping a once grant there (a once grant covers ONE item — P-809-12), its
+/// own client-named ⌥⌘Z entry; an item refusing never stops the rest. The
+/// receipts ride one call-scoped run key (A-809-19) — one line at the app; Open
+/// › the last swept note.
 ///
 /// **The answer** counts the swept set only and carries the fixed scope words
-/// in their notes form (`beyondReachNotesWords` — PROVISIONAL, P-809-1's
-/// family). A call that landed nothing and refused something is an error
-/// answer (the list forms' rule); a sweep with nothing to do is a success.
+/// in their notes form (`beyondReachNotesWords` — P-809-1's family). A call
+/// that landed nothing and refused something is an error answer (the list
+/// forms' rule); a sweep with nothing to do is a success.
 extension MCPWriteTools {
     /// `tag` and `with`: paths, a leading `#` tolerated (`remove_tag`'s
     /// parse); the two must name different tags.
@@ -53,7 +53,7 @@ extension MCPWriteTools {
         return .replaceTag(wingID: wingID, from: from, to: to)
     }
 
-    /// PROVISIONAL (the VX-809 bundle's wording list).
+    /// `tag` and `with` naming one tag (QUESTIONS #262).
     static let sameTagWords = "tag and with name the same tag \u{2014} there is nothing to replace."
 
     func performReplaceTag(
