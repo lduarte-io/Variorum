@@ -1,0 +1,285 @@
+//
+//  ZZVX1262SoakProbeTests.swift — VX-1260 unit 2 (VX-1262). A THROWAWAY probe
+//  under the ignored test scratchpad; never committed (its source is kept as
+//  text under notes/plans/vx-1260/probes/). Built into BOTH product sets: the
+//  new settle (DerivedData/vx1260-u2) and the behavioural revert to the fixed
+//  three-turn loop (DerivedData/vx1260-u2-old). The arm is read at run time
+//  from the host's own path.
+//
+//  Suites, each selectable by TYPE name:
+//  - ZZVX1262RealSoakTests — the REAL TakesBoardSoakTests board soak, repeated
+//    under contention held inside this process (the VX-1233 probe's shape: the
+//    main thread held LOAD ms of every PERIOD, usleep, no CPU, no machine-wide
+//    load). Every issue is captured as an intermittent known issue and printed.
+//  - ZZVX1262DrawTests — the measurement the brief asks for once: after a
+//    forced adoption of a deferred mint, does ONE explicit draw (the settle's
+//    forced layout + display, no await) draw the new card? Then a yield, a
+//    15-ms sleep and a 30-ms pump, each read.
+//  Knobs (each as TEST_RUNNER_<NAME>): VX1262_PROBE_OFF=1 skips both ·
+//  VX1262_REPS (6) · VX1262_LOADS ("8,12") · VX1262_PERIOD (16) ·
+//  VX1262_SEEDS ("21") · VX1262_DRAW_REPS (10).
+//  Every line is printed with the prefix "VX1262[" so a log grep finds them.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum VX1262 {
+    static let env = ProcessInfo.processInfo.environment
+    static var on: Bool { env["VX1262_PROBE_OFF"] != "1" }
+    /// The arm, from where the host was built.
+    static let arm: String = Bundle.main.bundlePath.contains("vx1260-u2-old") ? "old" : "new"
+    static func log(_ line: String) { print("VX1262[\(arm)] \(line)") }
+    static func int(_ key: String, _ fallback: Int) -> Int {
+        env[key].flatMap { Int($0) } ?? fallback
+    }
+    static func ints(_ key: String, _ fallback: [Int]) -> [Int] {
+        env[key].map { $0.split(separator: ",").compactMap { Int($0) } } ?? fallback
+    }
+    static func ms(_ since: Date, _ now: Date = Date()) -> String {
+        String(format: "%.1f", now.timeIntervalSince(since) * 1000)
+    }
+}
+
+/// Holds the main thread `busyMs` in every `periodMs` (usleep — no CPU), so
+/// main-actor jobs queue behind it and drain together. Inside this process only.
+@MainActor
+final class VX1262Contention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+// MARK: - The real soak, repeated under contention
+
+@MainActor
+@Suite("VX1262 probe — the real board soak under in-process contention",
+       .serialized, .enabled(if: VX1262.on))
+struct ZZVX1262RealSoakTests {
+    @Test func theRealSoakUnderContention() async throws {
+        let reps = VX1262.int("VX1262_REPS", 6)
+        let loads = VX1262.ints("VX1262_LOADS", [8, 12])
+        let period = VX1262.int("VX1262_PERIOD", 16)
+        let seeds = VX1262.ints("VX1262_SEEDS", [21]).map { UInt64($0) }
+        VX1262.log("REAL begin reps=\(reps) loads=\(loads) period=\(period)ms seeds=\(seeds)")
+        for load in loads {
+            var redCases = 0
+            var stripReds = 0
+            for rep in 0..<reps {
+                let contention = VX1262Contention(busyMs: load, periodMs: period)
+                for seed in seeds {
+                    let captured = LockIsolated<[String]>([])
+                    let began = Date()
+                    try await Testing.withKnownIssue(isIntermittent: true) {
+                        try await TakesBoardSoakTests().randomizedBoardSoakHoldsEveryInvariant(seed: seed)
+                    } matching: { issue in
+                        captured.withValue {
+                            $0.append(issue.comments.map(\.rawValue).joined(separator: " ")
+                                + " :: " + String(describing: issue))
+                        }
+                        return true
+                    }
+                    let messages = captured.value
+                    if !messages.isEmpty { redCases += 1 }
+                    if messages.contains(where: { $0.contains("strips") }) { stripReds += 1 }
+                    VX1262.log("REAL load=\(load) rep=\(rep) seed=\(seed) \(VX1262.ms(began))ms \(messages.isEmpty ? "GREEN" : "RED")")
+                    for message in messages {
+                        VX1262.log("REAL load=\(load) rep=\(rep) seed=\(seed) ISSUE \(message)")
+                    }
+                }
+                contention.stop()
+            }
+            VX1262.log("REAL load=\(load) SUMMARY reps=\(reps) red-cases=\(redCases) strip-reds=\(stripReds)")
+        }
+        VX1262.log("REAL end")
+    }
+}
+
+// MARK: - The explicit-draw measurement
+
+@MainActor
+@Suite("VX1262 probe — does one explicit draw draw an adopted card",
+       .serialized, .enabled(if: VX1262.on))
+struct ZZVX1262DrawTests {
+    // The soak's harness, copied (TakesBoardSoakTests.swift).
+    private func pump(_ seconds: TimeInterval = 0.03) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func draw(_ window: NSWindow, _ hosting: NSView) {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+    }
+
+    private func turn(_ window: NSWindow, _ hosting: NSView) async {
+        draw(window, hosting)
+        pump()
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(15))
+    }
+
+    private func waitFor(
+        _ window: NSWindow, _ hosting: NSView, _ predicate: () -> Bool
+    ) async -> Bool {
+        let bound = Date().addingTimeInterval(10)
+        while !predicate() {
+            guard Date() < bound else { return false }
+            await turn(window, hosting)
+        }
+        return true
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func minis(_ hosting: NSView, _ model: TakesViewModel, block: String) -> Int {
+        let ids = Set((model.projection.fans[block] ?? []).map(\.id))
+        return panes(in: hosting).filter { pane in
+            guard let raw = pane.identifier?.rawValue, raw.hasPrefix("pane:mini|") else { return false }
+            return ids.contains(String(raw.dropFirst("pane:mini|".count)))
+        }.count
+    }
+
+    /// Synchronous on purpose: in an async body a bare `db.read {}` resolves to
+    /// the async overload, and an await would let the deferred pipeline run.
+    private static func storedProjection(_ db: AppDatabase, _ postID: String) throws -> Queries.TakesProjection {
+        try db.read { try Queries.takesProjection($0, post: postID) }
+    }
+
+    @Test func oneExplicitDrawAfterAForcedAdoption() async throws {
+        let reps = VX1262.int("VX1262_DRAW_REPS", 10)
+        VX1262.log("DRAW begin reps=\(reps)")
+        var drawnByTheDraw = 0
+        for rep in 0..<reps {
+            if try await oneRep(rep) { drawnByTheDraw += 1 }
+        }
+        VX1262.log("DRAW SUMMARY reps=\(reps) drawn-by-the-explicit-draw=\(drawnByTheDraw)")
+    }
+
+    /// The deferral pins' staging, copied (`withADeferredMint`), then the
+    /// forced adoption and the reads. Returns whether the explicit draw drew it.
+    private func oneRep(_ rep: Int) async throws -> Bool {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let defaults = UserDefaults.standard
+        let saved = ["takesGridRows", "takesGridCols", "takesBeneathCount"].map {
+            ($0, defaults.object(forKey: $0))
+        }
+        defaults.set(2, forKey: "takesGridRows")
+        defaults.set(1, forKey: "takesGridCols")
+        defaults.set(2, forKey: "takesBeneathCount")
+        defer {
+            for (key, value) in saved {
+                if let value { defaults.set(value, forKey: key) }
+                else { defaults.removeObject(forKey: key) }
+            }
+        }
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let base = String(repeating: "soaked prose that outgrows the strip rule. ", count: 6)
+            let (postID, m1, m3): (String, String, String) = try {
+                let post = try session.operations.createPost(title: "deferral post")
+                let m1 = try session.operations.newBlock(in: post.id, text: base + "One.")
+                _ = try session.operations.newBlock(in: post.id, text: base + "Two.")
+                let m3 = try session.operations.newBlock(in: post.id, text: base + "Three.")
+                for source in [m1, m1, m1, m3] {
+                    let take = try session.operations.branchVariant(
+                        source.block.id, from: source.variant.id)
+                    try session.operations.autosave(
+                        take.id, text: base + "take on \(source.block.id.suffix(4)).",
+                        charDelta: 6)
+                }
+                return (post.id, m1.block.id, m3.block.id)
+            }()
+            _ = session.autosave(forPost: postID, sleep: { _ in throw CancellationError() })
+            let model = TakesViewModel(session: session, postID: postID)
+            let observing = Task { await model.start() }
+            let window = NSWindow(
+                contentRect: NSRect(x: 80, y: 80, width: 1200, height: 900),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer {
+                observing.cancel()
+                model.teardown()
+                window.orderOut(nil)
+                window.close()
+            }
+            let hosting = NSHostingView(
+                rootView: TakesBoardView(session: session, postID: postID, model: model))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            try #require(await waitFor(window, hosting) { !model.projection.slots.isEmpty })
+            await model.setFanStyle(.marginGrid)
+            try #require(await waitFor(window, hosting) { model.projection.fanStyle == .marginGrid })
+            model.toggleExpanded(m1)
+            try #require(await waitFor(window, hosting) { minis(hosting, model, block: m1) == 4 })
+            let ringTake = try #require(model.projection.fans[m3]?.first?.id)
+            model.focus(TakesViewModel.PaneKey(
+                columnID: TakesBoardView.fanColumnID, blockID: m3, variantID: ringTake))
+            for _ in 0..<3 { await turn(window, hosting) }
+            model.paneEdited(variantID: ringTake, newText: base + "typed while a door is pressed.")
+            try #require(model.autosave.isDirty)
+            try #require(await model.newBlankTake(blockID: m1) != nil)
+            for _ in 0..<3 { await turn(window, hosting) }
+            let stored = try Self.storedProjection(db, postID)
+            model.deliver(stored)
+            let held = model.projection.fans[m1]?.count ?? 0
+            let before = minis(hosting, model, block: m1)
+            try #require(held == 4 && before == 4 && (stored.fans[m1]?.count ?? 0) == 5,
+                         "premise: deferred (held \(held), drawn \(before))")
+
+            let adoptedAt = Date()
+            model.adopt(stored)
+            let r0 = minis(hosting, model, block: m1)
+            draw(window, hosting)
+            let r1 = minis(hosting, model, block: m1)
+            let r1ms = VX1262.ms(adoptedAt)
+            await Task.yield()
+            let r2 = minis(hosting, model, block: m1)
+            let r2ms = VX1262.ms(adoptedAt)
+            try? await Task.sleep(for: .milliseconds(15))
+            let r3 = minis(hosting, model, block: m1)
+            let r3ms = VX1262.ms(adoptedAt)
+            pump()
+            let r4 = minis(hosting, model, block: m1)
+            let r4ms = VX1262.ms(adoptedAt)
+            VX1262.log("DRAW rep=\(rep) adopted=\(model.projection.fans[m1]?.count ?? 0) r0.noDraw=\(r0) r1.explicitDraw=\(r1) +\(r1ms)ms r2.yield=\(r2) +\(r2ms)ms r3.sleep15=\(r3) +\(r3ms)ms r4.pump30=\(r4) +\(r4ms)ms appActive=\(NSApp.isActive)")
+            await model.autosave.flushNow()
+            return r1 == 5
+        }
+    }
+}

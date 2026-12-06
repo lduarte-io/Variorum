@@ -1,10 +1,10 @@
 # VX-1260 UNIT 2 — the soak waits for the thing (VX-1262)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** pieces 1–3 and the probe are built in both product sets (`DerivedData/vx1260-u2`, `DerivedData/vx1260-u2-old`) but NOTHING HOSTED HAS RUN — every claim about them is PENDING the window (WINDOW PLAN below); the final build is NOT STARTED; no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the window RAN (claim `vx-1260`, 05:54:38 → 06:02:00) and did NOT read wholly as predicted — both new pins failed in every NEW launch on ONE issue each, a setup defect of mine (the staging leaves `withRandomNumberGenerator` unset; FOR THE ORCHESTRATOR 6), so the suite is NOT green ×3 on any tree yet. Per the GO, nothing was adjusted: the fix is proposed, not written. NOT done: the fix, a follow-up window (N1 ×3, and O1 again, on the fixed tree), deleting the probe and `DerivedData/vx1260-u2-old`, the final build. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the design ruling is A-1260-6. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1262SoakProbeTests.swift` (ignored path; compiled into both product sets; deleted before the final build, its source kept as text under `notes/plans/vx-1260/probes/`).
+**Runs I started that are still alive:** none. **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1262SoakProbeTests.swift` (ignored path; compiled into both product sets; still on disk, to be deleted before the final build). Its source is kept as text, byte-identical (sha256 `2249a81c…c1be6a`): `notes/plans/vx-1260/probes/ZZVX1262SoakProbeTests.swift.txt`. `DerivedData/vx1260-u2` and `DerivedData/vx1260-u2-old` still stand.
 
 **Reverts in flight:** none. The one behavioural revert (the generic `settle`'s body put back to the fixed loop with the hook kept — `for t in 0..<minTurns { await turn(window, hosting); endOfTurn?(t) }` — on top of the committed `6029d96c3`) was applied only to build `DerivedData/vx1260-u2-old` (`** TEST BUILD SUCCEEDED **` 05:51), then restored with `git restore --staged --worktree App/Variorum/VariorumTests/TakesBoardSoakTests.swift`; `git diff` empty and `git status --porcelain` empty at 05:52. Proof the two product sets differ exactly there (MEASURED, `strings` of each built `VariorumTests`): the new settle's failure text "the projection was still moving" is in `vx1260-u2` (1) and absent from `vx1260-u2-old` (0); both carry the two pins and the probe.
 
@@ -19,8 +19,8 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the desi
 | 5 | The probe (contention legs + the explicit-draw measurement), ignored scratchpad | BUILT into `DerivedData/vx1260-u2` (`** TEST BUILD SUCCEEDED **` 05:47; its suite names and the two pins' names in the built `VariorumTests` binary) |
 | 6 | The products: new (`DerivedData/vx1260-u2`) and the behavioural revert (`DerivedData/vx1260-u2-old`) | DONE — NEW at `6029d96c3` + the probe (05:47); OLD at `6029d96c3` + the revert + the probe (05:51), the revert restored, `git diff` empty |
 | 7 | The WINDOW PLAN, then READY | DONE (this commit) — below |
-| 8 | The window, read | NOT STARTED — the orchestrator's GO |
-| 9 | The final tree: probe deleted (source kept as text), `-old` deleted, last `build-for-testing` in `DerivedData/vx1260-u2`, its SHA here | NOT STARTED |
+| 8 | The window, read | DONE (this commit) — WINDOW, READ below: O1's red-on-old exactly as predicted; O2 reproduced the gate's red under contention (1 of 12) and N2 held 12 of 12; N3 10 of 10; BUT both new pins failed on a setup defect in every NEW launch (one issue each, the unset random-number dependency) |
+| 9 | The final tree: probe deleted (source kept as text), `-old` deleted, last `build-for-testing` in `DerivedData/vx1260-u2`, its SHA here | NOT STARTED — waits on the orchestrator's ruling on the fix (FOR THE ORCHESTRATOR 6); the probe's source is kept as text already |
 
 ## PIECE 1 — THE SETTLE'S RULE (written; hosted behaviour PENDING)
 
@@ -79,3 +79,57 @@ The same staging with a `DebounceGate` as the debounce sleep: the coordinator's 
 3. **Piece 2 hands the stored projection to `model.deliver` itself** before the forced moment, so "the delivery is deferred" is a fact the pin made (a delivery offered and not adopted), not an absence inferred from the counts. The natural delivery arrives too and is deferred the same way.
 4. **The contention legs run seed 21 only by default** (`TEST_RUNNER_VX1262_SEEDS=7,21` runs the real test's order and doubles the time).
 5. **The mounts now stop the test (`#require`)** when the first projection never arrives, where the Takes soak used to expect and run on against an empty board.
+
+(Choices 1–5 were accepted as built in the GO.)
+
+6. **THE WINDOW'S SURPRISE — a setup defect of mine, the fix proposed and NOT written (the GO's rule: do not adjust a test inside a surprise; return with it).** `withADeferredMint`'s `withDependencies` leaves `withRandomNumberGenerator` unset, so every mint's fractional-index jitter (`VariorumCore/FractionalIndex.swift:46`) records "has no test implementation" once per test: both pins fail on that one issue in every run, on every tree, with all their own expectations holding (WINDOW, READ). **The proposed fix, one line**, beside `$0.date` in `withADeferredMint` — the soak's own setting: `$0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 21))`. It changes what the staging hands the store (seeded jitter instead of the system generator the unimplemented dependency falls back to), nothing any pin checks.
+   **The follow-up this needs (my proposal):** apply the line, commit, build the fixed tree WITHOUT the probe into `DerivedData/vx1260-u2` (those become the final products), and the fixed tree with the same settle revert into `DerivedData/vx1260-u2-old`; then ONE short window — `TakesBoardSoakTests` ×3 fresh launches on NEW (predicted "Test run with 5 tests in 1 suite passed", no issue; `--expect-at-least 5`; ≈ 40 s a launch) and once on OLD (predicted "… failed … with 2 issues", exactly O1's two lines without the dependency report). ≈ 3–4 minutes, QUIET not needed. The contention legs and the draw measurement need no re-run: the fix touches only the pins' staging, not the settle or the soak. Then the probe and `-old` are deleted and the final SHA recorded.
+7. **My window plan miscounted the suite** (8 for 5 — the bundle counts a parameterized test once). The legs after N1a used `--expect-at-least 5`; the follow-up's numbers above are the corrected ones.
+
+## WINDOW, READ (claim `vx-1260`, 05:54:38 → 06:02:00 on 2026-12-06; the coordinator's GO for 25 minutes; effectively quiet)
+
+**Machine (MEASURED):** the coordinator's pre-checks at 05:54 read Ambient off, zero instances, zero simulators, no Problem Reporter, load 2.7, the one other open effort doing docs only. Mine at 05:54:42: zero instances by path, `git status --porcelain` empty, `git diff --stat 6029d96c3 HEAD -- ':!notes'` empty, zero `Variorum-*.ips`, no Problem Reporter, no other `xcodebuild`/`swift-build`/`swift-frontend`, load 2.69 / 5.50 / 5.33, the probe's sha256 `2249a81c…` as built. After every leg: zero instances by path, zero new `.ips`, no Problem Reporter. At the release: the same, the tree clean.
+
+| Leg | Products · TYPE · knobs | Start → end (load at each) | The run's own line | `assert-tests-ran` |
+|---|---|---|---|---|
+| N1a | NEW · `TakesBoardSoakTests` | 05:54:46 (2.56) → 05:55:29 (2.39) | "Test run with 5 tests in 1 suite failed after 24.621 seconds with 2 issues." | ZERO (2) — executed 5 (passed 3, failed 2); the ZERO is my plan's `--expect-at-least 8`, a miscount (below) |
+| O1 | OLD · `TakesBoardSoakTests` | 05:56:00 (2.35) → 05:56:41 (2.39) | "Test run with 5 tests in 1 suite failed after 23.791 seconds with 4 issues." | RED (1) — executed 5 (passed 3, failed 2); RED on purpose |
+| O2 | OLD · `ZZVX1262RealSoakTests` · `VX1262_REPS=6 VX1262_LOADS=8,12` | 05:56:50 (2.55) → 05:58:16 (2.85) | "Test run with 1 test in 1 suite passed after 74.782 seconds with 1 known issue." | GREEN (0) — executed 1 (expected failures 1) |
+| N2 | NEW · same | 05:58:28 (3.10) → 05:59:58 (2.10) | "Test run with 1 test in 1 suite passed after 76.100 seconds." | GREEN (0) — executed 1 (passed 1) |
+| N1b | NEW · `TakesBoardSoakTests` | 06:00:04 (2.01) → 06:00:41 (1.94) | "Test run with 5 tests in 1 suite failed after 24.876 seconds with 2 issues." | RED (1) — executed 5 (passed 3, failed 2) |
+| N1c | NEW · `TakesBoardSoakTests` | 06:00:41 (1.94) → 06:01:16 (1.69) | "Test run with 5 tests in 1 suite failed after 24.545 seconds with 2 issues." | RED (1) — executed 5 (passed 3, failed 2) |
+| N3 | NEW · `ZZVX1262DrawTests` · `VX1262_DRAW_REPS=10` | 06:01:28 (1.90) → 06:01:52 (1.91) | "Test run with 1 test in 1 suite failed after 7.414 seconds with 1 issue." | RED (1) — executed 1 (failed 1) |
+
+**The surprise — NOT as predicted (MEASURED, every NEW launch):** `anAdoptionAtTheEndOfASettleTurnIsDrawnBeforeTheCheck()` and `aMintBehindPendingTypingIsAdoptedWhenTheTypingLandsAndDrawn()` each FAILED with exactly ONE issue: "Issue recorded" at `WithRandomNumberGenerator.swift:59:15` — "↳ @Dependency(\.withRandomNumberGenerator) has no test implementation, but was accessed from a test context: Location: VariorumCore/FractionalIndex.swift:46". The fractional-index jitter reads that dependency on every mint (`newBlock`, `branchVariant`, `newBlankVariant`), and the pins' staging `withADeferredMint` sets `database`, `uuid` and `date` but not `withRandomNumberGenerator`, which the soak sets. In N1a, N1b and N1c no other issue line appears (counted: zero issue lines not at `WithRandomNumberGenerator`): no premise, no claim and no invariant of either pin failed. So on the NEW settle, three launches, both pins' own expectations held — the forced adoption at the end of turn 2 was drawn before the check, and the deferred mint was adopted at the debounce's own flush and drawn — but neither pin PASSED, and the suite is not green on this tree. The probe's copy of the staging has the same omission (N3's one issue is the same report).
+
+**The count was my miscount, not a missing verdict:** the result bundle counts a parameterized test once (the three soaks run two cases each), so the suite holds 5 tests — 3 soaks + 2 pins — not 8. N1a's ZERO verdict is that alone (`executed 5 … from the result bundle`, every test of the suite ran); the later suite legs used `--expect-at-least 5`.
+
+**The three soaks on the NEW settle (MEASURED, three launches):** green every time — the Takes soak (both seeds) 9.654 / 9.791 / 9.571 s, the compare soak 7.386 / 7.408 / 7.353 s, the canvas soak 5.770 / 5.851 / 5.778 s; no "still moving" and no "had not arrived" line anywhere. On the OLD settle (O1): 9.211, 7.176, 5.705 s. The quiet-turn rule costs about 0.4 s on the Takes soak's two seeds and nothing measurable on the other two (one launch against three — a READING).
+
+**O1 — the red-on-old, AS PREDICTED (MEASURED):** `anAdoptionAtTheEndOfASettleTurnIsDrawnBeforeTheCheck()` "failed after 0.801 seconds with 3 issues": the dependency report, then "Expectation failed: drawnAfter == storedCount ↳ the board draws the stored fan of 5 — it drew 4" (`TakesBoardSoakTests.swift:659`) and "Expectation failed: count == fanCount ↳ [an adoption at the end of the third turn] block 0001 strips 4 cards for a fan of 5" (`:236`, the shared invariant-5 helper) — the two predicted lines word for word, m1's id ending 0001 as read. No premise line: the deferral held to the forced moment (the model held 4). `aMintBehindPendingTypingIsAdoptedWhenTheTypingLandsAndDrawn()` failed only by the dependency report (its claims held on old too, as predicted — it is not the red-on-old pin). The three soaks passed.
+
+**O2 and N2 — the real soak (seed 21) under contention held inside the test process (MEASURED, each rep's own `VX1262[` line):**
+
+| Load (ms held of every 16) | Rep | OLD settle (O2) | NEW settle (N2) |
+|---|---|---|---|
+| 8 | 0 | GREEN 6127.7 ms | GREEN 6350.5 ms |
+| 8 | 1 | **RED 6004.0 ms — "[seed 21 step 14 expand] block 0001 strips 4 cards for a fan of 5"** | GREEN 6140.0 ms |
+| 8 | 2 | GREEN 5966.9 ms | GREEN 6182.7 ms |
+| 8 | 3 | GREEN 6117.5 ms | GREEN 6191.3 ms |
+| 8 | 4 | GREEN 5998.9 ms | GREEN 6233.5 ms |
+| 8 | 5 | GREEN 6008.1 ms | GREEN 6249.3 ms |
+| 12 | 0 | GREEN 6371.4 ms | GREEN 6454.7 ms |
+| 12 | 1 | GREEN 6440.1 ms | GREEN 6409.2 ms |
+| 12 | 2 | GREEN 6429.0 ms | GREEN 6462.2 ms |
+| 12 | 3 | GREEN 6401.8 ms | GREEN 6438.7 ms |
+| 12 | 4 | GREEN 6454.5 ms | GREEN 6503.7 ms |
+| 12 | 5 | GREEN 6457.8 ms | GREEN 6480.9 ms |
+| | **Summary** | load 8: `red-cases=1 strip-reds=1`; load 12: `0 0` | load 8: `0 0`; load 12: `0 0` |
+
+**What O2/N2 show (MEASURED, 12 reps each):** on the old settle, in-process contention reproduced the gate's own red — seed 21, step 14, the exact text the VX-282 and phase 18k gates recorded — once in twelve, inside a single host and with no machine-wide load; on the new settle, none in twelve. One red in twelve cannot carry a rate, and zero in twelve cannot prove the red gone; that is what piece 2 is for, and O1 is its red-on-old. The new settle cost ≈ 2 % per rep at load 8 and ≈ 0.5 % at load 12.
+
+**N3 — the explicit draw, measured once (MEASURED, 10 reps, one host):** in every rep the forced adoption read `r0.noDraw=4` (the board undrawn, as VX-1233's r0 read), and ONE explicit forced draw with no await — `layoutSubtreeIfNeeded` · `layoutIfNeeded` · `displayIfNeeded` — drew the fifth card: `r1.explicitDraw=5` at +25.9 to +33.3 ms after the adoption (the draw itself), then 5 at the yield, the 15-ms sleep and the 30-ms pump. `DRAW SUMMARY reps=10 drawn-by-the-explicit-draw=10`. `appActive=false` throughout. So in this host the adoption's update is drawn by the next forced draw — the quiet-turn rule's "another turn" is enough, and (a READING) a settle whose last act before the check were a forced draw would also have closed this race; the rule stands as ruled either way.
+
+## THE GATE'S SEAM (the coordinator's owed check — no product file changed to make it)
+
+`DebounceGate.sleep` (and piece 2's `{ _ in throw CancellationError() }`) reach the autosave through ONE existing seam: `AppSession.autosave(forPost:debounce:sleep:)`'s `sleep` parameter (`App/Variorum/Shared/AppSession.swift`, the `sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }` default), which hands it to `AutosaveCoordinator.init(runner:debounce:sleep:)` ("Injectable for deterministic tests (the default is the real clock)", `App/Variorum/Shared/AutosaveCoordinator.swift`). The session mints a post's coordinator on its FIRST acquisition and returns that same coordinator to every later one, so the pins acquire it first, before the `TakesViewModel`, whose `init` then receives the gated coordinator; the coordinator's own `schedule()` task calls the injected sleep and then `flushNow()`. The same seam with the same throwing sleep is already used by `SyncBeforeRoundTests` and `MCPHerEditorDoorTests`. Proof nothing in the product moved (MEASURED): `git diff --stat d797d42ff HEAD -- App/Variorum/Variorum App/Variorum/Shared Sources Package.swift App/Variorum/Variorum.xcodeproj` is EMPTY; this unit's whole diff is `TakesBoardSoakTests.swift` and this record (and the probe's text).
