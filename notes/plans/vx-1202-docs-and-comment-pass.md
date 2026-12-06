@@ -165,7 +165,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 20 | OperationContracts "never `name`", the `poolDragCopy` entry and the presentation entry (S4-27e) | VX-1242 | DONE (1A, the VX-1242 commit) |
 | 21 | AppSpec §9 (and OperationContracts where it repeats it): a branch lands right after its source (R-1236-7) | VX-1243 | DONE (1A, the VX-1243 commit) |
 | 22 | OperationContracts: entries for `takeToBlockBelow` and `takesToBlocks`; AppSpec §9's one line | VX-1200 | DONE (1A, the VX-1200 commit) |
-| 23 | OperationContracts: `divide`'s wire clause, in `renameTag`'s form | VX-1191 | TODO |
+| 23 | OperationContracts: `divide`'s wire clause, in `renameTag`'s form | VX-1191 | DONE (1A, the VX-1191 commit) |
 | 24 | SurfaceContracts: the line for Delete in Every Take and Replace All in Every Take | VX-1195 | TODO |
 | 25 | SurfaceContracts: the Finished door's quoted words; the two ratified PROVISIONAL marks (P-849-5, P-849-4) | VX-1030 | TODO |
 | 26 | The "every AI write" sentence — AppSpec §12, SurfaceContracts' MCP door paragraph, MCPSpec: decided and run in one uninterrupted turn, edit-rung acts re-check inside the transaction (R-1236-8); `save_commit` registers no undo entry (A-10); undoing an AI's text edit (R-1236-5) | VX-1245 + VX-1238 + VX-1244 | TODO |
@@ -329,7 +329,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 20 (VX-1242) | DONE (the VX-1242 commit) |
 | 21 (VX-1243) | DONE (the VX-1243 commit) |
 | 22 (VX-1200) | DONE (the VX-1200 commit) |
-| 23 (VX-1191) | NOT-STARTED |
+| 23 (VX-1191) | DONE (the VX-1191 commit) |
 | 24 (VX-1195) | NOT-STARTED |
 | 25 (VX-1030) | NOT-STARTED |
 | `Tools/canon-size` · the changed-sentence table | PENDING (at the end) |
@@ -341,3 +341,4 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 - **20, VX-1242.** `poolDragCopy` mints the copy with `name: source.name` beside `presentation` and copies the live comments (`Operations+Pool.swift`, the S4-27e comment at the mint). No other "never `name`" sentence stands in AppSpec, SurfaceContracts, OverallModel or MCPSpec (grep).
 - **21, VX-1243.** `branchVariant` places the new take at `FractionalIndex.between(source.fanPosition, next)` — between its source and the take after it; `newBlankVariant` at `between(MAX(fan_position), nil)` with a nil parent; `bringBackCommitAsTake` at the fan's end (`Operations+Variant.swift`). OperationContracts' "**newBlankVariant(block)** is the same with empty text" would now have claimed a parent and a place beside the source, so it says what the code does; AppSpec's blank-take clause gains "at the fan's end".
 - **22, VX-1200.** Derived from `Operations+TakeStructure.swift` whole and `TakeStructureTests` (its two suites' test names are the contract's clauses): `placedContext` (`blockNotFound`, `blockNotPlaced`, `lockedPost`), `convertibleTake` (`variantNotFound`, `archivedVariant`), the empty-take guard (`emptyTakeCannotBecomeABlock`), `ensureNotLastActive` (`lastActiveVariant`), `noConvertibleTakes`; `mintBlock` at `.after(…)` with the source's presentation and the take's label, `insertLineageEdge(originOp: "manual")`, `copyLiveComments`, `archiveTakeRow` (the default reassigned, the chosen pointer left), `touchContainer`; `registerTakeConversions` → `registerStructuralEntry(minting:archivingTakes:)` under "Move Take into a Block" / "Turn Takes into Blocks". Doors: `CapabilityRegistry` (⌥⌘⏎, ⇧⌥⌘⏎; menu bar and context menu — the Block menu in `EditorCommands`, the take card menu in `TakesShared`), the phone's `MobileTakesBrowser`; the wire's `takeToBlockForClient` / `takesToBlocksForClient` through `registeringUndo(as:)`. Placed in "The split taxonomy" after `mergeCeremony` in both files, beside the other block-minting structural acts; AppSpec §9's conventions paragraph already stamps both as touch-without-churn, which the entry repeats.
+- **23, VX-1191.** `Operations.divideBlock` (`Operations+MCPEdits.swift`): when the measured fan has one take and the arrangement yields a cut in it (`plainCut` — any `takes` form, or a per-take `.at` cut on the shown take), it runs `divide(blockID, cut:, guardedBy:)` inside `registeringUndo(as: undoLabel)` — the plain divide, the block keeping its identity as the first half (P-1166-5). The clause follows `renameTag`'s form, the VX id the divide family's other wire clauses cite (VX-159).
