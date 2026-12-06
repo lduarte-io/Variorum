@@ -103,9 +103,9 @@ For each: the canon wins (a code fix, and the ticket leaves the docs pass) or th
 | Id | Ticket | Canon says | The code does | Mark |
 |---|---|---|---|---|
 | B-01 | VX-1241 | OperationContracts and AppSpec §9: the whole-note version operations register "no undo entry". | `saveNoteVersion` registers one, labelled "Save a Version" (`Operations+NoteVersions.swift`). `restoreNoteVersion` registers none. | Holds |
-| B-02 | VX-1242 | OperationContracts, `poolDragCopy`: "copies comments and presentation but never `name`". | The name is copied, citing S4-27e: "the NAME rides too" (`Operations+Pool.swift`). | Holds |
+| B-02 | VX-1242 | OperationContracts, `poolDragCopy`: "copies comments and presentation but never `name`". | The name is copied, citing S4-27e: "the NAME rides too" (`Operations+Pool.swift`). | Holds. **Already ruled (S4-27e): the code wins**; a stale line, no call needed |
 | B-03 | VX-1243 | AppSpec §9: `branchVariant` mints a take "at the next fan position". | The new take is placed between its source and the take after it (`Operations+Variant.swift`). | Holds |
-| B-04 | VX-1244 | MCPSpec: "an MCP undo writes back only while the row still reads the act's value; otherwise it is quiet and retires its entry". | True of the metadata acts. For `edit_take` the entry is a text restore: if she typed since, the app asks, commits her newer words, then restores the earlier text. | Canon holds; code as reported |
+| B-04 | VX-1244 | MCPSpec: "an MCP undo writes back only while the row still reads the act's value; otherwise it is quiet and retires its entry". | True of the metadata acts. For `edit_take` the entry is a text restore: if she typed since, the app asks, commits her newer words, then restores the earlier text. | Holds (code re-read at the sitting). **Ruled R-1236-5: the build wins** |
 | B-05 | VX-1245 | AppSpec §12, SurfaceContracts and MCPSpec: every AI write runs "with the grant check inside the operation's own transaction". | Edit-rung acts re-decide inside the transaction. The first suggest and write-new tools decide on a read just before the act, in the same serial turn. The 13n-b record accepts the window as P-13nb-U2-8. | Canon holds; code as reported |
 | B-06 | VX-1246 | SyncSpec §6, the metadata row: "re-apply local intent on top if still meaningful, else accept". | `Sync/Merge.swift`: "server-version-wins (CAS rebase; local intent dropped)", except a local delete mark and the daily Journal's delete mark. | Holds |
 | B-07 | VX-1247 | SyncSpec §1: "mobile's surface is deliberately narrow"; §7: "structural editing is desktop-only by product design". | CoreDescription pillar 8: the phone is "a complete, comprehensive app"; it divides and merges. §7's acceptance of duplicated text leans on the old premise. | Holds |
@@ -135,8 +135,8 @@ C-03 and C-04 are prose in the walk's fixture (`Tests/VariorumCoreTests/Protecti
 | D-01 | VX-1252 | `LETTER.md` | Takes allow control "by enabling a "write new" tier of AI permissions". | Adding a take beside hers is the suggest rung (`MCPToolCatalog`, `add_take`). | Holds |
 | D-02 | VX-1252 | `LETTER.md` | "AI access is visible always". | Since VX-934 the `ai_marks` switch hides the shared icon and the Private eye. | Holds |
 | D-03 | VX-1252 | `LETTER.md` | "⌥⌘Z can always undo the latest AI change". | Structural undo is one history per session; ⌥⌘Z undoes the AI's change only while it is the newest entry. | Sentence holds; behaviour as reported |
-| D-04 | VX-1253 | `MCPSession.instructions`; two tool descriptions | "commits stay"; "these commits stay even if the edit is undone". | True of undo. The AI edit's before and after commits are quiet commits, thinned after 90 days beyond a take's newest ten (A-13). | Holds |
-| D-05 | VX-1254 | `notes/mcp-invisibility-residuals.md`; the site's MCP guide | An AI "can't read an unshared note, search it, list it, or count it". | QUESTIONS 218 accepts one case: a capped book's note limit crosses the wire, so a client can bound how many members it cannot see. | Holds |
+| D-04 | VX-1253 | `MCPSession.instructions`; two tool descriptions | "commits stay"; "these commits stay even if the edit is undone". | True of undo. The AI edit's before and after commits are quiet commits, thinned after 90 days beyond a take's newest ten (A-13). | Holds. **Ruled R-1236-4** (her words in the sitting record) |
+| D-05 | VX-1254 | `notes/mcp-invisibility-residuals.md`; the site's MCP guide | An AI "can't read an unshared note, search it, list it, or count it". | QUESTIONS 218 accepts one case: a capped book's note limit crosses the wire, so a client can bound how many members it cannot see. | Holds. **Ruled R-1236-3: narrow the guide** |
 | D-06 | VX-1255 | `notes/brand/LAUNCH-CONTENT-NOTES.md` | "18 sealed text-bearing columns". | The registry in `Sync/SyncSchema.swift` seals 23 (counted here). | Holds |
 
 The letter is seeded into the app as the note titled "readme", so a change to it touches the seed as well as the file. The site is its own repo.
@@ -174,6 +174,27 @@ Each answer becomes a canon line, a ticket of its own, or nothing.
 | F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. |
 | F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. |
 | F-09 | The 80% threshold has no Settings pane, and a replacement counts both the characters removed and those typed. The behaviour she wants? | Both match canon (AppSpec §10). The record gives no reason for 0.8. |
+
+## SITTING RECORD — her calls on the items that waited for her (2026-12-05, by the question tool, three at a time)
+
+Her words: "use the question tool to bring me the other issues that need me in batches of 3 at a time. make sure the question has context written in it".
+
+Each ruling's work stays in its ticket under VX-1202. An option's label is quoted as she picked it; her own typed answers are quoted whole.
+
+**Before the batches (chat):**
+
+- **R-1236-1 — B-10, the Library's sort: not a disagreement.** Her words are under section B. VX-1250 closed.
+- **R-1236-2 — A-32, pillar 7: reword it; the default sort stays last edited.** Her words are under section A. The new sentence waits for her yes on VX-1237.
+
+**Batch 1:**
+
+- **R-1236-3 — D-05 (VX-1254), a hidden note's count: "Narrow the guide (Recommended)".** The site's MCP guide (its "count it" sentence and "Not what fills it, not how many") and `notes/mcp-invisibility-residuals.md` are reworded to say that a full capped book lets an AI work out how many notes it cannot see, never which or what they say. No code change. The words come to her as a draft; the site is its own repo, deployed at her word.
+- **R-1236-4 — D-04 (VX-1253), "commits stay": her own answer,** "I don't know if adding a line in the AI door's instructions is the right place for the communication but I feel like on some level the issue should just be that people understand that automatic commits are kept for 90 days by default. and then this can just make it clear it's a quiet commit". My reading, labelled mine: no retention sentence is added to the door's instructions; the commits an AI's edit leaves are named as quiet commits where they are described, so the general rule covers them; and the general rule (quiet commits are tidied after 90 days by default) is made easy to learn where people learn about commits. Where that is, she left open. What exists today: Settings says it ("Old quiet commits: Tidy them after 90 days (recommended)", with its help line); the site's guide and the field guide do not. Seen while recording this: the guide's "Commits it saves stay, as yours do" is about `save_commit`, whose commits are hers exactly and are never tidied, so that line is true as written; the quiet ones are the before and after pair around `edit_take` and `restore_commit`.
+- **R-1236-5 — B-04 (VX-1244), undoing an AI's text edit: "The build wins (Recommended)".** MCPSpec's sentence, its twin in SurfaceContracts' MCP door paragraph, and the site guide's "If you've changed the same thing since, the undo leaves your change alone" are reworded: undoing an AI's text edit asks first, keeps her newer words as a commit, then restores the earlier text. The code path was re-read here (`revertStructural` insures the diverged buffer with a quiet commit, then restores; `StructuralUndoCopy` holds the "Undo …?" ask). No code change.
+
+**Reclassified while preparing batch 2 (no call needed):**
+
+- **B-02 (VX-1242), the snippet's name: already ruled.** The 13b record's S4-27, part (e): "RULED — poolDragCopy COPIES THE NAME TOO. The pre-13 asymmetry dies: a named scrap dragged into a draft keeps its name". The code is the ruled behaviour and OperationContracts' "but never `name`" is stale. It is a class A line now; VX-1242 moved to Todo.
 
 ## Closed or dropped on the re-check
 
