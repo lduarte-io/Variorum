@@ -122,6 +122,13 @@ nonisolated enum BookFilterCopy {
         }
     }
 
+    /// The tag a target names, for its colour (VX-1134): a live tag by id; the
+    /// star and a "(deleted tag)" name none.
+    static func targetTag(_ target: BookFilterTerm.Target, paths: [String: String]) -> TagRef? {
+        guard case .tag(let id) = target, paths[id] != nil else { return nil }
+        return .id(id)
+    }
+
     /// The save prompt's title and its default name.
     static let saveTitle = "Save This Filter as a Gathering"
     static func defaultName(book: String, filter: String) -> String { "\(book) \u{00B7} \(filter)" }
@@ -312,9 +319,11 @@ struct BookFilterBar: View {
                 draft.flip(term.target)
             }
             .buttonStyle(VoicedButtonStyle(tokens: tokens, role: .quiet))
-            Text(BookFilterCopy.target(term.target, paths: paths))
+            // A tag's words in its chosen colour (VX-1134), else the accent.
+            TagNameText(
+                text: BookFilterCopy.target(term.target, paths: paths),
+                tag: BookFilterCopy.targetTag(term.target, paths: paths), fallback: tokens.accent)
                 .font(tokens.small)
-                .foregroundStyle(tokens.accent)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 4)

@@ -22,7 +22,13 @@
 //  - the landing's act reads the row's TRUE place, so a correction after a
 //    same-update move never moves the page a second time;
 //  - a page whose policy spaces its corrections by the hold (Read ▸ Scroll's
-//    flow) puts nothing back of either kind.
+//    flow) puts nothing back of either kind;
+//  - a mint's arrival (VX-1147's on-page home) moves the page ONCE, by its
+//    least move, when its row reports in the update that runs the reveal —
+//    the reveal's own first aim, made inside that update, is never counted
+//    again by a report laid out before it; where the row reports nothing new
+//    there, the backstop makes the move a turn later; an arrival already on
+//    the page moves nothing.
 //
 
 import AppKit
@@ -182,6 +188,95 @@ struct BookPageKeepHomeTests {
         await turn()
         #expect(abs(BookPageScroll.mark(scroll) - (start + 20)) <= 0.5,
                 "the page moved by 20 in all, never twice — not \(BookPageScroll.mark(scroll) - start)")
+    }
+
+    // MARK: - A mint's arrival (the on-page home, VX-1147)
+
+    /// The page's height in these pins — the scroll view `page()` builds.
+    private static let viewport: CGFloat = 400
+
+    /// An arrival's landing on `row`, as the Outline starts one: the on-page
+    /// home seeded from the row's last report (`seed`), then the authority's
+    /// `land`, whose FIRST aim — the keep home's act — runs at once, inside
+    /// the update that runs the reveal.
+    private func arriving(
+        _ keep: BookPageKeepHome, _ authority: LandingAuthority, row: String,
+        seed: (top: CGFloat, height: CGFloat)
+    ) {
+        let tops = [row: seed.top]
+        keep.begin(
+            row, place: .onPage, tops: tops, heights: [row: seed.height], viewport: Self.viewport,
+            authority: authority)
+        authority.land(row) { id in _ = keep.act(id, tops: tops) }
+    }
+
+    /// **RED ON OLD — the live order the walk traced.** The entries delivered
+    /// the new note before its arrival, so its row stood and reported as a
+    /// CARD below the fold (top 380, 50 tall: its foot 30 pt under the page's
+    /// foot). The arrival focuses the note and asks for the reveal in one turn;
+    /// the next update lays the row out EXPANDED (104 tall, the same top), runs
+    /// the reveal — the landing's first aim — and only then delivers the row's
+    /// report, laid out before anything in that update moved the page. One
+    /// least move shows the expanded note: 380 + 104 − 400 = 84. Old: the first
+    /// aim moved the page 30 from the card's report, and the report, read as
+    /// if laid out after that move, moved it 84 more — the first move counted
+    /// twice, 30 pt of air under the note (the walk's: 149, then 203, 151 pt of
+    /// air). The note's foot is read off that report and the page's whole move
+    /// since the landing began — where the row truly stands.
+    @Test func anArrivalWhoseRowReportsInTheRevealsUpdateMovesThePageOnce() async {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        let start = BookPageScroll.mark(scroll)
+        arriving(keep, authority, row: "new", seed: (top: 380, height: 50))
+        #expect(keep.report("new", top: 380, height: 104, viewport: Self.viewport, authority: authority),
+                "the pending arrival hears its row")
+        func foot() -> CGFloat { 380 + 104 - (BookPageScroll.mark(scroll) - start) }
+        #expect(abs(foot() - Self.viewport) <= 0.5,
+                "the note's foot at the page's foot in the reveal's own update — not \(Self.viewport - foot()) pt of air (the page moved \(BookPageScroll.mark(scroll) - start), not 84)")
+        await turn()
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 84)) <= 0.5,
+                "one least move in all, 84 — the page moved \(BookPageScroll.mark(scroll) - start)")
+        #expect(abs(foot() - Self.viewport) <= 0.5,
+                "the note's foot still at the page's foot a turn later — \(Self.viewport - foot()) pt of air")
+    }
+
+    /// **The fallback — a row that reports nothing new in the reveal's
+    /// update** (it already stood as it stands, so its geometry does not
+    /// change): the move its last report asks for is made by the backstop, a
+    /// turn later, once — never left for the authority's quiet look. Green on
+    /// the old tree too (its first aim moved at once); RED on a fix that left
+    /// the first aim's move to the row's report and queued nothing behind it.
+    @Test func anArrivalWhoseRowReportsNothingNewIsMovedOnceByTheBackstop() async {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        let start = BookPageScroll.mark(scroll)
+        arriving(keep, authority, row: "new", seed: (top: 380, height: 104))
+        await turn()
+        #expect(abs(BookPageScroll.mark(scroll) - (start + 84)) <= 0.5,
+                "the least move, once, by a turn later — the page moved \(BookPageScroll.mark(scroll) - start), not 84")
+    }
+
+    /// **An arrival already on the page never moves it** — not at its first
+    /// aim, not at the row's report in that update, not a turn later. Green on
+    /// both trees.
+    @Test func anArrivalOnThePageMovesNothing() async {
+        let (scroll, probe) = page()
+        let keep = BookPageKeepHome()
+        keep.probe = probe
+        let authority = LandingAuthority(policy: .bookOutline)
+        defer { authority.end() }
+        let start = BookPageScroll.mark(scroll)
+        arriving(keep, authority, row: "new", seed: (top: 200, height: 50))
+        _ = keep.report("new", top: 200, height: 104, viewport: Self.viewport, authority: authority)
+        #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5, "nothing moved in the update")
+        await turn()
+        #expect(abs(BookPageScroll.mark(scroll) - start) <= 0.5, "nothing moved a turn later")
     }
 
     /// **The flow keeps its keep home as it was.** On Read ▸ Scroll's policy

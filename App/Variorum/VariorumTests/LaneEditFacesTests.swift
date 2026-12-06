@@ -123,7 +123,8 @@ struct LaneEditFacesTests {
                 == ["mon", "tue", "wed"], "in the order picked")
         #expect(GatheringLaneEdits.quickPathTagIDs(.tag("mon")) == nil, "one tag gathers no lanes")
         #expect(GatheringLaneEdits.quickPathTagIDs(.or([.tag("mon"), .star])) == nil)
-        #expect(GatheringLaneEdits.quickPathTagIDs(.and([.tag("mon"), .tag("tue")])) == nil)
+        #expect(GatheringLaneEdits.quickPathTagIDs(.and([.tag("mon"), .tag("tue")])) == ["mon", "tue"],
+                "all of them offers it too — its on switches the rule to any of them (R-1151-14)")
         #expect(GatheringLaneEdits.quickPathTagIDs(nil) == nil)
         // The name ask (PROVISIONAL): any rule but a single tag. B4-S1: the
         // results are BOUND before the expectation — inside `#expect`, a

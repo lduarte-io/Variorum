@@ -70,6 +70,20 @@ nonisolated struct CollectingLine: Equatable, Sendable {
     }
 }
 
+/// **One Collecting sentence with its value as runs** (VX-1134): each tag
+/// term carries its tag, so its name wears the tag's chosen colour and the
+/// words around it stay the sentence's ink. The runs joined are `line.value`,
+/// byte for byte.
+nonisolated struct CollectingSentence: Equatable, Sendable {
+    let line: CollectingLine
+    let runs: [TagWordsRun]
+
+    /// A sentence that names no tag: its value is one run of words.
+    static func plain(_ line: CollectingLine) -> CollectingSentence {
+        CollectingSentence(line: line, runs: [.words(line.value)])
+    }
+}
+
 /// Every word the Collecting section says. Wording PROVISIONAL (13s
 /// re-voices); the sentences' SHAPE is the sitting record §4's, ruled.
 nonisolated enum CollectingCopy {
@@ -115,24 +129,36 @@ nonisolated enum CollectingCopy {
     /// path ("(deleted tag)" for a dead one), the star, `not`, and `and` /
     /// `or` with a nested group in parentheses.
     static func ruleWords(_ term: RuleTerm, paths: [String: String]) -> String {
-        words(term, paths: paths, nested: false)
+        TagNameInk.string(ruleRuns(term, paths: paths))
     }
 
-    private static func words(_ term: RuleTerm, paths: [String: String], nested: Bool) -> String {
+    /// **The same words as runs** (VX-1134): each live tag term carries its
+    /// tag (by id), so its name wears the tag's chosen colour; a dead term
+    /// and every joining word carry none. `ruleWords` is these runs joined.
+    static func ruleRuns(_ term: RuleTerm, paths: [String: String]) -> [TagWordsRun] {
+        runs(term, paths: paths, nested: false)
+    }
+
+    private static func runs(_ term: RuleTerm, paths: [String: String], nested: Bool) -> [TagWordsRun] {
         switch term {
         case .tag(let id):
-            return RuleEditorCopy.tag(path: id.isEmpty ? nil : paths[id])
+            let path = id.isEmpty ? nil : paths[id]
+            let words = RuleEditorCopy.tag(path: path)
+            return [path == nil ? .words(words) : .tag(words, .id(id))]
         case .star:
-            return RuleEditorCopy.starred
+            return [.words(RuleEditorCopy.starred)]
         case .not(let inner):
-            return "not " + words(inner, paths: paths, nested: true)
+            return [.words("not ")] + runs(inner, paths: paths, nested: true)
         case .and(let terms), .or(let terms):
             let joiner = if case .and = term { " and " } else { " or " }
-            let joined = terms.map { words($0, paths: paths, nested: true) }
-                .joined(separator: joiner)
-            return nested && terms.count > 1 ? "(\(joined))" : joined
+            var joined: [TagWordsRun] = []
+            for (index, inner) in terms.enumerated() {
+                if index > 0 { joined.append(.words(joiner)) }
+                joined += runs(inner, paths: paths, nested: true)
+            }
+            return nested && terms.count > 1 ? [.words("(")] + joined + [.words(")")] : joined
         case .legacyProfile, .legacyEntryDateFrom, .legacyEntryDateTo:
-            return RuleEditorCopy.legacy(term)
+            return [.words(RuleEditorCopy.legacy(term))]
         }
     }
 
@@ -142,15 +168,24 @@ nonisolated enum CollectingCopy {
     static func gathersFrom(
         _ rule: RuleGrammar.ReadResult, isBook: Bool, paths: [String: String]
     ) -> CollectingLine {
+        gathersFromSentence(rule, isBook: isBook, paths: paths).line
+    }
+
+    /// `gathersFrom` with its value as runs (VX-1134).
+    static func gathersFromSentence(
+        _ rule: RuleGrammar.ReadResult, isBook: Bool, paths: [String: String]
+    ) -> CollectingSentence {
         switch rule {
         case .rule(let term):
-            return CollectingLine(label: gathersFromLabel, value: ruleWords(term, paths: paths))
+            let runs = ruleRuns(term, paths: paths)
+            return CollectingSentence(
+                line: CollectingLine(label: gathersFromLabel, value: TagNameInk.string(runs)), runs: runs)
         case .none:
-            return isBook
+            return .plain(isBook
                 ? CollectingLine(label: gathersFromLabel, value: nothingByItself, appWords: true)
-                : CollectingLine(label: "", value: RuleEditorCopy.noRuleGathering)
+                : CollectingLine(label: "", value: RuleEditorCopy.noRuleGathering))
         case .malformed:
-            return CollectingLine(label: gathersFromLabel, value: unreadableRule, appWords: true)
+            return .plain(CollectingLine(label: gathersFromLabel, value: unreadableRule, appWords: true))
         }
     }
 
@@ -165,21 +200,37 @@ nonisolated enum CollectingCopy {
 
     /// "Notes written here are tagged: #a #b / nothing".
     static func taggedHere(_ ids: [String], paths: [String: String]) -> CollectingLine {
-        CollectingLine(
-            label: RuleEditorCopy.autoTagLabel,
-            value: ids.isEmpty
-                ? taggedNothing
-                : ids.map { RuleEditorCopy.tag(path: paths[$0]) }.joined(separator: " "),
-            appWords: ids.isEmpty)
+        taggedHereSentence(ids, paths: paths).line
+    }
+
+    /// `taggedHere` with its value as runs (VX-1134): each live tag by id.
+    static func taggedHereSentence(_ ids: [String], paths: [String: String]) -> CollectingSentence {
+        guard !ids.isEmpty else {
+            return .plain(CollectingLine(label: RuleEditorCopy.autoTagLabel, value: taggedNothing, appWords: true))
+        }
+        var runs: [TagWordsRun] = []
+        for (index, id) in ids.enumerated() {
+            if index > 0 { runs.append(.words(" ")) }
+            let words = RuleEditorCopy.tag(path: paths[id])
+            runs.append(paths[id] == nil ? .words(words) : .tag(words, .id(id)))
+        }
+        return CollectingSentence(
+            line: CollectingLine(label: RuleEditorCopy.autoTagLabel, value: TagNameInk.string(runs)),
+            runs: runs)
     }
 
     /// The Collecting sentences for one reading, in the order they draw.
     static func sentences(for reading: Reading, paths: [String: String]) -> [CollectingLine] {
+        collecting(for: reading, paths: paths).map(\.line)
+    }
+
+    /// The same sentences with their values as runs — what the sheet draws.
+    static func collecting(for reading: Reading, paths: [String: String]) -> [CollectingSentence] {
         let isBook = reading.kind == .book
-        var lines = [gathersFrom(RuleGrammar.read(reading.querySpec), isBook: isBook, paths: paths)]
+        var lines = [gathersFromSentence(RuleGrammar.read(reading.querySpec), isBook: isBook, paths: paths)]
         if isBook {
-            lines.append(newMatches(reading.intakeSeating))
-            lines.append(taggedHere(reading.autoTagIDs, paths: paths))
+            lines.append(.plain(newMatches(reading.intakeSeating)))
+            lines.append(taggedHereSentence(reading.autoTagIDs, paths: paths))
         }
         return lines
     }
@@ -676,8 +727,9 @@ struct BookSettingsSheet: View {
         .padding(.top, 8)
     }
 
-    private func sentence(_ line: CollectingLine) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+    private func sentence(_ sentence: CollectingSentence) -> some View {
+        let line = sentence.line
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
             if !line.label.isEmpty {
                 Text(tokens.chromeLabel(line.label))
                     .font(tokens.small)
@@ -685,13 +737,19 @@ struct BookSettingsSheet: View {
                     .lineLimit(1)
                     .fixedSize()
             }
-            // Her vocabulary (tag paths) — never `chromeLabel`'d; the app's
-            // own words are voiced (W-3).
-            Text(line.appWords ? tokens.chromeLabel(line.value) : line.value)
-                .font(tokens.small)
-                .foregroundStyle(tokens.ink)
-                .lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
+            // Her vocabulary (tag paths) — never `chromeLabel`'d, each tag's
+            // name in its chosen colour (VX-1134); the app's own words are
+            // voiced.
+            Group {
+                if line.appWords {
+                    Text(tokens.chromeLabel(line.value)).foregroundStyle(tokens.ink)
+                } else {
+                    TagWordsText(runs: sentence.runs, fallback: tokens.ink)
+                }
+            }
+            .font(tokens.small)
+            .lineLimit(3)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -705,7 +763,7 @@ struct BookSettingsSheet: View {
         if let paused = BookArchiveCopy.pausedSentence(for: reading) {
             ChromeNotice(tokens: tokens, text: paused, ink: tokens.ink, lines: 3)
         }
-        ForEach(Array(CollectingCopy.sentences(for: reading, paths: model.paths).enumerated()),
+        ForEach(Array(CollectingCopy.collecting(for: reading, paths: model.paths).enumerated()),
                 id: \.offset) { _, line in
             sentence(line)
         }
@@ -777,10 +835,14 @@ struct BookSettingsSheet: View {
                     .font(tokens.small)
                     .foregroundStyle(tokens.faint)
                     .help(BookLanesCopy.dragHelp)
-                // Her words (a lane's name, tag paths) — never `chromeLabel`'d.
-                Text(BookLanesCopy.row(name: name, rule: CollectingCopy.ruleWords(lane.rule, paths: model.paths)))
+                // Her words (a lane's name, tag paths) — never `chromeLabel`'d;
+                // each tag named in its chosen colour (VX-1134).
+                TagWordsText(
+                    runs: BookLanesCopy.rowRuns(
+                        name: name, nameTag: BookLanes.oneTagID(lane).map(TagRef.id),
+                        rule: CollectingCopy.ruleRuns(lane.rule, paths: model.paths)),
+                    fallback: tokens.ink)
                     .font(tokens.small)
-                    .foregroundStyle(tokens.ink)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)

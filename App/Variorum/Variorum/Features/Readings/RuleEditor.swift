@@ -256,11 +256,30 @@ final class RuleEditorModel: Identifiable {
         self.stateDoors = BookStateDoors(session: session)
     }
 
-    /// VX-1037 (L-8) — New Gathering's quick path: a rule gathering any of two
-    /// or more tags offers one lane per tag, in the order picked. OFF until
-    /// she turns it on (PROVISIONAL — the shipped mint unchanged by default).
+    /// New Gathering's quick path: two or more tags picked offer one lane per
+    /// tag, in the order picked (R-1151-14). Off until she turns it on, so the
+    /// mint is unchanged by default; her choice is `mintLanePerTag`, and it
+    /// holds only while the rule gathers ANY of the tags (`lanePerTagOn`) — a
+    /// lane per tag under "all of these" would file every note under the
+    /// first lane.
     var mintLanePerTag = false
     var quickPathTagIDs: [String]? { isMint ? GatheringLaneEdits.quickPathTagIDs(draft) : nil }
+
+    /// Whether the mint makes a lane per tag — what the chip shows.
+    var lanePerTagOn: Bool {
+        guard mintLanePerTag, quickPathTagIDs != nil, case .or? = draft else { return false }
+        return true
+    }
+
+    /// The chip's act: ON also switches the rule to "any of these" (the root
+    /// group's combinator — its tags untouched); OFF leaves the rule as it
+    /// stands.
+    func turnLanePerTag(_ on: Bool) {
+        mintLanePerTag = on
+        if on, quickPathTagIDs != nil {
+            draft = RuleEditing.setCombinator(.any, at: [], of: draft)
+        }
+    }
 
     var isMint: Bool { mintWingID != nil }
     var isBook: Bool { reading?.kind == .book }
@@ -310,6 +329,15 @@ final class RuleEditorModel: Identifiable {
         return RuleEditorCopy.tag(path: id.isEmpty ? nil : path)
     }
 
+    /// **The tag a term names, for its colour** (VX-1134): the wing's live
+    /// row, else a referenced tag by id (the window's book); nil for a dead
+    /// term, which reads "(deleted tag)" in the faint ink.
+    func namedTag(_ id: String) -> TagRef? {
+        guard !id.isEmpty else { return nil }
+        if let row = tags.first(where: { $0.id == id }) { return .row(row) }
+        return referencedPaths[id] == nil ? nil : .id(id)
+    }
+
     /// An outflow tag's words: "#path" for a live tag of the wing, else
     /// "(deleted tag)" (the chooser drops it at the next save).
     func outflowLabel(_ id: String) -> String {
@@ -318,10 +346,11 @@ final class RuleEditorModel: Identifiable {
 
     // MARK: The searchable picker's choices (17y B3 (g))
 
-    /// The "+ tag" picker's options — the wing's live tags, by path.
+    /// The "+ tag" picker's options — the wing's live tags, by path, each
+    /// row in its tag's chosen colour (VX-1134).
     var tagOptions: [SearchPickerOption] {
         tags.map { SearchPickerOption(id: $0.id, label: RuleEditorCopy.tag(path: $0.path),
-                                      searchText: $0.path) }
+                                      searchText: $0.path, tag: .row($0)) }
     }
 
     /// The wing a tag made here is born in — the book's (or the gathering
@@ -440,7 +469,7 @@ final class RuleEditorModel: Identifiable {
         // VX-1037 (L-8) — the quick path: one lane per picked tag, in order,
         // born WITH the gathering in the mint's one transaction (ladder round
         // 1, O-F12 — it was a second write after the mint).
-        let lanes: [GatheringLanes.Lane] = mintLanePerTag
+        let lanes: [GatheringLanes.Lane] = lanePerTagOn
             ? (quickPathTagIDs ?? []).map { GatheringLanes.Lane(rule: .tag($0)) } : []
         return await readings.create(
             name: trimmed.isEmpty ? "Untitled" : trimmed, kind: .gathering,
@@ -845,11 +874,13 @@ struct RuleTreeEditor: View {
                 Button(RuleEditorCopy.anyOf) { model.setCombinator(.any, of: row) }
             }
         case .tag(let id):
-            // A tag's path is her vocabulary — never `chromeLabel`'d.
-            Text(model.label(forTag: id))
+            // A tag's path is her vocabulary — never `chromeLabel`'d — in its
+            // chosen colour (VX-1134); a dead term in the faint ink.
+            let label = model.label(forTag: id)
+            TagNameText(
+                text: label, tag: model.namedTag(id),
+                fallback: id.isEmpty || label == RuleEditorCopy.deadTag ? tokens.faint : tokens.ink)
                 .font(tokens.small)
-                .foregroundStyle(id.isEmpty || model.label(forTag: id) == RuleEditorCopy.deadTag
-                                 ? tokens.faint : tokens.ink)
                 .lineLimit(1)
                 .truncationMode(.middle)
         case .star:

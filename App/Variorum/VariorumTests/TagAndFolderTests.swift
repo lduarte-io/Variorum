@@ -74,7 +74,8 @@ struct TagAndFolderTests {
     /// ONE registration — the session's stack holds "Delete Tag", the Edit
     /// menu offers "Undo Delete Tag", and the undo brings the subtree back.
     /// RED ON OLD (the op registered nothing: no top label, nothing undone).
-    /// And the confirm no longer says there is no undo (R-VX381-A3).
+    /// And the confirm never says there is no undo (R-VX381-A3) — it ends by
+    /// naming the road back in the Edit menu's own words (VX-399).
     @Test func theDeleteDoorIsUndoableThroughTheSessionsStack() async throws {
         try await withWorld { session, db in
             let model = TagsViewModel(session: session)
@@ -92,10 +93,16 @@ struct TagAndFolderTests {
             #expect(outcome == UndoStack.Outcome(label: "Delete Tag", changed: true))
             #expect(try await db.read { try Queries.allTags($0) }.map(\.path) == ["life", "life/goals"])
 
-            for count in [0, 2] {
+            // VX-399: the undo line names the door the delete's own entry
+            // draws — the Edit menu's title and the phone's undo row alike.
+            let menuTitle = EditorCommands.undoMenuTitle(for: Operations.deleteTagUndoLabel)
+            #expect(StructuralUndoCopy.undoDoorTitle(Operations.deleteTagUndoLabel) == menuTitle)
+            #expect(TagDeletion.undoLine == "You can undo this with \(menuTitle).")
+            #expect(TagDeletion.undoLine == "You can undo this with Undo Delete Tag.")
+            for count in [0, 1, 2] {
                 let line = TagDeletion.consequence(name: "life", subtreeCount: count)
-                #expect(!line.lowercased().contains("undo"), "the confirm claims no 'no undo': \(line)")
-                #expect(line.hasSuffix("."), "\(line)")
+                #expect(!line.lowercased().contains("no undo"), "the confirm claims no 'no undo': \(line)")
+                #expect(line.hasSuffix(" " + TagDeletion.undoLine), "the road back ends the confirm: \(line)")
             }
         }
     }

@@ -46,9 +46,9 @@ struct MintGatheringSheet: View {
                 .foregroundStyle(tokens.muted)
                 .lineLimit(1)
             RuleTreeEditor(model: model, tokens: tokens, emptyNotice: RuleEditorCopy.mintEmpty)
-            // VX-1037 (L-8; mockup-1 frame 5d) — the quick path: a rule
-            // gathering any of two or more tags offers one lane per tag, in
-            // the order picked (off until she turns it on — PROVISIONAL).
+            // The quick path: two or more tags picked offer one lane per
+            // tag, in the order picked; on switches the rule to "any of
+            // these" (R-1151-14).
             if let tagIDs = model.quickPathTagIDs {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tokens.chromeLabel(BookLanesCopy.section))
@@ -57,9 +57,9 @@ struct MintGatheringSheet: View {
                         .lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         VoicedChip(
-                            tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.mintLanePerTag),
-                            on: model.mintLanePerTag,
-                            action: { model.mintLanePerTag.toggle() }, lines: 1)
+                            tokens: tokens, text: BookLanesCopy.quickPathChip(on: model.lanePerTagOn),
+                            on: model.lanePerTagOn,
+                            action: pressQuickPath, lines: 1)
                             .lineLimit(1)
                             .fixedSize()
                         Text(BookLanesCopy.quickPathLine(tagIDs.map { id in
@@ -107,16 +107,26 @@ struct MintGatheringSheet: View {
         #if DEBUG
         .onAppear { record() }
         .onChange(of: model.mintSpec) { _, _ in record() }
+        .onChange(of: model.mintLanePerTag) { _, _ in record() }
         .onChange(of: refusal) { _, _ in record() }
         #endif
     }
 
+    /// The quick path chip's press.
+    private func pressQuickPath() {
+        model.turnLanePerTag(!model.lanePerTagOn)
+    }
+
     #if DEBUG
     private func record() {
+        MintGatheringProbe.pressQuickPath = model.quickPathTagIDs == nil ? nil : { pressQuickPath() }
         MintGatheringProbe.drawn = .init(
             title: RuleEditorCopy.mintTitle, createEnabled: canCreate,
             emptyNotice: model.rows.isEmpty ? RuleEditorCopy.mintEmpty : nil,
-            refusal: refusal)
+            refusal: refusal,
+            quickPath: model.quickPathTagIDs.map { _ in
+                BookLanesCopy.quickPathChip(on: model.lanePerTagOn)
+            })
     }
     #endif
 }
@@ -130,8 +140,13 @@ enum MintGatheringProbe {
         var createEnabled: Bool
         var emptyNotice: String?
         var refusal: String?
+        /// The lanes quick path's chip as drawn ("a lane for each tag: off"
+        /// / "…: on"), nil when it is not offered (VX-1139).
+        var quickPath: String? = nil
     }
 
     static var drawn: Drawn?
+    /// The drawn chip's own press (nil while it is not offered).
+    static var pressQuickPath: (() -> Void)?
 }
 #endif

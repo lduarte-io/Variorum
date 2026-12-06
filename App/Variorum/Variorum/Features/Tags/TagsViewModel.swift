@@ -87,21 +87,30 @@ final class TagsViewModel {
         tags = new
         let book = TagColorBook(new)
         if book != colorBook { colorBook = book }
-        if let wing, wing != shownWing {
-            if wing.id != shownWing.id { gatheringChecks = [] }
-            shownWing = wing
+        if let wing {
+            listedWingID = wing.id
+            if wing != shownWing {
+                if wing.id != shownWing.id { gatheringChecks = [] }
+                shownWing = wing
+            }
         }
     }
+
+    /// The wing a listing has named, once one has landed (nil for a model no
+    /// listing has reached — a host that only mints).
+    @ObservationIgnored private var listedWingID: String?
 
     /// Indent depth for the tree presentation (path components below root).
     func depth(of tag: Tag) -> Int {
         tag.path.reduce(0) { $0 + ($1 == "/" ? 1 : 0) }
     }
 
+    /// A root tag is born in the wing this model LISTS — the list she is
+    /// looking at, even in a switch's gesture window, before the new list
+    /// lands (VX-960) — or, where no listing has landed, the current wing; a
+    /// child in its parent's (the op's own rule).
     func createTag(parentID: String?, name: String) async {
-        // 13i-d U5: a root tag is born in the current wing; a child in its
-        // parent's (the op's own rule).
-        let wing = parentID == nil ? session.wing.currentID : nil
+        let wing = parentID == nil ? (listedWingID ?? session.wing.currentID) : nil
         await run { ops in _ = try ops.createTag(parent: parentID, name: name, wingID: wing) }
     }
 
@@ -109,14 +118,14 @@ final class TagsViewModel {
         await run { ops in try ops.renameTag(id, newName: newName) }
     }
 
-    /// **VX-1109 — Settings ▸ Tags' colour door**: one tag ROW's colour (never
-    /// its subtree) through `Operations.setTagColor`. No-op guarded on the
-    /// stored value, the op's own guard spelled once more here so a pick of
-    /// the colour it already wears never reaches the runner; no undo entry
-    /// (the door puts it back). A refusal (the tag died under the popover)
-    /// speaks through `lastError`, the pane's line.
-    func setTagColor(_ id: String, _ color: TagColor?) async {
-        if let tag = tags.first(where: { $0.id == id }), tag.color == color?.rawValue { return }
+    /// **Settings ▸ Tags' colour door** (VX-1150): one tag ROW's
+    /// colour (never its subtree) through `Operations.setTagColor`. No-op
+    /// guarded on the canonical stored string, the op's own guard spelled once
+    /// more here so a pick of the colour it already wears never reaches the
+    /// runner; no undo entry (the door puts it back). A refusal (the tag died
+    /// under the popover) speaks through `lastError`, the pane's line.
+    func setTagColor(_ id: String, _ color: TagColorChoice?) async {
+        if let tag = tags.first(where: { $0.id == id }), tag.color == color?.stored { return }
         await run { ops in try ops.setTagColor(id, color) }
     }
 
@@ -165,17 +174,40 @@ final class TagsViewModel {
     /// the observation's region never wakes on a keystroke (P1).
     private(set) var unused: [Tag] = []
 
+    /// **The wing `unused` lists** — set with each delivery, so until a
+    /// switch's new listing lands it still names the wing of the tags listed
+    /// (the app's current wing has already moved). nil before any listing has
+    /// landed. A row's own `wingId` is no stand-in: Home's listing also holds
+    /// a dangling wing's tags, whose stored wing is the dead one.
+    @ObservationIgnored private(set) var unusedWingID: String?
+
     /// Runs while the pane shows, keyed on the wing like `start()` — the wing
     /// is read once, so the host restarts it on a switch.
     func startUnused() async {
         let wingID = session.wing.currentID
         do {
             for try await value in session.database.observeUnusedTags(wingID: wingID) {
+                unusedWingID = wingID
                 if value != unused { unused = value }
             }
         } catch is CancellationError {
         } catch {
             lastError = String(describing: error)
+        }
+    }
+
+    /// **The lanes the sweep's tags are named by** (VX-1157) — one read of
+    /// `wingID`'s lanes, taken when the sheet opens (a snapshot, like its
+    /// boxes). The pane hands the wing its boxes were listed in
+    /// (`unusedWingID`, taken at the same press), so the lines and the boxes
+    /// name one wing even in a switch's gap. A failed read names no lane and
+    /// says so on the pane's line.
+    func laneTagUses(wingID: String) async -> [Queries.LaneTagUse] {
+        do {
+            return try await session.database.read { try Queries.laneTagUses($0, wingID: wingID) }
+        } catch {
+            lastError = Self.message(error)
+            return []
         }
     }
 
@@ -204,8 +236,11 @@ final class TagsViewModel {
         }
     }
 
-    /// Refusal copy (review focus: refusals surface — duplicate path,
-    /// invalid name).
+    /// Refusal copy for every tag face: the tag faces' own sentences (a bad
+    /// name, a duplicate path, a tag gone), and every other operations-layer
+    /// refusal in the shared table's words — the Mac's own arms first, else
+    /// the table, else the Mac's shipped last resort (the phone's plain
+    /// sentence stays off the Mac; `VM62MacRefusalWordsPinTests`).
     static func message(_ error: Error) -> String {
         guard let op = error as? OperationError else {
             return "Operation failed: \(error)"
@@ -218,7 +253,7 @@ final class TagsViewModel {
         case .tagNotFound:
             return "That tag no longer exists."
         default:
-            return "The operation was refused: \(op)"
+            return OpsRefusalCopy.macWords(for: op) ?? OpsRefusalCopy.message(for: op, roads: .mac)
         }
     }
 }

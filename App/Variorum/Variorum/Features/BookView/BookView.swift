@@ -260,7 +260,8 @@ struct BookView: View {
     // environment — fall back to the leading voice's tokens.
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
-    /// VX-1109: the window's live tag colours (a one-tag lane's headings).
+    /// VX-1109: the window's live tag colours (a one-tag lane's headings; a
+    /// tag-path heading reads them through `TagNameText`).
     @Environment(\.tagColorBook) private var colorBook
     /// VX-887: the masthead's mode row measures its STABLE widths in the
     /// view's own font context (`BookMastheadStableWidths.row`).
@@ -611,6 +612,10 @@ struct BookView: View {
             BookOutlineGeometry.publishOpenDoor(readingID, owner: oracleOwner) { openInWrite($0) }
             // VX-304: …and its mode tabs' one act (the click-over's carry).
             BookOutlineGeometry.publishModeDoor(readingID, owner: oracleOwner) { switchMode(to: $0) }
+            // VX-1148: …and the lane "+"'s one act.
+            BookOutlineGeometry.publishLaneMintDoor(readingID, owner: oracleOwner) { lane in
+                mint(.gathering, door: .general(onNote: nil), lane: lane)
+            }
 #endif
         }
         .onChange(of: noteBoxReport) { _, _ in
@@ -1318,7 +1323,8 @@ struct BookView: View {
     /// `targetKey` is the heading's own drop-state key; `site` what it means.
     private func laneDropTarget(
         _ site: BookStructureModel.PostDropSite, targetKey: String,
-        state: Binding<String?>
+        state: Binding<String?>, face: LaneDropSite.Face,
+        line: LaneDropTarget.LineSeat = .underName
     ) -> LaneDropTarget {
         LaneDropTarget(
             tokens: tokens, lit: state.wrappedValue == targetKey
@@ -1330,7 +1336,9 @@ struct BookView: View {
                 } else if state.wrappedValue == targetKey {
                     state.wrappedValue = nil
                 }
-            })
+            },
+            line: line,
+            probe: LaneDropSite(readingID: readingID, face: face, name: targetKey, site: site))
     }
 
     /// **VX-1037 (L-4) — a laned gathering's navigator groups**: a row per
@@ -1375,7 +1383,7 @@ struct BookView: View {
                     .contextMenu { laneMenu(lane) }
                     // L-6: the navigator takes the same drop as the page.
                     .modifier(laneDropTarget(
-                        .chapter(key), targetKey: key, state: $navigatorLaneDropTarget))
+                        .chapter(key), targetKey: key, state: $navigatorLaneDropTarget, face: .navigator))
                 } else {
                     Text(tokens.chromeLabel(BookPanelCopy.unfiled))
                         .font(tokens.small.weight(.semibold))
@@ -1386,7 +1394,8 @@ struct BookView: View {
                             minHeight: BookNavigatorLayout.chapterRowHeight, alignment: .leading)
                         .contentShape(Rectangle())
                         .modifier(laneDropTarget(
-                            .unfiled, targetKey: "unfiled", state: $navigatorLaneDropTarget))
+                            .unfiled, targetKey: "unfiled", state: $navigatorLaneDropTarget,
+                            face: .navigator))
                 }
                 ForEach(group.entries, id: \.postID) { entry in
                     navigatorNoteRow(entry, indented: true)
@@ -2318,10 +2327,17 @@ struct BookView: View {
     /// authority's**; what stays here is this surface's own act (the scroll)
     /// and what only this surface knows (its manifest's facts about the
     /// column, and the per-landing height log).
+    ///
+    /// `showingWholly`: a mint's ARRIVAL (VX-1147) — the row's home is
+    /// anywhere wholly on the page, so the page moves only as far as it must
+    /// to show the new note and not at all where it already stands on the
+    /// page (`BookPageKeepHome.Place.onPage`); a page the probe cannot reach
+    /// lands it at the top, the shipped act.
     private func landOutline(
         _ anchorID: String, _ proxy: ScrollViewProxy,
         homingOnBlock block: (postID: String, blockID: String)? = nil,
-        keepingTop keptTop: CGFloat? = nil
+        keepingTop keptTop: CGFloat? = nil,
+        showingWholly: Bool = false
     ) {
         #if DEBUG
         landingBox.rowHeights = [:]
@@ -2331,11 +2347,23 @@ struct BookView: View {
         // block an earlier one was homing on.
         landingBox.blockHome = block.map { (anchor: anchorID, postID: $0.postID, blockID: $0.blockID) }
         // VX-1102: or the row's own place on the page (a re-stand's `keep`),
-        // seeded with the row's distance from that place NOW — the shared keep
-        // home (`BookPageKeepHome.begin`), which first lets go of a home an
-        // earlier landing was still keeping, its row's true top back to the seed
-        // table (the flow's supersede).
-        landingBox.keep.begin(anchorID, keepingTop: keptTop, tops: landingBox.page.tops, authority: landing)
+        // or — VX-1147, a mint's arrival — anywhere wholly on the page, seeded
+        // with the row's distance from that home NOW — the shared keep home
+        // (`BookPageKeepHome.begin`), which first lets go of a home an earlier
+        // landing was still keeping, its row's true top back to the seed table
+        // (the flow's supersede).
+        let onPage = showingWholly && landingBox.keep.probe?.enclosingScrollView != nil
+        landingBox.keep.begin(
+            anchorID, place: onPage ? .onPage : keptTop.map { .top($0) },
+            tops: landingBox.page.tops, heights: landingBox.page.heights,
+            viewport: landingBox.page.scroll.viewport, authority: landing)
+        #if DEBUG
+        if onPage {
+            PageMoveTrace.arrival(
+                anchorID, scroll: landingBox.keep.probe?.enclosingScrollView,
+                viewport: landingBox.page.scroll.viewport)
+        }
+        #endif
         // VX-562: the landing's END asks the follower again — once, with the
         // authority already idle (`finish` calls this last): the adopted
         // target stands if it is on the page, else the rule (R-562-A). Weak on
@@ -2391,10 +2419,12 @@ struct BookView: View {
             // watchdog.
             reach: { [box] in Self.outlineReach(box) }
         ) { [box] id in
-            // VX-1102: homing on the row's own place, the act moves the page by
-            // the row's distance from it — nothing on the first aim, which runs
-            // before the re-stand's layout has reported (the distance is 0), so
-            // a page with no reason to move never does (the shared keep home).
+            // VX-1102: homing on the row's own place (VX-1147: or wholly on the
+            // page), the act moves the page by the row's distance from it —
+            // nothing on a re-stand's first aim, which runs before its layout
+            // has reported, so a page with no reason to move never does; and
+            // nothing at an arrival's first aim, whose one move is the new
+            // row's report's (the shared keep home's `act`).
             if box.keep.act(id, tops: box.page.tops) { return }
             // VX-680: homing on a block the live editor has laid out that would
             // NOT fit below the row at the page's top, the act is the block's
@@ -2524,6 +2554,7 @@ struct BookView: View {
         queueViewedPair()
         #if DEBUG
         BookOutlineGeometry.recordAnchor(anchorID, top: top, height: height, owner: oracleOwner)
+        PageMoveTrace.row(anchorID, top: top, height: height)
         if landing.isPending {
             let known = landingBox.rowHeights[anchorID]
             if known == nil || abs((known ?? 0) - height) > 0.5 {
@@ -2538,7 +2569,9 @@ struct BookView: View {
         // VX-1102: the PENDING landing homing on the row's own place hears
         // the row's distance from it (0 = home), never its raw top (the shared
         // keep home).
-        if landingBox.keep.report(anchorID, top: top, authority: landing) { return }
+        if landingBox.keep.report(
+            anchorID, top: top, height: height, viewport: landingBox.page.scroll.viewport,
+            authority: landing) { return }
         // VX-680: the PENDING landing homing on a carried block hears the
         // block's minimal-reveal residual once the live editor has laid it out
         // (the row's own report is the moment anything that moves the block on
@@ -2771,8 +2804,8 @@ struct BookView: View {
     /// (headings, cards) a plain `VStack` whose rows virtualize themselves at
     /// heights the manifest knows (`OutlineRunRow`), each expanded note a
     /// direct child virtualized by the row itself (`BookOutlineRows.Segment`
-    /// has the trace and the reason). No lazy container estimates a row's
-    /// height, so the column's geometry is exact wherever it matters.
+    /// has the trace). No lazy container estimates a row's height, so the
+    /// column's geometry is exact wherever it matters.
     private var outlineBody: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -2819,20 +2852,24 @@ struct BookView: View {
                         Text(BookEmptyStateCopy.line(for: structure.reading))
                             .foregroundStyle(tokens.muted)
                     }
-                    // ONE flat ForEach whose identities ARE the landing anchors
-                    // (`BookOutlineRows`): a chapter heading, the unfiled heading, a
-                    // tag-path heading and a note are each one lazy item, so a landing on an
-                    // UNREALIZED row is reachable by the reader (a nested ForEach would hide
-                    // every anchor until its row happened to be on screen).
-                    ForEach(outlineSegments) { segment in
+                    // The rows are built once per body (∝ entries) and read by the
+                    // rooms and the column alike. The column draws them in SEGMENTS
+                    // (`BookOutlineRows.segments`): each run of small rows (headings,
+                    // collapsed cards) one plain `VStack`, each expanded note a direct
+                    // child. Every row carries its own landing anchor and no lazy
+                    // container stands anywhere, so every anchor exists whether its row
+                    // is on screen or not and a landing reaches any row by its id.
+                    let rows = outlineRows
+                    let rooms = laneRooms(rows)
+                    ForEach(BookOutlineRows.segments(rows: rows, isExpanded: model.isExpanded)) { segment in
                         switch segment {
-                        case .run(let rows):
+                        case .run(let run):
                             // A plain `VStack`, and each row virtualizes ITSELF at a height the
                             // manifest knows (`OutlineRunRow` carries the trace): a lazy
                             // container's average estimate for its unrealized rows moves the page
                             // out from under a landing that has already arrived.
                             VStack(alignment: .leading, spacing: BookOutlineHeights.rowSpacing) {
-                                ForEach(rows) { row in
+                                ForEach(run) { row in
                                     switch row {
                                     case .chapter(let section):
                                         OutlineRunRow(
@@ -2851,7 +2888,7 @@ struct BookView: View {
                                         ) {
                                             if structure.lanesActive {
                                                 // VX-1037: a lane move's target too.
-                                                laneUnfiledHeader
+                                                laneUnfiledHeader(emptyAbove: rooms.airAbove[row.id])
                                             } else {
                                                 Text(tokens.chromeLabel("unfiled"))
                                                     .font(tokens.heading)
@@ -2867,18 +2904,19 @@ struct BookView: View {
                                             anchorID: row.id, shape: .chapterHeading,
                                             book: self, model: model, proxy: proxy
                                         ) {
-                                            laneHeader(lane)
+                                            laneHeader(lane, emptyAbove: rooms.airAbove[row.id])
                                         }
                                     case .tagHeading(let path, _):
                                         // Smart books keep tag-path sectioning
-                                        // (`grouping_tag_id`) — same heading voice.
+                                        // (`grouping_tag_id`) — same heading
+                                        // voice, in the tag's chosen colour
+                                        // where it has one (VX-1134).
                                         OutlineRunRow(
                                             anchorID: row.id, shape: .tagHeading,
                                             book: self, model: model, proxy: proxy
                                         ) {
-                                            Text(path)
+                                            TagNameText(text: path, tag: row.namedTag, fallback: tokens.accent)
                                                 .font(tokens.title)
-                                                .foregroundStyle(tokens.accent)
                                                 .padding(.top, 28)
                                         }
                                     case .note(let entry):
@@ -2897,7 +2935,7 @@ struct BookView: View {
                                     }
                                 }
                             }
-                            .zIndex(tagFieldLift(rows.compactMap {
+                            .zIndex(tagFieldLift(run.compactMap {
                                 if case .note(let entry) = $0 { entry.postID } else { nil }
                             }))
                         case .expanded(let entry):
@@ -2910,6 +2948,11 @@ struct BookView: View {
                                 .outlineAnchor(segment.id, in: self, proxy)
                                 .zIndex(tagFieldLift([entry.postID]))
                         }
+                    }
+                    if let end = rooms.end {
+                        // VX-1146: a page that ends on an EMPTY lane — the room
+                        // under its heading, a heading's air tall.
+                        laneRoom(end, name: "end-" + BookLanes.key(end.index))
                     }
                     if structure.chaptersActive {
                         bodyChapterEndZone  // N21: drag a chapter past the last
@@ -3181,8 +3224,10 @@ struct BookView: View {
     }
 
     /// Outline's half of the carry's landing — and the chapter landing's
-    /// only consumer: put the requested note (or chapter) at the top and
-    /// consume the request. Nothing else moves — no focus, no expansion.
+    /// only consumer: put the requested note (or chapter) at the top — a
+    /// mint's arrival wholly on the page, the page moving as little as it
+    /// must (VX-1147) — and consume the request. Nothing else moves — no
+    /// focus, no expansion.
     ///
     /// **A request whose note the entries have not delivered stays PARKED**
     /// — at Outline's `onAppear` the book's entries have not arrived yet, so
@@ -3226,10 +3271,13 @@ struct BookView: View {
         // block's minimal reveal, so the page shows her block — not only the
         // note's row. Taken once; any other reveal lands the row as always.
         let block = model.takeOutlineBlockLanding(for: postID)
+        // VX-1147: a mint's arrival moves the page only as far as it must.
+        let arrival = model.pendingRevealIsArrival
         model.consumeReveal()
         landOutline(
             BookOutlineRows.Row.noteAnchor(postID), proxy,
-            homingOnBlock: block.map { (postID: postID, blockID: $0) })
+            homingOnBlock: block.map { (postID: postID, blockID: $0) },
+            showingWholly: arrival && block == nil)
     }
 
     /// The paged Read's paragraph
@@ -3316,9 +3364,40 @@ struct BookView: View {
     /// lanes are reordered in its settings, never dragged on the page). The
     /// name is a door that puts the lane at the top of the page; an EMPTY
     /// lane keeps its heading (R-1036-41).
-    private func laneHeader(_ lane: Queries.LaneHeading) -> some View {
+    ///
+    /// The drop target is the full-width row INCLUDING the air above it (the
+    /// chapter heading's reach) — except under an EMPTY lane: then that air is
+    /// the room under the empty lane's heading, and takes ITS drop
+    /// (`emptyAbove` — `BookLanes.EmptyLaneRooms`), the same height,
+    /// so the page lays out as before. Each region's right-click is the lane
+    /// its drop moves a note into: the title line's is this lane's, the
+    /// room's the empty lane's (`laneRoom`).
+    @ViewBuilder
+    private func laneHeader(_ lane: Queries.LaneHeading, emptyAbove: Queries.LaneHeading?) -> some View {
         let key = BookLanes.key(lane.index)
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+        if let emptyAbove {
+            VStack(alignment: .leading, spacing: 0) {
+                laneRoom(emptyAbove, name: "air-" + key)
+                laneTitleLine(lane)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .contextMenu { laneMenu(lane) }
+                    .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
+            }
+        } else {
+            laneTitleLine(lane)
+                .padding(.top, BookLanes.headingAir)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .contextMenu { laneMenu(lane) }
+                .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget, face: .page))
+        }
+    }
+
+    /// A lane heading's line: the name (a door that puts the lane at the top
+    /// of the page) and the lane's own "+ new note".
+    private func laneTitleLine(_ lane: Queries.LaneHeading) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Button {
                 navigateToLane(lane)
             } label: {
@@ -3338,13 +3417,22 @@ struct BookView: View {
                 face: structure.laneMints[lane.index]
             ) { mint(.gathering, door: .general(onNote: nil), lane: lane.index) }
         }
-        .padding(.top, 28)
-        // The target is the full-width row INCLUDING the air above it (the
-        // chapter heading's reach).
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .contextMenu { laneMenu(lane) }
-        .modifier(laneDropTarget(.chapter(key), targetKey: key, state: $bodyLaneDropTarget))
+    }
+
+    /// **The room under an EMPTY lane's heading** on the page: a heading's
+    /// air (`headingAir`) whose drop moves the note into `lane`, lit only
+    /// where that move can work; it draws nothing else. Its right-click is
+    /// that empty lane's menu too, so the region acts for one lane
+    /// (P-1151-R1-1).
+    private func laneRoom(_ lane: Queries.LaneHeading, name: String) -> some View {
+        Color.clear
+            .frame(height: BookLanes.headingAir)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .contextMenu { laneMenu(lane) }
+            .modifier(laneDropTarget(
+                .chapter(BookLanes.key(lane.index)), targetKey: name, state: $bodyLaneDropTarget, face: .page,
+                line: .roomTop))
     }
 
     /// **VX-1109 — a one-tag lane's heading wears its tag's chosen colour**
@@ -3389,15 +3477,28 @@ struct BookView: View {
 
     /// VX-1037 (L-9): the trailing group's heading on a laned gathering's page
     /// — "unfiled", the chapter heading's voice — and a drop target (a move to
-    /// the trailing group), lit only where that move can work.
-    private var laneUnfiledHeader: some View {
-        Text(tokens.chromeLabel(BookPanelCopy.unfiled))
+    /// the trailing group), lit only where that move can work. Under an EMPTY
+    /// last lane its air is that lane's room (`laneHeader`'s rule).
+    @ViewBuilder
+    private func laneUnfiledHeader(emptyAbove: Queries.LaneHeading?) -> some View {
+        let title = Text(tokens.chromeLabel(BookPanelCopy.unfiled))
             .font(tokens.heading)
             .foregroundStyle(tokens.muted)
-            .padding(.top, 28)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget))
+        if let emptyAbove {
+            VStack(alignment: .leading, spacing: 0) {
+                laneRoom(emptyAbove, name: "air-unfiled")
+                title
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(laneDropTarget(
+                        .unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
+            }
+        } else {
+            title
+                .padding(.top, BookLanes.headingAir)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .modifier(laneDropTarget(.unfiled, targetKey: "unfiled", state: $bodyLaneDropTarget, face: .page))
+        }
     }
 
     /// **A chapter's own "+"** (VX-1039): a new note made
@@ -3518,6 +3619,13 @@ struct BookView: View {
     //  shipped rule — the focused post, and in the SPREAD both pages on
     //  screen.)
 
+    /// VX-1146 — the room under each EMPTY lane's heading on the page, over
+    /// the body's own rows (`BookLanes.emptyLaneRooms`); none off a laned
+    /// gathering.
+    private func laneRooms(_ rows: [BookOutlineRows.Row]) -> BookLanes.EmptyLaneRooms {
+        structure.lanesActive ? BookLanes.emptyLaneRooms(rows: rows) : .init()
+    }
+
     /// Outline's flat row list (`BookOutlineRows`): chapters from the
     /// structure model where they govern, else the tag-path grammar.
     private var outlineRows: [BookOutlineRows.Row] {
@@ -3540,11 +3648,6 @@ struct BookView: View {
         return structure.chaptersActive
             ? BookOutlineRows.rows(grouped: structure.grouped(entries: entries))
             : BookOutlineRows.rows(flat: entries)
-    }
-
-    /// Row 53: the rows split at every expanded note (`BookOutlineRows.Segment`).
-    private var outlineSegments: [BookOutlineRows.Segment] {
-        BookOutlineRows.segments(rows: outlineRows, isExpanded: model.isExpanded)
     }
 
     /// **The whole column, as heights and offsets.** Built on
@@ -3666,6 +3769,8 @@ enum BookOutlineGeometry {
     private static var navigatorFollowStore = OwnedRegistrations<String, BookNavigatorFollowState>()
     private static var navigatorPhaseSeamStore = OwnedRegistrations<
         String, @MainActor (ScrollPhase) -> Void>()
+    private static var runRowFaceStore = OwnedRegistrations<String, Bool>()
+    private static var laneMintDoorStore = OwnedRegistrations<String, @MainActor (Int) -> Void>()
 
     static var anchorTops: [String: CGFloat] { anchorTopStore.current }
     /// **Each anchor row's CURRENT height**, recorded on the same report as
@@ -3757,6 +3862,15 @@ enum BookOutlineGeometry {
     static var navigatorPhaseSeams: [String: @MainActor (ScrollPhase) -> Void] {
         navigatorPhaseSeamStore.current
     }
+    /// **VX-1148 — what each small Outline row DREW** (`OutlineRunRow`), by
+    /// anchor: true for its real content, false for its far placeholder —
+    /// recorded in the row's body, so a run-loop sampler after the frame's
+    /// commit reads what that frame showed.
+    static var runRowFaces: [String: Bool] { runRowFaceStore.current }
+    /// **VX-1148 — each mounted book's lane "+" act** (`mint(.gathering, …,
+    /// lane:)`, the act every lane "+" renderer performs), published for the
+    /// focus door's reason: a button's closure is unreachable from a pin.
+    static var laneMintDoors: [String: @MainActor (Int) -> Void] { laneMintDoorStore.current }
 
     // MARK: - The writes (each names its owner)
 
@@ -3834,6 +3948,16 @@ enum BookOutlineGeometry {
         navigatorPhaseSeamStore.publish(seam, for: readingID, owner: owner)
     }
 
+    static func recordRunRowFace(_ anchorID: String, real: Bool, owner: UUID) {
+        runRowFaceStore.publish(real, for: anchorID, owner: owner)
+    }
+
+    static func publishLaneMintDoor(
+        _ readingID: String, owner: UUID, _ door: @escaping @MainActor (Int) -> Void
+    ) {
+        laneMintDoorStore.publish(door, for: readingID, owner: owner)
+    }
+
     /// A `BookView` leaving: its own registrations, every one, and nothing
     /// another window's book still answers for.
     static func release(owner: UUID) {
@@ -3853,6 +3977,8 @@ enum BookOutlineGeometry {
         modeDoorStore.release(owner: owner)
         navigatorFollowStore.release(owner: owner)
         navigatorPhaseSeamStore.release(owner: owner)
+        runRowFaceStore.release(owner: owner)
+        laneMintDoorStore.release(owner: owner)
         // VX-291: the Outline's fold controls' frames.
         BookFoldGeometry.release(owner: owner)
         // The masthead's title line and mode row (VX-1106), the List's pane and
@@ -3863,6 +3989,8 @@ enum BookOutlineGeometry {
         BookTagsSwitchProbe.release(owner: owner)
         // VX-1111: the List's row tops and its switch row's frame.
         BookListProbe.release(owner: owner)
+        // VX-1146: where each lane drop target stands, on every face.
+        LaneDropProbe.release(owner: owner)
     }
 
     // MARK: - A pin's doors (unconditional — a pin owns nothing)
@@ -4433,8 +4561,16 @@ private struct OutlineRunRow<Content: View>: View {
     /// Starts false so a far row never draws real content for one frame; the
     /// row's own first geometry report decides (`OutlinePostRow`'s rule).
     @State private var near = false
+    #if DEBUG
+    @Environment(\.debugOracleOwner) private var oracleOwner
+    #endif
 
     var body: some View {
+        #if DEBUG
+        // VX-1148's oracle: what this row draws in the frame this body feeds.
+        let _ = BookOutlineGeometry.recordRunRowFace(
+            anchorID, real: near, owner: oracleOwner ?? DebugOracleOwner.unowned)
+        #endif
         Group {
             if near {
                 content()

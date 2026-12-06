@@ -194,8 +194,8 @@ struct BookOutlineRowsTests {
         #expect(rows.map(\.id) == ["chapter-s1", "page-a", "page-b", "chapter-s2", "unfiled", "page-c"])
     }
 
-    /// Row 53: the column splits at every EXPANDED note — runs of small
-    /// rows keep one lazy container each; an expanded note stands alone.
+    /// The column splits at every EXPANDED note — each run of small rows in
+    /// one plain container, each expanded note on its own.
     @Test func segmentsSplitAtEveryExpandedNoteAndKeepRunsWhole() {
         let rows = BookOutlineRows.rows(grouped: [
             (section("s1"), [entry("a"), entry("b"), entry("c")]),
@@ -211,7 +211,7 @@ struct BookOutlineRowsTests {
             #expect(third.map(\.id) == ["page-c", "chapter-s2"], "the run reaches across the chapter heading")
         } else { Issue.record("the third segment is a run") }
         let none = BookOutlineRows.segments(rows: rows, isExpanded: { _ in false })
-        #expect(none.count == 1, "nothing expanded ⇒ one lazy run")
+        #expect(none.count == 1, "nothing expanded ⇒ one run")
         if case .run(let all) = none[0] { #expect(all.count == rows.count) }
     }
 

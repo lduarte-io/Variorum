@@ -160,6 +160,8 @@ struct BlocksWorkbenchView: View {
     #endif
     @Environment(ThemeStore.self) private var themeStore: ThemeStore?
     @Environment(\.colorScheme) private var scheme
+    /// VX-1134: a row's tag marks wear their tags' chosen colours.
+    @Environment(\.tagColorBook) private var colorBook
 
     private var tokens: VoiceTokens {
         themeStore?.tokens(for: scheme) ?? .fallback(for: scheme)
@@ -615,13 +617,15 @@ struct BlocksWorkbenchView: View {
             }
             if let facts {
                 ForEach(facts.tagPaths.prefix(3), id: \.self) { path in
+                    // The mark is the tag's name: its chosen colour where it
+                    // has one, else the accent (VX-1134).
+                    let ink = TagNameInk.chosen(.path(path), book: colorBook, dark: scheme == .dark)
+                        ?? tokens.accent
                     Text("#\(path)")
-                        .foregroundStyle(tokens.accent)
+                        .foregroundStyle(ink)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
-                        .background(
-                            tokens.accent.opacity(0.08),
-                            in: RoundedRectangle(cornerRadius: 4))
+                        .background(ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
                 }
                 if let day = DisplayTitle.day(fromStamp: facts.editedAt) {
                     Text(tokens.chromeLabel("edited \(day)")).foregroundStyle(tokens.faint)
@@ -875,7 +879,7 @@ private struct WorkbenchInfoPanel: View {
                     }
                     factRow("saved", savepoints == 1 ? "1 commit" : "\(savepoints) commits")
                     if !row.tagPaths.isEmpty {
-                        factRow("tags", row.tagPaths.map { "#\($0)" }.joined(separator: " "))
+                        tagsFactRow(row.tagPaths)
                     }
                     if row.commentCount > 0 {
                         factRow("comments", "\(row.commentCount)")
@@ -1019,6 +1023,20 @@ private struct WorkbenchInfoPanel: View {
                 .foregroundStyle(tokens.ink)
                 .lineLimit(2)
                 .stampHelp(help)
+        }
+    }
+
+    /// The "tags" fact: "#a #b", each tag's name in its chosen colour
+    /// (VX-1134), the rest the fact's ink.
+    private func tagsFactRow(_ paths: [String]) -> some View {
+        GridRow {
+            Text(tokens.chromeLabel("tags"))
+                .font(tokens.small)
+                .foregroundStyle(tokens.faint)
+                .lineLimit(1)
+            TagWordsText(runs: TagNameInk.hashtagRuns(paths), fallback: tokens.ink)
+                .font(tokens.small)
+                .lineLimit(2)
         }
     }
 }

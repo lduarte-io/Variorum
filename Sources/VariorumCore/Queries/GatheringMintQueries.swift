@@ -36,9 +36,16 @@ extension Queries {
     /// order is never the note's), so each lane plans its tag ALONE in any lane
     /// order, where the gathering's first option rode beside it (a stray tag
     /// intake heard). A plan that files in the lane at the first ask is
-    /// returned; only where neither ask files there does the door grey
-    /// `filesUnderLane`, named; an index the gathering does not carry greys
-    /// `noSuchLane`. nil = the gathering's rule alone.
+    /// returned. Where neither ask files there, the LAST RESORT asks the first
+    /// composition again telling the planner which plans this door can use
+    /// (`accepts`: files in this lane), so its belt asks the walk without the
+    /// decisions where the smaller plan files under an earlier lane — an
+    /// earlier NOT lane catching the plan a must made smaller, whose NOT,
+    /// doubled in the steered ask, is a need no walk takes a tag for
+    /// (VX-1138). Only where that too fails does the door grey
+    /// `filesUnderLane`, named after the first plan's lane; an index the
+    /// gathering does not carry greys `noSuchLane`. nil = the gathering's rule
+    /// alone.
     public static func gatheringMintOutcome(
         _ db: Database, reading: Reading, lane: Int? = nil, starrable: Bool = true
     ) throws -> GatheringMint.Outcome {
@@ -62,14 +69,25 @@ extension Queries {
                 return .plan(steered)
             }
         }
+        // The last resort: every tag a plan of `composed` can wear is one it
+        // names, so these rows file any of them.
+        let ruleTags = try laneRuleTags(db, lanes, RuleGrammar.tagIDs(of: composed))
+        if case .plan(let usable) = try mintOutcome(
+            db, reading: reading, rule: .rule(composed), starrable: starrable,
+            accepts: { filedLane(lanes, $0, ruleTags) == lane }),
+           filedLane(lanes, usable, ruleTags) == lane {
+            return .plan(usable)
+        }
         let names = try gatheringLaneNames(db, lanes)
         return .blocked(.filesUnderLane(name: files.map { names[$0] } ?? names[lane]))
     }
 
     /// The ONE planner over a rule, fed this store's facts in the gathering's
-    /// wing (`gatheringMintOutcome`'s ask, once or twice).
+    /// wing (`gatheringMintOutcome`'s ask, once or more). `accepts` is the
+    /// planner's own (`GatheringMint.outcome`).
     private static func mintOutcome(
-        _ db: Database, reading: Reading, rule: RuleGrammar.ReadResult, starrable: Bool
+        _ db: Database, reading: Reading, rule: RuleGrammar.ReadResult, starrable: Bool,
+        accepts: (GatheringMint.Plan) -> Bool = { _ in true }
     ) throws -> GatheringMint.Outcome {
         var facts = RuleTagFacts()
         if case .rule(let term) = rule {
@@ -78,7 +96,7 @@ extension Queries {
         return GatheringMint.outcome(
             archived: reading.archivedAt != nil, finished: reading.locked, rule: rule,
             tagIsLive: facts.isLive, deadTagPath: facts.deadPath, tagCovers: facts.covers,
-            starrable: starrable)
+            starrable: starrable, accepts: accepts)
     }
 
     /// Where the note a plan makes would file (the pure evaluator — the
@@ -86,12 +104,27 @@ extension Queries {
     private static func filedLane(
         _ db: Database, _ lanes: [GatheringLanes.Lane], _ plan: GatheringMint.Plan
     ) throws -> Int? {
-        let ids = lanes.reduce(into: Set(plan.tagIDs)) { $0.formUnion(RuleGrammar.tagIDs(of: $1.rule)) }
-        var ruleTags: [String: Tag] = [:]
-        for tag in try Tag.fetchAll(db, keys: Array(ids)) { ruleTags[tag.id] = tag }
+        filedLane(lanes, plan, try laneRuleTags(db, lanes, Set(plan.tagIDs)))
+    }
+
+    /// `filedLane` over rows already read — they must hold every tag the
+    /// plan wears and every lane's rule names.
+    private static func filedLane(
+        _ lanes: [GatheringLanes.Lane], _ plan: GatheringMint.Plan, _ ruleTags: [String: Tag]
+    ) -> Int? {
         let fresh = GatheringLanes.NoteFacts(
             worn: plan.tagIDs.compactMap { ruleTags[$0] }, ruleTags: ruleTags, starred: plan.star)
         return GatheringLanes.assignment(lanes, note: fresh).lane
+    }
+
+    /// The rows of `ids` and of every tag the lanes' rules name, by id.
+    private static func laneRuleTags(
+        _ db: Database, _ lanes: [GatheringLanes.Lane], _ ids: Set<String>
+    ) throws -> [String: Tag] {
+        let all = lanes.reduce(into: ids) { $0.formUnion(RuleGrammar.tagIDs(of: $1.rule)) }
+        var ruleTags: [String: Tag] = [:]
+        for tag in try Tag.fetchAll(db, keys: Array(all)) { ruleTags[tag.id] = tag }
+        return ruleTags
     }
 
     /// **The MCP door's write new into a gathering** (VX-596, RB-1 PROVISIONAL —

@@ -20,10 +20,9 @@ public struct Tag: VariorumRecord {
     /// vocabulary is PER-WING; uniqueness is (wing_id, path) over live
     /// rows). '' = the virtual Home wing.
     public var wingId: String
-    /// The tag's COLOUR (VX-1109, v1_39 — her R-1085-4): a THEME-TOKEN NAME
-    /// from the one fixed family (`Domain/TagColor`), never a literal colour
-    /// (the callout frame's precedent). NULL = no colour; a stored token this
-    /// build does not know reads as NO colour (`TagColor(stored:)`).
+    /// The tag's COLOUR (v1_39): a default's name or a custom `#RRGGBB`, read
+    /// only through `Domain/TagColorChoice` (VX-1150). NULL = no colour; an
+    /// unknown name or a malformed hex reads as NO colour.
     public var color: String?
 
     public init(

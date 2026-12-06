@@ -12,7 +12,7 @@ import Foundation
 import VariorumCore
 
 nonisolated enum TagManagerCopy {
-    // MARK: - VX-1109 — a colour for each tag (PROVISIONAL words, hers to tune)
+    // MARK: - A colour for each tag (the words: P-1151-B3-6)
 
     /// The registry verb (`.setTagColor`) — the swatch's accessibility label.
     static let colourVerb = "Choose Colour\u{2026}"
@@ -20,10 +20,26 @@ nonisolated enum TagManagerCopy {
     /// Where the act lives (the registry's note).
     static let colourHome = "A tag\u{2019}s colour is chosen in Settings \u{25B8} Tags."
 
-    /// A choice's name, under its swatch (the round-2 mockup's lowercase
-    /// token names; "none" for no colour — the tag keeps its own hue).
-    static func colourName(_ color: TagColor?) -> String {
-        color?.rawValue ?? "none"
+    /// A choice's name, under its swatch: a default's lowercase name,
+    /// "custom" for her own colour, "none" for no colour (the tag keeps its
+    /// own hue).
+    static func colourName(_ color: TagColorChoice?) -> String {
+        switch color {
+        case .token(let token): token.rawValue
+        case .custom: customName
+        case nil: "none"
+        }
+    }
+
+    /// The custom swatch's name and hover.
+    static let customName = "custom"
+    static let customHelp = "Your own colour \u{2014} type a hex, or pick one with the colour well"
+
+    /// What the colour IS, said in full — the swatch door's accessibility
+    /// value and its hover: a custom colour carries its hex.
+    static func colourDescription(_ color: TagColorChoice?) -> String {
+        guard case .custom = color, let hex = color?.hex else { return colourName(color) }
+        return "custom #\(hex)"
     }
 
     /// The popover's heading.
@@ -32,16 +48,36 @@ nonisolated enum TagManagerCopy {
     }
 
     /// The swatch door's hover.
-    static func colourHelp(name: String, current: TagColor?) -> String {
+    static func colourHelp(name: String, current: TagColorChoice?) -> String {
         guard let current else { return "Choose a colour for \u{201C}\(name)\u{201D}" }
-        return "\u{201C}\(name)\u{201D} is \(current.rawValue) \u{2014} choose another colour, or none"
+        return "\u{201C}\(name)\u{201D} is \(colourDescription(current)) \u{2014} choose another colour, or none"
     }
 
     /// A choice's hover.
-    static func choiceHelp(_ color: TagColor?) -> String {
-        guard let color else { return "No colour \u{2014} the tag keeps its own hue" }
-        return color.rawValue
+    static func choiceHelp(_ color: TagColorChoice?) -> String {
+        switch color {
+        case .token(let token): token.rawValue
+        case .custom: customHelp
+        case nil: "No colour \u{2014} the tag keeps its own hue"
+        }
     }
+
+    /// The hex field's label (its accessibility label too) and its prompt.
+    static let hexFieldLabel = "Hex colour"
+    static let hexPrompt = "#3E8C77"
+
+    /// The colour well's hover and accessibility label.
+    static let wellHelp = "Pick a colour of your own"
+
+    /// A malformed hex's line in the popover — what she typed, and the shape
+    /// a colour takes; nothing is written.
+    static func hexRefusal(_ typed: String) -> String {
+        let shown = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "\u{201C}\(shown)\u{201D} isn\u{2019}t a colour \u{2014} type six hex digits, like 3E8C77."
+    }
+
+    /// The custom swatch pressed with nothing drafted.
+    static let customNeedsAColour = "Type a hex, or pick a colour with the colour well."
 
     /// **VX-838 (the VX-828 run, batch E — her pick R-828-2):** the pane NAMES
     /// its wing in its header. The vocabulary is per-wing (R-13ia-1), and a
@@ -96,6 +132,49 @@ nonisolated enum TagManagerCopy {
     /// press — nothing was written.
     static let nothingLeftToDelete =
         "None of those tags are unused any more \u{2014} nothing was deleted."
+
+    // MARK: - The lanes a checked tag is named by (the words: P-1151-B4-2)
+
+    /// How many gatherings the sheet names by line before it counts the rest.
+    static let laneLineCap = 3
+
+    /// **The sheet's lane sentences** for the CHECKED tags: one line per live
+    /// gathering whose lanes name a checked tag, in the read's order, naming
+    /// those lanes — "Also named by the lane “monday” in “week” — the lane
+    /// will stay, empty." A lane stays when its tag goes (removing a tag never
+    /// removes a lane); it is said EMPTY only where every such lane is a
+    /// one-tag lane of a checked tag — the tag is unworn, so that lane holds
+    /// nothing now and nothing after. Past `laneLineCap` gatherings, one line
+    /// counts the rest. Pure over the snapshot and the boxes, so it follows
+    /// every box she flips.
+    static func laneLines(_ uses: [Queries.LaneTagUse], checked: Set<String>) -> [String] {
+        let named: [(gathering: String, lanes: [Queries.LaneTagUse.Lane])] = uses.compactMap { use in
+            let lanes = use.lanes.filter { !$0.tagIDs.isDisjoint(with: checked) }
+            return lanes.isEmpty ? nil : (use.gatheringName, lanes)
+        }
+        var lines: [String] = named.prefix(laneLineCap).map { entry in
+            let empty = entry.lanes.allSatisfy { $0.oneTagID.map(checked.contains) ?? false }
+            let stay = (entry.lanes.count == 1 ? "the lane will stay" : "the lanes will stay")
+                + (empty ? ", empty." : ".")
+            return "Also named by \(laneWords(entry.lanes.map(\.name))) in "
+                + "\u{201C}\(entry.gathering)\u{201D} \u{2014} \(stay)"
+        }
+        let rest = named.count - laneLineCap
+        if rest > 0 {
+            lines.append("Also named by lanes in \(rest) more \(rest == 1 ? "gathering" : "gatherings").")
+        }
+        return lines
+    }
+
+    /// The lanes, named: one or two by name, more by count.
+    private static func laneWords(_ names: [String]) -> String {
+        func quoted(_ name: String) -> String { "\u{201C}\(name)\u{201D}" }
+        switch names.count {
+        case 1: return "the lane " + quoted(names[0])
+        case 2: return "the lanes " + quoted(names[0]) + " and " + quoted(names[1])
+        default: return "\(names.count) lanes"
+        }
+    }
 }
 
 /// **VX-840 — the sheet's LINKED BOXES** (the fork's ruling Q-E3 (i)): every

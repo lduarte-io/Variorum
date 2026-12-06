@@ -39,9 +39,11 @@
 //    any kind (no TimelineView, no timer, no repeating animation — P-8); the
 //    loop is a cancellable task keyed on (name, space, plan), so a rename, a
 //    resize or a switch that makes the name fit stops it, and so does the view
-//    leaving. Hard clips at both edges (no ellipsis — declined; no fade — the
-//    car radio's own window). Reduce Motion: no movement — the start, clipped;
-//    the hover's help carries the whole name.
+//    leaving. A pass travels on a layer of its own (`WingMarqueeTrack` — Core
+//    Animation carries it), so a ticking name lays out and re-renders nothing
+//    per frame (VX-1132). Hard clips at both edges (no ellipsis — declined; no
+//    fade — the car radio's own window). Reduce Motion: no movement — the
+//    start, clipped; the hover's help carries the whole name.
 //
 
 import AppKit
@@ -186,6 +188,16 @@ nonisolated enum WingMarqueePlan: Equatable, Sendable {
 
 // MARK: - The marquee (the words, still or ticking)
 
+#if DEBUG
+/// The idle-cost pin's premise (VX-1132): the passes each ticker has begun,
+/// keyed by its words, so the pin proves its own label is mid-pass and never
+/// counts another ticker's.
+@MainActor
+enum WingMarqueePasses {
+    static var began: [String: Int] = [:]
+}
+#endif
+
 struct WingMarquee: View {
     /// The words as drawn (the voice's chrome case already applied).
     let words: String
@@ -215,7 +227,9 @@ struct WingMarquee: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The words' natural width in the environment's face (read, not guessed).
     @State private var wordsWidth: CGFloat?
-    @State private var offset: CGFloat = 0
+    /// The loop's pass count: each new value is one pass the track runs; 0 is
+    /// the rest (the start, still).
+    @State private var pass = 0
     /// The `.ellipsis` rest's laid-out width — its viewport, read.
     @State private var shownWidth: CGFloat?
 
@@ -252,14 +266,8 @@ struct WingMarquee: View {
                     }
             }
             .overlay(alignment: .leading) {
-                if plan.loops {
-                    HStack(spacing: WingMarqueePlan.gap) {
-                        Text(words).lineLimit(1).fixedSize()
-                        Text(words).lineLimit(1).fixedSize()
-                    }
-                    .offset(x: offset)
-                    .frame(width: viewport, alignment: .leading)
-                    .clipped()
+                if case .ticker(let ticker) = plan {
+                    WingMarqueeTrack(words: words, wordsWidth: wordsWidth ?? 0, ticker: ticker, pass: pass)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -272,63 +280,185 @@ struct WingMarquee: View {
             }
     }
 
-    /// The wing label's arm — unchanged in every line (P-828-2 (a)).
+    /// **The wing label's arm** (P-828-2 (a)): the words at their natural
+    /// width, cut hard at the viewport's edge; while the plan ticks they hide
+    /// under the track, which draws in exactly their frame.
     @ViewBuilder
     private var clipBody: some View {
         let plan = WingMarqueePlan.plan(
             words: wordsWidth ?? 0, viewport: maxWidth, reduceMotion: reduceMotion, active: active)
         let viewport = max(min(wordsWidth ?? maxWidth, maxWidth), 0)
-        HStack(spacing: WingMarqueePlan.gap) {
-            Text(words).lineLimit(1).fixedSize()
-            if plan.loops { Text(words).lineLimit(1).fixedSize() }
-        }
-        .lineLimit(1)
-        .offset(x: plan.loops ? offset : 0)
-        .frame(width: viewport, alignment: .leading)
-        .clipped()
-        .background(alignment: .leading) {
-            Text(words)
-                .lineLimit(1)
-                .fixedSize()
-                .hidden()
-                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width in
-                    if wordsWidth != width { wordsWidth = width }
+        Text(words)
+            .lineLimit(1)
+            .fixedSize()
+            .opacity(plan.loops ? 0 : 1)
+            .frame(width: viewport, alignment: .leading)
+            .clipped()
+            .overlay(alignment: .leading) {
+                if case .ticker(let ticker) = plan {
+                    WingMarqueeTrack(words: words, wordsWidth: wordsWidth ?? 0, ticker: ticker, pass: pass)
                 }
-        }
-        // The words once, whatever the ticker draws.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(words)
-        .task(id: WingMarqueePlan.LoopKey(words: words, space: Int(maxWidth.rounded()), plan: plan)) {
-            await run(plan)
-        }
+            }
+            .background(alignment: .leading) {
+                Text(words)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .hidden()
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width in
+                        if wordsWidth != width { wordsWidth = width }
+                    }
+            }
+            // The words once, whatever the ticker draws.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(words)
+            .task(id: WingMarqueePlan.LoopKey(words: words, space: Int(maxWidth.rounded()), plan: plan)) {
+                await run(plan)
+            }
     }
 
     /// The loop — only for a ticker; a still plan returns at once (no clock).
-    /// VX-1104: the FIRST wait is the plan's (`firstWait` — the rest, or the
-    /// pointer's hover-intent lead), every later one the rest. A plan that
-    /// ends before the first wait does (the pointer left) starts nothing; one
-    /// that comes back starts its lead again (the loop is keyed on the plan).
+    /// It wakes twice a cycle, never per frame: a pass is one step of `pass`,
+    /// and the track carries the travel (VX-1132). VX-1104: the FIRST wait is
+    /// the plan's (`firstWait` — the rest, or the pointer's hover-intent
+    /// lead), every later one the rest. A plan that ends before the first
+    /// wait does (the pointer left) starts nothing; one that comes back starts
+    /// its lead again (the loop is keyed on the plan).
     private func run(_ plan: WingMarqueePlan) async {
-        rest()
+        // The rest: a pass in flight under an older key stops on the start.
+        if pass != 0 { pass = 0 }
         guard case .ticker(let ticker) = plan else { return }
         var wait = ticker.firstWait
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled else { return }
-            withAnimation(.linear(duration: ticker.duration)) { offset = -ticker.travel }
+            #if DEBUG
+            WingMarqueePasses.began[words, default: 0] += 1
+            #endif
+            pass += 1
+            // The pass ends on its own: the copy behind the words stands
+            // where the start rested, and the track's wrap draws that frame.
             try? await Task.sleep(for: .seconds(ticker.duration))
             guard !Task.isCancelled else { return }
-            // The copy behind the words now stands where the start rested:
-            // the jump back draws the same frame — the seamless wrap.
-            rest()
             wait = ticker.rest
         }
     }
+}
 
-    private func rest() {
-        var still = Transaction()
-        still.disablesAnimations = true
-        withTransaction(still) { offset = 0 }
+// MARK: - The track (the moving words, on a layer of their own)
+
+/// **The ticker's moving words** (VX-1132): the words, the gap and the words
+/// again, drawn ONCE by SwiftUI in a hosting view of their own, and moved by
+/// a Core Animation animation on that view's layer. A pass changes no frame
+/// and runs no view update while it travels, so nothing in the window is laid
+/// out or re-rendered per frame — an offset animated by SwiftUI would re-run
+/// the enclosing host's view graph every frame of every pass, and in the
+/// toolbar the toolbar's and the window's layout with it.
+struct WingMarqueeTrack: NSViewRepresentable {
+    let words: String
+    /// The words' own width: the copy behind them starts one `travel` along.
+    let wordsWidth: CGFloat
+    let ticker: WingMarqueePlan.Ticker
+    /// The loop's pass count: a new value runs one pass; 0 is the rest.
+    let pass: Int
+
+    func makeNSView(context: Context) -> TrackView {
+        // A track mounted mid-loop waits for the loop's next pass.
+        TrackView(passSeen: pass)
+    }
+
+    func updateNSView(_ view: TrackView, context: Context) {
+        // The words wear the marquee's own environment (its font, ink,
+        // appearance and scale), so the track draws them as the rest does.
+        view.show(
+            AnyView(Self.words(words).environment(\.self, context.environment)),
+            width: wordsWidth + ticker.travel)
+        view.run(pass: pass, travel: ticker.travel, duration: ticker.duration)
+    }
+
+    /// The track fills exactly the frame the resting words hold.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: TrackView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 0, height: proposal.height ?? 0)
+    }
+
+    /// The words, the gap, the words — from the leading edge, centred on the
+    /// line, as the resting words stand.
+    private static func words(_ words: String) -> some View {
+        HStack(spacing: WingMarqueePlan.gap) {
+            Text(words).lineLimit(1).fixedSize()
+            Text(words).lineLimit(1).fixedSize()
+        }
+        .fixedSize()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+
+    /// Clips at its own bounds; holds the RAIL (the layer a pass animates),
+    /// and the words' hosting view rides the rail. Never takes a click or a
+    /// focus — the button around the marquee does.
+    final class TrackView: NSView {
+        /// The pass's animation key on the rail's layer.
+        static let passKey = "wing-marquee-pass"
+
+        let rail = NSView()
+        private let host = NSHostingView(rootView: AnyView(EmptyView()))
+        private var railWidth: CGFloat = 0
+        private var passSeen: Int
+
+        init(passSeen: Int) {
+            self.passSeen = passSeen
+            super.init(frame: .zero)
+            wantsLayer = true
+            layer?.masksToBounds = true
+            clipsToBounds = true
+            rail.wantsLayer = true
+            // Sized by hand, never by its content's constraints; no safe-area
+            // insets from the titlebar; never the window's toolbar or title.
+            host.sizingOptions = []
+            host.safeAreaRegions = []
+            host.sceneBridgingOptions = []
+            rail.addSubview(host)
+            addSubview(rail)
+            setAccessibilityElement(false)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override var isFlipped: Bool { true }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        func show(_ words: AnyView, width: CGFloat) {
+            host.rootView = words
+            if railWidth != width {
+                railWidth = width
+                needsLayout = true
+            }
+        }
+
+        override func layout() {
+            super.layout()
+            rail.frame = NSRect(x: 0, y: 0, width: railWidth, height: bounds.height)
+            host.frame = rail.bounds
+        }
+
+        /// A new pass count runs one pass — the rail travels `travel` to the
+        /// left, linearly, over `duration`; at its end the animation leaves
+        /// and the rail stands at the start again, which draws the same frame
+        /// (the copy behind the words is where the start rested). 0 stops a
+        /// pass in flight on the start.
+        func run(pass: Int, travel: CGFloat, duration: Double) {
+            guard pass != passSeen else { return }
+            passSeen = pass
+            guard let layer = rail.layer else { return }
+            layer.removeAnimation(forKey: Self.passKey)
+            guard pass > 0 else { return }
+            let move = CABasicAnimation(keyPath: "transform.translation.x")
+            move.fromValue = 0
+            move.toValue = -travel
+            move.duration = duration
+            move.timingFunction = CAMediaTimingFunction(name: .linear)
+            layer.add(move, forKey: Self.passKey)
+        }
     }
 }
 
@@ -404,9 +534,11 @@ struct WingToolbarSlot<Content: View>: View {
 // MARK: - The probe (the item's leading edge, in window coordinates)
 
 /// A zero-hit AppKit view that reports where its own leading edge sits in the
-/// WINDOW — read on layout, on arriving in a window, and on the window's
-/// resize and full-screen moves (the toolbar's leading items shift when the
-/// traffic lights leave). Reports only a change of half a point or more.
+/// WINDOW — read on every layout and update, on arriving in a window, and on
+/// the window's resize and full-screen moves (the toolbar's leading items
+/// shift when the traffic lights leave). A read costs a coordinate
+/// conversion; only an edge that moved half a point or more since the last
+/// report schedules one (VX-1132).
 struct WindowLeadingEdgeProbe: NSViewRepresentable {
     let onEdge: (CGFloat) -> Void
 
@@ -424,7 +556,14 @@ struct WindowLeadingEdgeProbe: NSViewRepresentable {
     final class ProbeView: NSView {
         var onEdge: ((CGFloat) -> Void)?
         private var reported: CGFloat?
+        /// A report is scheduled and has not landed yet.
+        private var reportPending = false
         private var observers: [NSObjectProtocol] = []
+        #if DEBUG
+        /// The deferred reports this probe has scheduled — the idle-cost
+        /// pin's count (VX-1132).
+        private(set) var reportsScheduled = 0
+        #endif
 
         /// Never takes a click — the button above it does.
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -455,17 +594,34 @@ struct WindowLeadingEdgeProbe: NSViewRepresentable {
             measureSoon()
         }
 
-        /// After the current layout pass — never a state write mid-update.
+        /// Reads the edge now; only when it moved does it schedule a report,
+        /// which lands after the current layout pass (never a state write
+        /// mid-update) — one at a time, however many reads ask before it
+        /// lands. A pass whose edge held costs this read and nothing more.
         func measureSoon() {
-            Task { [weak self] in self?.measure() }
+            guard window != nil, edgeMoved else { return }
+            guard !reportPending else { return }
+            reportPending = true
+            #if DEBUG
+            reportsScheduled += 1
+            #endif
+            Task { [weak self] in self?.report() }
         }
 
-        private func measure() {
-            guard window != nil else { return }
-            let edge = convert(bounds, to: nil).minX
-            if let reported, abs(reported - edge) < 0.5 { return }
+        /// The report re-reads, so it carries where the pass left the edge.
+        private func report() {
+            reportPending = false
+            guard window != nil, edgeMoved else { return }
+            let edge = self.edge
             reported = edge
             onEdge?(edge)
+        }
+
+        private var edge: CGFloat { convert(bounds, to: nil).minX }
+
+        private var edgeMoved: Bool {
+            guard let reported else { return true }
+            return abs(reported - edge) >= 0.5
         }
     }
 }

@@ -195,25 +195,3 @@ extension GatheringLanes.Lane: Codable {
         try c.encode(rule, forKey: .rule)
     }
 }
-
-/// **A TAG'S COLOUR — the one fixed token family** (VX-1109 — her R-1085-4:
-/// "a synced nullable `tag.color` column holding a THEME-TOKEN name … chosen in
-/// Settings"). Data, never a literal: `tag.color` stores the raw value, and the
-/// faces map each token to a colour per voice and appearance in the token
-/// layer (the callout frame's precedent — no literal colour exists outside it).
-/// The six are the wing-colour tokens the round-2 mockup drew
-/// (`notes/plans/vx-1036/mockup-3-round-2.html` — sea, clay, ochre, plum, slate,
-/// rose; the star's own blue left out), the family plan §3 names for tag
-/// colours, so a wing's colour (VX-1088) can share it (PROVISIONAL — the
-/// family's names are the mockup builder's, drawn and not ruled).
-public enum TagColor: String, CaseIterable, Equatable, Sendable {
-    case sea, clay, ochre, plum, slate, rose
-
-    /// A stored value, read: nil for NULL and for a token this build does not
-    /// know (it reads as no colour — the theme-token precedent; the stored
-    /// value is never rewritten by reading it).
-    public init?(stored: String?) {
-        guard let stored, let token = TagColor(rawValue: stored) else { return nil }
-        self = token
-    }
-}
