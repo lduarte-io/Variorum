@@ -18,6 +18,8 @@
 
 Her word in the session, after the preflight (2026-12-06): "ok I want you to run overnight, as stated. let me know now if there's any issue you need help with, before I'm away". Answered: no blocker; the two defaults named to her are the riders line below and A-1260-4.
 
+**R-1260-1 — a Fable 5.2 cold review of the final PR product, after the Opus ladder (her word in the session, 2026-12-06, verbatim):** "actually, as a another opus v. fable test, I want you to use fable 5.2 to cold review the final PR product (and do a ladder to fix it if there are findings), at the very end, after the opsu approach has been followed make sure it's fable 5.2 reviewer, not the pinned 5.0 reviewer. before each PR if there are mutliple PRs". Read: the standing cast runs first and whole (the Opus ladder to its end); then a Fable 5.2 reviewer reads the final PR product cold, and its findings get their own ladder under CLAUDE.md's cross-model flow; then the merge gate, on the final tree. This run has one PR, so once. The `fable-reviewer` definition pins `claude-fable-5`: the spawn overrides the model to the current Fable, and the reviewer states its exact model id as its report's first line, checked before the report is relied on. The definition itself is not edited (HER BUNDLE).
+
 ## Her words that bind this run
 
 - "we should address the test app not bringing up issues that the real app is showing."
@@ -60,7 +62,7 @@ One acceptance unit per implementer session, strictly sequential. Unit 3 is two 
 
 ## THE CAST
 
-Fable orchestrates (this session, the architect). `opus-implementer` (xhigh), a fresh one per unit, one at a time. `opus-reviewer` (xhigh), fresh per ladder round, running `notes/REVIEW_PROMPT.md` verbatim. No Fable review was asked for. Implementer and reviewer may each run at most one Sonnet subagent, read-only, for an EXTERNAL fact.
+Fable orchestrates (this session, the architect). `opus-implementer` (xhigh), a fresh one per unit, one at a time. `opus-reviewer` (xhigh), fresh per ladder round, running `notes/REVIEW_PROMPT.md` verbatim. After the Opus ladder, a Fable 5.2 cold review of the final PR product with its own ladder, at her word (R-1260-1). Implementer and reviewer may each run at most one Sonnet subagent, read-only, for an EXTERNAL fact.
 
 ## PREFLIGHT (2026-12-06; said plainly where it was partial)
 
@@ -90,6 +92,7 @@ The 13b constitution P-1…P-9 and its application notes bind every unit, byte-v
   - **Her words on the list and on what may be left (2026-12-06, in the session):** "this is just saying we'll keep some non focused tests? we shouldn't leave with any tests broken, because the app needs to still be able to run, but I guess if some tests need to happen while not focused we can make that happen." Read as binding: no test is left failing, skipped or switched off by this run; a test that needs the app in the background runs in a pass of its own. Said back to her: the switch's cost is the screen and keyboard held for the whole gate, and a measuring run that finds no real difference argues for keeping the gate as it is and the tool for named runs — that result comes to her, it is not decided silently.
 - **A-1260-5 — no product file changes without a ruling here.** The run owns test targets, `Tools/` and the schemes. A unit that believes it needs a line in the app (a DEBUG-gated signal a wait can read, for example) stops and returns with the proposal; the architect rules it before it is written. Never the editor seam, `Sync/`, custody, an operation, a schema or `App/Variorum/Shared/`.
 - **A-1260-6 — the soak's settle waits for an adoption that is landing, never for the debounce to run out.** The plan's starting words were "the soak's settle waiting for the adoption and the draw". Read exactly: a settle ends only on a turn in which the model's projection did not move, so an adoption that lands during a turn earns another turn, and the draw the check reads is one that followed it. The settle does NOT wait until the autosave is clean or the model has caught up with the store: that would put half a second of quiet after every keystroke, and the soak would stop pressing doors while typing is still pending — the order in which seed 21's step 13 mints behind step 12's keystroke, and the class VX-982's flush-first doors were built for (H-4). The deferral itself gets its own deterministic pin, so its coverage no longer rests on one seed's luck.
+- **A-1260-7 — no "between corrections" pin in this run (unit 1's offer, ruled).** The implementer offered a plain pin of ⌘F inside a pending landing after its first correction and before its second. Its premise — exactly one correction when block 40's pane holds the keyboard — races the second correction, which is decided on the wall clock about 0.7 s into the landing; in a whole-target run the pane arrived after it. That is hazard A, the fault this unit removes, so the pin cannot be by construction with today's seams (H-2) and is not built. What no test holds meanwhile, said plainly (H-4): that ⌘F inside a pending landing gives the field the keyboard in the common order. It was only ever held by timing; it returns when VX-1293's fix unwraps the forced test, which then holds the field's focus in the hardest order. For VX-1293's ticket at the closeout: the forced test is its red-on-old; whether ⌘F right after the FIRST correction's pass misroutes is unmeasured, and the forced test's machinery makes it cheap to measure; a landing clock a test can set would let both orders be pinned by construction. The repetition knob stays in the committed test: unit 3 reads the race in an active app with it.
 
 ## Review foci (written at plan time, before any implementation; each is a mandatory check for the cold reviewer)
 
@@ -141,19 +144,21 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: preflight, the worktree and branch, the in-flight row, the announce to dec5, the roster | DONE 2026-12-06 |
-| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | IN PROGRESS — **window 1 read (05:12–05:14, `9348ee28b`, not quiet): the forced test reds first, 15 of 15 reps in three fresh launches** — each launch "Test run with 8 tests in 1 suite passed … with 6 known issues", every premise holding, ⌘F 23–59 ms after the second correction, the keyboard in block 30's read pane every time (the unit record's rep table; spot-checked by the orchestrator against the record and the commits). The implementer is on pieces 2 and 3 |
-| 2 | Unit 2 — the soak waits for the thing (VX-1262) | BRIEFED (A-1260-6); starts when unit 1's implementer returns |
+| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | **BUILT AND READ IN ITS TWO WINDOWS; OPEN ONLY FOR THE WHOLE-TARGET RUN (A-1260-3).** Final tree `abf1770b6`, products in `DerivedData/vx1260-u1`; one code file changed (`TakesFindBoardTests.swift`). Window 1 (05:12–05:14): the forced test reds first, 15 of 15 reps in three fresh launches, each "8 tests in 1 suite passed … with 6 known issues". Window 2 (05:21–05:23): the suite ×3, each "8 tests in 1 suite passed … with 2 known issues"; the two forced bad setups read as predicted — "4 tests in 1 suite failed … with 6 issues (including 3 known issues)", the narrowed check naming each state where the old one said only "Known issue was not recorded" or passed. Spot-checked by the orchestrator: commits, the one changed file, no probe in the tree or the products. Expected in a clean whole-Mac run: one more known issue than main's (the forced test's). The offered extra pin is ruled out (A-1260-7) |
+| 2 | Unit 2 — the soak waits for the thing (VX-1262) | IN PROGRESS — the implementer started 2026-12-06 05:35 on unit 1's tree |
 | 3 | Unit 3 — an active test app (VX-1263) | FIRST SESSION BRIEFED (the tool); A-1260-4 fixes the adoption test |
 | 4 | Unit 4 — waits that count turns (VX-1264 · VX-1227 · VX-1287) | NOT STARTED |
 | 5 | Unit 5 — known-issue checks (VX-1265) | NOT STARTED |
 | 6 | The final comment pass over every touched file | NOT STARTED |
 | 7 | The ladder (one, over the whole diff) | NOT STARTED |
+| 7b | The Fable 5.2 cold review of the final PR product, and its ladder (R-1260-1) | NOT STARTED — after row 7 |
 | 8 | The merge gate (core package · whole Mac · the phone leg) and the merge ask | NOT STARTED |
 | 9 | Closeout | NOT STARTED |
 
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
 - **Riders not taken:** VX-333 sits beside unit 4's sweep; say the word and it joins the next harness run.
+- **The `fable-reviewer` definition still pins `claude-fable-5`.** This run overrides the model at the spawn for R-1260-1 and leaves the file alone; say the word and the definition is repinned to 5.2.
 - **App bugs the active test app finds — her follow-up pass.** Her words (2026-12-06, in the session): "I guess if a real bug is found and there's a test that's always failing for it now, I'll do an urgent pass on those known issues as a follow up to this." So each one is filed as its own Bug (Confirmed, its Area, a priority by what it does to her), its test pinned as a known issue naming that ticket, and all of them are listed together at the top of the handoff and seated under one residual umbrella at the closeout, so the pass can run as it stands. None so far.
 
 ## UNIT BRIEFS
