@@ -5,21 +5,21 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// ROUND 1's F1 (the VX-981 ladder — `notes/plans/fixes/vx-981-ladder-round1.md`, FINAL
-// CALLS): THE RAW CLIENT'S TWO HANG-UP READS, pinned on a socketpair with no server.
+// THE RAW CLIENT'S TWO HANG-UP READS, pinned on a socketpair with no server (the record
+// `notes/plans/fixes/vx-981-ladder-round1.md`).
 //
-// THE MECHANISM (measured — instrument (b), 10 of 10): `MCPSizeCapTests`' over-cap pin
-// approves its client, and an approval owes the connection 0 or 1
+// THE MECHANISM (measured, 10 of 10): `MCPSizeCapTests`' over-cap pin approves its
+// client, and an approval owes the connection 0 or 1
 // `notifications/tools/list_changed` with nothing ordering it against the over-cap
-// answer; batch 3 moved that notice behind the gate's catch-up, to within 265 ms of the
+// answer; the notice waits behind the gate's catch-up, landing within 265 ms of the
 // answer. When it lands after the answer and before the close, the strict `isHungUp()`
-// reads its first byte (`{`) and answers "not hung up" — the recorded red at
-// `MCPSizeCapTests.swift:158`, line 158 alone. No contract is broken: the answer is the
-// connection's last ANSWER, and the connection closes right after.
+// reads its first byte (`{`) and answers "not hung up" — the recorded red in
+// `MCPSizeCapTests.aMessageOneByteOverTheSessionCapIsAnsweredThenClosed`. No contract is
+// broken: the answer is the connection's last ANSWER, and the connection closes right after.
 //
 // THE FIX (test only): a second reader beside `isHungUp()` — `readToHangUp()`, whole lines
 // to EOF under the socket's own receive bound, TRUE only for nothing but the door's own
-// notices then EOF, and reporting what it read. Used at line 158 alone; the seven other
+// notices then EOF, and reporting what it read. Used in that pin alone; the other
 // `isHungUp()` calls keep the strict check (nothing in their tests moves the store-wide
 // grants fingerprint, so no notice is owed to their connections — and the strict check is
 // their guard that nothing of the door's follows).
@@ -48,7 +48,7 @@ private func pair(_ bytes: Data, closing: Bool = true, timeout: Int = 5) throws 
 struct MCPRawSocketHangUpTests {
     /// **(i) RED ON OLD — the over-cap answer, a late notice, then the close:** the new
     /// reader answers TRUE and says what it read; on the SAME bytes the strict `isHungUp()`
-    /// answers FALSE (the meaning the other seven calls rely on — and line 158's recorded red).
+    /// answers FALSE (the meaning the other calls rely on — and the size-cap pin's recorded red).
     @Test func aLateNoticeBeforeTheCloseIsTheDoorsOwnAndStillAHangUp() async throws {
         let (socket, _) = try pair(overCapAnswer + notice)
         defer { socket.close() }

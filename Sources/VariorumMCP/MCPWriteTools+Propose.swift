@@ -4,12 +4,9 @@ import MCP
 import VariorumCore
 
 /// **`propose_notes_to_book` — a set of notes proposed to a book's Arrivals**
-/// (VX-811 — the VX-808 run, Unit B2; her rulings, the run record
-/// `notes/plans/fixes/vx-808-arrivals-books.md` §3: "let's let the AI do a mass
-/// act that makes them wait, so you can use it as a way to go through a bunch
-/// of notes"; "read level on everything should be able to propose … it's only
-/// proposing i guess"; an OPTIONAL per-note reason; the fork's ruling
-/// A-808-8).
+/// (VX-811, A-808-8): a mass act that makes notes wait at a book's Arrivals for
+/// the author to go through — at READ, since the read rung proposes — with an
+/// OPTIONAL per-note reason.
 ///
 /// The call is ALWAYS a list (`note_ids`, VX-812's grammar — no single form):
 /// each item is its own act — the snapshot decision on the note and then the
@@ -27,28 +24,26 @@ import VariorumCore
 /// book claims proposes exactly as in a store without them, and the answer's
 /// `waits` sentence is fixed (never conditional on any state).
 extension MCPWriteTools {
-    /// The always-present key (A-808-8) and its one sentence (PROVISIONAL —
-    /// the B2 bundle).
+    /// The always-present key (A-808-8) and its one sentence (QUESTIONS #267).
     static let waitsKey = "waits"
     static let waitsWords =
         "Each landed note waits at the book's Arrivals until the author adds or dismisses it — nothing is in "
         + "the book until then, a full book still takes proposals, and a note the author dismissed may be "
         + "proposed again."
 
-    /// A pair the note LEFT as a member — decided (PROVISIONAL P-808-B2-4).
+    /// A pair the note LEFT as a member — decided (P-808-B2-4).
     static let proposalLeftTheBookWords =
         "That note was in this book and was taken out, so it isn't proposed again \u{2014} the author can add "
         + "it back in Variorum."
 
     /// A gathering the client can read (an unreadable one is the one shape).
-    /// PROVISIONAL (the B2 bundle).
     static func proposalGatheringWords(_ name: String?) -> String {
         let named = name.map { "\u{201C}\($0)\u{201D}" } ?? "That"
         return "\(named) is a gathering \u{2014} it shows the notes its rule matches and holds none of its own, "
             + "so nothing waits at its door: propose to a book instead."
     }
 
-    /// A reason past the cap (PROVISIONAL P-808-B2-1).
+    /// A reason past the cap (P-808-B2-1).
     static func reasonCapWords(_ key: String, count: Int) -> String {
         "\(key) holds \(count) characters \u{2014} a reason holds at most \(ArrivalProvenance.reasonCap)."
     }
@@ -136,7 +131,7 @@ extension MCPWriteTools {
     /// **The item's guard** — the note and the book re-decided at READ on one
     /// standing read inside the act's transaction (`guardBookAndNote`'s shape),
     /// and EVERY once grant that authorized a side spent there, atomically —
-    /// whatever its rung (PROVISIONAL P-808-B2-2, AF-7's letter: a once grant
+    /// whatever its rung (P-808-B2-2, AF-7's letter: a once grant
     /// is ONE act's permission, and a proposal is a content-bearing WRITE; the
     /// pure rule's `spends` reads a once write grant as spent only at suggest
     /// and above, so the read-rung write spends it here, `MCPGrantRule`

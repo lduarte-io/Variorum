@@ -2,13 +2,12 @@
 //  MCPDoorErgonomicsFacesTests.swift
 //  VariorumTests
 //
-//  VX-184 U3 — THE DOOR'S NEW ACTS, IN THE APP'S VOICE (P-13n-1): VX-173's batch
+//  VX-184 — THE DOOR'S NEW ACTS, IN THE APP'S VOICE (P-13n-1): VX-173's batch
 //  doors (a batch is ONE act — its receipt counts its items, a run of batches
 //  sums them), VX-188's own-comment delete, VX-190's un-tag and VX-187's
 //  version link. Every one is undoable (one client-named entry each), so each
 //  receipt says "⌥⌘Z undoes"; Activity says each act in words, never a tool id
 //  (W-UX-13 — `MCPWingFacesTests` walks the whole catalog for the id rule).
-//  PROVISIONAL words (P-U3-WORDS), her copy pass.
 //
 
 import Foundation
@@ -75,7 +74,7 @@ struct MCPDoorErgonomicsFacesTests {
                 == "a-client was refused linking \u{201C}a letter\u{201D} and another note as versions")
     }
 
-    /// Each new tool is declared where the run's rulings put it.
+    /// Each new tool is declared where its ruling puts it.
     @Test func eachNewToolSitsOnItsRung() {
         #expect(MCPToolFacts.rung(of: "add_takes") == .suggest)
         #expect(MCPToolFacts.rung(of: "add_comments") == .suggest)
@@ -84,28 +83,25 @@ struct MCPDoorErgonomicsFacesTests {
         #expect(MCPToolFacts.rung(of: "link_versions") == .writeNew, "R-VX187-1: write new on both notes")
     }
 
-    // MARK: - VX-943 (the VX-915 run, batch 6 — APPENDED; nothing above modified)
+    // MARK: - VX-943
 
-    /// `unlink_versions`, the link's opposite, in the app's voice (PROVISIONAL
-    /// words, her copy pass): ONE client-named undo entry — so its receipt says
+    /// `unlink_versions`, the link's opposite, in the app's voice: ONE
+    /// client-named undo entry — so its receipt says
     /// "⌥⌘Z undoes" — the receipt naming both notes, and Activity in words for
     /// the landed, the counted and the refused row. Red on old by absence (the
     /// act, the tool and the words did not exist).
     @Test func theUnlinkSaysWhatLandedAndIsOneUndoAtEdit() {
-        // A JUSTIFIED EDIT (the VX-915 gate36 disposition): the first words, "removed
-        // the version link between “one” and “two”", made a 73-character line against
-        // `MCPReceiptCopy.budget` (72), so `line()` always spoke its count fallback
-        // ("made a change") — red here at gate36's first run. The two-note line is now
-        // the link's mirror, 61 characters at these titles (PROVISIONAL words, her bundle).
+        // The two-note line is the link's mirror, 61 characters at these titles, inside
+        // `MCPReceiptCopy.budget` (72): a sentence of 73 ("removed the version link between
+        // “one” and “two”") would always speak the count fallback ("made a change").
         #expect(MCPReceiptCopy.line([receipt(.versionUnlink, title: "one", detail: "two")])
                 == "claude-code unlinked \u{201C}one\u{201D} and \u{201C}two\u{201D} as versions" + undoes)
         #expect(MCPReceiptCopy.line([receipt(.versionUnlink, title: "one", detail: "two"),
                                      receipt(.versionUnlink, title: "one", detail: "two")])
                 == "claude-code removed 2 version links" + undoes)
-        // A JUSTIFIED EDIT (the VX-915 ladder's F-7 — appended): a link inside ONE
-        // note arrives with the note once (no far side — `detail` nil, the wire
-        // pin `MCPUnlinkVersionsServerTests.aLinkInsideOneNoteCarriesTheNoteOnceOnItsReceipt`)
-        // and says so, never "between “one” and “one”" (PROVISIONAL words, her bundle).
+        // A link inside ONE note arrives with the note once (no far side — `detail` nil,
+        // the wire pin `MCPUnlinkVersionsServerTests.aLinkInsideOneNoteCarriesTheNoteOnceOnItsReceipt`)
+        // and says so, never "between “one” and “one”".
         #expect(MCPReceiptCopy.line([receipt(.versionUnlink, title: "one", detail: nil)])
                 == "claude-code removed a version link inside \u{201C}one\u{201D}" + undoes)
         #expect(Operations.MCPWriteAct.versionUnlink.undoLabel(client: "claude-code")
@@ -116,21 +112,18 @@ struct MCPDoorErgonomicsFacesTests {
                 == "a-client removed 3 version links from \u{201C}a letter\u{201D}")
         #expect(line("unlink_versions", allowed: false)
                 == "a-client was refused removing a version link from \u{201C}a letter\u{201D}")
-        // VX-977 (the VX-981 run, batch 2 — A JUSTIFIED EDIT; the test renamed from
-        // "…AtWriteNew"): her ruling on P-915-B6-1 — edit on both notes.
+        // VX-977 (P-915-B6-1): edit on both notes.
         #expect(MCPToolFacts.rung(of: "unlink_versions") == .edit,
                 "her ruling: \"i imagine with edit to both, they should also be able to unlink something a user made\"")
         #expect(MCPToolFacts.rung(of: "link_versions") == .writeNew, "making the link stays write new (R-VX187-1)")
     }
 
-    // MARK: - VX-979 (the VX-981 run, batch 2 — APPENDED): the title-free arm
+    // MARK: - VX-979: the title-free arm
 
-    /// **VX-979 — a version link or unlink too long for the bar keeps WHAT it did** (her words,
-    /// QUESTIONS #273 addendum 2: "A title free arm might be nice in the longrun"): past
-    /// `MCPReceiptCopy.budget` the two titles go — "unlinked two notes as versions" (hers), the
-    /// link's plain mirror "linked two notes as versions" and the one-note unlink's "removed a
-    /// version link inside a note" (PROVISIONAL P-981-B2-1, -2) — never the generic "made a
-    /// change". At the boundary: the longest pair that fits keeps its titled form byte for byte
+    /// **VX-979 — a version link or unlink too long for the bar keeps WHAT it did** (QUESTIONS
+    /// #273): past `MCPReceiptCopy.budget` the two titles go — "unlinked two notes as versions",
+    /// the link's plain mirror "linked two notes as versions" and the one-note unlink's "removed a
+    /// version link inside a note" (P-981-B2-1, -2) — never the generic "made a change". At the boundary: the longest pair that fits keeps its titled form byte for byte
     /// (72 characters with "claude-code"); one character more takes the title-free arm. RED ON OLD
     /// by mechanism: past the budget the old line said "claude-code made a change · ⌥⌘Z undoes".
     @Test func aVersionLinkOrUnlinkTooLongForTheBarKeepsWhatItDidWithoutTheTitles() {
@@ -149,7 +142,7 @@ struct MCPDoorErgonomicsFacesTests {
         #expect(linkFits.count == MCPReceiptCopy.budget)
         #expect(MCPReceiptCopy.line([receipt(.versionLink, title: t(10, "a"), detail: t(10, "b"))])
                 == "claude-code linked two notes as versions" + undoes, "the link's twin")
-        // A link inside ONE note (the VX-915 ladder's F-7): a title of 15 fits (57 + 15 = 72); 16 not.
+        // A link inside ONE note: a title of 15 fits (57 + 15 = 72); 16 not.
         let insideFits = MCPReceiptCopy.line([receipt(.versionUnlink, title: t(15, "a"), detail: nil)])
         #expect(insideFits == "claude-code removed a version link inside \u{201C}\(t(15, "a"))\u{201D}" + undoes)
         #expect(insideFits.count == MCPReceiptCopy.budget)
@@ -161,7 +154,8 @@ struct MCPDoorErgonomicsFacesTests {
             let line = MCPReceiptCopy.line([receipt(act, title: t(400, "a"), detail: detail)])
             #expect(!line.contains("made a change") && line.count <= MCPReceiptCopy.budget, "\(act): \(line)")
         }
-        // A GUARD: every other single act past the budget keeps the count fallback (D-U6-1).
+        // A GUARD: a single act with no title-free arm (a new note's) keeps the count
+        // fallback past the budget.
         #expect(MCPReceiptCopy.line([receipt(.note, title: t(80, "a"))]) == "claude-code made a change" + undoes)
     }
 }

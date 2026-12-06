@@ -8,9 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-961 (the VX-981 run, batch 2 — the record `notes/plans/fixes/vx-981-mcp-door-followups.md`,
-// BATCH 2 RECORD): `show_in_app`'s landed-then-log sibling of VX-775. The ruled split, built for
-// the write family by VX-775 ("the error goes to her, the truth goes to the client"): after the
+// VX-961 (the record `notes/plans/fixes/vx-981-mcp-door-followups.md`): `show_in_app`'s
+// landed-then-log sibling of VX-775. The split VX-775 built for the write family — the failure is
+// said to her, and the client hears the act's truth — is what this pins; the red: after the
 // app MOVED her view (`.navigate`) or POSTED the ask (`.offer`), `MCPShowTool.call` wrote the
 // Activity line with `try log(…)`; a store failure there fell into the call's catch-all and the
 // client heard VX-369's "…so this call may not have landed…" `isError` for a show that happened,
@@ -110,7 +110,7 @@ struct MCPShowActivityLogFailureServerTests {
         #expect(broken.tail.isEmpty && broken.lines.isEmpty)
     }
 
-    /// **RED ON THE SCAFFOLD — a PARTIAL show (round 1's F2, the VX-981 ladder).** The app opened
+    /// **RED ON THE SCAFFOLD — a PARTIAL show.** The app opened
     /// the note in front of her and the rest never landed (`.partial`: the delivery's `.unfinished`,
     /// or `.interrupted` with no ask to present), then the store refused the Activity line: the
     /// client hears the partial show's own words byte for byte, `isError` (what its twin with a
@@ -138,8 +138,8 @@ struct MCPShowActivityLogFailureServerTests {
     /// A GUARD (green on both trees): a REFUSED show keeps the write family's refusal-line posture —
     /// nothing landed, so a store that cannot take the refusal's line answers VX-369's store-failure
     /// sentence ("…may not have landed…", true: nothing did) and the app hears no landed-act failure.
-    /// The never dial's refusal stands for every refusal arm where nothing landed (round 1's F2, the
-    /// VX-981 ladder: a PARTIAL show — the note opened — is no such arm; its pin is above).
+    /// The never dial's refusal stands for every refusal arm where nothing landed (a PARTIAL show —
+    /// the note opened — is no such arm; its pin is above).
     @Test func aRefusedShowKeepsTheRefusalLinesPosture() async throws {
         let broken = try await show(.refuse(MCPShowRule.neverWords), logFails: true)
         #expect(broken.isError && broken.answer.hasPrefix("Variorum's library store refused the work"),

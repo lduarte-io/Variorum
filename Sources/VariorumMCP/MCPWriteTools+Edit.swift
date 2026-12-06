@@ -3,23 +3,22 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE EDIT RUNG's tool projections** (13n-b U3 — R-13n-4's edit rung; the
-/// mockup §9's `edit_take · divide_block · merge_blocks · move_block ·
-/// delete_block`, plus R-13nb-8's `set_block_name`) and the write-new rung's
-/// `create_section` (R-13nb-11 G-1). Thin projections of `Operations+MCPEdits`
-/// — her doors' own acts, each one client-named undo entry.
+/// **THE EDIT RUNG's tool projections** (R-13n-4's edit rung) and the write-new
+/// rung's `create_section` (R-13nb-11). Thin projections of
+/// `Operations+MCPEdits` — her doors' own acts, each one client-named undo
+/// entry.
 ///
-/// **THE GUARD — the decide/act gap closed rung-wide (AF-10 (a); the U2
-/// ladder's F2):** every act here is decided TWICE. The snapshot decision
-/// (`onNote`/`onBlock`/`into`, `spendsAfter: false`) speaks the refusal and
-/// raises the just-in-time ask, exactly as the lower rungs do. Then the act
-/// runs with a `WriteGuard` that RE-DECIDES through the same pure rule on
-/// facts read INSIDE the act's own write transaction — the target's note
-/// re-resolved from its block or take, every note the act touches decided —
-/// and stamps any once grant it spends right there, atomic with the act (so
-/// the edit rung has no crash corner either, P-13nb-U2-8's class). A note
-/// fenced, or a block moved, by a sync apply landing between the two can
-/// never be written past; the act refuses whole and rolls back.
+/// **THE GUARD — the decide/act gap closed rung-wide (AF-10 (a)):** every act
+/// here is decided TWICE. The snapshot decision (`onNote`/`onBlock`/`into`,
+/// `spendsAfter: false`) speaks the refusal and raises the just-in-time ask,
+/// exactly as the lower rungs do. Then the act runs with a `WriteGuard` that
+/// RE-DECIDES through the same pure rule on facts read INSIDE the act's own
+/// write transaction — the target's note re-resolved from its block or take,
+/// every note the act touches decided — and stamps any once grant it spends
+/// right there, atomic with the act (so the edit rung has no crash corner
+/// either, P-13nb-U2-8's class). A note fenced, or a block moved, by a sync
+/// apply landing between the two can never be written past; the act refuses
+/// whole and rolls back.
 extension MCPWriteTools {
     enum EditJob: Sendable {
         /// VX-761: either form — the whole text against the whole text read,
@@ -35,7 +34,7 @@ extension MCPWriteTools {
         case delete(blockID: String)
         case name(blockID: String, name: String?)
         case createSection(bookID: String, name: String)
-        /// 13n-c U6 — the per-item note move across wings (`MCPWriteTools+WingMove`).
+        /// The per-item note move across wings (`MCPWriteTools+WingMove`).
         case moveToWing(noteID: String, wingID: String)
         /// A passage of a block's shown take made its own block, and a passage
         /// moved out of a take into a new take (`MCPWriteTools+Passages`).
@@ -88,13 +87,13 @@ extension MCPWriteTools {
         }
     }
 
-    /// `edit_take`'s one refusal of a blank text (VX-168 U3, P-VX171-2 —
-    /// PROVISIONAL words, P-VX168-U3-2): says the road that IS open.
+    /// `edit_take`'s one refusal of a blank text (P-VX171-2; the words
+    /// P-VX168-U3-2): says the road that IS open.
     static let editTakeBlankRefusal =
         "edit_take never empties a take. For a blank take, use add_take with an empty text."
 
-    /// VX-761 — the call door's words for edit_take's two forms (PROVISIONAL
-    /// P-771-10): one form, never both; a half form; an empty passage; none.
+    /// VX-761 — the call door's words for edit_take's two forms (P-771-10): one
+    /// form, never both; a half form; an empty passage; none.
     static let editTakeOneFormWords =
         "Pass text with expected_text (the take's whole new text) or old_str with new_str (one passage of it), not both."
     static let editTakeNoFormWords =
@@ -133,9 +132,9 @@ extension MCPWriteTools {
     func parseEdit(_ name: String, _ args: [String: Value]) throws -> EditJob? {
         switch name {
         case MCPToolCatalog.editTake.name:
-            // VX-761 (PROVISIONAL P-771-10): two forms, never both — said at the
+            // VX-761 (P-771-10): two forms, never both — said at the
             // parse, before any decision (nothing read, written, asked, spent
-            // or logged). The whole form's own sentences below are unchanged.
+            // or logged).
             let wholeForm = args["text"].map { $0 != .null } == true || args["expected_text"].map { $0 != .null } == true
             let oldStr = try optionalString(args, "old_str")
             let newStr = try optionalString(args, "new_str")
@@ -156,14 +155,12 @@ extension MCPWriteTools {
             guard let text = try optionalString(args, "text") else {
                 throw ArgumentFailure(message: "text is required (the take's whole new text).")
             }
-            // VX-168 U3 (P-VX171-2, QUESTIONS #211): clearing a take is not
+            // P-VX171-2 (QUESTIONS #211): clearing a take is not
             // this door's act — blanking a block in a lens is a BLANK TAKE
             // (`add_take` with an empty text, R-VX171-2), never an edit that
-            // empties her text. The provisional's "stays refused" had no
-            // standing refusal under it (the probe pin landed the clear and
-            // both brackets on the pre-unit tree); this line makes it true.
-            // Whitespace alone is blank too (PROVISIONAL P-VX168-U3-2).
-            // VX-774 (the VX-771 run, batch 3): blank AS IT WOULD BE STORED —
+            // empties her text; this refusal is what makes it so.
+            // Whitespace alone is blank too (P-VX168-U3-2).
+            // VX-774: blank AS IT WOULD BE STORED —
             // the op removes every U+0000 (VX-357, `StoredText.stripped`), so a
             // text of only null characters is the empty take, refused here
             // exactly as the replace form's stripped result is (`wouldEmptyTake`).
@@ -257,7 +254,7 @@ extension MCPWriteTools {
                     }
                     throw OperationError.bufferChangedSinceGesture(variantID: refusedID)
                 }
-                // VX-254 (D-254-2): the digest of the take's text as it now
+                // VX-254: the digest of the take's text as it now
                 // stands — the new text, or (`changed: false`, nothing
                 // written) the text it already held.
                 var answer: [String: Any] = [
@@ -304,10 +301,10 @@ extension MCPWriteTools {
                 let decided = guardEdit(clientName) { db in
                     [try Queries.mcpContainerOf(block: blockID, db), try destinationOf(db)]
                 }
-                // Wings isolate TOTALLY (the sitting record §9): the only
+                // Wings isolate TOTALLY (P-13nb-U3-5): the only
                 // crossings are the explicit wing move/copy doors, never a
                 // block walking between libraries here (its block tags would
-                // name the source wing's vocabulary). PROVISIONAL P-13nb-U3-5.
+                // name the source wing's vocabulary).
                 let checks: Operations.WriteGuard = { db in
                     try decided(db)
                     let ends = [try Queries.mcpContainerOf(block: blockID, db), try destinationOf(db)]
@@ -391,8 +388,7 @@ extension MCPWriteTools {
         guardNotes(clientName, rung: .edit, notes: notes)
     }
 
-    /// `guardEdit` at any rung (13n-b U4: `save_version` is write new — the
-    /// same seam, carried to the new acts of this unit).
+    /// `guardEdit` at any rung (`save_version` is write new — the same seam).
     func guardNotes(
         _ clientName: String, rung: MCPGrantRule.Rung, notes: @escaping (Database) throws -> [String?]
     ) -> Operations.WriteGuard {
@@ -411,11 +407,10 @@ extension MCPWriteTools {
         }
     }
 
-    /// A write-new act in a BOOK (`create_section`), decided again inside the
-    /// act's transaction (the same seam, applied to the one new write-new act
-    /// of this unit — the U2 ops keep their recorded shape, P-13nb-U2-8).
-    /// VX-813 (A-809-17): `rung` — write new by default; `set_book_rule` with
-    /// an `order` re-decides at EDIT.
+    /// A write act in a BOOK, decided again inside the act's transaction (the
+    /// same seam; the write-new acts that keep the decide-then-act shape are
+    /// P-13nb-U2-8's). `rung` — write new by default; `set_book_rule` with an
+    /// `order` re-decides at EDIT (A-809-17).
     func guardBook(
         _ clientName: String, _ bookID: String, rung: MCPGrantRule.Rung = .writeNew
     ) -> Operations.WriteGuard {
@@ -429,7 +424,7 @@ extension MCPWriteTools {
     }
 
     /// **VX-760 — what the door can PROVE about a refused `expected_text`**
-    /// (PROVISIONAL P-771-9): read in ONE snapshot, right after the act's
+    /// (P-771-9): read in ONE snapshot, right after the act's
     /// transaction rolled back (still inside the session's one serial body),
     /// the take's text as stored now — only while the take still lives in the
     /// note the act decided on and this client still reaches that note at

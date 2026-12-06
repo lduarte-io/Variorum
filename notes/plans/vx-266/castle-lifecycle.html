@@ -43,7 +43,7 @@
   <tr><td class="key">Twelve words</td><td>Made with the library, shown once when you ask, written down by you [2]</td><td>always</td><td>always</td></tr>
   <tr><td class="key">Passphrase</td><td>Asked at the tutorial's end; reminded until set [3]</td><td>when you set one</td><td>required to enter</td></tr>
   <tr><td class="key">Apple road</td><td>Your iCloud Keychain, through your Apple account — a convenience the app doesn't answer for [8, 25]</td><td>yes</td><td><b>never</b> [9]</td></tr>
-  <tr><td class="key">On-device road</td><td>This Mac's login keychain: your login password or Touch ID [8]</td><td>yes</td><td>Touch ID only, if you choose it; "Always ask" = none</td></tr>
+  <tr><td class="key">On-device road</td><td>This Mac's own keychain: your login password or Touch ID [8]</td><td>yes</td><td>Touch ID only, if you choose it; "Always ask" = none</td></tr>
   <tr><td class="key">Sync</td><td>For a synced library, the account's shared keys — wrapped by passphrase and words only [14]; one pair of secrets per account [7]</td><td>yes</td><td>yes</td></tr>
 </table>
 
@@ -51,7 +51,7 @@
 
 <div class="stage std"><h3>1 · You create a library <small>Standard</small></h3>
 <dl>
-<dt>What happens</dt><dd>A random key is made. The key file is written beside the library, with the key locked under its <b>twelve words</b> and under this Mac's quiet roads. Nothing is shown: the first open is the Bookcase and the quick entry with nothing in front of them, and the card above the quick entry offers the words until you record them or dismiss it. A sealed copy of the key file goes into this Mac's keychain. A plain random device ID is written [1, 2, 23].</dd>
+<dt>What happens</dt><dd>A random key is made. The key file is written beside the library, with the key locked under its <b>twelve words</b> and under a key Variorum keeps in your iCloud Keychain. A copy of the library's key is also saved in this Mac's own keychain, so most days the library opens without typing. Nothing is shown: the first open is the Bookcase and the quick entry with nothing in front of them, and the card above the quick entry offers the words until you record them or dismiss it. A sealed copy of the key file goes into this Mac's keychain. A plain random device ID is written [1, 2, 23].</dd>
 <dt>Opens the library</dt><dd class="roads"><span class="s">twelve words</span><span class="q">Apple road</span><span class="q">on-device road</span></dd>
 <dt>Backups so far</dt><dd>none</dd>
 </dl><p class="note">Until you set a passphrase, the card above the quick entry reminds you — at the third launch, weekly twice, then with "don't show again", and always before your first backup [3].</p></div>
@@ -116,7 +116,7 @@
 
 <div class="stage any"><h3>11 · You move to a new Mac with Migration Assistant <small>any posture</small></h3>
 <dl>
-<dt>What happens</dt><dd>The library and its key file move with you. This Mac's keychain items may or may not arrive — that is Apple's behaviour, which the app doesn't answer for [25]. If the quiet roads didn't survive the move, the first open asks for your passphrase or words and re-makes them [8]; Castle re-arms Touch ID on the new hardware the same way. Nothing is "taken over" and nothing is fingerprinted — the device ID is a plain random value [23].</dd>
+<dt>What happens</dt><dd>The library and its key file move with you. What may not move is what lets Variorum open the library without typing: the key it keeps in your iCloud Keychain, and the copy of the library's key it keeps in the old Mac's own keychain. Whether either arrives is Apple's behaviour, so Variorum cannot guarantee an outcome [25]. In Standard, if either one is there, the first open uses it and saves the other again; if neither is, it asks for your passphrase or your twelve words first [8]. In Castle nothing is kept in iCloud Keychain, and Variorum never saves a Touch ID copy by itself: the new Mac asks for your passphrase or words at every open until you turn Touch ID on again in Settings [9]. Nothing is "taken over" and nothing is fingerprinted — the device ID is a plain random value [23].</dd>
 </dl></div>
 
 <div class="stage any"><h3>12 · You turn on sync, or join from a new device <small>any posture</small></h3>
@@ -144,7 +144,7 @@
   <li>That Apple's roads keep working across Apple ID changes, sign-outs, keychain resets or a move to a new Mac. We promise you never need them [25].</li>
   <li>Anything about stores from before this design. Export or sign in to sync before the switch, then start fresh [26].</li>
   <li>That a device which hasn't followed into Castle can't read its own local copy. It can, through its own quiet road, until it follows [10].</li>
-  <li>Recovery of a library whose every key-file copy and every backup are gone [27].</li>
+  <li>Recovery of a library whose every key-file copy and every backup are gone, unless it syncs: the account's passphrase or twelve words recover a synced library from the account [27].</li>
 </ul>
 
 <footer>Written 2026-10-16 from the VX-305 simplification sitting as the target; rendered since VX-378 U3 from the lifecycle fixture (<code>Tests/VariorumCoreTests/Protection/Scenario/Lifecycle/</code>). Local file — not published anywhere.</footer>

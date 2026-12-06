@@ -1,18 +1,16 @@
 import Foundation
 import Testing
 
-// 13n-c — ORCHESTRATOR FINDING O-4 (her ask, 2026-10-11: "make sure that
-// outside of the provider setup, claude / claude code isn't hardwired anywhere
-// since people may use different providers"). A SOURCE sweep of every string
-// literal the apps and the package can show or send: no provider's name, except
+// O-4 — NO PROVIDER IS HARDWIRED OUTSIDE THE PROVIDER SETUP, since people use
+// different providers. A SOURCE sweep of every string literal the apps and the
+// package can show or send: no provider's name, except
 //
 //   · THE PROVIDER SETUP — the setup menu's own words (`MCPSetupClient` and the
 //     pane's "Connect a client" copy), and the field guide's card that teaches
 //     that menu by its labels (the H pattern: plain text, never interpolated) —
 //     each fenced in its file by an `O-4 SETUP COPY BEGIN` / `END` comment pair;
 //   · THE SEARCH KEYWORDS — a `keywords: [ … ]` list is search vocabulary, not
-//     copy (her (e): the pane is found by whatever she or a user calls their
-//     AI).
+//     copy (the pane is found by whatever she or a user calls their AI).
 //
 // The fences are guarded too: balanced, short, only in the files that hold the
 // setup, and each actually holding a provider's name (a stale fence fails).

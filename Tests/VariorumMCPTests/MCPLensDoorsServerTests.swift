@@ -8,9 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-168 U3 — THE LENS DOORS END TO END, over a real socket driven by the
-// SDK's own `Client` (U1's harness; `connect(as:)` presents the name's own
-// setup key). VX-171 (R-VX171-2, door-only): the take-CREATION roads accept a
+// VX-168 — THE LENS DOORS END TO END, over a real socket driven by the
+// SDK's own `Client` (the server harness; `connect(as:)` presents the name's
+// own setup key). VX-171 (R-VX171-2, door-only): the take-CREATION roads accept a
 // blank take — `add_take` an empty text, `create_note`'s structured takes a
 // take of `""` (minted, never dropped) — while `edit_take` to empty stays
 // refused (P-VX171-2). VX-172: `read_note` reads a note THROUGH a lens.
@@ -81,8 +81,8 @@ struct MCPBlankTakeDoorsServerTests {
             let takeID = try #require(try json(blank)["take_id"] as? String)
             #expect(try await fan(h, w.blockID) == [
                 ["Her scaffold line.", nil, "chosen"],
-                // VX-267 (JUSTIFIED EDIT, the ritual — VX-336 U5a): no label
-                // given, so the client's name alone ("suggested" dropped).
+                // VX-267: no label given, so the client's name alone (no
+                // "suggested").
                 ["", "claude-code", nil],
             ], "at the fan's end, labeled, never chosen — her text untouched")
             #expect(try await h.database.read { try Queries.renderedText($0, containerID: w.note.id) }
@@ -96,7 +96,7 @@ struct MCPBlankTakeDoorsServerTests {
             let absent = try await call(connection, "add_take", ["block_id": .string(w.blockID)])
             #expect(absent.isError == true && text(absent) == "text is required.", "\(text(absent))")
 
-            // PROVISIONAL P-VX168-U3-1: the creation doors take ANY text —
+            // P-VX168-U3-1: the creation doors take ANY text —
             // whitespace alone too (create_note's takes always did).
             let spaces = try await call(connection, "add_take", ["block_id": .string(w.blockID), "text": .string("  ")])
             #expect(spaces.isError != true, "\(text(spaces))")
@@ -107,9 +107,9 @@ struct MCPBlankTakeDoorsServerTests {
 
     // MARK: - create_note's takes
 
-    /// R-VX171-2: `create_note`'s structured takes MINT a blank take — before
-    /// this unit an empty take was silently DROPPED (P-13nb-U3-9's "empty-text
-    /// takes drop", superseded at this door). RED ON OLD: the fan held two.
+    /// R-VX171-2: `create_note`'s structured takes MINT a blank take,
+    /// superseding P-13nb-U3-9's "empty-text takes drop" at this door. RED ON
+    /// OLD: the empty take was silently DROPPED — the fan held two.
     @Test func createNoteMintsABlankTakeInsteadOfDroppingIt() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -278,9 +278,8 @@ struct MCPLensReadServerTests {
     /// Her Lenses board's own read of a lens column, from the projection her
     /// board observes (`Queries.takesProjection`): per slot, the lens's
     /// EFFECTIVE pick where it is a take in the block's ACTIVE fan, else the
-    /// slot's chosen resolution — `PaneTextAuthority.resolvedText`'s rule
-    /// (App/Variorum/Variorum/Surface/PaneTextAuthority.swift:157), its
-    /// buffer overlay empty at rest. Answers (text, via) per block.
+    /// slot's chosen resolution — `PaneTextAuthority.resolvedText`'s rule,
+    /// its buffer overlay empty at rest. Answers (text, via) per block.
     private func boardColumn(_ h: ServerHarness, _ noteID: String, _ lensID: String) async throws -> [[String]] {
         try await h.database.read { db in
             let projection = try Queries.takesProjection(db, post: noteID)
@@ -314,9 +313,8 @@ struct MCPLensReadServerTests {
             #expect(read.isError != true, "\(text(read))")
             let answer = try json(read)
             #expect(answer["lens_id"] as? String == w.lensID, "the view the blocks were read through, said")
-            // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-186): a block no longer
-            // carries its shown text twice; it names its shown take, whose entry
-            // carries the text once (`shownText`). Same assertion, new address.
+            // VX-186: a block names its shown take, whose entry carries the
+            // text once (`shownText`).
             let wire = blocksOf(answer).map { [shownText($0) ?? "<none>", $0["via"] as? String ?? "<none>"] }
             #expect(wire == [
                 ["One, bolder.", "lens"],
@@ -350,9 +348,8 @@ struct MCPLensReadServerTests {
                 "note_id": .string(w.note.id), "with_ids": .bool(true),
             ]))
             #expect(plain["lens_id"] == nil && blocksOf(plain).allSatisfy { $0["via"] == nil })
-            // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-186): a block no longer
-            // carries its shown text twice; it names its shown take, whose entry
-            // carries the text once (`shownText`). Same assertion, new address.
+            // VX-186: a block names its shown take, whose entry carries the
+            // text once (`shownText`).
             #expect(blocksOf(plain).map { shownText($0) ?? "" }
                     == ["One.", "Two.", "Three.", "Four.", "Five.", "Six.\n\nStill six.", "Seven."])
             await h.hangUp(connection)
@@ -526,9 +523,8 @@ struct MCPLensReadServerTests {
             let wire = blocksOf(try json(try await call(connection, "read_note", [
                 "note_id": .string(note.id), "lens_id": .string(lensID), "with_ids": .bool(true),
             ])))
-            // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-186): a block no longer
-            // carries its shown text twice; it names its shown take, whose entry
-            // carries the text once (`shownText`). Same assertion, new address.
+            // VX-186: a block names its shown take, whose entry carries the
+            // text once (`shownText`).
             #expect(wire.map { [$0["block_id"] as? String ?? "", shownText($0) ?? "<none>",
                                 $0["via"] as? String ?? "<none>"] }
                     == [[kept.block.id, "Kept.", "chosen"], [scaffold.block.id, "", "lens"]])

@@ -9,9 +9,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-358 (RUN VX-548, batch 2a — the run record
-// `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`, BATCH 2a RECORD; born as the
-// VX-336 U7 builder A's OWED 3).
+// VX-358 (the record `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`).
 //
 // THE TRACED MECHANISM: `edit_take`'s and `restore_commit`'s "nothing to write" test
 // is Swift `String` equality (`Operations.editTakeUnderInsurance`: `variant.workingText
@@ -22,7 +20,7 @@ import Testing
 // differs from the digest of the bytes the client sent: honest about the store,
 // silent about why a write-proving client's digest won't match.
 //
-// The build (PROVISIONAL MB-5 — the brief's default): canonical equality STAYS the
+// The build (MB-5): canonical equality STAYS the
 // no-op rule (an invisible re-normalization must not rewrite prose, churn, or mint
 // undo entries and commits); when the no-op's asked text (sent, after the U+0000
 // strip — or the commit's) is spelled with other code points than the stored take,

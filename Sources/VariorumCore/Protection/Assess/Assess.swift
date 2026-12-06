@@ -444,7 +444,7 @@ public enum AssessRules {
             }
         }
         // The on-device road: Standard's silent item for the current key (rule
-        // 8's "this Mac's login keychain"), re-made with the key in hand.
+        // 8's "this Mac's own keychain"), re-made with the key in hand.
         if !facts.custody.contains(CustodyItemFact(fingerprint: unlocked.currentFingerprint, itemClass: .silent)) {
             repairs.append(.remakeOnDeviceItem)
         }

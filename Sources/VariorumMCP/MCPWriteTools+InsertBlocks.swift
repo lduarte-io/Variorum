@@ -3,11 +3,10 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`insert_blocks` — blocks added to a note that exists** (VX-255, VX-336
-/// U5b — the run record's D4–D10 and the orchestrator's rulings on the forks).
-/// Her ruling: *write new lets them add blocks at the end, edit lets them write
-/// blocks anywhere.* A thin projection of `Operations.insertBlocks` (newBlock's
-/// road: one transaction, one client-named undo).
+/// **`insert_blocks` — blocks added to a note that exists** (VX-255): write new
+/// adds blocks at the end, edit writes blocks anywhere. A thin projection of
+/// `Operations.insertBlocks` (newBlock's road: one transaction, one
+/// client-named undo).
 ///
 /// **The rung is read from the call's ARGUMENTS alone** (P-VX255-1, P-VX255-2):
 /// no anchor (or `at: "end"`) lands at the note's END at WRITE NEW; ANY
@@ -30,9 +29,9 @@ import VariorumCore
 /// said in the same words.
 ///
 /// **THE CAP** (P-VX255-4): at most `batchCap` (200) blocks a call, stated in
-/// the description and refused naming it — the act runs on her runner while
-/// her note may be open (the takes batch's argument), and the tool exists
-/// partly to write big documents in chunks.
+/// the description and refused naming it — the act runs on her runner while her
+/// note may be open (the takes batch's argument), and the tool exists partly to
+/// write big documents in chunks.
 extension MCPWriteTools {
     /// Where the run lands.
     enum BlockInsertPlace: Sendable, Equatable {

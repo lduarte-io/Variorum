@@ -2,13 +2,11 @@
 //  MCPAsksWaitCaptureTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U4 — A CAPTURE HARNESS (U1–U3's precedent), gated OFF: the REAL faces
-//  of "asks wait quietly + the keyboard" rendered offscreen in both voices
-//  over a seeded in-memory library with asks waiting — for when no walk can
-//  run (the session was LOCKED at U4's walk; unlocking is hers). These are
-//  NOT a walk and the record never calls them one: no press, no hover, no
-//  held key, no menu, no sheet presentation is exercised here — only what the
-//  faces draw. Images print as base64 chunks under `[13NC-U4-PNG <name>
+//  A CAPTURE HARNESS, gated OFF: the REAL faces of "asks wait quietly + the
+//  keyboard" rendered offscreen in both voices over a seeded in-memory library
+//  with asks waiting — for when no walk can run. These are NOT a walk: no
+//  press, no hover, no held key, no menu, no sheet presentation is exercised
+//  here — only what the faces draw. Images print as base64 chunks under `[13NC-U4-PNG <name>
 //  <part>]`.
 //
 //  To re-shoot: `TEST_RUNNER_VARIORUM_CAPTURE=13nc-u4 xcodebuild … test
@@ -147,8 +145,8 @@ struct MCPAsksWaitCaptureTests {
 
     private func road(_ door: MCPDoor, theme: ThemeStore) -> MCPShareRoad {
         MCPShareRoad(
-            canShare: true, serverOn: true,  // VX-900: the label renamed (was indicatorOn: true — the same state)
-            // VX-934 (A JUSTIFIED EDIT): the road carries the AI-pair switch — ON, her default, the same state.
+            canShare: true, serverOn: true,  // the server on: the marks draw undimmed (VX-900)
+            // VX-934: the road carries the AI-pair switch — ON, her default.
             aiMarksOn: true, open: { _ in },
             sheet: { opening, done in
                 AnyView(MCPGrantSheet(door: door, opening: opening, done: done).environment(theme))
@@ -207,8 +205,8 @@ struct MCPAsksWaitCaptureTests {
                         .environment(\.mcpAskBoard, board),
                     size: NSSize(width: 900, height: 360), name: "u4-bookcase-\(v).png", settle: 80)
 
-                // 2 — THE LIBRARY: its masthead now carries the switcher
-                // ("Library · Home ▾", round 5) and the asked note's row its glyph.
+                // 2 — THE LIBRARY: its masthead carries the switcher
+                // ("Library · Home ▾") and the asked note's row its glyph.
                 let catalog = LibraryCatalogModel(session: session)
                 await catalog.search()
                 await capture(
@@ -274,12 +272,12 @@ struct MCPAsksWaitCaptureTests {
                     HelperView().environment(theme),
                     size: NSSize(width: 680, height: 980), name: "u4-helper-\(v).png", settle: 40)
 
-                // ——— 13n-c STAGE B FIX PASS shots (named sb-*; NOT a walk) ———
+                // ——— The pending-mark and shared-act shots (named sb-*; NOT a walk) ———
 
                 // 8 — O-1: the pending-ask candidates BESIDE the shared icon,
-                // at the Bookcase row's size — the near-twin the orchestrator
-                // saw (U4's filled twin) first, then three that differ by
-                // silhouette. A (questionmark.bubble) is built, PROVISIONAL.
+                // at the Bookcase row's size — the retired filled near-twin
+                // first, then three that differ by silhouette. A
+                // (questionmark.bubble) is built.
                 let candidates: [(String, String?)] = [
                     ("U4's filled twin (retired — the near-twin)", "point.3.filled.connected.trianglepath.dotted"),
                     ("A (built) — questionmark.bubble", "questionmark.bubble"),
@@ -318,7 +316,7 @@ struct MCPAsksWaitCaptureTests {
                     .environment(theme),
                     size: NSSize(width: 620, height: 170), name: "sb-pending-candidates-\(v).png")
 
-                // 9 — B3: a five-note act — the row names three and offers
+                // 9 — a five-note act — the row names three and offers
                 // "and 2 more ›"; the act's whole list (each member with its
                 // own Revoke).
                 let ops = session.operations
@@ -345,7 +343,7 @@ struct MCPAsksWaitCaptureTests {
                         size: NSSize(width: 480, height: 420), name: "sb-shared-members-\(v).png")
                 }
 
-                // 10 — B2: the book ask, the book marked Private SINCE it
+                // 10 — the book ask, the book marked Private SINCE it
                 // asked — her open reads it again: no grant offered, the why.
                 _ = try ops.setBookPrivate(world.thief.id, true)
                 await capture(

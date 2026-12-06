@@ -8,23 +8,21 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-676 + VX-675 (the VX-677 run, batch 3 — the record
-// `notes/plans/fixes/vx-677-editor-panes-ai-door.md`, BATCH 3 RECORD): `show_in_app` LANDS
-// AS AN OFFER, and it opens a SAVED VERSION.
+// VX-676 + VX-675 (the record `notes/plans/fixes/vx-677-editor-panes-ai-door.md`):
+// `show_in_app` LANDS AS AN OFFER, and it opens a SAVED VERSION.
 //
-// Her sitting (2026-10-28): (1) DEFAULT = ASK; (3) the dial is GLOBAL in Settings ▸ MCP —
-// move at once · ask · never; (4) the wire answers AT ONCE, fire-and-forget, "offered — she
-// can open it with one press"; no callback on a later take; Activity logs the ask and the
-// take. Her mid-run amendment: the frontmost-only refusal RETIRES into the ask — a show
-// arriving while Variorum is not in front (or without a full window) is never refused for
-// that reason, and lands as the ask under every dial value but never (RATIFIED). VX-675:
+// The dial is GLOBAL in Settings ▸ MCP — ask (the default) · move at once · never; the wire
+// answers AT ONCE, fire-and-forget; no callback on a later take; Activity logs the ask and the
+// take. The frontmost-only refusal is retired into the ask — a show arriving while Variorum
+// is not in front (or without a full window) is never refused for that reason, and lands as
+// the ask under every dial value but never. VX-675:
 // a version id opens the full-size version view; the decision is the NOTE's read decision,
 // and any id that isn't one of the note's saved versions answers the ONE not-shared shape.
 //
 // Headless: the SDK's own client over a real socket, a fake app applying the RULE with the
 // request's dial (the contract `MCPHostHooks.show` states). Every read is bound to a local
-// before an assertion reads it (the record's F-B3-1: a testing macro around a closure in a
-// nested closure makes a later same-typed closure run the first one's body).
+// before an assertion reads it (a testing macro around a closure in a nested closure makes a
+// later same-typed closure run the first one's body).
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -54,7 +52,7 @@ private final class FakeApp: @unchecked Sendable {
             switch verdict {
             case .navigate: delivered.withValue { $0.append(request.target) }
             case .offer: offered.withValue { $0.append(request) }
-            case .refuse, .partial: break  // the rule never answers `.partial` (round 1's F2 — a delivery's answer)
+            case .refuse, .partial: break  // the rule never answers `.partial` (a delivery's answer)
             }
             return verdict
         }
@@ -132,8 +130,9 @@ struct MCPShowOfferServerTests {
 
     /// MOVE AT ONCE: in front in a full window it moves and answers `{"shown":true}` byte for
     /// byte (the move's answer unchanged); in another window or away it is the ask — never
-    /// refused for where she stands (the amendment's letter), never moved. Activity: the
-    /// move keeps show_in_app's own row, each ask its own. **RED on `rev676`** (away refused).
+    /// refused for where she stands (the frontmost-only refusal is retired), never moved.
+    /// Activity: the move keeps show_in_app's own row, each ask its own. **RED on `rev676`**
+    /// (away refused).
     @Test func moveAtOnceMovesInFrontOnlyAndEveryArrivalAwayIsTheAsk() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -170,7 +169,7 @@ struct MCPShowOfferServerTests {
     }
 
     /// NEVER: wherever she stands, nothing is shown or offered — the call answers the never
-    /// sentence (PROVISIONAL P-676-2) and is logged refused. **RED on `rev676`** (in front, it
+    /// sentence (P-676-2) and is logged refused. **RED on `rev676`** (in front, it
     /// moved).
     @Test func neverShowsAndOffersNothingWhereverSheStands() async throws {
         let h = try ServerHarness()

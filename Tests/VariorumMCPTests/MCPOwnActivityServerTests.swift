@@ -8,23 +8,23 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-261 (VX-336 U7 — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U7 UNIT RECORD D-261-1…8 and THE ORCHESTRATOR'S RULINGS ON U7's FORKS): A CLIENT
-// READS ITS OWN RECENT ACTS. After a dropped call, or when its own context is lost
-// mid-job, an agent had no way to learn whether a call landed. `list_my_activity`
-// answers the activity log's rows for the CALLER'S client name, since its current
-// approval (P-VX261-1), newest first — each row exactly as logged (the tool, allowed
-// or refused, when, the target it named, and on an allowed row the title it was
-// told), never the CURRENT state of a target (D-261-4, the oracle rule). Listed for
-// every approved client with no grant (P-VX261-2: recovery after a dropped "until you
-// disconnect" grant is the case it exists for); refused rows listed, never titled
-// (P-VX261-3); a creating act's row names its place (P-VX261-4); reads join only with
-// include_reads (F-261-5 (a)); connection rows and the tool's own rows never list.
-// The row classes whose logged target is NOT an id the client sent answer without
-// `target_*` when refused — `duplicate_note`'s wing side (P-VX261-5 (b), ruled) and,
-// builder A's PROVISIONAL extension P-VX261-6, the chapter acts and `delete_take`
-// (their refused rows log a RESOLVED book / block, which as logged would tell a
-// hidden chapter or take from a missing one).
+// VX-261 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): A
+// CLIENT READS ITS OWN RECENT ACTS. After a dropped call, or when its own context
+// is lost mid-job, an agent had no way to learn whether a call landed.
+// `list_my_activity` answers the activity log's rows for the CALLER'S client
+// name, since its current approval (P-VX261-1), newest first — each row exactly
+// as logged (the tool, allowed or refused, when, the target it named, and on an
+// allowed row the title it was told), never the CURRENT state of a target (the
+// oracle rule). Listed for every approved client with no grant (P-VX261-2:
+// recovery after a dropped "until you disconnect" grant is the case it exists
+// for); refused rows listed, never titled (P-VX261-3); a creating act's row names
+// its place (P-VX261-4); reads join only with include_reads; connection rows and
+// the tool's own rows never list. The row classes whose logged target is NOT an
+// id the client sent answer without `target_*` when refused (the whole set is
+// `MCPOwnActivity.hidesTarget`) — among them `duplicate_note`'s wing side
+// (P-VX261-5 (b)) and the chapter acts and `delete_take` (P-VX261-6; their
+// refused rows log a RESOLVED book / block, which as logged would tell a hidden
+// chapter or take from a missing one).
 //
 // Wire only (the SDK's own client over a real socket); the tool is named by its
 // string, so every pin compiles on the tree before it and runs RED there by absence
@@ -174,7 +174,7 @@ struct MCPOwnActivityServerTests {
         }
     }
 
-    /// P-VX261-6 (builder A's PROVISIONAL, extending P-VX261-5 (b)'s rule):
+    /// P-VX261-6 (extending P-VX261-5 (b)'s rule):
     /// the chapter acts log the chapter's BOOK and `delete_take` a last take's
     /// BLOCK — ids the client never sent, resolved even when it can't reach
     /// them. Their refused rows answer without `target_*`, so a hidden chapter
@@ -211,7 +211,7 @@ struct MCPOwnActivityServerTests {
         }
     }
 
-    /// P-261-11 (P-VX261-5 (b), ruled): `duplicate_note`'s wing-side refusal
+    /// P-261-11 (P-VX261-5 (b)): `duplicate_note`'s wing-side refusal
     /// logs the source's RESOLVED wing — an id the client never sent — so its
     /// entry omits `target_*`; the note-side refusal keeps the note it sent.
     @Test func duplicateNotesWingSideRefusalAnswersNoTarget() async throws {

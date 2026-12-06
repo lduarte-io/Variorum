@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U5 — VX-196, A BOOK's CHAPTERS at EDIT (R-VX184-1, her picks):
+// VX-196 — A BOOK's CHAPTERS at EDIT (R-VX184-1):
 // `rename_chapter` (her `renameSection` — free on a finished book),
 // `delete_chapter` (her `deleteSection` — the notes keep their pointer, read
 // unfiled) and `move_chapter` (her `reorderSection`), each decided on the
@@ -24,8 +24,8 @@ private func spec(
     .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
-/// VX-184 ladder round 1 (the `hersAlone` overclaim): every wire call in this
-/// suite expects the hers-alone columns byte-identical across it.
+/// Every wire call in this suite expects the hers-alone columns byte-identical
+/// across it.
 private func call(
     _ h: ServerHarness, _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value],
     sourceLocation: SourceLocation = #_sourceLocation

@@ -7,9 +7,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-256 re-ruled (VX-336 U7c — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// THE ORCHESTRATOR ON U7's WINDOW and the U7c UNIT RECORD): THE PAGE BUDGET BOUNDS THE WHOLE
-// ANSWER. U7's live round measured the cap from bytes: on sherlock's "The Red-Headed League"
+// VX-256 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): THE PAGE BUDGET
+// BOUNDS THE WHOLE ANSWER. A live round measured the cap from bytes: on sherlock's "The Red-Headed League"
 // (215 blocks, 49,007 characters of text) a `limit: 200` page ended by its 32,000-character
 // TAKE-TEXT budget at 161 blocks, but its answer was 65,807 characters — the ids and records
 // add ≈ 210 a block — and Claude Code saved it to a file instead of showing it; a 200-block
@@ -25,7 +24,7 @@ import Testing
 // Characters, so "≤ 32,000 characters" holds under every reading.
 //
 // Wire only (the SDK's own client over a real socket). Every pin compiles on the tree before
-// U7c (only builder B's arguments and types are named; the budget is this file's literal).
+// the fix (only the paged read's arguments and types are named; the budget is this file's literal).
 
 private let answerBudget = 32_000
 
@@ -146,7 +145,7 @@ private func withoutCommitText(_ value: [String: Any]) -> [String: Any] {
     return value
 }
 
-/// The resume cursor a page ending at `blockID` would carry (builder B's shape).
+/// The resume cursor a page ending at `blockID` would carry (`NotePageCursor`'s shape).
 private func cursor(_ h: ServerHarness, container: String, block blockID: String) throws -> String {
     try h.database.read { db in
         let row = try #require(try Row.fetchOne(
@@ -158,7 +157,7 @@ private func cursor(_ h: ServerHarness, container: String, block blockID: String
 
 /// THE FIXTURE: sherlock's "The Red-Headed League" exactly as the sample library seeds it
 /// (the bundled text, split on its `%%% ` lines and trimmed, imported in paragraph mode) —
-/// the note U7's live round measured the cap on.
+/// the note the live round measured the cap on.
 private func redHeadedLeague() throws -> String {
     let url = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()  // VariorumMCPTests
@@ -211,12 +210,12 @@ private func sizes(_ read: [Page]) -> String {
 
 @Suite("VX-256 U7c — the page budget bounds the whole answer", .serialized)
 struct MCPPageAnswerBudgetServerTests {
-    // MARK: - P-U7c-1: sherlock-sized prose
+    // MARK: - Sherlock-sized prose
 
     /// "The Red-Headed League" read at `limit` 200, 100 and 50: every page answers within
     /// 32,000 characters and is full (the next block would pass it); the pages tile the note
     /// exactly — every block once, in order, entry for entry the unpaged with-ids blocks —
-    /// and `block_count` says the note's blocks. On the tree before U7c the 200-block page
+    /// and `block_count` says the note's blocks. On the tree before the fix the 200-block page
     /// ended by its TAKE text at ≈ 161 blocks and answered ≈ 65k characters: RED.
     @Test func aSherlockSizedNoteReadsInPagesWithinTheAnswerBudget() async throws {
         let h = try ServerHarness()
@@ -262,11 +261,11 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    // MARK: - P-U7c-2: ids_only
+    // MARK: - ids_only
 
     /// `ids_only` pages carry no take text, yet the answer budget bounds them too: the
     /// sherlock note read `ids_only` at `limit: 200` pages within 32,000 characters, full,
-    /// tiling the note exactly (entry for entry the unpaged `ids_only` read). Before U7c the
+    /// tiling the note exactly (entry for entry the unpaged `ids_only` read). Before the fix the
     /// limit alone governed: one 200-block page of ≈ 55k characters — RED.
     @Test func idsOnlyPagesStayWithinTheAnswerBudget() async throws {
         let h = try ServerHarness()
@@ -291,13 +290,13 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    // MARK: - P-U7c-3: a block larger than the budget comes alone
+    // MARK: - A block larger than the budget comes alone
 
     /// The answer is counted on the wire's own encoding: a block of 17,000 double quotes is
     /// 17,000 characters of text but ≈ 34,000 of answer (each quote travels escaped), so it
     /// is larger than the budget — it comes ALONE, whole, never split, and the blocks around
     /// it share their own pages. Under `ids_only` a block whose COMMENT is 40,000 characters
-    /// (comments keep their text) comes alone the same way. Before U7c the quotes counted
+    /// (comments keep their text) comes alone the same way. Before the fix the quotes counted
     /// once and every block shared one page; `ids_only` counted nothing — RED.
     @Test func aBlockLargerThanTheBudgetComesAloneNeverSplit() async throws {
         let h = try ServerHarness()
@@ -339,12 +338,12 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    // MARK: - P-U7c-4: the first page's carriage counts
+    // MARK: - The first page's carriage counts
 
     /// The note-wide carriage — the tray, the versions, each lens's `dangling_picks`,
     /// `block_count` — rides the FIRST page and counts toward ITS answer: a 28,000-character
     /// deleted block in the tray leaves room for only one 2,000-character block, the page
-    /// staying within 32,000; later pages, free of it, hold several. Before U7c only the
+    /// staying within 32,000; later pages, free of it, hold several. Before the fix only the
     /// tray's TEXT counted (28,000 + 2,000 + 2,000 fit) and the page answered past the
     /// budget — RED.
     @Test func theFirstPagesCarriageCountsTowardItsAnswer() async throws {
@@ -382,7 +381,7 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    /// The one-block floor stands over the carriage too (PROVISIONAL, the U7c record): a page
+    /// The one-block floor stands over the carriage too (P-VX256-1's edge e1): a page
     /// always holds one whole block, so when the first page's carriage alone leaves no room
     /// (a 31,800-character tray) the first block still rides on it, the answer past the
     /// budget, and the pages after it are within it.
@@ -411,7 +410,7 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    // MARK: - P-U7c-5: the composed asks
+    // MARK: - The composed asks
 
     /// Lens picks, lineage and commits all live in the answer, so they all count: a note of
     /// 60 two-take blocks, eight lenses each picking every block, every take carrying two
@@ -420,7 +419,7 @@ struct MCPPageAnswerBudgetServerTests {
     /// the note (compared with commit text set aside: which commit texts ride is each page's
     /// own budget), each page's picks only its own blocks', and commit text riding only in
     /// what each page has left (the newest, short, rides; the first that does not fit ends
-    /// them). Before U7c none of the picks, records or commit metadata counted — RED.
+    /// them). Before the fix none of the picks, records or commit metadata counted — RED.
     @Test func lensPicksLineageAndCommitsAllCountTowardThePage() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -483,14 +482,14 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    // MARK: - P-U7c-7: a version page weighs its echoes
+    // MARK: - A version page weighs its echoes
 
     /// A saved version's answer carries `version_id`, `version_of` and `saved_at` beside its
     /// blocks, and the budget weighs them as the wire sends them: a version whose two blocks
     /// fit 32,000 WITHOUT those echoes but not with them reads as one block, then one. The
     /// note is calibrated on a twin (same shape, same id widths): its version's two-block
     /// page is measured, and the probe's first block is lengthened so the page lands half
-    /// the echoes' width past the budget. Before U7c the take text alone decided (two
+    /// the echoes' width past the budget. Before the fix the take text alone decided (two
     /// blocks, ≈ 32k of text), and an answer that set the echoes after the read would seat
     /// both — RED either way.
     @Test func aVersionPageWeighsItsEchoes() async throws {
@@ -545,7 +544,7 @@ struct MCPPageAnswerBudgetServerTests {
         }
     }
 
-    // MARK: - P-U7c-6: the description says it
+    // MARK: - The description says it
 
     /// `read_note`'s description says the page bound as built: the answer, about 32,000
     /// characters, a block never split, a single larger block alone — and no longer the

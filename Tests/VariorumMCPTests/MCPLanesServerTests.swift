@@ -8,8 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-1079 (the VX-1085 run, batch 6 — R-1036-16; R-1085-6) — a gathering's LANES
-// on the wire, end to end over the socket: `create_gathering`'s birth lanes
+// VX-1079 (R-1036-16; R-1085-6) — a gathering's LANES on the wire, end to end
+// over the socket: `create_gathering`'s birth lanes
 // (write new on the wing), `set_gathering_lanes` (the lanes replaced whole, at
 // edit on the gathering's place, one client-named undo), and `move_note_to_lane`
 // (her drag's one act at edit on the note, the gathering readable; R-1085-6's
@@ -352,8 +352,8 @@ struct MCPLanesServerTests {
                 "book_id": .string(w.gathering), "note_id": .string(n), "lane_index": .int(0),
             ]))
             #expect(again["changed"] as? Bool == false && h.undoStack.depth == depth && h.receipts.value.count == 1)
-            // Ladder round 1, O-F6 / Fa-F4: the answer names the lane from the
-            // act (already there), byte-equal to what the re-read said.
+            // The answer names the lane from the act (already there),
+            // byte-equal to what the re-read said.
             #expect(again["lane_index"] as? Int == 0 && again["lane"] as? String == "monday")
             _ = try h.undoStack.undo(with: h.writeOperations)
             #expect(try worn(h, n) == ["tuesday", "week"])
@@ -366,7 +366,7 @@ struct MCPLanesServerTests {
         }
     }
 
-    /// R-1085-6, verbatim: where her ask would fire (the destination leaves
+    /// R-1085-6: where her ask would fire (the destination leaves
     /// out a tag the note wears), the wire REFUSES naming the tag — nothing
     /// written — and `allow_removing` naming it proceeds, still one undo.
     @Test func theAskIsARefusalNamingTheTagAndAllowRemovingProceeds() async throws {

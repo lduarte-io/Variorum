@@ -148,8 +148,12 @@ nonisolated struct BlockRangeIndex: Equatable, Sendable {
     }
 
     enum Refusal: Equatable, Sendable {
-        /// Cross-block destructive edits refuse in editor v1 (author-
-        /// confirmed interpretation 3a; structural gestures arrive Phase 9).
+        /// The edit is not contained in one region: it crosses a seam, or
+        /// touches only a separator. The typing gate never lets the storage
+        /// apply it as typed and hands it to the cross-block route
+        /// (`EditorEditRoute.route`), which reproduces its intent through the
+        /// first arm that claims it, or refuses it; find and replace counts it
+        /// as a blocker.
         case crossesBlockBoundary
         /// Gap slot (missing block/variant): nothing to autosave into.
         case readOnlySlot

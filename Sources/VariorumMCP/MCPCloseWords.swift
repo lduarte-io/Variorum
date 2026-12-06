@@ -2,8 +2,8 @@ import Foundation
 import VariorumCore
 import VariorumMCPSocket
 
-/// **What the app tells a client as it ends its connection** (VX-762 — B2 part
-/// two, PROVISIONAL P-771-3; A-771-3 (3): her copy pass owns the words). One
+/// **What the app tells a client as it ends its connection** (VX-762; the
+/// words P-771-3). One
 /// sentence per stop that has a reason, sent as the connection's last line
 /// (`MCPCloseLine`) and said by the shim on the client's stderr — the client's
 /// MCP log, never the protocol. Provider-neutral beyond the command (O-4's net
@@ -15,14 +15,15 @@ enum MCPCloseWords {
     static let serverOff =
         "Variorum's MCP server was turned off, so it closed this connection — reconnect with /mcp once it's on again."
 
-    /// The library locked (Lock Now; Castle's re-lock on sleep, screen lock or
-    /// time away) or closed (another library opened, a crossing re-keying it).
+    /// The library closed on a road the server does not survive (another
+    /// library opened in its place, an unnamed road — `MCPDoor.detach`), or a
+    /// lock met a server that was not running. A running server survives a lock
+    /// and a re-keying reopen of the same library, and says nothing (VX-818).
     static let libraryClosed =
         "Variorum's library locked or closed, so it closed this connection — reconnect with /mcp once it's open again."
 
-    /// The app quit. FLAGGED for her beside P-VX394-5 ("a quit logs nothing" —
-    /// the Activity log's rule, which stands: this line is the client's, and the
-    /// quit still writes no Activity line).
+    /// The app quit. This line is the client's; the quit still writes no
+    /// Activity line (P-VX394-5).
     static let quit = "Variorum quit, so it closed this connection — reconnect with /mcp once it's open again."
 
     /// The words for a stop that ended a connection for `end` — nil for the ends

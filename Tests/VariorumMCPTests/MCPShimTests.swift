@@ -5,7 +5,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-b U1 P7 — THE SHIM's behaviour (A-2, AF-1 as amended — P-13nb-U1-7):
+// THE SHIM's behaviour (A-2, AF-1 as amended — P-13nb-U1-7):
 // the bundle-derived socket road, the two honest refusals told apart and
 // spoken as a JSON-RPC error to the client's first request, the length guard
 // instead of a truncated path, and the byte pump carrying a real `initialize`
@@ -121,20 +121,19 @@ struct MCPShimTests {
     /// The connected shim: a key in its environment → the preamble FIRST,
     /// then the client's bytes verbatim; no key → nothing of its own (the
     /// client's `initialize` is the first line the app reads).
-    /// VX-132 (A JUSTIFIED EDIT, the ritual — the run record's "the SIGPIPE
-    /// flake" trace): `MCPShim.pump` never joins its upstream thread, whose
-    /// last act is `shutdown(socket, SHUT_WR)` once the client's input ends.
-    /// This test used to END the downstream itself (`shutdown(pair[1])`)
-    /// right after closing the input, so the shim thread could close
-    /// `pair[0]` BEFORE that straggling `shutdown` ran; the next iteration's
-    /// `socketpair` reused the number, the straggler shut IT down, and the
-    /// bare iteration's upstream write met a shut socket with no
-    /// `SO_NOSIGPIPE` — the whole test process died of signal 13 (2 runs in 40
-    /// of this suite alone, measured). Now the test waits for the upstream to
+    /// VX-132 (the SIGPIPE flake): `MCPShim.pump` never joins its upstream
+    /// thread, whose last act is `shutdown(socket, SHUT_WR)` once the client's
+    /// input ends. A test that ENDS the downstream itself (`shutdown(pair[1])`)
+    /// right after closing the input lets the shim thread close `pair[0]`
+    /// BEFORE that straggling `shutdown` runs; the next iteration's
+    /// `socketpair` reuses the number, the straggler shuts IT down, and the
+    /// bare iteration's upstream write meets a shut socket with no
+    /// `SO_NOSIGPIPE` — the whole test process dies of signal 13 (2 runs in 40
+    /// of this suite alone, measured). So the test waits for the upstream to
     /// finish (its `shutdown` is the EOF read here) before ending anything,
     /// joins the shim thread before closing a descriptor, and its socket ends
     /// carry `SO_NOSIGPIPE` (a stray write fails, never kills the run). Every
-    /// read is bounded (VX-132). The assertions are unchanged.
+    /// read is bounded (VX-132).
     @Test func aKeyedShimSpeaksThePreambleFirstAndABareOneNothing() throws {
         for keyed in [true, false] {
             var pair: [Int32] = [-1, -1]
@@ -189,9 +188,9 @@ struct MCPShimTests {
     }
 
     /// The pump carries a client's `initialize` to a REAL server and its
-    /// answer back, byte for byte. VX-168 (A JUSTIFIED EDIT, the ritual): the
-    /// shim runs CONNECTED as it ships — its setup key in its environment, so
-    /// the preamble goes first — and the session behind it serves verbatim.
+    /// answer back, byte for byte. VX-168: the shim runs CONNECTED as it
+    /// ships — its setup key in its environment, so the preamble goes first —
+    /// and the session behind it serves verbatim.
     @Test func thePumpCarriesARealSessionVerbatim() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

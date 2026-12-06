@@ -2,9 +2,8 @@
 //  MCPWillLockRoadRouteTests.swift
 //  VariorumTests
 //
-//  VX-818 (the VX-809 run, batch 4 — A-809-21, the coordinator's narrow clearance,
-//  condition (3); the record `notes/plans/fixes/vx-809-mcp-door-ergonomics.md`
-//  BATCH 4): the four roads that run `AppBootstrap.onWillLock`, each driven
+//  VX-818 (A-809-21; the record `notes/plans/fixes/vx-809-mcp-door-ergonomics.md`):
+//  the four roads that run `AppBootstrap.onWillLock`, each driven
 //  THROUGH the bootstrap, each read the road it is — the value the Mac's lock
 //  teardown decides on (`mcpServerSurvives`): the LOCK and a RE-KEYING REOPEN keep
 //  the MCP server; Make this my library (adopt) and a plaintext export brought in
@@ -12,7 +11,7 @@
 //  half of each answer is `MCPStopRoadsDoorTests`'. Mac only (the lock and the
 //  crossing on the planted road; adopt and swap on a throwaway keychain scope).
 //
-//  VX-860 (the VX-808 run, Unit B5 — the VX-809 ladder's MINOR-2): THE BELT —
+//  VX-860: THE BELT —
 //  every road ERASES the name once the teardown has read it, so after each road
 //  the bootstrap's `willLockRoad` reads nil again (the fail-closed default holds
 //  for the next call, not only the first). A state-transition pin of the belt

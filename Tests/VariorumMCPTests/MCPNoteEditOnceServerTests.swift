@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U4 — VX-195: EVERY edit-parity tool spends a ONCE edit grant inside
+// VX-195: EVERY edit-parity tool spends a ONCE edit grant inside
 // its own transaction (the guard — AF-10 (a)): one act lands, the next act on
 // that note is refused, and a refused act spends nothing. Over the wire, per
 // tool: the snapshot never spends (`spendsAfter: false`), so the ONLY road a

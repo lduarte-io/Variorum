@@ -8,13 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-260 — HER EDIT MAKES AN AI'S COMMENT HERS (VX-184's ladder, round 1; her
-// pick, "Your edit makes it yours" — the finding's option: "her edit of the
-// comment clears the record"; the run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1 — "VX-260"). A
-// suggest client deletes only a comment the authorship record names as its own;
-// her comment edit never touched that record, so a suggest client could delete a
-// comment she had rewritten (lesson 3: "Suggest … can't change a word you
+// VX-260 — HER EDIT MAKES AN AI'S COMMENT HERS. A suggest client deletes only a
+// comment the authorship record names as its own; red on old, her comment edit
+// never touched that record, so a suggest client could delete a comment she had
+// rewritten (lesson 3: "Suggest … can't change a word you
 // wrote"). Once she has edited it, deleting it needs EDIT, and a suggest caller
 // hears her ruled R-VX188-2 sentence. Pre-fix API only — this compiles on the
 // pre-fix tree, where it was watched RED.

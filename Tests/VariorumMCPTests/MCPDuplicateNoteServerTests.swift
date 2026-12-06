@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-311 (VX-336 U6a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U6a UNIT RECORD D-311-1…8 and THE ORCHESTRATOR'S RULINGS ON U6a's FORKS): HER DUPLICATE
-// AS VERSION ON THE WIRE. Compare lines its rows up by shared `derived_from` lineage
+// VX-311 (`notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): HER DUPLICATE ON THE
+// WIRE. Compare lines its rows up by shared `derived_from` lineage
 // (`Queries.blockKinship`); a `create_note` draft shares none, so Compare opened to empty
 // columns and an AI had no road to a lineage-aligned draft. `duplicate_note` wraps her own
 // op (`duplicateAsVersion`'s body, extracted once): the copy lands BOOKLESS in the source's
@@ -58,7 +57,7 @@ private struct BlockRecord: Equatable, CustomStringConvertible {
     }
 }
 
-/// THE FENCE's one sentence (D-311-3, P-VX311-1) — no leg named.
+/// THE FENCE's one sentence (P-VX311-1) — no leg named.
 private let fencedWords =
     "This note is shared with you only per ask, so it can't be duplicated \u{2014} a copy would reach further "
     + "than the note does. The author can duplicate it in Variorum."

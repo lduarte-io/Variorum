@@ -2,11 +2,10 @@ import Testing
 
 @testable import VariorumMCP
 
-// VX-951 (the VX-981 run, batch 3 — the record
-// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 3 — RECORD): THE
-// ANNOUNCE GATE's rule, pure — her R-981-3, "Ready or first request" (the shape
-// memo's (b′)). A NEW contract (the type is new), pinned here exactly; the wire
-// pins that are red on the old door are `MCPAnnounceOrderServerTests`.
+// VX-951 (R-981-3): THE ANNOUNCE GATE's rule, pure — it opens at the client's
+// ready or its first request, whichever comes first ((b′)). Pinned here
+// exactly; the wire pins that are red on the old door are
+// `MCPAnnounceOrderServerTests`.
 
 @Suite("VX-951 — the announce gate's rule (pure)")
 struct MCPAnnounceGateTests {

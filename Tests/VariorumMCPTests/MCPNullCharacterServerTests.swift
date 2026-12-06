@@ -7,11 +7,11 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-357 (VX-348 U1 — the run record `notes/plans/fixes/vx-348-prelaunch-sweep.md`,
-// U1 UNIT RECORD): ON THE MCP DOOR, ALWAYS SAY IT. Her ruling (2026-10-15):
-// U+0000 is stripped in the operations layer (the store cannot hold it — a bind
-// stopped at the first NUL and lost the rest), and the wire's answer names how
-// many null characters were removed — `null_characters_removed` — while each
+// VX-357 (the record `notes/plans/fixes/vx-348-prelaunch-sweep.md`): ON THE MCP
+// DOOR, THE STRIP IS SAID. U+0000 is stripped in the operations layer (the store
+// cannot hold it — a bind stopped at the first NUL and lost the rest), and the
+// wire's answer names how many null characters were removed —
+// `null_characters_removed` — while each
 // `sha256` digests the text AS STORED, so the fingerprint stays true. A write
 // whose text holds none answers byte-unchanged (no key).
 //

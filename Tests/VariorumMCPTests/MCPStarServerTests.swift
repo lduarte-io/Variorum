@@ -8,15 +8,14 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-596 — `set_starred`, HER STAR ON THE WIRE (her ruling 2026-10-27: "let's
-// add the star over the wire, it might as well be included"; the VX-620 run
-// record, BATCH 1). Every pin drives a real client over the socket: the EDIT
-// rung stars and un-stars a note or a book through her star write — intake
-// hearing a note's star exactly as hers, the cap refusing through the ONE
-// refusal chain, a no-op answering `changed: false` with nothing to undo — with
-// ONE client-named undo per landed act, and every target it cannot reach
-// answering the ONE not-shared shape, byte-identical to a missing id. Red on old
-// by construction: no such tool (the catalog walk and every call here).
+// VX-596 — `set_starred`, HER STAR ON THE WIRE (the record
+// `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`). Every pin drives a
+// real client over the socket: the EDIT rung stars and un-stars a note, a book
+// or a gathering through her star write — intake hearing a note's star exactly
+// as hers, no cap (VX-643), a no-op answering `changed: false` with nothing to
+// undo — with ONE client-named undo per landed act, and every target it cannot
+// reach answering the ONE not-shared shape, byte-identical to a missing id. Red
+// on old by construction: no such tool (the catalog walk and every call here).
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -165,9 +164,8 @@ struct MCPStarServerTests {
 
     // MARK: - No cap (VX-643)
 
-    /// **VX-643 — THE DELIBERATE FLIP** of `theCapRefusesThroughTheOneChainAndWritesNothing`
-    /// (her word 2026-10-28: "the rules of a book / the AI go past it anyway"):
-    /// the sixteenth star LANDS over the wire exactly as any star — `changed:
+    /// **VX-643 — THE DELIBERATE FLIP** of the cap's pin: the sixteenth star
+    /// LANDS over the wire exactly as any star — `changed:
     /// true`, appended in star order, one receipt, the allowed Activity line, ONE
     /// client-named undo — and the tool's description no longer speaks of a
     /// limit. RED ON OLD: refused `starLimitReached` through the one chain, and
@@ -256,12 +254,10 @@ struct MCPStarServerTests {
         }
     }
 
-    /// VX-639 — A DELIBERATE FLIP (her ruling 2026-10-28, QUESTIONS #245 RB-7:
-    /// "we literally just built set_starred for notes, so why is it not allowed
-    /// to do it on a gathering?" → book parity at the edit rung, the rule staying
-    /// hers; was `aGatheringsOwnStarIsTheAuthors`, RB-7's PROVISIONAL gathering
-    /// sentence). An edit grant reaching the gathering PLACE (here its wing's)
-    /// stars it — her union star, both stores — with ONE client-named undo.
+    /// VX-639 — A DELIBERATE FLIP (RB-7: book parity at the edit rung, the
+    /// rule staying hers). An edit grant reaching the gathering PLACE (here its
+    /// wing's) stars it — her union star, both stores — with ONE client-named
+    /// undo.
     @Test func aGatheringsOwnStarLandsAtEditOnItsPlace() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

@@ -8,14 +8,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-c U6 — `move_note_to_wing` end to end over the socket (VX-160; VX-160's
-// ratified per-item move; VX-160's R1: EDIT on the note, WRITE NEW on the
-// destination wing). The rung proofs grown as the ritual: read, suggest and
-// write new cannot move a note across wings; a book grant can never name a
-// destination; a fenced note moves only under a per-ask note grant; the once
-// grants of both sides spend together or not at all; both decisions are made
-// again inside the act's transaction. Plus the answer, the receipt, her frozen
-// refusal in her words, and the ONE client-named undo entry.
+// `move_note_to_wing` end to end over the socket (VX-160's per-item move; its
+// R1: EDIT on the note, WRITE NEW on the destination wing). The rung proofs:
+// read, suggest and write new cannot move a note across wings; a book grant can
+// never name a destination; a fenced note moves only under a per-ask note grant;
+// the once grants of both sides spend together or not at all; both decisions are
+// made again inside the act's transaction. Plus the answer, the receipt, her
+// frozen refusal in her words, and the ONE client-named undo entry.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -202,10 +201,9 @@ struct MCPWingMoveServerTests {
             #expect(answer["moved"] as? Bool == true)
             #expect(answer["landed"] as? String == "the Pool of \u{201C}variorum\u{201D}")
             let left = try #require(answer["left_books"] as? [[String: Any]])
-            // VX-825 (the VX-809 run, batch 1 — a JUSTIFIED EDIT, her R-825): a
-            // book the client can't read is neither listed nor counted — its id
-            // no longer crosses — and the fixed scope words ride. Her receipt
-            // still counts both (below).
+            // VX-825 (R-825): a book the client can't read is neither listed
+            // nor counted — its id never crosses — and the fixed scope words
+            // ride. Her receipt counts both (below).
             #expect(left.map { $0["book_id"] as? String } == [w.alpha.id])
             #expect(left.map { $0["name"] as? String } == ["Alpha"],
                     "only the readable book — names stay with grants, and so do ids")
@@ -218,9 +216,9 @@ struct MCPWingMoveServerTests {
             #expect(receipt.detail == "parser notes" && receipt.leftBooks == 2)
             #expect(receipt.show == .note(noteID: w.note.id, blockID: nil, select: nil))
             #expect(h.undoStack.topLabel == "claude-code's wing move", "ONE client-named entry")
-            // D-U6-2 (found walking, the live round): the activity row names
-            // the NOTE it moved — the receipt's title is the destination
-            // wing's (the sweep's coalescing key), never the log's.
+            // The activity row names the NOTE it moved — the receipt's title
+            // is the destination wing's (the sweep's coalescing key), never
+            // the log's.
             let logged = try lastActivity(h)
             #expect(logged?.act == "move_note_to_wing" && logged?.targetID == w.note.id)
             #expect(logged?.targetTitle == "parser notes", "the row says which note moved")
@@ -244,9 +242,8 @@ struct MCPWingMoveServerTests {
             #expect(readable.isError == true && text(readable) == "HER DOOR: parser notes / Alpha")
 
             // Reached through a NOTE grant only: the book's name stays with
-            // its grants. VX-825 (the VX-809 run, batch 1 — A-809-4 S-2, a
-            // JUSTIFIED EDIT): the cause is a book beyond reach, so the move's
-            // ONE fixed sentence speaks — not the op's own refusal, whose id
+            // its grants. VX-825 (A-809-4 S-2): the cause is a book beyond
+            // reach, so the move's ONE fixed sentence speaks — not the op's own refusal, whose id
             // (and on the Mac whose "finished") was the hidden book's.
             try h.operations.revokeMCPGrant(try grantIDs(h).first!)
             _ = try h.operations.grantMCPAccess(client, spec(.edit, .note, w.note.id))

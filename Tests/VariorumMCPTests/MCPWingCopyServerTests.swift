@@ -8,10 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-765 (the VX-771 run, batch 1): `copy_note_to_wing` — HER ⇧⌥⌘L COPY TO WING
-// ON THE WIRE (VX-632; VX-368's parity class). The field report's #11: copying a
-// note into another wing took `duplicate_note` + `move_note_to_wing` (two calls,
-// two undo entries, the duplicate's whole per-block answer between). The tool
+// VX-765: `copy_note_to_wing` — HER ⇧⌥⌘L COPY TO WING ON THE WIRE (VX-632;
+// VX-368's parity class). Without it, copying a note into another wing took
+// `duplicate_note` + `move_note_to_wing` (two calls, two undo entries, the
+// duplicate's whole per-block answer between). The tool
 // wraps HER door's body (`Operations.copyNoteToWing(_:_:to:)` — `copyPost`'s
 // family born in the destination, the note's tags ADOPTED there by path as row
 // copies no intake hears, bookless in that wing's Pool), decided at READ on the
@@ -196,7 +196,7 @@ struct MCPWingCopyServerTests {
         }
     }
 
-    /// **A-771-1 (fork F-1, option (b)):** an undated, untitled source's copy in the other
+    /// **A-771-1:** an undated, untitled source's copy in the other
     /// wing keeps the day its source is named for — stored as its `entry_date`, its name (the
     /// one display rule, `mcpScopeTitle`) the source's, and the receipt naming it so. **RED ON
     /// OLD** (the tree before A-771-1): `entry_date` NULL, the copy named for the harness day.

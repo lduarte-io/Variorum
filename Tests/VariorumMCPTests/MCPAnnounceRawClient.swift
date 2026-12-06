@@ -4,14 +4,12 @@ import Foundation
 
 @testable import VariorumMCPSocket
 
-// VX-951 · VX-944 (the VX-981 run, batch 3 — the record
-// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 3 — RECORD): THE
-// ANNOUNCE PINS' RAW CLIENT. The pins need what the SDK's own `Client` hides: the
-// exact order of every frame the server writes (an SDK client swallows a
-// notification it reads before its `initialize` answer), when — or whether — the
-// client says `initialized`, and a client that STOPS READING. Every blocking call
-// runs off the cooperative pool (`HarnessWait`'s rule 1): the reader is a thread of
-// its own, every wait is a bounded poll that only sleeps.
+// VX-951 · VX-944: THE ANNOUNCE PINS' RAW CLIENT. The pins need what the SDK's own
+// `Client` hides: the exact order of every frame the server writes (an SDK client
+// swallows a notification it reads before its `initialize` answer), when — or
+// whether — the client says `initialized`, and a client that STOPS READING. Every
+// blocking call runs off the cooperative pool (`HarnessWait`'s rule 1): the reader
+// is a thread of its own, every wait is a bounded poll that only sleeps.
 
 /// The bound for "within the bound" (VX-944): a reading session hears a notice
 /// the server owes it in milliseconds; ten seconds is a stall, never a slow pool.

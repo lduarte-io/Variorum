@@ -8,17 +8,14 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-259 — THE DOOR'S BOOK-NAME CHECK READS ONLY WHAT THE CLIENT CAN READ (VX-184's
-// ladder, round 1; her ruling: "it's fine if an accidental book name duplicate is
-// made - there's no schema protection against it and we already ruled that it's
-// ok if that happens"; the run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1 — "VX-259").
-// `rename_book` and `create_book` refused a name ANY live book wore — a Private
-// book, another wing's — and the refusal echoed the stored name: an oracle on
-// books the client cannot reach (F-7; the advice's "Anything you can't reach
-// answers exactly as if it did not exist"). The door now compares against the
-// books it can READ; a readable collider still refuses (her E13 guard, kept
-// where it tells the client nothing it can't see).
+// VX-259 — THE DOOR'S BOOK-NAME CHECK READS ONLY WHAT THE CLIENT CAN READ (a
+// duplicate book name is legal: no schema guards it). Red on old: `rename_book`
+// and `create_book` refused a name ANY live book wore — a Private book, another
+// wing's — and the refusal echoed the stored name: an oracle on books the client
+// cannot reach (F-7; the advice's "Anything you can't reach answers exactly as if
+// it did not exist"). The door compares against the books it can READ; a readable
+// collider still refuses (her E13 guard, kept where it tells the client nothing
+// it can't see).
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String
@@ -108,18 +105,18 @@ struct MCPBookNameReachServerTests {
         }
     }
 
-    /// **VX-197 (VX-336 U8a): rename_book's description says VX-259.** Its
-    /// VX-184 words said a name another live book wears is refused "as the
-    /// author's rename is" — untrue since VX-259: the door counts only a live,
-    /// unarchived reading (book or gathering — `requireBookNameFree`) that
-    /// THIS client can read (`readableBooks`), while her own rename counts
-    /// every one. The two pins above run the mechanics; this one holds the
-    /// words to them (red on the old description).
+    /// **VX-197: rename_book's description says VX-259's rule.** The door
+    /// counts only a live, unarchived reading (book or gathering —
+    /// `requireBookNameFree`) that THIS client can read (`readableBooks`), while
+    /// her own rename counts every one in the wing. The two pins above run the
+    /// mechanics; this one holds the words to them (red on the old description,
+    /// which said a name another live book wears is refused "as the author's
+    /// rename is").
     ///
-    /// VX-816 (A JUSTIFIED EDIT, the VX-878 run, batch 3): the guard counts
-    /// only the book's OWN WING now (`MCPBookNamePerWingServerTests` runs it),
-    /// so the sentence says "in its wing" — without it, it claimed a readable
-    /// book of another wing refuses the name, which is no longer true.
+    /// VX-816: the guard counts only the book's OWN WING
+    /// (`MCPBookNamePerWingServerTests` runs it), so the sentence says "in its
+    /// wing" — without it, it would claim a readable book of another wing
+    /// refuses the name.
     @Test func renameBooksDescriptionSaysOnlyBooksYouCanReadCount() {
         let words = MCPToolCatalog.renameBook.description
         #expect(!words.contains("as the author's rename is"), "the old claim is gone: \(words)")
@@ -128,7 +125,7 @@ struct MCPBookNameReachServerTests {
                 + "you can read is refused; one you can't read never counts, so it can't block the name."), "\(words)")
     }
 
-    /// **VX-363 (VX-336 U9 — the third road VX-259 missed; provisional ruling 2):**
+    /// **VX-363:**
     /// `import_document`'s BOOK form names a book too (the folder import's E13
     /// guard, `importBook` → `requireBookNameFree`), and it counted EVERY live
     /// book — a Private one, another wing's — refusing with the hidden book's

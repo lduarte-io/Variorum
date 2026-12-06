@@ -8,26 +8,21 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-764 (the VX-771 run, batch 3 — her ruling R-771-A, scope (a) only: the
-// per-book "leave when the tag leaves" dial is DECLINED; the record
-// `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`, BATCH 3 RECORD). The
-// agent's report: a tag-rule book used as a BOARD keeps a note whose tag was
+// VX-764 (R-771-A, scope (a) only: the per-book "leave when the tag leaves"
+// dial is declined; the record `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`).
+// The agent's report: a tag-rule book used as a BOARD keeps a note whose tag was
 // removed — un-tagging is a non-event by design (§19), but `remove_tag`'s answer
 // said nothing, so the agent believed the card had left the board. THE BUILD: a
 // landed `remove_tag` answers the LIVING books whose rule collects by the removed
 // tag (a positive reference at-or-above it, the subtree rule) and that still hold
 // the note as a member — `still_in_books` names each one this client can READ
-// (`{book_id, name}`), `still_in_books_hidden_count` counts every other one (a
-// fenced book among them; absent when 0) — the `duplicate_note` `landed` /
-// `move_note_to_wing` `left_books` discipline. NOTHING lands on a book.
-//
-// VX-825 (the VX-809 run, batch 1 — her R-825, JUSTIFIED EDITS, the ritual):
-// the count RETIRED — a book this client can't read is neither named nor
-// counted — and every landed answer carries `still_in_books` (`[]` when no
-// readable book holds the note) beside the fixed scope words `beyond_reach`;
-// the "strands nothing answers byte-unchanged" guard became "answers the same
-// two keys" (a bare answer only when nothing hidden held the note would itself
-// tell). `MCPReachPureAnswersServerTests` holds the two-store pins.
+// (`{book_id, name}`), ALWAYS present (`[]` when no readable book holds the
+// note) beside the fixed scope words `beyond_reach`; a book this client can't
+// read is neither named nor counted (VX-825, R-825) — the `duplicate_note`
+// `landed` / `move_note_to_wing` `left_books` discipline. NOTHING lands on a
+// book. What strands nothing answers the same keys (a bare answer only when
+// nothing hidden held the note would itself tell).
+// `MCPReachPureAnswersServerTests` holds the two-store pins.
 //
 // Wire only (the SDK's own client over a real socket). RED ON OLD: the answer
 // carried neither key (the stranded shapes), and the description said nothing of
@@ -229,7 +224,7 @@ struct MCPRemoveTagStrandedServerTests {
 
     @Test func theDescriptionSaysUntaggingLeavesTheNoteInItsBooksAndPointsAtGatherings() throws {
         let description = try #require(MCPToolCatalog.declaration(named: "remove_tag")).description
-        // VX-825 (justified edit): the count retired; the scope key in its place.
+        // VX-825: the scope key, never a count.
         for phrase in ["still_in_books", "beyond_reach", "remove_note_from_book", "gathering"] {
             #expect(description.contains(phrase), "remove_tag's description says \(phrase): \(description)")
         }

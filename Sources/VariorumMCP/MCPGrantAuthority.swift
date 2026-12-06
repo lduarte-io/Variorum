@@ -2,7 +2,7 @@ import Foundation
 import GRDB
 import VariorumCore
 
-/// **THE GRANT AUTHORITY** (13n-b U1, A-7): the server's one consult of the
+/// **THE GRANT AUTHORITY** (A-7): the server's one consult of the
 /// pure rule, PER CALL, against the store's CURRENT facts, read inside the
 /// call's own transaction. It never decides anything itself — it gathers the
 /// client's standing (state, grants, the open book) and the target's facts and
@@ -21,11 +21,11 @@ struct MCPGrantAuthority: Sendable {
         /// Live grants only (not revoked, not a spent once grant).
         var liveGrants: [MCPGrantRule.Grant] { grants.filter(\.isLive) }
 
-        /// **THE ONE STANDING-REACH RULE** (round 1 F1): the grants that can
+        /// **THE ONE STANDING-REACH RULE**: the grants that can
         /// stand behind SEARCH — a once grant never feeds it (search reads
         /// words without spending, the recorded restriction beside
         /// P-13nb-U1-2). The catalog's listing and every serving road read
-        /// THIS set, so the two can never drift again.
+        /// THIS set, so the two can never drift.
         var searchGrants: [MCPGrantRule.Grant] { liveGrants.filter { $0.duration != .once } }
 
         func grant(id: String?) -> MCPGrantRule.Grant? {
@@ -53,7 +53,7 @@ struct MCPGrantAuthority: Sendable {
             target: .note(facts), rung: rung, consumes: consumes)
     }
 
-    /// `consumes` (U2): a WRITE landing in the book (`create_note`,
+    /// `consumes`: a WRITE landing in the book (`create_note`,
     /// `import_document`, `add_note_to_book`) is content-bearing — it spends
     /// a once book grant by its first write of any rung (AF-7 as amended);
     /// a listing never does.
@@ -68,12 +68,11 @@ struct MCPGrantAuthority: Sendable {
     }
 
     /// A GATHERING's decision as a place (`MCPGrantRule.decideGathering`); a
-    /// missing one answers as any missing target. 13n-c VX-273 made it READ
-    /// facts under wing-level reach only; **VX-549 (her sitting 2026-10-27,
-    /// RATIFIED) makes it a grant scope:** its own grant or its wing's, at the
+    /// missing one answers as any missing target. **A gathering is a grant
+    /// scope (VX-549):** its own grant or its wing's, at the
     /// grant's rung — READ for the read tools (the default, non-consuming),
     /// WRITE NEW for a note written into it (`create_note` / `import_document`,
-    /// consuming), where an ask may now be raised on it (an answer can mint a
+    /// consuming), where an ask may be raised on it (an answer can mint a
     /// gathering grant).
     static func decide(
         _ standing: Standing, gathering facts: MCPGrantRule.BookFacts?, rung: MCPGrantRule.Rung = .read,
@@ -85,13 +84,13 @@ struct MCPGrantAuthority: Sendable {
             rung: rung, consumes: consumes)
     }
 
-    /// **A book id READ** (13n-c VX-273): the tools that read a place by its
+    /// **A book id READ** (VX-273): the tools that read a place by its
     /// book id — `list_notes`, `search`, `show_in_app` — take a BOOK (its own
-    /// grant's road, unchanged) or a GATHERING (`decideGathering` — since
-    /// VX-549 its own grant too). The write tools read `mcpBookFacts` alone,
+    /// grant's road) or a GATHERING (`decideGathering` — its own grant too).
+    /// The write tools read `mcpBookFacts` alone,
     /// except the two that write a NEW note INTO a place (`create_note`,
     /// `import_document`'s one document — `MCPWriteTools.into`'s
-    /// `admitsGathering`), which VX-549 lets name a gathering.
+    /// `admitsGathering`), which may name a gathering.
     enum ReadPlace {
         case book(MCPGrantRule.BookFacts?)
         case gathering(MCPGrantRule.BookFacts)
@@ -134,22 +133,19 @@ struct MCPGrantAuthority: Sendable {
     }
 }
 
-/// **The refusals, as the client reads them** (R-13n-4's "refusals speak to
-/// the client exactly as they speak to you"; technical register inside the
-/// door — P-13n-1). U2 (AF-6): when a just-in-time ask WAS queued in the app,
+/// **The refusals, as the client reads them** — as they speak to the author
+/// (R-13n-4), in the technical register inside the door (P-13n-1). When a
+/// just-in-time ask WAS queued in the app (AF-6),
 /// a `rungTooLow` refusal — a target the client can already reach — gains
 /// `askedSentence`; `notShared` keeps its ONE answer byte-for-byte whether or
 /// not an ask was raised (no existence oracle).
 ///
-/// **13n-c U1 (T-2 — AppSpec §12's "no fenced-vs-unshared oracle anywhere";
-/// the brief's byte-identity under a Home-wing read grant):** a FENCED NOTE
+/// **No fenced-vs-unshared oracle anywhere (T-2):** a FENCED NOTE
 /// answers the ONE `notShared` answer, byte for byte, on every tool — never
 /// its fence's name and never the asked sentence (either would mark a daily
 /// Journal entry or a Private note apart from an id that names nothing). The
 /// ask is still put to HER (AF-6's own silent-ask posture for unshared
-/// targets). This reverses AF-6's "`fenced` gains the said sentence" clause
-/// for notes; the orchestrator's ruling F-7 (a) extends the one answer to a
-/// fenced BOOK (the 13n-c plan's U1 adjudication).
+/// targets). A fenced BOOK answers the same one answer (F-7 (a)).
 enum MCPRefusalCopy {
     enum Target: Sendable, Equatable {
         case note, book, wing
@@ -176,19 +172,17 @@ enum MCPRefusalCopy {
         case .rungTooLow(let granted):
             return "This client may only \(rungWords(granted)) here."
         case .fenced:
-            // 13n-c U1 (T-2) + the orchestrator's ruling F-7 (a): a fenced
-            // target — a note OR a book — is the ONE answer, exactly what an
-            // id naming nothing hears (AppSpec §12: "no fenced-vs-unshared
-            // oracle anywhere"). A fenced book still never raises an ask.
+            // T-2, F-7 (a): a fenced target — a note OR a book — is the ONE
+            // answer, exactly what an id naming nothing hears. A fenced book
+            // never raises an ask.
             return words(.notShared, target)
         }
     }
 
-    /// AF-6's sentence (copy 13s-a-sweepable): said only where an ask was
+    /// AF-6's sentence: said only where an ask was
     /// actually queued AND the reason is one the client already knows — a
-    /// rung too low on a target it can reach — which, since the 13n-c U1
-    /// ladder's F1, includes a fenced note the client holds a LIVE per-ask
-    /// grant on (the rule answers `rungTooLow` there; the `fenced` REASON
+    /// rung too low on a target it can reach — which includes a fenced note
+    /// the client holds a LIVE per-ask grant on (the rule answers `rungTooLow` there; the `fenced` REASON
     /// itself never gains the sentence).
     static let askedSentence = "Variorum has asked the author \u{2014} call again once they answer."
 
@@ -199,7 +193,7 @@ enum MCPRefusalCopy {
         case .rungTooLow:
             return asked ? base + " " + askedSentence : base
         case .fenced, .notShared, .clientPending, .clientDenied:
-            // 13n-c U1 (T-2): `fenced` joins `notShared` — the asked sentence
+            // T-2: `fenced` joins `notShared` — the asked sentence
             // would mark a fenced note apart from one that does not exist (a
             // fenced BOOK never raises an ask at all).
             return base
@@ -229,9 +223,9 @@ enum MCPRefusalCopy {
 /// target that EXISTS (the caller passes nil for a missing one) queues the
 /// ask in the app — never for a fenced BOOK, which no grant can name — and
 /// the words gain the asked sentence only for a reason the client already
-/// knows (`rungTooLow` — since the 13n-c U1 ladder's F1 that is also what a
-/// fenced note answers its own live per-ask grant holder); `notShared` and an
-/// UNREACHED fenced note stay the one answer (13n-c U1, T-2).
+/// knows (`rungTooLow` — also what a fenced note answers its own live
+/// per-ask grant holder); `notShared` and an UNREACHED fenced note stay the
+/// one answer (T-2).
 struct MCPAsking: Sendable {
     let onAsk: (@Sendable (MCPAsk) -> Void)?
 

@@ -3,12 +3,11 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **A GATHERING'S LANES ON THE WIRE** (VX-1079 — the VX-1085 run, batch 6;
-/// R-1036-16: "the wire is in the wave"; R-1085-6 for the move's ask). Lanes
-/// are the ordered, rule-made groups a gathering's notes fall into — a note
-/// files under the FIRST lane whose rule it matches (R-1036-6), the later ones
-/// its "also" (L-5), none ⇒ unfiled (L-9). They PARTITION what the gathering
-/// shows: never what it assembles (its rule stays the author's —
+/// **A GATHERING'S LANES ON THE WIRE** (VX-1079; R-1085-6 for the move's ask).
+/// Lanes are the ordered, rule-made groups a gathering's notes fall into — a
+/// note files under the FIRST lane whose rule it matches (R-1036-6), the later
+/// ones its "also" (L-5), none ⇒ unfiled (L-9). They PARTITION what the
+/// gathering shows: never what it assembles (its rule stays the author's —
 /// `set_book_rule`'s gathering sentence, untouched) and never what a grant
 /// reaches (a gathering grant reaches its assembly, lanes or not).
 ///
@@ -21,17 +20,17 @@ import VariorumCore
 ///   (`Operations.setGatheringLanesForClient`).
 /// - **`move_note_to_lane`** — her drag's ONE act (`moveNoteToLaneForClient`):
 ///   EDIT on the note (it puts tags on and takes them off), the gathering
-///   READABLE (the place it moves within). R-1085-6, verbatim: where her ask
-///   would fire (the destination leaves out a tag the note wears), the wire
-///   REFUSES naming the tag, and `allow_removing` — the tag paths the client
-///   agrees may come off — proceeds.
+///   READABLE (the place it moves within). R-1085-6: where her ask would fire
+///   (the destination leaves out a tag the note wears), the wire REFUSES naming
+///   the tag, and `allow_removing` — the tag paths the client agrees may come
+///   off — proceeds.
 ///
-/// A gathering's id rides `book_id`, as on every tool that takes one (W-3).
-/// A lane is addressed by `lane_index` — its place in lane order, 0 first, as
+/// A gathering's id rides `book_id`, as on every tool that takes one (W-3). A
+/// lane is addressed by `lane_index` — its place in lane order, 0 first, as
 /// `list_notes` and `list_books` answer it (W-4).
 extension MCPWriteTools {
-    /// **How many lanes one write may name** — the wire's list cap (PROVISIONAL
-    /// P-1085-B6-3: every list a call carries is capped at 200; her door has no
+    /// **How many lanes one write may name** — the wire's list cap
+    /// (P-1085-B6-3: every list a call carries is capped at 200; her door has no
     /// cap, and each lane is one predicate per assembled note — ∝ the page).
     static var laneCap: Int { listCap }
 
@@ -78,7 +77,7 @@ extension MCPWriteTools {
         return path
     }
 
-    // The parse sentences (PROVISIONAL, the run's bundle — her copy pass).
+    // The parse sentences (QUESTIONS #288).
     static let lanesRequiredWords =
         "lanes is required: the whole ordered list of lanes ([] removes every lane)."
     static let lanesShapeWords =
@@ -102,7 +101,7 @@ extension MCPWriteTools {
                 bookID, lanes: lanes,
                 undoLabel: Operations.MCPWriteAct.gatheringLanes.undoLabel(client: clientName),
                 guardedBy: guardGathering(clientName, .edit, bookID))
-            // Fa-F4 (ladder round 1): the lanes the act WROTE, named and pathed
+            // The lanes the act WROTE, named and pathed
             // inside its transaction — never a second read after it.
             var answer: [String: Any] = [
                 "book_id": bookID, "changed": result.changed,
@@ -197,7 +196,7 @@ extension MCPWriteTools {
             } catch let removes as Operations.MCPLaneMoveRemovesTags {
                 throw Refused(outcome: Outcome(text: Self.removesTagsWords(removes), isError: true))
             }
-            // O-F6 / Fa-F4 (ladder round 1): the lane the ACT knows — a landed
+            // The lane the ACT knows — a landed
             // move's belt proved the note files at the destination, and
             // `alreadyThere` means it already did — never a re-assembly of the
             // whole gathering after the commit.
@@ -217,8 +216,8 @@ extension MCPWriteTools {
     }
 
     /// **R-1085-6's refusal, said** — the tags the destination leaves out, each
-    /// by its path, and the acknowledgment that proceeds (PROVISIONAL words,
-    /// her copy pass; her Mac ask is "Moving to thursday takes #done off.").
+    /// by its path, and the acknowledgment that proceeds (her Mac ask reads
+    /// "Moving to thursday takes #done off.").
     static func removesTagsWords(_ removes: Operations.MCPLaneMoveRemovesTags) -> String {
         let tags = removes.tagPaths.map { "#\($0)" }
         let named = tags.count == 1 ? tags[0] : tags.dropLast().joined(separator: ", ") + " and " + (tags.last ?? "")
@@ -297,8 +296,8 @@ extension MCPWriteTools {
         return nil
     }
 
-    /// A readable BOOK named on a lanes act (PROVISIONAL words, her copy pass —
-    /// `gatheringWords`' mirror, the wire's register).
+    /// A readable BOOK named on a lanes act (`gatheringWords`' mirror, the
+    /// wire's register).
     static func notAGatheringWords(_ name: String?) -> String {
         let named = name.map { "\u{201C}\($0)\u{201D}" } ?? "That"
         return "\(named) is a book \u{2014} lanes belong to gatherings, and a book groups its notes in chapters "

@@ -2,14 +2,13 @@
 //  MCPWingFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U6 — THE WING ON THE WIRE, the app's faces: a client's wing move
-//  said as her own door says it (and her sweep as ONE line — the brief §10,
-//  mockup §9), `show_in_app`'s wing target delivered as her switcher's own
-//  act with the receipt naming who moved her (VX-158 — mockup §7), the move's
-//  refusals in her words (her door's frozen sentence through the server's
-//  hook; the divergence refusal on the undo door), the activity lines. Plus
-//  the found defect D-U6-1 (red-on-old): a single act too long for the bar
-//  said "made 1 changes".
+//  THE WING ON THE WIRE, the app's faces: a client's wing move said as her
+//  own door says it (and her sweep as ONE line — mockup §9), `show_in_app`'s
+//  wing target delivered as her switcher's own act with the receipt naming
+//  who moved her (VX-158 — mockup §7), the move's refusals in her words (her
+//  door's frozen sentence through the server's hook; the divergence refusal
+//  on the undo door), the activity lines. Plus a found defect (red-on-old): a
+//  single act too long for the bar said "made 1 changes".
 //
 
 import Dependencies
@@ -76,7 +75,7 @@ struct MCPWingFacesTests {
                 "the Edit menu's “Undo claude-code's wing move”")
     }
 
-    /// D-U6-1 (bug-class, found tracing the wing move's line): a single act
+    /// Bug-class, found tracing the wing move's line — the red: a single act
     /// whose line overflows the bar fell to "made 1 changes".
     @Test func aSingleActTooLongForTheBarSaysAChangeNeverOneChanges() {
         let long = MCPWriteReceipt(
@@ -93,9 +92,9 @@ struct MCPWingFacesTests {
 
     @Test func showInAppToAWingSwitchesItAsHerSwitcherDoesAndSaysWho() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
-            // VX-705 (the VX-981 run, batch 2 — STAGING ONLY, assertions unchanged): a move at once
-            // re-reads its place first (the press roads' gone table), as a real show's wing always
-            // stands when the wire's read found it — so the wing "w1" is staged as a row.
+            // VX-705 — STAGING ONLY: a move at once re-reads its place first (the press roads' gone
+            // table), as a real show's wing always stands when the wire's read found it — so the
+            // wing "w1" is staged as a row.
             let stamp = DateFormatter.variorumISO8601.string(from: Date(timeIntervalSince1970: 1_782_864_000))
             try await db.write { db in
                 try db.execute(
@@ -109,9 +108,8 @@ struct MCPWingFacesTests {
             let resting = router.workspace.focusedSelection
             door.standingProvider = { (.notFrontmost, router) }
             let target = MCPShowTarget.wing(wingID: "w1", name: "variorum", shownBy: "claude-code")
-            // VX-676 (A JUSTIFIED EDIT — the retired refusal): behind, it is the
-            // ASK — nothing moved, no receipt; the ask is dismissed before the
-            // move's own lines below.
+            // VX-676: behind, it is the ASK — nothing moved, no receipt; the
+            // ask is dismissed before the move's own lines below.
             let request = MCPShowRequest.pin(target, dial: .moveAtOnce)
             #expect(await door.agentShow(request) == .offer)
             #expect(session.wing.currentID == "" && session.status.quietLine == nil, "behind: nothing moved, nothing said")
@@ -160,7 +158,7 @@ struct MCPWingFacesTests {
                 == "claude-code showed you \u{201C}variorum\u{201D}")
     }
 
-    /// **13n-c UX walk W-UX-13 (the walk's finding 13):** Activity said raw
+    /// **W-UX-13 — the red:** Activity said raw
     /// tool ids — "ux-walk was refused read_note on “a letter”", "… create_note
     /// on “Home” (3 times)" — beside natural rows ("claude-code read “…”"),
     /// and a handful of allowed acts fell to "used save_version". Every tool
@@ -184,7 +182,7 @@ struct MCPWingFacesTests {
         }
     }
 
-    /// **VX-392 (VX-348 U5):** `list_wings` — a client listing the wings
+    /// **VX-392:** `list_wings` — a client listing the wings
     /// shared with it, logged target-less like every listing — says so in
     /// words. Red on the tree before it: the walk above stays green there (the
     /// fallback says "used list wings" — no underscore, no tool id), so the
@@ -200,7 +198,7 @@ struct MCPWingFacesTests {
         #expect(said(allowed: false, count: 1) == "claude-code was refused listing its shared wings")
     }
 
-    /// **VX-261 (VX-336 U7):** `list_my_activity` — a client reading its OWN
+    /// **VX-261:** `list_my_activity` — a client reading its OWN
     /// recent acts, logged target-less like every read — says so in words.
     /// Red on the tree before it: the walk above stays green there (the
     /// table's fallback says "used list my activity" — no underscore, no tool
@@ -216,7 +214,7 @@ struct MCPWingFacesTests {
         #expect(said(allowed: false, count: 1) == "claude-code was refused checking its recent activity")
     }
 
-    /// **The UX-fix ladder's UXR1-1 (round 1, MINOR):** a TWO-SIDED act logs
+    /// **The red:** a TWO-SIDED act logs
     /// the side that refused — the wing move's DESTINATION wing, the add's and
     /// the filing's BOOK — and the line spoke it as the thing moved ("refused
     /// moving “research” to another wing", research being the wing). Each side

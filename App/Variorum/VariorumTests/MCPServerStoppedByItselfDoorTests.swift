@@ -2,8 +2,8 @@
 //  MCPServerStoppedByItselfDoorTests.swift
 //  VariorumTests
 //
-//  VX-612 — the app's half (the VX-648 run, batch 2; the record
-//  `notes/plans/fixes/vx-648-launch-week.md`, BATCH 2 RECORD). When the host's
+//  VX-612 — the app's half (the record `notes/plans/fixes/vx-648-launch-week.md`).
+//  When the host's
 //  listener dies while it runs (`MCPServerHost.State.stoppedByItself` — the
 //  headless half is `MCPAcceptLoopServerTests`), the door ADOPTS it from the
 //  host's own signal: Settings ▸ MCP stops saying "running" and says the server

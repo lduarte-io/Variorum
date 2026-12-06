@@ -1,14 +1,17 @@
 import Dependencies
 import Foundation
 
-/// Session-scoped, in-memory undo for STRUCTURAL operations only; the
-/// registered set is AppSpec §9's "Structural undo and redo". Excluded by
-/// design: text editing (command-Z stays NSTextView's per-buffer undo, never
-/// interleaved), commits (append-only; restore IS the feature), locks and her
-/// own tag applications (trivially re-toggled) — while deleting tags
-/// registers, `moveNoteToLane` is the stated exception over the tags it
-/// moves, and every MCP-door write registers one entry naming its client.
-/// Never persisted — the deliberate cheap/nightmare line.
+/// Session-scoped, in-memory undo for STRUCTURAL operations, plus three
+/// buffer-writing acts whose entry puts back the texts they replaced
+/// (`editTakesAtomically` and the wire's `edit_take` and `restore_commit`);
+/// the registered set is AppSpec §9's "Structural undo and redo". Excluded by
+/// design at her own doors: text editing (command-Z stays NSTextView's
+/// per-buffer undo, never interleaved), commits (append-only; restore IS the
+/// feature), locks and her own tag applications (trivially re-toggled) —
+/// while deleting tags registers, `moveNoteToLane` is the stated exception
+/// over the tags it moves, and every MCP-door write but `save_commit`
+/// registers one entry naming its client. Never persisted — the deliberate
+/// cheap/nightmare line.
 ///
 /// Each forward operation registers its inverse when it runs, capturing
 /// pre-images (positions, default pointers) at do-time. Undo emits ordinary

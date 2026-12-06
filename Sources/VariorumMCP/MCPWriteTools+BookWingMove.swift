@@ -3,21 +3,20 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`move_book_to_wing`** (VX-807 — the VX-809 run, batch 2; her R-807: "the
-/// app's confirm shows HER everything; the WIRE's answer reach-scopes" — "the
-/// op answers what the app's confirm shows: the notes that come, the
-/// memberships cut, the waiting arrivals dismissed"). The author's own Move to
-/// Wing ▸ for a book on the wire: her op (`Operations.mcpMoveBookToWing` wraps
-/// `moveReadingToWing` whole), ONE client-named undo entry with an exact-row
-/// inverse (A-809-14).
+/// **`move_book_to_wing`** (R-807): the app's confirm shows HER everything; the
+/// WIRE's answer reach-scopes what that confirm shows — the notes that come,
+/// the memberships cut, the waiting arrivals dismissed. The author's own Move
+/// to Wing ▸ for a book on the wire: her op (`Operations.mcpMoveBookToWing`
+/// wraps `moveReadingToWing` whole), ONE client-named undo entry with an
+/// exact-row inverse (A-809-14).
 ///
 /// **A-809-2 — two decisions, each on its own side (`move_note_to_wing`'s R1,
 /// one level up):** the BOOK at EDIT through the ordinary rule (a book or wing
-/// grant reaching it — a fenced book, the daily Journal among them, answers
-/// the one not-shared shape); the DESTINATION wing at WRITE NEW through
-/// `decideWing`. The snapshot decides both first and raises ONE ask, the
-/// book's first; the guard decides both AGAIN inside the act's transaction on
-/// one standing read and stamps the once grants of both sides as one union.
+/// grant reaching it — a fenced book, the daily Journal among them, answers the
+/// one not-shared shape); the DESTINATION wing at WRITE NEW through
+/// `decideWing`. The snapshot decides both first and raises ONE ask, the book's
+/// first; the guard decides both AGAIN inside the act's transaction on one
+/// standing read and stamps the once grants of both sides as one union.
 ///
 /// **A-809-16 (P-809-11):** a GATHERING does not move on the wire — its wing is
 /// what every grant on it reaches. A gathering the client can read hears its
@@ -43,7 +42,7 @@ import VariorumCore
 /// sentence; a member whose fence the move would shed (A-809-15) always speaks
 /// that sentence (the fencing book is always unreadable).
 extension MCPWriteTools {
-    /// A-809-16's sentence (PROVISIONAL, the gathering sentence's family).
+    /// A-809-16's sentence (the gathering sentence's family).
     static func gatheringMoveWords(_ name: String?) -> String {
         let named = name.map { "\u{201C}\($0)\u{201D}" } ?? "That"
         return "\(named) is a gathering \u{2014} it shows the notes its rule matches in its own wing, so moving "

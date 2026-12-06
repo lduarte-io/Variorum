@@ -6,8 +6,7 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-874 (the VX-878 run, batch 3 — the record
-// `notes/plans/fixes/vx-878-book-doors-faces.md`, BATCH 3 RECORD): THE TRAIL
+// VX-874 (the record `notes/plans/fixes/vx-878-book-doors-faces.md`): THE TRAIL
 // DIAL CHANGES NOTHING ON THE WIRE. The dial is the sidebar's AI section's (an
 // app face no tool reads), stored as one row of the local-only `mcp_switch`
 // family beside the server switch and the open book — and that family's rows

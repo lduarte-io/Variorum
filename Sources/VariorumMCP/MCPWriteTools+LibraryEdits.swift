@@ -3,33 +3,30 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE EDIT RUNG's PARITY ACROSS THE LIBRARY on the wire** (VX-184 U5 —
-/// VX-196; her ruling R-VX184-1, "We defined Edit as 'as capable as you at the
-/// keyboard', we need to make that true" — her picks). Thin projections of
-/// `Operations+MCPLibraryEdits` — her own doors' acts on a book's name, finish,
-/// archive and delete, its membership and order, its chapters, and a note's
-/// delete and archive — each the edit rung's two decisions (AF-10 (a)): the
-/// SNAPSHOT speaks the refusal and raises the just-in-time ask (the ONE
-/// not-shared answer for anything unreachable — a fenced book, the daily
-/// Journal, a dead or foreign id; `rungTooLow` + the asked sentence for a live
-/// holder below edit), then a `WriteGuard` re-decides INSIDE the act's
-/// transaction and spends any once grant there. ONE client-named undo entry per
-/// act (P-VX196-1).
+/// **THE EDIT RUNG's PARITY ACROSS THE LIBRARY on the wire** (VX-196;
+/// R-VX184-1: the edit rung is as capable as she is at the keyboard). Thin
+/// projections of `Operations+MCPLibraryEdits` — her own doors' acts on a
+/// book's name, finish, archive and delete, its membership and order, its
+/// chapters, and a note's delete and archive — each the edit rung's two
+/// decisions (AF-10 (a)): the SNAPSHOT speaks the refusal and raises the
+/// just-in-time ask (the ONE not-shared answer for anything unreachable — a
+/// fenced book, the daily Journal, a dead or foreign id; `rungTooLow` + the
+/// asked sentence for a live holder below edit), then a `WriteGuard` re-decides
+/// INSIDE the act's transaction and spends any once grant there. ONE
+/// client-named undo entry per act (P-VX196-1).
 ///
-/// **A GATHERING takes a book's own acts at EDIT; its rule and its notes stay as
-/// they are** (VX-639 — her ruling 2026-10-28, QUESTIONS #245 RB-7: "we literally
-/// just built set_starred for notes, so why is it not allowed to do it on a
-/// gathering?" → book parity at the edit rung, the RULE staying hers). Superseding
-/// VX-273's read-never-changed (P-VX196-2): at EDIT on the gathering PLACE — its
-/// own grant or its wing's, `decideGathering(rung: .edit)`, the one rule —
-/// `rename_book`, `archive_book` / `unarchive_book`, `delete_book` and
-/// `set_starred` act on a gathering exactly as on a book (her doors' bodies, one
-/// client-named undo each — `onBookOrGathering`). What a gathering cannot take —
-/// a finish, a note taken out or moved (it holds none), its RULE (a client
-/// editing the rule of a gathering it holds a grant on would widen its own reach,
-/// the reason an AI-written book rule only bells) — answers the gathering
-/// sentence where the client can read it, and the one shape where it can't.
-/// Private, Seal and Own stay hers alone (R-VX184-2): nothing here touches them.
+/// **A GATHERING takes a book's own acts at EDIT; its rule and its notes stay
+/// as they are** (VX-639 — RB-7, QUESTIONS #245: book parity at the edit rung,
+/// the RULE staying hers): at EDIT on the gathering PLACE — its own grant or
+/// its wing's, `decideGathering(rung: .edit)`, the one rule — `rename_book`,
+/// `archive_book` / `unarchive_book`, `delete_book` and `set_starred` act on a
+/// gathering exactly as on a book (her doors' bodies, one client-named undo
+/// each — `onBookOrGathering`). What a gathering cannot take — a finish, a note
+/// taken out or moved (it holds none), its RULE (a client editing the rule of a
+/// gathering it holds a grant on would widen its own reach, the reason an
+/// AI-written book rule only bells) — answers the gathering sentence where the
+/// client can read it, and the one shape where it can't. Private, Seal and Own
+/// stay hers alone (R-VX184-2): nothing here touches them.
 extension MCPWriteTools {
     enum LibraryEditJob: Sendable {
         case renameBook(bookID: String, name: String)
@@ -44,10 +41,10 @@ extension MCPWriteTools {
         case moveChapter(sectionID: String, to: Slot)
         case deleteNote(noteID: String)
         case setNoteArchived(noteID: String, archived: Bool)
-        /// VX-813 (the VX-809 run, batch 2): a book's or a gathering's order
+        /// VX-813: a book's or a gathering's order
         /// (`MCPWriteTools+BookOrder`).
         case setBookOrder(bookID: String, order: Queries.ReadingOrder)
-        /// VX-807 (the VX-809 run, batch 2): a whole book to another wing
+        /// VX-807: a whole book to another wing
         /// (`MCPWriteTools+BookWingMove`).
         case moveBookToWing(bookID: String, wingID: String)
 
@@ -120,17 +117,15 @@ extension MCPWriteTools {
         }
     }
 
-    // MARK: - The wire's own sentences (P-U5-WORDS, 13s-a sweepable)
+    // MARK: - The wire's own sentences (P-U5-WORDS)
 
     /// An act a gathering can't take, aimed at one the client can READ
     /// (P-VX196-2 — her `RemoveFromBookCopy.removeTagHelp` truth: it holds no
-    /// notes; a note leaves it by no longer matching). VX-639 (PROVISIONAL
-    /// words, the VX-648 record's BATCH 2 bundle): a gathering is renamed,
-    /// starred, archived and deleted at edit now, so the sentence says what
-    /// still isn't the client's — a finish, its notes' order and membership,
-    /// and its RULE, with the why. VX-813 (the VX-809 run, batch 2 — PROVISIONAL,
-    /// a justified wording edit): a gathering's ORDER is set_book_order's now,
-    /// so the sentence says its notes can't be placed BY HAND, and points there.
+    /// notes; a note leaves it by no longer matching). A gathering is renamed,
+    /// starred, archived and deleted at edit (VX-639), so the sentence says what
+    /// isn't the client's — a finish, its notes' hand placement and membership,
+    /// and its RULE, with the why; its ORDER is `set_book_order`'s (VX-813), so
+    /// the sentence says its notes can't be placed BY HAND, and points there.
     static func gatheringWords(_ name: String?) -> String {
         let named = name.map { "\u{201C}\($0)\u{201D}" } ?? "That"
         return "\(named) is a gathering \u{2014} it shows the notes its rule matches and holds none of its own, "

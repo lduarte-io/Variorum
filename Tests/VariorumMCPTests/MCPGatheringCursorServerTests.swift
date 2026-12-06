@@ -6,9 +6,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-891 (the VX-912 run, batch B4; the VX-808 ladder's round-1 F-3): VX-859's
-// book-cursor rule applied to the GATHERING shape — a `next_cursor` naming
-// anything this client can't read (a member a fence hides, a member made Private
+// VX-891: VX-859's book-cursor rule applied to the GATHERING shape — a `next_cursor`
+// naming anything this client can't read (a member a fence hides, a member made Private
 // since, a note that left the rule, an id that never was) answers exactly as one
 // naming nothing: the stale sentence, and the listing starts again. Before the
 // fix a gathering cursor resumed after ANY note its assembly held, readable or

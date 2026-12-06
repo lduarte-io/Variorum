@@ -8,10 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-815 (the VX-827 run, U2 — the run record `notes/plans/fixes/vx-827-lineage.md`
-// U2 RECORD, the trace U2-2): an empty note INSIDE the client's reach says it is
-// empty. The TRACE: the text forms answer the core's document read verbatim —
-// `read_note`'s Level 0 is `Queries.variorumDocumentText`, `export_note` is
+// VX-815 (`notes/plans/fixes/vx-827-lineage.md`): an empty note INSIDE the client's
+// reach says it is empty. The TRACE: the text forms answer the core's document read
+// verbatim — `read_note`'s Level 0 is `Queries.variorumDocumentText`, `export_note` is
 // `Queries.renderedText` — and an empty note's document is the EMPTY STRING, which
 // is exactly the core's tolerant read of a note that does not exist: the
 // NOTHING-SHAPE. The fix speaks one sentence where the text form would hold

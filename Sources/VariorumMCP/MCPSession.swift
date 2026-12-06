@@ -3,7 +3,7 @@ import MCP
 import VariorumCore
 import VariorumMCPSocket
 
-/// **ONE MCP SESSION = ONE CONNECTION** (13n-b U1, A-3). Its own SDK `Server`
+/// **ONE MCP SESSION = ONE CONNECTION** (A-3). Its own SDK `Server`
 /// over its own socket; the client is whatever `clientInfo.name` its
 /// `initialize` declared (A-4 — the ruled honest boundary: a grant gates the
 /// DOOR, never a process). First contact records a PENDING connection request
@@ -18,7 +18,7 @@ import VariorumMCPSocket
 /// and admits or refuses it ONCE, through `Operations.admitMCPConnection`
 /// (the pure `MCPSetupKeyRule`): a refusal answers the frame with one
 /// sentence and ends the connection; an admission replays the frame into the
-/// transport and serves exactly as before.
+/// transport and the SDK serves it.
 ///
 /// **VX-258: a key WAITING for her OK** (an "Any MCP client" copy under a name
 /// that carries her approval — `awaitRebind`) is admitted to a connection
@@ -38,14 +38,15 @@ final class MCPSession: @unchecked Sendable {
     /// VX-776: the app's refusal words (the host's `MCPHostHooks.refusalWords`),
     /// the one chain's second link for an error the SDK handlers meet.
     private let refusalWords: @Sendable (Error) -> String?
-    /// **VX-605 — the naming moment is heard** (the VX-620 run, batch 2): called
-    /// once this connection's `initialize` has named it (the host hands it its
-    /// one connections-changed road — `MCPServerHost.onConnectionsChanged`, a
-    /// SIGNAL carrying no decision, P-4). The host signalled only when the
-    /// connection registered — before it had a name — so a client reconnecting
-    /// under its bound key (nothing the grants observation hears) was served
-    /// while the pane's Clients row read "last seen …". Called outside this
-    /// session's lock, on the session's own task; the listener re-reads.
+    /// **The naming moment is heard** (VX-605): called once this connection's
+    /// `initialize` has named it (the host hands it its one
+    /// connections-changed road — `MCPServerHost.onConnectionsChanged`, a
+    /// SIGNAL carrying no decision, P-4). The host also signals at a
+    /// connection's registration, before it has a name, and at its end; this
+    /// one is what lets a client reconnecting under its bound key (nothing the
+    /// grants observation hears) read as connected on the pane's Clients row
+    /// while it is served, never "last seen …". Called outside this session's
+    /// lock, on the session's own task; the listener re-reads.
     private let onNamed: @Sendable () -> Void
     private let lock = NSLock()
     private var name: String?
@@ -54,7 +55,7 @@ final class MCPSession: @unchecked Sendable {
     /// allowed it (the name's bound key IS this key) or when it never waited.
     private var awaitingKey: String?
 
-    // MARK: - The library locked (VX-818 — the VX-809 run, A-809-20)
+    // MARK: - The library locked (VX-818)
 
     /// **The call door's latch** — the host's, shared: shut while the library is
     /// locked (`MCPServerHost.suspend()`), when every call answers
@@ -78,14 +79,14 @@ final class MCPSession: @unchecked Sendable {
     /// The held admission, run once whoever asks first (the resume or a request).
     private var heldAdmission: Task<Bool, Never>?
 
-    /// **F-15b (i): the tool list this connection was last served** — what a
+    /// **The tool list this connection was last served** — what a
     /// `tools/list` answers while the library is locked (the same bytes the
     /// client already holds; nothing read). nil until the first list.
     private var lastListed: [Tool]?
 
-    // MARK: - The announce's gate (VX-951 — the VX-981 run, batch 3)
+    // MARK: - The announce's gate (VX-951)
 
-    /// **This connection's announce gate** (`MCPAnnounceGate`, her R-981-3):
+    /// **This connection's announce gate** (`MCPAnnounceGate`, R-981-3):
     /// shut until the `initialize` answer is written AND the client is ready.
     /// Guarded by `lock`.
     private var announceGate = MCPAnnounceGate()
@@ -100,15 +101,15 @@ final class MCPSession: @unchecked Sendable {
         if lock.withLock({ announceGate.hear(event) && oweAnnounce() }) { startAnnouncing() }
     }
 
-    // MARK: - The announcer (VX-944 — the VX-981 run, batch 3)
+    // MARK: - The announcer (VX-944)
 
     /// **This connection's announcer:** the notices owed to it and not yet
     /// sent, and whether its ONE task is sending them. Guarded by `lock`. An
     /// announce is ASKED, never awaited — the host's rounds and the unlock never
-    /// wait on a client (VX-944: one that stopped reading held the old serial
-    /// round at its session, so every later session missed the change and the
-    /// unlock never returned). Bounded: at most one task per connection and a
-    /// count; nothing is dropped or merged — N asks send N notices, one at a
+    /// wait on a client, so one that stopped reading holds back no other
+    /// session's notice and never the unlock's resume. Bounded: at most one
+    /// task per connection and a count; nothing is dropped or merged — N asks
+    /// send N notices, one at a
     /// time, in order, each behind this connection's earlier frames (its writer
     /// is FIFO), so a client that stopped reading gets every one once it reads.
     private var announcesOwed = 0
@@ -158,13 +159,13 @@ final class MCPSession: @unchecked Sendable {
     /// The name `initialize` declared, waiting or not.
     private var declaredName: String? { lock.withLock { name } }
 
-    /// **VX-762 (B2 part two)** — the transport, once the handshake has
+    /// **The transport** (VX-762), once the handshake has
     /// admitted the connection: the close line (`hangUp(saying:)`) is written
     /// through its write lock. nil while the opening is still being read (a
     /// connection that hasn't named itself has nothing to be told).
     private var transport: MCPSocketTransport?
 
-    // MARK: - How the connection ended (VX-394 — VX-348 U5)
+    // MARK: - How the connection ended (VX-394)
 
     /// The end the HOST said when it ended the connection (a stop, before its
     /// hang-up); nil while the connection's own end decides.
@@ -203,8 +204,8 @@ final class MCPSession: @unchecked Sendable {
         lock.withLock { endSaid = false }
     }
 
-    /// **The app is quitting** (VX-394 — VX-548 batch 2b; P-VX394-5, "a QUIT
-    /// logs nothing"): this connection ends with the process, and its end is
+    /// **The app is quitting** (P-VX394-5): this connection ends with the
+    /// process, and its end is
     /// said by nobody — claimed here and never written, so neither the
     /// hang-up's own end (`writeEndLine`) nor a late write says it. A line
     /// already said (the client left first) stays as it was.
@@ -212,15 +213,16 @@ final class MCPSession: @unchecked Sendable {
         lock.withLock { endSaid = true }
     }
 
-    /// **Write this connection's own end line** (VX-394's fix leg — the U5
-    /// batch's red, live-confirmed): once (`claimEndLine`), through the
-    /// session's OWN store and operations — so it lands whether or not the
-    /// host that served it is still alive. The app's door stops its host and
-    /// drops it in the same breath (`MCPDoor.stopServer`), and a host holds its
-    /// sessions' ends only weakly, so a line written through the host was lost
-    /// on every stop the door makes (her switch OFF). Quiet when the store is
-    /// already gone (the lock road said it first, while it was open). Runs on
-    /// the session's own task, never the main thread (P2).
+    /// **Write this connection's own end line** (VX-394): once
+    /// (`claimEndLine`), through the session's OWN store and operations — so it
+    /// lands whether or not the host that served it is still alive. The app's
+    /// door stops its host and drops it in the same breath
+    /// (`MCPDoor.stopServer`), and a host holds its sessions' ends only weakly,
+    /// so a line written through the host would be lost on every stop the door
+    /// makes (her switch OFF). Quiet when the store is already gone (the closing
+    /// road — the library closing, or a lock the server does not survive — said
+    /// it first, while the store was open). Runs on the session's own task,
+    /// never the main thread (P2).
     func writeEndLine() {
         guard let line = claimEndLine() else { return }
         // VX-626: the line and the client's last-seen stamp land together.
@@ -235,12 +237,12 @@ final class MCPSession: @unchecked Sendable {
     /// go was STOPPED (the door drops its host only after stopping it, and the
     /// accept thread holds a host while it listens), and a stop ends every
     /// connection it served, so each one's end is its client's last there
-    /// (VX-400 — that arm wrote the end line and skipped this, so the grants
-    /// outlived the stop until the next start's sweep). A connection that never
+    /// (VX-400: that arm ends the grants too, or they would outlive the stop
+    /// until the next start's sweep). A connection that never
     /// named itself — or whose key still waits for her OK — is no connection of
     /// the client's (`clientName`'s rule) and ends nothing. Through the
     /// session's OWN store, host or no host; quiet when the store is already
-    /// gone (the lock road — the next start sweeps first). Idempotent. Runs on
+    /// gone (the closing road — the next start sweeps first). Idempotent. Runs on
     /// the session's own task, never the main thread (P2).
     func endWhileConnectedGrants() {
         guard let name = clientName,
@@ -279,84 +281,49 @@ final class MCPSession: @unchecked Sendable {
     /// **THE AI'S ADVICE** — what the server says about itself at `initialize`.
     /// Every client reads it before it holds a single grant (the honest frame
     /// for a client that sees no tools yet), so it is where a user's AI learns
-    /// how the door works (13n-c U5, D-2 — her kickoff: "notes / documentation
-    /// for the user need to be made clear (especially since that's what a
-    /// user's AI might need as advice too)"). The SAME FACTS as the field
-    /// guide's MCP chapter, terse and imperative for a model.
+    /// how the door works. The SAME FACTS as the field guide's MCP chapter,
+    /// terse and imperative for a model, and provider-neutral: no client's name
+    /// appears, while the reconnect road, "/mcp", is named as an example (O-4;
+    /// `MCPProviderNeutralityTests` bans names, not the command).
     ///
     /// Bounded: at most `instructionsBound` characters (a client may put it in
     /// every turn's context). Pinned (`MCPAdviceServerTests`): the bound, every
     /// tool it names declared in `MCPToolCatalog`, the format's markers read
     /// from `VariorumDocument` (never retyped), and its arrival over the wire.
-    /// The U1 ladder's F5: "Every refusal says why." is GONE — a fenced or
-    /// unshared target answers the one not-shared answer by design (T-2). The
-    /// U1 ladder's R2-8: `search` serves standing grants only (P-13nb-U1-2's
-    /// spirit — a once grant reads by id). Her sitting (2026-10-11, the U6
-    /// addendum): the while-connected duration says its BUILT meaning — the
-    /// grant belongs to the client's NAME and ends only when that name's last
-    /// open connection closes (`MCPServerHost.ended`) or the server stops
-    /// (every session hung up; every start sweeps); a reconnect after the end
-    /// finds it gone. Pinned against the mechanics in `MCPAdviceServerTests`.
-    /// VX-168 U2: the edit step names choosing and committing takes (VX-174's
-    /// merge button, VX-169's commit), and the undo sentence says what is
-    /// true of a commit — it stays (append-only, I5; her own commits are
-    /// outside structural undo too, and `edit_take`'s brackets stay when its
-    /// edit is undone — P-13nb-U3-2). 1,941 of the 2,000 characters after it.
     ///
-    /// VX-197 (VX-336 U8a — the AI's docs; the bound 2,000 → 3,000 at
-    /// R-VX184-3): the tools line says the built listing (`list_my_activity`
-    /// is listed on approval alone — P-VX261-2 — so "tools appear only for
-    /// what they have shared" was no longer true); the rungs say write new's
-    /// end-of-note blocks (`insert_blocks`, P-VX255-1) and edit's reach
-    /// (R-VX184-1); paging, the write digests (VX-254, VX-256) and the
-    /// lost-answer road (VX-261) are NAMED WITHOUT A NUMBER (a page bound or a
-    /// limit lives in `read_note`'s description, where a measured window may
-    /// move it); the organization advice (the plan's "U7: the AI's docs" item
-    /// 2); the three acts that stay the author's (R-VX184-2); and ONE sentence
-    /// linking the public guide at its fixed URL (R-VX184-4 — a build
-    /// carrying it ships publicly only after that page is live). Pinned in
-    /// `MCPAdviceServerTests`; the count is the pin's to say.
-    ///
-    /// VX-619 (the VX-620 run, batch 3 — her C pick, 2026-10-27, docs only):
-    /// the opening says a lock or a quit ends every connection BY DESIGN (A-8 —
-    /// a locked library serves no one; the server starts again at the unlock,
-    /// while the client stays disconnected) and that the client reconnects once
-    /// Variorum is back — provider-neutral (O-4: no client's own command is named
-    /// here; the guide names Claude Code's inside its setup fence). THE TRADE,
-    /// to stay inside R-VX184-3's 3,000: the sentence "move_note_to_wing needs
-    /// edit on the note and write new on the wing it goes to." is gone — the
-    /// tool's own description says it word for word, and the tool is listed only
-    /// to a client that can call it — and show_in_app's sentence ends "asks to
-    /// see something" (its pinned clause unchanged). 2,988 → 2,994.
-    ///
-    /// VX-640 (the VX-648 run, batch 2 — her ruling 2026-10-28, QUESTIONS #245
-    /// RB-13: "i think it would be fine to put / mcp in the instructions without
-    /// naming a provider"): the lock/quit sentence names the reconnect road, "/mcp",
-    /// as an example and without a provider's name — O-4's net
-    /// (`MCPProviderNeutralityTests`) bans names, not the command. No trade: her
-    /// bound rose to 3,100 for it (below). PROVISIONAL words.
-    ///
-    /// VX-676 (the VX-677 run, batch 3 — her sitting + mid-run amendment,
-    /// 2026-10-28): show_in_app's sentence says the new truth — the call lands as
-    /// an OFFER by default (her one press opens it), so the model neither races
-    /// her to the app nor calls again to check. The pinned clause ("Never call
-    /// show_in_app unless the author asks") is unchanged. 3,011 → 3,061, inside
-    /// 3,100 — her standing allowance (up to 3,250) not used. PROVISIONAL.
-    ///
-    /// VX-818 (the VX-809 run, batch 4 — her R-818, A-809-20): a lock no longer
-    /// ends a connection — the server keeps listening and every call answers the
-    /// locked sentence until the unlock, when the same connection is served
-    /// again. The opening says so (the quit still ends every connection, by
-    /// design): "open while Variorum runs: quitting it ends every connection, by
-    /// design, so reconnect once it's back (e.g. with /mcp); while it's locked,
-    /// calls say so until it's unlocked." 3,061 → 3,089, inside 3,100. PROVISIONAL
-    /// (P-809-4's family, her copy pass).
-    ///
-    /// VX-811's docs tail (the VX-808 run, Unit B5 — A-808-10): the READ rung
-    /// says it proposes ("read (read, search and propose)") — a read-rung client
-    /// sends notes to a book's Arrivals with `propose_notes_to_book`, listed to it
-    /// beside the reads, its own description saying the rest. No trade: 3,089 →
-    /// 3,098, inside 3,100. PROVISIONAL words (her bundle).
+    /// What its sentences hold to, each as the door is built (`notes/MCPSpec.md`):
+    /// - the opening: a quit ends every connection by design and the client
+    ///   reconnects once Variorum is back; a lock ends none — the server keeps
+    ///   listening, every call answers the locked sentence until the unlock,
+    ///   and the same connection is served again (VX-818);
+    /// - the tools line: `list_my_activity` is listed on approval alone
+    ///   (P-VX261-2); every other tool follows what the author shared;
+    /// - the rungs: read proposes (`propose_notes_to_book`), write new adds
+    ///   blocks at a note's end (`insert_blocks`), edit reaches most of what
+    ///   she can do at the keyboard (R-VX184-1);
+    /// - until-you-disconnect says its built meaning: the grant belongs to the
+    ///   client's NAME and ends only when that name's last open connection
+    ///   closes (`MCPServerHost.ended`) or the server stops (every session hung
+    ///   up; every start sweeps); a reconnect after the end finds it gone —
+    ///   pinned against the mechanics in `MCPAdviceServerTests`;
+    /// - `search` serves standing grants only; a once grant reads by id;
+    /// - nothing promises that every refusal says why: a fenced or unshared
+    ///   target answers the one not-shared shape by design;
+    /// - paging, the write digests and the lost-answer road are named WITHOUT A
+    ///   NUMBER: a page bound or a limit lives in `read_note`'s description,
+    ///   where a measured window may move it, and a rule a tool's own
+    ///   description states (`move_note_to_wing`'s two rungs) stays there, the
+    ///   tool listed only to a client that can call it;
+    /// - the three acts that stay the author's, so an AI may suggest one
+    ///   (R-VX184-2);
+    /// - `show_in_app` only when the author asks, offered for one press by
+    ///   default rather than moved (VX-676), so the model neither races her to
+    ///   the app nor calls again to check;
+    /// - the undo sentence says a commit stays (append-only, I5 — her own
+    ///   commits are outside structural undo too — and `edit_take`'s brackets
+    ///   stay when its edit is undone; P-13nb-U3-2);
+    /// - ONE closing sentence linking the public guide at its fixed URL
+    ///   (R-VX184-4).
     static let instructions = """
         Variorum is a writing app; this server is the door to its library, on the author's Mac, \
         open while Variorum runs: quitting it ends every connection, by design, \
@@ -400,13 +367,8 @@ final class MCPSession: @unchecked Sendable {
         The guide to this door: https://stargazing.tech/variorum/mcp
         """
 
-    /// The advice's length bound (characters) — stated and pinned. 13n-c: her
-    /// ruling (P-13nc-U5-5's bound half, 2026-10-11 — "yeah let's do 2,000
-    /// because then we'll have a bit of wiggle room for future updates as
-    /// well"): 1,500 → 2,000. VX-197 (VX-336 U8a): her R-VX184-3, carried from
-    /// VX-184's pre-run sitting — 2,000 → 3,000, moved with its pin. VX-640 (her
-    /// ruling 2026-10-28: "i think it's fine to raise the limit to 3100? I don't
-    /// see why not") — 3,000 → 3,100, so /mcp goes in with no trade.
+    /// The advice's length bound (characters) — stated and pinned
+    /// (R-VX184-3).
     static let instructionsBound = 3_100
 
     init(
@@ -442,7 +404,7 @@ final class MCPSession: @unchecked Sendable {
         case .opened(let opened): opening = opened
         case .ended: return
         case .overLimit:
-            // VX-184 U1 (the record's "Over-cap answers"): a line past the
+            // VX-184: a line past the
             // opening's cap is ANSWERED — one error on `id: null`, the same
             // for every connection (nothing was decided) — then the host
             // closes. No admission runs: no client, no key, nothing logged.
@@ -450,7 +412,7 @@ final class MCPSession: @unchecked Sendable {
             return
         }
         let declared = MCPHandshake.initialize(opening.firstFrame)
-        // VX-396 (the VX-912 run, B4): a declared name holding U+0000 is, to
+        // VX-396: a declared name holding U+0000 is, to
         // every SQL read and write, the name before the NUL — the admission
         // would read and write THAT client's rows (log under her client's
         // name, mint a waiting setup on it, mint a client named ''). Refused
@@ -477,9 +439,8 @@ final class MCPSession: @unchecked Sendable {
         var admitted = held.name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !holding {
             // Fail CLOSED: a store that cannot answer admits nobody — and says
-            // THE STORE failed, never the key (ladder R1, F-1: the key advice
-            // would send a correctly keyed client to rotate a good key for
-            // nothing). Nothing is logged for this arm — the store it would log
+            // THE STORE failed, never the key (the key advice would send a
+            // correctly keyed client to rotate a good key for nothing). Nothing is logged for this arm — the store it would log
             // to is the one that threw.
             do {
                 let admission = try operations.admitMCPConnection(
@@ -531,7 +492,7 @@ final class MCPSession: @unchecked Sendable {
             // VX-951 (b′): a client that lists without ever saying
             // `initialized` has finished initializing all the same.
             self.hear(.clientRequest)
-            // VX-818 (F-15b (i)): while the library is locked, the list this
+            // VX-818: while the library is locked, the list this
             // connection was last served — nothing read (a held one: none).
             if self.latch.isShut { return .init(tools: self.listedWhileLocked) }
             guard await self.admitIfHeld(), let name = self.declaredName else { return .init(tools: []) }
@@ -544,10 +505,10 @@ final class MCPSession: @unchecked Sendable {
                 // The lock overtook the list: what this connection was last served.
                 return .init(tools: self.listedWhileLocked)
             } catch {
-                // VX-776 (the VX-369 sweep's row 19): any other store failure is
-                // said through THE ONE CHAIN — SQLite's code and its own message,
-                // never the executed SQL (P-771-11) — as the JSON-RPC internal
-                // error the SDK answered before, its words no longer GRDB's.
+                // VX-776: any other store failure is said through THE ONE
+                // CHAIN — SQLite's code and its own message, never the executed
+                // SQL (P-771-11) — as a JSON-RPC internal error, its words never
+                // GRDB's.
                 throw MCPError.internalError(MCPWireRefusalCopy.spoken(error, appWords: self.refusalWords))
             }
         }
@@ -555,7 +516,7 @@ final class MCPSession: @unchecked Sendable {
             guard let self else { throw MCPError.internalError("The session ended.") }
             // VX-951 (b′): so has a client that calls a tool.
             self.hear(.clientRequest)
-            // VX-818 (her R-818, A-809-20): THE LIBRARY IS LOCKED — checked at
+            // VX-818 (R-818, A-809-20): THE LIBRARY IS LOCKED — checked at
             // the call door AHEAD OF EVERYTHING: no name, no waiting check (a
             // store read), no schema, no decision, nothing logged or spent.
             if self.latch.isShut { return Self.lockedAnswer }
@@ -573,7 +534,7 @@ final class MCPSession: @unchecked Sendable {
             } catch is StoreLockedError {
                 return Self.lockedAnswer
             } catch {
-                // VX-776 (the VX-369 sweep's row 19): the waiting check's store
+                // VX-776: the waiting check's store
                 // read failed — said as a TOOL RESULT through THE ONE CHAIN, the
                 // tool families' catch-all shape (P-771-11: SQLite's code and its
                 // own message, never the SQL), never the SDK's raw internal error.
@@ -596,7 +557,7 @@ final class MCPSession: @unchecked Sendable {
             if let refusal = MCPArgumentSchema.refusal(tool: params.name, arguments: params.arguments) {
                 return .init(content: [.text(text: refusal, annotations: nil, _meta: nil)], isError: true)
             }
-            // VX-396 (the VX-912 run, B4): an IDENTIFIER argument holding
+            // VX-396: an IDENTIFIER argument holding
             // U+0000 binds as its prefix on every SQL read and write — refused
             // here, ONE check for every tool, at any depth the schema describes
             // (a parse refusal: nothing read, written, asked, spent or logged),
@@ -609,9 +570,9 @@ final class MCPSession: @unchecked Sendable {
                         annotations: nil, _meta: nil)],
                     isError: true)
             }
-            // U2: the write rungs run on the session's executor (AF-8);
-            // the reads stay where U1 built them.
-            // U4: show_in_app awaits the app's delivery (AF-11 F-3).
+            // The write rungs run on the session's executor (AF-8); the reads
+            // run here, in the handler. show_in_app awaits the app's delivery
+            // (AF-11).
             let outcome = MCPWriteTools.handledToolNames.contains(params.name)
                 ? await self.writes.call(params.name, arguments: params.arguments, clientName: name)
                 : MCPShowTool.handledToolNames.contains(params.name)
@@ -635,7 +596,7 @@ final class MCPSession: @unchecked Sendable {
                 // host's one road (a waiting setup's connection reads as no
                 // one's until her OK, `clientName`; the re-read then finds
                 // nothing new, and her Allow is heard through the grants
-                // observation as before). VX-818: a HELD connection names no
+                // observation). VX-818: a HELD connection names no
                 // one yet — its admission says so when it lands.
                 if !self.isHeld { self.onNamed() }
                 #if DEBUG
@@ -666,7 +627,7 @@ final class MCPSession: @unchecked Sendable {
         .init(content: [.text(text: MCPLockedLibrary.words, annotations: nil, _meta: nil)], isError: true)
     }
 
-    /// F-15b (i): a surviving connection's list while locked is the one it was
+    /// A surviving connection's list while locked is the one it was
     /// last served; a held connection (no client yet) lists none.
     private var listedWhileLocked: [Tool] {
         lock.withLock { held == nil ? (lastListed ?? []) : [] }
@@ -741,12 +702,12 @@ final class MCPSession: @unchecked Sendable {
     /// to read; the moment she allows it (the binding is part of the grants
     /// fingerprint), it is told.
     ///
-    /// VX-951 (the VX-981 run, batch 3 — her R-981-3): and only through this
+    /// VX-951 (R-981-3): and only through this
     /// connection's gate — while it is shut (the `initialize` answer not yet
     /// written, or the client not yet ready) the announce is remembered, and
     /// the gate's opening sends exactly one (`hear`).
     ///
-    /// VX-944 (the same batch): ASKED, never awaited — the notice is owed to
+    /// VX-944: ASKED, never awaited — the notice is owed to
     /// this connection's announcer and this returns at once; no caller ever
     /// waits on a client reading (the decision before it — the name, her OK —
     /// reads only the store).
@@ -755,8 +716,7 @@ final class MCPSession: @unchecked Sendable {
         if lock.withLock({ announceGate.announce() && oweAnnounce() }) { startAnnouncing() }
     }
 
-    /// **The descriptor's end, under ONE lock** (VX-279 — VX-184's ladder,
-    /// round 2): a session's number is only ever shut down or closed here,
+    /// **The descriptor's end, under ONE lock** (VX-279): a session's number is only ever shut down or closed here,
     /// and once closed it is never touched again. A closed number is free —
     /// POSIX hands it to the next descriptor the PROCESS opens (any thread) —
     /// so a hang-up that arrived after the close would shut THAT socket down.
@@ -767,12 +727,12 @@ final class MCPSession: @unchecked Sendable {
     /// VX-279: a no-op once the session has closed its descriptor — the
     /// number may already be another socket's.
     ///
-    /// **VX-762 (B2 part two, A-771-3): `line`, when given, is said first** —
+    /// **VX-762 (A-771-3): `line`, when given, is said first** —
     /// the stop's close line (`MCPCloseWords`), the connection's last bytes,
     /// through the transport's write lock without ever waiting on it
-    /// (`MCPSocketTransport.sayClosing`); then the SAME synchronous shutdown as
-    /// ever (the stop's order holds: every connection shut before the store
-    /// can close — VX-369's row 4). A connection still in its handshake (no
+    /// (`MCPSocketTransport.sayClosing`); then the same synchronous shutdown
+    /// (the stop's order holds: every connection shut before the store
+    /// can close). A connection still in its handshake (no
     /// transport yet) is told nothing.
     func hangUp(saying line: Data? = nil) {
         let transport = lock.withLock { self.transport }
@@ -805,10 +765,10 @@ final class MCPSession: @unchecked Sendable {
 
     /// **VX-776 — the ONE seam in front of every store read the SDK handlers
     /// make** (the standing read behind `tools/list`; the waiting-key check
-    /// behind every call — `awaitsHerOK`): a no-op in a shipped build; in a
+    /// behind every call — `awaitsHerOK`): a no-op in a release build; in a
     /// DEBUG build the host's failing reader runs here, so a pin can make the
-    /// read fail as a broken store does (the VX-369 sweep's row 19 — a read
-    /// failure a headless store cannot produce by itself).
+    /// read fail as a broken store does (a read failure a headless store cannot
+    /// produce by itself).
     private func handlerRead() throws {
         #if DEBUG
         try handlerReadProbe?()

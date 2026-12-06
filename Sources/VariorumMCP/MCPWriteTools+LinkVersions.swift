@@ -4,7 +4,7 @@ import MCP
 import VariorumCore
 
 /// **`link_versions` — two notes linked as versions, by NAMED pairs**
-/// (VX-184 U3 — VX-187; her ruling R-VX187-1: the AI names the paragraph
+/// (VX-187; R-VX187-1: the AI names the paragraph
 /// pairs, at least one `{block_a, block_b}` across the two notes, never
 /// positional guessing). A thin projection of
 /// `Operations.linkVersionsForClient` (her `version_of` road, one transaction,
@@ -87,8 +87,8 @@ extension MCPWriteTools {
         }
         return try land(job, clientName: clientName, kind: "note", id: noteA, title: titleA) {
             // Every pair's blocks on the snapshot — after BOTH decisions —
-            // each note asked only about the ids named on its side (VX-184
-            // ladder round 2, P1: ∝ the pairs, never the notes).
+            // each note asked only about the ids named on its side (P1: ∝ the
+            // pairs, never the notes).
             let placed = try database.read { db in
                 (try Self.placedBlocks(db, among: pairs.map(\.blockA), in: noteA),
                  try Self.placedBlocks(db, among: pairs.map(\.blockB), in: noteB))
@@ -113,11 +113,11 @@ extension MCPWriteTools {
             let links: [[String: Any]] = zip(pairs, edges).map { pair, edge in
                 ["block_a": pair.blockA, "block_b": pair.blockB, "edge_id": edge.id]
             }
-            // VX-298 (her answer (5), D-298-6): the receipt's Open › opens the
+            // VX-298: the receipt's Open › opens the
             // two in Compare, A first, B beside it — her press delivers it
             // (`MCPDoor.openShow`, no etiquette gate: she is at the app), and
             // ⌥⌘O's last change follows. The board decides the posture from its
-            // own projection (F-8 (a)), so this answer stays ∝ its pairs.
+            // own projection (P-VX298-1), so this answer stays ∝ its pairs.
             return (["note_a": noteA, "note_b": noteB, "links": links],
                     MCPWriteReceipt(clientName: clientName, act: .versionLink, targetID: noteA, targetTitle: titleA,
                                     detail: titleB, show: .compare(noteID: noteA, peerIDs: [noteB])))

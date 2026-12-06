@@ -4,8 +4,8 @@ import Logging
 import MCP
 import System
 
-// VX-132 — THE HARNESS's CLIENT (the run record
-// `notes/plans/fixes/vx-184-mcp-launch-polish.md`, U1 — "VX-132 — the trace").
+// VX-132 — THE HARNESS's CLIENT (`notes/plans/fixes/vx-184-mcp-launch-polish.md`,
+// its VX-132 trace).
 // The tests drive the server through the MCP SDK's own `Client` over the
 // socket, and the pinned SDK has two gaps that stalled whole runs: its message
 // loop spins forever once its stream ends (a server that closed), and nothing

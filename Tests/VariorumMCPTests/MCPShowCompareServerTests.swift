@@ -8,17 +8,16 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-298 (VX-336 U6a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U6a D-298-1…8 and THE ORCHESTRATOR'S RULINGS ON U6a's FORKS): `show_in_app` OPENS COMPARE.
-// Her answers (2026-10-13): any two notes her picker would offer, no link required (1); up to
-// three peers (3); the board shows exactly what the AI named, replacing the open columns (4).
+// VX-298 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): `show_in_app` OPENS
+// COMPARE — any two notes her picker would offer, no link required; up to three peers; the board
+// shows exactly what the AI named, replacing the open columns.
 // The target `compare` names `note_id` (the first column) and `peer_ids` (one to three, in
 // column order — P-VX298-3). Decided at READ on every note in order, never spending a once
 // grant; the FIRST refusal answers with that note's refusal — the ONE not-shared shape for
 // anything unreachable, logged on that side; only AFTER every note is decided, the same wing
 // and her picker's rule (an archived PEER refuses; an archived ANCHOR may show — P-VX298-2).
-// "Related blocks only" is the BOARD's to decide from its own projection (F-8 (a)), so the
-// target carries no posture. And `link_versions`' receipt Open › opens the two in Compare (5).
+// "Related blocks only" is the BOARD's to decide from its own projection (P-VX298-1), so the
+// target carries no posture. And `link_versions`' receipt Open › opens the two in Compare.
 //
 // Headless (the SDK's own client over a real socket, the fake app applying the move rule), so
 // every pin compiles — and runs RED by ABSENCE — on the tree before the fix: there the parse
@@ -52,7 +51,7 @@ func showCompareParts(_ target: MCPShowTarget?) -> [String]? {
 
 /// A fake app: stands where the test says, applies the RULE with the request's dial, records
 /// what it would have delivered — the contract `MCPHostHooks.show` states (`MCPShowServerTests`'
-/// own). VX-676 (A JUSTIFIED EDIT, the ritual): the hook takes the request.
+/// own). VX-676: the hook takes the request.
 private final class FakeApp: @unchecked Sendable {
     let standing = LockIsolated(MCPShowRule.Standing.frontmostMainWindow)
     let delivered = LockIsolated<[MCPShowTarget]>([])
@@ -86,7 +85,7 @@ struct MCPShowCompareServerTests {
         let app = FakeApp()
         h.host.hooks.show = app.hook
         try await h.within {
-            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road (A JUSTIFIED EDIT)
+            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road
             let a = try note(h, "a"), b = try note(h, "b"), c = try note(h, "c"), d = try note(h, "d")
             let connection = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", spec(.read, .note, a.id, .once))
@@ -183,7 +182,7 @@ struct MCPShowCompareServerTests {
         let app = FakeApp()
         h.host.hooks.show = app.hook
         try await h.within {
-            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road (A JUSTIFIED EDIT)
+            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road
             let elsewhere = try h.operations.createWing(name: "elsewhere")
             let a = try note(h, "a"), shelved = try note(h, "shelved"), hidden = try note(h, "hidden")
             let far = try note(h, "far", wing: elsewhere.id)
@@ -213,9 +212,9 @@ struct MCPShowCompareServerTests {
         }
     }
 
-    /// Her etiquette: not frontmost, nothing moves — under move at once too. VX-676 (A
-    /// JUSTIFIED EDIT — her amendment retired the refusal this pin asserted): the call away is
-    /// OFFERED, as every target's is, never refused. **RED on old:** the parse refused first.
+    /// Her etiquette: not frontmost, nothing moves — under move at once too. VX-676: the call
+    /// away is OFFERED, as every target's is, never refused. **RED on old:** the parse refused
+    /// first.
     @Test func aCompareShowMovesNothingWhileSheIsAway() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

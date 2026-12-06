@@ -3,8 +3,7 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **A BOOK's Collecting facts and state, on the wire** (13n-b U4 — R-13nb-26
-/// f: "book info carries rule/outflow/extents facts"; AF-11 F-1). Read for
+/// **A BOOK's Collecting facts and state, on the wire** (R-13nb-26 f). Read for
 /// READABLE books only (the caller's decision — AF-10 (f)'s letter). The rule
 /// speaks the STORED grammar's own keys (`and` · `or` · `not` · `tag` ·
 /// `star`, and the grandfathered `profile` / `entryDateFrom` / `entryDateTo`
@@ -24,7 +23,7 @@ enum MCPBookFacts {
             "finished": reading.locked,
             "sealed": reading.sealedAt != nil,
             "owned": reading.owned,
-            // VX-813 (the VX-809 run, batch 2): the order it shows its notes
+            // VX-813: the order it shows its notes
             // in — what `set_book_order` sets, readable so its `changed` is
             // checkable (a book configuration fact, like the rule).
             "order": MCPWriteTools.orderAnswer(.init(field: reading.sortField, direction: reading.sortDir)),
@@ -56,8 +55,7 @@ enum MCPBookFacts {
         return facts
     }
 
-    /// **A gathering's LANES as the wire reads them** (VX-1079 — the VX-1085
-    /// run, batch 6): every lane in lane order (empty ones too — a lane is
+    /// **A gathering's LANES as the wire reads them** (VX-1079): every lane in lane order (empty ones too — a lane is
     /// configuration, its heading kept, R-1036-41), each its `lane_index` (0
     /// first — the address `move_note_to_lane` takes), its `heading` (what the
     /// lane is called on screen — `Queries.gatheringLanes`' one naming read:
@@ -74,8 +72,8 @@ enum MCPBookFacts {
         return lanes(headings.map(\.lane), headings: headings.map(\.name), paths: paths)
     }
 
-    /// The same shape over lanes an act already holds (ladder round 1, Fa-F4 —
-    /// `set_gathering_lanes` answers from what it wrote): `headings[i]` is lane
+    /// The same shape over lanes an act already holds
+    /// (`set_gathering_lanes` answers from what it wrote): `headings[i]` is lane
     /// i's heading, `paths` the rule tags' live paths. Pure; ONE formatting home.
     static func lanes(
         _ lanes: [GatheringLanes.Lane], headings: [String], paths: [String: String]
@@ -111,9 +109,8 @@ enum MCPBookFacts {
         }
     }
 
-    /// The words for a rule the wire refuses to take (AF-11 F-1: her editor
-    /// never offers a legacy term — #166(d) — and writes only tags and the
-    /// star). 13s-a sweepable.
+    /// The words for a rule the wire refuses to take: her editor never offers
+    /// a legacy term (QUESTIONS #166 (d)) and writes only tags and the star.
     static let legacyTermWords =
         "A rule is made of tags and starred — the old profile and date terms can be read here but never written."
 

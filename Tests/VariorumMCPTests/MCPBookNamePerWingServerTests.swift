@@ -8,13 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-816 (the VX-878 run, batch 3 — the record
-// `notes/plans/fixes/vx-878-book-doors-faces.md`, BATCH 3 RECORD): THE WIRE'S
-// BOOK-NAME CHECK SCOPES TO THE TARGET'S WING. The agent's own report, via her:
-// "'posted' in writing was refused because PlanetLillian has 'Posted'." Every
-// tool that names a reading — `create_book`, `rename_book`, `import_document`'s
-// book form, `create_gathering` — keeps VX-259/VX-363's reach scoping (a book it
-// cannot READ never counts) AND gains the wing scope: a collider counts only if
+// VX-816: THE WIRE'S BOOK-NAME CHECK SCOPES TO THE TARGET'S WING. Every tool
+// that names a reading — `create_book`, `rename_book`, `import_document`'s book
+// form, `create_gathering` — keeps VX-259/VX-363's reach scoping (a book it
+// cannot READ never counts) AND the wing scope: a collider counts only if
 // the client can read it AND it lives in the wing the act names.
 //
 // RED ON OLD: in every arm below the client CAN read "Posted" (a read grant on

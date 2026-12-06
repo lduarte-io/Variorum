@@ -2,10 +2,10 @@
 //  MCPDuplicateFilingFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-371 (VX-383 U2 — the run record `notes/plans/fixes/vx-383-duplicate-note.md`, D-C-4):
-//  `duplicate_note` can FILE its copy into a book, and her faces say where it went. Activity
-//  names the book (the book road's row is logged on the BOOK — PROVISIONAL P-U2-2), its
-//  refused book side says so as itself (UXR1-1's two-sided rule), and the write receipt says
+//  VX-371: `duplicate_note` can FILE its copy into a book, and her faces say where it went
+//  (the record `notes/plans/fixes/vx-383-duplicate-note.md`). Activity names the book (the
+//  book road's row is logged on the BOOK — P-U2-2), its refused book side says so as itself
+//  (the two-sided rule), and the write receipt says
 //  "duplicated “X” into “B”", keeping the book when the line is too long for the bar (the wing
 //  move's precedent). The wing road's lines are unchanged. Pure faces — red on the tree before
 //  the fix BY ASSERTION (the book kind fell to the note's phrase, the receipt ignored `detail`).

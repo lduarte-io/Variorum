@@ -8,11 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-817 (the VX-827 run, U1 — P-U1-a…g sustained, the archived call
-// PROVISIONAL #264; the run record `notes/plans/fixes/vx-827-lineage.md`):
-// `list_note_lineage` end to end over a real socket. Her VX-817 fence line: an
-// edge appears ONLY when BOTH its ends are within the client's read reach — a
-// hidden peer is simply absent, never counted, never hinted; `beyond_reach`
+// VX-817 (`notes/plans/fixes/vx-827-lineage.md`): `list_note_lineage` end to
+// end over a real socket. Her VX-817 fence line: an edge appears ONLY when BOTH
+// its ends are within the client's read reach — a hidden peer is simply absent, never counted, never hinted; `beyond_reach`
 // always says the list is scoped. (The two-store catalog's `list_note_lineage`
 // arms pin the same answers byte for byte across a store with hidden relatives
 // and one without.)

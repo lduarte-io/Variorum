@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-759 (the VX-771 run, batch 1 — PROVISIONAL P-771-1) ON THE WIRE: the field
-// report's #14 — "a note whose title is its derived date ("2026-10-20")
-// duplicates titled with TODAY's date and no entry_date". `duplicate_note` runs
+// VX-759 (P-771-1) ON THE WIRE: a note whose title is its derived date
+// duplicated titled with TODAY's date and no entry_date. `duplicate_note` runs
 // her Duplicate's ONE body (`duplicateAsVersionBody`), so the core fix heals the
 // wire with it; this pin drives a real client over the socket and reads the
 // copy's NAME where the author and the client meet it — the receipt's title
@@ -63,7 +62,7 @@ struct MCPDuplicateDatingServerTests {
             #expect(stored?.title == nil, "no title is materialized")
             let receipt = try #require(h.receipts.value.last)
             #expect(receipt.targetTitle == day, "the author's receipt names the copy as its source is named")
-            // VX-825 (the VX-809 run — a justified edit): plus the fixed scope words.
+            // VX-825: plus the fixed scope words.
             #expect(Set(answer.keys) == ["note_id", "source_note_id", "block_ids", "blocks", "tag_ids", "tags", "landed",
                                          "beyond_reach"],
                     "the answer's shape is unchanged — it never echoed a date")

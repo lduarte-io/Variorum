@@ -8,11 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-951 (the VX-981 run, batch 3 — the record
-// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 3 — RECORD; the VX-940
-// W4 finding F-W4-1): `tools/list_changed` NEVER AHEAD OF A CONNECTION'S
-// `initialize` ANSWER, and held until the client is ready — her R-981-3, "Ready or
-// first request" (the shape memo's (b′)).
+// VX-951 (R-981-3): `tools/list_changed` NEVER AHEAD OF A CONNECTION'S
+// `initialize` ANSWER, and held until the client is ready or makes its first
+// request ((b′)).
 //
 // THE MECHANISM: the session names itself inside the SDK's `initialize` hook,
 // BEFORE the answer is sent, and the announce gated only on that name — so a grant
@@ -170,17 +168,16 @@ struct MCPAnnounceOrderServerTests {
         }
     }
 
-    /// GUARD (round 1's N5, the VX-981 ladder — green on both trees): **N asks send N
-    /// notices** — none doubled, none merged — on the open-gate road (batch 3's "counts
-    /// unchanged"). A PENDING client (its row is outside the grants fingerprint), so its
-    /// admission moves nothing and no round is natural: the gate opened (`initialized`, a
-    /// ping barrier), three rounds asked, three notices, a ping barrier, then exactly three.
-    /// The exactness `MCPAnnounceStallServerTests` gives up (its setup's approvals owe
-    /// 0–2 notices of their own) lives here, where no setup notice can confuse it. Its
-    /// honest strength (round 2's R2-N1): green on both trees and never a false red; it
-    /// catches a doubled notice unless the extra one is still in flight past the ping's
-    /// answer — a ping's answer and a notice ride different tasks, so the barrier orders
-    /// nothing between them.
+    /// GUARD (green on both trees): **N asks send N notices** — none doubled, none merged —
+    /// on the open-gate road. A PENDING client (its row is outside the grants fingerprint),
+    /// so its admission moves nothing and no round is natural: the gate opened
+    /// (`initialized`, a ping barrier), three rounds asked, three notices, a ping barrier,
+    /// then exactly three. The exactness `MCPAnnounceStallServerTests` gives up (its setup's
+    /// approvals owe 0–2 notices of their own) lives here, where no setup notice can confuse
+    /// it. Its honest strength: green on both trees and never a false red; it catches a
+    /// doubled notice unless the extra one is still in flight past the ping's answer — a
+    /// ping's answer and a notice ride different tasks, so the barrier orders nothing
+    /// between them.
     @Test func nAsksSendNNoticesOnceTheGateIsOpen() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

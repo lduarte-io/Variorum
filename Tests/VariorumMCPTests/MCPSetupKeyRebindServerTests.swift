@@ -8,14 +8,14 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-198 — R-VX184-5 ON THE SOCKET ROAD (the run record
-// `notes/plans/fixes/vx-184-mcp-launch-polish.md`, U1 — "VX-198"). The VX-168
-// drill's impostor leg, re-pinned to the new rule: a SECOND copy of the setup
-// connects under the bound name and is served (approval and grants kept); the
-// key it replaced then hears its OWN sentence; a key never issued, a bare shim
-// and another name's key still hear the one sentence. Pre-fix API only (the
-// replaced sentence is matched by its words), so this COMPILES on the pre-fix
-// tree, where it was watched RED.
+// VX-198 — R-VX184-5 ON THE SOCKET ROAD (the record
+// `notes/plans/fixes/vx-184-mcp-launch-polish.md`). The VX-168 drill's impostor
+// leg, under R-VX184-5: a SECOND copy of the setup, from the client's own tab
+// (VX-258), connects under the bound name and is served (approval and grants
+// kept); the key it replaced then hears its OWN sentence; a key never issued, a
+// bare shim and another name's key still hear the one sentence. Pre-fix API only
+// (the replaced sentence is matched by its words), so this COMPILES on the
+// pre-fix tree, where it was watched RED.
 
 @Suite("VX-198 — the newest copied setup on the socket road", .serialized)
 struct MCPSetupKeyRebindServerTests {
@@ -35,8 +35,8 @@ struct MCPSetupKeyRebindServerTests {
             let codex = try await h.connect(as: "codex")   // another name, its own key bound
 
             // She runs the setup again (a second Copy setup command press).
-            // VX-258 (A JUSTIFIED EDIT, the ritual — her ruling: a key re-binds with zero clicks only the name its setup was copied FOR): the
-            // second copy is from Claude Code's own tab.
+            // VX-258: a key re-binds with zero clicks only the name its setup
+            // was copied FOR, so the second copy is from Claude Code's own tab.
             let rerun = try h.operations.mintMCPSetupKey(copiedFor: "claude-code")
             let newer = try await h.connect(as: "claude-code", presenting: rerun)
             let read = try await newer.client.callTool(name: "read_note", arguments: ["note_id": .string(note.id)])

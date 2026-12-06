@@ -554,12 +554,15 @@ extension SyncEngine {
         }
     }
 
-    /// I2 move/move race: two live placements for one block. The one with
-    /// the **higher server_seq wins** (later intent; a row the server never
-    /// accepted ranks 0); the loser is tombstoned locally and the repair
-    /// pushes. Seq-ranked, so NOT guaranteed to agree across devices: each
-    /// ranks by its own `sync_row_seq` knowledge, and two devices that know
-    /// different seqs for the same rows can stand different winners (VX-969).
+    /// I2's place/place race — two devices each placing the same unplaced
+    /// block (a move rewrites the block's one placement row, so two moves
+    /// meet as metadata, never as two placements): two live placements for
+    /// one block. The one with the **higher server_seq wins** (later intent;
+    /// a row the server never accepted ranks 0); the loser is tombstoned
+    /// locally and the repair pushes. Seq-ranked, so NOT guaranteed to agree
+    /// across devices: each ranks by its own `sync_row_seq` knowledge, and
+    /// two devices that know different seqs for the same rows can stand
+    /// different winners (VX-969).
     private func repairPlacementCollision(
         _ db: Database, _ row: SyncRow, serverSeq: Int64, touched: inout TouchedRows
     ) throws -> SyncRow {

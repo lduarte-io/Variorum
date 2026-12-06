@@ -8,10 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-812 — `replace_tag` ON THE WIRE (the VX-809 run, batch 3; her R-812:
-// "'across a wing' means across the client's REACH in that wing — the sweep acts
-// on and counts only what the client can see; hidden wearers of tag A are
-// untouched, unmentioned and uncounted"). Every pin drives a real client over
+// VX-812 — `replace_tag` ON THE WIRE (R-812: across a wing means across the
+// client's REACH in that wing — the sweep acts on and counts only what the client
+// can see; hidden wearers of tag A are untouched, unmentioned and uncounted).
+// Every pin drives a real client over
 // the socket: the sweep takes exactly the wearers of A the client may EDIT, each
 // its own act (its entry, its receipt on the call's run key, its Activity line);
 // a hidden wearer's application row is BYTE-IDENTICAL after; the answer counts

@@ -77,10 +77,12 @@ public protocol SyncChallengeTransport: Sendable {
     func enrollKeyProof(legacyProof: String, macKey: String, activeKeyID: String) async throws
 }
 
-/// The transport seam (SyncSpec §2): exactly two endpoints. The in-process
-/// fake server (test support) and the Supabase RPC client are two
-/// implementations of this one protocol — the engine never knows which it
-/// is talking to.
+/// The transport seam (SyncSpec §2): push, pull and the schema-version
+/// check, with the challenge and the key-proof enrollment inherited from
+/// `SyncChallengeTransport`; the purge doors, the pull count and the served
+/// horizon are separate protocols below. The in-process fake server (test
+/// support) and the Supabase RPC client are two implementations of this
+/// one protocol — the engine never knows which it is talking to.
 public protocol SyncTransport: SyncChallengeTransport, Sendable {
     /// Pushes a batch; the result array is per-row, index-aligned with the
     /// batch. Each `SyncRow.syncVersion` is the CAS base (the row's last

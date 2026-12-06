@@ -9,18 +9,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-567 (the VX-620 run, batch 3 — the record
-// `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`, BATCH 3 RECORD). The
-// agent report: the BOOK form of `import_document` answers without per-take
-// hashes, so verifying a batch means reading every note back — the agent fell back
-// to importing one note at a time. "Return per-take sha256s like the single-note
-// form." THE BUILD (PROVISIONAL RB-4 — it supersedes P-VX252-1 / P-VX254-2, which
-// she RATIFIED 2026-10-15 as "ids only", on the strength of this ticket, seated in
-// her run): the book form's answer keeps `book_id`, `note_ids` and `chapter_ids` and
-// gains `notes` — per minted note, in `note_ids`' order, VX-252's record exactly:
-// `note_id`, `block_ids`, and `blocks` (per block its `block_id`, `shown_take_id` and
-// every take in fan order as `{take_id, label?, sha256}` — no text), built from what
-// the act minted, never a second read.
+// VX-567 (RB-4, superseding P-VX252-1's ids-only answer and P-VX254-2's exception):
+// without per-take hashes in the BOOK form of `import_document`, verifying a batch
+// means reading every note back. The book form's answer keeps `book_id`, `note_ids`
+// and `chapter_ids` and carries `notes` — per minted note, in `note_ids`' order,
+// VX-252's record exactly: `note_id`, `block_ids`, and `blocks` (per block its
+// `block_id`, `shown_take_id` and every take in fan order as `{take_id, label?,
+// sha256}` — no text), built from what the act minted, never a second read.
 //
 // Wire only (the SDK's own client over a real socket). Every expected digest is
 // computed HERE, by CryptoKit over the sent text's UTF-8 bytes (the VX-254 suite's

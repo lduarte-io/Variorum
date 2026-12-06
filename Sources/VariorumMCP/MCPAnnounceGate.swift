@@ -1,8 +1,6 @@
 import Foundation
 
-/// **THE ANNOUNCE GATE** (VX-951 — the VX-981 run, batch 3; her ruling R-981-3,
-/// "Ready or first request": the shape memo's option (b′); the record
-/// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 3 — RECORD).
+/// **THE ANNOUNCE GATE** (VX-951; R-981-3).
 ///
 /// One connection's `notifications/tools/list_changed` waits until the
 /// connection is READY to hear it. MCP's lifecycle has the client say so with
@@ -32,7 +30,7 @@ struct MCPAnnounceGate: Equatable, Sendable {
         /// The client's `notifications/initialized`.
         case clientInitialized
         /// The client's first request after `initialize` that the door serves
-        /// (`tools/list`, `tools/call` — PROVISIONAL P-981-B3-2).
+        /// (`tools/list`, `tools/call` — P-981-B3-2).
         case clientRequest
     }
 

@@ -2,27 +2,26 @@
 //  MCPSharedRowsTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-268 (RUN VX-281, U2) — THE ONE SHARED ICON WHEREVER THE ASK GLYPH MARKS A
-//  PLACE. Her report, on the ticket: "claude-code reaches two books, the Bookcase
-//  wears the icon on both, and the Library shows nothing on those books or on their
-//  notes." Her kickoff calls: the Pool's rows and the Book Panel's rows IN; the wing
-//  switcher's rows IN by the same parity; Blocks-scope rows OUT; the open book
-//  matches the Bookcase.
+//  VX-268 — THE ONE SHARED ICON WHEREVER THE ASK GLYPH MARKS A PLACE. The red:
+//  a client reaches two books, the Bookcase wears the icon on both, and the
+//  Library shows nothing on those books or on their notes. Her calls: the
+//  Pool's rows and the Book Panel's rows IN; the wing switcher's rows IN by the
+//  same parity; Blocks-scope rows OUT; the open book matches the Bookcase.
 //
 //  THE BUG'S PINS, red-first. Each host's road, end to end on a real session:
 //  the host's model HOLDS the reach of the rows it shows (the Library's near-window
 //  row slices and its listed books, the Pool's drawn rows, the Book Panel's entries,
-//  the Timeline's near window — since VX-281 ladder R1-1 the pages around the rows
-//  on screen, never every loaded row — and the wings), a grant made while the rows
-//  show reaches them at once and a revoke takes it off (held, never one-shot), the
-//  open book reaches every row, and with no approved client nothing does (VX-272),
-//  and the Library holds nothing under the Timeline (ladder R2-1). And the
+//  the Timeline's near window — the pages around the rows on screen, never
+//  every loaded row — and the wings), a grant made while the rows show reaches
+//  them at once and a revoke takes it off (held, never one-shot), the open
+//  book reaches every row, and with no approved client nothing does (VX-272),
+//  and the Library holds nothing under the Timeline. And the
 //  two List lines DRAW the icon on the title's own baseline (the DEBUG
 //  `BaselineProbe`, both voices) — nothing at all when nobody reaches the row.
 //
 //  RED-ON-OLD, stated: the strict pre-fix tree cannot compile these (the rows had
-//  no reach to hold or to draw — the absent capability's honest shape, the 18h
-//  stamp pin's precedent), so the run's red tree is the SEAM commit: this API
+//  no reach to hold or to draw — the absent capability's honest shape), so the
+//  red tree is the SEAM commit: this API
 //  with the PRE-FIX BEHAVIOUR behind it — no host reads reach, the core reads
 //  answer nothing, no line draws the icon — exactly what the old tree did for
 //  these rows. Every positive leg below times out or reads nil there.
@@ -182,9 +181,9 @@ struct MCPSharedRowsTests {
         }
     }
 
-    // MARK: - VX-281 ladder R2-1: the near hold follows where note rows are DRAWN
+    // MARK: - The near hold follows where note rows are DRAWN
 
-    /// **R2-1 (RED ON THE TIP):** in Timeline mode the Library stays mounted
+    /// **RED ON THE TIP:** in Timeline mode the Library stays mounted
     /// (its body swaps to `TimelineView`), and its near-window holds stayed
     /// up over rows it draws nowhere — with live reach, the reach batch reads
     /// `container`, so it re-ran at autosave rate beside the Timeline's own
@@ -232,7 +231,7 @@ struct MCPSharedRowsTests {
         }
     }
 
-    /// **R2-1's MOUNTED leg (RED ON THE TIP):** the real `LibraryCatalogView`,
+    /// **The MOUNTED leg (RED ON THE TIP):** the real `LibraryCatalogView`,
     /// its mode written as its picker writes it — the onChange road ends the
     /// holds, never a mirror of it.
     @Test func theLibraryViewEndsItsNoteHoldsWhenItShowsTheTimeline() async throws {
@@ -318,8 +317,8 @@ struct MCPSharedRowsTests {
     // MARK: - The Timeline's rows
 
     /// The Timeline's rows hold their reach over its NEAR WINDOW — the ids
-    /// the view holds (`reachIDs`, VX-281 ladder R1-1: the pages around the
-    /// rows on screen; here, a fresh two-note listing's first page).
+    /// the view holds (`reachIDs`: the pages around the rows on screen; here,
+    /// a fresh two-note listing's first page).
     @Test func theTimelinesWindowedRowsHoldTheirReach() async throws {
         try await withSession { session, _ in
             let ops = session.operations

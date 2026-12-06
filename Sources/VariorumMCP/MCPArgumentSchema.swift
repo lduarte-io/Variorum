@@ -1,18 +1,16 @@
 import Foundation
 import MCP
 
-/// **VX-606 — THE SCHEMA THE WIRE PUBLISHES IS THE SCHEMA IT ENFORCES** (the
-/// VX-648 run, batch 2; her word "refuse undeclared arguments on every tool").
+/// **THE SCHEMA THE WIRE PUBLISHES IS THE SCHEMA IT ENFORCES** (VX-606).
 ///
-/// The trace (the VX-548 mid window's MID-3: `read_note` served a call carrying
-/// `"ids": true`): every tool's `inputSchema` in `MCPToolCatalog` declares
-/// `additionalProperties: false`, and the client reads that schema from
-/// `tools/list` — but nothing on the call road ever read it back. The SDK hands
-/// `CallTool`'s `arguments` to `MCPSession`'s handler untouched; the handler
-/// routes them to `MCPReadTools` / `MCPWriteTools` / `MCPShowTool`, whose
-/// parsers pick out the keys they know and never look at the rest. So a
-/// misspelled or invented argument was silently dropped — a client asking for
-/// `ids` got the plain text form and believed it had asked for something else.
+/// Why it must be checked here: every tool's `inputSchema` in `MCPToolCatalog`
+/// declares `additionalProperties: false`, and the client reads that schema
+/// from `tools/list` — but the SDK hands `CallTool`'s `arguments` to
+/// `MCPSession`'s handler untouched; the handler routes them to `MCPReadTools`
+/// / `MCPWriteTools` / `MCPShowTool`, whose parsers pick out the keys they know
+/// and never look at the rest. Unchecked, a misspelled or invented argument
+/// would be silently dropped — a client asking for `ids` would get the plain
+/// text form and believe it had asked for something else.
 ///
 /// The rule, ONE place for every tool (never per-tool patchwork): before a call
 /// is routed, its arguments are read against the declaration's own schema —
@@ -39,14 +37,14 @@ enum MCPArgumentSchema {
     /// **The call door's check** (`MCPSession`'s `CallTool` handler): the
     /// refusal for a call to a DECLARED tool that carries an argument its schema
     /// does not declare; nil = route it (a name no catalog knows answers
-    /// "Unknown tool" from the router, as before).
+    /// "Unknown tool" from the router).
     static func refusal(tool name: String, arguments: [String: Value]?) -> String? {
         guard let declaration = MCPToolCatalog.declaration(named: name) else { return nil }
         let unknown = undeclared(arguments, schema: declaration.inputSchema)
         return unknown.isEmpty ? nil : words(tool: name, undeclared: unknown)
     }
 
-    /// The sentence (PROVISIONAL — the VX-648 record's BATCH 2 bundle): the
+    /// The sentence (QUESTIONS #248): the
     /// wire's technical register, as its other parse refusals ("note_id is
     /// required.", "section_id isn't a chapter of this book …").
     static func words(tool: String, undeclared names: [String]) -> String {

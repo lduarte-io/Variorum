@@ -9,19 +9,18 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-605 — A LIVE NAMED CONNECTION READ "last seen …" (the VX-548 mid window's
-// finding MID-2; the run record `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`,
-// BATCH 2 RECORD). Settings ▸ MCP ▸ Clients reads "connected now" only for a
-// name in the door's connected set, and the door re-reads that set ONLY when the
-// host signals (`MCPServerHost.onConnectionsChanged` → `MCPDoor.refreshConnected`
-// — a signal, never a decision, P-4). The host signalled when a connection
-// REGISTERED — before it had read its `initialize`, so the read found no name —
-// and the session set its name at `initialize` signalling nothing. A client
-// reconnecting under its already-bound key (her /mcp after a lock) is admitted
-// with no write the grants observation hears (`last_seen_at` is not in the
-// fingerprint, and the observation removes duplicates), so nothing else came:
-// the connection served calls while its row read "last seen 11 seconds ago",
-// until some later event happened to re-read.
+// VX-605 — A LIVE NAMED CONNECTION READ "last seen …". Settings ▸ MCP ▸ Clients
+// reads "connected now" only for a name in the door's connected set, and the door
+// re-reads that set ONLY when the host signals
+// (`MCPServerHost.onConnectionsChanged` → `MCPDoor.refreshConnected` — a signal,
+// never a decision, P-4). The host signalled when a connection REGISTERED —
+// before it had read its `initialize`, so the read found no name — and the
+// session set its name at `initialize` signalling nothing. A client reconnecting
+// under its already-bound key (her /mcp after a quit) is admitted with no write
+// the grants observation hears (`last_seen_at` is not in the fingerprint, and the
+// observation removes duplicates), so nothing else came: the connection served
+// calls while its row read "last seen 11 seconds ago", until some later event
+// happened to re-read.
 //
 // The pins model the door exactly: at every signal, re-read
 // `connectedClientNames`; the LAST read is what the Clients row shows.
@@ -62,8 +61,8 @@ struct MCPConnectionNamingSignalServerTests {
             let first = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", .init(rung: .read, scopeKind: .wing, scopeID: "", duration: .always))
             #expect(try await h.eventually { door.last == ["claude-code"] }, "a named, approved connection is heard")
-            // The library locked, or the client restarted: the connection ends,
-            // and its end is heard (the end's own signal — `ended`).
+            // The client restarted: the connection ends, and its end is heard
+            // (the end's own signal — `ended`).
             await h.hangUp(first)
             #expect(try await h.eventually { door.last == [] }, "the end is heard: not connected")
             // Let any straggling signal of the first connection's life land

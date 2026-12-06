@@ -6,15 +6,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-850 (the VX-926 run, U1 — the record `notes/plans/fixes/vx-926-test-flakes.md`,
-// "## U1 record") — THE HARNESS NEVER WAITS ON THE POOL IT SERVES FROM.
+// VX-850 (`notes/plans/fixes/vx-926-test-flakes.md`) — THE HARNESS NEVER WAITS ON
+// THE POOL IT SERVES FROM.
 //
 // The server under test runs on THIS process's cooperative pool (`MCPServerHost.serve`
 // starts each connection as a task; the admission and the SDK's loops are pool work),
 // and the pool is exactly `activeProcessorCount` threads wide. A test that waits for
 // that server by BLOCKING a pool thread — a `read()` under a receive timeout, a
 // semaphore — holds a thread the server needs: once such waits cover the pool, no
-// server can answer any of them until their timeouts expire (Phase 1's C2: the
+// server can answer any of them until their timeouts expire (measured: the
 // door's initialize answered in 7–9 ms with 11 of 12 threads held, 2,703 ms with all
 // 12 — exactly until the holders' timeout). These pins make that circular wait
 // DETERMINISTIC: more waits at once than the pool has threads, on the harness's own
@@ -66,11 +66,10 @@ private final class LatePeer: @unchecked Sendable {
 struct MCPHarnessPoolTests {
     /// A server that answers LATER than a hand-picked bound but inside the
     /// harness's own is HEARD: every raw wait for the server under test is
-    /// bounded by `HarnessDeadline.seconds` — O-7's rule (the VX-771 run), which
-    /// gave four raw helpers the harness's bound and "took them out of the
-    /// family", carried to every raw wait. RED ON THE PRE-FIX HARNESS:
-    /// `RawSocket`'s 5 s default gave up first (a congested pool answers that
-    /// late — Phase 1/P4: 8.9 s in a full-target run).
+    /// bounded by `HarnessDeadline.seconds` — O-7's rule, carried to every raw
+    /// wait. RED ON THE PRE-FIX HARNESS: `RawSocket`'s 5 s default gave up
+    /// first (a congested pool answers that late — 8.9 s measured in a
+    /// full-target run).
     @Test func anAnswerLaterThanAHandPickedBoundButInsideTheHarnesssIsHeard() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -100,9 +99,9 @@ struct MCPHarnessPoolTests {
     /// raw wait for the server (rule 2 of `HarnessWait`) — never a shorter
     /// hand-picked one: the sessions answering it are default-priority pool
     /// jobs, so in a full MCP-target run they queue FIFO behind the run's
-    /// backlog and answer seconds late with nothing wrong (8.9 s seen once; the
-    /// ladder's F-R1-5 — a 10 s bound here redded under a 15 s default-priority
-    /// backlog, the 30 s one did not).
+    /// backlog and answer seconds late with nothing wrong (8.9 s seen once; a
+    /// 10 s bound here redded under a 15 s default-priority backlog, the 30 s
+    /// one did not).
     @Test func moreOpeningsAtOnceThanThePoolHasThreadsAreAllAnswered() async throws {
         let waiters = ProcessInfo.processInfo.activeProcessorCount + 4
         let perHost = 8   // well inside a host's session cap (16)

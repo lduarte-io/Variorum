@@ -34,14 +34,12 @@ let package = Package(
         // VX-781: EXACT, like every remote package below (was `from: "1.9.0"`,
         // which a pin-free resolution floats to 1.17.2). See THE PIN BELT.
         .package(url: "https://github.com/pointfreeco/swift-dependencies.git", exact: "1.14.1"),
-        // 13n-b (R-13n-2, her approval at the 13n sitting): the official MCP
-        // Swift SDK — the app's second third-party dependency after GRDB.
-        // Pinned EXACT: the SDK is 0.x and churns (the ruling's own words);
-        // `swift package update` must never move it. Its `MCP` library links
-        // swift-system, swift-log and mattt/eventsource; swift-nio and
-        // swift-docc-plugin are fetched for the SDK's own conformance tools
-        // and docs, never linked (the 13n-b plan's U1 record). Licence
-        // notices ride Settings ▸ Acknowledgments (`AcknowledgmentsCopy`).
+        // The official MCP Swift SDK (R-13n-2). Pinned EXACT: the SDK is 0.x
+        // and churns; `swift package update` must never move it. Its `MCP`
+        // library links swift-system, swift-log and mattt/eventsource;
+        // swift-nio is fetched for the SDK's own conformance tools and never
+        // linked. Licence notices ride Settings ▸ Acknowledgments
+        // (`AcknowledgmentsCopy`).
         .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", exact: "0.12.1"),
         // THE PIN BELT (VX-781, notes/plans/fixes/vx-781-lockfile-pins.md).
         // A lockfile holds the dependency set only while a resolution reads

@@ -2,14 +2,12 @@
 //  MCPStarFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-596 — `set_starred`, HER STAR ON THE WIRE, IN THE APP'S VOICE (P-13n-1).
-//  Her ruling (2026-10-27): "let's add the star over the wire, it might as well
-//  be included" — a tool at the EDIT rung, one ⌥⌘Z entry naming the client like
-//  every write. The receipts (her door's verbs, `StarCopy`), the undo labels,
-//  Activity's words for the one tool both ways (the coarse log keeps no
-//  direction), and the cap's refusal through the wire's ONE chain in HER words.
-//  PROVISIONAL words (the VX-620 record's bundle, her copy pass). Red on old by
-//  construction: no such act, tool or words.
+//  VX-596 — `set_starred`, HER STAR ON THE WIRE, IN THE APP'S VOICE (P-13n-1):
+//  a tool at the EDIT rung, one ⌥⌘Z entry naming the client like every write.
+//  The receipts (her door's verbs, `StarCopy`), the undo labels and Activity's
+//  words for the one tool both ways (the coarse log keeps no direction); no
+//  star cap exists (VX-643). Red on old by construction: no such act, tool or
+//  words.
 //
 
 import Foundation
@@ -69,8 +67,7 @@ struct MCPStarFacesTests {
         #expect(MCPToolFacts.scopes(of: "set_starred") == [.note, .book, .gathering, .wing])
     }
 
-    // (`theCapRefusesInHerWordsOnTheWire` RETIRED at VX-643 with the cap and
-    // its refusal: the wire's star never refuses for a count — the server pin
+    // The wire's star never refuses for a count (VX-643): the server pin
     // `MCPStarServerTests.aStarPastFifteenLandsOverTheWireWithOneEntry` holds
-    // the sixteenth star landing; the sweep below no longer lists the case.)
+    // the sixteenth star landing.
 }

@@ -2,12 +2,11 @@
 //  MCPPrivateRowVisibilityTests.swift
 //  VariorumTests
 //
-//  VX-641 — the Private row waits for the library's first AI client (the VX-648
-//  run, batch 2; her ruling 2026-10-28, QUESTIONS #245 RB-10: "i think it should be
-//  hidden if there's no AI to share with - otherwise it might be confusing", and her
-//  third pass — the fact is VX-590's "the library has ever had a client", ONE rule
-//  across the pane and the row; a note or book ALREADY marked Private always shows
-//  it, because the mark syncs and clients don't). The note's row (its ▾ menu, both
+//  VX-641 — the Private row waits for the library's first AI client (RB-10:
+//  hidden while there is no AI to share with). The fact is VX-590's — the library
+//  has ever had a client — ONE rule across the pane and the row; a note or book
+//  ALREADY marked Private always shows it, because the mark syncs and clients
+//  don't. The note's row (its ▾ menu, both
 //  bars — `NotePrivacyState.showsPrivateRow`) and the book's (Book Settings —
 //  `BookSettingsModel.showsPrivateRow`, latched for the sheet's life) read the same
 //  store fact the pane reads (`MCPLibraryClients`). Red on old by construction: the

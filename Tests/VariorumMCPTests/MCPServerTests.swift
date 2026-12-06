@@ -9,7 +9,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-b U1 P6 — THE SERVER END TO END: a real `MCPServerHost` bound on a real
+// THE SERVER END TO END: a real `MCPServerHost` bound on a real
 // socket in a temp directory, driven by the MCP SDK's own `Client` over that
 // socket (the framing the shim forwards verbatim). These are the verification
 // bar's READ half, pinned PER TOOL: reads never exceed the grant; journals
@@ -19,21 +19,21 @@ import Testing
 
 /// One live server over an in-memory store, with deterministic ids and clock.
 final class ServerHarness: @unchecked Sendable {
-    /// U4: the harness world's "now" (the core harness's `harnessNow`).
+    /// The harness world's "now" (the core harness's `harnessNow`).
     static let worldNow = Date(timeIntervalSince1970: 1_782_864_000 + 3_600)
     let database: AppDatabase
     let operations: Operations
-    /// U2: the session's undo stack, as the app's runner holds it — the
+    /// The session's undo stack, as the app's runner holds it — the
     /// write tools register on it through `writeOperations`.
     let undoStack = UndoStack()
     let writeOperations: Operations
     let directory: URL
     let host: MCPServerHost
-    /// U2: what the app would have been told (AF-6's asks; the receipts).
+    /// What the app would have been told (AF-6's asks; the receipts).
     let asks = LockIsolated<[MCPAsk]>([])
     /// Every receipt the app was handed, whichever hook carried it.
     let receipts = LockIsolated<[MCPWriteReceipt]>([])
-    /// VX-775 (the ladder round 1, F1): the receipts by their road — `onWrite`,
+    /// VX-775: the receipts by their road — `onWrite`,
     /// or the failing call's one tail hook (`onActivityLogFailure`).
     let onWriteReceipts = LockIsolated<[MCPWriteReceipt]>([])
     let tailReceipts = LockIsolated<[MCPWriteReceipt]>([])
@@ -41,14 +41,14 @@ final class ServerHarness: @unchecked Sendable {
     /// Activity line could not be written.
     let activityLogFailures = LockIsolated<[MCPActivityLogFailure]>([])
 
-    /// VX-825 (the VX-809 run — the two-store catalog): with a `seed`, the
+    /// VX-825 (the two-store catalog): with a `seed`, the
     /// position jitter is DETERMINISTIC — one seeded generator, shared by the
     /// fixture scope (`within`) and the write executor, so two stores driven
     /// through the same calls mint the same positions. nil (every other
     /// suite) keeps the system generator, byte-unchanged.
     private let seededRNG: WithRandomNumberGenerator?
 
-    /// VX-818 (the VX-809 run, batch 4): a LOCKABLE world — the store on disk
+    /// VX-818: a LOCKABLE world — the store on disk
     /// behind the app's bound view (`asRebindable`), so `lockStore()` closes it
     /// exactly as the lock road does (`StoreBinding.lock`) and `unlockStore()`
     /// opens it again under the SAME view (`StoreBinding.adopt`). nil = the
@@ -104,7 +104,7 @@ final class ServerHarness: @unchecked Sendable {
                 receipts.withValue { $0.append(receipt) }
                 onWriteReceipts.withValue { $0.append(receipt) }
             },
-            // U4: the tray's 30-day window reads the WORLD's clock (fixtures
+            // The tray's 30-day window reads the WORLD's clock (fixtures
             // are stamped from 2026-07-01, an hour in).
             now: { ServerHarness.worldNow },
             onActivityLogFailure: { failure, carried in
@@ -171,8 +171,8 @@ final class ServerHarness: @unchecked Sendable {
     private let setupKeys = LockIsolated<[String: String]>([:])
 
     /// The setup key `name` connects with (minted on first use).
-    /// VX-258 (A JUSTIFIED EDIT, the ritual): a name's own key is copied FOR
-    /// it — the setup she copies from that client's own tab — so the name
+    /// VX-258: a name's own key is copied FOR it — the setup she copies from
+    /// that client's own tab — so the name
     /// takes it with zero clicks whether it is new, bound or approved and
     /// unbound, exactly as every pin written before VX-258 assumed. A test
     /// about an "Any MCP client" copy mints its own untagged key.
@@ -332,51 +332,37 @@ struct MCPServerTests {
     // MARK: - The catalog (P-1 on the wire)
 
     @Test func everyDeclaredToolIsHandledAndEveryHandledToolDeclared() {
-        // U2 (justified edit): the catalog grows the suggest and write-new
-        // rungs; the walk now reads BOTH handlers. U3 (justified edit, the
-        // ritual): the EDIT rung is served now, so it is declared — and
-        // write new gains create_section (R-13nb-11 G-1).
+        // Every rung is served, so every rung is declared, and the walk
+        // reads every handler (write new's create_section: R-13nb-11 G-1).
         let declared = Set(MCPToolCatalog.all.map(\.name))
-        // U4 (justified edit, the ritual): show_in_app is the THIRD handler
-        // (it awaits the app's delivery — AF-11 F-3), read rung.
+        // show_in_app is the THIRD handler (it awaits the app's delivery —
+        // AF-11 F-3), read rung.
         #expect(declared == MCPReadTools.handledToolNames.union(MCPWriteTools.handledToolNames)
             .union(MCPShowTool.handledToolNames))
         #expect(MCPReadTools.handledToolNames.isDisjoint(with: MCPWriteTools.handledToolNames))
         #expect(MCPShowTool.handledToolNames.isDisjoint(with: MCPReadTools.handledToolNames.union(MCPWriteTools.handledToolNames)))
         #expect(MCPToolCatalog.navigation.map(\.name) == ["show_in_app"])
         #expect(MCPToolCatalog.navigation.allSatisfy { $0.rung == .read })
-        // VX-336 U7 (justified edit, the ritual): the read rung gains VX-261's
-        // list_my_activity (a read of the caller's own log rows).
-        // VX-348 U5 (justified edit, the ritual): and VX-392's list_wings (the
-        // wings the caller holds a grant on — R-VX348-5).
-        // VX-827 U1 (justified edit, the ritual): and VX-817's
-        // list_note_lineage (a note's lineage peers, both ends readable).
-        // VX-1168: and list_shelves (a wing's shelves in strip order).
+        // The read rung, with VX-261's list_my_activity (a read of the
+        // caller's own log rows), VX-392's list_wings (the wings the caller
+        // holds a grant on — R-VX348-5), VX-817's list_note_lineage (a note's
+        // lineage peers, both ends readable) and VX-1168's list_shelves (a
+        // wing's shelves in strip order).
         #expect(Set(MCPToolCatalog.read.map(\.name))
                 == ["list_books", "list_notes", "read_note", "search", "export_note", "list_my_activity",
                     "list_wings", "list_note_lineage", "list_shelves"])
-        // VX-184 U3 (justified edit, the ritual): suggest gains VX-173's batch
-        // doors, add_takes and add_comments, and VX-188's delete_comment.
+        // Suggest, with VX-173's batch doors, add_takes and add_comments, and
+        // VX-188's delete_comment.
         #expect(Set(MCPToolCatalog.suggest.map(\.name))
                 == ["add_take", "add_comment", "save_lens", "add_takes", "add_comments", "delete_comment"])
-        // U4 (justified edit, the ritual): the carriage's write tools join
-        // write new (save_version, file_note_in_chapter, set_book_rule) and
-        // edit (put_back, set_entry_date).
-        // VX-184 U3 (justified edit, the ritual): write new gains VX-187's
-        // link_versions.
-        // VX-336 U5b (justified edit, the ritual): write new gains VX-255's
-        // insert_blocks (the call's rung read from its arguments — an anchor
-        // or the start is edit).
-        // VX-336 U6a (justified edit, the ritual): write new gains VX-311's
-        // duplicate_note (read on the note, write new on its wing).
-        // VX-765 (the VX-771 run, batch 1 — justified edit, the ritual): and
-        // copy_note_to_wing (read on the note, write new on ANOTHER wing).
-        // VX-769 (the VX-771 run, batch 3 — justified edit, the ritual): and
-        // create_gathering (write new on the wing, create_book's decision).
-        // VX-943 (the VX-915 run, batch 6 — justified edit, the ritual): and
-        // unlink_versions (link_versions' opposite, write new on both notes).
-        // VX-977 (the VX-981 run, batch 2 — justified edit, the ritual; her
-        // ruling on P-915-B6-1): unlink_versions LEAVES write new for edit.
+        // Write new, with the carriage's write tools (save_version,
+        // file_note_in_chapter, set_book_rule); VX-187's link_versions;
+        // VX-255's insert_blocks (the call's rung read from its arguments —
+        // an anchor or the start is edit); VX-311's duplicate_note (read on
+        // the note, write new on its wing); VX-765's copy_note_to_wing (read
+        // on the note, write new on ANOTHER wing); VX-769's create_gathering
+        // (write new on the wing, create_book's decision). unlink_versions,
+        // link_versions' opposite, is edit's (VX-977, P-915-B6-1).
         #expect(Set(MCPToolCatalog.writeNew.map(\.name))
                 == ["create_note", "import_document", "apply_tag", "create_book", "add_note_to_book", "create_section",
                     "save_version", "file_note_in_chapter", "set_book_rule", "link_versions",
@@ -384,13 +370,11 @@ struct MCPServerTests {
                     // VX-1168: her Duplicate Book (read on the book, write new
                     // on its wing).
                     "duplicate_book"])
-        // 13n-c U6 (justified edit, the ritual): edit gains the per-item
-        // note move across wings (VX-160). VX-168 U2 (justified
-        // edit, the ritual): and the deliberate acts — VX-169's save_commit,
-        // VX-174's choose_take and adopt_lens (R-MERGE-1).
-        // VX-184 U3 (justified edit, the ritual): edit gains VX-190's remove_tag.
-        // VX-184 U4 (justified edit, the ritual): edit gains VX-195's edit
-        // parity inside a note (R-VX184-1) — the comments family.
+        // Edit, with the carriage's put_back and set_entry_date; the per-item
+        // note move across wings (VX-160); the deliberate acts — VX-169's
+        // save_commit, VX-174's choose_take and adopt_lens (R-MERGE-1);
+        // VX-190's remove_tag; VX-195's edit parity inside a note
+        // (R-VX184-1) — the comments family.
         #expect(Set(MCPToolCatalog.edit.map(\.name))
                 == ["edit_take", "divide_block", "merge_blocks", "move_block", "delete_block", "set_block_name",
                     "put_back", "set_entry_date", "move_note_to_wing", "save_commit", "choose_take", "adopt_lens",
@@ -398,41 +382,33 @@ struct MCPServerTests {
                     "edit_comment", "restore_comment",
                     "delete_take", "archive_take", "unarchive_take", "set_take_label", "lock_take", "unlock_take",
                     "restore_commit", "rename_commit", "rename_note", "delete_lens",
-                    // VX-184 U5 (justified edit, the ritual): edit gains VX-196's
-                    // edit parity across the library (R-VX184-1) — the book's state.
+                    // VX-196's edit parity across the library (R-VX184-1) —
+                    // the book's state.
                     "rename_book", "finish_book", "reopen_book", "archive_book", "unarchive_book", "delete_book",
                     // …and a book's membership and order, and its chapters.
                     "remove_note_from_book", "move_note_in_book", "rename_chapter", "delete_chapter",
                     "move_chapter",
                     // …and a note in the library.
                     "delete_note", "archive_note", "unarchive_note",
-                    // VX-596 (justified edit, the ritual — her ruling 2026-10-27,
-                    // "let's add the star over the wire"): her star, a note or a book.
+                    // VX-596: her star, on a note, a book or a gathering.
                     "set_starred",
-                    // VX-813 (the VX-809 run, batch 2 — justified edit, the ritual):
-                    // her navigator's Save as This Book's Order.
+                    // VX-813: her navigator's Save as This Book's Order.
                     "set_book_order",
-                    // VX-807 (the VX-809 run, batch 2 — justified edit, the ritual):
-                    // her Move to Wing for a whole book.
+                    // VX-807: her Move to Wing for a whole book.
                     "move_book_to_wing",
-                    // VX-812 (the VX-809 run, batch 3 — justified edit, the ritual):
-                    // tag A → tag B across the client's reach in a wing.
+                    // VX-812: tag A → tag B across the client's reach in a wing.
                     "replace_tag",
-                    // VX-977 (the VX-981 run, batch 2 — justified edit, the ritual;
-                    // her ruling on P-915-B6-1): a version link taken back, at edit.
+                    // VX-977 (P-915-B6-1): a version link taken back, at edit.
                     "unlink_versions",
-                    // VX-1079 (the VX-1085 run, batch 6 — justified edit, the
-                    // ritual): a gathering's lanes, replaced whole, and one note
+                    // VX-1079: a gathering's lanes, replaced whole, and one note
                     // moved between them.
                     "set_gathering_lanes", "move_note_to_lane",
-                    // VX-1050 (the VX-1085 run, batch 6 — justified edit, the
-                    // ritual): a tag and its subtree renamed, at edit on its wing.
+                    // VX-1050: a tag and its subtree renamed, at edit on its wing.
                     "rename_tag",
-                    // VX-1047 / VX-1048 (justified edit, the ritual): a passage
-                    // made its own block, and a passage moved into a new take.
+                    // VX-1047 / VX-1048: a passage made its own block, and a
+                    // passage moved into a new take.
                     "extract_block", "move_span_to_take",
-                    // VX-1049 (justified edit, the ritual): a take, or a block's
-                    // other takes, made blocks.
+                    // VX-1049: a take, or a block's other takes, made blocks.
                     "take_to_block",
                     // VX-1168: a note's or a book's word target and note cap, and
                     // a note's pin in a book.
@@ -449,8 +425,8 @@ struct MCPServerTests {
                     // VX-1168: a note put back from the Trash; a book or a gathering;
                     // a deleted chapter brought back.
                     "restore_note", "restore_book", "restore_chapter"])
-        // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): the
-        // read rung's one WRITE, its own list (A-808-8): never read-only.
+        // VX-811: the read rung's one WRITE, its own list (A-808-8): never
+        // read-only.
         #expect(MCPToolCatalog.proposing.map(\.name) == ["propose_notes_to_book"])
         #expect(MCPToolCatalog.proposing.allSatisfy { $0.rung == .read && $0.writes })
         #expect(MCPToolCatalog.all.filter(\.writes).map(\.name) == ["propose_notes_to_book"])
@@ -463,7 +439,7 @@ struct MCPServerTests {
         }
     }
 
-    /// **VX-197 (VX-336 U8a): the descriptions name the client ONE way.** A
+    /// **VX-197: the descriptions name the client ONE way.** A
     /// stored name that carries the client's name was written "<your name>"
     /// in edit_take, restore_commit and save_commit but "<your client name>"
     /// in save_lens — and a model can read "your name" as its own. Every
@@ -534,14 +510,11 @@ struct MCPServerTests {
             _ = try h.approve("claude-code", book(shared.id))
 
             let names = Set(try await connection.client.listTools().tools.map(\.name))
-            // U4 (justified edit, the ritual): the read rung gains show_in_app.
-            // VX-336 U7 (justified edit, the ritual): and VX-261's
-            // list_my_activity, listed for every approved client (P-VX261-2).
-            // VX-811 (the VX-808 run, Unit B2 — justified edit, the ritual): and
-            // the read rung's one write, propose_notes_to_book (a book grant
-            // reaches a book — A-808-8).
-            // VX-827 U1 (justified edit, the ritual): and VX-817's
-            // list_note_lineage (a read under any scope).
+            // The read rung a book grant lists: show_in_app; VX-261's
+            // list_my_activity, listed for every approved client (P-VX261-2);
+            // VX-811's propose_notes_to_book, the read rung's one write (a book
+            // grant reaches a book — A-808-8); VX-817's list_note_lineage (a
+            // read under any scope).
             #expect(names == ["list_books", "list_notes", "read_note", "search", "export_note", "show_in_app",
                               "list_my_activity", "list_note_lineage", "propose_notes_to_book"])
 
@@ -608,9 +581,9 @@ struct MCPServerTests {
             }
             let refused = try await connection.client.callTool(name: "read_note", arguments: ["note_id": .string(entry.id)])
             #expect(refused.isError == true)
-            // 13n-c U1 (justified edit, the ritual — T-2, AppSpec §12's "no
-            // fenced-vs-unshared oracle anywhere"): the entry answers exactly
-            // as an id that names nothing — it no longer says "journal entry".
+            // T-2 — MCPSpec's "no fenced-vs-unshared oracle anywhere": the
+            // entry answers exactly as an id that names nothing — it no longer
+            // says "journal entry".
             let nothing = try await connection.client.callTool(name: "read_note", arguments: ["note_id": "nope"])
             #expect(text(refused) == text(nothing), "a fenced note answers as nothing")
             let found = try json(try await connection.client.callTool(name: "search", arguments: ["query": "lighthouse"]))
@@ -746,7 +719,7 @@ struct MCPServerTests {
         }
     }
 
-    // MARK: - Round 1 F5: a cursor carries its listing's shape
+    // MARK: - A cursor carries its listing's shape
 
     @Test func aCursorMintedUnderOneListingOrderIsRefusedByAnother() async throws {
         let h = try ServerHarness()
@@ -779,7 +752,7 @@ struct MCPServerTests {
         }
     }
 
-    // MARK: - Round 1 F2: list_books counts exactly what list_notes(book_id:) would emit
+    // MARK: - list_books counts exactly what list_notes(book_id:) would emit
 
     @Test func listBooksCountsOnlyTheNotesTheClientCanList() async throws {
         let h = try ServerHarness()
@@ -802,8 +775,7 @@ struct MCPServerTests {
             // The fenced member never lists, so it never counts. A count that
             // said more would disclose a hidden member's existence ambient
             // (journals are per-ask, never ambient) and break honest counts.
-            // U4 (justified edit — AF-11 F-4's DELIBERATE flip, the ritual):
-            // an ARCHIVED member is out of the listing unless asked (the
+            // AF-11 F-4: an ARCHIVED member is out of the listing unless asked (the
             // facet's resting posture), so by default it neither lists nor
             // counts; under include_archived it does both — the count stays
             // the listing's extent either way.
@@ -823,7 +795,7 @@ struct MCPServerTests {
         }
     }
 
-    // MARK: - Round 1 F1: search needs STANDING reach — listing and serving read one rule
+    // MARK: - Search needs STANDING reach — listing and serving read one rule
 
     @Test func searchIsNeitherListedNorServedForAOnceOnlyStanding() async throws {
         let h = try ServerHarness()
@@ -859,14 +831,13 @@ struct MCPServerTests {
         }
     }
 
-    // MARK: - Round 1 F7: the session ceiling
+    // MARK: - The session ceiling
 
     @Test func connectionsPastTheCapAreRefusedWithOneHonestErrorAndSlotsFree() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
-        // VX-168 (A JUSTIFIED EDIT, the ritual): every connection presents
-        // its own setup key now — a bare one would be refused at the door
-        // and never hold a slot.
+        // VX-168: every connection presents its own setup key — a bare one
+        // would be refused at the door and never hold a slot.
         func rawInitialize(_ name: String) async throws -> (fd: Int32, answer: [String: Any]) {
             try await h.rawOpen(as: name, presenting: try h.setupKey(for: name))
         }

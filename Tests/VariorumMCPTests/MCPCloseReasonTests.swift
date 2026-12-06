@@ -8,17 +8,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-762 — B2 PART TWO: the close reason (PROVISIONAL P-771-3; the orchestrator's
-// A-771-3; the record `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`, BATCH 4
-// RECORD). As a stop ends a connection the app writes ONE close line on it — 0x1E,
-// the words, a newline — and the shim keeps that line off the client's stdout and
-// says its words on stderr. A-771-3's conditions, each pinned here: (1) the divert
-// never blocks or reorders a relayed byte, its buffer is capped, and overflow or a
-// torn line falls back to part one's sentence; (2) the client's byte stream is
-// byte-identical with and without a close line, a torn line → the generic
-// sentence, a close line mid-session diverts without corrupting what follows, and
-// a contended write lock skips the line without blocking the stop; (3) the
-// Activity side is untouched.
+// VX-762 — the close reason (P-771-3; A-771-3). As a stop ends a connection the app
+// writes ONE close line on it — 0x1E, the words, a newline — and the shim keeps that
+// line off the client's stdout and says its words on stderr. A-771-3's conditions,
+// each pinned here: (1) the divert never blocks or reorders a relayed byte, its buffer
+// is capped, and overflow or a torn line falls back to the shim's generic sentence;
+// (2) the client's byte stream is byte-identical with and without a close line, a torn
+// line → the generic sentence, a close line mid-session diverts without corrupting
+// what follows, and a contended write lock skips the line without blocking the stop;
+// (3) the Activity side is untouched.
 
 // MARK: - The relay, pure
 
@@ -123,7 +121,7 @@ struct MCPCloseLineRelayTests {
         #expect(framed?.first == MCPCloseLine.marker && framed?.last == UInt8(ascii: "\n"))
     }
 
-    /// The words (PROVISIONAL, her copy pass): one per stop, each one line, each
+    /// The words (P-771-3): one per stop, each one line, each
     /// naming the reconnect road; the two ends that are no stop say nothing.
     @Test func theWordsForEachStop() {
         #expect(MCPCloseWords.words(for: .serverOff) == MCPCloseWords.serverOff)
@@ -216,7 +214,7 @@ struct MCPCloseReasonServerTests {
         #expect(!bytes.contains(MCPCloseLine.marker), "no close line before a name: \(bytes.count) bytes")
     }
 
-    // VX-773 (the VX-981 run, batch 4): DEBUG-only — it holds the write lock through the host's
+    // VX-773: DEBUG-only — it holds the write lock through the host's
     // `hangUpProbe` and the session's `transportWriteLockForTesting`. The release-
     // configuration test build compiles this target where that seam does not exist.
     #if DEBUG
@@ -247,10 +245,10 @@ struct MCPCloseReasonServerTests {
     }
     #endif
 
-    /// **A-771-3 (3) — the Activity side is byte-untouched by this work:** the
-    /// four ends' acts keep their shipped values; the quit still writes NO
-    /// Activity line though it now says why on the wire; the lock road writes
-    /// exactly its one line, once.
+    /// **A-771-3 (3) — the Activity side is untouched by the close line:** the
+    /// four ends' acts keep their values; the quit writes NO Activity line
+    /// though it says why on the wire; the closing road writes exactly its one
+    /// line, once.
     @Test func theActivitySideIsUntouched() async throws {
         #expect(MCPConnectionEnd.allCases.map(\.act)
                 == ["disconnect_client", "disconnect_library_closed", "disconnect_server_off", "disconnect_over_limit"])
@@ -370,9 +368,9 @@ struct MCPShimCloseReasonTests {
         return (answer, rest, said)
     }
 
-    /// **RED ON OLD** (behavioural revert): the library locks under a live session
-    /// pumped by the shim — its stderr is ONE line, the lock road's words; its
-    /// stdout carried the answer and nothing of the close line.
+    /// **RED ON OLD** (behavioural revert): the library closes under a live
+    /// session pumped by the shim — its stderr is ONE line, the closing road's
+    /// words; its stdout carried the answer and nothing of the close line.
     @Test func theLockRoadsWordsReachTheClientsStderr() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -385,7 +383,7 @@ struct MCPShimCloseReasonTests {
         #expect(out.stderr == MCPCloseWords.libraryClosed + "\n", "\(out.stderr.debugDescription)")
     }
 
-    // VX-773 (the VX-981 run, batch 4): DEBUG-only — the same seams as the skip road's server pin. The release-
+    // VX-773: DEBUG-only — the same seams as the skip road's server pin. The release-
     // configuration test build compiles this target where that seam does not exist.
     #if DEBUG
     /// A-771-3 (2): the contended lock's skip road, seen by the client — no line

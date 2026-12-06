@@ -8,8 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U3 — VX-186: `read_note` with `with_ids` sends each shown text ONCE.
-// Until this unit every block carried the shown take's text twice: once as the
+// VX-186: `read_note` with `with_ids` sends each shown text ONCE. Before the
+// fix every block carried the shown take's text twice: once as the
 // block's `text`, once inside that take's own entry (`MCPNoteStructure.read` —
 // the run record's trace). The deduped shape: the block NAMES the take it
 // shows (`shown_take_id`) and every take carries its own text, once; `chosen`

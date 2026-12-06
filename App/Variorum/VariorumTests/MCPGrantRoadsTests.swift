@@ -2,13 +2,13 @@
 //  MCPGrantRoadsTests.swift
 //  VariorumTests (Mac)
 //
-//  THE VX-548 RUN, BATCH 1 — the grant road and Settings ▸ MCP (the record
-//  `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`, BATCH 1 RECORD):
+//  The grant road and Settings ▸ MCP (the record
+//  `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`):
 //  - VX-516: EVERY road that opens THE grant sheet — the Clients row's door,
 //    Shared with AI's add door, a row's Change…, a receipt's Change…, a shared
 //    icon's Change… — built by its OWN door's builder, confirmed on ANOTHER
-//    wing, leaves the wing it was opened on standing (her brief's warning:
-//    prove each road by test, never by reading its opening). The headless
+//    wing, leaves the wing it was opened on standing (each road proved by
+//    test, never by reading its opening). The headless
 //    pin is `MCPGrantChangeTests` (red on the pre-fix decision); these drive
 //    the app's own roads through the sheet's one act (`MCPGrantSheet.act`).
 //  - VX-515: the Clients row's door ADDS and says so ("Share a place…");
@@ -123,8 +123,8 @@ struct MCPGrantRoadsTests {
         }
     }
 
-    /// T-U3-8's replace, kept where it was ruled — the place the sheet was
-    /// opened on: a row's Change… lowered on its own wing replaces it, and
+    /// Change…'s replace, kept on the place the sheet was opened on
+    /// (VX-516): a row's Change… lowered on its own wing replaces it, and
     /// the sheet NAMES what it replaces before she confirms. Another place
     /// picked — or none yet — and the replace (and its line) go.
     @Test func changeOnItsOwnPlaceStillReplacesAndNamesWhatItReplaces() async throws {

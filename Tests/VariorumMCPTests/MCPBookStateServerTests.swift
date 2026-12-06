@@ -8,14 +8,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U5 — VX-196, THE BOOK's STATE at EDIT (R-VX184-1, her picks):
+// VX-196 — THE BOOK's STATE at EDIT (R-VX184-1):
 // `rename_book` (her rename doors — the E13 name guard first), `finish_book` /
 // `reopen_book` (her `lockReading` / `unlockReading`), `archive_book` /
 // `unarchive_book` (her `archiveReading` / `unarchiveReading`) and `delete_book`
 // (her `deleteReading` — the daily Journal never deletes; an OWNED book's plain
 // delete is her confirm's "book only"). ONE client-named undo entry each. A
-// GATHERING is read, never changed (VX-273); Private, Seal and Own stay hers
-// (R-VX184-2). Written BEFORE the fix: on the pre-fix tree every tool answers
+// GATHERING is never finished or reopened (its rename, archive, unarchive and
+// delete are VX-639's — `MCPGatheringBookActsServerTests`); Private, Seal and
+// Own stay hers (R-VX184-2). Written BEFORE the fix: on the pre-fix tree every tool answers
 // "Unknown tool".
 
 private func spec(
@@ -25,8 +26,8 @@ private func spec(
     .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
-/// VX-184 ladder round 1 (the `hersAlone` overclaim): every wire call in this
-/// suite expects the hers-alone columns byte-identical across it.
+/// Every wire call in this suite expects the hers-alone columns byte-identical
+/// across it.
 private func call(
     _ h: ServerHarness, _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value],
     sourceLocation: SourceLocation = #_sourceLocation
@@ -44,9 +45,8 @@ struct MCPBookStateServerTests {
         try h.database.read { try Queries.pendingArrivalCount($0, readingID: bookID) }
     }
 
-    // (The hers-alone columns' reader moved to `ServerHarness.hersAlone()` —
-    // `MCPHersAloneSupport.swift` — VX-184 ladder round 1: every suite's wire
-    // calls now read it.)
+    // (The hers-alone columns' reader is `ServerHarness.hersAlone()`, in
+    // `MCPHersAloneSupport.swift`.)
 
     // MARK: - rename_book
 
@@ -58,11 +58,9 @@ struct MCPBookStateServerTests {
             let letters = try h.operations.createReading(name: "letters", kind: .book)
             let connection = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", spec(.edit, .book, book.id))
-            // VX-259 (A JUSTIFIED EDIT, the ritual — her ruling: the door's
-            // name check counts only books the client can READ): "letters" was
-            // a book this client could not reach, so its refusal below was the
-            // oracle VX-259 closes. The E13 leg now names a book it CAN read;
-            // the hidden-book road is `MCPBookNameReachServerTests`'.
+            // VX-259: the door's name check counts only books the client can
+            // READ, so the client reads "letters" and the E13 leg names a book
+            // it CAN read; the hidden-book road is `MCPBookNameReachServerTests`'.
             _ = try h.approve("claude-code", spec(.read, .book, letters.id))
             let before = try h.hersAlone()
 
@@ -295,13 +293,11 @@ struct MCPBookStateServerTests {
 
             // A wing EDIT grant READS the gathering (VX-273) — so every write
             // aimed at it that a gathering can't take hears what it is, never
-            // "doesn't exist". VX-639 — A DELIBERATE FLIP (her ruling 2026-10-28,
-            // QUESTIONS #245 RB-7: book parity at the edit rung, the rule staying
-            // hers): rename_book, archive_book, unarchive_book and delete_book now
-            // LAND on a gathering at edit on its place (pinned whole in
-            // `MCPGatheringBookActsServerTests`), so they leave this loop; a
-            // finish and a reopen (a gathering can't be finished) still refuse in
-            // the gathering's words.
+            // "doesn't exist": a finish and a reopen (a gathering can't be
+            // finished) refuse in the gathering's words. rename_book,
+            // archive_book, unarchive_book and delete_book LAND on a gathering at
+            // edit on its place (VX-639, RB-7 — pinned whole in
+            // `MCPGatheringBookActsServerTests`), so they are not in this loop.
             let connection = try await h.connect(as: "claude-code")
             _ = try h.approve("claude-code", spec(.edit, .wing, ""))
             for (tool, extra): (String, [String: Value]) in [("finish_book", [:]), ("reopen_book", [:])] {

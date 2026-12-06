@@ -2,7 +2,7 @@
 //  MCPSharedRowsRulesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-268 (RUN VX-281, U2) — the design rules beside the bug's pins
+//  VX-268 — the design rules beside the bug's pins
 //  (`MCPSharedRowsTests` carries the red-first ones): the ONE icon's calm state
 //  is NO view (a row nobody reaches gains neither width nor spacing — the ask
 //  glyph's own rule, so every host writes it unguarded); a wing's ▾ menu row
@@ -68,7 +68,7 @@ struct MCPSharedRowsRulesTests {
             ("WingSwitcherSheet", WingSwitcherSheet.surfaceCapabilities, true),
             // The Timeline is IN by the ticket's own naming, not by parity.
             ("TimelineView", TimelineView.surfaceCapabilities, false),
-            // The two hosts the icon already had (13n-c U3) — unchanged.
+            // The icon's two earlier hosts.
             ("ShelfView", ShelfView.surfaceCapabilities, true),
             ("MCPNoteIndicator", MCPNoteIndicator.surfaceCapabilities, true),
         ]

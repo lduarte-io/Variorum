@@ -2,8 +2,8 @@
 //  MCPShareFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U3 — GRANT FROM WHERE YOU ARE (VX-156 items 2/3; VX-270 · VX-271 · VX-164 · VX-272;
-//  VX-164): the road's two gates (an approved client; the server ON) read off
+//  GRANT FROM WHERE YOU ARE (VX-156 items 2/3; VX-270 · VX-271 · VX-164 · VX-272):
+//  the road's two gates (an approved client; the server ON) read off
 //  the door's narrow observables; the place-door sheet's bulk act landing as
 //  ONE act with its receipt and its two doors (Change… replaces, Revoke ›
 //  covers the act); ⌥⌘A's three outcomes (with history, without, already
@@ -150,10 +150,9 @@ struct MCPShareFacesTests {
         }
     }
 
-    /// Stage B R1 B3 (R-13n-10): a grouped row with more members than it
-    /// names offers "and N more ›", and that road names EVERY member — before
-    /// it, the members past the third were named nowhere ("all N ›" showed the
-    /// same three).
+    /// R-13n-10: a grouped row with more members than it names offers "and N
+    /// more ›", and that road names EVERY member — the red: the members past
+    /// the third were named nowhere ("all N ›" showed the same three).
     @Test func aGroupedRowsRoadNamesEveryMember() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in
             let ops = session.operations
@@ -168,8 +167,8 @@ struct MCPShareFacesTests {
             let group = try #require(door.snapshot.sharedGroups.first)
             #expect(MCPSharedGroupView.unnamedMembers(group) == 2, "the row names three; its road holds the rest")
             #expect(MCPPaneCopy.groupMoreRoad(MCPSharedGroupView.unnamedMembers(group)) == "and 2 more \u{203A}")
-            // R2-2 (A JUSTIFIED EDIT, the ritual): the read answers nil when it
-            // FAILED, so a failure is never mistaken for "nothing left".
+            // The read answers nil when it FAILED, so a failure is never
+            // mistaken for "nothing left".
             let members = try #require(await door.sharedMembers(group.grantIDs))
             #expect(members.map(\.targetTitle) == titles, "the road names all five, in the act's order")
             #expect(await door.allSharedGroups().first?.grantIDs == group.grantIDs,
@@ -177,7 +176,7 @@ struct MCPShareFacesTests {
         }
     }
 
-    /// Stage B R2-2 (B8's class): the members sheet said "1 notes", and showed
+    /// The red: the members sheet said "1 notes", and showed
     /// the act's stale count above an EMPTY list once the last member was
     /// revoked (`rows.isEmpty` conflated not-loaded with nothing-left). One
     /// member reads "1 note"; the title counts the act until the list has
@@ -233,9 +232,8 @@ struct MCPShareFacesTests {
         }
     }
 
-    /// **13n-c UX walk W-UX-19 (her ask, sitting round 8 — "I see these
-    /// grants here and I can revoke them but I don't see a way to upgrade
-    /// them"):** every Shared-with-AI row carries Change… — THE replace sheet
+    /// **W-UX-19 — a listed grant can be raised where it is listed:** every
+    /// Shared-with-AI row carries Change… — THE replace sheet
     /// pre-filled on exactly that grant (the receipt's idiom, pinned above);
     /// confirming REPLACES it, so a raised rung lands. A grouped act's
     /// Change… covers the act as its one Revoke does.
@@ -260,7 +258,7 @@ struct MCPShareFacesTests {
             #expect(opening.place == .book(book.id) && opening.replacing == [old])
             #expect(opening.rung == .read && opening.duration == .always && opening.client?.id == client.id)
             #expect(opening.origin == .pane, "opened in the pane — its sheet speaks in the pane's caption")
-            // Confirmed RAISED — her "upgrade".
+            // Confirmed RAISED — the upgrade.
             door.grant(
                 client, .init(rung: .suggest, scopeKind: .book, scopeID: book.id, duration: .always),
                 replacing: opening.replacing, saying: nil, change: nil)
@@ -292,7 +290,7 @@ struct MCPShareFacesTests {
         }
     }
 
-    /// **The UX-fix ladder's UXR1-2 (round 1, MINOR):** Change… was offered on
+    /// **The red:** Change… was offered on
     /// EVERY row, so a grant whose target is GONE (no delete revokes a grant —
     /// the row lists "(gone)") opened the replace sheet on nothing: a dead
     /// wing's sheet read as Home with a confirm that could only refuse, a
@@ -371,7 +369,7 @@ struct MCPShareFacesTests {
         }
     }
 
-    // MARK: - ⌥⌘A (the brief §4, D1)
+    // MARK: - ⌥⌘A
 
     @Test func theChordOpensTheSheetGrantsTheNewestAndRefusesWhenAlreadyReaching() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
@@ -442,29 +440,25 @@ struct MCPShareFacesTests {
         gathering.kind = .gathering
         #expect(!BookRowMenuTable.doors(for: book).contains(.share), "no approved client ⇒ no door")
         #expect(BookRowMenuTable.doors(for: book, shareable: true).contains(.share))
-        // VX-189 (A DELIBERATE FLIP — her word 2026-10-28, superseding VX-549's
-        // MB-18 "not built"): a gathering's row draws its place door, book
-        // parity; ungated (no client, or a fenced gathering) it draws none.
+        // VX-189: a gathering's row draws its place door, book parity;
+        // ungated (no client, or a fenced gathering) it draws none.
         #expect(BookRowMenuTable.doors(for: gathering, shareable: true).contains(.share),
                 "a gathering's row draws Share with AI… (VX-189 — its own grant place)")
         #expect(!BookRowMenuTable.doors(for: gathering, shareable: false).contains(.share),
                 "no approved client, or a fenced gathering ⇒ no door")
         #expect(!BookRowMenuTable.doors(for: nil, shareable: true).contains(.share), "facts unknown ⇒ not drawn")
-        // A JUSTIFIED EDIT at VX-829 (the VX-878 run): the menu beyond the
-        // Bookcase is the Bookcase row's, derived (one table, two faces), so
-        // Share with AI… sits where the Bookcase row has always drawn it —
-        // beside Book Settings…, the book's configuration — rather than 13n-c
-        // mockup §2's after-the-exports slot on the Library row alone.
+        // VX-829: the menu beyond the Bookcase is the Bookcase row's, derived
+        // (one table, two faces), so Share with AI… sits where the Bookcase
+        // row draws it — beside Book Settings…, the book's configuration.
         let doors = BookRowMenuTable.doors(for: book, shareable: true)
         #expect(doors.firstIndex(of: .share) == doors.firstIndex(of: .settings).map { $0 + 1 },
                 "beside Book Settings…, the Bookcase row's own place")
         #expect(doors.firstIndex(of: .share)! < doors.firstIndex(of: .exportMarkdown)!)
     }
 
-    /// Stage B R1 B4 (A JUSTIFIED EDIT — the ritual): the face takes the
-    /// fence's own answer (`grantable`) instead of spelling a second fence from
-    /// the profile and the Private flag; which books are grantable is the
-    /// parity pin below, against the fence's own read.
+    /// The face takes the fence's own answer (`grantable`), never a second
+    /// fence spelled from the profile and the Private flag; which books are
+    /// grantable is the parity pin below, against the fence's own read.
     @Test func theBookSettingsGrantRowDrawsOnlyWhereAGrantCanLand() {
         var book = Reading(
             id: "b", name: "dream journal", kind: .book,
@@ -473,24 +467,22 @@ struct MCPShareFacesTests {
         #expect(!BookSettingsFace.showsGrantRow(for: book, grantable: true, canShare: false), "VX-272")
         #expect(!BookSettingsFace.showsGrantRow(for: book, grantable: false, canShare: true), "the fence (P-2)")
         book.kind = .gathering
-        // VX-189 (A DELIBERATE FLIP — superseding P-VX185-2's no-sharing-line
-        // and VX-549's MB-18): a gathering's settings carry the row, gated
-        // exactly as a book's.
+        // VX-189: a gathering's settings carry the row, gated exactly as a
+        // book's.
         #expect(BookSettingsFace.showsGrantRow(for: book, grantable: true, canShare: true),
                 "a gathering's settings draw the Shared-with row (VX-189 — book parity)")
         #expect(!BookSettingsFace.showsGrantRow(for: book, grantable: true, canShare: false), "VX-272")
         #expect(!BookSettingsFace.showsGrantRow(for: book, grantable: false, canShare: true), "the fence (P-2)")
     }
 
-    /// Stage B R1 B4 — THE PARITY PIN (architectural: the face's old spelling
-    /// was equivalent, so this is green on both sides by design): the Book
+    /// THE PARITY PIN (architectural: the face's old spelling was equivalent,
+    /// so this is green on both sides by design): the Book
     /// Settings row's gate is exactly the complement of `mcpFencedBookIDs`
     /// (the share doors' gate) over every kind of book — plain, Private, a
     /// journal-TRAIT book, THE daily Journal, an archived Private book.
-    /// VX-189 (A DELIBERATE FLIP — "a gathering is never grantable" was the
-    /// unbuilt place doors' gate): a gathering IS grantable, and a fenced one
-    /// (a stale Private stamp — no op mints one on a gathering) is not, the
-    /// same complement of the same fenced set.
+    /// A gathering IS grantable (VX-189), and a fenced one (a stale Private
+    /// stamp — no op mints one on a gathering) is not, the same complement of
+    /// the same fenced set.
     @Test func theGrantRowsGateIsTheFencesOwnAnswer() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
             let ops = session.operations
@@ -525,13 +517,12 @@ struct MCPShareFacesTests {
     }
 
     /// **VX-189 — a gathering's own Shared-with doors open THE grant sheet ON
-    /// the gathering** (her word 2026-10-28: "gatherings should have shared
-    /// with doors"): the row menus' "Share with AI…" and Book Settings'
+    /// the gathering**: the row menus' "Share with AI…" and Book Settings'
     /// Share… read the one switch (`MCPGrantPrefill.reading`) — a gathering's
     /// place is `.gathering`, never a book's (it is a grant place of its own
     /// since VX-549); nothing replaced, WHO asked (the book road's opening,
-    /// unchanged); the row's not-shared sentence says its kind (PROVISIONAL
-    /// P-440-11), settings-class — no "AI".
+    /// unchanged); the row's not-shared sentence says its kind (P-440-11),
+    /// settings-class — no "AI".
     @Test func aGatheringsPlaceDoorsOpenTheSheetOnTheGathering() {
         let book = Reading(
             id: "b", name: "the lightning thief", kind: .book,
@@ -604,14 +595,13 @@ struct MCPShareFacesTests {
         #expect(MCPShareCopy.shareNotes(3) == "Share 3 notes with AI\u{2026}", "mockup §2's bulk bar")
         #expect(MCPShareCopy.shared(place: "\u{201C}parser notes\u{201D}", client: "claude-code",
                                     rung: .suggest, duration: .connection)
-                // 13n-c U4 (A JUSTIFIED EDIT, the ritual — P-13nc-U4-1): the
-                // bounded duration says when it ends.
+                // P-13nc-U4-1: the bounded duration says when it ends.
                 == "Shared \u{201C}parser notes\u{201D} with claude-code \u{2014} read and suggest, until it disconnects.",
                 "mockup §3's receipt, verbatim but the duration's word")
         #expect(MCPShareCopy.alreadyReaches("claude-code", .suggest)
                 == "claude-code already reaches this note (read and suggest).", "mockup §3's refusal, verbatim")
         #expect(MCPPaneCopy.confirmPartsForNotes(verb: "Grant", rung: .read, count: 3, duration: .connection)
-                // 13n-c U4 (A JUSTIFIED EDIT, the ritual — P-13nc-U4-1).
+                // The bounded duration's words (P-13nc-U4-1).
                 == ("Grant read on ", "3 notes", " until it disconnects"), "mockup §2's confirm")
         #expect(MCPPaneCopy.alwaysWithheldAmong([.journal])
                 == "Always isn't offered: 1 of these notes is a daily Journal entry, which is only ever "
@@ -620,8 +610,8 @@ struct MCPShareFacesTests {
             "Always isn't offered: 2 of these notes are Private or daily Journal entries"))
         #expect(MCPPaneCopy.theseNotes(3) == "These 3 notes")
         #expect(MCPPaneCopy.notesList(["a", "b", "c", "d", "e"]) == "a \u{00B7} b \u{00B7} c and 2 more")
-        // Stage B R1 B3 (A JUSTIFIED EDIT — the ritual): the named members and
-        // the road to the rest are two things now ("and 4 more ›" is a door).
+        // The named members and the road to the rest are two things ("and 4
+        // more ›" is a door).
         #expect(MCPPaneCopy.groupMembers(["a", nil, "c"]) == "a \u{00B7} (gone) \u{00B7} c")
         #expect(MCPPaneCopy.groupMoreRoad(4) == "and 4 more \u{203A}")
         #expect(MCPPaneCopy.sheetTitle(client: "claude-code", changing: true) == "Change access \u{2014} claude-code")
@@ -630,8 +620,7 @@ struct MCPShareFacesTests {
         // VX-272: the settings-class faces carry no "AI".
         for words in [MCPShareCopy.sharedWithLabel, MCPShareCopy.notShared, MCPShareCopy.shareButton,
                       MCPShareCopy.popoverTitle, MCPShareCopy.openBookNote, MCPShareCopy.zeroState,
-                      // VX-831 (A JUSTIFIED EDIT): the lock's hover retired
-                      // into the Private mark's.
+                      // The Private mark's own hover (VX-831).
                       PrivateMarkCopy.markOwnNoteHelp, MCPPaneCopy.groupInert(2), MCPPaneCopy.groupChip] {
             #expect(!words.split(whereSeparator: { !$0.isLetter }).contains("AI"), "\(words)")
         }
@@ -654,14 +643,14 @@ struct MCPShareFacesTests {
         #expect(MCPShareCopy.why(viaBook) == "through \u{201C}the lightning thief\u{201D}")
         #expect(MCPShareCopy.why(own) == nil, "the place's own grant needs no why")
         #expect(MCPShareCopy.why(open) == "through the open book")
-        // 13n-c U4 (A JUSTIFIED EDIT, the ritual — P-13nc-U4-1).
+        // The bounded duration's words (P-13nc-U4-1).
         #expect(MCPShareCopy.reachLine(viaWing) == "read and suggest \u{00B7} until it disconnects")
         #expect(MCPShareCopy.iconHelp([viaWing])
                 == "Shared with claude-code (read and suggest) \u{2014} click for details")
         let change = MCPReachPopover.changeOpening(client, try #require(viaWing.grant))
         #expect(change.place == .wing("") && change.replacing == ["g-wing"])
         #expect(change.rung == .suggest && change.duration == .connection && change.client?.id == "c")
-        // 13n-c UX walk W-UX-5 (T-17's FACE): a wider grant's Revoke says
+        // W-UX-5 (T-17's FACE): a wider grant's Revoke says
         // WHICH grant it takes; the place's own keeps the plain verb.
         #expect(MCPShareCopy.revokeLabel(viaWing) == "Revoke the Home wing grant")
         #expect(MCPShareCopy.revokeLabel(viaBook) == "Revoke the grant on \u{201C}the lightning thief\u{201D}")
@@ -696,8 +685,7 @@ struct MCPShareFacesTests {
         }
     }
 
-    /// Stage B fix pass (O-1 — RENAMED from "…AndItsPendingTwinExists", a
-    /// justified edit): the pending-ask mark differs from the shared icon by
+    /// O-1: the pending-ask mark differs from the shared icon by
     /// SILHOUETTE — never the same glyph filled — so the two read apart beside
     /// each other on one row (a taste row: the guard, not a red-on-old pin).
     @Test func theIconsGlyphIsTheMCPPanesOwnAndThePendingMarkDiffersBySilhouette() {

@@ -3,10 +3,10 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`set_book_order` — a book's order on the wire** (VX-813 — the VX-809 run,
-/// batch 2; her ruling R-813: "order is plain book configuration; her state
-/// doors (Finished, Seal, Own, Private) stay hers alone. An order option on
-/// create_book and set_book_rule too, not only a standalone setter").
+/// **`set_book_order` — a book's order on the wire** (R-813): order is plain
+/// book configuration — her state doors (Finished, Seal, Own, Private) stay
+/// hers alone — with an order option on `create_book` and `set_book_rule`
+/// beside the standalone setter.
 ///
 /// HER door is the book view navigator's `order ▾` → "Save as This Book's
 /// Order" (`setReadingSort`), drawn on a book AND a gathering — so the act is
@@ -18,7 +18,7 @@ import VariorumCore
 /// entry, no receipt (the VX-362 posture). ONE client-named undo entry
 /// otherwise (`Operations.setBookOrderForClient`, compare-and-set both ways).
 ///
-/// The `order` OPTIONS (R-813's fuller paste) parse through the same one
+/// The `order` OPTIONS (R-813) parse through the same one
 /// grammar (`order(field:direction:at:)`): `create_book`'s is write new (a new,
 /// empty book's birth configuration); `set_book_rule`'s decides the book at
 /// EDIT (A-809-17 — `insert_blocks`' rung-by-argument precedent, so the option

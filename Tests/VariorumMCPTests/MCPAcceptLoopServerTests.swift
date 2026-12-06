@@ -9,8 +9,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-612 — THE ACCEPT LOOP: RETRY THE TRANSIENT CLASS, FAIL LOUDLY OTHERWISE (the
-// VX-648 run, batch 2; traced, unobserved, by VX-548 batch 2b — M1, MB-13 (i)).
+// VX-612 — THE ACCEPT LOOP: RETRY THE TRANSIENT CLASS, FAIL LOUDLY OTHERWISE.
 // The loop returned on EMFILE / ENFILE / ENOMEM / ENOBUFS, poll's EAGAIN or a
 // listener error and nothing told the host or the door: `state` stayed `.running`,
 // the pane said "running", the listening descriptor stayed open (connects queued
@@ -22,15 +21,14 @@ import Testing
 // `stopWindowProbe` pattern). RED by behavioural revert (the loop's old
 // `return` on every failure but EINTR/ECONNABORTED, no state flip).
 //
-// VX-1019 (the VX-981 ladder, round 1 — `notes/plans/fixes/vx-981-ladder-round1.md`):
-// NO PIN HERE SHORTENS THE HARNESS'S BOUND. Every connect runs under
+// VX-1019: NO PIN HERE SHORTENS THE HARNESS'S BOUND. Every connect runs under
 // `HarnessDeadline.seconds` (30 s) — VX-850's O-7 rule: a bound exists so a server that
 // never answers fails NAMED, and an in-process server under a congested pool answers
 // seconds late. The traced red: under a whole-target parallel run, the server's session
 // task and the client's own connect task each waited up to ~9 s for their first run (the
 // listener and the five retries were done by ~0.4 s every time), against the 10 s these
-// connects once carried (VX-612's shortening) — 2 of 31 whole-target runs on the branch
-// tip, 2 of 24 on the tree before batch 3. Nothing is lost: "the retries are short" is
+// connects once carried (VX-612's shortening) — red in 2 of 31 whole-target runs on one
+// tree, 2 of 24 on another. Nothing is lost: "the retries are short" is
 // pinned where it is deterministic (`theClassificationAndThePause` — the schedule and its
 // cap), and "served after every fault" still fails, named, at the bound if a retry never
 // serves.
@@ -72,7 +70,7 @@ private func socketExists(_ directory: URL) -> Bool {
 
 @Suite("VX-612 — the accept loop retries what passes and says what doesn't", .serialized)
 struct MCPAcceptLoopServerTests {
-    // VX-773 (the VX-981 run, batch 4): DEBUG-only — every test below but the pure classification drives the host's
+    // VX-773: DEBUG-only — every test below but the pure classification drives the host's
     // `acceptLoopFault` seam. The release-
     // configuration test build compiles this target where that seam does not exist.
     #if DEBUG

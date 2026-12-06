@@ -2,13 +2,12 @@
 //  MCPGatheringBookActsFacesTests.swift
 //  VariorumTests
 //
-//  VX-639 — the faces (the VX-648 run, batch 2; her ruling 2026-10-28, QUESTIONS
-//  #245 RB-7: a gathering takes a book's acts at edit, the rule staying hers).
-//  The wire half is `MCPGatheringBookActsServerTests` (headless). Here: a
-//  gathering's acts are SAID as a gathering's — the receipts, the undo labels
-//  (one each, ⌥⌘Z), Activity's rename line — never as a book's; the book acts'
-//  words unchanged. PROVISIONAL words (the record's bundle). Red on old by
-//  construction: no gathering act existed (every act on one was refused).
+//  VX-639 — the faces (RB-7: a gathering takes a book's acts at edit, the rule
+//  staying hers). The wire half is `MCPGatheringBookActsServerTests` (headless).
+//  Here: a gathering's acts are SAID as a gathering's — the receipts, the undo
+//  labels (one each, ⌥⌘Z), Activity's rename line — never as a book's; the book
+//  acts' words unchanged. Red on old by construction: no gathering act existed
+//  (every act on one was refused).
 //
 
 import Foundation
@@ -59,8 +58,9 @@ struct MCPGatheringBookActsFacesTests {
         #expect(line(kind: "book", allowed: false) == "a-client was refused renaming \u{201C}percy, gathered\u{201D}")
     }
 
-    /// The scopes the grant faces read: the four acts a gathering takes act
-    /// under a gathering grant; the rule never does.
+    /// The scopes the grant faces read: the acts a gathering takes (its
+    /// rename, archive, unarchive, delete and star) act under a gathering
+    /// grant; its rule and a finish never do.
     @Test func theCatalogSaysWhereEachActActs() {
         for tool in ["rename_book", "archive_book", "unarchive_book", "delete_book", "set_starred"] {
             #expect(MCPToolFacts.scopes(of: tool)?.contains(.gathering) == true, "\(tool)")

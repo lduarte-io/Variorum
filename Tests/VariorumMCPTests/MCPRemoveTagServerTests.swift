@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U3 — VX-190: `remove_tag` at EDIT. §9's `removeTag` under the grant
+// VX-190: `remove_tag` at EDIT. §9's `removeTag` under the grant
 // guard inside its transaction, ONE client-named undo entry; un-tagging stays
 // a NON-EVENT for intake (OverallModel §2 — intake fires on the APPLYING act
 // only, §19: removing a tag never evicts). Written to compile on the pre-fix

@@ -3,12 +3,12 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE SUGGEST RUNG's BATCH DOORS** (VX-184 U3 — VX-173, the door half):
+/// **THE SUGGEST RUNG's BATCH DOORS** (VX-173):
 /// `add_takes` and `add_comments`, thin projections of `Operations+MCPBatches`
 /// — `add_take` and `add_comment` made ONE act for one note: one decision, one
 /// transaction, one client-named undo entry, one receipt, one Activity line.
 ///
-/// **The edit-act pattern (VX-168 U2's), carried to these new acts:** the
+/// **The edit-act pattern, carried to these acts:** the
 /// snapshot decides the note at SUGGEST (`onNote`, `spendsAfter: false`) and
 /// speaks the refusal or raises the ask; the act's `WriteGuard` re-decides
 /// inside the act's own transaction and spends any once grant there, atomic
@@ -22,7 +22,7 @@ import VariorumCore
 /// inside the transaction rolls every item back and names the item it met.
 ///
 /// **THE CAP — `batchCap` (200), stated in each tool's description; an
-/// over-cap call is refused naming it.** Measured (the run record's piece 4):
+/// over-cap call is refused naming it.** Measured:
 /// ≈1 ms per item on an encrypted on-disk store in a Debug build — and the
 /// batch runs on HER runner (AF-8), so its transaction holds her gestures for
 /// its whole length; 200 keeps that under a fifth of a second, and is the
@@ -151,11 +151,11 @@ extension MCPWriteTools {
                         labeled, inNote: noteID, undoLabel: label(.takes),
                         guardedBy: guardNotes(clientName, rung: .suggest) { _ in [noteID] })
                 }
-                // VX-254 (D-254-2, F-254-5 (a) — the no-positional rule): a
+                // VX-254 (the no-positional rule): a
                 // take OBJECT per item, in the items' order — its id, its
                 // block, its label AS STORED (the `aiLabel` form) and the
-                // digest of the text it stored — beside `take_ids`, unchanged
-                // (F-6's compatibility ruling).
+                // digest of the text it stored — beside `take_ids`, kept
+                // for compatibility.
                 let objects: [[String: Any]] = takes.map { take in
                     var object: [String: Any] = [
                         "take_id": take.id, "block_id": take.blockId, "sha256": MCPTextDigest.sha256(take.workingText),
@@ -194,20 +194,17 @@ extension MCPWriteTools {
         }
     }
 
-    /// **The pre-checks' one read — P1 by construction** (VX-184 ladder
-    /// round 2): which of the GIVEN ids name a live block live-placed in the
-    /// note. The ids drive (`json_each`, the `picks` precedent's tool), each
-    /// seeking its ONE live placement through `uq_cblock_ownership` and its
-    /// block by key — ∝ the items, never the note's blocks. Until this pass
-    /// the batch and link pre-checks read every live placement of the note to
-    /// check at most 200 ids. **`CROSS JOIN`, on purpose** (the house's P1
-    /// discipline for `json_each` — `Queries.ownershipFactsSQL`,
+    /// **The pre-checks' one read — P1 by construction**: which of the GIVEN
+    /// ids name a live block live-placed in the note. The ids drive
+    /// (`json_each`, the `picks` precedent's tool), each seeking its ONE live
+    /// placement through `uq_cblock_ownership` and its block by key — ∝ the
+    /// items, never the note's blocks. **`CROSS JOIN`, on purpose** (the
+    /// house's P1 discipline for `json_each` — `Queries.ownershipFactsSQL`,
     /// `Queries.mcpNoteFacts`): with a plain JOIN the planner drives from the
-    /// note's placements (`idx_cblock_order`) with `json_each` inside —
-    /// the O(note) read again. Pinned on the plan
-    /// (`MCPPreCheckPlanTests`). Two placeholders: the ids as a JSON array,
-    /// then the note. Shared by `add_takes` / `add_comments` and
-    /// `link_versions` (once per note).
+    /// note's placements (`idx_cblock_order`) with `json_each` inside — the
+    /// O(note) read again. Pinned on the plan (`MCPPreCheckPlanTests`). Two
+    /// placeholders: the ids as a JSON array, then the note. Shared by
+    /// `add_takes` / `add_comments` and `link_versions` (once per note).
     static let placedBlocksSQL = """
         SELECT cb.block_id FROM json_each(?) j
         CROSS JOIN container_block cb ON cb.block_id = j.value AND cb.deleted_at IS NULL
@@ -216,8 +213,7 @@ extension MCPWriteTools {
         """
 
     /// The given ids that name a live block live-placed in `noteID`
-    /// (`placedBlocksSQL`) — membership per id exactly as the whole-note read
-    /// it replaced, so every refusal it feeds is unchanged.
+    /// (`placedBlocksSQL`), one membership answer per id.
     static func placedBlocks(_ db: Database, among blockIDs: [String], in noteID: String) throws -> Set<String> {
         let json = String(decoding: try JSONEncoder().encode(blockIDs), as: UTF8.self)
         return Set(try String.fetchAll(db, sql: placedBlocksSQL, arguments: [json, noteID]))

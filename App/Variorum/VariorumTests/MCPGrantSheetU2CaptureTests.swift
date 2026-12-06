@@ -2,14 +2,12 @@
 //  MCPGrantSheetU2CaptureTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U2 — A CAPTURE HARNESS (U1's and VX-144's precedent), gated OFF: the
-//  REAL rebuilt grant sheet, the open picker's panel (`SearchPickerPanel` — a
-//  popover is another window, so the panel is drawn directly, with the query
-//  and layout it would hold), the pane and the ask sheet, rendered offscreen
-//  in both voices over a seeded in-memory library — for when no walk can run
-//  (the session was LOCKED at U2's walk; unlocking is hers). These are NOT a
-//  walk and the record never calls them one. Images print as base64 chunks
-//  under `[13NC-U2-PNG <name> <part>]`.
+//  A CAPTURE HARNESS (the VX-144 precedent), gated OFF: the REAL grant sheet,
+//  the open picker's panel (`SearchPickerPanel` — a popover is another window,
+//  so the panel is drawn directly, with the query and layout it would hold),
+//  the pane and the ask sheet, rendered offscreen in both voices over a seeded
+//  in-memory library — for when no walk can run. These are NOT a walk. Images
+//  print as base64 chunks under `[13NC-U2-PNG <name> <part>]`.
 //
 //  To re-shoot: `TEST_RUNNER_VARIORUM_CAPTURE=13nc-u2 xcodebuild … test
 //  -only-testing:VariorumTests/MCPGrantSheetU2CaptureTests` under a held stage.
@@ -36,7 +34,7 @@ struct MCPGrantSheetU2CaptureTests {
 
     private func withWorld(_ body: @MainActor (AppSession) async throws -> Void) async throws {
         let db = try AppDatabase.inMemory()
-        // An hour per read, from 2026-10-01 — so made stamps differ by day
+        // Ten minutes per read, from 2026-10-01 — so made stamps differ by day
         // where the fixture says so and last-edited orders are real.
         let start = Date(timeIntervalSince1970: 1_790_812_800)
         let tick = LockIsolated(0)
@@ -203,7 +201,7 @@ struct MCPGrantSheetU2CaptureTests {
                 let tokens = theme.tokens(for: .light)
                 let v = voiceName(voice)
 
-                // 1 — opened from a place (U3's road): WHO shown, a same-named
+                // 1 — opened from a place (its own door): WHO shown, a same-named
                 // book pre-filled — its distinguisher in WHERE and the confirm.
                 await capture(
                     MCPGrantSheet(door: door, opening: MCPGrantOpening(place: .book(world.sherlockB.id)), done: {})

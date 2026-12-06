@@ -2,10 +2,9 @@
 //  TutorialMCPChapterTests.swift
 //  VariorumTests
 //
-//  13n-c U5 — THE MCP CHAPTER IS EXECUTABLE SPEC (P-6; her kickoff: "notes /
-//  documentation for the user need to be made clear (especially since that's
-//  what a user's AI might need as advice too)"; D-2 — the guide chapter and the
-//  server's advice, one set of facts). The books chapter's form
+//  THE MCP CHAPTER IS EXECUTABLE SPEC (P-6; D-2 — the guide chapter and the
+//  server's advice, one set of facts: what the user reads is what a user's AI
+//  is advised). The books chapter's form
 //  (`TutorialBooksChapterTests`), three halves per lesson:
 //    · THE PROSE — the seeded lesson says the sentence;
 //    · THE DOORS — every door it names is tied to that door's OWN constant
@@ -15,14 +14,14 @@
 //      the one grant rule (`MCPGrantRule`, through `Queries.mcpNoteSharing` /
 //      `mcpNoteFacts` — the faces' own reads, never a parallel fence).
 //  The wire's half of the same facts is `MCPAdviceServerTests` (headless) and
-//  U1's `MCPFenceRekeyServerTests` (the one answer, byte for byte).
+//  `MCPFenceRekeyServerTests` (the one answer, byte for byte).
 //
-//  VX-197 (RUN VX-336, U8b — the record `notes/plans/fixes/vx-336-mcp-wire-
-//  tools-ai-docs.md`, U8b UNIT RECORD): the chapter's truth pass over the
-//  as-built door — every tool VX-184, VX-246 and VX-336 added, taught in its
-//  lesson; organization as recipes; Private, Seal and Own as hers alone; the
-//  label rule; the shared icon's rows; lesson 2 re-voiced for VX-258's tab
-//  rule; 13s's voice (R-13s-22: no em dash outside a quoted surface). Written
+//  VX-197 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`):
+//  the chapter's truth pass over the as-built door — every tool VX-184, VX-246
+//  and VX-336 added, taught in its lesson; organization as recipes; Private,
+//  Seal and Own as hers alone; the label rule; the shared icon's rows; lesson
+//  2 re-voiced for VX-258's tab rule; the voice (R-13s-22: no em dash outside
+//  a quoted surface). Written
 //  AHEAD of the chapter (red on the old seed). Where a claim's truth lives
 //  inside the wire (a tool's rung, a description, `aiLabel`, the
 //  instructions), the pin reads the catalog itself — `@testable import
@@ -122,7 +121,7 @@ private func reachers(_ db: AppDatabase, _ noteID: String) async throws -> [Stri
 
 private let lessons = TutorialSeeder.mcpLessons
 
-/// A tool's declaration, by name — the catalog the wire serves (VX-197 U8b).
+/// A tool's declaration, by name — the catalog the wire serves (VX-197).
 private func tool(_ name: String) throws -> MCPToolDeclaration {
     try #require(MCPToolCatalog.declaration(named: name), "\(name) is a declared tool")
 }
@@ -138,13 +137,10 @@ struct TutorialMCPChapterTests {
 
     /// Seven lessons, the guide's appendix after the privacy chapter (P-13nc-U5-1),
     /// every lesson seeded under it. Three guards over the WHOLE chapter: the
-    /// gathering promise only where U6 (VX-273) put it — lesson 3, with its
-    /// truth pinned there — and her ruled "how to use it" (lesson 6's wing
-    /// recipe, its truth pinned there); the pending mark by its ROLE, never its
-    /// shape (O-1 may change the glyph); the app's vocabulary (commit, never
-    /// savepoint) and no shouted word.
-    /// 13n-c U6 JOB 4 (A JUSTIFIED EDIT, the ritual — her ruled lesson,
-    /// 2026-10-11): six → seven, the test renamed with it.
+    /// gathering promise only in lesson 3 (VX-273), lesson 6's wing recipe and
+    /// lesson 7's icon sentence (VX-185), each with its truth pinned there; the
+    /// pending mark by its ROLE, never its shape (O-1 may change the glyph);
+    /// the app's vocabulary (commit, never savepoint) and no shouted word.
     @Test func theChapterIsSevenLessonsAndTheGuidesAppendix() async throws {
         #expect(TutorialSeeder.plan.last?.chapter == TutorialSeeder.mcpChapter)
         #expect(TutorialSeeder.plan.last?.lessons == lessons)
@@ -166,13 +162,10 @@ struct TutorialMCPChapterTests {
             for title in lessons {
                 let text = try await prose(db, guideID, title)
                 #expect(!text.isEmpty)
-                // 13n-c U6 (A JUSTIFIED EDIT, the ritual — U6 landed VX-273):
-                // gatherings are taught in lesson 3, and named again only in
-                // her "how to use it" wing recipe (JOB 4 — the second justified
-                // edit; its truth is pinned in that lesson's test).
-                // VX-197 U8b (A JUSTIFIED EDIT, the ritual — VX-184 U2's carry
-                // and VX-268/VX-185's icon): lesson 7's icon sentence says "a
-                // book or a gathering", and its truth is pinned there.
+                // Gatherings are taught in lesson 3 (VX-273), and named again
+                // only in lesson 6's wing recipe and lesson 7's icon sentence
+                // ("a book or a gathering", VX-185); each truth is pinned in
+                // that lesson's test.
                 #expect(text.localizedCaseInsensitiveContains("gathering")
                             == [lessons[2], lessons[5], lessons[6]].contains(title),
                         "\(title): gatherings are lesson 3's (VX-273), the wing recipe's and the icon's (VX-185)")
@@ -181,11 +174,9 @@ struct TutorialMCPChapterTests {
                 #expect(!text.localizedCaseInsensitiveContains("savepoint"))
                 #expect(text.range(of: #"\b(?!MCP\b|JSON\b)[A-Z]{3,}\b"#, options: .regularExpression) == nil,
                         "\(title): no shouted word")
-                // VX-197 U8b — 13s's voice (R-13s-22, her words: "reduce AIisms
-                // in your writing like emoji's and em dashes"): no em dash in
-                // the chapter's own prose; a surface's own words, quoted, keep
-                // theirs (the Private row, lesson 4 — the 13s overview's
-                // quoted-UI rule). RED ON OLD: lessons 1 and 6.
+                // R-13s-22: no em dash in the chapter's own prose; a surface's
+                // own words, quoted, keep theirs (the Private row, lesson 4 —
+                // the quoted-UI rule). RED ON OLD: lessons 1 and 6.
                 #expect(!text.replacingOccurrences(of: PrivateMarkCopy.rowWords, with: "").contains("\u{2014}"),
                         "\(title): no em dash outside a quoted surface")
             }
@@ -198,8 +189,8 @@ struct TutorialMCPChapterTests {
         try await withGuideWorld { _, db, guideID in
             let text = try await prose(db, guideID, lessons[0])
             #expect(text.contains("MCP, the Model Context Protocol"))
-            // 13n-c O-4 (her ask): the door is described for ANY client — no
-            // provider is named outside the setup lesson's menu card.
+            // O-4: the door is described for ANY client — no provider is
+            // named outside the setup lesson's menu card.
             #expect(text.contains("a standard way for AI apps to use another app's tools"))
             for name in ["claude", "codex"] { #expect(!text.localizedCaseInsensitiveContains(name)) }
             #expect(text.contains("it stays shut until you open it"))
@@ -209,24 +200,22 @@ struct TutorialMCPChapterTests {
             #expect(text.contains(MCPPaneCopy.enableTitle), "the switch, by its own title")
             let chord = try #require(CapabilityRegistry.capability(.mcpSettings).shortcutLabel)
             #expect(text.contains("(\(chord) takes you there)"), "⌥⌘, by the registry's own label")
-            // Stage B R1 B10: the undo stack is session-scoped (AppSpec §9 —
-            // in memory), so the promise says how long it holds — the guide's
+            // The undo stack is session-scoped (AppSpec §9 — in memory), so
+            // the promise says how long it holds — the guide's
             // own words for it ("for as long as this session is open").
             #expect(text.contains("comes back out with \u{2325}\u{2318}Z for as long as this session is open"))
-            // VX-168 U2: a client's own commit (save_commit) is the one act
+            // VX-168: a client's own commit (save_commit) is the one act
             // ⌥⌘Z never walks back — the promise names the exception (its
             // TRUTH is executed below).
             #expect(text.contains("comes back out with \u{2325}\u{2318}Z for as long as this session is open, "
                                   + "except a commit, which stays, as yours do."))
-            // "The last lesson in this chapter shows how to watch it, answer it
-            // and undo it" — true only while that lesson stays LAST (JOB 4
-            // seats her "how to use it" before it — P-13nc-U6-9).
-            // 13n-c UX walk W-UX-17 (A JUSTIFIED EDIT, the ritual): Read shows
-            // no lesson titles, so the pointer NAMES the lesson ("The last
-            // lesson in this chapter shows how…" before).
+            // The pointer to the last lesson is true only while that lesson
+            // stays LAST (the wing recipe sits before it — P-13nc-U6-9).
+            // W-UX-17: Read shows no lesson titles, so the pointer NAMES the
+            // lesson.
             #expect(text.contains("The chapter's last lesson, \u{201C}\(try #require(lessons.last))\u{201D}, shows how to watch it, answer it and undo it."))
             #expect(lessons.last == "seeing, answering, undoing")
-            // W-UX-17: "way in" is said once ("Variorum calls its way in the door" before).
+            // W-UX-17: "way in" is said once.
             #expect(text.components(separatedBy: "way in").count - 1 <= 1)
 
             // THE TRUTH. "it stays shut until you open it" — the switch and the
@@ -235,15 +224,13 @@ struct TutorialMCPChapterTests {
                 (try Queries.mcpSwitch(db, .server), try Queries.mcpSwitch(db, .openBook))
             }
             #expect(!server && !openBook)
-            // "grants never sync to your other devices" — the grants family is
-            // outside the sync registry entirely.
-            // Stage B R1 B1 (MAJOR): only the GRANTS stay on this Mac. What a
-            // client reads leaves with the client (read_note, search and
-            // export_note hand text over the wire, and a client sends its work
-            // to its model's provider), so the lesson must never say that what
-            // you share stays here — and says plainly where it goes.
-            // VX-197 U8b (A JUSTIFIED EDIT, the ritual — R-13s-22's em dash):
-            // "Your grants stay on this Mac — they never sync…" before.
+            // "Your grants … never sync to your other devices" — the grants
+            // family is outside the sync registry entirely.
+            // Only the GRANTS stay on this Mac. What a client reads leaves
+            // with the client (read_note, search and export_note hand text
+            // over the wire, and a client sends its work to its model's
+            // provider), so the lesson must never say that what you share
+            // stays here — and says plainly where it goes.
             #expect(text.contains("Your grants stay on this Mac and never sync to your other devices."))
             #expect(!text.localizedCaseInsensitiveContains("share stays"),
                     "what you share leaves with the client — only the grants stay")
@@ -254,7 +241,7 @@ struct TutorialMCPChapterTests {
                 #expect(SyncSchema.table(named: table) == nil, "\(table) never syncs")
             }
 
-            // THE TRUTH (VX-168 U2). "except a commit, which stays, as yours
+            // THE TRUTH (VX-168). "except a commit, which stays, as yours
             // do": a client's commit and her own register NO undo entry, and
             // the commit is the only MCP act whose receipt makes no undo claim.
             let stack = UndoStack()
@@ -285,11 +272,10 @@ struct TutorialMCPChapterTests {
             #expect(text.contains("Claude Code, Codex, or Any MCP client"))
             #expect(MCPSetupClient.allCases.map(\.label) == ["Claude Code", "Codex", "Any MCP client"],
                     "the menu the lesson names, in its order")
-            // VX-197 U8b (A JUSTIFIED EDIT, the ritual — VX-205, built at
-            // VX-281): "Then press Copy setup command" taught a button the pane
-            // no longer has. The act's face is the code block's copy icon, in
-            // its upper right, with the act's verb as its help (one act, one
-            // door). RED ON OLD: the old seed says "press Copy setup command".
+            // VX-205: the copy act's face is the code block's copy icon, in its
+            // upper right, with the act's verb as its help (one act, one door)
+            // — no button carries the verb. RED ON OLD: the old seed said
+            // "press Copy setup command".
             let copyVerb = CapabilityRegistry.capability(.mcpCopySetupCommand).verb
             #expect(!text.contains("press \(copyVerb)"), "no button by that name is on the pane")
             #expect(text.contains("choose yours at the top of the setup block: Claude Code, Codex, or Any MCP client. "
@@ -298,30 +284,23 @@ struct TutorialMCPChapterTests {
             #expect(MCPPane.surfaceCapabilities.contains(.mcpCopySetupCommand), "…the one copy act's door")
             #expect(text.contains("a few lines of JSON"))
             #expect(MCPSetupClient.anyClient.text(shimPath: "/x", isDebugBuild: false).contains("\"mcpServers\""))
-            // VX-168 (A JUSTIFIED EDIT, the ritual): Claude Code's one line
-            // clears an earlier user-scope setup, then adds this one.
+            // VX-168: Claude Code's one line clears an earlier user-scope
+            // setup, then adds this one.
             #expect(MCPSetupClient.claudeCode.text(shimPath: "/x", isDebugBuild: false).contains("; claude mcp add -s user"))
             #expect(MCPSetupClient.codex.text(shimPath: "/x", isDebugBuild: false).hasPrefix("codex mcp add"))
             #expect(text.contains("the door is a standard MCP server: one program inside the app"))
             #expect(MCPPaneCopy.stdioLine.contains("standard MCP server")
                 && MCPPaneCopy.stdioLine.contains("one program"), "the pane says the same")
-            // VX-619 (A JUSTIFIED EDIT, the ritual — the VX-620 run, batch 3; her C
-            // pick, 2026-10-27, docs only): the setup card says that a lock or a
-            // quit ends every connection by design and how a client comes back —
-            // Claude Code's road by name, inside the card's O-4 fence (the
-            // provider-neutrality net proves the fence holds it). RED ON OLD:
-            // never said. THE TRUTH lives where the mechanics run: the lock road
-            // stops the server and ends every connection (`MCPStopRoadsDoorTests`,
-            // `MacWillLockTests`; headless `MCPAdviceServerTests.theAdviceSaysALock…`
-            // executes stop → every connection gone → start → a reconnect served),
-            // and the advice says the same, provider-neutral.
-            // VX-818 (A JUSTIFIED EDIT, the ritual — the VX-809 run, batch 4; her
-            // R-818, A-809-20): a LOCK keeps every connection now — the quit
-            // still ends them. THE TRUTH lives where the mechanics run: the lock
-            // road suspends the host and the next ready resumes it on the same
-            // connections (`MCPStopRoadsDoorTests`, `MacWillLockTests`; headless
-            // `MCPAdviceServerTests.theAdviceSaysAQuitEndsEveryConnectionAndALockKeepsThem`
-            // executes both halves). PROVISIONAL words (P-809-4's family).
+            // VX-619, VX-818 (R-818, A-809-20): the setup card says a quit ends
+            // every connection by design and how a client comes back — Claude
+            // Code's road by name, inside the card's O-4 fence (the
+            // provider-neutrality net proves the fence holds it) — and that a
+            // LOCK keeps every connection. THE TRUTH lives where the mechanics
+            // run: the lock road suspends the host and the next ready resumes it
+            // on the same connections (`MCPStopRoadsDoorTests`, `MacWillLockTests`;
+            // headless `MCPAdviceServerTests.theAdviceSaysAQuitEndsEveryConnectionAndALockKeepsThem`
+            // executes both halves), and the advice says the same,
+            // provider-neutral (P-809-4's family).
             #expect(text.contains("Quitting Variorum ends every client's connection, by design. Once it's open "
                                   + "again, reconnect the client: in Claude Code, choose Reconnect for it in /mcp; any "
                                   + "client reconnects when you restart it. Locking Variorum keeps every connection: "
@@ -339,23 +318,21 @@ struct TutorialMCPChapterTests {
             for id in [CapabilityID.mcpApproveClient, .mcpDenyClient, .mcpChangeClientAccess, .mcpRevokeClient] {
                 #expect(text.contains(CapabilityRegistry.capability(id).verb), "\(id)'s verb")
             }
-            // VX-168 (A JUSTIFIED EDIT, the ritual): the limit the setup key
-            // falsified ("Variorum can't check that name") is true of the
-            // build now — and pinned against the rule it describes.
+            // VX-168: the setup key falsified the old limit ("Variorum can't
+            // check that name"); the lesson says the rule as built, pinned
+            // against the rule it describes.
             #expect(!text.contains("Variorum can't check that name"))
-            // VX-198 (A JUSTIFIED EDIT, the ritual — R-VX184-5): "so a second
-            // tool using the same name is turned away" was falsified (the
-            // newest copied setup takes the name); the sentence says the rule
-            // as built, and is pinned against it here.
+            // VX-198 (R-VX184-5): "so a second tool using the same name is
+            // turned away" is false (a client's own newer setup takes the name);
+            // the sentence says the rule as built, and is pinned against it here.
             #expect(!text.contains("a second tool using the same name is turned away"))
-            // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 ladder round 1,
-            // F-1): "Running the setup again moves the name to the new key"
-            // was falsified in its turn — only a CLIENT'S OWN setup (a key
-            // copied for its name) re-binds with zero clicks; an "Any MCP
-            // client" copy under a name she approved waits for her OK
-            // (`MCPSetupKeyRule.decide`'s `.unclaimed` arm, pinned below). The
-            // lesson now says L1's clause verbatim, and the parity guard holds
-            // the guide and the pane to the one rule.
+            // VX-258: "Running the setup again moves the name to the new key"
+            // is false — only a CLIENT'S OWN setup (a key copied for its name)
+            // re-binds with zero clicks; an "Any MCP client" copy under a name
+            // she approved waits for her OK (`MCPSetupKeyRule.decide`'s
+            // `.unclaimed` arm, pinned below). The lesson says L1's clause
+            // verbatim, and the parity guard holds the guide and the pane to
+            // the one rule.
             #expect(!text.contains("Running the setup again moves the name"),
                     "the unscoped re-run sentence (false for an Any-client copy since VX-258)")
             #expect(text.contains("a key that ties that name to it. Running the client's own setup again moves the "
@@ -368,14 +345,13 @@ struct TutorialMCPChapterTests {
             #expect(MCPPaneCopy.clientBoundary.contains(oneRule), "…and L1 says it (the parity guard)")
             #expect(text.contains("where any program running as you can read it"), "K2's non-defeat, said")
             #expect(MCPPaneCopy.clientBoundary.contains("binds that name to it"), "L1 says the same")
-            // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1b): L1 scopes the
-            // re-run to the client's OWN setup and says the Any-client wait (the
-            // guide's lesson 2 is U8's to re-voice — the follow-on run's).
+            // VX-258: L1 scopes the re-run to the client's OWN setup and says
+            // the Any-client wait.
             #expect(MCPPaneCopy.clientBoundary.contains("Running the client's own setup again moves the name to the new key"))
             #expect(MCPPaneCopy.clientBoundary.contains("a setup copied for any MCP client waits for your OK"))
             #expect(MCPPaneCopy.clientBoundary.contains("any of them can read the key"))
-            // VX-197 U8b — LESSON 2 RE-VOICED (VX-258's tab rule, her ruling:
-            // "tie keys to their tab … the re-bind waits for my ok"). The
+            // LESSON 2 RE-VOICED (VX-258's tab rule: a key is tied to its tab,
+            // and any other re-bind waits for her OK). The
             // parity clause above stays byte-shared with L1; the lesson adds
             // what the clause leaves out — which setup is a client's OWN, that
             // it needs no clicks, and where any other waits, seeing nothing
@@ -405,17 +381,16 @@ struct TutorialMCPChapterTests {
             #expect(MCPSetupClient.anyClient.expectedName == nil)
             let bound = MCPSetupKeyRule.Client(id: "c", boundHash: MCPSetupKeyRule.hash("vmk1_first"))
             let second = MCPSetupKeyRule.hash("vmk1_second")
-            // VX-258 (A JUSTIFIED EDIT, the ritual — her ruling: a key re-binds
-            // with zero clicks only the name its setup was copied FOR): "running
-            // the setup again" is the client's OWN setup, so the key carries its
-            // name; an "Any MCP client" copy waits for her OK (pinned beside, so
-            // the sentence's scope is said). U8's guide pass re-voices lesson 2.
+            // VX-258 — a key re-binds with zero clicks only the name its setup
+            // was copied FOR: "running the setup again" is the client's OWN
+            // setup, so the key carries its name; an "Any MCP client" copy
+            // waits for her OK (pinned beside, so the sentence's scope is said).
             #expect(MCPSetupKeyRule.decide(name: "claude-code", client: bound, presentedHash: second,
                                            copiedFor: "claude-code", standing: .unclaimed)
                     == .rebind, "running the setup again moves the name to the new key")
             #expect(MCPSetupKeyRule.decide(name: "claude-code", client: bound, presentedHash: second, standing: .unclaimed)
                     == .awaitRebind, "an Any-client copy under an approved name waits for her OK (VX-258)")
-            // VX-197 U8b: "Any other new setup for a name you approved waits" —
+            // VX-197: "Any other new setup for a name you approved waits" —
             // another tab's copy too, not only an Any-client one.
             #expect(MCPSetupKeyRule.decide(name: "claude-code", client: bound, presentedHash: second,
                                            copiedFor: MCPSetupClient.codex.expectedName, standing: .unclaimed)
@@ -435,17 +410,15 @@ struct TutorialMCPChapterTests {
             let pending = try ops.recordMCPContact(name: "claude-code", version: "1.0")
             #expect(pending.state == .pending)
             #expect(try await reachers(db, page).isEmpty, "a request reaches nothing")
-            // A JUSTIFIED EDIT (13n-c UX walk W-UX-2 — her ruling, sitting round
-            // 6: APPROVE ALONE, GRANT SEPARATE; the ritual): the sentence was
-            // "Approve… lets it in and asks what to share first."; now "Approve…
-            // lets it in, still reaching nothing until you share something: its
-            // sheet offers a first grant, with nothing picked for you."
+            // W-UX-2 (APPROVE ALONE, GRANT SEPARATE): Approve… lets it in still
+            // reaching nothing until you share something, its sheet offering a
+            // first grant with nothing picked.
             #expect(text.contains("still reaching nothing until you share something"))
             #expect(text.contains("with nothing picked for you"))
             #expect(MCPGrantSheet.start(approving: true, mostRecentBookID: "b1").place == .nothing,
                     "the approval sheet picks nothing (the sheet's own start)")
-            // VX-197 U8b — THE TOOLS LINE (U7's carry, builder A's OWED 6):
-            // an approved client with nothing shared is not toolless — it can
+            // THE TOOLS LINE: an approved client with nothing shared is not
+            // toolless — it can
             // always read its own recent acts (P-VX261-2). A connection
             // request and a waiting setup see none (VX-258; the decide arms
             // above). RED ON OLD: never said.
@@ -479,14 +452,12 @@ struct TutorialMCPChapterTests {
             let bracket = Operations.mcpEditCommitNames(client: "claude-code")
             #expect(bracket.before.hasPrefix("before") && bracket.after.hasPrefix("after"))
 
-            // VX-197 U8b — THE STEPS' REACH AS BUILT (VX-184 U3–U5, VX-246,
-            // VX-336 U5–U6). Every act a sentence names is a tool at that rung
-            // in the catalog the wire serves. RED ON OLD: the old Suggest and
-            // Write new sentences named none of the new acts, and the old Edit
-            // sentence (A JUSTIFIED EDIT below) stopped at blocks.
-            // VX-811 (the VX-808 run, Unit B5 — A-808-10's docs tail; PROVISIONAL):
-            // Read also proposes — a read-rung act, its notes waiting at the book's
-            // Arrivals for her. RED ON OLD by absence.
+            // THE STEPS' REACH AS BUILT (VX-184, VX-246, VX-336). Every act a
+            // sentence names is a tool at that rung in the catalog the wire
+            // serves. RED ON OLD: the old Suggest and Write new sentences named
+            // none of the new acts, and the old Edit sentence stopped at blocks.
+            // VX-811 (A-808-10): Read also proposes — a read-rung act, its notes
+            // waiting at the book's Arrivals for her. RED ON OLD by absence.
             #expect(text.contains("Read: it can read and search what you shared, and propose notes to a book, where "
                                   + "they wait at its \(ArrivalsCopy.word) for you to add or dismiss."))
             #expect(MCPToolFacts.rung(of: "propose_notes_to_book") == .read, "proposing is a read-rung act")
@@ -495,18 +466,13 @@ struct TutorialMCPChapterTests {
             for name in ["add_take", "add_takes", "add_comment", "add_comments", "save_lens"] {
                 #expect(MCPToolFacts.rung(of: name) == .suggest, "\(name) is a suggest-rung act")
             }
-            // VX-846 (the VX-809 run, batch 5 — A JUSTIFIED EDIT, the ritual; PROVISIONAL
-            // P-809-6): the truth-pass rule for VX-771's and this run's write-new acts —
-            // a gathering minted on a wing (create_gathering joins the loop) and a note
-            // born wearing its tags (create_note's tags). RED ON OLD by absence.
-            // VX-943 (the VX-915 run, batch 6 — A JUSTIFIED EDIT, the ritual; PROVISIONAL
-            // words, her bundle): the link's opposite joins the sentence ("…which
-            // paragraphs match, or remove a link it made.") and unlink_versions joins
-            // the truth loop. RED ON OLD by absence.
-            // VX-977 (the VX-981 run, batch 2 — A JUSTIFIED EDIT, the ritual; her ruling on
-            // P-915-B6-1, PROVISIONAL words): unlink_versions is an EDIT act now, so the
-            // clause leaves this card (it moves to the Edit card below) and the tool leaves
-            // this truth loop for the edit one. RED ON OLD: the card still said it here.
+            // VX-846 (P-809-6): the truth-pass rule for the write-new acts — a
+            // gathering minted on a wing (create_gathering in the loop) and a
+            // note born wearing its tags (create_note's tags). RED ON OLD by
+            // absence.
+            // VX-977 (P-915-B6-1): unlink_versions is an EDIT act, so its clause
+            // is on the Edit card below, never this one, and the tool is in the
+            // edit truth loop. RED ON OLD: this card said it.
             #expect(text.contains("Write new: it can also make new notes, books, gatherings, chapters and tags, file "
                                   + "notes into books and chapters, and give a book a rule that collects notes by tag. "
                                   + "A note it makes can wear its tags from the start. It can add blocks at the end of "
@@ -527,10 +493,9 @@ struct TutorialMCPChapterTests {
             #expect(try tool("duplicate_book").description.contains(
                 "with_copies: true fills the new book with copies of the notes you can read instead"),
                     "with copies: copies of the notes it can read")
-            // A JUSTIFIED EDIT (the VX-915 ladder's F-3): the description no longer
-            // claims the link must be one "link_versions made" — the act takes any
-            // live version link by its id — so the truth it pins is the id and
-            // where the ids come from (the wire pin: MCPUnlinkVersionsServerTests).
+            // The act takes any live version link by its id, so the truth it
+            // pins is the id and where the ids come from (the wire pin:
+            // MCPUnlinkVersionsServerTests).
             #expect(try tool("unlink_versions").description.contains("by its edge_id"),
                     "the link's opposite takes the link by its id (VX-943)")
             #expect(try tool("unlink_versions").description.contains("the ids come from link_versions' answers"),
@@ -541,37 +506,15 @@ struct TutorialMCPChapterTests {
                                                                      + "is enough"), "write new adds at the end only")
             #expect(try tool("link_versions").description.contains("Name at least one pair"),
                     "the client names which paragraphs match (R-VX187-1)")
-            // VX-168 U2: Edit's step names the deliberate acts — choosing and
-            // committing a take, making a lens the note. THE TRUTH: every act
-            // the sentence names is an edit-rung tool in the catalog.
-            // VX-197 U8b (A JUSTIFIED EDIT, the ritual — R-VX184-1, "as capable
-            // as her at the keyboard"): the Edit step says its reach as built,
-            // inside a note and across the library ("Edit: it can also change,
-            // choose and commit takes, make a lens the note, and divide, merge,
-            // move or delete blocks." before).
-            // VX-596 (A JUSTIFIED EDIT, the ritual — her ruling 2026-10-27, "let's
-            // add the star over the wire"): the new act joins the library's list,
-            // "star, unstar," taught where its rung's acts are named (VX-197's
-            // truth-pass rule); `set_starred` joins the truth loop below.
-            // VX-367 (A JUSTIFIED EDIT, the ritual — the VX-648 run; VX-336's D6
-            // row 14): the eight acts the card left to its general sentence named
-            // one by one, each joining the truth loop (lock_take/unlock_take,
-            // rename_commit, delete_lens, set_block_name, put_back, set_entry_date,
-            // restore_comment, remove_note_from_book); and VX-639's gatherings.
-            // VX-977 (the VX-981 run, batch 2 — A JUSTIFIED EDIT, the ritual; PROVISIONAL
-            // words): "unlink two notes as versions" joins the library's list, and
-            // unlink_versions the truth loop below. RED ON OLD by absence.
-            // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT, the
-            // ritual; PROVISIONAL words): "rename a tag", and "set a gathering's
-            // lanes and move a note from one lane to another" join the library's
-            // list; rename_tag, set_gathering_lanes and move_note_to_lane the loop.
-            // The structural acts and forms (A JUSTIFIED EDIT;
-            // `notes/plans/vx-1166-execution-plan.md`): a passage extracted, a
-            // passage moved into a new take, a take or a block's other takes turned
-            // into blocks, and the divide's and merge's forms join the note's list;
-            // extract_block, move_span_to_take and take_to_block the loop, each
-            // form's truth read from its tool's description below. RED ON OLD by
-            // absence.
+            // THE EDIT STEP says its reach as built (R-VX184-1: as capable as
+            // her at the keyboard), inside a note and across the library, each
+            // act named one by one (VX-367) — the deliberate acts (VX-168), the
+            // star (VX-596), a gathering's acts (VX-639), the unlink (VX-977),
+            // a tag's rename and a gathering's lanes (VX-1050, VX-1079), and the
+            // structural acts and their forms (`notes/plans/vx-1166-execution-plan.md`).
+            // THE TRUTH: every act the sentence names is an edit-rung tool in
+            // the catalog (the loop below), each structural form's truth read
+            // from its tool's description. RED ON OLD by absence.
             let editStep = """
                 Edit: it can also do most of what you can do at the keyboard. In a note, it can change, choose, \
                 commit, lock or unlock, archive or delete takes, restore a commit or rename it, make a lens the note \
@@ -637,14 +580,13 @@ struct TutorialMCPChapterTests {
                          // VX-367's eight, one by one.
                          "lock_take", "unlock_take", "rename_commit", "delete_lens", "set_block_name", "put_back",
                          "set_entry_date", "restore_comment", "remove_note_from_book",
-                         // VX-846 (the VX-809 run, batch 5 — A JUSTIFIED EDIT, the ritual): this
-                         // run's edit-rung acts, named in the library's list (VX-812 · VX-813 · VX-807).
+                         // The tag swap, a book's order and the book move, in the library's
+                         // list (VX-812 · VX-813 · VX-807).
                          "replace_tag", "set_book_order", "move_book_to_wing",
-                         // VX-977 (the VX-981 run, batch 2 — A JUSTIFIED EDIT, the ritual): the
-                         // unlink, named in the library's list ("unlink two notes as versions").
+                         // The unlink, in the library's list ("unlink two notes as versions").
                          "unlink_versions",
-                         // VX-1079 + VX-1050 (the VX-1085 run, batch 6 — A JUSTIFIED EDIT, the
-                         // ritual): the lanes' two acts and the tag rename, in the library's list.
+                         // The lanes' two acts and the tag rename, in the library's list
+                         // (VX-1079, VX-1050).
                          "set_gathering_lanes", "move_note_to_lane", "rename_tag",
                          // The structural acts, in the note's list.
                          "extract_block", "move_span_to_take", "take_to_block"] {
@@ -680,9 +622,8 @@ struct TutorialMCPChapterTests {
             #expect(try tool("delete_comment").description.contains("With edit on the note you may delete any comment"),
                     "any comment at edit (R-VX188-1)")
 
-            // VX-197 U8b (A JUSTIFIED EDIT, the ritual — U4's OWED, U8a's
-            // description truth): "When it changes a take, Variorum commits
-            // the take just before and just after" was true only of a take's
+            // "When it changes a take, Variorum commits the take just before
+            // and just after" was true only of a take's
             // WORDS, and the first commit is skipped when the take's latest
             // commit already holds them. THE TRUTH below runs the act.
             #expect(!text.contains("commits the take just before and just after"))
@@ -691,8 +632,8 @@ struct TutorialMCPChapterTests {
                                   + "new words, so you can always compare and come back. Both commits stay even if you "
                                   + "undo the edit."))
 
-            // VX-197 U8b — WHO WROTE WHAT: the label rule (her VX-197 split,
-            // VX-267's form) and the comment rule (VX-260). RED ON OLD.
+            // WHO WROTE WHAT: the label rule (VX-197's split, VX-267's form)
+            // and the comment rule (VX-260). RED ON OLD.
             let suggested = MCPWriteTools.aiLabel(client: placeholderName, own: "english")
             #expect(suggested == "\(placeholderName)\(MCPWriteTools.labelSeparator)english")
             #expect(MCPWriteTools.labelSeparator == " \u{00B7} ", "the dot the lesson names")
@@ -713,10 +654,10 @@ struct TutorialMCPChapterTests {
                                   + "which can delete any comment."))
             #expect(MCPToolFacts.rung(of: "delete_comment") == .suggest)
 
-            // VX-197 U8b — R-VX184-2: "three acts stay hers alone: Private,
-            // Seal, Own … though the AI should know about them so it can tell
-            // a user that they might want that." The chapter and the advice
-            // say the same three; no tool can do any of them. RED ON OLD.
+            // R-VX184-2: three acts stay hers alone — Private, Seal, Own — and
+            // a client knows about them so it can tell a user she might want
+            // one. The chapter and the advice say the same three; no tool can
+            // do any of them. RED ON OLD.
             #expect(text.contains("Three things stay yours alone, whatever you grant: marking something Private, "
                                   + "sealing a book, and making a book own its notes. A client knows what each one does "
                                   + "and may suggest one when it would help, but only you can do it."))
@@ -733,13 +674,13 @@ struct TutorialMCPChapterTests {
                         "\(name): no tool marks Private, seals or owns")
             }
             // Where, and how long — the durations by their own words.
-            // VX-549 (A JUSTIFIED EDIT — the places card names a gathering).
+            // VX-549: the places card names a gathering.
             #expect(text.contains("one note; one book, with its notes now and any added to it later; one gathering, "
                                   + "with the notes its rule gathers now; or a whole wing"))
             // The wing and the open book never overclaim: the exceptions are
             // named, and "the next lesson" really is the one that names them.
-            // W-UX-17 (A JUSTIFIED EDIT, the ritual): the exceptions are named
-            // where they are pointed at — Read shows no lesson titles.
+            // W-UX-17: the exceptions are named where they are pointed at —
+            // Read shows no lesson titles.
             #expect(text.contains("everything in it, except what always asks: your daily Journal's entries and anything Private (the next lesson)"))
             #expect(text.contains("read everything, always, again except what always asks"))
             #expect(lessons[3] == "what always asks")
@@ -779,26 +720,23 @@ struct TutorialMCPChapterTests {
             #expect(!MCPGrantRule.Grant(
                 id: "g", rung: .read, scopeKind: .note, scopeID: loose, duration: .once,
                 consumedAt: "2026-07-01T00:00:00.000Z").isLive, "spent, it reaches nothing more")
-            // 13n-c U6 — the fourth card (VX-273 + VX-160), prose then truth.
-            // VX-549 — FLIPPED DELIBERATELY (her sitting 2026-10-27, RATIFIED:
-            // "the supersession of VX-273's facts-only rule is RATIFIED.
-            // Gathering joins the grant scopes"): the card said "A wing grant
-            // also lets a client read that wing's gatherings; a gathering is
-            // never shared on its own" — now it teaches the gathering grant.
+            // The fourth card (VX-273 + VX-160), prose then truth. VX-549: a
+            // gathering is a grant place of its own, and the card teaches the
+            // gathering grant (an old card's "never shared on its own" is
+            // pinned gone below).
             #expect(text.contains("A gathering grant follows your tags: a note is in reach the moment it wears "
                                   + "what the gathering's rule asks for, and out of reach when it stops"))
             #expect(text.contains("With write new, a client can add a note to the gathering, and the note wears "
                                   + "the tags the rule needs"))
-            // VX-596 (A JUSTIFIED EDIT — the ticket's wording point 5): the star
-            // clause, and its truth — the wire's plan for a rule only a star
-            // satisfies stars the note (it refused before VX-596).
+            // VX-596: the star clause, and its truth — the wire's plan for a
+            // rule only a star satisfies stars the note.
             #expect(text.contains("the note wears the tags the rule needs, starred if the rule needs a star"))
             let starOnly = try ops.createReading(
                 name: "starred drafts", kind: .gathering, querySpec: try RuleGrammar.encode(.star))
             let wirePlan = try await db.read { try Queries.gatheringWireMintOutcome($0, reading: starOnly) }
             #expect(wirePlan == .plan(.init(tagIDs: [], star: true)), "the client's new note is starred")
             #expect(!text.contains("never shared on its own"))
-            // VX-639 (her RB-7 ruling, 2026-10-28): the gathering's own acts at
+            // VX-639 (RB-7): the gathering's own acts at
             // edit, and its truth — those tools act under a gathering grant at
             // edit, and the rule's never does.
             #expect(text.contains("With edit, it can also rename, star, archive or delete the gathering itself, but "
@@ -812,7 +750,7 @@ struct TutorialMCPChapterTests {
                                   + "in the wing it goes to"))
             #expect(text.contains("the note leaves its books there, its tags come along, and "
                                   + "\u{2325}\u{2318}Z brings it back"))
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): the book move
+            // VX-846 (P-809-6): the book move
             // (VX-807 — A-809-2's grants) and the two it never moves on the wire
             // (A-809-16's gathering; R-805-5's daily Journal). THE TRUTH is the
             // catalog's: its rung and its own description's sentence (the acts are
@@ -824,7 +762,7 @@ struct TutorialMCPChapterTests {
                     "a gathering grant never lists it")
             #expect(try tool("move_book_to_wing").description.contains(
                 "A gathering and the daily Journal move only by the author's hand"))
-            // "read that wing's gatherings": codex's Home-wing read grant reaches
+            // A wing grant reads its wing's gatherings: codex's Home-wing read grant reaches
             // a Home gathering; claude-code's book grant never does.
             let topic = try ops.createTag(name: "drafts")
             let gathering = try ops.createReading(
@@ -841,8 +779,7 @@ struct TutorialMCPChapterTests {
             }
             #expect(try await reachesGathering("codex"), "a wing grant reaches its gatherings")
             #expect(try await !reachesGathering("claude-code"), "a book grant never does")
-            // VX-549 — FLIPPED DELIBERATELY: "never shared on its own: no grant
-            // may name one" is superseded. A grant NAMES the gathering (its own
+            // VX-549: a grant NAMES the gathering (its own
             // scope kind — never the book road), and it "follows your tags": a
             // note is in reach once it wears the rule's tag, out once it stops.
             let codex = try #require(try await db.read { try Queries.mcpClient($0, name: "codex") })
@@ -898,8 +835,8 @@ struct TutorialMCPChapterTests {
             try ops.setMCPSwitch(.openBook, on: true)
             #expect(try await reachers(db, loose).contains("local-llama"))
 
-            // VX-197 U8b — THE TRUTH of the commit sentence, on the wire's own
-            // act (`editTakeUnderInsurance`; the headless twin is U8a's
+            // THE TRUTH of the commit sentence, on the wire's own act
+            // (`editTakeUnderInsurance`; the headless twin is
             // `MCPEditServerTests.editTakesBeforeCommitIsDedupedAndTheDescriptionSaysSo`).
             let editStack = UndoStack()
             let editOps = Operations(undoStack: editStack)
@@ -941,7 +878,7 @@ struct TutorialMCPChapterTests {
             #expect(try await db.read { try Variant.fetchOne($0, key: take) }?.label == "english",
                     "trimmed, as given — no client name")
 
-            // VX-197 U8b — THE TRUTH of the comment rule (VX-260; the
+            // THE TRUTH of the comment rule (VX-260; the
             // headless twin is `MCPCommentWordsServerTests`): a comment a
             // client left is its own while its words are; her edit makes it hers.
             let block = try #require(try await db.read { try Queries.renderPost($0, containerID: page).first })
@@ -966,8 +903,8 @@ struct TutorialMCPChapterTests {
             #expect(text.contains("Always is never offered for them."))
             #expect(text.contains("choose \(PrivateMarkCopy.rowWords)"), "the note's row, by its own words")
             #expect(text.contains("in its Book Settings"))
-            // VX-641 (her ruling 2026-10-28 — a JUSTIFIED EDIT, the ritual): the
-            // card says when the row appears, and its truth is the rule both rows
+            // VX-641: the card says when the row appears, and its truth is the
+            // rule both rows
             // read (`MCPLibraryClients.showsPrivateRow`).
             #expect(text.contains("Both appear once an AI client has connected to this library, and always on "
                                   + "anything already marked Private."))
@@ -977,14 +914,14 @@ struct TutorialMCPChapterTests {
             #expect(text.contains("Other books with date-stamped entries share like any book"))
             #expect(CollectingCopy.journalTraitValue.hasPrefix("date-stamped"),
                     "the trait, by the Book Settings row's own word")
-            // W-UX-17 (A JUSTIFIED EDIT, the ritual): "An entry ⌘J made" read oddly.
+            // W-UX-17: "An entry ⌘J made" read oddly; the sentence says it plainly.
             #expect(text.contains("An entry made with \u{2318}J keeps asking even if you later file it in another book."))
             #expect(text.contains("Snippets can't be reached through the door at all"))
             #expect(text.contains("Snippets is the one room every wing shares"))
             let wingChord = try #require(CapabilityRegistry.capability(.switchWing).shortcutLabel)
             #expect(text.contains("(\(wingChord) switches wings)"))
             #expect(text.contains("looks exactly like something that isn't there"))
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): VX-825's law for
+            // VX-846 (P-809-6): VX-825's law for
             // refusals, said for the person (A-809-4's hidden-cause class). THE TRUTH
             // is the wire's own sentences — each names nothing (no book, no count, no
             // kind); their acts are `MCPHiddenCauseServerTests`' and the two-store
@@ -1065,15 +1002,15 @@ struct TutorialMCPChapterTests {
             let share = CapabilityRegistry.capability(.mcpShareThisNote)
             #expect(text.contains("\(try #require(share.shortcutLabel)) (Edit \u{25B8} \(share.verb))"))
             #expect(text.contains("until it disconnects if it's connected, otherwise once, never always"))
-            // 13n-c UX walk W-UX-19: the pane's rows carry Change… beside Revoke.
+            // W-UX-19: the pane's rows carry Change… beside Revoke.
             #expect(text.contains("with \(CapabilityRegistry.capability(.mcpChangeGrant).verb) to raise or lower it and \(CapabilityRegistry.capability(.mcpRevokeGrant).verb) to take it back"))
             #expect(MCPPane.surfaceCapabilities.contains(.mcpChangeGrant))
-            // VX-515 (the VX-548 run): the tab's own add door, by its own words.
+            // VX-515: the tab's own add door, by its own words.
             #expect(text.contains("\(CapabilityRegistry.capability(.mcpShareAnotherPlace).verb) adds one beside them"))
             #expect(MCPPane.surfaceCapabilities.contains(.mcpShareAnotherPlace))
             #expect(text.contains("with \(MCPShareCopy.change) to adjust it and \(MCPShareCopy.revokeDoor) to take it back"))
 
-            // THE TRUTH — ⌥⌘A's decision (D1): the newest grant's client and
+            // THE TRUTH — ⌥⌘A's decision: the newest grant's client and
             // step; connected → until it disconnects, else once; never always;
             // no history → the sheet on this note.
             let newest = MCPShareChord.Newest(clientID: "c", clientName: "claude-code", rung: .suggest)
@@ -1095,14 +1032,12 @@ struct TutorialMCPChapterTests {
         }
     }
 
-    // MARK: - Lesson 6 — how to use it (her ruled lesson, 13n-c U6 JOB 4)
+    // MARK: - Lesson 6 — how to use it (her ruled lesson)
 
-    /// **HER RULED LESSON** (her sitting, 2026-10-11, third round — "fold in
-    /// the 'How to use it' — I think specific examples would be good"; "We
-    /// should help people with how to use AI within the note and within the
-    /// app"): four worked recipes, each sentence EXECUTED. The wire's half of
-    /// the same facts is already proven server-side and cited, never
-    /// duplicated: `MCPWriteServerTests.theFactCheckShapeLandsATakeBeside…`
+    /// **HER RULED LESSON** — specific examples of using AI within the note
+    /// and within the app: four worked recipes, each sentence EXECUTED. The
+    /// wire's half of the same facts is already proven server-side and cited,
+    /// never duplicated: `MCPWriteServerTests.theFactCheckShapeLandsATakeBeside…`
     /// (a suggest book grant's takes land labeled and unchosen, the shown
     /// text unchanged, one undo walks the last act back),
     /// `.aSuggestGrantProvablyCannotModifyAnExistingTake`,
@@ -1194,9 +1129,8 @@ struct TutorialMCPChapterTests {
             #expect(text.contains("For help across everything, grant a whole wing instead: it reaches every note, "
                                   + "book and gathering in the wing except what always asks"))
             #expect(lessons[3] == "what always asks", "the words name lesson 4")
-            // VX-197 U8b (A JUSTIFIED EDIT, the ritual — R-13s-22's em dash):
-            // the exception is parenthesized now ("…always asks — your daily
-            // Journal's … one note." before), so the sentence closes ")".
+            // R-13s-22: the exception is parenthesized (no em dash), so the
+            // sentence closes ")".
             #expect(text.contains("except what always asks (your daily Journal's entries and anything marked "
                                   + "Private, which a client reaches only through a grant on that one note)."))
             #expect(text.contains("So mark Private whatever should stay off-limits first, then grant the wing."))
@@ -1240,7 +1174,7 @@ struct TutorialMCPChapterTests {
             #expect(try await db.read { try Queries.mcpGrant($0, id: onceID) }?.ruleGrant.isLive == false,
                     "spent, it reaches nothing more")
 
-            // ——— VX-197 U8b — the recipes beside her four (RED ON OLD) ———
+            // ——— The recipes beside her four (RED ON OLD) ———
             // Her four lead, unchanged and in her order (above); organization,
             // a revision and a long job follow, in that order.
             let organized = try #require(text.range(of: "Your AI can help keep the library in order, too."))
@@ -1260,8 +1194,7 @@ struct TutorialMCPChapterTests {
             #expect(MCPSession.instructions.contains("put plans, summaries and research into notes"),
                     "the advice says the same (U8a)")
             #expect(MCPToolFacts.scopes(of: "create_book") == [.wing], "making a book takes a wing grant")
-            // VX-846 (the VX-809 run, batch 5 — A JUSTIFIED EDIT, the ritual; PROVISIONAL
-            // P-809-6): the truth fix A-809-11 (P-809-8) owes the sentence — a client's
+            // VX-846 (P-809-6): the sentence says A-809-11's truth (P-809-8) — a client's
             // tag never SEATS a note where membership fences it, so a Private book and
             // the daily Journal hear it at Arrivals — and VX-825's propose-then-you-delete
             // story (`tag_unused_in_reach`). Both truths below.
@@ -1339,8 +1272,8 @@ struct TutorialMCPChapterTests {
                 """
             #expect(text.contains(revisionRecipe))
             #expect(compareKey == 5)
-            // VX-676 (A JUSTIFIED EDIT, the ritual — her sitting + amendment): a
-            // show lands as an offer, so the recipe says Variorum offers Compare.
+            // VX-676: a show lands as an offer, so the recipe says Variorum
+            // offers Compare.
             #expect(text.contains("Ask your AI to show you the two side by side, and Variorum offers to open "
                                   + "\(PostMode.compare.rawValue) on them."))
             #expect(try tool("duplicate_note").description.contains("Needs read on the note and write new on its wing"))
@@ -1400,22 +1333,18 @@ struct TutorialMCPChapterTests {
 
     // MARK: - Lesson 7 — seeing, answering, undoing
 
-    /// 13n-c U6 JOB 4 (A JUSTIFIED EDIT, the ritual): lesson six → seven, the
-    /// index and the name follow her ruled lesson's seat.
+    /// The chapter's last lesson, seated after her ruled lesson 6.
     @Test func lessonSevenSeeingAnsweringUndoing() async throws {
         try await withGuideWorld { session, db, guideID in
             let text = try await prose(db, guideID, lessons[6])
-            // VX-197 U8b (A JUSTIFIED EDIT, the ritual — VX-184 U2's carry,
-            // VX-185): a gathering wears the icon on the Bookcase too ("a small
-            // icon beside a book means…" before).
+            // VX-185: a gathering wears the icon on the Bookcase too.
             #expect(text.contains("On the Bookcase, a small icon beside a book or a gathering means a client can "
                                   + "reach it."))
-            // VX-197 U8b — THE ICON'S ROWS AS BUILT (VX-268 at VX-281; VX-330
-            // at VX-336 U6b; the ⌘L sheet): every host renders the one icon
-            // and declares its acts (`MCPSharedRowsRulesTests`' hosts), and a
-            // book panel chapter that IS its one note wears that note's icon
-            // (`BookPanelMCPMarksTests`). RED ON OLD: "the guide still says
-            // Bookcase only".
+            // THE ICON'S ROWS AS BUILT (VX-268; VX-330; the ⌘L sheet): every
+            // host renders the one icon and declares its acts
+            // (`MCPSharedRowsRulesTests`' hosts), and a book panel chapter that
+            // IS its one note wears that note's icon (`BookPanelMCPMarksTests`).
+            // RED ON OLD: the guide named the Bookcase only.
             let wingChord = try #require(CapabilityRegistry.capability(.switchWing).shortcutLabel)
             let iconRows = """
                 The same icon shows on notes, books and gatherings in the Library, on notes in the Pool, on the \
@@ -1439,27 +1368,26 @@ struct TutorialMCPChapterTests {
                     "a chapter sharing a row with its one note wears that note's icon")
             #expect(text.contains("(through the Home wing grant, say)"))
             #expect(text.contains("with \(MCPShareCopy.change) and \(MCPShareCopy.revoke)"))
-            // VX-900 (A JUSTIFIED EDIT — F-900-D, PROVISIONAL wording): the
-            // masthead no longer waits for the server ("while the door is
-            // open" is gone), the lock is the closed eye since VX-831, and the
-            // server-off face is taught whole; no em dash (R-13s-22, the
-            // chapter's own sweep above).
+            // VX-900 (F-900-D): the masthead never waits for the server (the
+            // old "while the door is open" pinned gone), the lock is the closed
+            // eye (VX-831), and the server-off face is taught whole; no em dash
+            // (R-13s-22, the chapter's own sweep above).
             #expect(text.contains("Inside a note, the same icon sits at the right end of the context bar above the "
                                   + "page, or a closed eye when the note is Private. While the server is off, both "
                                   + "still show, greyed out."))
             #expect(!text.contains("while the door is open"), "the masthead's icon no longer waits for the server")
             #expect(!text.contains("or a lock when the note is Private"), "the lock retired into the eye (VX-831)")
-            // Stage B R1 B10: Activity is coarse and capped (the store keeps the
+            // Activity is coarse and capped (the store keeps the
             // newest `mcpActivityCap` lines), so the lesson says "recently",
             // never "every call".
             #expect(text.contains("under \(MCPPaneCopy.activitySection), the calls clients made recently"))
             #expect(!text.contains("every call"))
             #expect(Operations.mcpActivityCap == 500, "the log is capped — 'recently' is the true word")
-            // Stage B R2-5 (B10's class, on the pane): the empty Activity line
-            // says the same — never "every call".
+            // On the pane, the empty Activity line says the same — never
+            // "every call".
             #expect(MCPPaneCopy.noActivity.contains("the calls clients made recently"), "the pane says the same")
             #expect(!MCPPaneCopy.noActivity.contains("every call"))
-            // VX-197 U8b — VX-261: a client reads its OWN recent acts, and
+            // VX-261: a client reads its OWN recent acts, and
             // Activity says so in the pane's own words (P-VX261-2). RED ON OLD.
             let checked = MCPPaneCopy.activityLine(MCPActivityFace.Line(
                 id: 1, clientName: placeholderName, act: "list_my_activity", targetKind: nil, targetID: nil,
@@ -1484,27 +1412,21 @@ struct TutorialMCPChapterTests {
             let undo = EditorCommands.undoMenuTitle(
                 for: Operations.MCPWriteAct.take.undoLabel(client: "claude-code"))
             #expect(undo == "Undo claude-code's take")
-            // 13n-c O-4 (A JUSTIFIED EDIT, the ritual — her ask: no provider
-            // hardwired outside the setup): the lesson quotes the menu's words
-            // over a PLACEHOLDER name, composed by the menu's own functions —
+            // O-4 (no provider hardwired outside the setup): the lesson quotes
+            // the menu's words over a PLACEHOLDER name, composed by the menu's
+            // own functions —
             // the real client's title above is the same shape.
             let placeholder = EditorCommands.undoMenuTitle(
                 for: Operations.MCPWriteAct.take.undoLabel(client: "\u{2039}name\u{203A}"))
             #expect(text.contains("the Edit menu names it after the client: \(placeholder)."))
             #expect(!text.localizedCaseInsensitiveContains("claude"))
-            // VX-846 (the VX-809 run, batch 5 — PROVISIONAL P-809-6): the list behind
-            // ⌥⌘O (VX-679, her R-679) — her header's words over the placeholder, the
-            // row's two doors (text: go there; the icon: what it asked or did). THE
+            // VX-846 (P-809-6): the list behind ⌥⌘O (VX-679, R-679) — the row's
+            // two doors (text: go there; the icon: what it asked or did) — and
+            // its heading (VX-902, F-902): the setup menu's LABEL where its
+            // table names the client, else MCP, never the client's own name,
+            // said provider-neutral (O-4) in its own sentence (R-13s-22). THE
             // TRUTH is the section's own copy and declarations (its acts are
             // `MCPTrailTests`').
-            // VX-902 (A JUSTIFIED EDIT, the ritual — the VX-914 run, batch 1; her #264
-            // word, PROVISIONAL F-902): the heading drops "From ‹client-name›" — the
-            // setup menu's label where its table names the client, else MCP — so the
-            // card says so, provider-neutral (O-4: no provider outside the setup).
-            // (The VX-914 gate round: its own sentence, no em dash — R-13s-22's rule above.)
-            // The VX-914 ladder's N1 (A JUSTIFIED EDIT — the card's literal follows
-            // its one honest word swap): the heading shows the setup menu's LABEL,
-            // never the client's own name, so the card says "the setup menu's label".
             #expect(text.contains("Near the bottom of the sidebar, a list for each client keeps each place that "
                                   + "client showed you or changed this session: click a row to go there, or the "
                                   + "icon at its end to see what it asked or did. Each list is headed MCP, or From "
@@ -1535,8 +1457,7 @@ struct TutorialMCPChapterTests {
                 return item
             }
             #expect(MCPReceiptCopy.line(items).contains("added 3 tags"), "the line counts them")
-            // VX-676 (A JUSTIFIED EDIT, the ritual — her sitting 2026-10-28 and her
-            // mid-run amendment): the frontmost-only sentence is retired; the
+            // VX-676: the frontmost-only sentence is retired (pinned gone); the
             // lesson says the ask, its line, its two ends, ⌥⌘O, and the dial in
             // the pane's own words (RED ON OLD by absence).
             #expect(!text.contains("it can only while Variorum is the app in front"), "the retired rule")
@@ -1548,9 +1469,9 @@ struct TutorialMCPChapterTests {
             #expect(text.contains("\u{201C}\(MCPPaneCopy.showDialTitle)\u{201D} can be set to "
                                   + "\(MCPPaneCopy.showDialChoice(.moveAtOnce)) instead (only while Variorum is the app "
                                   + "in front; if you've been away, it still asks) or to \(MCPPaneCopy.showDialChoice(.never))."))
-            // VX-197 U8b — Compare from the wire (VX-298) and link_versions'
-            // receipt (VX-187 at VX-336 U6a): both land in Compare. The landing
-            // itself is U6a's `MCPCompareLandingTests` (the Mac batch). RED ON OLD.
+            // Compare from the wire (VX-298) and link_versions' receipt
+            // (VX-187): both land in Compare. The landing itself is
+            // `MCPCompareLandingTests`. RED ON OLD.
             #expect(text.contains("when it links two notes as versions, \(MCPReceiptCopy.openDoor) shows them side by "
                                   + "side in \(PostMode.compare.rawValue)."))
             #expect(try tool("link_versions").description.contains("opens the two side by side in Compare"))

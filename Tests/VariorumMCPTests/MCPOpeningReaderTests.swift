@@ -7,11 +7,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-952 (the VX-981 run, batch 4 — born at the VX-940 run as F-W4-3) — THE
-// OPENING READ, BUFFERED. The pre-initialize window read every opening line a
-// byte at a time (`MCPOpeningWindow.readLine`): a 1 MiB opening line cost about
-// a million `read` calls on the handshake's own thread — bounded and off the
-// pool, a performance cost only. The opening now reads in chunks
+// VX-952 — THE OPENING READ, BUFFERED. The pre-initialize window read every
+// opening line a byte at a time (`MCPOpeningWindow.readLine`): a 1 MiB opening
+// line cost about a million `read` calls on the handshake's own thread —
+// bounded and off the pool, a performance cost only. The opening now reads in chunks
 // (`MCPOpeningWindow.Reader`), with the one care the ticket names: whatever it
 // read past its own lines reaches the transport untouched (`leftover`), the
 // replayed `initialize` and anything pipelined behind it included. An

@@ -2,22 +2,21 @@
 //  MCPShowOfferFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-676 + VX-675 (the VX-677 run, batch 3 — the record
-//  `notes/plans/fixes/vx-677-editor-panes-ai-door.md`, BATCH 3 RECORD): the
-//  app half of `show_in_app` LANDING AS AN OFFER, and of a SAVED VERSION's
-//  full-size open. Her sitting (2026-10-28): the ask presents at the toast's
-//  FULL prominence; after the toast fades it HOLDS the quiet line at the bottom
+//  VX-676 + VX-675 (the record `notes/plans/fixes/vx-677-editor-panes-ai-door.md`):
+//  the app half of `show_in_app` LANDING AS AN OFFER, and of a SAVED VERSION's
+//  full-size open. Her rulings: the ask presents at the toast's FULL
+//  prominence; after the toast fades it HOLDS the quiet line at the bottom
 //  bar's trailing end until taken, replaced by a newer ask, or the client
 //  disconnects; the line carries its own small ✕ (it kills the ask) and the
 //  toast's ✕ sends it to the line; the ⌥⌘O family takes it from the keyboard;
-//  Activity logs the ask and the take. Her amendment: a background arrival is
-//  the ask under every dial value but never; nothing raises a window.
+//  Activity logs the ask and the take; a background arrival is the ask under
+//  every dial value but never; nothing raises a window.
 //
 //  Every pin drives the door's REAL road (`MCPDoor.agentShow` with a standing
 //  provider — the hook's own body), so the offer pins are red on `rev676` (the
 //  old etiquette: moved in front, refused away) and the version pins on
-//  `rev675`. Every read is bound before an assertion reads it (the record's
-//  F-B3-1 — no closure inside a testing macro in these nested closures).
+//  `rev675`. Every read is bound before an assertion reads it (no closure
+//  inside a testing macro in these nested closures).
 //
 
 import Dependencies
@@ -92,7 +91,7 @@ private struct Rig {
     }
 }
 
-// MARK: - A place that EXISTS (the VX-677 ladder round 1, F-L2)
+// MARK: - A place that EXISTS (F-L2)
 
 /// Her press re-reads the place an ask (or a receipt) names before it opens it (F-L2 — the grant
 /// ask's own road), so a pin's ask must name a place that EXISTS, as a real ask always does (the
@@ -181,14 +180,13 @@ struct MCPShowOfferFacesTests {
     /// receipt style OFF too (it is an offer, never a receipt) — with its door and its ✕.
     /// **RED on `rev676`.**
     ///
-    /// **Staged as an ask can only arrive: the server ON, the asking client CONNECTED** (DA-1,
-    /// the VX-677 fixes unit — the record's FIXES RECORD, F-2). The first form asked from a
-    /// client that was never connected on a store whose server switch was OFF, and the door's
-    /// first snapshot then did exactly what it must: `reconcileServer` stopped the (absent)
-    /// server and `adoptConnected([])` ended the ask — "its client is gone" (ruling (2)) — so
-    /// the line read nil after the 300-ms wait while every other offer pin, reading before
-    /// that first snapshot, passed. Live (the final walk's W-676-1, both voices) the line held
-    /// to +21.5 / +25.5 s with the server on and claude-code connected.
+    /// **Staged as an ask can only arrive: the server ON, the asking client CONNECTED.** Asked
+    /// from a client never connected, on a store whose server switch is OFF, the door's first
+    /// snapshot does exactly what it must: `reconcileServer` stops the (absent) server and
+    /// `adoptConnected([])` ends the ask — its client is gone (ruling (2)) — so the line would
+    /// read nil after the 300-ms wait while every other offer pin, reading before that first
+    /// snapshot, passed. Live, in both voices, the line held to +21.5 / +25.5 s with the
+    /// server on and claude-code connected.
     @Test func afterTheToastFadesTheAskHoldsTheQuietLine() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in
             session.status.dismissAfter = .milliseconds(60)
@@ -283,8 +281,8 @@ struct MCPShowOfferFacesTests {
     /// client's name, on the row its ask named. **RED on `rev676`.**
     @Test func takingTheAskOpensItAndLogsTheTake() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
-            // F-L2 (the VX-677 ladder round 1) — STAGING ONLY, assertions unchanged: the ask names
-            // a book that exists, as a real ask does (her press now re-reads its place).
+            // F-L2 — STAGING ONLY: the ask names a book that exists, as a real ask does (her
+            // press re-reads its place).
             try await stageBook(db, "r1", name: "lessons")
             let rig = Rig(session)
             defer { rig.door.detach() }
@@ -316,8 +314,8 @@ struct MCPShowOfferFacesTests {
     /// last change opens as before. **RED on `rev676`** (no ask: the chord stays grey).
     @Test func commandOptionOTakesAStandingAskFirstThenTheLastChange() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
-            // F-L2 (the VX-677 ladder round 1) — STAGING ONLY, assertions unchanged: the ask's note
-            // and the change's book exist, as real ones do (her press now re-reads the place).
+            // F-L2 — STAGING ONLY: the ask's note and the change's book exist, as real ones do
+            // (her press re-reads the place).
             try await stageNote(db, "asked", title: "asked")
             try await stageBook(db, "written-book", name: "w")
             let rig = Rig(session)
@@ -355,7 +353,7 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    // MARK: - Her press re-reads the place (the VX-677 ladder round 1, F-L2)
+    // MARK: - Her press re-reads the place (F-L2)
     //
     // Every read below is bound to a local BEFORE a macro reads it — no closure, `&&` or `??`
     // inside `#expect`/`#require` (VX-692).
@@ -468,12 +466,12 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    /// **F-L2 (batch 3's F-B3-2 folded in) — RED ON OLD: a write receipt's Open ›, and ⌥⌘O's
+    /// **F-L2 — RED ON OLD: a write receipt's Open ›, and ⌥⌘O's
     /// last-change arm, on a change whose place is GONE.** The receipt road shared the take's hole:
     /// an AI's write landed, its note died, and her Open › (or ⌥⌘O) still adopted the dead id — a
     /// pane on a tombstone, nothing said. Now the same re-read: gone ⇒ a refusal naming the place
     /// and the client, nothing opens, and the gone change is no longer the last change ⌥⌘O can open
-    /// — the chord greys (PROVISIONAL P-FL2-1: a door whose only press refuses is a dead door).
+    /// — the chord greys (P-FL2-1: a door whose only press refuses is a dead door).
     /// Old: four failing expectations per arm.
     @Test func aReceiptsOpenOnAGoneChangeSaysSoAndOpensNothing() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in
@@ -531,7 +529,7 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    /// **F-L2 (the fold-in) — the GUARD: a receipt's Open › and ⌥⌘O on a change whose place
+    /// **F-L2 — the GUARD: a receipt's Open › and ⌥⌘O on a change whose place
     /// STANDS open it exactly as before**, say nothing, and keep it ⌥⌘O's last change (the chord
     /// lit). Green on both trees.
     @Test func aReceiptsOpenOnAStandingChangeStillOpensIt() async throws {
@@ -569,7 +567,7 @@ struct MCPShowOfferFacesTests {
     /// lands when the note's detail never registers inside the wait (here a bare router, the wait
     /// shrunk) — and the old roads said nothing. Her words now say so (never the wire's
     /// `partialShowWords`, which speaks to the client). And a receipt's Open › with every full window
-    /// closed (batch 3's F-B3-2) speaks the take's `noWindow` sibling instead of doing nothing.
+    /// closed speaks the take's `noWindow` sibling instead of doing nothing.
     /// Old: one failing expectation per arm (three).
     @Test func aShowThatCannotFinishOrFindsNoWindowSaysSo() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in
@@ -611,7 +609,7 @@ struct MCPShowOfferFacesTests {
             #expect(lineSaid, "RED ON OLD: the unfinished Open › said nothing — said: \(lineWords)")
             session.status.clear()
 
-            // 3 — a receipt's Open › with no full window at all (F-B3-2).
+            // 3 — a receipt's Open › with no full window at all.
             let noWindows = WindowRegistry()
             let lone = MCPDoor(serverAllowed: false)
             lone.attach(session: session, windows: noWindows)
@@ -628,7 +626,7 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    // MARK: - VX-705 (the VX-981 run, batch 2 — a rider, R-981-2): the move-at-once road re-reads
+    // MARK: - VX-705 (R-981-2): the move-at-once road re-reads
 
     /// **VX-705 — RED ON OLD: a move at once whose place DIED since the wire's read opens nothing
     /// and says so.** The wire decides the target at READ (it was live and readable), then awaits
@@ -642,7 +640,7 @@ struct MCPShowOfferFacesTests {
     /// inside that read, exactly in the window. Now the place is re-read before the move
     /// (`showTargetStands`, the press roads' one table): gone ⇒ nothing opens, no trail row, her
     /// seam says the press roads' own gone words, and the client hears the one not-shared shape
-    /// (the answer a call one moment later gets — PROVISIONAL P-981-B2-5). Old: four failing
+    /// (the answer a call one moment later gets — P-981-B2-5). Old: four failing
     /// expectations (the page opened, `.navigate`, nothing said, a trail row).
     @Test func aMoveAtOnceWhosePlaceDiedSinceTheWiresReadOpensNothingAndSaysSo() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in
@@ -703,9 +701,9 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    /// **Round 1's F4 (the VX-981 ladder) — RED ON OLD: a move at once that finds its place GONE
-    /// lets that place's dead doors go** (PROVISIONAL P-981-L1-1, option (a): the press roads' own
-    /// table, on the move's own re-read). A client's earlier write on the note left a trail row and
+    /// **RED ON OLD: a move at once that finds its place GONE lets that place's dead doors go**
+    /// (P-981-L1-1: the press roads' own table, on the move's own re-read). A client's earlier
+    /// write on the note left a trail row and
     /// the session's last change — keyed `.note(…, blockID:)`, so they must match by PLACE
     /// (`MCPTrail.placeKey`), never by the exact target; VX-705's deletion lands inside the standing
     /// read; the move's re-read proves the place gone — and now the place's rows go and ⌥⌘O stops
@@ -761,9 +759,9 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    // MARK: - Round 2's R2-F1 (the VX-981 ladder — VX-1025): every gone road retires a last change by PLACE
+    // MARK: - VX-1025: every gone road retires a last change by PLACE
 
-    /// **R2-F1 (i) — RED ON OLD: her TAKE of an ask whose place is GONE stops ⌥⌘O offering a last change
+    /// **RED ON OLD: her TAKE of an ask whose place is GONE stops ⌥⌘O offering a last change
     /// on that place.** `takeShowOffer`'s gone arm let the ask go and forgot the place's rows but never
     /// touched ⌥⌘O's last change, so a client's earlier write on the same note (keyed on a block —
     /// `.note(n, b, nil)` against the ask's `.note(n, nil, nil)`) kept the chord lit over a door whose
@@ -818,7 +816,7 @@ struct MCPShowOfferFacesTests {
         }
     }
 
-    /// **R2-F1 (ii) — RED ON OLD: her press on a WRITE row whose place is GONE retires ANOTHER client's
+    /// **RED ON OLD: her press on a WRITE row whose place is GONE retires ANOTHER client's
     /// last change on that place.** The row's road is `openShow`, which retired the last change only on
     /// an EXACT target match; two clients' receipts on one note carry different shapes (A's
     /// `.takes(n, b1)` row, B's `.note(n, b2, nil)` last change), so the press forgot both rows
@@ -886,13 +884,12 @@ struct MCPShowOfferFacesTests {
     /// her take. **RED on `rev675`.**
     @Test func aVersionTargetOpensTheFullSizePage() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
-            // F-L2 (the VX-677 ladder round 1) — STAGING ONLY, assertions unchanged: the take half's
-            // version is one of its note's saved versions, as a real ask's is (her press now re-reads
-            // it). (VX-705 since: the move half meets the read too — below.)
+            // F-L2 — STAGING ONLY: the take half's version is one of its note's saved versions, as
+            // a real ask's is (her press re-reads it).
             try await stageVersion(db, note: "n2", version: "v2")
-            // VX-705 (the VX-981 run, batch 2) — STAGING ONLY, assertions unchanged: the move half now
-            // re-reads its place before it moves (the press roads' gone table), so its version is one
-            // of its note's saved versions too, as a real show's is.
+            // VX-705 — STAGING ONLY: the move half re-reads its place before it moves (the press
+            // roads' gone table), so its version is one of its note's saved versions too, as a
+            // real show's is.
             try await stageVersion(db, note: "n1", version: "v1")
             let rig = Rig(session, standing: .frontmostMainWindow)
             defer { rig.door.detach() }
@@ -914,7 +911,7 @@ struct MCPShowOfferFacesTests {
     // MARK: - The words, the doors, the dial
 
     /// Every target's ask says what it would show, from the decision's own titles
-    /// (PROVISIONAL words, P-676-6). A GUARD (new words).
+    /// (P-676-6). A GUARD (new words).
     @Test func everyTargetsAskSaysWhatItWouldShow() {
         func line(_ target: MCPShowTarget, _ title: String?, _ peers: [String?] = []) -> String {
             MCPShowOfferCopy.line(.pin(target, dial: .ask, title: title, peerTitles: peers))
@@ -939,8 +936,8 @@ struct MCPShowOfferFacesTests {
                 == "claude-code asks to show you a saved version of \(q("draft"))")
     }
 
-    /// Activity says the ask and the take in words, never a tool id (ruling (4); PROVISIONAL
-    /// words). A GUARD (new acts).
+    /// Activity says the ask and the take in words, never a tool id (ruling (4)). A GUARD (new
+    /// acts).
     @Test func theAskAndTheTakeAreSaidInWords() {
         func line(_ act: String, _ title: String?, count: Int = 1) -> String {
             MCPPaneCopy.activityLine(MCPActivityFace.Line(
@@ -968,7 +965,7 @@ struct MCPShowOfferFacesTests {
     }
 
     /// The dial (ruling (3)): Settings ▸ MCP's row above the tabs beside the switch
-    /// (PROVISIONAL P-676-1), her three values in her order, the store's truth through the
+    /// (P-676-1), her three values in her order, the store's truth through the
     /// door's act and snapshot. A GUARD (new capability).
     @Test func theShowDialIsSettingsMCPsRowBesideTheSwitch() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in

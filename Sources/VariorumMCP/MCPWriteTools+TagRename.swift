@@ -4,9 +4,7 @@ import MCP
 import VariorumCore
 
 /// **`rename_tag` — a tag and its subtree renamed, at EDIT on the tag's whole
-/// WING** (VX-1050 — the VX-1085 run, batch 6; her ruling at the Nov 24 sitting
-/// on the parity audit's row 5, "c1 - ticket this, should be allowed" — the
-/// shape put to her: the tag's act, Edit on the whole wing, the answer naming
+/// WING** (VX-1050: the tag's act, Edit on the whole wing, the answer naming
 /// nothing hidden).
 ///
 /// **The act is the TAG's** (P-VX196-8's posture, read as the tag's): a tag is
@@ -45,7 +43,7 @@ extension MCPWriteTools {
         return .renameTag(wingID: wingID, path: path, name: name)
     }
 
-    // The sentences (PROVISIONAL, the run's bundle — her copy pass).
+    // The sentences (QUESTIONS #288).
     static let renameNameWords =
         "name is the tag's new name \u{2014} one name, without \"/\": a rename changes only the last part of "
         + "its path (the tags under it move with it), never where it sits."
@@ -84,13 +82,13 @@ extension MCPWriteTools {
             try log(clientName, job.tool, "wing", wingID, wingName, allowed: false)
             return .failure(Refused(outcome: Outcome(text: Self.noTagWords(path), isError: true)))
         }
-        // R2-F4: the Activity line names the act's own tag (the one the answer
+        // The Activity line names the act's own tag (the one the answer
         // and receipt carry), not the pre-read's.
         return try land(job, clientName: clientName, kind: "tag", id: tagID, title: path, spending: [],
                         actsOn: { $0.answer["tag_id"] as? String }) {
             let rename: Operations.MCPTagRename
             do {
-                // Fa-F3 (ladder round 1): the PATH is the act's object, resolved
+                // The PATH is the act's object, resolved
                 // again inside its own transaction — a rename of hers since the
                 // read above never redirects this one onto a moved row.
                 rename = try ops.renameTagForClient(

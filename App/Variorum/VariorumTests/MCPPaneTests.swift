@@ -2,7 +2,7 @@
 //  MCPPaneTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-b U1 — SETTINGS ▸ MCP and the door's lifecycle (A-8): the setup
+//  SETTINGS ▸ MCP and the door's lifecycle (A-8): the setup
 //  command's words and quoting (R-13nb-5), the registry and roster
 //  declarations, the test-process fence, the server serving only while
 //  attached and ON (and its socket unlinked at detach), the capped snapshot
@@ -57,7 +57,7 @@ private func settle(_ condition: @MainActor () -> Bool) async throws -> Bool {
 struct MCPPaneTests {
     // MARK: - The setup command (R-13nb-5)
 
-    /// VX-168 (A JUSTIFIED EDIT, the ritual): the command carries the copy's
+    /// VX-168: the command carries the copy's
     /// setup key and replaces an earlier user-scope registration first.
     @Test func theSetupCommandIsUserScopedAndQuotedForTheShell() {
         let plain = MCPPaneCopy.setupCommand(
@@ -72,8 +72,7 @@ struct MCPPaneTests {
                 "a dev setup never replaces the real registration")
     }
 
-    /// VX-168 (A JUSTIFIED EDIT): the copy mints its key first, so the door
-    /// needs its library.
+    /// VX-168: the copy mints its key first, so the door needs its library.
     @Test func theDoorCopiesTheCommandAndSaysSo() async throws {
         try await withDoorWorld { session, _ in
             let door = MCPDoor(serverAllowed: false)
@@ -81,25 +80,24 @@ struct MCPPaneTests {
             defer { door.detach() }
             let pasteboard = NSPasteboard(name: NSPasteboard.Name("variorum-mcp-pane-test-\(UUID().uuidString)"))
             defer { pasteboard.releaseGlobally() }
-            // VX-281 ladder R1-3 (the ritual): the copy names its client.
+            // The copy names its client.
             await door.copySetupCommand(for: .claudeCode, to: pasteboard)
             let copied = try #require(pasteboard.string(forType: .string))
             #expect(copied.contains("variorum-dev"), "the test host is the Debug build")
             #expect(copied.contains("/Contents/MacOS/variorum-mcp"))
-            // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1b, the merge
-            // gate): Claude Code's copy mints its key FOR Claude Code's name
+            // VX-258: Claude Code's copy mints its key FOR Claude Code's name
             // (`vmk2_claude-code_…`), so a re-run takes the name with zero
-            // clicks; still a fresh key on every copy.
+            // clicks; a fresh key on every copy.
             #expect(copied.contains("VARIORUM_MCP_KEY=\(MCPSetupKeyRule.copiedForPrefix)claude-code_"),
                     "a fresh key, copied for Claude Code, rides the copy")
             #expect(door.setupCommand.contains(MCPPaneCopy.shownKey), "the shown command masks it")
-            // VX-281 ladder R2-5: the client's own receipt (the alias is gone).
+            // The client's own receipt.
             #expect(door.note == MCPDoor.Note(text: MCPSetupClient.claudeCode.copiedReceipt, place: .connect),
                     "the receipt sits under its button, never below the fold")
         }
     }
 
-    /// The walk's fourth finding (P-2): "while connected" only while the
+    /// P-2: "while connected" only while the
     /// client is connected — to a client that is not, it could not act as named.
     @Test func whileConnectedIsOfferedOnlyWhileTheClientIsConnected() {
         #expect(MCPGrantSheet.durations(connected: true) == [.once, .connection, .always])
@@ -126,19 +124,13 @@ struct MCPPaneTests {
         #expect(panes[index - 1] == .tags)
         #expect(panes[index + 1] == .protection)
         #expect(SettingsPane.mcp.title == "MCP", "R-13n-5 named it")
-        // 13n-c U4 (A JUSTIFIED EDIT, the ritual — arrival X): the pane's
-        // Waiting list is a catalog row too, so the search finds an ask.
-        // VX-281 ladder R1-4 (A JUSTIFIED EDIT, the ritual): the Connect
-        // tab's row joins — the setup's words land there. Ladder R2-3 (A
-        // JUSTIFIED EDIT, the ritual): the Clients tab's row joins —
-        // "client"/"clients" land there (PROVISIONAL P-VX281-R2-1 (b)).
-        // VX-874 (A JUSTIFIED EDIT, the ritual): the trail dial's row joins.
-        // VX-903 (A JUSTIFIED EDIT, the ritual — the VX-914 run, batch 1): it
-        // moves under the show dial, above the tabs, drawn while a client is
-        // approved. VX-905 (A JUSTIFIED EDIT, the ritual): the badge switch
-        // joins, at the pane's foot. VX-934 (A JUSTIFIED EDIT, the ritual — her
-        // ruling, #269): the badge switch goes back to Editor and the AI pair's
-        // switch takes the foot.
+        // Every row the pane draws is a catalog row, so the search finds it:
+        // the server switch, the show dial (VX-676) and under it the trail
+        // dial (VX-874, drawn while a client is approved — VX-903), Waiting
+        // (so the search finds an ask — arrival X), Connect's row (the setup's
+        // words land there), the Clients tab's row ("client"/"clients" land
+        // there — P-VX281-R2-1 (b)), the open book, and at the pane's foot the
+        // AI pair's switch (VX-934; the badge switch is Editor's).
         #expect(AppSettingsView.rowIDsRendered[.mcp]
                     == ["mcpServer", "mcpShowDial", "mcpTrailDial", "mcpWaiting", "mcpConnect", "mcpClients",
                         "mcpOpenBook", "mcpAIMarks"],
@@ -198,15 +190,15 @@ struct MCPPaneTests {
 
             door.setEnabled(true)
             #expect(try await settle { door.serverState == .running })
-            door.detach()   // the lock / quit road
+            door.detach()   // the library-closing road
             #expect(!FileManager.default.fileExists(atPath: socket), "the socket dies with the store's session")
             #expect(door.serverState == .waitingForLibrary)
             #expect(try await db.read { try Queries.mcpSwitch($0, .server) }, "detaching never flips her toggle")
         }
     }
 
-    /// 13n-b U2 — ledger row 10, R-13nb-6: an ADOPTED library (a 13x restore
-    /// hold beside its store) lands with the server OFF before it could ever
+    /// R-13nb-6: an ADOPTED library (a restore hold beside its store) lands
+    /// with the server OFF before it could ever
     /// serve, grants kept; her re-enable then serves.
     @Test func anAdoptedLibraryLandsOffBeforeItCouldServeAndHerReEnableServes() async throws {
         try await withDoorWorld { (session: AppSession, db: AppDatabase) async throws in
@@ -270,9 +262,7 @@ struct MCPPaneTests {
             door.attach(session: session)
             defer { door.detach() }
             #expect(try await settle { door.snapshot.sharedCount == 8 })
-            // Stage B R1 B11 (A JUSTIFIED EDIT — the ritual): the flat
-            // `allShared()` had no caller left (the pane's road reads acts
-            // since U3); the road the pane takes is asserted instead.
+            // The road the pane takes — its acts — reaches every row.
             #expect(await door.allSharedGroups().count == 8, "the all-N road reaches every row")
             #expect(await door.allPending().count == 7)
         }

@@ -4,7 +4,7 @@ import Logging
 import MCP
 import VariorumMCPSocket
 
-/// **THE TRANSPORT** (13n-b U1, A-3): one accepted socket connection as an
+/// **THE TRANSPORT** (A-3): one accepted socket connection as an
 /// MCP `Transport`. The framing IS the stdio transport's — newline-delimited
 /// JSON-RPC — because the shim forwards a client's stdio verbatim; this reads
 /// the socket with BLOCKING reads on its own thread (no polling) and caps an
@@ -20,27 +20,25 @@ import VariorumMCPSocket
 /// bytes (`leftover`) are split into lines before the first `read`, exactly as
 /// if a read had returned them, and nothing a client pipelined is lost.
 ///
-/// **VX-933 (the VX-940 run, W4): no write ever WAITS on the cooperative
+/// **VX-933: no write ever WAITS on the cooperative
 /// pool.** A blocking write returns only once the client has read enough; on
-/// this actor it held a pool thread for as long, so clients that stopped
+/// this actor it would hold a pool thread for as long, so clients that stopped
 /// reading (more of them than the Mac has cores — the host serves sixteen)
-/// stopped every task in the app. Now a frame takes THE FAST ROAD while
+/// would stop every task in the app. So a frame takes THE FAST ROAD while
 /// nothing of this connection waits on the writer: written here at once, in
 /// steps the socket is known to take without waiting (`writeWithoutWaiting`)
-/// — the old timing, for a client that reads. Only what the socket will not
+/// — at once, for a client that reads. Only what the socket will not
 /// take NOW (a stalled client's frame) goes to the connection's own serial
 /// writer (`writer`), handed over in this actor's order before it suspends,
-/// the caller waiting suspended. So the bytes, their order, the errors, the
-/// timing of a reading client's frames and the session's lifetime are as
-/// before: a `disconnect` still runs only after every write handed over
-/// before it has ended (`drained`), as it did when those writes held this
-/// actor; and a frame whose rest waits on the writer counts as mid-write for
-/// the close line (`frameGate`).
+/// the caller waiting suspended. The bytes, their order and the errors are a
+/// blocking write's: a `disconnect` runs only after every write handed over
+/// before it has ended (`drained`); and a frame whose rest waits on the
+/// writer counts as mid-write for the close line (`frameGate`).
 actor MCPSocketTransport: Transport {
     /// The longest line accepted (a message bigger than this ends the
     /// connection). Generous for any document the read tools return in
     /// reverse; a request this size is not one an honest client sends.
-    /// VX-184 U1: EXACT — a line of `lineCap` bytes is served, one byte more
+    /// VX-184: EXACT — a line of `lineCap` bytes is served, one byte more
     /// is over, however the stream arrives — and an over-cap message is
     /// ANSWERED (one error on `id: null`) before the connection ends.
     static let lineCap = 16 * 1024 * 1024
@@ -55,10 +53,10 @@ actor MCPSocketTransport: Transport {
     /// VX-952: bytes the opening's reader read past the replayed frame — the
     /// stream's next bytes, read as a first `read` would have returned them.
     private let leftover: Data
-    /// VX-394 (VX-348 U5): the read ended on a message past the cap (answered,
+    /// VX-394: the read ended on a message past the cap (answered,
     /// then closed) — the session's end line says so.
     private(set) var endedOverLimit = false
-    /// **VX-762 (B2 part two, A-771-3): every write to the socket holds this
+    /// **VX-762 (A-771-3): every write to the socket holds this
     /// lock** — the SDK's frames (`send`), the over-cap answer, and the close
     /// line (`sayClosing`) — so no line is ever written into the middle of a
     /// frame. Uncontended except at a stop.
@@ -68,8 +66,8 @@ actor MCPSocketTransport: Transport {
     /// so a client that stops reading parks this queue's thread, never a pool
     /// thread, and the writes keep the order this actor handed them over in.
     /// One per connection: one stalled client never delays another
-    /// connection's writes — nor, since VX-944, another connection's notices
-    /// (the host's announce rounds only ask each session's own announcer).
+    /// connection's writes — nor another connection's notices (VX-944: the
+    /// host's announce rounds only ask each session's own announcer).
     private nonisolated let writer = DispatchQueue(label: "variorum.mcp.writer")
     /// **VX-933: a frame is MID-WRITE while its rest waits on the writer** —
     /// its first bytes went on the fast road and the write lock was let go.
@@ -87,8 +85,8 @@ actor MCPSocketTransport: Transport {
     /// VX-933: writes handed to the writer and not yet ended. While any is,
     /// every write goes behind it (never the fast road), so the order holds.
     private var handedOver = 0
-    /// **VX-951: the opening's answer, reported** (the VX-981 run, batch 3 —
-    /// `MCPAnnounceGate`'s first half). The replayed opening frame (the
+    /// **VX-951: the opening's answer, reported** (`MCPAnnounceGate`'s first
+    /// half). The replayed opening frame (the
     /// `initialize` the handshake decided on) is a request; `openingID` is its
     /// id, read with the SDK's own `ID` decoding, kept until a frame this
     /// transport sends ANSWERS it (a response — no method — carrying that id).
@@ -135,7 +133,7 @@ actor MCPSocketTransport: Transport {
                 continuation.yield(line)
             }
             if end == .overLimit {
-                // VX-184 U1: the over-cap answer goes through THIS actor, so
+                // VX-184: the over-cap answer goes through THIS actor, so
                 // it is serialized with the SDK's own writes (`send`) — never
                 // interleaved mid-frame — and it lands before the stream ends
                 // (the SDK then stops; the host closes). The wait is bounded:
@@ -156,9 +154,8 @@ actor MCPSocketTransport: Transport {
     func disconnect() async {
         guard isConnected else { return }
         isConnected = false
-        // VX-933: every write handed over before this disconnect ends first —
-        // exactly as when those writes ran on this actor and the disconnect
-        // waited behind them (a session's end never cuts a frame it had sent).
+        // VX-933: every write handed over before this disconnect ends first
+        // (a session's end never cuts a frame it had sent).
         await drained()
         // Unblock the reader; the session closes the fd once the loop ends.
         shutdown(fd, SHUT_RDWR)
@@ -213,7 +210,7 @@ actor MCPSocketTransport: Transport {
     /// **VX-933 — every write's one road.** While nothing of this connection
     /// waits on the writer and the write lock is free, THE FAST ROAD: as much
     /// as the socket takes now, written here without waiting — for a client
-    /// that reads, the whole frame, at the old timing. What the socket will not
+    /// that reads, the whole frame at once. What the socket will not
     /// take now goes to the writer (`handOver`), the frame marked mid-write
     /// until its rest is written. nil when every byte was written, else the
     /// failing write's `errno`.
@@ -287,7 +284,7 @@ actor MCPSocketTransport: Transport {
 
     func receive() -> AsyncThrowingStream<Data, Swift.Error> { stream }
 
-    /// The over-cap answer (VX-184 U1 — the record's "Over-cap answers"): the
+    /// The over-cap answer (VX-184): the
     /// overrun message's id cannot be read, so it rides `id: null`, in the
     /// door's refusal shape, naming the cap.
     private func answerOverLimit() async {
@@ -298,32 +295,30 @@ actor MCPSocketTransport: Transport {
         _ = await deliver(MCPShim.refusalResponse(toFirstLine: Data(), message: sentence))
     }
 
-    /// **The close line, as the connection ends** (VX-762 — B2 part two,
-    /// A-771-3): written by the session's hang-up just before its shutdown,
-    /// from whatever thread stops the server — so it NEVER WAITS: the write
-    /// lock is only TRIED (a frame mid-write keeps it, and the line is skipped),
-    /// and the line goes only when the socket takes it WHOLE without waiting
-    /// (else it is dropped — a client that stopped reading left it no room).
-    /// The shim honours only a COMPLETE close line, so a miss falls back to its
-    /// own sentence. True when the whole line was written.
+    /// **The close line, as the connection ends** (VX-762, A-771-3): written by the
+    /// session's hang-up just before its shutdown, from whatever thread stops the
+    /// server — so it NEVER WAITS: the write lock is only TRIED (a frame mid-write
+    /// keeps it, and the line is skipped), and the line goes only when the socket
+    /// takes it WHOLE without waiting (else it is dropped — a client that stopped
+    /// reading left it no room). The shim honours only a COMPLETE close line, so a
+    /// miss falls back to its own sentence. True when the whole line was written.
     ///
-    /// VX-933: `MSG_DONTWAIT` does NOT keep a send on a Unix-domain stream
-    /// socket from waiting on this macOS (probed: a send to a full buffer
-    /// blocks with it set), so the line once BLOCKED its caller — the stop's
-    /// thread, the main thread at her switch — until a stalled client read.
-    /// So for its one write the socket's send low-water mark is set to the
-    /// line's length (never above the mark it had: the line is no longer than
-    /// `step`). XNU's send waits only while the free space is below both the
-    /// write's length and the mark — here both the line's length — and the
-    /// socket polls writable only while that space is at least the mark; so
-    /// the line goes exactly when the socket can take it whole, however much
-    /// less room that is than the 2,048 bytes a frame's step needs (the VX-940
-    /// ladder's F-R1-1), and it never waits. The mark is restored on every
-    /// path BEFORE the lock is let go, so no other write ever meets it, and
-    /// `step` (the fast road's cached value) never changes; a restore was seen
-    /// to fail only on a socket shut both ways, which fails every send at once
-    /// (probed). A mark that cannot be read or set leaves the step-gated
-    /// write: the line goes only while the socket polls writable at its own
+    /// VX-933: `MSG_DONTWAIT` does NOT keep a send on a Unix-domain stream socket
+    /// from waiting on this macOS (probed: a send to a full buffer blocks with it
+    /// set), so a plain send of the line would BLOCK its caller — the stop's
+    /// thread, the main thread at her switch — until a stalled client read. So for
+    /// its one write the socket's send low-water mark is set to the line's length
+    /// (never above the mark it had: the line is no longer than `step`). XNU's send
+    /// waits only while the free space is below both the write's length and the
+    /// mark — here both the line's length — and the socket polls writable only
+    /// while that space is at least the mark; so the line goes exactly when the
+    /// socket can take it whole, however much less room that is than the 2,048
+    /// bytes a frame's step needs, and it never waits. The mark is restored on
+    /// every path BEFORE the lock is let go, so no other write ever meets it, and
+    /// `step` (the fast road's cached value) never changes; a restore was seen to
+    /// fail only on a socket shut both ways, which fails every send at once
+    /// (probed). A mark that cannot be read or set leaves the step-gated write: the
+    /// line goes only while the socket polls writable at its own
     /// mark. A frame whose rest waits on the writer is mid-write too.
     nonisolated func sayClosing(_ line: Data) -> Bool {
         guard writeLock.try() else { return false }
@@ -349,16 +344,14 @@ actor MCPSocketTransport: Transport {
     }
 
     /// Read until EOF or error, yielding each complete non-empty line; a line
-    /// longer than `cap` ends the read. VX-184 U1: the cap is EXACT — a
-    /// complete line is measured too, so one whose newline arrives in the same
-    /// read as its overflowing bytes is over (pre-fix it was yielded whole) —
-    /// and only the NEW bytes of each read are scanned for a newline, so the
-    /// cost is linear in the stream (pre-fix every read re-scanned the whole
-    /// pending line: a 16 MiB message arriving ~8 KiB at a time was ~16 GB of
-    /// comparisons — never served in practice). VX-952: `initial` — the
-    /// opening's leftover — is taken first, exactly as one read's bytes (the
-    /// same split, the same cap, counted from the stream's first byte after
-    /// the replayed frame).
+    /// longer than `cap` ends the read. VX-184: the cap is EXACT — a complete line
+    /// is measured too, so one whose newline arrives in the same read as its
+    /// overflowing bytes is over — and only the NEW bytes of each read are scanned
+    /// for a newline, so the cost is linear in the stream (re-scanning the whole
+    /// pending line on every read would cost a 16 MiB message arriving ~8 KiB at a
+    /// time ~16 GB of comparisons). VX-952: `initial` — the opening's leftover — is
+    /// taken first, exactly as one read's bytes (the same split, the same cap,
+    /// counted from the stream's first byte after the replayed frame).
     @discardableResult
     static func readLines(fd: Int32, cap: Int, initial: Data = Data(), yield: (Data) -> Void) -> ReadEnd {
         var buffer = [UInt8](repeating: 0, count: 64 * 1024)

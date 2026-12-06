@@ -87,7 +87,7 @@ enum LRoad: Sendable {
     case typed(LSecret, LDay)
     /// The Apple road (rule 8): your iCloud Keychain.
     case apple(LAppleKey)
-    /// The on-device road (rule 8): this Mac's login keychain — a silent item
+    /// The on-device road (rule 8): this Mac's own keychain — a silent item
     /// holding the target's key directly. The page calls the same road "login
     /// password" in Castle, where it is gone.
     case onDevice
@@ -462,7 +462,7 @@ enum Lifecycle {
             number: 1, title: #"You create a library"#, posture: .standard, postureLabel: #"Standard"#,
             road: "createLibrary with no passphrase (rule 2: twelve words always — never shown before the first screen)",
             rows: [
-                LRow(term: #"What happens"#, content: .text(#"A random key is made. The key file is written beside the library, with the key locked under its <b>twelve words</b> and under this Mac's quiet roads. Nothing is shown: the first open is the Bookcase and the quick entry with nothing in front of them, and the card above the quick entry offers the words until you record them or dismiss it. A sealed copy of the key file goes into this Mac's keychain. A plain random device ID is written [1, 2, 23]."#)),
+                LRow(term: #"What happens"#, content: .text(#"A random key is made. The key file is written beside the library, with the key locked under its <b>twelve words</b> and under a key Variorum keeps in your iCloud Keychain. A copy of the library's key is also saved in this Mac's own keychain, so most days the library opens without typing. Nothing is shown: the first open is the Bookcase and the quick entry with nothing in front of them, and the card above the quick entry offers the words until you record them or dismiss it. A sealed copy of the key file goes into this Mac's keychain. A plain random device ID is written [1, 2, 23]."#)),
                 LRow(term: #"Opens the library"#, content: .chips(.library, [
                     LChip(road: .typed(.words, .today), state: .opens, label: #"twelve words"#),
                     LChip(road: .apple(.itsOwnLock), state: .opens, label: #"Apple road"#),
@@ -475,11 +475,14 @@ enum Lifecycle {
                 LFactEntry(fact: .newKey(name: "K1", kind: .standard), quote: "A random key is made.", rules: [1]),
                 LFactEntry(
                     fact: .keyFileLocks(has: [.words, .apple], lacks: [.passphrase, .master]),
-                    quote: "The key file is written beside the library, with the key locked under its twelve words and under this Mac's quiet roads.",
+                    quote: "The key file is written beside the library, with the key locked under its twelve words and under a key Variorum keeps in your iCloud Keychain.",
                     rules: [1, 2]),
                 LFactEntry(
                     fact: .custody(has: [.onDevice], lacks: [.touchID]),
-                    quote: "…and under this Mac's quiet roads.", rules: [8]),
+                    quote: "A copy of the library's key is also saved in this Mac's own keychain", rules: [8]),
+                LFactEntry(
+                    fact: .nextOpenAsksNothing, quote: "so most days the library opens without typing", rules: [8],
+                    status: .assertedAt(5)),
                 LFactEntry(fact: .wordsStoredNowhere, quote: "…locked under its twelve words. Nothing is shown", rules: [2]),
                 LFactEntry(
                     fact: .notTypedHere,
@@ -830,21 +833,30 @@ enum Lifecycle {
             number: 11, title: #"You move to a new Mac with Migration Assistant"#, posture: .any, postureLabel: #"any posture"#,
             road: "the library and its key file moved to new hardware; no keychain item arrives (her iCloud Keychain not on yet there); the first open",
             rows: [
-                LRow(term: #"What happens"#, content: .text(#"The library and its key file move with you. This Mac's keychain items may or may not arrive — that is Apple's behaviour, which the app doesn't answer for [25]. If the quiet roads didn't survive the move, the first open asks for your passphrase or words and re-makes them [8]; Castle re-arms Touch ID on the new hardware the same way. Nothing is "taken over" and nothing is fingerprinted — the device ID is a plain random value [23]."#)),
+                LRow(term: #"What happens"#, content: .text(#"The library and its key file move with you. What may not move is what lets Variorum open the library without typing: the key it keeps in your iCloud Keychain, and the copy of the library's key it keeps in the old Mac's own keychain. Whether either arrives is Apple's behaviour, so Variorum cannot guarantee an outcome [25]. In Standard, if either one is there, the first open uses it and saves the other again; if neither is, it asks for your passphrase or your twelve words first [8]. In Castle nothing is kept in iCloud Keychain, and Variorum never saves a Touch ID copy by itself: the new Mac asks for your passphrase or words at every open until you turn Touch ID on again in Settings [9]. Nothing is "taken over" and nothing is fingerprinted — the device ID is a plain random value [23]."#)),
             ],
             note: nil,
             facts: [
                 LFactEntry(fact: .filesMoveWithYou, quote: "The library and its key file move with you.", rules: [1]),
                 LFactEntry(
-                    fact: .notTypedHere, quote: "This Mac's keychain items may or may not arrive — that is Apple's behaviour, which the app doesn't answer for [25].",
+                    fact: .notTypedHere,
+                    quote: "What may not move is what lets Variorum open the library without typing: the key it keeps in your iCloud Keychain, and the copy of the library's key it keeps in the old Mac's own keychain. Whether either arrives is Apple's behaviour, so Variorum cannot guarantee an outcome [25].",
                     rules: [25], status: .notAModelFact("Apple's (rule 25) — this road takes the branch where none arrives")),
                 LFactEntry(
-                    fact: .nextOpenAsksAtOnce, quote: "If the quiet roads didn't survive the move, the first open asks for your passphrase or words",
-                    rules: [8]),
-                LFactEntry(fact: .quietRoadsRemade, quote: "and re-makes them [8]", rules: [8]),
+                    fact: .notTypedHere,
+                    quote: "In Standard, if either one is there, the first open uses it and saves the other again", rules: [8],
+                    status: .branch("not on this road (neither arrives here) — stage 5 walks an open that finds one (`nextOpenAsksNothing`); the lobby tries every quiet road before it asks (`U2Rule8AssessTests.theLobbyAsksASecretAtOnceOnlyWhenNoQuietRoadRemains`)")),
                 LFactEntry(
-                    fact: .notTypedHere, quote: "Castle re-arms Touch ID on the new hardware the same way.", rules: [8, 9],
-                    status: .branch("not on this road (Standard here) — the re-arm is a press, never a repair: the guard `noRepairMakesTouchIDOn` and its pins; the face is VX-306's")),
+                    fact: .nextOpenAsksAtOnce, quote: "if neither is, it asks for your passphrase or your twelve words first [8].",
+                    rules: [8]),
+                LFactEntry(
+                    fact: .quietRoadsRemade, quote: "if neither is, it asks for your passphrase or your twelve words first [8].",
+                    rules: [8]),
+                LFactEntry(
+                    fact: .notTypedHere,
+                    quote: "In Castle nothing is kept in iCloud Keychain, and Variorum never saves a Touch ID copy by itself: the new Mac asks for your passphrase or words at every open until you turn Touch ID on again in Settings [9].",
+                    rules: [9],
+                    status: .branch("not on this road (Standard here) — a Touch ID choice with no item behind it records Always ask quietly, never a repair that makes an item (only a press does): the guard `noRepairMakesTouchIDOn` and its pins; nothing is re-made in Castle (`U2Rule8AssessTests.nothingIsReMadeInCastle`); the face is VX-306's")),
                 LFactEntry(fact: .newPlainRandomDeviceID, quote: "the device ID is a plain random value [23].", rules: [23]),
                 LFactEntry(fact: .nothingTakenOver, quote: #"Nothing is "taken over" and nothing is fingerprinted"#, rules: [23]),
             ]),

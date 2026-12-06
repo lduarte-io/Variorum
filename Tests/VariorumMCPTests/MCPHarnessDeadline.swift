@@ -1,8 +1,8 @@
 import Dispatch
 import Foundation
 
-// VX-132 — THE HARNESS's TIME LIMITS (the run record
-// `notes/plans/fixes/vx-184-mcp-launch-polish.md`, U1 — "VX-132 — the trace").
+// VX-132 — THE HARNESS's TIME LIMITS (`notes/plans/fixes/vx-184-mcp-launch-polish.md`,
+// its VX-132 trace).
 // The pinned MCP SDK gives no request a time limit (`Client.sendAndAwait` parks
 // a continuation only an answer, a disconnect or a cancellation notification
 // resumes, and it ignores the caller's cancellation), so a test whose answer
@@ -18,7 +18,7 @@ enum HarnessDeadline {
     /// pin shortens it for its own body without touching any other test.
     @TaskLocal static var seconds: Double = 30
 
-    /// **The deadline's own queue** (VX-850 — the VX-926 run, U1): a queue of
+    /// **The deadline's own queue** (VX-850): a queue of
     /// its own targets GCD's OVERCOMMIT root queue, so its timer gets a thread
     /// even while every cooperative-pool thread is held. `DispatchQueue.global()`
     /// — what the timer used before — is a CONSTRAINED root queue that shares
@@ -33,12 +33,12 @@ enum HarnessDeadline {
     /// lets `body` finish failing in the background) and `body`'s task is
     /// cancelled; its eventual result is dropped.
     ///
-    /// VX-850 (the VX-926 run, U1): the expiry carries `firedAfter` — how long
+    /// VX-850: the expiry carries `firedAfter` — how long
     /// after arming the timer fired, read ON THE TIMER'S OWN THREAD. A belt on
     /// the harness's bound reads that, never a wall clock taken after the
     /// awaiting test resumes: resuming needs a cooperative-pool thread, so a
-    /// test-side clock measures how long the pool stayed full (73.8 s against
-    /// a 1 s limit under Phase 1's C3), not the harness.
+    /// test-side clock measures how long the pool stayed full (73.8 s measured
+    /// against a 1 s limit), not the harness.
     static func run<T: Sendable>(
         _ act: String, onTimeout: @escaping @Sendable () -> Void = {},
         _ body: @escaping @Sendable () async throws -> T

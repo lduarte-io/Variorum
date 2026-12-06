@@ -7,10 +7,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-944 (the VX-981 run, batch 3 — the record
-// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 3 — RECORD; the VX-940
-// ladder's F-R1-2): ONE STALLED CLIENT NEVER DELAYS ANOTHER SESSION'S ANNOUNCE,
-// NOR THE UNLOCK.
+// VX-944: ONE STALLED CLIENT NEVER DELAYS ANOTHER SESSION'S ANNOUNCE, NOR THE
+// UNLOCK.
 //
 // THE MECHANISM: the host's two announce roads — the grants observation and the
 // unlock's `resume` — awaited each session's announce IN SERIES, and an announce
@@ -69,12 +67,11 @@ private struct StallWorld {
         try #require(await pollUntil(HarnessDeadline.seconds) { stalled.unreadBytes >= 4_096 },
                      "premise: A's 200 KB answer has begun, so its writer waits on A")
 
-        // Premise: B is still served while A has stopped reading. (Round 1's N5, the
-        // VX-981 ladder: this is no barrier for the setup's own announces — a ping's
-        // answer and a notice travel on different tasks, and the two approvals owe
-        // B and A 0, 1 or 2 notices: the observation skips its first value, and two
-        // commits may coalesce into one. So nothing below counts on them having
-        // settled, and the 200 ms pause that stood here is gone.)
+        // Premise: B is still served while A has stopped reading. (This is no
+        // barrier for the setup's own announces — a ping's answer and a notice
+        // travel on different tasks, and the two approvals owe B and A 0, 1 or 2
+        // notices: the observation skips its first value, and two commits may
+        // coalesce into one. So nothing below counts on them having settled.)
         await reader.write(AnnounceRawClient.ping(901))
         try #require(await reader.waitUntil { AnnounceRawClient.answer($0, to: 901) != nil })
         return StallWorld(
@@ -95,8 +92,8 @@ struct MCPAnnounceStallServerTests {
     /// `>= base + 2` cannot go green there, whatever the setup left pending). And
     /// the stalled client's own notices wait in its own order: once A reads, its
     /// answer arrives whole and AT LEAST its two notices after it, nothing but
-    /// whole notices (none lost, nothing interleaved). Round 1's N5 (the VX-981
-    /// ladder): "exactly two" is not assertable here — the setup's approvals owe
+    /// whole notices (none lost, nothing interleaved). "Exactly two" is not
+    /// assertable here — the setup's approvals owe
     /// A 0, 1 or 2 notices of their own, indistinguishable from a doubled one — so
     /// "none doubled" is guarded where no setup notice can confuse it:
     /// `MCPAnnounceOrderServerTests.nAsksSendNNoticesOnceTheGateIsOpen` (a GUARD — its

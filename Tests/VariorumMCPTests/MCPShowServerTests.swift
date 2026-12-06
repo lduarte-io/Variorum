@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-b U4 — NAVIGATION (R-13nb-23 + R-13nb-26 (g); AF-11 F-3): her etiquette
+// NAVIGATION (R-13nb-23 + R-13nb-26 (g); AF-11 F-3): her etiquette
 // as ONE pure decision (`MCPShowRule`), pinned at the decision seam; and
 // `show_in_app` end to end over the socket with a fake app delivery that
 // applies the same rule — decided at READ on the target, never spending a
@@ -30,7 +30,7 @@ private func call(
 
 /// A fake app: stands where the test says, applies the RULE with the request's
 /// dial, records what it would have delivered — the contract `MCPHostHooks.show`
-/// states. VX-676 (A JUSTIFIED EDIT, the ritual): the hook takes the request.
+/// states. VX-676: the hook takes the request.
 private final class FakeApp: @unchecked Sendable {
     let standing = LockIsolated(MCPShowRule.Standing.frontmostMainWindow)
     let delivered = LockIsolated<[MCPShowTarget]>([])
@@ -48,11 +48,10 @@ private final class FakeApp: @unchecked Sendable {
 struct MCPShowServerTests {
     // MARK: - The decision seam (pure)
 
-    /// VX-676 (A JUSTIFIED EDIT, the ritual — her mid-run amendment RETIRED the
-    /// frontmost-only refusal this pin asserted): the move happens only at move
-    /// at once, in front, in a full window; everywhere else it is the ask, under
-    /// every dial value but never; never refuses wherever she stands. The whole
-    /// table is `MCPShowOfferServerTests.theRuleIsTheWholeTable`.
+    /// VX-676: the move happens only at move at once, in front, in a full
+    /// window; everywhere else it is the ask, under every dial value but never;
+    /// never refuses wherever she stands. The whole table is
+    /// `MCPShowOfferServerTests.theRuleIsTheWholeTable`.
     @Test func theMoveDialMovesOnlyWhenVariorumIsInFrontInItsMainWindow() {
         #expect(MCPShowRule.verdict(.frontmostMainWindow, dial: .moveAtOnce) == .navigate)
         #expect(MCPShowRule.verdict(.notFrontmost, dial: .moveAtOnce) == .offer,
@@ -69,8 +68,8 @@ struct MCPShowServerTests {
         let app = FakeApp()
         h.host.hooks.show = app.hook
         try await h.within {
-            // VX-676 (A JUSTIFIED EDIT): this pin is the MOVE's road — the dial
-            // set to move at once (her default, the ask, is the offer suite's).
+            // VX-676: this pin is the MOVE's road — the dial set to move at
+            // once (her default, the ask, is the offer suite's).
             try h.operations.setMCPShowDial(.moveAtOnce)
             let note = try h.operations.createPost(title: "shared once")
             let block = try h.operations.newBlock(in: note.id, text: "Read me here.", registeringUndo: false)
@@ -86,8 +85,8 @@ struct MCPShowServerTests {
             #expect(app.delivered.value == [.note(noteID: note.id, blockID: block.block.id, select: "Read me")],
                     "the 13o landing road's three facts: the note, the block, the words")
 
-            // VX-676 (A JUSTIFIED EDIT — the retired refusal): away, or in front
-            // in another window, the call is OFFERED, never refused.
+            // VX-676: away, or in front in another window, the call is
+            // OFFERED, never refused.
             app.standing.setValue(.notFrontmost)
             let away = try await call(connection, "show_in_app", ["note_id": .string(note.id)])
             let awayOffered = try json(away)["offered"] as? Bool
@@ -119,7 +118,7 @@ struct MCPShowServerTests {
         let app = FakeApp()
         h.host.hooks.show = app.hook
         try await h.within {
-            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road (A JUSTIFIED EDIT)
+            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road
             let book = try h.operations.createReading(name: "lessons", kind: .book)
             let chapter = try h.operations.createSection(in: book.id, name: "1")
             let otherBook = try h.operations.createReading(name: "other", kind: .book)

@@ -8,14 +8,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-825 (the VX-809 run, batch 1 — her R-825-sweep (b), the orchestrator's
-// A-809-4; PROVISIONAL P-809-2): A REFUSAL WHOSE CAUSE IS BEYOND REACH speaks
-// one fixed sentence per act family; a refusal a READABLE entity explains keeps
-// her words, re-keyed to the readable entities alone (no unreadable book's id
-// rides the error into any host's words).
+// VX-825 (R-825-sweep (b), A-809-4, P-809-2): A REFUSAL WHOSE CAUSE IS BEYOND
+// REACH speaks one fixed sentence per act family; a refusal a READABLE entity
+// explains keeps her words, re-keyed to the readable entities alone (no unreadable
+// book's id rides the error into any host's words).
 //
 // - `add_note_to_book` and the ownership consult (`noteOwnedElsewhere` /
-//   `noteMemberedElsewhere`) — the one live wire road (the record's F-2 trace);
+//   `noteMemberedElsewhere`) — the one live wire road;
 // - `move_note_to_wing` and a FINISHED or SEALED holder (S-2 folds in).
 //
 // The forced bit stays: where the cause is hidden, a store without it lets the

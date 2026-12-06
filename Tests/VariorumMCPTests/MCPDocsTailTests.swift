@@ -3,20 +3,18 @@ import Testing
 
 @testable import VariorumMCP
 
-// VX-846 (the VX-809 run, batch 5 — her R-846: the VX-771 handoff's O-3/O-4
-// tail, "MCPSpec governs; wording hers at the build"; every sentence below is
-// PROVISIONAL P-809-6, drafted for her bundle). The TOOL DESCRIPTIONS' half of
-// the docs tail — the model's layer (the field guide's chapter is the human's,
+// VX-846 (R-846; the sentences P-809-6). The TOOL DESCRIPTIONS' half of the
+// docs tail — the model's layer (the field guide's chapter is the human's,
 // pinned in the App target's `TutorialMCPChapterTests`):
 //
 // 1. `remove_tag`'s board pointer names `create_gathering` only for a client
-//    that can mint one (write new on a wing) and gains the lesser-grant road,
-//    her words: "ask the author for a gathering".
+//    that can mint one (write new on a wing) and offers the lesser-grant road
+//    (asking the author for a gathering).
 // 2. `add_note_to_book` and `move_note_to_wing` say their HIDDEN-CAUSE fixed
-//    sentences exist (A-809-4 — the batch 1 record's two noted gaps):
-//    `move_book_to_wing`'s description already did ("one sentence says so").
-// 3. `MCPSession.instructions` stays UNTOUCHED (R-VX184-3 — 3,089 of its
-//    3,100; the bound re-asserted here beside `MCPAdviceServerTests`').
+//    sentences exist (A-809-4): `move_book_to_wing`'s description is the
+//    precedent ("one sentence says so").
+// 3. `MCPSession.instructions` stays inside its bound (R-VX184-3; the bound
+//    re-asserted here beside `MCPAdviceServerTests`').
 //
 // RED ON OLD: written ahead of the description edits — 1 and 2 failed on the
 // tree at `013c00cff` (no "ask the author for a gathering"; neither description
@@ -37,7 +35,7 @@ struct MCPDocsTailTests {
         #expect(MCPToolCatalog.declaration(named: "create_gathering")?.rung == .writeNew)
         #expect(MCPToolCatalog.declaration(named: "create_gathering")?.scopes == [.wing],
                 "create_gathering is a wing grant's act — so the pointer says so")
-        // Batch 1's and batch 3's shape stays said (VX-825's keys, the swap).
+        // The answer's shape stays said (VX-825's keys, the swap).
         for phrase in ["still_in_books", MCPWriteTools.beyondReachKey, MCPWriteTools.tagUnusedKey, "replace_tag"] {
             #expect(text.contains(phrase), "remove_tag still says \(phrase)")
         }
@@ -59,14 +57,12 @@ struct MCPDocsTailTests {
                 "the hidden-cause sentence is said to exist: \(move)")
         #expect(MCPWriteTools.moveHiddenCauseWords.contains("beyond your reach"))
 
-        // A JUSTIFIED EDIT (VX-879 — the VX-808 run, Unit B5; the site review's
-        // B2-F1, verified in code): this pin asserted the precedent's own words,
-        // "nor while something beyond your reach holds one of its notes" — an
-        // OVERCLAIM: a plain book the client can't read never blocks the move
-        // (her body severs that membership — `relocateNote` refuses only a
-        // FINISHED or SEALED holder; `MCPBookWingMoveServerTests` moves past a
-        // hidden plain holder). What refuses is a frozen holder or a shed fence
-        // (A-809-15); the fixed sentence is still said to exist.
+        // VX-879: "nor while something beyond your reach holds one of its
+        // notes" would OVERCLAIM — a plain book the client can't read never
+        // blocks the move (her body severs that membership — `relocateNote`
+        // refuses only a FINISHED or SEALED holder; `MCPBookWingMoveServerTests`
+        // moves past a hidden plain holder). What refuses is a frozen holder or a
+        // shed fence (A-809-15); the fixed sentence is said to exist.
         let book = try description("move_book_to_wing")
         #expect(book.contains("finished or sealed") && book.contains("a Private book or the daily Journal"),
                 "the two causes that refuse, named: \(book)")
@@ -76,17 +72,14 @@ struct MCPDocsTailTests {
         #expect(!book.contains("something beyond your reach holds one of its notes"), "the overclaim is gone: \(book)")
     }
 
-    /// R-VX184-3: the instructions stay inside their bound — and this tail
-    /// left them untouched (prefer untouched; batch 4's 3,089 of 3,100).
-    /// (VX-811's tail — the VX-808 run, Unit B5 — then let the read rung say it
-    /// proposes: 3,098 of 3,100.)
+    /// R-VX184-3: the instructions stay inside their bound.
     @Test func theInstructionsStayInsideTheirBound() {
         #expect(MCPSession.instructions.count <= MCPSession.instructionsBound)
         #expect(MCPSession.instructionsBound == 3_100)
     }
 
-    /// **VX-811's docs tail (the VX-808 run, Unit B5 — A-808-10, B2's handoffs;
-    /// PROVISIONAL words for her bundle):** the propose road is said where the
+    /// **VX-811's docs tail (A-808-10; the words QUESTIONS #267):** the propose
+    /// road is said where the
     /// model reads the door — the advice's READ rung proposes (inside R-VX184-3's
     /// bound), `set_book_rule` names the count it answers (VX-811 ruling 4) beside
     /// its scope sentence, and `add_note_to_book` points a client that can only

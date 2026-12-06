@@ -3,20 +3,19 @@
 //  VariorumTests (Mac)
 //
 //  VX-590 — SETTINGS ▸ MCP's SHARING FACE WAITS FOR THE LIBRARY'S FIRST CLIENT
-//  (the VX-620 run, batch 2; the record `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`,
-//  BATCH 2 RECORD). Her words: "what's the lift on only showing the 'share with
-//  AI' in the settings menu if someone has connected an MCP server? ... I don't
-//  want someone who doesn't use AI to see that & get scared that their work is
-//  shared." The design care (the ticket): the Connect road stays findable — it
-//  is how the first client arrives — and it is the sharing face that hides.
+//  (the record `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`): a
+//  library whose author never connected a client never shows a face saying
+//  her work is shared with AI. The design care (the ticket): the Connect road
+//  stays findable — it is how the first client arrives — and it is the
+//  sharing face that hides.
 //
-//  As built (PROVISIONAL RB-3): the Shared with AI tab, and the open book it
+//  As built (RB-3): the Shared with AI tab, and the open book it
 //  holds, render once a client row exists — waiting, approved or denied:
 //  VX-512's own fact (`MCPPane.saysClientsBelongToTheLibrary`) read the other
 //  way, and monotone (a client row is never removed). Every share face OUTSIDE
 //  the pane already waits for an approved client — VX-272's `hasApprovedClient`,
 //  pinned by `MCPShareFacesTests.theGatesFollowAnApprovedClientAndTheServerSwitch`
-//  and its neighbours (VERIFIED, not rebuilt). Red on old BY CONSTRUCTION: the
+//  and its neighbours. Red on old BY CONSTRUCTION: the
 //  gate, the offered set and the search's leave-out did not exist — the pane
 //  drew `MCPPaneTab.allCases` whatever the library held.
 //
@@ -86,7 +85,7 @@ struct MCPSharingFaceTests {
     }
 
     /// The door's own fact, on a real library: a fresh one hides the face, a
-    /// first request brings it, and a Deny never takes it back ("ever").
+    /// first request brings it, and a Deny never takes it back.
     @Test func theDoorsFactFollowsTheClientRowsAndNeverGoesBack() async throws {
         try await withFaceWorld { (session: AppSession, db: AppDatabase) async throws in
             let door = MCPDoor(serverAllowed: false)
@@ -130,11 +129,9 @@ struct MCPSharingFaceTests {
                 matching: query, in: SettingsSearch.wholeIndex(accountSection: true, mcpSharingFace: sharing))
                 .filter { $0.pane == .mcp && $0.kind == .setting }
         }
-        // MID620-1 (A JUSTIFIED EDIT, the ritual — the VX-620 mid window's first run of this pin): the
-        // query asks for the open book's OWN row, never "no MCP row at all" — "open book" also matches
-        // the Waiting row by its DETAIL ("…the note, book or wing it names … ⌥⌘, opens it."), a row
-        // above the tabs the search lists whatever the library holds (13n-c U4's standing; whether it
-        // too should wait for a first client is RB-14, her call).
+        // The query asks for the open book's OWN row, never "no MCP row at all" — "open book" also
+        // matches the Waiting row by its DETAIL ("…the note, book or wing it names … ⌥⌘, opens it."),
+        // a row above the tabs the search lists whatever the library holds (RB-14).
         let openBook = SettingsCatalog.title("mcpOpenBook")
         let hiddenLeads = mcpFindings("open book", sharing: false).map { $0.lead }
         let shownLeads = mcpFindings("open book", sharing: true).map { $0.lead }
@@ -146,9 +143,9 @@ struct MCPSharingFaceTests {
             #expect(!landings.contains(MCPPaneTab.shared), "“\(word)” never lands on the hidden tab: \(landings)")
         }
         // Exactly the sharing face's rows leave — the rows whose finding lands on
-        // the hidden tab, and (VX-934 — A JUSTIFIED EDIT, the ritual) the AI
-        // pair's switch at the pane's foot, drawn on the same has-ever-had-a-
-        // client fact (`MCPPane.drawsAIMarksSwitch`, PROVISIONAL F-934-A).
+        // the hidden tab, and the AI pair's switch at the pane's foot (VX-934),
+        // drawn on the same has-ever-had-a-client fact
+        // (`MCPPane.drawsAIMarksSwitch`, F-934-A).
         let all = Set(SettingsSearch.settingsEntries(accountSection: true).map(\.finding.lead))
         let hidden = Set(SettingsSearch.settingsEntries(accountSection: true, mcpSharingFace: false).map(\.finding.lead))
         #expect(all.subtracting(hidden) == [SettingsCatalog.title("mcpOpenBook"), SettingsCatalog.title("mcpAIMarks")])

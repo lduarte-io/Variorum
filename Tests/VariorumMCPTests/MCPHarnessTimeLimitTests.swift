@@ -6,15 +6,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-132 — THE HARNESS NEVER HANGS (the run record
-// `notes/plans/fixes/vx-184-mcp-launch-polish.md`, U1 — "VX-132 — the trace").
+// VX-132 — THE HARNESS NEVER HANGS (`notes/plans/fixes/vx-184-mcp-launch-polish.md`,
+// its VX-132 trace).
 // The pinned SDK gives no request a time limit and never fails a pending
 // request when its connection ends, so a test whose answer never came waited
 // forever and stalled the whole run. These pins stand a FAKE PEER on the
 // harness's own socket path (the real host stopped first) that misbehaves on
 // purpose, and drive it through the harness's ordinary `connect(as:)` and
 // `callTool` — so each COMPILES on the pre-fix harness, where each one HANGS
-// (watched red under an outer watchdog — the record's piece 2).
+// (watched red under an outer watchdog).
 
 /// A stand-in for the server on the harness's socket path.
 private final class FakePeer: @unchecked Sendable {

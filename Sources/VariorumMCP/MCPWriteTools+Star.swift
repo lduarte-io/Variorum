@@ -3,32 +3,30 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`set_starred` — her star on the wire** (VX-596 — her ruling 2026-10-27,
-/// verbatim: "let's add the star over the wire, it might as well be included";
-/// the run record `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`,
-/// BATCH 1). Stars are not in the hers-alone trio (Private · Seal · Own —
-/// R-VX184-2), so the EDIT rung stars and un-stars as she does at the keyboard
-/// (R-VX184-1): a NOTE or a BOOK, one tool, `starred` saying which way.
+/// **`set_starred` — her star on the wire** (VX-596). Stars are not in the
+/// hers-alone trio (Private · Seal · Own — R-VX184-2), so the EDIT rung stars
+/// and un-stars as she does at the keyboard (R-VX184-1): a NOTE, a BOOK or a
+/// GATHERING, one tool, `starred` saying which way.
 ///
-/// **The two decisions, AF-10 (a)'s shape** (`archive_note`'s, `archive_book`'s):
-/// the SNAPSHOT speaks the refusal and raises the just-in-time ask — a note
-/// decided at EDIT through the one `decide` (a note, book, gathering or wing
-/// grant reaching it; the fence first — a Private note or a daily-Journal entry
-/// only through a per-ask grant on that note), a book at EDIT on the book (the
-/// daily Journal and a Private book are never a grant's reach — the ONE
-/// not-shared shape, byte-identical to a missing id); a GATHERING at EDIT on the
-/// gathering place — its own grant or its wing's (VX-639, her RB-7 ruling: book
-/// parity, the rule staying hers; `onBookOrGathering`) — then the act's guard
-/// re-decides INSIDE its own transaction and spends any once grant there.
+/// **The two decisions, AF-10 (a)'s shape** (`archive_note`'s,
+/// `archive_book`'s): the SNAPSHOT speaks the refusal and raises the
+/// just-in-time ask — a note decided at EDIT through the one `decide` (a note,
+/// book, gathering or wing grant reaching it; the fence first — a Private note
+/// or a daily-Journal entry only through a per-ask grant on that note), a book
+/// at EDIT on the book (the daily Journal and a Private book are never a
+/// grant's reach — the ONE not-shared shape, byte-identical to a missing id); a
+/// GATHERING at EDIT on the gathering place — its own grant or its wing's
+/// (VX-639, RB-7: book parity, the rule staying hers; `onBookOrGathering`) —
+/// then the act's guard re-decides INSIDE its own transaction and spends any
+/// once grant there.
 ///
 /// **The act** is `Operations.setStarredForClient` — her `writeStar`: intake
-/// hearing a note's star exactly as hers (a living ★-rule book seats or bells by
-/// its dial), un-starring a non-event, no count ever refusing (VX-643 retired
-/// her cap of fifteen — her word 2026-10-28, "the rules of a book / the AI go
-/// past it anyway").
-/// A star already as asked writes nothing: `changed: false`, no undo entry, no
-/// receipt, the landed Activity line (VX-362's `apply_tag` shape). Otherwise
-/// ONE client-named ⌥⌘Z entry, compare-and-set, the star back at its place.
+/// hearing a note's star exactly as hers (a living ★-rule book seats or bells
+/// by its dial), un-starring a non-event, no count ever refusing (VX-643: no
+/// star cap). A star already as asked writes nothing: `changed: false`, no
+/// undo entry, no receipt, the landed Activity line (VX-362's `apply_tag`
+/// shape). Otherwise ONE client-named ⌥⌘Z entry, compare-and-set, the star back
+/// at its place.
 extension MCPWriteTools {
     /// `set_starred`'s arguments: exactly one of `note_id` / `book_id`, and
     /// `starred` — said, never defaulted (a star toggled by an absent key would
