@@ -247,3 +247,37 @@ Its users today: `OutlineLandingTeardownTests`, `BookMintLandingTests`. Units 1 
 | R5 | `TrashSearchModelTests` `:140` ("a space typed asks nothing new", 120 ms after a 40-ms debounce), `:153` ("esc cancelled the pending ask", 120 ms) | The ruling says "the debounce injected" — but `RecoveryViewModel` (`Library/RecoveryView.swift`) has only a settable `searchDebounce` Duration and a PRIVATE `pendingAsk` task; there is no sleep to inject without a product seam. TRACED: `:140`'s absence is decided synchronously (`guard words != askedWords else { return }` returns before scheduling), so the check can be made at once; `:153`'s needs to know the cancelled task never ran. Read `RecoveryViewModel` first; if a test-reachable fact cannot tell "no ask pending" (`restartToken`, `askedWords`), STOP and return with the seam proposal (A-1260-5) | Shorten nothing further: hold the main thread past the 40-ms debounce inside the old sleep (a hook) — today's 120 ms passes either way; the point is that the absence must be read when it is FINAL | "a space typed asks nothing new" and "esc cancelled the pending ask" as claims; the `:135` event wait as today |
 
 **Evidence the second session owes (the brief's):** each changed wait's forcing result or its written reason; the changed suites green in three fresh launches; the final products in `DerivedData/vx1260-u4b` (or the orchestrator's name), their SHA.
+
+---
+
+# SECOND SESSION (A-1260-11, A-1260-12: R1, R3, R4)
+
+**NOT DONE BY THIS IMPLEMENTER (first line of this section — kept current):** NOTHING CHANGED YET beyond this record. Open: R1's Read sites, R3, R4, the window. Write's settle hop has NO complete end signal a test can read (traced below) — and it is not a clock, so no seam is proposed and Write's fixed waits are not RACE rows (FOR THE ORCHESTRATOR 1). Units 1 and 2's private waits are NOT moved (the move is not mechanical — below). No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+
+Evidence classes as above: **TRACED** · **MEASURED** · **READING** · **PENDING**. **Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
+
+## LIVE STATUS (second session)
+
+| # | Piece | State |
+|---|---|---|
+| S1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; this record whole; `TEXTKIT2_NOTES` §0, §3's 27.0 findings, §4; the five test files and `HostedEventWait.swift` whole; READ ONLY the product each row names) | DONE |
+| S2 | R1 — Write's settle hop traced FIRST (A-1260-12) | DONE (this commit) — below: no complete readable end signal; not a clock |
+| S3 | R1 — every fixed wait in the three files classified; the Read sites changed to wait for Read's landing's own `DONE` | NOT STARTED |
+| S4 | R3 — `TakesEntryBandTests`' waits for the 1.2-s arrival state made the fine poll | NOT STARTED |
+| S5 | R4 — the five `TakesArticleScrollTests` pins reach their act by construction | NOT STARTED |
+| S6 | Units 1 and 2's private waits onto `HostedEventWait` | NOT MOVED — the move is not mechanical (below) |
+| S7 | Probes (forcings), the products (new · `-old`), the WINDOW PLAN, READY | NOT STARTED |
+| S8 | The window, read | PENDING the GO |
+| S9 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u4b`, its SHA here | NOT STARTED |
+
+## R1 — Write's settle hop, traced first (A-1260-12) (TRACED, product read only)
+
+**What the "settle hop" is.** Write's arrival does not land at once: `EditorViewModel.applyFocusSeeds` (the initial render) PARKS its landings — the caret reveal (`revealLanding` → `pendingRevealOffset`), the cold mount's session place (`EditorSurfaceController.renderFull` → `parkAnchorRestore` → `pendingAnchorRestore`), a mode switch's carried place (`parkCarriedPlacement` → `pendingCarriedPlacement`) and the mode switch's band-and-flash (`pendingModeSwitchArrival`), each stamped with the overlay geometry generation it parked under. They are spent in `EditorViewModel.overlayLayoutDidSettle`'s block — the "N14 settle hop" — which the text view's OWN display pass schedules (`EditorTextView.viewWillDraw` → `onLayoutSettle` → `overlayLayoutDidSettle`, coalesced to one per generation) as a `DispatchQueue.main.async` block: carry, then anchor, then reveal, then the arrival flash, then `landRestoreIfShown`, `refreshBadges`, `considerLongBlockLayout`.
+
+**Its end signal, as a test can read it.** Partial only. Readable through `@testable import`: `pendingRevealOffset` and `pendingAnchorRestore` (`private(set)`), `overlayGeometryGeneration` (`private(set)`), and — on a mode switch with the flash on — `arrivalFlashes` / `lastArrivalFlashLine` (`private(set)`, written at the hop's last step). NOT readable: `pendingCarriedPlacement` and `pendingModeSwitchArrival` (`private`), and the generation the hop DELIVERED (`overlayGenerationDelivered`, `private`). A nil reveal or anchor park is also what an arrival that parked nothing shows (a note's first open parks neither), so "both nil" cannot say the hop ran. **So the editor offers no complete end signal a test can read.** By A-1260-12 no product seam is added.
+
+**And it is not a clock (the finding that decides the Write sites).** The hop is scheduled by a display pass and runs at the next main-queue drain — inside a main-actor test, at the test body's next await (TEXTKIT2 §3's harness fact). No `asyncAfter`, `Task.sleep` or timer stands between the park and the hop (Table 1 has no Write landing clock; `LongBlockLayout`'s 150-ms debounce acts only on blocks above its size floor, and these rigs' blocks are two-line prose). Every hosted wait here begins its turn with the forced draw and then awaits, so the FIRST turn of any wait after Write's fill schedules the hop and runs it (a hop for an older generation leaves the parks, and the bump that parked them guarantees the next display pass schedules the honest one — the second turn). A fixed wait of 1.5 s holds many turns; even one turn spends the hop. **Hazard B cannot occur against this hop: a slow host gives the wait fewer turns, never fewer than the one that delivers it.** Write's fixed waits after the fill therefore stand, with that reason written beside them (H-1's own exception), and need no seam.
+
+## Units 1 and 2's private waits — NOT moved (A-1260-11: only if mechanical)
+
+Not mechanical, so they stay: unit 1's `settle(_:_:within:until:)` (`TakesFindBoardTests`) draws and awaits BEFORE its first look at the predicate (`repeat { turn } while`), where `HostedEventWait.until` looks first and returns at once when the event already holds — moving it changes when each of unit 1's premises is first read. Unit 2's `turn` pumps 30 ms and sleeps 15 ms (the shared turn: 20 and 20), and its quiet-turn settle with the `endOfTurn` hook has no counterpart in the shared wait — moving it changes every turn's length in the soak whose seed-21 timing is the point. Neither file holds an R1, R3 or R4 row, so neither is touched (H-4).
