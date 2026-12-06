@@ -11,10 +11,10 @@ import VariorumCore
 /// (`Queries.searchPassages`) — each gated PER CALL by the pure rule over
 /// CURRENT facts.
 ///
-/// **Transactions:** `read_note`/`export_note` run in ONE write
-/// transaction — the once-grant stamp must be atomic with the read it
-/// authorizes, so a once grant can never be read twice. The NON-consuming
-/// tools (the listings and `search`) assemble their
+/// **Transactions:** `read_note`, `export_note` and `list_note_lineage` run
+/// in ONE write transaction per note — the once-grant stamp must be atomic
+/// with the read it authorizes, so a once grant can never be read twice. The
+/// NON-consuming tools (the other listings and `search`) assemble their
 /// whole answer in ONE read snapshot and then write the activity line in a
 /// short write of its own — the heavy answer never holds the writer, so her
 /// own autosave is never queued behind a client's search (P2). A revocation

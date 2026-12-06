@@ -1574,8 +1574,8 @@ And, outside the recipe's reach, for her call: the last bullet's "Delete it (Set
 | Fix | State |
 |---|---|
 | MINOR-1 — stage 11's quote bindings (`LifecycleFixture.swift`) | DONE (`40f348f22`) — verification PENDING |
-| MINOR-3 — `BlockRangeIndex.Refusal.crossesBlockBoundary`'s doc (editor seam) | DONE (this commit) — identical outside comments (the lexer); build PENDING |
-| MINOR-4 — `MCPReadTools.swift`'s Transactions paragraph | NOT-STARTED |
+| MINOR-3 — `BlockRangeIndex.Refusal.crossesBlockBoundary`'s doc (editor seam) | DONE (`2725a64dc`) — identical outside comments (the lexer); build PENDING |
+| MINOR-4 — `MCPReadTools.swift`'s Transactions paragraph | DONE (this commit) — identical outside comments (the lexer); tests PENDING |
 | NIT-1 — `MCPGrantAuthority.swift`'s "(U2)" | NOT-STARTED |
 | NIT-2 — the `Sync/` card's doubled sentence | NOT-STARTED |
 | Verification — `swift build`; the Protection suites (page test included); `VariorumMCPTests`; `xcodebuild build-for-testing` | PENDING |
@@ -1592,3 +1592,9 @@ And, outside the recipe's reach, for her call: the last bullet's "Delete it (Set
 | Before | After |
 |---|---|
 | "The edit spans more than one region, so the storage never applies it as typed: the gate hands it to the cross-block route (`EditorEditRoute.route`), which reproduces its intent through the first arm that claims it, or refuses it." | "The edit is not contained in one region: it crosses a seam, or touches only a separator. The typing gate never lets the storage apply it as typed and hands it to the cross-block route (`EditorEditRoute.route`), which reproduces its intent through the first arm that claims it, or refuses it; find and replace counts it as a blocker." |
+
+**MINOR-4 — what was read, and the before and after.** Traced every tool `MCPReadTools.call` routes: `read_note` and `export_note` (`readNote`) decide with `consumes: true` and answer inside one `database.write`, logging inside it; `list_note_lineage` does the same per note (`noteLineage`: `database.write`, `decide(… consumes: true)`, `consumeMCPOnceGrant`, the log inside), and its `note_ids` form runs each item as that single call, in its own transaction; `list_books`, `list_notes`, `list_my_activity`, `list_wings`, `list_shelves` and `search` each build the answer in one `database.read` and then call `logAfter`, whose own doc says the consuming tools log inside their one write. MCPSpec says nothing of the lineage tool's transaction shape that this contradicts. Proof: `swiftlex.py comparegit HEAD` — IDENTICAL outside comments.
+
+| Before | After |
+|---|---|
+| "`read_note`/`export_note` run in ONE write transaction — … The NON-consuming tools (the listings and `search`) assemble their whole answer in ONE read snapshot …" | "`read_note`, `export_note` and `list_note_lineage` run in ONE write transaction per note — … The NON-consuming tools (the other listings and `search`) assemble their whole answer in ONE read snapshot …" (the rest of the paragraph unchanged) |
