@@ -9,8 +9,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-258 — KEYS TIED TO THEIR TAB, ON THE SOCKET ROAD (the run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1 — "VX-258"): a key
+// VX-258 — KEYS TIED TO THEIR TAB, ON THE SOCKET ROAD (the record
+// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`): a key
 // copied from Claude Code's own tab re-binds `claude-code` with zero clicks and
 // is served; an "Any MCP client" key under the same name waits — no tools, the
 // request's sentence — until her Allow, when its tools arrive with no reconnect

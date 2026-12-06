@@ -10,8 +10,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-168 — THE PER-SETUP KEY over the socket road (the VX-156 brief §12's K2,
-// her kickoff ruling R-VX168-1). A real `MCPServerHost` on a real socket: the
+// VX-168 — THE PER-SETUP KEY over the socket road (K2; R-VX168-1). A real
+// `MCPServerHost` on a real socket: the
 // handshake reads the shim's preamble and the `initialize` frame, admits or
 // refuses ONCE, and a refusal is ONE sentence in the shim's refusal shape —
 // byte-identical across every arm but the request id (no oracle) — then the
@@ -91,12 +91,10 @@ struct MCPSetupKeyServerTests {
 
     // MARK: - Two tools under one name, told apart
 
-    /// VX-198 (A JUSTIFIED EDIT, the ritual — R-VX184-5, "the newest copied
-    /// setup wins"; the VX-168 drill's impostor leg re-pinned): this test's
-    /// premise was "the SAME name with ANOTHER key — a newer copy's — is
-    /// refused". Her ruling reverses exactly that arm: a newer copy RE-BINDS
-    /// the name (approval and grants kept), and the tool still holding the key
-    /// it replaced is the one turned away — with its own sentence. Every
+    /// VX-198 (R-VX184-5; the VX-168 drill's impostor leg): a newer copy of
+    /// the setup, from the client's own tab (VX-258), RE-BINDS the name
+    /// (approval and grants kept), and the tool still holding the key it
+    /// replaced is the one turned away — with its own sentence. Every
     /// other impostor road keeps the ONE sentence: no key, a key never issued,
     /// another name's key. The standing session (decided once) keeps working;
     /// the row the refusals claimed is untouched; her Activity list says which.
@@ -111,17 +109,16 @@ struct MCPSetupKeyServerTests {
             let codex = try await h.connect(as: "codex")
 
             // A newer copy of the setup: it takes the name.
-            // VX-258 (A JUSTIFIED EDIT, the ritual — her ruling: a key re-binds with zero clicks only the name its setup was copied FOR): the
-            // newer copy is Claude Code's own tab's, so it carries the name;
-            // an "Any MCP client" copy here waits for her OK instead
-            // (`MCPSetupKeyImpostorServerTests`, `MCPSetupKeyTabServerTests`).
+            // VX-258: a key re-binds with zero clicks only the name its setup
+            // was copied FOR — the newer copy is Claude Code's own tab's, so it
+            // carries the name; an "Any MCP client" copy here waits for her OK
+            // instead (`MCPSetupKeyImpostorServerTests`, `MCPSetupKeyTabServerTests`).
             let newer = try h.operations.mintMCPSetupKey(copiedFor: "claude-code")
             let endsBefore = try closedEnds(h)
             let (newerFD, rebound) = try await h.rawOpen(as: "claude-code", presenting: newer, id: 6)
             #expect(rebound["id"] as? Int == 6 && rebound["result"] != nil, "the newest setup is admitted: \(rebound)")
             close(newerFD)
-            // VX-626 (a JUSTIFIED EDIT, the ritual — the VX-648 run, batch 2):
-            // that connection NAMED itself, so its close says its end AND stamps
+            // VX-626: that connection NAMED itself, so its close says its end AND stamps
             // the client's last seen. Wait for that line before taking `before`,
             // so the row comparison below reads only what the refusals did — its
             // subject, unchanged ("no refusal touched the row it claimed").
@@ -197,10 +194,10 @@ struct MCPSetupKeyServerTests {
             expectRefusal(bare, id: 1, "unbound, a bare arrival still refuses")
             await expectClosed(bareFD)
 
-            // VX-258 (A JUSTIFIED EDIT, the ritual — her ruling: a key re-binds with zero clicks only the name its setup was copied FOR): she
-            // re-runs Claude Code's OWN setup, so its key carries the name (an
-            // untagged copy here waits for her OK — VX-258's bind arm,
-            // `MCPSetupKeyImpostorTests`).
+            // VX-258: a key re-binds with zero clicks only the name its setup
+            // was copied FOR — she re-runs Claude Code's OWN setup, so its key
+            // carries the name (an untagged copy here waits for her OK —
+            // VX-258's bind arm, `MCPSetupKeyImpostorTests`).
             let rerun = try h.operations.mintMCPSetupKey(copiedFor: "claude-code")   // she re-runs the setup
             let bound = try await h.connect(as: "claude-code", presenting: rerun)
             #expect(try h.client("claude-code").isSetupBound)
@@ -241,14 +238,12 @@ struct MCPSetupKeyServerTests {
             answers.append(try JSONSerialization.data(withJSONObject: answer, options: [.sortedKeys]))
             close(fd)
         }
-        // A connection that never opens with initialize. VX-180 (A JUSTIFIED
-        // EDIT, the ritual): this arm's premise was "a non-initialize REQUEST
-        // first is refused at once" — exactly what VX-180 changes (a
-        // pre-initialize request is now answered -32601 and the window reads
-        // on). The SAME frame now reaches the refusal past the window's
-        // bound; its answer — the one sentence on id 5 — is unchanged, byte
-        // for byte. (A first frame that is no request at all keeps the
-        // immediate refusal: `MCPPreInitializeWindowTests`.)
+        // A connection that never opens with initialize. VX-180: a
+        // pre-initialize request is answered -32601 and the window reads on,
+        // so this frame reaches the refusal past the window's bound; its
+        // answer is the one sentence on id 5, byte for byte. (A first frame
+        // that is no request at all is refused at once:
+        // `MCPPreInitializeWindowTests`.)
         guard case .success(let fd) = MCPSocketRoad.connect(directory: h.directory) else {
             throw HarnessFailure("could not connect")
         }
@@ -271,7 +266,7 @@ struct MCPSetupKeyServerTests {
         await h.hangUp(real)
     }
 
-    // MARK: - The denied-name bind (ladder R1, F-2 — deliberate, now pinned)
+    // MARK: - The denied-name bind (deliberate, pinned)
 
     /// Identity is decided ONCE per connection; APPROVAL stays `MCPGrantRule`'s,
     /// per call — so a DENIED, unbound name presenting a fresh unclaimed key
@@ -279,11 +274,10 @@ struct MCPSetupKeyServerTests {
     /// NOTHING ("denied" on every call — the honest answer; the key advice
     /// could not help it). A Deny on the STILL-DENIED client releases that
     /// binding too (the release runs ahead of `denyMCPClient`'s already-denied
-    /// short-circuit — the sanity pass's NIT: exercised here, not just
-    /// claimed), and re-running the setup works in EITHER order around her
-    /// approval (R-VX168-1's "just re-run the setup"). GREEN ON BOTH SIDES by
-    /// design: this pins standing behaviour the round found unargued; it
-    /// fixes nothing.
+    /// short-circuit — exercised here, not just claimed), and re-running the
+    /// setup works in EITHER order around her approval (R-VX168-1's "just
+    /// re-run the setup"). GREEN ON BOTH SIDES by design: this pins standing
+    /// behaviour no pin had argued; it fixes nothing.
     @Test func aDeniedNameBindsAFreshKeyButReachesNothingUntilApproval() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -328,7 +322,7 @@ struct MCPSetupKeyServerTests {
         }
     }
 
-    /// Ladder R1, F-3: a tag-only preamble (an empty key — a hand-rolled
+    /// A tag-only preamble (an empty key — a hand-rolled
     /// client's, never the shim's) is BARE, so her Activity says "without a
     /// setup key", never "a key this library doesn't hold". The wire answer
     /// is the one sentence either way. RED ON OLD: the empty string hashed
@@ -344,7 +338,7 @@ struct MCPSetupKeyServerTests {
 
     // MARK: - A store that cannot answer (fail closed, its own sentence)
 
-    /// Ladder R1, F-1: a STORE error during the admission fails CLOSED — but
+    /// A STORE error during the admission fails CLOSED — but
     /// the answer is the store-error sentence ("try again"), never the key
     /// advice (a correctly keyed client must not be told to re-copy its
     /// setup when the store merely failed). Nothing is logged: the store it
@@ -378,14 +372,14 @@ struct MCPSetupKeyServerTests {
             defer { close(fds[0]) }
             return MCPHandshake.readOpening(fd: fds[0])
         }
-        // VX-952 (the VX-981 run, batch 4 — the justified edit): the opening is
-        // read in chunks, so the frame after it is the opening's LEFTOVER,
-        // handed to the transport byte for byte — no longer left on the fd.
+        // VX-952: the opening is read in chunks, so the frame after it is the
+        // opening's LEFTOVER, handed to the transport byte for byte — never
+        // left on the fd.
         #expect(opening("variorum-mcp-key vmk1_a\n{\"id\":1}\n{\"id\":2}\n")
                 == .init(presentedKey: "vmk1_a", firstFrame: Data("{\"id\":1}".utf8),
                          leftover: Data("{\"id\":2}\n".utf8)))
         #expect(opening("{\"id\":1}\n") == .init(presentedKey: nil, firstFrame: Data("{\"id\":1}".utf8)), "bare")
-        // Ladder R1, F-3: a tag-only preamble (an empty key) is BARE — the
+        // A tag-only preamble (an empty key) is BARE — the
         // classify stays honest about the line (`.preamble(key: "")`, its own
         // pin), and the handshake maps the nothing-key to no key.
         #expect(opening("variorum-mcp-key\n{\"id\":1}\n")
@@ -396,9 +390,8 @@ struct MCPSetupKeyServerTests {
         #expect(opening("{\"id\":1}") == nil, "no newline before EOF")
         #expect(opening(String(repeating: "\n", count: MCPHandshake.blankLimit + 2) + "{}\n") == nil, "bounded blanks")
 
-        // Byte-exact: the frame after the opening is the transport's — since
-        // VX-952 handed on as the opening's leftover (the justified edit: it
-        // was left unread on the fd), and nothing of it is lost: the leftover
+        // Byte-exact: the frame after the opening is the transport's — handed
+        // on as the opening's leftover (VX-952), and nothing of it is lost: the leftover
         // and what the fd still holds are exactly the bytes after the frame.
         var fds: [Int32] = [-1, -1]
         #expect(pipe(&fds) == 0)
