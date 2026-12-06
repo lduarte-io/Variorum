@@ -69,13 +69,13 @@ No BLOCKER, no MAJOR: by the ladder's rule round 1 is the FINAL round; its fixes
 
 **NOT DONE BY THIS PASS (first line, kept current):** everything below is still to do — the eight accepted fixes (MINOR 1–4, NIT 1–4) and the MINOR 6 check of unit 3's PIECE 5; MINOR 5 and 6's own text are the orchestrator's (done at `d60017e1f`), NIT 5 is noted only. Test code, `Tools/` and the records only: no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear; no stage claim and no hosted run by this pass without the orchestrator's GO.
 
-Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a run owes it). **Temporary edits in flight:** none yet — TE-1 and TE-2 (F1) are named below and start after this commit. **Probes in the tree:** none.
+Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a run owes it). **Temporary edits in flight:** none (F1's TE-1 and TE-2 ran and were restored). **Probes in the tree:** none.
 
 ### LIVE STATUS (fix pass)
 
 | # | Finding | State |
 |---|---|---|
-| F1 | MINOR 1 — C1's outflow term shown to work before the fold (`TagPathFoldTermsTests`); red-on-old headless; unit 5's "each term" line corrected | IN PROGRESS — the code committed (this commit; headless on the new form: "━ Test run with 1 test in 1 suite passed after 0.102 seconds with 6 known issues."); the two temporary edits TE-1, TE-2 (F1 below) named, NOT YET STARTED |
+| F1 | MINOR 1 — C1's outflow term shown to work before the fold (`TagPathFoldTermsTests`); red-on-old headless; unit 5's "each term" line corrected | DONE (`501d888ee` the code; this commit the record) — headless: the new form "━ Test run with 1 test in 1 suite passed after 0.102 seconds with 6 known issues."; TE-1 and TE-2 read exactly as predicted (F1 below), both restored; unit 5's inventory line and C1 bullet corrected in place |
 | F2 | MINOR 2 — the watcher reads the order off the run (a suite started before the hold's READY refuses, new code); the parallel-testing flags refused before anything starts; pins; red-on-old on the old script | NOT STARTED |
 | F3 | MINOR 3 — the flash pin's wall-clock bound removed: the run bounded by events (one run, below the new note, ending before the arrival's end); the forced bad setups re-cast; a hosted window owed | NOT STARTED |
 | F4 | MINOR 4 — `OutlineLandingTeardownTests`' doc (and its premise's message) say only what is shown; unit 4's VX-1227 mechanism paragraph marked | NOT STARTED |
@@ -95,3 +95,12 @@ Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) ·
 - **TE-1 (NEW + the bad setup):** `writtenInTheBook`'s body `ops.newPostInReading(world.byOutflow).id` → `ops.createPost(title: "written, never filed").id` — an outflow road that never applies the outflow, for the note before the fold and the notes after it. Predicted: "✘ Test run with 1 test in 1 suite failed … with 7 issues (including 6 known issues)" — the new plain line failing by name, the six known issues as before.
 - **TE-2 (OLD + the same bad setup):** the file as it stood at `d60017e1f` (written with `git show d60017e1f:<file>`), its one write `ops.newPostInReading(world.byOutflow).id` → `ops.createPost(title: "written, never filed").id`. Predicted: "━ Test run with 1 test in 1 suite passed … with 6 known issues" — the broken road recorded as the dead term, unseen.
 - **Why not the reviewer's `createPost` + `addPostToReading` (TRACED):** the hand-add's db-level body ends with `applyAutoTag(db, book: reading, postID: postID, now: now)` (`Operations+Reading.swift`, `addPostToReading`), so it applies the outflow exactly as `newPostInReading` does and would not break the road. `createPost` alone writes a note that wears nothing.
+
+**Read (MEASURED headless, `swift build --build-tests` then `swift test --skip-build --filter TagPathFoldTermsTests`; logs in the ignored `.build/vx1260-fix/`):**
+
+| Edit | The run's own line | What failed |
+|---|---|---|
+| TE-1 — NEW + the broken road | "✘ Test run with 1 test in 1 suite failed after 0.095 seconds with 7 issues (including 6 known issues)." | BY NAME, plain: "B, before the fold: a note written in the book wears the outflow's path" (`try wornMonday(b, try writtenInTheBook(b)) == 1`); the six known issues as before |
+| TE-2 — OLD (`d60017e1f`) + the same | "━ Test run with 1 test in 1 suite passed after 0.090 seconds with 6 known issues." | nothing — the outflow road that never worked recorded as the dead term (`wornMonday == 1` inside the third known issue, on A and on B) |
+
+After each: `git restore --staged --worktree Tests/VariorumCoreTests/TagPathFoldTermsTests.swift`, `git diff` 0 lines, the file's sha256 equal to HEAD's (`22e828c1235ccdac…`).
