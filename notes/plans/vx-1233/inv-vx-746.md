@@ -9,9 +9,9 @@ Part of VX-1233 (the Dec 5 sitting). The brief is `notes/plans/vx-1233-dec-5-sit
 | # | Piece | State |
 |---|---|---|
 | 1 | Required reading (CLAUDE.md + canon, the sitting record whole, the resiliency protocol, VX-736's gate, vm-260's whole-Mac line, VX-982's record: FOR A LATER READER + the merge gate + the TakesViewModel members, VX-984's FOR A LATER READER + R-984-6, `TakesBoardSoakTests.swift` whole, `TakesViewModel.swift` whole and VX-982's diff to it) | DONE |
-| 2 | Step 1 — the static trace (below) | DONE (this commit) |
-| 3 | Step 2 — the window plan and its probe design | DONE (this commit) |
-| 4 | Step 2 — the window products, built headless | DONE (this commit) — both arms `TEST BUILD SUCCEEDED`, the probe linked into each |
+| 2 | Step 1 — the static trace (below) | DONE (`da63e2a8a`; corrections `787e8c068`, `ec2b020cc`, `c63f18ed5`) |
+| 3 | Step 2 — the window plan and its probe design | DONE (`80e521b7d`) |
+| 4 | Step 2 — the window products, built headless | DONE (`99643dadb`) — both arms `TEST BUILD SUCCEEDED`, the probe linked into each |
 | 5 | The window (orchestrator's GO) | NOT STARTED — waiting for the orchestrator's claim; nothing hosted has run |
 
 **Evidence classes, as used throughout:** TRACED = read in code, hop by hop, with the file and line; MEASURED = read off a named run's log or record; READING = a hypothesis not yet proven. A reading is never a finding.
