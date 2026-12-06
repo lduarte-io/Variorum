@@ -198,8 +198,8 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
 | 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
-| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) |
-| 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | TODO (PR 2) |
+| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) IN PROGRESS: see its LIVE STATUS |
+| 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, the rows 44 + 58 commit) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
 | 47 | CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | VX-1251 | TODO (PR 2) |
@@ -213,7 +213,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 55 | `App/Variorum/Shared/BookStateCopy.swift`: the Finished confirm's doc comment still quotes "N waiting at the door will be dismissed" (the string says "at Arrivals") — found by batch 1A, a rider on VX-1030 | VX-1030 | TODO (PR 2, batch 2B) |
 | 56 | `NoLiteralColourTests.swift`: its doc comment lists `SharedPageStyle` among the allowed files, and the allow-list holds no such file — found by batch 1A; the same file as A-24, comment-only | VX-1240 | TODO (PR 2, batch 2B) |
 | 57 | `Sync/Merge.swift`: a comment still quotes SyncSpec §6's old metadata rule ("re-apply local intent on top if still meaningful"), which row 34 corrected — found by batch 1B, a rider on VX-1246; a `Sync/` comment, under the slot | VX-1246 | TODO (PR 2, batch 2B) |
-| 58 | `Sources/VariorumMCP/MCPWriteTools+NoteLists.swift`: its header says every list item re-decides and spends inside its transaction; `apply_tag` items do not — found by batch 1B; VX-1184's ground | VX-1184 | TODO (PR 2, batch 2A-1) |
+| 58 | `Sources/VariorumMCP/MCPWriteTools+NoteLists.swift`: its header says every list item re-decides and spends inside its transaction; `apply_tag` items do not — found by batch 1B; VX-1184's ground | VX-1184 | DONE (2A-1, the rows 44 + 58 commit) — each item takes the single call's posture, both named; traced in 2A-1's record |
 | 59 | `Sync/SyncTransport.swift`: a comment says "exactly two endpoints" (A-15's twin) — found by PR 1's Fable 5.2 review (F6); a `Sync/` comment, under the slot | VX-1239 | TODO (PR 2, batch 2B) |
 | 60 | `Sync/Repairs.swift`: a comment names the "I2 move/move race" (A-18's twin) — F6; a `Sync/` comment, under the slot | VX-1239 | TODO (PR 2, batch 2B) |
 | 61 | `Operations/Operations+Variant.swift`: a comment cites "the spec's fan_position=next" (VX-1243's twin) — F6 | VX-1243 | TODO (PR 2, batch 2B) |
@@ -902,3 +902,33 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | F5 | OperationContracts, Deletion, restoration, the tray — Structural undo and redo | …A buffer edited since the operation is insured by a quiet auto commit before the inverse overwrites it. Two presses inside one flight refuse the second.… | …A buffer edited since the operation is insured by a quiet auto commit before the inverse overwrites it. A block the operation minted vanishes with the undo when untouched, and goes to the note's tray when a take of it was edited or added since. Two presses inside one flight refuse the second.… | `revertStructural`'s `diverged` (`Operations+UndoInverses.swift`) — birth text differs, or a take born since; `registerStructuralEntry(minting:)`'s callers |
 | F8 | OverallModel §3, the structural-undo paragraph | …Three acts that rewrite takes' text take one entry each too,… | …Three operations that rewrite takes' text take one entry each too,… | the sentence's own list (four acts, three operations); AppSpec §9 and OperationContracts' count |
 | F9 | SyncSpec §3, Local-only beside the sync machinery | …is local-only too; the completeness walk subtracts both from the synced registry. | …is local-only too; the completeness walk pins both, with the derived search-index family, as exactly the schema's tables outside the synced registry. | `SyncSchemaTests.registryMatchesLiveSchemaExactly`; `SyncSchema.localOnlyTables` and `derivedTables` (`Sync/SyncSchema.swift`, read only) |
+
+### Batch 2A-1 — LIVE STATUS (the implementer's)
+
+**Scope:** every Swift file under `Sources/VariorumMCP/` (65 files), comment-only; ledger rows 44 and 58, and this session's part of row 43. **Read in full before any edit:** CLAUDE.md's "Comments in code"; this file's HER KICKOFF, HER ANSWERS AT THE KICKOFF, HER WORD MID-RUN, WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT and BATCH 2A — BRIEF; `notes/MCPSpec.md` in full; `notes/SessionResiliencyProtocol.md`'s implementer rules; the VX-1141 form in `Operations+MCPWrites.swift`, `Operations+Structural.swift` and `Operations+Container.swift`. **The fence:** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` lists two hosted test files and the harness run's notes; no `vx-1261-*` branch exists; no file of this batch meets the harness run. **The quiet order is in force:** no build or test runs in this session until the orchestrator lifts it.
+
+**The proof, per file, before each commit:** a small Swift lexer (string literals, multi-line and raw strings and interpolation honoured; line and nested block comments removed; trailing whitespace and blank lines dropped) compares each changed file against its committed self; every file listed DONE below compared IDENTICAL. No string literal was touched.
+
+**How the pass reads a comment.** OUT wherever a comment is touched: dates, her words, phase/run/batch/unit/round/ladder and finding ids (`13n-c U5`, `the VX-809 run, batch 3`, `F-15b (i)`, `R1, F-1`), status words (PROVISIONAL → the ruling id alone, or the QUESTIONS number where the status was resolved there), counts no pin derives (the advice's character tallies), tombstones and "used to" history. Kept: every ruling id, mechanism doc, guard-order or refusal contract, and pin name. A run's own ticket (VX-771, VX-808, VX-809, VX-912, VX-940, VX-981 …) standing before a member's id (`VX-771 — VX-761`) goes; the member's id stays.
+
+| Files | State |
+|---|---|
+| `MCPWriteTools+NoteLists.swift` (row 58), `MCPSession.swift` (row 44) | DONE (this commit) |
+| the other 63 files, in sorted order from `MCPAnnounceGate.swift` | NOT STARTED |
+
+**Row 58 — the trace.** `apply_tag`'s single call (`MCPWriteTools.perform`, `.applyTag`) runs `onNote(noteID, rung: .writeNew, …)` with the default `spendsAfter: true` and no `WriteGuard`: the grant is decided on the snapshot just before the act, and `land(…spending:)` stamps a once grant right after the act lands, in the same turn. `delete_note` (`MCPWriteTools+LibraryEdits`), `move_note_to_wing` (`guardWingMove`) and `remove_tag` (`guardEdit`) re-decide and spend inside the act's own transaction. MCPSpec's List forms sentence ("its guard and its once-grant stamp exactly as the single call's") is the truth; the header now says each item takes the single call's posture and names both.
+
+**Row 44 — the trace.** The `instructions` doc said a lock ends every connection and the client stays disconnected (A-8, retired by VX-818). `MCPServerHost.suspend()` keeps the listener and every session; `MCPSession`'s call handler answers `MCPLockedLibrary.words` while `latch.isShut`; `resume` serves the same connections again; the advice string itself already says "while it's locked, calls say so until it's unlocked" (pinned in `MCPAdviceServerTests`). The doc is rewritten to the string as it stands, one bullet per rule its sentences hold to, the history and tallies out.
+
+**Corrected because the code falsified the comment (file · before · after · what was read):**
+
+| File | Before | After | Read |
+|---|---|---|---|
+| `MCPWriteTools+NoteLists.swift` (header) | "its own guard re-deciding inside its own transaction and stamping a once grant there" | "its guard and its once-grant stamp exactly as the single call's (… `delete_note`, `move_note_to_wing` and `remove_tag` re-decide and spend inside the item's own transaction, `apply_tag` decides just before its act lands and stamps right after it)" | row 58's trace above |
+| `MCPSession.swift` (`instructions` doc) | "the opening says a lock or a quit ends every connection BY DESIGN (A-8 — a locked library serves no one; the server starts again at the unlock, while the client stays disconnected)" | "the opening: a quit ends every connection by design and the client reconnects once Variorum is back; a lock ends none — the server keeps listening, every call answers the locked sentence until the unlock, and the same connection is served again (VX-818)" | row 44's trace above |
+| `MCPSession.swift` (`writeEndLine`, `endWhileConnectedGrants`) | "Quiet when the store is already gone (the lock road said it first …)" / "(the lock road — the next start sweeps first)" | "(the closing road — the library closing, or a lock the server does not survive — said it first …)" / "(the closing road — …)" | `MCPDoor.suspendForLock` (a running host is suspended, nothing written; a host not running takes `recordLibraryClosing`), `MCPServerHost.recordConnectionEnds` |
+| `MCPWriteTools+NoteLists.swift` (three PROVISIONAL marks) | "PROVISIONAL — the VX-809 bundle's wording list" | "QUESTIONS #262" | #262: the VX-809 bundle, every P-809 kept as built (resolved) |
+
+**Left because it could not be confirmed:** none yet.
+
+**Verification:** PENDING — the quiet order. `swift build` and `swift test --filter VariorumMCPTests` are the orchestrator's to run, or this session's once the quiet lifts.

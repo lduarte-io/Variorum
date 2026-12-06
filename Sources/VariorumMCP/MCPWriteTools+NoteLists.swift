@@ -2,19 +2,18 @@ import Foundation
 import MCP
 import VariorumCore
 
-/// **THE LIST FORMS** (VX-812 — the VX-809 run, batch 3; her R-812: "list
-/// arguments on the acts that already exist (delete_note, move, tag/untag — each
-/// item still its own operation, grant-checked and ⌥⌘Z-entried per the door's
-/// rules; one call, N receipts)"; the tool set ruled A-809-18 = F-12 (a)).
+/// **THE LIST FORMS** (VX-812).
 ///
 /// `delete_note`, `move_note_to_wing`, `apply_tag` and `remove_tag` take
 /// `note_ids` (1–200 ids, no repeats) EXCLUSIVE with `note_id`; every other
 /// argument means what it means on the single form (one `wing_id`, one `tag`).
 /// The parse builds each item as THE SINGLE CALL'S OWN JOB (the single parse,
 /// `note_id` set to the item's id), so an item IS the single act — its own
-/// decision and ask, its own guard re-deciding inside its own transaction and
-/// stamping a once grant there (A-809-18 a.1, PROVISIONAL P-809-12: a once grant
-/// covers ONE item), its own Activity line, its own client-named ⌥⌘Z entry —
+/// decision and ask, its guard and its once-grant stamp exactly as the single
+/// call's (P-809-12: a once grant covers ONE item; `delete_note`,
+/// `move_note_to_wing` and `remove_tag` re-decide and spend inside the item's
+/// own transaction, `apply_tag` decides just before its act lands and stamps
+/// right after it), its own Activity line, its own client-named ⌥⌘Z entry —
 /// and per-item independence is by construction: one item refusing never stops
 /// the rest; nothing is all-or-nothing.
 ///
@@ -25,9 +24,9 @@ import VariorumCore
 /// each item answers exactly what the single call would, so the list can never
 /// tell hidden from missing (the catalog's list arms pin it).
 ///
-/// The receipts (A-809-19 = F-13 (A) + (i)): every LANDED item sends its single
+/// The receipts (A-809-19): every LANDED item sends its single
 /// act's receipt, all stamped with ONE call-scoped `runKey`, so the app's
-/// shipped run machinery coalesces them into ONE line naming the count; a
+/// run machinery coalesces them into ONE line naming the count; a
 /// refused item sends none. The line's Open › is the last landed item's own
 /// landing (the run's newest `show`); `delete_note` has none.
 ///
@@ -46,7 +45,7 @@ extension MCPWriteTools {
     static let listCap = 200
 
     /// The list form's description sentence, shared by the four tools
-    /// (PROVISIONAL — the VX-809 bundle's wording list).
+    /// (QUESTIONS #262).
     static let listFormSentence = """
         note_ids (1 to \(listCap) notes, instead of note_id) does the same to each note in turn: each \
         its own act with its own undo for the author, one refusing never stopping the rest (a once \
@@ -93,7 +92,7 @@ extension MCPWriteTools {
         return ids
     }
 
-    /// PROVISIONAL (the VX-809 bundle's wording list).
+    /// The cap's refusal sentence (QUESTIONS #262).
     static func listCapWords(_ count: Int) -> String {
         "note_ids holds at most \(listCap) notes (this call named \(count)) — send the rest in another call."
     }
@@ -151,8 +150,8 @@ extension MCPWriteTools {
         answer.merge(always) { kept, _ in kept }
         // A call that landed NOTHING is an error answer (the same body — every
         // item's refusal — so the client's error branch fires exactly when
-        // nothing happened); any landed item makes it a success (PROVISIONAL,
-        // the VX-809 bundle).
+        // nothing happened); any landed item makes it a success (QUESTIONS
+        // #262).
         guard landed > 0 else {
             return .failure(Refused(outcome: Outcome(text: try encode(answer), isError: true)))
         }
