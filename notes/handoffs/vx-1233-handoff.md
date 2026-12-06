@@ -2,20 +2,43 @@
 
 ## Your checklist
 
-1. **Two answers I still need** (asked in chat near midnight):
-   - **Are the waves right?** Wave 1: the harness, part one (VX-1260) · the docs and comment pass (VX-1202) · the tag-delete memo written (VX-1278). Wave 2: faster test runs (VX-1261) · the tag fold (VX-1186), after one design sitting with you · Takes & Compare (VX-1170). Wave 3: Wings (VX-1086) · lanes & tags polish, round 2 (VX-1232). Then your final look (VX-1286), the server deploy, the notes (VX-1259), 1.7. Say yes and three labels (`wave 1`, `wave 2`, `wave 3`) go on those umbrellas only.
-   - **Accept the rest as built?** VX-1151's dozen small calls and VX-1168's eight smaller calls, with both wordings left for your wording pass. Nothing in either list touches behaviour you objected to. A yes closes both handoffs.
-2. **Start two sessions, each from a paste:**
+1. **Answered (2026-12-06, just after midnight):** the waves stand with one change — both harness umbrellas are wave 1, and the wave's coordinator starts the second when the first has merged; the `wave 1` · `wave 2` · `wave 3` labels are on the umbrellas; VX-1151's and VX-1168's remaining provisional calls stand.
+   - **Wave 1:** the harness, part one (VX-1260) → part two, faster test runs (VX-1261) · beside them the docs and comment pass (VX-1202) and the tag-delete memo (VX-1278).
+   - **Wave 2:** the tag fold (VX-1186), after its design sitting · Takes & Compare (VX-1170).
+   - **Wave 3:** Wings (VX-1086) · lanes & tags polish, round 2 (VX-1232).
+   - **Then:** your final look (VX-1286), the server deploy, the notes (VX-1259), 1.7.
+   - **One yes I still need, so the two harness runs can go overnight without you:** the kickoff defaults below.
+2. **Start wave 1, each from a paste:**
+   - The wave's stage coordinator — the message is below; it starts harness part two itself when part one has merged.
    - The harness, part one — the kickoff message is at the top of `notes/plans/vx-1260-what-the-gate-sees.md`.
-   - The docs and comment pass — the message is below.
+   - The docs and comment pass — the message is below, with my recommendation on each of its five decisions.
 3. **Merge PR #62 first** (the other session's intake of the course's findings; held for you). The docs pass reads its record.
 4. **Yours, later:** the design sitting for the tag fold and the tag-delete memo together; your final look before 1.7 (VX-1286 — VX-687 and the glide are its first items); the Ambient sitting (VX-1213); the roadmap session.
+
+### The harness runs overnight: my defaults for their kickoff decisions (say yes, or change any)
+
+1. **The test app's shape:** aim for the whole-Mac gate running with the test app brought forward from outside, so every test runs where the real app runs. The run first measures one whole activated run and reports what breaks; it adopts that shape only if the breakage is a small named set it can fix (tonight: two tests of one suite among the ten most at risk). Otherwise it stops at a helper for the focus-dependent tests and brings you the list.
+2. **The Esc race's app-side fix:** not in the harness run. It goes to Takes & Compare (VX-1170, wave 2), which shares the machinery. The harness run does the test side and adds a test that deliberately hits the race, marked as a known issue against that ticket.
+3. **The gate's shape** follows from 1; nothing else about gates changes in this run.
+4. **Faster test runs (VX-1261):** it may change tests and test helpers freely; any change to how the test targets are split or run in parallel comes back to you as a report first.
+
+### Kickoff for the wave's stage coordinator (paste into a fresh session on the Pro)
+
+> /stage-coordinator wave1
+>
+> Wave 1: the harness part one (VX-1260), then part two (VX-1261), beside the docs and comment pass (VX-1202) and the tag-delete memo (VX-1278). Read `notes/handoffs/vx-1233-handoff.md` first. One standing instruction from me, beyond the skill: **when VX-1260's PR has merged and its session has closed, open a new tmux session on the Pro and start VX-1261 in it** with the kickoff message in that handoff — do not wait for me. Both harness runs are overnight runs. The gate rule I ruled on 2026-12-05 binds every gate you read (VX-1235): a failure is a known flake only if it is on the written list with an open ticket and passes alone; never call such a gate green — quote the run's own result line; no pass when the run's own changes touch the code that test covers; twice in a row and the next merge waits.
+
+### Kickoff for faster test runs (the coordinator pastes this when VX-1260 has merged)
+
+> /architect-phase VX-1261
+>
+> The test harness, part two: faster test runs. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — THE TEST HARNESS and THE WINDOW's readings (where the hosted hour goes; the 1,150 unreleased windows) — and VX-1260's record, which changed how the slow tests wait. The members are VX-1261's sub-issues. An overnight run under my defaults in `notes/handoffs/vx-1233-handoff.md`: tests and test helpers may change freely; a change to how the test targets are split or run in parallel comes back to me as a report first. Measure before and after with one whole-Mac run each and put both result lines in the handoff.
 
 ### Kickoff for the docs and comment pass (paste into a fresh session)
 
 > /architect-phase VX-1202
 >
-> The docs and comment pass. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER and "THE DOCS RECONCILIATION ROUND"; then `notes/plans/vx-1236-course-findings-intake.md` (the course's findings, re-checked on main and seated); CLAUDE.md's canon-hygiene and comment rules. The members are VX-1202's sub-issues (list them). The MCP comment pass VX-1184 is in, at my word, ahead of the next two MCP umbrellas. The fence with the harness run (VX-1260), which runs beside you: you own canon, specs, runbooks, the skills and CLAUDE.md, and comments in non-test code; it owns the test targets, `Tools/` and the schemes. VX-1235 and VX-1268 are rules I have already worded or ruled — land them as written. Bring me these five decisions before any edit: one run or more (canon and specs · code comments · the site's and the letter's copy); the nine her-call tickets (VX-1241 … VX-1249) — ruled at your kickoff or left out; the Castle wording (VX-1251) in or out; who words the loaded-canon lines in OverallModel and CoreDescription (VX-1237); and QUESTIONS #289 and #290.
+> The docs and comment pass. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER and "THE DOCS RECONCILIATION ROUND"; then `notes/plans/vx-1236-course-findings-intake.md` (the course's findings, re-checked on main and seated); CLAUDE.md's canon-hygiene and comment rules. The members are VX-1202's sub-issues (list them). The MCP comment pass VX-1184 is in, at my word, ahead of the next two MCP umbrellas. The fence with the harness run (VX-1260), which runs beside you: you own canon, specs, runbooks, the skills and CLAUDE.md, and comments in non-test code; it owns the test targets, `Tools/` and the schemes. VX-1235 and VX-1268 are rules I have already worded or ruled — land them as written. Bring me these five decisions before any edit, each with the recommendation the VX-1233 handoff recorded (two PRs — canon, specs, runbooks and skills first; code comments second with a build and the MCP tests — and the site's and the letter's copy left to my wording pass; the nine her-call tickets as one question batch, each with a one-line recommendation; the Castle wording left to my own hand; you draft each loaded-canon sentence and I say yes or edit; #289 and #290 in the same batch): one run or more (canon and specs · code comments · the site's and the letter's copy); the nine her-call tickets (VX-1241 … VX-1249) — ruled at your kickoff or left out; the Castle wording (VX-1251) in or out; who words the loaded-canon lines in OverallModel and CoreDescription (VX-1237); and QUESTIONS #289 and #290.
 
 ## What the investigation found (your worry: "982 merged when it shouldn't have")
 
