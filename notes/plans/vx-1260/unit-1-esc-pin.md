@@ -1,10 +1,10 @@
 # VX-1260 UNIT 1 — the Esc pin tells the truth (VX-701)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** piece 1 built and its red-first window RUN (15 of 15 reps misrouted, every premise holding); pieces 2 and 3 not started; no hosted run of any kind (every window waits for the orchestrator's GO); no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** piece 1 built and its red-first window RUN (15 of 15 reps misrouted, every premise holding); pieces 2 and 3 written, their build PENDING, their window NOT RUN; no hosted run of any kind (every window waits for the orchestrator's GO); no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX701BadSetupProbeTests.swift` (ignored path, never committed; its source is kept as text under `notes/plans/vx-1260/probes/` once it has produced evidence; deleted before the final build).
 
 ## LIVE STATUS
 
@@ -14,8 +14,8 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test cod
 | 2 | Piece 1 — the forced pin, written and built headless | DONE (`9348ee28b`) — `** TEST BUILD SUCCEEDED **` 05:09, `DerivedData/vx1260-u1`, no error and no warning in the file; the pin's strings are in the built `VariorumTests` binary |
 | 3 | Piece 1 — the red-first WINDOW PLAN | DONE (this commit) — below |
 | 4 | Piece 1 — the red-first window (≥3 fresh launches × ≥5 reps), the orchestrator's GO | DONE (this commit) — WINDOW 1, READ below: 15 of 15 reps record the known issue, every premise holding |
-| 5 | Piece 2 — the boundary pin's own waits (H-1) | NOT STARTED — unblocked by row 4 |
-| 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | NOT STARTED — unblocked by row 4 |
+| 5 | Piece 2 — the boundary pin's own waits (H-1) | IN-PROGRESS — written (this commit); build PENDING; the suite's window PENDING |
+| 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | IN-PROGRESS — the oracle and its helper written (this commit); the probe written in the ignored scratchpad; build and window PENDING |
 | 7 | The closing window (suite ×3, the bad setups, the helper's other readers) | NOT STARTED |
 | 8 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u1`, its SHA here | NOT STARTED |
 
@@ -87,3 +87,28 @@ Each launch's six known issues are the forced pin's five (one per rep) and the u
 **What it shows (MEASURED, 15 reps in 3 fresh hosts):** the construction reaches the starved order every time and the misroute follows every time — the same road INV-701-READ traced (block 30's read pane, one move, no claim), now in a committed pin. Two reps reached the re-estimate by ONE forced synchronous pass and starved exactly like the thirteen whose run loop had run it; so a forced pass stands in for the natural one (the probe's 2 held `hop2` cases were the ones where no pass had run at all). ⌘F fell 23–59 ms after the decision, inside the measured starved window (18–66 ms), on a machine at load ≈ 4. The landing's HOP 2 came at 680–711 ms (the probe's 724–747 ms; same "top was 1.5").
 
 **Not shown here:** the pin inside a whole-target run (A-1260-3: the orchestrator's run after unit 2); the pin in an ACTIVE host (unit 3).
+
+## PIECE 2 — THE BOUNDARY PIN'S OWN WAITS (`escWithNoBuiltPaneForTheRingIsANamedBoundary`)
+
+Every wait in the one test, read against H-1 (one generous wall-clock bound, `eventBound` = 10 s; an expiry fails by name, apart from the claim the pin holds):
+
+| # | The wait as it was | Now | Why |
+|---|---|---|---|
+| W1 | The harness mount (showings 1 and 2): `settle` until an article pane exists (≤ 40 turns, silent), then 8 turns | **LEFT** | Shared by every test in the suite (unit 4's sweep). What it waits for — the first render's article rows — is paced by the layout passes its own turns force, not by a clock; the 8 turns are time no later step of this pin depends on, since each step after it waits for its own event. |
+| W2 | Showing 1's reveal: a 4-s wall loop, silent on expiry | **CHANGED** — `showTheEntryThenLeaveAtTheTop`: an event wait for block 40's row on screen, failing by name (`#require`) | The landing that reveals it is paced by the wall clock (its corrections), and a silent expiry let the round trip continue on an unknown page. |
+| W3 | Showing 1 after her scroll to the top: 12 turns | **CHANGED** — an event wait for the SESSION's memory to read the TOP (`rememberedArticlePlace == .top`), by name | That memory is the next mount's restore premise (the round trip whose remembered page does not hold her block); 12 turns stood in for it. |
+| W4 | Showing 2's reveal loop (4 s, silent), then ⌘F at once | **CHANGED** — an event wait for the entry landing to END (`articleLanding == nil`), `#require` by name; then ⌘F | The race: ⌘F inside the landing meets its corrections on the wall clock (WINDOW 1: 15 of 15 forced reps misrouted). The landing always ends by its own watchdog (4 s) at the latest, so 10 s is generous. |
+| W5 | After ⌘F: 20 turns for `fieldHoldsKeyboard`, then the precondition | **CHANGED** — an event wait for the same flag; its expiry fails by name and names who holds the keyboard | The field's focus arrives through SwiftUI's focus road in a later update; a count of turns is the VX-701 shape. |
+| W6 | A 4-s wall loop for the landing to end AFTER ⌘F | **REMOVED** | The landing has ended before ⌘F (W4). |
+| W7 | After the N9 door: 6 turns | **CHANGED** — an event wait for block 40's pane going READ (the ring's move reached the board), by name; plus a PLAIN precondition that the N9 door started no landing | The door moves the ring synchronously and starts no landing (TRACED: `TakesViewModel.landAuthorityFocus` calls no `landArticle`), so after the render nothing paced by a clock can bring block 56's row in — which is what makes the non-event `pane(block 56) == nil` a final reading rather than a race. |
+| W8 | After Esc: 12 turns until `window.firstResponder is PaneTextView` (a wait for the very thing the boundary says does not happen) | **CHANGED** — an event wait for the bar's field to leave the board, by name; then plain: Esc started no landing and the page did not move; then the oracle (piece 3) | `close()` ends any landing and its hand-back reaches no pane (TRACED, U4's road; `TakesFindController.close`); with no landing pending nothing can build block 56's pane later, so the state after the bar's removal is final. |
+
+**The comment about pressing ⌘F inside the landing, corrected in place:** the doc now says ⌘F waits for the entry landing to END, and that ⌘F inside a pending landing (its race and the landing's ending) is the next pin's, which forces it.
+
+**H-4 — what moved where:** the boundary pin no longer presses ⌘F inside a pending landing, so it stops pinning (i) that ⌘F ends a pending landing and (ii) that the field still takes the keyboard there. (i) is pinned PLAIN by the forced pin (`openEndedTheLanding`); (ii) is false on today's code in the forced order — it is the forced pin's known issue against VX-1293. Everything else the pin asserted it still asserts, plus W2–W8's named events and the two plain "no landing" lines.
+
+## PIECE 3 — THE BOUNDARY'S ORACLE, NARROWED (A-984-18)
+
+- **The shared helper:** `TakesFindBoardTests.expectTheWindowKeepsTheKeyboardAfterEsc(window:hosting:ringVariant:blocks:sourceLocation:)` (internal so a probe can run the very lines; `sourceLocation` defaults to the caller's line). Plain: the keyboard's holder is the WINDOW or nothing — anything else fails by name ("… it is block 40's READ pane", "… it is the find field's editor"). The known issue (QUESTIONS #157 (7)) wraps only "the RING's take holds the keyboard after Esc" — road (b), which the ruled boundary does not do.
+- **What a state each admits (TRACED from the lines):** the window or nothing → the plain line passes, the known issue is recorded (the ring's take has no pane) → GREEN. A READ pane (the starved signature) → the plain line fails BY NAME, the known issue is recorded. The field's editor → the plain line fails BY NAME, the known issue is recorded. The ring's take (road (b) flipped) → the plain line fails and "Known issue was not recorded" — loud either way. The OLD oracle (`withKnownIssue { #expect(window.firstResponder is PaneTextView) }`) admitted the window/nothing AND the field's editor silently, and failed a read pane only as "Known issue was not recorded".
+- **The two forced bad setups — a throwaway probe** (`ZZVX701BadSetupProbeTests`, the pin's staging copied with its harness, the NEW oracle called through the shared helper, the OLD oracle copied verbatim): (A) **readPane** — after the N9 staging, block 40's READ pane made first responder, then Esc; (B) **fieldEditor** — Esc's hand-back never ran (no `close()`), the field's editor still holding the keyboard. Four cases, predicted: old×A red ONLY by "Known issue was not recorded"; new×A red by name ("… it is block 40's READ pane") with the known issue recorded; old×B GREEN with its known issue (the state unseen); new×B red by name ("… it is the find field's editor") with the known issue recorded. PENDING — window 2.

@@ -519,31 +519,56 @@ struct TakesFindBoardTests {
         }
     }
 
-    /// **R1-M1's ruled boundary (the U7 ladder's round 1, road (b))** — Esc
-    /// when the ring's take has no built pane: `close()` sends the hand-back
+    /// **The Esc boundary's oracle, ruled road (a) of QUESTIONS #157 (7)** —
+    /// after Esc with no built pane for the ring's take, the WINDOW keeps the
+    /// keyboard (or nothing holds it), pinned plain: never a pane, never the
+    /// find field's editor. The known issue is the RING's take receiving it —
+    /// road (b), which this boundary does not do; the day Esc starts handing
+    /// it the keyboard here the known issue stops being recorded and the pin
+    /// says so loudly. Shared with any staging that must read the very lines
+    /// the pin runs; the caller waits for Esc's render first.
+    func expectTheWindowKeepsTheKeyboardAfterEsc(
+        window: NSWindow, hosting: NSView, ringVariant: String,
+        blocks: [(block: String, variant: String)],
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let holder = keyboardHolder(window.firstResponder, in: window, hosting: hosting, blocks: blocks)
+        #expect(holder == .window || holder == .nothing, """
+            after Esc the window (or nothing) holds the keyboard — never a pane, never the find \
+            field's editor; it is \(holder)
+            """, sourceLocation: sourceLocation)
+        let ringHoldsIt = (window.firstResponder as? PaneTextView)?
+            .identifier?.rawValue.hasSuffix("|\(ringVariant)") == true
+        withKnownIssue(
+            "QUESTIONS #157 (7): Esc's hand-back has no built pane to reach — the window keeps the keyboard until a click or the ring's row scrolls back",
+            sourceLocation: sourceLocation
+        ) {
+            #expect(ringHoldsIt, """
+                the ring's take holds the keyboard after Esc — road (b) was flipped, or the column now \
+                builds the ring's row: re-read the boundary (it is \(holder))
+                """, sourceLocation: sourceLocation)
+        }
+    }
+
+    /// **Esc when the ring's take has no built pane** — the ruled boundary
+    /// (QUESTIONS #157 (7), road (a) as built): `close()` sends the hand-back
     /// to the live take, no realized pane consumes it, the bar unmounts and
-    /// the WINDOW holds the keyboard until she clicks a take or the ring's
-    /// row scrolls back in (that born-live pane then claims it — shipped).
-    /// Esc never moves the page — decision 1's "her place kept" — so the
-    /// other half is pinned PLAIN below. The fork is QUESTIONS #157 (7).
-    /// `withKnownIssue`, non-intermittent: the day Esc starts landing the
-    /// keyboard here ((b) flipped to (a)), this pin says so LOUDLY — re-read
-    /// the boundary (HONEST BOUNDARIES 8) before believing it.
+    /// the WINDOW holds the keyboard until she clicks a take or the ring's row
+    /// scrolls back in (that born-live pane then claims it). Esc never moves
+    /// the page — decision 1's "her place kept" — pinned plain beside it.
     ///
-    /// **RE-ARMED AS THE RULED CHANGE (18l-c U8, her R-18l-13 — the U8 RECORD
-    /// names old → new).** OLD: the state was staged through a MODE ROUND TRIP
-    /// (the entry landing stood down on a restored page that did not hold the
-    /// ring's row — road A), with the precondition `pane(block 40) == nil`.
-    /// That road is GONE: the entry landing now reveals her block, so the same
-    /// round trip BUILDS the pane — asserted PLAIN below (and this pin's own
-    /// designed red was U8's confirmation). NEW: the boundary's STATE — the
-    /// ring live on a take whose row the lazy column never built — is staged
-    /// directly through the N9 door (the door road A used), because the one
-    /// natural road that REMAINS into it (her scrolling the ring's row out of
-    /// the column while the bar holds the keyboard — the lazy column's general
-    /// class) is not drivable by this harness (measured at U8: a programmatic
-    /// clip scroll is undone by the bound `ScrollPosition`; a synthesized wheel
-    /// is not routed into SwiftUI's scroll view). Esc then has no pane to reach.
+    /// The state is staged through the N9 door: the mode round trip now
+    /// BUILDS the ring's pane (her R-18l-13, asserted plain below), and the
+    /// one natural road left into the state — her scrolling the ring's row
+    /// out of the column while the bar holds the keyboard — is not drivable
+    /// by this harness (TEXTKIT2_NOTES §3's harness fact: a programmatic clip
+    /// scroll is undone by the bound `ScrollPosition`, and a synthesized wheel
+    /// is not routed into SwiftUI's scroll view).
+    ///
+    /// ⌘F waits for the entry landing to END. Pressed inside it, ⌘F meets the
+    /// landing's corrections on the wall clock, and the bar's focus can be
+    /// misrouted — that race and ⌘F ending a pending landing are the next
+    /// pin's, which forces them.
     @Test func escWithNoBuiltPaneForTheRingIsANamedBoundary() async throws {
         try await withSession(blocks: 60) { session, fixture, db, mount in
             let router = session.commandRouter
@@ -553,80 +578,72 @@ struct TakesFindBoardTests {
                 router.unregisterDetail(token)
                 router.forgetCurrentBlock(for: fixture.postID)
             }
-            // Showing 1: the entry reveals block 40; she scrolls to the top; leaves.
             let first = try await landingModel(session: session, fixture: fixture, db: db)
-            let (window1, hosting1) = await mount(first)
-            let article1 = try #require(articleScrollView(in: hosting1))
-            let deadline1 = Date().addingTimeInterval(4)
-            while !(pane(target.variant, in: hosting1).map { isOnScreen($0, article1) } ?? false),
-                  Date() < deadline1 {
-                await settle(window1, hosting1, until: { false }, maxTurns: 2)
-            }
-            first.clearArticleLanding()   // her hand (see the pin above)
-            article1.contentView.scroll(to: .zero)
-            article1.reflectScrolledClipView(article1.contentView)
-            await settle(window1, hosting1, until: { false }, maxTurns: 12)
-            window1.contentView = nil
-            first.teardown()
-            window1.orderOut(nil)
+            try await showTheEntryThenLeaveAtTheTop(first, target: target, mount: mount)
 
-            // Showing 2 — the round trip: R-18l-13 reveals block 40 (road A gone).
+            // Showing 2 — the round trip: the entry landing reveals block 40,
+            // and ends.
             let model = try await landingModel(session: session, fixture: fixture, db: db)
             let (window, hosting) = await mount(model)
-            let article = try #require(articleScrollView(in: hosting))
-            let revealedBy = Date().addingTimeInterval(4)
-            while !(pane(target.variant, in: hosting).map { isOnScreen($0, article) } ?? false),
-                  Date() < revealedBy {
-                await settle(window, hosting, until: { false }, maxTurns: 2)
+            let landingEnded = await settle(window, hosting, within: Self.eventBound) {
+                model.articleLanding == nil
             }
+            try #require(landingEnded, """
+                precondition: the entry landing ended before ⌘F — it was still pending after \
+                \(Int(Self.eventBound)) s
+                """)
             let ring = try #require(model.focusedPane, "precondition: the entry ring landed")
             #expect(ring.blockID == target.block && model.isPaneLive(ring),
                     "precondition: the authority says LIVE")
             #expect(pane(target.variant, in: hosting) != nil,
                     "R-18l-13: the mode round trip BUILDS the ring's pane — the entry road into this boundary is gone")
 
-            // ⌘F — the field takes the keyboard (the bar's open also ends the
-            // entry landing: its viewport arm) — then her scroll far away.
+            // ⌘F — the field takes the keyboard.
             model.find.open()
-            await settle(window, hosting, until: { model.find.fieldHoldsKeyboard }, maxTurns: 20)
-            #expect(model.find.fieldHoldsKeyboard, "precondition: the field took the keyboard")
-            let landingOverBy = Date().addingTimeInterval(4)
-            while model.articleLanding != nil, Date() < landingOverBy {
-                await settle(window, hosting, until: { false }, maxTurns: 2)
+            let fieldTook = await settle(window, hosting, within: Self.eventBound) {
+                model.find.fieldHoldsKeyboard
             }
+            let holderAfterOpen = keyboardHolder(
+                window.firstResponder, in: window, hosting: hosting, blocks: fixture.blocks)
+            #expect(fieldTook, """
+                precondition: the field took the keyboard — it had not after \(Int(Self.eventBound)) s \
+                (the keyboard: \(holderAfterOpen))
+                """)
+
             // THE STATE, staged directly: the ring LIVE on a take whose row the
-            // lazy column has not built (block 56, far below the page). The one
-            // natural road left into it is her scrolling the ring's row out of
-            // the column — which this harness cannot drive (measured at U8: a
-            // programmatic clip scroll is undone by the bound `ScrollPosition`
-            // re-applying the landing's target, J1(c), and a synthesized wheel
-            // is not routed into SwiftUI's scroll view here) — so the ring is
-            // put there through the N9 door itself, the door road A used.
+            // lazy column has not built (block 56, far below the page).
             let far = fixture.blocks[55]
             model.landAuthorityFocus(TakesViewModel.PaneKey(
                 columnID: TakesViewModel.takesMainColumnID,
                 blockID: far.block, variantID: far.variant))
-            await settle(window, hosting, until: { false }, maxTurns: 6)
+            let leftBlock40 = await settle(window, hosting, within: Self.eventBound) {
+                self.pane(target.variant, in: hosting).map { !$0.isEditable } ?? true
+            }
+            #expect(leftBlock40, """
+                precondition: the ring's move reached the board — block 40's pane was still live after \
+                \(Int(Self.eventBound)) s
+                """)
             let farRing = try #require(model.focusedPane, "precondition: the ring moved")
             #expect(farRing.blockID == far.block && model.isPaneLive(farRing),
                     "precondition: the authority says block 56's take is LIVE")
+            #expect(model.articleLanding == nil,
+                    "precondition: the N9 door starts no landing — nothing paced by a clock can bring block 56's row in")
             #expect(pane(far.variant, in: hosting) == nil,
                     "precondition: the column never built block 56's row — no pane for the live take")
 
             // Esc — the hand-back has nowhere to land.
             model.find.close()
-            await settle(window, hosting,
-                         until: { window.firstResponder is PaneTextView }, maxTurns: 12)
-            withKnownIssue(
-                "R1-M1 (b): Esc's hand-back has no built pane to reach — the window keeps the keyboard until a click or the row scrolls back (HONEST BOUNDARIES 8, QUESTIONS #157 (7))"
-            ) {
-                #expect(window.firstResponder is PaneTextView,
-                        "the keyboard reached a pane — (b) was flipped or U8 landed: re-read the boundary")
+            let barClosed = await settle(window, hosting, within: Self.eventBound) {
+                self.findField(in: hosting) == nil
             }
-            // The ruled half that HOLDS today, pinned plain: her place kept —
-            // Esc did not move the page to the ring's row.
+            #expect(barClosed, "Esc closed the bar — its field was still on the board after \(Int(Self.eventBound)) s")
+            // The ruled half, pinned plain: her place kept — Esc armed no
+            // landing (so nothing can move the page later) and did not move it.
+            #expect(model.articleLanding == nil, "Esc starts no landing")
             #expect(pane(far.variant, in: hosting) == nil,
                     "Esc never moves the page (decision 1's 'her place kept')")
+            expectTheWindowKeepsTheKeyboardAfterEsc(
+                window: window, hosting: hosting, ringVariant: far.variant, blocks: fixture.blocks)
         }
     }
 
