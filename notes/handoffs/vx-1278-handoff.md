@@ -63,10 +63,10 @@ Each has my lean in the memo, marked as mine.
 ## Tickets filed
 
 Tickets filed:
-- [ ] VX-1294 (Low, Bug, Todo): binding a gathering whose unnamed lane has lost its tag makes a chapter named "(deleted tag)".
-- [ ] VX-1295 (Low, Bug, Todo): a rule made only of deleted tags still promises "new matches keep joining" when bound or spawned, and reads as collecting to an AI client.
+- [ ] VX-1294 (Low, Bug, Todo, 1.7): binding a gathering whose unnamed lane has lost its tag makes a chapter named "(deleted tag)".
+- [ ] VX-1295 (Low, Bug, Todo, 1.7): a rule made only of deleted tags still promises "new matches keep joining" when bound or spawned, and reads as collecting to an AI client.
 
-Both sit under the lanes and tags polish round (VX-1232), which runs after the fold. Both were read in the code, not run, so each carries the Suspected label. Neither carries the `1.7` label; say if you want them to.
+Both sit under the lanes and tags polish round (VX-1232), which runs after the fold. Both were read in the code, not run, so each carries the Suspected label. Both carry the `1.7` label, at your word after the handoff (2026-12-06): "seat those tickets in pre 1.7".
 
 ## A message for the design sitting (paste into a fresh session, and change what you like)
 
