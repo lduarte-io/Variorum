@@ -8,11 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-361 · VX-362 (a) · VX-362 (b)'s wire-copy row — the run record
-// `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`, the U9 UNIT RECORD (the
-// traces probed on `35f9cd70`, D1–D3) and THE ORCHESTRATOR'S RULINGS ON U9's FORKS.
+// VX-361 · VX-362 (a) · VX-362 (b)'s wire-copy row — the record
+// `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`.
 //
-// Seen live in U8's real-client organization round: a client filed a note into a
+// Seen live in a real-client organization round: a client filed a note into a
 // book whose OUTFLOW tags notes made inside it. The note was tagged in the same act
 // (`applyAutoTag` on mint-inside, AppSpec §9), but `create_note` answered
 // `tag_ids: []` — the answer listed only a document HEADER's tags, and `create_note`
@@ -22,14 +21,13 @@ import Testing
 // REFUSED WHOLE by `SQLite error 19: UNIQUE constraint failed: post_tag…` (the header
 // insert met the outflow's application).
 //
-// The ruled shapes: F-1 (a) (P-VX361-1) — `tag_ids` lists EVERY tag the note wears
-// when the act lands (the header's in header order, then the outflow's the header
-// didn't name, in outflow order), with `tags`, their paths, parallel; D1 — a header
-// tag the note already wears is not applied again but IS reported; F-2 (P-VX362-1) —
-// `apply_tag` on a tag the note wears answers success with `changed: false`, no undo
-// entry and no receipt (her seven doors treat `alreadyTagged` as done), a landed apply
-// `changed: true`; `remove_tag` of a tag the note doesn't wear keeps its worded
-// refusal (a guard).
+// The ruled shapes: P-VX361-1 — `tag_ids` lists EVERY tag the note wears when the
+// act lands (the header's in header order, then the outflow's the header didn't
+// name, in outflow order), with `tags`, their paths, parallel; a header tag the note
+// already wears is not applied again but IS reported; P-VX362-1 — `apply_tag` on a
+// tag the note wears answers success with `changed: false`, no undo entry and no
+// receipt (her doors treat `alreadyTagged` as done), a landed apply `changed: true`;
+// `remove_tag` of a tag the note doesn't wear keeps its worded refusal (a guard).
 //
 // Wire only (the SDK's own client over a real socket) plus one table row, so every
 // pin compiles — and runs RED — on the tree before the fix.
@@ -77,8 +75,8 @@ struct MCPTagTruthServerTests {
 
     // MARK: - VX-361: the answer lists every tag the note wears
 
-    /// U8's round, exactly: `create_note` into a book with an outflow. Red on the
-    /// old tree: `tag_ids` was `[]` and there was no `tags`.
+    /// The organization round, exactly: `create_note` into a book with an
+    /// outflow. Red on the old tree: `tag_ids` was `[]` and there was no `tags`.
     @Test func createNoteIntoAnOutflowBookAnswersTheTagItWears() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -241,8 +239,8 @@ struct MCPTagTruthServerTests {
         }
     }
 
-    /// U8's round's second half: the redundant tag after the outflow. Red on
-    /// the old tree: refused with the raw case.
+    /// The organization round's second half: the redundant tag after the
+    /// outflow. Red on the old tree: refused with the raw case.
     @Test func theOrganizationRoundsRedundantTagIsUnchanged() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -285,9 +283,8 @@ struct MCPTagTruthServerTests {
 
     /// `invalidEntryDate`: the wire parses `entry_date` with its own formatter
     /// and the op with `JournalDay.isValid` — two validators are not one, so
-    /// the op's refusal speaks the wire's own parse sentence (the SWEEP
-    /// TABLE's E/belt row; its home is the wire copy, D3). Red on the old
-    /// tree: no words (nil).
+    /// the op's refusal speaks the wire's own parse sentence (its home is the
+    /// wire copy). Red on the old tree: no words (nil).
     @Test func anEntryDateTheOpRefusesSpeaksTheWiresParseSentence() {
         #expect(MCPWireRefusalCopy.words(OperationError.invalidEntryDate("2019-02-30"))
                 == "entry_date must be a real day written yyyy-MM-dd (e.g. 2019-03-04).")

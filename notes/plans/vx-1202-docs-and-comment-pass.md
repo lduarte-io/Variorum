@@ -1138,9 +1138,9 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Files | State |
 |---|---|
-| Group 1 — `MCPShimAppClosedLineTests` … `MCPSpellingNoOpServerTests` (10 files, all changed) | DONE (this commit) |
-| Group 2 — `MCPStaleStartServerTests` … `MCPTextDigestTests` (11 files) | IN PROGRESS |
-| Group 3 — `MCPTrailDialFingerprintTests` … `MCPUnlinkVersionsServerTests` (10 files) | TODO |
+| Group 1 — `MCPShimAppClosedLineTests` … `MCPSpellingNoOpServerTests` (10 files, all changed) | DONE (`ee5cde423`) |
+| Group 2 — `MCPStaleStartServerTests` … `MCPTextDigestTests` (11 files; `MCPTakeToBlockServerTests` read whole and left as it is) | DONE (this commit) |
+| Group 3 — `MCPTrailDialFingerprintTests` … `MCPUnlinkVersionsServerTests` (10 files) | IN PROGRESS |
 | Group 4 — `MCPWingCopyServerTests` … `ModuleLinkTests` (8 files) | TODO |
 | Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING (the quiet order) |
 
@@ -1151,3 +1151,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | File | Before | After | Read |
 |---|---|---|---|
 | `MCPShimAppClosedLineTests.swift` (header) | "when the APP ends a connection (a lock, her switch, a quit)" | "(her switch, the library closing, a quit)" | a lock ends no connection — it SUSPENDS a running server and every connection survives (VX-818; MCPSpec "THE SERVER SURVIVES THE LOCK"); the stop roads that end one are her switch, the library closing and the quit (MCPSpec's close-line clause); 2A-1 and 2A-2 made the same correction in `MCPCloseWords`, `MCPServerHost`, `MCPCloseReasonTests` and `MCPConnectionEndServerTests` |
+| `MCPStarServerTests.swift` (header) | "the EDIT rung stars and un-stars a note or a book … the cap refusing through the ONE refusal chain" | "a note, a book or a gathering … no cap (VX-643)" | the file's own `aGatheringsOwnStarLandsAtEditOnItsPlace` (VX-639) and `aStarPastFifteenLandsOverTheWireWithOneEntry` (VX-643: the sixteenth star lands, no limit in the description); MCPSpec "a gathering stars too (VX-639)", "no cap exists since VX-643" |
+| `MCPStopEndsConnectionGrantsServerTests.swift` (`DoorStopRoad.libraryLocks`' doc) | "The library locking — the lock road says each end first, while the store is open (`recordLibraryClosing`), then `detach()` → `stop(.libraryClosed)`." | "The library closing (another library opened in its place; a lock suspends a running server instead — VX-818) — the closing road says each end first, …" | `MCPDoor.suspendForLock`: a RUNNING host is suspended and nothing is written; only a host not running (or still starting) takes `recordLibraryClosing` → `detach()`; the road this case drives (`recordConnectionEnds(.libraryClosed)` + `stop(ending: .libraryClosed)`) is the closing road — 2A-2's `MCPConnectionEndServerTests` correction, the same words. The enum case `libraryLocks` is an identifier, untouched |
+
+**A run id replaced by the member it meant (traced, not a falsification):** `MCPStopEndsConnectionGrantsServerTests.swift` "the session's end line (VX-348 U5's fix leg)" and `MCPStopRoadsServerTests.swift` "since VX-348's fix leg" → "(VX-394)": the VX-348 record's section "VX-394 fix leg — the stop roads' end line" is the leg both name; MCPSpec's end-line clause is VX-394's.

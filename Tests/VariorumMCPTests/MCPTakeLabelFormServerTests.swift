@@ -8,12 +8,11 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-267 (VX-336 U5a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`):
-// AN AI TAKE'S LABEL DROPS "suggested". Her ruling, verbatim: "why do we need
-// claude-code * suggested * english. isn't it obvious it's suggested if it's
-// claude? seems like an extra word." Since her label split (VX-197) the client
-// prefix appears only on takes a client adds at SUGGEST, inside her writing, so
-// the name already says it was proposed: `<client>`, or `<client> · <label>`.
+// VX-267 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): AN AI
+// TAKE'S LABEL DROPS "suggested" — the client's name already says it. Since her
+// label split (VX-197) the client prefix appears only on takes a client adds at
+// SUGGEST, inside her writing, so the name already says it was proposed:
+// `<client>`, or `<client> · <label>`.
 // Pinned on the wire (the two tools that prefix — `add_take`, `add_takes`), with
 // the split's other half as a control: what a client writes at WRITE NEW keeps
 // its label exactly as given.
@@ -103,8 +102,8 @@ struct MCPTakeLabelFormServerTests {
         }
     }
 
-    /// **VX-197 (VX-336 U8a): every tool that writes a take's label says which
-    /// rule applies.** Her split (VX-197): the client prefix is worn only by
+    /// **VX-197: every tool that writes a take's label says which rule
+    /// applies.** Her split (VX-197): the client prefix is worn only by
     /// takes a client adds at SUGGEST (`add_take`, `add_takes`), in VX-267's
     /// form; every other tool that writes a label keeps it as given. The words
     /// are pinned per tool — red on the old descriptions, where the rule was
@@ -181,7 +180,7 @@ struct MCPTakeLabelFormServerTests {
         }
     }
 
-    /// VX-352 (RUN VX-548 batch 2a): the take card splits a label where THIS
+    /// VX-352: the take card splits a label where THIS
     /// convention puts its separator (`TakeLabelFace` in the core — the face
     /// can't see the wire's module), so the two can never drift: the card's
     /// separator and legacy word ARE the wire's, and an AI label splits into

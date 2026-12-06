@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-369 (the VX-771 run, batch 2 — the run record's BATCH 2 RECORD, the SWEEP TABLE):
-// the one class of non-`OperationError` throw a wire tool can reach past the wire's
-// words — a STORE FAILURE (GRDB `DatabaseError` of the environment kind: a full disk, a
+// VX-369 (P-771-11): the one class of non-`OperationError` throw a wire tool can
+// reach past the wire's words — a STORE FAILURE (GRDB `DatabaseError` of the environment kind: a full disk, a
 // read-only volume, an I/O error, a failing trigger; and a keyed store's sanitized
 // connection error, `RedactedKeyedStatementError`). Before the fix it reached the client
 // RAW at two kinds of site: through the one chain (`MCPWireRefusalCopy.spoken` — no wire
@@ -38,7 +37,7 @@ private func call(
     try await connection.client.callTool(name: name, arguments: arguments)
 }
 
-/// The store-failure sentence (PROVISIONAL P-771-11), spelled HERE so the pins
+/// The store-failure sentence (P-771-11), spelled HERE so the pins
 /// compile and run on the tree before the fix.
 private func storeWords(_ detail: String?) -> String {
     "Variorum's library store refused the work" + (detail.map { " (\($0))" } ?? "")

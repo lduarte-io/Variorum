@@ -8,17 +8,16 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-394 — THE STOP ROADS, swept (VX-548 batch 2b; the run record
-// `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`, BATCH 2b RECORD). Every
-// road that ends an MCP connection × what Activity says about it. The shipped
-// lines' own pins are `MCPConnectionEndServerTests` (headless) and
-// `MCPConnectionEndDoorTests` (the app's door); these pin what the sweep found
-// at the host:
+// VX-394 — THE STOP ROADS, swept (the record
+// `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`). Every road that ends an
+// MCP connection × what Activity says about it. The end lines' own pins are
+// `MCPConnectionEndServerTests` (headless) and `MCPConnectionEndDoorTests` (the
+// app's door); these pin what the sweep found at the host:
 //
-//   - THE QUIT (P-VX394-5 — "a QUIT logs nothing"): since VX-348's fix leg a
-//     connection writes its own end through its own store, host or no host, so
-//     the quit's stop (the door's `detach()` — "the library locked or closed")
-//     raced the process's exit: a line on some quits, none on others.
+//   - THE QUIT (P-VX394-5 — a quit logs nothing): a connection writes its own
+//     end through its own store, host or no host (VX-394), so the quit's stop
+//     (the door's `detach()` — "the library locked or closed") raced the
+//     process's exit: a line on some quits, none on others.
 //   - A STOP THAT NEVER SERVED (the pane's "running" while nothing answers): a
 //     host whose start lost to another's — the door's stale start, after a
 //     quick OFF → ON — unlinked the socket path on its stop, the LIVE host's
@@ -157,9 +156,9 @@ struct MCPStopRoadsServerTests {
 
     // MARK: - A CONNECTION ACCEPTED WHILE THE SERVER STOPS is hung up and says why
 
-    // VX-773 (the VX-981 run, batch 4): DEBUG-only — it connects inside the stop through the host's
-    // `stopWindowProbe`. The release-
-    // configuration test build compiles this target where that seam does not exist.
+    // VX-773: DEBUG-only — it connects inside the stop through the host's
+    // `stopWindowProbe`. The release-configuration test build compiles this target
+    // where that seam does not exist.
     #if DEBUG
     /// **RED ON OLD:** the stop's list of connections was taken before its accept
     /// loop stopped, so a client accepted in between was never hung up — it

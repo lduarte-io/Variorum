@@ -8,15 +8,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-400 (the VX-771 run, batch 4 — `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`,
-// BATCH 4 RECORD): "until it disconnects" ends at the client's last connection's
-// close OR THE SERVER'S STOP (MCPSpec; R-13n-4). The app's door stops its host and
-// lets it go in the same breath (`MCPDoor.stopServer`), so every session a door
-// stop ends finishes on the serve task's host-gone arm — which wrote the session's
-// end line (VX-348 U5's fix leg) but never ended its client's while-connected
-// grants: they stayed live until the NEXT start's sweep, listed in Settings ▸ MCP
-// ▸ Shared with AI while the server was off. The harness holds its host strongly,
-// so every older stop pin took the live-host arm and stayed green.
+// VX-400 (the record `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`): "until it
+// disconnects" ends at the client's last connection's close OR THE SERVER'S STOP
+// (MCPSpec; R-13n-4). The app's door stops its host and lets it go in the same
+// breath (`MCPDoor.stopServer`), so every session a door stop ends finishes on the
+// serve task's host-gone arm — which wrote the session's end line (VX-394) but
+// never ended its client's while-connected grants: they stayed live until the NEXT
+// start's sweep, listed in Settings ▸ MCP ▸ Shared with AI while the server was
+// off. The harness holds its host strongly, so every older stop pin took the
+// live-host arm and stayed green.
 
 private func tempDirectory(_ prefix: String) -> URL {
     URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
@@ -42,8 +42,10 @@ private func becomesRevoked(_ h: ServerHarness, _ grantID: String) async throws 
 enum DoorStopRoad: String, CaseIterable, Sendable, CustomTestStringConvertible {
     /// Her switch OFF — `reconcileServer` → `stopServer(ending: .serverOff)`.
     case switchOff
-    /// The library locking — the lock road says each end first, while the store
-    /// is open (`recordLibraryClosing`), then `detach()` → `stop(.libraryClosed)`.
+    /// The library closing (another library opened in its place; a lock
+    /// suspends a running server instead — VX-818) — the closing road says each
+    /// end first, while the store is open (`recordLibraryClosing`), then
+    /// `detach()` → `stop(.libraryClosed)`.
     case libraryLocks
     /// The app quitting — `quit()` → `stopWithTheProcess()` (no end line, P-VX394-5).
     case appQuits
