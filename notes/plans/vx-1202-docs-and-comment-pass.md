@@ -204,8 +204,8 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, `e1b92841c`) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | DONE — 2B-1's part: A-28 DONE (2B-1, `2329d629d`); A-29 DONE (2B-1, `956c81ea9` — with A-28's twin in the same file's `earlierKeys` doc). 2B-2's part: A-20, A-21, A-22, A-27, A-30 (`816560e95`); A-23, A-31, A-33 (`25e8fec1f`); A-25, A-26 (`b7feb8c18`); A-24 (`4fdccdbfd`). A-27 traced and agrees (GRDB re-runs a tracked fetch on the writer); A-31 traced: the four words were the round's proposal, which R-Q8 accepted. None LEFT, none YIELDED |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | DONE (2B-2, `64ab9158e`) — dates, phase/step/batch ids and the retired visible-take road out; each claim checked against OperationContracts' `editTakesAtomically` entry (the insurance and the undo entry corrected: only takes it changes, none for an all-no-op batch) |
-| 47 | CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | VX-1251 | TODO (PR 2) |
-| 48 | CastleRules' ledger line: "detects and says so, never repairs" (R-1236-17) | VX-1251 | TODO (PR 2) |
+| 47 | CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | VX-1251 | DONE (2C, `f2a591d8f`) — traced: the on-device copy is data-protection resident (`ProtectionKeychain` → `KeychainPartition.dataProtection`) |
+| 48 | CastleRules' ledger line: "detects and says so, never repairs" (R-1236-17) | VX-1251 | DONE (2C, `f2a591d8f`) — with one status-header clause naming both rulings |
 | 49 | The walk's stage 1, her wording (R-1236-22) | VX-1251 | TODO (PR 2) |
 | 50 | The walk's stage 11, her wording (R-1236-19; its Standard half checked against the fixture's scenario first) | VX-1251 | TODO (PR 2) |
 | 51 | Rule 8's old words in the walk's roads table, a `LifecycleFixture.swift` comment and an `Assess.swift` comment | VX-1251 | TODO (PR 2) |
@@ -1461,7 +1461,7 @@ Both files: the lexer's stripped comparison against their pre-rider selves — I
 
 | Row | State |
 |---|---|
-| 47 — CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | DONE (this commit) — traced: the protection road's keychain family merges `kSecUseDataProtectionKeychain` on every query (`ProtectionKeychain`'s query builder → `KeychainPartition.dataProtection`, `Shared/KeychainCustody.swift`) |
-| 48 — CastleRules' ledger line: "detects and says so, never repairs" (R-1236-17); the status header's clause for both | DONE (this commit) — rule 21 opens a stray and says so once; the header names the sitting (R-1236-17 recorded 2026-12-05, R-1236-21 2026-12-06 — `git log -S` on the intake) |
+| 47 — CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | DONE (`f2a591d8f`) — traced: the protection road's keychain family merges `kSecUseDataProtectionKeychain` on every query (`ProtectionKeychain`'s query builder → `KeychainPartition.dataProtection`, `Shared/KeychainCustody.swift`) |
+| 48 — CastleRules' ledger line: "detects and says so, never repairs" (R-1236-17); the status header's clause for both | DONE (`f2a591d8f`) — rule 21 opens a stray and says so once; the header names the sitting (R-1236-17 recorded 2026-12-05, R-1236-21 2026-12-06 — `git log -S` on the intake) |
 | 54 — the restore runbook's §7 (R-1202-1) | TODO (next) |
 | 49–53 — the walk's stages 1 and 11, rule 8's old words in three places, the never-list line, the regenerated page | TODO (after row 54) |
