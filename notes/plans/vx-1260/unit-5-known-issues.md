@@ -224,3 +224,22 @@ Pre-checks 14:22: zero instances by path, the tree clean, nothing in either test
 **What window 2 shows (MEASURED):** the flash pin admits exactly the traced flash — 8 recorded presses of 45 under the knob plus one in three default presses, all of one shape (the three rows under the new note, one contiguous run of at most six frames, ending before the arrival's end), not one plain failure — and fails BY NAME on each of the four other stories, where a naive known issue would have hidden all four. The phone narrowings hold their real suites green with the same known issues and name each broken setup the old forms hid.
 
 **The whole-Mac known-issue count for the gate (prediction):** main's count plus, in the runs where the flash shows (window 1 and 2 together: 26 of 93 presses — about two runs in seven), VX-1258's one intermittent known issue in `aLanesPlusDrawsNoBlankFrame(_:)`; every other narrowed site records what it recorded before (window 1's G legs: 13 of 13; C1: 6 of 6; the phone suites: 4 and 2).
+
+# VX-1260 UNIT 5, CLOSING SESSION — C5, C6, C7 narrowed; the cleanup and the final builds (A-1260-13)
+
+**NOT DONE BY THIS SESSION (first line, kept current):** everything below is NOT STARTED unless its LIVE STATUS row says otherwise. Test code only: no line under `Sources/` (review focus 8), no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear. Headless only: no hosted run, no stage, no message to the coordinator.
+
+Read in full by this session before any code: CLAUDE.md and its loaded canon; the plan file whole (A-1260-13, the UNIT 5 BRIEF, BINDING PRINCIPLES, ENVIRONMENT TRAPS, the review foci 8 and 9 added before any review); this record whole (THE INVENTORY's C5–C7, FOR THE ORCHESTRATOR 1, LIVE STATUS row 8); `notes/CastleRules.md` in full; `notes/SessionResiliencyProtocol.md`; `PairInvariantPinsTests.swift` and `PairCatchUpTests.swift` whole; READ ONLY, the product lines their helpers reach — `KeyFile.settingPassphrase` / `refreshingMasterWordsCopy`, `VaultSnapshot.reading`, `AssessRules.pairFollow`, `PlanRunner.settle`/`resume`/`drive`, `FollowProgram.run`'s `pickUpKeys` and `ActContext.material(for:)`, `PairCatchUp.swift`; the test fixtures `EX` (`relaunchAndSettle`, `openByRoads`), `ExecutorWorld`, `PF`.
+
+**Reverts in flight:** none.
+
+## LIVE STATUS (closing session)
+
+| # | Piece | State |
+|---|---|---|
+| CS1 | Required reading (above) | DONE |
+| CS2 | C5, C6 narrowed (`PairInvariantPinsTests`) — headless green, the known-issue count unchanged | NOT STARTED |
+| CS3 | C7 narrowed (`PairCatchUpTests`) — headless green, the known-issue count unchanged | NOT STARTED |
+| CS4 | The forced bad setups (temporary edits, each named here before it starts, restored, `git diff` empty) | NOT STARTED |
+| CS5 | The cleanup and the final builds (row 8 above, exactly) | NOT STARTED |
+| CS6 | The record closed: this section's first line, the file's first line, row 8, the final SHA | NOT STARTED |
