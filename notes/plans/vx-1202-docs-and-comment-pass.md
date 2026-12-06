@@ -830,7 +830,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | Fix | Member | State |
 |---|---|---|
 | F1 — the MCP pointer card's one sentence | VX-1245 | DONE (this commit) — the finding's words |
-| F2 — MCPSpec's text-edit undo clause + SurfaceContracts' twin | VX-1244 | PENDING |
+| F2 — MCPSpec's text-edit undo clause + SurfaceContracts' twin | VX-1244 | DONE (this commit) — both files; the finding's words, the condition fronted between commas instead of after a semicolon: in MCPSpec a semicolon would leave the coordinate "and a structural act's undo (…), which is her structural inverse" without a verb, so both twins take the one shape |
 | F3 — TEXTKIT2_NOTES §5's two row labels | VX-1238 (A-14) | PENDING |
 | F4 — AppSpec §6 "deterministic" + §15 item 5 | VX-1238 (A-06) | PENDING |
 | F5 — OperationContracts' structural-undo entry, the minted-block sentence | VX-1244 | PENDING |
