@@ -1,6 +1,6 @@
 #!/bin/zsh
-# active-host — run a hosted Mac test command in an ACTIVE test app, brought forward FROM OUTSIDE (VX-1263;
-# notes/plans/vx-1260-what-the-gate-sees.md). It wraps the command, so a gate line changes by one word:
+# active-host — run a hosted Mac test command in an ACTIVE test app, brought forward FROM OUTSIDE
+# (notes/plans/vx-1260-what-the-gate-sees.md). It wraps the command, so a gate line changes by one word:
 #
 #   Tools/active-host [--app <…/Build/Products/Debug/Variorum.app>] [--] xcodebuild test|test-without-building …
 #
@@ -11,11 +11,13 @@
 #
 # THE ROAD. The command runs with TEST_RUNNER_VARIORUM_ACTIVE_HOST=1, the request. The target's first suite, the HOLD
 # (App/Variorum/VariorumTests/AAAActiveHostHoldTests.swift), then prints "ACTIVE-HOST|READY pid=<N>" and waits for the
-# app to be brought forward; its last, the CLOSE (zzzActiveHostCloseTests.swift), fails by name unless the app was
-# active from the hold to the close without one resign. Both are in every hosted run (their file names sort first and
-# last); when the command names suites with -only-testing, this script adds the two to the selection. On the READY line
-# it checks the facts below, then acts ONCE — the walk kit's own System Events line, on that one pid — and reads the
-# frontmost pid back. Without the request the two suites do nothing, so the normal host is untouched.
+# app to be brought forward; its last, the CLOSE (zzzActiveHostCloseTests.swift), fails by name unless the app held
+# the front from the hold to the close — no real resign, no other app taking the front, active and frontmost at the
+# end (a resign notification a suite only posts is written down and never counted). Both are in every hosted run
+# (their file names sort first and last); when the command names suites with -only-testing, this script adds the two
+# to the selection. On the READY line it checks the facts below, then acts ONCE — the walk kit's own System Events
+# line, on that one pid — and reads the frontmost pid back. Without the request the two suites do nothing, so the
+# normal host is untouched.
 #
 # BEFORE IT ACTS every one of these holds, or it REFUSES BY NAME with its own exit code and brings nothing forward (the
 # run goes on, and its hold fails by name — a refused run is never a pass):
@@ -204,7 +206,7 @@ for (( i = 2; i <= $#cmd; i++ )); do
     *) continue ;;
   esac
   # A selector naming the whole target: beside the road's two suites xcodebuild runs only the narrower selection
-  # (measured — a whole-target run shrank to 4 tests in 2 suites), and skipping it skips the hold too.
+  # (measured: a whole-target run shrank to the road's own two suites), and skipping it skips the hold too.
   if [[ ${val%%/#} == $TARGET ]]; then
     shown=$cmd[i]; [[ $shown == *:* ]] || shown="$shown $val"
     [[ $cmd[i] == -skip-testing* ]] \

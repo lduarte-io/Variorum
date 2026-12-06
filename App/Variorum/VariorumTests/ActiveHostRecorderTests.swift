@@ -73,10 +73,10 @@ struct ActiveHostRecorderTests {
         return recorder.events.count >= count
     }
 
-    /// **A suite's own post, in an active run** (`BookcaseMastheadPopoverTests`,
-    /// `TwoWindowMountTests`): the app is active and frontmost when the notification arrives, so
-    /// the recorder writes it down as POSTED and the close passes. A become-active is written down
-    /// too, and never counted.
+    /// **A suite's own post, in an active run** (a test of what closes on a resign posts the
+    /// notification itself): the app is active and frontmost when it arrives, so the recorder
+    /// writes it down as POSTED and the close passes. A become-active is written down too, and
+    /// never counted.
     @Test func aResignPostedWhileTheAppStaysActiveAndFrontmostIsWrittenDownAndNeverCounted() async throws {
         let world = World()
         let recorder = world.recorder()
@@ -91,9 +91,9 @@ struct ActiveHostRecorderTests {
         #expect(verdict.isEmpty, "a posted resign never fails the close: \(verdict)")
     }
 
-    /// **A real resign** — the app no longer active at the notification (the window's leg D: the
-    /// terminal taken back to the front mid-run): counted, and the close fails by name even when
-    /// the app is active and frontmost again at its end.
+    /// **A real resign** — the app no longer active at the notification (another app brought to
+    /// the front mid-run): counted, and the close fails by name even when the app is active and
+    /// frontmost again at its end.
     @Test func aResignWhileTheAppIsNoLongerActiveIsCountedAndFailsTheCloseByName() async throws {
         let world = World()
         let recorder = world.recorder()

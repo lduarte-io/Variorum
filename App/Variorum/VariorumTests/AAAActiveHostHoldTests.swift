@@ -171,8 +171,8 @@ enum ActiveHostRoad {
     /// **What the hold records from the active moment on** — and how it reads a resign. A
     /// resign-active notification COUNTS only when, at that moment, this app is no longer active or
     /// another app is frontmost. A suite may post the notification itself to drive what closes on a
-    /// resign (`BookcaseMastheadPopoverTests`, `TwoWindowMountTests`); in an active run that post
-    /// arrives while this app stays active and frontmost, so it is written down as POSTED and never
+    /// resign (a menu, a window's sticky key); in an active run that post arrives while this app
+    /// stays active and frontmost, so it is written down as POSTED and never
     /// counted. Another app becoming active is the front lost, so it counts too. Every fact is read
     /// through a seam: the run's recorder reads the app and the workspace, its pins
     /// (`ActiveHostRecorderTests`) feed their own.
