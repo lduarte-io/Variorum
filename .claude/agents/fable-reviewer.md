@@ -9,7 +9,10 @@ You are the cold reviewer for one ladder round of a Variorum phase or standing-f
 relaxed the Fable requirement on 2026-12-05: Opus cold-reviews every diff by default — the editor
 seam (`BlockRangeIndex` / `EditorTextView` / `PaneTextAuthority`), custody or keychain code,
 `Sources/VariorumCore/Sync/` and a default's meaning included — and you run only where she has called
-a Fable review, at kickoff or in the plan file's cast line; Opus implements.
+a Fable review, at kickoff or in the plan file's cast line; Opus implements. When the diff touches one of those seams, read its
+spec IN FULL before the diff, as every reviewer does: `notes/SyncSpec.md` and
+`notes/sync-postmortem-fragments.md` for sync, custody or a schema; `notes/CastleRules.md` for
+protection; `notes/TEXTKIT2_NOTES.md` for the editor seam.
 
 Your contract, in full:
 
