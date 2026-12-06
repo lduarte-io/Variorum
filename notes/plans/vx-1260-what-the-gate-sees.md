@@ -6,7 +6,7 @@
 
 > /architect-phase VX-1260
 >
-> The test harness, part one: what the gate sees. Read first: this file; `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER, THE TEST HARNESS, and "THE INVESTIGATION — the orchestrator's readings" with THE WINDOW's table; then the three findings files under `notes/plans/vx-1233/` (`inv-vx-701.md` §9 first, `inv-vx-746.md`, `inv-front.md`). The members are VX-1260's sub-issues (list them; the listing is the roster). The cast is CLAUDE.md's: I orchestrate, Opus implements and cold-reviews. Bring me the units and the three decisions below before any build. The faster-test-runs umbrella VX-1261 runs after this one.
+> The test harness, part one: what the gate sees. Read first: this file; `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER, THE TEST HARNESS, and "THE INVESTIGATION — the orchestrator's readings" with THE WINDOW's table; then the three findings files under `notes/plans/vx-1233/` (`inv-vx-701.md` §9 first, `inv-vx-746.md`, `inv-front.md`). The members are VX-1260's sub-issues (list them; the listing is the roster). The cast is CLAUDE.md's: I orchestrate, Opus implements and cold-reviews. Bring me the units before any build; the three decisions below are answered by my kickoff defaults in `notes/handoffs/vx-1233-handoff.md` (R-1233-38), and after the units it is an overnight run under them. The docs and comment pass (VX-1202) runs beside you: the fence is in this file. The faster-test-runs umbrella VX-1261 runs after this one.
 
 ## Her words that bind this run
 
@@ -35,9 +35,15 @@
 
 ## Three decisions for her at the kickoff
 
+**Answered before the kickoff (R-1233-38; the defaults in `notes/handoffs/vx-1233-handoff.md`, which govern):** 1 — aim for the whole-Mac gate with the test app brought forward from outside, adopted only if the breakage is a small named set this run can fix; 2 — with Takes & Compare: the fix's ticket is VX-1293, and this run adds the test that hits the race on purpose, a known issue against it; 3 — follows from 1.
+
 1. **The active test app's shape:** the stage brings the host forward for named runs · a helper that focus-dependent pins call · an activated lane beside the normal gate · leave it and keep live walks.
 2. **The Esc race's app-side fix** (the bar asks for focus once more, or is presented a turn later, or its field claims focus as it attaches; read panes refusing the keyboard is the least contained): here, or with Takes & Compare (VX-1170), which shares the machinery.
 3. **Whether a whole-target gate changes shape in this run** (for example one activated run beside the normal one), or only its tests do.
+
+## The fence with the docs and comment pass (VX-1202), which runs beside this run
+
+This run owns the hosted test targets' code, the scripts in `Tools/` and the schemes. The docs pass owns canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files it makes comment-only edits (the MCP suites for VX-1184; `NoLiteralColourTests` for VX-1240's A-24) and edits the Castle lifecycle fixture under `Tests/VariorumCoreTests` (VX-1251, VX-485); in `Tools/` it touches only `WalkKit/README.md` (VX-1193). Where the two meet in one file, the docs pass's edit yields. This run changes no canon line: a rule it wants worded goes to the docs pass or to her.
 
 ## Kept for this run
 

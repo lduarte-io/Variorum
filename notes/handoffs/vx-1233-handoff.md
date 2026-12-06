@@ -11,14 +11,14 @@
 2. **Start wave 1, each from a paste:**
    - The wave's stage coordinator — the message is below; it starts harness part two itself when part one has merged.
    - The harness, part one — the kickoff message is at the top of `notes/plans/vx-1260-what-the-gate-sees.md`.
-   - The docs and comment pass — the message is below. Start it after your other session's rulings are pushed: it applies them, it does not ask again.
-3. **Merge PR #62 first** (the other session's intake of the course's findings; held for you). The docs pass reads its record.
-4. **Yours, later:** the design sitting for the tag fold and the tag-delete memo together; your final look before 1.7 (VX-1286 — VX-687 and the glide are its first items); the Ambient sitting (VX-1213); the roadmap session.
+   - The docs and comment pass — the message is below. Start it after PR #62 is merged: it applies your rulings, it does not ask again.
+3. **Merge PR #62 first** (the other session's intake of the course's findings; held for you). The docs pass reads its record from main. It merges clean (one new file; branch tip `77f5abfd4`), and its title names only its own ticket.
+4. **Yours, later:** the design sitting for the tag fold and the tag-delete memo together; your final look before 1.7 (VX-1286 — VX-687 and the glide are its first items); the Ambient sitting (VX-1213); the roadmap session, where VX-1289 (the unbuilt September memo for Lenses and Compare) and VX-1290 (word marks in Compare) wait for a seat.
 
 ### The harness runs overnight: the kickoff defaults you approved
 
 1. **The test app's shape:** aim for the whole-Mac gate running with the test app brought forward from outside, so every test runs where the real app runs. The run first measures one whole activated run and reports what breaks; it adopts that shape only if the breakage is a small named set it can fix (tonight: two tests of one suite among the ten most at risk). Otherwise it stops at a helper for the focus-dependent tests and brings you the list.
-2. **The Esc race's app-side fix:** not in the harness run. It goes to Takes & Compare (VX-1170, wave 2), which shares the machinery. The harness run does the test side and adds a test that deliberately hits the race, marked as a known issue against that ticket.
+2. **The Esc race's app-side fix:** not in the harness run. It goes to Takes & Compare (VX-1170, wave 2), which shares the machinery. The harness run does the test side and adds a test that deliberately hits the race, marked as a known issue against the fix's ticket, VX-1293 (seated under VX-1170).
 3. **The gate's shape** follows from 1; nothing else about gates changes in this run.
 4. **Faster test runs (VX-1261):** it may change tests and test helpers freely; any change to how the test targets are split or run in parallel comes back to you as a report first.
 
@@ -32,13 +32,25 @@
 
 > /architect-phase VX-1261
 >
-> The test harness, part two: faster test runs. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — THE TEST HARNESS and THE WINDOW's readings (where the hosted hour goes; the 1,150 unreleased windows) — and VX-1260's record, which changed how the slow tests wait. The members are VX-1261's sub-issues. An overnight run under my defaults in `notes/handoffs/vx-1233-handoff.md`: tests and test helpers may change freely; a change to how the test targets are split or run in parallel comes back to me as a report first. Measure before and after with one whole-Mac run each and put both result lines in the handoff.
+> The test harness, part two: faster test runs. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — THE TEST HARNESS and THE WINDOW's readings (where the hosted hour goes; the 1,150 unreleased windows) — and VX-1260's record, which changed how the slow tests wait. The members are VX-1261's sub-issues. An overnight run under my defaults in `notes/handoffs/vx-1233-handoff.md`: tests and test helpers may change freely; a change to how the test targets are split or run in parallel comes back to me as a report first. Measure before and after with one whole-Mac run each and put both result lines in the handoff. The fence with the docs and comment pass (VX-1202), if it is still open: you own the hosted test targets' code, the scripts in `Tools/` and the schemes; it makes comment-only edits in test files, edits the Castle lifecycle fixture, and in `Tools/` touches only `WalkKit/README.md`. Where the two meet in one file, its edit yields.
 
-### Kickoff for the docs and comment pass (paste into a fresh session, AFTER your other session's rulings are pushed)
+### Kickoff for the docs and comment pass (paste into a fresh session, AFTER PR #62 is merged)
 
 > /architect-phase VX-1202
 >
-> The docs and comment pass. Read first: `notes/plans/vx-1233-dec-5-sitting.md` — its FOR A LATER READER and "THE DOCS RECONCILIATION ROUND"; then `notes/plans/vx-1236-course-findings-intake.md`; CLAUDE.md's canon-hygiene and comment rules. The members are VX-1202's sub-issues (list them). Its shape is settled (my answers of 2026-12-06): two PRs — canon, specs, runbooks and skills first; code comments second, with a build and the MCP tests, the MCP comment pass VX-1184 included. **I have ruled these myself in another session — read my rulings on the tickets and in QUESTIONS and only apply them, never re-decide:** the nine canon-against-code tickets (VX-1241 … VX-1249), the Castle wording (VX-1251), the OverallModel and CoreDescription sentences (VX-1237), and QUESTIONS #289 and #290. A ticket of those with no ruling on it yet is left alone and listed for me. The site's, the letter's and the launch notes' copy is out of this run (its own umbrella). The fence with the harness run (VX-1260), which runs beside you: you own canon, specs, runbooks, the skills and CLAUDE.md, and comments in non-test code; it owns the test targets, `Tools/` and the schemes. VX-1235 and VX-1268 are rules I have already worded — land them as written.
+> The docs and comment pass. Read first: `notes/plans/vx-1236-course-findings-intake.md` — its FOR A LATER READER, then the SITTING RECORD (my rulings R-1236-1 to R-1236-33); then in `notes/plans/vx-1233-dec-5-sitting.md` the FOR A LATER READER and R-1233-33, R-1233-40 and R-1233-42 (its "THE DOCS RECONCILIATION ROUND" is a draft from before my rulings: background only); then CLAUDE.md's canon-hygiene and comment rules. The members are VX-1202's sub-issues: list them, and skip the Done and Canceled ones and VX-1236 itself.
+>
+> **Everything is ruled. Apply; never re-decide.** My rulings are on each ticket and in the VX-1236 sitting record. Where I worded a sentence, land it exactly as quoted: VX-1237 (five sentences, plus OverallModel §7's last sentence, which follows I4) and VX-1251 (four Castle sentences). VX-1241 to VX-1248: the build stands and the document changes (VX-1242 by S4-27e; its stale sentence stands twice in OperationContracts). VX-1256: a one-line dated correction in the three lanes-run records that say "round 5 clean"; the other ten records stay as they are. QUESTIONS #289 and #290 were ruled on 2026-12-03, as built: nothing lands for them. An item the record marks "as reported" is traced in the code before its line lands; if the trace disagrees, leave the line and list it for me.
+>
+> **What comes to me before it lands:** VX-1253 and VX-1254, as drafts in plain words. For VX-1253, offer me the places where the 90-day rule could be taught and do not assume one: I did not say the AI door's instructions should change.
+>
+> **Two PRs.** First: canon, specs, runbooks and skills. Second: code comments, the MCP comment pass VX-1184 included, with a build and the MCP tests. VX-1251 and VX-485 ride the second whole — the two rule lines, the fixture and the regenerated page together, CastleRules read in full first. Rule 8's old words stand in three more places that follow in the same change (the walk's roads table in `LifecycleProse.swift`, a comment in `LifecycleFixture.swift`, a comment in `Assess.swift`), and the Protection suite under `Tests/VariorumCoreTests` runs with it. Any of VX-1253's strings I approve ride the second PR too, with the tests that pin them. A hosted test run needs the stage: ask the wave's coordinator. When the first PR merges, Linear will mark VX-1202 Done: move it back. A PR's title names no member.
+>
+> **One sentence is edited once,** in one commit naming both tickets: VX-1192 with VX-1241 (the ⌥⌘Z lines); VX-1245 with VX-1238's A-10 and VX-1244's SurfaceContracts clause (the "every AI write" sentence); VX-1247 with VX-1239's A-19 (one SyncSpec §7 paragraph); VX-1184 takes the twin of VX-1240's A-22 in `MCPSession.swift`.
+>
+> **Out of this run:** the site's and the launch notes' copy (VX-1288); my letter stays as written. The site sentences that VX-1244, VX-1253 and VX-1254 settle are on VX-1201, so the site's page is edited once, later; nothing in the site's repo is touched here. A field-guide sentence about the 90 days goes onto VX-1284.
+>
+> **The fence with the harness run (VX-1260, then VX-1261), which runs beside you.** It owns the hosted test targets' code, the scripts in `Tools/` and the schemes. You own canon, specs, runbooks, the skills, CLAUDE.md and comments in non-test code. In test files you make comment-only edits (VX-1184's MCP suites, VX-1240's A-24) and you edit the Castle lifecycle fixture (VX-1251, VX-485). In `Tools/` you touch only `WalkKit/README.md` (VX-1193). Where one of your edits meets a file the harness run has changed, yours yields: drop it and list it. VX-1235 and VX-1268 are rules I have already worded: land them as written.
 
 ## What the investigation found (your worry: "982 merged when it shouldn't have")
 
@@ -49,6 +61,17 @@
 - **Tonight's whole-Mac run on main:** the Esc test passed; one other focus test failed once (VX-1287). The test process had piled up 1,150 unreleased windows by the Esc test — a lead for the faster-runs umbrella.
 - **The tag field's match list (VX-1225) is not a regression — I was wrong about that.** It draws under the page only in Debug builds: a debug-only line in the note's header drops the header's place above the page. Your released 1.6 is fine, and 1.7 would have been too. It still hides tag suggestions in every Debug look of yours, so it stays in the polish round, back at Medium. Findings: `notes/plans/vx-1233/inv-vx-1225.md`.
 
+## The double check against your Air session (2026-12-06)
+
+You asked for it before launching the wave: "I want you to standby to make sure everything is correct once my other session and I are done handling things". The Air session saw every finding before anything changed, and agreed all of it.
+
+- **The two sittings agree.** No ruling in R-1236-1 … R-1236-33 contradicts one in R-1233-1 … R-1233-42. PR #62 merges clean.
+- **Your two answers:** VX-1289 and VX-1290 are out of Takes & Compare, Standalone, for your roadmap session (R-1233-41). VX-1256: one record corrected, ten left (R-1233-42).
+- **Corrected on my side:** the docs kickoff above; the fence between the docs pass and the harness runs, now stated to both; the harness plan now says its three kickoff decisions are answered by your defaults; Takes & Compare's ticket no longer asks for a Fable review; the Esc race's app-side fix has its ticket under Takes & Compare (VX-1293).
+- **Corrected by the Air session:** the docs umbrella's title and the pairing lines on its tickets; its record says the site is out of this pass.
+
+The account: `notes/plans/vx-1233/standby-double-check.md`, RESULT.
+
 ## What changed on main tonight
 
 - **PR #60 merged** (`5570e4c0e`) at your word, with its ledgers and QUESTIONS #294; your rulings from the look are #294's addendum.
@@ -57,7 +80,7 @@
 
 ## Your rulings, against what was done
 
-Each is in the record's SITTING RECORD in your words (R-1233-1 … R-1233-34). Nothing was built from them except the two things you asked for by name: the skills' cast rule and the board's organization. Every other ruling is a ticket.
+Each is in the record's SITTING RECORD in your words (R-1233-1 … R-1233-42). Nothing was built from them except the two things you asked for by name: the skills' cast rule and the board's organization. Every other ruling is a ticket.
 
 `Tools/canon-size`: 126,529 / 150,000 after the cast-rule lines. MOBILE PARITY: nothing mobile-visible (the cast rule and the board; VX-1277 and the tag memo will owe the phone a line when they build).
 
@@ -71,6 +94,9 @@ The record (FOR A LATER READER at its top): `notes/plans/vx-1233-dec-5-sitting.m
 - I relayed "no code inside the app can bring it to the front". A policy flip from inside does.
 - I told you the tag field's match list was a regression since 1.6 that would have shipped in 1.7. It is a Debug-only bug; I inferred it from your Air's Release build against a Debug build.
 - I offered you option (c) on unused tags "with today's warning"; the one-tag delete has no such warning today.
+- Found by the double check: my docs kickoff still named VX-1249, #289 and #290 as waiting on you, from a stale memory line; #289 and #290 were ruled on 2026-12-03.
+- Found by the double check: my fence gave the harness run every test file and all of `Tools/`, though four docs tickets edit test-side files, and the harness plan never stated the fence at all.
+- Found by the double check: your default sent the Esc race's app-side fix to Takes & Compare, and I filed no ticket there to carry it. A run takes its members from the sub-issue list, so wave 2 would have missed it. It is VX-1293 now.
 
 ## Tickets filed
 
@@ -98,6 +124,7 @@ Tickets filed:
 - [ ] VX-1282 (Medium, Improvement, Todo): undoing an AI's put back starts a fresh 30 days.
 - [ ] VX-1286 (Medium, Task, Needs Lillian, 1.7): your final look before 1.7 — the checklist.
 - [ ] VX-1287 (Medium, Bug, Todo, 1.7): a note minted from the Index did not arrive live with the caret in a whole run.
+- [ ] VX-1293 (Medium, Bug, Todo, 1.7): the find bar can open with the keyboard in a read pane; the Esc race's app-side fix, under Takes & Compare.
 - [ ] VX-1265 (Low, Debt, Todo, 1.7): sweep the known-issue checks a broken setup can satisfy.
 - [ ] VX-1269 (Low, Improvement, Todo, 1.7): "as collected" renamed.
 - [ ] VX-1271 (Low, Improvement, Todo, 1.7): a lane's menu opens from its title only.

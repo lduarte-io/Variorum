@@ -1,5 +1,7 @@
 # VX-1233 — standing by for the double check (written 2026-12-06, before a context compaction)
 
+**DONE 2026-12-06 — the double check ran and its corrections are made: read RESULT at the foot of this page.** What stands above RESULT is the page as written before the check.
+
 The sitting is CLOSED and merged (PRs #65, #66). This page is what the same session needs after its context is compacted: what it did, where each piece is recorded, and the one job still open — a double check against the Air session's work (VX-1236), with nothing corrected until that session has answered.
 
 ## What the session did, and where it is recorded
@@ -46,3 +48,25 @@ Her words: "I want you to standby to make sure everything is correct once my oth
 ## The kickoff prompt she pastes after the compaction
 
 > You are the session that ran the VX-1233 sitting, now compacted. Read `notes/plans/vx-1233/standby-double-check.md` on main first, then the FOR A LATER READER of `notes/plans/vx-1233-dec-5-sitting.md` and `notes/handoffs/vx-1233-handoff.md`. Your one open job is the double check against my Air session (VX-1236): take the cross-checker's report if it has arrived (if it has not, run that read-only check again as the page describes), write me ONE message to paste to the Air session with everything you found and every correction you propose, and change nothing until I bring back its reply. Then apply what we agree, and tell me when everything is clear so I can launch the wave's stage coordinator.
+
+## RESULT (2026-12-06) — the double check is done
+
+**How it ran.** A read-only Opus reader cross-read the Air session's record (R-1236-1 … R-1236-33), PR #62 and the board against this sitting's record and handoff; the orchestrator read that record's FOR A LATER READER and SITTING RECORD itself and re-checked the board facts it acted on. One message went to the Air session before anything changed. Its reply agreed every item and added four facts (below). Her two answers came by the question tool.
+
+**Found correct.** Every claim in the Air session's message. No ruling of one sitting contradicts a ruling of the other. PR #62 merges clean into main (one new file; branch tip `77f5abfd4`; its title names only VX-1236). QUESTIONS is untouched by that branch. CLAUDE.md's cast lines, the wave labels, the `1.7` labels and this sitting's memory files were intact.
+
+**Her answers.** R-1233-41: VX-1289 and VX-1290 out of VX-1170, Standalone, for her roadmap session. R-1233-42: VX-1256 — one record corrected (the lanes run's "round 5 clean"), ten left.
+
+**Corrected by this session (after the reply):**
+- The docs kickoff in the handoff, rewritten: reads the VX-1236 record first; names what is ruled and what comes to her as a draft; VX-1249, #289 and #290 no longer listed as waiting; the pairing rule (one sentence edited once); the site's copy out, its sentences gathered on VX-1201; the "as reported" trace; VX-1251 and VX-485 whole in the second PR with rule 8's three other sites; the warning that the first PR's merge marks VX-1202 Done.
+- The fence between the docs pass and the harness runs, restated by file kind and written into the harness plan and the VX-1261 kickoff, which had not carried it. Four docs members edit test-side files (the lifecycle fixture, the MCP suites' comments, `NoLiteralColourTests`' comment, `Tools/WalkKit/README.md`).
+- The harness plan's three kickoff decisions marked answered by her defaults (R-1233-38); its kickoff message had still asked for them.
+- The Esc race's app-side fix given its ticket, VX-1293, under VX-1170: her default sent the fix there and no ticket carried it.
+- The board: VX-1170's review line follows R-1233-30; VX-1201 lists the site sentences; VX-1192 and VX-1184 name what they land with; VX-1288 no longer names the letter; VX-1278 points at R-1236-27; VX-1286, VX-1289 and VX-1290 carry Standalone; VX-1256 carries her ruling.
+- Shared memory's stale line (the docs pass "waits on" VX-1249, #289, #290).
+
+**Corrected by the Air session:** VX-1202's title and its pointer to VX-1288; the pairing lines on VX-1238 to VX-1247; VX-1242's two sentences; VX-1253's and VX-1254's site sentences; its record's FOR A LATER READER.
+
+**What the Air session added.** A field-guide sentence about the 90 days goes onto VX-1284. Her uncertainty on VX-1253 is kept: the draft offers places. Rule 8's old words stand in three more places (`LifecycleProse.swift`, a comment in `LifecycleFixture.swift`, a comment in `Assess.swift`). VX-1237 carries a sixth edit (OverallModel §7's last sentence).
+
+**Left for her:** PR #62's merge, before the docs pass starts. Then the wave: the coordinator's and the three kickoff messages are in the handoff.
