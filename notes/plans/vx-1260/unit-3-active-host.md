@@ -376,7 +376,7 @@ print -r -- "xcodebuild exit: ${pipestatus[1]}"
 
 ## WINDOW 3 PLAN (one short window; every leg RUNS prebuilt products — `test-without-building`; QUIET not needed)
 
-1. **The products.** Code at this commit's parent tree plus the ignored probe `ZZVX1263MisrouteBadSetupProbeTests.swift`, `App/Variorum/DerivedData/vx1260-u3b`, `** TEST BUILD SUCCEEDED **` 11:53, no warning in the touched files; the built `VariorumTests` binary holds the new texts ("after the landing had ended", "canBecomeKey", "ZZVX1263BAD") and not the window-2 probe ("VX1263E|" absent). `X=DerivedData/vx1260-u3b/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`; `road=(-only-testing:VariorumTests/ActiveHostHoldTests -only-testing:VariorumTests/ActiveHostCloseTests)`.
+1. **The products.** Code at `4f4e4b9c5` (every later commit `notes/` only — `git diff --stat 4f4e4b9c5 HEAD -- ':!notes'` expected empty) plus the ignored probe `ZZVX1263MisrouteBadSetupProbeTests.swift`, `App/Variorum/DerivedData/vx1260-u3b`, `** TEST BUILD SUCCEEDED **` 11:53, no warning in the touched files; the built `VariorumTests` binary holds the new texts ("after the landing had ended", "canBecomeKey", "ZZVX1263BAD") and not the window-2 probe ("VX1263E|" absent). `X=DerivedData/vx1260-u3b/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`; `road=(-only-testing:VariorumTests/ActiveHostHoldTests -only-testing:VariorumTests/ActiveHostCloseTests)`.
 2. **Preconditions and after every leg:** as window 2 (instances by path, tree clean, `uptime`, other builds, `.ips`, Problem Reporter, `TERM_PID`, the frontmost pid after each leg).
 
 | Leg | Selection (TYPE names) · host | Front? | Predicted | Min |
