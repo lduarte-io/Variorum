@@ -1566,3 +1566,23 @@ The rule list's line:
 > - someone who may **hold** your keys: ⟦the three moves — your account, then a new passphrase and new words, then Use Castle… (already in Castle: Use Standard…, then Use Castle… again)⟧.
 
 And, outside the recipe's reach, for her call: the last bullet's "Delete it (Settings ▸ Account — …)" names the same missing pane (item 5). When she approves a wording, it lands in both files at once (`DataSafetyRunbookTests` pins them byte-equal), with that hosted suite run at the stage.
+
+### PR 2 round-1 fixes — LIVE STATUS (the fix implementer's)
+
+**Scope:** the five fixes "ROUND-1 FIXES — BRIEF" names — MINOR-1, MINOR-3, MINOR-4, NIT-1, NIT-2 (MINOR-2 and NIT-3 are not this session's). **Base:** `557c844e4`. **Read in full before any edit:** CLAUDE.md (the comment rule); this file's WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT and "PR 2 — THE OPUS LADDER"; the findings file `notes/plans/vx-1202/ladder-pr2-r1-opus.md` whole; `notes/CastleRules.md` in full and the Lifecycle folder's fixture, checks, walk and the two test files (MINOR-1); `notes/TEXTKIT2_NOTES.md` in full (MINOR-3, the editor seam); `notes/SyncSpec.md`'s opening sections (NIT-2). **The fence (before the first edit):** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` — 23 files, none of this session's five files nor this plan file; no `vx-1261-*` branch. **The slot:** held (the orchestrator's word). **Quiet order:** none in force.
+
+| Fix | State |
+|---|---|
+| MINOR-1 — stage 11's quote bindings (`LifecycleFixture.swift`) | DONE (this commit) — verification PENDING |
+| MINOR-3 — `BlockRangeIndex.Refusal.crossesBlockBoundary`'s doc (editor seam) | NOT-STARTED |
+| MINOR-4 — `MCPReadTools.swift`'s Transactions paragraph | NOT-STARTED |
+| NIT-1 — `MCPGrantAuthority.swift`'s "(U2)" | NOT-STARTED |
+| NIT-2 — the `Sync/` card's doubled sentence | NOT-STARTED |
+| Verification — `swift build`; the Protection suites (page test included); `VariorumMCPTests`; `xcodebuild build-for-testing` | PENDING |
+
+**MINOR-1 — what was read, and the before and after.** Traced: stage 11's road (`LifecycleWalk.stage11`) sets `mac.iCloudOn = false` and applies `.replaceMac(… carriesMemory: false)` — no keychain item arrives — so the walk proves the NEITHER branch; `LifecycleChecks`' `.quietRoadsRemade` asserts an on-device item for the current fingerprint AND an Apple lock naming a key not seen before (both roads re-made). A quote is a label only: it is read in failure messages (`LifecycleChecks`, `LifecycleScenarioTests`) and never by the page (`LifecyclePage.swift` has no reader of it), and `theFixtureIsWhole` checks statuses and `assertedAt` targets, not quotes — so the page cannot change. Both new quotes are exact substrings of stage 11's text (checked by script, one occurrence each). Every fact stays at the same stage and status; no status string changed.
+
+| Entry | Before | After |
+|---|---|---|
+| `quietRoadsRemade` (asserted) | "and saves the other again" | "if neither is, it asks for your passphrase or your twelve words first [8]." (the clause the walked road takes; the same quote `nextOpenAsksAtOnce` carries) |
+| the either-branch `notTypedHere` (`.branch`, its pointer unchanged: stage 5's open that finds one, `nextOpenAsksNothing`, and `U2Rule8AssessTests.theLobbyAsksASecretAtOnceOnlyWhenNoQuietRoadRemains`) | "In Standard, if either one is there, the first open uses it" | "In Standard, if either one is there, the first open uses it and saves the other again" |

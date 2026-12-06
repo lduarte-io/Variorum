@@ -843,12 +843,15 @@ enum Lifecycle {
                     quote: "What may not move is what lets Variorum open the library without typing: the key it keeps in your iCloud Keychain, and the copy of the library's key it keeps in the old Mac's own keychain. Whether either arrives is Apple's behaviour, so Variorum cannot guarantee an outcome [25].",
                     rules: [25], status: .notAModelFact("Apple's (rule 25) — this road takes the branch where none arrives")),
                 LFactEntry(
-                    fact: .notTypedHere, quote: "In Standard, if either one is there, the first open uses it", rules: [8],
+                    fact: .notTypedHere,
+                    quote: "In Standard, if either one is there, the first open uses it and saves the other again", rules: [8],
                     status: .branch("not on this road (neither arrives here) — stage 5 walks an open that finds one (`nextOpenAsksNothing`); the lobby tries every quiet road before it asks (`U2Rule8AssessTests.theLobbyAsksASecretAtOnceOnlyWhenNoQuietRoadRemains`)")),
                 LFactEntry(
                     fact: .nextOpenAsksAtOnce, quote: "if neither is, it asks for your passphrase or your twelve words first [8].",
                     rules: [8]),
-                LFactEntry(fact: .quietRoadsRemade, quote: "and saves the other again", rules: [8]),
+                LFactEntry(
+                    fact: .quietRoadsRemade, quote: "if neither is, it asks for your passphrase or your twelve words first [8].",
+                    rules: [8]),
                 LFactEntry(
                     fact: .notTypedHere,
                     quote: "In Castle nothing is kept in iCloud Keychain, and Variorum never saves a Touch ID copy by itself: the new Mac asks for your passphrase or words at every open until you turn Touch ID on again in Settings [9].",
