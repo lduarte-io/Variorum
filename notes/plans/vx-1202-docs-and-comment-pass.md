@@ -1372,8 +1372,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Item | State |
 |---|---|
 | A-20 `Operations.swift` (the type's doc), A-21 `RuleGrammar.swift` (three paragraphs), A-22 `MCPConnectionEnd.swift` (`libraryClosed`), A-27 `AppDatabase.swift` (`observe`'s first paragraph), A-30 `Package.swift` (the MCP SDK's comment) | DONE (`816560e95`) |
-| A-23 `VoiceTokens.swift` (`commentPrefix`), A-31 `LibrarySortWords.swift` (four paragraphs: the header's two, `ruledLabel`'s and `unruledLabel`'s first, `label`'s first), A-33 `ProtectionCopy.swift` (the header's second paragraph) | DONE (this commit) |
-| A-25 `BlockRangeIndex.swift`, A-26 `CrossBlockCompound.swift` (the editor seam) | TODO |
+| A-23 `VoiceTokens.swift` (`commentPrefix`), A-31 `LibrarySortWords.swift` (four paragraphs: the header's two, `ruledLabel`'s and `unruledLabel`'s first, `label`'s first), A-33 `ProtectionCopy.swift` (the header's second paragraph) | DONE (`25e8fec1f`) |
+| A-25 `BlockRangeIndex.swift` (`Refusal.crossesBlockBoundary`), A-26 `CrossBlockCompound.swift` (the header's "What this REPLACES" paragraph) — the editor seam, TEXTKIT2_NOTES read in full | DONE (this commit) |
 | A-24 + row 56 `NoLiteralColourTests.swift` (the fence) | TODO |
 | Row 46 `Operations+TakeEdits.swift` | TODO |
 | Row 55 `BookStateCopy.swift` | TODO |
