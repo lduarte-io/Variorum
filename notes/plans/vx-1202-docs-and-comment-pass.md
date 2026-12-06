@@ -220,8 +220,8 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 60 | `Sync/Repairs.swift`: a comment names the "I2 move/move race" (A-18's twin) — F6; a `Sync/` comment, under the slot | VX-1239 | DONE (2B-1, `2fbcdb97d`) — the place/place race, with SyncSpec §7's why-clause |
 | 61 | `Operations/Operations+Variant.swift`: a comment cites "the spec's fan_position=next" (VX-1243's twin) — F6 | VX-1243 | DONE (2B-2, `2c1b3a065`) — the doc says right after its source, pointer R-1236-7 (OperationContracts' `branchVariant` entry) |
 | 62 | `Operations/UndoStack.swift`'s header: "STRUCTURAL operations only", beside what the entry now covers (VX-1192's twin) — F6 | VX-1192 | DONE (2B-2, `e13f3ac6f`) — the three buffer-writing acts named; the same paragraph's "every MCP-door write" takes A-10's exception (`save_commit`), one edit naming both tickets |
-| 63 | `Operations/Operations+MCPEdits.swift`: "EVERY MCP write registers one" (A-10's twin: `save_commit` registers none) — F6 | VX-1238 | DONE (2B-2, this commit) — "every MCP write but `save_commit`"; the ladder id in the same doc out |
-| 64 | `Operations/Operations+MCPCommentAuthors.swift`: the same claim — F6 | VX-1238 | DONE (2B-2, this commit) — the same words |
+| 63 | `Operations/Operations+MCPEdits.swift`: "EVERY MCP write registers one" (A-10's twin: `save_commit` registers none) — F6 | VX-1238 | DONE (2B-2, `2815a0e4c`) — "every MCP write but `save_commit`"; the ladder id in the same doc out |
+| 64 | `Operations/Operations+MCPCommentAuthors.swift`: the same claim — F6 | VX-1238 | DONE (2B-2, `2815a0e4c`) — the same words |
 | 65 | The pointer cards in code folders (`Sources/VariorumCore/Sync/CLAUDE.md`, `App/Variorum/Variorum/Features/Editor/CLAUDE.md`, and the others VX-1141 placed): two still state the Fable-review default her ruling R-1233-30 retired — F7; each card read against root CLAUDE.md's Phase execution, the `Sync/` and `Protection/` cards under the slot | VX-1240 | TODO (PR 2, batch 2B) — 2B-1's part DONE (`6ffca949d`): the `Sync/` card's cast sentence now points at CLAUDE.md's Phase execution; the `Protection/` card read and left (no cast sentence, nothing Phase execution contradicts). The other three cards are 2B-2's |
 
 ## ENVIRONMENT TRAPS (binding; every brief carries this section)
@@ -1379,6 +1379,6 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Row 55 `BookStateCopy.swift` (`waitingLine`'s doc) | DONE (`7a9320f50`) |
 | Row 61 `Operations+Variant.swift` (`branchVariant`'s doc) | DONE (`2c1b3a065`) |
 | Row 62 `UndoStack.swift` (the class doc's first paragraph) | DONE (`e13f3ac6f`) |
-| Rows 63–64 `Operations+MCPEdits.swift` (`setBlockName`'s doc), `Operations+MCPCommentAuthors.swift` (the header's last paragraph) | DONE (this commit) |
-| Row 65 — the Editor, MCP and Server cards | TODO |
+| Rows 63–64 `Operations+MCPEdits.swift` (`setBlockName`'s doc), `Operations+MCPCommentAuthors.swift` (the header's last paragraph) | DONE (`2815a0e4c`) |
+| Row 65 — the Editor, MCP and Server cards | DONE (this commit) — the Editor card's cast sentence changed; the MCP and Server cards read and left (no cast sentence, nothing Phase execution contradicts) |
 | Verification — `swift build`, the core suites, `build-for-testing` | TODO |
