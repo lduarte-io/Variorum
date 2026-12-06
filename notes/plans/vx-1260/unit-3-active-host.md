@@ -1,6 +1,6 @@
 # VX-1260 UNIT 3, FIRST SESSION — the road as a tool (VX-1263)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing built yet — the hold, the close, the script and its pins are NOT STARTED; no hosted run of any kind; no product file, scheme, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the hold and the close are written and compile; the script and its pins are not committed yet; no hosted run of any kind; no product file, scheme, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, FIRST SESSION; A-1260-4 says what the road is for; review focus 5 is about the script. Test code and `Tools/` only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
@@ -12,9 +12,9 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, FIRST SE
 |---|---|---|
 | 1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; `inv-front.md` whole; the sitting record's THE WINDOW `front-` rows, "What the activation legs show", "What the activated slice shows"; the probes `AAAZZFrontHold.swift.txt`, `ZZFrontProbeTests.swift.txt`; `Tools/WalkKit/guard.sh`, `keys.sh`, `click.sh`, both pins under `Tools/WalkKit/pins/`; `Tools/assert-tests-ran --help`; `Tools/stage`'s header; `AppBootstrap`'s `hostingTests` launch and the app delegate's became-active hook, read only; unit 1's record on the forced Esc test and its knob) | DONE |
 | 2 | The suite-order fact, measured on the kept whole-Mac log | DONE (this commit) — below |
-| 3 | The hold (`AAAActiveHostHoldTests.swift`, the first suite) and its order pin | NOT STARTED |
-| 4 | The close (`zzzActiveHostCloseTests.swift`, the last suite) and its order pin | NOT STARTED |
-| 5 | The script `Tools/active-host` (the outside act, wrapping the test command) | NOT STARTED |
+| 3 | The hold (`AAAActiveHostHoldTests.swift`, the first suite) and its order pin | WRITTEN, COMPILES (this commit; `** TEST BUILD SUCCEEDED **` 07:37 in `DerivedData/vx1260-u3`, no warning in the file) — hosted behaviour PENDING the window |
+| 4 | The close (`zzzActiveHostCloseTests.swift`, the last suite) and its order pin | WRITTEN, COMPILES (this commit; same build, no warning in the file) — hosted behaviour PENDING the window |
+| 5 | The script `Tools/active-host` (the outside act, wrapping the test command) | IN-PROGRESS — written in the tree, not committed; its pins next |
 | 6 | The script's pins `Tools/active-host-pins.zsh` (headless, every fact through a seam) | NOT STARTED |
 | 7 | The products: `build-for-testing` in `DerivedData/vx1260-u3` | NOT STARTED |
 | 8 | The WINDOW PLAN, then READY | NOT STARTED |
