@@ -396,6 +396,28 @@ One fresh implementer per session, in order; each session's file set is disjoint
 
 - **Batch 1C's findings beyond its brief:** the WalkKit README's older fact from the 13u3 walk ("⌘V never lands there") is half contradicted by the VX-1166 walk (the new section says so; the old bullet stands) · `vis-ax … press` exits 2 even when the press lands, and the press helpers in `first-run-walk.sh` and `castle-walk-lib.zsh` treat any non-zero exit as "no control labelled …" and stop the walk (not tested live; those scripts are the harness run's — to ticket under the harness umbrella VX-1216) · the two phase skills' "IDENTICAL" Workspace-setup sections already differ on main by one phrase in step 5 ("assess per Resuming" / "assess per the resume rules") — left, listed.
 
+## THE CLOSEOUT DRAFTS — PR 1 (land as written at the merge moment, on latest main; the reviewers read them here first)
+
+### Draft A — VX-1256's three correction lines (R-1233-42; E-01 traced again by this run: the lanes plan's §9 shows reviewer rounds 1 to 4, round 4 finding one MAJOR, then "ROUND-5 FIXES (FINAL)" with "NO later round reads these fixes", and no fifth findings file exists)
+
+1. `notes/handoffs/vx-1085-handoff.md`, a new line directly under the paragraph that ends "round 5 clean. All dispositions and both finding files verbatim: the plan §9 and `notes/plans/vx-1085-ladder-r*.md`.":
+
+   > *Correction, 2026-12-06 (VX-1256; her ruling R-1233-42): the ladder did not end "round 5 clean". Four reviewer rounds ran; round 4 found one MAJOR, and its fixes (the plan's "ROUND-5 FIXES (FINAL)") were checked line by line by the orchestrator. No fifth reviewer round read them (the plan §9).*
+
+2. `notes/plans/run-finals-ledger.md`, a new line directly under the VX-1085 entry's bullet (the one that says "round 5 clean at the cap"):
+
+   > *Correction, 2026-12-06 (VX-1256; her ruling R-1233-42): not "round 5 clean at the cap". Four reviewer rounds ran; round 4 found one MAJOR, and its fixes, the plan's "ROUND-5 FIXES (FINAL)", were checked line by line by the orchestrator. No fifth reviewer round read them (`notes/plans/vx-1085-execution-plan.md` §9).*
+
+3. `notes/AppSpecRecord.md`, a new line at the end of the 2026-11-30 VX-1085 entry's ladder paragraph (the one that says "round 5 found none and closed at the cap, its small fixes checked line-by-line by the orchestrator"):
+
+   > *Correction, 2026-12-06 (VX-1256; her ruling R-1233-42): there was no fifth reviewer round. Four ran; round 4 found one MAJOR, and its fixes, the plan's "ROUND-5 FIXES (FINAL)", were the final pass, checked line by line by the orchestrator alone (`notes/plans/vx-1085-execution-plan.md` §9).*
+
+The other ten records of the intake's section E stay exactly as they are. (Seen while tracing, left as it is and said to her in the handoff: the lanes plan's own ledger row 6 carries the same words; her ruling names three records.)
+
+### Draft B — the AppSpecRecord entry, and Draft C — the run-finals ledger line
+
+*(Both written when the Opus ladder has closed, so they can carry its result; the Fable 5.2 review reads them here.)*
+
 ## HELD FOR HER (bundled for the morning)
 
 - **VX-1253 and VX-1254: the drafts are written** — `notes/plans/vx-1202/drafts-for-her.md`, with the facts behind them in `notes/plans/vx-1202/drafts-facts.md`. Nothing of either has landed.
@@ -407,14 +429,14 @@ One fresh implementer per session, in order; each session's file set is disjoint
 
 ## LIVE STATUS
 
-**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. **Batch 1A is checked line by line against its rulings and traces (her six sentences verified by exact-text match in the two files; the other 33 rows of its table read against the intake and the ticket rulings): accepted.** Three of its findings became riders (rows 7a, 55, 56); the rest are in FOUND BY THE RUN. PR 2's briefs are written above. **Batch 1B is checked line by line (its 18-row table read against R-1236-5, -8, -9, -10, -11 and the intake; `MCPWriteAct.isUndoable` read here — `self != .commit`, pinned by two suites): accepted, with one rider back to the same implementer (row 27a).** It found two more statements of the grant rule in MCPSpec than the brief's searches named and corrected both (the once duration; the list forms): accepted as the same rule, R-1236-8. Rider 27a landed (`31403577b`) and is accepted: the five structural wire acts do not undo alike, and both sentences say which does what. **Batch 1C is checked (the gate rule's four lines read against R-1233-24 and found identical in the three skills by diff; CLAUDE.md's two lines read for canon hygiene — no date, one pointer each; the phase skills' evidence sentence carries its one exception; the README's six facts): accepted, with one rider back to the same implementer (row 37a).** Her two drafts are written. The Opus ladder on PR 1 is next, then the Fable 5.2 review (R-1202-4).
+**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. **Batch 1A is checked line by line against its rulings and traces (her six sentences verified by exact-text match in the two files; the other 33 rows of its table read against the intake and the ticket rulings): accepted.** Three of its findings became riders (rows 7a, 55, 56); the rest are in FOUND BY THE RUN. PR 2's briefs are written above. **Batch 1B is checked line by line (its 18-row table read against R-1236-5, -8, -9, -10, -11 and the intake; `MCPWriteAct.isUndoable` read here — `self != .commit`, pinned by two suites): accepted, with one rider back to the same implementer (row 27a).** It found two more statements of the grant rule in MCPSpec than the brief's searches named and corrected both (the once duration; the list forms): accepted as the same rule, R-1236-8. Rider 27a landed (`31403577b`) and is accepted: the five structural wire acts do not undo alike, and both sentences say which does what. **Batch 1C is checked (the gate rule's four lines read against R-1233-24 and found identical in the three skills by diff; CLAUDE.md's two lines read for canon hygiene — no date, one pointer each; the phase skills' evidence sentence carries its one exception; the README's six facts): accepted, with one rider back to the same implementer (row 37a).** Her two drafts are written. Rider 37a landed (`489d6b680`): the coordinator skill's cleanup sentence carries the same one exception, in the same words as the phase skills. Main merged in (VX-1278's notes-only merge and ledgers). The Opus ladder on PR 1 is next, then the Fable 5.2 review (R-1202-4).
 
 | Batch | State |
 |---|---|
 | 1A — loaded canon and the contracts files | DONE (`271790872` … `16bf3698e`); checked by the orchestrator and accepted (the implementer's section below) |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | DONE (`017e6e52e` … `66bd41913`); checked by the orchestrator and accepted |
-| 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a open |
-| PR 1 ladder | NOT STARTED |
+| 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a landed (`489d6b680`) |
+| PR 1 ladder | ROUND 1 RUNNING (a fresh `opus-reviewer`; findings to `notes/plans/vx-1202/ladder-pr1-r1-opus.md`) |
 | 2A — the MCP comment pass, four sessions | NOT STARTED |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
