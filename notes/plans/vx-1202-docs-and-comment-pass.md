@@ -2,17 +2,26 @@
 
 **Ticket** VX-1202 (umbrella; the members are its sub-issues) · **Branches** `vx-1202-docs-pass` (PR 1), then `vx-1202-comment-pass` (PR 2) · **Worktree** `~/dev/variorum-vx-1202` · the Pro · /architect-phase, overnight, the author away
 
-**STATUS: OPEN (2026-12-06). PR 1 (#68 — canon, specs and skills) merged 2026-12-06 after its Opus ladder and its Fable 5.2 review. PR 2 (code comments, the Castle wording whole, the restore runbook) is building on `vx-1202-comment-pass`.**
+**STATUS: CLOSED (2026-12-06) at PR 2's merge. PR 1 (#68) and PR 2 (#70) merged; VX-949, VX-1253 and VX-1254 wait on her, VX-1202 open for them.**
 
 ## FOR A LATER READER
 
-*(An interim section, written at PR 1's merge; the closeout of PR 2 rewrites it from the settled facts.)*
+*(Written at the closeout, 2026-12-06, from the settled facts.)*
 
-**What this run is.** Her docs and comment pass: every ruled disagreement between canon, comments and code is applied, never re-decided. Her rulings are R-1236-1 … R-1236-33 (`notes/plans/vx-1236-course-findings-intake.md`), R-1233-24, -33, -40, -42 (`notes/plans/vx-1233-dec-5-sitting.md`) and this run's own R-1202-1 … R-1202-4 (below, her words).
+**What it was.** Her docs and comment pass, an overnight away run: every ruled disagreement between canon, comments and code that the Making of Variorum course's read found (the intake, `notes/plans/vx-1236-course-findings-intake.md`, her rulings R-1236-1 … R-1236-33), plus the umbrella's older doc tickets, applied and never re-decided. Two PRs. Fable orchestrated PR 1; from her word R-1202-5 the orchestrator and every subagent ran on Opus.
 
-**PR 1, as merged (#68).** Docs only. Her six sentences in OverallModel and CoreDescription landed character for character. The contract lines each ruling settled are in AppSpec, OperationContracts, SurfaceContracts, MCPSpec and SyncSpec; the gate rule and three run rules are in the three skills and CLAUDE.md; the walker README has the VX-1166 walk's facts. Every changed sentence, before and after, with the code it rests on: the implementers' tables at this file's end ("Batch 1A", "Batch 1B", "Batch 1C", and the two fix records). THE LEDGER rows 1–40 say what closed. The reviews: "PR 1 — THE OPUS LADDER" and "PR 1 — THE FABLE 5.2 REVIEW", with THE COMPARISON she asked for.
+**As built, one pointer per piece.**
+- **PR 1, #68, merge `cbe7a24ce` — canon, specs, skills.** Her six sentences (OverallModel I3, I4, I5 and §7's last; CoreDescription pillars 3 and 7) character for character; the contract lines her rulings settled in AppSpec, OperationContracts, SurfaceContracts, MCPSpec and SyncSpec; her gate rule (R-1233-24) and three run rules in the three skills and CLAUDE.md; the walker README. The changed-sentence tables: "Batch 1A/1B/1C — LIVE STATUS" and the two fix records. The ledgers on main `8462747e0`.
+- **PR 2, #70, merge `PENDING` — the comment pass and the Castle wording.** The MCP door's comments in seven sessions ("Batch 2A-1" … "2A-7"); the thirteen stale comments, their twins and the pointer cards ("2B-1", "2B-2", the riders); her Castle sentences, the walk page regenerated ("Batch 2C"). Every changed Swift file is identical to main's with comments stripped but the walk's fixture and prose — proved by the orchestrator per batch and by PR 2's reviewer with the compiler's own parse.
+- **The reviews.** PR 1: the Opus ladder (one round, 0B/0M/6m/4n), then at her word a Fable 5.2 review (one round, 0B/0M/7m/6n) — "THE COMPARISON — PR 1". PR 2: the Opus ladder only (one round, 0B/0M/4m/3n).
 
-**Open.** PR 2: THE LEDGER rows 43–65 and the briefs under "PR 2 — THE COMMENT PASS AND THE CASTLE WORDING". HELD FOR HER lists what waits on her: the VX-1253 and VX-1254 drafts (`notes/plans/vx-1202/drafts-for-her.md`) and the items the run found and did not decide. FOUND BY THE RUN lists what is ticketed at the closeout.
+**Her rulings by id.** R-1236-1 … -33 and R-1233-24, -33, -40, -42 (applied); this run's R-1202-1 (VX-949 reuses only the guide's sentences, else a draft), R-1202-2 (VX-485's line in rule 27's words), R-1202-3 (both PRs merge overnight at the coordinator's yes), R-1202-4 (a Fable 5.2 review after the Opus ladder), R-1202-5 (everything on Opus from her Fable limit on).
+
+**The evidence that matters.** Core 4,567/633 passed with 15 declared known issues; MCP 925/159 passed at every batch; Protection 549/123 passed with 5 declared known issues; "** TEST BUILD SUCCEEDED **" at PR 2's tip; PR 2's hosted gate PENDING. `Tools/canon-size` 129,366 / 150,000.
+
+**Open, all hers (HELD FOR HER).** VX-949 — the restore runbook's lost-device advice is not true of a lost Standard Mac (traced), held with a draft because the guide's sentences do not fit · VX-1253 and VX-1254 — drafts in `notes/plans/vx-1202/drafts-for-her.md` · VX-1309, VX-1311 · the leftovers in the residual umbrella VX-1300 (VX-1301 … VX-1308) and VX-1310 under the harness umbrella. Her handoff: `notes/handoffs/vx-1202-handoff.md`.
+
+Everything below is the night's working record, kept verbatim.
 
 ## HER KICKOFF (2026-12-06, verbatim; the same message is in `notes/handoffs/vx-1233-handoff.md`)
 
