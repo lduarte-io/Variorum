@@ -1,6 +1,6 @@
 # VX-1260 — the final comment pass over every file the run touched (LIVE STATUS row 6)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the pass and its proof are done (code `9c9a99eeb`); the three builds are running next and are NOT yet recorded. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord, Linear or `Tools/WalkKit/README.md` touched; no hosted run of any kind.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing the brief owes is left: the pass, its proof and the three builds are done (final code `9c9a99eeb`; the products below). NOT run, and not owed: any hosted run, the ladder, the gate. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord, Linear or `Tools/WalkKit/README.md` touched; no hosted run of any kind.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, COMMENT PASS BRIEF. The rule is CLAUDE.md's "Comments in code" (VX-1141). Comments only: no behaviour change of any kind.
 
@@ -14,8 +14,8 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, COMMENT PASS BRIEF. Th
 | 2 | The proof instrument (THE PROOF below) | DONE — mutation-checked: a changed string or code token is caught, a changed comment or inter-token spacing is not |
 | 3 | The pass, file by file (THE FILES below) | DONE — 11 files edited (10 Swift, 1 script) in three commits: `ad6c29b77`, `991d840cf`, `9c9a99eeb`; 14 files read and left as they are |
 | 4 | The proof run over every Swift file against `c9405d802` | DONE at `9c9a99eeb` — "swift files: 10 edited (comments only), 13 untouched, 0 differing in code"; "every changed Swift line is a whole comment line (or blank)"; the script: every changed line a `#` comment line, its 40 headless pins "0 failing of 40" |
-| 5 | The builds: Mac `build-for-testing` into `DerivedData/vx1260-final`, phone into `DerivedData/vx1260-final-phone`, `swift build` of the core package | NOT STARTED |
-| 6 | The final SHA, the tree clean and pushed | NOT STARTED |
+| 5 | The builds: Mac `build-for-testing` into `DerivedData/vx1260-final`, phone into `DerivedData/vx1260-final-phone`, `swift build` of the core package | DONE at code `9c9a99eeb` — THE FINAL PRODUCTS below |
+| 6 | The final SHA, the tree clean and pushed | DONE — final code `9c9a99eeb`; this record's closing commit is the branch tip (every commit after `9c9a99eeb` touches only this record) |
 
 ## THE FILES AND WHAT CHANGED IN EACH
 
@@ -48,6 +48,13 @@ Read and left as they are (their touched comments already follow the rule, or sa
 3. **The script:** `git diff -U0` of `Tools/` — every changed line begins with `#` (comment lines; the header is what `--help` prints, so `--help` shows the corrected text, and nothing executes it); `zsh Tools/active-host-pins.zsh` → "active-host pins: 0 failing of 40".
 
 Result at `9c9a99eeb`: "swift files: 10 edited (comments only), 13 untouched, 0 differing in code" · "every changed Swift line is a whole comment line (or blank)".
+
+## THE FINAL PRODUCTS (built at code `9c9a99eeb`, headless, no stage)
+
+- **Mac:** from `App/Variorum/`, `xcodebuild build-for-testing -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1260-final` — "** TEST BUILD SUCCEEDED **" 15:09, 0 errors, no warning in any of the run's files. Run description `DerivedData/vx1260-final/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`. The built `VariorumTests` binary holds no `ZZVX` string (no probe) and holds the flash pin's words ("not VX-1258's flash").
+- **Phone:** `xcodebuild build-for-testing -scheme VariorumMobile -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath DerivedData/vx1260-final-phone` — "** TEST BUILD SUCCEEDED **" 15:11, 0 errors. Run description `DerivedData/vx1260-final-phone/Build/Products/VariorumMobile_VariorumMobile_iphonesimulator27.1-arm64-x86_64.xctestrun`. No `ZZVX` string in the built `VariorumMobileTests`; "the walk returned ZERO elements" present. Its warnings in `MobileTrashTests.swift` (`:85`, `:99`, `:140`, an unneeded `try`) are main's lines, outside the run's two hunks (`:847`, `:854–865`).
+- **Core package:** `swift build` at the repo root — "Build complete!" (incremental).
+- `git status --porcelain` empty after each build.
 
 ## FOR THE ORCHESTRATOR
 
