@@ -227,9 +227,8 @@ struct ModeSwitchFeelTests {
         #expect(w.router.requestMode(.takes, postID: w.postID))
         #expect(await Self.settle(window, hosting) { w.router.activeMode == .takes })
         // A pause in Takes, standing: Takes registers no place probe
-        // (`CommandRouter.registerBlockPlaceProbe` — Write and Read do), so
-        // nothing Write reads after the trip is decided by the Takes entry
-        // landing's clock.
+        // (`CommandRouter.registerBlockPlaceProbe`), so nothing Write reads
+        // after the trip is decided by the Takes entry landing's clock.
         _ = await Self.settle(window, hosting, timeout: 1.5) { false }
         #expect(w.router.requestMode(.write, postID: w.postID))
         await writeArrived(w, window, hosting)
@@ -422,8 +421,8 @@ struct ModeSwitchFeelTests {
         // Read's landing decides on the wall clock (a quiet look after its
         // one-second hold, re-armed by every row report), so the read waits
         // for the landing's own end, under one bound that fails by name —
-        // and no earlier than the 2 s after the selection it always waited,
-        // so a page that moves after the landing's end is still seen.
+        // and no earlier than 2 s after the selection, so a page that moves
+        // after the landing's end is still seen.
         let placement = w.placements[target]
         let landed = await HostedEventWait.until(window, hosting) {
             HostedEventWait.readEditLandingEnded(placement)

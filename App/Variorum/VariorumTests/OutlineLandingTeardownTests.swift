@@ -20,8 +20,8 @@
 //  (`ReadingFlowLandingTests.aFlowTornDownMidLandingLeaksNoDoneIntoTheNextFlow`)
 //  is this claim for the flow, whose authority dies with the flow's own view;
 //  the Outline's road to the same leak is the mode switch, so this pin takes
-//  that road. Its harness is copied (not shared) so `BookOutlineLandingTests`
-//  rides byte-unmodified.
+//  that road. Its book is built here in `BookOutlineLandingTests`' shape (not
+//  shared), and its waits are the shared `HostedEventWait`.
 //
 //  RED ON OLD: the Outline's landing wrote a `DONE` after the switch.
 //

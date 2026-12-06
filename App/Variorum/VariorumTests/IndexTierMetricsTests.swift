@@ -277,8 +277,8 @@ struct IndexTierMetricsTests {
     /// index faces show stored blank lines at rest); `shift` is its move, down
     /// positive.
     ///
-    /// **The rider's ONE residual, TextKit 2's own (measured on 27.0 — the
-    /// RIDER record):** after an EMPTY last paragraph, TK2 lays the extra line
+    /// **The ONE residual, TextKit 2's own (measured on 27.0):** after an
+    /// EMPTY last paragraph, TK2 lays the extra line
     /// fragment that follows the final newline as a short box overlapping the
     /// line above (bare TK2, plain style: `A\n\n` stands 50 pt where three
     /// 22-pt lines stand 66). So the LIVE editor draws a block's last stored

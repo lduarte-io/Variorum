@@ -73,8 +73,8 @@ struct ModeSwitchCarryTests {
     /// it is: the `edit` face's landing decides on the wall clock (a quiet
     /// look after its one-second hold, re-armed by every row report), so a
     /// fixed wait a slow host stretches can read it mid-landing. One bound
-    /// that fails by name — and no earlier than the 1.5 s this rig always
-    /// waited, so a page that moves after the landing's end is still seen.
+    /// that fails by name — and no earlier than 1.5 s after the call, so a
+    /// page that moves after the landing's end is still seen.
     private static func readLandingEnded(
         _ placementID: String, _ window: NSWindow, _ hosting: NSView,
         sourceLocation: SourceLocation = #_sourceLocation

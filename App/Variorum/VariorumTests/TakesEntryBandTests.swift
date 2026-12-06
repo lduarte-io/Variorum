@@ -228,9 +228,10 @@ struct TakesEntryBandTests {
     /// is the watch's `onArrived` (a quiet look that finds the row home) and
     /// it lives `ArrivalFlash.stateLifetime` (1.2 s) before its own task
     /// clears it. A look runs only at an await, so the fine poll reads the
-    /// state after every await; a wait that read it once per two turns lost
-    /// it whenever a stretch longer than its life (a slow draw) and an await
-    /// stood between the look and the read. Returns whether it came; the
+    /// state after every await, and no draw stands between the look and the
+    /// read. On this harness the arrival is measured to come inside the shared
+    /// mount's own turns, before this poll begins: should those turns outlast
+    /// its life, nothing reads it (VX-1300). Returns whether it came; the
     /// caller reads it with no await between.
     static func arrival(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView) async -> Bool {
         await HostedEventWait.poll(window, hosting) { model.board.article.articleArrival != nil }
