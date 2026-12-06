@@ -34,7 +34,7 @@ States: **HERS** (a ruling or a look only she gives) · **TICKET** (already carr
 | # | Item | State |
 |---|---|---|
 | A1 | Her look on the dev store, the Debug app built from the PR's branch | MINE to dress (row 7 of LIVE STATUS), then HERS |
-| A2 | The twelve colours' names and hues (P-1151-B3-2, the bundle's lead) | HERS, at the look |
+| A2 | The twelve colours' names and hues (P-1151-B3-2, the bundle's lead) | RULED (R-1233-14) — "the tag colors and names are fine" |
 | A3 | The refreshed 1.7 release notes draft; the one line to weigh (the dark-mode tag-suggestion fix, hard to see until VX-1225); the List-scroll line that claims a fix never made | HERS — TICKET VX-1259 carries the draft and the correction; 1.7 is held (R-1233-6) |
 | A4 | A custom colour's ink (P-1151-B3-3) | HERS, at the look |
 | A5 | The colour popover's ways out (P-1151-R1-2, -R1-3, -R2-1, -R4-1) | HERS, at the look |
@@ -161,6 +161,8 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 
 - **R-1233-13 — a chapter heading's drop line shows where the note inserts.** "bit weird, it shoudl show the line where it inserts" → VX-1228 (Todo, Medium), the lanes' rule (R-1151-12) carried to chapters.
 
+- **R-1233-14 — the twelve tag colours, names and hues, stand as built (P-1151-B3-2).** "the tag colors and names are fine"
+
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
 Her word (2026-12-05): "I need you to keep track of every other step we have to go through, because I will give you feedback on them one by one or a couple at a time."
@@ -172,7 +174,7 @@ Her word (2026-12-05): "I need you to keep track of every other step we have to 
 | 3 | "this week" ▸ List — let go of a dragged note over the notes of a lane that already has some | VX-1230: should List take that drop | **DONE — RULED (R-1233-8):** "i'd say that the list should accept the drop among a lane's notes, but it's fine for it to be sorted in whatever way that the gathering says." VX-1230 → Todo. |
 | 4 | "outdoors" — drag a note into the empty lane, just under its heading; right-click the empty room under it | The empty lane's drop (VX-1146); the room's own menu (P-1151-R1-1) | **THE DRAG: DONE, with a finding** — it lands (her screenshot: the note now under walk, garden empty), and "there's also a stutter when i drag the note back and forth, it takes a second for it to slot into its new home. we should try to improve that." → VX-1270. **THE RIGHT-CLICK: DONE — RULED (R-1233-12), P-1151-R1-1 goes to its alternative:** "actually when I click kind of close to "walk" I can change the lane settings. but the hitbox for it is kind of unintuitive (and i'm not saying make a visible hitbox!) i'm just saying that it's not in the empty room under it. it's fine to only change the settings by clicking on the title of the lane I suppose." The room carries no menu; a lane's menu opens from its title → VX-1271. Before that — her words: "where do i right click? right clicking under the note isn't doing anything." My step said "the empty room under it" without saying which gap; the room is the blank gap directly under the EMPTY lane's heading (now garden's, between "garden" and "walk"), and its menu is that lane's own (Rename Lane…, Edit Rule…, Move Up / Move Down, Remove Lane). The blank page under the last note carries no menu, by design. |
 | 5 | "Shared name" ▸ "walk chapter" — the chapter's "+"; drag a note toward the chapter's heading | The least move on a chapter; VX-1228 (the drop line reads as the end of the chapter above) | **DONE, with three findings.** The "+": "the note landed but the page moved a little bit because the line that says "this book has no notes yet" went away. I don't think that's necessarily a huge issue ethough." → VX-1272 (Low). The drag: "also it looks like i can't even drag the note in" then "oh actually i can. that line above is showing it's going into that chapter. bit weird, it shoudl show the line where it inserts" — **RULED (R-1233-13): the drop line shows where the note inserts** → VX-1228 (Todo, Medium, Confirmed). The page: "also this gap between walk chapter and the top is excessively tall" → VX-1273 (Low). Open with her: her screenshots show the new note under "unfiled" before the drag — whether the chapter's "+" put it there, or she moved it out first, is asked. |
-| 6 | Settings ▸ Tags — press a swatch: the twelve | The names and hues (P-1151-B3-2) | — |
+| 6 | Settings ▸ Tags — press a swatch: the twelve | The names and hues (P-1151-B3-2) | **DONE — RULED (R-1233-14):** "the tag colors and names are fine". The twelve stand as built: brick · clay · sand · ochre · moss · sea / lagoon · slate · cobalt · iris · plum · rose. |
 | 7 | The colour popover's ways out (a default; a hex and ⏎; the well and the Colors panel; ⎋; a click away) | P-1151-R1-2, -R1-3, -R2-1, -R4-1 | — |
 | 8 | `monday`, `garden`, `walk` — custom colours, light and dark | A custom colour's ink (P-1151-B3-3) | — |
 | 9 | A tag with no colour — its automatic colour in a dashed ring | P-1151-B3-4 | — |
