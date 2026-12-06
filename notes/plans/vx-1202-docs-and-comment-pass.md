@@ -829,7 +829,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 
 | Fix | Member | State |
 |---|---|---|
-| F1 — the MCP pointer card's one sentence | VX-1245 | PENDING |
+| F1 — the MCP pointer card's one sentence | VX-1245 | DONE (this commit) — the finding's words |
 | F2 — MCPSpec's text-edit undo clause + SurfaceContracts' twin | VX-1244 | PENDING |
 | F3 — TEXTKIT2_NOTES §5's two row labels | VX-1238 (A-14) | PENDING |
 | F4 — AppSpec §6 "deterministic" + §15 item 5 | VX-1238 (A-06) | PENDING |
