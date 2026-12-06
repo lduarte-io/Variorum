@@ -1187,6 +1187,6 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Files | State |
 |---|---|
 | Group 1 — `BookPanelMCPMarksTests` … `MCPDoorErgonomicsFacesTests` (12 files; `MCPBookSettingsFacesTests`, `MCPDivergeFacesTests` read whole and left as they are) | DONE (`b4f93c85e`) |
-| Group 2 — `MCPDuplicateBookFacesTests` … `MCPGrantSheetU2CaptureTests` (12 files; `MCPDuplicateBookFacesTests` read whole and left as it is) | DONE (this commit) |
-| Group 3 — `MCPHerEditorDoorTests` … `MCPPrivateRowVisibilityTests` (10 files) | TODO |
+| Group 2 — `MCPDuplicateBookFacesTests` … `MCPGrantSheetU2CaptureTests` (12 files; `MCPDuplicateBookFacesTests` read whole and left as it is) | DONE (`4ff7836b1`) |
+| Group 3 — `MCPHerEditorDoorTests` … `MCPPrivateRowVisibilityTests` (10 files, all changed) — the fence checked again before this commit: no overlap | DONE (this commit) — **all 34 files read; 31 changed, 3 left as they were** |
 | Verification — `xcodebuild build-for-testing` | TODO |

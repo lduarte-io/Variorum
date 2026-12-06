@@ -2,23 +2,20 @@
 //  MCPIconTwinsTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-900 — THE ICON TWINS' ONE RULE. Her ruling (the #264 sitting, Nov 8):
-//  "it's weird for private and shared to go by different rules. I do think
-//  they should show, but maybe they should be a bit greyed out or something
-//  when the server is off (and hovering it could say the server is off). they
-//  should both be standardized though. and it's helpful to see what's shared /
-//  what's private BEFORE you flip the server to on."
+//  VX-900 — THE ICON TWINS' ONE RULE: the shared icon and the Private eye go
+//  by one rule, shown before the server is on so she sees what is shared and
+//  what is Private, and dimmed while it is off.
 //
 //  The shared icon (`MCPSharedIcon`) and the Private eye (`PrivateMarkView`)
 //  draw while a client is APPROVED, server on or off; while the server's
 //  switch is OFF both wear the dimmed face (`tokens.faint`, F-900-A) and their
 //  hovers append "The MCP server is off." (F-900-B) — ONE rule,
-//  `MCPServerOffFace`, read off the window's road. The trace (the record's
-//  BATCH 2 LIVE STATUS): the ROWS never waited for the server; the note's
-//  MASTHEAD was the one waiter (VX-164's `indicatorOn`) — so on rows the batch
-//  adds the dimmed state, and on the masthead it also makes the icon draw.
+//  `MCPServerOffFace`, read off the window's road. The trace: the ROWS never
+//  waited for the server; the note's MASTHEAD was the one waiter (VX-164's
+//  `indicatorOn`) — so on rows the fix adds the dimmed state, and on the
+//  masthead it also makes the icon draw.
 //
-//  The record's three pins:
+//  The three pins:
 //    (a) approved + server OFF ⇒ both marks drawn, dimmed, the hover saying so
 //        — the faces mounted, and the masthead mounted over a store (RED ON
 //        OLD by construction: the old masthead drew no shared icon with the
@@ -84,8 +81,8 @@ private func wingReach() -> MCPPlaceReach {
 }
 
 /// A window's road with the gates set (no sheet — the pins read faces).
-/// VX-934 (A JUSTIFIED EDIT): the road carries her AI-pair switch; every arm
-/// here keeps it ON — her default, today's state — unless it says otherwise.
+/// VX-934: the road carries her AI-pair switch; every arm here keeps it ON —
+/// her default — unless it says otherwise.
 @MainActor
 private func road(serverOn: Bool, canShare: Bool = true, aiMarksOn: Bool = true) -> MCPShareRoad {
     MCPShareRoad(
@@ -154,9 +151,9 @@ struct MCPIconTwinsTests {
         #expect(road(serverOn: true) == road(serverOn: true))
         #expect(road(serverOn: true) != road(serverOn: false), "a flip of the switch re-renders the faces")
         #expect(road(serverOn: true, canShare: true) != road(serverOn: true, canShare: false))
-        // VX-934 (A JUSTIFIED EDIT — the road gained the AI pair's switch): a
-        // flip of HER switch is a change of the road too, and it never moves
-        // the ask leg's gate (the pending glyph is no part of the pair).
+        // VX-934: a flip of HER AI-pair switch is a change of the road too,
+        // and it never moves the ask leg's gate (the pending glyph is no part
+        // of the pair).
         #expect(road(serverOn: true, aiMarksOn: false) != road(serverOn: true), "her AI switch re-renders the faces")
         #expect(road(serverOn: true, aiMarksOn: false).indicatorOn, "the ask leg ignores the AI switch")
     }
@@ -191,8 +188,8 @@ struct MCPIconTwinsTests {
             #expect(text.contains("MCPServerOffFace.dimmed(serverOn: road?.serverOn)"), "\(face) reads the switch")
             #expect(text.contains("MCPServerOffFace.help("), "\(face) speaks the one hover")
             #expect(text.contains("MCPServerOffFace.ink("), "\(face) wears the one ink")
-            // VX-934 (A JUSTIFIED EDIT): and both faces draw only under her AI
-            // pair's switch, read off the same road through the ONE rule.
+            // VX-934: and both faces draw only under her AI pair's switch,
+            // read off the same road through the ONE rule.
             #expect(text.contains("MCPAIMarksSwitch.drawn(aiMarksOn: road?.aiMarksOn)"),
                     "\(face) draws only while her AI-pair switch is on")
         }
@@ -297,10 +294,10 @@ struct MCPIconTwinsTests {
 
     // MARK: - (a) and (c) at the note's masthead, over a store
 
-    /// **(a) + (c) at the masthead** — her #264 nuance: with a client approved
-    /// and the switch OFF the bar showed the eye and NOT the shared icon (the
-    /// one waiter). Now both draw, dimmed, the hovers saying so; with the
-    /// switch ON both wear today's face. RED ON OLD (by construction — the old
+    /// **(a) + (c) at the masthead** — the red: with a client approved and
+    /// the switch OFF the bar showed the eye and NOT the shared icon (the one
+    /// waiter). Both draw, dimmed, the hovers saying so; with the switch ON
+    /// both wear today's face. RED ON OLD (by construction — the old
     /// masthead's `if indicatorOn, …` drew no icon while the switch was off, so
     /// the first poll finds none).
     @Test func theMastheadDrawsTheSharedIconWhileAClientIsApprovedDimmedWhileTheServerIsOff() async throws {

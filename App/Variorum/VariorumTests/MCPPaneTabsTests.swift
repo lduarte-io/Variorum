@@ -2,12 +2,10 @@
 //  MCPPaneTabsTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-281 U1 — SETTINGS ▸ MCP IN TABS (R-VX184-6, her pick: "just clicking on
-//  it, you wouldn't know without scrolling down where the command to set it
-//  up is … as a settings pane, it has a LOT of text") and VX-232 (the setup
-//  menu's choice lost on a remount while its copy receipt stayed). The run
-//  record: `notes/plans/fixes/vx-281-mcp-settings-pane-shared-icon.md`, the U1
-//  UNIT RECORD.
+//  VX-281 — SETTINGS ▸ MCP IN TABS (R-VX184-6: the setup's command in sight
+//  without scrolling, the pane's text cut down) and VX-232 (the setup menu's
+//  choice lost on a remount while its copy receipt stayed). The record:
+//  `notes/plans/fixes/vx-281-mcp-settings-pane-shared-icon.md`.
 //
 //  Two MOUNT pins, written against the pane as it stood before the rebuild so
 //  each is red there:
@@ -110,9 +108,9 @@ struct MCPPaneTabsTests {
         segmented(in: view).first { labels($0) == MCPSetupClient.allCases.map(\.label) }
     }
 
-    /// The pane's tab row: the segmented control whose segments are her four.
-    /// VX-590 (A JUSTIFIED EDIT, the ritual — the VX-620 run, batch 2): or the
-    /// three a library that never had a client offers (no Shared with AI).
+    /// The pane's tab row: the segmented control whose segments are her four —
+    /// or (VX-590) the three a library that never had a client offers (no
+    /// Shared with AI).
     private func tabRow(in view: NSView, labels expected: [String] = Self.tabLabels) -> NSSegmentedControl? {
         segmented(in: view).first { labels($0) == expected }
     }
@@ -122,8 +120,7 @@ struct MCPPaneTabsTests {
 
     // MARK: - VX-232 (RED ON OLD)
 
-    /// VX-184 U1's live round: Any MCP client chosen, its setup copied, then a
-    /// voice flip (General and back) REMOUNTED the pane — the menu came back
+    /// The red: Any MCP client chosen, its setup copied, then a voice flip (General and back) REMOUNTED the pane — the menu came back
     /// on Claude Code while the receipt beneath still spoke the Any-client
     /// sentence. The receipt must name the client the menu shows, and the
     /// choice she made survives the remount.
@@ -167,8 +164,8 @@ struct MCPPaneTabsTests {
         #expect(MCPPaneCopy.connectSection == "Connect a client")
     }
 
-    /// Her ruling: "it opens on Connect while no client is approved, else on
-    /// Clients" — and a tab she picks is remembered for the session.
+    /// R-VX184-6: the pane opens on Connect while no client is approved, else
+    /// on Clients — and a tab she picks is remembered for the session.
     @Test func thePaneOpensOnConnectUntilAClientIsApprovedAndKeepsHerPick() {
         #expect(MCPPaneTab.opening(remembered: nil, approvedCount: 0) == .connect)
         #expect(MCPPaneTab.opening(remembered: nil, approvedCount: 1) == .clients)
@@ -188,10 +185,8 @@ struct MCPPaneTabsTests {
             let door = MCPDoor(serverAllowed: false)
             door.attach(session: session)
             defer { door.detach() }
-            // VX-590 (A JUSTIFIED EDIT, the ritual — the VX-620 run, batch 2):
-            // her four tabs show once the library has had a client, so a first
-            // connection request arrives before the pane mounts; the pin's
-            // subject — her pick remembered — is unchanged.
+            // VX-590: her four tabs show once the library has had a client, so
+            // a first connection request arrives before the pane mounts.
             _ = try session.operations.recordMCPContact(name: "claude-code", version: "2")
             for _ in 0..<200 where door.snapshot.pendingCount == 0 {
                 pump()
@@ -232,15 +227,11 @@ struct MCPPaneTabsTests {
                 .first { $0.pane == .mcp && $0.kind == .setting },
             "“open book” finds the MCP pane's row")
         #expect(MCPPaneTab.holding(findingLead: found.lead) == .shared, "the finding's own lead lands the tab")
-        // VX-281 ladder R1-4 (A JUSTIFIED EDIT, the ritual): Connect's row joins.
-        // Ladder R2-3 (A JUSTIFIED EDIT, the ritual): the Clients tab's row joins.
-        // VX-874 (A JUSTIFIED EDIT, the ritual): the trail dial's row joins.
-        // VX-903 (A JUSTIFIED EDIT, the ritual — the VX-914 run, batch 1): it
-        // moves under the show dial, above the tabs, drawn while a client is
-        // approved (the fresh-pane geometry row below grew an arm for it). VX-905
-        // (A JUSTIFIED EDIT, the ritual): the badge switch joins, at the pane's foot.
-        // VX-934 (A JUSTIFIED EDIT, the ritual — her ruling, #269): the badge
-        // switch goes back to Editor; the AI pair's switch takes the foot.
+        // The pane's rows in the order it draws them: the server switch, the
+        // show dial (VX-676) and under it the trail dial (VX-874), above the
+        // tabs and drawn while a client is approved (VX-903), Waiting, Connect's
+        // and the Clients tab's rows, the open book, and at the pane's foot the
+        // AI pair's switch (VX-934; the badge switch is Editor's).
         #expect(AppSettingsView.rowIDsRendered[.mcp]
                     == ["mcpServer", "mcpShowDial", "mcpTrailDial", "mcpWaiting", "mcpConnect", "mcpClients",
                         "mcpOpenBook", "mcpAIMarks"],
@@ -253,15 +244,14 @@ struct MCPPaneTabsTests {
                 "the row's title is the tab's own label — the search names what the pane shows")
     }
 
-    /// **VX-281 ladder R1-4 (RED ON OLD):** the setup's own words land on
-    /// CONNECT — where R-VX184-6 put the setup. They were keywords on the
-    /// server switch's row, whose lead lands on no tab, so the pane opened by
-    /// its rule: on Clients once a client was approved — searching "codex" to
-    /// add a second client put the Codex setup behind a tab, the very hunt her
-    /// ruling ended.
+    /// **RED ON OLD:** the setup's own words land on CONNECT — where
+    /// R-VX184-6 put the setup. They were keywords on the server switch's row,
+    /// whose lead lands on no tab, so the pane opened by its rule: on Clients
+    /// once a client was approved — searching "codex" to add a second client
+    /// put the Codex setup behind a tab, the very hunt her ruling ended.
     ///
-    /// **VX-281 ladder R2-3 (RED ON OLD) — "claude" joins** (her client's
-    /// name heads the Claude Code setup line — a setup word of R1-4's class):
+    /// **RED ON OLD — "claude" too** (her client's name heads the Claude Code
+    /// setup line — a setup word of the same class):
     /// it tied at the keyword rank between the server switch's row ("claude")
     /// and Connect's ("claude code"), and the tie went to the switch, listed
     /// first — so it landed on no tab.
@@ -281,7 +271,7 @@ struct MCPPaneTabsTests {
         #expect(MCPPaneTab.holding(findingLead: server.lead) == nil, "the switch sits above the tabs")
     }
 
-    /// **VX-281 ladder R2-3 (RED ON OLD) — PROVISIONAL P-VX281-R2-1 (b):**
+    /// **RED ON OLD — P-VX281-R2-1 (b):**
     /// "client" and "clients" name her Clients tab, where the client list
     /// lives, so a search for them opens the pane THERE. "client" found
     /// "Connect a client" (its lead contains the word) and opened the setup;
@@ -297,7 +287,7 @@ struct MCPPaneTabsTests {
         }
     }
 
-    // MARK: - One line each (R-VX184-6 — "every explainer cut to one line")
+    // MARK: - One line each (R-VX184-6 — every explainer one line)
 
     /// A summary's ideal width in SwiftUI's own `.caption` (measured, not
     /// assumed).
@@ -319,15 +309,12 @@ struct MCPPaneTabsTests {
             (MCPPaneCopy.clientBoundarySummary, MCPPaneCopy.clientBoundary),
             (MCPPaneCopy.keySummary, MCPPaneCopy.keyLine),
             (MCPPaneCopy.stdioSummary, MCPPaneCopy.stdioLine),
-            // VX-676 (A JUSTIFIED EDIT, the ritual): the show dial's line.
+            // VX-676: the show dial's line.
             (MCPPaneCopy.showDialSummary, MCPPaneCopy.showDialDetail),
-            // VX-903 / VX-905 (A JUSTIFIED EDIT, the ritual — the VX-914 run,
-            // batch 1): the trail dial's line (now beside the show dial's) and
-            // the badge switch's (now at the pane's foot).
+            // VX-903: the trail dial's line, beside the show dial's.
             (MCPPaneCopy.trailDialSummary, MCPPaneCopy.trailDialDetail),
-            // VX-934 (A JUSTIFIED EDIT, the ritual — her ruling, #269): the
-            // badge switch left the pane (back to Editor's caption form), and
-            // the AI pair's switch at the foot carries the pane's one line.
+            // VX-934: the AI pair's switch at the pane's foot carries its one
+            // line (the badge switch is Editor's, in its caption form).
             (MCPPaneCopy.aiMarksSummary, MCPPaneCopy.aiMarksDetail),
         ]
         for client in MCPSetupClient.allCases { pairs.append((client.summary, client.sentence)) }
@@ -339,11 +326,10 @@ struct MCPPaneTabsTests {
             #expect(line.range(of: #"\b(?!MCP\b|JSON\b)[A-Z]{3,}\b"#, options: .regularExpression) == nil,
                     "no shouted word: \(line)")
         }
-        // The whole texts stand as they were (their own truth pins read them):
-        // her R-VX184-5 words, L1's caveat, the stdio facts.
-        // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1b): her R-VX184-5
-        // words scoped as she ruled VX-258 — the client's OWN setup, run
-        // again, replaces the old one (the Any-client wait behind the (i)).
+        // The whole texts stand (their own truth pins read them): R-VX184-5's
+        // words as VX-258 scoped them — the client's OWN setup, run again,
+        // replaces the old one (the Any-client wait behind the (i)) — L1's
+        // caveat, the stdio facts.
         #expect(MCPPaneCopy.keyLine.contains("Running a client's own setup again replaces the old one"))
         #expect(MCPPaneCopy.keySummary.hasSuffix("running a client's own setup again replaces the old one."),
                 "her words, in the line")
@@ -360,7 +346,7 @@ struct MCPPaneTabsTests {
     }
 
     /// The grant sheet's HOW MUCH: one line per rung at every scope; the
-    /// edit rung's line is the as-built clause (VX-184 round 2) — true at
+    /// edit rung's line is the as-built clause (VX-234) — true at
     /// every scope, never "every change", nothing a note grant can't do.
     @Test func theGrantSheetsRungLineIsOneLineAndTheEditLineStaysAsBuilt() {
         for rung in MCPPaneCopy.offeredRungs {
@@ -429,7 +415,7 @@ struct MCPPaneTabsTests {
         }
     }
 
-    /// **VX-281 ladder R1-3 (RED ON OLD):** a choice made while a copy is in
+    /// **RED ON OLD:** a choice made while a copy is in
     /// flight. The copy sets the menu to its client, then waits on the key's
     /// mint (a store write — the writer may be busy with a sync round, an
     /// import, an MCP batch); she picks another client in that window. The
@@ -466,8 +452,8 @@ struct MCPPaneTabsTests {
         }
     }
 
-    /// The ✓'s question, plainly (VX-281 ladder R1-3 — a companion to the
-    /// pin above, green from the fix on): a copy that landed under the shown
+    /// The ✓'s question, plainly (a companion to the pin above, green from
+    /// the fix on): a copy that landed under the shown
     /// client says yes; another client chosen since says no.
     @Test func theCopyIconsCheckIsTheCopyThatLandedUnderTheShownClient() async throws {
         try await withPaneWorld { session, _ in
@@ -500,17 +486,16 @@ struct MCPPaneTabsTests {
             defer { door.detach() }
             door.requestSettings()  // ⌥⌘, — the window opens AT the MCP pane
             #if DEBUG
-            // The VX-914 gate round: this pin's OWN oracle rows, cleared first.
+            // This pin's OWN oracle rows, cleared first.
             MCPPaneGeometry.reset(session.debugProbeScope)
             #endif
 
             let size = AppSettingsView.contentSize
             let (window, host) = mount(AppSettingsView(session: session, mcp: door), size: size)
             defer { unmount(window) }
-            // VX-590 (A JUSTIFIED EDIT, the ritual — the VX-620 run, batch 2): a
-            // fresh library has never had a client, so its tab row is the three
-            // it offers — Connect · Clients · Activity, no Shared with AI; the
-            // oracle's geometry below is unchanged.
+            // VX-590: a fresh library has never had a client, so its tab row is
+            // the three it offers — Connect · Clients · Activity, no Shared
+            // with AI.
             let fresh = Self.freshTabLabels
             await settle(host, until: { tabRow(in: host, labels: fresh) != nil && clientMenu(in: host) != nil })
             await settle(host, until: { false }, turns: 15)
@@ -536,28 +521,22 @@ struct MCPPaneTabsTests {
             #expect(menuFrame.minY - visible.minY >= 56,
                     "\(voice): the setup's first lines are in sight below the menu (\(menuFrame.minY - visible.minY) pt)")
 
-            // VX-903 (THE CONTRACT GROWN DELIBERATELY — the VX-914 run, batch 1;
-            // PROVISIONAL F-903 (1)): the trail dial now sits under the show dial
-            // in the top section, drawn only while a client is APPROVED — so a
-            // fresh pane draws NONE, and everything above is VX-281's geometry
-            // unchanged. Non-vacuity: the show dial's picker IS found, so the
-            // search for pickers sees this section.
-            // THE GATE ROUND'S FINDER (the record's GATE ROUND): 27.1 draws a
-            // grouped form's Picker natively — no NSPopUpButton exists — so the
-            // dials are found through the pane's scoped DEBUG oracle
-            // (`MCPPaneGeometry`): a drawn mark reports its frame, an undrawn
-            // one has none. Both assertions unchanged in meaning.
+            // VX-903 (F-903 (1)): the trail dial sits under the show dial in
+            // the top section, drawn only while a client is APPROVED — so a
+            // fresh pane draws NONE. Non-vacuity: the show dial's picker IS
+            // found, so the search for pickers sees this section.
+            // The finder: 27.1 draws a grouped form's Picker natively — no
+            // NSPopUpButton exists — so the dials are found through the pane's
+            // scoped DEBUG oracle (`MCPPaneGeometry`): a drawn mark reports its
+            // frame, an undrawn one has none.
             #if DEBUG
             let scope = session.debugProbeScope
             #expect(MCPPaneGeometry.frame(.showDial, in: scope) != nil, "\(voice): the show dial is drawn (non-vacuity)")
             #expect(MCPPaneGeometry.frame(.trailDial, in: scope) == nil, "\(voice): a fresh pane draws no trail dial")
-            // VX-934 (THE CONTRACT GROWN DELIBERATELY — the VX-915 run, batch 1;
-            // PROVISIONAL F-934-A (1)): the pane's FOOT section changed — VX-905's
-            // badge row left for Settings ▸ Editor and the AI pair's switch took
-            // its slot, drawn only once the library has had a client — so a
-            // fresh pane draws NO foot section at all, and everything above is
-            // VX-281's geometry unchanged. The probe's discrimination (it does
-            // report a drawn switch) is the named arm's,
+            // VX-934 (F-934-A (1)): the pane's FOOT section holds the AI pair's
+            // switch, drawn only once the library has had a client — so a fresh
+            // pane draws NO foot section at all. The probe's discrimination (it
+            // does report a drawn switch) is the named arm's,
             // `theAIMarksSwitchSitsAtThePanesFootUnderEveryTabOnceTheLibraryHasHadAClient`.
             #expect(MCPPaneGeometry.frame(.aiMarks, in: scope) == nil, "\(voice): a fresh pane draws no AI-pair switch")
             #endif
@@ -566,18 +545,12 @@ struct MCPPaneTabsTests {
 
     // MARK: - VX-934 — the AI pair's switch takes the foot; the badge switch goes home
 
-    /// **VX-934 (her ruling, the VX-914 handoff sitting, #269 — "let's split
-    /// the 'book' related badges setting … and move it out of MCP back to where
-    /// it was. and lets have one setting for 'show shared with AI and private
-    /// from AI' badges … and that setting should be in MCP"; PROVISIONAL F-934-A
-    /// (1) + the words F-934-B).** REPLACES VX-905's pin
-    /// (`theBadgeSwitchIsSettingsMCPsRowAtThePanesFoot` — its row left the
-    /// pane). Settings ▸ MCP's foot — its own untitled section after whichever
-    /// tab shows, the slot VX-905's row left — holds the AI pair's ONE switch
-    /// (the shared icon and the Private eye, `ai_marks`), drawn once the library
-    /// has ever had a client (the sharing face's fact), found by the search only
-    /// then, landing on no tab; "Show ownership badges" is Settings ▸ Editor's
-    /// again and the pane draws no badge switch.
+    /// **VX-934 (#269; F-934-A (1), the words F-934-B).** Settings ▸ MCP's
+    /// foot — its own untitled section after whichever tab shows — holds the
+    /// AI pair's ONE switch (the shared icon and the Private eye, `ai_marks`),
+    /// drawn once the library has ever had a client (the sharing face's fact),
+    /// found by the search only then, landing on no tab; "Show ownership
+    /// badges" is Settings ▸ Editor's and the pane draws no badge switch.
     @Test func theAIMarksSwitchIsSettingsMCPsRowAtThePanesFootAndTheBadgeSwitchIsBackInEditor() throws {
         let row = try #require(SettingsCatalog.rows.first { $0.id == "mcpAIMarks" })
         #expect(row.pane == .mcp && row.title == MCPPaneCopy.aiMarksTitle)
@@ -632,29 +605,24 @@ struct MCPPaneTabsTests {
 
     // MARK: - VX-934 — the geometry contract's grown arm (the foot section)
 
-    /// **VX-934 — THE CONTRACT GROWN BY THIS NAMED ARM** (the VX-903 lesson:
-    /// "grow it deliberately, never silently"). The pane's FOOT section changed
-    /// — VX-905's badge row left and the AI pair's switch took its slot, drawn
-    /// once the library has had a client — so the contract states the new foot
-    /// whole: a library that never had a client draws NO foot switch (the
-    /// fresh arm above adds the same line at the 748 × 520 Settings content),
-    /// and once a client has been approved the switch is drawn UNDER the tab
-    /// row on EVERY tab (Connect · Clients · Shared with AI · Activity) — the
-    /// foot, never the top section, which keeps the two dials as the approved
-    /// arm measures them. Mounted as the pane alone in a tall host (the
-    /// `MCPSharingFaceTests` precedent) so the whole form is realized and the
-    /// foot can report; the pane's scoped DEBUG oracle (`MCPPaneGeometry`, the
-    /// VX-914 gate round's road — y-DOWN global space) gives the frames. Its
+    /// **VX-934 — the geometry contract's foot arm.** A library that never had
+    /// a client draws NO foot switch (the fresh arm above adds the same line
+    /// at the 748 × 520 Settings content), and once a client has been approved
+    /// the switch is drawn UNDER the tab row on EVERY tab (Connect · Clients ·
+    /// Shared with AI · Activity) — the foot, never the top section, which
+    /// keeps the two dials as the approved arm measures them. Mounted as the
+    /// pane alone in a tall host (the `MCPSharingFaceTests` precedent) so the
+    /// whole form is realized and the foot can report; the pane's scoped DEBUG
+    /// oracle (`MCPPaneGeometry` — y-DOWN global space) gives the frames. Its
     /// first mount is the discrimination control: the tab row reports while
     /// the switch does not.
     ///
-    /// **THE GATE12 RIG FIX (the run record's BATCH 1 FOLLOW-UP — never a
-    /// weakened assertion):** this is the one pane-geometry pin that mounts
-    /// several panes in one session, and a CLOSED pane's `onDisappear` fires
-    /// late — during the next mount's settle, after that pane recorded
-    /// (measured by an offscreen replica) — so the oracle's old unconditional
-    /// forget erased the live pane's `.tabRow`. Two belts: the oracle is now
-    /// owner-aware (a probe clears only its own record —
+    /// **Each mount under its own probe scope:** this is the one
+    /// pane-geometry pin that mounts several panes in one session, and a
+    /// CLOSED pane's `onDisappear` fires late — during the next mount's
+    /// settle, after that pane recorded (measured by an offscreen replica) — so
+    /// an unconditional forget would erase the live pane's `.tabRow`. Two
+    /// belts: the oracle is owner-aware (a probe clears only its own record —
     /// `theOraclesForgetClearsOnlyTheRecordItsOwnProbeWrote`), and each mount
     /// here reports under its OWN probe scope, so nothing a closed pane does —
     /// a late forget or a late record — can reach the mount being read.
@@ -668,8 +636,8 @@ struct MCPPaneTabsTests {
             defer { door.detach() }
             let theme = ThemeStore(session: session)
             let size = NSSize(width: AppSettingsView.detailWidth, height: 1600)
-            /// One probe scope PER MOUNT, inside this session's own (the GATE12
-            /// rig fix): a closed pane's late disappear lands in its own scope.
+            /// One probe scope PER MOUNT, inside this session's own: a closed
+            /// pane's late disappear lands in its own scope.
             func mountScope(_ mount: String) -> String { "\(session.debugProbeScope)-vx934-foot-\(mount)" }
 
             // Never had a client: the tab row reports, the switch never draws.
@@ -715,8 +683,8 @@ struct MCPPaneTabsTests {
         }
     }
 
-    /// **The oracle's rule, pure — the GATE12 rig fix's pin** (the run record's
-    /// BATCH 1 FOLLOW-UP). No window, no geometry: the mechanism the foot arm
+    /// **The oracle's rule, pure.** No window, no geometry: the mechanism the
+    /// foot arm
     /// met, replayed on the oracle itself — a pane records, the pin resets for
     /// its next mount, the next pane records, and the CLOSED pane's late
     /// disappear arrives. The live record stands; the live probe's own forget
@@ -758,21 +726,18 @@ struct MCPPaneTabsTests {
 
     // MARK: - VX-903 — the geometry contract's grown arm (both dials seated together)
 
-    /// **VX-903 — her #264 word: "right under 'when a client shows you
-    /// something'".** With a client APPROVED the pane opens on Clients
-    /// (VX-281's rule) and its top section seats BOTH dials together — the
-    /// trail dial the very next row under the show dial's line — with the tab
-    /// row whole and in sight, unscrolled, inside VX-214's 748 × 520, both
-    /// voices. This is the arm the contract GREW by (the record's BATCH 1 LIVE
-    /// STATUS names it); the fresh arm above is VX-281's own, unweakened.
+    /// **VX-903 — the trail dial right under the show dial's line.** With a
+    /// client APPROVED the pane opens on Clients (VX-281's rule) and its top
+    /// section seats BOTH dials together — the trail dial the very next row
+    /// under the show dial's line — with the tab row whole and in sight,
+    /// unscrolled, inside VX-214's 748 × 520, both voices.
     ///
-    /// **The finder (the VX-914 gate round):** 27.1 draws a grouped form's
-    /// `Picker` natively — no `NSPopUpButton`, no accessibility element vended
-    /// without a client (measured by the round's offscreen probe) — so the
-    /// dials, the show dial's line, the tab row and the form report their
-    /// frames through the pane's scoped DEBUG oracle (`MCPPaneGeometry`), in
-    /// SwiftUI's global, y-DOWN space; the AppKit tab-row checks stand as they
-    /// were. Every assertion below says what it said before.
+    /// **The finder:** 27.1 draws a grouped form's `Picker` natively — no
+    /// `NSPopUpButton`, no accessibility element vended without a client
+    /// (measured by an offscreen probe) — so the dials, the show dial's line,
+    /// the tab row and the form report their frames through the pane's scoped
+    /// DEBUG oracle (`MCPPaneGeometry`), in SwiftUI's global, y-DOWN space; the
+    /// tab row is checked through AppKit too.
     @Test(arguments: [ThemeVoice.terminal, .study])
     func anApprovedClientsPaneSeatsBothDialsTogetherWithItsTabRowInSight(voice: ThemeVoice) async throws {
         try await withPaneWorld { session, _ in

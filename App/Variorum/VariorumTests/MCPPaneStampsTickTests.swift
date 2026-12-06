@@ -2,19 +2,17 @@
 //  MCPPaneStampsTickTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-401 (the VX-914 run, batch 1 — rider; born at VX-348 U5's live round,
-//  the record `notes/plans/fixes/vx-348-prelaunch-sweep.md`): Settings ▸ MCP's
-//  relative stamps RECOMPUTE. `MCPActivityRowView` rendered
-//  `MCPPane.relative(line.at)` once against `Date()` with no `TimelineView`, so
-//  "39 seconds ago" stuck until the next activity line landed (it misread as a
-//  stale list during the round); the request's first-seen and the client's
-//  last-seen stamps had the same shape. The fix is the wrapper Waiting's row
-//  already wears — `TimelineView(.periodic(from: .now, by: 30))`, every
-//  half-minute, never per frame — at all three.
+//  VX-401: Settings ▸ MCP's relative stamps RECOMPUTE (the record
+//  `notes/plans/fixes/vx-348-prelaunch-sweep.md`). `MCPActivityRowView`
+//  rendered `MCPPane.relative(line.at)` once against `Date()` with no
+//  `TimelineView`, so "39 seconds ago" stuck until the next activity line
+//  landed (it read as a stale list); the request's first-seen and the
+//  client's last-seen stamps had the same shape. The fix is the wrapper
+//  Waiting's row already wears — `TimelineView(.periodic(from: .now, by: 30))`,
+//  every half-minute, never per frame — at all three.
 //
-//  An Improvement, pinned by CODE SHAPE (a timeline's tick cannot be waited
-//  out headlessly — the walk is the use evidence) plus the pure brain the
-//  tick feeds. RED ON OLD: the three sites had no `TimelineView`, and each
+//  Pinned by CODE SHAPE (a timeline's tick cannot be waited out headlessly —
+//  the walk is the use evidence) plus the pure brain the tick feeds. RED ON OLD: the three sites had no `TimelineView`, and each
 //  called `relative` without `now:`.
 //
 
