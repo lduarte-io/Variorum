@@ -39,6 +39,14 @@ struct TagPathFoldTermsTests {
                 name: "monday book", kind: .book, autoTagIDs: [monday.id])
             return (monday: monday.id, byRule: byRule.id, byLane: byLane.id, byOutflow: byOutflow.id)
         }
+        // Before the fold the rule and the lane reach the note on B — plain,
+        // so a term that never worked is not read as the dead term below.
+        let reachedBefore = try await b.db.read { db in
+            (rule: try Queries.assembleReading(db, readingID: world.byRule).map(\.postID),
+             lane: try Queries.assembleReading(db, readingID: world.byLane).first { $0.postID == noteID }?.laneIndex)
+        }
+        #expect(reachedBefore.rule.contains(noteID), "B, before the fold: the gathering's rule reaches the note")
+        #expect(reachedBefore.lane == 0, "B, before the fold: the lane's rule files the note")
         let keeper = try a.with { ops, _ in try ops.createTag(name: "monday").id }
         #expect(keeper < world.monday, "A's copy is the fold's keeper")
 
@@ -71,11 +79,28 @@ struct TagPathFoldTermsTests {
                   AND t.deleted_at IS NULL AND t.path = 'monday'
                 """, [written])
 
+            // Each term still names the retired id — plain: that is the dead
+            // term's premise, so only the term being dead is the known issue,
+            // one place at a time.
+            let terms = try await client.db.read { db in
+                try [("query_spec", world.byRule), ("lanes", world.byLane), ("auto_tag_ids", world.byOutflow)]
+                    .map { column, readingID in
+                        (column, try String.fetchOne(
+                            db, sql: "SELECT \(column) FROM reading WHERE id = ?", arguments: [readingID]) ?? "")
+                    }
+            }
+            for (column, spec) in terms {
+                #expect(spec.contains(world.monday), "\(client.name): reading.\(column) still names the retired duplicate")
+            }
             withKnownIssue("a term naming a retired tag.path duplicate is a dead term") {
                 #expect(byRule.contains(noteID),
                         "\(client.name): the gathering's rule reaches the note wearing the path")
+            }
+            withKnownIssue("a term naming a retired tag.path duplicate is a dead term") {
                 #expect(laneEntry?.laneIndex == 0,
                         "\(client.name): the lane's rule files the note wearing the path")
+            }
+            withKnownIssue("a term naming a retired tag.path duplicate is a dead term") {
                 #expect(wornMonday == 1,
                         "\(client.name): a note written in the book wears the outflow's path")
             }
