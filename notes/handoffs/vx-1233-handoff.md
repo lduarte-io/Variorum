@@ -47,7 +47,7 @@
 - **The weak point was the gate reading:** three whole-Mac gates in a row were passed with that test failing, PR #60's among them. You gave the rule that ends that (VX-1235).
 - **The test app can be brought to the front** — from outside, as you asked, and two other ways. An active test app broke two tests of one suite among the ten most at risk.
 - **Tonight's whole-Mac run on main:** the Esc test passed; one other focus test failed once (VX-1287). The test process had piled up 1,150 unreleased windows by the Esc test — a lead for the faster-runs umbrella.
-- **Which merge broke the tag field's match list (VX-1225, a regression since 1.6):** a live walk across builds was running at the time of writing; its answer is in `notes/plans/vx-1233/inv-vx-1225.md` and on the ticket.
+- **The tag field's match list (VX-1225) is not a regression — I was wrong about that.** It draws under the page only in Debug builds: a debug-only line in the note's header drops the header's place above the page. Your released 1.6 is fine, and 1.7 would have been too. It still hides tag suggestions in every Debug look of yours, so it stays in the polish round, back at Medium. Findings: `notes/plans/vx-1233/inv-vx-1225.md`.
 
 ## What changed on main tonight
 
@@ -69,6 +69,7 @@ The record (FOR A LATER READER at its top): `notes/plans/vx-1233-dec-5-sitting.m
 - I asked you to confirm VX-1151's targeted re-run before I knew the Esc test had failed in the same run.
 - My brief told an investigator the soak presses the doors VX-982 changed. It does not; the investigator caught it.
 - I relayed "no code inside the app can bring it to the front". A policy flip from inside does.
+- I told you the tag field's match list was a regression since 1.6 that would have shipped in 1.7. It is a Debug-only bug; I inferred it from your Air's Release build against a Debug build.
 - I offered you option (c) on unused tags "with today's warning"; the one-tag delete has no such warning today.
 
 ## Tickets filed
@@ -103,4 +104,4 @@ Tickets filed:
 - [ ] VX-1272 (Low, Improvement, Todo, 1.7): the first note in an empty book nudges the page.
 - [ ] VX-1273 (Low, Improvement, Todo, 1.7): the gap above the first chapter heading.
 
-Moved or changed at your word: VX-1225 raised to High (a regression since 1.6) · VX-1228 and VX-1230 ruled, Todo · VX-701 raised to High · VX-1206 and VX-1207 ruled, Todo · VX-1021 and VX-1133 ruled, under the Wings umbrella · VX-1184 into the docs pass · VX-1232 is now the polish round · VX-1221 closed · VX-1151 and its thirteen tickets Done · VX-1170 and VX-1086 tagged `1.7`.
+Moved or changed at your word: VX-1225 confirmed by her look (Debug builds only, not a regression — corrected) · VX-1228 and VX-1230 ruled, Todo · VX-701 raised to High · VX-1206 and VX-1207 ruled, Todo · VX-1021 and VX-1133 ruled, under the Wings umbrella · VX-1184 into the docs pass · VX-1232 is now the polish round · VX-1221 closed · VX-1151 and its thirteen tickets Done · VX-1170 and VX-1086 tagged `1.7`.
