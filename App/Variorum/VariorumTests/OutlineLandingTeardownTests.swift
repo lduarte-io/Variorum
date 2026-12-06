@@ -109,14 +109,17 @@ struct OutlineLandingTeardownTests {
     }
 
     /// The pin's body. The landing is decided on the WALL clock (its quiet
-    /// interval and its one-second hold, `LandingPolicy.bookOutline`), and a
-    /// switch paced by a count of turns can reach a landing whose hold has
-    /// already run out, whose `DONE` is then legitimate (VX-1227). So the
-    /// switch is reached by construction: the fine poll sees the landing
-    /// begin, and the switch follows with no await between. The pin's premise
-    /// is that the Outline was TORN DOWN while the landing was still pending,
-    /// read at the moment the teardown is seen; a host too slow to meet it
-    /// fails that premise by name, never the claim.
+    /// interval and its one-second hold, `LandingPolicy.bookOutline`), only at
+    /// this body's awaits. VX-1227's red was the claim — a `DONE` written
+    /// after the switch — once, in a loaded whole run; the order behind it is
+    /// not reproduced (the main thread held past the hold between the
+    /// landing's begin and the switch, the teardown still ran inside the next
+    /// forced draw and its `end()` cancelled the due look). So the pin is
+    /// built by construction instead: the fine poll sees the landing begin
+    /// and the switch follows with no await between; the teardown is seen by
+    /// its own signal; and a `DONE` written before the teardown fails the
+    /// premise that the landing was still pending, by name — the shape
+    /// VX-1227's red would now take.
     ///
     /// `beforeSwitch` is a seam for a forcing (nil in the pin): whatever it
     /// does to the window runs after the landing is seen to begin and before
@@ -211,8 +214,8 @@ struct OutlineLandingTeardownTests {
                     + "(its viewed pair never emptied): \(story())"))
             try #require(doneAtTeardown.isEmpty, Comment(rawValue:
                 "premise: the landing was still pending when the Outline was torn down — it had "
-                    + "already finished, \(doneAtTeardown) (\(timeline)); a host this slow missed "
-                    + "the pin's moment, and that DONE is the landing's own, not the claim's"))
+                    + "already finished, \(doneAtTeardown) (\(timeline)); a DONE before the teardown "
+                    + "is the order VX-1227's red took, not reproduced since"))
 
             // Past the Outline's whole time budget (4 s) and then some. An
             // absence has no event to wait for: the teardown's `end()` cancelled
