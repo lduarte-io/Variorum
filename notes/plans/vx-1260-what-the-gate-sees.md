@@ -83,6 +83,7 @@ The 13b constitution P-1…P-9 and its application notes bind every unit, byte-v
 - **A-1260-3 — unit 1's whole-target run comes after unit 2 is built.** One whole-Mac run on the tree holding units 1 and 2 serves as unit 1's closing evidence and reads the soak in a whole run for unit 2 at no further cost. Unit 1's record stays open until that run is read; unit 2's implementer starts on unit 1's committed tree meanwhile. Each unit still closes on its own evidence.
 - **A-1260-4 — "a small named set it can fix" (her default 1), fixed before the measuring run.** The activated shape is adopted for the whole-Mac gate only if every red of the measuring run (a) is traced to a named premise about the inactive host or the key window, or to a named product difference, (b) can be handled without the test pinning less, and (c) fits one implementer session — as a guide, about ten suites. A red that shows the PRODUCT behaving differently when the app is active is a finding with its own ticket; its test is not bent to pass. Anything wider stops at the helper for the focus-dependent tests, and the list goes to her (HER BUNDLE).
 - **A-1260-5 — no product file changes without a ruling here.** The run owns test targets, `Tools/` and the schemes. A unit that believes it needs a line in the app (a DEBUG-gated signal a wait can read, for example) stops and returns with the proposal; the architect rules it before it is written. Never the editor seam, `Sync/`, custody, an operation, a schema or `App/Variorum/Shared/`.
+- **A-1260-6 — the soak's settle waits for an adoption that is landing, never for the debounce to run out.** The plan's starting words were "the soak's settle waiting for the adoption and the draw". Read exactly: a settle ends only on a turn in which the model's projection did not move, so an adoption that lands during a turn earns another turn, and the draw the check reads is one that followed it. The settle does NOT wait until the autosave is clean or the model has caught up with the store: that would put half a second of quiet after every keystroke, and the soak would stop pressing doors while typing is still pending — the order in which seed 21's step 13 mints behind step 12's keystroke, and the class VX-982's flush-first doors were built for (H-4). The deferral itself gets its own deterministic pin, so its coverage no longer rests on one seed's luck.
 
 ## Review foci (written at plan time, before any implementation; each is a mandatory check for the cold reviewer)
 
@@ -134,8 +135,8 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: preflight, the worktree and branch, the in-flight row, the announce to dec5, the roster | DONE 2026-12-06 |
-| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | BRIEFED; the implementer starting |
-| 2 | Unit 2 — the soak waits for the thing (VX-1262) | NOT STARTED — the settled direction is under UNIT 2 below |
+| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | IN PROGRESS — the implementer started 2026-12-06 05:10 |
+| 2 | Unit 2 — the soak waits for the thing (VX-1262) | BRIEFED (A-1260-6); starts when unit 1's implementer returns |
 | 3 | Unit 3 — an active test app (VX-1263) | NOT STARTED — A-1260-4 fixes the adoption test |
 | 4 | Unit 4 — waits that count turns (VX-1264 · VX-1227 · VX-1287) | NOT STARTED |
 | 5 | Unit 5 — known-issue checks (VX-1265) | NOT STARTED |
@@ -179,9 +180,32 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 
 **What you return:** the forced pin's construction in a paragraph and its rep table (launch × rep: premises, ms from the correction to ⌘F, who held the keyboard, known issue recorded) · the waits you changed and the ones you left, each with its reason · the two forced bad setups and what each read before and after · the result lines · the final SHA and DerivedData path · anything under FOR THE ORCHESTRATOR · what you did not verify.
 
-### UNIT 2 — the settled direction (the full brief is written before its spawn)
+### UNIT 2 BRIEF — the soak waits for the thing (VX-1262)
 
-The soak's settle waits for the adoption (the model's projection has caught up with the store's fans, under a bound that fails by name) and then draws once more with no await between that draw and the check. Two pins, each red on old by revert: a mint behind a dirty autosave is not yet adopted when the old settle returns; and an adoption that lands after the settle's last draw is read stale by the old check ("strips 4 cards for a fan of 5"), by the VX-1233 probe's forced adoption.
+**You build test code only**, in `App/Variorum/VariorumTests/TakesBoardSoakTests.swift` (and a sibling test file if the new pins read better there). You change no product file (A-1260-5); `model.adopt` and whatever else the VX-1233 probe reached are the seams you have. Your record is `notes/plans/vx-1260/unit-2-soak.md`: a NOT DONE first line kept current, then LIVE STATUS, from your first commit. Unit 1's commits are on this branch before you start; `TakesFindBoardTests.swift` is not yours.
+
+**Required reading, yourself, before any code:** CLAUDE.md and the canon it loads · this plan whole (A-1260-6 is your design ruling) · `notes/SessionResiliencyProtocol.md` · `notes/plans/vx-1233/inv-vx-746.md` whole · in `notes/plans/vx-1233-dec-5-sitting.md`: THE WINDOW's table (the 746-L1 row and "What the soak's legs show") · `notes/plans/vx-1233/probes/ZZVX746SoakProbeTests.swift.txt` whole · `notes/TEXTKIT2_NOTES.md` §0, §3's macOS 27.0 findings, §4 · `TakesBoardSoakTests.swift` whole (it holds three soaks sharing one `settle`) · READ ONLY: `TakesViewModel`'s `deliver` / `applyProjection` / `applyPendingIfClean` / `adopt`, `EditorProjectionEngine.decide`, `AutosaveCoordinator`'s debounce and `notifySettled` · `Tools/assert-tests-ran --help`.
+
+**The mechanism, as measured at VX-1233 (12 forced and 12 natural reps, the same on two trees):** a mint behind a dirty autosave is deferred and adopted about 620–670 ms after the keystroke; the settle counts three turns and ends on a sleep; an adoption that lands in a turn's awaits after that turn's draw leaves the board showing four cards while the model holds five, and the check that follows reads it.
+
+**The three pieces.**
+
+1. **The settle ends on a quiet turn (H-1, A-1260-6).** A turn is the draw followed by its awaits, as today. The settle returns only after a turn during which the model's projection did not move (compare a value taken before the turn's draw with the value after its awaits; the soaks of the other two models take the same rule through whatever their check reads). A minimum of today's three turns stands, so nothing that settled before settles less. One generous wall-clock bound; when the projection is still moving at the bound the settle fails BY NAME ("the projection was still moving after N s"), apart from the invariants. There is no await between the settle's return and the synchronous check: keep it so, and say so in a comment where the next editor would add one.
+   - It does not wait for the autosave to be clean and does not flush (A-1260-6).
+   - The mount's own wait (`for _ in 0..<40 where model.projection.slots.isEmpty`) becomes a wait for that event under a wall-clock bound that fails by name; the same for the remount's and for the other two soaks' copies.
+2. **The losing order as a pin, red on old (H-2) — the forced probe made a test.** Seed-free and deterministic: a block with an open fan in the margin grid; type into another take (the autosave is dirty); mint a blank take with no flush. Premises, each plain and named: the delivery is DEFERRED (dirty; the model's fan one short of the store's; the board drawing the model's count). Then the settle runs with the adoption forced to land inside a turn's awaits after that turn's draw — a hook the settle offers its caller for exactly this (a test-file seam, default nil), in which the pin calls `model.adopt` with the stored projection on what would have been the old settle's last turn. After the settle: the board draws the store's count and invariant 5 holds. **Red on old by behavioural revert:** with the fixed three-turn loop restored (the hook kept), the same pin reads "strips 4 cards for a fan of 5". Commit before the revert, name it in the record before it starts, restore and verify `git diff` empty.
+3. **The deferral's own pin (H-4).** The same staging, left to run naturally: the deferral holds while the autosave is dirty (the board and the model agree at the old count, checked after a settle); then the adoption arrives through the debounce's own flush — wait for THAT event (the model's fan equals the store's) under a wall-clock bound that fails by name — and after one more settle the board draws it. This is the test that carries "a door pressed while typing is pending is adopted late and drawn" from now on; the record says so.
+
+**Measure once, for the record (no design rests on it):** after a forced adoption, does one explicit `layoutSubtreeIfNeeded` + `displayIfNeeded` with no await draw the new card, over at least ten reps? The VX-1233 legs never read that moment alone. If it always does, say so; if not, say how often. Either way the quiet-turn rule stands.
+
+**The evidence that closes your part:**
+- Piece 2's pin: green on the new settle, RED on the reverted one, with the message quoted; then restored.
+- In the same reverted build, the REAL soak under contention inside the test process (the probe's `VX746_LOADS` shape: the main thread held some milliseconds of every period, no machine-wide load): six reps each at two loads. Predicted, not assured: some reps red at seed 21, step 14 or 15, "block 0001 strips 4 cards for a fan of 5". Then the same legs on the new settle: predicted green. If the reverted soak does not red under contention, record that plainly — piece 2's revert is then the red-on-old, and the contention leg is a reading.
+- `TakesBoardSoakTests` whole, three fresh launches: every test green; the run's own result lines quoted.
+- Any suite sharing a helper you changed: green once.
+- The final tree: probes deleted, `git status --porcelain` empty, one last `build-for-testing` at the final SHA in `DerivedData/vx1260-u2` (the orchestrator's whole-target run uses those products), the SHA in your record.
+
+**What you return:** the settle's rule in a paragraph and what each of the three soaks compares · piece 2's pin with its revert result · the contention legs' table (load × rep: red or green, the message) on old and new · the explicit-draw measurement · the result lines · the final SHA and DerivedData path · anything under FOR THE ORCHESTRATOR · what you did not verify.
 
 ### UNITS 3–5
 
