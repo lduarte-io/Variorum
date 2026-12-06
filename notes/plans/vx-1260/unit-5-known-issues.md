@@ -231,7 +231,7 @@ Pre-checks 14:22: zero instances by path, the tree clean, nothing in either test
 
 Read in full by this session before any code: CLAUDE.md and its loaded canon; the plan file whole (A-1260-13, the UNIT 5 BRIEF, BINDING PRINCIPLES, ENVIRONMENT TRAPS, the review foci 8 and 9 added before any review); this record whole (THE INVENTORY's C5–C7, FOR THE ORCHESTRATOR 1, LIVE STATUS row 8); `notes/CastleRules.md` in full; `notes/SessionResiliencyProtocol.md`; `PairInvariantPinsTests.swift` and `PairCatchUpTests.swift` whole; READ ONLY, the product lines their helpers reach — `KeyFile.settingPassphrase` / `refreshingMasterWordsCopy`, `VaultSnapshot.reading`, `AssessRules.pairFollow`, `PlanRunner.settle`/`resume`/`drive`, `FollowProgram.run`'s `pickUpKeys` and `ActContext.material(for:)`, `PairCatchUp.swift`; the test fixtures `EX` (`relaunchAndSettle`, `openByRoads`), `ExecutorWorld`, `PF`.
 
-**Reverts in flight:** none.
+**Reverts in flight:** none (each forced bad setup below is restored before the next starts; `git diff` empty between them).
 
 ## LIVE STATUS (closing session)
 
@@ -240,7 +240,7 @@ Read in full by this session before any code: CLAUDE.md and its loaded canon; th
 | CS1 | Required reading (above) | DONE |
 | CS2 | C5, C6 narrowed (`PairInvariantPinsTests`) — headless green, the known-issue count unchanged | DONE (this commit) — C5–C7, NARROWED below; MEASURED headless |
 | CS3 | C7 narrowed (`PairCatchUpTests`) — headless green, the known-issue count unchanged | DONE (this commit) — the same |
-| CS4 | The forced bad setups (temporary edits, each named here before it starts, restored, `git diff` empty) | NOT STARTED |
+| CS4 | The forced bad setups (temporary edits, each named here before it starts, restored, `git diff` empty) | IN PROGRESS — named below (THE FORCED BAD SETUPS), none run yet |
 | CS5 | The cleanup and the final builds (row 8 above, exactly) | NOT STARTED |
 | CS6 | The record closed: this section's first line, the file's first line, row 8, the final SHA | NOT STARTED |
 
@@ -260,6 +260,18 @@ Read in full by this session before any code: CLAUDE.md and its loaded canon; th
 - PLAIN, the crash's premise: the plan on disk resumes at `pickUpKeys` (the act in flight, interrupted before its `pickUpKeys` finished — the doc's own words) — a `#require` before `readAsAnOlderBuildWould`, so a crash that left no plan, or landed past `pickUpKeys`, stops by name.
 - The known issue `matching:` only `.errorCaught(ExecutorRefusal.secretsRequired(.follow))` — the traced throw (`ActContext.material(for:)` under the older build's `pickUpKeys`: no secret in hand opens the vault, the plan carries no descriptor, the session is empty). Anything else recorded inside — another refusal, the lobby's `#require` — fails by name.
 - PLAIN, the state the residual leaves: the plan still resumes at `pickUpKeys` (the act in flight at that open) and the live library's key is still `k0` (data-safe); then the heal at the words, as before.
-- The `try` before each `withKnownIssue(…) { } matching:` is the compiler's: that overload `rethrows`, but only on its precondition-false road (`when:` is not used here, so it is always true) — a thrown error inside is recorded and matched, never rethrown (MEASURED in the forced bad setups below).
+- The `try` before each `withKnownIssue(…) { } matching:` is the compiler's: that overload `rethrows`, but only on its precondition-false road (`when:` is not used here, so it is always true) — a thrown error inside is recorded and matched, never rethrown (PENDING — FB3 and FB5 below measure it).
 
 **On the tree (`swift test --skip-build --filter 'PairInvariantPinsTests|PairCatchUpOlderBuildTests'`):** before — "━ Test run with 19 tests in 2 suites passed after 0.122 seconds with 5 known issues."; after — "━ Test run with 19 tests in 2 suites passed after 0.127 seconds with 5 known issues." — the same four (C5 `lock.kdf == vault.kdf` and its detection twin; C6 `live.masterWordsCopy == vault.masterByWords` and its twin) and the same one (C7 "Caught error: .secretsRequired(VariorumCore.ProtectionAct.follow)"). The suites sharing the touched helpers (`--filter 'PairCatchUp|E6HealWiring|PairInvariantPins'`): "━ Test run with 42 tests in 10 suites passed after 0.433 seconds with 5 known issues."
+
+## THE FORCED BAD SETUPS (named before any starts; each a TEMPORARY edit of the committed file `6df7c51ef`, working tree only, run headless, then `git restore --staged --worktree <file>` and `git diff` empty; the OLD form is the same edit applied to `6df7c51ef^`'s file, written into the working tree with `git show` and restored the same way)
+
+Runs: `swift build --build-tests`, then `swift test --skip-build --filter 'PairInvariantPinsTests/theGuardBites'` (FB1, FB2, FB5) or `--filter 'PairCatchUpOlderBuildTests/theResidual'` (FB3, FB4).
+
+| # | Row | The temporary edit (what breaks) | Predicted OLD | Predicted NEW |
+|---|---|---|---|---|
+| FB1 | C5, C6 | the fixture unsynced: `EX(.standard, synced: true)` → `EX(.standard)` (no account, no vault, no master — the words-copy plant a no-op) | PASSES "with 2 known issues": each control's `#require` "the library names no account" recorded as the guard biting | FAILS BY NAME at "the fixture as made: the library names no account" (the plain `#require` stops the test), no known issue |
+| FB2 | C5, C6 | each plant breaks a second part: C5's plant chained `.refreshingMasterWordsCopy(nil)`; C6's plant made from the live (already planted) file instead of the made one | PASSES "with 8 known issues" (each control: both parts' two comparisons) | FAILS BY NAME: each control's "premise: the plant changed the key file beyond the planted part (…)", and the other part's two comparisons inside the wrapper as plain failures (unmatched); each part's own two still recorded — "with 10 issues (including 4 known issues)" |
+| FB5 | C5 | the key file gone at the guard: `fixture.world.liveKeyFile = nil` just before C5's known issue (the inventory's "a fixture whose key file is gone"; also measures that the sync `matching:` overload records a thrown `#require` and does not rethrow it) | PASSES "with 3 known issues": C5's `#require` "no live key file" as the guard biting, C6's two | FAILS BY NAME: "planted: another descriptor: no live key file" a plain failure (unmatched) and C5's "Known issue was not recorded"; C6 still runs and records its two (the wrapper did not rethrow) — "with 4 issues (including 2 known issues)" |
+| FB3 | C7 | a lobby that opens nothing: the first relaunch's `TypedSecrets(passphrase: air.passphrase)` → `TypedSecrets(passphrase: "not any passphrase of hers")`; plus, as an instrument, `Issue.record("FB3: the line after the known issue ran")` right after the wrapper (measures the async overload does not rethrow) | PASSES "with 1 known issue" (`relaunchAndSettle`'s `#require` "no road opens the library after the crash" recorded as the residual) + the instrument's line | FAILS BY NAME: that `#require` a plain failure (unmatched), "Known issue was not recorded", the instrument's line (the wrapper did not rethrow); the plain state pins and the heal hold — "with 3 issues" |
+| FB4 | C7 | the crash landing before the plan: `crashAfterWrites = 3` → `2` (the act named in the section, no plan on disk) | FAILS with ONLY "Known issue was not recorded" (the settle finishes the act from the record; nothing names why) | FAILS BY NAME at the premise "… before its pickUpKeys finished — the plan resumes at nothing" (stops) |
