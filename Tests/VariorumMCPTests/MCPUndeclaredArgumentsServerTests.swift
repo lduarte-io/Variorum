@@ -8,11 +8,11 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-606 — THE SCHEMA THE WIRE PUBLISHES IS THE SCHEMA IT ENFORCES (the VX-648
-// run, batch 2; her word "refuse undeclared arguments on every tool"). The VX-548
-// mid window's MID-3: `read_note` served a call carrying `"ids": true` although
-// its schema says `additionalProperties: false` — the call road never read the
-// schema back, so an invented or misspelled argument was dropped in silence.
+// VX-606 — THE SCHEMA THE WIRE PUBLISHES IS THE SCHEMA IT ENFORCES: an
+// undeclared argument refuses on every tool. The red, seen live: `read_note`
+// served a call carrying `"ids": true` although its schema says
+// `additionalProperties: false` — the call road never read the schema back, so
+// an invented or misspelled argument was dropped in silence.
 // Every pin drives a real client over the socket (the session's `CallTool`
 // handler is the one door). RED ON OLD by behavioural revert: with the door's one
 // check removed (`MCPSession`'s `MCPArgumentSchema.refusal` call), each refused
@@ -43,7 +43,7 @@ struct MCPUndeclaredArgumentsServerTests {
         }
     }
 
-    /// MID-3's exact call: `read_note` with `ids: true` under a ONCE read
+    /// The live call, exactly: `read_note` with `ids: true` under a ONCE read
     /// grant — refused in words, the once grant unspent, nothing logged; the
     /// declared spelling (`with_ids`) then reads and spends it.
     @Test func readNoteRefusesTheUndeclaredIdsAndSpendsNothing() async throws {
