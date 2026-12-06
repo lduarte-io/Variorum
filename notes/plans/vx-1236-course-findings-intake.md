@@ -168,14 +168,14 @@ Each answer becomes a canon line, a ticket of its own, or nothing.
 | Id | The question | What is known |
 |---|---|---|
 | F-01 | Are "Use this lens" still the wanted words for the Lenses adopt door? | The door reads "✓ Make this the note" (`LensesBoardView`; the tutorial and MCPSpec use the same words). The September memo's ruling (R-cor-16) reads "Use this lens" and is recorded as pending. No ticket carries it. **Ruled R-1236-29: ticketed as VX-1289; the words come back to her at its kickoff.** |
-| F-02 | Where should the caret rest inside a block after a take switch in Write? | No ruling. The code leaves it where AppKit puts it. |
+| F-02 | Where should the caret rest inside a block after a take switch in Write? | No ruling. The code leaves it where AppKit puts it. **Ruled R-1236-32: leave it; no rule.** |
 | F-03 | Should Compare mark changed words between its columns? | Word-level marking (`Domain/TextCompare`) is used by a block's History, as SurfaceContracts says. Compare ties paragraphs by lineage, and its diff door is a line diff. **Ruled R-1236-28: ticketed as VX-1290.** |
-| F-04 | Is "commit ⌘s" intended in the Terminal voice? | `chromeLabel` lowercases the whole label, the shortcut letter with it. |
+| F-04 | Is "commit ⌘s" intended in the Terminal voice? | `chromeLabel` lowercases the whole label, the shortcut letter with it. **Ruled R-1236-30: shortcut letters stay capital; ticketed as VX-1291.** |
 | F-05 | Is moving the door to the 2026-07-28 MCP revision on the map? | The pinned SDK speaks up to 2025-11-25; the newer revision drops the handshake and says tool lists must not vary per connection. A pinned version moves only at her word (QUESTIONS 260). As the course read the specification. |
 | F-06 | Does the 1.7 draft's line about the List-view scroll say what happened? | `ReleaseNotes-1.7.md` says changing which tags a book shows "could scroll the page in a book's List … Fixed". The course read the run record as saying that ticket needed no fix. Not re-checked here. Belongs to VX-1151's look before 1.7. **Covered: she had already ticketed it as VX-1259 (R-1236-12).** |
 | F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. **Covered: the rewrite is VM-213.** |
 | F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. **Ruled R-1236-27: the behaviour stands; the contract says so (A-34).** |
-| F-09 | The 80% threshold has no Settings pane, and a replacement counts both the characters removed and those typed. The behaviour she wants? | Both match canon (AppSpec §10). The record gives no reason for 0.8. |
+| F-09 | The 80% threshold has no Settings pane, and a replacement counts both the characters removed and those typed. The behaviour she wants? | Both match canon (AppSpec §10). The record gives no reason for 0.8. **Ruled R-1236-31: fine as it is.** |
 
 ## SITTING RECORD — her calls on the items that waited for her (2026-12-05, by the question tool, three at a time)
 
@@ -268,6 +268,12 @@ With this, all five sentences in VX-1237 are settled; it is ready for the docs p
 - **The cast rule changed in her other session** (CLAUDE.md, R-1233-30): Opus implements and cold-reviews every diff, `Sync/`, custody and the editor seam included; a Fable review runs only at her word; whichever model reviews reads the seam's spec in full first. This record and the tickets it filed said "the Fable review" in five places (VX-1240, VX-1246, VX-1279, VX-1281, VX-1290); each now says which spec is read in full.
 - **Her question: are the nine canon-against-code tickets (VX-1241 to VX-1249) handled?** Eight are ruled, each with its R-number above: VX-1241 (R-1236-6), VX-1243 (-7), VX-1244 (-5), VX-1245 (-8), VX-1246 (-9), VX-1247 (-10), VX-1248 (-11), and VX-1242, which was already ruled in the 13b record (S4-27e). The ninth, **VX-1249 (B-09), was never a call for her**: nothing a person sees changes and no canon line is wrong. Read here: two of its four sites repeat a rule a token already holds (the phone comments sheet's lowercasing, the sidebar search field's font); the other two are a per-voice face in one place and the phone's own resolver, and can stay. It is now a small debt ticket under VX-983, out of the docs pass.
 - **Her ask: QUESTIONS #289 and #290 as the next round. Not asked: both are already ruled, by her, on 2026-12-03** (the question tool at the VX-1161 merge sitting; commit `cfb18d942`, in `notes/QUESTIONS.md` under each number). #289: "keep (b) as built — OverallModel §3 stays the home, §9 unchanged." #290: "keep (a) as built — the pbxproj membership exception stands, the cards stay at their ruled in-place paths." The other session's plan listed them as open from a stale memory line, corrected the same day.
+
+**Batch 9** (her word before it: "go ahead and ask those remaining items"):
+
+- **R-1236-30 — F-04, shortcut letters in the Terminal voice: "Keep shortcut letters capital (Recommended)".** Ticketed as **VX-1291** (a small wording ticket under VX-983): in Terminal the words stay lowercase and a shortcut's letter stays capital. Read here: `VoiceTokens.chromeLabel` lowercases the whole label, and the labels that carry a shortcut are the commit button in Write's bar and the Takes bar and the two Bookcase hint lines.
+- **R-1236-31 — F-09, how a major edit is measured: "Fine as it is (Recommended)".** The threshold stays fixed at 80% with no Settings control, and a replacement goes on counting both the characters removed and those typed. Nothing is ticketed.
+- **R-1236-32 — F-02, the caret after a take switch in Write: "Leave it (Recommended)".** No rule is made. Nothing is ticketed.
 
 ## Closed or dropped on the re-check
 
