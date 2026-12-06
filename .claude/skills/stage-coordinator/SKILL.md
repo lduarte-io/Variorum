@@ -187,7 +187,7 @@ hard-stopped), make sure it cleaned up, and finish what it missed:
 - its DerivedData: run-tagged dirs inside removed worktrees go with them; global
   `~/Library/Developer/Xcode/DerivedData/Variorum-*` dirs whose `WorkspacePath` no
   longer exists, or with no `info.plist`, dated inside the window;
-- its `/tmp` logs and walk captures.
+- its `/tmp` logs and walk captures — **with one exception: a failing run's log outlives the closeout, so a red's log lines (or the log) are kept until the failure's ticket closes** (VX-1268).
 - **Her real store's A1 safety copies:** keep ONLY the newest one (the last install's),
   after cmp-verifying it against the live store with no instance running. Delete
   every other store copy in the container's `Backups/safety-copies/` and in
