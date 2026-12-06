@@ -1,6 +1,6 @@
 # VX-1260 UNIT 1 — the Esc pin tells the truth (VX-701)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** piece 1 built and its red-first window RUN (15 of 15 reps misrouted, every premise holding); pieces 2 and 3 written and built headless, their window (WINDOW PLAN 2) NOT RUN — it waits for the GO; the final tree (probe deleted, last build) NOT DONE; no hosted run of any kind (every window waits for the orchestrator's GO); no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** all three pieces built and their windows read; NOT done: the whole-target run (the orchestrator's, A-1260-3 — this record stays open until it is read), any run in an ACTIVE host (unit 3), the proposed between-corrections pin (FOR THE ORCHESTRATOR 1 — offered, not built); no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
@@ -17,7 +17,7 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test cod
 | 5 | Piece 2 — the boundary pin's own waits (H-1) | DONE (`3fa5f6d70`) — WINDOW 2 leg A: the suite GREEN in three fresh launches, both known issues recorded in each |
 | 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | DONE (`3fa5f6d70`) — WINDOW 2 leg B: all four cases as predicted (both bad setups fail BY NAME under the new oracle; the old one named neither) |
 | 7 | The closing window (suite ×3, the bad setups, the helper's other readers) | DONE — WINDOW 2, READ below; the helper has NO other reader (grep: only this file and the probe), so no other suite was owed |
-| 8 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u1`, its SHA here | NOT STARTED |
+| 8 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u1`, its SHA here | DONE — **built at `abf1770b6`** (`** TEST BUILD SUCCEEDED **` 05:26, `DerivedData/vx1260-u1`, no warning in the file; the probe's names absent from the built `VariorumTests` binary, the pins' present); `git status --porcelain` empty; every later commit notes only |
 
 ## PIECE 1 — THE FORCED PIN (`TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)`)
 
@@ -147,3 +147,26 @@ In each launch the two known issues are exactly the predicted ones: `escWithNoBu
 | `newOracleOnTheFieldEditorStillHoldingIt` | red BY NAME, its known issue recorded | **as predicted** — FAILED: "… it is the find field's editor", plus the known issue recorded |
 
 **What window 2 shows (MEASURED):** the boundary pin, now waiting for its events, holds in three fresh hosts with its narrowed known issue recorded each time; the forced pin's single committed rep reds the race each time; and the narrowed oracle fails BY NAME on both forced bad setups where the old oracle reported one only as "Known issue was not recorded" and passed the other.
+
+## THE FINAL TREE
+
+Code at `abf1770b6` (the test file as window 2 ran it plus one doc-comment trim to one pointer; no behaviour change since `3fa5f6d70`). Products: `App/Variorum/DerivedData/vx1260-u1`, `build-for-testing` at `abf1770b6`, `** TEST BUILD SUCCEEDED **` 05:26 — the products the orchestrator's whole-target run uses. The probe is deleted (its source kept: `notes/plans/vx-1260/probes/ZZVX701BadSetupProbeTests.swift.txt`); the ignored scratchpad folder is removed; `git status --porcelain` empty. The only tracked code file this unit changed: `App/Variorum/VariorumTests/TakesFindBoardTests.swift`.
+
+## FOR THE ORCHESTRATOR
+
+1. **A plain pin for ⌘F inside a pending landing BETWEEN its corrections — offered, NOT built (the brief: propose, do not build unasked).** The order all 54 held probe cases had (and the real pin's own alone, 531–631 ms) is reachable by construction with the same machinery: the bare mount; poll after every await until `articleLandingCorrections == 1`; then until block 40's pane is live AND the window's first responder (its attach claim after HOP 1's aim); then ⌘F with no await between that check and the call, the premises "one correction, the landing pending, block 40's pane live and holding the keyboard". Plain: `open()` ends the landing, and the field takes the keyboard (an event wait under the one bound) — the POSITIVE claim the boundary pin stopped carrying (H-4), which today no test holds. Caveat, measured nowhere: whether ⌘F right after HOP 1's own re-estimate starves too (INV §9.7 — the `hop1` forcing never reached it); the proposal presses ⌘F at the held cases' moment (block 40 holding the keyboard, which follows HOP 1's pass), not adjacent to the correction. One test, ≈ 3 s. Yours to rule.
+2. **The whole-target reading this unit cannot give (A-1260-3).** The forced pin was built for a slow host (the bare mount, a check after every await), but whether its order holds there is unmeasured: the one remaining sensitivity is ⌘F's distance from the decision when a whole-target host stretches the run-loop pass that re-estimates the column — 23–59 ms in both windows here (load 2–4.5), the starved window's far edge unmeasured between 66 and 118 ms. A whole-target red of the form "Known issue was not recorded" with `⌘F N ms after` large is that edge, not the misroute fixed; the rep line says which.
+3. **The whole-Mac known-issue count rises by one** (the forced pin's known issue, one rep). The boundary's known issue changes its words ("QUESTIONS #157 (7): Esc's hand-back has no built pane …") and its expectation (`ringHoldsIt`), not its count.
+4. **Unit 3 (an active host) will meet this pin.** Every rep here read `NSApp.isActive=false, window key=false`. INV §9.5: whether SwiftUI's focus bridge misroutes in an active app with a key window is NOT SHOWN. If it does not, the active host records no known issue and the pin fails "Known issue was not recorded" — by A-1260-4 that is a PRODUCT difference (the misroute inactive-only), a finding with its own ticket, and the test is not bent; the rep line carries the activity and key state to tell it apart.
+5. **The comment pass (row 6)** will find legacy ids in this file that are not this unit's: the other pins' docs still say "R1-M1", "U8", "18l-c U7", "the U7 ladder's round 1", and `ledgerRowSeven…`'s waits are turn counts (unit 4's sweep). This unit's own comments carry one pointer each.
+6. **The repetition knob** `TEST_RUNNER_VARIORUM_TAKES_FIND_RACE_REPS=N` stays in the committed test (default one rep) — the brief asked for it; say if it should go before the merge.
+
+## WHAT THIS UNIT DID NOT VERIFY
+
+- The pins inside a whole-target run (the orchestrator's run on these products).
+- Any run in an ACTIVE host; any walk of her ⌘F in the app (VX-1293's).
+- The starved window's far edge (every rep fell 23–59 ms after the decision).
+- The re-estimate's await fallback: two of eighteen forced reps needed ONE synchronous forced pass and none needed the 1-ms awaits — that branch never ran.
+- The named-failure branches of the forced pin that no rep reached ("the landing ended first", the poll's bound, "settled nowhere", "a third state") and the boundary pin's precondition expiries: their texts are compiled, not exercised.
+- The bad-setup probe shares the ORACLE with the pin (the very lines); its STAGING is a copy of the pin's, not the pin's own lines.
+- Why SwiftUI picks block 30's read pane (every rep: block 30) — SwiftUI-internal, as INV left it.
