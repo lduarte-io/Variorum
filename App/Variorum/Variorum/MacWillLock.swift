@@ -61,18 +61,19 @@ func macWillLock(
     }
 }
 
-/// **THE MAC'S LOCK TEARDOWN AS PRODUCTION COMPOSES IT** (VX-394 — VX-548 batch
-/// 2b): `macWillLock` with the MCP door's two steps in their ruled places — each
-/// live connection's end said while the store is still open (`recordLibraryClosing`,
-/// after every note's leaving savepoint: "‹client› was disconnected when the library
-/// locked or closed"), then the services stop and the door detaches (A-8 — a locked
-/// library serves no one; the next unlock's ready re-attaches it). Every road that
-/// closes the open library runs it through `AppBootstrap.onWillLock`: Lock Library
-/// Now (⌃⌘L, the File menu, Settings ▸ Protection), Castle's monitors (sleep, screen
-/// lock, the idle dial) and the re-keying reopens (the crossings, the account acts,
-/// Make this my library, a plain-text export brought in). ONE named composition —
-/// `VariorumApp` wires exactly this — so the sweep's pin drives what ships
-/// (`MCPStopRoadsDoorTests`); it used to be an inline closure no pin reached.
+/// **THE MAC'S LOCK TEARDOWN AS PRODUCTION COMPOSES IT** (VX-394): `macWillLock`
+/// with the MCP door's two steps in their ruled places. On a road the server does
+/// not survive, each live connection's end is said while the store is still open
+/// (`recordLibraryClosing`, after every note's leaving savepoint: "‹client› was
+/// disconnected when the library locked or closed"), then the services stop and
+/// the door detaches; a lock or a re-keying reopen suspends a running server
+/// instead (VX-818, below). Every road that closes the open library runs it
+/// through `AppBootstrap.onWillLock`: Lock Library Now (⌃⌘L, the File menu,
+/// Settings ▸ Protection), Castle's monitors (sleep, screen lock, the idle dial),
+/// the re-keying reopens (the crossings, the account acts), and Make this my
+/// library and a plain-text export brought in, which open another library in its
+/// place. ONE named composition — `VariorumApp` wires exactly this — so the
+/// sweep's pin drives what ships (`MCPStopRoadsDoorTests`).
 ///
 /// **VX-818 (the VX-809 run, batch 4 — her R-818; A-809-20/-21): the server
 /// SURVIVES the lock.** `road` reads which road is tearing down
