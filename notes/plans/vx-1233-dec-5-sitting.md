@@ -213,6 +213,11 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 
 - **R-1233-32 — every reviewer reads the seam's spec in full; the tag fold loses its dual round; the phone editor keeps Fable.** "I like the addition of reading the area's spec in full. even if fable is reviwing that should be true. remove the side by side opus and fable round on the tag fold run but keep it on the phone editor." Landed: CLAUDE.md's cast line now says it for whichever model reviews, and the Fable reviewer's definition carries it (VX-1283's follow-up, PR #64, merge `2e6d3c6a4`; canon-size 126,529 / 150,000). VX-1186 carries her word that R-1151-11's dual first round is not owed. VM-271's in-flight row stands as written — Fable cold-reviews every diff of the phone's editor — read by me as what "keep it" names; said to her.
 
+### Batch 8 (2026-12-06 just past midnight, in chat; her words verbatim)
+
+- **R-1233-33 — the MCP comment pass runs now.** "also i want the MCP comment pass done now, before the next two MCP umbrellas … can you pull that forward? and should we bring this forward at all?" Answered yes: no MCP branch is open (VX-1166 and VX-1168 merged, VX-1167 and VX-1169 not started), and each later run sweeps its own touched files at its closeout. VX-1184 moved to the docs and comment pass VX-1202 (Todo, Docs, `1.7`); headless only.
+- **R-1233-34 — VX-687 and the other look items wait for her final look before 1.7.** "also - can i test 687 now? or would we have to open the debug app for me ? just make a note for me to look at it in my final pre 1.7 look (since it seems several more waves await before 1.7)" → VX-1286 (Task, Needs Lillian, `1.7`): the one checklist for that look — VX-687, VX-1219, the polish round's fixes, the Wings features, the 1.7 notes; each run that closes before 1.7 adds its look items there. Her questions on two lines of VX-982's handoff (what VX-1219 and VX-687 are) answered in chat.
+
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
 Her word (2026-12-05): "I need you to keep track of every other step we have to go through, because I will give you feedback on them one by one or a couple at a time."
