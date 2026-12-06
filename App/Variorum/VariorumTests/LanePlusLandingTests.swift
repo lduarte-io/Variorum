@@ -226,13 +226,23 @@ private struct LaneRig {
 @MainActor
 @Suite("VX-1148 — a lane's \"+\" lands its note without a flash", .serialized)
 struct LanePlusFlashTests {
+    /// The flash guard's repetition knob: one press by default; a window asks
+    /// for more with `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=N` in front of
+    /// `xcodebuild` (the host sees it without the prefix).
+    nonisolated static let flashReps: [Int] = {
+        let asked = ProcessInfo.processInfo.environment["VARIORUM_LANE_FLASH_REPS"]
+            .flatMap { Int($0) } ?? 1
+        return Array(1...max(1, asked))
+    }()
+
     /// At the top of a laned gathering, monday's "+": from the press to the
     /// arrival's end, no committed frame shows a row that stood on the page,
     /// drawn, as its blank placeholder. A GUARD, measured green with the
     /// arrival's pre-mount in place: the insert re-keys the run after the new
     /// note, and a change that lets a re-made row's placeholder reach a
     /// committed frame on the page turns it red.
-    @Test func aLanesPlusDrawsNoBlankFrame() async throws {
+    @Test(arguments: LanePlusFlashTests.flashReps)
+    func aLanesPlusDrawsNoBlankFrame(_ rep: Int) async throws {
         try await withLanedWeek { session, db, gathering, byLane in
             let rig = try await LaneRig.mount(session, db, gathering)
             defer { rig.close() }
@@ -271,16 +281,24 @@ struct LanePlusFlashTests {
             sampler.stop()
 
             // A frame is BLANK where a row that stood on the page, drawn, shows
-            // its placeholder while it is on the page in that frame.
+            // its placeholder while it is on the page in that frame. Each blank
+            // names its row's place from the new note in the column's order
+            // after the arrival (+1: the row right under it).
+            let order = BookView.outlineRows(structure: rig.structure, entries: rig.model.entries).map(\.id)
+            let newIndex = order.firstIndex(of: BookOutlineRows.Row.noteAnchor(minted))
             var blanks: [String] = []
             for (n, sample) in sampler.samples.enumerated() {
                 for anchor in shown where sample.faces[anchor] == false {
                     guard let top = sample.tops[anchor], let height = sample.heights[anchor],
                           top + height > 0, top < viewport else { continue }
-                    blanks.append("frame \(n): \(anchor.prefix(18)) at \(Int(top))")
+                    var place = "?"
+                    if let index = order.firstIndex(of: anchor), let newIndex {
+                        place = (index > newIndex ? "+" : "") + String(index - newIndex)
+                    }
+                    blanks.append("frame \(n): \(anchor.prefix(18)) at \(Int(top)) (row \(place))")
                 }
             }
-            print("VX-1148 FRAMES:", "samples=\(sampler.samples.count)", "shown=\(shown.count)",
+            print("VX-1148 FRAMES:", "rep=\(rep)", "samples=\(sampler.samples.count)", "shown=\(shown.count)",
                   "blank=\(blanks.prefix(12))")
             #expect(sampler.samples.count > 3, "non-vacuity: frames were sampled from the press to the arrival")
             #expect(BookOutlineGeometry.anchorTops[BookOutlineRows.Row.noteAnchor(minted)] != nil,
