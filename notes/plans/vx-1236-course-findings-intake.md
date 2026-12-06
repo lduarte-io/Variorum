@@ -22,6 +22,7 @@
 | VX-1251 | Castle wording: rule 8, the ledger line, the walk's stages 1 and 11, each in her wording; the walk page regenerated from its fixture | R-1236-16, -17, -19, -21, -22 |
 | VX-1253 | An AI edit's commits named as quiet commits; where people learn the 90-day tidying. Drafts come to her; only strings she approves land, with the tests that pin them. A site sentence goes onto VX-1201; a field-guide sentence onto VX-1284 | R-1236-4 |
 | VX-1254 | `notes/mcp-invisibility-residuals.md` narrowed (a draft comes to her). The two sentences on the site's MCP guide page are NOT this pass: they are written onto VX-1201 | R-1236-3 |
+| VX-1256 | A one-line dated correction in the three lanes-run records that say "round 5 clean" (E-01); the other ten records left as they are | R-1233-42, in her other session |
 
 **What the planning session's check added (2026-12-06; its record is `notes/plans/vx-1233-dec-5-sitting.md`).**
 
@@ -33,9 +34,9 @@
 
 **Closed:** VX-1250 (the Library's sort was never a disagreement), VX-1252 (the letter stays as written, all three sentences), VX-1257 (every question answered).
 
-**Moved out of the docs pass, each its own work:** VX-1249 (a small code tidy, never her call) · VX-1279 (sync: keep a detail change the other device did not touch) · VX-1280 (the sync analysis before the phone's public release) · VX-1281 (two devices dividing one block, after VM-271) · VX-1284 (a field-guide chapter on undoing) · VX-1285 ("quiet roads" named plainly wherever a person reads it; Needs Lillian) · VX-1289 (the unbuilt September memo for Lenses and Compare; its button words come back to her at kickoff) · VX-1290 (word marks in Compare) · VX-1291 (shortcut letters stay capital in the Terminal voice) · VX-1292 (a look at the newer MCP revision). VX-1255 (the sealed-column count) went to the copy umbrella VX-1288 in her other session.
+**Moved out of the docs pass, each its own work:** VX-1249 (a small code tidy, never her call) · VX-1279 (sync: keep a detail change the other device did not touch) · VX-1280 (the sync analysis before the phone's public release) · VX-1281 (two devices dividing one block, after VM-271) · VX-1284 (a field-guide chapter on undoing) · VX-1285 ("quiet roads" named plainly wherever a person reads it; Needs Lillian) · VX-1289 (the unbuilt September memo for Lenses and Compare; its button words come back to her at kickoff) · VX-1290 (word marks in Compare) · VX-1291 (shortcut letters stay capital in the Terminal voice) · VX-1292 (a look at the newer MCP revision). VX-1255 (the sealed-column count) went to the copy umbrella VX-1288 in her other session. VX-1289 and VX-1290 are Standalone, outside the Takes and Compare umbrella VX-1170, and wait for a seat at her roadmap session (her answer in her other session, R-1233-41).
 
-**Not hers to answer again, and one thing never asked.** QUESTIONS 289 and 290 were ruled on 2026-12-03 (keep as built); a planning note that listed them as open was stale. Never asked: **VX-1256** (now Needs Lillian), whether the eleven history records (section E) each get a dated correction appended or are left as they are. Until she says, the docs pass leaves them alone.
+**Not hers to answer again, and the one thing asked after the sitting.** QUESTIONS 289 and 290 were ruled on 2026-12-03 (keep as built); a planning note that listed them as open was stale. **VX-1256 is ruled** (2026-12-06, in her other session, R-1233-42: "Correct one, leave ten"): a one-line dated correction goes into each of the three lanes-run records that say "round 5 clean" (E-01); the other ten records of section E stay as they are. The docs pass lands it.
 
 **Standing words of hers from this sitting that outlive it.** A take choice per book is not being added (R-1236-26). A draft for her names what happens plainly, never a coined term or a vague filler: "quiet roads" was "too vague", "there when wanted" was "too vague". Her letter keeps its sentences where the spirit is right.
 
@@ -296,6 +297,12 @@ With this, all five sentences in VX-1237 are settled; it is ready for the docs p
 - **R-1236-33 — F-05, the newer MCP revision: "Ticket a look (Recommended)".** Ticketed as **VX-1292** (Exploration, under the MCP parity umbrella VX-1046): read the 2026-07-28 revision at its source, say what the door and its pinned toolkit would need and when it could start to matter, bring her a memo. Checked here: the toolkit is pinned at exactly 0.12.1 (`Package.swift`). The revision's contents are as the course's reviewers reported them and were not read here.
 
 **THE SITTING IS CLOSED (2026-12-06).** Every item that waited on her is ruled, already owned, or closed. One choice was never put to her and is named in FOR A LATER READER: whether VX-1256's eleven history records get a dated correction each or are left.
+
+**After the close (2026-12-06, in her other session, by the question tool; recorded there as R-1233-41 and R-1233-42 in `notes/plans/vx-1233-dec-5-sitting.md`):**
+
+- **VX-1256: "Correct one, leave ten (Recommended)".** E-01 gets a one-line dated correction in each of the three lanes-run records that say "round 5 clean"; E-02 to E-11 are left as they are.
+- **VX-1289 and VX-1290: "Out, for the roadmap session (Recommended)".** Both left VX-1170, which runs before 1.7, and are Standalone until she seats them. R-1236-28 and R-1236-29 above say "under VX-1170": that was their seat when written.
+- PR #62 merged the same day at her word (`94bb68d66`).
 
 ## Closed or dropped on the re-check
 
