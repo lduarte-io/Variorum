@@ -1,10 +1,10 @@
 # VX-1233 — the Dec 5 sitting: her handoffs, the Takes test-flake investigation, the docs pass plan
 
-**STATUS: OPEN — her look done, the investigation's runs done, two of her answers and one walk outstanding (2026-12-06 00:30; the Pro, /architect-phase).** A sitting, not a build: tickets and run organization only. No product change lands from this branch. Worktree `~/dev/variorum-vx-1233`, branch `vx-1233-dec-5-sitting`.
+**STATUS: CLOSED 2026-12-06 (merged so the wave's sessions can read it), but for one walk and the cleanup — both named in STATE AT THE CUTOVER below.** (The Pro, /architect-phase; kicked off 2026-12-05.) A sitting, not a build: tickets and run organization only. No product change lands from this branch. Worktree `~/dev/variorum-vx-1233`, branch `vx-1233-dec-5-sitting`.
 
 ## FOR A LATER READER
 
-*(Written at 2026-12-06 00:30 with the sitting still open on two of her answers and one walk; a successor finishes from "STATE AT THE CUTOVER" below.)*
+*(Written at the close, 2026-12-06. Her answers are all in; one walk and the cleanup remain, in "STATE AT THE CUTOVER" below.)*
 
 **What this sitting was.** Her five handoffs of 2026-12-03/04 handled with her, VX-1168's taken in at her word, a test investigation she asked for, and the board put in order. Records and tickets only, except two things she asked for by name: the cast rule in CLAUDE.md and the skills (VX-1283, PRs #63 and #64), and PR #60's merge with its ledgers.
 
@@ -15,7 +15,7 @@
 **What it organized:** the harness effort VX-1216 (VX-1260 "what the gate sees", then VX-1261 "faster test runs"); the polish round VX-1232; the look checklist VX-1286; the waves offered to her (the handoff's first item). The harness run's starting plan is `notes/plans/vx-1260-what-the-gate-sees.md`; the docs pass's kickoff message is in the handoff.
 
 **STATE AT THE CUTOVER (verify, do not trust):**
-- Answered by her (batch 9): the waves, with VX-1261 in wave 1 and started by the coordinator; the wave labels; VX-1151's and VX-1168's remaining calls stand. Owed at this sitting's merge: addenda to QUESTIONS #293 and #294 saying so. Owed by her before the two harness runs go overnight: a yes to the kickoff defaults in the handoff.
+- Answered by her (batch 9): the waves, with VX-1261 in wave 1 and started by the coordinator; the wave labels; VX-1151's and VX-1168's remaining calls stand. Owed at this sitting's merge: addenda to QUESTIONS #293 and #294 saying so. Her yes to the harness runs' kickoff defaults is R-1233-38.
 - Running when this was written: INV-1225, a live walk naming the merge that broke the tag field's match list; its findings go to `notes/plans/vx-1233/inv-vx-1225.md` and a comment on VX-1225.
 - The stage: claim `vx-1233`, to be released when that walk ends (zero instances first).
 - The closeout still owed: this file's banner to CLOSED; the in-flight row retired and the latest-closeout paragraph on main; the AppSpecRecord entry; QUESTIONS addenda for #293 (R-1233-25, -26, -28 and the accept-as-built answer); the run-finals line; the PR for this branch (a merge commit); the board snapshot; memory.
@@ -240,6 +240,8 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-37 — VX-1168's remaining calls stand provisionally unless high priority.** "for the AI book tools, bring whatever seems high priority up to me and the rest can stand provisionally. if nothing high prioriy is left that's fine." Read against QUESTIONS #293: none of the eight is high priority — each built option is the safer of its pair. Two named to her so she knows they exist: an AI client cannot put back her daily Journal (P-1168-8, narrowing "anything it would hold at edit"), and a book copied "with copies" tells the client only "Notes beyond your reach, if any, were not copied." while her receipt and Activity carry the count (P-1168-7). Section F closes: F1–F3 stand, F4 ruled (R-1233-25, -28), F2 ruled (R-1233-26), F5–F7 small and left with their tickets.
 - **Her question on the tag fold's design sitting** — "what is that tag fold design sitting waiting on ? can we not take care of that now ?" — answered: the fold's own memo exists (`notes/plans/vx-1151/memo-tag-fold.md`); what does not exist yet is the tag-delete memo VX-1278, which I had paired with it as one question. Nothing else holds it. Offered: a fresh session, since this one has run long — either the fold alone from its memo, or both once VX-1278's is written.
 - **Her question on the docs round's shape** answered with a recommendation for each of its five decisions (the handoff carries them).
+
+- **R-1233-38 — the overnight defaults: yes; the waves start in a new session.** "yes that's fine, i'll be starting these waves off in a new session though since your context is already full from handling all of this stuff." The four kickoff defaults in the handoff stand for VX-1260 and VX-1261.
 
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 

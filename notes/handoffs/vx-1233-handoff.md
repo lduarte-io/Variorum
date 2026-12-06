@@ -7,7 +7,7 @@
    - **Wave 2:** the tag fold (VX-1186), after its design sitting · Takes & Compare (VX-1170).
    - **Wave 3:** Wings (VX-1086) · lanes & tags polish, round 2 (VX-1232).
    - **Then:** your final look (VX-1286), the server deploy, the notes (VX-1259), 1.7.
-   - **One yes I still need, so the two harness runs can go overnight without you:** the kickoff defaults below.
+   - **The harness runs' kickoff defaults below:** you said yes ("yes that's fine"), so both can run overnight.
 2. **Start wave 1, each from a paste:**
    - The wave's stage coordinator — the message is below; it starts harness part two itself when part one has merged.
    - The harness, part one — the kickoff message is at the top of `notes/plans/vx-1260-what-the-gate-sees.md`.
@@ -15,7 +15,7 @@
 3. **Merge PR #62 first** (the other session's intake of the course's findings; held for you). The docs pass reads its record.
 4. **Yours, later:** the design sitting for the tag fold and the tag-delete memo together; your final look before 1.7 (VX-1286 — VX-687 and the glide are its first items); the Ambient sitting (VX-1213); the roadmap session.
 
-### The harness runs overnight: my defaults for their kickoff decisions (say yes, or change any)
+### The harness runs overnight: the kickoff defaults you approved
 
 1. **The test app's shape:** aim for the whole-Mac gate running with the test app brought forward from outside, so every test runs where the real app runs. The run first measures one whole activated run and reports what breaks; it adopts that shape only if the breakage is a small named set it can fix (tonight: two tests of one suite among the ten most at risk). Otherwise it stops at a helper for the focus-dependent tests and brings you the list.
 2. **The Esc race's app-side fix:** not in the harness run. It goes to Takes & Compare (VX-1170, wave 2), which shares the machinery. The harness run does the test side and adds a test that deliberately hits the race, marked as a known issue against that ticket.
