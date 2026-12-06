@@ -1,0 +1,29 @@
+//
+//  TakesFindBoardTestsZZVX701Post.swift — THROWAWAY (VX-701, INV-701), never committed.
+//
+//  Named so it sorts IMMEDIATELY AFTER `TakesFindBoardTests.swift` (and before
+//  `TakesFindPlanTests.swift`): it photographs the host again, disarms the process-wide
+//  instrument, then runs the pin's logged body twice in the state the real suite left
+//  (VX-984 unit 4's control case, its whole-target placement).
+//
+
+import AppKit
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("VX-701 probe — after the real pin (throwaway)", .serialized)
+struct ZZVX701PostProbe {
+    @Test func a_photographTheHostAndDisarm() async {
+        if ZZVX701Global.installed { ZZVX701Global.uninstall() }
+        await ZZVX701Snapshot.take("POST")
+    }
+
+    @Test func b_thePinsBodyLoggedInPlace_1() async throws {
+        try await zzvx701EscBody(.control, label: "inplace-1")
+    }
+
+    @Test func c_thePinsBodyLoggedInPlace_2() async throws {
+        try await zzvx701EscBody(.control, label: "inplace-2")
+    }
+}

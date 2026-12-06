@@ -1,0 +1,485 @@
+//
+//  ZZVX746SoakProbeTests.swift — INV-746 (VX-1233). A THROWAWAY probe under the
+//  ignored scratchpad path; never committed; identical bytes in both build trees
+//  (`ea1651659`, before VX-982; `12ab7cea2`, VX-982's merge). The tree a run is on
+//  is read at run time from a fact VX-982 added (`PaneTextAuthority.liveEdits`).
+//
+//  Suites, each selectable by TYPE name:
+//  - ZZVX746ControlTests — seed 21's own sequence (the board soak's harness and
+//    actions, copied from TakesBoardSoakTests.swift) to step 13, then
+//      (A) FORCED: the deferred mint is adopted synchronously and the board's
+//          mini cards for m1 are read at each moment of one settle turn — which
+//          moment renders the hosting view, and the soak's own check run at once
+//          (its message captured);
+//      (B) NATURAL: steps 14 and 15 with the soak's own settle, every sub-step
+//          timestamped, the debounce's settle and every adoption captured.
+//  - ZZVX746RealSoakTests — the REAL TakesBoardSoakTests body (seeds 7 then 21,
+//    as the real test runs them), repeated; every issue captured and counted.
+//  Knobs (pass each as TEST_RUNNER_<NAME>): VX746_PROBE_OFF=1 skips both suites;
+//  VX746_CONTROL_REPS (3) · VX746_CONTROL_LOAD (0) · VX746_REPS (8) ·
+//  VX746_LOADS ("0") · VX746_PERIOD (16) — a LOAD is the milliseconds the main
+//  thread is held (usleep, no CPU) in every PERIOD, inside this process only.
+//  Every line is printed with the prefix "VX746[" so a log grep finds them.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import Observation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum VX746 {
+    static let env = ProcessInfo.processInfo.environment
+    static var on: Bool { env["VX746_PROBE_OFF"] != "1" }
+    /// The tree, from a runtime fact VX-982 added (`PaneTextAuthority.liveEdits`).
+    static let tree: String = Mirror(reflecting: PaneTextAuthority()).children
+        .contains { $0.label == "liveEdits" } ? "with-982" : "pre-982"
+    static func log(_ line: String) {
+        let text = "VX746[\(tree)] \(line)"
+        print(text)
+        if let path = env["VX746_OUT"], let data = (text + "\n").data(using: .utf8) {
+            if let handle = FileHandle(forWritingAtPath: path) {
+                handle.seekToEndOfFile()
+                handle.write(data)
+                try? handle.close()
+            } else {
+                FileManager.default.createFile(atPath: path, contents: data)
+            }
+        }
+    }
+    static func int(_ key: String, _ fallback: Int) -> Int {
+        env[key].flatMap { Int($0) } ?? fallback
+    }
+    static func ints(_ key: String, _ fallback: [Int]) -> [Int] {
+        env[key].map { $0.split(separator: ",").compactMap { Int($0) } } ?? fallback
+    }
+    static func ms(_ since: Date, _ now: Date = Date()) -> String {
+        String(format: "%.1f", now.timeIntervalSince(since) * 1000)
+    }
+}
+
+/// Holds the main thread `busyMs` in every `periodMs` (usleep — no CPU), so
+/// main-actor jobs queue behind it and drain together, as they do behind other
+/// suites' work in a whole-target run. Inside this process only.
+@MainActor
+final class VX746Contention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+/// Timestamps every write of the model's `projection` (willSet, re-armed per
+/// change) and m1's fan size once it has landed.
+@MainActor
+final class VX746AdoptionWatch {
+    let model: TakesViewModel
+    let block: String
+    private(set) var seen: [(at: Date, m1: Int)] = []
+    init(model: TakesViewModel, block: String) {
+        self.model = model
+        self.block = block
+    }
+    func arm() {
+        withObservationTracking {
+            _ = model.projection
+        } onChange: { [weak self] in
+            let now = Date()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.seen.append((now, self.model.projection.fans[self.block]?.count ?? 0))
+                self.arm()
+            }
+        }
+    }
+}
+
+// MARK: - The control: seed 21 to step 13, then the forced and the natural reads
+
+@MainActor
+@Suite("VX746 probe — seed 21's step-13 deferral and when the board renders",
+       .serialized, .enabled(if: VX746.on))
+struct ZZVX746ControlTests {
+    // The soak's harness, copied verbatim (TakesBoardSoakTests.swift:44-99).
+    private func pump(_ seconds: TimeInterval = 0.03) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView, turns: Int = 3,
+        trace: ((String) -> Void)? = nil
+    ) async {
+        for t in 0..<turns {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            trace?("turn\(t).layout")
+            pump()
+            trace?("turn\(t).pump")
+            await Task.yield()
+            trace?("turn\(t).yield")
+            try? await Task.sleep(for: .milliseconds(15))
+            trace?("turn\(t).sleep")
+        }
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private struct PaneIdentity {
+        let role: String
+        let variantID: String
+        let view: PaneTextView
+    }
+
+    private func identifiedPanes(in view: NSView) -> [PaneIdentity] {
+        panes(in: view).compactMap { pane in
+            guard let raw = pane.identifier?.rawValue, raw.hasPrefix("pane:") else { return nil }
+            let parts = raw.dropFirst("pane:".count).split(
+                separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
+            guard parts.count == 2, parts[1] != "-" else { return nil }
+            return PaneIdentity(role: String(parts[0]), variantID: String(parts[1]), view: pane)
+        }
+    }
+
+    private func blockID(of variantID: String, _ model: TakesViewModel) -> String? {
+        for (blockID, fan) in model.projection.fans
+        where fan.contains(where: { $0.id == variantID }) {
+            return blockID
+        }
+        return model.projection.slots.first { $0.variantID == variantID }?.blockID
+    }
+
+    /// The soak's invariant 5, verbatim (TakesBoardSoakTests.swift:161-170).
+    private func checkStrips(_ hosting: NSView, _ model: TakesViewModel, tag: String) {
+        let identified = identifiedPanes(in: hosting)
+        var miniPerBlock: [String: Int] = [:]
+        for pane in identified where pane.role == "mini" {
+            guard let block = blockID(of: pane.variantID, model) else { continue }
+            miniPerBlock[block, default: 0] += 1
+        }
+        for (block, count) in miniPerBlock {
+            let fanCount = model.projection.fans[block]?.count ?? 0
+            #expect(count == fanCount,
+                    "[\(tag)] block \(block.suffix(4)) strips \(count) cards for a fan of \(fanCount)")
+        }
+    }
+
+    /// m1's rendered mini cards (the soak's mapping: the variant's block in the
+    /// model's projection).
+    private func minis(_ hosting: NSView, _ model: TakesViewModel, block: String) -> Int {
+        identifiedPanes(in: hosting).filter {
+            $0.role == "mini" && blockID(of: $0.variantID, model) == block
+        }.count
+    }
+
+    @Test func seed21sStep13DeferralAndWhenTheBoardRenders() async throws {
+        let reps = VX746.int("VX746_CONTROL_REPS", 3)
+        let load = VX746.int("VX746_CONTROL_LOAD", 0)
+        let period = VX746.int("VX746_PERIOD", 16)
+        VX746.log("CONTROL begin reps=\(reps) load=\(load)/\(period)ms")
+        for rep in 0..<reps {
+            try await oneRun(rep: rep, forced: true, load: load, period: period)
+            try await oneRun(rep: rep, forced: false, load: load, period: period)
+        }
+        VX746.log("CONTROL end")
+    }
+
+    /// The soak's body for seed 21 (TakesBoardSoakTests.swift:177-351), copied,
+    /// stopped after step 13's check (forced) or after step 15's (natural).
+    private func oneRun(rep: Int, forced: Bool, load: Int, period: Int) async throws {
+        let seed: UInt64 = 21
+        let arm = forced ? "FORCED" : "NATURAL"
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let defaults = UserDefaults.standard
+        let saved = ["takesGridRows", "takesGridCols", "takesBeneathCount"].map {
+            ($0, defaults.object(forKey: $0))
+        }
+        defaults.set(2, forKey: "takesGridRows")
+        defaults.set(1, forKey: "takesGridCols")
+        defaults.set(2, forKey: "takesBeneathCount")
+        defer {
+            for (key, value) in saved {
+                if let value { defaults.set(value, forKey: key) }
+                else { defaults.removeObject(forKey: key) }
+            }
+        }
+        let contention = VX746Contention(busyMs: load, periodMs: period)
+        defer { contention.stop() }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: seed))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let base = String(repeating: "soaked prose that outgrows the strip rule. ", count: 6)
+            let (postID, blocks): (String, [String]) = try {
+                let post = try session.operations.createPost(title: "soak post")
+                let m1 = try session.operations.newBlock(in: post.id, text: base + "One.")
+                let m2 = try session.operations.newBlock(in: post.id, text: base + "Two.")
+                let m3 = try session.operations.newBlock(in: post.id, text: base + "Three.")
+                for source in [m1, m1, m2] {
+                    let take = try session.operations.branchVariant(
+                        source.block.id, from: source.variant.id)
+                    try session.operations.autosave(
+                        take.id, text: base + "take on \(source.block.id.suffix(4)).",
+                        charDelta: 6)
+                }
+                return (post.id, [m1.block.id, m2.block.id, m3.block.id])
+            }()
+            let m1 = blocks[0]
+
+            let model = TakesViewModel(session: session, postID: postID)
+            let observing = Task { await model.start() }
+            let window = NSWindow(
+                contentRect: NSRect(x: 80, y: 80, width: 1200, height: 900),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer {
+                observing.cancel()
+                model.teardown()
+                window.orderOut(nil)
+                window.close()
+            }
+            let hosting = NSHostingView(
+                rootView: TakesBoardView(session: session, postID: postID, model: model))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            for _ in 0..<40 where model.projection.slots.isEmpty {
+                await settle(window, hosting, turns: 1)
+            }
+            VX746.log("\(arm) rep=\(rep) mounted block-m1=\(m1.suffix(4)) window.isVisible=\(window.isVisible) occlusionVisible=\(window.occlusionState.contains(.visible)) isKey=\(window.isKeyWindow) appActive=\(NSApp.isActive)")
+
+            var generator = SeededGenerator(seed: seed &+ 99)
+            var step = 0
+            var typedAt = Date()
+
+            @MainActor func randomVariant() -> (blockID: String, variantID: String)? {
+                let blockID = blocks.randomElement(using: &generator)!
+                if let fan = model.projection.fans[blockID], !fan.isEmpty,
+                   let take = fan.randomElement(using: &generator) {
+                    return (blockID, take.id)
+                }
+                guard let slot = model.projection.slots.first(where: { $0.blockID == blockID }),
+                      let variantID = slot.variantID else { return nil }
+                return (blockID, variantID)
+            }
+
+            // The soak's `perform`, verbatim but for the counts it no longer needs.
+            @MainActor func perform(_ action: String) async {
+                switch action {
+                case "focus":
+                    guard let target = randomVariant() else { return }
+                    model.focus(TakesViewModel.PaneKey(
+                        columnID: TakesBoardView.fanColumnID,
+                        blockID: target.blockID, variantID: target.variantID))
+                case "type":
+                    guard let pane = model.focusedPane else { return }
+                    model.paneEdited(
+                        variantID: pane.variantID,
+                        newText: base + "typed at step \(step) seed \(seed).")
+                case "choose":
+                    guard let target = randomVariant() else { return }
+                    await model.choose(blockID: target.blockID, variantID: target.variantID)
+                case "expand":
+                    model.toggleExpanded(blocks.randomElement(using: &generator)!)
+                case "expandAll":
+                    model.expandAllFans()
+                case "closeAll":
+                    model.closeAllFans()
+                case "branch":
+                    guard let target = randomVariant() else { return }
+                    _ = await model.branchTake(
+                        blockID: target.blockID, from: target.variantID)
+                case "blank":
+                    _ = await model.newBlankTake(
+                        blockID: blocks.randomElement(using: &generator)!)
+                case "blankChoose":
+                    await model.newBlankTakeAsChosen(
+                        blockID: blocks.randomElement(using: &generator)!)
+                case "style":
+                    let styles: [FanStyle] = [.stack, .carousel, .marginGrid, .slotSplit]
+                    await model.setFanStyle(styles.randomElement(using: &generator)!)
+                case "adopt":
+                    await model.saveCurrentChoicesAsLens(name: "soak lens \(step)")
+                    if let lens = model.projection.lenses.last {
+                        await model.adoptLens(lens.id)
+                    }
+                case "page":
+                    guard let block = blocks.randomElement(using: &generator) else { return }
+                    model.stepPage(
+                        "rail-\(block)", by: Bool.random(using: &generator) ? 1 : -1,
+                        limit: 3)
+                default:
+                    Issue.record("unknown soak action \(action)")
+                }
+            }
+
+            let core = ["focus", "type", "choose", "expand", "branch", "style",
+                        "blank", "blankChoose", "adopt", "page"]
+            let pool = core + ["expandAll", "closeAll", "focus", "type", "type",
+                               "choose", "expand", "page"]
+            var script = core
+            for _ in 0..<14 {
+                script.append(pool.randomElement(using: &generator)!)
+            }
+            _ = Int.random(in: 8..<script.count, using: &generator)  // remountAt (20): never reached here
+
+            /// Synchronous on purpose: an await here would let the deferred
+            /// pipeline settle and render before the forced adoption.
+            @MainActor func freshProjection() throws -> Queries.TakesProjection {
+                try db.read { try Queries.takesProjection($0, post: postID) }
+            }
+            @MainActor func storeM1() -> Int {
+                (try? db.read { try Queries.activeFans($0, blockIDs: [m1])[m1]?.count ?? 0 }) ?? -1
+            }
+            @MainActor func state(_ label: String) -> String {
+                "\(label) +\(VX746.ms(typedAt))ms minis(m1)=\(minis(hosting, model, block: m1)) proj(m1)=\(model.projection.fans[m1]?.count ?? 0) store(m1)=\(storeM1()) dirty=\(model.autosave.isDirty)"
+            }
+
+            // The natural arm's witnesses: the debounce's settle and every adoption.
+            let settledAt = LockIsolated<[Date]>([])
+            let settleToken = model.autosave.observe(onSettled: { settledAt.withValue { $0.append(Date()) } })
+            defer { model.autosave.stopObserving(settleToken) }
+            let adoptions = VX746AdoptionWatch(model: model, block: m1)
+
+            let lastStep = forced ? 13 : 15
+            for (i, action) in script.enumerated() where i <= lastStep {
+                step = i
+                if i == 12 { typedAt = Date() }
+                if i == 13 && !forced { adoptions.arm() }
+                await perform(action)
+                if i >= 13 && !forced {
+                    await settle(window, hosting) { VX746.log("NATURAL rep=\(rep) step=\(i) \(state($0))") }
+                } else {
+                    await settle(window, hosting)
+                }
+                if i >= 12 { VX746.log("\(arm) rep=\(rep) step=\(i) \(action) CHECK \(state("check"))") }
+                let tag = "seed \(seed) step \(i) \(action)"
+                let captured = LockIsolated<[String]>([])
+                Testing.withKnownIssue(isIntermittent: true) {
+                    checkStrips(hosting, model, tag: tag)
+                } matching: { issue in
+                    captured.withValue { $0.append(issue.comments.map(\.rawValue).joined(separator: " ")) }
+                    return true
+                }
+                for message in captured.value {
+                    VX746.log("\(arm) rep=\(rep) RED \(message)")
+                }
+            }
+
+            if forced {
+                // (A) The deferred mint, adopted NOW, then the board read at each
+                // moment of one settle turn.
+                let before = state("pre-adopt")
+                guard (model.projection.fans[m1]?.count ?? 0) < storeM1() else {
+                    VX746.log("FORCED rep=\(rep) NO-DEFERRAL at step 13's check: \(before)")
+                    return
+                }
+                VX746.log("FORCED rep=\(rep) DEFERRED \(before)")
+                let fresh = try freshProjection()
+                let adoptAt = Date()
+                model.adopt(fresh)
+                VX746.log("FORCED rep=\(rep) r0.adopted \(state("r0"))")
+                let captured = LockIsolated<[String]>([])
+                Testing.withKnownIssue(isIntermittent: true) {
+                    checkStrips(hosting, model, tag: "seed 21 step 13 forced-adopt")
+                } matching: { issue in
+                    captured.withValue { $0.append(issue.comments.map(\.rawValue).joined(separator: " ")) }
+                    return true
+                }
+                VX746.log("FORCED rep=\(rep) r0.check \(captured.value.isEmpty ? "GREEN" : "RED " + captured.value.joined(separator: " / "))")
+                await Task.yield()
+                VX746.log("FORCED rep=\(rep) r1.yield +\(VX746.ms(adoptAt))ms \(state("r1"))")
+                try? await Task.sleep(for: .milliseconds(15))
+                VX746.log("FORCED rep=\(rep) r2.sleep15 +\(VX746.ms(adoptAt))ms \(state("r2"))")
+                pump()
+                VX746.log("FORCED rep=\(rep) r3.pump30 +\(VX746.ms(adoptAt))ms \(state("r3"))")
+                hosting.layoutSubtreeIfNeeded()
+                VX746.log("FORCED rep=\(rep) r4.layout +\(VX746.ms(adoptAt))ms \(state("r4"))")
+            } else {
+                for (n, at) in settledAt.value.enumerated() {
+                    VX746.log("NATURAL rep=\(rep) settle#\(n) +\(VX746.ms(typedAt, at))ms")
+                }
+                for (n, entry) in adoptions.seen.enumerated() {
+                    VX746.log("NATURAL rep=\(rep) adopt#\(n) +\(VX746.ms(typedAt, entry.at))ms proj(m1)=\(entry.m1)")
+                }
+            }
+        }
+    }
+}
+
+// MARK: - The real soak, repeated
+
+@MainActor
+@Suite("VX746 probe — the real board soak, repeated", .serialized, .enabled(if: VX746.on))
+struct ZZVX746RealSoakTests {
+    @Test func theRealSoakRepeated() async throws {
+        let reps = VX746.int("VX746_REPS", 8)
+        let loads = VX746.ints("VX746_LOADS", [0])
+        let period = VX746.int("VX746_PERIOD", 16)
+        VX746.log("REAL begin reps=\(reps) loads=\(loads) period=\(period)ms")
+        for load in loads {
+            var redRuns = 0
+            var redsAt1415 = 0
+            for rep in 0..<reps {
+                let contention = VX746Contention(busyMs: load, periodMs: period)
+                for seed in [7, 21] as [UInt64] {
+                    let captured = LockIsolated<[String]>([])
+                    let began = Date()
+                    // `try`: the `matching:` form is `rethrows` (an error the
+                    // matcher declines rethrows); this matcher takes every issue.
+                    try await Testing.withKnownIssue(isIntermittent: true) {
+                        try await TakesBoardSoakTests().randomizedBoardSoakHoldsEveryInvariant(seed: seed)
+                    } matching: { issue in
+                        captured.withValue {
+                            $0.append(issue.comments.map(\.rawValue).joined(separator: " ")
+                                + " :: " + String(describing: issue))
+                        }
+                        return true
+                    }
+                    let messages = captured.value
+                    if !messages.isEmpty { redRuns += 1 }
+                    if seed == 21, messages.contains(where: {
+                        $0.contains("step 14 ") || $0.contains("step 15 ")
+                    }) { redsAt1415 += 1 }
+                    VX746.log("REAL load=\(load) rep=\(rep) seed=\(seed) \(VX746.ms(began))ms \(messages.isEmpty ? "GREEN" : "RED")")
+                    for message in messages {
+                        VX746.log("REAL load=\(load) rep=\(rep) seed=\(seed) ISSUE \(message)")
+                    }
+                }
+                contention.stop()
+            }
+            VX746.log("REAL load=\(load) SUMMARY reps=\(reps) red-cases=\(redRuns) seed21-step14/15-reds=\(redsAt1415)")
+        }
+        VX746.log("REAL end")
+    }
+}
