@@ -8,9 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-365 (RUN VX-548, batch 2a — the run record
-// `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`, BATCH 2a RECORD; born as the
-// VX-336 U9 UNIT RECORD's OWED 4, the sibling VX-361 left out of scope).
+// VX-365 (the sibling of VX-361's answer).
 //
 // THE TRACED MECHANISM: `add_note_to_book` runs the hand-add's ONE choke point
 // (`Operations.addNoteToBook` → `addPostToReading`), whose last line applies the
@@ -18,11 +16,10 @@ import Testing
 // application road). So a note added to a book with an outflow WEARS the outflow's
 // tags when the act lands — while the answer (`MCPWriteTools.perform`'s
 // `.addNoteToBook` arm) said only `{note_id, book_id, section_id?}`. A client that
-// meant to tag the note learned nothing; VX-361 fixed exactly this for `create_note`
-// and one `import_document`, and kept `add_note_to_book` out of its scope.
+// meant to tag the note learned nothing — the gap VX-361 closed for `create_note`
+// and one `import_document`.
 //
-// The build (VX-361's shape, P-VX361-1 — the brief's "applied-then-outflow, each
-// once"): the answer gains `tag_ids` + parallel `tags` (paths) — EVERY tag the note
+// The answer (VX-361's shape, P-VX361-1) carries `tag_ids` + parallel `tags` (paths) — EVERY tag the note
 // wears when the act lands: the note's own tags first, in the order they were
 // applied, then the outflow's in outflow order, a tag listed once at its first place —
 // composed INSIDE the act's transaction (no read after the commit). Always present

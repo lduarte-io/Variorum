@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U3 — VX-173 (the door half): `add_takes` and `add_comments`, the
+// VX-173 (the door half): `add_takes` and `add_comments`, the
 // suggest rung's BATCH doors. One note per call; ONE transaction with the grant
 // guard first inside it; ONE client-named undo entry; ALL-OR-NOTHING — any
 // item's refusal refuses the whole batch, naming the item; a stated cap (200),
@@ -119,8 +119,8 @@ struct MCPBatchDoorsServerTests {
             #expect(rows.map(\.text)
                     == ["First, in English.", "Second, in English.", "Third, in English.", "", "Fifth, in English.",
                         "First, again."])
-            // VX-267 (JUSTIFIED EDIT, the ritual — VX-336 U5a): `<client> · <label>`,
-            // or the client alone with no label ("suggested" dropped).
+            // VX-267: `<client> · <label>`, or the client alone with no label
+            // (never "suggested").
             #expect(rows.first?.label == "claude-code \u{00B7} english")
             #expect(rows.count > 2 && rows[2].label == "claude-code")
             #expect(rows.allSatisfy { $0.locked == 0 })

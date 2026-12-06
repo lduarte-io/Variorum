@@ -9,17 +9,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-c U5 — THE AI'S ADVICE (D-2; her kickoff: "notes / documentation for the
-// user need to be made clear (especially since that's what a user's AI might
-// need as advice too)") and the one fact the docs say that no pin said yet:
-// SNIPPETS ARE NOT REACHABLE through the door (round 5, ratified at round 6).
+// THE AI'S ADVICE (D-2) and a fact the docs say: SNIPPETS ARE NOT REACHABLE
+// through the door.
 //
 // The advice is `MCPSession.instructions`, which every client reads at
 // `initialize` before it holds a single grant. These pins keep it from
 // drifting silently: its stated length bound; every tool it names declared in
 // the catalog; the document format's markers read from `VariorumDocument`;
-// the U1 ladder's two carries (F5 — no "Every refusal says why."; R2-8 —
-// search serves standing grants only); and its arrival over a real socket.
+// two facts it keeps (no "Every refusal says why."; R2-8 — search serves
+// standing grants only); and its arrival over a real socket.
 
 private func call(
     _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value]
@@ -34,14 +32,8 @@ struct MCPAdviceServerTests {
     // MARK: - The advice's letter
 
     @Test func theAdviceIsBoundedAsStated() {
-        // 13n-c: her ruled bound (P-13nc-U5-5 — 1,500 → 2,000, "a bit of
-        // wiggle room for future updates"); the pin keeps its form.
-        // VX-197 (VX-336 U8a — A JUSTIFIED EDIT, the ritual): R-VX184-3, her
-        // ruling carried from VX-184's pre-run sitting — 2,000 → 3,000, the
-        // bound and its pin moved together.
-        // VX-640 (A JUSTIFIED EDIT, the ritual — her ruling 2026-10-28, QUESTIONS
-        // #245: "i think it's fine to raise the limit to 3100? I don't see why
-        // not"): 3,000 → 3,100, the bound and its pin moved together.
+        // R-VX184-3's bound, raised to 3,100 at QUESTIONS #245 (VX-640): the
+        // bound and its pin move together.
         #expect(MCPSession.instructionsBound == 3_100)
         #expect(advice.count <= MCPSession.instructionsBound,
                 "the advice is \(advice.count) characters — a client may carry it in every turn")
@@ -52,23 +44,8 @@ struct MCPAdviceServerTests {
     /// is a tool the catalog declares — and the bare `search` it names is too.
     @Test func everyToolTheAdviceNamesIsDeclared() throws {
         let names = advice.matches(of: /\b[a-z]+(?:_[a-z]+)+\b/).map { String($0.output) }
-        // 13n-c U6 (A JUSTIFIED EDIT, the ritual): the gatherings clause names
-        // list_books and the move names move_note_to_wing.
-        // VX-197 (VX-336 U8a — A JUSTIFIED EDIT, the ritual): the U7 carries
-        // name the recovery tool (list_my_activity), the organization advice
-        // names the copy road (duplicate_note) — and the paging clause names
-        // ONE parameter, read_note's ids_only, which must be a declared input
-        // of read_note (a parameter is not a tool).
-        // VX-392 (VX-348 U5 adjudication — A JUSTIFIED EDIT, the ritual): the
-        // grants clause says where a wing_id comes from (list_wings), per
-        // R-VX348-5's "the instructions point at it".
-        // VX-549 (A JUSTIFIED EDIT — the ratified supersession of VX-273's
-        // facts-only rule): the gatherings clause now names create_note (a new
-        // note written into a gathering) where it named list_books.
-        // VX-619 (A JUSTIFIED EDIT — the VX-620 run, batch 3, the instructions'
-        // trade): move_note_to_wing's sentence left the advice to make room for
-        // the lock/quit sentence; its rule stays in the tool's own description
-        // (pinned in `theAdviceSaysTheSameFactsTheGuideTeaches`).
+        // The paging clause names ONE parameter, read_note's ids_only, which
+        // must be a declared input of read_note (a parameter is not a tool).
         let parameters: Set<String> = ["ids_only"]
         #expect(Set(names) == Set(["read_note", "show_in_app", "create_note",
                                    "list_my_activity", "duplicate_note", "list_wings"]).union(parameters),
@@ -100,7 +77,7 @@ struct MCPAdviceServerTests {
         let positions = rungs.compactMap { advice.range(of: $0)?.lowerBound }
         #expect(positions.count == 4 && positions == positions.sorted(), "the four rungs, in order")
         #expect(advice.contains("each including those before it"))
-        // VX-549 (A JUSTIFIED EDIT): a gathering joins the grant places.
+        // VX-549: a gathering is a grant place.
         #expect(advice.contains("a note, a book, a gathering or a wing"))
         #expect(advice.contains("for once, until you disconnect, or always"))
         #expect(advice.contains("(the open book)"))
@@ -109,43 +86,37 @@ struct MCPAdviceServerTests {
         #expect(advice.contains("snippets are not reachable at all"))
         #expect(advice.contains("answers exactly as if it did not exist"))
         #expect(advice.contains("don't retry around it: tell the author what you need"))
-        // Stage B R1 B13 / O-2 (A JUSTIFIED EDIT — the ritual): the advice
-        // names "the author", never a pronoun that assumes theirs.
+        // O-2: the advice names "the author", never a pronoun that assumes
+        // theirs.
         #expect(advice.contains("Never call show_in_app unless the author asks"))
         #expect(advice.contains("one undo for the author, named after you"))
-        // 13n-c U6 — VX-273 and VX-160, the guide's lesson 3 fourth card; the
-        // move's two rungs. VX-549 — FLIPPED DELIBERATELY (her sitting
-        // 2026-10-27, RATIFIED: "the supersession of VX-273's facts-only rule
-        // is RATIFIED. Gathering joins the grant scopes"): the advice said "A
-        // wing grant also reads that wing's gatherings … none is ever granted
-        // alone"; it now says what a gathering grant reaches, and what
-        // create_note into one does.
+        // VX-549: the advice says what a gathering grant reaches, and what
+        // create_note into one does; VX-273's superseded facts-only sentence
+        // ("… none is ever granted alone") stays gone.
         #expect(advice.contains("A gathering grant reaches the notes its rule gathers now"))
         #expect(advice.contains("create_note into one applies its tags"))
         #expect(!advice.contains("none is ever granted alone"))
         #expect(MCPToolCatalog.createNote.scopes.contains(.gathering), "the catalog's fact the sentence states")
-        // VX-619 (A JUSTIFIED EDIT — the VX-620 run, batch 3, THE TRADE inside
-        // R-VX184-3's 3,000): "move_note_to_wing needs edit on the note and write
-        // new on the wing it goes to" left the advice for the lock/quit sentence.
-        // No claim a client reads went with it: the tool's own description says
-        // it word for word, and the tool is listed only to a client holding edit.
+        // VX-619: move_note_to_wing's two rungs are not in the advice (R-VX184-3's
+        // bound). No claim a client reads is lost: the tool's own description
+        // says it word for word, and the tool is listed only to a client holding
+        // edit.
         #expect(!advice.contains("move_note_to_wing"), "traded out of the advice (VX-619)")
         #expect(MCPToolCatalog.moveNoteToWing.description.contains(
             "Needs edit on the note and write new on the wing it goes to."), "…said where the tool is described")
         #expect(MCPToolCatalog.moveNoteToWing.rung == .edit, "the catalog's fact the sentence states")
     }
 
-    // MARK: - VX-619 (the VX-620 run, batch 3 — her C pick): a quit ends every connection — VX-818: a lock keeps them
+    // MARK: - VX-619: a quit ends every connection — VX-818: a lock keeps them
 
-    /// The advice says it plainly (provider-neutral — O-4: no client's own
-    /// command is named in the advice; the guide's setup lesson names Claude
-    /// Code's), and the sentence's mechanics are EXECUTED: a stop — the quit's
+    /// The advice says it plainly (provider-neutral — O-4: no provider is
+    /// named in the advice, the reconnect command only as an example; the
+    /// guide's setup lesson names Claude Code's road), and the sentence's mechanics are EXECUTED: a stop — the quit's
     /// (and her switch's) own step — ends every live connection, and once the
     /// server is back a reconnect is served again.
     ///
-    /// VX-818 (A JUSTIFIED EDIT, the ritual — the VX-809 run, batch 4; her R-818,
-    /// A-809-20): a LOCK no longer ends a connection. The sentence says the new
-    /// posture ("…quitting it ends every connection, by design, so reconnect once
+    /// VX-818 (R-818, A-809-20): a LOCK ends no connection. The sentence says
+    /// so ("…quitting it ends every connection, by design, so reconnect once
     /// it's back (e.g. with /mcp); while it's locked, calls say so until it's
     /// unlocked."), and its lock half is executed too: the host suspended and the
     /// store closed beneath it (the lock road's step and the pool's close), a call
@@ -153,8 +124,7 @@ struct MCPAdviceServerTests {
     /// served — no reconnect. RED ON OLD (the letter): the old sentence said a lock
     /// ends every connection.
     @Test func theAdviceSaysAQuitEndsEveryConnectionAndALockKeepsThem() async throws {
-        // VX-640 (A JUSTIFIED EDIT, the ritual — her RB-13 ruling, 2026-10-28):
-        // the sentence names the reconnect road, /mcp, as an example and with no
+        // RB-13: the sentence names the reconnect road, /mcp, as an example and with no
         // provider's name (O-4's net bans names, not the command).
         #expect(advice.contains(
             "open while Variorum runs: quitting it ends every connection, by design, "
@@ -190,22 +160,21 @@ struct MCPAdviceServerTests {
         }
     }
 
-    /// The U1 ladder's two carries. F5: a fenced or unshared target answers
-    /// the ONE not-shared answer by design (T-2), so "every refusal says why"
-    /// was false. R2-8: search never serves a once grant.
+    /// Two facts the advice keeps. A fenced or unshared target answers the ONE
+    /// not-shared answer by design (T-2), so "every refusal says why" would be
+    /// false. R2-8: search never serves a once grant.
     @Test func theLadderCarriesLanded() {
         #expect(!advice.contains("Every refusal says why"))
         #expect(advice.contains("search covers standing grants only; read a once grant's note by id."))
         #expect(MCPToolCatalog.search.needsStandingReach, "the catalog's fact the sentence states")
     }
 
-    // MARK: - VX-197 (VX-336 U8a): the advice at 3,000 — the U7 carries, the
+    // MARK: - VX-197: what is listed on approval, paging and recovery, the
     // edit rung's reach, the organization advice, the three acts that stay the
     // author's (R-VX184-2), and ONE link (R-VX184-4)
 
-    /// U7's carry (builder A's OWED 6): "Tools appear only for what they have
-    /// shared" is UNTRUE once list_my_activity lists at zero reach
-    /// (P-VX261-2). The line says the built rule, tied to the catalog: the
+    /// "Tools appear only for what they have shared" would be UNTRUE, since
+    /// list_my_activity lists at zero reach (P-VX261-2). The line says the built rule, tied to the catalog: the
     /// ONE tool listed on approval alone is list_my_activity.
     @Test func theToolsLineSaysWhatIsListedOnApproval() {
         #expect(!advice.contains("Tools appear only for what they have shared"))
@@ -216,9 +185,8 @@ struct MCPAdviceServerTests {
                 "the catalog's fact the sentence states")
     }
 
-    /// The paging and digest roads (U7's carries, builder B's OWED 3), said
-    /// WITHOUT a number: the page bound and the limit's numbers live in
-    /// read_note's description (U7c's sentence), so nothing a window measures
+    /// The paging and digest roads, said WITHOUT a number: the page bound and
+    /// the limit's numbers live in read_note's description, so nothing a window measures
     /// can falsify the advice. And the recovery road after a lost answer.
     @Test func theAdviceNamesPagingDigestsAndRecoveryWithNoNumber() {
         #expect(advice.contains(
@@ -251,8 +219,7 @@ struct MCPAdviceServerTests {
         }
     }
 
-    /// The organization advice (the plan's "U7: the AI's docs" item 2, her
-    /// recipes' spirit): notes over chat, books and chapters, tags and books
+    /// The organization advice (her recipes' spirit): notes over chat, books and chapters, tags and books
     /// that collect by tag rules, takes over edits, comments for review, and
     /// duplicate_note for a revision Compare lines up (VX-311 · VX-298).
     @Test func theAdviceEncouragesOrganization() {
@@ -269,9 +236,9 @@ struct MCPAdviceServerTests {
         }
     }
 
-    /// R-VX184-2: Private, Seal and Own stay the author's alone — "though the
-    /// AI should know about them so it can tell a user that they might want
-    /// that." No tool sets them (the catalog's fact).
+    /// R-VX184-2: Private, Seal and Own stay the author's alone, and the AI
+    /// knows them so it can tell a user they might want one. No tool sets them
+    /// (the catalog's fact).
     @Test func theAdviceSaysTheThreeActsAreTheAuthorsAlone() {
         #expect(advice.contains(
             "Three acts are the author's alone: marking something Private, sealing a book (finished, its text "
@@ -304,12 +271,11 @@ struct MCPAdviceServerTests {
     @Test func aRealClientReadsTheAdviceAtInitializeBeforeItHoldsAnything() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
-        // VX-168 (A JUSTIFIED EDIT, the ritual): a new client arrives with
-        // its setup's key — a bare one is refused before `initialize`.
-        // VX-132 (A JUSTIFIED EDIT, the ritual): through the harness's bounded
+        // VX-168: a new client arrives with its setup's key — a bare one is
+        // refused before `initialize`. VX-132: through the harness's bounded
         // client (the same SDK client on the same socket road, its acts
-        // time-limited) instead of a hand-built one; `initialized` is what
-        // `initialize` answered — exactly what `Client.connect` returned here.
+        // time-limited); `initialized` is what `initialize` answered — exactly
+        // what `Client.connect` returned here.
         let connection = try await h.connect(as: "a-new-client")
         #expect(connection.client.initialized.instructions == MCPSession.instructions,
                 "the advice, verbatim, at initialize")
@@ -318,7 +284,7 @@ struct MCPAdviceServerTests {
         await h.hangUp(connection)
     }
 
-    // MARK: - Snippets are not reachable (round 5's fact, the docs' sentence, pinned)
+    // MARK: - Snippets are not reachable (the docs' sentence, pinned)
 
     /// Under the WIDEST reach there is — a Home-wing EDIT grant AND the open
     /// book — a scraps group answers exactly as an id that names nothing, on
@@ -379,9 +345,8 @@ struct MCPAdviceServerTests {
 
     // MARK: - Her sitting's ask: the while-connected duration's BUILT meaning
 
-    /// The advice says what "until you disconnect" actually does (her sitting,
-    /// 2026-10-11 — "so a confused user who asks their AI hears the real
-    /// answer"), and each clause is EXECUTED here against the host's own
+    /// The advice says what "until you disconnect" actually does, so a user
+    /// who asks their AI hears the real answer, and each clause is EXECUTED here against the host's own
     /// lifecycle: the grant belongs to the client's NAME (a connection opened
     /// AFTER the grant keeps it alive), it ends when that name's LAST open
     /// connection closes (`MCPServerHost.ended`), a reconnect does not bring it

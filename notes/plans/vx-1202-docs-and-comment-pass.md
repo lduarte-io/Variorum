@@ -198,7 +198,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
 | 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
-| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 … 2A-4 (the suites) to come |
+| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 (the first 42 suite files) IN-PROGRESS (see its LIVE STATUS); 2A-3 … 2A-7 to come |
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, `e1b92841c`) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
@@ -978,3 +978,29 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 **Verification (the quiet lifted, run in the foreground at the batch's end):** `swift build` — `Build complete! (26.54 sec)`; `swift test --filter VariorumMCPTests` — `✔ Test run with 925 tests in 159 suites passed after 29.395 seconds.` One build warning sits in this folder and is code, untouched: `MCPWriteTools+TagReplace.swift:62` — `immutable value 'standing' was never used`.
 
 **Found beyond the brief (for the orchestrator; nothing changed):** the VX-827 record (`notes/plans/fixes/vx-827-lineage.md`, its BATCH text near line 636) cites "#264" for the lineage wordings, as the code did — QUESTIONS #266 is the VX-827 bundle · the unused `standing` binding above (a code fix, outside a comment pass) · `MCPSession.instructions`' undo sentence ("Every change you make is one undo for the author, named after you; commits stay.") is the string VX-1253's draft concerns; the doc beside it now says only what the sentence holds to.
+
+### Batch 2A-2 — LIVE STATUS (the implementer's)
+
+**Scope:** the first 42 Swift files of `Tests/VariorumMCPTests/` in sorted `git ls-files` order, `MCPAcceptLoopServerTests.swift` through `MCPDuplicateBriefServerTests.swift`, comment-only; this session's part of ledger row 43. **Base:** `553b06dcf`. **Read in full before any edit:** CLAUDE.md's "Comments in code"; this file's HER KICKOFF, WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, BATCH 2A — BRIEF and Batch 2A-1's LIVE STATUS; `notes/MCPSpec.md` in full; `notes/SessionResiliencyProtocol.md`'s implementer rules. **The fence:** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` lists four hosted app test files and the harness run's notes; no `vx-1261-*` branch exists; no file of this batch meets the harness run. **No quiet order:** builds and tests allowed.
+
+**The file set (42):** `MCPAcceptLoopServerTests`, `MCPActivityLogFailureServerTests`, `MCPAdviceServerTests`, `MCPAnnounceGateTests`, `MCPAnnounceOrderServerTests`, `MCPAnnounceRawClient`, `MCPAnnounceStallServerTests`, `MCPBatchDoorsServerTests`, `MCPBookAddTagsServerTests`, `MCPBookCursorServerTests`, `MCPBookImportRecordsServerTests`, `MCPBookJournalServerTests`, `MCPBookListingOrderServerTests`, `MCPBookMembershipServerTests`, `MCPBookNamePerWingServerTests`, `MCPBookNameReachServerTests`, `MCPBookOrderServerTests`, `MCPBookSettingsServerTests`, `MCPBookStateServerTests`, `MCPBookWingMoveServerTests`, `MCPCarriageServerTests`, `MCPChapterEditServerTests`, `MCPCloseReasonTests`, `MCPCommentAuthorshipServerTests`, `MCPCommentEditServerTests`, `MCPCommentHersServerTests`, `MCPCommentWordsServerTests`, `MCPCommitEditServerTests`, `MCPConnectionCloseStampServerTests`, `MCPConnectionEndServerTests`, `MCPConnectionNamingSignalServerTests`, `MCPCreateGatheringServerTests`, `MCPCreateNotePlacementServerTests`, `MCPCreateNoteTagsServerTests`, `MCPDeliberateServerTests`, `MCPDiscoverProbeServerTests`, `MCPDivergeServerTests`, `MCPDivideFormsServerTests`, `MCPDivideUnchangedCallServerTests`, `MCPDocsTailTests`, `MCPDuplicateBookServerTests`, `MCPDuplicateBriefServerTests` (all `.swift`).
+
+**The proof, per file, before each commit:** a small Swift lexer (string literals, multi-line and raw strings and interpolation honoured; line and nested block comments removed; trailing whitespace and blank lines dropped) compares each changed file against its committed self. No string literal, test name, `@Test`/`@Suite` display string or `#expect` message was touched.
+
+**How the pass reads a comment (2A-1's reading, applied to tests).** OUT wherever a comment is touched: dates, her words, phase/run/batch/unit/round/ladder and finding ids, status words, "A JUSTIFIED EDIT, the ritual" stacks (each test-edit's history: only the present rule the assertion pins stays), tombstones. Kept: every ruling id, the member ticket as a section's anchor, every RED-ON-OLD and GUARD oracle, every mechanism doc and every account of what red looks like (a pre-fix behaviour described as the red stays — it is the oracle).
+
+| Files | State |
+|---|---|
+| Group 1 — `MCPAcceptLoopServerTests` … `MCPBookListingOrderServerTests` (13 files; `MCPBookJournalServerTests` read whole and left as it is) | DONE (this commit) |
+| Group 2 — `MCPBookMembershipServerTests` … `MCPCommentEditServerTests` (12 files) | NOT-STARTED |
+| Group 3 — `MCPCommentHersServerTests` … `MCPDeliberateServerTests` (10 files) | NOT-STARTED |
+| Group 4 — `MCPDiscoverProbeServerTests` … `MCPDuplicateBriefServerTests` (7 files) | NOT-STARTED |
+| Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING |
+
+**Corrected because the code falsified the comment (file · before · after · what was read):**
+
+| File | Before | After | Read |
+|---|---|---|---|
+| `MCPAdviceServerTests.swift` (`theAdviceSaysAQuitEndsEveryConnectionAndALockKeepsThem`'s doc) | "(provider-neutral — O-4: no client's own command is named in the advice; the guide's setup lesson names Claude Code's)" | "(provider-neutral — O-4: no provider is named in the advice, the reconnect command only as an example; the guide's setup lesson names Claude Code's road)" | the test's own `#expect` on the sentence "…reconnect once it's back (e.g. with /mcp)…" and its provider-name regex; RB-13 (the comment beside it: O-4 bans names, not the command) |
+
+**Left because it could not be confirmed (unchanged, listed):** none yet.
