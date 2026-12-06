@@ -325,8 +325,8 @@ PR 2 changes comments. It changes no executable token, with exactly three named 
 One fresh implementer per session, in order; each session's file set is disjoint:
 
 - **2A-1:** `Sources/VariorumMCP/` — every Swift file. Includes ledger row 44: the stale claim in `MCPSession.swift` that is the twin of A-22 (a lock stops the server and the client stays disconnected; since VX-818 a lock ends no connection — the door answers every call while locked with one flat sentence and resumes the same connections at the unlock). Also ledger row 58: `MCPWriteTools+NoteLists.swift`'s header says every list item re-decides and spends inside its transaction, and `apply_tag` items do not (MCPSpec's List forms sentence, as PR 1 left it, is the truth). Read `notes/MCPSpec.md` in full first.
-- **2A-2:** `Tests/VariorumMCPTests/` — the first half of its Swift files in `git ls-files` order (the brief message names the last file of the half).
-- **2A-3:** `Tests/VariorumMCPTests/` — the second half.
+- **2A-2:** `Tests/VariorumMCPTests/` — the first half of its 161 Swift files in sorted `git ls-files` order: from the first through `MCPMergeSecondBlockReachServerTests.swift`.
+- **2A-3:** `Tests/VariorumMCPTests/` — the second half: from `MCPMergeUnchangedCallServerTests.swift` through the last.
 - **2A-4:** the app's `MCP*` test suites — `git ls-files 'App/Variorum/VariorumTests/*MCP*'`. These are hosted test targets, which the harness run owns: comment-only edits, and any file the harness branch has changed is skipped and listed (the fence check, per file, before the first edit and again before your last commit).
 
 **Read first, in full:** CLAUDE.md (the comment rule above all); this file's WHAT GOVERNS THIS RUN, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, ENVIRONMENT TRAPS and this brief; `notes/MCPSpec.md` in full (the door's contract: a corrected comment must agree with it); `notes/SessionResiliencyProtocol.md` (the implementer rules).
@@ -334,6 +334,8 @@ One fresh implementer per session, in order; each session's file set is disjoint
 **How to work a file.** Find its marker-carrying comments (a grep for batch, round, ladder, run, unit ids, dates, PROVISIONAL/RATIFIED, quotes of hers is the map; read every comment in the file all the same, since a marker has many spellings). Correct each in place. File headers become present purpose: what the file is, its pieces, its invariants, one pointer — ten lines or fewer, unless the header is a mechanism or oracle doc, which keeps its substance. Then prove the file to yourself: with comments stripped it must be byte-identical to its state before your edit (the orchestrator runs the same check; `swift build` and the file's own tests are the second proof).
 
 **Commits:** per coherent group of files (a folder, or about ten files), each pushed. LIVE STATUS names the files done and the files left, so a successor can finish from the record alone.
+
+**A quiet order may be in force** (the coordinator's whole-Mac gate): the orchestrator's message says whether you may build and test. While it holds, run no `swift build`, `swift test` or `xcodebuild`; do the whole pass, mark the verification PENDING in your record, and stop — the orchestrator runs it, or resumes you, when quiet lifts.
 
 **Verification before you stop:** `swift build`; for 2A-1 to 2A-3 the MCP package tests (`swift test --filter VariorumMCPTests`), result line quoted in your record; for 2A-4 `xcodebuild build-for-testing` from `App/Variorum/` (no hosted run: the orchestrator asks the coordinator for the stage and runs the MCP suites at the PR's gate). Record the count of comment lines changed and removed, and every comment you left because you could not confirm it.
 
@@ -581,7 +583,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | DONE (`017e6e52e` … `66bd41913`); checked by the orchestrator and accepted |
 | 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a landed (`489d6b680`) |
 | PR 1 ladder | The Opus ladder CLOSED (one round, 0B/0M/6m/4n, nine fixes). The Fable 5.2 ladder CLOSED (one round, 0B/0M/7m/6n, seven fixes and one rider; no dispute). Both checked line by line. THE COMPARISON written. **MERGED: PR #68, merge `cbe7a24ce`, at dec5's GO; the closeout ledgers on main** |
-| 2A — the MCP comment pass, four sessions | NOT STARTED |
+| 2A — the MCP comment pass, four sessions | 2A-1 STARTING on `vx-1202-comment-pass` (cut from main `8462747e0`) |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
 | PR 2 ladder | NOT STARTED |
