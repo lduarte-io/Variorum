@@ -2,11 +2,11 @@
 //  MCPSetupTabKeyTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-258 — THE MERGE GATE (VX-246 U1b, piece 1(a); the run record
-//  `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`). U1 built the core:
+//  VX-258 — each tab's copy carries its client's name (the record
+//  `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`). The core's rule:
 //  a key copied FOR a client's name takes that name with zero clicks; any
-//  other fresh key under an approved name waits for her OK. But the app's one
-//  mint call site (`MCPDoor.copySetupCommand`) still minted every copy
+//  other fresh key under an approved name waits for her OK. The red: the app's
+//  one mint call site (`MCPDoor.copySetupCommand`) minted every copy
 //  UNTAGGED — so her re-run of Claude Code's own setup, under the approved
 //  `claude-code`, WAITED for an OK the pane could not yet give. These pins read
 //  the copy as a client presents it (pre-fix API only — red on the tree before
@@ -50,9 +50,8 @@ private func withTabWorld<T>(
 @Suite("VX-258 — each tab's copy carries its client's name (the merge gate)")
 struct MCPSetupTabKeyTests {
     /// The name each tab's client declares in its `initialize` — Claude Code's
-    /// seen live (VX-184 U1's round; re-read live at U1b's window, leg 0);
-    /// Codex's from an EXTERNAL LOOKUP of its source (`codex-rs/codex-mcp`,
-    /// `Implementation::new("codex-mcp-client", …)` — VX-246 U1's trace, item 6;
+    /// seen live; Codex's from an EXTERNAL LOOKUP of its source
+    /// (`codex-rs/codex-mcp`, `Implementation::new("codex-mcp-client", …)` —
     /// Codex is not installed on the Pro); "Any MCP client" names nobody.
     private static let declared: [(MCPSetupClient, String?)] = [
         (.claudeCode, "claude-code"), (.codex, "codex-mcp-client"), (.anyClient, nil),

@@ -2,14 +2,14 @@
 //  MCPSetupMenuTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U5 — VX-274, THE SETUP MENU (the sitting record round 3: "the
-//  setup command grows a per-client menu: Claude Code · Codex · a generic
-//  path/JSON shape (the door is a standard MCP stdio server at one binary
-//  path; the pane says so)"). The three setups' words, each one's text as a
-//  client reads it (Claude Code's byte-unchanged from 13n-b; Codex's from the
-//  U5 record's cited syntax; the generic stanza PARSED back as JSON over
-//  awkward paths), the door copying the chosen one with its own receipt, the
-//  one stdio line, VX-272 (no "AI" in the pane's words) and the search.
+//  VX-274, THE SETUP MENU: the setup command is a per-client menu — Claude
+//  Code · Codex · a generic path/JSON shape — and the pane says the door is a
+//  standard MCP stdio server at one binary path. The three setups' words,
+//  each one's text as a client reads it (Claude Code's R-13nb-5 command,
+//  carrying the copy's key since VX-168; Codex's from its CLI's cited syntax;
+//  the generic stanza PARSED back as JSON over awkward paths), the door
+//  copying the chosen one with its own receipt, the one stdio line, VX-272
+//  (no "AI" in the pane's words) and the search.
 //
 
 import AppKit
@@ -66,12 +66,11 @@ struct MCPSetupMenuTests {
         #expect(MCPSetupClient.allCases.map(\.label) == ["Claude Code", "Codex", "Any MCP client"])
     }
 
-    /// Claude Code's setup is 13n-b's command (R-13nb-5) — A JUSTIFIED EDIT
-    /// (VX-168, the ritual): it now carries the copy's setup key (`-e` after
-    /// the name — the CLI's own example) and replaces an earlier user-scope
-    /// registration first (`claude mcp add` refuses an existing name — the
-    /// run record's scratch probe), so re-running it is all it takes
-    /// (R-VX168-1).
+    /// Claude Code's setup is R-13nb-5's command, carrying the copy's setup
+    /// key (VX-168; `-e` after the name — the CLI's own example) and replacing
+    /// an earlier user-scope registration first (`claude mcp add` refuses an
+    /// existing name — the record's scratch probe), so re-running it is all it
+    /// takes (R-VX168-1).
     @Test func claudeCodesSetupCarriesTheKeyAndReplacesAnEarlierSetup() {
         for debug in [false, true] {
             #expect(MCPSetupClient.claudeCode.text(shimPath: Self.releasePath, isDebugBuild: debug, key: "vmk1_k")
@@ -85,17 +84,14 @@ struct MCPSetupMenuTests {
                 "a dev setup never replaces the real registration (P-13nb-U1-10)")
         #expect(MCPSetupClient.claudeCode.sentence == MCPPaneCopy.connectSentence)
         #expect(MCPPaneCopy.connectSentence.contains("replacing an earlier Variorum setup there"))
-        // VX-281 ladder R2-5: the receipt's own pin went with its alias
-        // (`MCPPaneCopy.copiedReceipt` WAS this value since R1-8 — the line
-        // compared it with itself); each client's receipt is pinned by the
-        // copy pins below, against the door's note.
+        // Each client's receipt is pinned by the copy pins below, against the
+        // door's note.
     }
 
-    /// Codex's setup (the U5 record's external fact: `codex mcp add <name>
-    /// -- <command>`, user-global): the same name rule and shell quoting.
-    /// VX-168 (A JUSTIFIED EDIT): `--env KEY=VALUE` before the `--` (cited in
-    /// the run record — and `codex mcp add` overwrites an existing name, so
-    /// it needs no replace step).
+    /// Codex's setup (the record's external fact: `codex mcp add <name> --
+    /// <command>`, user-global): the same name rule and shell quoting, the key
+    /// as `--env KEY=VALUE` before the `--` (VX-168 — and `codex mcp add`
+    /// overwrites an existing name, so it needs no replace step).
     @Test func codexsSetupIsItsAddCommandWithTheSameNameRuleAndQuoting() {
         #expect(MCPSetupClient.codex.text(shimPath: Self.releasePath, isDebugBuild: false, key: "vmk1_k")
             == "codex mcp add variorum --env VARIORUM_MCP_KEY=vmk1_k -- "
@@ -153,8 +149,8 @@ struct MCPSetupMenuTests {
     // MARK: - The door
 
     /// Each choice copies ITS text with ITS receipt, under the button; the
-    /// default stays Claude Code's. VX-168 (A JUSTIFIED EDIT, the ritual):
-    /// every copy MINTS a fresh key — kept by hash in the grants store,
+    /// default stays Claude Code's. Every copy MINTS a fresh key (VX-168) —
+    /// kept by hash in the grants store,
     /// carried by the copied text, never shown (the pane shows dots).
     @Test func theDoorCopiesTheChosenSetupWithAFreshKeyAndItsOwnReceipt() async throws {
         try await withSetupWorld { session, db in
@@ -163,17 +159,16 @@ struct MCPSetupMenuTests {
             defer { door.detach() }
             let pasteboard = NSPasteboard(name: NSPasteboard.Name("variorum-mcp-setup-test-\(UUID().uuidString)"))
             defer { pasteboard.releaseGlobally() }
-            // A JUSTIFIED EDIT (VX-281 ladder R1-3 — the ritual): the copy act
-            // has no default client any more (every caller names its own), so
-            // "the default stays Claude Code's" is the MENU's default — a
-            // fresh door's choice — read here before any copy moves it.
+            // The copy act has no default client (every caller names its
+            // own), so "the default stays Claude Code's" is the MENU's
+            // default — a fresh door's choice — read here before any copy
+            // moves it.
             #expect(door.setupClient == .claudeCode, "the default is Claude Code's")
             var keys: [String] = []
             for client in MCPSetupClient.allCases {
                 await door.copySetupCommand(for: client, to: pasteboard)
                 let copied = try #require(pasteboard.string(forType: .string))
-                // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1b, the merge
-                // gate): each tab's copy mints its key FOR its client's name
+                // VX-258: each tab's copy mints its key FOR its client's name
                 // (`vmk2_<name>_…`); "Any MCP client"'s stays untagged
                 // (`vmk1_…`) — read per client, the tag checked by the rule.
                 let key = try #require(
@@ -261,19 +256,15 @@ struct MCPSetupMenuTests {
         }
     }
 
-    /// Stage B R1 B7: the pane's searchable description (the line under its
-    /// title, and what Settings' search reads) never says Claude Code alone,
-    /// which stopped being true at U5. A JUSTIFIED EDIT (the ritual) at the
-    /// close-out pass — 13n-c O-4, her ask ("outside of the provider setup,
-    /// claude / claude code isn't hardwired anywhere"): B7's PROVISIONAL words
-    /// named the menu's choices ("Claude Code, Codex or any MCP client"); the
-    /// description now says it sets up ANY MCP client and names no provider —
-    /// and neither does the server row's blurb.
-    /// **13n-c UX walk W-UX-18 (T-16) — a geometry oracle:** the pane's
+    /// The pane's searchable description (the line under its title, and what
+    /// Settings' search reads) says it sets up ANY MCP client and names no
+    /// provider — and neither does the server row's blurb (O-4: outside the
+    /// provider setup, no provider is hardwired anywhere).
+    /// **W-UX-18 (T-16) — a geometry oracle:** the pane's
     /// description fits the Settings header's two lines in Terminal's mono
     /// (the widest voice), at the detail column's measured room — 720 (the
     /// window) − 196 (the sidebar) − 1 (the hairline) − 2 × 18 (the header's
-    /// padding). It ran to "…how to set up any…" before (146 characters).
+    /// padding). The red: it ran to "…how to set up any…" (146 characters).
     @Test func thePanesDescriptionFitsTheHeadersTwoLinesInTerminal() {
         let room: CGFloat = 720 - 196 - 1 - 2 * 18
         let mono = NSFont.monospacedSystemFont(ofSize: 11.5, weight: .regular)
@@ -301,7 +292,7 @@ struct MCPSetupMenuTests {
         #expect(!blurb.contains("the command that sets up Claude Code"))
     }
 
-    /// 13n-c O-4 (her (e)): the copy names no provider, but the SEARCH finds the
+    /// O-4: the copy names no provider, but the SEARCH finds the
     /// pane by whatever she or a user calls their AI — the keywords are search
     /// vocabulary, never copy.
     @Test func theSearchFindsThePaneWhateverItsClientIsCalled() {

@@ -2,11 +2,10 @@
 //  MCPRebindFaceTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-258's FACE (VX-246 U1b, piece 1 (b)–(d); the run record
-//  `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`). U1 built the core: a
-//  key presented under the name of a client she approved, which it was not
-//  copied for, WAITS for her OK — admitted with no reach, one local-only
-//  `mcp_rebind_request` row per client. These pins hold the face that answers
+//  VX-258's FACE (the record `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`).
+//  The core: a key presented under the name of a client she approved, which
+//  it was not copied for, WAITS for her OK — admitted with no reach, one
+//  local-only `mcp_rebind_request` row per client. These pins hold the face that answers
 //  it: the door's snapshot carries the waiting setups (Waiting's re-bind rows),
 //  her Allow and Don't allow reach the core's two ops, a press on a setup no
 //  longer waiting says so by Waiting, her Activity speaks the three acts in
@@ -81,7 +80,7 @@ struct MCPRebindFaceTests {
         }
     }
 
-    // MARK: - (b) the snapshot and her two answers
+    // MARK: - The snapshot and her two answers
 
     /// Waiting's re-bind row reads the store: the door's snapshot carries the
     /// waiting setup — the client it would bind and the version its connection
@@ -177,7 +176,7 @@ struct MCPRebindFaceTests {
         }
     }
 
-    // MARK: - (b) the declarations (P-1)
+    // MARK: - The declarations (P-1)
 
     @Test func theRebindDoorsAreThePanesSurfaceActsWithTheirVerbs() {
         #expect(MCPPane.surfaceCapabilities.contains(.mcpAllowRebind))
@@ -190,7 +189,7 @@ struct MCPRebindFaceTests {
         }
     }
 
-    // MARK: - (c) the words
+    // MARK: - The words
 
     private func line(_ act: String, allowed: Bool, kind: String? = nil, count: Int = 1) -> String {
         MCPPaneCopy.activityLine(MCPActivityFace.Line(
@@ -234,7 +233,7 @@ struct MCPRebindFaceTests {
         }
     }
 
-    // MARK: - (d) the truth lines, against the rule they describe
+    // MARK: - The truth lines, against the rule they describe
 
     /// L1 and the key's line say the rule as built — the client's OWN setup,
     /// run again, moves the name; an "Any MCP client" copy waits for her OK

@@ -2,17 +2,16 @@
 //  MCPSharedIconClickTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-281 ladder round 1 — THE SHARED ICON, CLICKED, on every host U2 gave it.
+//  VX-281 — THE SHARED ICON, CLICKED, on every host that draws it.
 //
-//  R1-5 (the evidence gap): U2's walk opened the icon's popover only from the
-//  Library's List rows and ⌘L's rows; Cards, the Timeline, the Book Panel and
-//  the Pool captured the icon only — and two of them nest the icon's button in
-//  a row-wide one (the Timeline row's `Button` inside its `List`; the Book
-//  Panel row's `Button`), the other two in a tap-to-open card. Here each host
-//  is mounted for real and its icon CLICKED with synthetic events (U3's shape —
-//  the Bookcase row's nested-icon probe, never committed then): the click must
-//  present the icon's popover and never fire the row's open. A red here is a
-//  DEFECT, fixed red-first.
+//  The walk opened the icon's popover only from the Library's List rows and
+//  ⌘L's rows; Cards, the Timeline, the Book Panel and the Pool it captured
+//  only — and two of them nest the icon's button in a row-wide one (the
+//  Timeline row's `Button` inside its `List`; the Book Panel row's `Button`),
+//  the other two in a tap-to-open card. Here each host is mounted for real and
+//  its icon CLICKED with synthetic events (the Bookcase row's nested-icon
+//  probe's shape): the click must present the icon's popover and never fire
+//  the row's open. A red here is a DEFECT, fixed red-first.
 //
 //  The road to the icon: in-process, SwiftUI builds no accessibility nodes, so
 //  the icon carries a DEBUG anchor (`MCPSharedIconProbe` — its window frame,
@@ -130,7 +129,7 @@ final class SharedIconCounter {
     var count = 0
 }
 
-/// R1-9's host: one row whose reach a pin empties and restores.
+/// The calm-state pin's host: one row whose reach a pin empties and restores.
 @MainActor
 @Observable
 final class SharedIconReachBox {
@@ -231,7 +230,7 @@ struct MCPSharedIconClickTests {
         #expect(opens() == 0, "\(host): the row's open never fired for the icon's click")
     }
 
-    // MARK: - R1-5 — Cards
+    // MARK: - Cards
 
     @Test func aCardsIconClickShowsItsPopoverAndNeverOpensTheNote() async throws {
         try await withWorld { session, _ in
@@ -254,7 +253,7 @@ struct MCPSharedIconClickTests {
         }
     }
 
-    // MARK: - R1-5 — the Timeline (a row Button inside a List)
+    // MARK: - The Timeline (a row Button inside a List)
 
     @Test func aTimelineRowsIconClickShowsItsPopoverAndNeverOpensTheNote() async throws {
         try await withWorld { session, _ in
@@ -275,7 +274,7 @@ struct MCPSharedIconClickTests {
         }
     }
 
-    // MARK: - R1-5 — the Book Panel (a row Button around the icon's)
+    // MARK: - The Book Panel (a row Button around the icon's)
 
     @Test func aBookPanelRowsIconClickShowsItsPopoverAndNeverOpensTheNote() async throws {
         try await withWorld { session, _ in
@@ -314,7 +313,7 @@ struct MCPSharedIconClickTests {
         }
     }
 
-    // MARK: - R1-5 — the Pool (a tap-to-open card)
+    // MARK: - The Pool (a tap-to-open card)
 
     @Test func aPoolCardsIconClickShowsItsPopoverAndNeverOpensTheNote() async throws {
         try await withWorld { session, db in
@@ -342,7 +341,7 @@ struct MCPSharedIconClickTests {
         }
     }
 
-    // MARK: - R1-9 — the icon never presents itself (R-13nb-23/26g)
+    // MARK: - The icon never presents itself (R-13nb-23/26g)
 
     private func reach(_ client: String) -> [MCPPlaceReach] {
         [MCPPlaceReach(
@@ -353,9 +352,9 @@ struct MCPSharedIconClickTests {
             rung: .read, grant: nil, throughTitle: nil)]
     }
 
-    /// **R1-9 (the reviewer's SPECULATIVE nit, settled here):** since VX-268 the
-    /// icon's calm state lives INSIDE the icon, so a host keeps the icon (and
-    /// its `shown`) while its reach empties. Her popover is up; an AI act takes
+    /// **The icon's own state:** since VX-268 the icon's calm state lives
+    /// INSIDE the icon, so a host keeps the icon (and its `shown`) while its
+    /// reach empties. Her popover is up; an AI act takes
     /// the reach away (spends a once grant, moves the note, removes it from the
     /// granting book) — the button and its popover leave; the reach returns.
     /// The popover must NOT present itself: only her press opens it
@@ -384,7 +383,7 @@ struct MCPSharedIconClickTests {
         #expect(MCPSharedIconProbe.presentations(of: name) == 1,
                 "the popover never presents itself when the reach returns (presented \(MCPSharedIconProbe.presentations(of: name))×, up now \(MCPSharedIconProbe.up[name] ?? 0))")
 
-        // **VX-281 ladder R2-2 (a):** …and her NEXT click presents it. A count of
+        // …and her NEXT click presents it. A count of
         // presentations alone cannot tell "SwiftUI wrote `false` back" from
         // "`shown` stuck true and SwiftUI does not present on re-insertion" —
         // the second would swallow her first click (a dead click: the toggle
@@ -395,7 +394,7 @@ struct MCPSharedIconClickTests {
                 "her first click after the reach returned presents the popover (presented \(MCPSharedIconProbe.presentations(of: name))×)")
     }
 
-    // MARK: - R1-2 — ⌘L: Esc over a row's popover dismisses the popover, never the switcher
+    // MARK: - ⌘L: Esc over a row's popover dismisses the popover, never the switcher
 
     /// The pure decision (macOS's own rule: Esc dismisses the topmost
     /// transient; the nested ask sheet already keeps its own Esc).
@@ -414,7 +413,7 @@ struct MCPSharedIconClickTests {
         return nil
     }
 
-    /// U2's walk, as a pin: ⌘L up, a row's shared icon clicked open, then Esc
+    /// The walk, as a pin: ⌘L up, a row's shared icon clicked open, then Esc
     /// as the switcher's own key catcher hears it (its window kept key — the
     /// field keeps focus, the popover holds plain buttons). The popover goes;
     /// the switcher, and her typed filter, stay. A second Esc closes it.
@@ -471,9 +470,9 @@ struct MCPSharedIconClickTests {
         NSApp.windows.filter { $0.isVisible && String(describing: type(of: $0)).contains("Popover") }.count
     }
 
-    /// **VX-281 ladder R2-2 (b):** R1-2 hoisted the row popover's state into
-    /// the sheet (`popoverRow`, written through the icon's `isPresented`
-    /// binding). Her typed filter can take away the row whose popover is up
+    /// The row popover's state lives in the sheet (`popoverRow`, written
+    /// through the icon's `isPresented` binding, so Esc takes the popover
+    /// first). Her typed filter can take away the row whose popover is up
     /// (the field keeps focus). If SwiftUI does not write `false` back through
     /// that binding as the row tears down, `popoverRow` stays set: clearing the
     /// filter brings the row back with its popover's state already true (it
