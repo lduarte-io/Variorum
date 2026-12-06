@@ -102,11 +102,11 @@ For each: the canon wins (a code fix, and the ticket leaves the docs pass) or th
 
 | Id | Ticket | Canon says | The code does | Mark |
 |---|---|---|---|---|
-| B-01 | VX-1241 | OperationContracts and AppSpec §9: the whole-note version operations register "no undo entry". | `saveNoteVersion` registers one, labelled "Save a Version" (`Operations+NoteVersions.swift`). `restoreNoteVersion` registers none. | Holds |
+| B-01 | VX-1241 | OperationContracts and AppSpec §9: the whole-note version operations register "no undo entry". | `saveNoteVersion` registers one, labelled "Save a Version" (`Operations+NoteVersions.swift`). `restoreNoteVersion` registers none. | Holds. **Ruled R-1236-6: the build wins** |
 | B-02 | VX-1242 | OperationContracts, `poolDragCopy`: "copies comments and presentation but never `name`". | The name is copied, citing S4-27e: "the NAME rides too" (`Operations+Pool.swift`). | Holds. **Already ruled (S4-27e): the code wins**; a stale line, no call needed |
-| B-03 | VX-1243 | AppSpec §9: `branchVariant` mints a take "at the next fan position". | The new take is placed between its source and the take after it (`Operations+Variant.swift`). | Holds |
+| B-03 | VX-1243 | AppSpec §9: `branchVariant` mints a take "at the next fan position". | The new take is placed between its source and the take after it (`Operations+Variant.swift`). | Holds. **Ruled R-1236-7: the build wins** |
 | B-04 | VX-1244 | MCPSpec: "an MCP undo writes back only while the row still reads the act's value; otherwise it is quiet and retires its entry". | True of the metadata acts. For `edit_take` the entry is a text restore: if she typed since, the app asks, commits her newer words, then restores the earlier text. | Holds (code re-read at the sitting). **Ruled R-1236-5: the build wins** |
-| B-05 | VX-1245 | AppSpec §12, SurfaceContracts and MCPSpec: every AI write runs "with the grant check inside the operation's own transaction". | Edit-rung acts re-decide inside the transaction. The first suggest and write-new tools decide on a read just before the act, in the same serial turn. The 13n-b record accepts the window as P-13nb-U2-8. | Canon holds; code as reported |
+| B-05 | VX-1245 | AppSpec §12, SurfaceContracts and MCPSpec: every AI write runs "with the grant check inside the operation's own transaction". | Edit-rung acts re-decide inside the transaction. The first suggest and write-new tools decide on a read just before the act, in the same serial turn. The 13n-b record accepts the window as P-13nb-U2-8. | Holds (code re-read at the sitting). **Ruled R-1236-8: the build wins** |
 | B-06 | VX-1246 | SyncSpec §6, the metadata row: "re-apply local intent on top if still meaningful, else accept". | `Sync/Merge.swift`: "server-version-wins (CAS rebase; local intent dropped)", except a local delete mark and the daily Journal's delete mark. | Holds |
 | B-07 | VX-1247 | SyncSpec §1: "mobile's surface is deliberately narrow"; §7: "structural editing is desktop-only by product design". | CoreDescription pillar 8: the phone is "a complete, comprehensive app"; it divides and merges. §7's acceptance of duplicated text leans on the old premise. | Holds |
 | B-08 | VX-1248 | The MCP specification's tools page lists an unknown tool among protocol errors. | The door answers with a tool result, `isError: true`, "Unknown tool: X." (`MCPReadTools.call`). | Code holds; the specification as reported |
@@ -195,6 +195,12 @@ Each ruling's work stays in its ticket under VX-1202. An option's label is quote
 **Reclassified while preparing batch 2 (no call needed):**
 
 - **B-02 (VX-1242), the snippet's name: already ruled.** The 13b record's S4-27, part (e): "RULED — poolDragCopy COPIES THE NAME TOO. The pre-13 asymmetry dies: a named scrap dragged into a draft keeps its name". The code is the ruled behaviour and OperationContracts' "but never `name`" is stale. It is a class A line now; VX-1242 moved to Todo.
+
+**Batch 2:**
+
+- **R-1236-6 — B-01 (VX-1241), Save a Version: "Keep it undoable (Recommended)".** The build stands. The contract line is corrected in OperationContracts and AppSpec §9: Save a Version is one ⌥⌘Z entry; Restore and Promote register none. Traced here: the registration has been there since the versions family was built (`c40f4c2b1`), and `promoteNoteVersion` registers none.
+- **R-1236-7 — B-03 (VX-1243), a branched take: "Right after its source (Recommended)".** The build stands. AppSpec §9's "at the next fan position" is reworded to say a branch lands right after its source. A blank take and a take brought back from a commit go to the fan's end, as built.
+- **R-1236-8 — B-05 (VX-1245), the grant check: "Describe it as built (Recommended)".** The three sentences (AppSpec §12, SurfaceContracts' MCP door paragraph, MCPSpec) are reworded: an AI write is decided and run in one uninterrupted turn, and edit-rung acts re-check inside the transaction. The sync-instant gap stays as the 13n-b record accepted it. No code change. Traced here: `MCPWriteTools`' header (the one serial body) and `onNote`'s `spendsAfter`; the U3 ladder's line "U2's eight ops still decide-then-act".
 
 ## Closed or dropped on the re-check
 
