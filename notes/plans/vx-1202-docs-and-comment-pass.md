@@ -194,7 +194,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 37 | Three run rules in the phase skills and CLAUDE.md | VX-1268 | DONE (1C, the VX-1268 commit) |
 | 37a | The stage-coordinator skill's Cleanup duty still deletes a closed effort's logs with no exception; rule (a) of row 37 gives it one — found by batch 1C, a rider on VX-1268, to the same implementer | VX-1268 | DONE (1C, the 37a rider commit) — the Cleanup bullet carries the phase skills' exception in their words and pointer; no place named |
 | 38 | `Tools/WalkKit/README.md`: six walker facts | VX-1193 | DONE (1C, the VX-1193 commit) |
-| 39 | E-01: a one-line dated correction in the lanes run's handoff, the run-finals ledger and AppSpecRecord (R-1233-42) | VX-1256 | TODO (closeout) |
+| 39 | E-01: a one-line dated correction in the lanes run's handoff, the run-finals ledger and AppSpecRecord (R-1233-42) | VX-1256 | DONE (the closeout ledgers on main, with PR 1's merge `cbe7a24ce`) |
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
 | 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
@@ -512,7 +512,7 @@ What the Opus round found, all fixed before Fable read: two places where AppSpec
 
 Read plainly: on this PR the two reviews did not overlap at all, and neither found a BLOCKER or a MAJOR. Opus's findings were all inside the diff. More than half of Fable's were sentences OUTSIDE the diff that say the same thing as a corrected one, found by searching the repo for each corrected claim; and it caught two errors in freshly written sentences that the Opus pass had traced and passed.
 
-## THE CLOSEOUT DRAFTS — PR 1 (land as written at the merge moment, on latest main; the reviewers read them here first)
+## THE CLOSEOUT DRAFTS — PR 1 (LANDED on main at the merge moment, 2026-12-06, with merge `cbe7a24ce`; kept here as the reviewers read them)
 
 ### Draft A — VX-1256's three correction lines (R-1233-42; E-01 traced again by this run: the lanes plan's §9 shows reviewer rounds 1 to 4, round 4 finding one MAJOR, then "ROUND-5 FIXES (FINAL)" with "NO later round reads these fixes", and no fifth findings file exists)
 
@@ -580,7 +580,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | 1A — loaded canon and the contracts files | DONE (`271790872` … `16bf3698e`); checked by the orchestrator and accepted (the implementer's section below) |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | DONE (`017e6e52e` … `66bd41913`); checked by the orchestrator and accepted |
 | 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a landed (`489d6b680`) |
-| PR 1 ladder | The Opus ladder CLOSED (one round, 0B/0M/6m/4n, nine fixes). The Fable 5.2 ladder CLOSED (one round, 0B/0M/7m/6n, seven fixes and one rider; no dispute). Both checked line by line. THE COMPARISON written. Merge asked of dec5 |
+| PR 1 ladder | The Opus ladder CLOSED (one round, 0B/0M/6m/4n, nine fixes). The Fable 5.2 ladder CLOSED (one round, 0B/0M/7m/6n, seven fixes and one rider; no dispute). Both checked line by line. THE COMPARISON written. **MERGED: PR #68, merge `cbe7a24ce`, at dec5's GO; the closeout ledgers on main** |
 | 2A — the MCP comment pass, four sessions | NOT STARTED |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
