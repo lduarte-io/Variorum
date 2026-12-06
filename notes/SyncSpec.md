@@ -15,7 +15,7 @@
 - **CRDT stores (cr-sqlite, Automerge):** character/row CRDTs over-merge prose (word salad) and fight rows-as-truth; conflict-as-variant is semantically better for this domain (settled in OverallModel §8).
 - **CloudKit:** free transport for the personal phase, but wrong shape for the committed commercial future (single-account device sync, no server-side logic), and switching transports later means building sync twice. Still rejected.
 
-**Why hand-rolling is tractable here (this is the schema's whole design):** exactly one mutable text field (`variant.working_text`); everything else is inserts, tombstones, and small metadata updates; mobile's surface is deliberately narrow (create entries, edit active text); tombstones + UUID PKs + tiny writes (S1–S3) were baked in from day one. The conflict surface is small *by design*, not by hope.
+**Why hand-rolling is tractable here (this is the schema's whole design):** exactly one mutable text field (`variant.working_text`); everything else is inserts, tombstones, and small metadata updates; tombstones + UUID PKs + tiny writes (S1–S3) were baked in from day one. The conflict surface is small *by design*, not by hope.
 
 ## 2. Topology
 
@@ -88,7 +88,7 @@ Concurrent offline writes can produce two *live* rows that violate a partial uni
 
 **Repairs and echo suppression (review finding #4):** repairs run inside the apply transaction, where the `_sync_applying` flag has muted the outbox triggers — so **repair writes enqueue their outbox rows explicitly** (direct `INSERT OR REPLACE INTO sync_outbox`). Without this, repairs would be applied locally but never pushed, and the two devices would never converge. Every repair test must assert the outbox row exists.
 
-**Documented convergence behavior, not a bug (review finding #6):** two devices structurally dividing the *same block* offline converge to duplicated content (both tombstone A's placement; both insert their own fresh-UUID successors; no index is violated, so no repair fires; the post reads B₁C₁B₂C₂). Accepted: structural editing is desktop-only by product design, making the race author-vs-herself-on-one-machine rare to impossible in practice. The Phase 5 suite includes a test *documenting* this outcome so it is never a surprise.
+**Documented convergence behavior, not a bug (review finding #6):** two devices dividing the *same block* offline converge to duplicated content; no index is violated, so no repair fires. An everyday one-take divide keeps the original as each device's first half and mints only a second half: the post reads three paragraphs (the original and both second halves), and the two first halves meet as a text race on the original's take, one becoming a conflict take (S5). A divide that mints both halves (a fanned block's) tombstones A's placement on both devices, each inserting its own fresh-UUID successors: four paragraphs, B₁C₁ and B₂C₂, each pair in order and the two pairs interleaved by their position keys. This is what happens today when two devices divide the same block; what is done about it is VX-1281. The Phase 5 suite includes a test *documenting* the one-take outcome (`SyncConvergenceTests.concurrentDivideOfTheSameBlockConvergesToDocumentedDuplication`) so it is never a surprise.
 
 These repairs are ordinary domain operations (tested like any operation), run inside the apply transaction.
 
