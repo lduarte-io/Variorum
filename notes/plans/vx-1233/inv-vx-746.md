@@ -10,8 +10,8 @@ Part of VX-1233 (the Dec 5 sitting). The brief is `notes/plans/vx-1233-dec-5-sit
 |---|---|---|
 | 1 | Required reading (CLAUDE.md + canon, the sitting record whole, the resiliency protocol, VX-736's gate, vm-260's whole-Mac line, VX-982's record: FOR A LATER READER + the merge gate + the TakesViewModel members, VX-984's FOR A LATER READER + R-984-6, `TakesBoardSoakTests.swift` whole, `TakesViewModel.swift` whole and VX-982's diff to it) | DONE |
 | 2 | Step 1 — the static trace (below) | DONE (this commit) |
-| 3 | Step 2 — the window plan and its probe design | IN-PROGRESS |
-| 4 | Step 2 — the window products, built headless | NOT STARTED |
+| 3 | Step 2 — the window plan and its probe design | DONE (this commit) |
+| 4 | Step 2 — the window products, built headless | IN-PROGRESS — W (with-982) building; P (pre-982) next |
 | 5 | The window (orchestrator's GO) | NOT STARTED |
 
 **Evidence classes, as used throughout:** TRACED = read in code, hop by hop, with the file and line; MEASURED = read off a named run's log or record; READING = a hypothesis not yet proven. A reading is never a finding.
@@ -120,12 +120,59 @@ After VX-982 merged, three whole-Mac gates whose trees contain its code ran the 
 
 ## STEP 2 — THE WINDOW PLAN
 
-IN-PROGRESS (next commit): the legs, their prebuilt products and SHAs, the predicted reading of each before it runs, and their lengths.
+### The two arms, and why not main
 
-## WHAT THIS UNIT NEEDS LOGGED IN THE SHARED WHOLE-TARGET RUNS
+The A/B is `ea1651659` (main just before VX-982) against `12ab7cea2` (VX-982's merge commit, first parent `ea1651659`) — the diff between them is exactly VX-982. Main is NOT the "with" arm: after VX-982 it gained VX-984's VX-941 (SQLite memory statistics off in every process — whole-package system CPU fell from ~1,100–1,850 s to ~20–30 s), which speeds up exactly the off-main database hops in 1.3's race, and VX-1168's MCP work; between `12ab7cea2` and main the soak's road differs only in `TakesFindBar.swift`, which the soak does not mount (`git diff --stat 12ab7cea2 fa358e3cf` over the road's files). A pre-vs-main A/B would confound VX-982 with VX-941. Main can be a third arm at the orchestrator's word; it answers "is it still flaky now", not her question.
 
-IN-PROGRESS (next commit).
+The two arms are built in this unit's OWN trees (`~/dev/variorum-vx-1233-soak`, re-pointed from main to `12ab7cea2`; `~/dev/variorum-vx-1233-soak-pre982` at `ea1651659`), not in the brief's shared `~/dev/variorum-vx-1233-pre982`: every file under a tree's `VariorumTests/` compiles into the hosted target (a file-system-synchronized group; `scratchpad/` is ignored by `.gitignore:33`), so a probe placed in a shared tree's scratchpad would ride into the other investigator's products and run inside its whole-target A/B. Separate trees keep each unit's products exactly what it says. The cited line numbers of step 1 are identical at `12ab7cea2` and `fa358e3cf` for every file cited.
+
+### The probe (one file, identical bytes in both trees)
+
+`App/Variorum/VariorumTests/scratchpad/ZZVX746SoakProbeTests.swift`, SHA-256 `b1e6f643f56b97c011a4e7d269a07403a58e30318ca2be3a127a8da6648f6805`, never committed. It reads which tree it is on at run time (`PaneTextAuthority` has `liveEdits` only with VX-982) and prints every line with the prefix `VX746[pre-982]` or `VX746[with-982]`. Its tests record the soak's reds as intermittent KNOWN issues and print them, so a leg's verdict line is green and its data is in the `VX746[` lines. Two suites, selected by TYPE name:
+- **`ZZVX746ControlTests`** (1 test) — seed 21's own sequence, the soak's harness and actions copied, to step 13; then
+  - **FORCED:** reads at step 13's check whether the mint is deferred (coordinator dirty, `projection` m1 = 4, the store's m1 = 5, rendered m1 cards = 4); adopts the stored projection synchronously (`model.adopt`, the test seam) and runs the soak's invariant 5 at once; then reads the rendered m1 cards after each moment of one settle turn — `Task.yield` (r1), a 15 ms `Task.sleep` (r2), a 30 ms run-loop pump (r3), an explicit `layoutSubtreeIfNeeded` (r4). The first moment that shows 5 is the moment that renders the hosting view in this host — the quantity 1.3 hop 5 leaves a READING.
+  - **NATURAL:** steps 14 and 15 with the soak's own settle, every sub-step timestamped from step 12's type (rendered m1 cards, `projection` m1, the store's m1, dirty), plus the debounce's settle (an `observe(onSettled:)` witness) and every adoption (an observation witness on `projection`).
+  - Knobs: `VX746_CONTROL_REPS` (default 3 — each rep is one forced and one natural run), `VX746_CONTROL_LOAD` (default 0).
+- **`ZZVX746RealSoakTests`** (1 test) — calls the REAL `TakesBoardSoakTests().randomizedBoardSoakHoldsEveryInvariant(seed:)`, seeds 7 then 21 (the real test's order), repeated; every issue captured, counted and printed with its full text. Knobs: `VX746_REPS` (default 8), `VX746_LOADS` (default "0"; a list of milliseconds the main thread is held in every `VX746_PERIOD`, default 16 — `usleep`, no CPU, inside the test process only).
+- Every knob is passed as `TEST_RUNNER_<NAME>=…` in front of `xcodebuild` (xcodebuild hands `TEST_RUNNER_`-prefixed variables to the test host with the prefix removed). `TEST_RUNNER_VX746_PROBE_OFF=1` skips both suites — it MUST be passed if these products ever run a whole target. **If a leg reads its suite as SKIPPED with no knob set, the variables did not reach the host — stop and tell me; the defaults alone still run every leg below except L3's load.**
+
+### The products — PENDING the builds (this unit's next commit fills paths, sizes and "TEST BUILD SUCCEEDED")
+
+| Arm | Tree | Products (from the tree's `App/Variorum/`) |
+|---|---|---|
+| P (pre-982) | `~/dev/variorum-vx-1233-soak-pre982` @ `ea1651659` + probe | `-derivedDataPath DerivedData/vx1233-746-pre982` — PENDING |
+| W (with-982) | `~/dev/variorum-vx-1233-soak` @ `12ab7cea2` + probe | `-derivedDataPath DerivedData/vx1233-746-with982` — PENDING |
+
+### The legs, in order, each with its prediction named before it runs
+
+Every leg: from the arm's `App/Variorum/`, `R=<fresh>.xcresult`, `only=(-only-testing:VariorumTests/<Type>)`, `xcodebuild test-without-building -scheme Variorum -destination 'platform=macOS' -derivedDataPath DerivedData/<arm's> -resultBundlePath "$R" "${only[@]}" 2>&1 | tee "$LOG"`, `print -r -- "xcodebuild exit: ${pipestatus[1]}"`, `../../Tools/assert-tests-ran "$R" "$LOG" --expect-at-least 1`, then `grep 'VX746\[' "$LOG"`. `uptime` before and after each leg into the log. Zero Variorum instances before and after (by path).
+
+| Leg | Arm · suite · knobs | Length (estimate) | Predicted reading (before it runs) | What it answers |
+|---|---|---|---|---|
+| L1a | P · `ZZVX746ControlTests` · defaults | ~1.5 min incl. launch | FORCED ×3: `DEFERRED … minis(m1)=4 proj(m1)=4 store(m1)=5 dirty=true`; `r0.check RED [seed 21 step 13 forced-adopt] block 0001 strips 4 cards for a fan of 5`; r4 = 5. Which of r1–r3 first reads 5: NOT PREDICTED (that is the measurement). NATURAL ×3: `settle#0` near +500 ms after step 12's type, `adopt#0` with proj(m1)=5 a few ms after it, inside step 14's settle; step 14's and 15's checks GREEN | The deferral (1.3 hop 3) MEASURED; which moment of a turn renders the board (hop 5) MEASURED; the natural timeline on the old tree |
+| L1b | W · same | ~1.5 min | **Identical to L1a** — the same deferral, the same red text, the same first rendering moment among r1–r4, the same natural timeline within run-to-run noise | If identical: VX-982's code did not move the render moment or the adoption's timing the race depends on (the code route to the odds, MEASURED closed). If the first rendering moment or the timeline differs: VX-982's at-rest render wrapper is the suspect, and the difference is its size |
+| L1c, L1d | P then W again · same | ~3 min | As L1a/L1b | Interleaving: a drift in machine state shows as P≠P, not as P≠W |
+| L2a, L2b | P then W · `ZZVX746RealSoakTests` · `VX746_REPS=8` | ~2.5 min each | 0 red cases of 16 on each arm (phase 18k's 22 alone, every solo gate re-run green) | The real soak alone, repeated; cannot discriminate the arms unless one reds (honest power: 0/16 against 0/16 says nothing about a rate of a few percent) |
+| L3a (exploratory) | W · `ZZVX746RealSoakTests` · `VX746_REPS=6`, `VX746_LOADS=8,12` | ~5–7 min | Some red cases are POSSIBLE; if any is at seed 21 step 14 or 15 reading "block 0001 strips 4 cards for a fan of 5", in-process main-thread contention reproduces the whole-target red (1.3 hop 5 MEASURED as a mechanism). Reds at OTHER steps under load would be a different signature (non-deferred mints slipped past a check) and are reported separately | Whether contention reproduces the recorded signature at all |
+| L3b (only if L3a reds at 14/15) | P · same knobs | ~5–7 min | Reds at 14/15 too | Both trees carry the reproduced mechanism; the two counts are reported, but at six reps each they cannot measure an odds difference below ~2–3× |
+| L4 (optional) | P and W · `ZZVX746ControlTests` · `VX746_CONTROL_LOAD=8` | ~1.5 min each | NATURAL: the adoption lands later relative to step 14's turns; some runs may show it after a turn's last render | The race's window under contention, per arm |
+
+**The order for the window:** L1a, L1b, L1c, L1d (≈6 min) — the discriminating legs for VX-982's code route; then L2a, L2b (≈5 min); then L3a (≈6 min) and, only if it reds at 14/15, L3b. Stop after L1 if the stage is short: L1 alone answers the code route.
+
+**What the window cannot answer:** VX-982's second route to the odds — its nine suites earlier in the whole-target order leaving work in the host. That is the whole-target runs' to measure (below), and with a red rate of a few runs in dozens, a handful of A/B whole-target runs can show a mechanism but not a rate.
+
+## WHAT THIS UNIT NEEDS LOGGED IN THE SHARED WHOLE-TARGET RUNS (INV-701's A/B)
+
+Nothing of this unit's probe rides in those runs — they should run the products exactly as INV-701 built them. From each run:
+1. **Keep the full xcodebuild log and the result bundle** until VX-1233 closes. (The VX-982 gate's red text — which step, which counts — was lost with its worktree; it is the one fact that would tie that red to steps 14/15.)
+2. **The soak's lines:** `grep -nE 'board soak|randomizedBoardSoak|strips [0-9]+ cards' "$LOG"` — the suite's start and pass/fail line, both cases' durations, and on a red the issue's full text `[seed N step S action] block XXXX strips n cards for a fan of m`.
+3. **The suite run immediately before the soak** (in VX-1151's log: "Takes' words wear the voice's type (VX-574)") and the soak's wall-clock start and end (the first and last timestamped lines between its `Suite … started` and its `passed`/`failed` line).
+4. **`uptime` at each run's start and end**, and what else was running.
+5. **On any soak red:** in the same claim, run this unit's L1 on the arm that red (≈1.5 min), so the render moment and the natural timeline are read under the same machine state.
+6. **One look in Linear, which this unit does not touch:** VX-746's comment from the VX-982 run (2026-12-04) may carry the gate's message text; if it names step 14 or 15 and "4 cards for a fan of 5", the VX-982 gate's red is the traced mechanism by record.
 
 ## TREES AND DERIVEDDATA THIS UNIT CREATED (for the cleanup)
 
-- `~/dev/variorum-vx-1233-soak` — detached worktree at `origin/main` `fa358e3cf` (created at the start of this unit).
+- `~/dev/variorum-vx-1233-soak` — detached worktree, created at `origin/main` `fa358e3cf`, re-pointed to `12ab7cea2` for the window; holds the ignored `App/Variorum/VariorumTests/scratchpad/ZZVX746SoakProbeTests.swift` and `App/Variorum/DerivedData/vx1233-746-with982` (PENDING its build).
+- `~/dev/variorum-vx-1233-soak-pre982` — detached worktree at `ea1651659`; holds the same probe and `App/Variorum/DerivedData/vx1233-746-pre982` (PENDING its build).
+- Remove both with `git -C ~/dev/variorum worktree remove --force <path>` after VX-1233 closes (the force covers the ignored probe and DerivedData; nothing in them is tracked or wanted).
