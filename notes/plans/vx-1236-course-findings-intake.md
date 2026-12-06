@@ -14,14 +14,14 @@
 
 | Kind | What it is | Items | Tickets |
 |---|---|---|---|
-| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 33 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
+| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 34 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
 | B | Canon and code disagree on behaviour: her call first, then a code fix or a canon line | 10 | VX-1241 to VX-1250, one each. Ruled at the sitting: all but B-09 (VX-1249). B-10 was not a disagreement (VX-1250 closed) |
 | C | Castle wording: the rules and the walk are frozen, so any word change is hers alone | 4 | VX-1251 (Needs Lillian) |
 | D | Public copy that says more than the build does | 6 | VX-1252 (the letter) · VX-1253 ("commits stay") · VX-1254 (a hidden note's count) · VX-1255 (the sealed-column count) |
 | E | Records that tell history differently: append a dated correction, or leave | 11 | VX-1256 |
 | F | Questions about built behaviour that are not doc fixes yet | 9 | VX-1257 (Needs Lillian) |
 
-**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, VX-1256 if she wants the corrections appended, every item ruled in the sitting record below (VX-1241 to VX-1248, VX-1253, VX-1254), all four Castle sentences in her wording (VX-1251), and all five OverallModel and CoreDescription sentences in her wording (VX-1237). **What still waits on her** (the sitting is open; she says when she is ready for each round): VX-1249 and VX-1257's seven questions. The letter is settled: it stays as written (VX-1252 closed). "Quiet roads" named plainly wherever a person reads it is its own wording ticket, VX-1285, not this pass.
+**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, VX-1256 if she wants the corrections appended, every item ruled in the sitting record below (VX-1241 to VX-1248, VX-1253, VX-1254), all four Castle sentences in her wording (VX-1251), and all five OverallModel and CoreDescription sentences in her wording (VX-1237). **What still waits on her** (the sitting is open; she says when she is ready for each round): VX-1249 and VX-1257's last four questions (F-02, F-04, F-05, F-09). The letter is settled: it stays as written (VX-1252 closed). "Quiet roads" named plainly wherever a person reads it is its own wording ticket, VX-1285, not this pass.
 
 **What the re-check changed.** Four of the course's items were dropped or closed (the last section). One comment site was added to A-28 and two small items were seen while re-checking (marked "seen here").
 
@@ -68,6 +68,7 @@
 | A-12 | SurfaceContracts, The app: "seventeen presets plus custom hex". | The count includes Classic, which in the code is the default with no preset behind it. Sixteen presets and Classic, or "seventeen palettes". | As reported |
 | A-13 | AppSpec §6: commits "are cleaned up only by the purge design". No line in AppSpec or OperationContracts names the thinning of old quiet commits. | `SavepointPruning`: quiet commits older than 90 days, beyond a take's newest ten, are removed by default. The behaviour has no contract line. | Holds |
 | A-14 | TEXTKIT2_NOTES, opening: "this app's architecture (per-block editor, …)"; its dev context names the earlier macOS and Xcode. | The editor is one text view per note. The machine is on macOS 27 and Xcode 27 (CLAUDE.md, Environment). The second half was seen here, not by the course. | Holds |
+| A-34 | OperationContracts' intake entry and AppSpec §9's intake line say a living book hears the applying act only, and that un-tag is a non-event. Neither says what that means for a rule that excludes a tag. | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Her ruling R-1236-27: the behaviour stands and the contract says so in one line. | Holds (added at the sitting) |
 
 ### SyncSpec (VX-1239)
 
@@ -166,14 +167,14 @@ Each answer becomes a canon line, a ticket of its own, or nothing.
 
 | Id | The question | What is known |
 |---|---|---|
-| F-01 | Are "Use this lens" still the wanted words for the Lenses adopt door? | The door reads "✓ Make this the note" (`LensesBoardView`; the tutorial and MCPSpec use the same words). The September memo's ruling (R-cor-16) reads "Use this lens" and is recorded as pending. No ticket carries it. |
+| F-01 | Are "Use this lens" still the wanted words for the Lenses adopt door? | The door reads "✓ Make this the note" (`LensesBoardView`; the tutorial and MCPSpec use the same words). The September memo's ruling (R-cor-16) reads "Use this lens" and is recorded as pending. No ticket carries it. **Ruled R-1236-29: ticketed as VX-1289; the words come back to her at its kickoff.** |
 | F-02 | Where should the caret rest inside a block after a take switch in Write? | No ruling. The code leaves it where AppKit puts it. |
-| F-03 | Should Compare mark changed words between its columns? | Word-level marking (`Domain/TextCompare`) is used by a block's History, as SurfaceContracts says. Compare ties paragraphs by lineage, and its diff door is a line diff. |
+| F-03 | Should Compare mark changed words between its columns? | Word-level marking (`Domain/TextCompare`) is used by a block's History, as SurfaceContracts says. Compare ties paragraphs by lineage, and its diff door is a line diff. **Ruled R-1236-28: ticketed as VX-1290.** |
 | F-04 | Is "commit ⌘s" intended in the Terminal voice? | `chromeLabel` lowercases the whole label, the shortcut letter with it. |
 | F-05 | Is moving the door to the 2026-07-28 MCP revision on the map? | The pinned SDK speaks up to 2025-11-25; the newer revision drops the handshake and says tool lists must not vary per connection. A pinned version moves only at her word (QUESTIONS 260). As the course read the specification. |
 | F-06 | Does the 1.7 draft's line about the List-view scroll say what happened? | `ReleaseNotes-1.7.md` says changing which tags a book shows "could scroll the page in a book's List … Fixed". The course read the run record as saying that ticket needed no fix. Not re-checked here. Belongs to VX-1151's look before 1.7. **Covered: she had already ticketed it as VX-1259 (R-1236-12).** |
 | F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. **Covered: the rewrite is VM-213.** |
-| F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. |
+| F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. **Ruled R-1236-27: the behaviour stands; the contract says so (A-34).** |
 | F-09 | The 80% threshold has no Settings pane, and a replacement counts both the characters removed and those typed. The behaviour she wants? | Both match canon (AppSpec §10). The record gives no reason for 0.8. |
 
 ## SITTING RECORD — her calls on the items that waited for her (2026-12-05, by the question tool, three at a time)
@@ -255,6 +256,12 @@ With this batch all four Castle sentences are ruled; VX-1251 is ready for the do
 - **R-1236-26 — A-02, OverallModel's I3: her words,** "oh i see. that is a capability that the app doesn't have that I originally envisioned it having, but that's too confusing and defintiely isn't being added. scine a reading is a book, it makes sense to change this line to be about lenses. you can change it to be what's true." I3 becomes: "**I3 — The chosen variant lives on the pointer, not the block** (`container_block.chosen_variant_id`). The note's choice is stored on its pointer to the block, so another place can keep a different choice for the same block without changing the note: a lens does. A book always shows the note's own choice; a book that needs different words gets its own copy of the note." Her answer also settles a product point for any later session: a take choice per book is not being added.
 
 With this, all five sentences in VX-1237 are settled; it is ready for the docs pass.
+
+**Batch 8:**
+
+- **R-1236-27 — F-08, a book whose rule excludes a tag: "Yes, and say so (Recommended)".** The behaviour stands: a book hears a tag only when it is put on a note, so taking the excluded tag off does not bring the note in. The contract gains one line saying so (a new item, **A-34**, in VX-1238): a rule's "not" is checked when a tag is put on, never when one comes off; a gathering is the tool for a list that should change as tags come off. Traced here: `intakeAfterTagging` consults a living book only when the applied tag falls under a tag its rule names, and un-tagging is a non-event (`Operations+Intake.swift`, `Operations+Tag.swift`); the rule grammar has `not` (`RuleGrammar.swift`). The note joins later only if a tag the rule names is put on it, if the rule is saved again (through Arrivals), or by hand.
+- **R-1236-28 — F-03, word marks in Compare: "Ticket word marks in Compare (Recommended)".** Ticketed as **VX-1290** (Feature, under the Takes and Compare follow-ups umbrella VX-1170), design first. Traced here: `CompareBoardView` shows editable columns, lineage rails and a "diff" button (a line diff sheet); `Domain/TextCompare` is called only from the History face.
+- **R-1236-29 — F-01, the Lenses button words: her own answer,** "ticket it but make sure it brings the wording back as a design issue when i start the run. i don't really remember what i chose and why". Ticketed as **VX-1289** (Needs Lillian, under VX-1170): it carries the whole unbuilt September memo (`notes/plans/act10-correction-memo-lenses-compare.md`), and its kickoff brings the button words back to her as a design question, each September name beside today's with the memo's reasoning, before anything is built.
 
 ## Closed or dropped on the re-check
 
