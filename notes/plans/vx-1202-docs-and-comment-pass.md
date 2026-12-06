@@ -213,7 +213,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 53 | The page regenerated from the fixture; the Protection suite green | VX-1251 + VX-485 | TODO (PR 2) |
 | 54 | The restore runbook's §7 aligned to the guide's recipe, reusing only the guide's sentences (R-1202-1); the `notes/` file and the app's copy together | VX-949 | TODO (PR 2) |
 | 55 | `App/Variorum/Shared/BookStateCopy.swift`: the Finished confirm's doc comment still quotes "N waiting at the door will be dismissed" (the string says "at Arrivals") — found by batch 1A, a rider on VX-1030 | VX-1030 | TODO (PR 2, batch 2B) |
-| 56 | `NoLiteralColourTests.swift`: its doc comment lists `SharedPageStyle` among the allowed files, and the allow-list holds no such file — found by batch 1A; the same file as A-24, comment-only | VX-1240 | TODO (PR 2, batch 2B) |
+| 56 | `NoLiteralColourTests.swift`: its doc comment lists `SharedPageStyle` among the allowed files, and the allow-list holds no such file — found by batch 1A; the same file as A-24, comment-only | VX-1240 | DONE (2B-2, this commit) — `SharedPageStyle` lives in `Shared/Theme/`, which the walk does not scan (`scannedRoots`); item 2 now says it needs no entry, its decision kept |
 | 57 | `Sync/Merge.swift`: a comment still quotes SyncSpec §6's old metadata rule ("re-apply local intent on top if still meaningful"), which row 34 corrected — found by batch 1B, a rider on VX-1246; a `Sync/` comment, under the slot | VX-1246 | DONE (2B-1, `fc5d15b0b`) — the belt comment states §6's metadata row as it stands |
 | 58 | `Sources/VariorumMCP/MCPWriteTools+NoteLists.swift`: its header says every list item re-decides and spends inside its transaction; `apply_tag` items do not — found by batch 1B; VX-1184's ground | VX-1184 | DONE (2A-1, `e1b92841c`) — each item takes the single call's posture, both named; traced in 2A-1's record |
 | 59 | `Sync/SyncTransport.swift`: a comment says "exactly two endpoints" (A-15's twin) — found by PR 1's Fable 5.2 review (F6); a `Sync/` comment, under the slot | VX-1239 | DONE (2B-1, `1690cdd06`) — the protocol's doc names what it declares and inherits, and the three separate protocols |
@@ -1373,8 +1373,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 |---|---|
 | A-20 `Operations.swift` (the type's doc), A-21 `RuleGrammar.swift` (three paragraphs), A-22 `MCPConnectionEnd.swift` (`libraryClosed`), A-27 `AppDatabase.swift` (`observe`'s first paragraph), A-30 `Package.swift` (the MCP SDK's comment) | DONE (`816560e95`) |
 | A-23 `VoiceTokens.swift` (`commentPrefix`), A-31 `LibrarySortWords.swift` (four paragraphs: the header's two, `ruledLabel`'s and `unruledLabel`'s first, `label`'s first), A-33 `ProtectionCopy.swift` (the header's second paragraph) | DONE (`25e8fec1f`) |
-| A-25 `BlockRangeIndex.swift` (`Refusal.crossesBlockBoundary`), A-26 `CrossBlockCompound.swift` (the header's "What this REPLACES" paragraph) — the editor seam, TEXTKIT2_NOTES read in full | DONE (this commit) |
-| A-24 + row 56 `NoLiteralColourTests.swift` (the fence) | TODO |
+| A-25 `BlockRangeIndex.swift` (`Refusal.crossesBlockBoundary`), A-26 `CrossBlockCompound.swift` (the header's "What this REPLACES" paragraph) — the editor seam, TEXTKIT2_NOTES read in full | DONE (`b7feb8c18`) |
+| A-24 + row 56 `NoLiteralColourTests.swift` (`allowedForms`' doc; `allowed`'s item 2) — the fence checked before the edit: not on the harness branch's list | DONE (this commit) |
 | Row 46 `Operations+TakeEdits.swift` | TODO |
 | Row 55 `BookStateCopy.swift` | TODO |
 | Row 61 `Operations+Variant.swift` | TODO |

@@ -39,11 +39,12 @@ struct NoLiteralColourTests {
     ///    build-integrity alarm aimed at a developer, deliberately the
     ///    loudest thing the app can draw"*. Voicing them would soften a
     ///    signal whose whole job is to be impossible to miss.
-    /// 2. **`SharedPageStyle`** — the phone shares it, and it carries a
-    ///    recorded decision in its own text: *"Warning/error COLORS stay the
-    ///    system semantic ones in both arms — the LK canon has no warning
-    ///    token, and honesty outranks palette."* Not 18j's to overturn; the
-    ///    system semantics are appearance-adaptive either way.
+    /// 2. **`SharedPageStyle`** needs no entry: it lives in `Shared/Theme/`,
+    ///    which this walk does not scan (`scannedRoots`). Its system warning
+    ///    colour carries a recorded decision in its own text: *"Warning/error
+    ///    COLORS stay the system semantic ones in both arms — the LK canon has
+    ///    no warning token, and honesty outranks palette."* The system
+    ///    semantics are appearance-adaptive either way.
     /// 3. **`DataSafetyPane`** — its staleness warnings are that same class
     ///    (where the tone IS an alarm the pane already wears `alarmVoice()`).
     /// 4. **`VoiceControls`** — THE chrome vocabulary: where `alarmVoice()`
@@ -57,21 +58,18 @@ struct NoLiteralColourTests {
         "Features/Settings/DataSafetyPane.swift",
     ]
 
-    /// **Forms allowed in ONE file each, with the decision** (18j ladder
-    /// round 1, R1-2 — an allow-list by FORM, so the rest of the file stays
-    /// under the pin): the two hashed IDENTITY hues of the 9d stable-colour
-    /// family — `LineageStripe` (same block, same colour, forever) and
-    /// `TagChipColor` (same tag path, same hue) — DERIVE a hue from an id
-    /// rather than choosing one, carry their own dark arm, and cannot come
-    /// from the token layer by their nature. `CalloutPalette` is the third
-    /// (18j ladder round 2, R2-3 — converted from a whole-file allowance,
-    /// by this mechanism's own rationale: narrower than a whole file, so
-    /// the OTHER 1,128 lines of decor stay under the pin): the five callout
+    /// **Forms allowed in ONE file each, with the decision** (an allow-list
+    /// by FORM, so the rest of the file stays under the pin): the two hashed
+    /// IDENTITY hues of the stable-colour family — `LineageStripe` (same
+    /// block, same colour, forever) and `TagChipColor` (same tag path, same
+    /// hue) — DERIVE a hue from an id rather than choosing one, carry their
+    /// own dark arm, and cannot come from the token layer by their nature.
+    /// `CalloutPalette` is the third (by form, not a whole-file allowance, so
+    /// the rest of the decor file stays under the pin): the five callout
     /// names' washes are a legitimate table of values with an explicit DARK
-    /// arm for every name (R51's "keep the fully-black room readable"), and
-    /// `NSColor(srgbRed:` at `BlockDecor.swift:396–397` is the table's ONE
-    /// component builder — the file's only banned form, verified form by
-    /// form at the ladder.
+    /// arm for every name, which keeps the fully-black room readable (R51),
+    /// and the `NSColor(srgbRed:` in `CalloutPalette.color(_:dark:)` is the
+    /// table's ONE component builder — the file's only banned form.
     private static let allowedForms: [String: Set<String>] = [
         "Features/Takes/TakesShared.swift": ["Color(hue:"],
         "Features/Tags/NoteTagChips.swift": ["Color(hue:"],
