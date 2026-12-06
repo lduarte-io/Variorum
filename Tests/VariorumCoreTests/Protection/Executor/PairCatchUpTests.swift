@@ -419,6 +419,7 @@ struct PairCatchUpOlderBuildTests {
             \(crashedAt ?? "nothing")
             """)
         try Self.readAsAnOlderBuildWould(air)
+        // `try` is the matching overload's: with no `when:` precondition the error thrown inside is recorded and matched.
         try await withKnownIssue("an older build's settle needs a usable secret it can derive — the words") {
             _ = try await air.relaunchAndSettle(TypedSecrets(passphrase: air.passphrase))
         } matching: { issue in

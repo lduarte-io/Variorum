@@ -256,6 +256,8 @@ struct PairInvariantPinsTests {
         let live = try #require(fixture.world.liveFormat3)
         fixture.world.liveKeyFile = try live.settingPassphrase(try PF.passphraseKey(fixture.passphrase), for: fixture.key)
         try expectThePlant(.passphraseDescriptor, in: fixture, madeFrom: live)
+        // `try` is the matching overload's: it rethrows only when a `when:` precondition is false, and with none a thrown
+        // error inside is recorded and matched like any issue.
         try withKnownIssue("a passphrase lock under another descriptor than the vault's") {
             try expectTheKeyFileCarriesTheAccountsPair(fixture, passphraseLock: true, "planted: another descriptor")
         } matching: { PlantedPart.passphraseDescriptor.isNamed(by: $0) }
