@@ -202,7 +202,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
 | 43 | The comment pass over the MCP sources and suites | VX-1184 | DONE (`a0e57d069`) — the seven sessions: 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 (the first 42 suite files) DONE: all 42 read, 36 changed, verified (see its LIVE STATUS); 2A-3 (the next 40 suite files) DONE: all 40 read, 36 changed, the build and the MCP tests PENDING (a quiet order; see its LIVE STATUS); 2A-4 (the third 40 suite files) DONE: all 40 read, 36 changed, the build and the MCP tests PENDING (the quiet order held; see its LIVE STATUS); 2A-5 (the last 39 suite files) DONE: all 39 read, 32 changed, the build and the MCP tests PENDING (the quiet order held; see its LIVE STATUS); 2A-6 (the app's first 34 `MCP*` suite files) DONE: all 34 read, 31 changed, `build-for-testing` green, the hosted MCP suites the PR gate's (see its LIVE STATUS); 2A-7 (the app's last 23 `MCP*` suite files) DONE: all 23 read, 21 changed, `build-for-testing` green, the hosted MCP suites the PR gate's (see its LIVE STATUS) |
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, `e1b92841c`) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
-| 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) — 2B-1's part: A-28 DONE (2B-1, the A-28 commit); A-29 NOT-STARTED. The rest is 2B-2's |
+| 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) — 2B-1's part: A-28 DONE (2B-1, `2329d629d`); A-29 DONE (2B-1, the A-29 commit — with A-28's twin in the same file's `earlierKeys` doc). The rest is 2B-2's |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
 | 47 | CastleRules rule 8: "this Mac's own keychain" (R-1236-21) | VX-1251 | TODO (PR 2) |
 | 48 | CastleRules' ledger line: "detects and says so, never repairs" (R-1236-17) | VX-1251 | TODO (PR 2) |
@@ -1307,8 +1307,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Item | State |
 |---|---|
-| A-28 — `VaultModel.swift` (the header, `VaultKey`'s doc, `AccountKeys.rowKey(for:)`'s doc), `Leaves.swift` (`VaultLeaf`'s doc) | DONE (this commit) |
-| A-29 — `SyncEncryption.swift` (`SyncPayloadCrypto`'s doc) | NOT-STARTED |
+| A-28 — `VaultModel.swift` (the header, `VaultKey`'s doc, `AccountKeys.rowKey(for:)`'s doc), `Leaves.swift` (`VaultLeaf`'s doc) | DONE (`2329d629d`) |
+| A-29 — `SyncEncryption.swift` (`SyncPayloadCrypto`'s doc); A-28's twin in the same file (`SyncEncryptionKeys.earlierKeys`' doc) | DONE (this commit) |
 | Row 57 — `Merge.swift` (the Journal mark's belt comment) | NOT-STARTED |
 | Row 59 — `SyncTransport.swift` (`SyncTransport`'s doc) | NOT-STARTED |
 | Row 60 — `Repairs.swift` (`repairPlacementCollision`'s doc) | NOT-STARTED |
@@ -1316,3 +1316,5 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Verification — `swift build`, the Sync and Protection suites | PENDING |
 
 **A-28 — the trace.** `PayloadCipher.seal` stores `e1:` + base64(nonce ‖ ciphertext ‖ tag); the key id rides only in the AAD (`Binding.aad`, `table:rowID:column:keyID`), and no synced column, `SyncRow` or `SyncPulledRow` field carries it. `SyncPayloadCrypto.decryptFromWire` (both overloads) opens with the current key (`keyMaterial(forServerSeq:)` — the current key in production, `rotation` always nil from `NewRoadSyncKeyProvider`), and on a `payloadCryptoFailure` tries each of `earlierKeys` in `sorted()` id order; only the (key, id) pair the value was sealed under authenticates. `AccountKeys.rowKey(for:)` is a lookup by id that no production road calls (`git grep`: tests only); the production `VaultLeaf` (`WireVaultLeaf`) stands on `AccountVaultClient`, whose `AccountVaultWireRow` neither reads nor writes the 14b journal-bridge columns.
+
+**A-29 — the trace.** `AppDatabase` keys every connection with SQLCipher's raw-key `PRAGMA key` (the stack's `GRDB.swift` `+sqlcipher` fork), so the file on disk is encrypted; inside the open database the rows are plain, and `SyncPayloadCrypto` seals the encrypted-classified columns only at the wire seam — SyncSpec §3's wording ("rows stay plain inside the open local database, whose file is encrypted at rest with SQLCipher"). The touched doc also says the inland engine never sees ciphertext (§3's words) in place of "stays byte-untouched" (a history of the 14b change), and its phase-id pointer becomes the design record's path. **A-28's twin, taken here:** `SyncEncryptionKeys.earlierKeys`' doc said earlier-key rows "open by the key their own id names" — the same claim A-28 corrects, falsified by `decryptFromWire` beside it; corrected in the same words. It is the only comment touched in this file beyond A-29's.
