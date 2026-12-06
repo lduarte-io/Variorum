@@ -61,7 +61,7 @@ Checked for A13 (2026-12-05): main has gained only `notes/` since the branch's t
 | B4 | VX-1151's batch window went before VX-1168's merge gate | Past; nothing to rule unless she wants a rule from it |
 | B5 | VX-701 fired at two gates after VX-982 merged; "a long quiet stage window is owed" | MINE — THE INVESTIGATION (INV-701) |
 | B6 | The gate-reading rule itself: what a gate does with a known flake's red when the run's diff touches the flake's subject | HERS — posed with the investigation's findings |
-| B7 | The handoff's process lessons are not in the coordinator skill (checked: no line for "QUIET holds until a gate's last timing-sensitive leg", the nested-suite drop, or the second-parent merge check) | MINE — a Docs ticket for the docs round |
+| B7 | The handoff's process lessons are not in the coordinator skill (checked: no line for "QUIET holds until a gate's last timing-sensitive leg", the nested-suite drop, or the second-parent merge check) | TICKET VX-1235 (Medium, Todo, Docs, under VX-1202) |
 | B8 | "A hosted pin can pass while the live app is far off" — the test host cannot be activated | MINE — INV-FRONT (her ask) |
 | B9 | The cleanup, her store, `/Applications` | DONE by dec3 (nothing owed) |
 
@@ -118,7 +118,7 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 
 | # | Item | State |
 |---|---|---|
-| G1 | Handoff handling as a skill | MINE — a ticket, and this sitting's procedure written for it |
+| G1 | Handoff handling as a skill | TICKET VX-1234 (Medium, Todo); this sitting's procedure is written for it at the close |
 | G2 | Why the test app can't be brought to the front | MINE — INV-FRONT, then a ticket for any fix |
 | G3 | The docs reconciliation plan | MINE, with her (section D) |
 
@@ -135,6 +135,32 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-2 — dec3's overnight calls: all three ticked** — "VX-1168's targeted re-run", "VX-1151's targeted re-run", "Sync slot: VX-1186, then VX-1158". Rows B2 and B3 are RULED. (B1, the read of VX-982's gate, waits for the investigation.)
 - **R-1233-3 — VX-984's provisional calls: "Confirm all four".** A-984-21, A-984-14, A-984-22 and the heap-limit pragmas in the source-walk pin stand as built. Rows E3–E6 are RULED; E2 (A-984-24) is overtaken by the investigation.
 - **R-1233-4 — VX-1168's handoff: "Yes, after the five".** Section F joins this sitting as its last group.
+
+## THE DOCS RECONCILIATION ROUND — inputs gathered, a draft shape for her (nothing here is ruled)
+
+Her words: "once the handoffs are handled, my plan is to do a round of docs reconcillation because there are a lot of docs out of date, the MCP area never got its comments removed, etc. I will start that in a fresh session but plan the work for it with you."
+
+### What exists to reconcile (gathered 2026-12-05)
+
+1. **The docs pass umbrella VX-1202** — ten members now: VX-1192 (the three undo lines, OverallModel included — ruled) · VX-1200 · VX-1191 · VX-1195 (a SurfaceContracts line, and that operation file's comments) · VX-1201 (the site's MCP page) · VX-1193 (the walk kit's README) · VX-1030 · VX-485 (the Castle lifecycle page's never-list) · VX-949 (RESTORE.md) · VX-1235 (the coordinator skill's missing lessons; filed by this sitting).
+2. **The Making of Variorum course's accuracy read** (its private repo's `STATUS.md`, "Found in Variorum along the way", sorted by its orchestrator on 2026-12-03; none of it is ticketed here, and every item is that run's claim until this repo re-checks it):
+   - **A — stale canon or comment; the code is the ruled behaviour (about 27 items).** Loaded canon among them: OverallModel's I3 and I4 wording, CoreDescription's "Home holds the daily Journal", AppSpec §4 (one row per edit), §6 (every uniqueness rule a partial index), §9 ("every change is an operation"), §12 (the Library's views; "no literal colour outside the token layer"; one ⌥⌘Z per AI write). Unloaded: SyncSpec §2, §3 and §7 (five items), SurfaceContracts (Takes' scroll memory, palette counts), `RuleGrammar.swift`'s header, `TextCompare`, and a list of stale code comments.
+   - **B — canon and code disagree on behaviour; her call first (9 items):** undo for a saved whole-note version; a scrap's name copied from Snippets; where a branched take lands; the undo after an AI rewrite; where the grant check runs for suggest-rung acts; a refused metadata push re-applying local intent; SyncSpec's "mobile's surface is deliberately narrow" against CoreDescription's pillar 8; an unknown MCP tool's answer; voice switches outside the tokens. For each, the canon wins (a code ticket) or the code wins (the line joins A).
+   - **C — Castle wording (4 items), hers alone:** rule 8's "login keychain"; the ledger's "detects and refuses" against rule 21; the lifecycle walk's stage 1 and stage 11.
+   - **D — public copy that says more than the code (5 items):** her letter, the site, the MCP server's instructions.
+   - **E — records that tell history differently (6 items):** left as they are; at most a dated correction appended.
+3. **Comment debt in code:** VX-1184 (the MCP code and tests — "the MCP area never got its comments removed"; Backlog under VX-1046, parked at her pick until the four parity umbrellas merge — two have, VX-1167 and VX-1169 have not) · VX-1215 (comments that still assume parallel hosted suites) · VX-1231 (`GatheringMint.swift`) · VX-1195's comment half · A's stale-comment list.
+4. **Open questions that are doc decisions:** QUESTIONS #289 (should AppSpec §9 carry the cross-block compound's fanned-middle rule) and #290 (the in-app pointer cards collide with the app bundle).
+5. **What this sitting found said wrongly in records:** VX-1151's handoff (on its branch) and dec3's handoff (on main) both say its whole-Mac gate passed; the run failed with the Esc pin red, read as the named flake. Records are append-only: a dated correction, not a rewrite.
+6. **The size it lands in:** `Tools/canon-size` read 125,890 / 150,000 at VX-984's close (126,266 on VX-1151's branch). A's loaded-canon lines change in place; a session never trims canon to fit.
+
+### The decisions the plan needs from her
+
+- **One run or more.** The work falls into three kinds with different gates: (i) canon, specs, runbooks and skills — text only, the VX-1162 doc-residuals shape; (ii) code comments — source files change, so a build and the suites that exercise them gate it, and the MCP pass meets the two parity umbrellas still to run; (iii) the site's and her letter's copy — another repo, and her own words.
+- **B's nine calls:** ruled at the round's kickoff sitting (each re-traced first), or left out of the round.
+- **VX-1184's timing:** now, ahead of VX-1167 and VX-1169 (each of those runs then sweeps only the files it touches), or after them as first picked.
+- **C:** in the round at her hand, or left.
+- **Who rules the loaded-canon wordings.** OverallModel and CoreDescription change only at her word; A's lines there need her sentence or her yes to a drafted one.
 
 ## THE INVESTIGATION — the orchestrator's readings (repo-first)
 
@@ -244,5 +270,5 @@ Two different tests, two tickets:
 | 5 | INV-FRONT (the test app's activation) | QUEUED |
 | 6 | The handoffs' ledger — every open item, owned | WRITTEN; batch 1 ruled (R-1233-1…4) |
 | 7 | The Debug app dressed for her look (PR #60's branch on the dev store) | UP on the Pro's screen since 20:13, the dressing seen; the stage held under claim `vx-1233` |
-| 8 | The docs reconciliation plan | NOT STARTED |
-| 9 | Handoff handling as a skill — the ticket, the procedure | NOT STARTED |
+| 8 | The docs reconciliation plan | INPUTS GATHERED, a draft shape written; her decisions owed |
+| 9 | Handoff handling as a skill — the ticket, the procedure | VX-1234 filed; the procedure written at the close |
