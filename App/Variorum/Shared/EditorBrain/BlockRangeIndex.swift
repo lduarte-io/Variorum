@@ -148,10 +148,12 @@ nonisolated struct BlockRangeIndex: Equatable, Sendable {
     }
 
     enum Refusal: Equatable, Sendable {
-        /// The edit spans more than one region, so the storage never applies
-        /// it as typed: the gate hands it to the cross-block route
+        /// The edit is not contained in one region: it crosses a seam, or
+        /// touches only a separator. The typing gate never lets the storage
+        /// apply it as typed and hands it to the cross-block route
         /// (`EditorEditRoute.route`), which reproduces its intent through the
-        /// first arm that claims it, or refuses it.
+        /// first arm that claims it, or refuses it; find and replace counts it
+        /// as a blocker.
         case crossesBlockBoundary
         /// Gap slot (missing block/variant): nothing to autosave into.
         case readOnlySlot

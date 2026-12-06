@@ -1573,8 +1573,8 @@ And, outside the recipe's reach, for her call: the last bullet's "Delete it (Set
 
 | Fix | State |
 |---|---|
-| MINOR-1 — stage 11's quote bindings (`LifecycleFixture.swift`) | DONE (this commit) — verification PENDING |
-| MINOR-3 — `BlockRangeIndex.Refusal.crossesBlockBoundary`'s doc (editor seam) | NOT-STARTED |
+| MINOR-1 — stage 11's quote bindings (`LifecycleFixture.swift`) | DONE (`40f348f22`) — verification PENDING |
+| MINOR-3 — `BlockRangeIndex.Refusal.crossesBlockBoundary`'s doc (editor seam) | DONE (this commit) — identical outside comments (the lexer); build PENDING |
 | MINOR-4 — `MCPReadTools.swift`'s Transactions paragraph | NOT-STARTED |
 | NIT-1 — `MCPGrantAuthority.swift`'s "(U2)" | NOT-STARTED |
 | NIT-2 — the `Sync/` card's doubled sentence | NOT-STARTED |
@@ -1586,3 +1586,9 @@ And, outside the recipe's reach, for her call: the last bullet's "Delete it (Set
 |---|---|---|
 | `quietRoadsRemade` (asserted) | "and saves the other again" | "if neither is, it asks for your passphrase or your twelve words first [8]." (the clause the walked road takes; the same quote `nextOpenAsksAtOnce` carries) |
 | the either-branch `notTypedHere` (`.branch`, its pointer unchanged: stage 5's open that finds one, `nextOpenAsksNothing`, and `U2Rule8AssessTests.theLobbyAsksASecretAtOnceOnlyWhenNoQuietRoadRemains`) | "In Standard, if either one is there, the first open uses it" | "In Standard, if either one is there, the first open uses it and saves the other again" |
+
+**MINOR-3 — what was read, and the before and after.** Traced: `BlockRangeIndex.verdict(replacing:…)` returns `.refuse(.crossesBlockBoundary)` whenever containment fails — after the desync guard, the open-tail and close-tail gestures, the tail and every entry — so a range lying only on a separator (a backspace at a block's start, a forward-delete at its end, the tail separator before a non-empty tail) answers it too, as the same file's A7 doc says; `EditorViewModel.fallbackVerdict` and the phone's `fallbackVerdict` also return it for a reconstructed range outside the document. Its consumers by name: the Mac's typing gate (`EditorViewModel`, the `.refuse(.crossesBlockBoundary)` arm: `pendingEdit` cleared, `EditorEditRoute.route` walked, `return false`) and the phone's (`MobileEditorViewModel`, the same shape, `return false`); find and replace's pre-check (`EditorFind.gateFindReplace`) appends `.crossesBlockBoundary` to its blockers and refuses all-or-nothing without routing. The post-edit report road (`storageDidEdit`) reads every `.refuse` alike (desync recovery), so the doc does not name it. Proof: `swiftlex.py comparegit HEAD` — IDENTICAL outside comments (the lexer checked first against two planted code edits, both caught).
+
+| Before | After |
+|---|---|
+| "The edit spans more than one region, so the storage never applies it as typed: the gate hands it to the cross-block route (`EditorEditRoute.route`), which reproduces its intent through the first arm that claims it, or refuses it." | "The edit is not contained in one region: it crosses a seam, or touches only a separator. The typing gate never lets the storage apply it as typed and hands it to the cross-block route (`EditorEditRoute.route`), which reproduces its intent through the first arm that claims it, or refuses it; find and replace counts it as a blocker." |
