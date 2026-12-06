@@ -396,6 +396,37 @@ One fresh implementer per session, in order; each session's file set is disjoint
 
 - **Batch 1C's findings beyond its brief:** the WalkKit README's older fact from the 13u3 walk ("⌘V never lands there") is half contradicted by the VX-1166 walk (the new section says so; the old bullet stands) · `vis-ax … press` exits 2 even when the press lands, and the press helpers in `first-run-walk.sh` and `castle-walk-lib.zsh` treat any non-zero exit as "no control labelled …" and stop the walk (not tested live; those scripts are the harness run's — to ticket under the harness umbrella VX-1216) · the two phase skills' "IDENTICAL" Workspace-setup sections already differ on main by one phrase in step 5 ("assess per Resuming" / "assess per the resume rules") — left, listed.
 
+## PR 1 — THE OPUS LADDER
+
+### ROUND 1 (a fresh `opus-reviewer`, `notes/REVIEW_PROMPT.md` verbatim; reviewed `origin/main...104eaf4c5`) — findings `notes/plans/vx-1202/ladder-pr1-r1-opus.md` (committed verbatim). 0 BLOCKER · 0 MAJOR · 6 MINOR · 4 NIT ⇒ no round 2 is earned; the fixes get the orchestrator's line-by-line check, and the Fable 5.2 review (R-1202-4) reads them after.
+
+**Dispositions (the orchestrator's, against the spec and the code each finding cites):**
+
+| # | Finding | Disposition |
+|---|---|---|
+| F1 | AppSpec §9's new take→block line says "the shown take stays" of both operations; `takeToBlockBelow` can move the shown take (OperationContracts has it right) | ACCEPTED — fix the §9 line |
+| F2 | AppSpec §12's Library line gives Timeline the `sort ▾` and the day filter; `showsCatalogControls` is `mode != .timeline`; SurfaceContracts' twin is scoped rightly | ACCEPTED — scope the §12 line as its twin |
+| F3 | AppSpec §9's structural-undo line and OverallModel §3 list what ⌥⌘Z covers and leave out an AI client's writes (each but `save_commit` takes a client-named entry); OperationContracts and §12 say it | ACCEPTED — one short clause in each, pointing at the door's own contract. OverallModel §3's words here are the session's, under her ruling "Fix all three, OverallModel too"; the before and after go in the handoff |
+| F4 | OperationContracts' undo entry now lists `unarchiveBlock` as covered, and two sentences on still calls Put back "an undo-less door"; an archived block's Put back registers "Unarchive Block" | ACCEPTED — the sentence names the Put back it is true of (trace first) |
+| F5 | MCPSpec's undo sentence leaves `insert_blocks` out of its exceptions; its undo is the structural kind (an untouched block vanishes, one she typed into goes to the tray), and MCPSpec's own `insert_blocks` clause says so | ACCEPTED — the sentence and its SurfaceContracts twin, where the twin's wording needs it |
+| F6 | The literal-colour sentence names the Mac pin's allow-list only; the phone has its own pin (`MobileLookSourceTests.allowedForms`) with three more exceptions, and the sentence follows the phone's look | ACCEPTED — say whose list it is, in SurfaceContracts and AppSpec §12, in as few words as it takes |
+| F7 | SyncSpec §7's paragraph still opens "not a bug", which rested on the desktop-only premise R-1236-10 removed | ACCEPTED — the heading states the behaviour without the verdict; the same paragraph, the removed premise's residue |
+| F8 | OperationContracts' thinning entry says "at once on one that never synced"; `LocalPurge` marks at the end of a sweep and removes on the next | ACCEPTED — say what `LocalPurge` does (trace first) |
+| F9 | OverallModel §8's "every mutation is a defined transactional operation" now sits beside §9's new carve-out for sync's own writes | NOT IN THIS PR — outside the ledger and in a section she marks settled; listed for her in the handoff and ticketed with the run's leftovers |
+| F10 | AppSpec §7's `setting` comment does not name `history_pruning`, which §9's new thinning line names | ACCEPTED — the comment's not-seeded list names it, as part of A-13 (trace its default and that it syncs first) |
+
+### ROUND-1 FIXES — BRIEF (a fresh `opus-implementer`; branch `vx-1202-docs-pass`)
+
+**Read first, in full:** CLAUDE.md (the canon-hygiene rule); this file's WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, this section, and the findings file `notes/plans/vx-1202/ladder-pr1-r1-opus.md` whole; `notes/OperationContracts.md`'s "Structural undo and redo" and thinning entries; MCPSpec's EDIT-rung undo sentence and its `insert_blocks` clause (search the words; MCPSpec's lines are long, read the parts you edit whole).
+
+**What you change:** `notes/AppSpec.md`, `notes/OverallModel.md` (one clause in §3, F3 only), `notes/OperationContracts.md`, `notes/SurfaceContracts.md`, `notes/MCPSpec.md`, `notes/SyncSpec.md`, and your LIVE STATUS section in this file. Nothing else; no code.
+
+**The nine fixes** — F1, F2, F3, F4, F5, F6, F7, F8, F10, each as its disposition above says and the findings file proposes, each traced in the code by you before you write (the findings file names the symbols: verify each, do not take them on its word). Each fix changes as few words as the truth needs, in place, with no new pointer unless the line has none and needs one, and no date, quote or narrative. Her six sentences (I3, I4, I5, §7's last sentence, pillars 3 and 7) are not touched by any fix. F3's OverallModel clause sits in §3's structural-undo paragraph only and names the AI door's writes in a handful of words. F9 is not built.
+
+**If a trace disagrees with a finding:** change nothing for it, and say what you read.
+
+**Commits:** one per finding (F3 is one commit across its two files; F5 and F6 one each across theirs), each `Part of VX-<member>` for the member whose line it corrects (F1 VX-1200 · F2 VX-1238 · F3 VX-1192 · F4 VX-1192 · F5 VX-1244 · F6 VX-1238 · F7 VX-1247 · F8 VX-1238 · F10 VX-1238), pushed after each. Then `Tools/canon-size`, and a table of every changed sentence (file and section · before · after · what you read) under your LIVE STATUS. Then stop.
+
 ## THE CLOSEOUT DRAFTS — PR 1 (land as written at the merge moment, on latest main; the reviewers read them here first)
 
 ### Draft A — VX-1256's three correction lines (R-1233-42; E-01 traced again by this run: the lanes plan's §9 shows reviewer rounds 1 to 4, round 4 finding one MAJOR, then "ROUND-5 FIXES (FINAL)" with "NO later round reads these fixes", and no fifth findings file exists)
@@ -436,7 +467,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | 1A — loaded canon and the contracts files | DONE (`271790872` … `16bf3698e`); checked by the orchestrator and accepted (the implementer's section below) |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | DONE (`017e6e52e` … `66bd41913`); checked by the orchestrator and accepted |
 | 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a landed (`489d6b680`) |
-| PR 1 ladder | ROUND 1 RUNNING (a fresh `opus-reviewer`; findings to `notes/plans/vx-1202/ladder-pr1-r1-opus.md`) |
+| PR 1 ladder | Opus round 1 DONE: 0 BLOCKER · 0 MAJOR · 6 MINOR · 4 NIT; nine fixes with a fresh implementer; then the Fable 5.2 review |
 | 2A — the MCP comment pass, four sessions | NOT STARTED |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
