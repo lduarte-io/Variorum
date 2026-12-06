@@ -206,7 +206,7 @@ The one failing test is the intended one. `TakesFindBoardTests` ran after the ta
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, SECOND SESSION; A-1260-4 says what "handled" means; F-1260-3, -4 and -5 and row 3w are the findings. Test code and `Tools/` only (A-1260-5). Evidence classes as in the first session: **TRACED** · **MEASURED** · **READING** · **PENDING**.
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
+**Runs I started that are still alive:** none. **Reverts in flight:** THE OLD ARM, starting after this commit (code at `c792e7467`): `AAAActiveHostHoldTests.swift` — `Recorder.resignArrived` writes every resign as `.resigned` and `judge` drops its other-app and not-frontmost sentences (the close's old verdict: every resign counted, plus not active now); `LibraryWhenGridKeysTests.swift` and `TagColorEscapeTests.swift` — their content at `906264ca2` (before this session). Built into `DerivedData/vx1260-u3b-old`, then restored with `git restore --staged --worktree` and `git diff` checked empty. **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1263EscBoundaryProbeTests.swift` (ignored path; in both product sets; deleted before the final build, its source kept as text).
 
 ## LIVE STATUS (second session)
 
