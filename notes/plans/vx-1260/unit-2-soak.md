@@ -1,10 +1,10 @@
 # VX-1260 UNIT 2 — the soak waits for the thing (VX-1262)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the window RAN (claim `vx-1260`, 05:54:38 → 06:02:00) and did NOT read wholly as predicted — both new pins failed in every NEW launch on ONE issue each, a setup defect of mine (the staging leaves `withRandomNumberGenerator` unset; FOR THE ORCHESTRATOR 6), so the suite is NOT green ×3 on any tree yet. Per the GO, nothing was adjusted: the fix is proposed, not written. NOT done: the fix, a follow-up window (N1 ×3, and O1 again, on the fixed tree), deleting the probe and `DerivedData/vx1260-u2-old`, the final build. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the window ran and was read (below); the pins' staging defect is FIXED in the tree (one line, this commit) but the fixed tree is NOT YET BUILT OR RUN — its follow-up window (the suite ×3 on NEW, ×1 on OLD) is PENDING; `DerivedData/vx1260-u2-old` still to be deleted and the final SHA recorded after it. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the design ruling is A-1260-6. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1262SoakProbeTests.swift` (ignored path; compiled into both product sets; still on disk, to be deleted before the final build). Its source is kept as text, byte-identical (sha256 `2249a81c…c1be6a`): `notes/plans/vx-1260/probes/ZZVX1262SoakProbeTests.swift.txt`. `DerivedData/vx1260-u2` and `DerivedData/vx1260-u2-old` still stand.
+**Runs I started that are still alive:** none. **Probes in the tree:** none — `ZZVX1262SoakProbeTests.swift` was deleted after the window (`cmp` identical to its kept text first), and the ignored scratchpad folder with it; its source is kept as text, byte-identical (sha256 `2249a81c…c1be6a`): `notes/plans/vx-1260/probes/ZZVX1262SoakProbeTests.swift.txt`.
 
 **Reverts in flight:** none. The one behavioural revert (the generic `settle`'s body put back to the fixed loop with the hook kept — `for t in 0..<minTurns { await turn(window, hosting); endOfTurn?(t) }` — on top of the committed `6029d96c3`) was applied only to build `DerivedData/vx1260-u2-old` (`** TEST BUILD SUCCEEDED **` 05:51), then restored with `git restore --staged --worktree App/Variorum/VariorumTests/TakesBoardSoakTests.swift`; `git diff` empty and `git status --porcelain` empty at 05:52. Proof the two product sets differ exactly there (MEASURED, `strings` of each built `VariorumTests`): the new settle's failure text "the projection was still moving" is in `vx1260-u2` (1) and absent from `vx1260-u2-old` (0); both carry the two pins and the probe.
 
@@ -20,7 +20,9 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the desi
 | 6 | The products: new (`DerivedData/vx1260-u2`) and the behavioural revert (`DerivedData/vx1260-u2-old`) | DONE — NEW at `6029d96c3` + the probe (05:47); OLD at `6029d96c3` + the revert + the probe (05:51), the revert restored, `git diff` empty |
 | 7 | The WINDOW PLAN, then READY | DONE (this commit) — below |
 | 8 | The window, read | DONE (this commit) — WINDOW, READ below: O1's red-on-old exactly as predicted; O2 reproduced the gate's red under contention (1 of 12) and N2 held 12 of 12; N3 10 of 10; BUT both new pins failed on a setup defect in every NEW launch (one issue each, the unset random-number dependency) |
-| 9 | The final tree: probe deleted (source kept as text), `-old` deleted, last `build-for-testing` in `DerivedData/vx1260-u2`, its SHA here | NOT STARTED — waits on the orchestrator's ruling on the fix (FOR THE ORCHESTRATOR 6); the probe's source is kept as text already |
+| 9 | The pins' staging fixed (FOR THE ORCHESTRATOR 6, approved): `withADeferredMint` sets the soak's seeded `withRandomNumberGenerator` | DONE in the tree (this commit) — built and run PENDING |
+| 10 | The products rebuilt: the fixed tree WITHOUT the probe into `DerivedData/vx1260-u2` (the final products); the fixed tree with the settle revert into `DerivedData/vx1260-u2-old` | NOT STARTED |
+| 11 | The follow-up WINDOW PLAN, then READY; the window; then `-old` deleted, the final SHA here, `git status --porcelain` empty | NOT STARTED |
 
 ## PIECE 1 — THE SETTLE'S RULE (written; hosted behaviour PENDING)
 

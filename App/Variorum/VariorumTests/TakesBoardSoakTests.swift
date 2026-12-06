@@ -533,6 +533,7 @@ struct TakesBoardSoakTests {
                 }
                 return start.addingTimeInterval(Double(seconds))
             }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 21))
         } operation: { @MainActor in
             let session = AppSession(database: db)
             // The soak's long texts, so the margin grid draws every take.
