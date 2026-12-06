@@ -39,8 +39,9 @@ extension SyncEngine {
             // VX-436 — BELT (b): her delete of the daily Journal carries its
             // MARK with the tombstone (a concurrent rename elsewhere would
             // otherwise land her delete wearing 'daily' — read everywhere as
-            // the keeper's retirement). SyncSpec §6's "re-apply local intent
-            // on top if still meaningful", for one column of one table.
+            // the keeper's retirement). SyncSpec §6's metadata row: the
+            // server's row wins whole, except a local delete mark and this
+            // mark, which ride over it — one column of one table.
             if Self.isDeletedJournalTombstone(local) {
                 merged.columns["profile"] = local.columns["profile"]
             }
