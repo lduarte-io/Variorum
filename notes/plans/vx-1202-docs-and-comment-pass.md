@@ -394,11 +394,11 @@ One fresh implementer per session, in order; each session's file set is disjoint
 
 | Batch | State |
 |---|---|
-| 1A — loaded canon and the contracts files | DONE by the implementer — awaiting the orchestrator's line-by-line check (the implementer's section below) |
+| 1A — loaded canon and the contracts files | DONE (`271790872` … `16bf3698e`); checked by the orchestrator and accepted (the implementer's section below) |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | NOT STARTED |
 | 1C — skills, CLAUDE.md, the walker README, the drafts' facts | NOT STARTED |
 | PR 1 ladder | NOT STARTED |
-| 2A — the MCP comment pass | NOT STARTED (brief written when PR 1 is in review) |
+| 2A — the MCP comment pass, four sessions | NOT STARTED |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
 | 2C — the Castle wording whole; the restore runbook | NOT STARTED |
 | PR 2 ladder | NOT STARTED |
