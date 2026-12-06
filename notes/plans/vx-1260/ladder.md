@@ -76,7 +76,7 @@ Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) ·
 | # | Finding | State |
 |---|---|---|
 | F1 | MINOR 1 — C1's outflow term shown to work before the fold (`TagPathFoldTermsTests`); red-on-old headless; unit 5's "each term" line corrected | DONE (`501d888ee` the code; this commit the record) — headless: the new form "━ Test run with 1 test in 1 suite passed after 0.102 seconds with 6 known issues."; TE-1 and TE-2 read exactly as predicted (F1 below), both restored; unit 5's inventory line and C1 bullet corrected in place |
-| F2 | MINOR 2 — the watcher reads the order off the run (a suite started before the hold's READY refuses, new code); the parallel-testing flags refused before anything starts; pins; red-on-old on the old script | NOT STARTED |
+| F2 | MINOR 2 — the watcher reads the order off the run (a suite started before the hold's READY refuses, new code); the parallel-testing flags refused before anything starts; pins; red-on-old on the old script | DONE (this commit) — code 90 and the three flags refused (80); "active-host pins: 0 failing of 48"; on the old script "7 failing of 48", exactly the seven new refusal cases; the rule read over 21 real activated logs, each passing (F2 below) |
 | F3 | MINOR 3 — the flash pin's wall-clock bound removed: the run bounded by events (one run, below the new note, ending before the arrival's end); the forced bad setups re-cast; a hosted window owed | NOT STARTED |
 | F4 | MINOR 4 — `OutlineLandingTeardownTests`' doc (and its premise's message) say only what is shown; unit 4's VX-1227 mechanism paragraph marked | NOT STARTED |
 | F5 | NIT 1 — unit 5's record on `try? #require`: what was measured where | NOT STARTED |
@@ -104,3 +104,20 @@ Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) ·
 | TE-2 — OLD (`d60017e1f`) + the same | "━ Test run with 1 test in 1 suite passed after 0.090 seconds with 6 known issues." | nothing — the outflow road that never worked recorded as the dead term (`wornMonday == 1` inside the third known issue, on A and on B) |
 
 After each: `git restore --staged --worktree Tests/VariorumCoreTests/TagPathFoldTermsTests.swift`, `git diff` 0 lines, the file's sha256 equal to HEAD's (`22e828c1235ccdac…`).
+
+### F2 — MINOR 2, the hold first read off the run (`Tools/active-host`, `Tools/active-host-pins.zsh`)
+
+**The change.**
+- **The watcher (code 90, new):** once the READY line is whole, before any other check, it reads the run's own lines before READY (`starts_before_ready`: Swift Testing's `◇ Suite … started.` and XCTest's `Test Case '…' started.`). Exactly ONE suite start — the hold's own, since READY is written inside the hold's test — and no XCTest case, or it refuses 90 by name and brings nothing forward: another suite before the hold or beside it ("N suites started before the hold's READY line — the hold was not the run's first …", naming them), an XCTest case before it, or no suite start line at all ("whether the hold ran first cannot be read" — fail-closed). The order pins (file names) stay: they say the order the sort makes; this says the order the run had.
+- **Before the start (code 80):** `-parallel-testing-enabled` with anything but `NO`, `-parallel-testing-worker-count`, `-maximum-parallel-testing-workers` (the three parallel-runner flags `xcodebuild -help` lists on this Mac) — "… would run suites beside the hold … — drop it: the road runs serial". `-parallel-testing-enabled NO` is the serial road and passes.
+- **The header** lists 90 first in the check order and the flags under 80.
+- **Not done (the reviewer's own aside):** a check that no suite starts after the close — "a grep the gate line can add"; the watcher's copy of the output is released at its verdict, so it is the gate line's, not the script's.
+
+**The pins (`Tools/active-host-pins.zsh`, 48 cases, 8 new):** the fake `xcodebuild` now prints a case's lines before READY, by default the kept activated run's own (XCTest's empty `All tests` pass, Swift Testing's header, the hold's suite and test starting — byte for byte from `DerivedData/vx1260-evidence/active-1/active-1.log`), so every earlier case meets the real shape. New: another suite (a real one's start, test and pass lines) before the hold → 90; another suite's start beside the hold's → 90 ("2 suites started …"); an XCTest case before → 90; no suite start line → 90; each of the three flags → 80, the command never started; `-parallel-testing-enabled NO` → the act, once.
+
+| Run (headless) | Result |
+|---|---|
+| `zsh Tools/active-host-pins.zsh` (the new script) | "active-host pins: 0 failing of 48" (≈ 32 s) |
+| the same pins on the old script (`git show 9ff62b0a0:Tools/active-host`, a scratch copy) | "active-host pins: 7 failing of 48" — exactly the seven new refusal cases, each "exit 0, want 90/80; the act ran 1 time(s)" (the flag cases also "the command ran"); the `NO` case passes on both |
+
+**The rule against real runs (MEASURED offline, the very `awk` program):** every activated log this run kept or left — the two in `App/Variorum/DerivedData/vx1260-evidence/` (`active-1`, `active-1-false-start`) and the nineteen window logs in the session scratch (unit 3's legs B, C, D, B-old, C1–C3, E1–E3, G, TA1–TA3, FA1–FA3; unit 5's F3, K3) — shows exactly ONE suite start before its READY line, the hold's, and no XCTest case: 21 of 21 would pass the new check. So the check refuses nothing today's real road prints; its first real run is the window or the gate.

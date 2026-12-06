@@ -10,7 +10,9 @@
 #   ps          the process list and a process's environment are the case's (`ps -p <pid>` reads the real table)
 #   ioreg       the case's console session (unlocked · locked · off the console · another user's · unreadable)
 #   osascript   logs every call; answers the frontmost pid the case sets (the act moves it to the case's choice)
-#   xcodebuild  the wrapped command: logs its arguments and the request, prints the case's READY line, then stays
+#   xcodebuild  the wrapped command: logs its arguments and the request, prints the case's lines before READY (by
+#               default a kept activated run's own: XCTest's empty pass, Swift Testing's header, the hold's suite and
+#               test starting) and the case's READY line, then stays
 #               alive until the script under test has written its verdict — so every check meets a live command by
 #               construction, never by a delay — and exits the case's status. Split, it writes the READY line in two
 #               parts and the second only after the script has read the first (a logged tail call: the next scan)
@@ -68,6 +70,7 @@ print -r -- "${TEST_RUNNER_VARIORUM_ACTIVE_HOST-unset}" > $PIN_DIR/xcodebuild.re
 touch $PIN_DIR/started
 print -r -- "Test Suite '"'"'Selected tests'"'"' started (the fake xcodebuild)"
 if [[ -n ${PIN_READY-} ]]; then
+  [[ -f $PIN_DIR/before ]] && cat $PIN_DIR/before
   if [[ -n ${PIN_READY_SPLIT-} ]]; then
     print -rn -- "ACTIVE-HOST|READY pid=${PIN_READY[1,2]}"
     scans=$(grep -c "^tail" $PIN_DIR/calls)
@@ -113,6 +116,26 @@ console_plist() {  # <uid> <on-console: true|false> <locked: yes|no>
 </plist>'
 }
 
+# The lines a kept activated run printed before its READY line (the activated whole run's log), and the shapes a run
+# in another order would print.
+ST_HEAD="Test Suite 'All tests' started at 2026-12-06 08:09:23.615.
+Test Suite 'All tests' passed at 2026-12-06 08:09:23.616.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0"
+HOLD_START="◇ Suite \"The active-host road's hold — the first suite of every hosted run\" started.
+◇ Test aRunAskedToBeActiveWaitsHereForTheOutsideAct() started."
+OTHER_SUITE="◇ Suite \"17y (o) — the add-to-book picker's inline mint\" started.
+◇ Test aNewBookIsMadeAndTheNoteJoinsItAsAMember() started.
+✔ Test aNewBookIsMadeAndTheNoteJoinsItAsAMember() passed after 0.042 seconds.
+✔ Suite \"17y (o) — the add-to-book picker's inline mint\" passed after 0.050 seconds."
+XCTEST_CASE="Test Suite 'SomeXCTestCase' started at 2026-12-06 08:09:23.615.
+Test Case '-[VariorumTests.SomeXCTestCase testSomething]' started.
+Test Case '-[VariorumTests.SomeXCTestCase testSomething]' passed (0.001 seconds)."
+BEFORE_REAL="$ST_HEAD
+$HOLD_START"
+
 ENV_TEST='/fake/Variorum OSLogRateLimit=64 XCTestBundlePath=/fake/VariorumTests.xctest XCTestConfigurationFilePath=/fake/run.xctestconfiguration XCTestSessionIdentifier=ABC'
 ENV_APP='/fake/Variorum OSLogRateLimit=64 HOME=/fake __CFBundleIdentifier=io.lduarte.Variorum.debug'
 ME_UID=$(id -u)
@@ -120,7 +143,8 @@ ME_UID=$(id -u)
 fails=0 n=0
 # run_case <name> <want-rc> <want-act: none|once> <command…>
 #   the case's facts, as variables in front of the call (each has the passing default):
-#   PIN_READY=4242 (the READY pid; empty: no READY line) · PIN_READY_SPLIT (set: the line in two writes) · PIN_PS_BEFORE='' · PIN_PS_DURING='4242 @EXE@' (lines;
+#   PIN_READY=4242 (the READY pid; empty: no READY line) · PIN_READY_SPLIT (set: the line in two writes) · PIN_BEFORE
+#   (the lines printed before READY; default $BEFORE_REAL) · PIN_PS_BEFORE='' · PIN_PS_DURING='4242 @EXE@' (lines;
 #   @EXE@ is the case's app executable) · PIN_ENV=$ENV_TEST (pid 4242's environment; 'none': unreadable) ·
 #   PIN_CONSOLE=unlocked|locked|offconsole|otheruser|unreadable · PIN_GUARD_RC=0 · PIN_FRONT_AFTER (default: the acted
 #   pid) · PIN_RC=0 (the command's own status) · PIN_EXPECT (extra checks: ran-command, no-command, road-suites,
@@ -151,6 +175,7 @@ exit ${PIN_GUARD_RC:-0}' > $C/Tools/WalkKit/guard.sh
     otheruser) console_plist 99999 true no > $C/console.plist ;;
     unreadable) ;;
   esac
+  print -r -- "${PIN_BEFORE-$BEFORE_REAL}" > $C/before
   print -r -- 2008 > $C/front
   : > $C/calls
   local -a args
@@ -226,6 +251,22 @@ PIN_GUARD_RC=3 PIN_EXPECT=guard-once run_case "86: the guard says her app is run
 PIN_GUARD_RC=4 PIN_EXPECT=guard-once run_case "86: the guard says someone is at the machine (4) — never retried" 86 none $XC $ONLY
 PIN_FRONT_AFTER=2008 run_case "87: after the act another pid is frontmost" 87 once $XC $ONLY
 PIN_READY= PIN_EXPECT=ran-command run_case "89: the command ends and no READY line came" 89 none $XC $ONLY
+# The hold first, read off the run's own lines before READY.
+PIN_BEFORE="$ST_HEAD
+$OTHER_SUITE
+$HOLD_START" PIN_EXPECT=ran-command PIN_SAYS="the hold was not the run's first" \
+  run_case "90: another suite started before the hold's READY line" 90 none $XC $ONLY
+PIN_BEFORE="$ST_HEAD
+$HOLD_START
+${OTHER_SUITE%%$'\n'*}" PIN_EXPECT=ran-command PIN_SAYS="2 suites started before the hold's READY line" \
+  run_case "90: another suite started beside the hold, before its READY line" 90 none $XC $ONLY
+PIN_BEFORE="$XCTEST_CASE
+$ST_HEAD
+$HOLD_START" PIN_EXPECT=ran-command PIN_SAYS="an XCTest case started before the hold's READY line" \
+  run_case "90: an XCTest case started before the hold's READY line" 90 none $XC $ONLY
+PIN_BEFORE="Test Suite 'All tests' started at 2026-12-06 08:09:23.615." PIN_EXPECT=ran-command \
+  PIN_SAYS="whether the hold ran first cannot be read" \
+  run_case "90: no suite start line before the READY line — the order cannot be read" 90 none $XC $ONLY
 
 # 3. The refusals before the command starts: nothing runs at all.
 PIN_PS_BEFORE='4242 @EXE@' PIN_EXPECT=no-command \
@@ -245,6 +286,15 @@ PIN_EXPECT=no-command run_case "80: the app path is not a Build/Products/Debug V
 PIN_EXPECT=no-command run_case "80: no executable at the app path" 80 none --app @C@/none/Build/Products/Debug/Variorum.app xcodebuild test $ONLY
 PIN_EXPECT=no-command run_case "80: the hold skipped" 80 none $XC $ONLY -skip-testing:VariorumTests/ActiveHostHoldTests
 PIN_EXPECT=no-command run_case "80: the close skipped" 80 none $XC -skip-testing VariorumTests/ActiveHostCloseTests
+# Parallel testing would run suites beside the hold: refused before anything starts, every flag; NO is the serial road.
+PIN_EXPECT=no-command PIN_SAYS="the road runs serial" \
+  run_case "80: -parallel-testing-enabled YES" 80 none $XC $ONLY -parallel-testing-enabled YES
+PIN_EXPECT=no-command PIN_SAYS="the road runs serial" \
+  run_case "80: -parallel-testing-worker-count 2" 80 none $XC -parallel-testing-worker-count 2 $ONLY
+PIN_EXPECT=no-command PIN_SAYS="the road runs serial" \
+  run_case "80: -maximum-parallel-testing-workers 4" 80 none $XC $ONLY -maximum-parallel-testing-workers 4
+PIN_EXPECT="ran-command road-suites" \
+  run_case "-parallel-testing-enabled NO (serial) → the act, once" 0 once $XC $ONLY -parallel-testing-enabled NO
 # A selector naming the whole target would shrink the run to the road's two suites (or skip the hold): refused, every form.
 PIN_EXPECT=no-command PIN_SAYS="drop it" \
   run_case "80: -only-testing:VariorumTests alone (the whole target)" 80 none $XC -only-testing:VariorumTests
