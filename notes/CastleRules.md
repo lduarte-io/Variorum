@@ -21,7 +21,10 @@ QUESTIONS #241, the record `notes/plans/fixes/vx-529-pair-catchup.md`): rule 3 n
 passphrase was never typed here, told in the same card until it is (built at VX-538). Her ratified rule-7 change
 (VX-529's drafted clause, QUESTIONS #241) is written here at VX-545 (the VX-849 run, 2026-11-09): rule 7's adoption
 sentence ends "the old ones still open backups made with them" (rule 5's floor, in place of "before today"), landed
-together with the app's sentence, because a test pins the app's words to this rule's text.**
+together with the app's sentence, because a test pins the app's words to this rule's text. Amended at her sitting on
+the course's findings (2026-12-05 and -06, `notes/plans/vx-1236-course-findings-intake.md`): rule 8's on-device road
+reads "this Mac's own keychain" — R-1236-21; the ledger's line on repair reads "detects and says so", in step with rule
+21 — R-1236-17.**
 Where this document and `notes/plans/vx-266-castle-backups-prelaunch.md` differ, this document wins; that design keeps
 its research and its Apple-facts pointers (`notes/plans/vx-266/second-opinion-apple-facts.md`). The walk-through of
 these rules — one person, one library, every stage — is `notes/plans/vx-266/castle-lifecycle.html`, and the corrector
@@ -94,7 +97,7 @@ and never leaves a hole you chose to close.**
 
 8. **Standard is a convenience posture.** Besides your secrets, the app may keep **quiet roads** to the key: an Apple
    road (your iCloud Keychain, through your Apple account — which also reaches your other Macs on that account) and an
-   on-device road (this Mac's login keychain: your login password or Touch ID). The app does not take responsibility for
+   on-device road (this Mac's own keychain: your login password or Touch ID). The app does not take responsibility for
    what Apple does with the Apple road. If it stops working — a changed Apple ID, a keychain reset — the next open uses
    whatever quiet road still works and quietly makes a fresh Apple road; it asks for your passphrase or words only when
    no quiet road remains. Either way nothing was ever at risk. For most people the Apple road simply works forever.
@@ -200,7 +203,7 @@ and never leaves a hole you chose to close.**
 - **An Apple lock in the account vault and joining sync without a secret** — *superseded by rule 14.*
 - **Automatic repair of a swapped-in or replayed file** ("memory wins", set-aside files, mirror restores) and **the
   family tree** that let the app recognise a library's own past keys — *superseded by rules 17 and 21.* A copy is a
-  copy; crash safety stays; the app detects and refuses, never repairs.
+  copy; crash safety stays; the app detects and says so, never repairs.
 - **Migrating or refusing-with-a-message stores from before this design** — *superseded by rule 26* (her words:
   "migrating every old user doesn't need to be done and shouldn't be considered an issue"; "we do NOT need to be
   concerned with pre-design stores").
