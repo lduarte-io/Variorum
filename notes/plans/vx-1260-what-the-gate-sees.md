@@ -154,6 +154,7 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 ## HER BUNDLE (held for her; each built to the stated default and flipped at her word)
 
 - **Riders not taken:** VX-333 sits beside unit 4's sweep; say the word and it joins the next harness run.
+- **App bugs the active test app finds — her follow-up pass.** Her words (2026-12-06, in the session): "I guess if a real bug is found and there's a test that's always failing for it now, I'll do an urgent pass on those known issues as a follow up to this." So each one is filed as its own Bug (Confirmed, its Area, a priority by what it does to her), its test pinned as a known issue naming that ticket, and all of them are listed together at the top of the handoff and seated under one residual umbrella at the closeout, so the pass can run as it stands. None so far.
 
 ## UNIT BRIEFS
 
