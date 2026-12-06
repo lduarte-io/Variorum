@@ -834,6 +834,6 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | F3 — TEXTKIT2_NOTES §5's two row labels | VX-1238 (A-14) | DONE (this commit) — the finding's words; the optional version-free opening not taken (the brief: two row labels only) |
 | F4 — AppSpec §6 "deterministic" + §15 item 5 | VX-1238 (A-06) | DONE (this commit) — both halves, the finding's words |
 | F5 — OperationContracts' structural-undo entry, the minted-block sentence | VX-1244 | DONE (this commit) — the finding's sentence with "was edited or added since" for "changed since" (the trace above: `diverged` counts a take born since) |
-| F8 — OverallModel §3, "Three acts" | VX-1192 | PENDING |
+| F8 — OverallModel §3, "Three acts" | VX-1192 | DONE (this commit) — one word, the finding's first option; nothing else in the file |
 | F9 — SyncSpec §3's completeness-walk clause | VX-1239 (A-17) | PENDING |
 | `Tools/canon-size` · the changed-sentence table · her six sentences re-checked | — | PENDING |
