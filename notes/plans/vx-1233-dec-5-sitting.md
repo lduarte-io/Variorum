@@ -211,6 +211,8 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-31 — VX-1170 and VX-1086 before 1.7.** "also - 1170 and 1086, mark them both as pre 1.7". Both umbrellas and their nineteen sub-issues carry the `1.7` label.
 - **Her ask on the 1.7 notes' inaccurate line:** "make sure the 1.7 line that is inaccurate that i brought up from my other session is either fixed or ticketed to be fixed" — ticketed: VX-1259 (Medium, Todo, `1.7`), with the corrected line for her approval.
 
+- **R-1233-32 — every reviewer reads the seam's spec in full; the tag fold loses its dual round; the phone editor keeps Fable.** "I like the addition of reading the area's spec in full. even if fable is reviwing that should be true. remove the side by side opus and fable round on the tag fold run but keep it on the phone editor." Landed: CLAUDE.md's cast line now says it for whichever model reviews, and the Fable reviewer's definition carries it (VX-1283's follow-up, PR #64, merge `2e6d3c6a4`; canon-size 126,529 / 150,000). VX-1186 carries her word that R-1151-11's dual first round is not owed. VM-271's in-flight row stands as written — Fable cold-reviews every diff of the phone's editor — read by me as what "keep it" names; said to her.
+
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
 Her word (2026-12-05): "I need you to keep track of every other step we have to go through, because I will give you feedback on them one by one or a couple at a time."
