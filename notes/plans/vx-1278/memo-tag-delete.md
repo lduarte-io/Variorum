@@ -72,7 +72,8 @@ A gathering holds no notes of its own; it shows whatever its rule matches at tha
 | garden and not walk | every garden note |
 | not walk | every note in the wing |
 
-- **You delete it.** The gathering is not deleted and its rule is not changed. Its page says "This gathering shows no notes yet." Its settings read "Gathers from: (deleted tag)" — the name is not shown there, although the library still knows it. Its "+ new note" is greyed with "Its rule needs #walk, which no longer exists." Undo brings it all back to life with no further step, because the rule was never touched.
+- **You delete it.** The gathering is not deleted and its rule is not changed. Its page says "This gathering shows no notes yet." Its settings read "Gathers from: (deleted tag)" — the name is not shown there, although the library still knows it. On the Bookcase its row simply stops listing that tag. Its "+ new note" is greyed with "Its rule needs #walk, which no longer exists." Undo brings it all back to life with no further step, because the rule was never touched.
+- **Quicknotes is such a gathering.** Its rule is the tag quicknote, and nothing stops you deleting that tag. If you do, the next quick note makes a new tag called quicknote and wears it, and the Quicknotes gathering — still naming the old one — never shows a quick note again.
 - **A rule with "not".** This is the case the ticket asked about: does "todo and not done" start showing done notes when done is deleted? Yes, at once — every todo note shows, because nothing is "done" any more. After your own delete that is at least consistent: you took done off every note. It is the fold where it is wrong (below).
 - **The sweep.** A gathering made for a tag you have not used yet is left with a rule that can never match, and nothing tells you. The sweep's sheet names lanes that use a checked tag; it does not look at gatherings' rules, books' rules or "notes written here are tagged" lists.
 - **The fold.** If the gathering's rule names the copy that was retired, the gathering goes dead on every device — while a tag of that name exists and notes wear it. With "not" it is worse than dead: "todo and not done" starts showing notes that do wear the surviving done, because the rule is excluding a tag nobody wears. Only the starter gatherings the app itself makes (Quicknotes and the like) are repaired after a fold today. This is VX-1172, confirmed by a test that is kept as a known failure.
@@ -81,17 +82,18 @@ A gathering holds no notes of its own; it shows whatever its rule matches at tha
 
 A lane is a small rule of its own; a note files under the first lane, in order, whose rule it matches. So everything in the table above applies to a lane's rule too, with two additions.
 
-- **You delete it.** The lane stays. If you never named it and its rule is exactly the one tag, its heading reads "(deleted tag)"; if you named it, it keeps your name and simply stays empty. Nothing can be filed in it again: a drag into it is refused ("walk needs #walk, which no longer exists."), and its "+" is greyed with the same reason. Its notes are not lost: they fall through to the next lane they match, or to "unfiled". The ways back are Undo Delete Tag, Edit Rule… on the lane, or Remove Lane.
+- **You delete it.** The lane stays. If you never named it and its rule is exactly the one tag, its heading reads "(deleted tag)"; if you named it, it keeps your name and simply stays empty. Nothing can be filed in it again: a drag into it is refused ("walk needs #walk, which no longer exists."), and its "+" is greyed for the same reason. Its notes are not lost: they fall through to the next lane they match, or to "unfiled". The ways back are Undo Delete Tag, Edit Rule… on the lane, or Remove Lane.
 - **A lane whose rule says "not".** A lane "not walk" matches every note once walk is gone. Because the first matching lane wins, such a lane swallows every note that reaches it, and the lanes after it go empty.
 - **An unnamed lane with a longer rule** takes its heading from the first tag in its rule that still exists. A lane "walk or hike" that read "walk" will read "hike" after walk is deleted.
 - **The sweep.** This is the case you saw at step 10: the sheet says "Also named by the lane “walk” in “outdoors” — the lane will stay, empty." Your ruling R-1233-17 ends it for the sweep once VX-1277 is built.
+- **Binding into a book.** Bind a gathering whose unnamed lane has lost its tag, and the book gets a chapter that is really named "(deleted tag)".
 - **The fold.** As for a gathering's rule: the lane goes dead and its notes fall out of it, though they still wear a tag of that name.
 
 ### A book's collecting rule
 
 A book that collects by a rule listens for one thing: a tag being put on a note. When that happens it checks its rule and either seats the note or rings Arrivals.
 
-- **You delete it.** The book keeps every note it has. It stops hearing that tag, since the tag can no longer be put on anything. If the deleted tag was the whole rule, the book has silently stopped collecting; its settings read "Gathers from: (deleted tag)" and still describe it as collecting. Nothing is rung, nothing is said.
+- **You delete it.** The book keeps every note it has. It stops hearing that tag, since the tag can no longer be put on anything. If the deleted tag was the whole rule, the book has silently stopped collecting; its settings read "Gathers from: (deleted tag)". Nothing is rung and nothing is said, and two places still say the opposite: binding or spawning a book from such a rule promises that "new matches keep joining", and an AI client reading the book is told it is collecting.
 - **A rule with "not".** Nothing happens at the delete, because deleting a tag is not a tagging. But the next time the book catches up — after you reopen it, un-archive it, put it back from the Trash, or edit its rule — it checks every note in the wing against the rule, and "todo and not done" now matches notes it used to hold out. They ring at Arrivals, where you can dismiss them. (This sits beside R-1236-27: a rule's "not" is checked when a tag is put on, never when one comes off.)
 - **The sweep.** A book whose rule names a tag no note wears yet stops being able to collect.
 - **The fold.** The book stops hearing the surviving tag: a note tagged walk on any device no longer reaches a book whose rule names the retired walk.
@@ -136,8 +138,156 @@ One entry, "Delete Tag" (or "Delete Unused Tags"). It lives in the app's memory 
 
 ### An AI client
 
-No tool deletes a tag, and none lists the tags. A client names a tag by its name and the app finds it or makes it — so a client that tags a note "walk" after walk was deleted makes the second walk described above. A client reading a rule sees a deleted tag's term as an empty value, with no name, and the app refuses that value if the client sends the rule back unchanged. A book's "notes written here are tagged" list simply leaves the deleted tag out. And because a shared gathering reaches exactly what its rule shows, **anything that changes what a rule shows changes what a client can read**: when "project and not private-draft" loses its "not" to a fold, a client with that gathering shared can read notes the rule was holding back. The Private mark is separate and is not affected by any of this.
+No tool deletes a tag, and none lists the tags. When a client takes a tag off a note and nothing it can see wears that tag any more, the app tells it so, so that it can suggest the delete to you; that check looks at notes only, as the sweep does. A client names a tag by its name and the app finds it or makes it — so a client that tags a note "walk" after walk was deleted makes the second walk described above. A client reading a rule sees a deleted tag's term as an empty value, with no name, and the app refuses that value if the client sends the rule back unchanged. A book's "notes written here are tagged" list simply leaves the deleted tag out. And because a shared gathering reaches exactly what its rule shows, **anything that changes what a rule shows changes what a client can read**: when "project and not private-draft" loses its "not" to a fold, a client with that gathering shared can read notes the rule was holding back. The Private mark is separate and is not affected by any of this.
 
 ### The phone
 
-The phone's tag list deletes with the same confirm and the same result. It has no "Delete unused tags". It has no rule editor, no lanes settings and no book-settings rule sentence, so on the phone a gathering whose tag died is simply empty, a dead lane is simply absent, and there is nothing to fix it with. Its undo for the delete is in a note's ⋯ sheet, not on the tag list (a reading; VM-101 is the ticket for an undo there).
+The phone's tag list deletes with the same confirm and the same result. It has no "Delete unused tags". It lists a gathering's tags on its row, but it has no rule editor and no lanes settings, so on the phone a gathering whose tag died is simply empty, a dead lane is simply absent, and there is nothing to fix either with. Its undo for the delete is in a note's ⋯ sheet; whether the tag list itself offers it was not traced (VM-101 is the ticket for an undo there).
+
+## 5. The choices
+
+These are not five rival plans. They answer different parts of the question and several can hold at once — you have already chosen the fourth one for the sweep. For each: what it is, then what it would do to the phone, to sync, to undo and to an AI client.
+
+### Leave it, and say so
+
+Today's rule, made honest. Nothing rewrites a rule. The delete's confirm names what depends on the tag ("Also named by the lane “walk” in “outdoors”, the gathering “walks”, and the book “Field notes”, which collects by it."). Wherever a deleted tag's term shows, it shows the name it had — "#walk (deleted)" — instead of "(deleted tag)". A lane or gathering left empty this way says why on its own page.
+
+- **Phone.** The confirm's sentences are shared, so the phone says the same. It has nowhere to repair a rule, so it can only tell you.
+- **Sync.** Nothing new travels. Every device reads the same rows the same way.
+- **Undo.** Exactly as today, and complete, because nothing else was changed. A later "put back a deleted tag" door would be complete for the same reason.
+- **AI client.** It can be told the term's old name. Nothing else changes.
+- **Cost.** The leftovers stay until you clear them by hand, one place at a time. This is what you have pushed on three times.
+
+### Clean up as part of the delete
+
+Your leaning at the look. In the same act, the delete edits everything in the wing that names the tag: it takes the tag out of "notes written here are tagged" lists, clears a group-by, and rewrites or removes the rules and lanes (how, exactly, is questions 4 and 5). The confirm says what will change, and one undo puts all of it back.
+
+- **Phone.** The delete lives in the code both apps share, so the phone would clean up too — once it has that build. Until then a delete made on the phone leaves dead terms behind, and they sync to the Mac. The phone's confirm would be naming lanes and rules the phone has no screens for.
+- **Sync.** One delete becomes many changed rows, one for each gathering and book it touched. They travel as ordinary changes. Two things follow from SyncSpec. First, a gathering's lanes travel as one value and the later edit wins whole, so a lane edit made on another device at about the same time can be lost to the cleanup, or the cleanup to it. Second, cleanup happens only where the delete happens: a lane built on walk on a device that was offline arrives afterwards and is dead on arrival. So dead terms still occur under this choice, and the app still needs a reading for them. Cleanup must also never be set off by a tag's deletion *arriving* by sync, because a device cannot tell your delete from a fold today (section 7).
+- **Undo.** The one entry grows. It must remember how every rule, lane list, tagging list and group-by stood before, and put back any gathering it removed. The app has this pattern already for an AI client's rule edits: the undo restores a value only if it still reads as the act left it. After the session nothing remembers how the rules stood, so a later "put back a deleted tag" door would return the tag and its place on notes, not the lanes and rules — unless the delete keeps a record of what it changed.
+- **AI client.** Clean rules to read, no empty values. If a tag-delete tool were ever added, this would make it a much larger act than it looks. And any rewrite that makes a rule match more makes a client with that gathering shared able to read more (question 5).
+- **Cost.** The largest build, and the September rule's opposite: the app begins rewriting rules, inside the one act that has no way back after the session.
+
+### Ask at the door
+
+Before deleting, a sheet lists each thing that names the tag and what will happen to it, perhaps with a choice per item (remove this lane, keep that gathering). It is one of the other choices underneath, with your eyes on it. When nothing names the tag — the usual case — the door is today's two sentences.
+
+- **Phone.** Needs its own sheet, or applies the default answer and says so.
+- **Sync, undo.** As the choice underneath.
+- **AI client.** Nothing.
+- **Cost.** A heavier door for a rare act, and a second design for the phone.
+
+### Refuse while something names it
+
+"walk is named by the lane “walk” in “outdoors” and the gathering “walks”. Remove it there first." This is what R-1233-17 does for the sweep, by never offering such a tag. For the single delete you said the opposite at the same ruling: "Deleting that one tag on purpose still works".
+
+- **Phone.** It can say the sentence but gives you no way to act on it, so a tag that is named anywhere could not be deleted from the phone.
+- **Sync.** Nothing new travels. A tag can still die under a rule through a fold or an offline race.
+- **Undo.** Nothing to undo.
+- **AI client.** Nothing.
+- **Cost.** A tag used in five places takes five visits. The smallest build and the safest.
+
+### Follow the name
+
+A term whose tag is gone is read as the living tag of the same name in the same wing, when there is one. Nothing stored changes. It would heal the fold's dead rules without waiting for anything else; it would make a re-made walk light the old lane up again; it would fix Quicknotes; and it would make true a sentence the app already says ("…recreate it (Settings → Tags) first", on the collect door, which today is false). The app already does this in three narrow places: the whole-wing move, a tagging that arrives late under a retired duplicate, and the starter gatherings after a fold.
+
+- **Phone.** Reads the same way: the reading lives in the shared code.
+- **Sync.** Nothing travels. Every device works out the same answer from the same rows.
+- **Undo.** Unaffected.
+- **AI client.** Sees a live term with its name.
+- **Cost.** Two things. "Deleted" stops being final for rules: make a tag called walk a year later — or let an AI client, or a typed `{#walk}`, make one — and an old dead lane comes back to life. And it follows the name the tag had when it went: rename the surviving walk to hikes and the term goes dead again, which is the very break identities were chosen to prevent. The fold memo's choice A (a retired tag records which tag it was folded into) follows the identity instead and has neither weakness, but covers only folds.
+
+### A way back after the session
+
+VX-238, parked on 2026-10-13 for a design memo: a list of deleted tags with Put back. It is possible because nothing is erased, and the undo's own machinery would do the work.
+
+Your doubt then: "what if a note has been tagged and is now owned by its new tag, and the old tag was also the tag on an owned book? what are all the interactions of bringing back a tag?" What today's undo does answers most of it. Bringing a tag back puts it on the notes that had it and still exist. It is not a tagging: no book hears it, nothing is seated, nothing rings at Arrivals, and a note that has left a book stays out of it. So it never moves a note between books and never touches ownership. What it does do: every rule that named the tag matches again, so gatherings show those notes again at once and books hear the tag again from then on. If a tag of the same name was made in the meantime, it refuses until one of the two is renamed.
+
+- **Phone.** A list and a button.
+- **Sync.** The returned rows travel as ordinary changes, as an undo's do today.
+- **AI client.** Nothing.
+- **Cost.** Two open edges. It is only complete if the delete did not rewrite rules, or kept a record of what it rewrote. And the list would show tags that sync retired in a fold as if you had deleted them, unless a retired tag is marked as such — the fold memo's choice A again.
+
+## 6. What each choice means, thing by thing
+
+| | Leave it, and say so | Clean up at the delete | Refuse while named |
+|---|---|---|---|
+| A lane whose rule is exactly the tag | Stays, empty, headed "#walk (deleted)". The confirm names it. | The lane is removed. Its notes were already going to fall to the next lane. | The delete names the lane and stops. |
+| A lane or gathering rule with other terms | Stays as it is; shows what section 4's table says. | The tag is taken out of the rule. What that means for "garden and walk" is question 5. | Stops. |
+| A gathering whose rule is exactly the tag | Stays, empty, and says why. | Question 4: it goes to the Trash with the tag, or stays, or the confirm asks. | Stops. |
+| A book's collecting rule | Stays; the book says it no longer collects by that tag. | The tag is taken out; if it was the whole rule the rule is cleared and the book says "collects nothing by itself". A book is never deleted: it holds real notes. | Stops. |
+| "Notes written here are tagged" | The entry reads "#walk (deleted)" until the sheet is next saved. | The entry is removed. | Stops, or is simply removed — it changes no page. |
+| Group-by | Falls back to no headings. | Cleared. | — |
+| An Arrivals row's reason | "Tagged" | "Tagged" | — |
+| Quicknotes, when its tag is the one deleted | Empty for good, and new quick notes never show in it. | Treated as any gathering whose rule is exactly the tag. | The tag cannot be deleted while Quicknotes names it. |
+
+"Follow the name" is not a column because it does nothing at the moment of a delete: no tag of that name exists then. It matters later, if one is made, and at once in a fold.
+
+One rule the app needs under every column: **a book's rule that changes must not ring Arrivals because of the cleanup.** Editing a book's rule normally makes the book catch up and ring every note that newly matches. A cleanup that only removes a dead term should be written so it changes what nothing matches, and rings nothing.
+
+## 7. How this meets the fold
+
+For a fold there is no real choice about the outcome: nobody deleted anything, a tag of that name is still there, and everything that named the retired copy should follow the survivor. The fold memo already says so. This memo adds four things to it.
+
+1. **The damage is wider than "the rule goes dead".** A rule with "not" does not go empty, it starts showing notes it was excluding. A book stops hearing the tag. A book stops tagging its new notes. And a client with a gathering shared can come to read notes the rule was holding back.
+2. **One of the places is on a single Mac.** The Index's "group ▾" choice never syncs, so a repair that rewrites synced rules cannot reach it. Only a way of *reading* a retired tag as its survivor heals it.
+3. **Today nothing tells a fold from your delete.** A retired copy and a tag you deleted carry the same mark. So anything you choose for "deleted on purpose" — a cleanup, a deleted-tags list, a refusal — would do the wrong thing after a fold unless the two can be told apart: remove a lane for a tag that still exists, or list a tag you never deleted. The fold memo's choice A is exactly that distinction. Its choices B, C and D leave the two alike, and then the only way to tell them apart is the guess "a living tag of the same name exists", which is "follow the name".
+4. **The timing argument is the same.** Choice A's one new column is free to add while the lanes-and-colour server change is still undeployed, and costs a server event of its own afterwards.
+
+So the two sittings' decisions lean on each other in one direction: choosing A for the fold makes every choice in this memo cleaner, and choosing cleanup or a way back *without* A is fragile.
+
+## 8. Small things found on the way
+
+None of these is a design question. Each is a place where the app says or does something that is not true today. Most are settled one way or another by your answers below, so only the two marked ★ have tickets of their own.
+
+- The collect door's refusal says "…which doesn't exist right now — recreate it (Settings → Tags) first". Recreating it makes a different tag, and the refusal stays.
+- The quicknote tag can be deleted, by hand or by the sweep once no note wears it, and Quicknotes then goes quiet for good (section 4). The sample books' tags and the classics tag are in the same position.
+- ★ Binding a gathering whose unnamed lane has lost its tag makes a chapter named "(deleted tag)".
+- ★ Binding or spawning a book from a rule made only of deleted tags promises that "new matches keep joining"; an AI client reading such a book is told it is collecting.
+- Saving the rule editor for any reason silently drops a deleted tag from "notes written here are tagged", so a later Undo Delete Tag does not bring that back.
+- An AI client cannot send back a rule or a set of lanes it has just read if one term is a deleted tag.
+- The Bookcase row for a gathering lists its rule's tags but leaves a deleted one out, so a gathering whose only tag died shows no tag at all.
+
+## 9. The questions
+
+Most important first. Each can be answered by itself; where one answer changes another question, it says so. "My lean" is mine, to argue with.
+
+**1. When you delete a tag on purpose and things still name it, what should the delete do?**
+(a) Leave them and say so: the confirm names them, and a deleted term shows its old name. (b) Clean up: the delete fixes each rule, lane and book as part of the same act, the confirm says what will change, and one undo puts it back. (c) Stop and send you to remove it from those places first. (d) Show a list and let you choose per item.
+*My lean: (b), done only by the delete itself and never set off by sync, with today's reading kept for whatever slips through.* It is the only answer that ends the leftovers you keep meeting. Its cost is the largest build here, and it weakens a later way back (question 3).
+
+**2. For a fold: is the bar that nothing which named the retired copy changes what it shows — rules, lanes, a book's collecting and tagging, group-by, and what a shared gathering lets a client read?**
+If yes, this is VX-1172's bar for the fold run, and it points at the fold memo's choice A. (The choice between A, B, C and D is the fold memo's own question; this one only fixes what "repaired" has to mean.)
+*My lean: yes.* The "not" case and the AI-reach case are the two that make it more than tidiness.
+
+**3. Do you want a way to put a deleted tag back after the session (VX-238)?**
+(a) Yes, with this work. (b) Yes, later — and then the cleanup of question 1 must keep a record of what it changed, so that later is possible. (c) No: undo while the app is open is enough.
+*My lean: (b).* Your October doubt about books and ownership has a clean answer (section 5): putting a tag back moves no note. What remains is real but small.
+
+**4. A gathering whose whole rule is the deleted tag: what happens to it?**
+(a) It goes to the Trash with the tag, the confirm says so, and undo or Put back returns it. (b) It stays, empty, and says why. (c) The confirm asks each time.
+*My lean: (a).* A gathering holds no notes, so nothing of yours is lost. Quicknotes would be treated the same way unless you want its tag protected (question 6).
+
+**5. A rule that needed the deleted tag together with another — a lane "garden and walk". After walk is deleted:**
+(a) It can never match again, so it is removed like a lane that was only walk. (b) It becomes "garden" and shows every garden note.
+*My lean: (a).* (b) is closer to your words at the look ("have the tag rule that was a part of it deleted"), but it makes a lane, a gathering or a book suddenly take in more than it did, and makes a shared gathering reach more. For "or" and for "not" the two answers agree: "garden or walk" becomes "garden", and so does "garden and not walk".
+
+**6. The same name again. A tag called walk exists again after you deleted walk. Should what named the old one attach to the new one?**
+(a) No: a deleted tag is gone and a new walk is a new tag (today). (b) Yes, whenever a tag of that name exists. (c) Only by your hand: making a tag whose name matches a deleted one offers to put the old one back instead.
+*My lean: (c) if you answer yes to question 3, otherwise (a).* This matters most if question 1 is (a); under (b) little is left naming the old tag. Quicknotes and the starter tags are the special case: say whether the quicknote tag should be protected from deletion, or re-attach by name.
+
+**7. The sweep, once VX-1277 is built: what counts as "still names"?**
+A gathering's rule, a lane and a book's collecting rule are your words. Also: a "notes written here are tagged" list? A stored group-by? A finished or archived book or gathering? One in the Trash that could come back?
+*My lean: all of them except the Trash.* The whole-wing move already counts every one of these as "in use".
+
+**8. The phone. When the phone deletes a tag that things name, does it do what the Mac does?**
+(a) The same, through the shared code, with shorter words. (b) It refuses and points to the Mac. (c) It deletes the old way until the mobile catch-up reaches tags.
+*My lean: (a).* (c) is what happens by default if nothing is said, and it puts dead terms back into the library from the phone.
+
+**9. An AI client and tag deletion: does it stay yours alone?**
+No tool deletes a tag today, and a client can already tell you a tag has become unused in what it can see.
+*My lean: yes, yours alone, and written down as a rule beside Private, Seal and Own.* Under question 1 (b) a tag delete can remove lanes and gatherings; that is not an act to hand over.
+
+**10. Wherever a deleted tag's term still shows, should it show the name it had — "#walk (deleted)" — instead of "(deleted tag)"?**
+This stands under every answer above, because a dead term can always arrive by sync.
+*My lean: yes.* The library still knows the name; only two refusals use it today.
