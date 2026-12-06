@@ -44,7 +44,7 @@ The alone timeline (projection current at every draw; m1 is the first block, thr
 | 4 | branch | m3 → 2 takes | 3/2/2 |
 | 5 | style | → margin grid (the rail ENGAGES: the glide's one animation in steps 5–17) | grid · m1 |
 | 6 | blank | m1 → 4 takes | 4/2/2 |
-| 7 | blankChoose | m2 → 3 takes, chosen, bloomed; ring parks | grid · m1, m2 · 4/3/2 |
+| 7 | blankChoose | m2 → 3 takes, chosen, bloomed; the ring (on m2's fan card since step 0) moves straight onto the new card — `revealTake` → `focus`, the fan column having no stable cell (`TakesViewModel.swift:3345-3368`) — possibly before the projection carries it | grid · m1, m2 · 4/3/2 |
 | 8 | adopt | save choices as a lens, adopt it | |
 | 9 | page | m2's rail | |
 | 10 | focus | ring → m1 | |
@@ -58,7 +58,7 @@ The alone timeline (projection current at every draw; m1 is the first block, thr
 | 18 | closeAll | rail disengages | grid · — |
 | 19 | expand | open m3 | grid · m3 |
 | 20 | (remount) expand | open m1 | grid · m1, m3 |
-| 21 | type | no live pane — a no-op | |
+| 21 | type | into whatever ring the remount's entry landing set (not simulated by the replay) | |
 | 22 | closeAll | | |
 | 23 | style | → slot split | |
 
@@ -82,7 +82,7 @@ This is the reading phase 18k recorded ("a realization-timing race, marked as re
 
 | Hunk | Verdict | Why (evidence class) |
 |---|---|---|
-| `TakesViewModel.paneEdited` — the snapshot from `shownTextIfKnown`, `basedOn: shown` | ON the road (step 12 types), **behaviour identical there** | `shownText(v, s)` is defined as `shownTextIfKnown(v, s) ?? s` (`PaneTextAuthority.swift:282-284`); the two forms differ only when the projection lacks the take AND the pane holds nothing for it. The soak types only into `focusedPane`, whose take came from the projection (`randomVariant`, `:251-260`) or a cell that rendered it (`paneRendered`, `TakesViewModel.swift:871-876`), and `focus` set `liveHeld` from the projection (`:758`); so `shown` = `liveHeld`, non-nil, the same value the old code passed. Same cost, same text, same snapshot, same debounce. TRACED |
+| `TakesViewModel.paneEdited` — the snapshot from `shownTextIfKnown`, `basedOn: shown` | ON the road (step 12 types), **behaviour identical there** | `shownText(v, s)` is defined as `shownTextIfKnown(v, s) ?? s` (`PaneTextAuthority.swift:282-284`); the two forms differ only when the projection lacks the take AND the pane holds nothing for it. Seed 21 types at steps 1, 12 and 21 only. At 1 and 12 the ring was set by the `focus` action on a take drawn from the projection (`randomVariant`, `:251-260`), so `focus` set `liveHeld` from it (`TakesViewModel.swift:758`); at 21 by the remount's entry landing, also from the projection (`landAuthorityFocus`, `:3088`). So `shown` = `liveHeld`, non-nil, the value the old code passed: same cost, text, snapshot and debounce. The one road where the change bites — a ring put by a reveal on a take the projection does not yet carry (step 7's `revealTake` → `focus`, `liveHeld` nil), then a keystroke there — is never followed by a `type` in seed 21 (steps 8–9 adopt and page; step 10 moves the ring). TRACED |
 | `archiveTake`, `setTakeLocked(locked: true)`, `deleteTake`, `toggleSeal` — the flush first (`landTypingBeforeFreezingATake`) and its refusal | OFF | The soak drives none of them: `perform`'s arms are focus, type, choose, expand, expandAll, closeAll, branch, blank, blankChoose, style, adopt, page (`TakesBoardSoakTests.swift:264-309`), and none of the model methods those call reaches the four doors (`choose` → `run`; `branchTake` → `runCopying`; `newBlankTake` and `newBlankTakeAsChosen` → `runner.run`; `setFanStyle`, `adoptLens` → `run`; `saveCurrentChoicesAsLens` → `runner.run`; the expansion and paging doors → the layout; `teardown` → a flush). The brief's premise that "the soak drives those doors" does not hold. TRACED |
 | `flushPendingText`'s refusal sentence → `OpsRefusalCopy.unsavedChanges` | OFF | Wording; no soak action calls `flushPendingText`. TRACED |
 | `presentBlockHistory` (three history doors routed through one helper) | OFF | No soak action requests history. TRACED |
