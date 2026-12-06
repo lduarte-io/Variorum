@@ -39,14 +39,31 @@ struct TagPathFoldTermsTests {
                 name: "monday book", kind: .book, autoTagIDs: [monday.id])
             return (monday: monday.id, byRule: byRule.id, byLane: byLane.id, byOutflow: byOutflow.id)
         }
-        // Before the fold the rule and the lane reach the note on B — plain,
-        // so a term that never worked is not read as the dead term below.
+        /// A note written in the outflow book — one road for the note before
+        /// the fold and the notes after it.
+        func writtenInTheBook(_ client: SyncClient) throws -> String {
+            try client.with { ops, _ in try ops.newPostInReading(world.byOutflow).id }
+        }
+        /// How many live tags with the path "monday" the post wears.
+        func wornMonday(_ client: SyncClient, _ postID: String) throws -> Int? {
+            try client.db.fetchInt(
+                """
+                SELECT COUNT(*) FROM post_tag pt JOIN tag t ON t.id = pt.tag_id
+                WHERE pt.post_id = ? AND pt.deleted_at IS NULL
+                  AND t.deleted_at IS NULL AND t.path = 'monday'
+                """, [postID])
+        }
+        // Before the fold each of the three terms reaches its note on B —
+        // plain, so a term that never worked is not read as the dead term
+        // below.
         let reachedBefore = try await b.db.read { db in
             (rule: try Queries.assembleReading(db, readingID: world.byRule).map(\.postID),
              lane: try Queries.assembleReading(db, readingID: world.byLane).first { $0.postID == noteID }?.laneIndex)
         }
         #expect(reachedBefore.rule.contains(noteID), "B, before the fold: the gathering's rule reaches the note")
         #expect(reachedBefore.lane == 0, "B, before the fold: the lane's rule files the note")
+        #expect(try wornMonday(b, try writtenInTheBook(b)) == 1,
+                "B, before the fold: a note written in the book wears the outflow's path")
         let keeper = try a.with { ops, _ in try ops.createTag(name: "monday").id }
         #expect(keeper < world.monday, "A's copy is the fold's keeper")
 
@@ -71,13 +88,7 @@ struct TagPathFoldTermsTests {
                 try Queries.assembleReading(db, readingID: world.byLane).first { $0.postID == noteID }
             }
             #expect(laneEntry != nil, "\(client.name): the lane's gathering still assembles the note by its live rule")
-            let written = try client.with { ops, _ in try ops.newPostInReading(world.byOutflow).id }
-            let wornMonday = try client.db.fetchInt(
-                """
-                SELECT COUNT(*) FROM post_tag pt JOIN tag t ON t.id = pt.tag_id
-                WHERE pt.post_id = ? AND pt.deleted_at IS NULL
-                  AND t.deleted_at IS NULL AND t.path = 'monday'
-                """, [written])
+            let worn = try wornMonday(client, try writtenInTheBook(client))
 
             // Each term still names the retired id — plain: that is the dead
             // term's premise, so only the term being dead is the known issue,
@@ -101,7 +112,7 @@ struct TagPathFoldTermsTests {
                         "\(client.name): the lane's rule files the note wearing the path")
             }
             withKnownIssue("a term naming a retired tag.path duplicate is a dead term") {
-                #expect(wornMonday == 1,
+                #expect(worn == 1,
                         "\(client.name): a note written in the book wears the outflow's path")
             }
         }
