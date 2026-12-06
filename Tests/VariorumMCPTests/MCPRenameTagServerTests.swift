@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling: "c1 - ticket this,
-// should be allowed"; the shape put to her: the tag's act, Edit on the whole
-// wing, the answer naming nothing hidden) — `rename_tag` end to end over the
+// VX-1050 (the tag's act, at EDIT on the whole wing, the answer naming nothing
+// hidden) — `rename_tag` end to end over the
 // socket: the tag and its subtree renamed at EDIT on the wing, reaching every
 // wearer (a Private note's tag too) while the answer names none; one
 // client-named undo; the refusals (the rung with her ask, a wing beyond reach

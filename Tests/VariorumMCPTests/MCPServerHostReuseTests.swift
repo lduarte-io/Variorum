@@ -7,8 +7,7 @@ import Testing
 @testable import VariorumMCP
 
 // VX-279 — A STOPPED HOST NEVER SHUTS DOWN A SOCKET THAT REUSED A SESSION'S
-// NUMBER (VX-184's ladder, round 2; the run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1 — "VX-279").
+// NUMBER (the record `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`).
 //
 // `MCPServerHost.serve` closed a session's descriptor while the session was
 // still registered, and `stop()` hangs up every registered session with a bare
@@ -17,7 +16,7 @@ import Testing
 // process opened, and the stale hang-up shut THAT socket down (the MCP
 // target's load flakes: "Client disconnected", "Unable to parse empty data").
 //
-// The pin is the round-2 reviewer's probe `hangUpAfterCloseShutsDownAReused…`,
+// The pin is a reviewer's probe `hangUpAfterCloseShutsDownAReused…`,
 // rebuilt: the session's connection closed by the host's road
 // (`closeConnection()`), a fresh socketpair opened until one end reuses the
 // number, then the stale `hangUp()` — the fresh pair must still carry bytes

@@ -9,8 +9,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-761 (the VX-771 run, batch 2 — the run record's BATCH 2 RECORD; PROVISIONAL
-// P-771-10): edit_take's REPLACE form on the wire — `old_str` + `new_str`, mutually
+// VX-761 (P-771-10): edit_take's REPLACE form on the wire — `old_str` + `new_str`, mutually
 // exclusive with `expected_text` + `text`. `old_str` must occur EXACTLY ONCE in the
 // take's stored text (byte for byte, after her pending typing has landed); zero or
 // several refuse naming the count. The landed act is the same edit_take act: the
@@ -36,7 +35,7 @@ private func call(
     try await connection.client.callTool(name: name, arguments: arguments)
 }
 
-/// The call door's words (PROVISIONAL P-771-10), spelled HERE so the pins compile
+/// The call door's words (P-771-10), spelled HERE so the pins compile
 /// and run on the tree before the fix.
 private let oneFormWords =
     "Pass text with expected_text (the take's whole new text) or old_str with new_str (one passage of it), not both."
