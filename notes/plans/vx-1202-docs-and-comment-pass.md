@@ -198,7 +198,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
 | 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
 | 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
-| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 (the first 42 suite files) IN-PROGRESS (see its LIVE STATUS); 2A-3 … 2A-7 to come |
+| 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) — 2A-1 (`Sources/VariorumMCP/`) DONE: all 65 files read, 50 changed, verified (see its LIVE STATUS); 2A-2 (the first 42 suite files) DONE: all 42 read, 36 changed, verified (see its LIVE STATUS); 2A-3 … 2A-7 to come |
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | DONE (2A-1, `e1b92841c`) — the `instructions` doc says a lock ends no connection (VX-818); traced in 2A-1's record |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
 | 46 | `Operations+TakeEdits.swift`'s comments | VX-1195 | TODO (PR 2) |
@@ -994,8 +994,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Group 1 — `MCPAcceptLoopServerTests` … `MCPBookListingOrderServerTests` (13 files; `MCPBookJournalServerTests` read whole and left as it is) | DONE (`f717a378d`) |
 | Group 2 — `MCPBookMembershipServerTests` … `MCPCommentEditServerTests` (12 files; `MCPBookSettingsServerTests` read whole and left as it is) | DONE (`a3b84075b`) |
 | Group 3 — `MCPCommentHersServerTests` … `MCPDeliberateServerTests` (10 files, all changed) | DONE (`2505373e8`) |
-| Group 4 — `MCPDiscoverProbeServerTests` … `MCPDuplicateBriefServerTests` (7 files; `MCPDiscoverProbeServerTests`, `MCPDocsTailTests`, `MCPDuplicateBriefServerTests` changed; `MCPDivergeServerTests`, `MCPDivideFormsServerTests`, `MCPDivideUnchangedCallServerTests`, `MCPDuplicateBookServerTests` read whole and left as they are) — with it, a re-wrap of the comment paragraphs this batch's edits had left with one over-long line (in ten files of groups 1–3; the paragraph's words unchanged) | DONE (this commit) |
-| Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING |
+| Group 4 — `MCPDiscoverProbeServerTests` … `MCPDuplicateBriefServerTests` (7 files; `MCPDiscoverProbeServerTests`, `MCPDocsTailTests`, `MCPDuplicateBriefServerTests` changed; `MCPDivergeServerTests`, `MCPDivideFormsServerTests`, `MCPDivideUnchangedCallServerTests`, `MCPDuplicateBookServerTests` read whole and left as they are) — with it, a re-wrap of the comment paragraphs this batch's edits had left with one over-long line (in ten files of groups 1–3; the paragraph's words unchanged) | DONE (`d9ffd4b23`) — **all 42 files read; 36 changed, 6 left as they were** |
+| Verification — `swift build`, `swift test --filter VariorumMCPTests` | DONE (this commit; the lines below) |
 
 **Corrected because the code falsified the comment (file · before · after · what was read):**
 
@@ -1010,4 +1010,19 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | `MCPConnectionNamingSignalServerTests.swift` (header; the reconnect test's step comment) | "(her /mcp after a lock)" / "The library locked, or the client restarted: the connection ends" | "(her /mcp after a quit)" / "The client restarted: the connection ends" | the step is `h.hangUp(first)` (the client's own close); a lock keeps every connection (VX-818), so no reconnect follows one |
 | `MCPDocsTailTests.swift` (header item 3; `theInstructionsStayInsideTheirBound`'s doc) | "`MCPSession.instructions` stays UNTOUCHED (R-VX184-3 — 3,089 of its 3,100 …)" / "…this tail left them untouched (prefer untouched; batch 4's 3,089 of 3,100). (VX-811's tail … then let the read rung say it proposes: 3,098 of 3,100.)" | "`MCPSession.instructions` stays inside its bound (R-VX184-3; …)" / "R-VX184-3: the instructions stay inside their bound." | the test asserts only `count <= instructionsBound` and the bound; the same file's propose test pins the read rung's "(read, search and propose)" in the advice, so "untouched" and both tallies no longer held (and a count no pin derives) |
 
-**Left because it could not be confirmed (unchanged, listed):** none yet.
+**Left because it could not be confirmed (unchanged, listed):**
+- `MCPDiscoverProbeServerTests.swift` header: "Claude Code 2.1.296 opens every MCP stdio connection by PIPELINING a `server/discover` request…" — an outside client's behaviour at one version (2A-1 left its twin in `MCPHandshake.swift`). Left.
+- `MCPBookStateServerTests.swift` and `MCPBookNameReachServerTests.swift`: "her E13 guard" / "E13 — her rename doors' guard" — the E13 id was not traced to its ruling (2A-1 left its twin in `MCPWriteTools+LibraryEdits.swift`). Left.
+- `MCPConnectionCloseStampServerTests.swift` (header; `theLockRoadsLineStampsTooAndTheHangUpAddsNothing`'s doc): "the lock road's early write" — the write is `recordConnectionEnds`, which the app's `macWillLock` road still calls for a closing library (and for a lock that meets a server not running), so the words are not falsified as written; whether they should name the closing road, as `MCPCloseReasonTests` now does, is a wording call. Left.
+
+**Counts:** 36 of the 42 files changed, 6 read whole and left as they were (`MCPBookJournalServerTests`, `MCPBookSettingsServerTests`, `MCPDivergeServerTests`, `MCPDivideFormsServerTests`, `MCPDivideUnchangedCallServerTests`, `MCPDuplicateBookServerTests`). `git diff --numstat 553b06dcf -- Tests/VariorumMCPTests/`: 474 comment lines removed or rewritten, 374 written — 100 fewer. Every changed line is a comment line (one trailing comment in `MCPDuplicateBriefServerTests.swift`, its code unchanged).
+
+**The proof, whole batch:** the lexer's stripped comparison of all 36 changed files against `553b06dcf`: 36 IDENTICAL. No test name, `@Test`/`@Suite` display string, `#expect` message or fixture string was touched.
+
+**Verification (run in the foreground at the batch's end):** `swift build` — `Build complete! (0.63 sec)`; `swift test --filter VariorumMCPTests` (its build `Build complete! (6.97 sec)`) — `✔ Test run with 925 tests in 159 suites passed after 29.736 seconds.` (the count unchanged from 2A-1's).
+
+**Found beyond the brief (for the orchestrator; nothing changed):**
+- `MCPCloseReasonTests.swift`: the enum case `StopWithAReason.libraryLocks` and two `#expect` messages ("the lock road's one line, once") still call the closing road the lock road — an identifier and strings, untouched by this pass; a later string pass could align them with VX-818.
+- Several suites' display strings still carry run and unit ids (`"13n-b U4 — the carriage end to end"`, `"VX-168 U2 — …"`, `"VX-762 — B2 part two: …"`) — strings, untouched by rule.
+- `MCPAdviceServerTests.swift`'s header lists what "these pins" keep from drifting; the file pins more than the list names (the quit/lock sentence, the organization advice, the link). Not falsified as a list of examples; left.
+- `MCPBookCursorServerTests.swift` ("A cursor minted before this build") and `MCPDivideUnchangedCallServerTests.swift` ("today's call", "today's three refusal sentences") keep time-relative phrasing that carries none of the forbidden markers; left as the rule asks.
