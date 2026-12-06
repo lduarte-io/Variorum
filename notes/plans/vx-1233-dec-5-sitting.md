@@ -280,6 +280,20 @@ Her words: "once the handoffs are handled, my plan is to do a round of docs reco
 - **What the night's runs can and cannot attribute:** VX-982's code alone held the pin once; every red tree carries VX-1168's code too. INV-701's static trace finds no hunk of VX-982 on the pin's focus road and nothing its suites leave before the pin (TRACED, its §2–§3), and says the same of VX-1168's added suites. Something changed that night; the records cannot say whether it is VX-982, VX-1168, the two together, or the machine. Its A/B trees stand at `ea1651659` (before VX-982), `12ab7cea2` (with it), `b4fb8cafc` (with VX-1168 too) and main.
 - **R-1233-2's second tick was given before this was known.** My question described VX-1151's targeted re-run without saying that the same whole-Mac run also had the Esc pin red. Put back to her.
 
+### THE WINDOW (claim `vx-1233`, from 2026-12-05 22:34; the orchestrator's hands, `test-without-building` on prebuilt products, the machine's state logged at each leg's start and end — load about 1–2, no other build, no Ambient, no screen saver, the screen unlocked, the terminal frontmost, her hands off the Pro)
+
+| Leg | Products | Time | Verdict |
+|---|---|---|---|
+| 701-A — the real pin alone | main's code (`81406a289`) | 22:34:01–22:34:42 | GREEN as predicted: 7 tests in 1 suite, 1 known issue (the boundary, recorded). |
+| 701-B — the forced moments | main's code | 22:34:57–22:35:57 | **RED — THE FAILURE REPRODUCED.** `control` ×2, `earliest` ×2, `hop1` ×2: HELD (each with `hopsAtOpen=1`). **`hop2-1` and `hop2-2`: STARVED** — "Expectation failed: model.find.fieldHoldsKeyboard", then "Known issue was not recorded"; the sightings' exact pair, with a READ pane holding the keyboard after Esc (`afterEsc=PANE[article|b30 … live=false]`, `knownIssue=NOT-RECORDED`). `hop2-3`: HELD. All three hop2 cases opened with `hopsAtOpen=2`. |
+| 701-C — one host, thirty mounts | main's code | 22:36:01–22:38:01 | GREEN as predicted: thirty of thirty HELD. Thirty mounts in one host do not produce it. |
+
+**What leg B shows (MEASURED, one run, three cases):** ⌘F landing within a millisecond of the Takes article's SECOND entry-landing correction leaves the find field without the keyboard, two times of three, on main's code, alone, on a quiet machine. Every HELD case — the pin's own road included — opened after the landing's first correction and before its second. This is the first reproduction of the failure outside a whole-target run, and it matches INV-701's lead from the one red gate log (there `open()` came 18 ms after HOP 2; in the green one, 118 ms).
+
+**What it does not yet show:** which road takes the keyboard in the starved cases (the probe's responder log holds it; a fresh reader names it), whether the same forcing reddens the tree before VX-982 (running next, on all four trees, twice each), and why a whole-target run puts the pin's `open()` after the second correction (leg E).
+
+**A-1233-7 — the long A/B is replaced by the forcing on the four trees**, as INV-701's plan allowed if B or C forced a red: minutes a tree, not hours. Leg E still runs once on main's code to see the natural red (or green) with the instrument armed.
+
 ### INV-FRONT's return (the reading written, the probe built, nothing hosted run) — `notes/plans/vx-1233/inv-front.md`
 
 Spot-checked: its commits are on the branch and pushed, only its file added; two of its system-log lines read by me in the Pro's log — at VX-1151's gate launch (2026-12-04 07:39:06) WindowServer logs "CPS: The requested process (pid = 4958) presents 0 windows … Denying the request", and at 06:13:52 and 06:14:01 it rejects the host's own `NSApp.activate()` "due to the activation count being 0".
@@ -426,7 +440,7 @@ Her words: "I also don't know why the test app can't be brought to the front - m
 |---|---|---|
 | 1 | Bout start: both repos pulled, the board snapshot committed and pushed | DONE |
 | 2 | VX-1233 minted; worktree, branch and in-flight row | DONE |
-| 3 | INV-701 (static trace, then its window plan) | STATIC TRACE AND WINDOW PLAN RETURNED, four products built; its hosted legs wait for the stage (after her look) |
+| 3 | INV-701 (static trace, then its window plan) | THE WINDOW RUNNING — leg B reproduced the failure by forcing (THE WINDOW) |
 | 4 | INV-746 (static trace, then its window plan) | STATIC TRACE RETURNED; its hosted legs wait for the stage (after her look) |
 | 5 | INV-FRONT (the test app's activation) | RETURNED — the cause measured in the system log; its probe legs wait for the stage |
 | 6 | The handoffs' ledger — every open item, owned | WRITTEN; batch 1 ruled (R-1233-1…4) |
