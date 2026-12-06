@@ -1575,8 +1575,8 @@ And, outside the recipe's reach, for her call: the last bullet's "Delete it (Set
 |---|---|
 | MINOR-1 — stage 11's quote bindings (`LifecycleFixture.swift`) | DONE (`40f348f22`) — verification PENDING |
 | MINOR-3 — `BlockRangeIndex.Refusal.crossesBlockBoundary`'s doc (editor seam) | DONE (`2725a64dc`) — identical outside comments (the lexer); build PENDING |
-| MINOR-4 — `MCPReadTools.swift`'s Transactions paragraph | DONE (this commit) — identical outside comments (the lexer); tests PENDING |
-| NIT-1 — `MCPGrantAuthority.swift`'s "(U2)" | NOT-STARTED |
+| MINOR-4 — `MCPReadTools.swift`'s Transactions paragraph | DONE (`0ddd520f2`) — identical outside comments (the lexer); tests PENDING |
+| NIT-1 — `MCPGrantAuthority.swift`'s "(U2)" | DONE (this commit) — identical outside comments (the lexer); tests PENDING |
 | NIT-2 — the `Sync/` card's doubled sentence | NOT-STARTED |
 | Verification — `swift build`; the Protection suites (page test included); `VariorumMCPTests`; `xcodebuild build-for-testing` | PENDING |
 
@@ -1598,3 +1598,5 @@ And, outside the recipe's reach, for her call: the last bullet's "Delete it (Set
 | Before | After |
 |---|---|
 | "`read_note`/`export_note` run in ONE write transaction — … The NON-consuming tools (the listings and `search`) assemble their whole answer in ONE read snapshot …" | "`read_note`, `export_note` and `list_note_lineage` run in ONE write transaction per note — … The NON-consuming tools (the other listings and `search`) assemble their whole answer in ONE read snapshot …" (the rest of the paragraph unchanged) |
+
+**NIT-1 — what was read, and the before and after.** `decide(_:book:rung:consumes:)`'s doc carried the bare unit id "(U2)"; no other unit id is left in the file's comments (its "P-13nb-U1-2" is a ruling id, MCPSpec's spelling). Proof: `swiftlex.py comparegit HEAD` — IDENTICAL outside comments. Before: "`consumes` (U2): a WRITE landing in the book …". After: "`consumes`: a WRITE landing in the book …" (the rest unchanged, the AF-7 pointer kept).
