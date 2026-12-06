@@ -1229,3 +1229,18 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 - The capture harnesses' gate values and print tags (`13nc-u1`, `13nc-u2`, `13nc-u4`, `vx281-u1`; `[13NC-U2-PNG …]`) carry unit ids — strings, and their header comments name them, so both stay until a string pass renames the gate.
 - Three build warnings sit in this batch's files and are code, untouched: `MCPAskAndReceiptTests.swift:235` (`words` never used), `MCPAsksWaitTests.swift:563` and `MCPGatheringGrantFacesTests.swift:108` (a redundant `#require`).
 - `MCPGatheringIconTests.swift` pins the wing grant, the open book and the note and book grants that never icon a gathering, but not a gathering's own grant, which icons it too since VX-549 — a coverage question, not a comment one.
+
+### Batch 2A-7 — LIVE STATUS (the implementer's)
+
+**Scope:** the last 23 of the 57 files `git ls-files 'App/Variorum/VariorumTests/*MCP*' | sort` lists, `MCPRebindFaceTests.swift` through `TutorialMCPChapterTests.swift`, comment-only; this session's part of ledger row 43, and row 43's close. **Base:** `8dd9a57c6`. **Read in full before any edit:** CLAUDE.md's "Comments in code"; this file's HER KICKOFF, WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, BATCH 2A — BRIEF and the 2A-1 to 2A-6 LIVE STATUS sections; `notes/MCPSpec.md` in full; the VX-1141 form in `Operations+MCPWrites.swift`, `Operations+Structural.swift` and `Operations+Container.swift`. **The fence (checked before the first edit):** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` lists seven hosted app test files (`AAAActiveHostHoldTests`, `ActiveHostRecorderTests`, `LibraryWhenGridKeysTests`, `TagColorEscapeTests`, `TakesBoardSoakTests`, `TakesFindBoardTests`, `zzzActiveHostCloseTests`), two `Tools/` scripts and the harness run's notes; no `vx-1261-*` branch exists; no file of this batch meets the harness run. **No quiet order:** `xcodebuild build-for-testing` allowed; no hosted run (no stage claim).
+
+**The file set (23):** `MCPRebindFaceTests`, `MCPReceiptRunUndoTests`, `MCPRestoreFacesTests`, `MCPServerStoppedByItselfDoorTests`, `MCPSetupKeyFacesTests`, `MCPSetupMenuTests`, `MCPSetupTabKeyTests`, `MCPSharedIconClickTests`, `MCPSharedRowsRulesTests`, `MCPSharedRowsTests`, `MCPShareFacesCaptureTests`, `MCPShareFacesTests`, `MCPSharingFaceTests`, `MCPShelvesFacesTests`, `MCPShowOfferFacesTests`, `MCPStarFacesTests`, `MCPStopRoadsDoorTests`, `MCPTrailTests`, `MCPWillLockRoadRouteTests`, `MCPWingFacesTests`, `MCPWireRefusalSweepTests`, `TutorialMCPChapterCaptureTests`, `TutorialMCPChapterTests` (all `.swift`; 8,851 lines).
+
+**The proof, per file, before each commit:** the lexer 2A-5 fixed and 2A-6 used (string literals, multi-line and raw strings, interpolation and `#/…/#` regex literals honoured; line and nested block comments removed; trailing whitespace and blank lines dropped), copied to this session's scratch, compares each file against `8dd9a57c6`.
+
+| Files | State |
+|---|---|
+| Group 1 — `MCPRebindFaceTests` … `MCPSharedRowsTests` (10 files) | IN PROGRESS |
+| Group 2 — `MCPShareFacesCaptureTests` … `MCPWingFacesTests` (10 files) | TODO |
+| Group 3 — `MCPWireRefusalSweepTests`, `TutorialMCPChapterCaptureTests`, `TutorialMCPChapterTests` (3 files) | TODO |
+| Verification — `xcodebuild build-for-testing`, from `App/Variorum/` | TODO |
