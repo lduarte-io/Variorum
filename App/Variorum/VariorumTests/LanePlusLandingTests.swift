@@ -306,13 +306,6 @@ struct LanePlusFlashTests {
         }
     }
 
-    /// The longest the traced flash may stand on the page, from its first
-    /// blank frame to its last: its rows are blank until their first geometry
-    /// report's hop has run and a later update has drawn them — measured at
-    /// most 113 ms from the re-make to the redraw on a quiet host, and a whole
-    /// run's turns about 1.7 times longer.
-    nonisolated static let tracedStretch: TimeInterval = 0.25
-
     /// **The flash guard's one claim — no frame shows a row of the page blank
     /// — with the flash VX-1258 owns as its one known issue.** The traced
     /// mechanism: the press re-keys the run after the new note
@@ -323,9 +316,12 @@ struct LanePlusFlashTests {
     /// frame committed in that stretch shows those rows blank.
     /// The known issue admits exactly that state, so each of these fails by
     /// name: a blank row at or above the new note (that run keeps its key and
-    /// its views), the blank frames in more than one run (a second re-make), a
-    /// run longer than `tracedStretch`, or a row still blank when the
-    /// arrival's landing ends. Answers the blank frames, for the log.
+    /// its views), the blank frames in more than one run (a second re-make),
+    /// or a row still blank when the arrival's landing ends. That end is the
+    /// run's one bound: the stretch lasts a count of main-queue turns, so its
+    /// wall time grows with the host and a bound in milliseconds would fail
+    /// the traced flash itself on a slower one. Answers the blank frames and
+    /// the run's length, for the log.
     static func expectOnlyTheTracedFlash(
         _ frames: [LaneFlashFrame], shown: Set<String>, viewport: CGFloat,
         order: [String], newAnchor: String, arrivalEnd: Int,
@@ -364,13 +360,11 @@ struct LanePlusFlashTests {
             #expect(last - first + 1 == blankFrames.count,
                     "the blank frames are more than one run (\(blankFrames)) — a row went blank again after the rows came back",
                     sourceLocation: sourceLocation)
-            let span = frames[last].at - frames[first].at
-            #expect(span <= tracedStretch,
-                    "the blank run lasted \(Int((span * 1000).rounded())) ms, frames \(first)–\(last) — longer than the traced flash (\(Int(tracedStretch * 1000)) ms)",
-                    sourceLocation: sourceLocation)
             #expect(last < arrivalEnd,
                     "a row was still blank at the arrival's end (frame \(last); the landing ended at frame \(arrivalEnd))",
                     sourceLocation: sourceLocation)
+            let span = frames[last].at - frames[first].at
+            lines.insert("the blank run: frames \(first)–\(last), \(Int((span * 1000).rounded())) ms", at: 0)
         }
         withKnownIssue(
             "VX-1258: the rows under a lane's new note are re-made and draw their placeholders until their first geometry hop has run",

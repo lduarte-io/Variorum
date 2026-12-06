@@ -1,0 +1,136 @@
+//
+//  ZZVX1260FixFlashProbeTests.swift — VX-1260, the ladder's round-1 fix pass, MINOR 3 (VX-1258, P-1260-1).
+//  A THROWAWAY probe under the ignored test scratchpad; never committed (its source is kept as text
+//  under notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  The flash pin's frames fed through the pin's OWN judge as it stands now (NEW:
+//  `LanePlusFlashTests.expectOnlyTheTracedFlash`, the run bounded by the arrival's end only) beside
+//  the judge as it stood before the fix (PREV: copied verbatim, with its 250-ms bound). Each case is a
+//  frame story: the traced flash (three rows under the new note, one run, frames 10 ms apart); the
+//  SAME story on a slow host (frames 75 ms apart, so the run spans 300 ms and still ends long before
+//  the arrival's end — the false red the fix removes); a row ABOVE the new note blank too; the rows
+//  still blank at the arrival's end; two separate runs; one run that outlasts the arrival's end and
+//  then comes back; no blank at all. The arrival ends at frame 30 of 40.
+//  Every case prints one "ZZVX1260FIX|<form>|<case>" line.
+//
+
+import Foundation
+import Testing
+@testable import Variorum
+
+enum ZZVX1260FixFlashCase: String, CaseIterable, Sendable, CustomStringConvertible {
+    case traced, slowHostTraced, aboveToo, stillBlankAtTheEnd, twoRuns, outlastsTheArrival, none
+    var description: String { rawValue }
+
+    /// Which frames show which rows blank.
+    var blank: [Int: [String]] {
+        let below = ["L1", "t0", "t1"]
+        func run(_ frames: ClosedRange<Int>, _ rows: [String] = below) -> [Int: [String]] {
+            Dictionary(uniqueKeysWithValues: frames.map { ($0, rows) })
+        }
+        switch self {
+        case .traced, .slowHostTraced: return run(4...8)
+        case .aboveToo: return run(4...8).merging([6: below + ["m1"]]) { $1 }
+        case .stillBlankAtTheEnd: return run(4...39)
+        case .twoRuns: return run(4...6).merging(run(15...16)) { $1 }
+        case .outlastsTheArrival: return run(2...31)
+        case .none: return [:]
+        }
+    }
+
+    /// Seconds between sampled frames: a slow host's turns are longer.
+    var frameSpacing: Double { self == .slowHostTraced ? 0.075 : 0.010 }
+}
+
+@MainActor
+@Suite("ZZVX1260FIX — the flash pin without its millisecond bound (throwaway)", .serialized)
+struct ZZVX1260FixFlashProbeTests {
+    static let order = ["L0", "m0", "m1", "NEW", "L1", "t0", "t1", "t2"]
+    static let shown: Set<String> = ["L0", "m0", "m1", "L1", "t0", "t1"]
+    static let tops: [String: CGFloat] = ["L0": 150, "m0": 160, "m1": 271, "L1": 489, "t0": 550, "t1": 663]
+    static let heights: [String: CGFloat] = ["L0": 51, "m0": 103, "m1": 103, "L1": 51, "t0": 103, "t1": 103]
+
+    static func frames(_ story: ZZVX1260FixFlashCase) -> [LaneFlashFrame] {
+        (0..<40).map { n in
+            var faces = Dictionary(uniqueKeysWithValues: shown.map { ($0, true) })
+            for anchor in story.blank[n] ?? [] { faces[anchor] = false }
+            return LaneFlashFrame(at: Double(n) * story.frameSpacing, faces: faces, tops: tops, heights: heights)
+        }
+    }
+
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("ZZVX1260FIX|" + text + "\n").utf8))
+    }
+
+    @Test(arguments: ZZVX1260FixFlashCase.allCases)
+    func newPin(_ story: ZZVX1260FixFlashCase) {
+        let lines = LanePlusFlashTests.expectOnlyTheTracedFlash(
+            Self.frames(story), shown: Self.shown, viewport: 700, order: Self.order,
+            newAnchor: "NEW", arrivalEnd: 30)
+        Self.say("new|\(story)|\(lines.first ?? "no blank")")
+    }
+
+    @Test(arguments: ZZVX1260FixFlashCase.allCases)
+    func prevPin(_ story: ZZVX1260FixFlashCase) {
+        _ = Self.prevExpectOnlyTheTracedFlash(
+            Self.frames(story), shown: Self.shown, viewport: 700, order: Self.order,
+            newAnchor: "NEW", arrivalEnd: 30)
+        Self.say("prev|\(story)")
+    }
+
+    // MARK: - The judge before the fix, verbatim (its bound and its body as committed before MINOR 3)
+
+    nonisolated static let tracedStretch: TimeInterval = 0.25
+
+    static func prevExpectOnlyTheTracedFlash(
+        _ frames: [LaneFlashFrame], shown: Set<String>, viewport: CGFloat,
+        order: [String], newAnchor: String, arrivalEnd: Int,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) -> [String] {
+        let newIndex = order.firstIndex(of: newAnchor)
+        #expect(newIndex != nil, "the premise: the new note's row is in the column", sourceLocation: sourceLocation)
+        var blankFrames: [Int] = []
+        var lines: [String] = []
+        var above: [String] = []
+        for (n, frame) in frames.enumerated() {
+            var blank = false
+            for anchor in shown.sorted() where frame.faces[anchor] == false {
+                guard let top = frame.tops[anchor], let height = frame.heights[anchor],
+                      top + height > 0, top < viewport else { continue }
+                blank = true
+                var place = "?"
+                if let index = order.firstIndex(of: anchor), let newIndex {
+                    place = (index > newIndex ? "+" : "") + String(index - newIndex)
+                    if index <= newIndex { above.append("frame \(n): \(anchor.prefix(18))") }
+                } else {
+                    above.append("frame \(n): \(anchor.prefix(18)) (not in the column)")
+                }
+                lines.append("frame \(n): \(anchor.prefix(18)) at \(Int(top)) (row \(place))")
+            }
+            if blank { blankFrames.append(n) }
+        }
+        #expect(above.isEmpty,
+                "a row at or above the new note drew its placeholder on the page — not VX-1258's flash: \(above.prefix(6))",
+                sourceLocation: sourceLocation)
+        if let first = blankFrames.first, let last = blankFrames.last {
+            #expect(last - first + 1 == blankFrames.count,
+                    "the blank frames are more than one run (\(blankFrames)) — a row went blank again after the rows came back",
+                    sourceLocation: sourceLocation)
+            let span = frames[last].at - frames[first].at
+            #expect(span <= tracedStretch,
+                    "the blank run lasted \(Int((span * 1000).rounded())) ms, frames \(first)–\(last) — longer than the traced flash (\(Int(tracedStretch * 1000)) ms)",
+                    sourceLocation: sourceLocation)
+            #expect(last < arrivalEnd,
+                    "a row was still blank at the arrival's end (frame \(last); the landing ended at frame \(arrivalEnd))",
+                    sourceLocation: sourceLocation)
+        }
+        withKnownIssue(
+            "VX-1258: the rows under a lane's new note are re-made and draw their placeholders until their first geometry hop has run",
+            isIntermittent: true, sourceLocation: sourceLocation
+        ) {
+            #expect(blankFrames.isEmpty, "no frame shows a row of the page blank: \(lines.prefix(12))",
+                    sourceLocation: sourceLocation)
+        }
+        return lines
+    }
+}
