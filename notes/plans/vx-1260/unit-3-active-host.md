@@ -372,7 +372,7 @@ print -r -- "xcodebuild exit: ${pipestatus[1]}"
 
 **The background-pass list (window 3: the attempt failed 3 of 3, so A-1260-8's trait is built):** ONE test, `TagColorEscapeTests.escapeAddressedToThePopoversOwnWindowAbandonsTheDraft` (selected by its suite, `background=(-only-testing:VariorumTests/TagColorEscapeTests)`), skipped in the activated leg by its trait and run in the normal host. Every other test of the target runs activated.
 
-**Against (her cost, said plainly):** the activated leg holds the Pro's screen and keyboard for the whole run; the author guard is read once, at the act; a touch mid-run fails the close by name (G) — the same "nobody at the machine" the pointer-injection suites already need.
+**Against (her cost, said plainly):** the activated leg holds the Pro's screen and keyboard for the whole run; the author guard is read once, at the act. The close catches the app LOSING the front — another app made active, the app not active or not frontmost at the end — and fails by name (G); a keystroke or a click inside the test app's own windows is not detected (it leaves the app active and frontmost, and shows, if at all, as some other test's failure), so hands must stay off the Pro for the run — the same "nobody at the machine" the pointer-injection suites already need. (Corrected in place by the ladder's round-1 MINOR 6, `notes/plans/vx-1260/ladder.md`.)
 
 ## WINDOW 3 PLAN (one short window; every leg RUNS prebuilt products — `test-without-building`; QUIET not needed)
 

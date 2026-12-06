@@ -83,7 +83,7 @@ Evidence classes: **TRACED** (code, hop by hop) · **MEASURED** (a named run) ·
 | F6 | NIT 2 — `isIntermittent` dropped in the misroute branch, with the reason | DONE (this commit) — the flag gone, a comment line says why, the helper's doc no longer says "intermittent"; no behaviour change (the branch runs only when `fieldTook` is false); the suite's run is the window's (PENDING), the forced-state probe's NEW-branch rows are unchanged by it |
 | F7 | NIT 3 — "the command ended before the act" its own code, listed and pinned; the INT/TERM traps remove the working folder | DONE (this commit) — code 91, listed and pinned ("0 failing of 49"; the pre-fix script "1 failing of 49", that case, exit 81); the traps wait for the watcher and remove the working folder (a by-hand check: new 0 folders left, old 1) |
 | F8 | NIT 4 — the arrival poll's doc covers its three callers | DONE (this commit) — a comment only; the suite's run is the window's (PENDING) |
-| F9 | MINOR 6 check — unit 3's PIECE 5 cost line says what the disposition says | NOT STARTED |
+| F9 | MINOR 6 check — unit 3's PIECE 5 cost line says what the disposition says | DONE (this commit) — it still said "a touch mid-run fails the close by name (G)"; corrected in place to the disposition's words (the close catches the app losing the front; a keystroke or a click inside the test app's own windows is not detected) |
 | W | The window (MINOR 3's forced bad setups; the flash pin under the knob; the changed suites once each) — WINDOW PLAN, READY | NOT STARTED |
 | Z | After the window: the probe deleted, the final products (`DerivedData/vx1260-final`, `-final-phone` only if a phone file changed, `swift build`), the final SHA | NOT STARTED |
 
