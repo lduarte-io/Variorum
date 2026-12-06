@@ -20,14 +20,22 @@
 | VX-1240 | Thirteen stale comments (A-20 to A-31, A-33) | none needed |
 | VX-1241 to VX-1248 | The canon line each ruling settled: Save a Version's undo, the snippet's name, a branched take's place, undoing an AI's text edit, the grant check, SyncSpec §6's metadata row, SyncSpec's phone premise, the unknown-tool answer | R-1236-5 to -11; VX-1242 by S4-27e |
 | VX-1251 | Castle wording: rule 8, the ledger line, the walk's stages 1 and 11, each in her wording; the walk page regenerated from its fixture | R-1236-16, -17, -19, -21, -22 |
-| VX-1253 | An AI edit's commits named as quiet commits; where people learn the 90-day tidying (drafts come to her) | R-1236-4 |
-| VX-1254 | The MCP guide's two count sentences narrowed (a draft comes to her; the site deploys at her word) | R-1236-3 |
+| VX-1253 | An AI edit's commits named as quiet commits; where people learn the 90-day tidying. Drafts come to her; only strings she approves land, with the tests that pin them. A site sentence goes onto VX-1201; a field-guide sentence onto VX-1284 | R-1236-4 |
+| VX-1254 | `notes/mcp-invisibility-residuals.md` narrowed (a draft comes to her). The two sentences on the site's MCP guide page are NOT this pass: they are written onto VX-1201 | R-1236-3 |
+
+**What the planning session's check added (2026-12-06; its record is `notes/plans/vx-1233-dec-5-sitting.md`).**
+
+- **The site is out of this pass** (her word to that sitting, R-1233-40: "make a ticket for the copy but it doesn't have to be in this run"). The copy umbrella is VX-1288. The site sentences that VX-1244, VX-1253 and VX-1254 settle are written onto VX-1201, so the site's MCP guide page is edited once, later. Nothing in the site's repo is touched here.
+- **One sentence is edited once, in one commit naming every ticket it serves.** VX-1192 with VX-1241 (the ⌥⌘Z lines; VX-1192 leads). VX-1245 with A-10 of VX-1238 and VX-1244's SurfaceContracts clause (the "every AI write" sentence in AppSpec §12 and its SurfaceContracts twin; VX-1245 leads). VX-1247 with A-19 of VX-1239 (one SyncSpec §7 paragraph; VX-1247 leads). VX-1184 takes the twin of A-22 in `VariorumMCP/MCPSession.swift`.
+- **VX-1242's stale sentence stands twice** in OperationContracts ("never `name`": the `poolDragCopy` entry and the presentation entry). Both change.
+- **VX-1251 and VX-485 land whole, with the tests** (rule 8, the ledger line, the fixture, the regenerated page). Rule 8's old words stand in three more places that follow it: the walk's own roads table (`LifecycleProse.swift`: "This Mac's login keychain: your login password or Touch ID [8]"), a comment in `LifecycleFixture.swift`, and a comment in `Assess.swift`.
+- **E-01 is traced and holds:** the lanes plan shows four reviewer rounds, then "ROUND-5 FIXES (FINAL)" with "NO later round reads these fixes"; the handoff, the run-finals ledger and AppSpecRecord say "round 5 clean".
 
 **Closed:** VX-1250 (the Library's sort was never a disagreement), VX-1252 (the letter stays as written, all three sentences), VX-1257 (every question answered).
 
 **Moved out of the docs pass, each its own work:** VX-1249 (a small code tidy, never her call) · VX-1279 (sync: keep a detail change the other device did not touch) · VX-1280 (the sync analysis before the phone's public release) · VX-1281 (two devices dividing one block, after VM-271) · VX-1284 (a field-guide chapter on undoing) · VX-1285 ("quiet roads" named plainly wherever a person reads it; Needs Lillian) · VX-1289 (the unbuilt September memo for Lenses and Compare; its button words come back to her at kickoff) · VX-1290 (word marks in Compare) · VX-1291 (shortcut letters stay capital in the Terminal voice) · VX-1292 (a look at the newer MCP revision). VX-1255 (the sealed-column count) went to the copy umbrella VX-1288 in her other session.
 
-**Not hers to answer again, and one thing never asked.** QUESTIONS 289 and 290 were ruled on 2026-12-03 (keep as built); a planning note that listed them as open was stale. Never asked: **VX-1256**, whether the eleven history records (section E) each get a dated correction appended or are left as they are. Leaving them is a fair outcome.
+**Not hers to answer again, and one thing never asked.** QUESTIONS 289 and 290 were ruled on 2026-12-03 (keep as built); a planning note that listed them as open was stale. Never asked: **VX-1256** (now Needs Lillian), whether the eleven history records (section E) each get a dated correction appended or are left as they are. Until she says, the docs pass leaves them alone.
 
 **Standing words of hers from this sitting that outlive it.** A take choice per book is not being added (R-1236-26). A draft for her names what happens plainly, never a coined term or a vague filler: "quiet roads" was "too vague", "there when wanted" was "too vague". Her letter keeps its sentences where the spirit is right.
 
