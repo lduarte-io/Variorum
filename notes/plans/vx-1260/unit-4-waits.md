@@ -1,22 +1,202 @@
 # VX-1260 UNIT 4 — waits that count turns, swept (VX-1264 · VX-1227 · VX-1287)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing built yet; the required reading is done and the inventory is starting. No hosted run, no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the window (every hosted reading below is PENDING it), the probe's deletion and the final build after it; the remaining RACE rows (R1–R7) are returned as a list, not changed (the brief's piece 4); units 1 and 2's private helpers are not moved onto the shared one (FOR THE ORCHESTRATOR 1); VX-1287's mechanism is not proven (two READINGS); no phone file changed (no simulator leg owed). No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched (Linear READ only, for the three tickets' texts and VX-333's).
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 4 BRIEF; H-1 … H-5 and A-1260-5 bind. Test code only. Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
+**Runs I started that are still alive:** none. **Reverts in flight:** none (this unit needs no behavioural revert: the probe carries the old VX-1227 body verbatim). **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1260U4ProbeTests.swift` (ignored path; built into `DerivedData/vx1260-u4`), its text kept byte-identical at `notes/plans/vx-1260/probes/ZZVX1260U4ProbeTests.swift.txt` (sha256 `92b73f4079791dedee8c…`).
 
 ## LIVE STATUS
 
 | # | Piece | State |
 |---|---|---|
-| 1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; units 1 and 2's records; the three tickets' texts and VX-333's line, read in Linear read-only; `inv-vx-701.md` §9 with §9.3) | DONE |
-| 2 | Table 1 — every wall-clock-paced thing in the product | IN-PROGRESS |
-| 3 | Table 2 — the test waits that race each clock (Mac and phone targets) | NOT-STARTED |
-| 4 | Table 3 — the helper shapes in use, by shape, with counts | NOT-STARTED |
-| 5 | VX-1227 — `OutlineLandingTeardownTests`' switch by construction or its premise by name | NOT-STARTED |
-| 6 | VX-1287 — `BookMintLandingTests`' trace from the kept log, then its wait | NOT-STARTED |
-| 7 | Every other RACE row changed, each with its forcing or reason | NOT-STARTED |
-| 8 | The WINDOW PLAN (products, legs, forcings, minutes), then READY | NOT-STARTED |
-| 9 | The window, read | NOT-STARTED |
-| 10 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u4`, its SHA here | NOT-STARTED |
+| 1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; units 1 and 2's records; the three tickets' texts and VX-333's line, read in Linear read-only; `inv-vx-701.md` §9 with §9.3; the kept 701-E log at VX-1287's test) | DONE |
+| 2 | Table 1 — every wall-clock-paced thing in the product | DONE (this commit) |
+| 3 | Table 2 — the test waits that race each clock (Mac and phone targets) | DONE (this commit) — at the reading depth it states; RACE-red L4, L5, L6; RACE-vacuous L7, C11, C24 (phone), the phone's DB-queue absences |
+| 4 | Table 3 — the helper shapes in use, by shape, with counts | DONE (this commit) |
+| 5 | VX-1227 — `OutlineLandingTeardownTests`' switch by construction, its premise by name | WRITTEN, COMPILES (`6a2ca2aa0`) — hosted behaviour and the forcing PENDING the window (W1, W3) |
+| 6 | VX-1287 — `BookMintLandingTests`' trace from the kept log, then its wait | TRACED to the state at the failure (this commit); the wait and the failure's state text WRITTEN, COMPILES (`6a2ca2aa0`); the solo run and the loaded reps PENDING (W2, W4) |
+| 7 | Every other RACE row changed, each with its forcing or reason | STOPPED AT THE SEAM (piece 4) — R1–R7 returned as a list below |
+| 8 | The WINDOW PLAN (products, legs, forcings, minutes), then READY | DONE (this commit) — below; products `DerivedData/vx1260-u4` at `6a2ca2aa0` + the probe |
+| 9 | The window, read | NOT-STARTED — the orchestrator's GO |
+| 10 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u4`, its SHA here | NOT-STARTED — after the window |
+
+## TABLE 1 — every wall-clock-paced thing in the product (TRACED by reading each site; found by grepping `asyncAfter`, `Task.sleep`, `Timer`, `ContinuousClock`, `TimelineView`, `NSAnimationContext`, `Date().timeIntervalSince` over `App/Variorum/Variorum`, `App/Variorum/Shared`, `Sources/`, `App/Variorum/VariorumMobile`)
+
+"Decides" says what changes when the clock fires — what a test can race. Render-only clocks (an animation's frames) decide nothing a test reads and are listed for completeness.
+
+| # | Where | Period | What it decides |
+|---|---|---|---|
+| C1 | `Surface/LandingAuthority.swift` `arm(after:)` → `look()` — main-queue `asyncAfter`; six policies (`bookOutline`, `readingFlow`, `bookIndex`, `readNote`, `readNoteEdit`, `takesArticle`) | quiet 0.25 s after the last event; hold 1.0 s; ceiling 0.6 s; watchdog 4 s (Index 6 s); `.spacedByTheHold` pace on five | Every landing's correction (`HOP`/`RE-LAND`, the article's `articleLandingCorrections`), its `DONE` (settled / gave up), `onArrived` (the arrival flash's cue) and `onFinish` (the Outline's travel, viewed pair, block home; the article's `articleLanding` release). Decided only at the test body's awaits (a nested run-loop pump runs no main-queue block) |
+| C2 | `Takes/TakesArticleScroll.swift` `watchedLandingArrived` · `ReadMode/ReadEditPane.swift` · `ReadMode/ReadModeView.swift` — `Task.sleep(ArrivalFlash.stateLifetime)` | 0.3 hold + 0.8 fade + 0.1 = 1.2 s | Clears the arrival state (`articleArrival`, Read's flash state) |
+| C3 | `Editor/BlockDecor.swift` — `asyncAfter(plan.hold)` then a 0.8-s `NSAnimationContext` fade; reduce-motion `asyncAfter(plan.total)` | 0.3 s, then 0.8 s | Ends Write's arrival flash layer (`endFlash`); `ArrivalFlashOracle` records its peaks at the start |
+| C4 | `Core/Views/StableSurface.swift` — `asyncAfter(settleInterval)` per size report | 1.0 s (`stableSurfaceSettleInterval`; the reading flow passes its own) | Adopts the held size, drops the reservation, calls `settled?()` (the flow's landing `nudge`) |
+| C5 | `Core/Views/WingToolbarLabel.swift` marquee loop | the plan's first wait / rest / pass duration | The ticker's `pass` (render; `WingMarqueePasses` in DEBUG) |
+| C6 | `Core/Views/RowClick.swift` | `NSEvent.doubleClickInterval` (reads the clock, no timer) | Whether two clicks are a double-click |
+| C7 | `Library/LibraryPlaceScroll.swift` `scheduleChecks` (`holdChecks` sleeps) and `restInterval` | the hold checks; 150 ms rest | The Library's place-keeping checks after motion |
+| C8 | `Library/LibraryCatalogPaging.swift` | 200 ms after the last row motion | The next catalog page |
+| C9 | `Library/SidebarSectionWindow.swift` | `transitionSettle` = 0.22 + 0.08 s | The sidebar section's settle after the rail transition |
+| C10 | `Library/SidebarSearchField.swift` `toEndSoon` | up to 20 tries × 15 ms | The caret put at the field's end once focus lands |
+| C11 | `Library/RecoveryView.swift` (`TrashSearchField.debounce`) | 180 ms (settable `searchDebounce`) | The Trash search's narrowed ask |
+| C12 | `MCP/MCPNavigator.swift` `open` | 20-ms polls up to `mountWait` 2 s (settable) | Whether a shown note's detail mounted |
+| C13 | `MCP/MCPSetupMenu.swift` | `copiedFlash` 1.6 s | The "Copied" label |
+| C14 | `Shelf/QuickEntryBar.swift` · `Pool/BlocksAreaView.swift` | 550 ms | The Terminal block cursor's blink (render) |
+| C15 | `Editor/EditorViewModel.swift` `showTransient` | 6 s | Clears the editor's transient status message |
+| C16 | `Editor/LongBlockLayout.swift` | 150 ms debounce (settable; injectable `sleep`) | The long-block layout pass |
+| C17 | `Onboarding/TourOverlay.swift` | 250-ms loop | Re-locates the tour's badge spotlight |
+| C18 | `Onboarding/TourOfferCard.swift` | `helpRoadFor` (injected at init) | The help-road phase's end |
+| C19 | `CalmAsks/CalmAsks.swift` | `start(every:)` 15 s (injectable); a 300-s "no" quiet | Evaluates the calm asks |
+| C20 | `BookView/PageMoveTrace.swift` | 4 s | DEBUG: ends a page-move watch (log only) |
+| C21 | `JournalSegmentationClearing.swift` · `Shared/StarredGatheringSeeder.swift` · `Shared/SampleLibrary/SampleLibrarySeeder.swift` | `poll` up to `limit` | Waits for the first clean sync round before a launch pass |
+| C22 | `Shared/AutosaveCoordinator.swift` (via `AppSession.autosave(forPost:debounce:sleep:)`) | 500 ms debounce (injectable `sleep`, settable `debounce`) | Flushes the buffer; `notifySettled` (a deferred delivery's adoption) |
+| C23 | `Shared/EditorBrain/TailCrystallizer.swift` | `idleDebounce` 2 s (injectable `idleSleep`) | Crystallizes the open tail |
+| C24 | `Shared/StatusCenter.swift` | `dismissAfter` 6 s (settable) | Dismisses the toast and the quiet line |
+| C25 | `Shared/IdleCommitScheduler.swift` · `Shared/StoreBackup.swift` · `Shared/AppServices.swift` | 1 h | Idle commits; backup rechecks; the hourly pass |
+| C26 | `Shared/ProtectionController.swift` | 30-s loop | Relock when idle |
+| C27 | `Shared/Protection/ProtectionOpenRoad.swift` · `Shared/AppBootstrap.swift` (`awaitAttachedServices` 30 s; a 100-ms poll for the road session) | bounds | Timeouts of the open road and the services attach |
+| C28 | `Shared/SyncSession.swift` | settle debounce 3 s; reachability debounce 2 s (both injectable) | When a sync round follows writes / a reachability change |
+| C29 | `Sources/VariorumCore/Crypto/VaultEnrollment.swift` · `Sync/SyncEngine.swift` · `Sync/ApplyProfile.swift` · `Shared/Protection/CatalogLister.swift` | reads the clock | Measurements only (no decision) |
+| C30 | `Formatting/MarkdownActs.swift` `RunLoop.main.perform` | a run-loop hop, no clock | (a hop, VX-333's class — listed so no one counts it a clock) |
+| C31 | `MCP/MCPPane.swift` `TimelineView(.periodic 30 s)` · `Surface/ArrivalFlash.swift` · `GlyphRainBackdrop.swift` · `Shared/TravellingDotsIndicator.swift` `TimelineView(.animation)` · `Core/Views/QuietReceiptLine.swift` fade | render | Render only |
+| M1 | `VariorumMobile/…/MobileEditorViewModel.swift` · `MobileQuickNote.swift` | autosave 500 ms (injectable `sleep`) | The phone's autosave flush |
+| M2 | `…/Write/MobileEditorTextView.swift` | repeating `Timer`, `idleInterval` 30 s; a `CACurrentMediaTime` clock (injectable) | The phone editor's idle pass |
+| M3 | `…/Takes/MobileTakesChrome.swift` | `pillFadeDelay` 2.4 s `Timer` | The pill's fade |
+| M4 | `…/Shell/MobileStars.swift` | `errorClearDelay` | Clears a star error |
+| M5 | `…/Shell/MobileShelfView.swift` | 550 ms | The cursor blink (render) |
+| M6 | `…/Shell/MobileFirstWriteFurniture.swift` | 20-ms polls up to 3 s while an autosave is pending | Paces the first-write story |
+| M7 | `…/Perf/MobileTiming.swift` | 20 s | Writes the timing log |
+| M8 | `…/Spike/` | spike timings | DEBUG spike only |
+
+## TABLE 3 — the helper shapes in use (grep counts over the two test targets; approximate by construction — a shape is a pattern, not a parse)
+
+| Shape | Mac `VariorumTests` (735 files) | Phone `VariorumMobileTests` (155) | Can it carry a RACE? |
+|---|---|---|---|
+| Private wait helpers (`settle`/`pump`/`turn`/`wait`/`poll`… definitions) | 592 definitions in 318 files | 20 in 19 | — (each file its own copy; `HostedEventWait` is now the shared one) |
+| T1 — turns until a predicate, bounded by a COUNT of turns (`maxTurns:`/`turns:` with a predicate) | ≈170 call sites | 0 | Only as a bound: the predicate IS the event, so a slow host waits more turns, never fewer; an expiry is usually silent, the next `#expect` naming it. SAFE unless the predicate must be met inside a clock's window (C2's 1.2-s arrival state) |
+| T2 — turns until a predicate, bounded by the WALL clock (`timeout:`/`within:`/`seconds:`/a deadline) | ≈820 sites (includes deadlines in helpers) | ≈39 | The H-1 shape. SAFE for an event; carries a RACE only when the predicate is `{ false }` (it is then T4) |
+| T3 — a fixed count of turns, no predicate (`until: { false }`, `settle(turns:)`, `for _ in 0..<N { turn }`) | 397 + 147 + ≈289 loops | 37 loops | YES — hazard A when an act follows that needs a clock NOT yet fired; hazard B when a check follows that needs a clock fired; hazard C when the check reads a draw a clock-paced transition can land after |
+| T4 — a fixed wall-clock wait (`Task.sleep` ≥ 100 ms, `pump(≥ 0.1 s)`, `settle(timeout:) { false }`) | 72 sleeps + 52 pumps + the `{ false }` timeouts | 18 sleeps | YES — hazard B against a slower clock; against a FASTER clock it is how an ABSENCE is checked (SAFE where the absence is permanent once the bound passes) |
+| T5 — a single hop (`await Task.yield()` alone) | many | many | VX-333's class (a queued hop), not a clock |
+| T6 — the clock injected or gated (`sleep:` throwing or gated, `DebounceGate`, `dismissAfter`/`searchDebounce`/`debounce` shortened, `idleSleep`) | ≈37 | ≈41 | SAFE for the clock it injects; a SHORTENED real clock with a fixed wait after it is T4 again |
+
+## TABLE 2 — the test waits that race each clock (Mac and phone targets)
+
+Reading depth, said plainly: every clock's test files were found by grep (the clock's names and the surface's oracle names); the waits were read at the lines a grep of fixed waits (T3/T4) lists in those files, with the code after each. Rows marked TRACED were followed into the product; READING rows were classified from the test's lines alone. **SAFE** names its mechanism. **RACE-red**: a slow host can fail the test for no fault of the app. **RACE-vacuous**: a slow host can let the test pass without meeting its moment (its red-on-old could not show). The sweep's mandate is RACE-red first (VX-1264's text); RACE-vacuous rows are H-2's concern and are listed.
+
+### C1 — the landings (the family: `TakesArticleScrollTests`, `TakesArticleWatchTests`, `TakesFindBoardTests`, `TakesEntryBandTests`, `TakesExpansionMemoryTests`, `BookOutlineLandingTests`, `BookOutlineTravelTests`, `OutlineLandingTeardownTests`, `BookMintLandingTests`, `BookNoteBoxDoorsTests`, `BookTagsSwitchPlaceTests`, `ReadingFlowLandingTests`, `ReadNoteLandingTests`, `ReadNoteHeightsTests`, `RestoreLandingTests`, `LanePlusLandingTests`, `DebugOracleTwoWindowTests`, `ModeSwitchFeelTests`, `ArticleLandingProjectionArmTests`, `BookIndexColumnHeightsTests`; `LandingAuthorityTests` is pure)
+
+| Row | Where | Hazard | Verdict |
+|---|---|---|---|
+| L1 | `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` (⌘F after N turns inside a pending landing) | A | **RACE-red — CHANGED by unit 1** (VX-701): waits for the landing's end; the race itself forced in `commandFRightAfterTheLandingsSecondCorrection…` |
+| L2 | `OutlineLandingTeardownTests.aModeSwitchMidLandingLeavesTheOutlinesLandingNoDoneToWrite` (the switch after a turn-paced wait for `LAND`; a 1-s hold on the wall clock) | A | **RACE-red — CHANGED here (VX-1227)**, below |
+| L3 | `BookMintLandingTests.aMintPressedInTheIndexTurnsToTheOutlineAndArrivesLive` (240 turns for the arrival) | B (bound only) | **Not a race of the wait (TRACED from the log, below); the wait CHANGED to the event under a wall-clock bound and its failure made to carry the caret claim's state (VX-1287)** |
+| L4 | `BookOutlineLandingTests` `:2583` — `ms < 2_500` read off the landing's own `DONE` line | B | **RACE-red** (READING): the landing's elapsed includes every delay of the main queue its looks wait behind; a starved host can settle the floor landing past 2.5 s while still settling (the claim it guards — "not the 4-s watchdog" — is also held by `settled` and `hops ≤ 2`). NOT CHANGED (the list) |
+| L5 | Fixed WALL-CLOCK waits standing in for a landing's settle, then geometry read: `ModeSwitchFeelTests` `:409` (`carryIntoRead`, 2 s, "the landing settles, the flash arrives" — every caller inherits it), `:165` and `:223` (1.5 s); `ModeSwitchCarryTests` `:213` ("its landing settles"), `:222` ("the settle hop lands"), `:315`, `:433` (1.5 s, then the Read fraction); `NoteOpenLandingTests` `:301` (2 s, "the landing's steps", then the live pane) and `:190` (1.5 s, "the settle hop's parks") | B | **RACE-red** (READING): a fixed 1.5–2 s against a landing whose `DONE` needs a quiet look AFTER the 1-s hold, the quiet interval re-armed by every content change; a host whose rows arrive late reads a landing still correcting, or no flash. NOT CHANGED (the list) |
+| L6 | `TakesEntryBandTests.theEntryLandingFlashesItsRowOnceItArrives` `:510` — a turn-paced poll for `articleArrival != nil`, whose state lives 1.2 s (C2) | A | **RACE-red, low** (READING): only a single turn longer than 1.2 s misses the window. NOT CHANGED (the list) |
+| L7 | `TakesArticleScrollTests` — her act ENDS the landing: `herBloomAboveTheLandedRowLeavesThePageWhereItIs` (`:814`/`:821`), the callout (`:860`/`:871`), the split (`:918`/`:925`), the viewport (`:971`/`:979`), the delete (`:1023`/`:1036`): 12 fixed turns, then the act, then "the act ended the landing" and "the page did not move" | A | **RACE-vacuous** (TRACED: every such act ends the landing synchronously — `clearArticleLanding()` inside the act — and there is no await between `before` and the act, so no correction can move the page and the check cannot false-red; but if the landing ended on its own clock before the act, "the act ended the landing" is already true and the red-on-old — a kept-alive landing re-aiming after the act — cannot show). NOT CHANGED (the list) |
+| L8 | `TakesArticleScrollTests` / `TakesArticleWatchTests` — fixed turns, then `articleLandingAims > 0` / "the landing revealed the far block" | B | **SAFE** (TRACED): the first aim is the step machine's, decided in the render that mounts the row, not on the clock |
+| L9 | `BookOutlineLandingTests` (`:1602`, `:1807`, `:2169`, `:2559` — up to 240/320 turns until `landingEnded`) and the other landing-family waits for `DONE`/`articleLanding == nil`/`landingEnded` | — | **SAFE**: event waits (T1/T2); an expiry is named by the expectation after it |
+| L10 | Fixed turns AFTER a landing ended, then "it stands" / "a second later it holds" (`BookOutlineLandingTests` `:1853`, `:2069`, `:2204`; `ReadingFlowLandingTests` `:258`, `:297`, `:539`; `ReadNoteLandingTests` `:256`, `:457`, `:507`) | B-inverse | **SAFE** (READING): an absence of movement after the end; a slow host waits as long or longer on the same clock |
+| L11 | Absence waits past a landing's whole budget (`ReadingFlowLandingTests` `:420`; the teardown pin) | — | **SAFE** (TRACED): the torn-down landing's check is cancelled (`LandingAuthority.end`), so the absence is permanent; the red-on-old `DONE` comes at the hold, inside the wait |
+| L12 | `TakesExpansionMemoryTests.theWalksNoteLandsOnceAndStays` (`w2MarginGridP25toP35`, VX-953) | — | **Not a wait row** (TRACED at VX-1233, `inv-vx-701.md` §9.4): its red is the landing's own correction, which the pin forbids — a product question, VX-953's |
+| L13 | `LanePlusLandingTests` (F-1260-1) | — | Left alone (the brief): its red is the app's flash (VX-1258); unit 5 pins it. Its waits were not read for this table |
+
+### C2, C3 — the arrival flash's lifetimes
+`TakesEntryBandTests`, `ModeSwitchFeelTests`, `RestoreLandingTests`, `RestoreLandingRewriteHopTests`, `ComfortBandAndFlashTests`: the peaks are recorded at the flash's first draw (`ArrivalFlashOracle`, opacity 1 at its start), so a check of the peaks after fixed turns is **SAFE**; "the flash is over and gone" waits for the event (`wait(seconds: 3)`) — **SAFE**. The one race is L6.
+
+### C4 — the stable surface's 1-s settle
+`StableSurfaceTests`, `SurfaceSizeMemoryTests`, `InlineHeightReportTests`, `FlowStoryHeightOneBrainTests`, `ReadingFlowEstimateTests`, `BookOutlineLandingTests`: the interval is injected (`settleInterval:`) or the waits are for the settled size (events). **SAFE** (READING).
+
+### C7–C13, C15–C19 — the Mac's chrome clocks
+| Clock | Tests | Verdict |
+|---|---|---|
+| C7/C8 Library place and paging | `LibraryReturnRoadTests`, `PrivateMarkFaceTests` | **SAFE** (READING): event waits; one fixed wait each, before a check that needs no clock |
+| C9 sidebar settle | `SidebarSectionWindowTests`, `OpenListDragTests` | **SAFE** (READING): the settle traced in `SidebarSectionTrace`, waited for |
+| C10 `toEndSoon` | none | — |
+| C11 Trash search debounce | `TrashSearchModelTests` `:140`, `:153` — the debounce shortened to 40 ms, then a fixed 120 ms, then "no new ask" / "esc cancelled the pending ask" | **RACE-vacuous** (READING): an absence checked after 3× the debounce; a starved debounce task fires later and the check passes either way. `:135` waits for the event — SAFE |
+| C12 MCP mount wait | `MCPNavigationTests`, `MCPCompareLandingTests`, `MCPShowOfferFacesTests` | **SAFE** (READING): `mountWait` set by the tests; their waits are for the mount |
+| C13 copied flash | `MCPSetupMenuTests` and two more | **SAFE** (READING): no fixed wait against it |
+| C15 transient message 6 s | (the status suites) | **SAFE**: no test waits 6 s for it to clear |
+| C16 long-block debounce | `LongBlockLayoutTests` `:398` — debounce 40 ms, `Task.sleep(300 ms)`, then exactly one layout | **SAFE** (READING, by queue order): the debounce's continuation is readied before the test's on the one main actor, so it runs first |
+| C17/C18 tour | `TourTests`, `TourOfferCardTests` | **SAFE** (READING): `helpRoadFor` is injected at the card's init; the overlay's loop decides only a spotlight frame the tests wait for |
+| C19 calm asks | `CalmAsksTests` | **SAFE**: the interval injected (`start(every:)`) |
+
+### C22–C28 — the shared clocks
+| Clock | Tests | Verdict |
+|---|---|---|
+| C22 autosave debounce | 28 Mac files, 3 phone | **SAFE where injected** (32 sites throw the sleep, others gate it — unit 2's `DebounceGate`) or **flushed** (`flushNow`, `settle()` + `flush()`); the soak's real-clock debounce is unit 2's (VX-1262, CHANGED) |
+| C23 tail crystallizer | `BlockRangeIndexTests` | **SAFE**: `idleSleep` injected |
+| C24 status dismissal | Mac: `CommandRoutingTests` `:204`/`:322` (40 ms, then a poll for the event) — **SAFE**; `BookcaseHintYieldsTests`, `MCPShowOfferFacesTests` — **SAFE** (events). Phone: `MobileRefusalSeamTests` `:63` (40 ms, then a fixed 200 ms, then "held past its clock") and `MobileRefusalLineTests` `:160` (500 ms, then 1.2 s, then "still held") | the two phone rows **RACE-vacuous** (READING): an absence (the hold kept the message) checked after a fixed time; a starved dismissal task fires later and the check passes either way |
+| C25–C28 | `IdleCommit…`, `StoreBackup…`, `Protection…`, `SyncSession…` suites | **SAFE** (READING): the intervals are hours or injected; the tests drive the passes directly |
+
+### The phone's other waits
+`MobileNoteOpenOnceTests` (`:264`, `:329`, `:388`, `:400`, `:539`, `:657`–`:667`, `:721`/`:723`), `MobileLibraryPagingRulesTests` (`:97`, `:402`), `MobileShelfPerfTests` `:227`, `MobileNoteHoldTests` (`:167`, `:219`): fixed sleeps after which a COUNT is checked to have stayed put (reads, chrome passes, re-reads) or a gated writer is checked to be still held. The thing raced is the database queue's delivery (another queue), not a product clock; each is an absence checked after a fixed time — **RACE-vacuous** (READING), never red: a late delivery adds to the count after the check. None changed; no phone file changed, so no simulator leg is owed.
+
+## VX-1227 — the Outline's teardown pin, its switch by construction (CHANGED; `OutlineLandingTeardownTests.swift`)
+
+**The mechanism of the false red (TRACED from the test, the product and the ticket's numbers).** The pin waited a count of turns (`settle` until the story holds `LAND`, each turn a forced draw, a 20-ms pump, a yield and a 20-ms sleep), then switched modes, then read `DONE` lines after a 5.5-s wall-clock wait. The Outline's landing decides on the WALL clock (`LandingPolicy.bookOutline`: quiet 0.25 s, hold 1.0 s), at the test body's awaits (C1). The Outline's `onDisappear` — `landing.end()`, which cancels the armed check — runs when the view that held the Outline is torn down, in an update after the switch. Under the VX-1151 run's load the landing's look ran before that teardown, 1,173 ms into the landing, with its target home: "settled at top=0.0 after 0 hops, 1173 ms" — a legitimate `DONE` written by a surface still on screen, read by the claim at `:178` as a landing outliving the Outline. Hazard A: the act came too late on the landing's clock.
+
+**The change (H-1, H-2).** The pin's body is `switchModesMidLanding(beforeSwitch:)` (the `@Test` calls it with nil): the mount's wait is the event under one wall-clock bound, failing by name; the reveal's landing is seen BEGIN through the fine poll (`HostedEventWait.poll`, a check after the forced draw and after every await — a landing's decision can only run at an await), and the switch follows with NO await between that check and `structure.mode = .index`. The teardown is then SEEN: the Outline's `onDisappear` is the one writer that empties the page's viewed pair (`forgetViewedPair` → `noteOutlineViewed(.nothingViewed)`; every other writer derives a pair from the page), so `model.viewedOutlinePair == .nothingViewed` is the teardown's own signal, independent of the landing — read after each of up to three forced draws, then by the fine poll under the bound. Premises, each a `#require` that fails by name: the first card reported; the landing began; the reveal was travelling to card 25 at the switch; the page showed a pair at the switch; nothing finished before the switch; the teardown was seen within the bound; and **the landing was still pending when the Outline was torn down** — a `DONE` written before the teardown fails THAT premise, quoting the timeline ("the landing seen to begin → the switch N ms; the switch → the teardown N ms (how)"), never the claim. The claim is unchanged in substance: past the budget + 1.5 s (an absence — the wait stands, its reason written beside it: `end()` cancelled the armed check, and the red-on-old `DONE` comes at the hold), no `DONE` at all, its message carrying the timeline.
+
+**H-4 — nothing pins less.** The claim reads the same trace over the same budget; the red-on-old (the teardown's `landing.end()` reverted) still reds the CLAIM: the teardown is seen by its viewed-pair write (the same `onDisappear`), the landing is still pending at that moment, and its `DONE: settled` lands at the hold, inside the wait. The one claim that moved: the old pin's `doneBefore` (`:169`) is now the premise "nothing finished before the switch". A whole revert of the `onDisappear` (all three lines) would read as the premise "the Outline was torn down" failing by name — a red either way, never a pass.
+
+**The forcing — PENDING the window (probe `ZZVX1227TeardownProbeTests`, ignored scratchpad, its source to be kept as text).** The order of a slow host is built by construction: after the landing is seen to begin, three turns (its target reports home), then the main thread held 1.1 s with no await (the hold runs out; the landing's look becomes due behind it), then the switch. `newForced` runs the NEW body through the seam; `oldForced` runs the OLD body verbatim (its own `pump`, `settle` and lines; the one change: its `DONE` filter lifted into a function the compiler would accept) with the forcing between its `LAND` wait and its switch. `measure` runs the new body five times naturally. Predicted: `measure` 5 of 5 GREEN, the switch 0–2 ms after the landing was seen. For the forced pair the prediction turns on one unmeasured fact — WHEN the teardown runs after the switch: if the update that removes the Outline queues its `onDisappear` behind the look that came due during the hold, then `oldForced` reds at its CLAIM ("no DONE written by a landing whose surface was gone: [… DONE: settled …]") and `newForced` reds at the PREMISE ("the landing was still pending when the Outline was torn down — it had already finished …"), never at its claim; if the teardown runs inside the first forced draw, both stay GREEN (`end()` cancels the due look — a cancelled work item never runs) and `newForced`'s line reads "after 1 forced draw(s)". Either reading is recorded; the first is the red-on-old of the change.
+
+## VX-1287 — the mint from the Index, live with the caret (TRACED as far as the kept log goes; the wait CHANGED, no fix claimed)
+
+**What the kept log says (MEASURED, `vx1233-evidence/window/701-E.log`, main's code `81406a289`, the whole Mac target, quiet):** the test failed after 9.859 s — the 240-turn bound expiring (≈ 41 ms a turn) — on ONE expectation, `:344`: `liveWithTheCaret` false with "editing: 50D48DDA…", the minted note. The three expectations before it held: the note was minted, the book turned to the Outline, the note's row on the page. The Outline's landing for the minted note ran "LAND … manifest rows=13 target=1" and ended "settled top=0" after 1,002 ms, at 23:20:20.173 — about 1.5 s into the test. So for the last ≈ 8 s of the wait the state stood still: the router's `editing` named the minted note, and the window's first responder was not that editor's text view.
+
+**What the wait was racing: nothing that explains the red (TRACED).** Every clock on the road (the observation's delivery, the arrival's reveal, the landing's hold) had finished seconds before the bound expired; a longer or event-shaped wait would have read the same state. The wait is a bound, not the cause.
+
+**Two mechanism candidates in the product, each a READING (not proven — no fix without the traced mechanism):**
+1. **A caret claim that runs once and can find no window.** The book's inline editor takes the caret through its focus seed at its first render (`EditorViewModel.applyFocusSeeds`: `textView.window?.makeFirstResponder(textView)`), and that arm has no retry when the text view is not yet in a window (the bare-arrival arm has one next-turn retry; the seed arm consumes the seed either way). `updateCaretContext` then names the editor as `editing` regardless. That state — `editing` the minted note, no claim ever made — is exactly the failure's.
+2. **The orphan editor.** SwiftUI realizes the focused note's `InlineEditorSurface` twice, ~40 ms apart, and the second view never reaches a window (`EditorTextView.onWindowChange`'s own measured doc). If the orphan's first render runs `applyFocusSeeds` after the real one's, it consumes its own copy of the seed with no window and makes ITSELF `editing` — the real editor holds the keyboard, the router names the orphan.
+3. Seen in the same log and ruled out as the cause (TRACED): the previous test's Outline landing (the general door's, "rows=34 target=17") outlived its window and finished 0.5 s into this test, its `onFinish` acting only on that test's model, box and session — nothing of this test's window. (Landings outliving their test's window in this suite is itself a fact worth a line: two of the three tests' landings finished during the next test.)
+
+**The change.** The wait is the arrival itself under one wall-clock bound (`HostedEventWait.until`, 10 s, close to the old 240-turn bound's 8–10 s), and the caret expectation's message now carries the claim's state: how long after the press, the editor the router calls `editing` and where its text view is (this window / NO window / another), what holds the keyboard (the editing editor's text view / ANOTHER editor's text view / the window / nothing), how many editors the window holds, `active`, and the window's and app's key state. Candidate 1 reads "its text view in this window; the keyboard: the window (or nothing)"; candidate 2 reads "its text view in NO window; the keyboard: ANOTHER editor's text view" — the next sighting names which. H-4: the four expectations are unchanged; the wait is no shorter.
+
+**The solo run (the gate rule's line 1) — PENDING the window:** `BookMintLandingTests` three fresh launches, and the probe `ZZVX1287MintProbeTests` (the suite's three tests in their order, five reps at each of three in-process loads — 0, 8 and 12 ms held of every 16). Predicted, READING: green alone; whether any load reproduces it is the reading itself — any red's text now says which candidate.
+
+## THE REMAINING RACE ROWS — returned as a list (the brief's piece 4)
+
+The RACE rows are more than one session holds, so this session changed the named members (VX-1227, VX-1287) — the rows on today's flaky tests (no other test on the board's flaky list is a wait: VX-953's two are a product correction and AppKit's spell checker, F-1260-1 is unit 5's) — and stopped at this seam. What remains, each with its mechanism and the forcing that would make its old wait fail:
+
+| # | Row | Mechanism | The forcing for its red-on-old |
+|---|---|---|---|
+| R1 | L5 — the fixed-settle family (`ModeSwitchFeelTests` ×3 sites and `carryIntoRead`'s callers, `ModeSwitchCarryTests` ×4, `NoteOpenLandingTests` ×2) | A fixed 1.5–2 s stands in for a landing's `DONE`, which is decided on the wall clock after a 1-s hold by a quiet look that every content change re-arms; the geometry read after it can be mid-correction (hazard B) | Wait for the landing's own end (its story's `DONE` line, `ReadLandingStory` / the article's `articleLanding == nil`) under the bound; force the old by holding the main thread ~1 s after the mode request, so the hold and the quiet look slide past the fixed wait |
+| R2 | L4 — `BookOutlineLandingTests` `:2583` (`ms < 2_500` on the landing's own `DONE`) | The landing's elapsed includes every main-queue delay its looks wait behind (hazard B on the product's own clock) | The main thread held ~1.6 s inside the landing; the old bound reds while `settled` and `hops ≤ 2` hold. Changing it needs a claim that says "not the watchdog" without a wall-clock number — the pin's owner's call (H-4) |
+| R3 | L6 — `TakesEntryBandTests` `:510` (a turn-paced poll inside the arrival state's 1.2-s life) | One turn longer than 1.2 s misses the state (hazard A) | Poll at the fine grain (`HostedEventWait.poll`), or read the arrival from the watch's `onArrived` record; force the old with a 1.3-s hold right after the landing's begin |
+| R4 | L7 — five `TakesArticleScrollTests` pins (bloom, callout, split, viewport, delete) | RACE-vacuous: the act after 12 fixed turns may come after the landing ended on its own clock, so "the act ended the landing" is already true and the red-on-old cannot show (hazard A) | Reach the act by construction — the landing seen pending (`articleLanding != nil`) and the act with no await between — and add the premise "the landing was pending at the act", by name |
+| R5 | C11 — `TrashSearchModelTests` `:140`, `:153` | RACE-vacuous: an absence checked 120 ms after a 40-ms debounce; a starved debounce fires after the check | Inject the debounce's sleep (the store's own gate shape) instead of shortening it |
+| R6 | C24 (phone) — `MobileRefusalSeamTests` `:63`, `MobileRefusalLineTests` `:160` | RACE-vacuous: "held past its clock" checked after a fixed time; a starved dismissal fires after the check | Wait for the dismissal task to have RUN (a seam on `StatusCenter`'s task, or a gate), then check the message is held |
+| R7 | The phone's DB-queue absences (`MobileNoteOpenOnceTests` ×9, `MobileLibraryPagingRulesTests` ×2, `MobileShelfPerfTests`, `MobileNoteHoldTests` ×2) | RACE-vacuous against another queue, not a clock: a late delivery adds to a count after the check | A quiesce point the store can answer (the reader pool idle) in place of the fixed sleep |
+
+Not read for this table (said so the list is honest): `LanePlusLandingTests` (unit 5's), and the T3/T4 waits in files whose surface runs none of Table 1's clocks — by Table 1 there is no product clock for them to race, which is the brief's own scope rule ("a wait matters here only where a product clock can outrun it or be outrun by it").
+
+## FOR THE ORCHESTRATOR
+
+1. **The shared helper, and units 1 and 2's.** `HostedEventWait` (`App/Variorum/VariorumTests/HostedEventWait.swift`) is the one support home now: the turn, the wall-clock event wait, the fine poll. Unit 1's private `settle(_:_:within:until:)`/`eventBound` in `TakesFindBoardTests.swift` and unit 2's settle in `TakesBoardSoakTests.swift` are the same shapes; the brief asks to move their sites onto one shared helper, and your message fences their files unless a RACE row sits there. None does, so they are NOT moved — yours to rule (a mechanical move, behaviour identical, their pins unchanged).
+2. **The remaining RACE rows** (the list above): a second session or tickets, yours to decide. R1 is the one RACE-red family worth a session of its own (ten sites, one mechanism, one forcing).
+3. **VX-1287 stays open** whatever the window shows: the wait is not the cause, the mechanism is a READING between two product candidates, and the changed failure text is what the next sighting needs. If the window's loaded reps reproduce it, its text names the candidate — that would be a product finding (the book's inline editor's caret claim), a ticket for you, and the test left asserting the right behaviour.
+4. **The `viewedOutlinePair` premise** in the VX-1227 pin is untested until the window: if the page shows no pair at the switch in practice, the pin fails that premise by name in leg W1, and the teardown's signal needs another reading (the travel's end, `travelingTo`, is the fallback — it goes nil at the teardown too, and at a `DONE` with the `DONE` line beside it).
+5. **Landings outliving their test's window** (`BookMintLandingTests`' log, VX-1287 §3): an Outline landing from one test finished in the next. Nothing of this unit depends on it; it is a harness fact for VX-1266 (the host keeps its windows).
+
+## WINDOW PLAN (every leg RUNS prebuilt products — `test-without-building`; no build, no source or scheme edit inside the window)
+
+1. **The products.** Code `6a2ca2aa0` (every later commit is `notes/` only — check `git diff --stat 6a2ca2aa0 HEAD -- ':!notes'`, expected empty) plus the ignored probe `App/Variorum/VariorumTests/scratchpad/ZZVX1260U4ProbeTests.swift` (its text kept at `notes/plans/vx-1260/probes/ZZVX1260U4ProbeTests.swift.txt`, sha256 in the commit that keeps it). `App/Variorum/DerivedData/vx1260-u4`, `build-for-testing` scheme `Variorum`, `platform=macOS`, `Debug`: `** TEST BUILD SUCCEEDED **`, no warning in any file this unit touched. Run description: `DerivedData/vx1260-u4/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` (serial). No `-old` product set: the probe carries the old VX-1227 body verbatim beside the new one, in one host (unit 1's shape for its oracle).
+2. **Preconditions at the GO:** zero Variorum instances by path (`pgrep -lx Variorum`, `pgrep -lf "MacOS/Variorum$"`, the installed app's folder bracketed); `git status --porcelain` empty; the code unchanged since the build; `uptime` and every other `xcodebuild`/`swift-build`/`swift-frontend`; the `Variorum-*.ips` count; Problem Reporter not up.
+3. **The command, each leg** (from `App/Variorum/`; each launch in its own session with perl `POSIX::setsid`, polled in calls under two minutes; a fresh result bundle per launch; a run at 0 % CPU for three minutes is `sample`d into the scratchpad and only my own PID stopped):
+   `X=DerivedData/vx1260-u4/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun` · `only=(-only-testing:VariorumTests/<TYPE>)` ·
+   `<knobs> xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' -resultBundlePath "$W/<leg>.xcresult" "${only[@]}" 2>&1 | tee "$W/<leg>.log"` · `print -r -- "xcodebuild exit: ${pipestatus[1]}"` · `../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <n>`.
+4. **The legs, in this order, each predicted before it runs:**
+
+| Leg | TYPE · knobs | `--expect-at-least` | Predicted | Minutes |
+|---|---|---|---|---|
+| W1a, W1b, W1c | `OutlineLandingTeardownTests` · none (three fresh launches) | 1 | "Test run with 1 test in 1 suite passed" each; no "premise:" line; the pin's print line reads "the landing seen to begin → the switch 0–2 ms; the switch → the teardown N ms (after k forced draw(s) / … ms of awaits)" — the `how` is the READING; "DONE lines after the teardown: []" | ≈ 0.7 each |
+| W2a, W2b, W2c | `BookMintLandingTests` · none (three fresh launches — VX-1287's solo run, the gate rule's line 1) | 3 | "Test run with 3 tests in 1 suite passed" each; a red here is VX-1287 alone, and its line now carries the caret state | ≈ 0.6 each |
+| W3 | `ZZVX1227TeardownProbeTests` · `TEST_RUNNER_VX1227_REPS=5` (hold 1100 ms by default) | 3 | The run's line "3 tests in 1 suite passed … with K known issues" (every probe issue is captured as an intermittent known issue; the reading is `grep -a 'U4PROBE\[1227'`). `measure`: 5 of 5 GREEN, each rep's timeline line. **The forced pair, two readings named before it runs:** (i) the teardown queued behind the due look — `oldForced` RED at its claim "no DONE written by a landing whose surface was gone: [… DONE: settled …]" and `newForced` RED at the premise "the landing was still pending when the Outline was torn down — it had already finished …", never its claim; (ii) the teardown inside the first forced draw — both GREEN, `newForced`'s timeline "after 1 forced draw(s)". Either is recorded; (i) is the change's red-on-old, (ii) means the false red needs a later teardown than this forcing builds and the change rests on its construction (a reason, not a pin) | ≈ 1.5 |
+| W4 | `ZZVX1287MintProbeTests` · `TEST_RUNNER_VX1287_REPS=5 TEST_RUNNER_VX1287_LOADS=0,8,12` | 1 | "1 test in 1 suite passed (with K known issues)"; the reading is `grep -a 'U4PROBE\[1287'`: per load a SUMMARY `index-mint-reds=N`. NOT PREDICTED — the reading itself (a seen-once whole-run red); any red's ISSUE line names the editor, its window and the keyboard's holder | ≈ 2–3 |
+
+5. **Minutes, honestly:** ≈ 2 + 2 + 1.5 + 3 = **≈ 9 minutes**, checks between legs ≈ 1–2. **QUIET:** preferred for W3 and W4 (a forcing and in-process loads are the reading), not required — every leg logs `uptime` and what else ran.
+6. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter not up; `Tools/stage release --who vx-1260`; the result line quoting each leg's own line and naming every failing test.
+7. **After the window (no stage):** the probe deleted (its text already kept), one last `build-for-testing` into `DerivedData/vx1260-u4` at the final SHA, its SHA here, `git status --porcelain` empty.
