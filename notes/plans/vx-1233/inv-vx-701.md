@@ -1,6 +1,6 @@
 # INV-701 — the Esc pin (VX-701) against VX-982's diff
 
-**NOT DONE BY THIS INVESTIGATOR (first line, kept current):** no hosted run of any kind — no `xcodebuild test`, no `test-without-building`, nothing on screen (the stage is the orchestrator's; every leg below waits for its GO); no fix of any kind; no tracked source or test file changed; nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md` or Linear.
+**NOT DONE BY THIS INVESTIGATOR (first line, kept current):** step 1 and step 2's builds are done; NOT done: no hosted run of any kind — no `xcodebuild test`, no `test-without-building`, nothing on screen (the stage is the orchestrator's; every leg below waits for its GO); no fix of any kind; no tracked source or test file changed; nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md` or Linear.
 
 Unit INV-701 of the VX-1233 sitting (`notes/plans/vx-1233-dec-5-sitting.md`, INV-701 BRIEF). The pin: `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`, its `:400` precondition ("the field took the keyboard") with `:428` ("Known issue was not recorded"). Her question: did VX-982 (merge `12ab7cea2`, first parent `ea1651659`) change this failure's mechanism or its odds?
 
@@ -15,8 +15,8 @@ Evidence classes, on every claim: **TRACED** (in code, hop by hop) · **MEASURED
 | 3 | Step 1 — the serial host's run order, from a real log; VX-982's suites before the pin and what each can leave | DONE (`822e46b59`) — §3 |
 | 4 | Step 1 — the one red and one green whole-target log still on disk, read side by side | DONE (`822e46b59`) — §4 |
 | 5 | Step 1 — what the static trace says about her question, and what it cannot | DONE (`822e46b59`) — §5 |
-| 6 | Step 2 — the probe written (throwaway, ignored path) and the products built headless | IN PROGRESS — the probe DONE (§6); `vx1233-701main` BUILT 20:41; `vx1233-701pre` building; `vx1233-701at982`, `vx1233-701at1168` NOT STARTED |
-| 7 | Step 2 — the window plan with each leg's predicted reading | DONE (this commit) — §7 |
+| 6 | Step 2 — the probe written (throwaway, ignored path) and the products built headless | DONE (this commit) — §6; all four products BUILT (§7's table), the probe's three files byte-identical in all four trees, every tree's `git status --porcelain` empty |
+| 7 | Step 2 — the window plan with each leg's predicted reading | DONE (`74bca130b`; products filled in this commit) — §7 |
 | 8 | The window's legs (the orchestrator's GO) | NOT STARTED — waits for the GO |
 
 ## 1. A CORRECTION TO THE RECORD'S PREMISE — VX-1151's gate reddened this pin too (MEASURED)
@@ -104,6 +104,8 @@ Only two whole-target console logs of this era survive on the Pro (VX-1168's and
 | After `open()` | ONE burst: +3.247 s, 408 geometry lines **and one "Modifying state during view update"** | +3.177 s 26 · +3.248 s 22 · **+3.556 s 386** · +3.799 s 22 · **+4.113 s 386** — two full passes, ~0.56 s apart, and **no "Modifying state" line** |
 | Then | +3.801 s: 408 (the staging of block 56, after the precondition held); the known issue recorded; passed after 4.389 s | silence until the `:400` issue; the staging's 408 at **+10.903 s**; the `:428` issue; failed after 11.677 s |
 
+The entry landing took the same path in both — two hops, HOP 1 unreported at ≈ 480 ms, HOP 2 at a 2.5-pt residual — on a pre-982 tree and on a tree with VX-982's glide wrapper (MEASURED, one run each), so in these two runs the wrapper did not change how the landing converged.
+
 What those lines show (MEASURED): in the red, `open()` ran 18 ms after the entry landing's last correction was decided; the board then re-measured its realized panes twice instead of once; and the single "Modifying state during view update" that accompanies the bar's appearance in the green never printed. 7.5 s passed between `open()` and the staging in the red, against 0.84 s in the green.
 
 What they suggest (READINGS — none proven):
@@ -139,9 +141,13 @@ Three files, the same bytes in every build tree (sha256): `ZZVX701ProbeTests.swi
 | Tag | Tree (code) | Build tree | DerivedData | Built |
 |---|---|---|---|---|
 | `main` | `81406a289` = main's code (the branch tip and `fa358e3cf` are code-identical to it) — VX-982 + VX-1168 + VX-984 | `~/dev/variorum-vx-1233` (this branch's tree) | `App/Variorum/DerivedData/vx1233-701main` (3.2 GB) | **TEST BUILD SUCCEEDED** 20:41 (one earlier attempt stopped on the probe's own compile error, fixed in the probe); the probe's symbols are in the built `VariorumTests` binary; run description `InProcessParallelizationEnabled = false` |
-| `pre` | `ea1651659` — main just before VX-982 | `~/dev/variorum-vx-1233-701pre` (detached) | `App/Variorum/DerivedData/vx1233-701pre` | PENDING |
-| `at982` | `12ab7cea2` — VX-982's merge, nothing after | `~/dev/variorum-vx-1233-701at982` (detached) | `App/Variorum/DerivedData/vx1233-701at982` | PENDING |
-| `at1168` | `b4fb8cafc` — VX-982 + VX-1168, before VX-984 (the smallest tree holding everything the three reds share) | `~/dev/variorum-vx-1233-701at1168` (detached) | `App/Variorum/DerivedData/vx1233-701at1168` | PENDING |
+| `pre` | `ea1651659` — main just before VX-982 | `~/dev/variorum-vx-1233-701pre` (detached) | `App/Variorum/DerivedData/vx1233-701pre` (3.1 GB) | **TEST BUILD SUCCEEDED** 20:46 |
+| `at982` | `12ab7cea2` — VX-982's merge, nothing after | `~/dev/variorum-vx-1233-701at982` (detached) | `App/Variorum/DerivedData/vx1233-701at982` (3.2 GB) | **TEST BUILD SUCCEEDED** 20:53 |
+| `at1168` | `b4fb8cafc` — VX-982 + VX-1168, before VX-984 (the smallest tree holding everything the three reds share) | `~/dev/variorum-vx-1233-701at1168` (detached) | `App/Variorum/DerivedData/vx1233-701at1168` (3.2 GB) | **TEST BUILD SUCCEEDED** 20:53 |
+
+Every product: the probe's symbols present in its built `VariorumTests` binary (`nm`, 346 matches each); its run description `InProcessParallelizationEnabled = false` (serial). Built 20:30–20:53 on 2026-12-05 beside the other investigator's builds (load up to ~69 during the overlap). The run descriptions are at `<DerivedData>/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`.
+
+**Per-tree notes for the legs:** leg D's list on `pre` drops `TakeDoorFlushFirstTests` (VX-982's; absent there — checked on all three older trees, nothing else missing). Leg E/F's `--expect-at-least` per tree, from each tree's last whole-target count plus the four probe tests, rounded down: `pre` 6,700 (VX-1166's 6,748) · `at982` 6,750 (VX-982's 6,801) · `at1168` 6,800 (VX-1168's 6,845) · `main` 6,800 (6,857 by VX-1151's record). **Selector fallback:** legs B and C select one parameterized function (`…/escBoundaryAtTheLandingsMoments(_:)`); if that form executes nothing, the gate fails closed and the leg re-runs as `-only-testing:VariorumTests/ZZVX701ProbeTests` (all 43 cases, ≈ 8–9 min).
 
 **The command shape, every leg** (from the product's tree's `App/Variorum/`; `X` its `Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`; `W` a fresh scratch folder; a fresh result bundle per leg; started in its own session — perl `POSIX::setsid` — and polled in calls well under three minutes; a run at 0% CPU for three minutes is `sample`d into the scratchpad and stopped by its own PID only):
 `xcodebuild test-without-building -xctestrun "$X" -destination 'platform=macOS' -resultBundlePath "$W/<leg>.xcresult" "${only[@]}" 2>&1 | tee "$W/<leg>.log"` · `print -r -- "xcodebuild exit: ${pipestatus[1]}"` · `../../Tools/assert-tests-ran "$W/<leg>.xcresult" "$W/<leg>.log" --expect-at-least <N>`. **The reading:** `grep -a '^VX701|' "$W/<leg>.log"` (the SUMMARY lines; `G|` lines for the real pin; `SNAP` lines) beside the host's own lines in the same log (`TakesArticle landing`, the geometry bursts — §4's tool).
@@ -160,3 +166,11 @@ Three files, the same bytes in every build tree (sha256): `ZZVX701ProbeTests.swi
 **At the end of every leg:** zero instances by path; `git status --porcelain` empty in the four trees; the new `.ips` count; Problem Reporter not up; the logs and bundles kept in the scratch folder for the record.
 
 **What I need ruled (the orchestrator):** (1) the GO for A–E (≈ 70 min of exclusive stage, E alone ≈ 56); (2) whether F runs, on which arms, and how many runs — it is the only road to her "odds" question unless B or C forces the class; (3) whether `at1168` is wanted (it is built either way, so F can choose).
+
+## 8. FOOTPRINT (for the cleanup; nothing here is tracked)
+
+- **Worktrees created by INV-701** (detached, never committed to): `~/dev/variorum-vx-1233-701pre` (`ea1651659`) · `~/dev/variorum-vx-1233-701at982` (`12ab7cea2`) · `~/dev/variorum-vx-1233-701at1168` (`b4fb8cafc`). Remove with `git worktree remove` once the window's legs are read (each holds its probe copy and its DerivedData, so `--force` is needed — nothing in them is tracked or wanted).
+- **DerivedData:** `vx1233-701main` in this branch's tree (`App/Variorum/DerivedData/`, 3.2 GB) · `vx1233-701pre` (3.1 GB), `vx1233-701at982` (3.2 GB), `vx1233-701at1168` (3.2 GB), each inside its own worktree.
+- **Probe copies:** the three files of §6 in the ignored `App/Variorum/VariorumTests/scratchpad/` of this tree and of the three worktrees. In THIS tree they are not tracked and not built by anyone else, but a later `xcodebuild` from this tree would compile them into its product — delete them here when the window is done.
+- **Not INV-701's:** `~/dev/variorum-vx-1233-soak` and `~/dev/variorum-vx-1233-soak-pre982` (INV-746's), and its DerivedData folders.
+- **Scratch logs** (session scratch, not in the repo): the four build logs; the two gate logs read in §1/§4 were read in place, never copied or written.
