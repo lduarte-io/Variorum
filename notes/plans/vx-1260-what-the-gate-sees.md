@@ -4,7 +4,19 @@
 
 ## FOR A LATER READER
 
-*(Written at the closeout from the settled facts. Until then: LIVE STATUS, then the unit records under `notes/plans/vx-1260/`.)*
+*(Drafted during the merge gate; FILLs filled at the merge.)*
+
+**What this run was.** The harness run, part one (VX-1216's first umbrella): make the hosted Mac test gate see what the real app does. Five units in order, one PR, overnight at her word (R-1233-43), her kickoff defaults governing (R-1233-38). Test targets and `Tools/` only — no app code, no `Shared/`, no canon line. Fable orchestrated until her limit, then Opus orchestrated and every subagent was Opus (R-1260-2), which also dropped the Fable 5.2 review she had asked for (R-1260-1; #295 (d)).
+
+**The fixes as built (one pointer each):** the Esc pin waits for its events, its oracle names the state, and a forced test hits the race on purpose against VX-1293 — `TakesFindBoardTests.swift`, `notes/plans/vx-1260/unit-1-esc-pin.md`; the soak's settle ends on a quiet turn — `TakesBoardSoakTests.swift`, `unit-2-soak.md`; the bring-forward road — `Tools/active-host` with its pins, the hold (`AAAActiveHostHoldTests.swift`) and the close (`zzzActiveHostCloseTests.swift`), `unit-3-active-host.md`; the waits sweep and `HostedEventWait.swift` — `unit-4-waits.md`; the known-issue sweep — `unit-5-known-issues.md`; the review — `ladder.md`.
+
+**What the gate saw (FINDINGS):** VX-1293's misroute is real in an active app and not confined to its 30-ms moment (F-1260-2, F-1260-5); the lane "+" flash is traced — rows after the insert rebuilt, blank for 50–110 ms — and pinned against VX-1258, provisionally (F-1260-1, P-1260-1). Both mechanisms are on their tickets.
+
+**Her calls (QUESTIONS #295):** the flash pin (P-1260-1), the background-only popover test (A-1260-8), every later gate activated (A-1260-10, a proposal), the Fable review not run.
+
+**The evidence lines that matter:** the whole activated run held the front for its hour (row 3w); the merge gate at `bfc79e377` — activated "FILL"; normal "FILL"; core "━ Test run with 4567 tests in 633 suites passed after 134.109 seconds with 15 known issues." (main's own counts); phone "FILL".
+
+**Open:** VX-1287 (not proven; open under VX-1216); VX-1227 closed as not reproduced, hardened by construction; the born tickets VX-1296–1299 and VX-1312; the evidence folder `App/Variorum/DerivedData/vx1260-evidence/` kept on the Pro until VX-1258 and VX-1293 close. Next: VX-1261 (faster test runs), started by the coordinator.
 
 ## Kickoff message (pasted 2026-12-06 into the `vx-1260` window)
 
