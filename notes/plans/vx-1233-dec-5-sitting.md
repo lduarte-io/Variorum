@@ -292,6 +292,8 @@ Her words: "once the handoffs are handled, my plan is to do a round of docs reco
 
 **What it does not yet show:** which road takes the keyboard in the starved cases (the probe's responder log holds it; a fresh reader names it), whether the same forcing reddens the tree before VX-982 (running next, on all four trees, twice each), and why a whole-target run puts the pin's `open()` after the second correction (leg E).
 
+| 701-D — the 35 suites before the pin, in run order, with the pin | main's code | 22:38:06–22:42:06 | 244 tests in 37 suites; the real pin GREEN (its boundary recorded) as predicted. One other red, not predicted: `TakesExpansionMemoryTests.theWalksNoteLandsOnceAndStays`, the `w2MarginGridP25toP35` case, "Expectation failed: second.articleLandingCorrections == 0" (`:1009`) — the margin-grid arm VX-953 holds as a one-sighting flake (Parked). It counts the same thing the pin's failure turns on: a correction the article's landing was not expected to make. (The runner's "ZERO EXECUTED" line is the plan's count of 300 set too high for this list, not a missing verdict.) |
+
 **A-1233-7 — the long A/B is replaced by the forcing on the four trees**, as INV-701's plan allowed if B or C forced a red: minutes a tree, not hours. Leg E still runs once on main's code to see the natural red (or green) with the instrument armed.
 
 ### INV-FRONT's return (the reading written, the probe built, nothing hosted run) — `notes/plans/vx-1233/inv-front.md`
@@ -417,6 +419,24 @@ Her words: "I also don't know why the test app can't be brought to the front - m
 **Step 2:** the WINDOW PLAN in your findings file — each leg, its command, its predicted reading named before it runs. You run nothing hosted until the orchestrator's GO.
 
 **Return** when step 1 is written and the probe's products are built.
+
+### INV-701-READ BRIEF — read the window's logs: what takes the keyboard, on which trees, and what a fix would be
+
+**You read and write findings; you run nothing hosted and build nothing.** A fresh reader, because the first investigator's session ended past the context line. Your one committed artifact is a new section at the end of `notes/plans/vx-1233/inv-vx-701.md` ("9. THE WINDOW, READ"), committed by path from `~/dev/variorum-vx-1233`, pushed; LIVE STATUS lines at the section's top.
+
+**Required reading, yourself:** CLAUDE.md and the canon it loads · this record's KICKOFF, THE INVESTIGATION (the question as she asked it; the orchestrator's readings; THE WINDOW's table) and ENVIRONMENT TRAPS · `notes/plans/vx-1233/inv-vx-701.md` whole (its §4 leads, §6 the instrument's line formats, §7 the legs' predictions) · `notes/TEXTKIT2_NOTES.md` §0, §3's 27.0 findings, §4 · in `notes/plans/fixes/vx-984-test-hygiene-flakes.md`, UNIT 4 RECORD's focus road, "who else moves the keyboard" (C1–C5) and the hypotheses H1–H4 · the product files those name, READ ONLY (`TakesFindController`, `TakesFindBar`, `PaneSurface`'s keyboard claims, the Takes article's landing — `TakesArticleScroll` and its landing story).
+
+**The logs** (the session's scratch, not the repo — the orchestrator gives you the folder's path; each leg has `<leg>.log`, `.done`, `.meta`, `.focus.log`): `701-A`, `701-B`, `701-C`, `701-D` on main's code; `701-B-<tree>-<round>` for `pre` (`ea1651659`, before VX-982), `at982` (`12ab7cea2`), `at1168` (`b4fb8cafc`) and `main`, two rounds each; later `701-E` (the instrumented whole target) if it has run. The probe's lines start `VX701|`.
+
+**Answer, each claim labelled TRACED (in code), MEASURED (in a named leg's log) or a READING:**
+1. In every STARVED case: the road, hop by hop. Did the field editor ever become first responder? Who held or took the keyboard, by which call (the log carries the caller's stack), and which product line is that? Which of H1–H4 is it, or none?
+2. The same forcing on the four trees: the count of STARVED against HELD per tree, and whether the road differs between trees. State plainly what it says about her question — did VX-982's diff create or change this mechanism — and what it cannot say.
+3. What decides whether the pin's own `open()` falls before or after the landing's second correction: the hop times in the control cases' landing stories, per tree. Does any tree move the second correction earlier or later relative to the mount?
+4. Leg D's other red (`TakesExpansionMemoryTests`, the margin-grid case, a landing correction that was not expected): the same family or not, from its log lines.
+5. Can her hands reach this in the real app (⌘F as Takes opens, or any other door that opens the find bar inside a landing)? What would she see?
+6. The fix's shapes, NOT built: what a test-side fix would be (and what it would stop pinning), what a product-side fix would be (it sits on the editor seam: hers to rule, Fable to review), and what a pin that reds on today's code looks like now that a forcing exists.
+
+**Return** with the section written and pushed, and a final message: the road in three sentences; the per-tree counts; the answer to her question with its evidence class; the fix's shapes; what you did not verify. Watch your context: past about 400k tokens, write what you have and return.
 
 ### ENVIRONMENT TRAPS (binding; every brief carries this section)
 
