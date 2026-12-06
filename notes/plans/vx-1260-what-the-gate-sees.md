@@ -137,7 +137,7 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 | 0 | Kickoff: preflight, the worktree and branch, the in-flight row, the announce to dec5, the roster | DONE 2026-12-06 |
 | 1 | Unit 1 — the Esc pin tells the truth (VX-701) | IN PROGRESS — the implementer started 2026-12-06 05:10 |
 | 2 | Unit 2 — the soak waits for the thing (VX-1262) | BRIEFED (A-1260-6); starts when unit 1's implementer returns |
-| 3 | Unit 3 — an active test app (VX-1263) | NOT STARTED — A-1260-4 fixes the adoption test |
+| 3 | Unit 3 — an active test app (VX-1263) | FIRST SESSION BRIEFED (the tool); A-1260-4 fixes the adoption test |
 | 4 | Unit 4 — waits that count turns (VX-1264 · VX-1227 · VX-1287) | NOT STARTED |
 | 5 | Unit 5 — known-issue checks (VX-1265) | NOT STARTED |
 | 6 | The final comment pass over every touched file | NOT STARTED |
@@ -207,6 +207,35 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 
 **What you return:** the settle's rule in a paragraph and what each of the three soaks compares · piece 2's pin with its revert result · the contention legs' table (load × rep: red or green, the message) on old and new · the explicit-draw measurement · the result lines · the final SHA and DerivedData path · anything under FOR THE ORCHESTRATOR · what you did not verify.
 
-### UNITS 3–5
+### UNIT 3 BRIEF, FIRST SESSION — the road as a tool (VX-1263)
 
-Briefed just in time, each from this plan's table, A-1260-4 and the unit before it.
+Her words: "we should definitely try bringing it forward from outside." Her default 1 is quoted at the top of this plan; A-1260-4 fixes when the shape is adopted. This session builds the road and proves it on short runs. The whole activated run that measures what breaks is the orchestrator's, after you return; the handling of what it finds is a second session's.
+
+**You build** a script under `Tools/`, two small suites in `App/Variorum/VariorumTests/`, and the script's own pins. No product file (A-1260-5), no scheme change unless you return first and say why one is needed. Your record is `notes/plans/vx-1260/unit-3-active-host.md` (NOT DONE first line, LIVE STATUS, from the first commit).
+
+**Required reading, yourself, before any code:** CLAUDE.md and the canon it loads · this plan whole · `notes/SessionResiliencyProtocol.md` · `notes/plans/vx-1233/inv-front.md` whole · in `notes/plans/vx-1233-dec-5-sitting.md`: THE WINDOW's `front-` rows and "What the activation legs show" / "What the activated slice shows" · `notes/plans/vx-1233/probes/AAAZZFrontHold.swift.txt` and `ZZFrontProbeTests.swift.txt` · `Tools/WalkKit/guard.sh`, `keys.sh`, `click.sh` and the pins under `Tools/WalkKit/pins/` (their shape is your pins' shape) · `Tools/assert-tests-ran --help` · `Tools/stage` (the header) · READ ONLY: `AppBootstrap`'s `hostingTests` launch and the app delegate's became-active hook.
+
+**The road, in three parts.**
+
+1. **The hold: the first suite of a run.** A suite whose FILE NAME sorts before every other file of the target in byte order (hosted runs order suites by source file name — measured at VX-1233; check the listing, and pin the fact with a test that fails if a file ever sorts before it). With no request in the environment it does nothing but pass. With the request (`TEST_RUNNER_VARIORUM_ACTIVE_HOST=1` in front of `xcodebuild`), it prints one READY line carrying its pid, waits for `NSApp.isActive` under a wall-clock bound, and FAILS BY NAME when the host never becomes active ("this run was asked to run in an active app and the app never became active"). It asks nothing from inside the app: no `activate`, no policy change. From the moment the host is active it records every resign-active and become-active with its time.
+2. **The close: the last suite of a run.** A suite whose file name sorts after every other. With no request it passes. With the request it fails by name unless the host is active now and never resigned between the hold and here; it prints the record (how long active, every resign with its time and the frontmost app at that moment). A run asked to be active that was not active throughout is never a pass (review focus 5).
+3. **The outside act: one script under `Tools/`.** Given where the hosted app lives (the `.app` under a DerivedData `Build/Products/Debug`), it waits for the hosted test process, checks it, and brings it forward with the walk kit's own System Events line. Before it acts, ALL of these hold or it refuses by name with its own exit code, and nothing is brought forward:
+   - exactly ONE process runs that exact executable path, and the path is not under `/Applications` (written bracketed in the script, per the traps);
+   - that process is a hosted test run (its environment carries XCTest's configuration variable — the fact the app's own `hostingTests` launch reads);
+   - the screen is not locked;
+   - `Tools/WalkKit/guard.sh --author` exits 0 (her app absent, nobody at the machine). A non-zero guard is final: the script never retries past it.
+   After the act it reads back that the frontmost pid is the host's and says so in one line. It never quits, hides or signals any process, and it never acts on any pid other than the one it checked.
+   - One command for a gate: the script can WRAP the test command (it sets the request variable, starts the command, performs the act when the host appears, passes the command's exit status through, and adds the hold and the close suites to a selection that names suites) — so a gate line changes by one word and cannot forget half of the road. The usage text in the script's header is the documentation; you change no skill, runbook or canon line (the fence).
+   - **Pins for the script**, headless, in the walk kit's pin style: each refusal (no process; two processes; a path under the installed app's folder; a process without the XCTest variable; a locked screen; a non-zero guard) reached through a seam that feeds the script its facts, each asserting the exit code and that the act line never ran.
+
+**What you measure in your window (short legs; QUIET not needed; the stage GO through the orchestrator):**
+- The hold and the close alone, no request: pass, and the host stays inactive (the normal shape is untouched).
+- The wrapped road on `TakesFindBoardTests` and `LibraryWhenGridKeysPopoverTests` (the suite VX-1233 saw red in an active host): the host active within the bound, the close's record clean; the suites' own verdicts READ AND RECORDED, not fixed — and for unit 1's forced Esc test, record whether the misroute happens in the active host (its failure text carries the host's state). That one line answers a question VX-1293's ticket leaves open.
+- The fail-closed legs: the request set and the act withheld — the hold fails by name and the run is red; the request set, the act done, then the front taken back from outside mid-run (the same System Events line on the terminal's pid, after the author guard) — the close fails by name.
+- Every activated leg ends with zero instances and the terminal frontmost again; say so in the result line.
+
+**What you return:** the road in a paragraph · the script's usage text · the refusal table with its pins · the legs' result lines and the hold's and close's printed records · what the two suites and the forced Esc test did in the active host · the exact command the orchestrator runs for the whole activated run (a zsh block, from `App/Variorum/`, on your prebuilt products in `DerivedData/vx1260-u3`), with the expected count floor · anything under FOR THE ORCHESTRATOR · what you did not verify.
+
+### UNIT 3'S SECOND SESSION AND UNITS 4–5
+
+Briefed just in time: unit 3's second session from the measuring run's list and A-1260-4; units 4 and 5 from this plan's table and the units before them.
