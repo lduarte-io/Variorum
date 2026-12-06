@@ -8,14 +8,12 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-566 (the VX-620 run, batch 3 — the record
-// `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`, BATCH 3 RECORD). The
-// agent report: importing 49 notes into a chapter cost 49 extra
-// `file_note_in_chapter` calls, because `import_document` takes `book_id` but no
-// `section_id` — and `create_note` already takes one (VX-252). THE BUILD:
-// `create_note`'s exact shape on the ONE-DOCUMENT form — with `book_id` only, the
-// note files under that chapter in the same call and the same client-named undo;
-// after the book's own decision, any `section_id` that is not a live chapter of
+// VX-566 (`notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`). Importing
+// notes into a chapter cost an extra `file_note_in_chapter` call per note, because
+// `import_document` took `book_id` but no `section_id` — and `create_note` takes
+// one (VX-252). THE BUILD: `create_note`'s exact shape on the ONE-DOCUMENT form —
+// with `book_id` only, the note files under that chapter in the same call and the
+// same client-named undo; after the book's own decision, any `section_id` that is not a live chapter of
 // THAT book answers the ONE chapter sentence `add_note_to_book` speaks, byte for
 // byte (no oracle). The BOOK form has no honest `section_id` (its chapters come
 // from `book.chapters`), so it REFUSES one in words at the parse — the wire's

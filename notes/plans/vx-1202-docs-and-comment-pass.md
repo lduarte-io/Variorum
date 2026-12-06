@@ -1038,7 +1038,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | Files | State |
 |---|---|
 | Group 1 — `MCPDuplicateDateTitleServerTests` … `MCPFenceRekeyServerTests` (9 files, all changed) | DONE (`9c5c33688`) |
-| Group 2 — `MCPGatheringBookActsServerTests` … `MCPHersAloneSupport` (12 files, all changed) | DONE (the commit after `174771043`) |
-| Group 3 — `MCPHiddenCauseServerTests` … `MCPLensRulePlanTests` (9 files) | NOT-STARTED |
+| Group 2 — `MCPGatheringBookActsServerTests` … `MCPHersAloneSupport` (12 files, all changed) | DONE (`97c270eef`) |
+| Group 3 — `MCPHiddenCauseServerTests` … `MCPLensRulePlanTests` (9 files; `MCPHideOwnedServerTests` read whole and left as it is) | DONE (this commit) |
 | Group 4 — `MCPLibraryOnceServerTests` … `MCPMintedAnswerServerTests` (10 files) | NOT-STARTED |
 | Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING — a QUIET ORDER from the stage coordinator arrived during group 2 (no build or test until the orchestrator lifts it); no build or test of this session had been started |
