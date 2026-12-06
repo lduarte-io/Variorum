@@ -200,3 +200,25 @@ Not read for this table (said so the list is honest): `LanePlusLandingTests` (un
 5. **Minutes, honestly:** ≈ 2 + 2 + 1.5 + 3 = **≈ 9 minutes**, checks between legs ≈ 1–2. **QUIET:** preferred for W3 and W4 (a forcing and in-process loads are the reading), not required — every leg logs `uptime` and what else ran.
 6. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter not up; `Tools/stage release --who vx-1260`; the result line quoting each leg's own line and naming every failing test.
 7. **After the window (no stage):** the probe deleted (its text already kept), one last `build-for-testing` into `DerivedData/vx1260-u4` at the final SHA, its SHA here, `git status --porcelain` empty.
+
+## WINDOW 1, READ (claim `vx-1260`, 12:29:29 → 12:32:55 on 2026-12-06; the coordinator's GO for 15 minutes, normal host; its pre-checks at 12:29 clean, load 2.1)
+
+**Machine (MEASURED):** at the start zero Variorum instances by path, `git status --porcelain` empty, the code unchanged since the build (`git diff --stat 6a2ca2aa0 HEAD -- ':!notes'` empty), zero `Variorum-*.ips`, no Problem Reporter, no other build; load 2.41 / 5.65 / 6.75. At the release: zero instances by path, zero `.ips`, no Problem Reporter, the tree clean, load 1.47.
+
+| Leg | Start → end (1-min load) | The run's own line | `assert-tests-ran` |
+|---|---|---|---|
+| W1a | 12:29:41 (2.38) → 12:29:54 (2.14) | "Test run with 1 test in 1 suite passed after 6.184 seconds." | GREEN — executed 1 (passed 1) |
+| W1b | 12:30:00 (2.13) → 12:30:11 (2.33) | "Test run with 1 test in 1 suite passed after 6.140 seconds." | GREEN — executed 1 (passed 1) |
+| W1c | 12:30:16 (2.39) → 12:30:26 (2.32) | "Test run with 1 test in 1 suite passed after 6.109 seconds." | GREEN — executed 1 (passed 1) |
+| W2a | 12:30:35 (2.12) → 12:30:41 (2.27) | "Test run with 3 tests in 1 suite passed after 2.162 seconds." | GREEN — executed 3 (passed 3) |
+| W2b | 12:30:45 (2.33) → 12:30:52 (2.38) | "Test run with 3 tests in 1 suite passed after 2.230 seconds." | GREEN — executed 3 (passed 3) |
+| W2c | 12:30:55 (2.19) → 12:31:02 (2.33) | "Test run with 3 tests in 1 suite passed after 2.200 seconds." | GREEN — executed 3 (passed 3) |
+| W3 | 12:31:10 (2.13) → 12:31:59 (1.76) | "Test run with 3 tests in 1 suite passed after 44.766 seconds." | GREEN — executed 3 (passed 3) |
+| W4 | 12:32:06 (1.49) → 12:32:47 (1.51) | "Test run with 1 test in 1 suite passed after 36.385 seconds." | GREEN — executed 1 (passed 1) |
+
+No failing test in any leg; no "premise:" line anywhere.
+
+- **W1 (VX-1227's pin, three fresh launches):** each "the landing seen to begin → the switch 0 ms; the switch → the teardown 132 / 121 / 117 ms (after 1 forced draw(s))", "DONE lines after the teardown: []". The `viewedOutlinePair` premise held (FOR THE ORCHESTRATOR 4 answered: the page shows a pair at the switch). The teardown is SYNCHRONOUS inside the first forced draw after the switch (the draw itself takes ≈ 100–160 ms, rendering the Index).
+- **W2 (VX-1287's solo run, the gate rule's line 1):** the suite green alone in three fresh launches — evidence, not a known flake (it is on no written list).
+- **W3 (VX-1227's probe):** `measure` 5 of 5 GREEN, each "switch 0 ms; teardown 100–120 ms (after 1 forced draw(s))". **The forced pair read as reading (ii), named in advance:** `newForced` GREEN — "the landing seen to begin → the switch 1273 ms; the switch → the teardown 158 ms (after 1 forced draw(s))" — and `oldForced` GREEN (no `DONE` in its story). So a 1.1-s hold between the landing's begin and the switch does NOT red the old pin: the teardown runs inside the next forced draw, `end()` cancels the look that came due during the hold (a cancelled work item never runs), and no `DONE` is written. **The change therefore rests on its construction — a REASON, not a pin:** the VX-1151 red needed the landing's look to run between the switch and a teardown that came LATER than the switch's next draw, an order this forcing does not build (in that run's 17-suite load the turn after the switch did not render the Outline away before an await ran the due look — NOT SHOWN how). The new pin switches 0 ms after the landing is seen and sees the teardown in the same synchronous stretch; whatever stretches that, a `DONE` before the teardown fails the premise by name, never the claim.
+- **W4 (VX-1287's probe, the suite's three tests in order, five reps per load):** load 0 ms of 16 (1-min load 1.49 at the leg's start): `index-mint-reds=0`, 403–412 ms each; load 8: `0`, 485–527 ms; load 12: `0`, 526–546 ms (1.51 at the leg's end); the first two tests green in every rep. Not reproduced. Note: here the arrival meets the predicate 0.4–0.55 s after the press — before the Outline landing's 1-s hold ends — where the whole-run red's bound expired 9.9 s after it with the landing settled at ≈ 1.5 s.
