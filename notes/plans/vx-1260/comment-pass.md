@@ -1,6 +1,6 @@
 # VX-1260 — the final comment pass over every file the run touched (LIVE STATUS row 6)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing the brief owes is left: the pass, its proof and the three builds are done (final code `9c9a99eeb`; the products below). NOT run, and not owed: any hosted run, the ladder, the gate. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord, Linear or `Tools/WalkKit/README.md` touched; no hosted run of any kind.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** nothing the brief owes is left: the pass, its proof and the three builds are done (final code `bd385ecf9` — `9c9a99eeb` plus the VX-1312 pointer correction; the products below). NOT run, and not owed: any hosted run, the ladder, the gate. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord, Linear or `Tools/WalkKit/README.md` touched; no hosted run of any kind.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, COMMENT PASS BRIEF. The rule is CLAUDE.md's "Comments in code" (VX-1141). Comments only: no behaviour change of any kind.
 
@@ -15,7 +15,7 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, COMMENT PASS BRIEF. Th
 | 3 | The pass, file by file (THE FILES below) | DONE — 11 files edited (10 Swift, 1 script) in three commits: `ad6c29b77`, `991d840cf`, `9c9a99eeb`; 14 files read and left as they are |
 | 4 | The proof run over every Swift file against `c9405d802` | DONE at `9c9a99eeb` — "swift files: 10 edited (comments only), 13 untouched, 0 differing in code"; "every changed Swift line is a whole comment line (or blank)"; the script: every changed line a `#` comment line, its 40 headless pins "0 failing of 40" |
 | 5 | The builds: Mac `build-for-testing` into `DerivedData/vx1260-final`, phone into `DerivedData/vx1260-final-phone`, `swift build` of the core package | DONE at code `9c9a99eeb` — THE FINAL PRODUCTS below |
-| 6 | The final SHA, the tree clean and pushed | DONE — final code `9c9a99eeb`; this record's closing commit is the branch tip (every commit after `9c9a99eeb` touches only this record) |
+| 6 | The final SHA, the tree clean and pushed | DONE — final code `bd385ecf9` (the coordinator's correction: the arrival poll's pointer VX-1300 → VX-1312, one comment line; the stripped comparison still "0 differing in code"; the Mac products rebuilt incrementally into `DerivedData/vx1260-final` at it, "** TEST BUILD SUCCEEDED **" 15:13; the phone and core products need no rebuild — the file is Mac-only); every later commit touches only this record |
 
 ## THE FILES AND WHAT CHANGED IN EACH
 
