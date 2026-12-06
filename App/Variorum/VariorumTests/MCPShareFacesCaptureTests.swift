@@ -2,14 +2,13 @@
 //  MCPShareFacesCaptureTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U3 — A CAPTURE HARNESS (U1's and U2's precedent), gated OFF: the
-//  REAL share faces rendered offscreen in both voices over a seeded in-memory
-//  library — for when no walk can run (the session was LOCKED at U3's walk;
-//  unlocking is hers). These are NOT a walk and the record never calls them
-//  one. A popover is another window, so its CONTENT is drawn directly
-//  (`MCPReachPopover`), as U2 drew its picker panel. The icon candidates
-//  (VX-271 — 2–3 proposed, the orchestrator picks) are drawn as a labelled
-//  sheet of Bookcase-shaped rows. Images print as base64 chunks under
+//  A CAPTURE HARNESS, gated OFF: the REAL share faces rendered offscreen in
+//  both voices over a seeded in-memory library — for when no walk can run (a
+//  locked session; unlocking is hers). These are NOT a walk and the record
+//  never calls them one. A popover is another window, so its CONTENT is drawn
+//  directly (`MCPReachPopover`), as the grant sheet's harness draws its picker
+//  panel. The icon candidates (VX-271) are drawn as a labelled sheet of
+//  Bookcase-shaped rows. Images print as base64 chunks under
 //  `[13NC-U3-PNG <name> <part>]`.
 //
 //  To re-shoot: `TEST_RUNNER_VARIORUM_CAPTURE=13nc-u3 xcodebuild … test
@@ -163,8 +162,8 @@ struct MCPShareFacesCaptureTests {
 
     private func road(_ door: MCPDoor, theme: ThemeStore) -> MCPShareRoad {
         MCPShareRoad(
-            canShare: true, serverOn: true,  // VX-900: the label renamed (was indicatorOn: true — the same state)
-            // VX-934 (A JUSTIFIED EDIT): the road carries the AI-pair switch — ON, her default, the same state.
+            canShare: true, serverOn: true,  // the server on: the marks draw undimmed (VX-900)
+            // VX-934: the road carries the AI-pair switch — ON, her default.
             aiMarksOn: true, open: { _ in },
             sheet: { opening, done in
                 AnyView(MCPGrantSheet(door: door, opening: opening, done: done).environment(theme))
@@ -204,8 +203,8 @@ struct MCPShareFacesCaptureTests {
                         .environment(\.mcpShareRoad, road),
                     size: NSSize(width: 900, height: 420), name: "u3-bookcase-\(v).png", settle: 80)
 
-                // 2 — THE ICON CANDIDATES (VX-271: the orchestrator picks;
-                // PROVISIONAL, hers): Bookcase-shaped rows, one per glyph.
+                // 2 — THE ICON CANDIDATES (VX-271): Bookcase-shaped rows, one
+                // per glyph.
                 await capture(
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach([

@@ -1240,7 +1240,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Files | State |
 |---|---|
-| Group 1 — `MCPRebindFaceTests` … `MCPSharedRowsTests` (10 files; `MCPRestoreFacesTests` read whole and left as it is) | DONE (this commit) |
-| Group 2 — `MCPShareFacesCaptureTests` … `MCPWingFacesTests` (10 files) | IN PROGRESS |
-| Group 3 — `MCPWireRefusalSweepTests`, `TutorialMCPChapterCaptureTests`, `TutorialMCPChapterTests` (3 files) | TODO |
+| Group 1 — `MCPRebindFaceTests` … `MCPSharedRowsTests` (10 files; `MCPRestoreFacesTests` read whole and left as it is) | DONE (`37e31ba29`) |
+| Group 2 — `MCPShareFacesCaptureTests` … `MCPWingFacesTests` (10 files; `MCPShelvesFacesTests` read whole and left as it is) — the fence checked again before this commit: no overlap | DONE (this commit) |
+| Group 3 — `MCPWireRefusalSweepTests`, `TutorialMCPChapterCaptureTests`, `TutorialMCPChapterTests` (3 files) | IN PROGRESS |
 | Verification — `xcodebuild build-for-testing`, from `App/Variorum/` | TODO |

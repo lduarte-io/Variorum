@@ -2,17 +2,16 @@
 //  MCPTrailTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-679 (the VX-809 run, batch 5 — her R-679; the record
-//  `notes/plans/fixes/vx-809-mcp-door-ergonomics.md`, BATCH 5 RECORD): THE
-//  SIDEBAR'S AI SECTION — the session trail behind ⌥⌘O. A FEATURE (no
+//  VX-679 (R-679; the record `notes/plans/fixes/vx-809-mcp-door-ergonomics.md`):
+//  THE SIDEBAR'S AI SECTION — the session trail behind ⌥⌘O. A FEATURE (no
 //  red-on-old owed): state pins on the pure trail, the door's feeds through
 //  its REAL roads (`landReceipt`, `agentShow`, her take), the row's two doors
 //  (the text through the existing landing roads, the place re-read first; the
 //  symbol's details), the section's layout brain, and the registry's
 //  declaration. ⌥⌘O's own behaviour is pinned UNCHANGED beside them.
 //
-//  Every read is bound before an assertion reads it (the VX-677 record's
-//  F-B3-1 — no closure inside a testing macro in these nested closures).
+//  Every read is bound before an assertion reads it (no closure inside a
+//  testing macro in these nested closures).
 //
 
 import Dependencies
@@ -110,7 +109,7 @@ struct MCPTrailModelTests {
         #expect(row?.target == noteTarget("n1"))
     }
 
-    /// ONE ROW PER PLACE per client (PROVISIONAL P-809-14): a newer act on a
+    /// ONE ROW PER PLACE per client (P-809-14): a newer act on a
     /// place updates its row — kind, time, landing, the act — moves it to the
     /// top and counts; its id holds. A note's takes, lens and Compare landings
     /// are the note's place; a saved version and a book are their own.
@@ -141,8 +140,9 @@ struct MCPTrailModelTests {
         #expect(trail.entries.count == 2 && trail.entries.first?.kind == .shown && trail.entries.first?.count == 2)
     }
 
-    /// One group per client — "From ‹client› · N" — in the order of each
-    /// client's newest act; another client's act on the same place is its own row.
+    /// One group per client — headed "From ‹provider› · N" or "MCP · N" (VX-902,
+    /// below) — in the order of each client's newest act; another client's act
+    /// on the same place is its own row.
     @Test func theRowsGroupByClientNewestFirst() {
         var trail = MCPTrail()
         trail.record(write: receipt(client: "claude-code", note: "n1"), at: at)
@@ -152,29 +152,28 @@ struct MCPTrailModelTests {
         #expect(groups.map(\.clientName) == ["claude-code", "codex"])
         #expect(groups.first?.entries.map(\.place) == ["note:n2", "note:n1"])
         #expect(groups.last?.entries.map(\.place) == ["note:n1"], "another client's row of the same place")
-        // VX-902 (A JUSTIFIED EDIT, the ritual — the VX-914 run, batch 1): her #264
-        // word supersedes R-679's "From ‹client› · N" — the setup menu's label for
-        // a client its table names ("claude-code" is Claude Code's tab's name).
+        // VX-902 (QUESTIONS #264): the heading says the setup menu's label for a
+        // client its table names ("claude-code" is Claude Code's tab's name).
         #expect(MCPTrailCopy.header(client: "claude-code", count: 2)
                     == "From \(MCPSetupClient.claudeCode.label) \u{00B7} 2",
                 "her header, her words (VX-902)")
     }
 
-    /// **VX-902 — the heading never says the client's raw name** (her #264
-    /// word: "I don't like the From random name"; PROVISIONAL F-902 (a)+(w1)+(i)):
-    /// "From ‹provider› · N" where the setup menu's OWN table names the client
+    /// **VX-902 — the heading never says the client's raw name** (QUESTIONS
+    /// #264; F-902 (a)+(w1)+(i)): "From ‹provider› · N" where the setup menu's
+    /// OWN table names the client
     /// (the fenced labels, read — never a new literal, O-4), else "MCP · N".
     /// The client's own name stays everywhere it was: the row's helps, the
     /// details popover (its first line), the header's hover; two clients that
     /// both read MCP keep two groups (per client underneath — VX-904 folds a
     /// client's), told apart by the hover.
     @Test func theHeadingNamesTheProviderWhereTheSetupMenuDoesElseMCP() throws {
-        // Her own example, verbatim in shape: "from claude" / "from codex".
+        // A provider the setup menu names: its label after "From".
         #expect(MCPTrailCopy.header(client: "claude-code", count: 3) == "From Claude Code \u{00B7} 3")
         #expect(MCPTrailCopy.header(client: "codex-mcp-client", count: 1) == "From Codex \u{00B7} 1")
         #expect(MCPTrailCopy.provider(of: "claude-code") == MCPSetupClient.claudeCode.label)
         #expect(MCPTrailCopy.provider(of: "codex-mcp-client") == MCPSetupClient.codex.label)
-        // "or just mcp": her dev client that night, and any other name.
+        // Any other name, a dev client's among them: "MCP".
         for name in ["variorum-de", "cursor", "Claude-Code", "claude-code ", "", "codex"] {
             let heading = MCPTrailCopy.header(client: name, count: 2)
             #expect(heading == "MCP \u{00B7} 2", "“\(name)” names no setup — MCP (got “\(heading)”)")
@@ -502,7 +501,7 @@ struct MCPTrailDoorTests {
     }
 }
 
-// MARK: - VX-874 — the trail grows up (the VX-878 run, batch 3)
+// MARK: - VX-874 — the trail grows up
 
 /// A shown ask on `note` from `client` (the trail's own feed).
 private func ask(_ note: String, client: String = "claude-code", title: String? = nil) -> MCPShowRequest {
@@ -510,14 +509,14 @@ private func ask(_ note: String, client: String = "claude-code", title: String? 
 }
 
 /// **VX-874 — her rulings (1)–(4), the pure trail** (the record
-/// `notes/plans/fixes/vx-878-book-doors-faces.md`, BATCH 3 RECORD). A FEATURE
-/// on the ratified baseline (QUESTIONS #262 — one row per client × place, cap
-/// 50, rows survive a Deny): state pins, no red-on-old owed.
+/// `notes/plans/fixes/vx-878-book-doors-faces.md`). A FEATURE on the baseline
+/// QUESTIONS #262 settled (one row per client × place, cap 50, rows survive a
+/// Deny): state pins, no red-on-old owed.
 @MainActor
 @Suite("VX-874 — navigation asks float, rows dismiss, a hand drag stays in its stratum, the dial filters")
 struct MCPTrailHandModelTests {
-    /// Ruling (1): "'move me' requests need to always go to the top of this
-    /// pile". A navigation ask is a `shown` row; each group lists its asks
+    /// Ruling (1): navigation asks always go to the top of the pile. A
+    /// navigation ask is a `shown` row; each group lists its asks
     /// first, and a group holding one leads the section.
     @Test func navigationAsksFloatAboveNoticesAndTheirGroupLeads() {
         var trail = MCPTrail()
@@ -577,7 +576,7 @@ struct MCPTrailHandModelTests {
         #expect(trail.entries.first?.count == 1)
     }
 
-    /// Rail (a) — PROVISIONAL P-874-3: a row moves only among its own stratum
+    /// Rail (a) — P-874-3: a row moves only among its own stratum
     /// (its client's rows of its kind); a drop on its own slot, onto another
     /// client's row or across the float acts on nothing. A landing permutes the
     /// stratum IN PLACE (no other row moves), and a newer act still lifts its row.
@@ -750,19 +749,18 @@ struct MCPTrailHandDoorTests {
     /// offer (the separate road, untouched) and the trail still records it;
     /// notices off draws the ask alone.
     ///
-    /// **THE WINDOW'S RED, RE-SEEDED (A JUSTIFIED EDIT — the batch 3 record's
-    /// "THE CLOSING WINDOW'S TWO REDS, TRACED", red 2):** the first run went red
-    /// at the second `standing` check because the rig's server switch was OFF
-    /// with no connection — every snapshot's `reconcileServer()` then runs its
-    /// OFF arm (`stopServer` → `adoptConnected([])`) and VX-676's disconnect
-    /// rule ends any standing ask: the dial's write re-landed the snapshot, the
-    /// HARNESS ended the ask. In the app an ask stands only while its client is
-    /// connected over a running host, where reconcile returns before touching
-    /// the connected set. So the house fixture for exactly this trap
+    /// **THE FIXTURE'S SHAPE:** with the rig's server switch OFF and no
+    /// connection, every snapshot's `reconcileServer()` runs its OFF arm
+    /// (`stopServer` → `adoptConnected([])`) and VX-676's disconnect rule ends
+    /// any standing ask: the dial's write re-lands the snapshot and the HARNESS
+    /// ends the ask (red at the second `standing` check). In the app an ask
+    /// stands only while its client is connected over a running host, where
+    /// reconcile returns before touching the connected set. So the house
+    /// fixture for exactly this trap
     /// (`MCPShowOfferFacesTests.afterTheToastFadesTheAskHoldsTheQuietLine`): the
     /// switch ON, the first snapshot heard, the asking client connected — and
     /// the claim is tested as worded, the SAME ask standing across both dial
-    /// writes. Assertions unchanged, plus the same-ask check.
+    /// writes.
     @Test func theDialFiltersTheSectionAndTheOfferRoadIsUntouched() async throws {
         try await withSession { (session: AppSession, db: AppDatabase) async throws in
             let post = try session.operations.createPost(title: "draft")
@@ -820,18 +818,15 @@ struct MCPTrailHandDoorTests {
         }
     }
 
-    /// **VX-903 (A JUSTIFIED EDIT, the ritual — the VX-914 run, batch 1; her
-    /// #264 word: "I also don't think it should be in activity, i think it
-    /// should be right under 'when a client shows you something'"; PROVISIONAL
-    /// F-903 (1)).** Settings ▸ MCP: the dial's row sits DIRECTLY under the
+    /// **VX-903 (QUESTIONS #264; F-903 (1)).** Settings ▸ MCP: the dial's row
+    /// sits DIRECTLY under the
     /// show dial in the pane's top section, above the tabs, drawn only while a
     /// client is approved (`MCPPane.drawsTrailDial`) — every pane that opens on
     /// Connect by its rule has none, so VX-281's fresh-open geometry stands
     /// (`MCPPaneTabsTests` — its fresh arm and the grown approved arm); a
     /// search finding lands on no tab, and the search leaves the row out while
     /// the pane draws none; her three words in her order, the line and its
-    /// whole text. (Was: the row under the ACTIVITY tab's log — VX-874's window
-    /// fix, now superseded.)
+    /// whole text.
     @Test func theTrailDialIsSettingsMCPsRowUnderTheShowDial() throws {
         #expect(SettingsCatalog.title("mcpTrailDial") == MCPPaneCopy.trailDialTitle)
         let rendered = AppSettingsView.rowIDsRendered[.mcp] ?? []
@@ -884,15 +879,13 @@ struct MCPTrailHandDoorTests {
     }
 }
 
-// MARK: - VX-904 — a whole client group folds (the VX-914 run, batch 1)
+// MARK: - VX-904 — a whole client group folds
 
-/// **VX-904 — her word at the #264 sitting: "asks floating within each client
-/// group - fine, maybe add ability to collapse a whole client group."** An
-/// Improvement on the as-built ordering (which stands): state pins on the pure
-/// trail, the door's press, the session's end, and the face read from source.
-/// PROVISIONAL edges (the record's BATCH 1 block): a fold lives as long as its
-/// group; a new act or ask lands in a folded group FOLDED; Clear All and the
-/// session's end forget every fold.
+/// **VX-904 — a whole client group folds (QUESTIONS #264).** An Improvement on
+/// the as-built ordering (which stands): state pins on the pure trail, the
+/// door's press, the session's end, and the face read from source. Its edges:
+/// a fold lives as long as its group; a new act or ask lands in a folded group
+/// FOLDED; Clear All and the session's end forget every fold.
 @MainActor
 @Suite("VX-904 — a whole client group folds, its count honest, the ordering as built")
 struct MCPTrailFoldTests {
@@ -926,8 +919,7 @@ struct MCPTrailFoldTests {
 
     /// The ordering stands AS BUILT (her ruling): a fold changes what a group
     /// draws, never where it stands — an ask-holding folded group still LEADS;
-    /// a new ask landing in a folded group leaves it folded (PROVISIONAL), its
-    /// count growing.
+    /// a new ask landing in a folded group leaves it folded, its count growing.
     @Test func aFoldedAskHoldingGroupStillLeadsAndANewAskLeavesItFolded() {
         var trail = MCPTrail()
         trail.record(write: receipt(note: "n1"), at: at)
