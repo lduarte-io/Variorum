@@ -1,10 +1,10 @@
 # VX-1260 UNIT 3, FIRST SESSION — the road as a tool (VX-1263)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** built and pinned headless — the hold, the close, the script (34 of 34 pins, 14 mutants each caught), the final products at `371979653` in `DerivedData/vx1260-u3`, the WINDOW PLAN written; NOT done: any hosted run of any kind — the window waits for the orchestrator's GO; no product file, scheme, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the road built, pinned and read in its window; the whole activated run is the orchestrator's; the handling of what it finds is a second session's. No product file, scheme, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched; `DerivedData/vx1260-u3` left as built for the whole run.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, FIRST SESSION; A-1260-4 says what the road is for; review focus 5 is about the script. Test code and `Tools/` only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none.
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none. **The stage:** released 08:07:10.
 
 ## LIVE STATUS
 
@@ -18,7 +18,7 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 3 BRIEF, FIRST SE
 | 6 | The script's pins `Tools/active-host-pins.zsh` (headless, every fact through a seam) | DONE (this commit) — 34 of 34 PASS; 14 one-check mutants each FAIL their own cases (THE PINS below) |
 | 7 | The products: `build-for-testing` in `DerivedData/vx1260-u3` | DONE — built at `371979653` (`** TEST BUILD SUCCEEDED **` 07:59, no warning in either suite's file; in the built `VariorumTests` binary the road's strings and `ActiveHostHoldTests` symbols present, no probe — there is no scratchpad folder in the tree); `git status --porcelain` empty |
 | 8 | The WINDOW PLAN, then READY | DONE (this commit) — below |
-| 9 | The window, read | NOT STARTED — waits for the orchestrator's GO |
+| 9 | The window, read | DONE (this commit) — WINDOW 1, READ below: all four legs as predicted; the script misbehaved nowhere; leg B's open reading — the Esc misroute happens in an ACTIVE app with the window key, 5 of 5 reps |
 
 ## THE SUITE-ORDER FACT (MEASURED)
 
@@ -113,7 +113,82 @@ No `-only-testing`: the whole target runs, the hold first and the close last, no
 8. **A host restarted mid-run** ("Restarting after unexpected exit") makes the close fail by name ("no hold ran in this host process") — by design: the crash is already a red, and the activity after it was never vouched for.
 9. **The whole activated run holds her keyboard for its whole length**; the author guard is read once, at the act. Her arrival mid-run is not guarded (INV-FRONT §3b) — the same "nobody at the machine" rule the pointer-injection suites already need.
 
-## WHAT THIS SESSION HAS NOT VERIFIED (each PENDING the window unless said)
+## WINDOW 1, READ (claim `vx-1260`, 08:03:15 → released 08:07:10 on 2026-12-06; the coordinator's GO for 20 minutes, NOT quiet — another session might build headless)
+
+**Machine (MEASURED):** the coordinator's pre-checks at 08:02 read Ambient off and gone, zero Variorum instances and her installed app not running, zero simulators, no Problem Reporter, the screen unlocked, HID idle ≈ 9,800 s, load 2.0. Mine at 08:03: zero instances by path, `git status --porcelain` empty, the code unchanged since `371979653`, no other `xcodebuild`/`swift-build`/`swift-frontend`, zero Variorum `.ips`, no Problem Reporter, load 1.90; the frontmost app the terminal (`TERM_PID` = ghostty). Products `371979653` in `DerivedData/vx1260-u3`, `test-without-building`, every leg in its own session and polled. Nothing rebuilt or touched after the window: the products stand for the whole activated run.
+
+| Leg | Start → end (load) | The run's own line | `assert-tests-ran` | Script exit | As predicted? |
+|---|---|---|---|---|---|
+| A — the normal host, nothing asked | 08:03:27 → 08:03:33 (1.75 → 1.77) | "✔ Test run with 4 tests in 2 suites passed after 0.013 seconds." | GREEN (0) — executed 4 (passed 4) | — (`xcodebuild exit: 0`) | yes |
+| C — the request set, the act withheld (red on purpose) | 08:03:48 → 08:05:08 (1.67 → 2.83) | "✘ Test run with 4 tests in 2 suites failed after 60.072 seconds with 2 issues." | RED (1) — executed 4 (passed 2, failed 2) | — (plain `xcodebuild`) | yes |
+| B — the wrapped road, `TakesFindBoardTests` + `LibraryWhenGridKeysPopoverTests`, race reps 5 (THE APP BROUGHT FORWARD) | 08:05:21 → 08:06:00 (3.00 → 3.15) | "✘ Test run with 19 tests in 4 suites failed after 19.725 seconds with 8 issues (including 6 known issues)." | RED (1) — executed 19 (passed 15, failed 2, expected failures 2) | 65 — xcodebuild's own, passed through | yes (the reds are the two predicted premise guards; the forced Esc test was the open reading) |
+| D — the front taken back mid-run (red on purpose) | 08:06:25 → 08:06:59 (3.55 → 3.78) | "✘ Test run with 12 tests in 3 suites failed after 16.788 seconds with 8 issues (including 6 known issues)." | RED (1) — executed 12 (passed 9, failed 1, expected failures 2) | 65 — passed through | yes |
+
+After EVERY leg (MEASURED): zero Variorum instances by path, the terminal frontmost, zero new Variorum `.ips`, no Problem Reporter. At the end `git status --porcelain` empty.
+
+**Leg A — the normal shape untouched.** Zero `ACTIVE-HOST|` lines in the log; the hold's suite started first ("◇ Suite \"The active-host road's hold — the first suite of every hosted run\" started.") and the close's last; the system log for the leg's minutes holds no `SETFRONT`, only the launch-time line every hosted run has: "CPS: The requested process (pid = 78683) presents 0 windows, is not a UI element and is frontable. Denying the request."
+
+**Leg C — the act withheld, both suites fail by name.**
+```
+ACTIVE-HOST|READY pid=78947 — waiting up to 60 s for this app to be brought forward from outside (Tools/active-host); nothing is asked from inside; the host is 0.9 s old with 8 window(s)
+ACTIVE-HOST|HOLD FAILED pid=78947 — not active after 60028 ms; frontmost: pid 2008 com.mitchellh.ghostty
+ACTIVE-HOST|CLOSE FAILED pid=78947 — the app never became active at the hold
+✘ Test aRunAskedToBeActiveWaitsHereForTheOutsideAct() recorded an issue at AAAActiveHostHoldTests.swift:119:25: Issue recorded
+↳ this run was asked to run in an active app and the app never became active: pid 78947 waited 60028 ms for the outside act (Tools/active-host); the frontmost app is pid 2008 com.mitchellh.ghostty
+✘ Test aRunAskedToBeActiveWasActiveFromTheHoldToHere() recorded an issue at zzzActiveHostCloseTests.swift:37:25: Issue recorded
+↳ this run was asked to run in an active app and the app never became active at the hold (pid 78947 waited 60028 ms)
+```
+
+**Leg B — the wrapped road.** The script's lines and the road's record, in order:
+```
+active-host: the hosted app: ~/dev/variorum-vx-1260/App/Variorum/DerivedData/vx1260-u3/Build/Products/Debug/Variorum.app
+active-host: the selection gains VariorumTests/ActiveHostHoldTests and VariorumTests/ActiveHostCloseTests
+active-host: the request: TEST_RUNNER_VARIORUM_ACTIVE_HOST=1 — waiting for the hold's READY line
+ACTIVE-HOST|READY pid=79964 — waiting up to 60 s for this app to be brought forward from outside (Tools/active-host); nothing is asked from inside; the host is 0.9 s old with 8 window(s)
+active-host: the hold is READY in pid 79964
+ACTIVE-HOST|HOLD ACTIVE pid=79964 after 683 ms at 08:05:24.948; frontmost: pid 79964 io.lduarte.Variorum.debug (this test app); key window: #162030 AppKitWindow
+active-host: brought pid 79964 forward (…/vx1260-u3/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum); the frontmost pid is now 79964 (GUARD OK (author: idle 9960s))
+ACTIVE-HOST|CLOSE pid=79964 active since 08:05:24.948 (19 s); 0 event(s), 0 resign(s); active now: true; frontmost: pid 79964 io.lduarte.Variorum.debug (this test app); key window: #162030 AppKitWindow
+active-host: after the run: 0 process(es) at …/vx1260-u3/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum; frontmost: 2008 ghostty
+active-host: exit 65 — the command's own status
+```
+The system log: "SETFRONT: pid=79964 … oldFrontPid=2008" at 08:05:24.923, and "SETFRONT: pid=2008 … oldFrontPid=79964" at 08:05:43.990 as the host quit. The close passed. **The suites' own verdicts, read and recorded, not fixed:**
+- **Red, both as predicted (VX-1233's activated slice):** `LibraryWhenGridKeysPopoverTests.keysAddressedToTheKeyParentReachTheGridAndTheFieldKeepsTheCaret` ("recorded an issue at LibraryWhenGridKeysTests.swift:449:6: Caught error: premise: the parent is key (or the inactive host has none) — never the popover's own window") and `LibraryWhenGridKeysPopoverTests.aDismissedPopoversGridStopsListening` (the same premise, `:495:6`). The suite's other five passed. A premise written for the inactive host — the named cause for the second session.
+- **The Esc boundary** recorded its known issue as in the inactive host: "escWithNoBuiltPaneForTheRingIsANamedBoundary() recorded a known issue at TakesFindBoardTests.swift:645:52: Expectation failed: ringHoldsIt".
+- **The forced Esc test, five reps in the ACTIVE app** — every rep recorded the known issue ("Expectation failed: held", `TakesFindBoardTests.swift:828:17`), every premise held, and every rep's own line reads `… the re-estimate ran before the poll saw the correction; the keyboard: block 30's READ pane; its moves since ⌘F: [block 30's READ pane]; fieldHoldsKeyboard=false; NSApp.isActive=true, window key=true, the app's key window: this window`:
+
+| Rep | HOP 2 at (top was 1.5) | ⌘F after the decision | Who holds the keyboard | Moves since ⌘F | Host state | Known issue |
+|---|---|---|---|---|---|---|
+| 1 | 692 ms | 29 ms | block 30's READ pane | [block 30's READ pane] | active, window key, app key window = this window | recorded |
+| 2 | 698 ms | 22 ms | block 30's READ pane | [block 30's READ pane] | the same | recorded |
+| 3 | 698 ms | 32 ms | block 30's READ pane | [block 30's READ pane] | the same | recorded |
+| 4 | 712 ms | 32 ms | block 30's READ pane | [block 30's READ pane] | the same | recorded |
+| 5 | 720 ms | 32 ms | block 30's READ pane | [block 30's READ pane] | the same | recorded |
+
+**What it settles for VX-1293 (MEASURED, 5 of 5, one host):** the misroute is NOT an artefact of the inactive test host. With the app active and its window key — her state when she presses ⌘F — SwiftUI's focus bridge hands the find bar's one focus request to block 30's READ pane in every rep, by the same single move unit 1 read inactive (15 of 15 there). So in her hands, ⌘F pressed right after the Takes entry landing's second correction opens the bar with its field unfocused: typing does not reach the field. The forced pin's known issue therefore holds in both hosts, and it stays the fix's red-on-old in an activated gate too. (The SwiftUI "Modifying state during view update" warnings in this leg's log — 806 — are not new: the normal-host whole-1 log holds 7,278.)
+
+**Leg D — the front taken back mid-run.** `HOLD ACTIVE pid=80940 after 538 ms at 08:06:28.239` (the script: "brought pid 80940 forward …; the frontmost pid is now 80940 (GUARD OK (author: idle 10023s))"). I saw HOLD ACTIVE at 08:06:28; at 08:06:31 `Tools/WalkKit/guard.sh --author` read "GUARD OK (author: idle 10027s)" (exit 0), and the System Events line was sent ONCE on the terminal's pid. The record and the close:
+```
+ACTIVE-HOST|EVENT 08:06:31.729 another app became active: pid 2008 com.mitchellh.ghostty; frontmost: pid 2008 com.mitchellh.ghostty
+ACTIVE-HOST|EVENT 08:06:31.743 this app resigned active; frontmost: pid 2008 com.mitchellh.ghostty
+ACTIVE-HOST|CLOSE pid=80940 active since 08:06:28.239 (16 s); 2 event(s), 1 resign(s); active now: false; frontmost: pid 2008 com.mitchellh.ghostty; key window: none
+ACTIVE-HOST|CLOSE RECORD 08:06:31.729 (+3 s) another app became active: pid 2008 com.mitchellh.ghostty; frontmost: pid 2008 com.mitchellh.ghostty
+ACTIVE-HOST|CLOSE RECORD 08:06:31.743 (+3 s) this app resigned active; frontmost: pid 2008 com.mitchellh.ghostty
+✘ Test aRunAskedToBeActiveWasActiveFromTheHoldToHere() recorded an issue at zzzActiveHostCloseTests.swift:50:9: Expectation failed: resigns.isEmpty
+↳ this run was asked to run in an active app and the app resigned active 1 time(s) between the hold and the close: ["08:06:31.743 (frontmost: pid 2008 com.mitchellh.ghostty)"]
+✘ Test aRunAskedToBeActiveWasActiveFromTheHoldToHere() recorded an issue at zzzActiveHostCloseTests.swift:52:9: Expectation failed: NSApp.isActive
+↳ this run was asked to run in an active app and the app is not active at the close; the frontmost app is pid 2008 com.mitchellh.ghostty
+```
+The one failing test is the intended one. `TakesFindBoardTests` ran after the take-back: its boundary recorded, and the forced test's five reps all recorded the known issue with `NSApp.isActive=false, window key=false, the app's key window: none` (⌘F 37–46 ms after the decision, block 30's READ pane) — the inactive host's reading, as in unit 1's windows. Ended with "after the run: 0 process(es) …; frontmost: 2008 ghostty" and `active-host exit: 65`.
+
+**Verified live in this window that the READY return listed as unverified:**
+- **The real act and its read-back:** in B and D the script brought the checked pid forward once and read it back as frontmost; the hold saw `NSApp.isActive` 683 ms (B) and 538 ms (D) after its READY, with the app's window key.
+- **`ps -E` reading the real host's environment from outside:** the script reached its act in B and D, so its hosted-run check (refusal 84) read `XCTestConfigurationFilePath` in the real host's environment.
+- **The READY line's relay:** from the hold's READY to the app active took 538–683 ms, which holds the relay through `xcodebuild` and `tee`, the script's 0.25 s scan, four checks, the guard, the act and the activation — so the relay is well under half a second.
+
+**Still not verified:** a locked screen live (pinned through the shim only); the wrapper around `xcodebuild test` with a build (pinned with the fake command only; every leg here was `test-without-building`); an hour-long run keeping the front — the whole activated run is the first.
+
+## WHAT THIS SESSION HAD NOT VERIFIED BEFORE THE WINDOW (as written at READY; WINDOW 1, READ above says which the window settled)
 
 - Any hosted run: the hold's wait and record, the close's verdict, the order pins inside the host (the folder read under the sandbox — `VersionSchemeTests` reads the same tree in every gate), the script's real act and read-back.
 - `ps -E` on the real hosted host from outside (the VX-1233 photos read the variable names from INSIDE; if the outside read fails the script refuses 84 — fail-closed, and the leg says so).
