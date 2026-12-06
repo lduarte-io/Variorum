@@ -14,14 +14,14 @@
 
 | Kind | What it is | Items | Tickets |
 |---|---|---|---|
-| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 32 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
+| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 33 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
 | B | Canon and code disagree on behaviour: her call first, then a code fix or a canon line | 10 | VX-1241 to VX-1250, one each. Ruled at the sitting: all but B-09 (VX-1249). B-10 was not a disagreement (VX-1250 closed) |
 | C | Castle wording: the rules and the walk are frozen, so any word change is hers alone | 4 | VX-1251 (Needs Lillian) |
 | D | Public copy that says more than the build does | 6 | VX-1252 (the letter) · VX-1253 ("commits stay") · VX-1254 (a hidden note's count) · VX-1255 (the sealed-column count) |
 | E | Records that tell history differently: append a dated correction, or leave | 11 | VX-1256 |
 | F | Questions about built behaviour that are not doc fixes yet | 9 | VX-1257 (Needs Lillian) |
 
-**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, VX-1256 if she wants the corrections appended, and every item ruled in the sitting record below (VX-1241 to VX-1248, VX-1253, VX-1254). **What still waits on her** (the sitting is open; she says when she is ready for each round): the letter's "write new" sentence (VX-1252), VX-1237 (her sentences for the vision and model files), VX-1249, VX-1251, and VX-1257's eight questions.
+**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, VX-1256 if she wants the corrections appended, every item ruled in the sitting record below (VX-1241 to VX-1248, VX-1253, VX-1254), and VX-1251's two ruled sentences (C-02; C-04 once she has said yes to its draft). **What still waits on her** (the sitting is open; she says when she is ready for each round): VX-1251's other two (C-01, C-03), VX-1237 (her sentences for the vision and model files), VX-1249, and VX-1257's seven questions. The letter is settled: it stays as written (VX-1252 closed).
 
 **What the re-check changed.** Four of the course's items were dropped or closed (the last section). One comment site was added to A-28 and two small items were seen while re-checking (marked "seen here").
 
@@ -95,6 +95,7 @@
 | A-29 | `Sync/SyncEncryption.swift` | "local SQLite IS plaintext — FileVault guards the …". | A-16's twin in code. `Sync/`. | Holds |
 | A-30 | `Package.swift` | The MCP SDK as "the app's second third-party dependency after GRDB". | `swift-dependencies` has been there since Phase 0. | Holds |
 | A-31 | `Shared/LibrarySortWords.swift` | She "names these four herself". | The use-report record shows the four sort words as the round's proposal, which she accepted. The comment rule keeps attributions out of code. | Holds; the record as reported |
+| A-33 | `Shared/Protection/ProtectionCopy.swift`, the file header (seen at the sitting) | Flags the phone's privacy lesson for a truth check: "Their rewrite is hers/VM-8's". | VM-8 is Done; the rewrite is VM-213. The comment rule keeps status and plans out of code. | Holds |
 
 ## B — canon and code disagree on behaviour (her call first)
 
@@ -122,9 +123,9 @@ The rules and the walk are frozen. These are sentences that describe protection,
 | Id | Where | The sentence | The build | Mark |
 |---|---|---|---|---|
 | C-01 | CastleRules, rule 8 | "an on-device road (this Mac's login keychain: your login password or Touch ID)" | The code uses the data-protection keychain. | Holds |
-| C-02 | CastleRules, the considered-and-not-pursued ledger | "the app detects and refuses, never repairs" | Rule 21, amended later, and the code open such a copy and say so once. A mismatch inside the rules' own file. | Holds |
+| C-02 | CastleRules, the considered-and-not-pursued ledger | "the app detects and refuses, never repairs" | Rule 21, amended later, and the code open such a copy and say so once. A mismatch inside the rules' own file. | Holds. **Ruled R-1236-17: the ledger line is brought into step with rule 21** |
 | C-03 | The lifecycle walk, stage 1 | The key file is written "with the key locked under its twelve words and under this Mac's quiet roads". | The on-device road is a keychain item holding the key itself, not an entry in the key file. | Sentence holds; code as reported |
-| C-04 | The lifecycle walk, stage 11 | "Castle re-arms Touch ID on the new hardware the same way." | No Touch ID item moves to a new Mac. The Mac quietly records Always ask, and she turns Touch ID on again in Settings with her passphrase. | Sentence holds; code as reported |
+| C-04 | The lifecycle walk, stage 11 | "Castle re-arms Touch ID on the new hardware the same way." | No Touch ID item moves to a new Mac. The Mac quietly records Always ask, and she turns Touch ID on again in Settings with her passphrase. | Sentence holds; code as reported. **Ruled R-1236-16: the sentence is corrected (draft on VX-1251)** |
 
 C-03 and C-04 are prose in the walk's fixture (`Tests/VariorumCoreTests/Protection/Scenario/Lifecycle/LifecycleFixture.swift`); the page is regenerated from it. VX-485 edits the same fixture.
 
@@ -132,7 +133,7 @@ C-03 and C-04 are prose in the walk's fixture (`Tests/VariorumCoreTests/Protecti
 
 | Id | Ticket | Where | The sentence | The build | Mark |
 |---|---|---|---|---|---|
-| D-01 | VX-1252 | `LETTER.md` | Takes allow control "by enabling a "write new" tier of AI permissions". | Adding a take beside hers is the suggest rung (`MCPToolCatalog`, `add_take`). | Holds |
+| D-01 | VX-1252 | `LETTER.md` | Takes allow control "by enabling a "write new" tier of AI permissions". | Adding a take beside hers is the suggest rung (`MCPToolCatalog`, `add_take`). | Holds. **Ruled R-1236-15: the letter stays** |
 | D-02 | VX-1252 | `LETTER.md` | "AI access is visible always". | Since VX-934 the `ai_marks` switch hides the shared icon and the Private eye. | Holds. **Ruled R-1236-14: the letter stays** |
 | D-03 | VX-1252 | `LETTER.md` | "⌥⌘Z can always undo the latest AI change". | Structural undo is one history per session; ⌥⌘Z undoes the AI's change only while it is the newest entry. | Sentence holds; behaviour as reported. **Ruled R-1236-13: the letter stays; a field-guide chapter on undoing is VX-1284** |
 | D-04 | VX-1253 | `MCPSession.instructions`; two tool descriptions | "commits stay"; "these commits stay even if the edit is undone". | True of undo. The AI edit's before and after commits are quiet commits, thinned after 90 days beyond a take's newest ten (A-13). | Holds. **Ruled R-1236-4** (her words in the sitting record) |
@@ -171,7 +172,7 @@ Each answer becomes a canon line, a ticket of its own, or nothing.
 | F-04 | Is "commit ⌘s" intended in the Terminal voice? | `chromeLabel` lowercases the whole label, the shortcut letter with it. |
 | F-05 | Is moving the door to the 2026-07-28 MCP revision on the map? | The pinned SDK speaks up to 2025-11-25; the newer revision drops the handshake and says tool lists must not vary per connection. A pinned version moves only at her word (QUESTIONS 260). As the course read the specification. |
 | F-06 | Does the 1.7 draft's line about the List-view scroll say what happened? | `ReleaseNotes-1.7.md` says changing which tags a book shows "could scroll the page in a book's List … Fixed". The course read the run record as saying that ticket needed no fix. Not re-checked here. Belongs to VX-1151's look before 1.7. **Covered: she had already ticketed it as VX-1259 (R-1236-12).** |
-| F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. |
+| F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. **Covered: the rewrite is VM-213.** |
 | F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. |
 | F-09 | The 80% threshold has no Settings pane, and a replacement counts both the characters removed and those typed. The behaviour she wants? | Both match canon (AppSpec §10). The record gives no reason for 0.8. |
 
@@ -214,6 +215,13 @@ Each ruling's work stays in its ticket under VX-1202. An option's label is quote
 - **R-1236-12 — F-06, the 1.7 release notes' List line: her answer,** "i made a ticket for this in a different session - thanks for pointing it out". The ticket is **VX-1259**. Traced here before asking: the lanes run's batch 1 record says "VX-1111 is expected RECORD-ONLY … no List fix is built", and its handoff says "VX-1111 proved already-right and recorded"; only the outline's one-frame flash (VX-1126) was fixed. 1.7 was not published when this was asked. F-06 leaves VX-1257.
 - **R-1236-13 — D-03, the letter's "⌥⌘Z can always undo the latest AI change": her own answer,** "other places describe the limitations more (or they should, if they don't, add a ticket for a chapter in the field guide about undoing, what can be undone, when, for how long). the letter has the spirit right". The letter is not changed. Checked here: the field guide says the limit only in part ("for as long as this session is open" in the lesson on removing a block and in the AI chapter's promise; "the two undos" itself says nothing of the session, of newest-first, or of which acts are and are not on ⌥⌘Z). So the chapter is ticketed: **VX-1284**, under the wording umbrella VX-983 (it is in-app wording, not the docs pass).
 - **R-1236-14 — D-02, the letter's "visible always": "Leave it (Recommended)".** The letter is not changed.
+
+**Batch 5:**
+
+- **Found while preparing it (no call needed): F-07, the phone's privacy lesson, is already owned.** The phone's pocket guide still seeds the chapter from before Protection was rebuilt (`ProtectionCopy.privacyLessonOneParagraphs` / `…TwoParagraphs`, seeded by `MobileTutorialSeeder`), and its rewrite is **VM-213** ("The pocket guide's protection chapter, said for an iPhone", under VM-210). F-07 leaves VX-1257. The file's own flag names VM-8, which is Done, as the owner: that comment is **A-33**, added to VX-1240.
+- **R-1236-15 — D-01, the letter's "write new" tier: her own answer,** "write new is still a layer, so I think this is fine. it's explained clearly elsewhere". The letter is not changed. With R-1236-13 and R-1236-14 that settles all three of the letter's sentences; VX-1252 is closed.
+- **R-1236-16 — C-04, the walk's stage 11: "Correct the sentence (Recommended)".** The fixture's sentence is changed to say what happens and the page regenerated. No rule and nothing stored changes. Traced here: `Assess.swift` — a Castle library whose choice is Touch ID with no item behind it records Always ask quietly, "NEVER a repair that makes an item (only a press does)". A draft for her yes is on VX-1251: "If the quiet roads didn't survive the move, the first open asks for your passphrase or words and re-makes them [8]. In Castle, Touch ID does not come across: the new Mac asks every time until you turn Touch ID on again in Settings [9]." The fixture also carries the old sentence as a pinned quote. Checked too: the walk page is linked from nowhere in the app or the site.
+- **R-1236-17 — C-02, the rules' ledger line: "Bring it into step (Recommended)".** "the app detects and refuses, never repairs" becomes "the app detects and says so, never repairs", matching rule 21. No rule changes.
 
 ## Closed or dropped on the re-check
 
