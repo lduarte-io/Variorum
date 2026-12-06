@@ -556,9 +556,9 @@ struct TakesFindBoardTests {
     /// update that inserts the bar also re-lays out the column (measured after
     /// the landing's end: `notes/plans/vx-1260/unit-3-active-host.md`).
     /// That state — a READ pane holding the keyboard, no live pane and never
-    /// the field's editor since ⌘F — records an intermittent known issue and
-    /// ends the pin there (`false`); any other state without the field fails
-    /// by name. Shared with any staging that must read the very lines the pin
+    /// the field's editor since ⌘F — records VX-1293's known issue and ends
+    /// the pin there (`false`); any other state without the field fails by
+    /// name. Shared with any staging that must read the very lines the pin
     /// runs.
     func expectTheFieldTookTheKeyboardOrTheTracedMisroute(
         fieldTook: Bool, holder: KeyboardHolder, movesSinceCommandF moves: [KeyboardHolder],
@@ -572,9 +572,12 @@ struct TakesFindBoardTests {
             (a READ pane holding it, no live pane and never the field's editor since ⌘F) — a third state: \(facts)
             """, sourceLocation: sourceLocation)
         if misrouted {
+            // Not intermittent: this branch runs only when the field did not
+            // take the keyboard, so the expectation inside always fails here —
+            // the misroute's intermittency is whether the branch runs at all.
             withKnownIssue(
                 "VX-1293: SwiftUI's focus bridge carried the bar's one focus request out against a READ pane after the landing had ended",
-                isIntermittent: true, sourceLocation: sourceLocation
+                sourceLocation: sourceLocation
             ) {
                 #expect(fieldTook, "the find field took the keyboard after ⌘F — \(facts)", sourceLocation: sourceLocation)
             }
