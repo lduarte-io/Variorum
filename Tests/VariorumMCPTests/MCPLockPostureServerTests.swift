@@ -9,16 +9,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-818 (the VX-809 run, batch 4 — `notes/plans/fixes/vx-809-mcp-door-ergonomics.md`,
-// BATCH 4 RECORD; her R-818, A-809-20): THE SERVER SURVIVES THE LOCK — the host's
-// half, headless. The harness drives the host's two new roads directly
+// VX-818 (R-818, A-809-20): THE SERVER SURVIVES THE LOCK — the host's half,
+// headless. The harness drives the host's two new roads directly
 // (`suspend()` while the store is still open, then the pool closed under the bound
 // view; the pool opened again, then `resume(executor:)`), exactly the order the
 // app's lock road and next ready run them. The app's half (which teardown suspends
 // and which still stops — `macLockTeardown` reading the bootstrap's road) is
 // `MCPStopRoadsDoorTests` / `MacWillLockTests` (App target, under the stage).
 //
-// Feature pins of a new posture: the host had no suspend road before this batch,
+// Feature pins of a new posture: the host had no suspend road before VX-818,
 // so its red-on-old lives where the posture is chosen — the App suites drive
 // `macLockTeardown` on both trees. The one bug-class row here (a call the lock
 // OVERTOOK answered a raw Swift case) carries its own named revert.
@@ -120,7 +119,7 @@ struct MCPLockPostureServerTests {
     /// same connection, no reconnect, no re-grant; its WHILE-CONNECTED grant is
     /// alive after the unlock (it never disconnected — the consequence named in
     /// the bundle, P-809-4); an always grant as ever. The resume re-announces the
-    /// tool list, and a list while locked is the one it was last served (F-15b).
+    /// tool list, and a list while locked is the one it was last served.
     @Test func theConnectionSurvivesTheLockAndItsWhileConnectedGrantWithIt() async throws {
         let h = try ServerHarness(lockable: true)
         defer { h.tearDown() }
