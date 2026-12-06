@@ -1,6 +1,6 @@
 # VX-1260 UNIT 2 — the soak waits for the thing (VX-1262)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the first window ran and was read (below); the pins' staging defect is FIXED (`87561213c`) and both product sets are rebuilt on it (NEW = the final products, no probe), but the fixed tree is NOT YET RUN — the follow-up window (the suite ×3 on NEW, ×1 on OLD) is PENDING the orchestrator's GO; after it, `DerivedData/vx1260-u2-old` is deleted and the final SHA recorded. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** built and read in its windows; open only for the orchestrator's whole-target read (A-1260-3). Final code `87561213c`, the final products in `DerivedData/vx1260-u2` (no probe). Not done: the whole-target run, any run in an active app, seed 7 under contention (WHAT THIS UNIT DID NOT VERIFY). No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the design ruling is A-1260-6. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
@@ -25,9 +25,9 @@ The FIRST behavioural revert (the generic `settle`'s body put back to the fixed 
 | 9 | The pins' staging fixed (FOR THE ORCHESTRATOR 6, approved): `withADeferredMint` sets the soak's seeded `withRandomNumberGenerator` | DONE in the tree (this commit) — built and run PENDING |
 | 10 | The products rebuilt: the fixed tree WITHOUT the probe into `DerivedData/vx1260-u2` (the final products); the fixed tree with the settle revert into `DerivedData/vx1260-u2-old` | NEW DONE — `87561213c`, `** TEST BUILD SUCCEEDED **` 06:08, no warning in the file; in the built `VariorumTests` binary 0 probe strings and 0 `ZZVX1262` symbols (`strings`, `nm`), both pins and the new settle's failure text present. OLD DONE — `87561213c` + the settle revert, 06:10, no probe; the revert restored, `git diff` empty |
 | 11 | The follow-up WINDOW PLAN, then READY | DONE (this commit) — below |
-| 12 | The follow-up window, read; then `-old` deleted, the final SHA here, `git status --porcelain` empty | NOT STARTED — the orchestrator's GO |
+| 12 | The follow-up window, read; then `-old` deleted, the final SHA here, `git status --porcelain` empty | DONE (this commit) — FOLLOW-UP WINDOW, READ below: as predicted in every leg; `DerivedData/vx1260-u2-old` deleted 06:15; final code `87561213c`, products `DerivedData/vx1260-u2` |
 
-## PIECE 1 — THE SETTLE'S RULE (written; hosted behaviour PENDING)
+## PIECE 1 — THE SETTLE'S RULE (green in the windows: the three soaks ×6 launches across both)
 
 **The rule.** A turn is what it was: the draw (`layoutSubtreeIfNeeded` · `layoutIfNeeded` · `displayIfNeeded`) followed by its awaits (a 30-ms run-loop pump · `Task.yield` · a 15-ms sleep). The settle takes a READING of the model before each turn's draw and again after its awaits, and returns only after a turn across which the reading did not move — at least three turns in all (today's three stand, so nothing settles less). An adoption that lands inside a turn's awaits, after that turn's draw, makes that turn non-quiet, so another turn runs: its draw follows the adoption, and so does the check. It does NOT wait for the autosave to be clean and does not flush (A-1260-6): at seed 21's step 13 the reading does not move while the mint is deferred, so the settle ends after three turns exactly as before and the soak goes on pressing doors with typing pending. A reading still moving at a 10-s wall-clock bound fails by name — "[seed … step …] the projection was still moving after 10 s (N turns)" — apart from the invariants, which still run. There is no await between the settle's return and the synchronous check; a comment at each of the three call sites says so (the canvas check's board reads run before its first await).
 
@@ -161,3 +161,33 @@ The same staging with a `DebounceGate` as the debounce sleep: the coordinator's 
 5. **Minutes, honestly:** ≈ 3–4 in all, checks included. **QUIET:** not needed.
 6. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter not up; `Tools/stage release --who vx-1260`; the result line quoting each leg's own line.
 7. **After the window (no stage):** `DerivedData/vx1260-u2-old` deleted; the final SHA (`87561213c` for the code, the products in `DerivedData/vx1260-u2`) recorded here; `git status --porcelain` empty; the unit's full report.
+
+## FOLLOW-UP WINDOW, READ (claim `vx-1260`, 06:12:36 → 06:15:20 on 2026-12-06; the coordinator's GO for 6 minutes)
+
+**Machine (MEASURED):** the coordinator's pre-checks at 06:12 read Ambient off, zero instances, zero simulators, no Problem Reporter, load 3.8. Mine at 06:12:36: zero instances by path, `git status --porcelain` empty, `git diff --stat 87561213c HEAD -- ':!notes'` empty, zero `Variorum-*.ips`, no Problem Reporter, no other build. After every leg and at the release: zero instances by path, zero new `.ips` (still 0), no Problem Reporter, the tree clean.
+
+| Leg | Products | Start → end (load at each) | The run's own line | `assert-tests-ran` |
+|---|---|---|---|---|
+| F1a | NEW | 06:12:41 (3.54) → 06:13:24 (3.74) | "Test run with 5 tests in 1 suite passed after 24.515 seconds." | GREEN (0) — executed 5 (passed 5) |
+| FO | OLD | 06:13:25 (3.74) → 06:14:05 (3.47) | "Test run with 5 tests in 1 suite failed after 24.520 seconds with 2 issues." | RED (1) on purpose — executed 5 (passed 4, failed 1) |
+| F1b | NEW | 06:14:05 (3.47) → 06:14:42 (4.02) | "Test run with 5 tests in 1 suite passed after 24.576 seconds." | GREEN (0) — executed 5 (passed 5) |
+| F1c | NEW | 06:14:42 (4.02) → 06:15:16 (3.99) | "Test run with 5 tests in 1 suite passed after 24.938 seconds." | GREEN (0) — executed 5 (passed 5) |
+
+**Every leg as predicted (MEASURED):**
+- **F1a, F1b, F1c (the final products):** all five tests passed, no issue of any kind — no "has no test implementation", "premise:", "still moving" or "had not arrived" line. The Takes soak (both seeds) 9.608 / 9.663 / 10.069 s; the forced pin 0.882 / 0.865 / 0.850 s; the deferral pin 0.952 / 0.887 / 0.903 s; the compare soak 7.292 / 7.330 / 7.300 s; the canvas soak 5.775 / 5.828 / 5.813 s.
+- **FO — the red-on-old, exactly O1's two lines and nothing else:** `anAdoptionAtTheEndOfASettleTurnIsDrawnBeforeTheCheck()` "failed after 0.802 seconds with 2 issues": "Expectation failed: drawnAfter == storedCount ↳ the board draws the stored fan of 5 — it drew 4" (`TakesBoardSoakTests.swift:660`) and "Expectation failed: count == fanCount ↳ [an adoption at the end of the third turn] block 0001 strips 4 cards for a fan of 5" (`:236`); no dependency report, no premise line. The other four tests passed, the deferral pin among them (it is not the red-on-old pin).
+
+**What the unit's evidence now stands on (MEASURED):** the forced pin GREEN on the new settle in three fresh launches and RED on the fixed three-turn loop with the gates' own message (FO; O1 before the fix, the same two lines); the real soak's seed 21 red once in twelve under in-process contention on the old settle at step 14 with the gates' text, never in twelve on the new (O2/N2); the deferral pin green in three fresh launches; the three soaks green in every launch of both windows (six on the new settle, two on the old); one explicit draw draws an adopted card in ten of ten (N3).
+
+## THE FINAL TREE
+
+Code at `87561213c` — the settle, the waits, the two pins, and the pins' staging setting the soak's seeded random-number generator; every later commit is `notes/` only. Products: `App/Variorum/DerivedData/vx1260-u2`, `build-for-testing` at `87561213c`, `** TEST BUILD SUCCEEDED **` 06:08 — the products the orchestrator's whole-target run uses; in the built `VariorumTests` binary zero probe strings and zero `ZZVX1262` symbols (`strings`, `nm`), both pins present. The probe is deleted (its source kept: `notes/plans/vx-1260/probes/ZZVX1262SoakProbeTests.swift.txt`); the ignored scratchpad folder is removed; `DerivedData/vx1260-u2-old` deleted at 06:15; `git status --porcelain` empty. The only tracked code file this unit changed: `App/Variorum/VariorumTests/TakesBoardSoakTests.swift`. Whole-Mac expectation: the suite reads 5 tests, and this unit adds no known issue.
+
+## WHAT THIS UNIT DID NOT VERIFY
+
+- The pins and the soaks inside a whole-target run (the orchestrator's run on `DerivedData/vx1260-u2`, A-1260-3).
+- Any run in an ACTIVE host (every leg read `appActive=false` where it printed it).
+- Seed 7 under contention (the contention probe ran seed 21 only, FOR THE ORCHESTRATOR 4).
+- The settle's "the projection was still moving after 10 s" and the mounts' "had not arrived" failure texts: compiled, never reached in any run.
+- A rate: one red in twelve on the old settle and none in twelve on the new are a reproduction and a reading, not a measured difference; the forced pin and its red-on-old are the proof.
+- Why one explicit forced draw suffices in this host (N3 measured that it does, ten of ten), and whether it holds in an active host or a whole-target run.
