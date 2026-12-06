@@ -7,7 +7,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-959 (the VX-981 run, batch 4) — THE SOCKET PATH ACROSS HOSTS: a server
+// VX-959 — THE SOCKET PATH ACROSS HOSTS: a server
 // removes only its own socket, and a fresh host is never refused by a stale
 // one, in the narrow timings too. Two hosts on ONE socket path in one process —
 // the door's STALE host (its start had passed its pre-bind check when her OFF
@@ -18,13 +18,13 @@ import Testing
 // — or the start's — `MCPServerHost.StartStep`), never by a sleep:
 //   A — the fresh probe lands in the stale bind → listen gap (refused), steals
 //       the path; the stale publish-fail cleanup then unlinks the FRESH socket
-//       by name (the vx-913 ladder's F2);
+//       by name;
 //   B — the stale probe found nothing, the fresh host binds and publishes, the
-//       stale "stale-file" unlink removes the FRESH socket (residual (f));
+//       stale "stale-file" unlink removes the FRESH socket;
 //   C — the fresh probe meets the stale host's undecided listener and the
-//       fresh start FAILS "another Variorum is already serving" (residual (e));
+//       fresh start FAILS "another Variorum is already serving";
 //   D — one host started twice: the second start's probe meets the first's
-//       undecided listener and faults the host (F3, the double-start flicker).
+//       undecided listener and faults the host (the double-start flicker).
 // RED ON THE SCAFFOLD (the seams present, the bind road as it was). The
 // release: a held stale start is let go once the fresh start has ended OR has
 // told it waits for the path (`.waitsForTheDirectory` — the serialized road's
@@ -141,7 +141,7 @@ private struct OnePath {
 
 @Suite("VX-959 — a server removes only its own socket, and no stale host refuses a fresh one", .serialized)
 struct MCPSocketPathServerTests {
-    /// **A — RED ON THE SCAFFOLD (F2).** The stale start is bound and not yet
+    /// **A — RED ON THE SCAFFOLD.** The stale start is bound and not yet
     /// listening when her OFF lets it go; the fresh start's probe is refused
     /// there, so it calls the path stale, unlinks it and binds its own; the
     /// stale publish re-check then fails and its cleanup unlinked the path BY
@@ -169,7 +169,7 @@ struct MCPSocketPathServerTests {
                 "RED ON THE SCAFFOLD: the stale cleanup removed the fresh host's socket — it serves no one")
     }
 
-    /// **B — RED ON THE SCAFFOLD (residual (f)).** The stale probe found
+    /// **B — RED ON THE SCAFFOLD.** The stale probe found
     /// nothing; before its stale-file unlink the fresh host binds, listens and
     /// publishes; the stale unlink then removed the FRESH socket (and the stale
     /// host bound its own, which its failed re-check later removed): the fresh
@@ -196,7 +196,7 @@ struct MCPSocketPathServerTests {
                 "RED ON THE SCAFFOLD: the stale host's stale-file unlink removed the fresh host's live socket")
     }
 
-    /// **C — RED ON THE SCAFFOLD (residual (e)).** The stale host is listening
+    /// **C — RED ON THE SCAFFOLD.** The stale host is listening
     /// but not yet decided (between its bind and its publish re-check) when
     /// her OFF lets it go; the fresh probe met that listener and the fresh start
     /// FAILED — "another Variorum is already serving mcp.sock" — while the stale
@@ -224,7 +224,7 @@ struct MCPSocketPathServerTests {
         #expect(world.socketFileExists && world.served, "RED ON THE SCAFFOLD: nothing serves")
     }
 
-    /// **D — RED ON THE SCAFFOLD (F3, the double-start flicker).** One host
+    /// **D — RED ON THE SCAFFOLD (the double-start flicker).** One host
     /// started twice (the door's belt case): the first start is listening and
     /// not yet published when the second runs; its probe met the first start's
     /// listener, and the second start wrote `.failed("another Variorum is

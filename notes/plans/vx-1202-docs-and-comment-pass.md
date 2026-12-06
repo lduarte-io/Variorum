@@ -1138,8 +1138,16 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Files | State |
 |---|---|
-| Group 1 — `MCPShimAppClosedLineTests` … `MCPSpellingNoOpServerTests` (10 files) | IN PROGRESS |
-| Group 2 — `MCPStaleStartServerTests` … `MCPTextDigestTests` (11 files) | TODO |
+| Group 1 — `MCPShimAppClosedLineTests` … `MCPSpellingNoOpServerTests` (10 files, all changed) | DONE (this commit) |
+| Group 2 — `MCPStaleStartServerTests` … `MCPTextDigestTests` (11 files) | IN PROGRESS |
 | Group 3 — `MCPTrailDialFingerprintTests` … `MCPUnlinkVersionsServerTests` (10 files) | TODO |
 | Group 4 — `MCPWingCopyServerTests` … `ModuleLinkTests` (8 files) | TODO |
 | Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING (the quiet order) |
+
+**How the pass reads a comment (the earlier batches' reading, applied to these suites).** OUT wherever a comment is touched: dates; her words (a ruling's shape restated plainly — VX-775's split as "the failure is said to her, and the client hears the act's truth", as 2A-2 put it); run, batch, unit, round, ladder and finding ids (`13n-b U1 P7`, `the VX-981 run, batch 4`, `round 1's F2`, `the vx-913 ladder's F2`, `residual (f)`, `F-B3-1`); "A JUSTIFIED EDIT, the ritual" stacks (only the present rule and the fixture's reason stay); status words (PROVISIONAL, RATIFIED — the ruling id stays); a record's section and piece labels (`BATCH 2a RECORD`, `the record's piece 6`). Kept: every ruling id (R-, P-, A-, AF-, MB-, O-, RB-); the member ticket as a section's anchor; every RED-ON-OLD, RED-ON-THE-SCAFFOLD and GUARD oracle; every account of what red looks like; every measured number and mechanism (the SIGPIPE straggler's "2 runs in 40"). Where a header's pointer was a run record with a batch section, the record's path stays as the one pointer, the section label out.
+
+**Corrected because the code or the spec falsified the comment (file · before · after · what was read):**
+
+| File | Before | After | Read |
+|---|---|---|---|
+| `MCPShimAppClosedLineTests.swift` (header) | "when the APP ends a connection (a lock, her switch, a quit)" | "(her switch, the library closing, a quit)" | a lock ends no connection — it SUSPENDS a running server and every connection survives (VX-818; MCPSpec "THE SERVER SURVIVES THE LOCK"); the stop roads that end one are her switch, the library closing and the quit (MCPSpec's close-line clause); 2A-1 and 2A-2 made the same correction in `MCPCloseWords`, `MCPServerHost`, `MCPCloseReasonTests` and `MCPConnectionEndServerTests` |

@@ -6,14 +6,13 @@ import Testing
 @testable import VariorumMCPSocket
 
 // VX-181 — THE SHIM WITH THE APP CLOSED answers Claude Code's probe AND its
-// initialize (the run record `notes/plans/fixes/vx-184-mcp-launch-polish.md`,
-// U1 — "VX-181 — the trace"; seen live in VX-180's round). The shim, run from
-// an app bundle whose container holds no socket, reads the client's stdin
-// through the SAME pre-initialize window the app's handshake reads (VX-180), so
-// its honest "Variorum must be open" lands on the `initialize`'s id — the
-// request a client reports — never on a probe's. Each pin drives only
-// `MCPShim.run`, so it COMPILES on the pre-fix tree, where it was watched RED
-// (the record's piece 4).
+// initialize (the record `notes/plans/fixes/vx-184-mcp-launch-polish.md`). The
+// shim, run from an app bundle whose container holds no socket, reads the
+// client's stdin through the SAME pre-initialize window the app's handshake
+// reads (VX-180), so its honest "Variorum must be open" lands on the
+// `initialize`'s id — the request a client reports — never on a probe's. Each
+// pin drives only `MCPShim.run`, so it COMPILES on the pre-fix tree, where it
+// was watched RED.
 
 /// A shim inside a throwaway `Variorum.app` whose container (under a throwaway
 /// home) has no socket: every connect fails ENOENT — "Variorum must be open".
@@ -179,12 +178,11 @@ struct MCPShimClosedAppTests {
         #expect(finished() == .refused(.notRunning(errno: ENOENT)))
     }
 
-    /// VX-180's ladder, NIT 1: the refusal and the window echo ids by ONE
-    /// rule (`MCPOpeningWindow.isEchoableID`) — a frame the window would answer
+    /// The refusal and the window echo ids by ONE rule
+    /// (`MCPOpeningWindow.isEchoableID`) — a frame the window would answer
     /// as a request is exactly one whose id the refusal carries back. GREEN ON
-    /// BOTH SIDES by nature (the two copies agreed before; the NIT was
-    /// maintainability — "no red-on-old pin could exist", its reviewer): it
-    /// pins that they can no longer drift.
+    /// BOTH SIDES by nature (the two copies agreed before, so no red-on-old
+    /// pin could exist): it pins that they can no longer drift.
     @Test func theRefusalAndTheWindowEchoIDsByOneRule() throws {
         let ids = [#""s""#, "0", "4.5", "true", "null", #"{"a":1}"#, "[1]"]
         for id in ids {
