@@ -218,8 +218,8 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 58 | `Sources/VariorumMCP/MCPWriteTools+NoteLists.swift`: its header says every list item re-decides and spends inside its transaction; `apply_tag` items do not — found by batch 1B; VX-1184's ground | VX-1184 | DONE (2A-1, `e1b92841c`) — each item takes the single call's posture, both named; traced in 2A-1's record |
 | 59 | `Sync/SyncTransport.swift`: a comment says "exactly two endpoints" (A-15's twin) — found by PR 1's Fable 5.2 review (F6); a `Sync/` comment, under the slot | VX-1239 | DONE (2B-1, `1690cdd06`) — the protocol's doc names what it declares and inherits, and the three separate protocols |
 | 60 | `Sync/Repairs.swift`: a comment names the "I2 move/move race" (A-18's twin) — F6; a `Sync/` comment, under the slot | VX-1239 | DONE (2B-1, `2fbcdb97d`) — the place/place race, with SyncSpec §7's why-clause |
-| 61 | `Operations/Operations+Variant.swift`: a comment cites "the spec's fan_position=next" (VX-1243's twin) — F6 | VX-1243 | DONE (2B-2, this commit) — the doc says right after its source, pointer R-1236-7 (OperationContracts' `branchVariant` entry) |
-| 62 | `Operations/UndoStack.swift`'s header: "STRUCTURAL operations only", beside what the entry now covers (VX-1192's twin) — F6 | VX-1192 | TODO (PR 2, batch 2B) |
+| 61 | `Operations/Operations+Variant.swift`: a comment cites "the spec's fan_position=next" (VX-1243's twin) — F6 | VX-1243 | DONE (2B-2, `2c1b3a065`) — the doc says right after its source, pointer R-1236-7 (OperationContracts' `branchVariant` entry) |
+| 62 | `Operations/UndoStack.swift`'s header: "STRUCTURAL operations only", beside what the entry now covers (VX-1192's twin) — F6 | VX-1192 | DONE (2B-2, this commit) — the three buffer-writing acts named; the same paragraph's "every MCP-door write" takes A-10's exception (`save_commit`), one edit naming both tickets |
 | 63 | `Operations/Operations+MCPEdits.swift`: "EVERY MCP write registers one" (A-10's twin: `save_commit` registers none) — F6 | VX-1238 | TODO (PR 2, batch 2B) |
 | 64 | `Operations/Operations+MCPCommentAuthors.swift`: the same claim — F6 | VX-1238 | TODO (PR 2, batch 2B) |
 | 65 | The pointer cards in code folders (`Sources/VariorumCore/Sync/CLAUDE.md`, `App/Variorum/Variorum/Features/Editor/CLAUDE.md`, and the others VX-1141 placed): two still state the Fable-review default her ruling R-1233-30 retired — F7; each card read against root CLAUDE.md's Phase execution, the `Sync/` and `Protection/` cards under the slot | VX-1240 | TODO (PR 2, batch 2B) — 2B-1's part DONE (`6ffca949d`): the `Sync/` card's cast sentence now points at CLAUDE.md's Phase execution; the `Protection/` card read and left (no cast sentence, nothing Phase execution contradicts). The other three cards are 2B-2's |
@@ -1377,8 +1377,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | A-24 + row 56 `NoLiteralColourTests.swift` (`allowedForms`' doc; `allowed`'s item 2) — the fence checked before the edit: not on the harness branch's list | DONE (`4fdccdbfd`) |
 | Row 46 `Operations+TakeEdits.swift` (every comment in the file) | DONE (`64ab9158e`) |
 | Row 55 `BookStateCopy.swift` (`waitingLine`'s doc) | DONE (`7a9320f50`) |
-| Row 61 `Operations+Variant.swift` (`branchVariant`'s doc) | DONE (this commit) |
-| Row 62 `UndoStack.swift` | TODO |
+| Row 61 `Operations+Variant.swift` (`branchVariant`'s doc) | DONE (`2c1b3a065`) |
+| Row 62 `UndoStack.swift` (the class doc's first paragraph) | DONE (this commit) |
 | Rows 63–64 `Operations+MCPEdits.swift`, `Operations+MCPCommentAuthors.swift` | TODO |
 | Row 65 — the Editor, MCP and Server cards | TODO |
 | Verification — `swift build`, the core suites, `build-for-testing` | TODO |
