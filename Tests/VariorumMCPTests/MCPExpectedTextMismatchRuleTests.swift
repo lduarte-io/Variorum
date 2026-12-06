@@ -6,7 +6,7 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-760 (the VX-771 run, batch 2) — the pure rule behind edit_take's mismatch answer
+// VX-760 — the pure rule behind edit_take's mismatch answer
 // (`MCPExpectedTextMismatch.diagnose`), its place in THE ONE CHAIN
 // (`MCPWireRefusalCopy.spoken`), and the door's fallbacks (`expectedTextMismatch`):
 // where the door can prove nothing, the op's own refusal speaks as before. New API —
@@ -58,14 +58,14 @@ struct MCPExpectedTextMismatchRuleTests {
             let words = MCPExpectedTextMismatch(pattern: pattern, sentLength: 1, storedLength: 2).words
             #expect(!words.contains("while that gesture was landing"), "\(pattern): \(words)")
             #expect(words.hasSuffix("Nothing was written."), "\(pattern): \(words)")
-            // The ladder's round 1, NIT-2 (A JUSTIFIED EDIT): the noun agrees
-            // with its number — "1 character", never "1 characters".
+            // The noun agrees with its number — "1 character", never
+            // "1 characters".
             #expect(words.contains("expected_text is 1 character, the take 2"), "both lengths — \(pattern): \(words)")
             #expect(!words.contains("1 characters"), "\(pattern): \(words)")
         }
     }
 
-    /// NIT-2's other side: two or more (and zero) keep the plural.
+    /// The other side: two or more (and zero) keep the plural.
     @Test func theLengthsNounAgreesWithItsNumber() {
         let one = MCPExpectedTextMismatch(pattern: .startOfTake, sentLength: 1, storedLength: 1).words
         #expect(one.contains("expected_text is 1 character, the take 1"), "\(one)")

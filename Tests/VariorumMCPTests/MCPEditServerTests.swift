@@ -8,8 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-b U3 — THE EDIT RUNG END TO END, over a real socket driven by the SDK's
-// own `Client` (U1's harness). The verification bar's EDIT half: an edit
+// THE EDIT RUNG END TO END, over a real socket driven by the SDK's own
+// `Client` (the server harness). The verification bar's EDIT half: an edit
 // grant's `edit_take` lands bracketed by the named commits and a stale read
 // refuses; every structural act is one client-named undo entry; a suggest or
 // write-new grant PROVABLY cannot reach the edit tools; the in-transaction
@@ -30,24 +30,22 @@ private func call(
 
 private let editTools: Set<String> = [
     "edit_take", "divide_block", "merge_blocks", "move_block", "delete_block", "set_block_name",
-    // U4 (justified edit, the ritual): the carriage's edit doors.
+    // The carriage's edit doors.
     "put_back", "set_entry_date",
-    // VX-168 U2 (justified edit, the ritual): the deliberate acts — VX-169's
-    // commit and VX-174's merge button — are edit's too.
+    // VX-168: the deliberate acts — VX-169's commit and VX-174's merge
+    // button — are edit's too.
     "save_commit", "choose_take", "adopt_lens",
-    // VX-184 U4 (justified edit, the ritual): VX-195's edit parity inside a
-    // note — every tool is edit's.
+    // VX-195's edit parity inside a note — every tool is edit's.
     "edit_comment", "restore_comment",
     "delete_take", "archive_take", "unarchive_take", "set_take_label", "lock_take", "unlock_take",
     "restore_commit", "rename_commit", "rename_note", "delete_lens",
-    // VX-184 U5 (justified edit, the ritual): VX-196's edit parity across the
-    // library — every tool is edit's.
+    // VX-196's edit parity across the library — every tool is edit's.
     "rename_book", "finish_book", "reopen_book", "archive_book", "unarchive_book", "delete_book",
     "remove_note_from_book", "move_note_in_book", "rename_chapter", "delete_chapter", "move_chapter",
     "delete_note", "archive_note", "unarchive_note",
-    // VX-1047 / VX-1048 (justified edit, the ritual): the passage acts.
+    // VX-1047 / VX-1048: the passage acts.
     "extract_block", "move_span_to_take",
-    // VX-1049 (justified edit, the ritual): takes made blocks.
+    // VX-1049: takes made blocks.
     "take_to_block",
 ]
 
@@ -114,11 +112,10 @@ struct MCPEditServerTests {
                 "take_id": .string(takeID), "text": .string("Overwrite."), "expected_text": .string(asRead),
             ])
             #expect(stale.isError == true, "the client's read is stale now — refused, nothing written")
-            // VX-760 (A JUSTIFIED EDIT, the ritual — the VX-771 run, batch 2):
-            // the stale read still refuses on the op's own precondition, but the
-            // wire now says what the door can prove from the two texts instead of
-            // the raw case (`MCPExpectedTextMismatch`): here they differ from the
-            // first character.
+            // VX-760: the stale read refuses on the op's own precondition, and
+            // the wire says what the door can prove from the two texts, never
+            // the raw case (`MCPExpectedTextMismatch`): here they differ from
+            // the first character.
             #expect(text(stale).contains("they first differ at character 0 of expected_text"),
                     "the door's fact pattern: \(text(stale))")
             #expect(!text(stale).contains("bufferChangedSinceGesture"), "never the raw case: \(text(stale))")
@@ -130,7 +127,7 @@ struct MCPEditServerTests {
         }
     }
 
-    // MARK: - VX-197 (VX-336 U8a): edit_take's description says the dedupe
+    // MARK: - VX-197: edit_take's description says the dedupe
 
     /// The "before" commit is DEDUPED (`isDirty`, the standing rule every
     /// quiet occasion shares): none when the take's latest commit already
@@ -140,7 +137,7 @@ struct MCPEditServerTests {
     /// entry), and an edit's commits stay when it is undone (P-13nb-U3-2). The
     /// mechanics run here, and the description must say each of them — red on
     /// the old words, which promised a "before" commit on every edit (the
-    /// class Claude Code caught live on restore_commit in VX-184 U4).
+    /// class Claude Code caught live on restore_commit).
     @Test func editTakesBeforeCommitIsDedupedAndTheDescriptionSaysSo() async throws {
         let words = MCPToolCatalog.editTake.description
         #expect(words.contains("""
@@ -336,7 +333,7 @@ struct MCPEditServerTests {
     // MARK: - THE PROOF, edit half: suggest and write new cannot reach the edit rung
 
     /// **A SUGGEST OR WRITE-NEW GRANT PROVABLY CANNOT REACH `edit_take` OR THE
-    /// STRUCTURAL TOOLS** (the verification bar, U1/U2's pin discipline): a
+    /// STRUCTURAL TOOLS** (the verification bar's pin discipline): a
     /// client holding each rung below edit on the whole wing calls every edit
     /// tool aimed at her takes and blocks — each refuses at the rung, and
     /// every take, placement, block (its name and default) and commit is
@@ -351,29 +348,29 @@ struct MCPEditServerTests {
             let two = try h.operations.newBlock(in: note.id, text: "Her second.", registeringUndo: false)
             let branch = try h.operations.branchVariant(one.block.id, from: one.variant.id)
             try h.operations.autosave(branch.id, text: "her other take", charDelta: 3)
-            // U4: her tray holds a deleted block and a deleted take.
+            // Her tray holds a deleted block and a deleted take.
             let gone = try h.operations.newBlock(in: note.id, text: "Deleted.", registeringUndo: false)
             try h.operations.deleteBlock(gone.block.id)
             let deletedTake = try h.operations.branchVariant(two.block.id, from: two.variant.id)
             try h.operations.deleteVariant(deletedTake.id)
-            // VX-168 U2 (justified edit, the ritual): a lens of her note, for
-            // adopt_lens to aim at — and the snapshot reads the lens rows too
-            // (an adoption would mint one and move pointers).
+            // VX-168: a lens of her note, for adopt_lens to aim at — and the
+            // snapshot reads the lens rows too (an adoption would mint one and
+            // move pointers).
             let lens = try h.operations.createLens(post: note.id, name: "hers")
             _ = try h.operations.setLensChoice(lens: lens.id, block: one.block.id, variant: branch.id)
-            // VX-184 U4 (justified edit, the ritual): a comment of hers and a
-            // deleted one, for VX-195's comment tools to aim at — and the
-            // snapshot reads every comment row and every title too.
+            // A comment of hers and a deleted one, for VX-195's comment tools
+            // to aim at — and the snapshot reads every comment row and every
+            // title too.
             let hersComment = try h.operations.addBlockComment(to: one.block.id, text: "her working note")
             let hersDeleted = try h.operations.addBlockComment(to: two.block.id, text: "her deleted note")
             try h.operations.deleteBlockComment(hersDeleted.id)
             // …and a commit of hers (her take rewritten since), for the commit tools.
             let hersCommit = try h.operations.commit(branch.id, message: "hers")
             try h.operations.autosave(branch.id, text: "her other take, revised", charDelta: 9)
-            // VX-184 U5 (justified edit, the ritual): a BOOK of hers holding both
-            // notes, with a chapter, for VX-196's library tools to aim at — and
-            // the snapshot reads every book, membership and chapter row, and
-            // every note's archive and deletion stamps, too.
+            // A BOOK of hers holding both notes, with a chapter, for VX-196's
+            // library tools to aim at — and the snapshot reads every book,
+            // membership and chapter row, and every note's archive and deletion
+            // stamps, too.
             let hersBook = try h.operations.createReading(name: "her book", kind: .book)
             for post in [note, other] { _ = try h.operations.addPostToReading(post.id, to: hersBook.id) }
             let hersChapter = try h.operations.createSection(in: hersBook.id, name: "her chapter")
@@ -405,12 +402,11 @@ struct MCPEditServerTests {
                 ("put_back", ["block_id": .string(gone.block.id)]),
                 ("put_back", ["take_id": .string(deletedTake.id)]),
                 ("set_entry_date", ["note_id": .string(note.id), "entry_date": .string("2019-03-04")]),
-                // VX-168 U2 (justified edit, the ritual): the deliberate acts.
+                // VX-168: the deliberate acts.
                 ("save_commit", ["take_id": .string(one.variant.id), "message": .string("x")]),
                 ("choose_take", ["take_id": .string(branch.id)]),
                 ("adopt_lens", ["lens_id": .string(lens.id)]),
-                // VX-184 U4 (justified edit, the ritual): VX-195's tools, each
-                // aimed at what is hers.
+                // VX-195's tools, each aimed at what is hers.
                 ("edit_comment", ["comment_id": .string(hersComment.id), "text": .string("x"),
                                   "expected_text": .string("her working note")]),
                 ("restore_comment", ["comment_id": .string(hersDeleted.id)]),
@@ -425,8 +421,7 @@ struct MCPEditServerTests {
                 ("rename_commit", ["commit_id": .string(hersCommit.id), "message": .string("x")]),
                 ("rename_note", ["note_id": .string(note.id), "title": .string("x")]),
                 ("delete_lens", ["lens_id": .string(lens.id)]),
-                // VX-184 U5 (justified edit, the ritual): VX-196's tools, each
-                // aimed at what is hers.
+                // VX-196's tools, each aimed at what is hers.
                 ("rename_book", ["book_id": .string(hersBook.id), "name": .string("x")]),
                 ("finish_book", ["book_id": .string(hersBook.id)]),
                 ("reopen_book", ["book_id": .string(hersBook.id)]),
@@ -442,12 +437,12 @@ struct MCPEditServerTests {
                 ("delete_note", ["note_id": .string(note.id)]),
                 ("archive_note", ["note_id": .string(note.id)]),
                 ("unarchive_note", ["note_id": .string(other.id)]),
-                // VX-1047 / VX-1048 (justified edit, the ritual): the passage
-                // acts, aimed at her block and her take.
+                // VX-1047 / VX-1048: the passage acts, aimed at her block and
+                // her take.
                 ("extract_block", ["block_id": .string(one.block.id), "starts_with": .string("Its end.")]),
                 ("move_span_to_take", ["take_id": .string(one.variant.id), "passage": .string("Its end.")]),
-                // VX-1049 (justified edit, the ritual): takes made blocks, both
-                // forms, aimed at her take and her block.
+                // VX-1049: takes made blocks, both forms, aimed at her take and
+                // her block.
                 ("take_to_block", ["take_id": .string(branch.id)]),
                 ("take_to_block", ["block_id": .string(one.block.id)]),
             ]
@@ -501,9 +496,8 @@ struct MCPEditServerTests {
             let noteID = try #require(try json(created)["note_id"] as? String)
             let read = try json(try await call(connection, "read_note", ["note_id": .string(noteID), "with_ids": .bool(true)]))
             let blocks = try #require(read["blocks"] as? [[String: Any]])
-            // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-186): a block no longer
-            // carries its shown text twice; it names its shown take, whose entry
-            // carries the text once (`shownText`). Same assertion, new address.
+            // VX-186: a block names its shown take, whose entry carries the
+            // text once (`shownText`).
             #expect(blocks.map(shownText) == ["Woke early.\n\nThe kettle, the window.", "Went out."])
             #expect(blocks.first?["name"] as? String == "morning")
             #expect((blocks.last?["takes"] as? [[String: Any]])?.last?["label"] as? String == "pt")
@@ -564,13 +558,12 @@ struct MCPEditServerTests {
         }
     }
 
-    // MARK: - THE GUARD closes the decide/act gap (the U2 ladder's F2)
+    // MARK: - THE GUARD closes the decide/act gap
 
     /// The server's snapshot decision ALLOWED this edit; then — as a sync
     /// apply would — the note was marked Private before the act's
     /// transaction opened. The act re-decides inside its own transaction and
-    /// refuses whole: nothing written, no undo entry, the one answer (13n-c
-    /// U1, T-2 — it said the Private words before).
+    /// refuses whole: nothing written, no undo entry, the one answer (T-2).
     @Test func aFenceLandingAfterTheDecisionIsCaughtInsideTheActsTransaction() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -600,8 +593,8 @@ struct MCPEditServerTests {
                     undoLabel: "claude-code's edit", guardedBy: guarded)
                 Issue.record("the act landed past a fence closed after the decision")
             } catch let refused as MCPWriteTools.Refused {
-                // 13n-c U1 (justified edit, the ritual — T-2): a fenced note's
-                // refusal is the ONE answer on every road, the guard's included.
+                // T-2: a fenced note's refusal is the ONE answer on every road,
+                // the guard's included.
                 #expect(refused.outcome.text == MCPRefusalCopy.words(.notShared, .note))
             }
             #expect(try await h.database.read { try Queries.renderedText($0, containerID: note.id) } == "hers")

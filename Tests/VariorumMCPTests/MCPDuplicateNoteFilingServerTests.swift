@@ -8,11 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-371 (VX-383 U2 — the run record `notes/plans/fixes/vx-383-duplicate-note.md`, D-C-4 and
-// the U2 UNIT RECORD): `duplicate_note` FILES ITS COPY INTO A BOOK, as `create_note` can. Her
-// words (QUESTIONS #227, 2026-10-15): *"it seems weird to me that if an AI creates a note it can
-// put it in a book with write new but it can't do that for a note it duplicated."* And the wire's
-// edge of VX-372: `with_tags` (default true — her door's default; false copies no tags).
+// VX-371 (`notes/plans/fixes/vx-383-duplicate-note.md`): `duplicate_note` FILES ITS COPY INTO
+// A BOOK, as `create_note` can — a client that may put a note it creates into a book at write
+// new may put a note it duplicated there too. And the wire's edge of VX-372: `with_tags`
+// (default true — her door's default; false copies no tags).
 //
 // - `book_id` (+ optional `section_id`): READ on the source (+ the fence, unchanged) and WRITE NEW
 //   on the destination BOOK through the decision `create_note` uses; a book of another wing
@@ -393,7 +392,7 @@ struct MCPDuplicateNoteFilingServerTests {
     /// The destination COLLECTS one of the copy's tags: the membership comes first, so the copy
     /// is ONE member, filed in its chapter, never an arrival — and the applications are then
     /// heard by the OTHER books (one the client can't read is not said at all — VX-825).
-    /// **RED on old:** the wing's refusal. (The ORDER's own red is the U2 record's revert check.)
+    /// **RED on old:** the wing's refusal. (The ORDER's own red is the run record's revert check.)
     @Test func aDestinationThatCollectsItsTagTakesTheCopyOnceFiledInItsChapter() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -421,8 +420,8 @@ struct MCPDuplicateNoteFilingServerTests {
                     "ONE row, a member, filed — never an arrival: \(rows)")
             #expect(try await members(h, hidden.id).contains(copyID), "the other collecting book heard the tag")
             #expect(answer["tag_ids"] as? [String] == [essay.id])
-            // VX-825 (the VX-809 run, batch 1 — a JUSTIFIED EDIT, her R-825): the
-            // book the client can't read is neither named nor counted any more.
+            // VX-825 (R-825): the book the client can't read is neither named
+            // nor counted.
             #expect(answer["landed"] as? String
                     == "the end of \u{201C}drafts\u{201D}, in its chapter \u{201C}second drafts\u{201D}",
                     "\(answer["landed"] ?? "-")")
@@ -466,7 +465,7 @@ struct MCPDuplicateNoteFilingServerTests {
     /// A FINISHED book and a FULL one refuse through the one refusal chain (the app's table — the
     /// harness's `Refused: …`); a GATHERING's id is no book's (the not-shared shape, as for
     /// `create_note`); each mints nothing. An ARCHIVED book takes the explicit add (AppSpec §9's
-    /// 13i-e family: no `readingArchived` refusal exists). **RED on old:** `book_id` was ignored —
+    /// book archive: no `readingArchived` refusal exists). **RED on old:** `book_id` was ignored —
     /// every call landed in the Pool.
     @Test func aFinishedOrFullBookRefusesInHerWordsAGatheringIsNoBookAndAnArchivedOneTakesIt() async throws {
         let h = try ServerHarness()
