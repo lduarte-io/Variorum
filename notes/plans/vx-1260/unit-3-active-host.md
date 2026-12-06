@@ -100,3 +100,23 @@ grep -a -m2 '◇ Suite' "$LOG"    # the hold's suite must be the first
 ```
 
 No `-only-testing`: the whole target runs, the hold first and the close last, nothing added. **The count:** whole-1 (units 1 and 2, the normal host) read "6942 tests in 1213 suites", executed 6909; this tree adds the road's 4 tests in 2 suites, so about 6,946 tests in 1,215 suites and **at least 6,913 executed**. It runs in its own session (setsid) and is polled. It holds the screen and the keyboard for the whole run (≈ 55 min); the author guard is read once, at the act — her arrival mid-run is not guarded (INV-FRONT §3b) — so it wants the machine left alone, as the pointer-injection suites already do.
+
+## FOR THE ORCHESTRATOR
+
+1. **Every hosted run now holds the road's two suites** — unasked they do nothing but their order pins, so the normal whole-Mac gate gains 4 tests in 2 suites (about 6,946 tests in 1,215 suites on this tree). Gate predictions should count them.
+2. **The order rule is measured, not documented.** The order pins guard the FILE NAMES; a change of the rule itself (an Xcode update) would show as the hold's suite not first in an activated log. The whole-run command greps the first `◇ Suite` line, and the READY line prints the host's age and window count (a fresh host is a few seconds old with a handful of windows).
+3. **The app's own became-active hook runs once, at the act (TRACED, read only):** `sanitizeWindowFrames()` over the host's visible windows at that moment (only the host's own — the hold is the first suite), and `calmAsks.noteActive()`, which the host's launch already ran the same day (`CalmAskScheduler.start()` calls it), so no new day of use lands in the `io.lduarte.Variorum.debug` defaults. No footprint beyond the activation itself.
+4. **The close is strict by the brief's words:** any resign fails it, even when the app comes back. A grep of the Mac test target finds no `deactivate()`, `NSApp.hide` or own `activate` call outside the scratchpad, so no suite resigns on purpose today; the measuring run will say whether anything resigns by accident.
+5. **The hold's bound is 60 s** (INV-FRONT's probe used 120 s): the script acts within seconds of READY; a run nobody brings forward fails by name after 60 s.
+6. **Nothing outside the fence moved:** no skill, runbook, README or canon line. Adopting the road in a gate line is one word in front of the skills' commands — the docs pass's or hers. The script sits at `Tools/active-host` (not under `Tools/WalkKit/`, whose README is another effort's) and reuses the walk kit's guard and act line.
+7. **The script's pins run by hand** (≈ 35 s, headless), as the walk kit's pins do; nothing runs them at a gate. Offered, not built: a core-package test that runs `zsh Tools/active-host-pins.zsh` and reads its exit, so a gate would catch a broken refusal.
+8. **A host restarted mid-run** ("Restarting after unexpected exit") makes the close fail by name ("no hold ran in this host process") — by design: the crash is already a red, and the activity after it was never vouched for.
+9. **The whole activated run holds her keyboard for its whole length**; the author guard is read once, at the act. Her arrival mid-run is not guarded (INV-FRONT §3b) — the same "nobody at the machine" rule the pointer-injection suites already need.
+
+## WHAT THIS SESSION HAS NOT VERIFIED (each PENDING the window unless said)
+
+- Any hosted run: the hold's wait and record, the close's verdict, the order pins inside the host (the folder read under the sandbox — `VersionSchemeTests` reads the same tree in every gate), the script's real act and read-back.
+- `ps -E` on the real hosted host from outside (the VX-1233 photos read the variable names from INSIDE; if the outside read fails the script refuses 84 — fail-closed, and the leg says so).
+- That `xcodebuild` relays the READY line promptly (the VX-1233 Fact leg's act came ≈ 0.9 s after its hold printed — consistent with a live relay, not proven).
+- The locked-screen key live (pinned through the shim only).
+- The wrapper around `xcodebuild test` (build and test) — pinned with the fake command only; every leg here is `test-without-building`.
