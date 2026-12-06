@@ -281,6 +281,20 @@ Her words: "we should definitely try bringing it forward from outside." Her defa
 
 **What you return:** the road in a paragraph · the script's usage text · the refusal table with its pins · the legs' result lines and the hold's and close's printed records · what the two suites and the forced Esc test did in the active host · the exact command the orchestrator runs for the whole activated run (a zsh block, from `App/Variorum/`, on your prebuilt products in `DerivedData/vx1260-u3`), with the expected count floor · anything under FOR THE ORCHESTRATOR · what you did not verify.
 
+### COMMENT PASS BRIEF — the final comment pass over every file the run touched (CLAUDE.md's comment rule; LIVE STATUS row 6)
+
+**Comments only.** Your record is `notes/plans/vx-1260/comment-pass.md` (NOT DONE first line, LIVE STATUS, from the first commit).
+
+**Required reading, yourself:** CLAUDE.md (its "Comments in code" section is the rule — VX-1141) and the canon it loads · this plan's FINDINGS and ARCHITECT'S RULINGS (so a comment states what is true now) · every unit record under `notes/plans/vx-1260/` far enough to know what each changed file's comments must now say.
+
+**The files:** every file this run changed, listed by `git diff --name-only origin/main HEAD -- ':!notes'` on the final tree (the Mac and phone test files, the core test files, `Tools/active-host`, `Tools/active-host-pins.zsh`).
+
+**The pass, per file:** (1) a claim the run falsified is corrected IN PLACE (never an amendment under the old sentence); (2) the touched comments are reduced to what is necessary — what is true now and why it must stay so, at most one pointer (a ticket, a QUESTIONS number, a `notes/` path); no dates, no her-words, no ladder, round, unit or window ids, no "VX-1260 unit N" narration, no status words, no counts no pin derives, no line-number pointers; (3) KEPT whole: test oracle explanations and measured AppKit/TextKit mechanism notes (the misroute's road, the flash's mechanism, the activation facts) — those are always necessary. Comments the run did not touch in a file stay unless they are false now. The two scripts' usage headers are documentation: keep them complete and true.
+
+**The proof it is comments only:** the comment-stripped diff of every Swift file against its pre-pass state is empty (write how you checked it), and one `build-for-testing` of the Mac target, the phone target and `swift build` of the core package succeed. No hosted run is owed for a comment-only change. Then the final products: the Mac into `DerivedData/vx1260-final`, the phone into `DerivedData/vx1260-final-phone` — the ladder and the gate use them.
+
+**What you return:** the files and what changed in each, in a table; the proof; the final SHA; anything FOR THE ORCHESTRATOR.
+
 ### UNIT 3 BRIEF, SECOND SESSION — what the whole activated run found, handled (VX-1263)
 
 The measuring run is row 3w; its findings are F-1260-3, -4 and -5 and the premise reds named there. A-1260-4 (with her words under it) decides what "handled" means: every red traced to a named cause and handled so no test pins less; a real app difference is ticketed and pinned against its ticket; no test is left failing, skipped or switched off; a test whose premise cannot exist in an active app runs in a pass of its own. Your record continues `notes/plans/vx-1260/unit-3-active-host.md` (a SECOND SESSION section with its own NOT DONE line and LIVE STATUS, from your first commit).
