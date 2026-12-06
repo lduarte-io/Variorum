@@ -39,7 +39,7 @@ States: **HERS** (a ruling or a look only she gives) · **TICKET** (already carr
 | A4 | A custom colour's ink (P-1151-B3-3) | HERS, at the look |
 | A5 | The colour popover's ways out (P-1151-R1-2, -R1-3, -R2-1, -R4-1) | HERS, at the look |
 | A6 | `tag.color`'s privacy class — plain, or encrypted before the marker-16 deploy (would ride VX-1186's `Sync/` diff) | HERS |
-| A7 | The air under a new note (P-1151-R2-2) | HERS, at the look |
+| A7 | The air under a new note (P-1151-R2-2) | RULED — "the air under the new note was fine." (as built; THE LOOK step 2) |
 | A8 | The smaller calls (P-1151-B3-1, -4, -5, -7, -8, -9, -10 · B4-1, -3, -4 · B5-1, -3 · B5b-1, -2 · R1-1 · R1-4 · B6-1 · W-1) | HERS — accept as built, or name any |
 | A9 | The wording family (the popover's words, the Delete Unused Tags lines, the confirm's undo sentence) | HERS |
 | A10 | VX-1221 — the seven places a tag's name still shows uncoloured | HERS, at the look (TICKET VX-1221, Needs Lillian) |
@@ -135,6 +135,32 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 - **R-1233-2 — dec3's overnight calls: all three ticked** — "VX-1168's targeted re-run", "VX-1151's targeted re-run", "Sync slot: VX-1186, then VX-1158". Rows B2 and B3 are RULED. (B1, the read of VX-982's gate, waits for the investigation.)
 - **R-1233-3 — VX-984's provisional calls: "Confirm all four".** A-984-21, A-984-14, A-984-22 and the heap-limit pragmas in the source-walk pin stand as built. Rows E3–E6 are RULED; E2 (A-984-24) is overtaken by the investigation.
 - **R-1233-4 — VX-1168's handoff: "Yes, after the five".** Section F joins this sitting as its last group.
+
+## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
+
+Her word (2026-12-05): "I need you to keep track of every other step we have to go through, because I will give you feedback on them one by one or a couple at a time."
+
+| # | Where · what to do | What it decides | State |
+|---|---|---|---|
+| 1 | "this week" — drag a note onto another lane's heading | The drop line under the lane's name (P-1151-B5b-1) | **DONE — "dragging a note looks good."** Accepted as built. |
+| 2 | "this week" — a lane's "+" on screen, then one below the bottom edge; the gap under the new note | The least move (R-1151-13); the air under a new note (P-1151-R2-2) | **DONE, with a finding.** On screen: "when i hit new note, the whole page briefly flashed like all the content disappeared (but only the content BELOW the note, not the content above, and the screen didn't move)." → VX-1258. Below the edge: "the page did move just enough to show the new note." The air: "the air under the new note was fine." — P-1151-R2-2 stays as built (one move, never a second). |
+| 3 | "this week" ▸ List — let go of a dragged note over the notes of a lane that already has some | VX-1230: should List take that drop | **ASKED — explained to her; her call owed.** Her words: "i don't know what 'drop a note onto a filled lane's rows' means … on the left it can be dragged in between other notes but on the right in list it can only be brought right below the top." |
+| 4 | "outdoors" — drag a note into the empty walk lane, just under its heading; right-click the empty room under it | The empty lane's drop (VX-1146); the room's own menu (P-1151-R1-1) | NEXT |
+| 5 | "Shared name" ▸ "walk chapter" — the chapter's "+"; drag a note toward the chapter's heading | The least move on a chapter; VX-1228 (the drop line reads as the end of the chapter above) | — |
+| 6 | Settings ▸ Tags — press a swatch: the twelve | The names and hues (P-1151-B3-2) | — |
+| 7 | The colour popover's ways out (a default; a hex and ⏎; the well and the Colors panel; ⎋; a click away) | P-1151-R1-2, -R1-3, -R2-1, -R4-1 | — |
+| 8 | `monday`, `garden`, `walk` — custom colours, light and dark | A custom colour's ink (P-1151-B3-3) | — |
+| 9 | A tag with no colour — its automatic colour in a dashed ring | P-1151-B3-4 | — |
+| 10 | "Delete N unused tags…" — the line about the walk lane; cancel | Those words (P-1151-B4-2) | — |
+| 11 | New Gathering — two tags, the "a lane for each tag" chip | The quick path (R-1151-14; P-1151-B5b-2) | — |
+| 12 | VX-1221's seven places a tag's name is uncoloured | Which get colour | — |
+| 13 | VX-1225 — a tag field's list of matching tags draws under the page | Seen, or not | — |
+
+After the look, not tied to a step: `tag.color`'s privacy class (A6) · the smaller calls (A8) · the wording family (A9) · the 1.7 notes (A3) · the dangling-wing question (A12) · the merge (A13).
+
+### Findings from the look
+
+- **F-L1 — a lane's "+" still flashes the notes below the new note (step 2; VX-1258, Medium, Todo, under VX-1232).** VX-1148 was her own report of this flash. VX-1151's record names two mechanisms and shipped the fix for one; the second fix (a flatter Outline column) was built and then reverted as P-1151-R1-4 because its hosted pin stayed green without it — and the same record predicted that with the first fix in, the second mechanism would show as rows going blank ON the page. Her report matches that prediction (a READING until a live trace or a frame-by-frame recording confirms it). The hosted pin passes on this build while the live app flashes. **Hers to choose:** whether this gates PR #60's merge or 1.7, and whether P-1151-R1-4's revert is overturned.
 
 ## THE DOCS RECONCILIATION ROUND — inputs gathered, a draft shape for her (nothing here is ruled)
 
