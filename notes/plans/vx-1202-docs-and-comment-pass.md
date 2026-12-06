@@ -1127,3 +1127,19 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 - `MCPRestoreServerTests.swift`'s header breaks one sentence across a short line ("RESTORED rows: the books it returned into" / "named only where readable") — a wrap oddity with no forbidden content, left as the rule asks.
 - `MCPSetupKeyServerTests.swift` points at `MCPSetupKeyImpostorTests`, a core suite whose struct lives in `Tests/VariorumCoreTests/MCPSetupKeyTabTests.swift` (the file and struct names differ) — the pointer resolves; the naming is a test-code question.
 - `MCPOwnActivityServerTests.swift`'s header named only two of the five target-less refused-row classes; it now points at `MCPOwnActivity.hidesTarget` for the whole set rather than listing it (a list that falls behind is a caller inventory).
+
+### Batch 2A-5 — LIVE STATUS (the implementer's)
+
+**Scope:** the last 39 Swift files of `Tests/VariorumMCPTests/` in sorted `git ls-files` order, `MCPShimAppClosedLineTests.swift` through `ModuleLinkTests.swift`, comment-only; this session's part of ledger row 43. **Base:** `356ceb90e`. **Read in full before any edit:** CLAUDE.md's "Comments in code"; this file's HER KICKOFF, WHAT GOVERNS THIS RUN, ENVIRONMENT TRAPS, THE NO-BEHAVIOUR RULE, THE COMMENT RULE AS THIS PASS APPLIES IT, BATCH 2A — BRIEF and the 2A-1 to 2A-4 LIVE STATUS sections; `notes/MCPSpec.md` in full; the VX-1141 form in `Operations+MCPWrites.swift`. **The fence:** `git diff --name-only origin/main...origin/vx-1260-what-the-gate-sees` lists four hosted app test files, two `Tools/` scripts and the harness run's notes; no `vx-1261-*` branch exists; no file of this batch meets the harness run. **A QUIET ORDER from the stage coordinator holds** (relayed in the orchestrator's brief): no `swift build`, `swift test` or `xcodebuild` runs in this session until a lift message arrives.
+
+**The file set (39):** `MCPShimAppClosedLineTests`, `MCPShimClosedAppTests`, `MCPShimTests`, `MCPShowActivityLogFailureServerTests`, `MCPShowCompareServerTests`, `MCPShowOfferServerTests`, `MCPShowServerTests`, `MCPSizeCapTests`, `MCPSocketPathServerTests`, `MCPSpellingNoOpServerTests`, `MCPStaleStartServerTests`, `MCPStalledReaderPoolTests`, `MCPStarServerTests`, `MCPStopEndsConnectionGrantsServerTests`, `MCPStopRoadsServerTests`, `MCPStoreFailureWordsServerTests`, `MCPTagTruthServerTests`, `MCPTakeEditServerTests`, `MCPTakeLabelFormServerTests`, `MCPTakeToBlockServerTests`, `MCPTextDigestTests`, `MCPTrailDialFingerprintTests`, `MCPTwoStoreCatalogArms`, `MCPTwoStoreCatalogArms+BookSettings`, `MCPTwoStoreCatalogArms+Diverge`, `MCPTwoStoreCatalogArms+DuplicateBook`, `MCPTwoStoreCatalogArms+Restore`, `MCPTwoStoreCatalogArms+Shelves`, `MCPTwoStoreCatalogServerTests`, `MCPUndeclaredArgumentsServerTests`, `MCPUnlinkVersionsServerTests`, `MCPWingCopyServerTests`, `MCPWingMoveServerTests`, `MCPWingReachServerTests`, `MCPWireIntakeNeverFencesServerTests`, `MCPWireNeutralityTests`, `MCPWriteDigestServerTests`, `MCPWriteServerTests`, `ModuleLinkTests` (all `.swift`; 10,788 lines).
+
+**The proof, per file, before each commit:** the lexer 2A-1 to 2A-4 used (string literals, multi-line and raw strings and interpolation honoured; line and nested block comments removed; trailing whitespace and blank lines dropped), copied to this session's scratch, compares each changed file against `356ceb90e`.
+
+| Files | State |
+|---|---|
+| Group 1 — `MCPShimAppClosedLineTests` … `MCPSpellingNoOpServerTests` (10 files) | IN PROGRESS |
+| Group 2 — `MCPStaleStartServerTests` … `MCPTextDigestTests` (11 files) | TODO |
+| Group 3 — `MCPTrailDialFingerprintTests` … `MCPUnlinkVersionsServerTests` (10 files) | TODO |
+| Group 4 — `MCPWingCopyServerTests` … `ModuleLinkTests` (8 files) | TODO |
+| Verification — `swift build`, `swift test --filter VariorumMCPTests` | PENDING (the quiet order) |
