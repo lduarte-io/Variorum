@@ -130,8 +130,9 @@ struct MCPShowOfferServerTests {
 
     /// MOVE AT ONCE: in front in a full window it moves and answers `{"shown":true}` byte for
     /// byte (the move's answer unchanged); in another window or away it is the ask — never
-    /// refused for where she stands (the amendment's letter), never moved. Activity: the
-    /// move keeps show_in_app's own row, each ask its own. **RED on `rev676`** (away refused).
+    /// refused for where she stands (the frontmost-only refusal is retired), never moved.
+    /// Activity: the move keeps show_in_app's own row, each ask its own. **RED on `rev676`**
+    /// (away refused).
     @Test func moveAtOnceMovesInFrontOnlyAndEveryArrivalAwayIsTheAsk() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

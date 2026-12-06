@@ -8,21 +8,19 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// A-809-11 — THE F-5 BUILD ON THE WIRE (the VX-809 run, batch 3; PROVISIONAL
-// P-809-8): an intake seat a WIRE applying act triggers never fences the note.
-// FINDING F-5 (batch 1's record): a client's act applied a tag (or a star), a
-// PRIVATE book — or THE daily Journal — collecting it SEATED the note, and the
-// client's NEXT read of its own subject answered not-shared: the topic channel
-// her R-825 named ("the book subject alone could tell you something"). Now the
-// would-be seat BELLS — an arrival is no membership, so no fence — on every
-// road through the one application road: `apply_tag`, `set_starred`,
+// A-809-11 (P-809-8): an intake seat a WIRE applying act triggers never fences
+// the note. The finding: a client's act applied a tag (or a star), a PRIVATE
+// book — or THE daily Journal — collecting it SEATED the note, and the client's
+// NEXT read of its own subject answered not-shared: the topic channel R-825
+// named. The would-be seat BELLS — an arrival is no membership, so no fence —
+// on every road through the one application road: `apply_tag`, `set_starred`,
 // `duplicate_note`'s tags, a book's outflow on `create_note`. Each pin drives a
 // real client over the socket and asserts the STATE (the arrival row exists, no
 // membership row, the note unfenced) and the client's next read SERVING.
 //
-// RED ON OLD: every pin here (and the catalog's F-5 rows) compiles on the
-// pre-fix tree and fails there on content — the seat lands, the note is
-// fenced, the next read answers the not-shared shape (the record's B3-3).
+// RED ON OLD: every pin here (and the catalog's rows for these roads) compiles
+// on the pre-fix tree and fails there on content — the seat lands, the note is
+// fenced, the next read answers the not-shared shape.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,

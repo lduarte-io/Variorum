@@ -9,24 +9,22 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-254 (VX-336 U7 — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U7 UNIT RECORD D-254-1…6 and THE ORCHESTRATOR'S RULINGS ON U7's FORKS): A WRITE
+// VX-254 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): A WRITE
 // PROVES ITS OWN WORDS. Her bilingual-book run's one transcription slip
-// ("beliscáu" → "beliscou", ch. 11) was caught only by reading 130k characters
-// back. Every tool that writes a take's text from words the client SENT now
-// answers, per take, `sha256`: the SHA-256 of the take's text exactly as the act
-// stored it, its UTF-8 bytes in lowercase hex, nothing normalized or trimmed — so
-// the client digests its own source and compares, no read-back. The minted
+// ("beliscáu" → "beliscou", ch. 11) was caught only by reading the book back.
+// Every tool that writes a take's text from words the client SENT answers, per
+// take, `sha256`: the SHA-256 of the take's text exactly as the act stored it,
+// its UTF-8 bytes in lowercase hex, nothing normalized or trimmed — so the
+// client digests its own source and compares, no read-back. The minted
 // records (`create_note`, `import_document` one document, `insert_blocks`,
 // `duplicate_note`) carry it on every take object (`MCPMintedBlocks`, the one
 // encoder); the flat answers (`add_take`, `edit_take`, `restore_commit`) one key;
 // `add_takes` a `takes` list of objects beside its unchanged `take_ids` (F-254-5
 // (a), the no-positional rule). Ruled OUT (guards below, green on both sides):
 // `divide_block` / `merge_blocks` (F-254-2 (b) — no words sent; the halves come
-// from the seam rule). The book-form import was ruled out too (F-254-4 (a)) until
-// VX-567 (the VX-620 run, batch 3 — PROVISIONAL RB-4) flipped it DELIBERATELY: its
-// answer now carries every note's records with each take's digest
-// (`MCPBookImportRecordsServerTests`; the flipped guard in `MCPMintedAnswerServerTests`).
+// from the seam rule). The book-form import answers them too (VX-567, RB-4): every
+// note's records with each take's digest (`MCPBookImportRecordsServerTests`; the
+// guard it flipped is in `MCPMintedAnswerServerTests`).
 //
 // Wire only (the SDK's own client over a real socket). Every expected digest is
 // computed HERE, by CryptoKit over the text's UTF-8 bytes — never by the product's
@@ -366,21 +364,18 @@ struct MCPWriteDigestServerTests {
         }
     }
 
-    // MARK: - THE U+0000 CHECK (VX-357 — FIXED in VX-348 U1; was the carried OWED 2)
+    // MARK: - THE U+0000 CHECK (VX-357)
 
-    /// **VX-357, FLIPPED from the known issue it was pinned as** (builder A,
-    /// 2026-10-14: a take holding U+0000 was STORED TRUNCATED at its first NUL
-    /// — GRDB binds TEXT with length -1, `StandardLibrary.swift:625`, so
-    /// "before\0after" (12 bytes) landed as "before" (6) while the answer's
-    /// sha256 digested the 12 bytes sent: the one case where the digest
-    /// overclaimed). Her ruling (2026-10-15): STRIP it in the operations layer
-    /// and, on this door, ALWAYS say it. So the store keeps "beforeafter" (11
-    /// bytes — nothing after the null is lost), `read_note` returns it, the
-    /// answer's sha256 digests exactly that (the stored text — the fingerprint
-    /// stays true), and `null_characters_removed` says 1. RED ON OLD: the store
-    /// held 6 bytes, a read returned "before", the digest was the sent bytes'
-    /// and no count was said (the run record's red-on-old leg, on the pre-fix
-    /// tree).
+    /// **VX-357 — a take holding U+0000.** Unstripped, it was STORED TRUNCATED
+    /// at its first NUL — GRDB binds TEXT with length -1, so "before\0after"
+    /// (12 bytes) landed as "before" (6) while the answer's sha256 digested the
+    /// 12 bytes sent: the one case where the digest overclaimed. The operations
+    /// layer STRIPS it, and this door ALWAYS says so: the store keeps
+    /// "beforeafter" (11 bytes — nothing after the null is lost), `read_note`
+    /// returns it, the answer's sha256 digests exactly that (the stored text —
+    /// the fingerprint stays true), and `null_characters_removed` says 1. RED
+    /// ON OLD: the store held 6 bytes, a read returned "before", the digest was
+    /// the sent bytes' and no count was said.
     @Test func aTakeHoldingUPlus0000IsStoredWithoutItAndTheAnswerSaysHowMany() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -413,7 +408,7 @@ struct MCPWriteDigestServerTests {
 
     // MARK: - GUARDS (green on both sides, by design — not red pins)
 
-    /// F-254-2 (b), ruled: a divide or a merge sends no words — its halves
+    /// F-254-2 (b): a divide or a merge sends no words — its halves
     /// come from the seam rule — so neither answers a digest (`ids_only`
     /// pages verify them); the structural core's result types stay untouched.
     @Test func divideAndMergeAnswerNoDigest() async throws {

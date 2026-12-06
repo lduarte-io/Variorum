@@ -5,11 +5,11 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// 13n-c Stage B R1 — B13 + the orchestrator's O-2: EVERYTHING THE SERVER CAN
-// SAY assumes no one's pronouns. Variorum ships to anyone; the advice, the tool
-// descriptions and every refusal or ask sentence a client reads name "the
-// author" (or "they"), never "she"/"her". The app's own faces speak to the
-// user as "you" and are not swept here — only what crosses the wire.
+// O-2: EVERYTHING THE SERVER CAN SAY assumes no one's pronouns. Variorum ships
+// to anyone; the advice, the tool descriptions and every refusal or ask
+// sentence a client reads name "the author" (or "they"), never "she"/"her". The
+// app's own faces speak to the user as "you" and are not swept here — only
+// what crosses the wire.
 //
 // Two nets, so a new string cannot slip between them: the VALUES the server
 // sends (the advice, every tool as the SDK encodes it, every refusal sentence
@@ -18,11 +18,11 @@ import Testing
 // (`MCPHostHooks.refusalWords` speaks `OpsRefusalCopy.message(for:)` to the
 // client).
 //
-// 13n-c Stage B R2-3 (a guard widening — everything it adds is clean today, so
-// it is green on both sides by design): the source net now reads the FIRST
-// table the wire consults — the Mac's `Variorum/Registry/OpsRefusalCopy.swift`,
-// which falls through to the shared `OpsRefusalTable.swift` — and every copy
-// file either table delegates a refusal sentence to (`BookNameCopy`,
+// A guard widening (everything it adds is clean today, so it is green on both
+// sides by design): the source net reads the FIRST table the wire consults —
+// the Mac's `Variorum/Registry/OpsRefusalCopy.swift`, which falls through to
+// the shared `OpsRefusalTable.swift` — and every copy file either table
+// delegates a refusal sentence to (`BookNameCopy`,
 // `BookArchiveCopy`, `CrossBlockRefusal`, `RecoveryCopy`, `StarCopy`;
 // `BlockSelectionCopy` lives inside `OpsRefusalCopy.swift`), plus the shim's
 // own stderr lines (`MCPShim.swift` — what a client's host logs when the door
@@ -111,8 +111,7 @@ struct MCPWireNeutralityTests {
             }
         }
         sentences += [
-            // VX-676 (A JUSTIFIED EDIT): the frontmost refusals are retired; the
-            // offered answer's words and the never dial's join.
+            // VX-676: the offered answer's words and the never dial's.
             MCPShowRule.offeredWords, MCPShowRule.neverWords,
             MCPShowRule.unavailableWords, MCPShowRule.partialShowWords,
             MCPShowTool.versionNeedsWords, MCPShowTool.versionNeedsItsTargetWords,
@@ -128,7 +127,7 @@ struct MCPWireNeutralityTests {
         #expect(MCPRefusalCopy.askedSentence.contains("once they answer"))
     }
 
-    /// The refusal-copy files the host's `refusalWords` reaches (R2-3): the
+    /// The refusal-copy files the host's `refusalWords` reaches: the
     /// Mac table the wire consults first, the shared table it falls through
     /// to, and every copy file either delegates a sentence to — plus the
     /// shim's stderr. Each must exist (a moved file fails here, never slips
@@ -147,7 +146,7 @@ struct MCPWireNeutralityTests {
     /// The net under the values: every string literal in the server target
     /// (everything the server can send is written there), in the op-refusal
     /// tables the host speaks to the client through and the copy files they
-    /// delegate to, and in the shim (R2-3).
+    /// delegate to, and in the shim.
     @Test func everyStringLiteralTheServerCanSendIsNeutral() throws {
         let serverDirectory = repoRoot.appendingPathComponent("Sources/VariorumMCP")
         let copyFiles = Self.refusalCopyFiles.map { repoRoot.appendingPathComponent($0) }
