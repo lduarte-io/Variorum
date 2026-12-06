@@ -42,7 +42,7 @@ I1–I9 (data), P1–P3 (performance) and S1–S5 (sync) are defined in OverallM
 
 - Primary keys are random UUIDv4 `TEXT`, minted via `@Dependency(\.uuid)`. Timestamps are ISO-8601 `TEXT`. Booleans are `INTEGER` 0/1. `PRAGMA foreign_keys = ON` and WAL.
 - Soft delete is a `deleted_at` tombstone (S2). Domain "archive" (`variant.status='archived'`, `container.archived_at`, `block.archived_at`, `reading.archived_at`) is a separate kept-but-out-of-view concept.
-- **Uniqueness is scoped to live rows.** Every uniqueness rule on a synced table is a partial unique index `… WHERE deleted_at IS NULL`, never a bare `UNIQUE`, and every such index has a deterministic apply-time repair rule (SyncSpec §7).
+- **Uniqueness is scoped to live rows.** Every uniqueness rule on a synced table is a partial unique index `… WHERE deleted_at IS NULL`, never a bare `UNIQUE`, and every such index has an apply-time repair rule (SyncSpec §7).
 - Top-level entities carry a nullable `owner_id TEXT` for row-level security (S4).
 - **Ordering is a fractional-index `TEXT`** (base-62 keys with per-call jitter, the pure `FractionalIndex.between`). Inserts are O(1), depth is unlimited, and no rebalance operation exists. The sort key is always `(position, id)` (SyncSpec §8).
 - Every synced table carries `sync_version INTEGER NOT NULL DEFAULT 0`, the server's compare-and-set token. Outbox population is an AFTER INSERT/UPDATE trigger on every synced table, suppressed during remote apply via `_sync_applying` (SyncSpec §3).
@@ -617,7 +617,7 @@ Standing risks and why; deferred work is tickets.
 2. **TextKit 2 viewport, height and scroll-to-location** is the least reliable subsystem of the chosen stack and shifts between point releases. Live geometry is adopted; what survives is re-verifying after every macOS update (`notes/TEXTKIT2_NOTES.md` §5).
 3. **Hand-rolled sync** was chosen with eyes open because the engines fail this schema harder. The protection is the two-client fake-server harness and the convergence suites: a sync change without a convergence test is unreviewed (`notes/sync-postmortem-fragments.md` before touching `Sync/`).
 4. **Resolved interpretations:** structural undo, not global undo; the reference panel is not a knowledge base.
-5. **Decisions that must not silently regress:** jittered fractional-index positions (never REAL midpoints); live-row partial unique indexes (never bare UNIQUE); trigger-fed outbox capture; `server_seq` as the only ordering authority.
+5. **Decisions that must not silently regress:** jittered fractional-index positions (never REAL midpoints); live-row partial unique indexes on synced tables (never bare UNIQUE); trigger-fed outbox capture; `server_seq` as the only ordering authority.
 6. **Toolchain skew:** any second machine or CI must match the primary's Xcode major before its results count.
 
 ## 16. Still genuinely open
