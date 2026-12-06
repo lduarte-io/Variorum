@@ -40,10 +40,48 @@ func expectTheKeyFileCarriesTheAccountsPair(
     #expect(live.master != nil, "\(road): no master lock", sourceLocation: sourceLocation)
     #expect(live.masterWordsCopy == vault.masterByWords, "\(road): the words copy is not the vault's recovery wrap",
             sourceLocation: sourceLocation)
-    // …and the reading detection makes of it (the same two comparisons) owes nothing.
+    // …and the reading detection makes of it (the same two comparisons) owes nothing. Each part's two comparisons carry
+    // the same words, which a negative control's known issue matches on (`PlantedPart`).
     let reading = VaultSnapshot(accountID: account, revision: 0, vault: vault).reading
-    #expect(live.passphrase.map { $0.kdf == reading.kdf } ?? true, sourceLocation: sourceLocation)
-    #expect(live.masterWordsCopy == reading.recoveryWrap, sourceLocation: sourceLocation)
+    #expect(live.passphrase.map { $0.kdf == reading.kdf } ?? true,
+            "\(road): detection reads the passphrase lock as under another descriptor than the vault's",
+            sourceLocation: sourceLocation)
+    #expect(live.masterWordsCopy == reading.recoveryWrap,
+            "\(road): detection reads the words copy as not the vault's recovery wrap", sourceLocation: sourceLocation)
+}
+
+/// The one part of the key file a negative control plants. Its raw value is the words both of the guard's comparisons
+/// of that part carry, so a known issue can admit exactly those two and nothing else the guard might record.
+enum PlantedPart: String {
+    case passphraseDescriptor = "under another descriptor than the vault's"
+    case wordsCopy = "not the vault's recovery wrap"
+
+    func isNamed(by issue: Issue) -> Bool { issue.comments.contains { $0.rawValue.contains(rawValue) } }
+}
+
+/// A plant beside the guard: the planted key file is the live one, and it differs from the file the fixture made in
+/// `part` alone. With the guard holding on the file as made, that leaves `part`'s two comparisons as the only ones the
+/// guard can fail under the plant; a plant that took nothing, or changed anything else, fails here by name.
+func expectThePlant(
+    _ part: PlantedPart, in fixture: EX, madeFrom made: KeyFile, sourceLocation: SourceLocation = #_sourceLocation
+) throws {
+    let planted = try #require(fixture.world.liveFormat3, "premise: the planted key file is the live one",
+                               sourceLocation: sourceLocation)
+    var unplanted = planted
+    switch part {
+    case .passphraseDescriptor:
+        let lock = try #require(planted.passphrase, "premise: the plant left a passphrase lock",
+                                sourceLocation: sourceLocation)
+        #expect(lock.kdf != made.passphrase?.kdf,
+                "premise: the plant's lock is under another descriptor than the one made", sourceLocation: sourceLocation)
+        unplanted.passphrase = made.passphrase
+    case .wordsCopy:
+        #expect(planted.masterWordsCopy != made.masterWordsCopy,
+                "premise: the plant's words copy is another than the one made", sourceLocation: sourceLocation)
+        unplanted.masterWordsCopy = made.masterWordsCopy
+    }
+    #expect(unplanted == made, "premise: the plant changed the key file beyond the planted part (\(part))",
+            sourceLocation: sourceLocation)
 }
 
 @Suite("VX-529 scope 4 — fact 1: every synced road leaves the key file carrying the account's pair (existing behavior)")
@@ -209,19 +247,24 @@ struct PairInvariantPinsTests {
     }
 
     /// THE GUARD BITES (a negative control — the pins above are green on both sides by nature): a lock under another
-    /// descriptor, and a words copy that is not the vault's, are each caught.
+    /// descriptor, and a words copy that is not the vault's, are each caught. Each known issue admits only its plant's
+    /// two comparisons; beside it, plainly, the guard holds on the file as made and the plant changed only its part — so
+    /// a fixture with no account, vault or key file, or a plant that broke something else, fails by name.
     @Test func theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy() async throws {
         let fixture = try EX(.standard, synced: true)
+        try expectTheKeyFileCarriesTheAccountsPair(fixture, passphraseLock: true, "the fixture as made")
         let live = try #require(fixture.world.liveFormat3)
         fixture.world.liveKeyFile = try live.settingPassphrase(try PF.passphraseKey(fixture.passphrase), for: fixture.key)
-        withKnownIssue("a passphrase lock under another descriptor than the vault's") {
+        try expectThePlant(.passphraseDescriptor, in: fixture, madeFrom: live)
+        try withKnownIssue("a passphrase lock under another descriptor than the vault's") {
             try expectTheKeyFileCarriesTheAccountsPair(fixture, passphraseLock: true, "planted: another descriptor")
-        }
+        } matching: { PlantedPart.passphraseDescriptor.isNamed(by: $0) }
         fixture.world.liveKeyFile = live.refreshingMasterWordsCopy(try AES.KeyWrap.wrap(SymmetricKey(size: .bits256),
                                                                                         using: fixture.w.key))
-        withKnownIssue("a words copy that is not the vault's recovery wrap") {
+        try expectThePlant(.wordsCopy, in: fixture, madeFrom: live)
+        try withKnownIssue("a words copy that is not the vault's recovery wrap") {
             try expectTheKeyFileCarriesTheAccountsPair(fixture, passphraseLock: true, "planted: a stale copy")
-        }
+        } matching: { PlantedPart.wordsCopy.isNamed(by: $0) }
     }
 
     /// VX-447's mint (no key file anywhere): the fresh file's locks are the vault's too.

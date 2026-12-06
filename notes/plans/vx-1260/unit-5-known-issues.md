@@ -238,8 +238,28 @@ Read in full by this session before any code: CLAUDE.md and its loaded canon; th
 | # | Piece | State |
 |---|---|---|
 | CS1 | Required reading (above) | DONE |
-| CS2 | C5, C6 narrowed (`PairInvariantPinsTests`) — headless green, the known-issue count unchanged | NOT STARTED |
-| CS3 | C7 narrowed (`PairCatchUpTests`) — headless green, the known-issue count unchanged | NOT STARTED |
+| CS2 | C5, C6 narrowed (`PairInvariantPinsTests`) — headless green, the known-issue count unchanged | DONE (this commit) — C5–C7, NARROWED below; MEASURED headless |
+| CS3 | C7 narrowed (`PairCatchUpTests`) — headless green, the known-issue count unchanged | DONE (this commit) — the same |
 | CS4 | The forced bad setups (temporary edits, each named here before it starts, restored, `git diff` empty) | NOT STARTED |
 | CS5 | The cleanup and the final builds (row 8 above, exactly) | NOT STARTED |
 | CS6 | The record closed: this section's first line, the file's first line, row 8, the final SHA | NOT STARTED |
+
+## C5, C6, C7 — NARROWED (TRACED from the code; MEASURED headless)
+
+**Why each could be satisfied by a broken setup (TRACED).** C5 and C6 wrapped the WHOLE guard `expectTheKeyFileCarriesTheAccountsPair` and admitted any issue it records or throws: its three `#require`s (the account, the vault, the live key file), the fingerprint, the passphrase lock's presence, the master lock, and both parts' comparisons. So a fixture with no account (unsynced) passed both controls — every `#require` recorded as "the guard bites" — and so did a plant that broke a second part. C7 admitted ANY error out of the older build's settle, and an expectation recorded inside `relaunchAndSettle` too (its `#require` "no road opens the library after the crash"); the crash's own premise was read only by `readAsAnOlderBuildWould`, which returns silently when no plan is on disk.
+
+**What the rules say (CastleRules, read in full):** the three rows pin rule 7's one pair (the key file carries the account's pair — the descriptor and the twelve-words copy, the two comparisons detection reads) and rule 20 (a crash leaves the old state or the new; an older build's resume of a pair plan). Nothing in the narrowing reads otherwise: the controls still prove the guard bites on each of rule 7's two parts, and the residual stays what its record states — data-safe, the key unchanged (rule 22's spirit: nothing replaced), healed at the words (rule 14's secret).
+
+**C5, C6 — `theGuardBitesOnALockOffTheVaultsDescriptorAndAStaleCopy` (better than FOR THE ORCHESTRATOR 1 proposed, and why):** the proposal pinned the plant's other facts plainly beside the whole-guard known issue. Built that, and two things more, so the known issue admits its part's two comparisons BY MECHANISM rather than by deduction alone:
+- PLAIN, first: the guard holds on the file as the fixture made it (`expectTheKeyFileCarriesTheAccountsPair(…, "the fixture as made")`) — the account, the vault, the live file, the fingerprint, both locks and both parts, by the very guard lines.
+- PLAIN, after each plant (`expectThePlant(_:in:madeFrom:)`): the planted file is the live one; it differs from the made file in its part ALONE (`unplanted == made` once the part is put back — so the fingerprint, the master lock, the history, the Apple wrap and the other part are the made file's); and the part really moved (another descriptor; another words copy).
+- The known issue `matching:` only an issue whose comment carries the part's words (`PlantedPart`'s raw value). The guard's two "detection reads" comparisons, which carried no comment, now carry the same words as their part's first comparison — a message change only; every other caller of the guard (this file's pins, `E6HealWiringTests`) is unchanged in what it checks.
+- The deduction the plain pins give (only the part's two comparisons can fail under the plant) and the matcher's mechanism (anything else recorded inside fails as a plain failure) are two locks on one door: a future check added to the guard that a plant trips fails by name instead of joining the known issue.
+
+**C7 — `theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords`, as proposed plus the state beside it:**
+- PLAIN, the crash's premise: the plan on disk resumes at `pickUpKeys` (the act in flight, interrupted before its `pickUpKeys` finished — the doc's own words) — a `#require` before `readAsAnOlderBuildWould`, so a crash that left no plan, or landed past `pickUpKeys`, stops by name.
+- The known issue `matching:` only `.errorCaught(ExecutorRefusal.secretsRequired(.follow))` — the traced throw (`ActContext.material(for:)` under the older build's `pickUpKeys`: no secret in hand opens the vault, the plan carries no descriptor, the session is empty). Anything else recorded inside — another refusal, the lobby's `#require` — fails by name.
+- PLAIN, the state the residual leaves: the plan still resumes at `pickUpKeys` (the act in flight at that open) and the live library's key is still `k0` (data-safe); then the heal at the words, as before.
+- The `try` before each `withKnownIssue(…) { } matching:` is the compiler's: that overload `rethrows`, but only on its precondition-false road (`when:` is not used here, so it is always true) — a thrown error inside is recorded and matched, never rethrown (MEASURED in the forced bad setups below).
+
+**On the tree (`swift test --skip-build --filter 'PairInvariantPinsTests|PairCatchUpOlderBuildTests'`):** before — "━ Test run with 19 tests in 2 suites passed after 0.122 seconds with 5 known issues."; after — "━ Test run with 19 tests in 2 suites passed after 0.127 seconds with 5 known issues." — the same four (C5 `lock.kdf == vault.kdf` and its detection twin; C6 `live.masterWordsCopy == vault.masterByWords` and its twin) and the same one (C7 "Caught error: .secretsRequired(VariorumCore.ProtectionAct.follow)"). The suites sharing the touched helpers (`--filter 'PairCatchUp|E6HealWiring|PairInvariantPins'`): "━ Test run with 42 tests in 10 suites passed after 0.433 seconds with 5 known issues."
