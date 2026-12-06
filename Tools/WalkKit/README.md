@@ -333,6 +333,27 @@ state (`NSEvent.modifierFlags` the class property) and for driving other apps.
 - **`defaults read io.lduarte.Variorum.debug appearanceChoice`** before a walk and restore it after: another session's walk
   may have left `dark`.
 
+## Walker facts from the VX-1166 closing wire walk (2026-12-03 — MCP acts driven beside her editor; `notes/plans/vx-1166-execution-plan.md`, THE CLOSING WIRE WALK)
+
+- **An AI write's quiet receipt fades in about 6 s too** (the VX-306 fact above); after the fade, **⌥⌘O ("Show the AI's
+  Last Change") is the twin of its "Open ›"**: it opens where the last write receipt's "Open ›" goes (a standing
+  `show_in_app` ask is taken first — `MCPDoor.showLastChange`).
+- **`vis-ax … press` exits 2 even when the press lands** — 2 is `AXUIElementPerformAction`'s own non-success answer
+  (`Tools/VisualWalk/helpers/vis-ax.swift`; "no match" is 1). Verify a press by what it did, never by the exit status alone.
+- **`keys.sh` returns when its keys are POSTED, not when the app has consumed them.** An act sent the moment it returns
+  can land before the typing does: pass 1's door flushed only the keystrokes that had reached her editor (the first
+  character), the rest landed after the act, and her next save took the autosave rescue (a "conflict" take). Wait for
+  the effect before the next act.
+- **Synthetic typing into the full-document editor can arrive late; a paste lands at once** and is the reliable way to
+  stage pending text there: pass 2's typed words reached the editor only after the act had answered (40 polls over 7.7 s
+  never saw them), while pass 4's ⌘V through `keys.sh` showed in the focused element's value 0.14 s later. (This
+  qualifies the 13u3 UNIT B fact above: ⌘V did land in the editor here, and the typed characters arrived late rather
+  than not at all.)
+- **A whole-tree accessibility poll a few times a second may starve queued key events** (pass 2's poll walked the whole
+  tree about five times a second; unproven, likely): poll the focused element only.
+- **`read_note` with ids (`with_ids: true`) is the cheap state witness**: dump it before and after an act and compare
+  (W7's refusal left it byte-identical).
+
 ## The scripted first-run walk (VX-509 — VX-510 unit B1, D-B2; self-resetting with both arms since VX-623)
 
 `Tools/WalkKit/first-run-walk.sh <std|castle|del> [--arm setup|join|both] [--app <Debug Variorum.app>] [--dry-run] | --self-test`

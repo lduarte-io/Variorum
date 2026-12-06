@@ -1,13 +1,13 @@
 # TextKit 2 — Known Issues & Cross-Version Flags
 
 A build-companion reference for the native writing app. Organized around *this* app's
-architecture (per-block editor, viewport perf invariant, variant/diff highlighting),
+architecture (one text view per note, viewport perf invariant, variant/diff highlighting),
 not as a generic bug dump. The goal: hit each of these already knowing it's coming.
 
-**Dev context (re-baselined 2026-07-06):** development and acceptance are one machine —
-the author's M3 running Tahoe, building against the macOS 26 SDK (Xcode 26). The original
+**Dev context:** development and acceptance are one machine —
+the author's M3 on macOS 27.0.1, building with Xcode 27.1 for a macOS 26 deployment target. The original
 Sequoia-vs-Tahoe two-machine gap is gone; the gap that remains is **point releases** —
-TK2 behavior shifts between Tahoe updates, so everything below about per-version
+TK2 behavior shifts between macOS updates, so everything below about per-version
 verification still stands, applied to macOS updates on this one machine.
 
 ---
@@ -231,8 +231,8 @@ Because behavior is version-gated, validate the editor core against, at minimum:
 
 | OS | Where | What it proves |
 |----|-------|----------------|
-| Tahoe, current install (M3 — dev = acceptance) | build + iterate + run the real app | everything: logic, fallback behavior, viewport perf, Liquid Glass |
-| Tahoe, after each point-release update | same M3, re-run the milestone checks | catches TK2 regressions introduced mid-cycle — never trust a pre-update result |
+| The current macOS install (M3 — dev = acceptance) | build + iterate + run the real app | everything: logic, fallback behavior, viewport perf, Liquid Glass |
+| After each macOS point-release update | same M3, re-run the milestone checks | catches TK2 regressions introduced mid-cycle — never trust a pre-update result |
 
 For each editor milestone (and after each macOS update), re-run: (a) does it ever silently drop to
 TK1 (canary), (b) does scroll-to-location + height stay stable on a 50k-word post, (c) do
