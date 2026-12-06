@@ -212,13 +212,13 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 52 | The walk's never-list line reads rule 27's synced-libraries exception, in the words of R-1202-2 | VX-485 | TODO (PR 2) |
 | 53 | The page regenerated from the fixture; the Protection suite green | VX-1251 + VX-485 | TODO (PR 2) |
 | 54 | The restore runbook's §7 aligned to the guide's recipe, reusing only the guide's sentences (R-1202-1); the `notes/` file and the app's copy together | VX-949 | TODO (PR 2) |
-| 55 | `App/Variorum/Shared/BookStateCopy.swift`: the Finished confirm's doc comment still quotes "N waiting at the door will be dismissed" (the string says "at Arrivals") — found by batch 1A, a rider on VX-1030 | VX-1030 | DONE (2B-2, this commit) — the doc quotes the sentence the string renders (`ArrivalsCopy.word` is "Arrivals"), one pointer |
+| 55 | `App/Variorum/Shared/BookStateCopy.swift`: the Finished confirm's doc comment still quotes "N waiting at the door will be dismissed" (the string says "at Arrivals") — found by batch 1A, a rider on VX-1030 | VX-1030 | DONE (2B-2, `7a9320f50`) — the doc quotes the sentence the string renders (`ArrivalsCopy.word` is "Arrivals"), one pointer |
 | 56 | `NoLiteralColourTests.swift`: its doc comment lists `SharedPageStyle` among the allowed files, and the allow-list holds no such file — found by batch 1A; the same file as A-24, comment-only | VX-1240 | DONE (2B-2, `4fdccdbfd`) — `SharedPageStyle` lives in `Shared/Theme/`, which the walk does not scan (`scannedRoots`); item 2 now says it needs no entry, its decision kept |
 | 57 | `Sync/Merge.swift`: a comment still quotes SyncSpec §6's old metadata rule ("re-apply local intent on top if still meaningful"), which row 34 corrected — found by batch 1B, a rider on VX-1246; a `Sync/` comment, under the slot | VX-1246 | DONE (2B-1, `fc5d15b0b`) — the belt comment states §6's metadata row as it stands |
 | 58 | `Sources/VariorumMCP/MCPWriteTools+NoteLists.swift`: its header says every list item re-decides and spends inside its transaction; `apply_tag` items do not — found by batch 1B; VX-1184's ground | VX-1184 | DONE (2A-1, `e1b92841c`) — each item takes the single call's posture, both named; traced in 2A-1's record |
 | 59 | `Sync/SyncTransport.swift`: a comment says "exactly two endpoints" (A-15's twin) — found by PR 1's Fable 5.2 review (F6); a `Sync/` comment, under the slot | VX-1239 | DONE (2B-1, `1690cdd06`) — the protocol's doc names what it declares and inherits, and the three separate protocols |
 | 60 | `Sync/Repairs.swift`: a comment names the "I2 move/move race" (A-18's twin) — F6; a `Sync/` comment, under the slot | VX-1239 | DONE (2B-1, `2fbcdb97d`) — the place/place race, with SyncSpec §7's why-clause |
-| 61 | `Operations/Operations+Variant.swift`: a comment cites "the spec's fan_position=next" (VX-1243's twin) — F6 | VX-1243 | TODO (PR 2, batch 2B) |
+| 61 | `Operations/Operations+Variant.swift`: a comment cites "the spec's fan_position=next" (VX-1243's twin) — F6 | VX-1243 | DONE (2B-2, this commit) — the doc says right after its source, pointer R-1236-7 (OperationContracts' `branchVariant` entry) |
 | 62 | `Operations/UndoStack.swift`'s header: "STRUCTURAL operations only", beside what the entry now covers (VX-1192's twin) — F6 | VX-1192 | TODO (PR 2, batch 2B) |
 | 63 | `Operations/Operations+MCPEdits.swift`: "EVERY MCP write registers one" (A-10's twin: `save_commit` registers none) — F6 | VX-1238 | TODO (PR 2, batch 2B) |
 | 64 | `Operations/Operations+MCPCommentAuthors.swift`: the same claim — F6 | VX-1238 | TODO (PR 2, batch 2B) |
@@ -1376,8 +1376,8 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 | A-25 `BlockRangeIndex.swift` (`Refusal.crossesBlockBoundary`), A-26 `CrossBlockCompound.swift` (the header's "What this REPLACES" paragraph) — the editor seam, TEXTKIT2_NOTES read in full | DONE (`b7feb8c18`) |
 | A-24 + row 56 `NoLiteralColourTests.swift` (`allowedForms`' doc; `allowed`'s item 2) — the fence checked before the edit: not on the harness branch's list | DONE (`4fdccdbfd`) |
 | Row 46 `Operations+TakeEdits.swift` (every comment in the file) | DONE (`64ab9158e`) |
-| Row 55 `BookStateCopy.swift` (`waitingLine`'s doc) | DONE (this commit) |
-| Row 61 `Operations+Variant.swift` | TODO |
+| Row 55 `BookStateCopy.swift` (`waitingLine`'s doc) | DONE (`7a9320f50`) |
+| Row 61 `Operations+Variant.swift` (`branchVariant`'s doc) | DONE (this commit) |
 | Row 62 `UndoStack.swift` | TODO |
 | Rows 63–64 `Operations+MCPEdits.swift`, `Operations+MCPCommentAuthors.swift` | TODO |
 | Row 65 — the Editor, MCP and Server cards | TODO |

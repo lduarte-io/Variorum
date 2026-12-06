@@ -466,9 +466,8 @@ extension Operations {
     // MARK: - Fan growth
 
     /// The default gesture: a new variant inheriting the source's buffer,
-    /// branched from it, placed immediately after it in the fan (the spec's
-    /// "fan_position=next" — a branch appears beside its source, not at the
-    /// fan's end; decided per plan risk note and tested).
+    /// branched from it, placed immediately after it in the fan — a branch
+    /// appears beside its source, not at the fan's end (R-1236-7).
     @discardableResult
     public func branchVariant(_ blockID: String, from sourceVariantID: String) throws -> Variant {
         try insertFanVariant(blockID: blockID) { db in
