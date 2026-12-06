@@ -1,0 +1,182 @@
+# VX-1236 — the docs pass intake: the course's canon-against-code findings, re-checked and seated
+
+**Ticket** VX-1236 · **Umbrella** VX-1202 (the docs pass) · **Branch** `vx-1236-course-findings-intake` · the Air's clone
+
+**STATUS: the list is complete and every item is seated under VX-1202. Records only: no canon line, comment or code changed on this branch.**
+
+## FOR A LATER READER
+
+**What this is.** The course about Variorum's design (a private repo, on the Air) had every page checked against this repo's canon and code. Along the way its authors and reviewers found places where the canon, the comments, the public copy and the code disagree. Nothing was changed here at the time. This file brings all of them into this repo, each re-checked against `main` at `83e793193`, so the docs round can take them without the course repo.
+
+**How to use it.** Every item has an id (A-05, B-02, …), the sentence as it stands, what the build does, where both live, and its ticket. The tickets are the roster (list VX-1202's sub-issues); this file is the evidence behind each line. Quoted sentences are exact and searchable. No line numbers are given, because they move.
+
+**The five kinds, by the road each needs.**
+
+| Kind | What it is | Items | Tickets |
+|---|---|---|---|
+| A | Stale canon or comment: the code is the ruled behaviour and the words need to catch up | 31 | VX-1237 (hers: OverallModel, CoreDescription) · VX-1238 (AppSpec, SurfaceContracts, the TextKit notes) · VX-1239 (SyncSpec) · VX-1240 (comments) |
+| B | Canon and code disagree on behaviour: her call first, then a code fix or a canon line | 10 | VX-1241 to VX-1250, one each, all Needs Lillian |
+| C | Castle wording: the rules and the walk are frozen, so any word change is hers alone | 4 | VX-1251 (Needs Lillian) |
+| D | Public copy that says more than the build does | 6 | VX-1252 (the letter) · VX-1253 ("commits stay") · VX-1254 (a hidden note's count) · VX-1255 (the sealed-column count) |
+| E | Records that tell history differently: append a dated correction, or leave | 11 | VX-1256 |
+| F | Questions about built behaviour that are not doc fixes yet | 9 | VX-1257 (Needs Lillian) |
+
+**What a docs run can take as it stands:** VX-1238, VX-1239, VX-1240, VX-1255, and VX-1256 if she wants the corrections appended. **What waits on her:** VX-1237 (her sentences for the vision and model files), the ten B calls, VX-1251, VX-1252, VX-1253, VX-1254, VX-1257.
+
+**What the re-check changed.** Four of the course's items were dropped or closed (the last section). One comment site was added to A-28 and two small items were seen while re-checking (marked "seen here").
+
+**Review classes inside the comment ticket.** A-29 is in `Sources/VariorumCore/Sync/` and A-28 in the custody files under `Protection/`; A-25 is on the editor seam. Comment-only, but the diff still takes the Fable review.
+
+**Not done here.** The in-flight row for this effort was not added: the push to `main` was refused by the session's permission layer. The effort touches one new file and Linear only.
+
+## Her words (2026-12-05, the kickoff)
+
+> "there's already an umbrella in linear for fixing docs / comments, etc. but it doesn't have any of the stale items that the making of variorum found. … I want you to ticket / share the information from the making of variorum appropriately, so that when I start a new session on handling all of these docs / comments / issues / etc. pass, all of them are included. I'm not sure what method of doing that would be best - let me know. … you're on the air, so I want everything to be accessible to / runnable from the pro, for when I start that umbrella run off."
+
+## How the list was made
+
+- **The source.** The course repo's status file ("Found in Variorum along the way", sorted by its orchestrator on 2026-12-03) and, for the detail, each of its seventeen packages' own records: the "Disagreements found" sections and the accuracy read's judgment tables. The course read this repo at about `0b46e4c0e`.
+- **The re-check.** For each item, the canon sentence and the code site were found again on `main` at `83e793193` by exact text. Six efforts merged between the course's read and this one.
+- **The marks.** **Holds**: both sides found here as the course reported. **As reported**: the canon side was found; the code side, or an outside fact, rests on the course's read and was not re-traced. A fix still owes its own trace.
+- **The method chosen** (her question). One record in the repo, plus tickets cut by what gates the work, not one ticket per finding. Doc lines that land in the same file are one batch for one implementer, so they are one ticket. Each behaviour disagreement is its own ticket, because each ends differently: a code fix that leaves the docs pass, or a canon line that stays in it.
+
+## A — stale canon or comment
+
+### Hers to word: OverallModel and CoreDescription (VX-1237, Needs Lillian)
+
+| Id | The sentence as it stands | What the build does | Mark |
+|---|---|---|---|
+| A-01 | OverallModel §4, I4: "Pressing return edits a block's text; it is not a split." | Since U-1, with the segmentation chip on, the Return key divides or makes a block (`TypedReturn.act`). AppSpec §7's segmentation paragraph already reconciles it: a newline inside a block is content; the Return key is a structural gesture. | Holds |
+| A-02 | OverallModel §4, I3: "The same block can show version A in one reading and version B in another." | A block lives in one note (I2), and `reading_post` has no take-choice column, so a book always shows the note's choices. A per-place choice exists today through lenses and Canvas cards. | Holds |
+| A-03 | CoreDescription, pillar 3: Home "holds quick notes, the daily Journal book, and the tutorial". | Since VX-435 the daily Journal moves like any book (OperationContracts, the Bookcase operations; `BookWingMoveTests.theDailyJournalMovesWithItsEntries`). | Holds |
+| A-04 | OverallModel §3 and I5: a commit "appends — never truncates"; "Commits are append-only per variant." | Quiet commits older than 90 days are thinned to a take's newest ten by default (`Domain/SavepointPruning.swift`; off under "keep every one"). No act rewrites or truncates a commit, so this is a caveat. Pairs with A-13. | Holds |
+
+### AppSpec, SurfaceContracts and the TextKit notes (VX-1238)
+
+| Id | The sentence as it stands | What the build does | Mark |
+|---|---|---|---|
+| A-05 | AppSpec §4: "tiny writes (an edit writes one `variant` row)". | `autosave` also stamps the note's `container` row on every write (§9's own conventions say text-changing operations update `last_touched_at`). Two rows. | Holds |
+| A-06 | AppSpec §6: "Every uniqueness rule is a partial unique index `… WHERE deleted_at IS NULL`, never a bare `UNIQUE`". | `search_doc` has `CREATE UNIQUE INDEX uq_search_doc_src` with no predicate (`Persistence/SearchIndex.swift`). The table is local-only, derived and has no tombstones, so no repair is at stake; the sentence wants "on a synced table" or the like. | Holds |
+| A-07 | AppSpec §9: "Every mutation is one of these operations, one transaction each, through the operations layer." | Rows arriving by sync are applied as rows, and the apply-time repairs and the purge write SQL themselves, by design (SyncSpec §5, §7). | Holds |
+| A-08 | AppSpec §12, The Library: "Everything, as List or Cards"; its last paragraph lists "timeline as a Library view mode" among capabilities beyond today's surface. SurfaceContracts, The Library: "List and Cards". | `LibraryCatalogModel.Mode` is list, notes (the Cards face) and timeline. The Timeline is built. | Holds |
+| A-09 | AppSpec §12 and SurfaceContracts, The app: "No literal colour exists outside the token layer (pinned)." | The pin (`NoLiteralColourTests`) has a named allow-list: five files (the three TextKit 2 canary hosts, `VoiceControls`, `DataSafetyPane`) and three forms allowed in one file each (the two hashed identity hues, and the callout washes' table in `BlockDecor.swift`). | Holds |
+| A-10 | AppSpec §12, the MCP door: "every AI write is one of §9's operations with the grant check inside its transaction and one ⌥⌘Z entry naming the client". | `save_commit` registers no undo entry (MCPSpec says so; `MCPWriteAct.isUndoable`). The grant-check half of the same sentence is B-05. | Holds |
+| A-11 | SurfaceContracts, Takes: "an entry landing outranks the memory when the note's current block changed". | True, and R-18l-13's other half is missing: on a mode switch the remembered page comes back and the caret's block is revealed only if the page does not show it (`TakesArticleScroll.resolveEntryLandingAgainstTheMemory`). | Holds |
+| A-12 | SurfaceContracts, The app: "seventeen presets plus custom hex". | The count includes Classic, which in the code is the default with no preset behind it. Sixteen presets and Classic, or "seventeen palettes". | As reported |
+| A-13 | AppSpec §6: commits "are cleaned up only by the purge design". No line in AppSpec or OperationContracts names the thinning of old quiet commits. | `SavepointPruning`: quiet commits older than 90 days, beyond a take's newest ten, are removed by default. The behaviour has no contract line. | Holds |
+| A-14 | TEXTKIT2_NOTES, opening: "this app's architecture (per-block editor, …)"; its dev context names the earlier macOS and Xcode. | The editor is one text view per note. The machine is on macOS 27 and Xcode 27 (CLAUDE.md, Environment). The second half was seen here, not by the course. | Holds |
+
+### SyncSpec (VX-1239)
+
+| Id | The sentence as it stands | What the build does | Mark |
+|---|---|---|---|
+| A-15 | §2: "Two endpoints (Supabase RPC / edge functions): push(batch) and pull(sinceSeq)." | §5: a quiet round is "four server calls when there is nothing to exchange" (the schema-version check, the challenge, the purge ledger, the pull). | Holds |
+| A-16 | §3, the wire-is-ciphertext paragraph: "the local store stays plaintext (FileVault/iOS file protection carry at-rest)". | The file on disk is encrypted with SQLCipher (AppSpec's stack line). Rows inside the open database are plain until the wire seam seals them. Both are true of different layers; the sentence reads as if the file were plain. | Holds |
+| A-17 | §3's list of local-only machinery: the outbox, the apply flag, `sync_state`, `sync_row_seq`, `sync_pull_stage`. | `SyncSchema.localOnlyTables` also has `protection_record`, and the MCP grants family is local-only too (AppSpec §7 names both). | Holds |
+| A-18 | §7: "I2's move/move race"; "`container_block.block_id` (I2, move/move race)". | `moveBlock` updates the block's one placement row, so two moves collide on that row and never make two placements. The repair's own test (`placementRaceConvergesToTheHigherSeq`) builds the race with two `placeBlock` calls on a released block. | Holds; the test as reported |
+| A-19 | §7: two devices dividing the same block "both tombstone A's placement; both insert their own fresh-UUID successors; … the post reads B₁C₁B₂C₂". | That fits a divide that mints both halves. For an everyday one-take divide, each device keeps the original as its first half and mints only a second: three paragraphs, and the two first halves meet as a text race, one becoming a conflict take (`SyncConvergenceTests.concurrentDivideOfTheSameBlockConvergesToDocumentedDuplication`). | Holds; the test as reported |
+
+### Comments (VX-1240)
+
+| Id | Where | What it says | What is true | Mark |
+|---|---|---|---|---|
+| A-20 | `Operations/Operations.swift`, the type's header | The triggers own "(tombstone cascades, outbox capture)"; the operations are "the ONLY way anything mutates the store". | Three trigger duties since the search index (OverallModel §9). The second phrase is A-07's twin. | Holds |
+| A-21 | `Domain/RuleGrammar.swift`, three comments | "a gathering with no rule assembles every post — the standing NULL-spec rule". | A gathering with no rule assembles empty (AppSpec §7, R-13ic-4). | Holds |
+| A-22 | `Domain/MCPConnectionEnd.swift`, `libraryClosed` | "the server stops with it and starts again at the next unlock … while the client stays disconnected". | Since VX-818 a lock ends no connection; the door answers while locked and resumes at the unlock. | Holds |
+| A-23 | `Shared/Theme/VoiceTokens.swift`, `commentPrefix` | `("# " vs "")`. | The Terminal sets hold `"// "`. | Holds |
+| A-24 | `VariorumTests/NoLiteralColourTests.swift` | A line-number pointer into `BlockDecor.swift` for the callout table. | `CalloutPalette` sits far below that line now. The comment rule forbids line pointers. | Holds |
+| A-25 | `Shared/EditorBrain/BlockRangeIndex.swift`, `Refusal.crossesBlockBoundary` | "Cross-block destructive edits refuse in editor v1 (… structural gestures arrive Phase 9)." | The refusal feeds the edit route today; cross-block edits are built. Editor seam. | Holds |
+| A-26 | `Shared/EditorBrain/CrossBlockCompound.swift`, the file header | "the canon merge puts a SPACE at the join". | Merge doors join with a newline since R-13u4-3; the compound keeps its own delete join. | Holds |
+| A-27 | `Persistence/AppDatabase.swift`, `observe` | "Fetches run on GRDB's reader queues". | The VX-647 trace found GRDB re-running a tracked fetch on the writer after each commit. | As reported |
+| A-28 | `Protection/Executor/VaultModel.swift` (the header, and `rowKey`'s doc); `Protection/Executor/Leaves.swift` (seen here) | A row is read with "the key its own key-id label names"; "picked by the row's own label". | Nothing stored with a row names its key. `SyncEncryption.decryptFromWire` tries the current sync key, then each earlier one in sorted order; only the right one authenticates. Custody files. | Holds |
+| A-29 | `Sync/SyncEncryption.swift` | "local SQLite IS plaintext — FileVault guards the …". | A-16's twin in code. `Sync/`. | Holds |
+| A-30 | `Package.swift` | The MCP SDK as "the app's second third-party dependency after GRDB". | `swift-dependencies` has been there since Phase 0. | Holds |
+| A-31 | `Shared/LibrarySortWords.swift` | She "names these four herself". | The use-report record shows the four sort words as the round's proposal, which she accepted. The comment rule keeps attributions out of code. | Holds; the record as reported |
+
+## B — canon and code disagree on behaviour (her call first)
+
+For each: the canon wins (a code fix, and the ticket leaves the docs pass) or the code wins (the line is corrected in the docs pass).
+
+| Id | Ticket | Canon says | The code does | Mark |
+|---|---|---|---|---|
+| B-01 | VX-1241 | OperationContracts and AppSpec §9: the whole-note version operations register "no undo entry". | `saveNoteVersion` registers one, labelled "Save a Version" (`Operations+NoteVersions.swift`). `restoreNoteVersion` registers none. | Holds |
+| B-02 | VX-1242 | OperationContracts, `poolDragCopy`: "copies comments and presentation but never `name`". | The name is copied, citing S4-27e: "the NAME rides too" (`Operations+Pool.swift`). | Holds |
+| B-03 | VX-1243 | AppSpec §9: `branchVariant` mints a take "at the next fan position". | The new take is placed between its source and the take after it (`Operations+Variant.swift`). | Holds |
+| B-04 | VX-1244 | MCPSpec: "an MCP undo writes back only while the row still reads the act's value; otherwise it is quiet and retires its entry". | True of the metadata acts. For `edit_take` the entry is a text restore: if she typed since, the app asks, commits her newer words, then restores the earlier text. | Canon holds; code as reported |
+| B-05 | VX-1245 | AppSpec §12, SurfaceContracts and MCPSpec: every AI write runs "with the grant check inside the operation's own transaction". | Edit-rung acts re-decide inside the transaction. The first suggest and write-new tools decide on a read just before the act, in the same serial turn. The 13n-b record accepts the window as P-13nb-U2-8. | Canon holds; code as reported |
+| B-06 | VX-1246 | SyncSpec §6, the metadata row: "re-apply local intent on top if still meaningful, else accept". | `Sync/Merge.swift`: "server-version-wins (CAS rebase; local intent dropped)", except a local delete mark and the daily Journal's delete mark. | Holds |
+| B-07 | VX-1247 | SyncSpec §1: "mobile's surface is deliberately narrow"; §7: "structural editing is desktop-only by product design". | CoreDescription pillar 8: the phone is "a complete, comprehensive app"; it divides and merges. §7's acceptance of duplicated text leans on the old premise. | Holds |
+| B-08 | VX-1248 | The MCP specification's tools page lists an unknown tool among protocol errors. | The door answers with a tool result, `isError: true`, "Unknown tool: X." (`MCPReadTools.call`). | Code holds; the specification as reported |
+| B-09 | VX-1249 | AppSpec §12: each voice has "tokens and idioms". | Four views switch on the voice themselves: `SidebarSearchField`, `LibraryCardFace`, `MobileEditorStyle`, `MobileCommentsSheetView`. | The first holds; three as reported |
+| B-10 | VX-1250 | CoreDescription pillar 7: "Fixing one typo must never reshuffle the library." | The Mac Library's default "edited" sort is the last-touched stamp; the major-revision stamp is not offered there (`LibrarySortFace.offered`). It sorts books, the Timeline's view and the phone. | Holds |
+
+## C — Castle wording (VX-1251, Needs Lillian)
+
+The rules and the walk are frozen. These are sentences that describe protection, not how it works.
+
+| Id | Where | The sentence | The build | Mark |
+|---|---|---|---|---|
+| C-01 | CastleRules, rule 8 | "an on-device road (this Mac's login keychain: your login password or Touch ID)" | The code uses the data-protection keychain. | Holds |
+| C-02 | CastleRules, the considered-and-not-pursued ledger | "the app detects and refuses, never repairs" | Rule 21, amended later, and the code open such a copy and say so once. A mismatch inside the rules' own file. | Holds |
+| C-03 | The lifecycle walk, stage 1 | The key file is written "with the key locked under its twelve words and under this Mac's quiet roads". | The on-device road is a keychain item holding the key itself, not an entry in the key file. | Sentence holds; code as reported |
+| C-04 | The lifecycle walk, stage 11 | "Castle re-arms Touch ID on the new hardware the same way." | No Touch ID item moves to a new Mac. The Mac quietly records Always ask, and she turns Touch ID on again in Settings with her passphrase. | Sentence holds; code as reported |
+
+C-03 and C-04 are prose in the walk's fixture (`Tests/VariorumCoreTests/Protection/Scenario/Lifecycle/LifecycleFixture.swift`); the page is regenerated from it. VX-485 edits the same fixture.
+
+## D — public copy that says more than the build
+
+| Id | Ticket | Where | The sentence | The build | Mark |
+|---|---|---|---|---|---|
+| D-01 | VX-1252 | `LETTER.md` | Takes allow control "by enabling a "write new" tier of AI permissions". | Adding a take beside hers is the suggest rung (`MCPToolCatalog`, `add_take`). | Holds |
+| D-02 | VX-1252 | `LETTER.md` | "AI access is visible always". | Since VX-934 the `ai_marks` switch hides the shared icon and the Private eye. | Holds |
+| D-03 | VX-1252 | `LETTER.md` | "⌥⌘Z can always undo the latest AI change". | Structural undo is one history per session; ⌥⌘Z undoes the AI's change only while it is the newest entry. | Sentence holds; behaviour as reported |
+| D-04 | VX-1253 | `MCPSession.instructions`; two tool descriptions | "commits stay"; "these commits stay even if the edit is undone". | True of undo. The AI edit's before and after commits are quiet commits, thinned after 90 days beyond a take's newest ten (A-13). | Holds |
+| D-05 | VX-1254 | `notes/mcp-invisibility-residuals.md`; the site's MCP guide | An AI "can't read an unshared note, search it, list it, or count it". | QUESTIONS 218 accepts one case: a capped book's note limit crosses the wire, so a client can bound how many members it cannot see. | Holds |
+| D-06 | VX-1255 | `notes/brand/LAUNCH-CONTENT-NOTES.md` | "18 sealed text-bearing columns". | The registry in `Sync/SyncSchema.swift` seals 23 (counted here). | Holds |
+
+The letter is seeded into the app as the note titled "readme", so a change to it touches the seed as well as the file. The site is its own repo.
+
+## E — records that tell history differently (VX-1256)
+
+Dated records, plans and source notes. Nothing is rewritten; at most a dated correction is appended. As the course reported; the files were confirmed present.
+
+| Id | The record | What it says | What happened or is built |
+|---|---|---|---|
+| E-01 | The VX-1085 handoff, the run-finals ledger, AppSpecRecord | The lanes ladder: "round 5 clean". | The plan shows four reviewer rounds and a final fix pass that only the orchestrator read. |
+| E-02 | `notes/plans/phase-13j-purge-memo.md`, the body | A refused purged push drops the outbox entry. | The build also drops the local copy; the memo's own addendum 6b says so. |
+| E-03 | `notes/source/HANDOFF(1).md` §5 | A one-take divide cuts into two new blocks with edges to both. | The source keeps its identity as the first half; only the second is minted. |
+| E-04 | The 13i sitting record, tutorial lesson 9 | The daily Journal "can be archived, never deleted". | VX-436 made it deletable. |
+| E-05 | `notes/plans/pre-13x-postures-design.md` §2 | A new device in Standard gets everything, "nothing typed". | Rule 14: joining always types a secret. |
+| E-06 | The 13i-c plan §3 | The revival pass ranks as the sync repair does, "by `server_seq`". | Since VX-921 that repair ranks by `created_at`. |
+| E-07 | The merge memo's body | The single-space join. | R-13u4-3: the newline join on every merge door. |
+| E-08 | The phase-13 B1 closeout | The comment prefix as `#`. | `//` (A-23). |
+| E-09 | AppSpecRecord §12, the "current surface" bullet | "sixteen presets"; `default` as each voice's shipped colours. | Before VX-710. SurfaceContracts carries the live line (A-12). |
+| E-10 | R-13n-2 | The MCP SDK as the second third-party dependency. | The third at least (A-30). |
+| E-11 | The August encryption design (14b) | The local store is plaintext. | SQLCipher (A-16). |
+
+## F — questions about built behaviour, not doc fixes yet (VX-1257, Needs Lillian)
+
+Each answer becomes a canon line, a ticket of its own, or nothing.
+
+| Id | The question | What is known |
+|---|---|---|
+| F-01 | Are "Use this lens" still the wanted words for the Lenses adopt door? | The door reads "✓ Make this the note" (`LensesBoardView`; the tutorial and MCPSpec use the same words). The September memo's ruling (R-cor-16) reads "Use this lens" and is recorded as pending. No ticket carries it. |
+| F-02 | Where should the caret rest inside a block after a take switch in Write? | No ruling. The code leaves it where AppKit puts it. |
+| F-03 | Should Compare mark changed words between its columns? | Word-level marking (`Domain/TextCompare`) is used by a block's History, as SurfaceContracts says. Compare ties paragraphs by lineage, and its diff door is a line diff. |
+| F-04 | Is "commit ⌘s" intended in the Terminal voice? | `chromeLabel` lowercases the whole label, the shortcut letter with it. |
+| F-05 | Is moving the door to the 2026-07-28 MCP revision on the map? | The pinned SDK speaks up to 2025-11-25; the newer revision drops the handshake and says tool lists must not vary per connection. A pinned version moves only at her word (QUESTIONS 260). As the course read the specification. |
+| F-06 | Does the 1.7 draft's line about the List-view scroll say what happened? | `ReleaseNotes-1.7.md` says changing which tags a book shows "could scroll the page in a book's List … Fixed". The course read the run record as saying that ticket needed no fix. Not re-checked here. Belongs to VX-1151's look before 1.7. |
+| F-07 | The phone's privacy lesson paragraphs. | `ProtectionCopy.swift`'s own header flags them as owing a truth check. In-app wording. |
+| F-08 | A book collecting "this tag and not that one" does not take a note in when the excluded tag comes off. Known and intended? | Taking a tag off is never an event a book hears (AppSpec §9). No ruling names this case. |
+| F-09 | The 80% threshold has no Settings pane, and a replacement counts both the characters removed and those typed. The behaviour she wants? | Both match canon (AppSpec §10). The record gives no reason for 0.8. |
+
+## Closed or dropped on the re-check
+
+- **A ninth insurance commit** (the AI door's restore bracket). Already fixed: AppSpec §9 names both brackets, and VX-1176 is Done. OverallModel §3 names one and points to AppSpec §9 for the full list.
+- **The Timeline crossing wings.** Already ticketed: VX-1188.
+- **Compare's word marking as a canon defect.** Not one. SurfaceContracts places the word-level compare in a block's History, where the code uses it. The mismatch was in the course's own brief. The product question remains as F-03.
+- **"Commits stay" in the letter.** The letter does not say it. It says commits are made before and after an AI's change, which is true. The sentence lives in the door's instructions (D-04).
+
+## What stays in the course repo
+
+The course's own open questions (what may be said in public, her reasons behind a ruling, which quotes a page may carry) are about the course's pages, not about this repo. They stay in that repo's status file. The ones that are really about Variorum are sections B, D and F here.
