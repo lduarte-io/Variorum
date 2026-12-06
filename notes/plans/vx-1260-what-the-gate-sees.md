@@ -141,7 +141,7 @@ dec5 holds the Pro's stage (announced and logged 2026-12-06 04:50). The protocol
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: preflight, the worktree and branch, the in-flight row, the announce to dec5, the roster | DONE 2026-12-06 |
-| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | IN PROGRESS — the implementer started 2026-12-06 05:10 |
+| 1 | Unit 1 — the Esc pin tells the truth (VX-701) | IN PROGRESS — **window 1 read (05:12–05:14, `9348ee28b`, not quiet): the forced test reds first, 15 of 15 reps in three fresh launches** — each launch "Test run with 8 tests in 1 suite passed … with 6 known issues", every premise holding, ⌘F 23–59 ms after the second correction, the keyboard in block 30's read pane every time (the unit record's rep table; spot-checked by the orchestrator against the record and the commits). The implementer is on pieces 2 and 3 |
 | 2 | Unit 2 — the soak waits for the thing (VX-1262) | BRIEFED (A-1260-6); starts when unit 1's implementer returns |
 | 3 | Unit 3 — an active test app (VX-1263) | FIRST SESSION BRIEFED (the tool); A-1260-4 fixes the adoption test |
 | 4 | Unit 4 — waits that count turns (VX-1264 · VX-1227 · VX-1287) | NOT STARTED |
