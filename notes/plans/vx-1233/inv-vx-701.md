@@ -174,3 +174,52 @@ Every product: the probe's symbols present in its built `VariorumTests` binary (
 - **Probe copies:** the three files of §6 in the ignored `App/Variorum/VariorumTests/scratchpad/` of this tree and of the three worktrees. In THIS tree they are not tracked and not built by anyone else, but a later `xcodebuild` from this tree would compile them into its product — delete them here when the window is done.
 - **Not INV-701's:** `~/dev/variorum-vx-1233-soak` and `~/dev/variorum-vx-1233-soak-pre982` (INV-746's), and its DerivedData folders.
 - **Scratch logs** (session scratch, not in the repo): the four build logs; the two gate logs read in §1/§4 were read in place, never copied or written.
+
+## 9. THE WINDOW, READ (INV-701-READ — a fresh reader of the window's logs, 2026-12-05)
+
+**NOT DONE BY THIS READER (first line, kept current):** nothing hosted, built or launched; no tracked source or test file changed; no fix of any kind; leg E (the instrumented whole target) had not finished when this section was written, so nothing here reads it; nothing written to `notes/QUESTIONS.md`, the master plan, `notes/TICKETS.md`, `notes/AppSpecRecord.md` or Linear. §§1–8 above are INV-701's and stand as written (its LIVE STATUS row 8, "NOT STARTED", is superseded by the sitting record's THE WINDOW and by this section).
+
+| # | Piece | State |
+|---|---|---|
+| R1 | Required reading (CLAUDE.md and its canon; the sitting record's KICKOFF, THE INVESTIGATION, THE WINDOW, ENVIRONMENT TRAPS; this file whole; TEXTKIT2 §0, §3's 27.0 findings, §4; the vx-984 record's UNIT 4 focus road, C1–C5, H1–H4; `TakesFindController`, `TakesFindBar`, `PaneSurface`'s keyboard claims, `TakesArticleScroll`'s landing and `LandingAuthority`'s watch, all read only) | DONE |
+| R2 | §9.1 the road in every STARVED case · §9.2 the four trees | DONE (this commit) |
+| R3 | §9.3 what places the pin's own ⌘F · §9.4 leg D's other red · §9.5 her hands · §9.6 the fix's shapes · §9.7 not verified | PENDING (next commit) |
+| R4 | Leg E | NOT READ — not finished while this section was written |
+
+**Sources.** The window's logs, in the session's scratch: legs 701-A, -B, -C, -D on main's code and 701-B on each tree, two rounds (`pre` = `ea1651659`, `at982` = `12ab7cea2`, `at1168` = `b4fb8cafc`, `main` = `81406a289`); per leg its log, verdict, machine state and WindowServer focus log. The probe's source is §6's three files (the sha256s there). Read in place, as §4 did: the two whole-target gate logs (VX-1141's green, VX-1151's red). Names: `bN` is block N of the pin's 60-block fixture (the probe's names); the global instrument's `G|` lines name a pane by its take's id, whose last four hex digits are `2 + 3(N−1)` for block N (`0059` = block 30, `0077` = block 40). Every forced case also prints the host's own landing story (`TakesArticle landing — …`) and the shipped signpost (`[landing] … ms=… end=…`), whose `ms` at a `handedover` end is the moment `open()` ended the landing, on the landing's own clock.
+
+### 9.1 The road in every STARVED case
+
+Twenty-five cases starved, all of them `hop2` (§9.2's table). In every one of the 25 (MEASURED, the probe's window logs each `makeFirstResponder` with its caller's stack and each first-responder change by KVO):
+
+1. **At ⌘F** block 40's LIVE pane holds the keyboard (`fr=PANE[article|b40 … live=true]`). The window is not key and the app not active (`key=false appKey=nil active=false` at all 81 forced opens, starved or held).
+2. **`open()`** (`TakesFindController.swift:116–132`) ends the landing and presents the bar; the bar's `.onAppear` writes `fieldFocused = true` (`TakesFindBar.swift:87`) — the road's one request (TRACED, VX-984 U4's focus road, step 3).
+3. **93–101 ms later, in the next SwiftUI update** — the probe's first settle turn's forced `hosting.layoutSubtreeIfNeeded()` (frames: `NSHostingView.layout` → `ViewGraphRootValueUpdater.render` → `UpdateGroup.dispatchActions`) — **SwiftUI's focus bridge, `SwiftUI.FocusBridge.moveFocus(to:designatedPlatformResponder:)`, calls `NSWindow.makeFirstResponder` with block 30's READ pane** (`PANE[article|b30 … live=false]`). The bar's text field is never asked. In the two held `hop2` cases and in every `control`, `earliest` and `hop1` case, the SAME call from the SAME frames at the same moment (95–115 ms after ⌘F) asks for the find field (`AppKitTextField`, the field editor following) — twice, with AppKit's end-editing drop to the window between.
+4. **Nothing moves the keyboard again.** Zero further first-responder changes in all 25: no `PaneSurface` claim (C1 `noteLiveness`, C2 the attach claim, C3 a find request) and no detach drop (C4). `fieldHoldsKeyboard` never changes (no watch line in any of the 25; in each held `hop2` case two — true, then false at Esc). The 20-turn settle ends with the bar on screen, its field attached and not editing (`field=… win=true ed=false`), block 40's pane still live and on screen, and the keyboard in block 30's read pane (20 turns in ≈0.85 s, ≈45 ms a turn).
+5. **After the staging and Esc** (the ring moved to block 56, block 40's pane gone read; `close()`'s hand-back addressed to block 56's take, which has no pane — TRACED, U4), block 30's read pane still holds the keyboard, so `window.firstResponder is PaneTextView` reads true and the known issue goes unrecorded: `afterEsc=PANE[article|b30 … live=false]` in all 25 — the sightings' `:400` + `:428` pair.
+
+**The answer to the brief's question 1.** The field editor never became first responder (MEASURED, 25 of 25). The keyboard was TAKEN from block 40's live pane by SwiftUI's own focus bridge executing the bar's one focus request against the wrong platform view — block 30's READ pane — and KEPT there because nothing on the board asks again (TRACED: C1–C3 are the board's only claims and none fires in this state; the bar re-asks only on a second ⌘F, `TakesFindBar.swift:92`). No Variorum frame is in the taking call; the product line whose request it carried is `TakesFindBar.swift:87`.
+
+**Which hypothesis.** None of U4's H1–H4 as written. H2's outcome (the field is never made first responder) but not H2's mechanism (a key window another suite took — the host had no key window in every held case too). Call it **H5 — SwiftUI's focus bridge executes the field's request against a pane.** Not H1 (no pane claim fires), not H3 (the field never gets it), not H4 (the field never held it).
+
+**What this corrects.** VX-984 U4 read the starved state as the keyboard still with block 40's pane. In the forced cases it LEFT block 40's pane, for block 30's read pane. The whole-target reds were never instrumented; which pane held the keyboard there is not known.
+
+**Why block 30, and why SwiftUI picked a pane at all: NOT SHOWN.** The forced legs log responders, not the realized rows, and SwiftUI's resolution is not readable from this repo. A READING to test: the landing correction's pass just before ⌘F (§9.2) changed which rows the lazy column held and where (the column re-estimated from 3603 to 3745 pt), and the very next update — the one inserting the bar — resolved the field's focus item through a platform-view mapping that pass had disturbed. For scale only (MEASURED, the real pin's green road in leg D, the `G|` attach and detach log): at that ⌘F the column held blocks 22–41 attached, so block 30 sits in the middle of the realized rows, not first.
+
+### 9.2 The four trees
+
+| Tree | Runs | `hop2` STARVED | `hop2` HELD | `control` · `earliest` · `hop1` HELD |
+|---|---|---|---|---|
+| `pre` — `ea1651659`, before VX-982 | 2 | 5 (2 + 3) | 1 | 12 of 12 |
+| `at982` — `12ab7cea2` | 2 | 6 (3 + 3) | 0 | 12 of 12 |
+| `at1168` — `b4fb8cafc` | 2 | 6 (3 + 3) | 0 | 12 of 12 |
+| `main` — `81406a289` | 3 (701-B, -main-1, -main-2) | 8 (2 + 3 + 3) | 1 | 18 of 18 |
+| **all** | 9 | **25 of 27** | 2 | **54 of 54** |
+
+(The brief's line "5 of 6 on main across its runs": this reader counts 8 of 9 over main's three runs.)
+
+**The road is the same on every tree (MEASURED).** In all 25 starved cases, on all four trees: one call, `FocusBridge.moveFocus(to:designatedPlatformResponder:)`; one target, block 30's read pane; at 93–101 ms (KVO) after ⌘F; nothing after.
+
+**The two HELD `hop2` cases are misses of the forcing, not a tree resisting (MEASURED).** The probe opens within a millisecond of FINDING `HOP 2` in the story, but the host's own story says what ran in between: in all 25 starved cases a `content=3745` line — the lazy column's re-estimate, reported from a layout pass — stands after `HOP 2` and before ⌘F; in the 2 held cases none does. On the landing's own clock (the signpost's hand-over `ms` minus `HOP 2 at … ms`), the starved cases opened 45–66 ms after the correction, the held ones 27 and 29 ms after. So in 25 cases the main run loop ran a whole pass during the probe's 1-ms sleeps before the check saw `HOP 2`, and in 2 it did not. **Wherever the forcing reached the order "the correction is decided, its pass runs, then ⌘F", the field starved: 25 of 25, on every tree.**
+
+**Her question (the brief's question 2).** VX-982's diff did not create this mechanism and did not change it (MEASURED): the tree from before VX-982 starves by the same call, the same pane and the same order — 5 of 5 where the order was reached (and the one held case there opened 27 ms after the correction, before its pass, like main's). What the forcing cannot say is whether any merge moved the ODDS of a whole-target red: those turn on where the real pin's own ⌘F falls against the landing's corrections (§9.3), which the alone legs show is the same on all four trees, and which only whole-target runs per tree (leg E, and F if run) can show.
