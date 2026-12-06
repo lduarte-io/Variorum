@@ -231,7 +231,7 @@ struct TakesEntryBandTests {
     /// state after every await, and no draw stands between the look and the
     /// read. On this harness the arrival is measured to come inside the shared
     /// mount's own turns, before this poll begins: should those turns outlast
-    /// its life, nothing reads it (VX-1300). Returns whether it came; the
+    /// its life, nothing reads it (VX-1312). Returns whether it came; the
     /// caller reads it with no await between.
     static func arrival(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView) async -> Bool {
         await HostedEventWait.poll(window, hosting) { model.board.article.articleArrival != nil }
