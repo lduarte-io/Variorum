@@ -12,9 +12,23 @@
 //  from the claim the test pins (`notes/plans/vx-1260-what-the-gate-sees.md`,
 //  H-1 and H-2).
 //
+//  **A fixed wait may stand only where no clock races it, and Write's settle
+//  hop is no clock.** Write's arrival parks its landings (the caret's reveal,
+//  the session place, a mode switch's carried place, its band and flash) and
+//  spends them in `EditorViewModel.overlayLayoutDidSettle`'s block, which the
+//  text view's own display pass schedules on the main queue — no timer stands
+//  between the park and the hop. A hosted turn draws and then awaits, so the
+//  first turn after Write's fill delivers the hop (the second, when a hop for
+//  an older generation ran first), and a slow host gives a wait fewer turns,
+//  never fewer than that. The editor offers no complete end signal a test can
+//  read (the carry's and the arrival's parks and the delivered generation are
+//  private), so a site waiting for that hop keeps its fixed wait and points
+//  here.
+//
 
 import AppKit
 import Foundation
+@testable import Variorum
 
 @MainActor
 enum HostedEventWait {
@@ -94,4 +108,30 @@ enum HostedEventWait {
     nonisolated static func ms(since start: Date, _ now: Date = Date()) -> Int {
         Int((now.timeIntervalSince(start) * 1000).rounded())
     }
+
+    // MARK: - Note Read's landing
+
+    #if DEBUG
+    /// **Note Read's `edit` face has finished landing `placementID`**: its
+    /// DEBUG story (`ReadLandingStory`) holds a `DONE` for that anchor after
+    /// the last `LAND` for it. The authority writes `DONE` at every end with
+    /// a story — settled, gave up, handed over — and its decisions run on the
+    /// wall clock (a quiet look after a one-second hold, re-armed by every
+    /// row report), so this is the event a geometry read after a Read landing
+    /// waits for. A teardown's `end()` writes nothing.
+    static func readEditLandingEnded(_ placementID: String) -> Bool {
+        let lines = ReadLandingStory.trace
+        guard let land = lines.lastIndex(where: { $0 == "[ReadNoteEdit] \(placementID) LAND" })
+        else { return false }
+        return lines[land...].contains { $0.hasPrefix("[ReadNoteEdit] \(placementID) DONE: ") }
+    }
+
+    /// The `edit` face's story from the last `LAND` on, for a failure's text.
+    static func readEditLandingStory(_ placementID: String) -> String {
+        let lines = ReadLandingStory.trace
+        let land = lines.lastIndex(where: { $0 == "[ReadNoteEdit] \(placementID) LAND" })
+        return land.map { lines[$0...].suffix(12).joined(separator: " | ") }
+            ?? "no LAND for \(placementID) (\(lines.suffix(4).joined(separator: " | ")))"
+    }
+    #endif
 }

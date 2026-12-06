@@ -224,6 +224,18 @@ struct TakesEntryBandTests {
         return frame.offsetBy(dx: 0, dy: -article.contentView.bounds.minY)
     }
 
+    /// **The landing's ARRIVAL, read the moment it can exist.** The arrival
+    /// is the watch's `onArrived` (a quiet look that finds the row home) and
+    /// it lives `ArrivalFlash.stateLifetime` (1.2 s) before its own task
+    /// clears it. A look runs only at an await, so the fine poll reads the
+    /// state after every await; a wait that read it once per two turns lost
+    /// it whenever a stretch longer than its life (a slow draw) and an await
+    /// stood between the look and the read. Returns whether it came; the
+    /// caller reads it with no await between.
+    static func arrival(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView) async -> Bool {
+        await HostedEventWait.poll(window, hosting) { model.board.article.articleArrival != nil }
+    }
+
     /// The entry fact, the way the app sets it (the reveal pins' road).
     private func enterOn(
         _ block: (block: String, variant: String), _ router: CommandRouter, _ postID: String
@@ -508,7 +520,8 @@ struct TakesEntryBandTests {
             let model = try await landingModel(session: session, fixture: fixture, db: db)
             let row = try #require(model.projection.slots.first { $0.blockID == target.block }?.placementID)
             let (window, hosting) = await mount(model)
-            await wait(window, hosting, seconds: 3) { model.board.article.articleArrival != nil }
+            let arrived = await Self.arrival(model, window, hosting)
+            #expect(arrived, "the entry landing arrived within \(Int(HostedEventWait.bound)) s")
             #expect(model.board.article.articleArrival?.placementID == row,
                     "the arrival names her row")
             await settle(window, hosting, until: { false }, maxTurns: 6)
@@ -539,8 +552,8 @@ struct TakesEntryBandTests {
             defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: fixture.postID) }
             let model = try await landingModel(session: session, fixture: fixture, db: db)
             let (window, hosting) = await mount(model)
-            await wait(window, hosting, seconds: 3) { model.board.article.articleArrival != nil }
-            #expect(model.board.article.articleArrival != nil, "non-vacuity: the entry arrived")
+            let arrived = await Self.arrival(model, window, hosting)
+            #expect(arrived, "non-vacuity: the entry arrived (within \(Int(HostedEventWait.bound)) s)")
             await settle(window, hosting, until: { false }, maxTurns: 6)
             let mine = ArrivalFlashOracle.seen.keys.filter {
                 $0.hasPrefix("takes|\(ObjectIdentifier(model.board.article))|")
@@ -612,7 +625,8 @@ struct TakesEntryBandTests {
             // lag this pin's clock.
             await wait(window, hosting, seconds: 1) { router.pendingRestoreLanding == nil }
             model.adopt(try await db.read { try Queries.takesProjection($0, post: fixture.postID) })
-            await wait(window, hosting, seconds: 4) { model.board.article.articleArrival != nil }
+            let arrived = await Self.arrival(model, window, hosting)
+            #expect(arrived, "the restore's landing arrived within \(Int(HostedEventWait.bound)) s")
             #expect(model.board.article.articleArrival?.placementID == row, "the arrival names the row")
             #expect(model.board.article.articleArrival?.kind == .restore)
             await settle(window, hosting, until: { false }, maxTurns: 6)

@@ -73,6 +73,9 @@ struct ModeSwitchFeelTests {
         let session: AppSession
         let postID: String
         let blocks: [String]
+        /// Each block's placement (`container_block`) id — the id a landing's
+        /// story names its anchor by.
+        let placements: [String]
         let index: BlockRangeIndex
         @MainActor var router: CommandRouter { session.commandRouter }
     }
@@ -126,6 +129,7 @@ struct ModeSwitchFeelTests {
             let slots = try await db.read { db in try Queries.renderPost(db, containerID: postID) }
             try await body(
                 World(session: session, postID: postID, blocks: blocks,
+                      placements: slots.map(\.placementID),
                       index: BlockRangeIndex(slots: slots, tail: nil)),
                 theme)
         }
@@ -162,7 +166,9 @@ struct ModeSwitchFeelTests {
             guard let e = Self.views(EditorTextView.self, in: hosting).first else { return false }
             return e.string.count >= w.index.documentLength && w.router.activeMode == .write
         }, "Write mounts and fills")
-        _ = await Self.settle(window, hosting, timeout: 1.5) { false }  // the settle hop's parks
+        // The settle hop's parks. A fixed wait stands: that hop is no clock
+        // (`HostedEventWait.swift`'s header).
+        _ = await Self.settle(window, hosting, timeout: 1.5) { false }
     }
 
     private static func editor(_ hosting: NSView) -> EditorTextView? {
@@ -220,6 +226,10 @@ struct ModeSwitchFeelTests {
     private func roundTripThroughTakes(_ w: World, _ window: NSWindow, _ hosting: NSView) async {
         #expect(w.router.requestMode(.takes, postID: w.postID))
         #expect(await Self.settle(window, hosting) { w.router.activeMode == .takes })
+        // A pause in Takes, standing: Takes registers no place probe
+        // (`CommandRouter.registerBlockPlaceProbe` — Write and Read do), so
+        // nothing Write reads after the trip is decided by the Takes entry
+        // landing's clock.
         _ = await Self.settle(window, hosting, timeout: 1.5) { false }
         #expect(w.router.requestMode(.write, postID: w.postID))
         await writeArrived(w, window, hosting)
@@ -387,10 +397,11 @@ struct ModeSwitchFeelTests {
 
     /// Write → Read with the block Write held at an extreme edge (`edge` 0 =
     /// flush with the top, 1 = flush with the bottom): returns where Read's
-    /// edit face rested it, and the flash its row drew. A plain async method
-    /// (a closure parameter here trips the `SendNonSendable` compiler crash).
+    /// edit face rested it, and the flash its row drew (waited for when
+    /// `untilFlash`). A plain async method (a closure parameter here trips
+    /// the `SendNonSendable` compiler crash).
     private func carryIntoRead(
-        _ w: World, _ theme: ThemeStore, fromEdge edge: Double
+        _ w: World, _ theme: ThemeStore, fromEdge edge: Double, untilFlash: Bool = false
     ) async -> (top: Double, room: Double, flash: ArrivalFlashOracle.Seen?)? {
         ReadModeOracle.reset()
         ArrivalFlashOracle.reset()
@@ -404,11 +415,34 @@ struct ModeSwitchFeelTests {
         #expect(await Self.settle(window, hosting) { w.router.focusedBlock?.blockID == w.blocks[target] })
         #expect(Self.placeBlock(hosting, range: range, atEdge: edge))
         _ = await Self.settle(window, hosting, timeout: 0.6) { false }
+        ReadLandingStory.trace = []
         #expect(w.router.requestMode(.read, postID: w.postID))
         #expect(await Self.settle(window, hosting) { ReadModeOracle.selectedBlockID == w.blocks[target] })
-        _ = await Self.settle(window, hosting, timeout: 2) { false }  // the landing settles, the flash arrives
+        let selected = Date()
+        // Read's landing decides on the wall clock (a quiet look after its
+        // one-second hold, re-armed by every row report), so the read waits
+        // for the landing's own end, under one bound that fails by name —
+        // and no earlier than the 2 s after the selection it always waited,
+        // so a page that moves after the landing's end is still seen.
+        let placement = w.placements[target]
+        let landed = await HostedEventWait.until(window, hosting) {
+            HostedEventWait.readEditLandingEnded(placement)
+        }
+        #expect(landed, """
+            Read's landing on block 41 ended within \(Int(HostedEventWait.bound)) s — its \
+            story: \(HostedEventWait.readEditLandingStory(placement))
+            """)
+        let floor = 2 - Date().timeIntervalSince(selected)
+        if floor > 0 { _ = await Self.settle(window, hosting, timeout: floor) { false } }
+        let key = "read-edit|\(w.blocks[target])"
+        if untilFlash {
+            // The flash's first draw is recorded; it follows the arrival the
+            // landing told — at the latest, at its end.
+            let drew = await HostedEventWait.until(window, hosting) { ArrivalFlashOracle.seen[key] != nil }
+            #expect(drew, "the landed row's flash was drawn within \(Int(HostedEventWait.bound)) s of the landing's end")
+        }
         let row = Self.readRow(postID: w.postID, block: w.blocks[target])
-        let flash = ArrivalFlashOracle.seen["read-edit|\(w.blocks[target])"]
+        let flash = ArrivalFlashOracle.seen[key]
         await leave(window)
         return row.map { ($0.top, $0.room, flash) }
     }
@@ -441,7 +475,7 @@ struct ModeSwitchFeelTests {
     /// row once it has arrived (fill and border at full strength).
     @Test func aModeSwitchIntoReadFlashesTheLandedRow() async throws {
         try await withWorld { w, theme in
-            let row = try #require(await carryIntoRead(w, theme, fromEdge: 0.5))
+            let row = try #require(await carryIntoRead(w, theme, fromEdge: 0.5, untilFlash: true))
             #expect((row.flash?.peakFill ?? 0) > 0.9 && (row.flash?.peakStroke ?? 0) > 0.9,
                     "the landed row drew the flash: \(String(describing: row.flash))")
         }
