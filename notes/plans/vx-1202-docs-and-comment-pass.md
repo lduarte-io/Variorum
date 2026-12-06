@@ -1037,7 +1037,7 @@ Commits: the record `30a727fd2` · F1 `75e95ea7e` · F2 `93f56d1b2` · F3 `361f8
 
 | Files | State |
 |---|---|
-| Group 1 — `MCPDuplicateDateTitleServerTests` … `MCPFenceRekeyServerTests` (9 files) | NOT-STARTED |
+| Group 1 — `MCPDuplicateDateTitleServerTests` … `MCPFenceRekeyServerTests` (9 files, all changed) | DONE (`9c5c33688`) |
 | Group 2 — `MCPGatheringBookActsServerTests` … `MCPHersAloneSupport` (12 files) | NOT-STARTED |
 | Group 3 — `MCPHiddenCauseServerTests` … `MCPLensRulePlanTests` (9 files) | NOT-STARTED |
 | Group 4 — `MCPLibraryOnceServerTests` … `MCPMintedAnswerServerTests` (10 files) | NOT-STARTED |
