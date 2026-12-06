@@ -186,11 +186,12 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 35 | The gate rule's four lines (R-1233-24) in the stage-coordinator skill, architect-phase and run-phase | VX-1235 | DONE (1C, the VX-1235 commit) — one section, IDENTICAL in the three skills (proved by script) |
 | 36 | The Dec 3 window's four lessons in the stage-coordinator skill | VX-1235 | DONE (1C, the VX-1235 commit) |
 | 37 | Three run rules in the phase skills and CLAUDE.md | VX-1268 | DONE (1C, the VX-1268 commit) |
+| 37a | The stage-coordinator skill's Cleanup duty still deletes a closed effort's logs with no exception; rule (a) of row 37 gives it one — found by batch 1C, a rider on VX-1268, to the same implementer | VX-1268 | TODO (batch 1C, resumed) |
 | 38 | `Tools/WalkKit/README.md`: six walker facts | VX-1193 | DONE (1C, the VX-1193 commit) |
 | 39 | E-01: a one-line dated correction in the lanes run's handoff, the run-finals ledger and AppSpecRecord (R-1233-42) | VX-1256 | TODO (closeout) |
 | 40 | The facts for her two drafts, gathered | VX-1253, VX-1254 | DONE (1C, the drafts-facts commit) — `notes/plans/vx-1202/drafts-facts.md` |
-| 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD |
-| 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD |
+| 41 | Her draft: how an AI edit's commits are named; where the 90-day rule could be taught | VX-1253 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (Part A, four tool descriptions; Part B, six places offered, none assumed) |
+| 42 | Her draft: `notes/mcp-invisibility-residuals.md`, narrowed (R-1236-3) | VX-1254 | HELD — the draft is written: `notes/plans/vx-1202/drafts-for-her.md` (four places in the residuals note, before and after) |
 | 43 | The comment pass over the MCP sources and suites | VX-1184 | TODO (PR 2) |
 | 44 | A-22's twin in `VariorumMCP/MCPSession.swift` | VX-1184 | TODO (PR 2) |
 | 45 | A-20 … A-31, A-33: thirteen comments (A-27 and A-31 AS REPORTED — trace first) | VX-1240 | TODO (PR 2) |
@@ -393,21 +394,26 @@ One fresh implementer per session, in order; each session's file set is disjoint
 - **SyncSpec §3 does not name the derived search-index family** among what never syncs (`SyncSchema.derivedTables`; AppSpec §7 does). To the same ticket.
 - **SyncSpec §7's order (row 33):** the old "the post reads B₁C₁B₂C₂" claimed one order; batch 1B traced that `FractionalIndex.between` jitters, so the two pairs interleave by their keys, and wrote that. No test pins the both-halves case. Said in the handoff.
 
+- **Batch 1C's findings beyond its brief:** the WalkKit README's older fact from the 13u3 walk ("⌘V never lands there") is half contradicted by the VX-1166 walk (the new section says so; the old bullet stands) · `vis-ax … press` exits 2 even when the press lands, and the press helpers in `first-run-walk.sh` and `castle-walk-lib.zsh` treat any non-zero exit as "no control labelled …" and stop the walk (not tested live; those scripts are the harness run's — to ticket under the harness umbrella VX-1216) · the two phase skills' "IDENTICAL" Workspace-setup sections already differ on main by one phrase in step 5 ("assess per Resuming" / "assess per the resume rules") — left, listed.
+
 ## HELD FOR HER (bundled for the morning)
 
-- VX-1253: the drafts (`notes/plans/vx-1202/drafts-for-her.md`, written once batch 1C's facts are in).
-- VX-1254: the draft of the residuals note (the same file).
+- **VX-1253 and VX-1254: the drafts are written** — `notes/plans/vx-1202/drafts-for-her.md`, with the facts behind them in `notes/plans/vx-1202/drafts-facts.md`. Nothing of either has landed.
+- **A sentence of hers that the code does not quite match (said, not changed):** OverallModel's I5, as she worded it and as it landed (R-1236-25), and Settings' help line both say that once a take's quiet commits are older than 90 days only its newest ten are kept. The code keeps the ten newest at any age and removes each OTHER quiet commit once it is older than 90 days, so a take can hold more than ten (batch 1C's trace of `SavepointPruning.prunable`). The contract lines this pass added (AppSpec §9, OperationContracts) state the code's rule. The drafts file offers her a wording that matches it.
+- **VX-1268's rule (a) names no place for a kept log** (batch 1C): both phase skills remove the effort's worktree after the merge, so a log kept inside it goes too. Her own sitting kept VX-1151's gate log in the main checkout's ignored `App/Variorum/DerivedData/vx1233-evidence/`. Whether that is the place is hers; nothing was written for it.
+- **The gate rule's "short written list" of known flakes does not exist in the repo yet** (batch 1C). Not created here: where it lives, and what is on it, is hers or the harness run's.
+- **The lanes plan's own ledger row 6 also says "round 5 clean at the cap".** Her ruling R-1233-42 names three records; that fourth place is left as it is.
 - *(Anything LEFT or YIELDED is added here as it happens.)*
 
 ## LIVE STATUS
 
-**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. **Batch 1A is checked line by line against its rulings and traces (her six sentences verified by exact-text match in the two files; the other 33 rows of its table read against the intake and the ticket rulings): accepted.** Three of its findings became riders (rows 7a, 55, 56); the rest are in FOUND BY THE RUN. PR 2's briefs are written above. **Batch 1B is checked line by line (its 18-row table read against R-1236-5, -8, -9, -10, -11 and the intake; `MCPWriteAct.isUndoable` read here — `self != .commit`, pinned by two suites): accepted, with one rider back to the same implementer (row 27a).** It found two more statements of the grant rule in MCPSpec than the brief's searches named and corrected both (the once duration; the list forms): accepted as the same rule, R-1236-8. Batch 1C follows the rider.
+**Orchestrator (2026-12-06):** preflight done; worktree seated; the in-flight row on main (`89cf17ccc`); the coordinator `dec5` told. **Batch 1A is checked line by line against its rulings and traces (her six sentences verified by exact-text match in the two files; the other 33 rows of its table read against the intake and the ticket rulings): accepted.** Three of its findings became riders (rows 7a, 55, 56); the rest are in FOUND BY THE RUN. PR 2's briefs are written above. **Batch 1B is checked line by line (its 18-row table read against R-1236-5, -8, -9, -10, -11 and the intake; `MCPWriteAct.isUndoable` read here — `self != .commit`, pinned by two suites): accepted, with one rider back to the same implementer (row 27a).** It found two more statements of the grant rule in MCPSpec than the brief's searches named and corrected both (the once duration; the list forms): accepted as the same rule, R-1236-8. Rider 27a landed (`31403577b`) and is accepted: the five structural wire acts do not undo alike, and both sentences say which does what. **Batch 1C is checked (the gate rule's four lines read against R-1233-24 and found identical in the three skills by diff; CLAUDE.md's two lines read for canon hygiene — no date, one pointer each; the phase skills' evidence sentence carries its one exception; the README's six facts): accepted, with one rider back to the same implementer (row 37a).** Her two drafts are written. The Opus ladder on PR 1 is next, then the Fable 5.2 review (R-1202-4).
 
 | Batch | State |
 |---|---|
 | 1A — loaded canon and the contracts files | DONE (`271790872` … `16bf3698e`); checked by the orchestrator and accepted (the implementer's section below) |
 | 1B — SyncSpec, MCPSpec, the AI-write sentence | DONE (`017e6e52e` … `66bd41913`); checked by the orchestrator and accepted |
-| 1C — skills, CLAUDE.md, the walker README, the drafts' facts | NOT STARTED |
+| 1C — skills, CLAUDE.md, the walker README, the drafts' facts | DONE (`a9a668652` … `209d986e0`); checked by the orchestrator and accepted; rider 37a open |
 | PR 1 ladder | NOT STARTED |
 | 2A — the MCP comment pass, four sessions | NOT STARTED |
 | 2B — thirteen comments and `Operations+TakeEdits.swift` | NOT STARTED |
