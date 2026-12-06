@@ -21,12 +21,12 @@ public enum MCPConnectionEnd: String, CaseIterable, Sendable {
     /// its server, or its process ended (a reconnect from the client starts a
     /// new one). The server was still running.
     case clientClosed = "disconnect_client"
-    /// Variorum closed the library — it LOCKED (Lock Now; under Castle, its
-    /// re-lock on sleep, on screen lock, or after the time away its dial says,
-    /// counted from her own use of Variorum), or it closed to open another
-    /// library or to re-key this one. A locked library serves no one (A-8): the
-    /// server stops with it and starts again at the next unlock, so the pane
-    /// says "running" once she is back while the client stays disconnected.
+    /// Variorum closed the library on a road the server does not survive —
+    /// another library opened in its place, or a road that names none — or a
+    /// lock or a re-keying reopen met a server that was not running. A lock,
+    /// and a re-keying reopen of the same library, end no connection: the
+    /// server is suspended, every call answers the locked sentence, and the
+    /// unlock serves the same connections again (VX-818).
     case libraryClosed = "disconnect_library_closed"
     /// The MCP server was switched off (Settings ▸ MCP's switch).
     case serverOff = "disconnect_server_off"

@@ -18,9 +18,8 @@ import Foundation
 /// `{"and":[…]}` · `{"or":[…]}` · `{"not":…}` · `{"tag":"<id>"}` ·
 /// `{"star":true}` · `{"profile":"…"}` · `{"entryDateFrom":"…"}` ·
 /// `{"entryDateTo":"…"}`. A NULL column is "no rule" (a gathering with no
-/// rule assembles every post — the standing NULL-spec rule); a MALFORMED
-/// value fails CLOSED per consumer (`ReadResult` below carries the exact
-/// per-site letters).
+/// rule assembles nothing — R-13ic-4); a MALFORMED value fails CLOSED per
+/// consumer (`ReadResult` below carries the exact per-site letters).
 public indirect enum RuleTerm: Equatable, Sendable {
     case and([RuleTerm])
     case or([RuleTerm])
@@ -84,9 +83,9 @@ extension RuleTerm: Codable {
 
 public enum RuleGrammar {
     /// What a stored `query_spec` value says — THREE states, because the
-    /// standing v1 tolerance treats them differently and every consumer
-    /// keeps its own letter: a NULL column is NO RULE (a gathering with no
-    /// rule assembles every post); a MALFORMED value fails CLOSED at the
+    /// consumers treat them differently and each keeps its own letter: a
+    /// NULL column is NO RULE (a gathering with no rule assembles nothing,
+    /// R-13ic-4); a MALFORMED value fails CLOSED at the
     /// assembly (the gathering shows nothing; the Pool excludes nothing;
     /// the collect door refuses "unreadable") — never silently match-all.
     public enum ReadResult: Equatable, Sendable {
@@ -129,8 +128,8 @@ public enum RuleGrammar {
     ///
     /// Shape preserved exactly: `tags` was OR-of-subtrees, `tagsAll` was
     /// AND-of-subtrees, profile/date bounds were conjuncts. An empty draft
-    /// converts to NO RULE (nil — matches every post, the v1 empty-spec
-    /// behavior).
+    /// converts to NO RULE (nil — a gathering's write refuses it, and a book
+    /// with no rule collects nothing by itself; R-13ic-4).
     public static func fromLegacy(
         tags: [String]?, tagsAll: [String]?, profile: String?,
         entryDateFrom: String?, entryDateTo: String?,

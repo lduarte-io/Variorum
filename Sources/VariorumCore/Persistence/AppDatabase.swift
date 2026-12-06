@@ -230,10 +230,16 @@ public struct AppDatabase: Sendable {
 
     // MARK: - Observation
 
-    /// A live projection (Phase 4): re-fetches when the observed database
-    /// region changes and delivers *distinct* values as an async sequence.
-    /// Fetches run on GRDB's reader queues and fresh values are dispatched
-    /// on the cooperative thread pool — never the main thread (P2).
+    /// A live projection: re-fetches when the observed database region
+    /// changes and delivers *distinct* values as an async sequence. On the
+    /// store's pool the first fetch runs on a reader; every re-fetch runs on
+    /// the WRITER connection, synchronously inside the commit that touched
+    /// the region, before that write returns (GRDB's non-constant-region
+    /// tracking, which `ValueObservation.tracking(_:)` uses) — so a held
+    /// fetch's cost is paid by every such write
+    /// (`notes/plans/fixes/vx-648-launch-week.md`, the VX-647 trace). Fresh
+    /// values are dispatched on the cooperative thread pool — never the main
+    /// thread (P2).
     ///
     /// Region tracking is table-grained for raw-SQL projections (TEXT
     /// primary keys can't rowid-narrow), so *any* write to a tracked table

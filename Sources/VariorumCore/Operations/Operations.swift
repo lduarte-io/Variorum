@@ -2,11 +2,13 @@ import Dependencies
 import Foundation
 import GRDB
 
-/// The transactional operations API (AppSpec §9) — the ONLY way anything
-/// mutates the store. Each operation is a single `database.write` transaction:
-/// it reads current rows, applies the whole semantic change, and never
-/// duplicates what the schema's triggers own (tombstone cascades, outbox
-/// capture). Semantic side-effects — timestamps, `last_container_id`,
+/// The transactional operations API (AppSpec §9) — the way every mutation
+/// reaches the store, except sync's own writes (arriving rows applied as
+/// rows, the apply-time repairs and the purge write their own SQL). Each
+/// operation is a single `database.write` transaction: it reads current
+/// rows, applies the whole semantic change, and never duplicates what the
+/// schema's triggers own (tombstone cascades, outbox capture, the derived
+/// search-index capture). Semantic side-effects — timestamps, `last_container_id`,
 /// default-variant reassignment, churn — live here, never in triggers.
 ///
 /// IDs are random UUIDv4 via `@Dependency(\.uuid)`; time via
