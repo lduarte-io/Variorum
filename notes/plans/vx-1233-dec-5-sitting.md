@@ -243,6 +243,8 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 
 - **R-1233-38 — the overnight defaults: yes; the waves start in a new session.** "yes that's fine, i'll be starting these waves off in a new session though since your context is already full from handling all of this stuff." The four kickoff defaults in the handoff stand for VX-1260 and VX-1261.
 
+- **R-1233-39 — after the merge, her last two words of the sitting.** "I agee with waiting for the tag fold design. i'll do it after the tag-delete memo si written in wave 1. also - the ai book tool calls you brought up seem fine." The tag fold's design sitting is held with VX-1278's memo; P-1168-8 and P-1168-7 are ruled as built (QUESTIONS #293, addendum 2).
+
 ## THE LOOK — her walk through PR #60's Debug build, step by step (her words verbatim; the tracker she asked for)
 
 Her word (2026-12-05): "I need you to keep track of every other step we have to go through, because I will give you feedback on them one by one or a couple at a time."
