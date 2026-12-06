@@ -25,6 +25,108 @@ The handoffs she pasted: VX-1151's (PR #60 held), the dec3 coordinator's, VX-115
 
 The orchestrator is Fable (this session). Investigators are Opus (`opus-implementer`, xhigh), **two at once at her word** ("use opus subagents"), one per flaky test, in separate build trees. They investigate and write findings; nothing they build enters the PR. No stage coordinator runs this bout: the orchestrator holds the stage claims itself (claim name `vx-1233`), at her word ("there's no stage-coordinator right now so you can claim it").
 
+## THE LEDGER — every open item in the handoffs, each owned
+
+States: **HERS** (a ruling or a look only she gives) · **TICKET** (already carried by the named ticket; nothing more owed here) · **MINE** (this sitting does it) · **RULED** / **DONE** with the pointer. A row closes only with her words or a ticket id beside it.
+
+### A — VX-1151, lanes & colour polish (PR #60, HELD; `notes/handoffs/vx-1151-handoff.md` on its branch; the bundle drafted in `notes/plans/vx-1151/merge-ledgers.md` (b))
+
+| # | Item | State |
+|---|---|---|
+| A1 | Her look on the dev store, the Debug app built from the PR's branch | MINE to dress (row 7 of LIVE STATUS), then HERS |
+| A2 | The twelve colours' names and hues (P-1151-B3-2, the bundle's lead) | HERS, at the look |
+| A3 | The refreshed 1.7 release notes draft; the one line to weigh (the dark-mode tag-suggestion fix, hard to see until VX-1225) | HERS |
+| A4 | A custom colour's ink (P-1151-B3-3) | HERS, at the look |
+| A5 | The colour popover's ways out (P-1151-R1-2, -R1-3, -R2-1, -R4-1) | HERS, at the look |
+| A6 | `tag.color`'s privacy class — plain, or encrypted before the marker-16 deploy (would ride VX-1186's `Sync/` diff) | HERS |
+| A7 | The air under a new note (P-1151-R2-2) | HERS, at the look |
+| A8 | The smaller calls (P-1151-B3-1, -4, -5, -7, -8, -9, -10 · B4-1, -3, -4 · B5-1, -3 · B5b-1, -2 · R1-1 · R1-4 · B6-1 · W-1) | HERS — accept as built, or name any |
+| A9 | The wording family (the popover's words, the Delete Unused Tags lines, the confirm's undo sentence) | HERS |
+| A10 | VX-1221 — the seven places a tag's name still shows uncoloured | HERS, at the look (TICKET VX-1221, Needs Lillian) |
+| A11 | VX-1230 — a laned gathering's List takes no drop on a filled lane's rows | HERS (TICKET VX-1230) |
+| A12 | The dangling-wing family VX-1021 · VX-1133: should deleting a wing delete its books? | HERS (both Needs Lillian) |
+| A13 | The merge, at her word; then `merge-ledgers.md` pasted on latest main with its FILLs (the QUESTIONS number, the PR and merge SHA, canon-size re-read) and the handoff's three FILL marks | MINE at her word |
+| A14 | After the merge: the tag fold VX-1186 (designed with her first); the marker-16 deploy and 1.7 wait for it | TICKET VX-1186 (High, Todo) |
+| A15 | VX-1225 (Medium), VX-1232's residuals, VX-1229's measurement | TICKET |
+
+Checked for A13 (2026-12-05): main has gained only `notes/` since the branch's tip (`git diff --stat origin/vx-1151-lanes-colour-polish...origin/main -- ':!notes'` empty), so the tested tree still stands. The tip `01b8be0fd` differs from the whole-Mac-tested tree `a97393a49` outside `notes/` by `TagsViewModel.swift` (5 lines), `TagsRefusalWordsTests.swift` (7) and comment lines in `Server/supabase/19_vx1085_lanes.sql` — the gate's one fix, re-run targeted (row B2).
+
+### B — the dec3 coordinator's handoff (`notes/handoffs/coordinator-2026-12-03-handoff.md`)
+
+| # | Item | State |
+|---|---|---|
+| B1 | **VX-982's gate read GREEN with one red** (the soak's seed 21, VX-746's signature), though VX-982's diff touches the soak's subject | HERS, after THE INVESTIGATION reports — her worry, in her words, is this row |
+| B2 | Targeted re-runs in place of a second whole-Mac run: VX-1168's (text only, `1f19c0ebe` — three files, string literals and a test's expectations) and VX-1151's (row A13's three files) | HERS to confirm or overturn |
+| B3 | The `Sync/`-custody slot's order: VX-1186 first, VX-1158 after | HERS to confirm or overturn |
+| B4 | VX-1151's batch window went before VX-1168's merge gate | Past; nothing to rule unless she wants a rule from it |
+| B5 | VX-701 fired at two gates after VX-982 merged; "a long quiet stage window is owed" | MINE — THE INVESTIGATION (INV-701) |
+| B6 | The gate-reading rule itself: what a gate does with a known flake's red when the run's diff touches the flake's subject | HERS — posed with the investigation's findings |
+| B7 | The handoff's process lessons are not in the coordinator skill (checked: no line for "QUIET holds until a gate's last timing-sensitive leg", the nested-suite drop, or the second-parent merge check) | MINE — a Docs ticket for the docs round |
+| B8 | "A hosted pin can pass while the live app is far off" — the test host cannot be activated | MINE — INV-FRONT (her ask) |
+| B9 | The cleanup, her store, `/Applications` | DONE by dec3 (nothing owed) |
+
+### C — VX-1152, Ambient, and the site's VX-1154 (both PRs drafts, merges held; the handoffs in `~/dev/ambient-wt/vx-1152/notes/` and `~/dev/stargazing.tech/wt-vx-1154/notes/handoffs/`)
+
+Her word at this kickoff: "I will probably just do the rest of the ambient work on a different day honestly, but we'll still handle the handoff now."
+
+| # | Item | State |
+|---|---|---|
+| C1 | Ambient's words still provisional: the chip line "To change the order, go back to All."; the panel footer "Double-click a picture to play its scene and close this panel."; the row caption cut at two lines with a click to unfold (built, seen) | HERS — now, or with VX-1213 |
+| C2 | The site's words: her description for `/ambient`; the door "ambient — these scenes as a Mac app →"; the phone line "Ambient is a Mac app — open this page on your Mac"; the structural words | HERS — with VX-1213 |
+| C3 | The publish in one sitting — the Ambient merge, the notarized release, the Cloudflare rule (hers alone), the upload, the site merge, the deploy, the installs | TICKET VX-1213 (High, Task, Todo); its kickoff is in the Ambient handoff |
+| C4 | Not done: nothing sent to Apple; a Mac with no `~/.variorum` never seen live (optional) | TICKET VX-1213 carries the first; the second is hers to want or not |
+| C5 | VX-1224, the valley's rebuild cost | TICKET (Low, Backlog, under VX-1143) |
+
+### D — the docs pass (VX-1202) and her docs reconciliation round
+
+Her words: "a lot of docs out of date, the MCP area never got its comments removed, etc. I will start that in a fresh session but plan the work for it with you."
+
+| # | Item | State |
+|---|---|---|
+| D1 | VX-1202's nine members by the sub-issue listing (2026-12-05): VX-1192 · VX-1200 · VX-1191 · VX-1195 · VX-1201 · VX-1193 · VX-1030 · VX-485 · VX-949 — all Todo, Low, Docs | TICKET |
+| D2 | The MCP code's comment pass (VX-1184, Backlog, under VX-1046) — "the MCP area never got its comments removed" | The plan decides whether it joins the round |
+| D3 | Other doc and comment debt on the board that the round could take (VX-1215, VX-1231, VX-1188's canon-vs-code umbrella, QUESTIONS #289 and #290) | MINE to gather for the plan |
+| D4 | What this sitting finds stale (row B7; anything the investigation shows a record says wrongly) | MINE to ticket, Docs, under VX-1202 |
+| D5 | The round's plan and its kickoff message for her fresh session | MINE, with her |
+
+### E — VX-984, test hygiene & flakes (`notes/handoffs/vx-984-handoff.md`)
+
+| # | Item | State |
+|---|---|---|
+| E1 | A glance at the two canon lines her rulings placed (CLAUDE.md's Commands line; AppSpec §4's memory-statistics sentence) | HERS (a glance) |
+| E2 | A-984-24 — VX-701 stays open | Overtaken: it is under investigation here (row B5) |
+| E3 | A-984-21 — VX-1210 not taken into the run; it sits in VX-1216 | HERS to confirm |
+| E4 | A-984-14 — four extra DEBUG-oracle fixes kept, each pinned red on old | HERS to confirm |
+| E5 | A-984-22 — two no-op calls removed from the rule editor's test probe | HERS to confirm |
+| E6 | The source-walk pin also refuses the two heap-limit pragmas | HERS to confirm |
+| E7 | The memory-statistics change ships in the next release | Known; nothing owed |
+| E8 | VX-1216 and its members | TICKET |
+
+### F — VX-1168, MCP books, shelves and wings (`notes/handoffs/vx-1168-handoff.md`; QUESTIONS #293) — open, and NOT among the handoffs she pasted
+
+| # | Item | State |
+|---|---|---|
+| F1 | The bundle's lead calls: P-1168-8 (the daily Journal never put back on the wire), P-1168-1 (a hide-owned flip moves another client's reach), P-1168-7 (the second Activity row and the reading of "make sure it's clear what's happening to the user"), P-1168-4, -6, -2, -3, -5 | HERS — if this sitting takes the handoff |
+| F2 | The put back's undo on day 29 | HERS |
+| F3 | The implementers' calls by batch; the wording family | HERS |
+| F4 | VX-1206 (Put back revives what she sent with Delete Now) and VX-1207 (two undo postures over a book made the daily Journal since) | HERS (both Needs Lillian) |
+| F5 | A seat for VX-1211 and VX-1223 (a books-residuals umbrella is offered) | HERS |
+| F6 | The field guide's re-seed on her real store | TICKET VX-1073 (hers, after the next release) |
+| F7 | Whether the site's MCP page ticket VX-1201 covers these seventeen tools too | HERS (one word) |
+
+### G — her new asks at this kickoff
+
+| # | Item | State |
+|---|---|---|
+| G1 | Handoff handling as a skill | MINE — a ticket, and this sitting's procedure written for it |
+| G2 | Why the test app can't be brought to the front | MINE — INV-FRONT, then a ticket for any fix |
+| G3 | The docs reconciliation plan | MINE, with her (section D) |
+
+### Found by this sitting (each to be ticketed or ruled before the close)
+
+- **VX-746 sits in Linear state Duplicate** (since 2026-11-09) and is still the ticket a recurrence was written on at VX-982's gate. A recurring failure has no open ticket.
+- **The Debug app's dressing is intact on PR #60's build** (seen 2026-12-05 20:15, the Bookcase and "this week": five lanes, `monday` in its custom colour, "friday retro" in monday). The Bookcase rows' rule words (`#garden #walk`, `#week`) show uncoloured there — one of VX-1221's seven places, as its ticket says.
+
 ## THE INVESTIGATION — did VX-982 change the two Takes test flakes?
 
 ### What is on record before any new work (pointers, not conclusions)
