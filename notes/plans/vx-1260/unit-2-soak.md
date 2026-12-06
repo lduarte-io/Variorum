@@ -1,6 +1,6 @@
 # VX-1260 UNIT 2 — the soak waits for the thing (VX-1262)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the window ran and was read (below); the pins' staging defect is FIXED in the tree (one line, this commit) but the fixed tree is NOT YET BUILT OR RUN — its follow-up window (the suite ×3 on NEW, ×1 on OLD) is PENDING; `DerivedData/vx1260-u2-old` still to be deleted and the final SHA recorded after it. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** the first window ran and was read (below); the pins' staging defect is FIXED (`87561213c`) and both product sets are rebuilt on it (NEW = the final products, no probe), but the fixed tree is NOT YET RUN — the follow-up window (the suite ×3 on NEW, ×1 on OLD) is PENDING the orchestrator's GO; after it, `DerivedData/vx1260-u2-old` is deleted and the final SHA recorded. No product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 2 BRIEF; the design ruling is A-1260-6. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
