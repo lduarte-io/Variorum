@@ -56,8 +56,8 @@ Checked for A13 (2026-12-05): main has gained only `notes/` since the branch's t
 | # | Item | State |
 |---|---|---|
 | B1 | **VX-982's gate read GREEN with one red** (the soak's seed 21, VX-746's signature), though VX-982's diff touches the soak's subject | HERS, after THE INVESTIGATION reports — her worry, in her words, is this row |
-| B2 | Targeted re-runs in place of a second whole-Mac run: VX-1168's (text only, `1f19c0ebe` — three files, string literals and a test's expectations) and VX-1151's (row A13's three files) | HERS to confirm or overturn |
-| B3 | The `Sync/`-custody slot's order: VX-1186 first, VX-1158 after | HERS to confirm or overturn |
+| B2 | Targeted re-runs in place of a second whole-Mac run: VX-1168's (text only, `1f19c0ebe` — three files, string literals and a test's expectations) and VX-1151's (row A13's three files) | RULED — confirmed (R-1233-2) |
+| B3 | The `Sync/`-custody slot's order: VX-1186 first, VX-1158 after | RULED — confirmed (R-1233-2) |
 | B4 | VX-1151's batch window went before VX-1168's merge gate | Past; nothing to rule unless she wants a rule from it |
 | B5 | VX-701 fired at two gates after VX-982 merged; "a long quiet stage window is owed" | MINE — THE INVESTIGATION (INV-701) |
 | B6 | The gate-reading rule itself: what a gate does with a known flake's red when the run's diff touches the flake's subject | HERS — posed with the investigation's findings |
@@ -95,14 +95,14 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 |---|---|---|
 | E1 | A glance at the two canon lines her rulings placed (CLAUDE.md's Commands line; AppSpec §4's memory-statistics sentence) | HERS (a glance) |
 | E2 | A-984-24 — VX-701 stays open | Overtaken: it is under investigation here (row B5) |
-| E3 | A-984-21 — VX-1210 not taken into the run; it sits in VX-1216 | HERS to confirm |
-| E4 | A-984-14 — four extra DEBUG-oracle fixes kept, each pinned red on old | HERS to confirm |
-| E5 | A-984-22 — two no-op calls removed from the rule editor's test probe | HERS to confirm |
-| E6 | The source-walk pin also refuses the two heap-limit pragmas | HERS to confirm |
+| E3 | A-984-21 — VX-1210 not taken into the run; it sits in VX-1216 | RULED — confirmed (R-1233-3) |
+| E4 | A-984-14 — four extra DEBUG-oracle fixes kept, each pinned red on old | RULED — confirmed (R-1233-3) |
+| E5 | A-984-22 — two no-op calls removed from the rule editor's test probe | RULED — confirmed (R-1233-3) |
+| E6 | The source-walk pin also refuses the two heap-limit pragmas | RULED — confirmed (R-1233-3) |
 | E7 | The memory-statistics change ships in the next release | Known; nothing owed |
 | E8 | VX-1216 and its members | TICKET |
 
-### F — VX-1168, MCP books, shelves and wings (`notes/handoffs/vx-1168-handoff.md`; QUESTIONS #293) — open, and NOT among the handoffs she pasted
+### F — VX-1168, MCP books, shelves and wings (`notes/handoffs/vx-1168-handoff.md`; QUESTIONS #293) — open, not among the handoffs she pasted; taken into this sitting at her word (R-1233-4)
 
 | # | Item | State |
 |---|---|---|
@@ -126,6 +126,28 @@ Her words: "a lot of docs out of date, the MCP area never got its comments remov
 
 - **VX-746 sits in Linear state Duplicate** (since 2026-11-09) and is still the ticket a recurrence was written on at VX-982's gate. A recurring failure has no open ticket.
 - **The Debug app's dressing is intact on PR #60's build** (seen 2026-12-05 20:15, the Bookcase and "this week": five lanes, `monday` in its custom colour, "friday retro" in monday). The Bookcase rows' rule words (`#garden #walk`, `#week`) show uncoloured there — one of VX-1221's seven places, as its ticket says.
+
+## SITTING RECORD
+
+### Batch 1 (2026-12-05, by the question tool; her picks as given)
+
+- **R-1233-1 — the stage's order: "My look first".** The Debug app stays up for her look; the investigation's hosted legs start when she says she is done looking, and may run on into the night.
+- **R-1233-2 — dec3's overnight calls: all three ticked** — "VX-1168's targeted re-run", "VX-1151's targeted re-run", "Sync slot: VX-1186, then VX-1158". Rows B2 and B3 are RULED. (B1, the read of VX-982's gate, waits for the investigation.)
+- **R-1233-3 — VX-984's provisional calls: "Confirm all four".** A-984-21, A-984-14, A-984-22 and the heap-limit pragmas in the source-walk pin stand as built. Rows E3–E6 are RULED; E2 (A-984-24) is overtaken by the investigation.
+- **R-1233-4 — VX-1168's handoff: "Yes, after the five".** Section F joins this sitting as its last group.
+
+## THE INVESTIGATION — the orchestrator's readings (repo-first)
+
+### INV-746's first return (static trace written, products built, nothing hosted run) — `notes/plans/vx-1233/inv-vx-746.md`
+
+Spot-checked before relying on it: its commits are on the branch and pushed (through `4816ed302`), only its own file added; the soak's action switch (`TakesBoardSoakTests.swift:264–309`) holds focus, type, choose, expand, branch, blank, style, adopt and page arms and no lock, archive, delete or seal; `:168`'s expectation and message read as it says; `EditorProjectionEngine.decide`'s `if busy { return .deferUntilClean }` is where it says; its two build trees stand at `12ab7cea2` and `ea1651659`. Not re-read by me: the `AutosaveCoordinator` lines it cites.
+
+- **The brief's premise was wrong, and it was mine.** The brief said the soak drives a take's Lock, Archive and Delete. It does not (TRACED by INV-746, spot-checked above). dec3's caveat — VX-982 touches `TakesViewModel`, the soak's subject — is true of the file and not of the doors the soak presses.
+- **The mechanism it traces is older than VX-982 and runs through code VX-982 did not touch:** seed 21's step 12 types (a 500 ms autosave debounce starts), step 13 mints a blank take with no flush, the projection engine defers the delivery while the autosave is dirty, and the adoption lands later through the debounce's flush — while the soak's settle counts turns, not time, so the `:168` check can read the new fan before the board has redrawn ("4 cards for a fan of 5"). The defer branch is TRACED; that seed 21 takes it at step 13 is a READING until its first leg runs. The three sightings whose message text survives all name steps 14–15 on that block.
+- **What VX-982 put on the soak's road:** `paneEdited`'s snapshot (identical behaviour on seed 21's path, TRACED) and the rail glide's wrapper around the board (animates only when the rail engages; at rest, whether it moves the redraw moment is a READING — the one route by which VX-982 could have moved the odds). Its legs L1a–L1d measure that route on both arms.
+- **What stays NOT SHOWN:** which step VX-982's own gate reddened at (the record and the ticket hold only "count == fanCount" at `:168`; the log left with the worktree), and whether VX-982 changed the failure's odds. After the merge the soak was red in 1 of 4 whole-Mac runs on trees with VX-982's code, and five sightings predate it (2026-09-25, 10-14, ~10-27, 11-02, 11-28).
+- **A-1233-1 — the with-VX-982 arm is `12ab7cea2`, not main, as INV-746 built it.** Main has since gained VX-984's memory-statistics change, which speeds the very database hops this race turns on; comparing the tree before VX-982 with main would mix the two.
+- **A-1233-2 — the orchestrator runs INV-746's legs itself** from the commands in its findings file (`test-without-building` on its prebuilt products), in the window after her look. That session ended past the context line where an implementer's work degrades, so the legs' logs are read by the orchestrator, or by a fresh reader given the findings file.
 
 ## THE INVESTIGATION — did VX-982 change the two Takes test flakes?
 
@@ -210,10 +232,10 @@ Two different tests, two tickets:
 |---|---|---|
 | 1 | Bout start: both repos pulled, the board snapshot committed and pushed | DONE |
 | 2 | VX-1233 minted; worktree, branch and in-flight row | DONE |
-| 3 | INV-701 (static trace, then its window plan) | SPAWNING |
-| 4 | INV-746 (static trace, then its window plan) | SPAWNING |
+| 3 | INV-701 (static trace, then its window plan) | RUNNING |
+| 4 | INV-746 (static trace, then its window plan) | STATIC TRACE RETURNED; its hosted legs wait for the stage (after her look) |
 | 5 | INV-FRONT (the test app's activation) | QUEUED |
-| 6 | The handoffs' ledger — every open item, owned | NOT STARTED |
-| 7 | The Debug app dressed for her look (PR #60's branch on the dev store) | NOT STARTED |
+| 6 | The handoffs' ledger — every open item, owned | WRITTEN; batch 1 ruled (R-1233-1…4) |
+| 7 | The Debug app dressed for her look (PR #60's branch on the dev store) | UP on the Pro's screen since 20:13, the dressing seen; the stage held under claim `vx-1233` |
 | 8 | The docs reconciliation plan | NOT STARTED |
 | 9 | Handoff handling as a skill — the ticket, the procedure | NOT STARTED |
