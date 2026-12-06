@@ -165,7 +165,7 @@ struct VoiceTokens: Equatable {
     /// Path grammar: "~/shelf" vs "Shelf"; "orbit / II / post" vs "Orbit · II".
     let pathPrefix: String
     let pathSeparator: String
-    /// The comment line's prefix glyph ("# " vs "").
+    /// The comment line's prefix glyph ("// " in terminal; none in study).
     let commentPrefix: String
     /// The quick-entry bar's blinking block cursor (terminal's).
     let showsBlockCursor: Bool

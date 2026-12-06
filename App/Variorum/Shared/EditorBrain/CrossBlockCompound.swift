@@ -50,16 +50,15 @@
 //     the grammar the Blocks workbench's bulk bar speaks. One undo grammar,
 //     one refusal grammar, never two.
 //
-//  **What this REPLACES.** `CrossBlockEditPlanner` (the ratified 2026-07-09
-//  merge-then-edit) merged the WHOLE touched run into one block and then
-//  applied the edit to the merged buffer — so a selection across five
-//  paragraphs destroyed the identity of all five, including the two she
-//  could still see half of. The trick that made it work is kept and is the
-//  reason rule 3 is ordered the way it is (merge FIRST, with both texts
-//  whole, then write the joined remainder over the merged buffer), because
-//  the canon merge puts a SPACE at the join and a cross-seam delete must
-//  read as "the selection vanished", never as "the selection vanished and
-//  left a space".
+//  **Rule 3's order is load-bearing.** Only the two surviving ends ever
+//  merge — merging the whole touched run would cost every block in it its
+//  identity, the half-selected ones included — and they merge FIRST, with
+//  both texts whole, before the joined remainder is written over the merged
+//  buffer, because the merge mints a join character at the seam (this
+//  compound's is the delete join, `MergeJoinRule.deleteKeystroke` — a space
+//  unless an edge already carries whitespace or a side is empty) and a
+//  cross-seam delete must read as "the selection vanished", never as "the
+//  selection vanished and left a space".
 //
 //  The split of duties mirrors `BlockRangeIndex`'s J9 pair:
 //    · `plan`  — pure geometry + the conditions, over an index snapshot.

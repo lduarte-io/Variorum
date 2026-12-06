@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U3 — VX-187: `link_versions` (R-VX187-1: the AI NAMES the paragraph
+// VX-187: `link_versions` (R-VX187-1: the AI NAMES the paragraph
 // pairs — at least one {block_a, block_b} across the two notes, never
 // positional guessing). Each pair a `version_of` edge stored canonically
 // (min(id), max(id)) through her own road (`insertVersionOfEdge`); ONE pair
@@ -230,10 +230,10 @@ struct MCPLinkVersionsServerTests {
         }
     }
 
-    // MARK: - VX-298 (VX-336 U6a — APPENDED; nothing above modified)
+    // MARK: - VX-298
 
-    /// Her answer (5): the receipt's Open › opens the two side by side in Compare — A, then B
-    /// (`show_in_app`'s compare target, delivered by her press, D-298-6). **RED on old:** the
+    /// The receipt's Open › opens the two side by side in Compare — A, then B
+    /// (`show_in_app`'s compare target, delivered by her press). **RED on old:** the
     /// receipt opened note A alone (`.note(A)`).
     @Test func theReceiptsOpenOpensTheTwoInCompare() async throws {
         let h = try ServerHarness()

@@ -3,44 +3,42 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`duplicate_note` — her Duplicate on the wire** (VX-311, VX-336
-/// U6a — the run record's D-311-1…8 and the orchestrator's rulings on the
-/// forks). A thin projection of `Operations.duplicateNoteForClient` (her op's
-/// body, one transaction, ONE client-named undo entry). Why it exists: Compare
-/// lines its rows up by shared `derived_from` lineage, and a `create_note` draft
-/// shares none — a duplicate keeps block-by-block lineage, so Compare aligns.
+/// **`duplicate_note` — her Duplicate on the wire** (VX-311). A thin projection
+/// of `Operations.duplicateNoteForClient` (her op's body, one transaction, ONE
+/// client-named undo entry). Why it exists: Compare lines its rows up by shared
+/// `derived_from` lineage, and a `create_note` draft shares none — a duplicate
+/// keeps block-by-block lineage, so Compare aligns.
 ///
-/// **VX-371 (VX-383 U2 — D-C-4): the BOOK ROAD and `with_tags`.** Her words
-/// (#227): *"it seems weird to me that if an AI creates a note it can put it in
-/// a book with write new but it can't do that for a note it duplicated."* With
-/// `book_id` (+ optional `section_id`) the landing side is `create_note`'s BOOK
-/// decision — WRITE NEW on that book — in place of the wing's, and the copy is
-/// FILED there in the same act (the one body: the book's gates and chapter, the
-/// copy, the membership with the outflow, then the tags); a book of ANOTHER
-/// wing reads as no book at all (the ONE not-shared shape, no ask — books never
-/// span wings and the copy is born in the source's). Without `book_id`, the
-/// wing road below stands byte-for-byte. `with_tags` (default true — her
-/// door's default, P-C-3) chooses `DuplicateTags`: applied tags are heard by
-/// the books that collect by them, as when she tags (VX-372).
+/// **VX-371: the BOOK ROAD and `with_tags`.** A copy files into a book as a
+/// created note does: with `book_id` (+ optional `section_id`) the landing side
+/// is `create_note`'s BOOK decision — WRITE NEW on that book — in place of the
+/// wing's, and the copy is FILED there in the same act (the one body: the
+/// book's gates and chapter, the copy, the membership with the outflow, then
+/// the tags); a book of ANOTHER wing reads as no book at all (the ONE
+/// not-shared shape, no ask — books never span wings and the copy is born in
+/// the source's). Without `book_id`, the wing road below stands. `with_tags`
+/// (default true — her door's default, P-C-3) chooses `DuplicateTags`: applied
+/// tags are heard by the books that collect by them, as when she tags (VX-372).
 ///
-/// **Where the copy lands, and what reach decides it (P-VX311-2, F-1 (a)):**
-/// her door's copy lands BOOKLESS in the source's wing (that wing's Pool), so
-/// the reach is `move_note_to_wing`'s two-sided shape, applied:
+/// **Where the copy lands, and what reach decides it (P-VX311-2):** her door's
+/// copy lands BOOKLESS in the source's wing (that wing's Pool), so the reach is
+/// `move_note_to_wing`'s two-sided shape, applied:
 /// - the SOURCE: the note at READ through the ordinary rule (any note, book or
 ///   wing grant reaching it, or the open book) — a copy reads its content, so a
 ///   once READ grant is spent by it (AF-7 as amended);
 /// - the LANDING: the source's (resolved) wing at WRITE NEW through
-///   `decideWing` — a wing grant on THAT wing. A book grant can never name where
-///   a bookless note lands, and the open book is read only: a client whose
-///   write new is only a book hears the wing's refusal and the wing's ask.
+///   `decideWing` — a wing grant on THAT wing. A book grant can never name
+///   where a bookless note lands, and the open book is read only: a client
+///   whose write new is only a book hears the wing's refusal and the wing's
+///   ask.
 ///
-/// **The fence (P-VX311-1, F-2 (a)):** a fenced source the client CAN read (its
-/// own live per-ask grant) refuses in ONE sentence that names no leg, minting
-/// nothing — the copy would keep the journal-profile leg but shed the daily
-/// Journal's membership, a Private book's membership and the note's own
-/// Private mark (no MCP road writes `ai_private_at` — R-VX184-2), so the copy
-/// would reach further than the note does (P-13nb-U4-16's principle). An
-/// UNREACHED fenced note never gets past the rule: the one not-shared shape.
+/// **The fence (P-VX311-1):** a fenced source the client CAN read (its own live
+/// per-ask grant) refuses in ONE sentence that names no leg, minting nothing —
+/// the copy would keep the journal-profile leg but shed the daily Journal's
+/// membership, a Private book's membership and the note's own Private mark (no
+/// MCP road writes `ai_private_at` — R-VX184-2), so the copy would reach
+/// further than the note does (P-13nb-U4-16's principle). An UNREACHED fenced
+/// note never gets past the rule: the one not-shared shape.
 ///
 /// The snapshot decides both sides (the source first) and raises ONE ask; the
 /// act runs behind a guard that decides both AGAIN — the fence included — on
@@ -48,15 +46,15 @@ import VariorumCore
 /// grants of both sides there as ONE union (both spend or neither; a refused
 /// act spends nothing) — `guardWingMove`'s shape.
 ///
-/// **The answer (P-VX311-3, F-3/F-4 (a)):** VX-252's records of what the copy
-/// MINTED (`MCPMintedBlocks` — the copy's active takes in fan order, the shown
-/// take, and each block's `source_block_id`), `block_ids` beside them (F-6),
-/// and where it landed in `move_note_to_wing`'s words. The receipt's Open ›
-/// opens the COPY, like every note-minting act (F-5 (a)). P1: the decisions ∝
-/// one note + one wing; the write and its answer ∝ the copied note.
+/// **The answer (P-VX311-3):** VX-252's records of what the copy MINTED
+/// (`MCPMintedBlocks` — the copy's active takes in fan order, the shown take,
+/// and each block's `source_block_id`), `block_ids` beside them, and where it
+/// landed in `move_note_to_wing`'s words. The receipt's Open › opens the COPY,
+/// like every note-minting act. P1: the decisions ∝ one note + one wing; the
+/// write and its answer ∝ the copied note.
 extension MCPWriteTools {
-    /// THE FENCE's one sentence (D-311-3) — no leg named (technical register,
-    /// the MCP room's; PROVISIONAL words, her copy pass — VX-234).
+    /// THE FENCE's one sentence — no leg named (technical register, the MCP
+    /// room's).
     static let duplicateFencedWords =
         "This note is shared with you only per ask, so it can't be duplicated \u{2014} a copy would reach further "
         + "than the note does. The author can duplicate it in Variorum."
@@ -148,7 +146,7 @@ extension MCPWriteTools {
             }
         }
 
-        // THE WING ROAD (VX-311 — byte-for-byte): her door's landing, bookless
+        // THE WING ROAD (VX-311): her door's landing, bookless
         // in the source's wing, decided at WRITE NEW on that wing.
         let onWing = MCPGrantAuthority.decideWing(standing, wingID: wingID, rung: .writeNew, consumes: true)
         guard onWing.isAllowed else {
@@ -170,7 +168,7 @@ extension MCPWriteTools {
     }
 
     /// **The answer and the receipt** — VX-252's records of what the copy
-    /// MINTED (+ `source_block_id`), `block_ids` (F-6), and (VX-371) every tag
+    /// MINTED (+ `source_block_id`), `block_ids`, and (VX-371) every tag
     /// the copy wears once it lands (`tag_ids` + `tags`, P-VX361-1's shape,
     /// read inside the act), the `book_id`/`section_id` given, and `landed`.
     /// The receipt targets the COPY (Open › opens it — P-VX311-3) and names the
@@ -178,8 +176,8 @@ extension MCPWriteTools {
     ///
     /// **VX-766 — `brief`:** the same act and receipt; the answer keeps the
     /// copy's ids and counts (`briefCopyAnswer`) and drops `block_ids` and the
-    /// per-block records. Without it the answer is byte-unchanged (pinned
-    /// against the pre-VX-766 bytes, `MCPDuplicateBriefServerTests`).
+    /// per-block records. Without it the answer is the full form, byte for byte
+    /// (pinned, `MCPDuplicateBriefServerTests`).
     private func duplicateAnswer(
         _ made: Operations.MCPDuplicate, sourceID: String, filing: Operations.DuplicateFiling?,
         bookName: String?, poolWords: String, standing: MCPGrantAuthority.Standing, clientName: String,
@@ -194,7 +192,7 @@ extension MCPWriteTools {
             // A book intake seated the copy in is NAMED only where this client
             // can read it (names stay with grants, AF-10 (f) — `move_note_to_
             // wing`'s `left_books`); the rest are neither named nor counted
-            // (VX-825, her R-825 — the answer a store without them gives).
+            // (R-825 — the answer a store without them gives).
             let named: [String] = try others.compactMap { id in
                 guard MCPGrantAuthority.decide(
                     standing, book: try Queries.mcpBookFacts(db, readingID: id), rung: .read).isAllowed
@@ -232,7 +230,7 @@ extension MCPWriteTools {
             show: .note(noteID: copy.post.id, blockID: nil, select: nil)))
     }
 
-    /// **THE BRIEF COPY ANSWER** (VX-766 — the VX-771 run, batch 1): what a
+    /// **THE BRIEF COPY ANSWER** (VX-766): what a
     /// copy is, in ids and counts, with no per-block records — `duplicate_note`
     /// with `brief: true`, and (VX-765) `copy_note_to_wing` always. `block_count`
     /// counts the copied blocks and `take_count` every take in their fans —
@@ -254,16 +252,15 @@ extension MCPWriteTools {
         ]
     }
 
-    /// **Where the copy is, in words** (VX-371 — PROVISIONAL P-U2-1, VX-234's
-    /// pass): filed — "the end of “B”" (`create_note`'s "it joins the book at
-    /// its end"), with ", in its chapter “C”"; not filed — the wing road's
-    /// Pool words, unless a book collecting one of its applied tags took it in.
-    /// Every book that took it in by a tag follows, NAMED — only where this
-    /// client can read it: since VX-825 (her R-825) a book it can't read is
-    /// neither named nor counted (the retired "a book not shared with you"),
-    /// so these words are a pure function of the client's reach and the
-    /// answer's `beyond_reach` says the list is scoped. An ARRIVAL is no
-    /// membership: a book ringing for the copy is not said.
+    /// **Where the copy is, in words** (VX-371, P-U2-1): filed — "the end of
+    /// “B”" (`create_note`'s "it joins the book at its end"), with ", in its
+    /// chapter “C”"; not filed — the wing road's Pool words, unless a book
+    /// collecting one of its applied tags took it in. Every book that took it
+    /// in by a tag follows, NAMED — only where this client can read it: a book
+    /// it can't read is neither named nor counted (R-825), so these words are a
+    /// pure function of the client's reach and the answer's `beyond_reach` says
+    /// the list is scoped. An ARRIVAL is no membership: a book ringing for the
+    /// copy is not said.
     static func duplicateLandedWords(
         filedIn book: String?, chapter: String?, poolWords: String, alsoIn named: [String]
     ) -> String {

@@ -8,8 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-812 — THE LIST FORMS ON THE WIRE (the VX-809 run, batch 3; her R-812; the
-// tool set and the once grant ruled A-809-18, the receipts A-809-19). Every pin
+// VX-812 — THE LIST FORMS ON THE WIRE (R-812; the tool set and the once grant
+// ruled A-809-18, the receipts A-809-19). Every pin
 // drives a real client over the socket: `note_ids` on delete_note ·
 // move_note_to_wing · apply_tag · remove_tag runs each item as the SINGLE call's
 // own act — its answer or its refusal byte for byte, its own ⌥⌘Z entry, its own

@@ -2,9 +2,10 @@
 //  MCPSetupKeyFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-198 — R-VX184-5, THE NEWEST COPIED SETUP WINS, on the pane's faces (the
-//  run record `notes/plans/fixes/vx-184-mcp-launch-polish.md`, U1): the setup
-//  line says a re-run replaces the old setup (her words), every connection act
+//  VX-198 — R-VX184-5, A CLIENT'S OWN NEWEST SETUP WINS (narrowed by VX-258),
+//  on the pane's faces (the record `notes/plans/fixes/vx-184-mcp-launch-polish.md`):
+//  the setup line says a client's own setup, run again, replaces the old one
+//  (her words), every connection act
 //  in her Activity list speaks in words — the rebind and the replaced key's
 //  refusal included — and the Deny confirm, reviewed against the new rule,
 //  stays true as it was.
@@ -23,11 +24,10 @@ struct MCPSetupKeyFacesTests {
             targetID: "0f0f", targetTitle: nil, allowed: allowed, count: count, at: "2026-10-12T00:00:00.000Z"))
     }
 
-    /// Her words (the kickoff's R-VX184-5 line), under every client's setup.
+    /// Her words (R-VX184-5's line), under every client's setup.
     @Test func theSetupLineSaysARerunReplacesTheOldSetup() {
-        // VX-258 (A JUSTIFIED EDIT, the ritual — VX-246 U1b): her R-VX184-5
-        // words as she ruled them at VX-258 — a CLIENT'S OWN setup, run again,
-        // replaces the old one; an "Any MCP client" copy waits for her OK.
+        // VX-258: her R-VX184-5 words as narrowed — a CLIENT'S OWN setup, run
+        // again, replaces the old one; an "Any MCP client" copy waits for her OK.
         #expect(MCPPaneCopy.keyLine.contains("Running a client's own setup again replaces the old one"))
         #expect(MCPPaneCopy.keyLine.hasSuffix(
             "a setup copied for any MCP client waits for your OK before it takes a name you approved."))
@@ -53,7 +53,7 @@ struct MCPSetupKeyFacesTests {
                 == "claude-code was refused connecting with a setup a newer one replaced")
     }
 
-    /// Reviewed against R-VX184-5 ("Deny unchanged"): Deny still releases the
+    /// Reviewed against R-VX184-5, which leaves Deny unchanged: Deny still releases the
     /// name's key, so its confirm's road back — approve, then run the setup
     /// again — stays exactly true; it never named Deny as the way to rotate.
     @Test func theDenyConfirmStaysTrue() {

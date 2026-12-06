@@ -24,8 +24,9 @@ import GRDB
 // `deleteCommentForClient` is her own comment delete (`deleteBlockComment`'s
 // row body — a tombstone, the comment stays on its block's deleted-comments
 // surface and resurrectable) with the caller's guard FIRST inside its
-// transaction and ONE client-named undo entry — every MCP write registers one
-// (P-13nb-U2-4), though her own comment doors register none.
+// transaction and ONE client-named undo entry — every MCP write but
+// `save_commit` registers one (P-13nb-U2-4), though her own comment doors
+// register none.
 extension Operations {
     /// The record's write — inside the comment's own transaction. P-VX260-1
     /// (b): with the digest of the words AS STORED (`text`, the inserted row's

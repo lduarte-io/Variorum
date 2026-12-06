@@ -2,12 +2,12 @@
 //  MCPPaneTabsCaptureTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-281 U1 — A CAPTURE HARNESS (13n-c's precedent), gated OFF: Settings ▸
-//  MCP in tabs rendered offscreen-of-the-walk over a seeded in-memory library
-//  — the WHOLE Settings content (748×520, VX-214's window) at the MCP pane,
-//  each tab, both voices, light and dark; the code block with a receipt; the
-//  grant sheet on the edit rung. NOT a walk and the record never calls it one:
-//  no press, no hover, no popover — only what the faces draw. Images print as
+//  VX-281 — A CAPTURE HARNESS, gated OFF: Settings ▸ MCP in tabs rendered
+//  offscreen-of-the-walk over a seeded in-memory library — the WHOLE Settings
+//  content (748×520, VX-214's window) at the MCP pane, each tab, both voices,
+//  light and dark; the code block with a receipt; the grant sheet on the edit
+//  rung. NOT a walk: no press, no hover, no popover — only what the faces
+//  draw. Images print as
 //  base64 chunks under `[VX281-U1-PNG <name> <part>]`.
 //
 //  To re-shoot: `TEST_RUNNER_VARIORUM_CAPTURE=vx281-u1 xcodebuild … test

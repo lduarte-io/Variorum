@@ -7,8 +7,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-613 (the VX-913 run, B3 — the run record's B3 RECORD, "VX-613 — the probe";
-// the vx-548 record's MB-13 (ii)): THE HOST'S HALF of the door's stale-start races.
+// VX-613 (MB-13 (ii)): THE HOST'S HALF of the door's stale-start races.
 // Her switch ON → OFF → ON while the first start still waits (its while-connected
 // sweep is a write, queued behind anything of hers): the door lets the first host
 // go and starts a second, while the first start runs on. `MCPServerHost.start`
@@ -24,7 +23,7 @@ import Testing
 // the publish). RED ON OLD (the behavioural revert — the fix commit's
 // `MCPServerHost.swift` from its parent): the three marked pins.
 
-// VX-773 (the VX-981 run, batch 4): DEBUG-only — the start-step gate and every pin that
+// VX-773: DEBUG-only — the start-step gate and every pin that
 // holds a start through the host's `startStepProbe` (its `StartStep` too). The
 // release-configuration test build compiles this target where that seam does not
 // exist; the guard pin needs none and runs in both configurations.

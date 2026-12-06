@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-810 (the VX-827 run, U2 — the run record `notes/plans/fixes/vx-827-lineage.md`
-// U2 RECORD): the list-by-tag road and the richer rows, end to end over a real
-// socket. `list_notes` takes `tag` (a PATH, every tag tool's form) and lists only
+// VX-810 (`notes/plans/fixes/vx-827-lineage.md`): the list-by-tag road and the
+// richer rows, end to end over a real socket. `list_notes` takes `tag` (a PATH, every tag tool's form) and lists only
 // the notes wearing it or a tag under it — on the note itself or on a block it
 // places (the ONE wearer rule, `Queries.notesWearingTag`) — read in the listing's
 // own wing (a book's, a wing's; the bare form in each note's), within reach and the

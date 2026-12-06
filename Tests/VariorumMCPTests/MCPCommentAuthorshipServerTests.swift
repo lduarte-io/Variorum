@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U3 — VX-188: the suggest rung deletes a client's OWN comment, known
-// from the LOCAL-ONLY authorship record (`mcp_comment_author`, v1_27 — her
-// R-VX188-1: "local only record is fine for clarity / for now"). The record is
+// VX-188: the suggest rung deletes a client's OWN comment, known from the
+// LOCAL-ONLY authorship record (`mcp_comment_author`, v1_27 — R-VX188-1). The record is
 // written in the comment's own transaction on every comment a client adds
 // through the door; a comment the record does not name as the caller's — hers,
 // another client's, one written before the record existed, one synced from

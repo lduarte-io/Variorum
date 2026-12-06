@@ -2,11 +2,9 @@
 //  MCPGrantSheetCaptureTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U1 — A CAPTURE HARNESS (the VX-144 precedent), gated OFF: the REAL
-//  grant sheet rendered offscreen in both voices, so VX-269's confirm can be
-//  SEEN whole when no walk can run (the U1 pre-flight walk met a locked
-//  session at 04:00 — unlocking is hers, never a session's). The images are
-//  printed as base64 chunks into the run's log (the test host's container is
+//  A CAPTURE HARNESS (the VX-144 precedent), gated OFF: the REAL grant sheet
+//  rendered offscreen in both voices, so VX-269's confirm can be SEEN whole
+//  when no walk can run. The images are printed as base64 chunks into the run's log (the test host's container is
 //  not read from outside) under `[13NC-U1-PNG <name> <part>]`.
 //
 //  To re-shoot: `TEST_RUNNER_VARIORUM_CAPTURE=13nc-u1 xcodebuild … test
@@ -95,9 +93,8 @@ struct MCPGrantSheetCaptureTests {
         print("[13NC-U1-PNG-END \(name) \(part)]")
     }
 
-    /// Settings ▸ MCP itself: a journal-TRAIT book granted (VX-163 — the op
-    /// refused it before) listed under Shared, and the open book on with its
-    /// re-keyed sentence.
+    /// Settings ▸ MCP itself: a journal-TRAIT book granted (VX-163) listed
+    /// under Shared, and the open book on with its re-keyed sentence.
     @Test func captureThePaneWithATraitBookSharedAndTheOpenBookOn() async throws {
         for voice in [ThemeVoice.study, .terminal] {
             try await withWorld { session in
@@ -133,7 +130,7 @@ struct MCPGrantSheetCaptureTests {
             for first in ["dream journal", "the adventures of sherlock holmes"] {
                 try await withWorld { session in
                     let ops = session.operations
-                    // A journal-TRAIT book is offered since VX-163.
+                    // A journal-TRAIT book is offered (VX-163).
                     _ = try ops.createReading(
                         name: first, kind: .book, profile: first == "dream journal" ? "journal" : nil)
                     _ = try ops.createReading(name: "zz other", kind: .book)
@@ -146,9 +143,9 @@ struct MCPGrantSheetCaptureTests {
                     let (theme, task) = try await startedTheme(session, voice: voice)
                     defer { task.cancel() }
                     let tag = "\(voice == .study ? "study" : "terminal")-\(first == "dream journal" ? "dream" : "long")"
-                    // 13n-c U2 (the opener API — `MCPGrantOpening`; "connected"
-                    // is read from the door live, so the DEBUG seam marks it —
-                    // after the snapshot lands, whose reconcile clears it).
+                    // "Connected" is read from the door live, so the DEBUG seam
+                    // marks it — after the snapshot lands, whose reconcile
+                    // clears it.
                     for _ in 0..<100 where door.snapshot.clientCount < 1 {
                         pump(0.02)
                         await Task.yield()

@@ -2,9 +2,7 @@ import CryptoKit
 import Foundation
 import VariorumCore
 
-/// **THE WIRE'S ONE DIGEST** (VX-254, VX-336 U7 — the run record
-/// `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`, U7 UNIT RECORD
-/// D-254-1, F-254-1 (a) ruled). A take's `sha256` is the SHA-256 of the
+/// **THE WIRE'S ONE DIGEST** (VX-254). A take's `sha256` is the SHA-256 of the
 /// take's text as its UTF-8 bytes, in lowercase hex (64 characters):
 /// nothing normalized (NFC "é" and NFD "é" digest differently), nothing
 /// trimmed, no newline conversion and NO domain prefix — so a client proves
@@ -24,7 +22,7 @@ enum MCPTextDigest {
         SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// **VX-358 (RUN VX-548 batch 2a — PROVISIONAL MB-5): the one key a
+    /// **VX-358 (MB-5): the one key a
     /// no-op answers when the spellings differ.** `edit_take` and
     /// `restore_commit` treat a text that reads as the take's under canonical
     /// equality as nothing to write (`changed: false` — an invisible
@@ -36,14 +34,13 @@ enum MCPTextDigest {
     /// answers and by the descriptions' sentence, never retyped.
     static let spellingDiffersKey = "stored_text_normalization_differs"
 
-    /// **THE FAN DIGEST** (A-771-2, the VX-771 run's batch 1 — fork F-2;
-    /// PROVISIONAL P-771-8): the archive proof a BRIEF copy answer carries in
-    /// place of its per-block records (`duplicate_note` with `brief: true`,
-    /// `copy_note_to_wing`). The SHA-256 (this file's `sha256`) of a text with
-    /// ONE LINE PER BLOCK in note order — each line that block's take digests
-    /// in fan order, separated by single spaces, the SHOWN take's prefixed
-    /// `*` — the lines joined by `\n`, no trailing newline (no blocks: the
-    /// empty text). A client spells the same text from `read_note` with
+    /// **THE FAN DIGEST** (A-771-2, P-771-8): the archive proof a BRIEF copy
+    /// answer carries in place of its per-block records (`duplicate_note` with
+    /// `brief: true`, `copy_note_to_wing`). The SHA-256 (this file's `sha256`)
+    /// of a text with ONE LINE PER BLOCK in note order — each line that block's
+    /// take digests in fan order, separated by single spaces, the SHOWN take's
+    /// prefixed `*` — the lines joined by `\n`, no trailing newline (no blocks:
+    /// the empty text). A client spells the same text from `read_note` with
     /// `ids_only: true` on the SOURCE (each take's `sha256`, `chosen` marking
     /// the shown one), so equal digests prove the copy is the note: its words,
     /// their order, the block boundaries and which take each block shows.

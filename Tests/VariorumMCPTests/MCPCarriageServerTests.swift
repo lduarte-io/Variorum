@@ -8,13 +8,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-b U4 — THE CARRIAGE END TO END, over a real socket driven by the SDK's
-// own `Client` (U1's harness): the tray read and put_back (client-named undo),
-// versions saved / listed / read, lineage and take ancestry (with AF-11 F-4's
-// ONE uniform stub beyond the grant), archived reach mirroring the facet,
-// lenses read, set_entry_date (the journal fence governing from the moment
-// she files the note), the book facts and set_book_rule (AF-11 F-1: her Save,
-// mirrored), file_note_in_chapter (PROVISIONAL), and the rungs' listing.
+// THE CARRIAGE END TO END, over a real socket driven by the SDK's own `Client`
+// (the harness): the tray read and put_back (client-named undo), versions saved /
+// listed / read, lineage and take ancestry (a far side beyond the grant absent —
+// F-U1-1), archived reach mirroring the facet, lenses read, set_entry_date (the
+// journal fence governing from the moment she files the note), the book facts and
+// set_book_rule (AF-11: her Save, mirrored, its matches belled — P-13nb-U4-16),
+// file_note_in_chapter, and the rungs' listing.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -146,9 +146,8 @@ struct MCPCarriageServerTests {
             ]))
             let versions = try #require(listed["versions"] as? [[String: Any]])
             #expect(versions.map { $0["version_id"] as? String } == [versionID])
-            // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-186): a block no longer
-            // carries its shown text twice; it names its shown take, whose entry
-            // carries the text once (`shownText`). Same assertion, new address.
+            // VX-186: a block names its shown take, whose entry carries the
+            // text once (`shownText`).
             #expect(blocks(listed).first.flatMap(shownText) == "Edition two.")
 
             let readText = try await call(connection, "read_note", [
@@ -159,9 +158,8 @@ struct MCPCarriageServerTests {
                 "note_id": .string(note.id), "version_id": .string(versionID), "with_ids": .bool(true),
             ]))
             #expect(readJSON["version_of"] as? String == note.id && readJSON["version_id"] as? String == versionID)
-            // VX-184 U3 (A JUSTIFIED EDIT, the ritual — VX-186): a block no longer
-            // carries its shown text twice; it names its shown take, whose entry
-            // carries the text once (`shownText`). Same assertion, new address.
+            // VX-186: a block names its shown take, whose entry carries the
+            // text once (`shownText`).
             #expect(blocks(readJSON).first.flatMap(shownText) == "Edition one.")
 
             let foreign = try await call(connection, "read_note", [
@@ -177,19 +175,17 @@ struct MCPCarriageServerTests {
         }
     }
 
-    // MARK: - Lineage and take ancestry (AF-11 F-4; the edge stub RETIRED — F-U1-1)
+    // MARK: - Lineage and take ancestry (F-U1-1: beyond the grant is absent)
 
-    /// **JUSTIFIED EDIT (VX-827 U1 — her F-U1-1 ruling, "Retire the stub",
-    /// superseding P-13nb-U4-7's per-edge stub; R-825):** this pin asserted
-    /// that an unshared, a journal-fenced and a scrap far side each answered
-    /// the ONE uniform `beyond_grant` stub, "none omitted". That stub spoke an
-    /// edge whose far end is hidden, so a store holding a hidden copy answered
-    /// differently from one holding none (the two-store catalog's
-    /// `read_note · kin with lineage …` arm is the red-on-old pin). Now each of
-    /// those three far sides is ABSENT — byte-identical to having no edge at
-    /// all — and the answer carries `beyond_reach`'s fixed lineage sentence
-    /// whenever lineage is asked (never conditional). Take ancestry is
-    /// untouched: a parent beyond the grant still answers `parent_beyond_grant`.
+    /// **F-U1-1 (superseding P-13nb-U4-7's per-edge stub; R-825):** an
+    /// unshared, a journal-fenced and a scrap far side are each ABSENT —
+    /// byte-identical to having no edge at all — and the answer carries
+    /// `beyond_reach`'s fixed lineage sentence whenever lineage is asked (never
+    /// conditional). A per-edge stub speaks an edge whose far end is hidden, so
+    /// a store holding a hidden copy would answer differently from one holding
+    /// none (the two-store catalog's `read_note · kin with lineage …` arm is the
+    /// red-on-old pin). Take ancestry: a parent beyond the grant answers
+    /// `parent_beyond_grant`.
     @Test func lineageAndAncestryAreExactAndBeyondTheGrantIsAbsent() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -261,7 +257,7 @@ struct MCPCarriageServerTests {
         }
     }
 
-    /// Ladder round 1, F-3 (RED-ON-OLD): a version read's lineage addresses
+    /// RED-ON-OLD: a version read's lineage addresses
     /// the LIVE NOTE the grant covers — on the old code the version branch
     /// passed no standing, so the very note whose grant authorized the call
     /// wore the beyond-grant stub (false words, and the moment's most
@@ -339,7 +335,7 @@ struct MCPCarriageServerTests {
         }
     }
 
-    /// Ladder round 1, F-5 (RED-ON-OLD): the lens and version lists SAY when
+    /// RED-ON-OLD: the lens and version lists SAY when
     /// the cap bites (`lenses_truncated` / `versions_truncated` — the tray's
     /// own shape); the old code silently dropped everything past the cap.
     /// Pinned on lenses (cheap rows); `versions` shares the exact shape.
@@ -387,15 +383,14 @@ struct MCPCarriageServerTests {
             ])
             #expect(bad.isError == true && text(bad).hasPrefix("entry_date must be a real day"))
             // She files it in THE daily Journal: from that moment the fence
-            // governs. 13n-c U1 (justified edit, the ritual — VX-163): the
-            // fixture was a journal-TRAIT book, which no longer fences.
+            // governs (VX-163: a journal-TRAIT book does not fence).
             let journal = try h.operations.createReading(name: "journal", kind: .book, profile: "daily")
             _ = try h.operations.addPostToReading(note.id, to: journal.id)
             let fenced = try await call(connection, "set_entry_date", [
                 "note_id": .string(note.id), "entry_date": .null,
             ])
-            // 13n-c U1 (justified edit, the ritual — T-2): the fence speaks the
-            // ONE answer, exactly what a missing note hears.
+            // T-2: the fence speaks the ONE answer, exactly what a missing note
+            // hears.
             #expect(fenced.isError == true && text(fenced) == MCPRefusalCopy.words(.notShared, .note))
             #expect(try await h.database.read { try String.fetchOne($0, sql: "SELECT entry_date FROM container WHERE id = ?",
                                                                arguments: [note.id]) } == "2019-03-04")
@@ -403,7 +398,7 @@ struct MCPCarriageServerTests {
         }
     }
 
-    // MARK: - Book facts and set_book_rule (AF-11 F-1)
+    // MARK: - Book facts and set_book_rule (AF-11)
 
     @Test func bookFactsReadAndSetBookRuleMirrorsHerSave() async throws {
         let h = try ServerHarness()
@@ -445,13 +440,10 @@ struct MCPCarriageServerTests {
             let onGathering = try await call(connection, "set_book_rule", [
                 "book_id": .string(gathering.id), "rule": .object(["star": .bool(true)]),
             ])
-            // VX-639 — A DELIBERATE FLIP (A-648-5, PROVISIONAL — the VX-648 record):
-            // was the one not-shared shape under P-13nb-U1-4 ("a gathering is never
-            // a grant target"), which VX-549 superseded; the wing grant READS this
-            // gathering (`list_books` lists it), so — P-VX196-2's posture — it hears
-            // what it is: the gathering sentence, which now says its RULE is the
-            // author's and why (her RB-7 ruling: the rule stays hers). Still a
-            // refusal; nothing written (the rule check after this line is unchanged).
+            // A-648-5: the wing grant READS this gathering (`list_books` lists
+            // it), so — P-VX196-2's posture — it hears what it is: the gathering
+            // sentence, which says its RULE is the author's and why (RB-7). A
+            // refusal; nothing written (the rule check after this line).
             #expect(onGathering.isError == true && text(onGathering) == MCPWriteTools.gatheringWords("gathered"),
                     "\(text(onGathering))")
             #expect(try await h.database.read { try Reading.fetchOne($0, key: gathering.id)?.querySpec }
@@ -476,7 +468,7 @@ struct MCPCarriageServerTests {
         }
     }
 
-    /// Ladder round 1, F-1 (RED-ON-OLD): a client's OWN rule write must never
+    /// RED-ON-OLD: a client's OWN rule write must never
     /// expand its reach. On the old code the rule write's backfill SEATED
     /// every matching note as a MEMBER, a book grant reaches members, and the
     /// previously-unshared note's full text then answered — and the honest
@@ -519,7 +511,7 @@ struct MCPCarriageServerTests {
         }
     }
 
-    // MARK: - file_note_in_chapter (PROVISIONAL)
+    // MARK: - file_note_in_chapter
 
     @Test func filingAMemberIntoAChapterLandsAndAFinishedBookRefusesInTheOpsWords() async throws {
         let h = try ServerHarness()
@@ -556,16 +548,15 @@ struct MCPCarriageServerTests {
         }
     }
 
-    /// Ladder round 1, F-2 (RED-ON-OLD): BOTH of the filing's sides raise the
+    /// RED-ON-OLD: BOTH of the filing's sides raise the
     /// just-in-time ask — on the old code the note was decided only inside
     /// the guard, whose bare refusal queued nothing and never said the asked
     /// sentence. The arm where it matters most: a FENCED member (a journal or
     /// Private note is reachable per-ask only — without the ask, she never
     /// hears it and the road is a dead end).
     ///
-    /// 13n-c U1 (justified edit, the ritual — T-2; renamed from
-    /// `…RaisesTheAskAndSaysSo`): the ask still lands; the wire stopped
-    /// SAYING so for a fenced note — it answers the one answer.
+    /// T-2: the ask lands, and the wire does not SAY so for a fenced note — it
+    /// answers the one answer.
     @Test func filingAFencedMemberRaisesTheAskAndTheWireStaysOneAnswer() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -580,11 +571,10 @@ struct MCPCarriageServerTests {
             let refused = try await call(connection, "file_note_in_chapter", [
                 "note_id": .string(entry.id), "book_id": .string(book.id), "section_id": .string(chapter.id),
             ])
-            // 13n-c U1 (justified edit, the ritual — T-2): the WIRE no longer
-            // says so — a fenced note answers the ONE answer, never its fence's
-            // name nor the asked sentence (either would mark it apart from a
-            // note that does not exist). The ASK is what F-2 fixed, and it
-            // still lands (below).
+            // T-2: the WIRE does not say so — a fenced note answers the ONE
+            // answer, never its fence's name nor the asked sentence (either would
+            // mark it apart from a note that does not exist). The ASK still lands
+            // (below).
             #expect(refused.isError == true && text(refused) == MCPRefusalCopy.words(.notShared, .note))
             #expect(!text(refused).hasSuffix(MCPRefusalCopy.askedSentence))
             let asks = h.asks.value
@@ -598,7 +588,7 @@ struct MCPCarriageServerTests {
         }
     }
 
-    /// Self-review find (red-on-old): `file_note_in_chapter` decides the
+    /// Red-on-old: `file_note_in_chapter` decides the
     /// book AND the note inside its transaction — with ONE once grant
     /// covering both (a once wing grant), the first decision must not spend
     /// it out from under the second. One write, one spend.

@@ -6,13 +6,12 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-774 (the VX-771 run, batch 3 — found in-run as batch 2's O-1; the record
-// `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`, BATCH 3 RECORD). R-VX171-2:
-// `edit_take` never empties a take. THE MECHANISM: the whole form's blank check is
-// the parse's, on the text AS SENT, and the operations layer strips U+0000 only
-// afterwards (VX-357) — U+0000 is not whitespace, so a `text` of only null
-// characters passed the parse and landed the empty take. THE FIX: the blank check
-// reads the text as it would be stored (`StoredText.stripped`).
+// VX-774 (the record `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`).
+// R-VX171-2: `edit_take` never empties a take. THE MECHANISM: the whole form's
+// blank check was the parse's, on the text AS SENT, and the operations layer
+// strips U+0000 only afterwards (VX-357) — U+0000 is not whitespace, so a `text`
+// of only null characters passed the parse and landed the empty take. THE FIX:
+// the blank check reads the text as it would be stored (`StoredText.stripped`).
 //
 // RED ON OLD: every null-only whole form LANDED (`changed: true`, the stored take
 // `""`, both bracket commits, an undo entry, a receipt). The replace form's

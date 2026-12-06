@@ -9,8 +9,7 @@ import Testing
 @testable import VariorumMCPSocket
 
 // VX-933 — A CLIENT THAT STOPS READING NEVER PINS THE COOPERATIVE POOL (the
-// VX-940 run, W4; born at the VX-926 run's U1 as F-U1-2; the run record
-// `notes/plans/fixes/vx-940-pre-oss-followups.md`, "## W4 record").
+// record `notes/plans/fixes/vx-940-pre-oss-followups.md`).
 //
 // THE MECHANISM: every write the door makes to a connection's socket is a
 // BLOCKING `write` — it returns only once the kernel has taken every byte, and
@@ -275,9 +274,9 @@ struct MCPStalledReaderPoolTests {
         close(pair[1])
     }
 
-    // VX-773 (the VX-981 run, batch 4): DEBUG-only — it tries the close line inside the gap through the transport's
-    // `setMidFrameProbeForTesting`. The release-
-    // configuration test build compiles this target where that seam does not exist.
+    // VX-773: DEBUG-only — it tries the close line inside the gap through the transport's
+    // `setMidFrameProbeForTesting`. The release-configuration test build compiles this
+    // target where that seam does not exist.
     #if DEBUG
     /// The close line never lands INSIDE a frame (VX-762's invariant, kept by
     /// the fast road): a frame to a client that stopped reading goes out in
@@ -331,10 +330,9 @@ struct MCPStalledReaderPoolTests {
     /// not stop such a send from waiting on a Unix-domain socket here, so the
     /// old line blocked its caller until the client read.
     ///
-    /// VX-944's riders (the VX-981 run, batch 3): the call goes through
-    /// `sayClosingBounded` (this pin's own shape, once — it was written out
-    /// here a second time), and the DROP path is held to the mark's restore as
-    /// the sending path is (`aCloseLineGoesWholeWheneverTheSocketHasRoomForIt`):
+    /// VX-944: the call goes through `sayClosingBounded` (this pin's own
+    /// shape), and the DROP path is held to the mark's restore as the sending
+    /// path is (`aCloseLineGoesWholeWheneverTheSocketHasRoomForIt`):
     /// the line raised the socket's send low-water mark for its one try, and a
     /// mark left there would change every later fast-road step.
     @Test func aCloseLineToAClientThatStoppedReadingNeverWaits() async throws {
@@ -366,7 +364,7 @@ struct MCPStalledReaderPoolTests {
     }
 
     /// The close line goes WHENEVER the socket can take it whole without
-    /// waiting (VX-762's contract; the VX-940 ladder's F-R1-1): to a client
+    /// waiting (VX-762's contract): to a client
     /// that stopped reading after whole frames, leaving room for the line but
     /// less than the socket's 2,048-byte low-water mark — the mark the frames
     /// step by, below which the socket polls not writable — the line is still
@@ -408,7 +406,7 @@ struct MCPStalledReaderPoolTests {
         close(pair[0])
     }
 
-    // MARK: - VX-963 (the VX-981 run, batch 4): the two roads the arms above do not drive
+    // MARK: - VX-963: the two roads the arms above do not drive
 
     /// **GUARD — THE SDK's RESPONSE PATH** (VX-963; green since VX-933 —
     /// `396bd0cfe` + `bbf4f6729`). The ticket's stall sample was

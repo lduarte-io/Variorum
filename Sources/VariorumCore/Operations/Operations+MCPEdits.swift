@@ -207,9 +207,9 @@ extension Operations {
 
     /// **`set_block_name`'s act** — `setBlockName`'s rule exactly (nil or
     /// blank clears; no touch, no churn; refused under a seal; a no-op writes
-    /// nothing) plus ONE undo entry, because EVERY MCP write registers one
-    /// (P-13nb-U2-4): the old name back, the redo the new one — exact values,
-    /// each only while the block still wears the other (VX-184 ladder round 1).
+    /// nothing) plus ONE undo entry, because every MCP write but `save_commit`
+    /// registers one (P-13nb-U2-4): the old name back, the redo the new one —
+    /// exact values, each only while the block still wears the other.
     /// Returns whether anything was written (a no-op registers nothing).
     @discardableResult
     public func setBlockName(

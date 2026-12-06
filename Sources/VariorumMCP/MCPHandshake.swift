@@ -3,9 +3,8 @@ import Foundation
 import VariorumCore
 import VariorumMCPSocket
 
-/// **A CONNECTION's HANDSHAKE** (VX-168 — the VX-156 brief §12's K2, her
-/// kickoff ruling R-VX168-1). Before the MCP SDK sees a byte, the session
-/// reads the connection's opening: the shim's PREAMBLE line when there is one
+/// **A CONNECTION's HANDSHAKE** (R-VX168-1). Before the MCP SDK sees a byte,
+/// the session reads the connection's opening: the shim's PREAMBLE line when there is one
 /// (`MCPPreamble` — the setup key), then the client's `initialize` frame (past
 /// any pre-initialize traffic — VX-180, below). The session decides the
 /// connection once, through
@@ -13,12 +12,10 @@ import VariorumMCPSocket
 /// transaction): refused, it answers that frame with ONE honest JSON-RPC
 /// error — the shim's own refusal shape — and the connection closes; admitted,
 /// the frame is REPLAYED into the transport, so the SDK serves the connection
-/// exactly as before.
+/// from that frame on.
 ///
-/// **THE PRE-INITIALIZE WINDOW** (VX-180 — the kickoff
-/// `notes/plans/vx-180-kickoff-prompt.md`; the record
-/// `notes/plans/fixes/vx-180-discover-probe.md`). A client may speak BEFORE
-/// its `initialize`: Claude Code 2.1.296 pipelines a `server/discover` request
+/// **THE PRE-INITIALIZE WINDOW** (`notes/plans/fixes/vx-180-discover-probe.md`).
+/// A client may speak BEFORE its `initialize`: Claude Code 2.1.296 pipelines a `server/discover` request
 /// ahead of it on every connection, and MCP's lifecycle lets any client ping
 /// first. So the opening read does not take the first frame on trust: a
 /// REQUEST for any other method is answered on its own id — `-32601` "Method
@@ -28,12 +25,12 @@ import VariorumMCPSocket
 /// that waits for it before sending `initialize` is never deadlocked. The
 /// window is BOUNDED (`preInitializeLimit` frames); the frame past it — and
 /// any frame that is no request or notification at all — is the opening's
-/// frame exactly as before VX-180, and a non-`initialize` one meets the one
-/// refusal. The window answers the same bytes whatever the connection
-/// presented, so it is no oracle; it decides nothing — the admission still
+/// frame, and a non-`initialize` one meets the one refusal. The window
+/// answers the same bytes whatever the connection presented, so it is no
+/// oracle; it decides nothing — the admission still
 /// decides once, on the `initialize` frame's name and the preamble's key.
 ///
-/// VX-952 (the VX-981 run, batch 4): the opening is read in chunks
+/// VX-952: the opening is read in chunks
 /// (`MCPOpeningWindow.Reader`), and every byte read past its frame is the
 /// opening's `leftover` — the transport's to start with, byte for byte, so a
 /// frame pipelined behind the `initialize` reaches the SDK exactly as sent.
@@ -55,16 +52,16 @@ enum MCPHandshake {
     }
 
     /// The longest opening line read — `MCPOpeningWindow.lineLimit` (1 MiB):
-    /// a line past it is no honest client's, and since VX-184 U1 it is
-    /// ANSWERED (`overLimitRefusal`, on `id: null`) before the connection
-    /// ends.
+    /// a line past it is no honest client's, and it is ANSWERED
+    /// (`overLimitRefusal`, on `id: null`) before the connection ends
+    /// (VX-184).
     static let lineLimit = MCPOpeningWindow.lineLimit
     /// Blank lines skipped before the opening — `MCPOpeningWindow.blankLimit`.
     static let blankLimit = MCPOpeningWindow.blankLimit
     /// **The pre-initialize window's bound** (VX-180) —
     /// `MCPOpeningWindow.limit`: at most this many requests and notifications
     /// are answered or skipped before `initialize`; the next frame is the
-    /// opening's whatever it is. PROVISIONAL P-VX180-1 (the number).
+    /// opening's whatever it is. The number: P-VX180-1.
     static let preInitializeLimit = MCPOpeningWindow.limit
 
     /// JSON-RPC 2.0's code for a method the server does not serve — the
@@ -77,22 +74,19 @@ enum MCPHandshake {
     /// missing key, a key never issued, another name's key and a name bound
     /// to another key (no oracle; her Activity list speaks precisely).
     /// Technical register (P-13n-1, inside the door); provider-neutral; no
-    /// pronouns on the wire. PROVISIONAL P-VX168-U1-4, her copy pass.
-    /// VX-198 (R-VX184-5): its last clause ("If this client's name is already
-    /// set up with another key, the author must deny it there and approve it
-    /// again first.") was falsified — a fresh setup now re-binds the name by
-    /// itself — and is gone.
+    /// pronouns on the wire; the words P-VX168-U1-4. It names no
+    /// deny-and-approve step, since a fresh setup re-binds an approved name
+    /// (R-VX184-5).
     static let refusal =
         "Variorum refused this connection: it needs the setup key from this client's own setup. In "
         + "Variorum, copy a fresh setup from Settings \u{25B8} MCP \u{25B8} Connect a client, run it, and "
         + "reconnect."
 
-    /// **The REPLACED key's own sentence** (VX-198 — her R-VX184-5: "a newer
-    /// setup replaced this one — run its setup again"): heard ONLY by a
+    /// **The REPLACED key's own sentence** (R-VX184-5): heard ONLY by a
     /// connection presenting the key a newer setup replaced under the name it
     /// claims — it tells that key's holder its own key's history and nothing
-    /// about any other key or name, so it opens no oracle. PROVISIONAL
-    /// P-VX198-2, her copy pass.
+    /// about any other key or name, so it opens no oracle. The words
+    /// P-VX198-2.
     static let replacedRefusal =
         "Variorum refused this connection: a newer setup replaced this one. Run this client's setup "
         + "again \u{2014} copy a fresh one from Settings \u{25B8} MCP \u{25B8} Connect a client \u{2014} "
@@ -103,23 +97,22 @@ enum MCPHandshake {
         reason == .replaced ? replacedRefusal : refusal
     }
 
-    /// **The STORE-ERROR sentence** (ladder R1, F-1): the admission's store
+    /// **The STORE-ERROR sentence**: the admission's store
     /// threw, so the connection fails CLOSED — but the answer must not be the
     /// key advice above (a correctly keyed client told to re-copy its setup
     /// would rotate a good key for nothing). A store error is orthogonal to
     /// key standing, so a distinct sentence is no oracle. Nothing is logged
-    /// for this arm: the store it would log to is the one that failed.
-    /// PROVISIONAL words (P-VX168-U1-4's family, her copy pass).
+    /// for this arm: the store it would log to is the one that failed. The
+    /// words are P-VX168-U1-4's family.
     static let storeErrorRefusal =
         "Variorum couldn't check this connection \u{2014} try again."
 
-    /// **The OVER-LIMIT sentences** (VX-184 U1 — the record's "Over-cap
-    /// answers"): a line ran past a cap before its newline, so its id cannot
+    /// **The OVER-LIMIT sentences** (VX-184): a line ran past a cap before its newline, so its id cannot
     /// be read — the answer rides `id: null` (JSON-RPC 2.0's rule when the id
     /// cannot be detected), in the door's refusal shape (`MCPShim.refusalCode`),
     /// and the connection then closes. Before admission nothing was decided —
     /// the admission never ran — so the answer is the same for every
-    /// connection: no oracle. PROVISIONAL words (her copy pass).
+    /// connection: no oracle.
     static func overLimitRefusal(limit: Int, beforeInitialize: Bool) -> String {
         let size = "\(limit >> 20) MiB (\(grouped(limit)) bytes)"
         return beforeInitialize
@@ -154,7 +147,7 @@ enum MCPHandshake {
         return opening
     }
 
-    /// The same read, its ending told apart (VX-184 U1: the session answers an
+    /// The same read, its ending told apart (VX-184: the session answers an
     /// over-limit opening before it closes).
     static func openingOutcome(fd: Int32) async -> OpeningRead {
         await withCheckedContinuation { continuation in
@@ -164,7 +157,7 @@ enum MCPHandshake {
         }
     }
 
-    /// How an opening read ended (VX-184 U1 — the over-limit arm told apart,
+    /// How an opening read ended (VX-184 — the over-limit arm told apart,
     /// so it can be answered).
     enum OpeningRead: Equatable, Sendable {
         case opened(Opening)
@@ -174,12 +167,12 @@ enum MCPHandshake {
         case overLimit
     }
 
-    /// The blocking read over ONE descriptor — no store, no state; since
-    /// VX-180 it also WRITES to that descriptor, and only the pre-initialize
-    /// window's fixed answers, each before the next read. Since VX-181 the
-    /// window is `MCPOpeningWindow`'s — the SAME read the shim's closed-app
-    /// refusal runs. Since VX-952 one buffered reader reads it all; what it
-    /// read past the frame is the opening's `leftover`. Pinned headless over
+    /// The blocking read over ONE descriptor — no store, no state; it also
+    /// WRITES to that descriptor, and only the pre-initialize window's fixed
+    /// answers, each before the next read. The window is
+    /// `MCPOpeningWindow`'s — the SAME read the shim's closed-app refusal
+    /// runs — and one buffered reader reads it all; what it read past the
+    /// frame is the opening's `leftover`. Pinned headless over
     /// a socket pair (and over a pipe where no frame asks for an answer).
     static func readOpeningOutcome(fd: Int32) -> OpeningRead {
         var reader = MCPOpeningWindow.Reader(fd)
@@ -201,7 +194,7 @@ enum MCPHandshake {
             case .ended: return .ended
             case .overLimit: return .overLimit
             }
-            // Ladder R1, F-3: a tag-only preamble presents NOTHING — the
+            // A tag-only preamble presents NOTHING — the
             // connection is bare (`classify` stays honest about the line;
             // the nothing-key maps to no key here, so her Activity says
             // "without a setup key"). The shim never speaks an empty key;
@@ -225,7 +218,7 @@ enum MCPHandshake {
         return opening
     }
 
-    // MARK: - The pre-initialize window (VX-180) — since VX-181, `MCPOpeningWindow`'s
+    // MARK: - The pre-initialize window (VX-180) — `MCPOpeningWindow`'s
 
     /// What a frame read before `initialize` is, to the window.
     typealias WindowFrame = MCPOpeningWindow.Frame

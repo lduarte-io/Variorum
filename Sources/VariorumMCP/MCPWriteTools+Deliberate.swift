@@ -3,21 +3,20 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE EDIT RUNG's DELIBERATE ACTS on the wire** (VX-168 U2): VX-169's
-/// `save_commit` (her settlement at the 2026-10-12 pre-run sitting — edit,
-/// `kind='manual'`, the client's name prefixed) and VX-174's merge button
-/// (R-MERGE-1 — `choose_take` per block, `adopt_lens` wholesale, edit). Thin
-/// projections of `Operations+MCPDeliberate` — her commit, her ✓, her "✓ Make
-/// this the note" — a missing human action made first-class on the protocol,
-/// never special agent tooling.
+/// **THE EDIT RUNG's DELIBERATE ACTS on the wire** (VX-168): VX-169's
+/// `save_commit` (edit, `kind='manual'`, the client's name prefixed) and
+/// VX-174's merge button (R-MERGE-1 — `choose_take` per block, `adopt_lens`
+/// wholesale, edit). Thin projections of `Operations+MCPDeliberate` — her
+/// commit, her ✓, her "✓ Make this the note" — a missing human action made
+/// first-class on the protocol, never special agent tooling.
 ///
-/// Each takes the edit rung's two decisions (AF-10 (a), the U2 ladder's F2
-/// closed rung-wide): the SNAPSHOT (`onNote`, `spendsAfter: false`) speaks the
-/// refusal and raises the just-in-time ask; the `WriteGuard` re-decides on the
-/// act's own rows INSIDE its write transaction — the note re-resolved from the
-/// take or the lens — and spends any once grant there, atomic with the act.
-/// A take or lens that lives in no reachable note (dead, a stranger's id, a
-/// version's, a scraps group's) answers the ONE not-shared answer.
+/// Each takes the edit rung's two decisions (AF-10 (a), rung-wide): the
+/// SNAPSHOT (`onNote`, `spendsAfter: false`) speaks the refusal and raises the
+/// just-in-time ask; the `WriteGuard` re-decides on the act's own rows INSIDE
+/// its write transaction — the note re-resolved from the take or the lens — and
+/// spends any once grant there, atomic with the act. A take or lens that lives
+/// in no reachable note (dead, a stranger's id, a version's, a scraps group's)
+/// answers the ONE not-shared answer.
 extension MCPWriteTools {
     enum DeliberateJob: Sendable {
         case commit(takeID: String, message: String)

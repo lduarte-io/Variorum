@@ -8,14 +8,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-760 (the VX-771 run, batch 2 — the run record
-// `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`, BATCH 2 RECORD).
+// VX-760 (`notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`).
 //
 // THE TRACED MECHANISM: `Operations.editTakeUnderInsurance` refuses
 // `bufferChangedSinceGesture` for ANY `expected_text` that is not the take's stored
 // text; the refusal travels `MCPWriteTools.land` → `MCPWireRefusalCopy.spoken`, whose
 // wire words have no arm for it, so the app's table speaks — "The text changed while
-// that gesture was landing…" (`OpsRefusalTable.swift:279`), a race with the author,
+// that gesture was landing…" (`OpsRefusalTable`), a race with the author,
 // even when the client simply sent PART of the take (the common case: her pending
 // typing has already landed before the act, VX-275). The harness's hook prints the
 // raw case.

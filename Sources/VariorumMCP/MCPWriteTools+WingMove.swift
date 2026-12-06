@@ -3,9 +3,8 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`move_note_to_wing`** (13n-c U6 — VX-160; VX-160 ratified, VX-160's R1;
-/// the brief §10 · mockup §9). The author's own Move to Wing on the wire: her
-/// op (`Operations.mcpMoveNoteToWing` wraps `moveNoteToWing` — her severed
+/// **`move_note_to_wing`** (VX-160). The author's own Move to Wing on the wire:
+/// her op (`Operations.mcpMoveNoteToWing` wraps `moveNoteToWing` — her severed
 /// books, her tag adoption by path, her refusals), ONE client-named undo entry
 /// with an exact-row inverse.
 ///
@@ -14,17 +13,17 @@ import VariorumCore
 ///   wing grant reaching it — leaving its books reorganizes what exists,
 ///   P-13nb-U3-4's reading of `move_block`); a fenced note only through a
 ///   per-ask grant on that note (the rule's own fence);
-/// - the DESTINATION: the WING at WRITE NEW through `decideWing` — a wing
-///   grant on THAT wing; a book grant there can never name where a bookless
-///   note lands, and the open book is read only.
+/// - the DESTINATION: the WING at WRITE NEW through `decideWing` — a wing grant
+///   on THAT wing; a book grant there can never name where a bookless note
+///   lands, and the open book is read only.
 ///
-/// The snapshot decides both first and raises ONE ask, the source's first;
-/// then the act runs behind a guard that decides both AGAIN inside its own
-/// write transaction on one standing read and stamps the once grants of both
-/// sides there as one union — so both spend or neither, and a refused act
-/// spends nothing (AF-10 (a)'s seam; `guardBookAndNote`'s shape).
-/// `move_block` keeps refusing a cross-wing move (P-13nb-U3-5): blocks never
-/// walk between libraries; a whole note does, by this one door.
+/// The snapshot decides both first and raises ONE ask, the source's first; then
+/// the act runs behind a guard that decides both AGAIN inside its own write
+/// transaction on one standing read and stamps the once grants of both sides
+/// there as one union — so both spend or neither, and a refused act spends
+/// nothing (AF-10 (a)'s seam; `guardBookAndNote`'s shape). `move_block` keeps
+/// refusing a cross-wing move (P-13nb-U3-5): blocks never walk between
+/// libraries; a whole note does, by this one door.
 extension MCPWriteTools {
     func performWingMove(
         noteID: String, wingID: String, job: Job, ops: Operations, clientName: String
@@ -63,11 +62,10 @@ extension MCPWriteTools {
                 }
                 throw error
             }
-            // The books it left — each `{book_id, name}`, listed ONLY where the
-            // client can read that book (names stay with grants, AF-10 (f);
-            // the standing that authorized this act; PROVISIONAL P-13nc-U6-2).
-            // VX-825 (her R-825): a book it can't read is neither listed nor
-            // counted — before, its id crossed with no name — so the list is
+            // The books it left — each `{book_id, name}`, listed ONLY where
+            // the client can read that book (names stay with grants, AF-10 (f);
+            // the standing that authorized this act; P-13nc-U6-2). R-825: a
+            // book it can't read is neither listed nor counted, so the list is
             // a pure function of the client's reach, and `beyond_reach` says
             // so. Her receipt still counts every book the note left (hers).
             let leftBooks: [[String: Any]] = try database.read { db in
@@ -114,9 +112,9 @@ extension MCPWriteTools {
 
     /// Her door's own sentence for a note held by a finished or sealed book
     /// (`MCPHostHooks.wingMoveFrozenWords`), where the client can read that
-    /// book; nil = the op's own refusal speaks (PROVISIONAL P-13nc-U6-4).
+    /// book; nil = the op's own refusal speaks (P-13nc-U6-4).
     ///
-    /// **VX-825 (A-809-4 S-2 — a refusal whose cause is beyond reach):** the
+    /// **A-809-4 S-2 — a refusal whose cause is beyond reach:** the
     /// refusal is decided over the frozen books the client can READ. The first
     /// readable one in the op's own order (membership age) is the one named —
     /// by her hook's words, or (no hook) the op's own refusal keyed to THAT book

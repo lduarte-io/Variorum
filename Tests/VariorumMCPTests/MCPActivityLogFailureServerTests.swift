@@ -8,9 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-775 (the VX-913 run, B3 — the run record's B3 RECORD; her ruling at the #267
-// sitting: "the error goes to her, the truth goes to the client"; this run's
-// kickoff: the failure reaches her as a refusal-kind line on her status seam).
+// VX-775 (QUESTIONS #267): the failure is said to her, as a refusal-kind line on
+// her status seam, and the client hears the act's truth.
 // A write tool's act COMMITS inside `MCPWriteTools.land`, then its Activity line is
 // written in another write; when that write fails, the old `land` treated the
 // LANDED act as refused — a second (refused) Activity line, an `isError` answer in
@@ -217,7 +216,7 @@ struct MCPActivityLogFailureServerTests {
         }
     }
 
-    /// **RED ON OLD.** `replace_tag` (VX-809's tag swap) — its own multi-act body,
+    /// **RED ON OLD.** `replace_tag` (the tag swap) — its own multi-act body,
     /// each wearer through the same landing: every swept note is REPLACED whatever
     /// its log did (old: each read "refused", and a call that replaced nothing
     /// answered `isError`), and the app is told once, counting them.
@@ -292,8 +291,8 @@ struct MCPActivityLogFailureServerTests {
         }
     }
 
-    /// **F1 (the ladder round 1 — the reviewer's final call; no red-on-old owed:
-    /// it hardens this run's new ordering, not an old wrong output).** A NO-OP
+    /// **A GUARD (no red-on-old owed: it hardens the tail's ordering, not an old
+    /// wrong output).** A NO-OP
     /// landing (`apply_tag` on a tag the note already wears — `changed: false`, no
     /// receipt, yet a landed Activity line) whose line fails: the answer is the
     /// no-op's own, and the tail hook carries the failure with NO receipts —

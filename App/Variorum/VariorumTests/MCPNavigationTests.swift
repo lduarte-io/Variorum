@@ -2,13 +2,13 @@
 //  MCPNavigationTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-b U4 — NAVIGATION's app half (R-13nb-23 + R-13nb-26 (g); AF-11 F-2/
-//  F-3): `show_in_app` MOVES only while Variorum is frontmost in a FULL window
+//  NAVIGATION's app half (R-13nb-23 + R-13nb-26 (g); AF-11 F-2/F-3):
+//  `show_in_app` MOVES only while Variorum is frontmost in a FULL window
 //  (pinned at the decision seam — `MCPDoor.agentShow` applying `MCPShowRule`;
 //  VX-676: under move at once, away it is the ASK — never refused, nothing
 //  moved; the ask's faces are `MCPShowOfferFacesTests`), each target delivered
 //  through her own roads (the shell's adoption door + the block landing + the
-//  13o find seed; the see-takes landing; the Lenses board's lens landing;
+//  search's find seed; the see-takes landing; the Lenses board's lens landing;
 //  Outline's chapter landing), the receipts' "Open ›" and the session's
 //  "Show the AI's Last Change" (⌥⌘O, alive after the fade and under receipt
 //  style off), the lens board's R83 column rule, and the two found-defect
@@ -45,10 +45,10 @@ private func withSession<T>(_ body: @MainActor (AppSession, AppDatabase) async t
     }
 }
 
-// VX-705 (the VX-981 run, batch 2 — STAGING ONLY, assertions unchanged): a move at once now
-// re-reads its place before it moves (the press roads' gone table), as a real show's place always
-// stands when the wire's read found it — so a pin moving onto a literal id stages that row under
-// the SAME id. Rows only: no operation, no undo, no behaviour.
+// VX-705 — STAGING ONLY: a move at once re-reads its place before it moves (the press roads'
+// gone table), as a real show's place always stands when the wire's read found it — so a pin
+// moving onto a literal id stages that row under the SAME id. Rows only: no operation, no undo,
+// no behaviour.
 private let vx705Stamp = DateFormatter.variorumISO8601.string(from: Date(timeIntervalSince1970: 1_782_864_000))
 
 private func vx705StageNotes(_ db: AppDatabase, _ ids: [String]) async throws {
@@ -86,9 +86,8 @@ struct MCPNavigationTests {
             let resting = router.workspace.focusedSelection
             let target = MCPShowTarget.note(noteID: "n1", blockID: "b1", select: "words")
 
-            // VX-676 (A JUSTIFIED EDIT — her amendment RETIRED the refusal these
-            // two lines asserted): under move at once, away or in another window
-            // the show is the ASK — offered, never refused, nothing moved.
+            // VX-676: under move at once, away or in another window the show
+            // is the ASK — offered, never refused, nothing moved.
             let request = MCPShowRequest.pin(target, dial: .moveAtOnce)
             door.standingProvider = { (.notFrontmost, router) }
             #expect(await door.agentShow(request) == .offer)
@@ -146,7 +145,7 @@ struct MCPNavigationTests {
         }
     }
 
-    /// Ladder round 1, F-4 (RED-ON-OLD): a show that cannot FINISH answers
+    /// RED-ON-OLD: a show that cannot FINISH answers
     /// honestly — on the old code a timed-out takes/lens open (and a mid-wait
     /// app switch) still answered `.navigate`, so the client was told
     /// shown: true for a half-delivery.
@@ -164,28 +163,27 @@ struct MCPNavigationTests {
             MCPNavigator.mountWait = .milliseconds(40)
             defer { MCPNavigator.mountWait = restoreWait }
             door.standingProvider = { (.frontmostMainWindow, router) }
-            // Round 1's F2 (the VX-981 ladder — A JUSTIFIED EDIT, meaning unchanged): the
-            // partial delivery's own verdict; the wire still speaks `partialShowWords`.
+            // The partial delivery's own verdict; the wire speaks `partialShowWords`.
             #expect(await door.agentShow(.pin(.takes(noteID: "n1", blockID: "b1"), dial: .moveAtOnce))
                     == .partial)
             #expect(session.commandRouter.pendingTakesLanding == nil, "no landing parked for a failed show")
 
             // Arm 2 — she leaves the app during the delivery: the re-check
-            // after the wait's suspension refuses, and nothing more moves.
+            // after the wait's suspension makes the rest the ask, and nothing
+            // more moves.
             var applied: [PostMode] = []
             let token = session.commandRouter.registerDetail(postID: "n2", mode: .write) { applied.append($0) }
             defer { session.commandRouter.unregisterDetail(token) }
             var standingCalls = 0
-            // VX-705 (STAGING ONLY, assertions unchanged): the move now reads where she stands
-            // twice before it moves (the look, and again after the place's re-read), so she
-            // leaves at the THIRD read — still mid-delivery, the wait's own re-check.
+            // VX-705 — STAGING ONLY: the move reads where she stands twice before it moves
+            // (the look, and again after the place's re-read), so she leaves at the THIRD
+            // read — still mid-delivery, the wait's own re-check.
             door.standingProvider = {
                 standingCalls += 1
                 return (standingCalls <= 2 ? .frontmostMainWindow : .notFrontmost, router)
             }
-            // VX-676 (A JUSTIFIED EDIT — PROVISIONAL P-676-4, her amendment's
-            // letter): she left mid-delivery, so the rest is the ASK — offered,
-            // nothing more moved — where it was refused before.
+            // VX-676 (P-676-4): she left mid-delivery, so the rest is the ASK —
+            // offered, nothing more moved.
             #expect(await door.agentShow(.pin(.takes(noteID: "n2", blockID: "b2"), dial: .moveAtOnce)) == .offer)
             #expect(session.commandRouter.pendingTakesLanding == nil && applied.isEmpty,
                     "the mode never switched behind her back")
@@ -193,7 +191,7 @@ struct MCPNavigationTests {
         }
     }
 
-    // MARK: - The lens board's column rule (PROVISIONAL R83 swap)
+    // MARK: - The lens board's column rule (the R83 swap)
 
     @Test func showLensFocusesAppendsThenSwapsTheLastColumn() async throws {
         try await withSession { (session: AppSession, _: AppDatabase) async throws in

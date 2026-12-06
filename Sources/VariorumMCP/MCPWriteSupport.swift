@@ -2,8 +2,8 @@ import Foundation
 import GRDB
 import VariorumCore
 
-/// **WHERE MCP WRITES RUN** (13n-b U2 — the orchestrator's concurrence, AF-8:
-/// R-13n-6's letter, "MCP writes ARE ordinary operations"). Every write tool
+/// **WHERE MCP WRITES RUN** (AF-8: MCP writes ARE ordinary operations,
+/// R-13n-6). Every write tool
 /// runs its whole body — the per-call decision, the act, the once stamp, the
 /// activity line — through ONE serial executor holding the SESSION's
 /// `Operations` (and so its `UndoStack`). In the app that executor is the
@@ -11,7 +11,7 @@ import VariorumCore
 /// stack's compound collector is single (an MCP compound collecting beside one
 /// of her gestures would swallow her entry), and the runner is the
 /// serialization the stack requires. Reads never come here — they stay on the
-/// reader pool (U1's F3).
+/// reader pool.
 public protocol MCPWriteExecutor: Sendable {
     func run<T: Sendable>(_ body: @Sendable (Operations) throws -> T) async throws -> T
 }
@@ -59,7 +59,7 @@ public struct MCPAsk: Sendable, Equatable, Identifiable {
         self.fence = fence
     }
 
-    /// A fenced target's ask never offers "always" (R-13n-4; R2-1's fix).
+    /// A fenced target's ask never offers "always" (R-13n-4).
     public var offersAlways: Bool { fence == nil }
 
     public var id: String {
@@ -82,10 +82,10 @@ public struct MCPWriteReceipt: Sendable, Equatable {
     /// How many rows the act minted where it is more than one (an imported
     /// book's notes).
     public let count: Int
-    /// 13n-b U4 (R-13nb-23 (a), AF-11 F-2): where the receipt's "Open ›"
-    /// takes her — the act's landing, a state her own doors reach.
+    /// Where the receipt's "Open ›" takes her (R-13nb-23 (a)) — the act's
+    /// landing, a state her own doors reach.
     public var show: MCPShowTarget?
-    /// 13n-c U6: how many books a WING MOVE took the note out of (her own
+    /// How many books a WING MOVE took the note out of (her own
     /// door's receipt says it — "it left 2 books"); nil for every other act.
     public var leftBooks: Int?
     /// **VX-275 — the notes this act left DEAD** (a FACT, never a decision —
@@ -106,7 +106,7 @@ public struct MCPWriteReceipt: Sendable, Equatable {
     /// token, stamped by `MCPWriteTools.call` from the stack it ran on): how
     /// the app's receipt run knows which of its acts an undo walked back. nil
     /// for an act that registered none (a commit) or where the stamp could not
-    /// be paired (the count fallback stays as it was).
+    /// be paired — such a receipt always counts.
     public var undoEntryID: Int?
 
     public init(
@@ -126,9 +126,9 @@ public struct MCPWriteReceipt: Sendable, Equatable {
     }
 }
 
-/// **VX-775 — a landed act whose Activity line could not be written** (her
-/// ruling at the #267 sitting: "the error goes to her, the truth goes to the
-/// client"; this run's kickoff: a REFUSAL-kind line on her status seam). The
+/// **VX-775 — a landed act whose Activity line could not be written** (the
+/// error goes to her, the truth goes to the client: a REFUSAL-kind line on
+/// her status seam). The
 /// act is in her store and its client was answered the act's own answer; only
 /// the log's write failed — this value says so to the APP, never on the wire
 /// (R-825: an answer is a pure function of the client's reachable state). A
@@ -157,31 +157,31 @@ public struct MCPActivityLogFailure: Sendable, Equatable {
 /// The host's seams to the app around it — set before `start()`.
 public struct MCPHostHooks: Sendable {
     /// The operations layer's refusal in the app's own words (the Mac's
-    /// `OpsRefusalCopy`) — "every refusal speaks to the client exactly as it
-    /// speaks to her". Nil words fall back to the error's description.
+    /// `OpsRefusalCopy`) — every refusal speaks to the client as it speaks to
+    /// her (R-13n-4). Nil words fall back to the error's description.
     public var refusalWords: @Sendable (Error) -> String?
     /// A just-in-time ask to put to her (AF-6).
     public var onAsk: (@Sendable (MCPAsk) -> Void)?
     /// A write landed (the receipt's signal).
     public var onWrite: (@Sendable (MCPWriteReceipt) -> Void)?
-    /// 13n-b U4: the clock the tray's 30-day window reads (the app's is the
+    /// The clock the tray's 30-day window reads (the app's is the
     /// wall clock; a test's is its world's).
     public var now: @Sendable () -> Date
-    /// 13n-b U4 (AF-11 F-3): `show_in_app`'s delivery. The app reads where it
+    /// `show_in_app`'s delivery (AF-11). The app reads where it
     /// stands ON THE MAIN ACTOR, asks `MCPShowRule.verdict` with the request's
     /// dial, delivers ONLY on `.navigate` (in that same hop — nothing can move
     /// between the look and the move), OFFERS on `.offer` (VX-676 — on her
     /// status seam, never raising a window), and answers the verdict it
     /// applied. Nil = no app around the host (a headless host shows nothing).
     public var show: (@Sendable (MCPShowRequest) async -> MCPShowRule.Verdict)?
-    /// 13n-c U6: her Move to Wing door's OWN sentence for a note held by a
-    /// finished or sealed book (`WingCopy.frozen(title, book:)` on the Mac —
-    /// the mockup §9's "in her own words"), so `move_note_to_wing` refuses
+    /// Her Move to Wing door's OWN sentence for a note held by a
+    /// finished or sealed book (`WingCopy.frozen(title, book:)` on the Mac),
+    /// so `move_note_to_wing` refuses
     /// exactly as her door does. Spoken only where the client can READ that
     /// book (names stay with grants — AF-10 (f)); otherwise, and with no app
     /// around the host, the op's own refusal speaks through `refusalWords`.
     public var wingMoveFrozenWords: (@Sendable (_ noteTitle: String, _ bookName: String) -> String)?
-    /// VX-807 (the VX-809 run, batch 2): her Move to Wing ▸ door's OWN sentence
+    /// VX-807: her Move to Wing ▸ door's OWN sentence
     /// for a BOOK whose member is also in a finished or sealed book that stays
     /// behind (`WingCopy.bookFrozen` on the Mac), so `move_book_to_wing`
     /// refuses exactly as her door does — spoken only where the client can READ
@@ -189,14 +189,14 @@ public struct MCPHostHooks: Sendable {
     /// hidden-cause sentence, and with no app around the host the op's own
     /// refusal through `refusalWords`.
     public var bookMoveFrozenWords: (@Sendable (_ bookName: String, _ noteTitle: String, _ frozenBook: String) -> String)?
-    /// **VX-275 — HER EDITOR FIRST** (her ruling (a), 2026-10-13: before a
-    /// wire delete lands, the app saves what she has typed, exactly as her
-    /// own Delete door does). Awaited by `MCPWriteTools.call` AFTER the
+    /// **VX-275 — HER EDITOR FIRST**: before such a wire act lands, the app
+    /// saves what she has typed, exactly as her own Delete door does. Awaited
+    /// by `MCPWriteTools.call` AFTER the
     /// arguments parse and BEFORE the act's turn on the executor — its own
     /// turn, never inside the act's — for every act that tombstones,
     /// freezes, rewrites, restructures or copies a take her open editor may
-    /// hold unflushed (`MCPWriteTools.Job.flushesHerEditorFirst`, argued in
-    /// the VX-246 record's U3 trace). The app's answer is her own flush (the
+    /// hold unflushed (`MCPWriteTools.Job.flushesHerEditorFirst`). The app's
+    /// answer is her own flush (the
     /// Mac's `AppSession.flushEveryOpenPost`); its outcome is not consulted —
     /// a refused write keeps its bytes pending, as her Delete door's does —
     /// and the act lands after it. `tool` is the act's tool name. Nil = no
@@ -205,13 +205,13 @@ public struct MCPHostHooks: Sendable {
     /// **VX-775 — a landed act's Activity line could not be written**: the
     /// call answered its client the act's own answer, and THIS tells her
     /// (`MCPActivityLogFailure`). Called by `MCPWriteTools.call` once per call.
-    /// **It carries the call's receipts too** (the VX-913 ladder round 1, F1 —
-    /// the reviewer's final call): when it is set and the call's line failed,
+    /// **It carries the call's receipts too**: when it is set and the call's
+    /// line failed,
     /// the call's receipts ride THIS hook and never also `onWrite`, so the app
     /// lands them and then the failure in ONE hop — her status seam holds one
     /// message, and a receipt landing after the failure would erase it. A call
     /// whose lines landed, and a host without this hook, send their receipts
-    /// through `onWrite` exactly as before. A no-op landing hands `[]`. Nil = no
+    /// through `onWrite`. A no-op landing hands `[]`. Nil = no
     /// app around the host.
     public var onActivityLogFailure: (@Sendable (MCPActivityLogFailure, _ receipts: [MCPWriteReceipt]) -> Void)?
 
@@ -238,8 +238,8 @@ public struct MCPHostHooks: Sendable {
     }
 }
 
-/// **A STORE FAILURE's own words, named once** (VX-369's three store types —
-/// the VX-771 run's SWEEP TABLE, rows 1, 3 and 4's lock road): SQLite's code
+/// **A STORE FAILURE's own words, named once** (VX-369's three store
+/// types): SQLite's code
 /// and its message for GRDB's `DatabaseError` (never the executed SQL its
 /// description carries); nothing for a keyed connection's redacted error; the
 /// lock's detail for a call the lock overtook. The wire's chain words them
@@ -264,21 +264,21 @@ struct MCPStoreFailure: Equatable {
     }
 }
 
-/// An answer that could not be written as JSON (13n-b U4 — the guard in
-/// front of `JSONSerialization`, whose failure is an uncatchable exception).
+/// An answer that could not be written as JSON (the guard in front of
+/// `JSONSerialization`, whose failure is an uncatchable exception).
 struct MCPAnswerEncodingFailure: Error, CustomStringConvertible {
     var description: String { "the answer could not be encoded" }
 }
 
-/// **The op refusals only the WIRE can meet, in words** (13n-b U4): errors
+/// **The op refusals only the WIRE can meet, in words**: errors
 /// whose doors exist only on the connected road — an address a client typed
 /// (a chapter id, a tag path, a note that is not in the book) — said in the
 /// MCP room's technical register (P-13n-1) instead of the raw enum the app's
-/// table would fall back to (the J8 class). The op still decides; this only
+/// table would fall back to. The op still decides; this only
 /// words it. Nil = the app's own table speaks (`MCPHostHooks.refusalWords`).
 enum MCPWireRefusalCopy {
-    /// **THE WIRE'S ONE REFUSAL CHAIN** (VX-362 — the VX-336 run record's U9,
-    /// piece 1; named once so the door and its sweep pin read the same road):
+    /// **THE WIRE'S ONE REFUSAL CHAIN** (VX-362 — named once so the door and
+    /// its sweep pin read the same road):
     /// the wire's own words first, then the app's table (`appWords` — the
     /// host's `MCPHostHooks.refusalWords`; the Mac's `OpsRefusalCopy`), then
     /// the error's description. `MCPWriteTools.land` (every write act) and
@@ -287,18 +287,18 @@ enum MCPWireRefusalCopy {
         words(error) ?? appWords(error) ?? String(describing: error)
     }
 
-    /// **A call's error that left its tool's body** (VX-369 — the VX-771 run's
-    /// SWEEP TABLE): each tool family's catch-all (`MCPWriteTools.call`,
+    /// **A call's error that left its tool's body** (VX-369): each tool
+    /// family's catch-all (`MCPWriteTools.call`,
     /// `MCPReadTools.call`, `MCPShowTool.call`) speaks through THE ONE CHAIN —
     /// the wire's words alone where it has them, otherwise the family's own
     /// "Variorum couldn't complete ‹tool›:" before the app's words or, last,
-    /// the description. It used to interpolate the raw error: a store failure
-    /// in a refusal's own log write reached the client as GRDB's text.
+    /// the description. Interpolating the raw error would let a store failure
+    /// in a refusal's own log write reach the client as GRDB's text.
     static func unexpected(_ error: Error, tool: String, appWords: (Error) -> String?) -> String {
         words(error) ?? "Variorum couldn't complete \(tool): \(appWords(error) ?? String(describing: error))"
     }
 
-    /// **A STORE FAILURE, said** (VX-369 — PROVISIONAL P-771-11): the store
+    /// **A STORE FAILURE, said** (VX-369, P-771-11): the store
     /// refused the work under the call — a full disk, a read-only volume, an
     /// I/O error, a keyed connection that would not open. SQLite's code and its
     /// own message, never the executed SQL GRDB's description carries; and no
@@ -321,21 +321,21 @@ enum MCPWireRefusalCopy {
         + "it, in Variorum. archive_book puts it away; it comes back when a day arrives."
 
     static func words(_ error: Error) -> String? {
-        // VX-396 (the VX-912 run, B4): an identifier holding U+0000 — the
+        // VX-396: an identifier holding U+0000 — the
         // door's own parse refusal (a client name at naming, an id at the call
         // door), worded once in its type.
         if let null = error as? MCPNullIdentifier { return null.words }
         // VX-369: a store failure (GRDB's `DatabaseError`; a keyed store's
         // sanitized connection error) — the one non-`OperationError` class the
-        // sweep found reachable on the wire — and VX-818 (the VX-809 run,
-        // A-809-20): a call the LOCK overtook — past the call door when the
+        // sweep found reachable on the wire — and VX-818 (A-809-20): a call
+        // the LOCK overtook — past the call door when the
         // store shut, so a read or write met the typed refusal. The
         // store-failure sentence's honest form for all three, never "ask
         // again": an act may have landed before a later write of the same
         // call. Their words are named once (`MCPStoreFailure` — VX-775 reads
         // the same detail for her).
         if let store = MCPStoreFailure(error) { return storeFailureWords(store.detail) }
-        // VX-760 (the VX-771 run, batch 2): edit_take's mismatch, said as the
+        // VX-760: edit_take's mismatch, said as the
         // fact pattern its door PROVED from the sent and stored texts — the
         // door's richer answer, first in the chain (the app's table would read
         // every mismatch as a race with the author).
@@ -353,7 +353,7 @@ enum MCPWireRefusalCopy {
             return "section_id isn't a chapter of this book (list_notes or create_section gives chapter ids)."
         case .invalidTagName(let name):
             return "\u{201C}\(name)\u{201D} isn't a tag path — a path is names joined by /, e.g. \"percy/pt-en\"."
-        // VX-362 (the run record's U9 SWEEP TABLE, the E/belt row): the wire
+        // VX-362: the wire
         // parses `entry_date` with its own formatter and the op checks it with
         // `JournalDay.isValid` — two validators are not one, so should the op
         // ever refuse a day the parse passed, the client hears the parse's own
@@ -362,15 +362,15 @@ enum MCPWireRefusalCopy {
             return MCPWriteTools.entryDateWords
         // VX-549 — a new note written INTO a gathering its rule can't take
         // (`create_note` / `import_document` with a gathering's id): her own
-        // door's sentence, word for word (`GatheringMint.Blocker.reason` — R-13n-4,
-        // "refusals speak to the client exactly as they speak to you"), e.g.
-        // "Its rule can't match a new note." or "Archived — unarchive it to add
-        // notes." (VX-596 retired the star refusal: the wire stars such a note.)
+        // door's sentence, word for word (`GatheringMint.Blocker.reason` —
+        // R-13n-4), e.g. "Its rule can't match a new note." or "Archived —
+        // unarchive it to add notes." (A note whose only way in is the star is
+        // born starred instead — VX-596.)
         // A client meets it only on a gathering it can write into (decided
         // first), so it is never the not-shared shape and tells nothing hidden.
         case .smartFilterUnsatisfiable(_, let reason):
             return reason
-        // VX-1079 (the VX-1085 run, batch 6) — a lane move the planner refuses
+        // VX-1079 — a lane move the planner refuses
         // (`move_note_to_lane`): her own door's sentence, word for word
         // (`GatheringLanes.MoveBlocker.reason` — the one home her table's arm
         // reads too), e.g. "That lane isn't there any more." or "Not moved —
@@ -379,13 +379,13 @@ enum MCPWireRefusalCopy {
         // so it tells nothing hidden.
         case .laneMoveRefused(_, _, let blocker):
             return blocker.reason
-        // R-805-5 (the VX-805 run) — THE WIRE'S JOURNAL FENCE: her own doors
-        // move and delete the daily Journal like any book since VX-435/436,
-        // so these two refusals are the WIRE's alone now
+        // R-805-5 — THE WIRE'S JOURNAL FENCE: her own doors move and delete
+        // the daily Journal like any book (VX-435, VX-436), so these two
+        // refusals are the WIRE's alone
         // (`Operations.refuseMovingTheDailyJournalOnTheWire` /
         // `refuseDeletingTheDailyJournalOnTheWire`) and are worded here, in
         // the room's register — the app's table keeps no sentence a door of
-        // hers could meet. Wording PROVISIONAL (P-805-B5).
+        // hers could meet. The wording P-805-B5.
         case .dailyJournalMovesOnlyByHand:
             return Self.dailyJournalMoveWords
         case .dailyJournalCannotBeDeleted:

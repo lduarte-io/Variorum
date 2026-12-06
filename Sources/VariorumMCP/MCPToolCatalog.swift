@@ -2,21 +2,13 @@ import Foundation
 import MCP
 import VariorumCore
 
-/// **THE TOOL CATALOG — P-1's registry applied to the wire** (13n-b U1; the
-/// lean vocabulary of the mockup §9). Every tool is declared EXACTLY ONCE:
-/// its name, its rung, what it does, its input schema, and WHEN IT IS LISTED.
-/// A tool the client's grants cannot use is not listed (P-2 on the wire: no
-/// door that can never act); a listed tool still consults the rule on every
-/// call (the list is a courtesy, never the boundary). The handlers are
-/// `MCPReadTools`'s; the catalog walk (`MCPServerTests`) pins declared ⇔
-/// handled.
-///
-/// U1 shipped the READ rung (`list_books`, `list_notes`, `read_note`,
-/// `search`, `export_note`); U2 adds SUGGEST (`add_take`, `add_comment`,
-/// `save_lens`) and WRITE NEW (`create_note`, `import_document`, `apply_tag`,
-/// `create_book`, `add_note_to_book`); U3 the EDIT rung (`edit_take`,
-/// `divide_block`, `merge_blocks`, `move_block`, `delete_block`,
-/// `set_block_name`) and write new's `create_section`.
+/// **THE TOOL CATALOG — P-1's registry applied to the wire**. Every tool is
+/// declared EXACTLY ONCE: its name, its rung, what it does, its input schema,
+/// and WHEN IT IS LISTED. A tool the client's grants cannot use is not listed
+/// (P-2 on the wire: no door that can never act); a listed tool still consults
+/// the rule on every call (the list is a courtesy, never the boundary). The
+/// handlers are `MCPReadTools`', `MCPWriteTools`' and `MCPShowTool`'s; the
+/// catalog walk (`MCPServerTests`) pins declared ⇔ handled.
 struct MCPToolDeclaration: Sendable {
     let name: String
     let rung: MCPGrantRule.Rung
@@ -27,31 +19,29 @@ struct MCPToolDeclaration: Sendable {
     /// — `list_books` lists books (a note grant never names one), a note
     /// lands in a book or a wing, a book is born in a wing.
     let scopes: Set<MCPGrantRule.ScopeKind>
-    /// Round 1 F1: the tool serves only STANDING grants (never a once grant)
+    /// The tool serves only STANDING grants (never a once grant)
     /// — `search`. Its listing reads `Standing.searchGrants`, the SAME set
     /// the serving roads read, so a tool is never offered to a standing it
     /// can never act for (P-2 on the wire).
     var needsStandingReach: Bool = false
-    /// VX-184 U3: the MCP `destructiveHint` where the rung alone would say it
+    /// VX-184: the MCP `destructiveHint` where the rung alone would say it
     /// wrong — `delete_comment` is a SUGGEST tool that deletes (its own
     /// comment, a tombstone, one undo), so its hint says so, honest as the
     /// edit rung's (P-13nb-U3-16). nil = the rung decides (edit ⇒ true).
     var destructive: Bool?
-    /// VX-261 (VX-336 U7 — F-261-2 (a), PROVISIONAL P-VX261-2): listed for
-    /// EVERY approved client, no grant needed — `list_my_activity` reads only
-    /// the caller's own log rows, so it always acts (P-2 holds: never a door
-    /// that can never act), and recovery after a dropped "until you
-    /// disconnect" grant is the case it exists for.
+    /// VX-261 (P-VX261-2): listed for EVERY approved client, no grant needed —
+    /// `list_my_activity` reads only the caller's own log rows, so it always
+    /// acts (P-2 holds: never a door that can never act), and recovery after a
+    /// dropped "until you disconnect" grant is the case it exists for.
     var listedWhenApproved: Bool = false
-    /// VX-392 (VX-348 U5 — PROVISIONAL P-VX392-3): listed ONLY by a live grant
-    /// of a scope kind the tool acts under — never by the open book alone.
-    /// `list_wings` answers the client's own wing grants; the open book is a
-    /// switch, not a grant on any wing, so for it the tool could only ever
-    /// answer an empty list (P-2 on the wire: no door that can never act).
+    /// VX-392 (P-VX392-3): listed ONLY by a live grant of a scope kind the tool
+    /// acts under — never by the open book alone. `list_wings` answers the
+    /// client's own wing grants; the open book is a switch, not a grant on any
+    /// wing, so for it the tool could only ever answer an empty list (P-2 on
+    /// the wire: no door that can never act).
     var grantOnly: Bool = false
-    /// VX-811 (the VX-808 run, Unit B2 — A-808-8): a READ-rung tool that WRITES
-    /// (`propose_notes_to_book` — her ruling: "read level on everything should
-    /// be able to propose"). Its MCP hints say so (never read-only, never
+    /// VX-811 (A-808-8): a READ-rung tool that WRITES (`propose_notes_to_book`
+    /// — read reach proposes). Its MCP hints say so (never read-only, never
     /// idempotent — a dismissed pair re-poses), and `list_my_activity` lists
     /// its rows as acts, not reads (`MCPOwnActivity.listedActs`).
     var writes: Bool = false
@@ -71,8 +61,9 @@ struct MCPToolDeclaration: Sendable {
         Tool(
             name: name, title: title, description: description, inputSchema: inputSchema,
             annotations: .init(
-                // U3: the edit rung changes what is already there (every act
-                // undoable, the delete a tombstone — but honest hints say so).
+                // The edit rung changes what is already there (every act but
+                // `save_commit` undoable, the delete a tombstone — but honest
+                // hints say so).
                 title: title, readOnlyHint: rung == .read && !writes, destructiveHint: destructive ?? (rung == .edit),
                 idempotentHint: rung == .read && !writes, openWorldHint: false))
     }
@@ -82,8 +73,8 @@ struct MCPToolDeclaration: Sendable {
     static let everyScope: Set<MCPGrantRule.ScopeKind> = [.note, .book, .wing, .gathering]
 }
 
-/// **13n-c UX walk W-UX-14 — the catalog's scope facts, read by the app's
-/// grant faces' truth pin.** The ask sheet and the grant sheet say what a rung
+/// **The catalog's scope facts, read by the app's grant faces' truth pin**
+/// (W-UX-14). The ask sheet and the grant sheet say what a rung
 /// lets a client do AT A SCOPE ("it can also make new notes and chapters in
 /// it…"); a sentence that names a tool the scope can never act under is an
 /// overclaim (a book grant can never build a book — `create_book` is
@@ -107,41 +98,41 @@ public enum MCPToolFacts {
 enum MCPToolCatalog {
     static let read: [MCPToolDeclaration] = [
         listBooks, listNotes, readNote, search, exportNote,
-        // VX-336 U7 — VX-261: the client's own recent acts (listed when approved).
+        // VX-261: the client's own recent acts (listed when approved).
         listMyActivity,
-        // VX-348 U5 — VX-392 (R-VX348-5): the wings the client holds a grant
+        // VX-392 (R-VX348-5): the wings the client holds a grant
         // on, empty ones too (listed only by a wing grant).
         listWings,
-        // VX-827 U1 — VX-817: a note's lineage peers, one hop, both ends readable.
+        // VX-817: a note's lineage peers, one hop, both ends readable.
         listNoteLineage,
         // A wing's shelves in strip order (`MCPToolCatalog+Shelves`).
         listShelves,
     ]
     static let suggest: [MCPToolDeclaration] = [
         addTake, addComment, saveLens,
-        // VX-184 U3 — VX-173's batch doors (one note, one act, the cap stated).
+        // VX-173's batch doors (one note, one act, the cap stated).
         addTakes, addComments,
-        // VX-184 U3 — VX-188: a client deletes its OWN comment (R-VX188-1).
+        // VX-188: a client deletes its OWN comment (R-VX188-1).
         deleteComment,
     ]
     static let writeNew: [MCPToolDeclaration] = [
         createNote, importDocument, applyTag, createBook, addNoteToBook, createSection,
-        // U4 — the carriage (R-13nb-18, R-13nb-26 f, P-13nb-U3-8 → PROVISIONAL).
+        // The carriage (R-13nb-18, R-13nb-26 f, P-13nb-U3-8).
         saveVersion, fileNoteInChapter, setBookRule,
-        // VX-184 U3 — VX-187: two notes linked as versions by named pairs (R-VX187-1).
+        // VX-187: two notes linked as versions by named pairs (R-VX187-1).
         // (Its opposite, unlink_versions, is an EDIT act — VX-977, below.)
         linkVersions,
-        // VX-336 U5b — VX-255: blocks added to a note (write new at its end,
+        // VX-255: blocks added to a note (write new at its end,
         // edit anywhere — the call's rung read from its arguments).
         insertBlocks,
-        // VX-336 U6a — VX-311: her Duplicate (read on the note, write new on
+        // VX-311: her Duplicate (read on the note, write new on
         // its wing — the copy lands bookless there; VX-371: or on a book of
         // that wing, the copy filed there).
         duplicateNote,
-        // VX-771 batch 1 — VX-765: her Copy to Wing (read on the note, write
+        // VX-765: her Copy to Wing (read on the note, write
         // new on ANOTHER wing — the copy lands bookless in that wing's Pool).
         copyNoteToWing,
-        // VX-771 batch 3 — VX-769 (R-771-B): a gathering minted with its rule
+        // VX-769 (R-771-B): a gathering minted with its rule
         // (write new on the wing — create_book's decision).
         createGathering,
         // Her Duplicate Book (read on the book, write new on its wing).
@@ -149,25 +140,24 @@ enum MCPToolCatalog {
     ]
     static let edit: [MCPToolDeclaration] = [
         editTake, divideBlock, mergeBlocks, moveBlock, deleteBlock, setBlockName,
-        // U4 — the tray's Put back (R-13nb-14) and the date (R-13nb-26 b).
+        // The tray's Put back (R-13nb-14) and the date (R-13nb-26 b).
         putBack, setEntryDate,
-        // 13n-c U6 — the per-item note move across wings (VX-160).
+        // The per-item note move across wings (VX-160).
         moveNoteToWing,
-        // VX-807 (the VX-809 run, batch 2 — R-807): a whole book across wings.
+        // VX-807 (R-807): a whole book across wings.
         moveBookToWing,
-        // VX-168 U2 — the deliberate acts: VX-169's commit (her settlement:
-        // edit) and VX-174's merge button (R-MERGE-1: edit).
+        // The deliberate acts: VX-169's commit (edit) and VX-174's merge
+        // button (R-MERGE-1: edit).
         saveCommit, chooseTake, adoptLens,
-        // VX-184 U3 — VX-190: un-tagging a note (her removeTag, §9).
+        // VX-190: un-tagging a note (her removeTag, §9).
         removeTag,
-        // VX-812 (the VX-809 run, batch 3 — R-812): tag A → tag B across the
+        // VX-812 (R-812): tag A → tag B across the
         // client's reach in one wing.
         replaceTag,
-        // VX-977 (the VX-981 run, batch 2 — her ruling on P-915-B6-1): one
-        // version link taken back by the edge_id link_versions answered, at
-        // EDIT on both notes (VX-943 built it at write new).
+        // VX-977 (P-915-B6-1): one version link taken back by the edge_id
+        // link_versions answered, at EDIT on both notes.
         unlinkVersions,
-        // VX-184 U4 — VX-195: edit parity inside a note (R-VX184-1) — comments.
+        // VX-195: edit parity inside a note (R-VX184-1) — comments.
         editComment, restoreComment,
         // …the takes family (the LAST take ⇒ the block, R-VX184-1).
         deleteTake, archiveTake, unarchiveTake, setTakeLabel, lockTake, unlockTake,
@@ -175,24 +165,22 @@ enum MCPToolCatalog {
         restoreCommit, renameCommit,
         // …and the note itself: its title, its saved lenses.
         renameNote, deleteLens,
-        // VX-184 U5 — VX-196: edit parity across the library (R-VX184-1) — the
+        // VX-196: edit parity across the library (R-VX184-1) — the
         // book's state.
         renameBook, finishBook, reopenBook, archiveBook, unarchiveBook, deleteBook,
         // …a book's membership and order, and its chapters.
         removeNoteFromBook, moveNoteInBook, renameChapter, deleteChapter, moveChapter,
         // …and a note in the library: its Trash road and its archive.
         deleteNote, archiveNote, unarchiveNote,
-        // VX-596 — her star on the wire (her ruling 2026-10-27: "let's add the
-        // star over the wire, it might as well be included"): a note or a book.
+        // VX-596 — her star on the wire: a note, a book or a gathering.
         setStarred,
-        // VX-813 (the VX-809 run, batch 2 — R-813): a book's order, her
-        // navigator's Save as This Book's Order (a book or a gathering).
+        // VX-813 (R-813): a book's order, her navigator's Save as This Book's
+        // Order (a book or a gathering).
         setBookOrder,
-        // VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes,
+        // VX-1079 (R-1036-16): a gathering's lanes,
         // replaced whole, and one note moved between them (R-1085-6).
         setGatheringLanes, moveNoteToLane,
-        // VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling): a tag and its
-        // subtree renamed, at edit on its whole wing.
+        // VX-1050: a tag and its subtree renamed, at edit on its whole wing.
         renameTag,
         // A passage made its own block, and a passage moved into a new take.
         extractBlock, moveSpanToTake,
@@ -213,30 +201,29 @@ enum MCPToolCatalog {
         // The Trash's Put Back (`MCPToolCatalog+Restore`), and a deleted chapter brought back.
         restoreNote, restoreBook, restoreChapter,
     ]
-    /// U4 (R-13nb-23, AF-11 F-3): the read rung's one navigation tool —
+    /// R-13nb-23, AF-11: the read rung's one navigation tool —
     /// its own handler (it awaits the app), its own list.
     static let navigation: [MCPToolDeclaration] = [showInApp]
-    /// VX-811 (the VX-808 run, Unit B2 — A-808-8): the read rung's one WRITE —
+    /// VX-811 (A-808-8): the read rung's one WRITE —
     /// a set of notes proposed to a book's Arrivals (its own list: the read
     /// tools above read; this one mints arrival rows, MCPWriteTools' handler).
     static let proposing: [MCPToolDeclaration] = [proposeNotesToBook]
     static let all: [MCPToolDeclaration] = read + navigation + proposing + suggest + writeNew + edit
 
-    /// VX-254 (VX-336 U7 — D-254-1, the FOR VX-234 list): THE DIGEST
-    /// SENTENCE, said once and shared by every tool that answers a take's
-    /// `sha256` (`MCPTextDigest`) — so every description states the algorithm
-    /// and the byte rule in the same words.
+    /// VX-254: THE DIGEST SENTENCE, said once and shared by every tool that
+    /// answers a take's `sha256` (`MCPTextDigest`) — so every description
+    /// states the algorithm and the byte rule in the same words.
     static let digestSentence = """
         Each sha256 is the SHA-256 of that take's text exactly as stored, as UTF-8 bytes, in \
         lowercase hex — nothing normalized or trimmed — so a digest of your own text proves it \
         landed byte for byte.
         """
 
-    /// A-771-2 (the VX-771 run, batch 1 — PROVISIONAL P-771-8): THE FAN DIGEST
-    /// SENTENCE, said once by every tool whose BRIEF answer carries it
-    /// (`duplicate_note` with `brief: true`, `copy_note_to_wing`) — it SPELLS the
-    /// exact text form, since the description is the contract a client checks
-    /// against (`MCPTextDigest.fanText`, whose key it reads, never retypes).
+    /// A-771-2 (P-771-8): THE FAN DIGEST SENTENCE, said once by every tool whose
+    /// BRIEF answer carries it (`duplicate_note` with `brief: true`,
+    /// `copy_note_to_wing`) — it SPELLS the exact text form, since the
+    /// description is the contract a client checks against
+    /// (`MCPTextDigest.fanText`, whose key it reads, never retypes).
     static let fanDigestSentence = """
         \(MCPTextDigest.fanKey) proves the copy whole: the SHA-256 (lowercase hex, of the UTF-8 \
         bytes) of a text with one line per block in note order, each line that block's take \
@@ -247,31 +234,31 @@ enum MCPToolCatalog {
         the copy is the note.
         """
 
-    /// VX-357 (VX-348 U1 — her ruling 2026-10-15: strip it, and on this door
-    /// always say it): THE NULL SENTENCE, said once and shared by every tool
-    /// that answers the sha256 of text the client SENT (`add_take`,
-    /// `add_takes`, `create_note`, `import_document`, `insert_blocks`,
-    /// `edit_take`) — where the strip meets the digest a client checks. The
-    /// answer key is `MCPNullCharacters.answerKey`'s, read here, never retyped.
+    /// VX-357 (strip it, and on this door always say it): THE NULL SENTENCE,
+    /// said once and shared by every tool that answers the sha256 of text the
+    /// client SENT (`add_take`, `add_takes`, `create_note`, `import_document`,
+    /// `insert_blocks`, `edit_take`) — where the strip meets the digest a
+    /// client checks. The answer key is `MCPNullCharacters.answerKey`'s, read
+    /// here, never retyped.
     static let nullSentence = """
         A null character (U+0000) can't be stored: it is removed from the text you send before \
         the write, the answer's \(MCPNullCharacters.answerKey) says how many, and each sha256 \
         digests the text without it.
         """
 
-    /// VX-358 (RUN VX-548 batch 2a — PROVISIONAL MB-5): THE SPELLING
-    /// SENTENCE, said once and shared by the two tools whose "nothing to
-    /// write" test is canonical equality (`edit_take`, `restore_commit`) —
-    /// where a re-spelled text meets the digest a client checks. The key is
-    /// `MCPTextDigest.spellingDiffersKey`'s, read here, never retyped.
+    /// VX-358 (MB-5): THE SPELLING SENTENCE, said once and shared by the two
+    /// tools whose "nothing to write" test is canonical equality (`edit_take`,
+    /// `restore_commit`) — where a re-spelled text meets the digest a client
+    /// checks. The key is `MCPTextDigest.spellingDiffersKey`'s, read here,
+    /// never retyped.
     static let spellingSentence = """
         A text that differs from the take's only in its Unicode spelling (the same characters \
         in other code points — NFD against NFC, say) also changes nothing: changed is false, \
         \(MCPTextDigest.spellingDiffersKey) is true, and sha256 stays the stored spelling's.
         """
 
-    /// VX-197 (VX-336 U8a): THE LABEL RULE, said in one set of words by every
-    /// tool that writes a take's label. Her split (VX-197): the client's name
+    /// VX-197: THE LABEL RULE, said in one set of words by every
+    /// tool that writes a take's label. Her split: the client's name
     /// is worn only by takes a client adds at SUGGEST, inside her writing
     /// (`add_take`, `add_takes`), in VX-267's form — `MCPWriteTools.aiLabel`,
     /// whose separator the sentence reads, never retypes.
@@ -360,7 +347,7 @@ enum MCPToolCatalog {
                                              "description": "Also list archived notes (default false)."]),
                 "book_id": .object(["type": "string", "description": "List this book's notes."]),
                 "wing_id": .object(["type": "string", "description": "List this wing's notes (\"\" is Home)."]),
-                // VX-827 U2 — VX-810: the list-by-tag road (every tag tool's path form).
+                // VX-810: the list-by-tag road (every tag tool's path form).
                 "tag": .object(["type": "string",
                                 "description": "Only notes wearing this tag (a path) or a tag under it, on the note or a block."]),
                 "cursor": .object(["type": "string", "description": "next_cursor from the previous page."]),
@@ -438,7 +425,7 @@ enum MCPToolCatalog {
                                        "description": "Read this saved version of the note instead."]),
                 "lens_id": .object(["type": "string",
                                     "description": "Read the note through this lens of it (with_lenses lists them)."]),
-                // VX-256 (VX-336 U7): pages, and the digests in place of the words.
+                // VX-256: pages, and the digests in place of the words.
                 "limit": .object(["type": "integer", "minimum": 1, "maximum": 200,
                                   "description": "Blocks per page (default 50); asks for pages (implies with_ids)."]),
                 "cursor": .object(["type": "string",
@@ -479,7 +466,7 @@ enum MCPToolCatalog {
             "additionalProperties": false,
         ]),
         scopes: MCPToolDeclaration.everyScope,
-        // Round 1 F1: search never serves a once grant, so a once-only
+        // Search never serves a once grant, so a once-only
         // standing is never offered it.
         needsStandingReach: true)
 
@@ -500,9 +487,9 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-261 (VX-336 U7 — D-261-1/2, F-261-1 (a)): a client reads its OWN
-    /// recent acts from the activity log (`MCPOwnActivity`), to learn whether
-    /// a call landed after a dropped connection or a lost context.
+    /// VX-261: a client reads its OWN recent acts from the activity log
+    /// (`MCPOwnActivity`), to learn whether a call landed after a dropped
+    /// connection or a lost context.
     static let listMyActivity = MCPToolDeclaration(
         name: "list_my_activity", rung: .read, title: "List my recent activity",
         description: """
@@ -531,13 +518,11 @@ enum MCPToolCatalog {
         scopes: MCPToolDeclaration.everyScope,
         listedWhenApproved: true)
 
-    /// **VX-392 (VX-348 U5 — her ruling R-VX348-5, the run record
-    /// `notes/plans/fixes/vx-348-prelaunch-sweep.md` §U5):** the wings this
-    /// client holds a grant on — the one listing that names a wing that holds
-    /// nothing, so a client granted an empty wing can make its first write
-    /// there. The client's OWN grants only (no oracle arises: an ungranted
-    /// wing is simply absent), each wing's counts exactly what `list_notes`
-    /// and `list_books` would list in it.
+    /// **VX-392 (R-VX348-5):** the wings this client holds a grant on — the one
+    /// listing that names a wing that holds nothing, so a client granted an
+    /// empty wing can make its first write there. The client's OWN grants only
+    /// (no oracle arises: an ungranted wing is simply absent), each wing's
+    /// counts exactly what `list_notes` and `list_books` would list in it.
     static let listWings = MCPToolDeclaration(
         name: "list_wings", rung: .read, title: "List wings",
         description: """
@@ -560,9 +545,8 @@ enum MCPToolCatalog {
         scopes: [.wing],
         grantOnly: true)
 
-    /// **VX-817 (VX-827 U1 — the run record `notes/plans/fixes/vx-827-lineage.md`,
-    /// P-U1-a…g sustained; her VX-817 fence line: an edge appears ONLY when
-    /// BOTH its ends are within the client's read reach):** the other notes
+    /// **VX-817 (P-U1-a…g) — an edge appears ONLY when BOTH its ends are
+    /// within the client's read reach:** the other notes
     /// one of this note's blocks is joined to by ONE edge — `Queries.lineagePeers`
     /// filtered through the one read rule; a peer beyond reach is simply
     /// absent, and `beyond_reach` says the list is scoped.
@@ -599,12 +583,12 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-811 — the read rung's one write: a set of notes proposed to a book (the VX-808 run, Unit B2)
+    // MARK: - VX-811 — the read rung's one write: a set of notes proposed to a book
 
-    /// **`propose_notes_to_book`** (her VX-811 rulings 2/3/6, A-808-8): each
+    /// **`propose_notes_to_book`** (A-808-8): each
     /// note waits at the book's Arrivals for the author to add or dismiss; READ
     /// reach on every note and on the book; an optional reason per note, shown
-    /// on the waiting row. PROVISIONAL words (the B2 bundle).
+    /// on the waiting row. The words QUESTIONS #267.
     static let proposeNotesToBook = MCPToolDeclaration(
         name: "propose_notes_to_book", rung: .read, title: "Propose notes to a book",
         description: """
@@ -642,7 +626,7 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing], writes: true)
 
-    // MARK: - The SUGGEST rung (U2 — "it cannot touch a word you wrote")
+    // MARK: - The SUGGEST rung ("it cannot touch a word you wrote")
 
     static let addTake = MCPToolDeclaration(
         name: "add_take", rung: .suggest, title: "Add a take",
@@ -685,7 +669,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-184 U3 (VX-173): `add_take` as ONE act for many blocks of one note.
+    /// VX-173: `add_take` as ONE act for many blocks of one note.
     static let addTakes = MCPToolDeclaration(
         name: "add_takes", rung: .suggest, title: "Add takes to many blocks",
         description: """
@@ -723,7 +707,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-184 U3 (VX-173): `add_comment` as ONE act for many blocks of one note.
+    /// VX-173: `add_comment` as ONE act for many blocks of one note.
     static let addComments = MCPToolDeclaration(
         name: "add_comments", rung: .suggest, title: "Comment on many blocks",
         description: """
@@ -755,7 +739,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-184 U3 (VX-188, R-VX188-1): at suggest, a client deletes only a
+    /// VX-188 (R-VX188-1): at suggest, a client deletes only a
     /// comment Variorum has on file as its own.
     static let deleteComment = MCPToolDeclaration(
         name: "delete_comment", rung: .suggest, title: "Delete your comment",
@@ -783,7 +767,7 @@ enum MCPToolCatalog {
 
     static let saveLens = MCPToolDeclaration(
         name: "save_lens", rung: .suggest, title: "Save a lens",
-        // VX-253 (VX-336 U5a): three explicit fills — take_ids, label, pin_chosen.
+        // VX-253: three explicit fills — take_ids, label, pin_chosen.
         description: """
             Save a named lens on a note: a way of reading it that shows other takes in place of \
             the chosen ones, at most one take per block. A lens never changes what the note shows \
@@ -822,7 +806,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - The WRITE NEW rung (U2 — "make new notes, apply tags and build books")
+    // MARK: - The WRITE NEW rung ("make new notes, apply tags and build books")
 
     static let createNote = MCPToolDeclaration(
         name: "create_note", rung: .writeNew, title: "Create a note",
@@ -989,9 +973,9 @@ enum MCPToolCatalog {
         ]),
         scopes: [.wing])
 
-    /// VX-769 (the VX-771 run, batch 3 — R-771-B; PROVISIONAL P-771-2: its
-    /// own tool, `create_book`'s shape untouched): a gathering born with its
-    /// rule, in `set_book_rule`'s grammar; the rule the author's after birth.
+    /// VX-769 (R-771-B; P-771-2: its own tool, `create_book`'s shape
+    /// untouched): a gathering born with its rule, in `set_book_rule`'s
+    /// grammar; the rule the author's after birth.
     static let createGathering = MCPToolDeclaration(
         name: "create_gathering", rung: .writeNew, title: "Create a gathering",
         description: """
@@ -1015,7 +999,7 @@ enum MCPToolCatalog {
                 "name": .object(["type": "string", "description": "The gathering's name."]),
                 "wing_id": .object(["type": "string", "description": "The wing (\"\" is Home)."]),
                 "rule": .object(["description": "What it gathers: the rule (one term), as set_book_rule takes it."]),
-                // VX-1079 (the VX-1085 run, batch 6): its birth lanes.
+                // VX-1079: its birth lanes.
                 "lanes": lanesProperty,
             ]),
             "required": .array(["name", "wing_id", "rule"]),
@@ -1065,7 +1049,7 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing])
 
-    // MARK: - The EDIT rung (U3 — "it can also edit takes — with a commit before and after every change")
+    // MARK: - The EDIT rung
 
     static let editTake = MCPToolDeclaration(
         name: "edit_take", rung: .edit, title: "Edit a take",
@@ -1098,7 +1082,7 @@ enum MCPToolCatalog {
                     "type": "string",
                     "description": "WHOLE form: the take's whole current text, exactly as read (with text).",
                 ]),
-                // VX-761 (the VX-771 run, batch 2 — PROVISIONAL P-771-10).
+                // VX-761 (P-771-10).
                 "old_str": .object([
                     "type": "string",
                     "description": "REPLACE form: the exact passage to replace — it must occur exactly once in the take (with new_str).",
@@ -1407,10 +1391,9 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// 13n-c U6 (VX-160 — VX-160, the brief §10's R1 · T1 · U1): the
-    /// author's own Move to Wing, on the wire. Listed at EDIT (the source's
-    /// rung) under any scope kind: a client short on the destination's write
-    /// new is still offered it, and its refusal raises that wing's ask.
+    /// VX-160: the author's own Move to Wing, on the wire. Listed at EDIT (the
+    /// source's rung) under any scope kind: a client short on the destination's
+    /// write new is still offered it, and its refusal raises that wing's ask.
     static let moveNoteToWing = MCPToolDeclaration(
         name: "move_note_to_wing", rung: .edit, title: "Move a note to another wing",
         description: """
@@ -1439,7 +1422,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-807 (the VX-809 run, batch 2 — R-807; A-809-2/-14/-15/-16, R-805-5):
+    /// VX-807 (R-807; A-809-2/-14/-15/-16, R-805-5):
     /// her Move to Wing ▸ for a book, on the wire. Listed at EDIT under a book
     /// or wing grant (a gathering never moves on the wire — A-809-16): a client
     /// short on the destination's write new is still offered it, and its
@@ -1480,7 +1463,7 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing])
 
-    // MARK: - VX-184 U3 — VX-187 link_versions
+    // MARK: - VX-187 link_versions
 
     /// VX-187 (R-VX187-1): the AI names the paragraph pairs; write new on both.
     static let linkVersions = MCPToolDeclaration(
@@ -1521,21 +1504,17 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-943 (the VX-915 run, batch 6) — unlink_versions
+    // MARK: - VX-943 — unlink_versions
 
-    /// VX-943 (her relay of her agent's ask: "an unlink_versions that takes the
-    /// ID link_versions already returns"): ONE link taken back by its
-    /// `edge_id`; a saved version's link refused in words (P-915-B6-2), a gone
-    /// link too (P-915-B6-3). The VX-915 ladder's F-3: the act takes ANY live
-    /// version link by its id (no authorship fence — the ids reach the wire
-    /// only from link_versions' answers), so the description says where the
-    /// ids come from and claims no "that link_versions made". **VX-977 (her
-    /// ruling on P-915-B6-1, QUESTIONS #273 addendum — "i imagine with edit to
-    /// both, they should also be able to unlink something a user made. I don't
-    /// think AI links are stored differently."): EDIT on both notes** — a
-    /// `version_of` edge carries no author, so there is no fence to draw; the
-    /// rung is the edit rung's "change and delete what you shared". Making the
-    /// link stays write new (link_versions).
+    /// VX-943: ONE link taken back by its `edge_id`; a saved version's link
+    /// refused in words (P-915-B6-2), a gone link too (P-915-B6-3). The act
+    /// takes ANY live version link by its id (no authorship fence — the ids
+    /// reach the wire only from link_versions' answers), so the description
+    /// says where the ids come from and claims no "that link_versions made".
+    /// **EDIT on both notes (VX-977, P-915-B6-1)** — a `version_of` edge
+    /// carries no author, so there is no fence to draw; the rung is the edit
+    /// rung's "change and delete what you shared". Making the link stays write
+    /// new (link_versions).
     static let unlinkVersions = MCPToolDeclaration(
         name: "unlink_versions", rung: .edit, title: "Unlink a version link",
         description: """
@@ -1563,9 +1542,9 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-336 U5b — VX-255 insert_blocks
+    // MARK: - VX-255 insert_blocks
 
-    /// VX-255 (her ruling: write new adds at the end, edit anywhere): the rung
+    /// VX-255 (write new adds at the end, edit anywhere): the rung
     /// is read from the arguments — no anchor is write new; any anchor or the
     /// start is edit (P-VX255-1/2). Declared at write new (listed from write
     /// new up); the call's own rung is decided per call.
@@ -1625,14 +1604,14 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-336 U6a — VX-311 duplicate_note (+ VX-383 U2 — VX-371's book road, with_tags)
+    // MARK: - VX-311 duplicate_note (+ VX-371's book road, with_tags)
 
     /// VX-311 (her Duplicate; P-VX311-1…3): READ on the note and WRITE NEW on
-    /// where the copy lands. VX-371 (VX-383 U2 — D-C-4): the landing is the
+    /// where the copy lands. VX-371: the landing is the
     /// note's wing (its Pool) OR, with `book_id`, a book of that wing at write
     /// new — `create_note`'s book road — so it acts under a BOOK grant too
     /// (`scopes: [.book, .wing]` — the W-UX-14 truth pin's sense: a book-level
-    /// client CAN land a copy now; a note grant never names a landing).
+    /// client CAN land a copy; a note grant never names a landing).
     /// `with_tags` (default true — her Duplicate with Tags, P-C-3).
     static let duplicateNote = MCPToolDeclaration(
         name: "duplicate_note", rung: .writeNew, title: "Duplicate a note",
@@ -1690,7 +1669,7 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing])
 
-    // MARK: - VX-771 batch 1 — VX-765 copy_note_to_wing
+    // MARK: - VX-765 copy_note_to_wing
 
     /// VX-765 (her ⇧⌥⌘L Copy to Wing — VX-632; VX-368's parity class): READ on
     /// the note and WRITE NEW on the wing the copy goes to — `duplicate_note`'s
@@ -1698,7 +1677,7 @@ enum MCPToolCatalog {
     /// WING scope only: a wing grant is the one grant that can name where a
     /// bookless copy lands (a note or book grant never does), so the tool is
     /// listed only where it can act (P-2 on the wire). The answer is VX-766's
-    /// brief shape — the ticket's point was the full per-block answer.
+    /// brief shape.
     static let copyNoteToWing = MCPToolDeclaration(
         name: "copy_note_to_wing", rung: .writeNew, title: "Copy a note to another wing",
         description: """
@@ -1726,10 +1705,10 @@ enum MCPToolCatalog {
         ]),
         scopes: [.wing])
 
-    // MARK: - VX-184 U3 — VX-190 remove_tag
+    // MARK: - VX-190 remove_tag
 
     /// VX-190: her un-tag — the application only, a non-event for intake.
-    /// VX-764 (the VX-771 run, batch 3 — R-771-A (a)): the answer names the
+    /// VX-764 (R-771-A (a)): the answer names the
     /// books the note stays in, and the description says why and where a
     /// board-shaped flow belongs (a gathering).
     static let removeTag = MCPToolDeclaration(
@@ -1763,7 +1742,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-812 (the VX-809 run, batch 3 — her R-812): tag A → tag B across the
+    /// VX-812 (R-812): tag A → tag B across the
     /// client's REACH in one wing (`MCPWriteTools+TagReplace`).
     static let replaceTag = MCPToolDeclaration(
         name: "replace_tag", rung: .edit, title: "Replace a tag across a wing",
@@ -1795,10 +1774,9 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-1050 (the VX-1085 run, batch 6 — her Nov 24 ruling: the tag's act,
-    /// edit on its whole wing, the answer naming nothing hidden): her Settings ▸
-    /// Tags rename (`MCPWriteTools+TagRename`); `replace_tag` the reach-only
-    /// contrast.
+    /// VX-1050 (the tag's act, edit on its whole wing, the answer naming
+    /// nothing hidden): her Settings ▸ Tags rename (`MCPWriteTools+TagRename`);
+    /// `replace_tag` the reach-only contrast.
     static let renameTag = MCPToolDeclaration(
         name: "rename_tag", rung: .edit, title: "Rename a tag",
         description: """
@@ -1826,7 +1804,7 @@ enum MCPToolCatalog {
         ]),
         scopes: [.wing])
 
-    // MARK: - VX-184 U4 — VX-195 edit parity inside a note (R-VX184-1)
+    // MARK: - VX-195 edit parity inside a note (R-VX184-1)
 
     /// Her comment edit, on ANY comment (R-VX188-1's edit clause) — the stale
     /// read refused, as `edit_take`'s.
@@ -1874,11 +1852,11 @@ enum MCPToolCatalog {
 
     /// Her take delete — and R-VX184-1: the block's LAST take deleted IS the
     /// block deleted, `delete_block`'s road, said here and in the answer.
-    /// VX-184 ladder round 1 (the NIT, plus the re-read): `deleteVariantRows`
-    /// refuses the take the block's CHOSEN pointer names — not the take it
-    /// shows (a nil pointer shows the default, which deletes; an archived
-    /// chosen take shows the default, yet refuses) — and "last" is I10's last
-    /// ACTIVE take (`Queries.mcpTakeRoad`: an archived take never counts).
+    /// `deleteVariantRows` refuses the take the block's CHOSEN pointer names —
+    /// not the take it shows (a nil pointer shows the default, which deletes;
+    /// an archived chosen take shows the default, yet refuses) — and "last" is
+    /// I10's last ACTIVE take (`Queries.mcpTakeRoad`: an archived take never
+    /// counts).
     static let deleteTake = MCPToolDeclaration(
         name: "delete_take", rung: .edit, title: "Delete a take",
         description: """
@@ -1901,9 +1879,8 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-184 ladder round 2: the refusal is I10's last ACTIVE take
-    /// (`archiveVariantRows` → `ensureNotLastActive`; an archived take never
-    /// counts) — "last take" said it loosely.
+    /// The refusal is I10's last ACTIVE take (`archiveVariantRows` →
+    /// `ensureNotLastActive`; an archived take never counts).
     static let archiveTake = MCPToolDeclaration(
         name: "archive_take", rung: .edit, title: "Archive a take",
         description: """
@@ -1922,12 +1899,12 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    /// VX-184 ladder round 2: "It comes back unchosen." was false for the
-    /// block's CHOSEN take — archiving never touches the slot's choice
-    /// (`archiveVariantRows`; the read-time fallback shows the default
-    /// meanwhile) and unarchiving flips the status alone
-    /// (`unarchiveVariantRows`), so the block shows it again and `read_note`
-    /// reports it chosen. Guarded by
+    /// Archiving never touches the slot's choice (`archiveVariantRows`; the
+    /// read-time fallback shows the default meanwhile) and unarchiving flips the
+    /// status alone (`unarchiveVariantRows`), so a block that still chooses the
+    /// take shows it again and `read_note` reports it chosen — the description says
+    /// so, and says unchosen only when another take has been chosen since.
+    /// Guarded by
     /// `MCPTakeEditServerTests.unarchiveTakeComesBackChosenWhileTheBlockStillChoosesIt`.
     static let unarchiveTake = MCPToolDeclaration(
         name: "unarchive_take", rung: .edit, title: "Unarchive a take",
@@ -2083,7 +2060,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-184 U5 — VX-196 edit parity across the library (R-VX184-1)
+    // MARK: - VX-196 edit parity across the library (R-VX184-1)
 
     /// The book acts' input: one book id (VX-639: archive, unarchive and delete
     /// take a gathering's id too; finish and reopen never — a gathering can't be
@@ -2098,7 +2075,7 @@ enum MCPToolCatalog {
     ])
 
     /// Her rename doors — E13's name guard first; a finished book renames.
-    /// VX-816 (the VX-878 run, batch 3): the guard counts only the book's own
+    /// VX-816: the guard counts only the book's own
     /// wing — the sentence says so, so it stays true (VX-197's truth rule).
     static let renameBook = MCPToolDeclaration(
         name: "rename_book", rung: .edit, title: "Rename a book",
@@ -2120,8 +2097,8 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing, .gathering])
 
-    /// Her Finish — the finish dismisses what waits at Arrivals. VX-184 ladder
-    /// round 1 (PROVISIONAL P-VX196-8 (a)): the act is the BOOK's, so it
+    /// Her Finish — the finish dismisses what waits at Arrivals
+    /// (P-VX196-8 (a)): the act is the BOOK's, so it
     /// dismisses every waiting note, readable to the caller or not — said
     /// plainly; refusing instead would itself reveal the hidden ones.
     static let finishBook = MCPToolDeclaration(
@@ -2169,8 +2146,8 @@ enum MCPToolCatalog {
             """,
         inputSchema: bookIDOnly, scopes: [.book, .wing, .gathering])
 
-    /// Her Delete Book — the Trash; the daily Journal never deletes. VX-184
-    /// ladder round 1 (PROVISIONAL P-VX196-8 (a)): the act is the BOOK's, so
+    /// Her Delete Book — the Trash; the daily Journal never deletes
+    /// (P-VX196-8 (a)): the act is the BOOK's, so
     /// every note in it leaves it, readable to the caller or not — said
     /// plainly; refusing instead would itself reveal the hidden ones.
     static let deleteBook = MCPToolDeclaration(
@@ -2344,11 +2321,11 @@ enum MCPToolCatalog {
     // MARK: - VX-596 — her star on the wire
 
     /// Her Star / Unstar (the union star — a book's two stores, intake hearing a
-    /// note's star; un-starring a non-event; no cap since VX-643, so the
+    /// note's star; un-starring a non-event; no cap (VX-643), so the
     /// description says none). A note acts under every
     /// scope (its place decided through the one `decide`), a book under a book or
-    /// wing grant, a gathering at edit on the gathering place (VX-639 — her RB-7
-    /// ruling: book parity, the rule staying hers) — so the tool declares every
+    /// wing grant, a gathering at edit on the gathering place (VX-639 — RB-7:
+    /// book parity, the rule staying hers) — so the tool declares every
     /// scope.
     static let setStarred = MCPToolDeclaration(
         name: "set_starred", rung: .edit, title: "Star or unstar",
@@ -2375,7 +2352,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-813 — a book's order on the wire (the VX-809 run, batch 2)
+    // MARK: - VX-813 — a book's order on the wire
 
     /// The order's two arguments, said once (the standalone tool's schema and
     /// the `order` object on `create_book` / `set_book_rule`).
@@ -2425,7 +2402,7 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing, .gathering])
 
-    // MARK: - VX-1079 — a gathering's lanes on the wire (the VX-1085 run, batch 6)
+    // MARK: - VX-1079 — a gathering's lanes on the wire
 
     /// The lanes argument, said once (`set_gathering_lanes` and
     /// `create_gathering`): each lane a tag's path or `{rule, name?}` — the
@@ -2447,9 +2424,8 @@ enum MCPToolCatalog {
     ])
 
     /// THE LANES SENTENCE, said once by every tool that writes lanes — what a
-    /// lane is and what it never does (R-1036-6, L-5, L-9; the brief's "lanes
-    /// partition what it shows, never what it assembles or what a grant
-    /// reaches").
+    /// lane is and what it never does: lanes partition what a gathering shows,
+    /// never what it assembles or what a grant reaches (R-1036-6).
     static let lanesSentence = """
         A note shows under the FIRST lane, in order, whose rule it matches — later lanes it also \
         matches are listed as its also_lanes, it never shows twice — and a note matching no lane \
@@ -2522,12 +2498,12 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - VX-168 U2 — the deliberate acts (VX-169 save_commit; VX-174 the merge button)
+    // MARK: - The deliberate acts (VX-169 save_commit; VX-174 the merge button)
 
-    /// VX-169 (her settlement, the 2026-10-12 pre-run sitting): a client
-    /// commits a take with its own message — EDIT ("whoever may edit a take
-    /// may commit it"), `kind='manual'`, the name prefixed. Append-only: the
-    /// one write the author's undo never walks back, as their own commits.
+    /// VX-169: a client commits a take with its own message — EDIT (whoever may
+    /// edit a take may commit it), `kind='manual'`, the name prefixed.
+    /// Append-only: the one write the author's undo never walks back, as their
+    /// own commits.
     static let saveCommit = MCPToolDeclaration(
         name: "save_commit", rung: .edit, title: "Commit a take",
         description: """
@@ -2591,7 +2567,7 @@ enum MCPToolCatalog {
         ]),
         scopes: MCPToolDeclaration.everyScope)
 
-    // MARK: - U4 — the carriage's write tools (R-13nb-14/18, R-13nb-26 b/f; AF-11)
+    // MARK: - The carriage's write tools (R-13nb-14/18, R-13nb-26 b/f; AF-11)
 
     static let putBack = MCPToolDeclaration(
         name: "put_back", rung: .edit, title: "Put back from the tray",
@@ -2697,12 +2673,11 @@ enum MCPToolCatalog {
         ]),
         scopes: [.book, .wing])
 
-    // MARK: - U4 — navigation (R-13nb-23 + R-13nb-26 (g); AF-11 F-3)
+    // MARK: - Navigation (R-13nb-23 + R-13nb-26 (g); AF-11)
 
-    /// VX-676 (her sitting + mid-run amendment, 2026-10-28): the description
-    /// says the OFFER — the default ask, the dial's two other values, the
-    /// at-once answer with nothing following — and VX-675's version target.
-    /// Truth-pinned in `MCPShowOfferServerTests`. PROVISIONAL words (VX-234).
+    /// VX-676: the description says the OFFER — the default ask, the dial's two
+    /// other values, the at-once answer with nothing following — and VX-675's
+    /// version target. Truth-pinned in `MCPShowOfferServerTests`.
     static let showInApp = MCPToolDeclaration(
         name: "show_in_app", rung: .read, title: "Show in Variorum",
         description: """

@@ -4,7 +4,7 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// R-805-5 (the VX-805 run) — THE WIRE'S JOURNAL FENCE, IN WORDS. The two
+// R-805-5 — THE WIRE'S JOURNAL FENCE, IN WORDS. The two
 // refusals her doors no longer meet (VX-435 moves the daily Journal, VX-436
 // deletes it) are the wire's alone, so the wire speaks them FIRST through its
 // ONE refusal chain (`MCPWireRefusalCopy.spoken`) — never the raw case, never

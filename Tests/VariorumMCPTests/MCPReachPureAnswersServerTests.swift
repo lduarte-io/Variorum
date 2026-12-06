@@ -8,14 +8,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-825 (the VX-809 run, batch 1 — her ruling R-825, 2026-11-04: "every MCP
-// answer is a PURE FUNCTION OF THE CLIENT'S REACHABLE STATE — nothing on the wire
-// may vary with what the client cannot reach"). The counted-not-named class
-// RETIRES: `remove_tag`'s `still_in_books_hidden_count`, `duplicate_note`'s
-// `landed` "a book not shared with you", and `move_note_to_wing`'s `left_books`
-// arm that listed an UNREADABLE book by its id. In their place one fixed
-// sentence (`beyond_reach`, PROVISIONAL P-809-1), byte-identical whether hidden
-// things exist or not; the reach-NAMED parts stay.
+// VX-825 (R-825): every MCP answer is a PURE FUNCTION OF THE CLIENT'S REACHABLE
+// STATE — nothing on the wire varies with what the client cannot reach. The
+// counted-not-named class is retired: `remove_tag`'s `still_in_books_hidden_count`,
+// `duplicate_note`'s `landed` "a book not shared with you", and
+// `move_note_to_wing`'s `left_books` arm that listed an UNREADABLE book by its id.
+// In their place one fixed sentence (`beyond_reach`, P-809-1), byte-identical
+// whether hidden things exist or not; the reach-NAMED parts stay.
 //
 // Each pin builds the SAME reachable world in two stores — one where hidden
 // books exist, one where none do — through the same calls in the same order (so

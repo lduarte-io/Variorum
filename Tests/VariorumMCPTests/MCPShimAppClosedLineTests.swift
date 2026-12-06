@@ -6,13 +6,12 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-762 (B2, PROVISIONAL P-771-3 — the VX-771 run, batch 4; the record
-// `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`, BATCH 4 RECORD): when the
-// APP ends a connection (a lock, her switch, a quit), the client sees only that
-// its stdio server exited — "MCP server disconnected" — and nothing says
-// Variorum did it or what to do. The shim now says so on stderr, once — and
-// says nothing when the client ended first. These pins drive the pump directly
-// (a plain SPM target), with pipes for stdin/stdout/stderr.
+// VX-762 (P-771-3): when the APP ends a connection (her switch, the library
+// closing, a quit), the client would see only that its stdio server exited —
+// "MCP server disconnected" — and nothing saying Variorum did it or what to
+// do. The shim says so on stderr, once — and says nothing when the client
+// ended first. These pins drive the pump directly (a plain SPM target), with
+// pipes for stdin/stdout/stderr.
 
 /// One shim pump over a socketpair: `app` is the app's end. Every descriptor is
 /// closed only once nothing can touch it again — the pump's upstream thread

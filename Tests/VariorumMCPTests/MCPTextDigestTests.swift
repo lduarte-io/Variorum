@@ -3,12 +3,12 @@ import Testing
 
 @testable import VariorumMCP
 
-// VX-254 (VX-336 U7 — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U7 UNIT RECORD D-254-1, F-254-1 (a) ruled): THE WIRE'S ONE DIGEST. A take's
-// `sha256` is the SHA-256 of its stored text's UTF-8 bytes, in lowercase hex —
-// nothing normalized, trimmed or prefixed — so a client proves a write with any
-// stock tool (`shasum -a 256`, `hashlib.sha256(s.encode()).hexdigest()`). Every
-// vector below was computed with `printf '…' | shasum -a 256` on the bytes named.
+// VX-254 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): THE
+// WIRE'S ONE DIGEST. A take's `sha256` is the SHA-256 of its stored text's UTF-8
+// bytes, in lowercase hex — nothing normalized, trimmed or prefixed — so a client
+// proves a write with any stock tool (`shasum -a 256`,
+// `hashlib.sha256(s.encode()).hexdigest()`). Every vector below was computed with
+// `printf '…' | shasum -a 256` on the bytes named.
 //
 // P-254-1. Red by absence on the tree before it: `MCPTextDigest` did not exist.
 

@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-b U3 R5 — WHAT THE READ RUNG CARRIES NOW, end to end: commits by
+// WHAT THE READ RUNG CARRIES, end to end: commits by
 // explicit ask on read_note's structured view (R-13nb-7, AF-10 (d) — never
 // ambient, never the Level 0 text), commits in search behind the explicit
 // parameter (R-13nb-10 — the `+ commits` facet's wire form), and chapters on

@@ -6,8 +6,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-859 (the VX-808 run, Unit B5 — id-resume, PRE-RULED at QUESTIONS #262; the
-// VX-809 ladder's MINOR-1): `list_notes(book_id)`'s cursor resumes after the NOTE
+// VX-859 (id-resume, QUESTIONS #262): `list_notes(book_id)`'s cursor resumes after the NOTE
 // it names, never a raw fractional position — the gathering cursor's own road.
 // The red-on-old pin is the two-store catalog's interleaved-mint arms
 // (`MCPTwoStoreCatalogArms.cursorArms`); these pin the road's edges, the ruled

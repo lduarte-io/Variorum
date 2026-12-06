@@ -2,14 +2,14 @@
 //  MCPLibraryParityFacesTests.swift
 //  VariorumTests
 //
-//  VX-184 U5 — VX-196, EDIT PARITY ACROSS THE LIBRARY, IN THE APP'S VOICE
-//  (P-13n-1): the fourteen new tools' receipts (each one undo — "⌥⌘Z undoes"),
-//  their undo labels (an owned book's removal reads "release", her door's own
-//  word), and Activity's words for every new tool, allowed and refused — the
-//  two-sided acts saying the side that refused (UXR1-1). W-UX-13's every-tool
-//  walk (`MCPWingFacesTests`) covers the no-raw-id rule for them by
-//  construction, and U4's R-VX184-2 pin (no tool NAMED for Private, Seal or Own)
-//  walks every tool, these included. PROVISIONAL words (P-U5-WORDS).
+//  VX-196 — EDIT PARITY ACROSS THE LIBRARY, IN THE APP'S VOICE (P-13n-1): the
+//  fourteen new tools' receipts (each one undo — "⌥⌘Z undoes"), their undo
+//  labels (an owned book's removal reads "release", her door's own word), and
+//  Activity's words for every new tool, allowed and refused — the two-sided
+//  acts saying the side that refused. W-UX-13's every-tool walk
+//  (`MCPWingFacesTests`) covers the no-raw-id rule for them by construction,
+//  and the R-VX184-2 pin (no tool NAMED for Private, Seal or Own) walks every
+//  tool, these included.
 //
 
 import Foundation
@@ -57,10 +57,10 @@ struct MCPLibraryParityFacesTests {
         for (one, words) in expected {
             #expect(MCPReceiptCopy.line([one]) == "claude-code \(words)" + undoes, "\(one.act)")
         }
-        // Stage-window find (red first, justified edit): with its notes' place
-        // said, an owned book's delete runs past the bar's budget at ANY name
-        // (the whole line is 73 characters even unnamed) — so it keeps where the
-        // notes went and drops the name, never "made a change".
+        // With its notes' place said, an owned book's delete runs past the
+        // bar's budget at any name (73 characters with a one-character name) —
+        // so it keeps where the notes went and drops the name, never "made a
+        // change".
         for name in ["ab", "drafts"] {
             #expect(MCPReceiptCopy.line([receipt(.bookDelete, title: name, detail: "its notes are in the Pool")])
                     == "claude-code deleted a book \u{2014} its notes are in the Pool" + undoes, "\(name)")
@@ -116,7 +116,7 @@ struct MCPLibraryParityFacesTests {
             #expect(line(tool, allowed: false, kind: kind) == "a-client was refused \(words) \u{201C}a letter\u{201D}",
                     "\(tool)")
         }
-        // The two-sided acts say the side that refused (UXR1-1).
+        // The two-sided acts say the side that refused.
         #expect(line("remove_note_from_book", allowed: false, kind: "book")
                 == "a-client was refused taking a note out of \u{201C}a letter\u{201D}")
         #expect(line("remove_note_from_book", allowed: false, kind: "note")
@@ -128,14 +128,14 @@ struct MCPLibraryParityFacesTests {
         #expect(line("move_note_in_book", allowed: true, count: 3) == "a-client moved 3 notes in \u{201C}a letter\u{201D}")
     }
 
-    /// Every new tool sits on EDIT (R-VX184-1 — "as capable as you at the
-    /// keyboard"); the book and chapter tools act under a book or wing grant
+    /// Every new tool sits on EDIT (R-VX184-1 — as capable as her at the
+    /// keyboard); the book and chapter tools act under a book or wing grant
     /// only (a note grant never names a book), the note tools under any.
     @Test func eachNewToolSitsOnTheEditRungAtItsScopes() {
         let bookTools = ["rename_book", "finish_book", "reopen_book", "archive_book", "unarchive_book", "delete_book",
                          "remove_note_from_book", "move_note_in_book", "rename_chapter", "delete_chapter", "move_chapter"]
-        // VX-639 — A DELIBERATE FLIP (her RB-7 ruling, 2026-10-28: book parity
-        // at the edit rung, the rule staying hers): a gathering takes rename,
+        // VX-639 (RB-7: book parity at the edit rung, the rule staying
+        // hers): a gathering takes rename,
         // archive, unarchive and delete under its own grant or its wing's, so
         // those four declare the gathering scope; a finish, a note's membership
         // or order and the chapters never act on one.
@@ -147,12 +147,9 @@ struct MCPLibraryParityFacesTests {
         }
         for tool in ["delete_note", "archive_note", "unarchive_note"] {
             #expect(MCPToolFacts.rung(of: tool) == .edit, "\(tool)")
-            // VX-549 (her ratified sitting, 2026-10-27 — the VX-548 run): a
-            // gathering is a grant place and EDIT applies to its member
-            // notes, so the note tools honestly declare the gathering scope.
-            // The pre-supersession expectation was [.note, .book, .wing];
-            // this is the deliberate VX-273-flip class, caught at the run's
-            // final window (batch 3's flip sweep missed this pin).
+            // VX-549: a gathering is a grant place and EDIT applies to its
+            // member notes, so the note tools honestly declare the gathering
+            // scope.
             #expect(MCPToolFacts.scopes(of: tool) == [.note, .book, .gathering, .wing], "\(tool)")
         }
         // R-VX184-2: Private, Seal and Own stay hers alone — and so do her

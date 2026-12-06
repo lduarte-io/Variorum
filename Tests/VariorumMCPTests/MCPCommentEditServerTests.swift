@@ -8,13 +8,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U4 — VX-195, THE COMMENTS FAMILY at EDIT (R-VX184-1 — "as capable as
-// her at the keyboard"; R-VX188-1's edit clause): `edit_comment` and
+// VX-195 — THE COMMENTS FAMILY at EDIT (R-VX184-1; R-VX188-1's edit clause):
+// `edit_comment` and
 // `restore_comment` on ANY comment, and `delete_comment` reaching any comment
 // once the client may EDIT the note. Each is her own comment door's row work
 // (`editBlockComment`, `restoreBlockComment`, `deleteBlockComment`) behind the
 // grant guard, ONE client-named undo entry each; a suggest caller's refusal
-// stays her ruled sentence, byte-unchanged (U3's pins stand unmodified).
+// stays her ruled sentence, byte-unchanged (`MCPCommentAuthorshipServerTests`).
 // Written BEFORE the fix: on the pre-fix tree every new tool answers
 // "Unknown tool" and an edit client deleting a comment not on file as its own
 // hears her suggest sentence.

@@ -8,11 +8,11 @@ import Testing
 @testable import VariorumMCPSocket
 
 // VX-318 — DOES A SESSION'S TRANSPORT READER EVER READ PAST ITS SESSION'S END?
-// (VX-246 U1's OWED 3, traced by reading: "`MCPSocketTransport`'s reader THREAD
-// may outlive `session.run()` — a reader descheduled between two `read`s could
-// issue its next `read` after the host has closed and the process reused the
-// number, reading another socket's bytes." The run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1b piece 2.)
+// (The concern, traced by reading: "`MCPSocketTransport`'s reader THREAD may
+// outlive `session.run()` — a reader descheduled between two `read`s could issue
+// its next `read` after the host has closed and the process reused the number,
+// reading another socket's bytes." The record
+// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`.)
 //
 // THE PRODUCTION ROAD, with the reuse made DETERMINISTIC: a real `MCPSession`
 // over one end of a socketpair, admitted by a real setup key, its transport's
@@ -26,7 +26,7 @@ import Testing
 // take the number), and a byte is written to that socket. If any reader read
 // past the session's end, the byte is gone.
 //
-// THE TRACE says it cannot be (the record's piece 2): the host closes only
+// THE TRACE says it cannot be (the record's): the host closes only
 // after `run()` returns, which waits for the SDK's message loop to end, which
 // ends only when the transport's stream finishes — and nothing finishes that
 // stream before the reader's own last `read` returned ≤ 0 (or over the cap):
@@ -138,7 +138,7 @@ struct MCPReaderAfterCloseTests {
         // then `dup2` would leave a window in which ANOTHER test running in
         // this process opens a socket on the freed number, and the `dup2`
         // would then silently close THAT test's socket (the VX-279 class this
-        // pin probes — caught at U1b's whole-target run as a SIGPIPE). So the
+        // pin probes — caught at a whole-target run as a SIGPIPE). So the
         // session's own `closeConnection()` is never called: the number is
         // this test's until its final `close`.
         var fresh: [Int32] = [-1, -1]

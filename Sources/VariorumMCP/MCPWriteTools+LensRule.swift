@@ -4,15 +4,15 @@ import MCP
 import VariorumCore
 
 /// **`save_lens` BY RULE — a label, or the takes the note shows now** (VX-253;
-/// VX-336 U5a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-/// whose U5a design argues every line below). Her ruling, *"I like your 253
-/// recommendation"*, with her clarification built in:
+/// `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md` argues every line
+/// below):
 ///
 /// - **three explicit fills, never a magic word** — the picks (`take_ids`),
-///   `label`, or `pin_chosen: true`; the picks ride on either rule as per-block
-///   overrides, applied FIRST, so a block a pick covers is never ambiguous;
+///   `label`, or `pin_chosen: true`; the picks ride on either rule as
+///   per-block overrides, applied FIRST, so a block a pick covers is never
+///   ambiguous;
 /// - **a block with no take of that label** shows its chosen take (no pick: the
-///   lens falls through, today's lens semantics) and is listed in
+///   lens falls through, as every lens does) and is listed in
 ///   `unmatched_blocks`;
 /// - **an AMBIGUOUS block** (two or more takes of that label) that no pick
 ///   covers refuses the WHOLE call, naming those blocks — and their matching
@@ -30,9 +30,9 @@ import VariorumCore
 ///
 /// The rule only RESOLVES picks: `Operations.saveLens` is untouched (one
 /// transaction, its own validation of every pick, ONE client-named undo entry
-/// whose halves already answer U2's question). Cost ∝ the note's blocks and
-/// their takes — a rule speaks of every block — in two statements pinned on
-/// the plan (`MCPLensRulePlanTests`).
+/// with its own halves). Cost ∝ the note's blocks and their takes — a rule
+/// speaks of every block — in two statements pinned on the plan
+/// (`MCPLensRulePlanTests`).
 extension MCPWriteTools {
     /// The rule a lens is filled by, beside (or instead of) the picks.
     enum LensRule: Sendable, Equatable {
@@ -50,7 +50,7 @@ extension MCPWriteTools {
     /// whole) — the house's per-answer bound (`MCPNoteStructure.carriageCap`).
     static let lensListCap = MCPNoteStructure.carriageCap
 
-    /// No fill at all (the old schema REQUIRED `take_ids`; a rule may now stand alone).
+    /// No fill at all: a call names the picks, a rule, or both.
     static let noLensFillWords = "Pass take_ids (the take to show per block), label, or pin_chosen: true."
 
     /// **Does a take's stored label answer the rule's `label` for `client`?**
@@ -170,7 +170,7 @@ extension MCPWriteTools {
                         blockID: blockID, takes: matching.map { ($0["id"] as String, $0["label"] as String? ?? "") }))
                 }
             }
-            // PROVISIONAL P-VX253-2: a label no take of the note wears names
+            // P-VX253-2: a label no take of the note wears names
             // nothing — such a lens would read exactly as the note (a mistyped
             // label would leave her a junk lens a suggest client can't delete).
             guard anyMatch else {

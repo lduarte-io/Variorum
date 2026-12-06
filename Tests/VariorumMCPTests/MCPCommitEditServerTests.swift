@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U4 — VX-195, THE COMMITS FAMILY at EDIT (R-VX184-1): `restore_commit`
+// VX-195 — THE COMMITS FAMILY at EDIT (R-VX184-1): `restore_commit`
 // — her `restoreCommit`, INSURED first (a quiet commit of the text it replaces,
 // "before ‹client›'s restore", and one of the restored text, "after …" — the
 // MCP door's insurance bracket; both stay when her ⌥⌘Z walks the restore back) —

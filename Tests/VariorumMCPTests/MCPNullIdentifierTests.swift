@@ -5,7 +5,7 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-396 (the VX-912 run, batch B4) — the pure half: the classification, the
+// VX-396 — the pure half: the classification, the
 // walk and the words (new API, so unit pins, not red-on-old pins; the server
 // pins in `MCPNullIdentifierServerTests` carry the red). The classification is
 // EXHAUSTIVE: every argument name the catalog publishes is in exactly one set,

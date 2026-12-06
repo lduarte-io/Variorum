@@ -70,10 +70,11 @@ public protocol AppleKeysLeaf: AnyObject {
 
 /// The vault (server): CAS on the revision and the key proof, over the row
 /// `AccountVault` models (rules 14, 15 — P and W only, the mode flag, the
-/// earlier sync keys; VX-378 U2). The server's change to this shape is a
-/// SyncSpec §12 lockstep event, VX-307's; phase 3 wires the client behind it.
-/// (The walk that re-encrypted rows below a rotation seq left with VX-378 U2:
-/// rows are read under the key their own label names, rule 15.)
+/// earlier sync keys). The production leaf stands on `AccountVaultClient`,
+/// the marker-14 `key_vault` row's client. No row is ever re-encrypted:
+/// nothing stored with a row names its key, and a row opens under whichever
+/// of the current and earlier sync keys authenticates it (rule 15;
+/// `SyncPayloadCrypto.decryptFromWire`).
 public protocol VaultLeaf: AnyObject {
     func fetchVault(accountID: String) async throws -> VaultSnapshot?
     /// Create the account's vault (sync setup, the first device).

@@ -2,10 +2,10 @@
 //  TutorialMCPChapterCaptureTests.swift
 //  VariorumTests (Mac)
 //
-//  13n-c U5 — A CAPTURE HARNESS (U1–U4's precedent), gated OFF: the field
-//  guide's MCP chapter and the setup menu rendered offscreen in both voices,
-//  for when no walk can run (the session was LOCKED at U5's walk; unlocking is
-//  hers). These are NOT a walk and the record never calls them one: nothing is
+//  A CAPTURE HARNESS, gated OFF: the field guide's MCP chapter and the setup
+//  menu rendered offscreen in both voices, for when no walk can run (a locked
+//  session; unlocking is hers). These are NOT a walk and the record never
+//  calls them one: nothing is
 //  pressed, scrolled, copied by a hand or opened — each lesson is drawn by the
 //  READ TIER's own face (`ReadPostView`, what the book's Outline shows at
 //  rest) over a freshly seeded guide, and the setup menu by its own view

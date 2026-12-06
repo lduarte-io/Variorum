@@ -3,10 +3,10 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE SUGGEST AND WRITE-NEW RUNGS' tool projections** (13n-b U2 — R-13n-4;
-/// the mockup §9's lean set). Thin projections of `Operations+MCPWrites` (the
-/// acts, each registering ONE undo entry labeled with the client — R-13n-6),
-/// each gated PER CALL by the pure rule over CURRENT facts.
+/// **THE SUGGEST AND WRITE-NEW RUNGS' tool projections** (R-13n-4). Thin
+/// projections of `Operations+MCPWrites` (the acts, each registering ONE undo
+/// entry labeled with the client — R-13n-6), each gated PER CALL by the pure
+/// rule over CURRENT facts.
 ///
 /// **Every call is ONE serial body on the session's executor** (AF-8 — in the
 /// app, her `OperationsRunner`): the decision is read, the act lands, the once
@@ -14,15 +14,15 @@ import VariorumCore
 /// able to interleave — a revocation from the pane, or her own gesture, runs
 /// strictly before or after. Arguments are parsed BEFORE the executor (a
 /// malformed call never queues behind her work). The once grant is stamped
-/// AFTER the act lands (AF-7 as amended: spent by its first write of any
-/// rung), so a refused act never spends it.
+/// AFTER the act lands (AF-7 as amended: spent by its first write of any rung),
+/// so a refused act never spends it.
 ///
-/// **Scope discipline:** a creative act lands INSIDE the grant's scope — a
-/// note into a granted book or wing, a book into a granted wing, a membership
-/// only when the note AND the book are both reachable at write new (adding an
+/// **Scope discipline:** a creative act lands INSIDE the grant's scope — a note
+/// into a granted book or wing, a book into a granted wing, a membership only
+/// when the note AND the book are both reachable at write new (adding an
 /// unreachable note to a granted book would pull it into the client's reach —
-/// an escalation the double check forbids). The SUGGEST acts address blocks
-/// and takes only inside the note the rule allowed.
+/// an escalation the double check forbids). The SUGGEST acts address blocks and
+/// takes only inside the note the rule allowed.
 struct MCPWriteTools: Sendable {
     let database: AppDatabase
     /// The host's grants-store operations (no undo stack): logging only.
@@ -41,7 +41,7 @@ struct MCPWriteTools: Sendable {
         let args = arguments ?? [:]
         do {
             let job = try parse(name, args)
-            // VX-275 (her ruling (a) — the VX-246 record's U3): an act that
+            // VX-275: an act that
             // meets a take her open editor may hold unflushed waits for HER
             // FLUSH first — its own turn, before the act's, never inside it —
             // so her typing is in the rows the act reads, rewrites, copies,
@@ -50,15 +50,15 @@ struct MCPWriteTools: Sendable {
             if job.flushesHerEditorFirst, let beforeWrite = hooks.beforeWrite {
                 await beforeWrite(job.tool)
             }
-            // A-809-11 (PROVISIONAL P-809-8 — the VX-809 run record, BATCH 3):
+            // A-809-11 (P-809-8):
             // THE ONE PLACE the wire's acts are told apart from hers. Every act
             // runs on the runner's value heard as the client's, so intake never
             // SEATS a note where membership would fence it (a Private book, THE
             // daily Journal) — on every road through the one application road;
             // the would-be seat bells (`IntakeDecision.verdict`'s step 6).
-            // VX-808 Unit B2 (A-808-6): named, so every arrival its acts ring,
+            // A-808-6: named, so every arrival its acts ring,
             // re-pose or demote is stamped "by ‹client›".
-            // VX-133 (the VX-981 run, batch 2): the entries the act registered
+            // VX-133: the entries the act registered
             // are read in the SAME serial body — nothing else can register
             // between — so each landed receipt can name its own (`stamped`).
             let (result, registered): (Result<Landed, Refused>, [Int]) = try await executor.run { ops in
@@ -71,7 +71,7 @@ struct MCPWriteTools: Sendable {
                 // VX-775: a call whose Activity line the store refused tells her
                 // ONCE — its receipts and then the failure through ONE hook, so
                 // the app lands them in one hop and the failure is the last word
-                // on her seam (the ladder round 1, F1); the answer is the act's
+                // on her seam; the answer is the act's
                 // own either way.
                 if let failure = landed.activityLogFailure, let tail = hooks.onActivityLogFailure {
                     tail(failure, landed.receipts)
@@ -101,7 +101,7 @@ struct MCPWriteTools: Sendable {
         /// VX-253: the picks (`take_ids`) and, optionally, a rule that fills
         /// every block the picks don't cover (`MCPWriteTools+LensRule`).
         case saveLens(noteID: String, name: String, takeIDs: [String], rule: LensRule?)
-        /// U3 (R-13nb-11 G-2): EITHER payload — plain prose, or the
+        /// R-13nb-11 G-2: EITHER payload — plain prose, or the
         /// wire-document subset — and an optional entry date (R-13nb-26 (b)).
         /// VX-252: an optional chapter of the book (`section_id`).
         /// VX-814: `tags` — paths the note is born wearing (the header road).
@@ -113,45 +113,45 @@ struct MCPWriteTools: Sendable {
         case applyTag(noteID: String, path: String)
         /// VX-813: an optional birth ORDER (`create_book`'s `order`).
         case createBook(name: String, wingID: String, order: Queries.ReadingOrder?)
-        /// VX-769 (the VX-771 run, batch 3 — R-771-B): a gathering minted with
+        /// VX-769 (R-771-B): a gathering minted with
         /// its rule, at write new on the wing (`MCPWriteTools+CreateGathering`).
-        /// VX-1079 (the VX-1085 run, batch 6): and its optional birth LANES.
+        /// VX-1079: and its optional birth LANES.
         case createGathering(name: String, wingID: String, rule: RuleTerm, lanes: [GatheringLanes.Lane]?)
         case addNoteToBook(noteID: String, bookID: String, sectionID: String?)
-        /// U3: the edit rung's jobs and `create_section` (`MCPWriteTools+Edit`).
+        /// The edit rung's jobs and `create_section` (`MCPWriteTools+Edit`).
         case edit(EditJob)
-        /// U4: the carriage's write tools (`MCPWriteTools+Carriage`).
+        /// The carriage's write tools (`MCPWriteTools+Carriage`).
         case carriage(CarriageJob)
-        /// VX-168 U2: the edit rung's deliberate acts (`MCPWriteTools+Deliberate`).
+        /// VX-168: the edit rung's deliberate acts (`MCPWriteTools+Deliberate`).
         case deliberate(DeliberateJob)
-        /// VX-184 U3 (VX-173): the suggest rung's batch doors (`MCPWriteTools+Batches`).
+        /// VX-173: the suggest rung's batch doors (`MCPWriteTools+Batches`).
         case batch(BatchJob)
-        /// VX-184 U3 (VX-188): a client deleting its OWN comment (`MCPWriteTools+CommentDelete`).
+        /// VX-188: a client deleting its OWN comment (`MCPWriteTools+CommentDelete`).
         case deleteComment(commentID: String)
-        /// VX-184 U3 (VX-190): un-tagging a note at edit (`MCPWriteTools+RemoveTag`).
+        /// VX-190: un-tagging a note at edit (`MCPWriteTools+RemoveTag`).
         case removeTag(noteID: String, path: String)
-        /// VX-184 U3 (VX-187): two notes linked as versions (`MCPWriteTools+LinkVersions`).
+        /// VX-187: two notes linked as versions (`MCPWriteTools+LinkVersions`).
         case linkVersions(noteA: String, noteB: String, pairs: [Operations.MCPVersionPair])
-        /// VX-943 (the VX-915 run, batch 6): one version link taken back by its
+        /// VX-943: one version link taken back by its
         /// edge id (`MCPWriteTools+UnlinkVersions`).
         case unlinkVersions(edgeID: String)
-        /// VX-184 U4 (VX-195): edit parity inside a note (`MCPWriteTools+NoteEdits`).
+        /// VX-195: edit parity inside a note (`MCPWriteTools+NoteEdits`).
         case noteEdit(NoteEditJob)
-        /// VX-184 U5 (VX-196): edit parity across the library (`MCPWriteTools+LibraryEdits`).
+        /// VX-196: edit parity across the library (`MCPWriteTools+LibraryEdits`).
         case libraryEdit(LibraryEditJob)
-        /// VX-336 U5b (VX-255): blocks added to a note — at its end at write
+        /// VX-255: blocks added to a note — at its end at write
         /// new, anywhere at edit (`MCPWriteTools+InsertBlocks`).
         case insertBlocks(noteID: String, place: BlockInsertPlace, blocks: [Operations.MCPNoteBlock])
-        /// VX-336 U6a (VX-311): her Duplicate on the wire — the copy bookless in
-        /// the source's wing (`MCPWriteTools+DuplicateNote`). VX-371 (VX-383
-        /// U2): `with_tags` (default true) and the book road (`book_id`, with
+        /// VX-311: her Duplicate on the wire — the copy bookless in
+        /// the source's wing (`MCPWriteTools+DuplicateNote`). VX-371:
+        /// `with_tags` (default true) and the book road (`book_id`, with
         /// an optional `section_id`).
-        /// VX-766 (the VX-771 run): `brief` — the answer's ids and counts only.
+        /// VX-766: `brief` — the answer's ids and counts only.
         case duplicateNote(noteID: String, withTags: Bool, bookID: String?, sectionID: String?, brief: Bool)
-        /// VX-765 (the VX-771 run): her Copy to Wing on the wire — the copy
+        /// VX-765: her Copy to Wing on the wire — the copy
         /// bookless in ANOTHER wing's Pool (`MCPWriteTools+WingCopy`).
         case copyNoteToWing(noteID: String, wingID: String)
-        /// VX-596: her star on the wire — a note or a book, starred or not
+        /// VX-596: her star on the wire — a note, a book or a gathering, starred or not
         /// (`MCPWriteTools+Star`).
         case setStarred(target: StarTarget, starred: Bool)
         /// VX-812 (A-809-18): a list form — each item the single call's own job
@@ -160,15 +160,15 @@ struct MCPWriteTools: Sendable {
         /// VX-812: tag A → tag B across the client's reach in one wing
         /// (`MCPWriteTools+TagReplace`).
         case replaceTag(wingID: String, from: String, to: String)
-        /// VX-811 (the VX-808 run, Unit B2 — A-808-8): ONE note proposed to a
+        /// VX-811 (A-808-8): ONE note proposed to a
         /// book's Arrivals — `propose_notes_to_book`'s item (the call is always
         /// a `noteList` of these; `MCPWriteTools+Propose`).
         case proposeNote(noteID: String, bookID: String, reason: String?)
-        /// VX-1079 (the VX-1085 run, batch 6 — R-1036-16): a gathering's lanes
+        /// VX-1079 (R-1036-16): a gathering's lanes
         /// replaced whole, and one note moved between them (`MCPWriteTools+Lanes`).
         case setGatheringLanes(bookID: String, lanes: [GatheringLanes.Lane])
         case moveNoteToLane(bookID: String, noteID: String, to: GatheringLanes.Destination, allowRemoving: [String])
-        /// VX-1050 (the VX-1085 run, batch 6): a tag and its subtree renamed,
+        /// VX-1050: a tag and its subtree renamed,
         /// at edit on its wing (`MCPWriteTools+TagRename`).
         case renameTag(wingID: String, path: String, name: String)
         /// A book's settings and pins (`MCPWriteTools+BookSettings`).
@@ -230,15 +230,15 @@ struct MCPWriteTools: Sendable {
         }
 
         /// **VX-275 — does this act meet a take her open editor may hold
-        /// unflushed?** True for the act list the VX-246 record's U3 trace
-        /// argues, tool by tool: an act that TOMBSTONES her take (her flush
-        /// would then be refused — her bytes stranded in memory), FREEZES it
-        /// (a lock or an archive refuses her flush the same way), REWRITES or
-        /// RESTRUCTURES it (it reads the STORED row, so her flush would write
-        /// her old buffer over the act, or into a block it released), or
-        /// COPIES it (a commit or a version would miss her last words — her
-        /// own ⌘S and Save Version flush first). Every family answers through
-        /// an exhaustive switch, so a new tool cannot compile without saying.
+        /// unflushed?** True, tool by tool, for an act that TOMBSTONES her take
+        /// (her flush would then be refused — her bytes stranded in memory),
+        /// FREEZES it (a lock or an archive refuses her flush the same way),
+        /// REWRITES or RESTRUCTURES it (it reads the STORED row, so her flush
+        /// would write her old buffer over the act, or into a block it
+        /// released), or COPIES it (a commit or a version would miss her last
+        /// words — her own ⌘S and Save Version flush first). Every family
+        /// answers through an exhaustive switch, so a new tool cannot compile
+        /// without saying.
         var flushesHerEditorFirst: Bool {
             switch self {
             case .edit(let job): job.flushesHerEditorFirst
@@ -260,7 +260,7 @@ struct MCPWriteTools: Sendable {
             // copied, frozen or tombstoned (link_versions' answer, mirrored).
             case .unlinkVersions:
                 false
-            // VX-255 (the run record's D8): new blocks, and no take's text
+            // VX-255: new blocks, and no take's text
             // read, rewritten, copied, frozen or tombstoned. Her caret's block
             // survives the act (same take, live, unlocked, same place), so her
             // flush lands where she typed and the editor's full render restores
@@ -272,12 +272,11 @@ struct MCPWriteTools: Sendable {
             // no take's text read, rewritten, copied, frozen or tombstoned.
             case .setStarred:
                 false
-            // VX-311 (the run record's D-311-6, argued from VX-246 U3's COPY
-            // row): a duplicate COPIES every take of the note — `copyPlacements`
+            // VX-311: a duplicate COPIES every take of the note — `copyPlacements`
             // reads the stored `working_text` rows — so it would miss her last
-            // words while answering success; her own Duplicate as Version
+            // words while answering success; her own Duplicate
             // flushes first (every door rides `AppSession.runCopying(from:)`,
-            // 13e E10's "THE COPY FAMILY'S ONE ENTRY"). The same class as
+            // the copy family's one entry). The same class as
             // `save_version`, so the same answer.
             case .duplicateNote:
                 true
@@ -395,7 +394,7 @@ struct MCPWriteTools: Sendable {
         if let list = try parseNoteList(name, args) { return list }
         switch name {
         case MCPToolCatalog.addTake.name:
-            // VX-168 U3 (VX-171 — R-VX171-2, her word, door-only): a BLANK
+            // R-VX171-2 (door-only): a BLANK
             // take is a legal take (the Mac's own blank-take gesture writes
             // `''`), so the text may be empty — but it must be SAID: no text
             // key at all is still no take.
@@ -426,7 +425,7 @@ struct MCPWriteTools: Sendable {
             case (.some, .some): throw ArgumentFailure(message: "Pass text or blocks, not both.")
             case (nil, nil): throw ArgumentFailure(message: "Pass text (plain prose) or blocks (structured).")
             }
-            // VX-252 (D2): a chapter is a chapter OF the book the note joins —
+            // VX-252: a chapter is a chapter OF the book the note joins —
             // said at the parse, before any decision (independent of any target).
             let sectionID = try optionalString(args, "section_id")
             if sectionID != nil, try optionalString(args, "book_id") == nil {
@@ -526,7 +525,7 @@ struct MCPWriteTools: Sendable {
         }
     }
 
-    /// **VX-814 — `create_note`'s `tags`** (the VX-809 run, batch 3): an array
+    /// **VX-814 — `create_note`'s `tags`**: an array
     /// of tag PATHS, each naming at least one tag by `TagPath.segments` — the
     /// rule `apply_tag` and the document header read ("/a//b/" is a/b). A path
     /// naming nothing refuses the call in words before any decision (VX-566's
@@ -540,8 +539,7 @@ struct MCPWriteTools: Sendable {
         return paths
     }
 
-    /// The one sentence for a `tags` entry naming no tag (PROVISIONAL, the
-    /// VX-809 bundle — wording hers).
+    /// The one sentence for a `tags` entry naming no tag (QUESTIONS #262).
     static func emptyTagPathWords(_ index: Int) -> String {
         "tags[\(index)] names no tag — a tag's path has at least one name (e.g. \"percy/pt-en\")."
     }
@@ -578,11 +576,11 @@ struct MCPWriteTools: Sendable {
 
     /// One `document`, or one whole `book` (into a wing) — never both. A
     /// document that does not parse refuses with the parser's own line
-    /// (fail-honest, the 13n-a doors' rule).
+    /// (fail-honest).
     private func parseImport(_ args: [String: Value]) throws -> Job {
         let document = try optionalString(args, "document")
         let bookValue = args["book"].flatMap { $0 == .null ? nil : $0 }
-        // VX-566 (`create_note`'s D2): a chapter is a chapter OF the book the
+        // VX-566 (`create_note`'s rule): a chapter is a chapter OF the book the
         // note joins — said at the parse, before any decision.
         let sectionID = try optionalString(args, "section_id")
         switch (document, bookValue) {
@@ -657,7 +655,7 @@ struct MCPWriteTools: Sendable {
                 let take = try ops.addTake(
                     toBlock: blockID, text: text, label: Self.aiLabel(client: clientName, own: takeLabel),
                     undoLabel: label(.take))
-                // VX-254 (D-254-2): the digest of the text the act stored.
+                // VX-254: the digest of the text the act stored.
                 return (["take_id": take.id, "block_id": blockID, "note_id": note,
                          "sha256": MCPTextDigest.sha256(take.workingText)],
                         MCPWriteReceipt(clientName: clientName, act: .take, targetID: note, targetTitle: title,
@@ -694,7 +692,7 @@ struct MCPWriteTools: Sendable {
                                         show: .lens(noteID: noteID, lensID: lens.id)))
             }
         case .createNote(let title, let payload, let entryDate, let place, let sectionID, let tags):
-            // VX-252 (F-3): the BOOK is decided first (`into`), so an
+            // VX-252: the BOOK is decided first (`into`), so an
             // unreachable book answers the one not-shared sentence whatever
             // `section_id` names; inside, every id that isn't a live chapter of
             // THAT book speaks the one sentence its siblings speak
@@ -734,15 +732,14 @@ struct MCPWriteTools: Sendable {
                 // names a book) — a hidden one neither blocks it nor is named.
                 let result = try ops.importBook(
                     book, wingId: wingID, undoLabel: label(.importBook), namesCountedBy: readableBooks(clientName))
-                // VX-567 (PROVISIONAL RB-4 — superseding P-VX252-1 / P-VX254-2's
-                // "ids only", ratified 2026-10-15, on the ticket she seated): the
-                // three id lists stay, and `notes` answers each minted note in
-                // VX-252's record — `note_id`, `block_ids`, `blocks` with every
-                // take's `sha256` (`MCPMintedBlocks`, the one encoder; no text) —
-                // from what the act minted, never a second read. Its size is ∝
-                // the import itself: the client sent every take whose digest it
-                // reads back, so the answer is linear in the request and owes no
-                // paging (a finished act keeps no state to page through).
+                // VX-567 (RB-4): the three id lists stay, and `notes` answers
+                // each minted note in VX-252's record — `note_id`, `block_ids`,
+                // `blocks` with every take's `sha256` (`MCPMintedBlocks`, the
+                // one encoder; no text) — from what the act minted, never a
+                // second read. Its size is ∝ the import itself: the client sent
+                // every take whose digest it reads back, so the answer is
+                // linear in the request and owes no paging (a finished act
+                // keeps no state to page through).
                 let notes: [[String: Any]] = result.notes.map { note in
                     ["note_id": note.postID, "block_ids": note.blockIDs,
                      "blocks": MCPMintedBlocks.records(note.blocks)]
@@ -755,14 +752,14 @@ struct MCPWriteTools: Sendable {
             }
         case .applyTag(let noteID, let path):
             return try onNote(noteID, rung: .writeNew, job: job, clientName: clientName) { title in
-                // VX-362 (a) (the run record's U9, F-2 — PROVISIONAL P-VX362-1):
-                // a tag the note ALREADY wears is done, as at every tag door of
-                // hers (seven catch `alreadyTagged` and move on — `TypedTagPath`:
-                // "typing it again is a no-op, never an error"). The op threw, so
-                // its transaction rolled back and it registered no undo entry;
-                // the answer says `changed: false` and there is no receipt (a
-                // receipt may only claim what landed). The Activity line is the
-                // act's landed one, as every no-op on the wire logs.
+                // VX-362 (P-VX362-1): a tag the note ALREADY wears is done, as
+                // at every tag door of hers (each catches `alreadyTagged` and
+                // moves on — `TypedTagPath`'s rule: typing it again is a no-op,
+                // never an error). The op threw, so its transaction rolled back
+                // and it registered no undo entry; the answer says
+                // `changed: false` and there is no receipt (a receipt may only
+                // claim what landed). The Activity line is the act's landed
+                // one, as every no-op on the wire logs.
                 let tagID: String
                 let changed: Bool
                 do {
@@ -807,7 +804,7 @@ struct MCPWriteTools: Sendable {
                     added = try ops.addNoteToBookForClient(
                         noteID, book: bookID, section: sectionID, undoLabel: label(.bookAdd))
                 } catch let error as OperationError {
-                    // VX-825 (A-809-4, P-809-2): an ownership refusal whose cause
+                    // A-809-4 (P-809-2): an ownership refusal whose cause
                     // is a book beyond this client's reach says the one fixed
                     // sentence; a readable claimant keeps her words, re-keyed to
                     // the readable claimants alone.
@@ -894,7 +891,7 @@ struct MCPWriteTools: Sendable {
     }
 
     /// An act's answer and its receipt — nil when the act wrote nothing (a
-    /// U3 no-op edit or rename: a receipt may only claim what landed).
+    /// no-op edit or rename: a receipt may only claim what landed).
     typealias Act = (answer: [String: Any], receipt: MCPWriteReceipt?)
 
     /// A block's act: the block must be live-placed in a live, non-version
@@ -924,7 +921,7 @@ struct MCPWriteTools: Sendable {
 
     /// A note's act: decided on the note at `rung` (content-bearing — a once
     /// grant spends by its first write of any rung, AF-7 as amended; stamped
-    /// AFTER the act lands). U3: `spendsAfter: false` for an act whose GUARD
+    /// AFTER the act lands). `spendsAfter: false` for an act whose GUARD
     /// re-decides and spends inside the act's own transaction (the edit
     /// rung, `MCPWriteTools+Edit`) — this snapshot decision then only speaks
     /// the refusal and raises the ask.
@@ -956,24 +953,21 @@ struct MCPWriteTools: Sendable {
 
     /// `add_note_to_book`: the NOTE and the BOOK both decided at write new
     /// before anything lands (adding an unreachable note to a granted book
-    /// would pull it into the client's reach). A once grant authorizing BOTH
-    /// (a once wing grant) is spent ONCE.
+    /// would pull it into the client's reach). A once grant authorizing BOTH (a
+    /// once wing grant) is spent ONCE.
     ///
-    /// Ladder round 1, F-2: `file_note_in_chapter` rides this same snapshot
-    /// (with `spendsAfter: false` — its guard re-decides and spends inside
-    /// the act's transaction), so BOTH its sides raise the just-in-time ask
-    /// exactly as `add_note_to_book`'s do — the note side's refusal was a
-    /// bare guard throw with no ask and no asked sentence, which mattered
-    /// most for a FENCED member (a daily-Journal entry, a ⌘J entry or a
-    /// Private note is reachable per-ask only, and she never heard the ask;
-    /// since 13n-c T-2 the wire answers the one not-shared answer, the ask
-    /// still reaching her).
+    /// `file_note_in_chapter` rides this same snapshot (with
+    /// `spendsAfter: false` — its guard re-decides and spends inside the act's
+    /// transaction), so BOTH its sides raise the just-in-time ask exactly as
+    /// `add_note_to_book`'s do — a bare guard throw would raise no ask and no
+    /// asked sentence, which matters most for a FENCED member (a daily-Journal
+    /// entry, a ⌘J entry or a Private note is reachable per-ask only; the wire
+    /// answers the one not-shared answer, T-2, the ask still reaching her).
     ///
-    /// VX-184 U5: `rung` — the two decisions' rung (write new for the
-    /// creative acts, as before; EDIT for `remove_note_from_book` /
-    /// `move_note_in_book`, which change a book's membership or order), and
-    /// `logsOnBook` — a landed act logged on the BOOK (its order changed),
-    /// not the note. Defaults unchanged: every existing caller byte-identical.
+    /// `rung` — the two decisions' rung (write new for the creative acts; EDIT
+    /// for `remove_note_from_book` / `move_note_in_book`, which change a book's
+    /// membership or order), and `logsOnBook` — a landed act logged on the BOOK
+    /// (its order changed), not the note.
     func noteIntoBook(
         _ noteID: String, _ bookID: String, job: Job, clientName: String,
         rung: MCPGrantRule.Rung = .writeNew, spendsAfter: Bool = true, logsOnBook: Bool = false,
@@ -1055,24 +1049,24 @@ struct MCPWriteTools: Sendable {
         }
     }
 
-    /// **A new note written INTO a gathering** (VX-549 — her sitting
-    /// 2026-10-27, RATIFIED: "write_new mints the note bookless in the wing and
-    /// applies the rule's tags so it assembles in"). The PLACE is decided at
-    /// write new (`decideGathering` — its own grant or its wing's; a once grant
-    /// spent by the landed write, AF-7); anything refused answers exactly as a
-    /// book id does (`MCPRefusalCopy`'s `.book` noun — the client sent
-    /// `book_id`, and a hidden gathering must read as a missing id), raising
-    /// the just-in-time ask ON THE GATHERING where it exists unfenced (her
-    /// answer can now mint a gathering grant). A refused row is logged as the
-    /// book id the client sent (`list_my_activity` never tells a hidden
-    /// gathering from a missing id); a landed one names the gathering. The act
-    /// then plans inside its own transaction (`Operations.mintNoteEntry`'s
-    /// gathering arm) and a rule only a star could satisfy refuses in her
-    /// door's words through the ONE chain (`MCPWireRefusalCopy`) — never the
-    /// not-shared shape. `spendsAfter` as the book arm's (the ladder's round
-    /// 1, finding 3 — symmetry: a caller whose guard re-decides and spends
+    /// **A new note written INTO a gathering** (VX-549): write new mints the
+    /// note bookless in the wing and applies the rule's tags so it assembles
+    /// in. The PLACE is decided at write new (`decideGathering` — its own grant
+    /// or its wing's; a once grant spent by the landed write, AF-7); anything
+    /// refused answers exactly as a book id does (`MCPRefusalCopy`'s `.book`
+    /// noun — the client sent `book_id`, and a hidden gathering must read as a
+    /// missing id), raising the just-in-time ask ON THE GATHERING where it
+    /// exists unfenced (her answer can mint a gathering grant). A refused row
+    /// is logged as the book id the client sent (`list_my_activity` never tells
+    /// a hidden gathering from a missing id); a landed one names the gathering.
+    /// The act then plans inside its own transaction
+    /// (`Operations.mintNoteEntry`'s gathering arm): a rule no new note can
+    /// meet (`GatheringMint.Blocker`) refuses in her door's words through the
+    /// ONE chain (`MCPWireRefusalCopy`) — never the not-shared shape — and one
+    /// only the star meets has the note born starred (VX-596). `spendsAfter` as
+    /// the book arm's (symmetry: a caller whose guard re-decides and spends
     /// inside the act's own transaction passes `false`; no tool admitting a
-    /// gathering does today).
+    /// gathering does).
     private func intoGathering(
         _ facts: MCPGrantRule.BookFacts, name: String?, standing: MCPGrantAuthority.Standing, job: Job,
         clientName: String, spendsAfter: Bool, _ act: (Operations.MCPNoteDestination) throws -> Act
@@ -1123,11 +1117,11 @@ struct MCPWriteTools: Sendable {
     /// already spent or revoked, which no later call can reuse. (The
     /// recorded corner, P-13nb-U2-8: a CRASH between a landed write and its
     /// stamp leaves the once grant unspent — one more write; the content
-    /// reads keep U1's one-transaction stamp.)
+    /// reads keep their one-transaction stamp.)
     ///
-    /// `actsOn` (VX-1085 ladder round 2, R2-F4): the id a LANDED act names when
-    /// it resolved its own target inside its transaction (`rename_tag`'s path,
-    /// Fa-F3), so the Activity line names the row the act touched — the one
+    /// `actsOn`: the id a LANDED act names when
+    /// it resolved its own target inside its transaction (`rename_tag`'s path),
+    /// so the Activity line names the row the act touched — the one
     /// its answer and receipt carry — never the pre-read's; nil logs `id`.
     func land(
         _ job: Job, clientName: String, kind: String, id: String, title: String?,
@@ -1137,17 +1131,17 @@ struct MCPWriteTools: Sendable {
         do {
             let landed = try act()
             for grantID in spending { try? spend(grantID) }
-            // 13n-c U6, D-U6-2 (red-on-old): an act whose receipt titles
+            // An act whose receipt titles
             // something other than the logged target (a wing move's receipt
             // names its DESTINATION, the sweep's coalescing key) logs its own.
             let logged = logsReceiptTitle ? landed.receipt?.targetTitle ?? title : title
-            // VX-775 (her ruling: "the error goes to her, the truth goes to
-            // the client"): the act has LANDED — its own transaction committed —
+            // VX-775 (the error goes to her, the truth goes to the
+            // client): the act has LANDED — its own transaction committed —
             // so a failure writing its Activity line is never this act's
             // refusal. It is caught HERE, carried out for her
             // (`MCPHostHooks.onActivityLogFailure`), and the act answers exactly
-            // as when the line lands (R-825). It used to fall into the catch-all
-            // below: a second, refused line and an `isError` answer for a write
+            // as when the line lands (R-825); in the catch-all below it would
+            // become a second, refused line and an `isError` answer for a write
             // in her store, with no receipt.
             let unlogged = recordLanded(clientName, job.tool, kind, actsOn(landed) ?? id, logged)
             // VX-357 — THE DOOR SAYS IT, in its one place: a landed write whose
@@ -1170,7 +1164,7 @@ struct MCPWriteTools: Sendable {
         }
     }
 
-    /// **VX-775 — a LANDED act's Activity line**: written as ever, its failure
+    /// **VX-775 — a LANDED act's Activity line**: written, its failure
     /// returned as a value instead of thrown. One attempt, no retry: GRDB's
     /// busy timeout already retries lock contention inside the write, and the
     /// failures left (a full disk, a read-only volume, an I/O error, a key that
@@ -1195,20 +1189,19 @@ struct MCPWriteTools: Sendable {
     }
 
     /// **The statement `picks` resolves the given take ids with — P1 by
-    /// construction** (VX-280; VX-184's ladder round 2 measured the shape it
-    /// replaced): the GIVEN ids drive, each finding its take by key and then
-    /// its block's ONE live placement through `uq_cblock_ownership` — ∝ the
-    /// takes given, never the note's blocks. **`CROSS JOIN`, twice, on
-    /// purpose** (the house's P1 discipline for `json_each` —
-    /// `placedBlocksSQL`, `Queries.ownershipFactsSQL`): with plain JOINs the
-    /// planner drove from the note's placements (`idx_cblock_order`), then
-    /// every take of each block (`idx_variant_block`), with `json_each`
-    /// scanned innermost. A `CROSS JOIN` keeps its left table outside its
-    /// right, so the only order left is ids → take → placement. Membership
-    /// per id is the old statement's (a live take of a block live-placed in
-    /// this note), so every refusal `picks` speaks is unchanged. Pinned on the
-    /// plan (`MCPPicksPlanTests`). Two placeholders: the ids as a JSON array,
-    /// then the note.
+    /// construction** (VX-280): the GIVEN ids drive, each finding its take by
+    /// key and then its block's ONE live placement through
+    /// `uq_cblock_ownership` — ∝ the takes given, never the note's blocks.
+    /// **`CROSS JOIN`, twice, on purpose** (the house's P1 discipline for
+    /// `json_each` — `placedBlocksSQL`, `Queries.ownershipFactsSQL`): with
+    /// plain JOINs the planner drives from the note's placements
+    /// (`idx_cblock_order`), then every take of each block
+    /// (`idx_variant_block`), with `json_each` scanned innermost. A
+    /// `CROSS JOIN` keeps its left table outside its right, so the only order
+    /// left is ids → take → placement. Membership per id: a live take of a
+    /// block live-placed in this note. Pinned on the plan
+    /// (`MCPPicksPlanTests`). Two placeholders: the ids as a JSON array, then
+    /// the note.
     static let picksSQL = """
         SELECT v.id, v.block_id FROM json_each(?) j
         CROSS JOIN variant v ON v.id = j.value AND v.deleted_at IS NULL
@@ -1216,18 +1209,16 @@ struct MCPWriteTools: Sendable {
         WHERE cb.container_id = ?
         """
 
-    /// **The books a name check counts on the wire** (VX-259 — VX-184's ladder
-    /// round 1; her ruling: "it's fine if an accidental book name duplicate is
-    /// made - there's no schema protection against it and we already ruled
-    /// that it's ok if that happens"): a reading counts only while THIS client
-    /// can READ it now — the one rule `list_books` reads (a book at read under
-    /// its grants or the open book, never a fenced one; a gathering under its
-    /// wing's reach) — so `rename_book`, `create_book` and (VX-363)
-    /// `import_document`'s book form never refuse with,
-    /// or because of, a book the client cannot reach (F-7: anything it can't
-    /// reach answers as if it did not exist). Non-consuming: a name check
-    /// never spends a once grant. Asked inside the act's transaction, only of
-    /// a reading whose name collides.
+    /// **The books a name check counts on the wire** (VX-259 — an accidental
+    /// duplicate book name is acceptable; no schema protects against one): a
+    /// reading counts only while THIS client can READ it now — the one rule
+    /// `list_books` reads (a book at read under its grants or the open book,
+    /// never a fenced one; a gathering under its wing's reach) — so
+    /// `rename_book`, `create_book` and (VX-363) `import_document`'s book form
+    /// never refuse with, or because of, a book the client cannot reach (F-7:
+    /// anything it can't reach answers as if it did not exist). Non-consuming:
+    /// a name check never spends a once grant. Asked inside the act's
+    /// transaction, only of a reading whose name collides.
     func readableBooks(_ clientName: String) -> Operations.BookNameReach {
         { db, readingID in
             let standing = try MCPGrantAuthority.standing(db, clientName: clientName)
@@ -1262,17 +1253,17 @@ struct MCPWriteTools: Sendable {
         return picks
     }
 
-    /// A minted note's answer: its id, `block_ids` (kept — F-6), its tags, and
+    /// A minted note's answer: its id, `block_ids`, its tags, and
     /// VX-252's `blocks` — every block's shown take and every take it was born
     /// with (`MCPMintedBlocks`, the one shape). `section_id` echoes a chapter
     /// the note was filed under (`add_note_to_book`'s echo).
     ///
-    /// VX-361 (the run record's U9, F-1 (a) — PROVISIONAL P-VX361-1):
+    /// VX-361 (P-VX361-1):
     /// `tag_ids` is EVERY tag the note wears when the act lands — the header's
     /// in header order, then the ones a book's outflow applied, in outflow
     /// order (composed inside the act's transaction) — and `tags` their paths,
     /// parallel: the wire's tag word, as `apply_tag` and `set_book_rule` speak
-    /// it. The header's list stays the prefix, so no caller loses what it had.
+    /// it. The header's list stays the prefix.
     func noteAnswer(
         _ minted: Operations.DocumentImport, act: Operations.MCPWriteAct, clientName: String,
         sectionID: String? = nil
@@ -1285,7 +1276,7 @@ struct MCPWriteTools: Sendable {
             "tags": minted.tagPaths, "blocks": MCPMintedBlocks.records(minted.blocks),
         ]
         if let sectionID { answer["section_id"] = sectionID }
-        // VX-596 (RB-1, PROVISIONAL): a note born starred into a gathering says
+        // VX-596 (RB-1): a note born starred into a gathering says
         // so — the star is one of the author's, the client never asked for it by
         // name. Absent otherwise, so every other answer stays byte-unchanged
         // (VX-357's `null_characters_removed` shape).
@@ -1299,25 +1290,23 @@ struct MCPWriteTools: Sendable {
     /// descriptions, never retyped).
     static let starredMintKey = "starred"
 
-    /// VX-252 (D2): `create_note`'s `section_id` without a book to be a chapter of.
+    /// VX-252: `create_note`'s `section_id` without a book to be a chapter of.
     static let sectionWithoutBookWords =
         "section_id goes with book_id: it files the note under a chapter of the book the note joins."
 
     /// VX-566: `import_document`'s whole-book form given a `section_id` — the
-    /// book's chapters are its own (`book.chapters`). PROVISIONAL words (RB-5).
+    /// book's chapters are its own (`book.chapters`). The words: RB-5.
     static let bookFormSectionWords =
         "section_id goes with document and book_id: a book brings its own chapters in book.chapters."
 
-    /// **The take label on an AI take** (P-13n-3's convention, re-voiced by
-    /// her VX-267 ruling — *"why do we need claude-code * suggested * english.
-    /// isn't it obvious it's suggested if it's claude? seems like an extra
-    /// word."*): the client's name, then ` · ` and the client's own label when
-    /// it gives one (trimmed; a blank label is none) — so the fan always says
-    /// who. Worn only by the takes a client adds at SUGGEST, inside her
-    /// writing (`add_take`, `add_takes` — her VX-197 split); every other
-    /// take-writing tool stores a label exactly as given. Takes labelled
-    /// before VX-267 keep `‹client› · suggested · ‹label›` (labels are text —
-    /// no migration); the lens rule's matcher reads both forms.
+    /// **The take label on an AI take** (P-13n-3's convention as VX-267 has it
+    /// — no "suggested"): the client's name, then ` · ` and the client's own
+    /// label when it gives one (trimmed; a blank label is none) — so the fan
+    /// always says who. Worn only by the takes a client adds at SUGGEST, inside
+    /// her writing (`add_take`, `add_takes` — her VX-197 split); every other
+    /// take-writing tool stores a label exactly as given. Takes labelled before
+    /// VX-267 keep `‹client› · suggested · ‹label›` (labels are text — no
+    /// migration); the lens rule's matcher reads both forms.
     static func aiLabel(client: String, own: String?) -> String {
         // VX-357: the client's label with U+0000 removed first (the store's
         // rule, `StoredText`), so a label of nothing else is none.
@@ -1343,7 +1332,7 @@ struct MCPWriteTools: Sendable {
     }
 
     func encode(_ object: [String: Any]) throws -> String {
-        // U4: an answer holding a non-JSON value (a `Date`, say) would raise
+        // An answer holding a non-JSON value (a `Date`, say) would raise
         // an Objective-C exception and take the APP down — refuse it as an
         // error instead.
         guard JSONSerialization.isValidJSONObject(object) else {
@@ -1360,7 +1349,7 @@ struct MCPWriteTools: Sendable {
         return value
     }
 
-    /// Required to be PRESENT, and may be empty (VX-168 U3 — `add_take`'s
+    /// Required to be PRESENT, and may be empty (`add_take`'s
     /// blank take, R-VX171-2).
     func presentString(_ args: [String: Value], _ key: String) throws -> String {
         guard let value = try optionalString(args, key) else {

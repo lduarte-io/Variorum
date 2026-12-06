@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U5 — VX-196, THE NOTE IN THE LIBRARY at EDIT (R-VX184-1, her picks):
+// VX-196, THE NOTE IN THE LIBRARY at EDIT (R-VX184-1, her picks):
 // `delete_note` (her Trash road — `deleteContainer`: the note and its saved
 // versions on one stamp, 30 days, restorable) and `archive_note` /
 // `unarchive_note` (her `archiveContainer` / `unarchiveContainer`, no-op-guarded
@@ -22,8 +22,8 @@ private func spec(
     .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
-/// VX-184 ladder round 1 (the `hersAlone` overclaim): every wire call in this
-/// suite expects the hers-alone columns byte-identical across it.
+/// Every wire call in this suite expects the hers-alone columns byte-identical
+/// across it.
 private func call(
     _ h: ServerHarness, _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value],
     sourceLocation: SourceLocation = #_sourceLocation
@@ -133,8 +133,7 @@ struct MCPNoteLibraryServerTests {
             let privateNote = try h.operations.createPost(title: "not for anyone")
             _ = try h.operations.addPostToReading(privateNote.id, to: book.id)
             _ = try h.operations.setNotePrivate(privateNote.id, true)
-            // (A version needs a note with something in it — fixture fix at
-            // piece 5: the pin's first draft saved one of an empty note.)
+            // (A version needs a note with something in it.)
             _ = try h.operations.newBlock(in: target.id, text: "Her words.", registeringUndo: false)
             let version = try h.operations.saveNoteVersion(target.id).post
 

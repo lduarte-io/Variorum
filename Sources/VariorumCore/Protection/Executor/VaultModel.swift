@@ -1,16 +1,17 @@
 import CryptoKit
 import Foundation
 
-// VX-378 U2 — THE ACCOUNT'S VAULT, MODELLED TO THE RULES (`notes/CastleRules.md`
-// rules 7, 11, 12, 14, 15). The vault holds the account's master wrapped by the
+// THE ACCOUNT'S VAULT, MODELLED TO THE RULES (`notes/CastleRules.md` rules 7,
+// 11, 12, 14, 15). The vault holds the account's master wrapped by the
 // passphrase (with its KDF descriptor) and by the twelve words — ONLY those two
 // (rule 14: "never by Apple"); a MODE flag, the account's one posture (rules
 // 10–12); the CURRENT sync key — the row-sealing key, under the master; and
 // EVERY EARLIER sync key the account has had, each sealed under the current
 // master (rule 15: "the account keeps every sync key it has ever had … so a
-// device joining years later reads everything"). A row is read with the key its
-// own key-id label names (14b's AAD already carries it), so no row is ever
-// re-encrypted.
+// device joining years later reads everything"). Nothing stored with a row
+// names its key: a row opens by trying the current sync key, then each earlier
+// one in sorted id order, and only the key it was sealed under authenticates
+// (`SyncPayloadCrypto.decryptFromWire`) — so no row is ever re-encrypted.
 //   - The sync key changes ONLY when the account enters Castle — ONE CAS write:
 //     a new master, a new sync key, the earlier keys (the outgoing one among
 //     them) re-sealed under the new master (rule 11, rule 15).
@@ -19,18 +20,15 @@ import Foundation
 //   - The key doors re-wrap the master under a new passphrase or new words; the
 //     keys stay (rule 6's twin, rule 7: "the key doors change the library's and
 //     the account's locks together").
-// (Deleted with VX-378 U2 — the rotation of VX-305: the vault's Apple-held copy
-// and its key id, the previous corpus key and the rotation seq, the walk that
-// re-encrypted rows below it, the completing write, and every wait on them.)
 //
-// This is the MODEL the acts' order, resume and guards are fixed against. The
-// server's `key_vault` change — a SyncSpec §12 lockstep event — is VX-307's;
-// nothing here is the wire format. (The dormant journal-bridge class key of the
-// 14b format is not modelled: nothing reads it, and its fate in the new row is
-// VX-307's to decide.) Wraps are RFC 3394 `AES.KeyWrap`, as everywhere else.
+// This is the MODEL the acts' order, resume and guards are fixed against;
+// nothing here is the wire format (`AccountVaultWireRow`, the marker-14
+// `key_vault` row). The dormant journal-bridge class key of the 14b format is
+// not modelled, and the wire row neither reads nor writes its columns. Wraps
+// are RFC 3394 `AES.KeyWrap`, as everywhere else.
 
-/// A key the vault keeps under the current master: its id (the label rows
-/// carry) and its wrap.
+/// A key the vault keeps under the current master: its id (bound into the
+/// AAD of every value sealed under it, never stored with a row) and its wrap.
 public struct VaultKey: Codable, Equatable, Sendable {
     public var keyID: String
     public var wrappedByMaster: Data
@@ -142,8 +140,10 @@ public struct AccountKeys: Codable, Equatable, Sendable, CustomStringConvertible
 
     public var masterKey: SymmetricKey { SymmetricKey(data: master) }
 
-    /// THE ROW READER (rule 15): the key a row sealed under `keyID` opens with —
-    /// the current sync key or an earlier one, picked by the row's own label.
+    /// The sync key whose id is `keyID` — the current one or an earlier one
+    /// (rule 15); nil when it is neither. Nothing stored with a row names its
+    /// key, so a row opens by the tries `SyncPayloadCrypto.decryptFromWire`
+    /// makes, never by a lookup here.
     public func rowKey(for keyID: String) -> SymmetricKey? {
         if keyID == rowKeyID { return SymmetricKey(data: rowKey) }
         return earlierRowKeys[keyID].map { SymmetricKey(data: $0) }

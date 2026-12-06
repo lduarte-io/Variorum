@@ -2,12 +2,10 @@
 //  MCPGatheringIconTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-185 (RUN VX-184, U2) — THE GATHERINGS ICON, on the Bookcase. Her report:
-//  "gatherings don't show as being shared with AI right now (the icon doesn't
-//  appear on them) even when you've shared the whole wing with AI … if they're
-//  shared as part of the wing, that needs to be clear." Her ruling R-VX185-1:
-//  only a wing grant or the open book icons a gathering — never note or book
-//  grants, "even if each individual note is marked shared".
+//  VX-185 — THE GATHERINGS ICON, on the Bookcase. A gathering wears the icon
+//  through its wing's grant, the open book or its own grant (VX-549) — never
+//  through note or book grants, even where every note it gathers is shared
+//  (R-VX185-1).
 //
 //  The face's road, end to end: the Bookcase's held observation
 //  (`ShelfViewModel.watchSharing` → `Queries.mcpBookReaches`) holds the
@@ -110,13 +108,9 @@ struct MCPGatheringIconTests {
             let reach = try #require(model.aiReach[gathering.id]?.first)
             #expect(reach.clientName == "claude-code" && reach.grant?.id == wingGrant)
 
-            // The popover's words — the why names the wing. VX-549 — FLIPPED
-            // DELIBERATELY (her sitting 2026-10-27, RATIFIED: "the supersession
-            // of VX-273's facts-only rule is RATIFIED. Gathering joins the grant
-            // scopes"): the rung is the WING GRANT's (a client may write a new
-            // note into the gathering and edit its members — PROVISIONAL MB-16),
-            // where it was "the gathering's own (read), whatever the wing
-            // grant's".
+            // The popover's words — the why names the wing, and the rung is the
+            // WING GRANT's (a client may write a new note into the gathering and
+            // edit its members — VX-549, MB-16).
             #expect(reach.rung == .edit)
             #expect(MCPShareCopy.iconHelp([reach])
                     == "Shared with claude-code (\(MCPRungWords.reach(.edit))) \u{2014} click for details")
@@ -125,7 +119,7 @@ struct MCPGatheringIconTests {
             // Revoke says WHICH grant it takes (W-UX-5's words) …
             #expect(MCPShareCopy.revokeLabel(reach) == "Revoke the Home wing grant")
             // … and Change… opens THE sheet on the wing's own place, replacing
-            // exactly that grant, at its own rung and duration (T-U3-8).
+            // exactly that grant, at its own rung and duration.
             let change = MCPReachPopover.changeOpening(client, try #require(reach.grant))
             #expect(change.place == .wing("") && change.replacing == [wingGrant])
             #expect(change.rung == .edit && change.duration == .always && change.client?.id == client.id)

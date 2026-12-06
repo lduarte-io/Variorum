@@ -14,14 +14,14 @@
 //  `.title` to the first rather than hoisting, so the drift was this letter's
 //  to retire.
 //
-//  **Her words win**, and that is a ruling rather than a preference: R-Q8
-//  names these four herself — *"edited (the default, as today) · created ·
-//  date (entry date) · title A–Z"*. So the phone's picker reads *edited*
-//  where it read *last touched*, and *date* where it read *entry date*;
-//  MobileSoul's PL-22 carries the note.
+//  **The ruled words win**, and that is a ruling rather than a preference:
+//  R-Q8 settled these four — edited (the default) · created · date (the
+//  entry date) · title. So the phone's picker reads *edited* where it read
+//  *last touched*, and *date* where it read *entry date*; MobileSoul's PL-22
+//  carries the note.
 //
 //  **The rule this file holds, and its limit:** each platform chooses which
-//  cases it OFFERS — the Mac's `LibrarySortFace.offered` is her four, the
+//  cases it OFFERS — the Mac's `LibrarySortFace.offered` is the ruled four, the
 //  phone's `MobileLibraryViewModel.sortOptions` is its four stamps — but
 //  neither chooses what they are CALLED. What stays platform-side is copy no
 //  other platform says: the DIRECTION's wording and the Mac door's composed
@@ -34,8 +34,7 @@ import Foundation
 import VariorumCore
 
 nonisolated enum LibrarySortWords {
-    /// **HER FOUR, and only hers** — the words R-Q8 names: *edited (the
-    /// default, as today) · created · date (entry date) · title A–Z*. nil for
+    /// **THE RULED FOUR, and only those** — the words R-Q8 settled. nil for
     /// any other case, because a word no ruling names is not this table's to
     /// give.
     ///
@@ -55,11 +54,10 @@ nonisolated enum LibrarySortWords {
         }
     }
 
-    /// The word for the one case no ruling names — **the phone's own, and
-    /// unchanged since the mobile parity round's C3**. It is AppSpec §10's
-    /// vocabulary for `last_major_revision_at` in her app's mouth
-    /// (*"meaningful edits only"*), which is why it reads as a sentence
-    /// where her four read as labels.
+    /// The word for the one case no ruling names — **the phone's own**. It is
+    /// AppSpec §10's vocabulary for `last_major_revision_at` (meaningful
+    /// edits), which is why it reads as a sentence where the ruled four read
+    /// as labels.
     ///
     /// It sits here rather than back in `MobileLibraryViewModel` for one
     /// reason: the Mac can still be ASKED for it — a remembered
@@ -70,8 +68,8 @@ nonisolated enum LibrarySortWords {
     /// CHANGING it, not keeping it findable.
     static let unruledLabel = "last meaningful edit"
 
-    /// What a surface says for any case: her word where she has ruled one,
-    /// the app's own otherwise.
+    /// What a surface says for any case: the ruled word where a ruling names
+    /// one, the app's own otherwise.
     ///
     /// **An exhaustive switch, not a `??`** (the 18h ladder's R3-4).
     /// `ruledLabel`'s own switch does fail the build on a new `LibrarySort`

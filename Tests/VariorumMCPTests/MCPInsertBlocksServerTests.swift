@@ -8,14 +8,12 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-255 (VX-336 U5b — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U5b UNIT RECORD D4–D10, the orchestrator's rulings on the forks and THE
-// CONTINUATION'S BUILD PLAN): THE DOOR COULD NOT ADD A PARAGRAPH TO A NOTE. Her doors
-// add a block anywhere (⌘⇧⏎, the Return key's act, paste); the wire could only mint
-// a whole note or divide a block whose text already held the words. Her ruling:
-// *"write new lets them add blocks at the end, edit lets them write blocks anywhere."*
-// The shape `insert_blocks(note_id, after_block_id?, blocks)` with create_note's block
-// shape. The rung is read from the call's ARGUMENTS (P-VX255-1): no anchor (or `at:
+// VX-255 (`notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): THE DOOR COULD NOT
+// ADD A PARAGRAPH TO A NOTE. Her doors add a block anywhere (⌘⇧⏎, the Return key's
+// act, paste); the wire could only mint a whole note or divide a block whose text
+// already held the words. Her ruling: write new adds blocks at the end, edit writes
+// blocks anywhere. The shape `insert_blocks(note_id, after_block_id?, blocks)` with
+// create_note's block shape. The rung is read from the call's ARGUMENTS (P-VX255-1): no anchor (or `at:
 // "end"`) lands at the note's END at write new; ANY `after_block_id` — the last block
 // included — or `at: "start"` (P-VX255-2) needs EDIT, and a write-new holder hears the
 // rungTooLow family's sentence (never the not-shared shape for a note it can read). ONE
@@ -24,7 +22,7 @@ import Testing
 //
 // Wire only, so every pin compiles on the tree before the fix — where the tool is
 // ABSENT: every call answered `Unknown tool: insert_blocks.` (red by absence). Cases 7
-// (the fence) and 8 (D8's characterization) carry GUARD lines that hold on both sides
+// (the fence) and 8 (her editor) carry GUARD lines that hold on both sides
 // (the byte-identity across a call's forms; no flush asked; her words where she typed
 // them) beside the lines that need the tool.
 
@@ -385,7 +383,7 @@ struct MCPInsertBlocksServerTests {
     }
 }
 
-// MARK: - 8. D8 — her editor: the act never waits for her flush, and nothing of hers moves
+// MARK: - 8. Her editor: the act never waits for her flush, and nothing of hers moves
 
 /// Her open editor's pending text, as the app's coordinator holds it
 /// (`MCPHerEditorServerTests`' model, copied — it is private there).
@@ -433,7 +431,7 @@ private actor TurnLogExecutor: MCPWriteExecutor {
 
 @Suite("VX-255 — insert_blocks and her open editor (D8, headless)", .serialized)
 struct MCPInsertBlocksHerEditorTests {
-    /// D8: `flushesHerEditorFirst` is FALSE — the act adds blocks and touches no
+    /// `flushesHerEditorFirst` is FALSE — the act adds blocks and touches no
     /// take's text. She types in the block the run lands after (the note's last,
     /// for an anchorless call; any block, for an anchored one): the act's turn asks
     /// for no flush, her later flush lands her words in her take, and the new

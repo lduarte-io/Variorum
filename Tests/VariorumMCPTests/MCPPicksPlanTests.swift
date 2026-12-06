@@ -8,12 +8,11 @@ import Testing
 
 // VX-280 — `save_lens`'s PICKS CHECK IS ∝ THE TAKES GIVEN (P1 on the plan — the
 // house's P1 pin form: `MCPPreCheckPlanTests`, `OwnershipHideAndBadgesTests`,
-// `MCPGrantPlacesTests`; the run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1 — "VX-280").
+// `MCPGrantPlacesTests`; the record `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`).
 // `picks` resolves each given take id to its block, among the blocks live-placed
-// in the note. VX-184's round-2 fix pass measured its plain JOINs planned with the
-// note's placements OUTSIDE (`idx_cblock_order`) and `json_each` inside — cost ∝
-// the document, P1's letter broken (OverallModel §5). The shipped statement must
+// in the note. Its plain JOINs were measured planning the note's placements
+// OUTSIDE (`idx_cblock_order`) and `json_each` inside — cost ∝ the document,
+// P1's letter broken (OverallModel §5). The shipped statement must
 // let the GIVEN ids drive: each id finds its take by key, then its block's one
 // live placement through `uq_cblock_ownership`, never the note's placements.
 

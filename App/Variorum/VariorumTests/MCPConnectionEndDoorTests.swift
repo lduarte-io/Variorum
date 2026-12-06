@@ -2,17 +2,16 @@
 //  MCPConnectionEndDoorTests.swift
 //  VariorumTests
 //
-//  VX-394 (VX-348 U5 — the run record `notes/plans/fixes/vx-348-prelaunch-sweep.md`
-//  §U5, VX-394's section): a dropped MCP connection says why in Settings ▸ MCP ▸
-//  Activity. The headless half (the host's lines, once each) is
+//  VX-394: a dropped MCP connection says why in Settings ▸ MCP ▸ Activity (the
+//  record `notes/plans/fixes/vx-348-prelaunch-sweep.md`). The headless half (the host's lines, once each) is
 //  `MCPConnectionEndServerTests`; these pin the APP's half — the door's two
 //  stop roads carry their reasons, the library's CLOSING road says so BEFORE
 //  the services stop, and the four ends read in words.
 //
-//  VX-818 (the VX-809 run, batch 4 — her R-818; A-809-20/-21): the LOCK is no
-//  longer a stop road — nothing ends, so nothing is said (the lock road's steps
-//  suspend the host and keep it). "The library locked or closed" is now said by
-//  the closing roads (adopt, swap — and a teardown that names no road).
+//  VX-818 (R-818; A-809-20/-21): the LOCK is no stop road — nothing ends, so
+//  nothing is said (the lock road's steps suspend the host and keep it). "The
+//  library locked or closed" is said by the closing roads (adopt, swap — and a
+//  teardown that names no road).
 //
 
 import Darwin
@@ -198,7 +197,7 @@ struct MCPConnectionEndDoorTests {
         }
     }
 
-    /// The four ends, in words (PROVISIONAL, VX-234's pass): never a raw act
+    /// The four ends, in words (VX-234's pass): never a raw act
     /// id, never an underscore, the count said when a run coalesces.
     @Test func aConnectionsEndReadsInWords() {
         func said(_ end: MCPConnectionEnd, count: Int = 1) -> String {

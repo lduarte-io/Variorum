@@ -5,7 +5,7 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-253 (VX-336 U5a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`):
+// VX-253 (`notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`):
 // the lens rule's NEW API, pinned as state (green by construction — the wire pins in
 // `MCPLensByLabelServerTests` carry the red-on-old evidence). Two things a reviewer
 // should be able to read off without a socket: the matcher's one rule (and that it

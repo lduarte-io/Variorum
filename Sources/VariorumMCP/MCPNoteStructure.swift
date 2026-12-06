@@ -2,57 +2,53 @@ import Foundation
 import GRDB
 import VariorumCore
 
-/// **`read_note` with `with_ids: true`** (13n-b U2 — AF-5): the note as
-/// structure — its blocks in order, each with its id, the id of the take it
-/// SHOWS (`shown_take_id` — the read-time rule: the placement's chosen take
-/// while it is live, active and on this block, else the block default, else
-/// the fan's first; VX-186 — the text itself rides once, on that take's
-/// entry), every live ACTIVE take (id, label, whether it is the one shown,
-/// text — archived takes are out of the fan, the export's rule) and its live
-/// comments. The ids
+/// **`read_note` with `with_ids: true`** (AF-5): the note as structure — its
+/// blocks in order, each with its id, the id of the take it SHOWS
+/// (`shown_take_id` — the read-time rule: the placement's chosen take while it
+/// is live, active and on this block, else the block default, else the fan's
+/// first; VX-186 — the text itself rides once, on that take's entry), every
+/// live ACTIVE take (id, label, whether it is the one shown, text — archived
+/// takes are out of the fan, the export's rule) and its live comments. The ids
 /// are the REAL row ids: every later write revalidates them per call against
-/// current facts — and they are LIVE-WIRE ONLY (R-13nb-9, her doctrine: a
-/// merge or a divide mints new blocks, so an id goes stale under her
-/// structural edits; a stale id refuses honestly and a re-read recovers).
-/// A block's NAME rides where set (R-13nb-8 — "in the xyz block" works
-/// conversationally) as metadata only: ids stay the ONE write address (names
-/// are not unique). Gated by the very same decision as the text form (the
-/// caller's transaction), and ∝ the note — never the corpus.
+/// current facts — and they are LIVE-WIRE ONLY (R-13nb-9: a merge or a divide
+/// mints new blocks, so an id goes stale under her structural edits; a stale id
+/// refuses honestly and a re-read recovers). A block's NAME rides where set
+/// (R-13nb-8) as metadata only: ids stay the ONE write address (names are not
+/// unique). Gated by the very same decision as the text form (the caller's
+/// transaction), and ∝ the note — never the corpus.
 ///
-/// **U3 grows it (the wire-document memo's shape, R-13nb-11/R-13nb-7):**
+/// **What it carries besides (R-13nb-11):**
 /// - `entry_date` where the note carries one (read-only here; set at create —
 ///   R-13nb-26 (b));
 /// - `books`: the BOOKS holding the note that THIS CLIENT MAY READ, each with
-///   the chapter it is filed under (AF-10 (f): a book the grant does not
-///   reach keeps its name — names stay with grants; a dangling chapter
-///   pointer reads unsectioned, the app's own rule);
-/// - **`lens_id`** (VX-168 U3 — VX-172, her mint 2026-10-11: "a missing human
-///   action, not special agent tooling"): the note READ THROUGH one of its
-///   lenses — each block's `shown_take_id` is the lens's take where it names
-///   one, else the shown take, and each block says which (`via: lens |
-///   chosen`); the takes' `chosen` stays the note's own fact;
+///   the chapter it is filed under (AF-10 (f): a book the grant does not reach
+///   keeps its name — names stay with grants; a dangling chapter pointer reads
+///   unsectioned, the app's own rule);
+/// - **`lens_id`** (VX-172): the note READ THROUGH one of its lenses — each
+///   block's `shown_take_id` is the lens's take where it names one, else the
+///   shown take, and each block says which (`via: lens | chosen`); the
+///   takes' `chosen` stays the note's own fact;
 /// - **`with_commits`** (R-13nb-7 — commits reached BY EXPLICIT ASK, never
-///   ambient, never in the Level 0 text): each take carries its commits
-///   newest first (`commit_id`, `kind`, `message`, `created_at`, `length`,
-///   `text`). Texts ride newest-first ACROSS the note until the answer
-///   carries `commitTextBudget` characters of them; a commit past that says
+///   ambient, never in the Level 0 text): each take carries its commits newest
+///   first (`commit_id`, `kind`, `message`, `created_at`, `length`, `text`).
+///   Texts ride newest-first ACROSS the note until the answer carries
+///   `commitTextBudget` characters of them; a commit past that says
 ///   `text_omitted: true` and is fetched by id (`commit_ids`, ≤20 per call,
 ///   always with text) — a bounded answer with complete reach (AF-10 (d)).
 ///
-/// **VX-256 (VX-336 U7 — D-256-1…9, F-256-1…7 (a)) pages it:** with `page` the
-/// read is ONE keyset page of the note's placements in its own order
-/// (`(position, placement id)` on `idx_cblock_order` — `pageSQL`), ending at
-/// the FIRST of `page.limit` blocks or the next block carrying the SERIALIZED
-/// ANSWER past `pageAnswerBudget` characters (U7c — the first page's carriage
-/// counted; `fitPage`), never splitting a block and always holding one, so a
-/// block larger than its page has left comes alone; every carriage ask reads
-/// for THAT page's blocks only (∝ the page, P1), the note-wide lists
-/// (`with_tray`, `with_versions`,
-/// `dangling_picks`) riding the first page, which also says `block_count`;
-/// `next_cursor` comes back only while blocks remain. Pages are NOT a snapshot
-/// (each its own transaction — D-256-7). `idsOnly` answers every take's
-/// `sha256` (`MCPTextDigest`) in place of its text. With neither, every form is
-/// byte-for-byte as it was (G-256-1).
+/// **Paging (VX-256):** with `page` the read is ONE keyset page of the note's
+/// placements in its own order (`(position, placement id)` on
+/// `idx_cblock_order` — `pageSQL`), ending at the FIRST of `page.limit` blocks
+/// or the next block carrying the SERIALIZED ANSWER past `pageAnswerBudget`
+/// characters (the first page's carriage counted; `fitPage`), never splitting a
+/// block and always holding one, so a block larger than its page has left comes
+/// alone; every carriage ask reads for THAT page's blocks only (∝ the page,
+/// P1), the note-wide lists (`with_tray`, `with_versions`, `dangling_picks`)
+/// riding the first page, which also says `block_count`; `next_cursor` comes
+/// back only while blocks remain. Pages are NOT a snapshot (each its own
+/// transaction — P-VX256-2). `idsOnly` answers every take's `sha256`
+/// (`MCPTextDigest`) in place of its text. With neither, the read is the whole
+/// note, each take with its text.
 enum MCPNoteStructure {
     /// What the caller asked for beyond the blocks.
     struct Options: Sendable {
@@ -60,8 +56,8 @@ enum MCPNoteStructure {
         /// Commits whose text rides whatever the budget (validated to be
         /// commits of THIS note's takes).
         var commitIDs: [String] = []
-        // 13n-b U4 (R-13nb-14's keyboard bar; AF-11 F-4 — explicit call
-        // shapes, never ambient, uniform per rung, R-13nb-17):
+        // The carriage asks (AF-11): explicit call shapes, never ambient,
+        // uniform per rung.
         /// ARCHIVED takes join each block's fan, marked `archived: true`
         /// (the app's kept-but-out-of-view posture: absent unless asked).
         var includeArchived = false
@@ -77,7 +73,7 @@ enum MCPNoteStructure {
         var withVersions = false
         /// The tray's clock (the 30-day window is "now"-relative).
         var now = Date()
-        /// VX-168 U3 (VX-172): read the note THROUGH this lens — each block's
+        /// VX-172: read the note THROUGH this lens — each block's
         /// `shown_take_id` is the lens's take where the lens names one (a live
         /// ACTIVE take of the block — her Lenses board's rule), else the shown
         /// take, and each block says which: `via: "lens" | "chosen"`. The
@@ -87,7 +83,7 @@ enum MCPNoteStructure {
         /// digest of its text exactly as stored) in place of its `text`;
         /// comments, commits, the tray and lineage keep their text.
         var idsOnly = false
-        /// VX-256: read ONE page of the note (nil: the whole note, as ever).
+        /// VX-256: read ONE page of the note (nil: the whole note).
         var page: Page?
     }
 
@@ -98,41 +94,41 @@ enum MCPNoteStructure {
         var after: NotePageCursor?
     }
 
-    /// The characters one PAGE's ANSWER carries before it ends (VX-256 —
-    /// F-256-2 (a); RE-RULED at U7c, P-VX256-1 PROVISIONAL — THE ORCHESTRATOR
-    /// ON U7's WINDOW: the live round measured the client's inline cap between
-    /// 43,062 and 50,984 characters of answer, and a take-text budget let a
-    /// page's ids and records carry it to ≈ 2× its text). A page ends at
-    /// `page.limit` blocks or as soon as adding the next block would carry the
-    /// SERIALIZED answer (`answerText` — the very JSON the tool returns) past
-    /// this many characters (`answerSize`), the first page's note-wide carriage
-    /// included; a page always holds one whole block, so a block larger than
-    /// what its page has left comes alone. Commit text rides within what is
-    /// left (`text_omitted` past it).
+    /// The characters one PAGE's ANSWER carries before it ends (P-VX256-1: a
+    /// live round measured the client's inline cap between 43,062 and 50,984
+    /// characters of answer, and a take-text budget let a page's ids and
+    /// records carry it to ≈ 2× its text, so the budget weighs the whole
+    /// answer). A page ends at `page.limit` blocks or as soon as adding the
+    /// next block would carry the SERIALIZED answer (`answerText` — the very
+    /// JSON the tool returns) past this many characters (`answerSize`), the
+    /// first page's note-wide carriage included; a page always holds one whole
+    /// block, so a block larger than what its page has left comes alone. Commit
+    /// text rides within what is left (`text_omitted` past it).
     static let pageAnswerBudget = 32_000
 
     /// **The serialized answer** — the ONE encoding `read_note` sends
-    /// (`MCPReadTools.encode` calls it) and the page budget measures (U7c): a
+    /// (`MCPReadTools.encode` calls it) and the page budget measures: a
     /// sorted-keys compact JSON object. An answer holding a non-JSON value
-    /// refuses as `MCPAnswerEncodingFailure` (U4: never an Objective-C
-    /// exception that would take the app down).
+    /// refuses as `MCPAnswerEncodingFailure` (never an Objective-C exception
+    /// that would take the app down).
     static func answerText(_ object: [String: Any]) throws -> String {
         guard JSONSerialization.isValidJSONObject(object) else { throw MCPAnswerEncodingFailure() }
         return String(decoding: try JSONSerialization.data(
             withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)
     }
 
-    /// An answer's size in the budget's unit (U7c): UTF-16 code units — the
+    /// An answer's size in the budget's unit: UTF-16 code units — the
     /// "characters" a JavaScript client such as Claude Code counts, and never
     /// fewer than Unicode scalars or Swift Characters, so "about 32,000
     /// characters" holds under every reading of the word.
     static func answerSize(_ text: String) -> Int { text.utf16.count }
 
-    /// **ONE PAGE of the note's placements** (VX-256 — D-256-5): the keyset
-    /// `(position, placement id) > (cursor)` written as a RANGE on `position`
-    /// so `idx_cblock_order(container_id, position)` seeks the cursor instead
-    /// of walking the note to it — the first page passes `''`, which sorts
-    /// before every fractional key. ∝ the page (P1; the plan is pinned).
+    /// **ONE PAGE of the note's placements** (VX-256): the keyset
+    /// `(position, placement id) > (cursor)` written as a RANGE on
+    /// `position` so `idx_cblock_order(container_id, position)` seeks the
+    /// cursor instead of walking the note to it — the first page passes `''`,
+    /// which sorts before every fractional key. ∝ the page (P1; the plan is
+    /// pinned).
     static let pageSQL = """
         SELECT cb.id AS placement_id, cb.position, cb.block_id, cb.chosen_variant_id,
                b.default_variant_id, b.name
@@ -144,8 +140,7 @@ enum MCPNoteStructure {
         """
 
     /// The first page's `block_count`: the note's live blocks now — one count
-    /// over its placements' index range (the Hard rules' named allowance, "∝
-    /// the note's blocks", first page only — F-256-5 (a)).
+    /// over its placements' index range (∝ the note's blocks, first page only).
     static let blockCountSQL = """
         SELECT COUNT(*) FROM container_block cb JOIN block b ON b.id = cb.block_id AND b.deleted_at IS NULL
         WHERE cb.container_id = ? AND cb.deleted_at IS NULL
@@ -160,17 +155,15 @@ enum MCPNoteStructure {
     static let commitTextBudget = 100_000
     static let maxCommitIDs = 20
 
-    /// `versionOf` (ladder round 1, F-3): non-nil when `noteID` is a SAVED
-    /// VERSION being read on its live note's grant — the live note's id. The
-    /// lineage classification then treats the live note (and its released
-    /// originals, and its other saved moments) as the note's own family
-    /// instead of leaving out the very note whose grant authorized the call
-    /// (it once wore the retired `beyond_grant` stub); the `books` answer
-    /// stays the live-note read's alone.
-    /// `echo` (U7c): keys the CALLER's answer carries beside the structure —
-    /// a version read's `version_id`, `version_of`, `note_id` (the live note's)
-    /// and `saved_at` — set on the answer here so a PAGE's budget weighs them
-    /// as the wire will send them.
+    /// `versionOf`: non-nil when `noteID` is a SAVED VERSION being read on its
+    /// live note's grant — the live note's id. The lineage classification then
+    /// treats the live note (and its released originals, and its other saved
+    /// moments) as the note's own family instead of leaving out the very note
+    /// whose grant authorized the call; the `books` answer stays the live-note
+    /// read's alone. `echo`: keys the CALLER's answer carries beside the
+    /// structure — a version read's `version_id`, `version_of`, `note_id` (the
+    /// live note's) and `saved_at` — set on the answer here so a PAGE's budget
+    /// weighs them as the wire will send them.
     static func read(
         _ db: Database, noteID: String, calendar: Calendar,
         standing: MCPGrantAuthority.Standing? = nil, options: Options = Options(),
@@ -218,11 +211,11 @@ enum MCPNoteStructure {
             arguments: [String(decoding: try JSONEncoder().encode(blockIDs), as: UTF8.self), options.includeArchived]) {
             takes[row["block_id"], default: []].append(row)
         }
-        // The note's tray rides the FIRST page (VX-256 — F-256-7 (a)); read
+        // The note's tray rides the FIRST page (VX-256); read
         // here so a page weighs it.
         let trayAnswer = options.withTray && firstPage ? try tray(db, noteID: noteID, now: options.now) : nil
         if page != nil {
-            // U7c — THE COST BOUND (never the page rule; `fitPage` is): the
+            // THE COST BOUND (never the page rule; `fitPage` is): the
             // answer carries every take's text verbatim (escaping only adds),
             // so no block past the point where the take text alone — plus the
             // first page's tray text — passes the budget can ride, the first
@@ -268,7 +261,7 @@ enum MCPNoteStructure {
             comments[row["block_id"], default: []].append(["comment_id": row["id"] as String, "text": row["text"] as String])
         }
         // The unpaged read's commits, under the note-wide budget; a PAGE reads
-        // its commits once its blocks are weighed (`fitPage`, U7c).
+        // its commits once its blocks are weighed (`fitPage`).
         let commitLists = page == nil && (options.withCommits || !options.commitIDs.isEmpty)
             ? try commits(db, takeIDs: takes.values.flatMap { $0.map { $0["id"] as String } }, options: options)
             : nil
@@ -276,7 +269,7 @@ enum MCPNoteStructure {
         // makes (`Queries.takesProjection.lensSelections`): a pick whose take
         // was archived or deleted since is dropped, so the block falls
         // through to its shown take, exactly as her lens column does.
-        // VX-256: a page reads the lens's picks for ITS blocks only (D-256-4).
+        // VX-256: a page reads the lens's picks for ITS blocks only.
         let lensPicks = try options.lensID.map { lensID in
             page == nil
                 ? try Queries.effectiveLensSelection(db, lens: lensID)
@@ -324,11 +317,10 @@ enum MCPNoteStructure {
                     via = "chosen"
                 }
             }
-            // VX-186 (VX-184 U3): the block NAMES the take it shows — the
+            // VX-186: the block NAMES the take it shows — the
             // note's shown take, or the lens's where `via` says so — and the
-            // text crosses ONCE, on that take's own entry. (Until this unit
-            // the block also carried that text as its own `text`: every shown
-            // take's words went out twice.) A block with no live active take
+            // text crosses ONCE, on that take's own entry, never also as the
+            // block's own `text`. A block with no live active take
             // shows nothing and names nothing.
             var entry: [String: Any] = [
                 "block_id": blockID, "takes": entries, "comments": comments[blockID] ?? [],
@@ -350,7 +342,7 @@ enum MCPNoteStructure {
         if let standing, liveNoteID == nil {
             answer["books"] = try books(db, noteID: noteID, standing: standing)
         }
-        // VX-827 U2 — VX-810: the tags the note ITSELF wears, as its header
+        // VX-810: the tags the note ITSELF wears, as its header
         // lists them (`tag_ids` + `tags`, the mint answers' pairing), on every
         // page as `entry_date` rides — the live read's alone, as `books` is (a
         // saved version is a moment of the note, and the key is the live read's).
@@ -366,14 +358,13 @@ enum MCPNoteStructure {
         }
         if let trayAnswer { answer["tray"] = trayAnswer }
         if options.withLenses {
-            // VX-256 (F-256-7 (a)): the list on every page, each lens's picks
+            // VX-256: the list on every page, each lens's picks
             // for the page's blocks, dangling_picks on the first page only.
             let lenses = try lenses(
                 db, noteID: noteID, blockOrder: blockIDs, pageBlocks: page == nil ? nil : blockIDs,
                 danglingPicks: firstPage)
             answer["lenses"] = lenses.entries
-            // Ladder round 1, F-5: the cap says so (the tray's shape) —
-            // never a silent drop.
+            // The cap says so (the tray's shape) — never a silent drop.
             if lenses.truncated { answer["lenses_truncated"] = true }
         }
         if options.withVersions, firstPage {
@@ -381,11 +372,10 @@ enum MCPNoteStructure {
             answer["versions"] = versions.entries
             if versions.truncated { answer["versions_truncated"] = true }
         }
-        // VX-827 U1 (her F-U1-1 ruling, "Retire the stub"; R-825): a lineage
-        // far side beyond the client's reach is ABSENT, and the answer says
-        // the lineage is scoped in ONE fixed sentence, ALWAYS present when
-        // lineage was asked — never conditional (a key that appeared only
-        // when something was left out would be the oracle). Set before the
+        // F-U1-1 (R-825): a lineage far side beyond the client's reach is ABSENT,
+        // and the answer says the lineage is scoped in ONE fixed sentence, ALWAYS
+        // present when lineage was asked — never conditional (a key that appeared
+        // only when something was left out would be the oracle). Set before the
         // page is fitted, so a page's budget weighs it as the wire sends it.
         if options.withLineage { answer[MCPWriteTools.beyondReachKey] = MCPWriteTools.beyondReachLineageWords }
         for (key, value) in echo { answer[key] = value }
@@ -397,8 +387,7 @@ enum MCPNoteStructure {
             db, answer: answer, placements: placements, remains: remains, containerID: noteID, options: options)
     }
 
-    /// **THE PAGE, FITTED TO ITS ANSWER** (VX-256 re-ruled at U7c — P-VX256-1,
-    /// PROVISIONAL; the run record's U7c UNIT RECORD, D-U7c-1…7). `answer` is
+    /// **THE PAGE, FITTED TO ITS ANSWER** (P-VX256-1). `answer` is
     /// the page with every CANDIDATE block (`blocks`, each lens's `picks` for
     /// all of them) and its header — the first page's carriage and the
     /// caller's echoes included. The page keeps the first `k` blocks, `k` the
@@ -565,7 +554,7 @@ enum MCPNoteStructure {
         }
     }
 
-    // MARK: - 13n-b U4: the carriage (AF-11 F-4)
+    // MARK: - The carriage (AF-11)
 
     /// **The note's TRAY** — the leaving section exactly as her tray panel
     /// lists it (`Queries.trayBlocks` / `trayTakes`: individually deleted,
@@ -595,8 +584,8 @@ enum MCPNoteStructure {
     /// (a pick whose take has since been archived or deleted falls through to
     /// the note's own chosen take, `effectiveLensSelection`'s rule — counted
     /// in `dangling_picks`), in the note's block order.
-    /// Capped at `carriageCap` with a truncated flag (ladder round 1, F-5 —
-    /// the tray's own shape; a silent drop said nothing).
+    /// Capped at `carriageCap` with a truncated flag (the tray's own shape; a
+    /// silent drop would say nothing).
     /// VX-256: `pageBlocks` reads each lens's picks for those blocks only (a
     /// page's — ∝ the page), and `danglingPicks: false` leaves the note-wide
     /// count to the first page.
@@ -622,7 +611,7 @@ enum MCPNoteStructure {
 
     /// **The note's saved VERSIONS** — Note ▸ Versions' listing (newest
     /// first); `read_note`'s `version_id` reads one.
-    /// Capped at `carriageCap` with a truncated flag (ladder round 1, F-5).
+    /// Capped at `carriageCap` with a truncated flag.
     static func versions(_ db: Database, noteID: String) throws -> (entries: [[String: Any]], truncated: Bool) {
         let all = try Queries.noteVersions(db, of: noteID, limit: carriageCap + 1)
         let entries = all.prefix(carriageCap).map { item -> [String: Any] in
@@ -636,15 +625,14 @@ enum MCPNoteStructure {
         return (entries, all.count > carriageCap)
     }
 
-    /// A take's parent beyond the grant — the ONE uniform stub (AF-11 F-4's
-    /// RIDER): no id, no title, no kind — nothing distinguishes a FENCED parent
-    /// from a merely unshared one, a scrap's, a dead one or a missing one, so
-    /// it answers a fact of the READABLE take (its parent pointer does not
-    /// resolve within reach) and is a pure function of reach (R-825). Its
-    /// lineage twin — one stub per edge to a far side beyond reach — RETIRED
-    /// at her F-U1-1 ruling (VX-827 U1, "Retire the stub"): that stub spoke a
-    /// row whose far end is hidden, so it counted hidden copies; such an edge
-    /// is now absent (`lineage`), and `beyond_reach` says the lineage is scoped.
+    /// A take's parent beyond the grant — the ONE uniform stub (AF-11): no id, no
+    /// title, no kind — nothing distinguishes a FENCED parent from a merely
+    /// unshared one, a scrap's, a dead one or a missing one, so it answers a fact
+    /// of the READABLE take (its parent pointer does not resolve within reach) and
+    /// is a pure function of reach (R-825). Lineage has no such stub (F-U1-1): one
+    /// per edge to a far side beyond reach would speak a row whose far end is
+    /// hidden, and so count hidden copies; such an edge is absent (`lineage`), and
+    /// `beyond_reach` says the lineage is scoped.
     static var beyondGrantParent: [String: Any] { ["parent_beyond_grant": true] }
 
     /// Where a far-side block lives, as the client may know it.
@@ -657,7 +645,7 @@ enum MCPNoteStructure {
     }
 
     /// Classifies far-side blocks for THIS client (`standing`), batched.
-    /// `liveNoteID` (ladder round 1, F-3) is non-nil on a VERSION read: the
+    /// `liveNoteID` is non-nil on a VERSION read: the
     /// live note whose grant authorized the call — its blocks address as a
     /// readable note (never the stub), its other saved moments as versions,
     /// and its released originals as the family's own (exactly what reading
@@ -712,9 +700,8 @@ enum MCPNoteStructure {
     /// may know it: a block of this note, a released original of this note
     /// (with its text — part of the note's own history), a block of one of
     /// its saved versions, or a block of another note the client can read.
-    /// **A far side beyond the client's reach is LEFT OUT** (VX-827 U1 — her
-    /// F-U1-1 ruling, "Retire the stub", superseding P-13nb-U4-7's per-edge
-    /// stub: an edge appears only when both its ends are readable, so the
+    /// **A far side beyond the client's reach is LEFT OUT** (F-U1-1: an edge
+    /// appears only when both its ends are readable, so the
     /// answer is a pure function of reach — R-825; the caller's
     /// `beyond_reach` says so), exactly as a dead far side is (the lineage
     /// walks' live-endpoint rule). ∝ the note's blocks' edges (both indexes).
@@ -838,7 +825,7 @@ enum MCPNoteStructure {
     /// Each take's commits, newest first, with texts riding newest-first
     /// across the note until `commitTextBudget` is spent; `commitIDs` always
     /// ride with text and must be commits of these takes. The UNPAGED read's
-    /// (a PAGE weighs its commits with its blocks — `fitPage`, U7c; there a
+    /// (a PAGE weighs its commits with its blocks — `fitPage`; there a
     /// stranger "isn't a commit of a take on this page", P-VX256-4).
     static func commits(
         _ db: Database, takeIDs: [String], options: Options
@@ -894,7 +881,7 @@ enum MCPNoteStructure {
     }
 }
 
-/// **A paged `read_note`'s resume point** (VX-256 — D-256-3): the last page
+/// **A paged `read_note`'s resume point** (VX-256): the last page
 /// block's placement `(position, id)`, the read's own order, and the container
 /// it pages (the note, or the saved version) — opaque to the client, base64 of
 /// `n\n<container id>\n<position>\n<placement id>`. It resumes ONLY that
@@ -918,7 +905,7 @@ struct NotePageCursor: Equatable, Sendable {
     }
 
     init?(encoded: String) {
-        // VX-396 (the VX-912 run, B4): a cursor holding U+0000 is not one this
+        // VX-396: a cursor holding U+0000 is not one this
         // server returned (its ids would bind as their prefix) — stale.
         guard let data = Data(base64Encoded: encoded), let text = String(data: data, encoding: .utf8),
               !StoredText.containsNull(text)

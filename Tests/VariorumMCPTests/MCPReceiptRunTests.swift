@@ -4,12 +4,11 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-133 (the VX-981 run, batch 2 — a rider, R-981-2; the record
-// `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 2 RECORD): THE RECEIPT RUN'S COUNT
-// STAYS TRUE. Found at the 13n-b U4 walk: the coalesced line read "u3-walk made 4 changes" where
+// VX-133 (R-981-2; the record `notes/plans/fixes/vx-981-mcp-door-followups.md`): THE RECEIPT
+// RUN'S COUNT STAYS TRUE. Found at a walk: the coalesced line read "u3-walk made 4 changes" where
 // three of the four had been walked back — an undo never touched the run. The run is a pure
-// value now (`MCPReceiptRun`, moved out of the door with its rule unchanged); her line counts the
-// receipts that STAND. RED ON THE SCAFFOLD (`walked` heard nothing): the run kept every act.
+// value (`MCPReceiptRun`); her line counts the receipts that STAND. RED ON THE SCAFFOLD
+// (`walked` heard nothing): the run kept every act.
 
 private func take(_ entry: Int?, client: String = "claude-code", target: String = "n1", runKey: String? = nil)
     -> MCPWriteReceipt
@@ -86,7 +85,7 @@ struct MCPReceiptRunTests {
         #expect(run.standing.map(\.targetID) == ["n1", "n2"], "RED ON THE SCAFFOLD")
     }
 
-    /// **The run's rule, unchanged (13n-b U2):** another client, another target or key, or the
+    /// **The run's rule:** another client, another target or key, or the
     /// window passed starts a new run. A receipt with no entry token (a commit; an unpaired
     /// stamp) joins and stands. GUARDS (green on both trees).
     @Test func theRunsCoalescingRuleIsUnchanged() {

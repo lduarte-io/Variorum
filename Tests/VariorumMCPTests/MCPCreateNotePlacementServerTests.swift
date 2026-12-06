@@ -2,17 +2,17 @@
 //  MCPCreateNotePlacementServerTests.swift
 //  VariorumMCPTests
 //
-//  VX-1039 (the VX-1036 run, batch 1) — THE WIRE'S MINT PLACEMENT, PINNED AS
-//  UNCHANGED. Her book doors learn where a new note is born (N-2: a chapter's
-//  own "+" at that chapter's end; the general doors after the note she is on),
-//  and `Operations.newPostInReading` gains a placement for them. The wire's
+//  VX-1039 — THE WIRE'S MINT PLACEMENT, PINNED. Her book doors place a new
+//  note where it is born (N-2: a chapter's own "+" at that chapter's end; the
+//  general doors after the note she is on), through
+//  `Operations.newPostInReading`'s placement. The wire's
 //  `create_note` with `book_id` is NOT one of those doors: MCPSpec says it files
 //  the note under the book's order — at the END of the book, or with
 //  `section_id` under that chapter — and it mints through `mintNoteEntry` →
 //  `addPostToReading(…, at: .end)` + the section write, never through
-//  `newPostInReading`. This suite is the belt that keeps it so: GREEN on the
-//  pre-batch tree and green after (an unchanged-behavior pin, not a
-//  red-on-old one — nothing about the wire is meant to move).
+//  `newPostInReading`. This suite is the belt that keeps it so: a GUARD, green
+//  on both sides (an unchanged-behavior pin, not a red-on-old one — nothing
+//  about the wire is meant to move).
 //
 
 import Foundation

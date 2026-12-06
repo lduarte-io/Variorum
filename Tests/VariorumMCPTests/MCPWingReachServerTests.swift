@@ -8,11 +8,10 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// 13n-c U6 — THE WING ON THE WIRE, the read side: `show_in_app`'s `wing`
-// target (VX-158 — the brief §8's A, mockup §7) and VX-273's gatherings
-// read as facts under a wing grant ("granting a wing grants access to
-// everything … unless it's deliberately marked private"; gatherings "do NOT
-// become separate grant targets").
+// THE WING ON THE WIRE, the read side: `show_in_app`'s `wing` target (VX-158)
+// and a wing grant reading its gatherings — listed, assembled, searched and
+// shown, everything marked Private fenced — while a gathering is also a grant
+// place of its own (VX-549, the last pin).
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -29,7 +28,7 @@ private func call(
 
 /// A fake app standing where the test says, applying the RULE, recording what
 /// it would have delivered (`MCPHostHooks.show`'s contract).
-/// VX-676 (A JUSTIFIED EDIT, the ritual): the hook takes the request and its dial.
+/// VX-676: the hook takes the request and its dial.
 private final class FakeApp: @unchecked Sendable {
     let standing = LockIsolated(MCPShowRule.Standing.frontmostMainWindow)
     let delivered = LockIsolated<[MCPShowTarget]>([])
@@ -69,7 +68,7 @@ struct MCPWingReachServerTests {
         let app = FakeApp()
         h.host.hooks.show = app.hook
         try await h.within {
-            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road (A JUSTIFIED EDIT)
+            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road
             let variorum = try h.operations.createWing(name: "variorum")
             let studio = try h.operations.createWing(name: "studio")
             let studioBook = try h.operations.createReading(name: "sketches", kind: .book, wingId: studio.id)
@@ -85,7 +84,7 @@ struct MCPWingReachServerTests {
                     "the wing, its name, and who asked — the receipt says it")
             #expect(try consumedAt(h, once) == nil, "a show never spends a once grant")
 
-            // VX-676 (A JUSTIFIED EDIT — the retired refusal): away, it is offered.
+            // VX-676: away, it is offered.
             app.standing.setValue(.notFrontmost)
             let away = try await call(connection, "show_in_app",
                                       ["target": .string("wing"), "wing_id": .string(variorum.id)])
@@ -173,7 +172,7 @@ struct MCPWingReachServerTests {
         let app = FakeApp()
         h.host.hooks.show = app.hook
         try await h.within {
-            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road (A JUSTIFIED EDIT)
+            try h.operations.setMCPShowDial(.moveAtOnce)  // VX-676: the move's road
             let g = try gathered(h)
             let connection = try await h.connect(as: "claude-code")
             let bookGrant = try #require(try h.approve("claude-code", spec(.edit, .book, g.book.id)))
@@ -230,8 +229,8 @@ struct MCPWingReachServerTests {
 
             // A FENCED gathering (a stale Private stamp — no op mints one, a
             // synced row could) is admitted by the wing grant's listing and
-            // refused by the rule (the U6-5 mutation M7 found this case
-            // missing: the listing's prefilter alone had kept it honest).
+            // refused by the rule (a mutation run found this case missing:
+            // the listing's prefilter alone had kept it honest).
             try stampPrivate(h, g.gathering.id)
             #expect(!(try books(try await call(connection, "list_books", [:]))).contains {
                 $0["id"] as? String == g.gathering.id
@@ -242,17 +241,14 @@ struct MCPWingReachServerTests {
         }
     }
 
-    /// **VX-549 — FLIPPED DELIBERATELY** (VX-548 batch 3; her sitting
-    /// 2026-10-27, RATIFIED: "the supersession of VX-273's facts-only rule is
-    /// RATIFIED. Gathering joins the grant scopes … write_new mints the note
-    /// bookless in the wing and applies the rule's tags so it assembles in").
-    /// This pin was `aGatheringStaysNoGrantsScopeAndNoWritesTarget`: no grant
-    /// could name a gathering, and `create_note` into one answered "as a book
-    /// that isn't there, under a wing EDIT grant". Now a grant NAMES it (its
-    /// own scope kind — the BOOK road still refuses its id), and a wing EDIT
-    /// grant writes a new note into it (a place of the wing, as its books are
-    /// — PROVISIONAL MB-16), the note wearing the rule's tag. A gathering is
-    /// still no BOOK for a membership act (`add_note_to_book` refuses).
+    /// **VX-549 — A GATHERING IS A GRANT SCOPE** (superseding VX-273's
+    /// facts-only rule): a grant NAMES it (its own scope kind — the BOOK road
+    /// still refuses its id), and a wing EDIT grant writes a new note into it
+    /// (a place of the wing, as its books are — MB-16), the note wearing the
+    /// rule's tag. A gathering is still no BOOK for a membership act
+    /// (`add_note_to_book` refuses). RED ON OLD: no grant could name a
+    /// gathering, and `create_note` into one answered as a book that isn't
+    /// there, under a wing EDIT grant.
     @Test func aGatheringIsAGrantScopeAndANewNotesTargetButNoBookStill() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

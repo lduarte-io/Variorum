@@ -3,19 +3,18 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE EDIT RUNG's PARITY INSIDE A NOTE on the wire** (VX-184 U4 — VX-195;
-/// her ruling R-VX184-1, "We defined Edit as 'as capable as you at the
-/// keyboard', we need to make that true"). Thin projections of
+/// **THE EDIT RUNG's PARITY INSIDE A NOTE on the wire** (VX-195; R-VX184-1: the
+/// edit rung is as capable as she is at the keyboard). Thin projections of
 /// `Operations+MCPNoteEdits` — her own doors' acts on a note's comments, takes,
 /// commits, title and lenses — each the edit rung's two decisions (AF-10 (a)):
 /// the SNAPSHOT (`onNote`, `spendsAfter: false`) speaks the refusal and raises
 /// the just-in-time ask — the ONE not-shared answer for anything unreachable (a
-/// dead, foreign, version's or scraps id), `rungTooLow` + the asked sentence for
-/// a live holder below edit — then a `WriteGuard` re-resolves the note from the
-/// act's own rows INSIDE its transaction, decides at EDIT, and spends any once
-/// grant there. ONE client-named undo entry per act (P-13nb-U2-4; the record's
-/// call 1). Private, Seal and Own stay hers alone (R-VX184-2): nothing here
-/// touches them — `lock_take` is a TAKE's lock, never the note's seal.
+/// dead, foreign, version's or scraps id), `rungTooLow` + the asked sentence
+/// for a live holder below edit — then a `WriteGuard` re-resolves the note from
+/// the act's own rows INSIDE its transaction, decides at EDIT, and spends any
+/// once grant there. ONE client-named undo entry per act (P-13nb-U2-4).
+/// Private, Seal and Own stay hers alone (R-VX184-2): nothing here touches them
+/// — `lock_take` is a TAKE's lock, never the note's seal.
 extension MCPWriteTools {
     enum NoteEditJob: Sendable {
         case editComment(commentID: String, text: String, expectedText: String)
@@ -69,7 +68,7 @@ extension MCPWriteTools {
         }
     }
 
-    // MARK: - The wire's own refusals (P-U4-WORDS, 13s-a sweepable)
+    // MARK: - The wire's own refusals (P-U4-WORDS)
 
     /// `edit_comment`'s stale read (`expected_text` no longer matches).
     static let commentChangedWords =
@@ -290,7 +289,7 @@ extension MCPWriteTools {
                 let result = try ops.restoreCommitForClient(
                     commitID, client: clientName, undoLabel: label(.commitRestore),
                     guardedBy: guardEdit(clientName) { db in [try Queries.mcpContainerOf(commit: commitID, db)] })
-                // VX-254 (D-254-2): the digest of the take's text as it now
+                // VX-254: the digest of the take's text as it now
                 // stands — the commit's text, once restored.
                 var answer: [String: Any] = [
                     "commit_id": commitID, "take_id": result.take.id, "block_id": result.take.blockId,

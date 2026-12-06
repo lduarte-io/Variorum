@@ -5,11 +5,11 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-184 ladder round 2 — P1 IN THE BATCH AND LINK PRE-CHECKS, pinned ON THE
-// PLAN (the house's P1 pin form: `OwnershipHideAndBadgesTests.theBadgeFacts…`,
+// VX-184 — P1 IN THE BATCH AND LINK PRE-CHECKS, pinned ON THE PLAN (the
+// house's P1 pin form: `OwnershipHideAndBadgesTests.theBadgeFacts…`,
 // `MCPGrantPlacesTests.theOfferedBooksRead…`). `add_takes`, `add_comments` and
 // `link_versions` check up to 200 given block ids against their note(s) before
-// the act; until this pass that check read every live placement of the note —
+// the act; before the fix that check read every live placement of the note —
 // cost ∝ the document, P1's letter broken (OverallModel §5). The shipped
 // statement must let the GIVEN ids drive: each id seeks its one live placement
 // through `uq_cblock_ownership`, never the note's placements through

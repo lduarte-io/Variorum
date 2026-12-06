@@ -2,11 +2,10 @@
 //  MCPPlaceTwiceFacesTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-565 — THE PROBE'S FACE HALF (the VX-620 run, batch 3; the record
-//  `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`, BATCH 3 RECORD). Her
-//  report: "PlanetLillian (and "o ladrão de raios") show twice in the pane with
-//  different rungs." The headless half (`MCPPlaceTwiceProbeTests`) finds her shape
-//  gone since VX-393 and proves every other way one place lists twice is an honest
+//  VX-565 — THE PROBE'S FACE HALF (the record
+//  `notes/plans/fixes/vx-620-run-mcp-umbrella-remainder.md`): one place shown twice in
+//  the pane with different rungs. The headless half (`MCPPlaceTwiceProbeTests`) finds
+//  the reported shape gone since VX-393 and proves every other way one place lists twice is an honest
 //  second row. This half reads the WORDS each such pair of Shared with AI rows
 //  wears — exactly what `MCPSharedRowView` draws: the place's title, its kind chip,
 //  its distinguisher (`MCPPane.distinguisher`, from the door's ladder) and the detail

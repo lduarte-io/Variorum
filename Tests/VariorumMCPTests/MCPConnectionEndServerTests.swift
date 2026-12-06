@@ -9,17 +9,13 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-394 (VX-348 U5 — the run record `notes/plans/fixes/vx-348-prelaunch-sweep.md`
-// §U5, VX-394's section): "partway through a long Claude Code session (around
-// 3–4 AM, Mac likely idle), all Variorum tools vanished with 'MCP server
-// disconnected'. The app still showed 'running'." The traced kill path is the
-// library LOCKING (Castle's re-lock on sleep, screen lock or time away — counted
-// from HER use of Variorum, never a client's calls): the lock detaches the door,
-// the server stops and hangs up every connection, and the next unlock starts it
-// again, "running". Nothing said a connection had ended, or why. Each
-// connection that ends now leaves ONE line in the activity log saying how —
-// the client closed it, the library closed, the switch went off, or a message
-// was over the cap — so the log tells "the client ended it" from "Variorum did".
+// VX-394 — A DROPPED CONNECTION SAYS WHY. Red on old: a connection ended — the
+// library closing, the switch going off — and nothing said it had ended, or why,
+// while the pane still read "running". Each connection that ends leaves ONE line
+// in the activity log saying how — the client closed it, the library closed, the
+// switch went off, or a message was over the cap — so the log tells "the client
+// ended it" from "Variorum did". (A lock ends no connection: it suspends a
+// running server — VX-818.)
 
 private func call(
     _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value] = [:]
@@ -84,10 +80,10 @@ struct MCPConnectionEndServerTests {
         }
     }
 
-    /// The library's closing road (a lock — her report's 3–4 AM case — or
-    /// opening another library): the line is written BEFORE the store closes,
-    /// by the app's lock road, and the hang-up that follows never says it
-    /// again.
+    /// The library's closing road (another library opened in its place; a
+    /// lock suspends a running server instead — VX-818): the line is written
+    /// BEFORE the store closes, by the app's `macWillLock` road, and the
+    /// hang-up that follows never says it again.
     @Test func theLibraryClosingIsSaidBeforeTheStoreGoesAndNeverTwice() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -104,7 +100,7 @@ struct MCPConnectionEndServerTests {
         }
     }
 
-    /// A message past the session's cap is answered and closed (VX-184 U1) —
+    /// A message past the session's cap is answered and closed (VX-184) —
     /// and its end says so.
     @Test func aMessageOverTheCapEndsTheConnectionAndSaysSo() async throws {
         let h = try ServerHarness()
@@ -129,9 +125,9 @@ struct MCPConnectionEndServerTests {
         #expect(logged.map(\.0) == ["big-sender"] && logged.map(\.1) == [MCPConnectionEnd.overLimit.act], "\(logged)")
     }
 
-    // MARK: - The fix leg (the batch's red, live-confirmed): a stop that LETS GO of its host
+    // MARK: - A stop that LETS GO of its host (red, live-confirmed)
 
-    /// **RED ON OLD (the U5 batch's finding):** the app's door stops its host
+    /// **RED ON OLD:** the app's door stops its host
     /// and drops it in the same breath (`MCPDoor.stopServer` — `host = nil`), so
     /// the host is gone before its sessions finish ending. A session's end ran
     /// through the host (`[weak self]` — `if let self { self.ended(session) }`),

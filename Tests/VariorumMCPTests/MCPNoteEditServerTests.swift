@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U4 — VX-195, THE NOTE at EDIT (R-VX184-1): `rename_note` — her title
+// VX-195, THE NOTE at EDIT (R-VX184-1): `rename_note` — her title
 // doors (trimmed, a blank or null title clears; a title is library metadata,
 // so a seal does not freeze it) — and `delete_lens` — her `deleteLens` (the
 // lens and its picks go; what the note shows is untouched). ONE client-named

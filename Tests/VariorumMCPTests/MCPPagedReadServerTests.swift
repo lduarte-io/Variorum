@@ -9,23 +9,21 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-256 (VX-336 U7 — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U7 UNIT RECORD D-256-1…10 and THE ORCHESTRATOR'S RULINGS ON U7's FORKS: F-256-1…7 all
-// (a); P-VX256-1's numbers 50 / 200 / 32,000): A BIG NOTE READS IN PAGES. Her bilingual
-// book's chapters read `with_ids` at 100–133k characters — past the client's tool-output
-// cap, so the answer spilled to a file and an agent without a filesystem could not check
-// its own work. `read_note` now pages: `limit` (blocks per page, 1–200, 50 with a cursor
-// alone) and `cursor` (the previous page's `next_cursor`), a page also ending once its
-// takes' text passes 32,000 characters (a block is never split; the first block always
-// rides whole). `ids_only` answers each take's `sha256` in place of its text, so a whole
-// note is checked against a source cheaply. Every page is the with-ids object; the first
-// says `block_count`; `next_cursor` comes back only while blocks remain.
+// VX-256 (the record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`; P-VX256-1's
+// numbers 50 / 200 / 32,000): A BIG NOTE READS IN PAGES. Her bilingual book's chapters
+// read `with_ids` at 100–133k characters — past the client's tool-output cap, so the
+// answer spilled to a file and an agent without a filesystem could not check its own
+// work. `read_note` pages: `limit` (blocks per page, 1–200, 50 with a cursor alone) and
+// `cursor` (the previous page's `next_cursor`), a page also ending as soon as the next
+// block would carry the WHOLE SERIALIZED ANSWER past 32,000 characters (a block is never
+// split; one larger than what its page has left comes alone). `ids_only` answers each
+// take's `sha256` in place of its text, so a whole note is checked against a source
+// cheaply. Every page is the with-ids object; the first says `block_count`;
+// `next_cursor` comes back only while blocks remain.
 //
-// U7c (P-VX256-1 re-ruled — THE ORCHESTRATOR ON U7's WINDOW): the page budget now bounds
-// the WHOLE SERIALIZED ANSWER, not the take text — a page ends at `limit` blocks or as soon
-// as the next block would carry the answer past 32,000 characters (a block larger than
-// what its page has left comes alone). The two pins whose meaning that changed are
-// re-pinned below, each edit commented; `MCPPageAnswerBudgetServerTests` pins the rule.
+// The budget once bounded the take text alone; the pins below whose fixture tells the
+// two budgets apart say so where they stand, and `MCPPageAnswerBudgetServerTests` pins
+// the rule.
 //
 // Wire only (the SDK's own client over a real socket). Each pin compiles on the tree
 // before VX-256 — the new arguments are named by string, every expected digest is the
@@ -152,11 +150,10 @@ struct MCPPagedReadServerTests {
     /// `cursor` alone reads 50; `limit` clamps to 1…200 like `list_notes`; an empty note
     /// is one empty page; a page that ends exactly at the note's end says no cursor.
     ///
-    /// U7c re-pin (P-VX256-1 re-ruled): `limit: 1000` read [200, 5] — but under the answer
-    /// budget no 200-block page fits (the smallest block entry, its two ids and its take's,
-    /// is ≈ 207 characters, so ≈ 150 blocks reach 32,000), so the clamp is no longer seen as
-    /// a 200-block page. It is pinned as what it is — the parse: `limit: 1000` reads exactly
-    /// as `limit: 200` does, page for page.
+    /// Under the answer budget no 200-block page fits (the smallest block entry, its two
+    /// ids and its take's, is ≈ 207 characters, so ≈ 150 blocks reach 32,000), so the clamp
+    /// is never seen as a 200-block page. It is pinned as what it is — the parse:
+    /// `limit: 1000` reads exactly as `limit: 200` does, page for page.
     @Test func aCursorAloneReadsFiftyAndTheLimitClamps() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -175,7 +172,7 @@ struct MCPPagedReadServerTests {
             #expect(blocks(fifty).first?["block_id"] as? String == w.blockIDs[3])
 
             let big = try await pages(connection, ["note_id": .string(w.note.id), "limit": 1000])
-            // U7c re-pin: [200, 5] → the limit-200 read's own pages (see the doc comment).
+            // The clamp, as the parse: the limit-200 read's own pages (see the doc comment).
             let twoHundred = try await pages(connection, ["note_id": .string(w.note.id), "limit": 200])
             #expect(big.map { blocks($0).map { $0["block_id"] as? String ?? "" } }
                         == twoHundred.map { blocks($0).map { $0["block_id"] as? String ?? "" } },
@@ -198,26 +195,25 @@ struct MCPPagedReadServerTests {
         }
     }
 
-    // MARK: - P-256-2: the page budget (re-pinned at U7c: the answer, not the take text)
+    // MARK: - P-256-2: the page budget (the answer, not the take text)
 
     /// A page also ends once the answer would pass 32,000 characters — the first block
     /// always whole: blocks of 20,000 read one per page; a 40,000-character block is a page
     /// alone, and the small blocks after it share the next; four of 10,600 read as two and
     /// two. Under `ids_only` the answer budget bounds the page too; three digests fit it.
     ///
-    /// U7c re-pin (P-VX256-1 re-ruled): `tens` was four blocks of 10,000 read as three, then
-    /// one — true under both budgets, so it no longer told them apart. At 10,600 a block,
-    /// three blocks' TEXT (31,800) fits the old take-text budget, while their ANSWER (≈ 210
-    /// characters more a block, plus the header) does not: [3, 1] before, [2, 2] now. The
-    /// `ids_only` line's meaning changed too (it said "the limit governs"): the answer budget
-    /// governs, and three small entries are well within it.
+    /// Why `tens` is four blocks of 10,600: three blocks' TEXT (31,800) fits the old
+    /// take-text budget, while their ANSWER (≈ 210 characters more a block, plus the header)
+    /// does not — [3, 1] under the old budget, [2, 2] under the answer's — so the case tells
+    /// the two budgets apart (four blocks of 10,000 read as three, then one, under both).
+    /// Under `ids_only` the answer budget governs, and three small entries are well within it.
     @Test func aPageEndsAtItsTextBudgetNeverSplittingABlock() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
         try await h.within {
             let twenties = try longNote(h, title: "twenties", count: 3) { String(repeating: "\($0)", count: 20_000) }
             let opener = try longNote(h, title: "opener", count: 3) { $0 == 0 ? String(repeating: "x", count: 40_000) : "short \($0)" }
-            // U7c re-pin: 10,000 → 10,600 (see the doc comment).
+            // 10,600, not 10,000: the case that tells the two budgets apart (see the doc comment).
             let tens = try longNote(h, title: "tens", count: 4) { String(repeating: "\($0)", count: 10_600) }
             let connection = try await h.connect(as: "claude-code")
             for book in [twenties.book, opener.book, tens.book] {
@@ -233,11 +229,11 @@ struct MCPPagedReadServerTests {
             }
             #expect(shownText?.count == 40_000, "the block rides whole")
             let c = try await pages(connection, ["note_id": .string(tens.note.id), "limit": 10])
-            // U7c re-pin: [3, 1] → [2, 2] — 31,800 characters of text fit the old budget; the
-            // three blocks' answer does not.
+            // [2, 2]: 31,800 characters of text fit the old budget; the three blocks' answer
+            // does not.
             #expect(c.map { blocks($0).count } == [2, 2], "two blocks' answer fits; three's would not")
             let ids = try await pages(connection, ["note_id": .string(twenties.note.id), "limit": 10, "ids_only": true])
-            // U7c: the expectation stands; its meaning is the answer budget's (it said the limit governs).
+            // The answer budget governs here, not the limit.
             #expect(ids.map { blocks($0).count } == [3], "ids_only's three digest entries fit the answer budget")
             await h.hangUp(connection)
         }
@@ -416,7 +412,7 @@ struct MCPPagedReadServerTests {
     // MARK: - P-256-7: a once grant reads one page
 
     /// A note shared ONCE is spent by its first read — page 1 — so page 2 refuses as any
-    /// second read does (AF-7's rule, unchanged; P-VX256-3 for her eye).
+    /// second read does (AF-7's rule; P-VX256-3).
     @Test func aOnceGrantIsSpentByTheFirstPage() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
@@ -436,7 +432,7 @@ struct MCPPagedReadServerTests {
         }
     }
 
-    /// A STALE cursor never spends a once grant (D-256-6: the cursor's container is checked
+    /// A STALE cursor never spends a once grant (the cursor's container is checked
     /// after the decision and BEFORE the spend): another note's cursor answers stale, and the
     /// once grant then still reads its note.
     @Test func aStaleCursorNeverSpendsAOnceGrant() async throws {
@@ -598,16 +594,15 @@ struct MCPPagedReadServerTests {
     /// tray counts toward that page's budget (a 28,000-character deleted block leaves room
     /// for one more block only, the page within 32,000).
     ///
-    /// U7c re-pin (P-VX256-1 re-ruled — the first page's carriage counts toward its ANSWER):
-    /// at 31,000 the tray plus its one block now answered PAST the budget, the page holding
-    /// that block only by the one-block floor — no longer "room for one more block". At
-    /// 28,000 the one block fits within the answer budget and a second does not, while the
-    /// old take-text budget seated two (28,000 + 2,000 + 2,000).
+    /// The first page's carriage counts toward its ANSWER (P-VX256-1): at 31,000 the tray
+    /// plus its one block answers PAST the budget, the page holding that block only by the
+    /// one-block floor. At 28,000 the one block fits within the answer budget and a second
+    /// does not, while the old take-text budget seated two (28,000 + 2,000 + 2,000).
     @Test func theNoteWideCarriageRidesTheFirstPage() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }
         try await h.within {
-            // U7c re-pin: the tray block 31,000 → 28,000 (see the doc comment).
+            // The tray block is 28,000, not 31,000: room for exactly one block (see the doc comment).
             let w = try longNote(h, count: 5) { $0 == 0 ? String(repeating: "g", count: 28_000) : String(repeating: "\($0)", count: 2_000) }
             try h.operations.deleteBlock(w.blockIDs[0])
             _ = try h.operations.saveNoteVersion(w.note.id)
@@ -619,7 +614,7 @@ struct MCPPagedReadServerTests {
             ])
             try #require(paged.count >= 2, "more than one page")
             #expect(blocks(paged[0]).count == 1, "28,000 of tray + 2,000 leaves no room for a second block")
-            // U7c: the page, carriage and all, answers within the budget.
+            // The page, carriage and all, answers within the budget.
             let firstPage = try await call(connection, [
                 "note_id": .string(w.note.id), "with_tray": true, "with_versions": true, "limit": 10,
             ])
@@ -653,8 +648,9 @@ struct MCPPagedReadServerTests {
 
 /// With none of the new arguments, every `read_note` form answers EXACTLY as before —
 /// each expected answer written out here byte for byte (the ids interpolated, the
-/// stamps read from the rows), so the guard is green on the tree before VX-256 and must
-/// stay green after it. `export_note` ignores the new arguments altogether.
+/// stamps read from the rows), so the guard was green on the tree before VX-256 and
+/// stays green after it. `export_note` declares none of the new arguments and refuses
+/// them in words (VX-606).
 @Suite("VX-256 — every read form without the new asks is byte-unchanged (a guard)", .serialized)
 struct MCPReadFormsUnchangedServerTests {
     @Test func everyFormWithoutTheNewAsksIsByteUnchanged() async throws {
@@ -677,9 +673,9 @@ struct MCPReadFormsUnchangedServerTests {
             let lens = try h.operations.createLens(post: note.id, name: "view")
             _ = try h.operations.setLensChoice(lens: lens.id, block: second.block.id, variant: other.id)
             try h.operations.deleteBlock(gone.block.id)
-            // VX-827 U2 — VX-810, A DELIBERATE FLIP (justified re-pin): every JSON
-            // form grows the note's own `tag_ids` + `tags` (the header's, by path);
-            // the golden note wears one so the bytes pin both keys' place and form.
+            // VX-810: every JSON form carries the note's own `tag_ids` + `tags` (the
+            // header's, by path); the golden note wears one so the bytes pin both
+            // keys' place and form.
             let draft = try h.operations.createTag(name: "draft")
             _ = try h.operations.applyTag(draft.id, toPost: note.id)
             let connection = try await h.connect(as: "claude-code")
@@ -723,11 +719,9 @@ struct MCPReadFormsUnchangedServerTests {
             let plainText = try await call(connection, ["note_id": .string(note.id)])
             let document = try await h.database.read { try Queries.variorumDocumentText($0, postID: note.id) }
             #expect(text(plainText) == document, "the Level 0 text form")
-            // VX-606 — A DELIBERATE FLIP (the VX-648 run, batch 2; her word
-            // "refuse undeclared arguments on every tool"): export_note declares
-            // only note_id, so `limit` / `ids_only` were IGNORED in silence here
-            // (the pinned "ignores the new arguments") — MID-3's class. Now they
-            // refuse in words, and the declared call stays byte-unchanged.
+            // VX-606: export_note declares only note_id, so `limit` / `ids_only`
+            // refuse in words (an undeclared argument refuses on every tool), and
+            // the declared call stays byte-unchanged.
             let rendered = try await h.database.read { try Queries.renderedText($0, containerID: note.id) }
             let exported = try await call(connection, "export_note", ["note_id": .string(note.id)])
             #expect(exported.isError != true && text(exported) == rendered, "export_note's declared form, unchanged")

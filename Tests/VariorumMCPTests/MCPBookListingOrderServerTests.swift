@@ -7,7 +7,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-1026 (the VX-1085 run, batch 6 — Confirmed): `list_notes(book_id)` listed
+// VX-1026: `list_notes(book_id)` listed
 // the book's STORED HAND ORDER (`reading_post.position`) whatever the book shows:
 // its saved sort, its pinned notes floating, its chapters. The order she sees is
 // the ONE order home's (`Queries.assembleReading` — every mode, the stepper and
@@ -131,7 +131,7 @@ struct MCPBookListingOrderServerTests {
 
     /// A book whose note limit was lowered below its notes (legal — further
     /// adds refuse) lists EVERY member, in the order she sees, and `list_books`
-    /// counts the same set (round 1 F2: the count IS what `list_notes` emits).
+    /// counts the same set (the count IS what `list_notes` emits).
     /// R-825: the cap must not let a member the client cannot reach take a slot
     /// from one it can — here a Private member, first in the book's order.
     @Test func aBookOverItsCapListsEveryReadableMemberInItsOrder() async throws {

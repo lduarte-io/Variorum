@@ -3,14 +3,14 @@ import MCP
 
 @testable import VariorumMCP
 
-// THE CATALOG'S ARMS (VX-825 — the two-store pin's walk; the run record's BATCH 1
-// RECORD carries the table). Every tool the door serves, its landed arms and its
-// refusals — the not-shared shape on a hidden target (A passes a hidden id, B
-// and C the same string naming nothing), the rung, the tool's own refusals, and
-// the arms that meet a hidden thing BESIDE a reachable one (the counted arms,
-// the name guard, ownership, capacity, a frozen holder, a Private collecting
-// book, a tag worn only beyond reach). Ordered: reads first, then the rungs
-// upward, each act on rows no later arm needs in their old state.
+// THE CATALOG'S ARMS (VX-825 — the two-store pin's walk). Every tool the door
+// serves, its landed arms and its refusals — the not-shared shape on a hidden
+// target (A passes a hidden id, B and C the same string naming nothing), the
+// rung, the tool's own refusals, and the arms that meet a hidden thing BESIDE a
+// reachable one (the counted arms, the name guard, ownership, capacity, a frozen
+// holder, a Private collecting book, a tag worn only beyond reach). Ordered:
+// reads first, then the rungs upward, each act on rows no later arm needs in
+// their old state.
 
 private func s(_ string: String) -> Value { .string(string) }
 
@@ -54,7 +54,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "list_notes · a hidden wing", tool: "list_notes") { w, _ in ["wing_id": s(w.attic)] },
         CatalogArm(label: "list_notes · a hidden owned book", tool: "list_notes") { w, _ in ["book_id": s(w.vault)] },
         CatalogArm(label: "list_notes · a hidden Private book", tool: "list_notes") { w, _ in ["book_id": s(w.diary)] },
-        // VX-827 U2 — VX-810: the list-by-tag road. In A a Private member of the
+        // VX-810: the list-by-tag road. In A a Private member of the
         // shared book and a hidden note's BLOCK wear #board, a hidden Private
         // Studio note wears #idea (the gathering's rule), #secret-topic is worn
         // only beyond reach and the hidden wing's note wears its own
@@ -83,13 +83,13 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "read_note · card, everything", tool: "read_note") { w, _ in
             ["note_id": s(w.card), "with_ids": .bool(true), "with_lineage": .bool(true), "with_commits": .bool(true),
              "with_lenses": .bool(true), "with_tray": .bool(true), "with_versions": .bool(true)] },
-        // VX-827 U1 (her F-U1-1 ruling, "Retire the stub"): RED ON THE OLD
-        // STUB — A's answer carried one `beyond_grant` per edge to a hidden
-        // relative (the Pool copy, the Private note, the hidden wing's note,
-        // the Journal entry); now each is absent and beyond_reach says so.
+        // F-U1-1 (the stub retired): RED ON THE OLD STUB — A's answer carried
+        // one `beyond_grant` per edge to a hidden relative (the Pool copy, the
+        // Private note, the hidden wing's note, the Journal entry); now each is
+        // absent and beyond_reach says so.
         CatalogArm(label: "read_note · kin with lineage (hidden relatives in the Pool, a Private note, a hidden wing, the Journal)",
                    tool: "read_note") { w, _ in ["note_id": s(w.kin), "with_lineage": .bool(true)] },
-        // VX-827 U1 — VX-817's list_note_lineage: a peer appears only when both
+        // VX-817's list_note_lineage: a peer appears only when both
         // its ends are readable — hidden relatives are absent, never counted.
         CatalogArm(label: "list_note_lineage · kin (hidden relatives beside a readable copy in Studio)",
                    tool: "list_note_lineage") { w, _ in ["note_id": s(w.kin)] },
@@ -113,7 +113,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["note_id": s(w.privateShared)] },
         CatalogArm(label: "read_note · a hidden lens on card", tool: "read_note") { w, _ in
             ["note_id": s(w.card), "lens_id": s(w.secretLens)] },
-        // VX-827 U2 — VX-815: an empty note the client may read says so (its
+        // VX-815: an empty note the client may read says so (its
         // text forms: one sentence naming it; with ids: blocks []).
         CatalogArm(label: "read_note · an empty note (text)", tool: "read_note") { w, _ in ["note_id": s(w.empty)] },
         CatalogArm(label: "read_note · an empty note, with ids", tool: "read_note") { w, _ in
@@ -174,7 +174,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "create_note · into the shared book", tool: "create_note",
                    args: { w, _ in ["book_id": s(w.shared), "title": s("filed"), "text": s("Filed words.")] },
                    capture: { ["filed": $0["note_id"] as? String ?? ""] }),
-        // VX-814 (batch 3): born wearing a tag a hidden PRIVATE book collects
+        // VX-814: born wearing a tag a hidden PRIVATE book collects
         // (#idea — the Diary's would-be seat bells, A-809-11) and a path only a
         // HIDDEN wing's tag wears (per-wing vocabulary: Studio mints its own),
         // then the client's next read of it.
@@ -194,7 +194,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["wing_id": s(w.studio), "document": s("Imported words.")] },
         CatalogArm(label: "import_document · a book named as a hidden one is", tool: "import_document") { w, _ in
             ["wing_id": s(w.studio), "book": .object(["name": s("Twin import"), "documents": .array([s("One.")])])] },
-        // VX-816 (the VX-878 run, batch 3): the name guard checks the TARGET'S
+        // VX-816: the name guard checks the TARGET'S
         // WING — a book of another wing, readable or hidden, never blocks the
         // name (both filters compose: readable AND in the wing).
         CatalogArm(label: "import_document · into Studio, a book named as a readable Home book is (VX-816)",
@@ -202,7 +202,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["wing_id": s(w.studio), "book": .object(["name": s("Doomed"), "documents": .array([s("One.")])])] },
         CatalogArm(label: "apply_tag · card, a new path", tool: "apply_tag") { w, _ in ["note_id": s(w.card), "tag": s("brand-new")] },
         CatalogArm(label: "apply_tag · a hidden note", tool: "apply_tag") { w, _ in ["note_id": s(w.secretNote), "tag": s("x")] },
-        // VX-812 (batch 3): the list form — a note it may tag, a note it may
+        // VX-812: the list form — a note it may tag, a note it may
         // only read (the rung's refusal, its ask), a hidden note (the one shape).
         CatalogArm(label: "apply_tag · a list: card, a read-only note, a hidden note", tool: "apply_tag") { w, _ in
             ["note_ids": .array([s(w.card), s(w.loose), s(w.secretNote)]), "tag": s("listed")] },
@@ -243,12 +243,11 @@ extension MCPTwoStoreCatalogServerTests {
             ["book_id": s(w.shared), "rule": .object(["tag": s("board")])] },
         CatalogArm(label: "set_book_rule · a hidden book", tool: "set_book_rule") { w, _ in
             ["book_id": s(w.secretBoard), "rule": .object(["tag": s("board")])] },
-        // VX-813 (batch 2): create_book's birth order (write new on the wing).
+        // VX-813: create_book's birth order (write new on the wing).
         CatalogArm(label: "create_book · with an order", tool: "create_book") { w, _ in
             ["name": s("Ordered"), "wing_id": s(w.studio),
              "order": .object(["sort_field": s("entry_date"), "sort_dir": s("desc")])] },
-        // VX-943 (the VX-915 run, batch 6 — justified edit): the link's edge_id
-        // is captured for unlink_versions' arms (the answer is unchanged).
+        // VX-943: the link's edge_id is captured for unlink_versions' arms.
         CatalogArm(label: "link_versions · card and second", tool: "link_versions",
                    args: { w, _ in
                        ["note_a": s(w.card), "note_b": s(w.work),
@@ -260,7 +259,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "link_versions · with a hidden note", tool: "link_versions") { w, _ in
             ["note_a": s(w.card), "note_b": s(w.secretNote),
              "pairs": .array([.object(["block_a": s(w.cardBlock), "block_b": s(w.secretBlock)])])] },
-        // VX-943 (the VX-915 run, batch 6): unlink_versions — the link just made
+        // VX-943: unlink_versions — the link just made
         // (landed), the same id again (gone, in words), and two of kin's links to
         // a HIDDEN note (a Private member, the daily Journal's entry) — in A real
         // edges with a readable end, in B and C ids naming nothing: one shape.
@@ -272,7 +271,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["edge_id": s(w.privateLink)] },
         CatalogArm(label: "unlink_versions · kin's link to the daily Journal's entry", tool: "unlink_versions") { w, _ in
             ["edge_id": s(w.journalLink)] },
-        // VX-977 (the VX-981 run, batch 2): the ruled EDIT rung — the write-new
+        // VX-977 (P-915-B6-1): the EDIT rung — the write-new
         // pair's link made on the wire, its unlink refused at the rung (the
         // rung-too-low family with the asked sentence), and rung one's link to a
         // HIDDEN note: the one shape before any rung (B and C: an id naming nothing).
@@ -354,8 +353,8 @@ extension MCPTwoStoreCatalogServerTests {
         // tray ("Gamma.", one take: the plain divide), a cuts entry naming a
         // hidden take (judged by the block's own fan alone), and a hidden block
         // in each form answering the one shape.
-        // VX-159 (justified edit): the second block's id is captured
-        // for merge_blocks' landed arm below (the answer is unchanged).
+        // VX-159: the second block's id is captured for merge_blocks' landed
+        // arm below.
         CatalogArm(label: "divide_block · work's block, takes bottom", tool: "divide_block",
                    args: { w, _ in
                        ["block_id": s(w.workBlock2), "second_half_starts_with": s("mma."), "takes": s("bottom")] },
@@ -396,7 +395,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["note_id": s(w.second), "wing_id": s(w.attic)] },
         CatalogArm(label: "move_note_to_wing · a hidden note", tool: "move_note_to_wing") { w, _ in
             ["note_id": s(w.privateShared), "wing_id": s(w.studio)] },
-        // VX-812 (batch 3): the list form — the filed note moves; the hidden
+        // VX-812: the list form — the filed note moves; the hidden
         // Private member answers its item's one shape.
         CatalogArm(label: "move_note_to_wing · a list: the filed note and a hidden note", tool: "move_note_to_wing") { w, c in
             ["note_ids": .array([s(c["filed"] ?? ""), s(w.privateShared)]), "wing_id": s(w.studio)] },
@@ -411,7 +410,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "remove_tag · not worn", tool: "remove_tag") { w, _ in ["note_id": s(w.card), "tag": s("nope")] },
         CatalogArm(label: "remove_tag · a hidden note", tool: "remove_tag") { w, _ in
             ["note_id": s(w.secretNote), "tag": s("secret-topic")] },
-        // VX-812 (batch 3): the list form — card's #brand-new comes off; the
+        // VX-812: the list form — card's #brand-new comes off; the
         // hidden note answers its item's one shape.
         CatalogArm(label: "remove_tag · a list: card #brand-new and a hidden note", tool: "remove_tag") { w, _ in
             ["note_ids": .array([s(w.card), s(w.secretNote)]), "tag": s("brand-new")] },
@@ -479,7 +478,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "set_starred · the shared book", tool: "set_starred") { w, _ in ["book_id": s(w.shared), "starred": .bool(true)] },
         CatalogArm(label: "set_starred · a hidden note", tool: "set_starred") { w, _ in ["note_id": s(w.secretNote), "starred": .bool(true)] },
         CatalogArm(label: "set_starred · a hidden book", tool: "set_starred") { w, _ in ["book_id": s(w.vault), "starred": .bool(true)] },
-        // VX-813 (batch 2): the book's order — on a book whose hidden members
+        // VX-813: the book's order — on a book whose hidden members
         // exist (the answer must not vary), the same order again, a gathering
         // (edit on its wing), set_book_rule's order option (edit on the book),
         // and the one shape on a hidden book.
@@ -509,7 +508,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "unarchive_book · that book", tool: "unarchive_book") { w, _ in ["book_id": s(w.doomed)] },
         CatalogArm(label: "archive_book · a hidden book", tool: "archive_book") { w, _ in ["book_id": s(w.vault)] },
         CatalogArm(label: "unarchive_book · a hidden book", tool: "unarchive_book") { w, _ in ["book_id": s(w.atticBook)] },
-        // VX-807 (batch 2): the book move — Traveler carries a Private member,
+        // VX-807: the book move — Traveler carries a Private member,
         // a member a hidden book also holds, a hidden waiting note, and a hidden
         // twin of its name waits in Studio (A); the one shape on a hidden book,
         // a hidden wing and the daily Journal; a gathering's own sentence.
@@ -529,7 +528,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "list_books · after the acts", tool: "list_books") { _, _ in [:] },
         CatalogArm(label: "list_notes · the shared book after the acts", tool: "list_notes") { w, _ in ["book_id": s(w.shared)] },
         CatalogArm(label: "list_wings · after the acts", tool: "list_wings") { _, _ in [:] },
-        // VX-812 (batch 3): the list form — the new studio note goes to the
+        // VX-812: the list form — the new studio note goes to the
         // Trash; the hidden note answers its item's one shape.
         CatalogArm(label: "delete_note · a list: the new studio note and a hidden note", tool: "delete_note") { w, c in
             ["note_ids": .array([s(c["studioNew"] ?? ""), s(w.secretNote)])] },
@@ -540,7 +539,7 @@ extension MCPTwoStoreCatalogServerTests {
         CatalogArm(label: "delete_book · a hidden book", tool: "delete_book") { w, _ in ["book_id": s(w.vault)] },
     ]
 
-    // MARK: - VX-811 (the VX-808 run, Unit B2) — propose_notes_to_book: the
+    // MARK: - VX-811 — propose_notes_to_book: the
     // read rung's one write. A book full of Private members still takes a
     // proposal and a note an unreadable owned book claims still proposes
     // (capacity and ownership are never consulted — the answer is identical);
@@ -572,10 +571,10 @@ extension MCPTwoStoreCatalogServerTests {
             ["note_ids": .array([s(w.loose)]), "book_id": s(w.atticBook)] },
         CatalogArm(label: "propose_notes_to_book · to the gathering", tool: "propose_notes_to_book") { w, _ in
             ["note_ids": .array([s(w.seed)]), "book_id": s(w.gathering)] },
-        // VX-811 ruling 4 (A-808-8/D — the count's catalog arm, written FIRST):
-        // a rule naming a tag only a HIDDEN note wears — in A its catch-up bells
-        // that note; the answer's waiting count counts only notes the client can
-        // read, so A and B answer the same.
+        // VX-811 (A-808-8 — the count's catalog arm): a rule naming a tag only
+        // a HIDDEN note wears — in A its catch-up bells that note; the answer's
+        // waiting count counts only notes the client can read, so A and B answer
+        // the same.
         CatalogArm(label: "set_book_rule · the shared book also collects a tag only a hidden note wears",
                    tool: "set_book_rule") { w, _ in
             ["book_id": s(w.shared), "rule": .object(["or": .array([.object(["tag": s("board")]),
@@ -594,7 +593,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["note_id": s(w.card), "tag": s("secret-topic")] },
         CatalogArm(label: "apply_tag · a studio note, a Private book's tag", tool: "apply_tag") { w, _ in
             ["note_id": s(w.studioMember), "tag": s("idea")] },
-        // A-809-11 (batch 3): the client's next read of the note it just tagged
+        // A-809-11: the client's next read of the note it just tagged
         // — the Private book's would-be seat bells, so it still reads.
         CatalogArm(label: "read_note · that studio note after the Private book's tag", tool: "read_note") { w, _ in
             ["note_id": s(w.studioMember), "with_ids": .bool(true)] },
@@ -609,7 +608,7 @@ extension MCPTwoStoreCatalogServerTests {
             ["note_id": s(c["seedCopy"] ?? ""), "with_ids": .bool(true)] },
         CatalogArm(label: "move_note_to_wing · a note an unreadable finished book holds", tool: "move_note_to_wing") { w, _ in
             ["note_id": s(w.stuck), "wing_id": s(w.studio)] },
-        // VX-807 (batch 2): the book move's hidden causes (each lands in B only),
+        // VX-807: the book move's hidden causes (each lands in B only),
         // AFTER the note move above (B's stuck has left the Stuck book there).
         CatalogArm(label: "move_book_to_wing · a book whose note an unreadable finished book holds",
                    tool: "move_book_to_wing") { w, _ in ["book_id": s(w.stuckBook), "wing_id": s(w.studio)] },
@@ -617,14 +616,14 @@ extension MCPTwoStoreCatalogServerTests {
                    tool: "move_book_to_wing") { w, _ in ["book_id": s(w.fencedBook), "wing_id": s(w.studio)] },
         CatalogArm(label: "remove_tag · card #secret-topic (only a hidden note wears it after)", tool: "remove_tag") { w, _ in
             ["note_id": s(w.card), "tag": s("secret-topic")] },
-        // A-809-11 (batch 3): a client's STAR on a Studio note a hidden Private
+        // A-809-11: a client's STAR on a Studio note a hidden Private
         // ★ book collects, then its next read (last: before the build, the seat
         // fenced the seed in A).
         CatalogArm(label: "set_starred · seed (a Private book collects stars)", tool: "set_starred") { w, _ in
             ["note_id": s(w.seed), "starred": .bool(true)] },
         CatalogArm(label: "read_note · seed after its star", tool: "read_note") { w, _ in
             ["note_id": s(w.seed), "with_ids": .bool(true)] },
-        // VX-812 (batch 3): replace_tag across the client's reach — LAST (it
+        // VX-812: replace_tag across the client's reach — LAST (it
         // takes #idea off every Studio note the client may edit; a hidden
         // PRIVATE Studio note wears #idea in A, untouched, unmentioned and
         // uncounted); a tag only a hidden note wears (Home's #secret-topic,
@@ -637,9 +636,9 @@ extension MCPTwoStoreCatalogServerTests {
             ["wing_id": s(w.attic), "tag": s("attic-topic"), "with": s("swapped")] },
     ]
 
-    // MARK: - VX-859 (the VX-808 run, Unit B5): the book cursor resumes by id
+    // MARK: - VX-859: the book cursor resumes by id
 
-    /// The interleaved mint (the VX-809 ladder's MINOR-1 pin): a book whose
+    /// The interleaved mint: a book whose
     /// readable members were appended AFTER a hidden one, paged one at a time
     /// so each page boundary lands on such a member, then resumed from the
     /// cursor. RED on a raw-position book cursor (its key is the member's
@@ -652,7 +651,7 @@ extension MCPTwoStoreCatalogServerTests {
                    capture: { ["interleavedCursor": $0["next_cursor"] as? String ?? ""] }),
         CatalogArm(label: "list_notes · that book, resumed from its cursor", tool: "list_notes") { w, c in
             ["book_id": s(w.interleaved), "limit": .int(1), "cursor": s(c["interleavedCursor"] ?? "")] },
-        // VX-891 (the VX-912 run, B4): the GATHERING form. A gathering whose
+        // VX-891: the GATHERING form. A gathering whose
         // readable notes follow a hidden one in its assembly, paged and resumed
         // (guards — VX-825 made the walk pure), then resumed from a cursor
         // naming that hidden member: RED on the pre-fix gathering cursor, which
@@ -676,7 +675,7 @@ extension MCPTwoStoreCatalogServerTests {
              "cursor": s(gatheringCursor("ffffffff-ffff-4fff-bfff-ffffffffffff"))] },
     ]
 
-    // MARK: - VX-1079 (the VX-1085 run, batch 6): a gathering's lanes
+    // MARK: - VX-1079: a gathering's lanes
 
     /// R-825 on the lanes: the interleaved gathering (a hidden PRIVATE note it
     /// gathers in A, leading its assembly) takes lanes — the hidden note files
@@ -724,7 +723,7 @@ extension MCPTwoStoreCatalogServerTests {
                    tool: "create_gathering") { w, _ in
             ["name": s("Laned board"), "wing_id": s(w.studio), "rule": .object(["tag": s("interleave")]),
              "lanes": .array([s("interleave/now"), s("interleave")])] },
-        // VX-1050 (the VX-1085 run, batch 6): rename_tag — the TAG's act at
+        // VX-1050: rename_tag — the TAG's act at
         // edit on its whole wing, reaching hidden wearers, naming none. LAST
         // (it renames the Studio vocabulary): a tag a hidden Private note wears
         // in A (and its subtree), a hidden wing, Home without a wing grant, a

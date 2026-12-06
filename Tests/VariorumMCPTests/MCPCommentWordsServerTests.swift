@@ -8,13 +8,11 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// P-VX260-1, REBUILT AS OPTION (b) (VX-246 U1b piece 3 — THE ORCHESTRATOR ON
-// U1's HAND-BACK; the run record `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`).
-// Her rule (VX-260): "Once she has edited an AI's comment, deleting it needs
-// EDIT." U1 built option (a) — her edit on THIS Mac forgets the local-only
-// authorship record — so her edit on the phone or the Air, which arrives by
-// sync and never runs her edit door here, left the record naming the client,
-// and a suggest client could still delete the comment she had rewritten.
+// P-VX260-1, OPTION (b). VX-260's rule: once she has edited an AI's comment,
+// deleting it needs EDIT. Option (a) — her edit on THIS Mac forgets the
+// local-only authorship record — misses her edit on the phone or the Air, which
+// arrives by sync and never runs her edit door here: the record still names the
+// client, and a suggest client could still delete the comment she had rewritten.
 // Option (b): the record keeps a digest of the words the client wrote; ANY
 // change to the words — from any device or client — makes the comment no
 // longer the client's own, so deleting it needs EDIT.
@@ -112,13 +110,13 @@ struct MCPCommentWordsServerTests {
         }
     }
 
-    /// **VX-197 (VX-336 U8a): delete_comment's description says VX-260.** Its
-    /// VX-184 words said a suggest client may delete any comment "you left";
-    /// since VX-260 (option (b), the words' digest) a comment it left whose
-    /// words have changed since — the author's edit on any device, another
-    /// client's rewrite — is refused at suggest too, and a record from before
-    /// the digest is unproven. The two pins above run the mechanics; this one
-    /// holds the words to them (red on the old description).
+    /// **VX-197: delete_comment's description says VX-260's rule.** A comment
+    /// the client left whose words have changed since — the author's edit on
+    /// any device, another client's rewrite — is refused at suggest (option
+    /// (b), the words' digest), and a record from before the digest is
+    /// unproven. The two pins above run the mechanics; this one holds the words
+    /// to them (red on the old description, which let a suggest client delete
+    /// any comment "you left").
     @Test func deleteCommentsDescriptionSaysChangedWordsNeedEdit() {
         let words = MCPToolCatalog.deleteComment.description
         #expect(words.contains(

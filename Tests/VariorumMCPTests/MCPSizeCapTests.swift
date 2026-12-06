@@ -7,8 +7,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// THE SIZE CAPS AT THEIR BOUNDARIES (VX-184 U1 — her 2026-10-12 ask; the run
-// record `notes/plans/fixes/vx-184-mcp-launch-polish.md`, "Over-cap answers").
+// THE SIZE CAPS AT THEIR BOUNDARIES (VX-184; the record
+// `notes/plans/fixes/vx-184-mcp-launch-polish.md`).
 // Two caps guard the socket: every OPENING line (the preamble, a pre-initialize
 // frame, the `initialize`) is read up to `MCPHandshake.lineLimit` (1 MiB), and
 // every message after admission up to `MCPSocketTransport.lineCap` (16 MiB). A
@@ -16,7 +16,7 @@ import Testing
 // with one JSON-RPC error on `id: null` (the overrun line's id cannot be read)
 // and the connection closes. The over-cap pins and the exactness pin use only
 // pre-fix API, so they COMPILE on the pre-fix tree, where they were watched RED
-// (closed with no answer; the 16 MiB cap not exact) — the record's piece 6.
+// (closed with no answer; the 16 MiB cap not exact).
 
 /// A line of EXACTLY `length` bytes: the template's own bytes plus ASCII
 /// padding (no JSON escaping needed).
@@ -32,11 +32,11 @@ private func initialize(_ name: String, id: Int = 1, pad: String = "") -> String
     #"{"jsonrpc":"2.0","id":\#(id),"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"\#(name)","version":"1"},"pad":"\#(pad)"}}"#
 }
 
-/// VX-606 (a JUSTIFIED EDIT, the ritual — the VX-648 run, batch 2): the pad rides
-/// in `params` beside the call, as `initialize`'s does, never inside
-/// `arguments` — `list_books` declares no `pad`, and the wire now refuses an
-/// argument its schema does not declare. The subject (the 16 MiB cap, served
-/// at exactly the cap) is unchanged: the line is still exactly its length.
+/// VX-606: the pad rides in `params` beside the call, as `initialize`'s does,
+/// never inside `arguments` — `list_books` declares no `pad`, and the wire
+/// refuses an argument its schema does not declare. The line is exactly its
+/// length all the same, so the subject (the 16 MiB cap, served at exactly the
+/// cap) holds.
 private func listBooks(id: Int, pad: String) -> String {
     #"{"jsonrpc":"2.0","id":\#(id),"method":"tools/call","params":{"name":"list_books","arguments":{},"pad":"\#(pad)"}}"#
 }
@@ -155,10 +155,10 @@ struct MCPSizeCapTests {
         #expect(answer?["id"] is NSNull, "the overrun message's id cannot be read: \(String(describing: answer))")
         #expect(errorOf(answer).code == MCPShim.refusalCode)
         #expect(errorOf(answer).message?.contains("16 MiB") == true, "\(String(describing: errorOf(answer).message))")
-        // Round 1's F1 (the VX-981 ladder): this connection was APPROVED, and an
-        // approval owes it 0 or 1 `tools/list_changed` that nothing orders against
-        // the over-cap answer — so "closed" here is the hang-up with nothing but the
-        // door's own notices before it (`readToHangUp`), never "the very next byte".
+        // This connection was APPROVED, and an approval owes it 0 or 1
+        // `tools/list_changed` that nothing orders against the over-cap answer — so
+        // "closed" here is the hang-up with nothing but the door's own notices before
+        // it (`readToHangUp`), never "the very next byte".
         let after = await socket.readToHangUp()
         #expect(after.isOnlyNoticesThenEOF, "then the connection closes — \(after)")
     }

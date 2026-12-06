@@ -2,12 +2,12 @@
 //  MCPEditParityFacesTests.swift
 //  VariorumTests
 //
-//  VX-184 U4 — VX-195, EDIT PARITY INSIDE A NOTE, IN THE APP'S VOICE (P-13n-1):
+//  VX-195 — EDIT PARITY INSIDE A NOTE, IN THE APP'S VOICE (P-13n-1):
 //  the twelve new acts' receipts (each one undo — "⌥⌘Z undoes"), their undo
 //  labels, and Activity's words for every new tool, allowed and refused — a
 //  block's LAST take deleted said as the BLOCK going (R-VX184-1). W-UX-13's
 //  every-tool walk (`MCPWingFacesTests`) covers the no-raw-id rule for them by
-//  construction. PROVISIONAL words (P-U4-WORDS), her copy pass.
+//  construction.
 //
 
 import Foundation
@@ -108,8 +108,8 @@ struct MCPEditParityFacesTests {
         #expect(line("delete_take", allowed: true, count: 3) == "a-client deleted 3 takes in \u{201C}a letter\u{201D}")
     }
 
-    /// Every new tool sits on EDIT (R-VX184-1 — "as capable as you at the
-    /// keyboard"); `delete_comment` stays suggest's, its edit clause inside.
+    /// Every new tool sits on EDIT (R-VX184-1 — as capable as her at the
+    /// keyboard); `delete_comment` stays suggest's, its edit clause inside.
     @Test func eachNewToolSitsOnTheEditRung() {
         for tool in ["edit_comment", "restore_comment", "delete_take", "archive_take", "unarchive_take",
                      "set_take_label", "lock_take", "unlock_take", "restore_commit", "rename_commit",

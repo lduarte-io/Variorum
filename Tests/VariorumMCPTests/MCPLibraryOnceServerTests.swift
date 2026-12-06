@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U5 — VX-196: EVERY library-parity tool spends a ONCE edit grant inside
+// VX-196: EVERY library-parity tool spends a ONCE edit grant inside
 // its own transaction (the guard — AF-10 (a)): one act lands, the next act on
 // that place is refused, and a refused act spends nothing. The snapshot never
 // spends (`spendsAfter: false`), so the ONLY road a once grant is spent by is
@@ -22,8 +22,8 @@ private func spec(
     .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
-/// VX-184 ladder round 1 (the `hersAlone` overclaim): every wire call in this
-/// suite expects the hers-alone columns byte-identical across it.
+/// Every wire call in this suite expects the hers-alone columns (R-VX184-2)
+/// byte-identical across it.
 private func call(
     _ h: ServerHarness, _ connection: HarnessConnection, _ name: String, _ arguments: [String: Value],
     sourceLocation: SourceLocation = #_sourceLocation
@@ -141,11 +141,10 @@ struct MCPLibraryOnceServerTests {
             _ = try h.approve("claude-code", nil)
             let clientID = try h.client("claude-code").id
             let taken = try h.operations.createReading(name: "taken", kind: .book)
-            // VX-259 (A JUSTIFIED EDIT, the ritual — her ruling: the door's
-            // name check counts only books the client can READ): an
-            // unreachable "taken" no longer refuses a rename (it would be the
-            // oracle VX-259 closes); the representative E13 refusal names a
-            // book this client can read.
+            // VX-259: the door's name check counts only books the client can
+            // READ, so an unreachable "taken" never refuses a rename (it would
+            // be the oracle VX-259 closes); the representative E13 refusal
+            // names a book this client can read.
             _ = try h.operations.grantMCPAccess(clientID, spec(.read, .book, taken.id, .always))
             let refusals: [(String, (World) -> [String: Value])] = [
                 ("rename_book", { ["book_id": .string($0.book.id), "name": .string("taken")] }),  // E13

@@ -8,17 +8,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-253 (VX-336 U5a — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`):
-// SAVE_LENS BY TAKE LABEL. Her ruling ("I like your 253 recommendation", with her
-// clarification): three explicit fills, never a magic word — the picks (`take_ids`),
+// VX-253 (`notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): SAVE_LENS BY TAKE
+// LABEL. Three explicit fills, never a magic word — the picks (`take_ids`),
 // `label`, or `pin_chosen: true`; the picks ride on either rule as per-block overrides,
 // applied FIRST; a block with no take of that label shows its chosen take and is
 // listed in `unmatched_blocks`; an AMBIGUOUS block no pick covers refuses the whole
 // call, naming those blocks; labels match exactly as stored, plus the client's OWN
 // suggestions by their own part (`<client> · <label>`, VX-267's form, and the legacy
 // `<client> · suggested · <label>`), never another client's. The source: her
-// bilingual book — ~7,700 take ids retyped for two lenses a note
-// (`notes/mcp-agent-notes-2026-10-13-bilingual-book.md`, item 2).
+// bilingual book, every take id retyped for two lenses a note.
 //
 // Wire only (the SDK's own client over a real socket), so every pin compiles — and
 // runs RED — on the tree before the rule: there `label` and `pin_chosen` were

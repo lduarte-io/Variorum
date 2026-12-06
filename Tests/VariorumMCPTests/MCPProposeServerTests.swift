@@ -8,8 +8,8 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-811 — `propose_notes_to_book` ON THE WIRE (the VX-808 run, Unit B2; her
-// VX-811 rulings 2/3/6, the fork's ruling A-808-8). Every pin drives a real
+// VX-811 — `propose_notes_to_book` ON THE WIRE (VX-811's rulings 2, 3 and 6;
+// A-808-8). Every pin drives a real
 // client over the socket: a set of notes proposed to a book — each item its
 // own act at READ reach on the note and the book (the one not-shared shape,
 // the fence keeping a Private book and THE daily Journal unreachable), its own

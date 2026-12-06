@@ -3,16 +3,16 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **THE CARRIAGE's WRITE TOOLS** (13n-b U4 — R-13nb-14's keyboard bar,
-/// R-13nb-18, R-13nb-26 b/f; AF-11): `put_back` and `set_entry_date` on the
-/// EDIT rung, `save_version`, `file_note_in_chapter` (PROVISIONAL) and
-/// `set_book_rule` on WRITE NEW. Thin projections of `Operations+MCPCarriage`
-/// — her doors' own row work, each one client-named undo entry.
+/// **THE CARRIAGE's WRITE TOOLS** (R-13nb-14's keyboard bar, R-13nb-18,
+/// R-13nb-26 b/f; AF-11): `put_back` and `set_entry_date` on the EDIT rung,
+/// `save_version`, `file_note_in_chapter` and `set_book_rule` on WRITE NEW.
+/// Thin projections of `Operations+MCPCarriage` — her doors' own row work, each
+/// one client-named undo entry.
 ///
-/// Every act here takes the in-transaction GUARD (AF-10 (a), carried to the
-/// new acts of this unit): the snapshot decision (`spendsAfter: false`) speaks
-/// the refusal and raises the ask; the guard re-decides on the act's own rows
-/// inside its write transaction and spends any once grant there, atomically.
+/// Every act here takes the in-transaction GUARD (AF-10 (a)): the snapshot
+/// decision (`spendsAfter: false`) speaks the refusal and raises the ask; the
+/// guard re-decides on the act's own rows inside its write transaction and
+/// spends any once grant there, atomically.
 extension MCPWriteTools {
     enum CarriageJob: Sendable {
         case putBackBlock(blockID: String)
@@ -86,7 +86,7 @@ extension MCPWriteTools {
             case "wait": write.seating = .arrivals
             default: throw ArgumentFailure(message: "new_matches must be \"join\" (join quietly at the end) or \"wait\" (wait at Arrivals).")
             }
-            // VX-813 (R-813's fuller paste): the book's order, in the same act.
+            // VX-813 (R-813): the book's order, in the same act.
             write.order = try orderOption(args)
             guard write.rule != nil || write.outflowPaths != nil || write.seating != nil || write.order != nil else {
                 throw ArgumentFailure(message: "Pass rule, outflow, new_matches or order — at least one.")
@@ -204,10 +204,10 @@ extension MCPWriteTools {
             }
 
         case .fileInChapter(let noteID, let bookID, let sectionID):
-            // Ladder round 1, F-2: the SNAPSHOT decides the note AND the book
+            // The SNAPSHOT decides the note AND the book
             // (noteIntoBook — add_note_to_book's own shape), so each side's
             // refusal raises the just-in-time ask; the in-transaction guard
-            // below re-decides and spends, exactly as before.
+            // below re-decides and spends.
             return try noteIntoBook(noteID, bookID, job: job, clientName: clientName, spendsAfter: false) { title, _ in
                 let changed = try ops.fileNoteInChapter(
                     noteID, book: bookID, section: sectionID, undoLabel: label(.filing),
@@ -226,19 +226,19 @@ extension MCPWriteTools {
             }
 
         case .setBookRule(let bookID, let write):
-            // VX-639 (A-648-5, PROVISIONAL — the VX-648 record): a gathering's
+            // VX-639 (A-648-5): a gathering's
             // RULE stays the author's — a client editing the rule of a gathering
             // it holds a grant on would widen its own reach. One it can READ hears
             // the gathering sentence, which says so (P-VX196-2's posture: never
             // "doesn't exist" for what `list_books` lists); one it can't is the
-            // one shape, through `into` as before.
+            // one shape, through `into`.
             if let gathering = try readableGathering(bookID, clientName: clientName) {
                 try log(clientName, job.tool, "book", bookID, gathering, allowed: false)
                 return .failure(Refused(outcome: Outcome(text: Self.gatheringWords(gathering), isError: true)))
             }
             // VX-813 (A-809-17): an ORDER is an edit of the book (set_book_order's
             // rung) — the call's rung read from its arguments, `insert_blocks`'
-            // precedent; without one, write new byte-unchanged.
+            // precedent; without one, the call stays write new.
             let rung: MCPGrantRule.Rung = write.order == nil ? .writeNew : .edit
             return try into(.book(bookID), job: job, clientName: clientName, spendsAfter: false, rung: rung) { _ in
                 let result: Operations.MCPBookRuleResult
@@ -256,18 +256,18 @@ extension MCPWriteTools {
                 answer["book_id"] = bookID
                 answer["changed"] = result.changed
                 if result.mintedTags > 0 { answer["minted_tags"] = result.mintedTags }
-                // AF-11 F-1: the answer SAYS when intake is paused — her Save
+                // AF-11: the answer SAYS when intake is paused — her Save
                 // lands on a finished, sealed or archived book, and the
                 // matches wait for the reopen.
                 if !result.intakeRuns, result.after.querySpec != nil {
                     answer["intake_paused"] = MCPBookFacts.intakePausedWords
                 } else if result.before.querySpec != result.after.querySpec, result.after.querySpec != nil {
-                    // Ladder round 1, F-1 (P-13nb-U4-16): a rule written on
+                    // P-13nb-U4-16: a rule written on
                     // this road BELLS, never seats — said UNCONDITIONALLY
                     // whenever a rule landed (a sentence said only when
                     // something matched would be a match oracle).
                     answer["matches_wait"] = MCPBookFacts.matchesWaitWords
-                    // VX-811 ruling 4 (the VX-808 run, Unit B2 — A-808-8 D):
+                    // VX-811 (A-808-8 D):
                     // how many of the matches this write rang now wait — the
                     // ones THIS client can read, with the fixed scope sentence
                     // beside it (P-809-1's family), both present exactly when
@@ -300,14 +300,12 @@ extension MCPWriteTools {
     }
 
     /// `file_note_in_chapter`'s guard: the book AND the note, each decided at
-    /// write new on ONE standing read (the add_note_to_book double decision —
-    /// a note the client cannot reach is never reorganized), and the union of
-    /// the once grants they spend stamped once (a once wing grant covering
-    /// both is ONE write's grant — self-review find, red-on-old pinned: two
-    /// sequential guards spent it in the first and refused the second).
-    /// VX-184 U5: `rung` (default write new — every existing caller
-    /// unchanged): `remove_note_from_book` / `move_note_in_book` decide both
-    /// sides at EDIT.
+    /// write new on ONE standing read (the add_note_to_book double decision — a
+    /// note the client cannot reach is never reorganized), and the union of the
+    /// once grants they spend stamped once (a once wing grant covering both is
+    /// ONE write's grant — two sequential guards would spend it in the first
+    /// and refuse the second; pinned). `rung` (default write new):
+    /// `remove_note_from_book` / `move_note_in_book` decide both sides at EDIT.
     func guardBookAndNote(
         _ clientName: String, bookID: String, noteID: String, rung: MCPGrantRule.Rung = .writeNew
     ) -> Operations.WriteGuard {
@@ -341,7 +339,7 @@ extension MCPWriteTools {
         }
     }
 
-    /// 13s-a sweepable (P-13nb-U4's words).
+    /// A `put_back` item no longer in the note's tray (the words: P-13nb-U4's).
     static let notInTrayWords =
         "That isn't in the note's tray any more — deleted things wait there \(TrashWindow.days) days. "
         + "read_note with with_tray: true lists what is."
@@ -349,29 +347,28 @@ extension MCPWriteTools {
 
 extension MCPBookFacts {
     /// Her rule editor's own notice for an unreadable stored rule
-    /// (`RuleEditorCopy.malformedNotice`, verbatim — AF-11 F-1: refuse as her
+    /// (`RuleEditorCopy.malformedNotice`, verbatim — AF-11: refuse as her
     /// editor does).
     static let unreadableRuleWords =
         "This rule is stored in a form this version can\u{2019}t read, so it can\u{2019}t be edited here "
         + "\u{2014} nothing about it will be changed."
 
     /// The answer's sentence when a book's intake is paused (finished,
-    /// sealed or archived). 13s-a sweepable.
+    /// sealed or archived).
     static let intakePausedWords =
         "Saved — this book isn't collecting right now (it's finished or archived), so new matches wait "
         + "until the author reopens it."
 
-    /// The answer's sentence whenever a rule LANDS on this road (ladder
-    /// round 1, F-1 — P-13nb-U4-16): an agent-written rule's write seats
-    /// nothing itself; undecided matches bell. Said unconditionally on a
-    /// landed rule write, never per-match — so every clause must be true in
-    /// EVERY case (the sanity-pass rewording: no readability claim — a wing
-    /// or note grant may already reach a match; members stay members;
-    /// dismissed pairs stay decided). 13s-a sweepable.
-    /// VX-811 ruling 4: the key of `set_book_rule`'s count of the matches its
-    /// write rang that the client can read (PROVISIONAL — the B2 bundle).
+    /// VX-811: the key of `set_book_rule`'s count of the matches its
+    /// write rang that the client can read (QUESTIONS #267).
     static let waitingCountKey = "waiting_count"
 
+    /// The answer's sentence whenever a rule LANDS on this road (P-13nb-U4-16):
+    /// an agent-written rule's write seats nothing itself; undecided matches
+    /// bell. Said unconditionally on a landed rule write, never per-match — so
+    /// every clause must be true in EVERY case (no readability claim — a wing
+    /// or note grant may already reach a match; members stay members; dismissed
+    /// pairs stay decided).
     static let matchesWaitWords =
         "Saved — this write makes no note a member; "
         + "undecided matches wait at Arrivals for the author to let in."

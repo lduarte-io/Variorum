@@ -15,7 +15,9 @@
 //  for the "under review" note a FACTS DIFF puts on its stage. VX-307 U2b
 //  (VX-412, rules 2–3 as amended): the three-roads table's twelve-words row
 //  reads "shown once when you ask" (the words are never shown before the
-//  first screen).
+//  first screen). The on-device row reads rule 8's "this Mac's own keychain",
+//  and the never-list's rule-27 line carries the rule's synced-library
+//  exception (`notes/CastleRules.md`).
 //
 
 enum LifecycleProse {
@@ -71,7 +73,7 @@ enum LifecycleProse {
   <tr><td class="key">Twelve words</td><td>Made with the library, shown once when you ask, written down by you [2]</td><td>always</td><td>always</td></tr>
   <tr><td class="key">Passphrase</td><td>Asked at the tutorial's end; reminded until set [3]</td><td>when you set one</td><td>required to enter</td></tr>
   <tr><td class="key">Apple road</td><td>Your iCloud Keychain, through your Apple account — a convenience the app doesn't answer for [8, 25]</td><td>yes</td><td><b>never</b> [9]</td></tr>
-  <tr><td class="key">On-device road</td><td>This Mac's login keychain: your login password or Touch ID [8]</td><td>yes</td><td>Touch ID only, if you choose it; "Always ask" = none</td></tr>
+  <tr><td class="key">On-device road</td><td>This Mac's own keychain: your login password or Touch ID [8]</td><td>yes</td><td>Touch ID only, if you choose it; "Always ask" = none</td></tr>
   <tr><td class="key">Sync</td><td>For a synced library, the account's shared keys — wrapped by passphrase and words only [14]; one pair of secrets per account [7]</td><td>yes</td><td>yes</td></tr>
 </table>
 
@@ -86,7 +88,7 @@ enum LifecycleProse {
   <li>That Apple's roads keep working across Apple ID changes, sign-outs, keychain resets or a move to a new Mac. We promise you never need them [25].</li>
   <li>Anything about stores from before this design. Export or sign in to sync before the switch, then start fresh [26].</li>
   <li>That a device which hasn't followed into Castle can't read its own local copy. It can, through its own quiet road, until it follows [10].</li>
-  <li>Recovery of a library whose every key-file copy and every backup are gone [27].</li>
+  <li>Recovery of a library whose every key-file copy and every backup are gone, unless it syncs: the account's passphrase or twelve words recover a synced library from the account [27].</li>
 </ul>
 
 

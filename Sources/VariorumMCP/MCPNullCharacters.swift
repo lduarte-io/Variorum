@@ -1,9 +1,7 @@
 import Foundation
 import VariorumCore
 
-/// **THE DOOR SAYS IT: U+0000 REMOVED BEFORE THE WRITE** (VX-357 — her ruling
-/// 2026-10-15, the shape she approved; the run record
-/// `notes/plans/fixes/vx-348-prelaunch-sweep.md`, U1 UNIT RECORD).
+/// **THE DOOR SAYS IT: U+0000 REMOVED BEFORE THE WRITE** (VX-357).
 ///
 /// The operations layer removes every U+0000 from the text it stores
 /// (`StoredText` — the store cannot hold one: a bind stopped at it and the
@@ -29,7 +27,7 @@ import VariorumCore
 /// match, `remove_tag`'s path — each finds what is stored and writes no
 /// text), and the validated day keys (a null character fails the parse).
 enum MCPNullCharacters {
-    /// The answer key (PROVISIONAL P-VX357-1 — the run record).
+    /// The answer key (P-VX357-1).
     static let answerKey = "null_characters_removed"
 
     static func count(_ texts: String?...) -> Int {

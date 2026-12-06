@@ -8,9 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-258 — THE IMPOSTOR ON THE SOCKET ROAD (the run record
-// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`, U1 — "VX-258"; VX-184's
-// ladder round 1's MAJOR). A fresh MINT — her "Any MCP client" copy, given to a
+// VX-258 — THE IMPOSTOR ON THE SOCKET ROAD (the record
+// `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`). A fresh MINT — her
+// "Any MCP client" copy, given to a
 // tool that calls itself `claude-code` — connects under the bound, approved name.
 // It must reach NOTHING (no tools, every call the waiting sentence a connection
 // request hears — the same answer a first-contact request gets, so its holder

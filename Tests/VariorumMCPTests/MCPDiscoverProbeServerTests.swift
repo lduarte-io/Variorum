@@ -9,25 +9,25 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-180 — THE PRE-INITIALIZE PROBE on the socket road (the kickoff
-// `notes/plans/vx-180-kickoff-prompt.md`; the record
+// VX-180 — THE PRE-INITIALIZE PROBE on the socket road (the record
 // `notes/plans/fixes/vx-180-discover-probe.md`). Claude Code 2.1.296 opens
-// every MCP stdio connection by PIPELINING a `server/discover` request ahead
-// of its `initialize` (captured on the Air, 2026-10-12 20:19 MDT). The
-// pre-fix opening read took the FIRST frame as the initialize: no name, so
-// the one refusal answered the probe's id and the host closed — the real
-// `initialize`, already in the buffer, was never read (her Activity: "an
-// unnamed client was refused connecting without a name"; Claude Code:
-// CONNECTION_CLOSED after ~25 ms, on every connection).
+// every MCP stdio connection by PIPELINING a `server/discover` request ahead of
+// its `initialize` (a captured opening). The pre-fix opening read took the
+// FIRST frame as the initialize: no name, so the one refusal answered the
+// probe's id and the host closed — the real `initialize`, already in the
+// buffer, was never read (her Activity: "an unnamed client was refused
+// connecting without a name"; Claude Code: CONNECTION_CLOSED after ~25 ms, on
+// every connection).
 //
 // These pins drive a real `MCPServerHost` over a real socket with RAW
 // JSON-RPC lines (the SDK's own client never probes), through the keyed
 // harness (`ServerHarness.setupKey(for:)` — a setup's own key, as the shim's
 // preamble speaks it). They use only the pre-fix tree's API, so each one
-// COMPILES on the pre-fix tree and was watched RED there (the record's piece
-// 1, and again by revert — piece 3).
+// COMPILES on the pre-fix tree and was watched RED there (and again by
+// revert).
 
-/// The two frames Claude Code pipelined, as captured (the kickoff file). The
+/// The two frames Claude Code pipelined, as captured
+/// (`notes/plans/vx-180-kickoff-prompt.md`). The
 /// capture's elisions (`...` inside `clientInfo`, `{...}` for the capability
 /// objects) are dropped to the fields it showed; nothing else is changed —
 /// the key order (`method` FIRST in the initialize) and the STRING probe id
@@ -89,9 +89,8 @@ struct RawSocket {
     /// exists, or a lone pending client) are owed no notice only because nothing in
     /// THOSE tests moves the store-wide grants fingerprint — every change to it asks
     /// every live session, a pending one included, to announce. They rely on it as
-    /// their guard that nothing of the door's follows (round 1's F1 final call — the
-    /// VX-981 ladder); a test that approves or grants beside its connection reads
-    /// `readToHangUp()` instead (round 2's R2-N1).
+    /// their guard that nothing of the door's follows; a test that approves or grants
+    /// beside its connection reads `readToHangUp()` instead.
     func isHungUp() async -> Bool {
         let fd = self.fd
         return await HarnessWait.offPool {
@@ -109,13 +108,13 @@ struct RawSocket {
     }
 
     /// **After the server's answers on an APPROVED connection: the hang-up, with
-    /// only the door's own notices before it** (round 1's F1 — the VX-981 ladder).
-    /// An approval owes the connection 0 or 1 `notifications/tools/list_changed`
-    /// (the host's observation skips its first value, so nothing a test reads
-    /// tells which), and nothing orders that notice against the last answer — so
-    /// the strict `isHungUp()` would read a late notice's first byte as "not hung
-    /// up". This reads whole lines to EOF under the socket's own receive bound and
-    /// REPORTS what it read (`HangUpRead`); `isOnlyNoticesThenEOF` is the verdict.
+    /// only the door's own notices before it.** An approval owes the connection 0
+    /// or 1 `notifications/tools/list_changed` (the host's observation skips its
+    /// first value, so nothing a test reads tells which), and nothing orders that
+    /// notice against the last answer — so the strict `isHungUp()` would read a
+    /// late notice's first byte as "not hung up". This reads whole lines to EOF
+    /// under the socket's own receive bound and REPORTS what it read
+    /// (`HangUpRead`); `isOnlyNoticesThenEOF` is the verdict.
     func readToHangUp() async -> HangUpRead {
         let fd = self.fd
         return await HarnessWait.offPool { RawSocket.readToHangUp(fd) }
@@ -150,9 +149,9 @@ struct RawSocket {
     func close() { Darwin.close(fd) }
 }
 
-/// **What a hang-up read found after the door's last answer** (round 1's F1 —
-/// the VX-981 ladder): every whole line it read, in order, and how the read
-/// ended — printed by a failing pin, so a red says what arrived instead of EOF.
+/// **What a hang-up read found after the door's last answer:** every whole line
+/// it read, in order, and how the read ended — printed by a failing pin, so a
+/// red says what arrived instead of EOF.
 struct HangUpRead: Sendable, Equatable, CustomStringConvertible {
     enum Ending: Sendable, Equatable {
         /// `read` returned 0: the server closed the connection.
@@ -323,7 +322,7 @@ struct MCPDiscoverProbeServerTests {
     /// MCP's lifecycle lets a client ping before `initialize` is answered,
     /// and the ping utility says the receiver MUST answer with an EMPTY
     /// result — what this server's SDK does for a ping before initialize
-    /// (P-VX180-2, PROVISIONAL). Answered on its id; the window continues.
+    /// (P-VX180-2). Answered on its id; the window continues.
     /// RED ON THE PRE-FIX TREE (refused, closed).
     @Test func aPingBeforeInitializeIsAnsweredEmpty() async throws {
         let h = try ServerHarness()

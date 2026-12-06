@@ -8,11 +8,11 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// **THE TWO-STORE CATALOG PIN** (VX-825 — the VX-809 run, batch 1; her ruling
-// R-825: "every MCP answer is a PURE FUNCTION OF THE CLIENT'S REACHABLE STATE —
-// nothing on the wire may vary with what the client cannot reach", pinned as:
-// an answer must not differ between a store where hidden things exist and one
-// where none do; R-825-sweep (c): EVERY tool's arms, refusals included).
+// **THE TWO-STORE CATALOG PIN** (VX-825; R-825: every MCP answer is a PURE
+// FUNCTION OF THE CLIENT'S REACHABLE STATE — nothing on the wire varies with what
+// the client cannot reach — pinned as: an answer must not differ between a store
+// where hidden things exist and one where none do, over EVERY tool's arms,
+// refusals included).
 //
 // THREE stores are built through the same calls in the same order: A holds
 // hidden things — Private notes and books, ungranted books and a whole ungranted
@@ -32,8 +32,7 @@ import Testing
 //   asserted to differ in exactly the ruled way;
 // - no answer in A carries a hidden id.
 //
-// The catalog table is the run record's BATCH 1 RECORD ("THE CATALOG"); batches
-// 2–3 add their tools' arms here as they land.
+// The arms are `MCPTwoStoreCatalogArms` and its extensions.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -51,12 +50,12 @@ struct CatalogWorld: Sendable {
     var cardComment = "", cardCommit = "", cardLens = "", second = "", work = "", workBlock1 = "", workBlock2 = ""
     var mover = "", ownedNote = "", stuck = "", loose = "", capMember = "", chapter = "", doomed = "", secretTopic = ""
     var board = "", freshStart = "", idea = "", cappedToo = "", tooMember = "", gathering = ""
-    // VX-807 (batch 2): the books move_book_to_wing moves.
+    // VX-807: the books move_book_to_wing moves.
     var traveler = "", travOne = "", stuckBook = "", fencedBook = ""
-    // VX-827 U1: the lineage arms' note (in the shared book) and its readable
+    // VX-817: the lineage arms' note (in the shared book) and its readable
     // Copy to Wing copy in Studio.
     var kin = "", kinCopy = ""
-    // VX-827 U2 (VX-815): an empty note (untitled, no blocks) under a READ note grant.
+    // VX-815: an empty note (untitled, no blocks) under a READ note grant.
     var empty = ""
     // hidden (A only)
     var vault = "", secretBoard = "", finished = "", diary = "", twinStudio = "", attic = "", atticBook = ""
@@ -64,19 +63,19 @@ struct CatalogWorld: Sendable {
     var secretBlock = "", secretTake = "", secretComment = "", secretCommit = "", secretLens = ""
     var privateStudio = "", hiddenChapter = ""
     var journalBook = "", locket = ""
-    // VX-859 (the VX-808 run, Unit B5): a book whose READABLE members were
+    // VX-859: a book whose READABLE members were
     // appended AFTER a hidden member (the interleaved mint — the hidden half
     // adds the Private member; the reachable two join after it).
     var interleaved = ""
-    // VX-891 (the VX-912 run, B4): the interleaved GATHERING — Studio's, its
+    // VX-891: the interleaved GATHERING — Studio's, its
     // rule #interleave; in A the hidden half tags a Private Studio note it
     // gathers (`privateGathered`, hidden), and the readable two after it.
     var interleavedGathering = "", interleaveTag = "", privateGathered = ""
-    // VX-943 (the VX-915 run, batch 6): two of kin's hidden version links —
+    // VX-943: two of kin's hidden version links —
     // to a Private member and to the daily Journal's entry — whose edge ids
     // unlink_versions names (A only; B and C pass strings naming nothing).
     var privateLink = "", journalLink = ""
-    // VX-977 (the VX-981 run, batch 2): two Home notes the client holds at
+    // VX-977: two Home notes the client holds at
     // WRITE NEW only (note grants) — the link the walk makes between them is
     // unlinked at the rung's refusal — and (A only) rung one's hidden link to
     // the secret note, which answers the one shape before any rung.
@@ -206,7 +205,7 @@ struct MCPTwoStoreCatalogServerTests {
             default: w.loose = note.id
             }
         }
-        // VX-807 (batch 2): Traveler (Home, collecting #travel at Arrivals) with
+        // VX-807: Traveler (Home, collecting #travel at Arrivals) with
         // a member also in Shared; a book holding `stuck` (which a hidden
         // finished book holds in A); an empty book a hidden note joins in A.
         let travel = try ops.createTag(name: "travel")
@@ -222,7 +221,7 @@ struct MCPTwoStoreCatalogServerTests {
         _ = try ops.addPostToReading(w.stuck, to: stuckBook.id)
         w.stuckBook = stuckBook.id
         w.fencedBook = try ops.createReading(name: "Fenced book", kind: .book).id
-        // VX-827 U1: `kin` (Home, in the shared book) and its Copy to Wing copy
+        // VX-817: `kin` (Home, in the shared book) and its Copy to Wing copy
         // in Studio — a READABLE peer in another wing; in A the hidden half
         // gives kin hidden relatives too (below).
         let kin = try ops.createPost(title: "kin")
@@ -231,10 +230,10 @@ struct MCPTwoStoreCatalogServerTests {
         _ = try ops.addPostToReading(kin.id, to: shared.id)
         w.kin = kin.id
         w.kinCopy = try ops.copyNoteToWing(kin.id, to: studio.id).id
-        // VX-827 U2 (VX-815): an EMPTY note the client may read — its text forms
+        // VX-815: an EMPTY note the client may read — its text forms
         // say it is empty (one sentence naming it), never the nothing-shape.
         w.empty = try ops.createPost(title: nil).id
-        // VX-891 (the VX-912 run, B4): the interleaved GATHERING — born here
+        // VX-891: the interleaved GATHERING — born here
         // with its rule; in A the hidden half tags a Private Studio note it
         // gathers, on the hidden clock (a day behind), so that note LEADS the
         // assembly (a gathering's manual order is created-at); its readable
@@ -244,7 +243,7 @@ struct MCPTwoStoreCatalogServerTests {
         w.interleavedGathering = try ops.createReading(
             name: "Interleaved gathering", kind: .gathering,
             querySpec: try RuleGrammar.encode(.tag(interleave.id)), wingId: studio.id).id
-        // VX-977 (the VX-981 run, batch 2): the write-new pair — Home notes in no
+        // VX-977: the write-new pair — Home notes in no
         // book, reached only by their own write-new note grants (`connect`).
         let rungOne = try ops.createPost(title: "rung one")
         w.rungOneBlock = try ops.newBlock(in: rungOne.id, text: "Rung one's line.", registeringUndo: false).block.id
@@ -396,7 +395,7 @@ struct MCPTwoStoreCatalogServerTests {
             _ = try ops.newBlock(in: first.id, text: "zebra words, first.", registeringUndo: false)
             _ = try ops.setNotePrivate(first.id, true)
             _ = try ops.addPostToReading(first.id, to: w.shared, at: .start)
-            // VX-807 (batch 2): Traveler's hidden things — a Private member, a
+            // VX-807: Traveler's hidden things — a Private member, a
             // hidden book also holding its readable member, a hidden note
             // waiting at its Arrivals, a hidden twin of its name in Studio.
             let privateTraveler = try ops.createPost(title: "private traveler")
@@ -420,16 +419,15 @@ struct MCPTwoStoreCatalogServerTests {
             _ = try ops.setBookPrivate(locket.id, true)
             w.locket = locket.id
             w.journalBook = try #require(try h.database.read { try Queries.dailyJournalBookID($0) })
-            // A-809-11 (batch 3): a PRIVATE book in Studio collecting ★ — a
-            // client's star on a Studio note is heard there (the tail's F-5
-            // star rows).
+            // A-809-11: a PRIVATE book in Studio collecting ★ — a client's star
+            // on a Studio note is heard there (the tail's star rows).
             let starDiary = try ops.createReading(
                 name: "Star diary", kind: .book, querySpec: try RuleGrammar.encode(.star), wingId: w.studio)
             _ = try ops.setBookPrivate(starDiary.id, true)
-            // VX-814 (batch 3): a tag of the hidden wing whose path a client's
+            // VX-814: a tag of the hidden wing whose path a client's
             // birth tag names — per-wing vocabulary makes it a non-event.
             let atticTopic = try ops.createTag(name: "attic-topic", wingID: w.attic)
-            // VX-827 U1 (her F-U1-1 ruling): `kin`'s HIDDEN relatives — her
+            // F-U1-1: `kin`'s HIDDEN relatives — her
             // Duplicate (bookless in Home's Pool, ungranted: a copy by every
             // block + a version link), and version links to a Private note, a
             // note in the hidden wing and the daily Journal's entry. Only edges
@@ -437,11 +435,11 @@ struct MCPTwoStoreCatalogServerTests {
             _ = try ops.duplicateAsVersion(w.kin, tags: .none)
             for relative in [w.privateShared, w.atticNote, w.journalEntry] {
                 let link = try ops.markPostsAsVersions(w.kin, relative)
-                // VX-943 (batch 6): the edge ids unlink_versions' hidden arms name.
+                // VX-943: the edge ids unlink_versions' hidden arms name.
                 if relative == w.privateShared { w.privateLink = link.id }
                 if relative == w.journalEntry { w.journalLink = link.id }
             }
-            // VX-827 U2 (VX-810): hidden WEARERS of tags the client can name — the
+            // VX-810: hidden WEARERS of tags the client can name — the
             // shared book's Private member wears #board, the hidden secret note's
             // BLOCK wears #board, the hidden wing's note wears its own
             // #attic-topic (the Private Studio note's #idea is above) — so the
@@ -450,14 +448,14 @@ struct MCPTwoStoreCatalogServerTests {
             _ = try ops.applyTag(board, toPost: w.privateShared)
             _ = try ops.applyTag(board, toBlock: w.secretBlock)
             _ = try ops.applyTag(atticTopic.id, toPost: w.atticNote)
-            // VX-891 (the VX-912 run, B4): a PRIVATE Studio note the interleaved
+            // VX-891: a PRIVATE Studio note the interleaved
             // gathering's rule gathers — first in its assembly (the hidden
             // clock runs a day behind); the fence keeps it from every listing.
             let gathered = try ops.createPost(title: "private gathered", wingId: w.studio)
             _ = try ops.setNotePrivate(gathered.id, true)
             _ = try ops.applyTag(w.interleaveTag, toPost: gathered.id)
             w.privateGathered = gathered.id
-            // VX-977 (the VX-981 run, batch 2): a version link from the write-new
+            // VX-977: a version link from the write-new
             // note to the HIDDEN secret note — unlink_versions answers the one
             // shape before any rung (B and C pass a string naming nothing).
             w.rungHiddenLink = try ops.markPostsAsVersions(w.rungOne, w.secretNote).id
@@ -534,13 +532,13 @@ struct MCPTwoStoreCatalogServerTests {
         for note in [w.ownedNote, w.stuck] { _ = try h.operations.grantMCPAccess(client, spec(.edit, .note, note)) }
         // VX-859: read on the interleaved book (its Private member stays fenced).
         _ = try h.operations.grantMCPAccess(client, spec(.read, .book, w.interleaved))
-        // VX-807 (batch 2): edit on the books the move arms move.
+        // VX-807: edit on the books the move arms move.
         for book in [w.traveler, w.stuckBook, w.fencedBook] {
             _ = try h.operations.grantMCPAccess(client, spec(.edit, .book, book))
         }
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.loose))
         _ = try h.operations.grantMCPAccess(client, spec(.read, .note, w.empty))
-        // VX-977 (the VX-981 run, batch 2): write new — and only write new — on the pair.
+        // VX-977: write new — and only write new — on the pair.
         for note in [w.rungOne, w.rungTwo] { _ = try h.operations.grantMCPAccess(client, spec(.writeNew, .note, note)) }
         return connection
     }
@@ -609,9 +607,9 @@ struct MCPTwoStoreCatalogServerTests {
             #expect(crossed.isEmpty, "\(label): a hidden id crossed: \(crossed) in \(aText)")
             let shape = aError ? "refused" : "landed"
             if let finding = Self.pendingFindings[label] {
-                // A FINDING awaiting its ruling (the record's F-5): the act's
-                // answer is pure, but its CONSEQUENCE moves the client's reach
-                // — the observed behavior asserted exactly, so a change is seen.
+                // A FINDING awaiting its ruling: the act's answer is pure, but
+                // its CONSEQUENCE moves the client's reach — the observed
+                // behavior asserted exactly, so a change is seen.
                 #expect(aText != bText && aError && aText.hasPrefix("That note isn't shared with this client"),
                         "\(label): the pending finding changed shape: \(aText)")
                 table.append("| \(label) | A refused / B landed | PENDING FINDING (\(finding)) |")
@@ -632,7 +630,7 @@ struct MCPTwoStoreCatalogServerTests {
     }
 
     /// The walk covers the WHOLE catalog: every tool the door declares has at
-    /// least one arm (a tool batches 2–3 add must add its arms here), and every
+    /// least one arm (a new tool must add its arms here), and every
     /// arm names a declared tool.
     @Test func theWalkCoversEveryDeclaredTool() {
         let walked = Set(Self.arms.map(\.tool))
@@ -641,15 +639,15 @@ struct MCPTwoStoreCatalogServerTests {
         #expect(Set(Self.arms.map(\.label)).count == Self.arms.count, "every arm's label is its own")
     }
 
-    /// **FINDINGS awaiting the orchestrator's ruling** — NONE since A-809-11's
-    /// build (the VX-809 run, batch 3). F-5 sat here: an act the CLIENT landed
-    /// applied a tag, a PRIVATE book collecting it SEATED the note, and the
-    /// client's next read answered not-shared where a store without the
-    /// Private book read it. A wire act's would-be seat where membership fences
-    /// now BELLS (P-809-8), so its rows — the seed's copy, the studio member
-    /// after its tag, the seed after its star — are pure arms, compared byte
-    /// for byte (their red-on-old is the record's B3-3). The mechanism stays
-    /// for the next finding a walk turns up.
+    /// **FINDINGS awaiting a ruling** — none. A finding is an act whose answer
+    /// is pure but whose CONSEQUENCE moves the client's reach: its arm is
+    /// listed here and its observed answer asserted exactly, so a change is
+    /// seen. A wire act's would-be seat where membership fences BELLS
+    /// (P-809-8), so the seed's copy, the studio member after its tag and the
+    /// seed after its star are pure arms, compared byte for byte — red on
+    /// old: an act the CLIENT landed applied a tag, a PRIVATE book collecting
+    /// it SEATED the note, and the client's next read answered not-shared
+    /// where a store without the Private book read it.
     static let pendingFindings: [String: String] = [:]
 
     /// The harness's own (incrementing) ids a text carries.
@@ -685,7 +683,7 @@ struct MCPTwoStoreCatalogServerTests {
                 (atCapacity(w.cappedToo), "A-809-4 S-1 — fullness of the readable target; #218 stands"),
             "add_note_to_book · the capped book (a Private member fills it)":
                 (atCapacity(w.capped), "A-809-4 S-1 — fullness of the readable target; #218 stands"),
-            // VX-807 (batch 2): the book move's hidden causes.
+            // VX-807: the book move's hidden causes.
             "move_book_to_wing · a book whose note an unreadable finished book holds":
                 (MCPWriteTools.bookMoveHiddenCauseWords, "A-809-4 — the frozen book is beyond reach"),
             "move_book_to_wing · a book a hidden note in a Private book sits in (its fence would drop)":

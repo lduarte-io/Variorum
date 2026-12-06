@@ -50,10 +50,8 @@ nonisolated enum BookStateCopy {
 
     // MARK: Finish (§24 — the confirm carries ONE line, and only when N > 0)
 
-    /// §24's line ("N waiting at the door will be dismissed"), its door
-    /// re-worded to the ONE word at 17y B3 item (h) — R-17y-2: "the door
-    /// line's 'N at the door' idiom re-words to the Arrivals family"
-    /// (PROVISIONAL P-17y-B3-h3 on the sentence; 13s re-voices).
+    /// §24's line, "N waiting at Arrivals will be dismissed." — the door
+    /// named by its one word, `ArrivalsCopy.word` (P-17y-B3-h3).
     static func waitingLine(_ count: Int) -> String {
         "\(count) waiting at \(ArrivalsCopy.word) will be dismissed."
     }

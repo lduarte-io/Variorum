@@ -8,22 +8,22 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-396 (the VX-912 run, batch B4; born at VX-348 U1 — VX-357's identity
-// finding): GRDB binds TEXT with length -1, so SQLite reads a bound string only
-// up to its first NUL while Swift compares the whole string. VX-357 strips
-// U+0000 from PROSE (ruled); an IDENTIFIER holding one used to bind as its
-// prefix: a `clientInfo.name` read and wrote the row of the name before the NUL
-// (logged under it, minted a waiting setup on it, even minted a client named
-// ''), and an id argument or a cursor's id resolved to its prefix's row — each
-// road watched on the pre-fix tree (the record's B4 trace): a block id + NUL
-// landed a take on the prefix's block; a book id + NUL listed that book; a note
-// id + NUL (resolved through `json_each`, which keeps the NUL) was refused but
-// LOGGED with the prefix's id as its target; a recency or note-page cursor
-// resumed as its prefix. The door now refuses each at its identifier parse — at
-// naming, at the call door, at the cursor's own parse — in one sentence, with
-// nothing read, written, asked, spent or logged. Every pin here drives the real socket and uses pre-fix
-// API only (the new sentences are literals), so it compiles on the pre-fix tree,
-// where each red pin was watched failing.
+// VX-396 (VX-357's identity finding): GRDB binds TEXT with length -1, so SQLite
+// reads a bound string only up to its first NUL while Swift compares the whole
+// string. VX-357 strips U+0000 from PROSE; an IDENTIFIER holding one used to
+// bind as its prefix: a `clientInfo.name` read and wrote the row of the name
+// before the NUL (logged under it, minted a waiting setup on it, even minted a
+// client named ''), and an id argument or a cursor's id resolved to its prefix's
+// row — each road watched on the pre-fix tree (the trace in
+// `notes/plans/fixes/vx-912-open-source-gating.md`): a block id + NUL landed a
+// take on the prefix's block; a book id + NUL listed that book; a note id + NUL
+// (resolved through `json_each`, which keeps the NUL) was refused but LOGGED
+// with the prefix's id as its target; a recency or note-page cursor resumed as
+// its prefix. The door now refuses each at its identifier parse — at naming, at
+// the call door, at the cursor's own parse — in one sentence, with nothing read,
+// written, asked, spent or logged. Every pin here drives the real socket and
+// uses pre-fix API only (the new sentences are literals), so it compiles on the
+// pre-fix tree, where each red pin was watched failing.
 
 private func spec(
     _ rung: MCPGrantRule.Rung, _ kind: MCPGrantRule.ScopeKind, _ id: String,
@@ -32,11 +32,11 @@ private func spec(
     .init(rung: rung, scopeKind: kind, scopeID: id, duration: duration)
 }
 
-/// The naming seam's sentence (PROVISIONAL — the record's P-912-B4 bundle).
+/// The naming seam's sentence (QUESTIONS #268).
 private let nameWords = "Variorum refused this connection: its client name holds a null character (U+0000), which "
     + "a client name can't carry. Reconnect under a name without one."
 
-/// The call door's sentence for ONE argument (PROVISIONAL).
+/// The call door's sentence for ONE argument (QUESTIONS #268).
 private func idWords(_ path: String) -> String {
     "\(path) holds a null character (U+0000), which no Variorum id carries, so nothing was done \u{2014} send "
         + "each id exactly as an answer gave it."

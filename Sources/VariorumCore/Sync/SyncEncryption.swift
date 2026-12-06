@@ -42,9 +42,12 @@ public struct SyncEncryptionKeys: Sendable {
     /// row opens under the current key or `earlierKeys`.
     public let rotation: RotationInProgress?
     /// The account's EARLIER row keys, by id (CastleRules rule 15): rows
-    /// written before a key change stay under their day's key and open by
-    /// the key their own id names. The app's provider fills it from
-    /// custody; empty means every row is under the current key.
+    /// written before a key change stay under their day's key. Nothing
+    /// stored with a row names its key, so a sealed value the current key
+    /// does not open is tried under each of these in sorted id order, and
+    /// only the key it was sealed under authenticates (`SyncPayloadCrypto
+    /// .decryptFromWire`). The app's provider fills it from custody; empty
+    /// means every row is under the current key.
     public let earlierKeys: [String: SymmetricKey]
 
     public init(
@@ -118,13 +121,14 @@ public enum SyncKeyProviderError: Error, Equatable, Sendable {
     case notEnrolled
 }
 
-/// THE SEAM (Phase 14b, THE DESIGN's "What encrypts, where"): rows leave
-/// the store as plaintext (local SQLite IS plaintext — FileVault guards the
-/// device; the E2EE boundary is the network/server), are SEALED here on
+/// THE SEAM (`notes/plans/phase-14b-suite-e2ee.md`, THE DESIGN's "What
+/// encrypts, where"): rows leave the store as plaintext (plain inside the
+/// open local database, whose file is encrypted at rest with SQLCipher;
+/// the E2EE boundary is the network/server), are SEALED here on
 /// the way to the transport, and are OPENED here the moment they arrive —
 /// the pull window AND the push-reject's `current` row alike — so the
 /// engine inland (`Merge.swift`, `Repairs.swift`, CAS bookkeeping, FK
-/// checks) operates on plaintext and stays byte-untouched.
+/// checks) operates on plaintext and never sees ciphertext.
 ///
 /// Which columns seal is the registry's truth (`SyncTable.encryptedColumns`
 /// — the completeness walk forces every column to take a side). NULL passes

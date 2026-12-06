@@ -1,7 +1,6 @@
 import Foundation
 
-/// **`edit_take`'s MISMATCH, SAID AS WHAT THE DOOR CAN PROVE** (VX-760 — the
-/// VX-771 run, batch 2; the run record's BATCH 2 RECORD. PROVISIONAL P-771-9).
+/// **`edit_take`'s MISMATCH, SAID AS WHAT THE DOOR CAN PROVE** (VX-760, P-771-9).
 ///
 /// The op refuses any `expected_text` that is not the take's stored text
 /// (`bufferChangedSinceGesture` — `Operations.editTakeUnderInsurance`), and the
@@ -74,7 +73,7 @@ struct MCPExpectedTextMismatch: Error, Equatable, Sendable {
         return MCPExpectedTextMismatch(pattern: pattern, sentLength: sent.utf16.count, storedLength: stored.utf16.count)
     }
 
-    /// The lengths clause. The ladder's round 1, NIT-2: the noun agrees with
+    /// The lengths clause: the noun agrees with
     /// its number ("1 character", "2 characters"); the take's length rides
     /// the same noun, elided, so it needs no inflection of its own.
     private var lengths: String {

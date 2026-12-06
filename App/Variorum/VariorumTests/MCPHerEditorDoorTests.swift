@@ -2,11 +2,11 @@
 //  MCPHerEditorDoorTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-275 (Run VX-246, U3 — the record `notes/plans/fixes/vx-246-mcp-door-
-//  fixes-ai-docs.md`, U3 UNIT RECORD): HER EDITOR vs THE WIRE, through the
-//  REAL door. Her ruling (a): before a wire delete lands, the app saves what
-//  she has typed and moves her pane off the deleted note, exactly as her own
-//  Delete door does.
+//  VX-275 (the record `notes/plans/fixes/vx-246-mcp-door-fixes-ai-docs.md`):
+//  HER EDITOR vs THE WIRE, through the REAL door. Her ruling (a): before a
+//  wire act that meets a take she may be typing in lands, the app saves what
+//  she has typed — and a wire note delete moves her pane off the deleted note,
+//  exactly as her own Delete door does.
 //
 //  Every pin here runs the shipping chain end to end: a REAL `EditorViewModel`
 //  over a real `EditorTextView` with her keystrokes typed through the real
@@ -20,8 +20,7 @@
 //
 //  Written BEFORE the fix, on the seam tree (`MCPHostHooks.beforeWrite` and
 //  `MCPWriteReceipt.notesLeftDead` exist, the door is wired to both, the wire
-//  calls neither): every pin is RED on old; the red-on-old product is built
-//  from that commit (`DerivedData/vx246-u3-red`) and run at the stage (W1).
+//  calls neither): every pin is RED on that tree.
 //
 
 import AppKit
@@ -161,8 +160,8 @@ private func settle(_ condition: @MainActor () -> Bool) async throws -> Bool {
 }
 
 /// The door's own executor — her `OperationsRunner`, unchanged — with the
-/// position jitter's RNG in scope (VX-246 ladder round 1, F-4 — the headless
-/// harness's `SeededExecutor` precedent, `MCPServerTests.swift`).
+/// position jitter's RNG in scope (the headless harness's `SeededExecutor`
+/// precedent, `MCPServerTests.swift`).
 /// `FractionalIndex.between` reads `\.withRandomNumberGenerator` from the
 /// CALLER's context, and the served session's task, spawned from the host's
 /// accept `Thread`, carries none of the pin's task-locals — so a wire write
@@ -203,7 +202,7 @@ private func withDoorEditor<T>(
     let db = try AppDatabase.inMemory()
     let start = Date(timeIntervalSince1970: 1_782_864_000)
     let tick = LockIsolated(0)
-    // F-4: ONE seeded RNG, shared by the pin's scope and the served side.
+    // ONE seeded RNG, shared by the pin's scope and the served side.
     let rng = WithRandomNumberGenerator(SeededGenerator(seed: 275))
     return try await withDependencies {
         $0.database = db
@@ -241,7 +240,7 @@ private func withDoorEditor<T>(
 
         // The real door, on a SHORT socket home of its own (AF-1's length
         // guard — MCPPaneTests' precedent), its writes on her runner (with
-        // the pin's RNG in scope — F-4, `ScopedRandomExecutor`).
+        // the pin's RNG in scope — `ScopedRandomExecutor`).
         let directory = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             .appendingPathComponent("vh-\(UUID().uuidString.prefix(6))", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }

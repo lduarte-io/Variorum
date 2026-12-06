@@ -7,13 +7,12 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// 13n-c U1 — THE FENCE RE-KEY ON THE WIRE (VX-163) and THE ONE ANSWER
-// under a Home-wing read grant (her Air-round caveat, verbatim: "the decisive
-// fence-vs-scope proof re-runs under a Home-wing read grant" — under book grants
-// a journal entry is out of SCOPE twice over; under a Home-wing grant only the
-// FENCE keeps it out, so this is where fenced must answer exactly as nothing).
+// THE FENCE RE-KEY ON THE WIRE (VX-163) and THE ONE ANSWER under a Home-wing
+// read grant — the decisive fence-vs-scope proof: under book grants a journal
+// entry is out of SCOPE twice over; under a Home-wing grant only the FENCE keeps
+// it out, so this is where fenced must answer exactly as nothing.
 //
-// AppSpec §12's contract: "everything unreachable answers ONE uniform
+// MCPSpec's contract: "everything unreachable answers ONE uniform
 // not-shared shape — no fenced-vs-unshared oracle anywhere". A daily-Journal
 // entry, a Private note and an id that names nothing answer byte-identically on
 // every tool; a word only the daily Journal holds searches exactly like a word
@@ -47,8 +46,8 @@ struct MCPFenceRekeyServerTests {
             #expect(!text.contains("Journals and") && !stripped.contains("Journal entries"),
                     "no sentence may say every journal is fenced (VX-163)")
         }
-        // 13n-c U1 orchestrator ruling F-7 (a): a fenced BOOK is the one
-        // answer too — AppSpec §12's "no fenced-vs-unshared oracle anywhere".
+        // F-7 (a): a fenced BOOK is the one answer too — MCPSpec's "no
+        // fenced-vs-unshared oracle anywhere".
         // A fenced NOTE is the one answer, whichever fence (T-2).
         for fence in [MCPGrantRule.Fence.journal, .privateMark] {
             #expect(MCPRefusalCopy.words(.fenced(fence), .book) == MCPRefusalCopy.words(.notShared, .book))
@@ -159,8 +158,8 @@ struct MCPFenceRekeyServerTests {
             ])) == voidDate)
 
             // search: a word only the daily Journal holds answers EXACTLY like a
-            // word nowhere (her "crat attack" probe, re-run where only the fence
-            // keeps it out); the Private note's word likewise.
+            // word nowhere (the search-oracle probe, re-run where only the
+            // fence keeps it out); the Private note's word likewise.
             let none = text(try await call(connection, "search", ["query": "zyzzyva"]))
             #expect(text(try await call(connection, "search", ["query": "crataegus"])) == none)
             #expect(text(try await call(connection, "search", ["query": "quillwort"])) == none)
@@ -183,8 +182,8 @@ struct MCPFenceRekeyServerTests {
         }
     }
 
-    // MARK: - F1 (13n-c U1 ladder round 1 — the recorded F-8, built): a LIVE
-    // per-ask grant holder asking a HIGHER rung hears the honest rung
+    // MARK: - A LIVE per-ask grant holder asking a HIGHER rung hears the
+    // honest rung
 
     /// A client reading a fenced note on its own live grant and then asking
     /// to SUGGEST hears `rungTooLow` + the asked sentence (AF-6's ruled
@@ -192,7 +191,7 @@ struct MCPFenceRekeyServerTests {
     /// exist" about a note it can read this second; the ask queues at the
     /// asked rung and never offers "always". A SPENT once grant is a lapsed
     /// grant: the one answer returns, byte-equal to an id naming nothing
-    /// (the implementer's refinement — the hoist opens no road).
+    /// (the hoist opens no road).
     @Test func aLiveGrantHolderAskingHigherHearsTheHonestRungAndALapsedGrantTheOneAnswer() async throws {
         let h = try ServerHarness()
         defer { h.tearDown() }

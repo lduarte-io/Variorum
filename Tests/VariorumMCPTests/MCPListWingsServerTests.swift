@@ -8,14 +8,12 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-392 (VX-348 U5 — her ruling R-VX348-5, the run record
-// `notes/plans/fixes/vx-348-prelaunch-sweep.md` §U5): a client granted a wing
-// that holds nothing could not learn the wing's id — `list_books` lists books,
-// `list_notes` notes, and an empty wing has neither — so it could never make
-// its first write there ("the client has no way to make its first write into a
-// wing it was explicitly granted"). `list_wings` answers each wing the client
-// holds a grant on: its id, name, rungs, duration and what is in it, counted
-// exactly as the listings would list it. Ungranted wings are simply absent; no
+// VX-392 (R-VX348-5): a client granted a wing that holds nothing could not
+// learn the wing's id — `list_books` lists books, `list_notes` notes, and an
+// empty wing has neither — so it could never make its first write there.
+// `list_wings` answers each wing the client holds a grant on: its id, name,
+// rungs, duration and what is in it, counted exactly as the listings would list
+// it. Ungranted wings are simply absent; no
 // field tells hidden from missing.
 
 private func spec(
@@ -257,9 +255,9 @@ struct MCPListWingsServerTests {
         }
     }
 
-    /// Her framing — "even when there's a whole wing grant, claude can't see it
-    /// or write in it" — proven for a wing that HOLDS things, with no Home
-    /// grant at all: the wing's notes and books surface in every listing, and
+    /// Her framing — that even under a whole wing grant a client could neither
+    /// see the wing nor write in it — proven for a wing that HOLDS things, with
+    /// no Home grant at all: the wing's notes and books surface in every listing, and
     /// each rung writes exactly what it should there. A guard (green before
     /// VX-392: the non-empty road worked; the empty wing was the gap).
     @Test func aWingGrantSurfacesItsNotesAndBooksAndWritesAtTheRightRungs() async throws {
@@ -314,11 +312,10 @@ struct MCPListWingsServerTests {
         }
     }
 
-    // MARK: - The AI's docs (R-VX348-5: "the create_book / create_note docs point at it")
+    // MARK: - The AI's docs (R-VX348-5: the create_book / create_note docs point at it)
 
-    /// Every tool that takes a `wing_id` says where one comes from — the
-    /// report's "update the create_book / create_note docs to say where
-    /// wing_id comes from" — in its description or the input's own words.
+    /// Every tool that takes a `wing_id` says where one comes from, in its
+    /// description or the input's own words.
     @Test func everyToolThatTakesAWingIDSaysWhereItComesFrom() throws {
         var taking: [String] = []
         for declaration in MCPToolCatalog.all where declaration.name != "list_wings" {
@@ -328,16 +325,11 @@ struct MCPListWingsServerTests {
             let said = declaration.description + (wing.objectValue?["description"]?.stringValue ?? "")
             #expect(said.contains("list_wings"), "\(declaration.name) takes a wing_id and must point at list_wings")
         }
-        // VX-765 (the VX-771 run, batch 1 — justified edit, the ritual):
-        // copy_note_to_wing takes the wing its copy goes to.
-        // VX-769 (the VX-771 run, batch 3 — justified edit, the ritual):
-        // create_gathering takes the wing the gathering is made in.
-        // VX-807 (the VX-809 run, batch 2 — justified edit, the ritual):
-        // move_book_to_wing takes the wing the book goes to.
-        // VX-812 (the VX-809 run, batch 3 — justified edit, the ritual):
-        // replace_tag takes the wing it sweeps.
-        // VX-1050 (the VX-1085 run, batch 6 — justified edit, the ritual):
-        // rename_tag takes the wing whose tag it renames.
+        // VX-765: copy_note_to_wing takes the wing its copy goes to.
+        // VX-769: create_gathering takes the wing the gathering is made in.
+        // VX-807: move_book_to_wing takes the wing the book goes to.
+        // VX-812: replace_tag takes the wing it sweeps.
+        // VX-1050: rename_tag takes the wing whose tag it renames.
         #expect(Set(taking) == ["list_notes", "create_note", "import_document", "create_book", "move_note_to_wing",
                                 "show_in_app", "copy_note_to_wing", "create_gathering", "move_book_to_wing",
                                 "replace_tag", "rename_tag",

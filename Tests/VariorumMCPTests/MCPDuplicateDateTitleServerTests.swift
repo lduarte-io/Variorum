@@ -8,18 +8,15 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-826 (the VX-809 run, batch 1 — her R-826, A-809-10) ON THE WIRE: the
-// agent's EXACT repro — "a note whose title is just its date ('2026-11-03', the
-// automatic title) still comes out re-titled with today's date" — driven as the
-// agent drives it: `duplicate_note`, then `read_note` of the copy, its title
-// read where the client reads it.
+// VX-826 (R-826, A-809-10) ON THE WIRE: the agent's exact repro — a note
+// whose title is just its date (the automatic title) comes out re-titled with
+// today's date — driven as the agent drives it: `duplicate_note`, then
+// `read_note` of the copy, its title read where the client reads it.
 //
-// THE VERDICT (the record's VX-826 trace): this repro is VX-759's class (an
-// untitled, undated, NON-journal source — the only date-titled class the wire can
-// duplicate) and is GREEN on today's tree; with VX-759's `keepingNamedDay`
-// reverted it is RED (the copy read the harness's day) — so the agent's 2-of-7
-// was a build without VX-759 (`3f2f650d4`), recorded as fixed by VX-759 and not
-// re-fixed here. The class VX-759 left (a journal-profile source with no date —
+// THE ORACLE: this repro is VX-759's class (an untitled, undated, NON-journal
+// source — the only date-titled class the wire can duplicate); with VX-759's
+// `keepingNamedDay` reverted it is RED (the copy reads the harness's day). The
+// class VX-759 left (a journal-profile source with no date —
 // `DuplicateDateTitleTests`, core) never reaches the wire: `profile = 'journal'`
 // is a fence leg, and the copy refuses a fenced source (pinned last).
 

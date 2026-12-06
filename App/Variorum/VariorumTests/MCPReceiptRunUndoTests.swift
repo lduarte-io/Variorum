@@ -2,11 +2,10 @@
 //  MCPReceiptRunUndoTests.swift
 //  VariorumTests (Mac)
 //
-//  VX-133 (the VX-981 run, batch 2 — a rider, R-981-2; the record
-//  `notes/plans/fixes/vx-981-mcp-door-followups.md`, BATCH 2 RECORD): THE DOOR'S
-//  HALF of "the receipt run's count stays true". Found at the 13n-b U4 walk —
-//  capture 09 read "u3-walk made 4 changes" where three of the four had been
-//  walked back: an undo never touched `MCPDoor.receiptRun`. The door now holds
+//  VX-133 (R-981-2; the record `notes/plans/fixes/vx-981-mcp-door-followups.md`):
+//  THE DOOR'S HALF of "the receipt run's count stays true". The red: the line
+//  read "… made 4 changes" where three of the four had been walked back — an
+//  undo never touched `MCPDoor.receiptRun`. The door now holds
 //  the pure `MCPReceiptRun` and hears its session stack's walks
 //  (`UndoStack.addWalkObserver`, hopped to the main actor), so the line counts
 //  the acts that stand. The headless pins are `MCPReceiptRunTests` (the run),

@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-184 U4 — VX-195, THE TAKES FAMILY at EDIT (R-VX184-1): `delete_take` —
+// VX-195 — THE TAKES FAMILY at EDIT (R-VX184-1): `delete_take` —
 // and deleting a block's LAST take deletes the BLOCK, `delete_block`'s road,
 // said in the answer and the receipt — `archive_take`, `unarchive_take`,
 // `set_take_label`, `lock_take`, `unlock_take`. Each is her take door's row
@@ -221,8 +221,8 @@ struct MCPTakeEditServerTests {
         }
     }
 
-    /// **VX-184 ladder round 2 — `unarchive_take`'s description made true,
-    /// with its guard.** It said "It comes back unchosen." — false for the
+    /// **`unarchive_take`'s description made true, with its guard.** It said
+    /// "It comes back unchosen." — false for the
     /// block's CHOSEN take: archiving never touches the slot's choice
     /// (`archiveVariantRows`; AppSpec §7's read-time fallback shows the
     /// default meanwhile) and unarchiving only flips the status back

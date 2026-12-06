@@ -3,13 +3,13 @@ import Testing
 
 @testable import VariorumMCP
 
-// VX-132 — THE HARNESS's HYGIENE (the run record
-// `notes/plans/fixes/vx-184-mcp-launch-polish.md`, U1 — "VX-132 — the trace").
+// VX-132 — THE HARNESS's HYGIENE (`notes/plans/fixes/vx-184-mcp-launch-polish.md`,
+// its VX-132 trace).
 // The pinned SDK's message loop SPINS once its stream ends (measured: one core
 // per such client, for the rest of the run). The harness's transport parks the
 // loop and ends the client instead. This pin names the harness's own transport
 // (`receiveCalls`), so it is a new-tree pin — watched red by reverting the
-// hygiene alone (the record's piece 2).
+// hygiene alone.
 
 @Suite("VX-132 — a client whose server hung up never spins", .serialized)
 struct MCPHarnessHygieneTests {

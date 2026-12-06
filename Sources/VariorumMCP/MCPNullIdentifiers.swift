@@ -2,21 +2,20 @@ import Foundation
 import MCP
 import VariorumCore
 
-/// **VX-396 — AN IDENTIFIER HOLDING U+0000 REFUSES AT THE DOOR'S IDENTIFIER
-/// PARSE** (the VX-912 run, batch B4; born at VX-348 U1 — VX-357's identity
-/// finding; the record `notes/plans/fixes/vx-912-open-source-gating.md`, "B4 record").
+/// **AN IDENTIFIER HOLDING U+0000 REFUSES AT THE DOOR'S IDENTIFIER PARSE**
+/// (VX-396).
 ///
-/// The trace: GRDB binds every TEXT with length -1, so SQLite reads a bound
+/// The mechanism: GRDB binds every TEXT with length -1, so SQLite reads a bound
 /// string only up to its first NUL, while Swift compares the whole string.
-/// VX-357 strips U+0000 from PROSE in the operations layer (ruled), and
+/// VX-357 strips U+0000 from PROSE in the operations layer, and
 /// deliberately not from identifiers — an identity must bind the same on every
-/// lookup. So an identifier holding one was, to SQL, its prefix: a
-/// `clientInfo.name` read and wrote the row of the name before the NUL (her
-/// Activity logged a stranger under her client's name; a waiting setup was
-/// minted on it; a name of only U+0000 minted a client named ''), a block id
-/// landed a take on its prefix's block, a book id listed its prefix's book, a
-/// refused note id was logged against its prefix's note, and a cursor's id
-/// resumed as its prefix.
+/// lookup. So an identifier holding one is, to SQL, its prefix: unrefused, a
+/// `clientInfo.name` would read and write the row of the name before the NUL
+/// (her Activity logging a stranger under her client's name, a waiting setup
+/// minted on it, a name of only U+0000 minting a client named ''), a block id
+/// would land a take on its prefix's block, a book id list its prefix's book, a
+/// refused note id be logged against its prefix's note, and a cursor's id
+/// resume as its prefix.
 ///
 /// The rule, at the three seams where the door parses an identifier — each a
 /// PARSE refusal: one sentence, before any decision, so nothing is read,
@@ -25,7 +24,7 @@ import VariorumCore
 /// - **at naming** (`MCPSession.run`): a declared `clientInfo.name` holding
 ///   U+0000 is answered on the `initialize` frame's own id and the connection
 ///   ends — before the hold and the admission (a store that logged it would log
-///   it under the prefix: the bug itself);
+///   it under the prefix);
 /// - **at the call door** (`MCPSession`'s `CallTool` handler, right after
 ///   VX-606's schema check): a declared tool's IDENTIFIER argument holding
 ///   U+0000, at any depth its published schema describes, refuses the call,
@@ -55,7 +54,7 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
 
     /// **The call door's check:** a call to a DECLARED tool whose identifier
     /// arguments hold U+0000; nil = route it (a tool no catalog knows answers
-    /// "Unknown tool" from the router, as before).
+    /// "Unknown tool" from the router).
     static func call(tool name: String, arguments: [String: Value]?) -> MCPNullIdentifier? {
         guard let declaration = MCPToolCatalog.declaration(named: name) else { return nil }
         var found: [String] = []
@@ -63,14 +62,14 @@ struct MCPNullIdentifier: Error, Equatable, Sendable {
         return found.isEmpty ? nil : MCPNullIdentifier(arguments: found)
     }
 
-    /// The connection's sentence (PROVISIONAL P-912-B4-1 — her copy pass):
+    /// The connection's sentence (P-912-B4-1):
     /// the handshake refusals' register ("Variorum refused this connection: …").
     static let clientNameWords =
         "Variorum refused this connection: its client name holds a null character (U+0000), which a client "
         + "name can't carry. Reconnect under a name without one."
 
     /// The words, spoken through THE ONE CHAIN (`MCPWireRefusalCopy.words`).
-    /// The call's sentence (PROVISIONAL P-912-B4-2): the wire's parse register,
+    /// The call's sentence (P-912-B4-2): the wire's parse register,
     /// VX-606's shape and its list grammar.
     var words: String {
         guard let arguments, !arguments.isEmpty else { return Self.clientNameWords }

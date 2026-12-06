@@ -5,7 +5,7 @@ import Testing
 @testable import VariorumCore
 @testable import VariorumMCP
 
-// VX-256 (VX-336 U7 — D-256-5, P-256-11): A PAGE COSTS ∝ THE PAGE, pinned on the plan
+// VX-256 (P-256-11): A PAGE COSTS ∝ THE PAGE, pinned on the plan
 // (the house's P1 pin form: `MCPPicksPlanTests`, `MCPPreCheckPlanTests`). The page's
 // statement must SEEK the cursor through `idx_cblock_order(container_id, position)` —
 // a range on `position`, never a walk of the note's placements up to it — and never sort

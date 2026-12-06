@@ -8,17 +8,14 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-252 (VX-336 U5b — the run record `notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`,
-// U5b UNIT RECORD D1–D3 and the orchestrator's rulings): A WRITE SAYS THE IDS IT
-// MINTED. `create_note` minted every take and answered only `block_ids`, so a client
-// that needed a take id (to `save_lens` it, to `edit_take` it) read the whole note
-// back — 25 reads and ~2.7M characters in her bilingual-book run. The ruled shape,
-// named ONCE (`MCPMintedBlocks`): per block `{block_id, shown_take_id, takes:
-// [{take_id, label?}]}`, every take an object in fan order, the shown one included,
+// VX-252 (`notes/plans/fixes/vx-336-mcp-wire-tools-ai-docs.md`): A WRITE SAYS THE IDS
+// IT MINTED. `create_note` minted every take and answered only `block_ids`, so a
+// client that needed a take id (to `save_lens` it, to `edit_take` it) read the whole
+// note back. The ruled shape, named ONCE (`MCPMintedBlocks`): per block
+// `{block_id, shown_take_id, takes: [{take_id, label?}]}`, every take an object in fan order, the shown one included,
 // built from what the act minted (no second read). `block_ids` stays beside it (F-6).
 // `import_document`'s ONE-document form had the same gap and closes the same way;
-// its BOOK form kept its answer (F-2 — a guard here, FLIPPED at VX-567: a whole
-// book now answers each note's record too). And `create_note` takes an
+// its BOOK form answers each note's record too (VX-567). And `create_note` takes an
 // optional `section_id`: the note is filed under that chapter of the book it joins,
 // in the same call and the same undo; any id that isn't a live chapter of THAT book
 // answers the ONE sentence its siblings speak (F-3 — no oracle), and an unreachable
@@ -168,12 +165,9 @@ struct MCPMintedAnswerServerTests {
             #expect(BlockRecord.answered(answer) == stored, "one document answers the same records")
             #expect(answer["block_ids"] as? [String] == stored.map(\.blockID))
 
-            // F-2's guard, FLIPPED DELIBERATELY (VX-567 — the VX-620 run, batch 3,
-            // PROVISIONAL RB-4; it supersedes P-VX252-1 / P-VX254-2's "ids only",
-            // ratified 2026-10-15, on the ticket she seated in her run): a whole
+            // VX-567 (RB-4, superseding P-VX252-1's ids-only answer): a whole
             // book keeps book, notes and chapters AND answers each note's VX-252
             // record (`notes` — its truth pinned in `MCPBookImportRecordsServerTests`).
-            // Was: the keys exactly `book_id`, `note_ids`, `chapter_ids`.
             let whole = try await call(connection, "import_document", [
                 "wing_id": .string(""),
                 "book": .object([

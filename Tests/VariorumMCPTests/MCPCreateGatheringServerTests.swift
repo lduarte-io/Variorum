@@ -8,9 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-769 (the VX-771 run, batch 3 — her ruling R-771-B; the tool shape the
-// orchestrator's call, PROVISIONAL P-771-2; the record
-// `notes/plans/fixes/vx-771-mcp-agent-ergonomics.md`, BATCH 3 RECORD). The wire
+// VX-769 (R-771-B; the tool shape P-771-2). The wire
 // MINTS A GATHERING: `create_gathering` — `name`, `wing_id`, `rule`, the rule
 // REQUIRED at birth (R-13ic-4) in `set_book_rule`'s wire grammar (one parser),
 // at WRITE NEW on the wing (`create_book`'s decision and ask). Her mint door's

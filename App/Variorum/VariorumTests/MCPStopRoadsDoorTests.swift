@@ -2,16 +2,16 @@
 //  MCPStopRoadsDoorTests.swift
 //  VariorumTests
 //
-//  VX-394 — THE STOP ROADS, swept (VX-548 batch 2b; the run record
-//  `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`, BATCH 2b RECORD — the
-//  sweep table). The app's half: every road that closes the open library says
+//  VX-394 — THE STOP ROADS, swept (the record
+//  `notes/plans/fixes/vx-548-run-mcp-grant-pane-fixes.md`, its sweep table).
+//  The app's half: every road that closes the open library says
 //  each live connection's end ONCE, through the teardown production wires
 //  (`macLockTeardown` — `VariorumApp`'s `bootstrap.onWillLock`); the quit says
 //  nothing (P-VX394-5). The host's half is `MCPStopRoadsServerTests` (headless).
 //
-//  VX-818 (the VX-809 run, batch 4 — her R-818; A-809-20/-21; the record
-//  `notes/plans/fixes/vx-809-mcp-door-ergonomics.md` BATCH 4): THE LOCK IS NO
-//  LONGER A STOP ROAD. The lock (Lock Library Now, the idle dial, sleep / screen
+//  VX-818 (R-818; A-809-20/-21; the record
+//  `notes/plans/fixes/vx-809-mcp-door-ergonomics.md`): THE LOCK IS NO STOP
+//  ROAD. The lock (Lock Library Now, the idle dial, sleep / screen
 //  lock) and a re-keying reopen of the same library (P-809-13) keep every
 //  connection — each call answers the locked sentence while the store is shut, and
 //  the next ready serves the SAME connection; nothing ends, nothing is said. The
@@ -140,8 +140,7 @@ private func makeDoor(serving directory: URL) -> MCPDoor {
 @MainActor
 @Suite("VX-394 — the stop roads, swept: the app's half (VX-548 batch 2b)", .serialized)
 struct MCPStopRoadsDoorTests {
-    /// **THE LOCK AND A RE-KEY KEEP THE CONNECTION** (VX-818 — A JUSTIFIED EDIT
-    /// of VX-548 batch 2b's every-road pin, the ritual: the lock is no longer a
+    /// **THE LOCK AND A RE-KEY KEEP THE CONNECTION** (VX-818: the lock is no
     /// stop road) — a re-keying reopen (Use Castle…, the crossings' seam every
     /// re-keying act shares), Lock Library Now (⌃⌘L, the File menu and Settings ▸
     /// Protection all call `lock()`), the idle dial, and sleep / screen lock (one
