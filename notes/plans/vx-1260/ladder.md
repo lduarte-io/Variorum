@@ -190,3 +190,15 @@ changed=(-only-testing:VariorumTests/TakesFindBoardTests -only-testing:VariorumT
 2. **The plan's row 5** says the old filter-row form "skipped a missing door silently everywhere" — your text; by NIT 1 it was the phone's iOS 26.2 runtime (on the Mac headless runtime the same call records its issue).
 3. **The closeout's VX-1227 words** (MINOR 4's disposition): "not reproduced; the test hardened by construction", never "fixed".
 4. **No phone file and no Protection file changed in this pass**; the core change is one test file (`TagPathFoldTermsTests.swift`).
+
+## ROUND 1 — THE ORCHESTRATOR'S LINE-BY-LINE CHECK OF THE FIX PASS (2026-12-06 ~16:50; the final round's fixes, read against each finding — no later round reads them)
+
+Read: `git diff d60017e1f bfc79e377 -- ':!notes'` whole (seven files).
+- **MINOR 1** — `TagPathFoldTermsTests`: before the fold a note written in the outflow book is checked plainly to wear "monday", through the same helper the after-fold notes use; the red-on-old (TE-2: the old form passed a broken outflow road as the dead term) and TE-1 (the new fails by name) are recorded. **Holds.**
+- **MINOR 2** — `Tools/active-host`: `starts_before_ready` reads only the lines before the READY tag; any XCTest case start, no suite start, or more than one suite start refuses with 90; the parallel flags refuse with 80 before anything starts. The check was run offline over the 21 activated logs this run kept: exactly one suite start before READY in each, so a real gate passes it. The new cases fail on the old script (7 of 48). Not yet seen live: the gate's activated leg would be its first, so the fix window gains a one-minute activated leg. **Holds, pending that leg.**
+- **MINOR 3** — `LanePlusLandingTests`: the 250-ms constant and its check are gone; the run is bounded by the arrival's end, one run, below the note only; the length is logged, not judged. The doc says why. **Holds; its red-on-old is the window's leg P.**
+- **MINOR 4** — `OutlineLandingTeardownTests`: the doc and the premise's message say only what is shown. **Holds.**
+- **NIT 2** — the misroute branch's `isIntermittent` dropped, with the reason in one comment. **Holds.**
+- **NIT 3** — code 91 for "the command ended before the act", listed; the traps wait for the watcher and remove the working folder. **Holds.**
+- **NIT 4** — the arrival doc covers both landings. **Holds.**
+- **NIT 1, MINOR 6 (unit 3's PIECE 5)** — record text, read: true now. The plan's row 5 corrected by the orchestrator the same way (NIT 1).
