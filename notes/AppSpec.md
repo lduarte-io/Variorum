@@ -569,7 +569,7 @@ Two stamps per post: `last_touched_at` (every keystroke) and `last_major_revisio
 
 ## 11. Sync architecture
 
-**Authoritative: `notes/SyncSpec.md`.** Read it in full before touching sync, custody or any schema. In summary: a hand-rolled, state-based row sync over Supabase/Postgres; a dumb server (compare-and-set plus a per-tenant `server_seq` changefeed); all merge intelligence client-side — conflict-as-variant for `working_text` (S5), server-wins for metadata, deterministic apply-time repairs for every live-unique index, deferred-FK batch application, a trigger-fed coalescing outbox with apply-mode echo suppression; the wire is end-to-end-encrypted ciphertext sealed at the payload serializer; multi-tenant with row-level security; the migration-lockstep rule (SyncSpec §12) governs every schema change.
+**Authoritative: `notes/SyncSpec.md`.** Read it in full before touching sync, custody or any schema. In summary: a hand-rolled, state-based row sync over Supabase/Postgres; a dumb server (compare-and-set plus a per-tenant `server_seq` changefeed); all merge intelligence client-side — conflict-as-variant for `working_text` (S5), server-wins for metadata, apply-time repairs for every live-unique index, deferred-FK batch application, a trigger-fed coalescing outbox with apply-mode echo suppression; the wire is end-to-end-encrypted ciphertext sealed at the payload serializer; multi-tenant with row-level security; the migration-lockstep rule (SyncSpec §12) governs every schema change.
 
 ## 12. Views and the UI stance
 
