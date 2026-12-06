@@ -8,7 +8,7 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-814 — `create_note`'s `tags` ON THE WIRE (the VX-809 run, batch 3). Every
+// VX-814 — `create_note`'s `tags` ON THE WIRE. Every
 // pin drives a real client over the socket: the note is born wearing the tags in
 // the one act and the one client-named undo, the answer's `tag_ids` + `tags` lead
 // with them in the given order (VX-361's rule — then a book's outflow, each

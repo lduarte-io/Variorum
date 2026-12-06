@@ -8,9 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-168 U2 — THE EDIT RUNG's DELIBERATE ACTS END TO END, over a real socket
-// driven by the SDK's own `Client` (U1's harness; every connection presents
-// its name's own setup key — Unit 1's `connect(as:)`). VX-169's `save_commit`
+// VX-168 — THE EDIT RUNG's DELIBERATE ACTS END TO END, over a real socket
+// driven by the SDK's own `Client` (the harness; every connection presents
+// its name's own setup key — `connect(as:)`). VX-169's `save_commit`
 // lands her commit with the client's name prefixed and NO undo entry;
 // VX-174's `choose_take` and `adopt_lens` (R-MERGE-1) land her ✓ and her "✓
 // Make this the note", ONE client-named undo each; every act answers the one
