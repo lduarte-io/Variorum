@@ -8,9 +8,9 @@ import Testing
 @testable import VariorumMCP
 @testable import VariorumMCPSocket
 
-// VX-133 (the VX-981 run, batch 2 — the record `notes/plans/fixes/vx-981-mcp-door-followups.md`,
-// BATCH 2 RECORD): the wire's half of "the receipt run's count stays true". Every landed act
-// registers ONE client-named undo entry on the session's stack; its receipt now carries that
+// VX-133 (the record `notes/plans/fixes/vx-981-mcp-door-followups.md`): the wire's half of
+// "the receipt run's count stays true". Every landed act but `save_commit` registers ONE
+// client-named undo entry on the session's stack; its receipt now carries that
 // entry's token (`MCPWriteReceipt.undoEntryID`, stamped by `MCPWriteTools.call` from the stack
 // the act ran on), so the app's run knows which of its acts her ⌥⌘Z walked back. RED ON THE
 // SCAFFOLD (no receipt carried a token, so no walk could ever lower the count).

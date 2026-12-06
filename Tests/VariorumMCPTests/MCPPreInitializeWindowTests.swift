@@ -119,9 +119,8 @@ struct MCPPreInitializeWindowTests {
                 == #"{"id":9,"jsonrpc":"2.0","result":{}}"#, "then the ping")
         #expect(MCPShim.readFirstLine(client, limit: 1 << 16).isEmpty,
                 "nothing for the notification, nothing for the initialize (the admission's to answer)")
-        // VX-952 (the VX-981 run, batch 4 — the justified edit): read in chunks,
-        // the frame after the opening is its LEFTOVER — the transport's, byte
-        // for byte — and nothing of it remains on the fd.
+        // VX-952: read in chunks, the frame after the opening is its LEFTOVER —
+        // the transport's, byte for byte — and nothing of it remains on the fd.
         setReceiveTimeout(server, milliseconds: 300)
         #expect((opened?.leftover ?? Data()) + MCPShim.readFirstLine(server, limit: 64) == lines(#"{"id":2}"#),
                 "byte-exact: the frame after the opening is the transport's")
