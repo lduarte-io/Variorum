@@ -684,7 +684,7 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 | Fix | Member | State |
 |---|---|---|
 | F1 — AppSpec §9's take→block line | VX-1200 | DONE (`257083a51` opened this record but carried no AppSpec change — the edit had failed unseen; the edit itself is the next commit, which says so) — trace below |
-| F2 — AppSpec §12's Library line | VX-1238 | PENDING |
+| F2 — AppSpec §12's Library line | VX-1238 | DONE (this commit) — trace below |
 | F3 — AppSpec §9's undo line + OverallModel §3 | VX-1192 | PENDING |
 | F4 — OperationContracts' undo entry, Put back | VX-1192 | PENDING |
 | F5 — MCPSpec's undo sentence + SurfaceContracts' twin | VX-1244 | PENDING |
@@ -698,3 +698,4 @@ The other ten records of the intake's section E stay exactly as they are. (Seen 
 **Traces (one per fix; the changed-sentence table at the end quotes every before and after).**
 
 - **F1.** `Operations+TakeStructure.swift`: `takeToBlockBelow` accepts any live active take of the block (`convertibleTake` checks the block, liveness and status only), then `archiveTakeRow` archives it and `reassignDefaultIfNeeded` moves the default; the chosen pointer is left to the read-time fallback. `TakeStructureTests.movingTheSHOWNTakeLeavesTheBlockRenderingItsDefaultInstead` moves the chosen-and-default take and asserts it archived and the default moved to another take. `takesToBlocks` filters out `context.rendered.id`, so only its form keeps the shown take, which "every other take" already says. The clause is dropped, no words added. Agrees with the finding.
+- **F2.** `LibraryCatalogModel.showsCatalogControls` is `mode != .timeline`; `LibraryCatalogView` renders the sort door (and the search/day band) only under it, pinned by `LibrarySortMenuTests` and `LibraryDayFilterTests.theTimelineModeOffersNeitherCatalogControl`. The rest of the sentence holds in the Timeline too, so only the two controls are scoped: `TimelineView` draws its stamps in `tokens.muted` with `TimeStampFace.tooltip` as the hover, and the controls row (field, scope, mode) stays, the sort slot alone standing down. The scope matches SurfaceContracts' twin ("List and Cards carry … `sort ▾` … and the day filter"). Agrees with the finding; the wording is narrower than its proposal because the stamp and the row are not List-and-Cards-only.
