@@ -3,15 +3,15 @@ import GRDB
 import MCP
 import VariorumCore
 
-/// **`remove_tag` — un-tagging a note, at EDIT** (VX-184 U3 — VX-190). A thin
+/// **`remove_tag` — un-tagging a note, at EDIT** (VX-190). A thin
 /// projection of `Operations.removeTagForClient`: §9's `removeTag` row body,
 /// addressed by the tag's PATH (`apply_tag`'s address), behind the edit rung's
 /// two decisions — the snapshot (`onNote`, `spendsAfter: false`) speaks the
 /// refusal and raises the ask; the guard re-decides the note at EDIT inside the
 /// act's transaction and spends any once grant there — and ONE client-named
 /// undo entry. Un-tagging stays a NON-EVENT for intake (OverallModel §2;
-/// §19): a book the tag brought the note into keeps it — and since VX-764
-/// the answer says which (`stillInBooks`), within this client's reach (VX-825).
+/// §19): a book the tag brought the note into keeps it — and the answer says
+/// which (`stillInBooks`, VX-764), within this client's reach (R-825).
 extension MCPWriteTools {
     /// The tag the note doesn't wear — one sentence for a tag of its library
     /// and a path naming nothing (the note's own header lists what it wears;
@@ -20,7 +20,7 @@ extension MCPWriteTools {
         "That note doesn't wear the tag \u{201C}\(path)\u{201D} \u{2014} read_note's header lists the tags it wears."
     }
 
-    /// The one sentence for a `tag` that names no path (VX-827 U2 shares it with
+    /// The one sentence for a `tag` that names no path (shared with
     /// `list_notes`' `tag`, which takes this tool's address and parse).
     static let tagPathWords = "tag must be a tag path \u{2014} names joined by /, e.g. \"percy/pt-en\"."
 
@@ -59,9 +59,9 @@ extension MCPWriteTools {
         }
     }
 
-    /// **VX-764 (R-771-A (a) — the dial DECLINED): the books the un-tag left
-    /// the note in, under the fence — VX-825 (her R-825): a pure function of
-    /// this client's reach.** Each living book that collects by the tag and
+    /// **VX-764 (R-771-A (a)): the books the un-tag left the note in, under the
+    /// fence — a pure function of this client's reach (R-825).** Each living
+    /// book that collects by the tag and
     /// still holds the note (`Operations.livingBooksHolding`) is NAMED —
     /// `{book_id, name}` — only where this client can READ it (the one rule,
     /// `decide` at read, never consuming); every other one — a fenced book (a
@@ -70,9 +70,8 @@ extension MCPWriteTools {
     /// store where it does not exist. `still_in_books` is ALWAYS present (`[]`
     /// when no readable book holds it) beside the fixed scope words
     /// (`beyond_reach`) — a key that appeared only when something was held
-    /// would itself tell. (`still_in_books_hidden_count` RETIRED at VX-825; the
-    /// VX-764 "nothing stranded answers byte-unchanged" guard went with it — the
-    /// two keys ride every landed answer.) ∝ the note's books.
+    /// would itself tell. Both keys ride every landed answer. ∝ the note's
+    /// books.
     private func stillInBooks(_ bookIDs: [String], standing: MCPGrantAuthority.Standing) throws -> [String: Any] {
         let named: [[String: Any]] = try database.read { db in
             try bookIDs.compactMap { bookID in
@@ -86,22 +85,21 @@ extension MCPWriteTools {
         return ["still_in_books": named, Self.beyondReachKey: Self.beyondReachWords]
     }
 
-    /// The reach-scoped usage fact's key (VX-825's titular ask — A-809-9).
+    /// The reach-scoped usage fact's key (A-809-9).
     static let tagUnusedKey = "tag_unused_in_reach"
 
-    /// **VX-825 (A-809-9 — the titular ask): does any note this client can
-    /// READ still wear the tag, or a tag under it?** ALWAYS answered on a
-    /// landed `remove_tag` (the F-1 discipline — never a key that appears only
-    /// sometimes): `true` when no readable note wears the tag or anything in
-    /// its subtree, itself or through a block it places — so the client can
-    /// PROPOSE the tag's deletion to the author, whose act it stays (Settings ▸
-    /// Tags); never a library-wide fact (her R-825 — a tag worn only beyond the
-    /// client's reach answers `true`, exactly as in a store where those notes do
-    /// not exist). The ONE brain, `Queries.tagSubtreeIsWorn` (`.reach`), the
-    /// same predicate her Settings ▸ Tags sweep reads at `.library` (VX-840);
-    /// readability through the one rule (`decide` at read, never consuming).
-    /// After the act, on its own read. ∝ the tag subtree's wearers, stopping at
-    /// the first readable one.
+    /// **A-809-9: does any note this client can READ still wear the tag, or a
+    /// tag under it?** ALWAYS answered on a landed `remove_tag` (never a key
+    /// that appears only sometimes): `true` when no readable note wears the tag
+    /// or anything in its subtree, itself or through a block it places — so the
+    /// client can PROPOSE the tag's deletion to the author, whose act it stays
+    /// (Settings ▸ Tags); never a library-wide fact (R-825 — a tag worn only
+    /// beyond the client's reach answers `true`, exactly as in a store where
+    /// those notes do not exist). The ONE brain, `Queries.tagSubtreeIsWorn`
+    /// (`.reach`), the same predicate her Settings ▸ Tags sweep reads at
+    /// `.library` (VX-840); readability through the one rule (`decide` at read,
+    /// never consuming). After the act, on its own read. ∝ the tag subtree's
+    /// wearers, stopping at the first readable one.
     private func tagUnusedInReach(_ tagID: String, standing: MCPGrantAuthority.Standing) throws -> Bool {
         try database.read { db in
             try !Queries.tagSubtreeIsWorn(db, tagID: tagID, scope: .reach(readable: { noteIDs in
