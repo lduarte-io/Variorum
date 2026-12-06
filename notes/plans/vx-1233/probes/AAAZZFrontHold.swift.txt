@@ -1,0 +1,28 @@
+//
+//  AAAZZFrontHold.swift — a THROWAWAY instrument (the VX-1233 sitting's INV-FRONT), never
+//  committed. Its FILE NAME sorts before every suite file of the target (hosted runs order suites
+//  by source file name, byte order — INV-701's measured rule), so in a run that selects it beside
+//  other suites it runs FIRST: it waits for the orchestrator's outside act to activate this host,
+//  then returns WITHOUT deactivating, so the suites selected after it run in an ACTIVE host. The
+//  same selection without this suite is the control (the host as it always is).
+//
+
+import AppKit
+import Darwin
+import Foundation
+import Testing
+
+@MainActor
+@Suite("INV-FRONT — hold: wait for an outside act, then leave the host active for the suites after", .serialized)
+struct AAAZZFrontHoldTests {
+    @Test func waitThenHoldActive() async {
+        ZZFrontOut.line("HOLD READY pid=\(getpid()) — waiting up to 120 s for the outside act; nothing is requested from inside")
+        await ZZFrontPhoto.take("HOLD-before")
+        let (active, ms) = await ZZFrontLeg.waitForActive(seconds: 120)
+        ZZFrontOut.line("VERDICT HOLD active=\(active) after \(ms) ms frontmost=\(ZZFrontPhoto.app(NSWorkspace.shared.frontmostApplication)) "
+            + "keyWin=\(NSApp.keyWindow.map { "#\($0.windowNumber) \(type(of: $0))" } ?? "nil") "
+            + "mainWin=\(NSApp.mainWindow.map { "#\($0.windowNumber) \(type(of: $0))" } ?? "nil")")
+        await ZZFrontPhoto.take("HOLD-after")
+        // No deactivate: the suites selected after this one run in whatever state this leaves.
+    }
+}

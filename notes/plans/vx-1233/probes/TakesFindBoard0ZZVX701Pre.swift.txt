@@ -1,0 +1,22 @@
+//
+//  TakesFindBoard0ZZVX701Pre.swift — THROWAWAY (VX-701, INV-701), never committed.
+//
+//  Named so it sorts IMMEDIATELY BEFORE `TakesFindBoardTests.swift` (a hosted whole-target run
+//  orders suites by source file name, byte order — measured on two gate logs): it photographs what
+//  the earlier suites left in the host and arms the process-wide instrument (`ZZVX701Global`), so
+//  the REAL pin, unmodified and in its real place, logs every first-responder change with its
+//  caller, every pane attach and detach, and key/active changes. It mounts nothing.
+//
+
+import AppKit
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("VX-701 probe — before the real pin (throwaway)", .serialized)
+struct ZZVX701PreProbe {
+    @Test func photographTheHostAndArm() async {
+        await ZZVX701Snapshot.take("PRE")
+        ZZVX701Global.install()
+    }
+}

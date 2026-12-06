@@ -1,0 +1,428 @@
+//
+//  ZZFrontProbeTests.swift — a THROWAWAY instrument (the VX-1233 sitting's INV-FRONT), never
+//  committed: it lives under the ignored scratchpad path of the INV-FRONT build tree and in its
+//  DerivedData only.
+//
+//  The question: what state is the hosted test app in (activation policy, active, key and main
+//  windows, the frontmost process, the task's role, timer lateness), and does any road make it
+//  active with a key window — and, in each state, does a SwiftUI field's focus request land?
+//
+//  One suite per window leg, so each leg runs in a FRESH host process (an activation in one leg
+//  must not colour the next). Every test passes; the verdict is the `FRONT|…|VERDICT` line, and a
+//  leg without one is a missing verdict. Every line printed starts `FRONT|HH:mm:ss.SSS|`.
+//
+
+import AppKit
+import CoreGraphics
+import Darwin
+import Foundation
+import Observation
+import SwiftUI
+import Testing
+
+// MARK: - Output
+
+enum ZZFrontOut {
+    static func line(_ text: String) {
+        let f = DateFormatter()
+        f.dateFormat = "HH:mm:ss.SSS"
+        print("FRONT|\(f.string(from: Date()))|\(text)")
+        fflush(stdout)
+    }
+
+    /// A synchronous 20-ms hop of the main run loop (`run(until:)` is unavailable from an async
+    /// context — the landing suites' `pump`).
+    static func pump() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+    }
+}
+
+// MARK: - The photo
+
+@MainActor
+enum ZZFrontPhoto {
+    static func taskRole() -> String {
+        var info = task_category_policy_data_t()
+        var count = mach_msg_type_number_t(
+            MemoryLayout<task_category_policy_data_t>.size / MemoryLayout<integer_t>.size)
+        var getDefault: boolean_t = 0
+        let kr = withUnsafeMutablePointer(to: &info) { ptr in
+            ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_policy_get(mach_task_self_, task_policy_flavor_t(TASK_CATEGORY_POLICY), $0, &count, &getDefault)
+            }
+        }
+        guard kr == KERN_SUCCESS else { return "err\(kr)" }
+        let names: [Int32: String] = [
+            -1: "RENICED", 0: "UNSPECIFIED", 1: "FOREGROUND_APP", 2: "BACKGROUND_APP", 3: "CONTROL_APP",
+            4: "GRAPHICS_SERVER", 5: "THROTTLE_APP", 6: "NONUI_APP", 7: "DEFAULT_APP", 8: "DARWINBG_APP",
+        ]
+        return "\(names[info.role.rawValue] ?? "?")(\(info.role.rawValue))\(getDefault != 0 ? "/default" : "")"
+    }
+
+    static func qos() -> String {
+        switch qos_class_self() {
+        case QOS_CLASS_USER_INTERACTIVE: "userInteractive"
+        case QOS_CLASS_USER_INITIATED: "userInitiated"
+        case QOS_CLASS_DEFAULT: "default"
+        case QOS_CLASS_UTILITY: "utility"
+        case QOS_CLASS_BACKGROUND: "background"
+        default: "unspecified"
+        }
+    }
+
+    static func app(_ a: NSRunningApplication?) -> String {
+        guard let a else { return "nil" }
+        return "\(a.processIdentifier)\(a.processIdentifier == getpid() ? "*SELF" : "")[\(a.bundleIdentifier ?? "-")]"
+    }
+
+    static func window(_ w: NSWindow) -> String {
+        let occluded = !w.occlusionState.contains(.visible)
+        return "WIN(\(type(of: w))#\(w.windowNumber) \(Int(w.frame.width))x\(Int(w.frame.height)) "
+            + "vis=\(w.isVisible) key=\(w.isKeyWindow) main=\(w.isMainWindow) canKey=\(w.canBecomeKey) "
+            + "canMain=\(w.canBecomeMain) lvl=\(w.level.rawValue) occluded=\(occluded) "
+            + "activeSpace=\(w.isOnActiveSpace) title=\"\(w.title.prefix(24))\")"
+    }
+
+    /// Timer and asyncAfter lateness, as the host's run loop meets them (App Nap coalesces timers).
+    static func lateness() async -> String {
+        var timer: [Double] = []
+        for _ in 0..<5 {
+            let t0 = CFAbsoluteTimeGetCurrent()
+            let fired: Double = await withCheckedContinuation { c in
+                _ = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: false) { _ in
+                    c.resume(returning: CFAbsoluteTimeGetCurrent())
+                }
+            }
+            timer.append((fired - t0 - 0.05) * 1000)
+        }
+        var after: [Double] = []
+        for _ in 0..<5 {
+            let t0 = CFAbsoluteTimeGetCurrent()
+            let fired: Double = await withCheckedContinuation { c in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    c.resume(returning: CFAbsoluteTimeGetCurrent())
+                }
+            }
+            after.append((fired - t0 - 0.05) * 1000)
+        }
+        func row(_ xs: [Double]) -> String { xs.map { String(format: "%.1f", $0) }.joined(separator: ",") }
+        return "timerLateMs=[\(row(timer))] asyncAfterLateMs=[\(row(after))]"
+    }
+
+    static func take(_ label: String) async {
+        var load = [Double](repeating: 0, count: 3)
+        getloadavg(&load, 3)
+        let me = NSRunningApplication.current
+        let parent = NSRunningApplication(processIdentifier: getppid())
+        ZZFrontOut.line("PHOTO \(label) pid=\(getpid()) ppid=\(getppid()) parentApp=\(app(parent)) "
+            + "load=\(String(format: "%.2f", load[0])) policy=\(NSApp.activationPolicy().rawValue) "
+            + "active=\(NSApp.isActive) hidden=\(NSApp.isHidden) running=\(NSApp.isRunning) "
+            + "me.active=\(me.isActive) me.policy=\(me.activationPolicy.rawValue) me.ownsMenuBar=\(me.ownsMenuBar) "
+            + "me.launchDate=\(me.launchDate != nil) me.finished=\(me.isFinishedLaunching)")
+        ZZFrontOut.line("PHOTO \(label) frontmost=\(app(NSWorkspace.shared.frontmostApplication)) "
+            + "menuBarOwner=\(app(NSWorkspace.shared.menuBarOwningApplication)) "
+            + "keyWin=\(NSApp.keyWindow.map { "#\($0.windowNumber)" } ?? "nil") "
+            + "mainWin=\(NSApp.mainWindow.map { "#\($0.windowNumber)" } ?? "nil") "
+            + "windows=\(NSApp.windows.count) visible=\(NSApp.windows.filter(\.isVisible).count)")
+        let session = (CGSessionCopyCurrentDictionary() as? [String: Any]) ?? [:]
+        let sleepDisabled = UserDefaults.standard.object(forKey: "NSAppSleepDisabled").map { "\($0)" } ?? "unset"
+        ZZFrontOut.line("PHOTO \(label) taskRole=\(taskRole()) mainQoS=\(qos()) "
+            + "darwinBG=\(getpriority(PRIO_DARWIN_PROCESS, 0)) NSAppSleepDisabled=\(sleepDisabled) "
+            + "thermal=\(ProcessInfo.processInfo.thermalState.rawValue) lowPower=\(ProcessInfo.processInfo.isLowPowerModeEnabled) "
+            + "onConsole=\(session["kCGSessionOnConsoleKey"].map { "\($0)" } ?? "?") "
+            + "screenLocked=\(session["CGSSessionScreenIsLocked"].map { "\($0)" } ?? "absent") "
+            + "loginDone=\(session["kCGSessionLoginDoneKey"].map { "\($0)" } ?? "?")")
+        let names = ProcessInfo.processInfo.environment.keys
+            .filter { k in ["XC", "DYLD", "__XC", "__XPC", "OS_ACTIVITY", "NSUnbuffered", "SWT", "CFFIXED", "LLVM"].contains { k.hasPrefix($0) } }
+            .sorted()
+        ZZFrontOut.line("PHOTO \(label) envNames=\(names.joined(separator: ","))")
+        for w in NSApp.windows {
+            ZZFrontOut.line("PHOTO \(label) window \(window(w))")
+        }
+        // The screen, front to back (owner names only — window titles are never read).
+        let list = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]]) ?? []
+        let layer0 = list.filter { ($0[kCGWindowLayer as String] as? Int) == 0 }
+        let mine = Set(NSApp.windows.map(\.windowNumber))
+        var aboveFirstOfMine = 0
+        for entry in layer0 {
+            if let n = entry[kCGWindowNumber as String] as? Int, mine.contains(n) { break }
+            aboveFirstOfMine += 1
+        }
+        let frontOwner = layer0.first.map {
+            "\($0[kCGWindowOwnerPID as String] as? Int ?? -1)[\($0[kCGWindowOwnerName as String] as? String ?? "?")]"
+        } ?? "none"
+        ZZFrontOut.line("PHOTO \(label) screen onScreenLayer0=\(layer0.count) frontmostWindowOwner=\(frontOwner) "
+            + "otherAppWindowsAboveMyFirst=\(aboveFirstOfMine) myOnScreen=\(layer0.filter { mine.contains(($0[kCGWindowNumber as String] as? Int) ?? -1) }.count)")
+        ZZFrontOut.line("PHOTO \(label) \(await lateness())")
+    }
+}
+
+// MARK: - The focus check: does a SwiftUI field's focus request land, and is it reported?
+
+@MainActor
+@Observable
+final class ZZFrontFieldModel {
+    var show = false
+    var reports: [Bool] = []
+}
+
+struct ZZFrontFieldView: View {
+    let model: ZZFrontFieldModel
+    @FocusState private var target: Bool
+    @State private var decoy = ""
+    @State private var text = ""
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("front probe")
+            if model.show {
+                // The decoy comes FIRST in the key-view order, so AppKit's own first-field rule
+                // (the window's first text field) and SwiftUI's request land on different fields.
+                TextField("decoy", text: $decoy)
+                TextField("target", text: $text)
+                    .focused($target)
+                    .onChange(of: target) { _, now in model.reports.append(now) }
+                    .onAppear { target = true }
+            }
+        }
+        .padding(20)
+        .frame(width: 360, height: 180)
+    }
+}
+
+/// A window that SAYS it is key (`SidebarSearchFieldTests`' road).
+final class ZZFrontClaimsKeyWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+    override var canBecomeKey: Bool { true }
+}
+
+@MainActor
+enum ZZFrontFocus {
+    enum Arm: String, CaseIterable { case plain, panel, claimsKey }
+
+    static func describe(_ r: NSResponder?) -> String {
+        guard let r else { return "nil" }
+        if r is NSWindow { return "WINDOW" }
+        if let t = r as? NSTextView, t.isFieldEditor {
+            let field = t.delegate as? NSTextField
+            return "FIELD_EDITOR(\(field?.placeholderString ?? "?"))"
+        }
+        return "\(type(of: r))"
+    }
+
+    static func turn(_ window: NSWindow, _ hosting: NSView) async {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        ZZFrontOut.pump()
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+
+    static func run(_ arm: Arm, _ label: String) async {
+        let model = ZZFrontFieldModel()
+        let rect = NSRect(x: 120, y: 120, width: 420, height: 220)
+        let window: NSWindow
+        switch arm {
+        case .plain:
+            window = NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
+        case .panel:
+            let panel = NSPanel(contentRect: rect, styleMask: [.titled, .nonactivatingPanel],
+                                backing: .buffered, defer: false)
+            panel.isFloatingPanel = true
+            panel.becomesKeyOnlyIfNeeded = false
+            panel.hidesOnDeactivate = false
+            window = panel
+        case .claimsKey:
+            window = ZZFrontClaimsKeyWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
+        }
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: ZZFrontFieldView(model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 420, height: 220)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        for _ in 0..<8 { await turn(window, hosting) }
+        ZZFrontOut.line("ARM \(label)/\(arm.rawValue) ordered key=\(window.isKeyWindow) "
+            + "appKey=\(NSApp.keyWindow === window ? "this" : NSApp.keyWindow.map { "#\($0.windowNumber)" } ?? "nil") "
+            + "active=\(NSApp.isActive) fr=\(describe(window.firstResponder)) "
+            + "occluded=\(!window.occlusionState.contains(.visible))")
+        let t0 = CFAbsoluteTimeGetCurrent()
+        model.show = true
+        var landed: Int?
+        var reported: Int?
+        var story: [String] = []
+        var last = describe(window.firstResponder)
+        for t in 1...40 {
+            await turn(window, hosting)
+            let fr = describe(window.firstResponder)
+            if fr != last { story.append("t\(t):\(fr)"); last = fr }
+            if landed == nil, fr == "FIELD_EDITOR(target)" { landed = t }
+            if reported == nil, model.reports.contains(true) { reported = t }
+            if landed != nil, reported != nil { break }
+        }
+        let ms = Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)
+        let verdict: String = switch (landed, reported) {
+        case let (l?, r?): "LANDED+REPORTED(landed t\(l), reported t\(r))"
+        case let (l?, nil): "LANDED-NOT-REPORTED(t\(l))"
+        case let (nil, r?): "REPORTED-NOT-LANDED(t\(r))"
+        case (nil, nil): "NEITHER"
+        }
+        ZZFrontOut.line("ARM \(label)/\(arm.rawValue) FOCUS \(verdict) in \(ms) ms; final fr=\(last) "
+            + "key=\(window.isKeyWindow) active=\(NSApp.isActive) reports=\(model.reports) "
+            + "responders=[\(story.joined(separator: " "))]")
+        window.orderOut(nil)
+        window.contentView = nil
+        window.close()
+        for _ in 0..<3 {
+            ZZFrontOut.pump()
+            await Task.yield()
+        }
+    }
+
+    static func matrix(_ label: String) async {
+        for arm in Arm.allCases { await run(arm, label) }
+    }
+}
+
+// MARK: - The activation legs
+
+@MainActor
+enum ZZFrontLeg {
+    /// Polls (pumping the run loop) until the app is active or the budget is spent.
+    static func waitForActive(seconds: Double) async -> (Bool, Int) {
+        let t0 = CFAbsoluteTimeGetCurrent()
+        while CFAbsoluteTimeGetCurrent() - t0 < seconds {
+            if NSApp.isActive { return (true, Int((CFAbsoluteTimeGetCurrent() - t0) * 1000)) }
+            ZZFrontOut.pump()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(30))
+        }
+        return (NSApp.isActive, Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))
+    }
+
+    /// The common body: photo, the request, the wait, the photo and the focus matrix in whatever
+    /// state results, then let go of the front (deactivate) so her keyboard returns at once.
+    static func run(_ label: String, waitSeconds: Double = 4, request: () async -> String) async {
+        let observer = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { _ in ZZFrontOut.line("NOTE \(label) didBecomeActive arrived") }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        await ZZFrontPhoto.take("\(label)-before")
+        let said = await request()
+        ZZFrontOut.line("REQUEST \(label) \(said)")
+        let (active, ms) = await waitForActive(seconds: waitSeconds)
+        ZZFrontOut.line("VERDICT \(label) active=\(active) after \(ms) ms "
+            + "frontmost=\(ZZFrontPhoto.app(NSWorkspace.shared.frontmostApplication))")
+        await ZZFrontPhoto.take("\(label)-after")
+        await ZZFrontFocus.matrix(label)
+        if NSApp.isActive {
+            NSApp.deactivate()
+            _ = await waitForActive(seconds: 0.5)
+            ZZFrontOut.line("RELEASE \(label) deactivate → active=\(NSApp.isActive) "
+                + "frontmost=\(ZZFrontPhoto.app(NSWorkspace.shared.frontmostApplication))")
+        }
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 0 — the baseline photo and focus matrix, nothing requested", .serialized)
+struct ZZFrontLeg0BaselineTests {
+    @Test func baseline() async {
+        await ZZFrontPhoto.take("L0-start")
+        ZZFrontOut.line("VERDICT L0 active=\(NSApp.isActive) (nothing requested)")
+        await ZZFrontFocus.matrix("L0")
+        await ZZFrontPhoto.take("L0-end")
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 1 — NSApp.activate()", .serialized)
+struct ZZFrontLeg1ActivateTests {
+    @Test func activate() async {
+        await ZZFrontLeg.run("L1") {
+            NSApp.activate()
+            return "NSApp.activate()"
+        }
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 2 — NSApp.activate(ignoringOtherApps: true)", .serialized)
+struct ZZFrontLeg2IgnoringOtherAppsTests {
+    @Test func activateIgnoringOtherApps() async {
+        await ZZFrontLeg.run("L2") {
+            NSApp.activate(ignoringOtherApps: true)
+            return "NSApp.activate(ignoringOtherApps: true)"
+        }
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 3 — NSRunningApplication.current.activate(options:)", .serialized)
+struct ZZFrontLeg3RunningAppTests {
+    @Test func runningApplicationActivate() async {
+        await ZZFrontLeg.run("L3") {
+            let sent = NSRunningApplication.current.activate(options: [.activateAllWindows])
+            return "NSRunningApplication.current.activate(options: [.activateAllWindows]) returned \(sent)"
+        }
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 4 — an activation-policy flip, then activate", .serialized)
+struct ZZFrontLeg4PolicyFlipTests {
+    @Test func policyFlipThenActivate() async {
+        await ZZFrontLeg.run("L4") {
+            let a = NSApp.setActivationPolicy(.accessory)
+            for _ in 0..<10 { ZZFrontOut.pump(); await Task.yield() }
+            let r = NSApp.setActivationPolicy(.regular)
+            for _ in 0..<10 { ZZFrontOut.pump(); await Task.yield() }
+            NSApp.activate()
+            NSApp.activate(ignoringOtherApps: true)
+            return "setActivationPolicy(.accessory)=\(a) then (.regular)=\(r), then activate() and activate(ignoringOtherApps: true)"
+        }
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 5 — LaunchServices opens this running host with activation", .serialized)
+struct ZZFrontLeg5LSSelfOpenTests {
+    @Test func launchServicesSelfOpen() async {
+        let id = Bundle.main.bundleIdentifier ?? ""
+        let same = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        let listed = same.map { "\($0.processIdentifier)\($0.processIdentifier == getpid() ? "*SELF" : "")" }
+        let urlMatch = same.first?.bundleURL?.standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL
+        ZZFrontOut.line("GUARD L5 instancesOfThisBundleID=\(listed) urlMatch=\(urlMatch)")
+        guard same.count == 1, same[0].processIdentifier == getpid(), urlMatch else {
+            ZZFrontOut.line("VERDICT L5 SKIPPED — another instance shares this bundle id, or LaunchServices does not list this host by its own path; nothing opened")
+            return
+        }
+        await ZZFrontLeg.run("L5") {
+            let cfg = NSWorkspace.OpenConfiguration()
+            cfg.activates = true
+            cfg.createsNewApplicationInstance = false
+            cfg.addsToRecentItems = false
+            cfg.promptsUserIfNeeded = false
+            let (pid, error): (Int32?, String?) = await withCheckedContinuation { c in
+                NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { app, err in
+                    c.resume(returning: (app?.processIdentifier, err.map { "\($0)" }))
+                }
+            }
+            if let pid, pid != getpid() {
+                ZZFrontOut.line("SECOND-INSTANCE L5 pid=\(pid) — LaunchServices launched another process; the orchestrator quits it by this pid")
+            }
+            return "NSWorkspace.openApplication(at: self, activates: true) returned pid=\(pid.map(String.init) ?? "nil") self=\(pid == getpid()) error=\(error ?? "none")"
+        }
+    }
+}
+
+@MainActor
+@Suite("INV-FRONT leg 6 — waits for an OUTSIDE act (System Events, or open) to activate this host", .serialized)
+struct ZZFrontLeg6OutsideTests {
+    @Test func waitForAnOutsideAct() async {
+        await ZZFrontLeg.run("L6", waitSeconds: 120) {
+            "READY pid=\(getpid()) — waiting up to 120 s for the orchestrator's outside act"
+        }
+    }
+}

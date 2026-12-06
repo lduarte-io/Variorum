@@ -1,10 +1,25 @@
 # VX-1233 — the Dec 5 sitting: her handoffs, the Takes test-flake investigation, the docs pass plan
 
-**STATUS: OPEN (2026-12-05, the Pro, /architect-phase).** A sitting, not a build: tickets and run organization only. No product change lands from this branch. Worktree `~/dev/variorum-vx-1233`, branch `vx-1233-dec-5-sitting`.
+**STATUS: OPEN — her look done, the investigation's runs done, two of her answers and one walk outstanding (2026-12-06 00:30; the Pro, /architect-phase).** A sitting, not a build: tickets and run organization only. No product change lands from this branch. Worktree `~/dev/variorum-vx-1233`, branch `vx-1233-dec-5-sitting`.
 
 ## FOR A LATER READER
 
-*(Written at the closeout from the settled facts.)*
+*(Written at 2026-12-06 00:30 with the sitting still open on two of her answers and one walk; a successor finishes from "STATE AT THE CUTOVER" below.)*
+
+**What this sitting was.** Her five handoffs of 2026-12-03/04 handled with her, VX-1168's taken in at her word, a test investigation she asked for, and the board put in order. Records and tickets only, except two things she asked for by name: the cast rule in CLAUDE.md and the skills (VX-1283, PRs #63 and #64), and PR #60's merge with its ledgers.
+
+**Her rulings** are R-1233-1 … R-1233-34 in the SITTING RECORD, in her words. The ones a later session will meet: 1.7 is held until it is solid (R-1233-6), with a `1.7` label on what must be done first (R-1233-27, -31); the gate rule for a named flake (R-1233-24; VX-1235); Opus implements and cold-reviews every diff, Fable orchestrates, every reviewer reads the seam's spec in full, the phone editor keeps Fable (R-1233-30, -32); never a bad drag (R-1233-18; VX-1276); a tag a lane or rule names is not unused (R-1233-17; VX-1277) and what a tag's deletion does to what names it waits for a design memo (VX-1278); the harness effort runs now, both umbrellas (R-1233-9, -29); VX-1170 and VX-1086 run before 1.7 (R-1233-31).
+
+**The investigation, as settled** (THE WINDOW's table and the readings under it; the findings files under `notes/plans/vx-1233/`): VX-982 created neither failure. The Esc pin (VX-701) fails when the find bar's focus request lands after the Takes article's second entry-landing correction has re-laid out the column — SwiftUI's focus bridge then picks a read pane — forced on four trees from before VX-982 to main; a whole-target run carries the pin's ⌘F past that correction. The soak (VX-1262) reads its fan between a late adoption and the next draw; the same before and with VX-982. The test app can be brought forward from outside, by LaunchServices, and by an activation-policy flip; in an active host two tests of one suite among the ten most at risk fail. The host piles up unreleased windows through a whole run (1,150 by suite 992).
+
+**What it organized:** the harness effort VX-1216 (VX-1260 "what the gate sees", then VX-1261 "faster test runs"); the polish round VX-1232; the look checklist VX-1286; the waves offered to her (the handoff's first item). The harness run's starting plan is `notes/plans/vx-1260-what-the-gate-sees.md`; the docs pass's kickoff message is in the handoff.
+
+**STATE AT THE CUTOVER (verify, do not trust):**
+- Owed by her: the two answers at the top of `notes/handoffs/vx-1233-handoff.md` (the waves; "accept the rest as built" for VX-1151's and VX-1168's remaining small calls). A yes to the first: create labels `wave 1` · `wave 2` · `wave 3` and put them on the umbrellas only. A yes to the second: an addendum to QUESTIONS #293 and #294 at this sitting's merge.
+- Running when this was written: INV-1225, a live walk naming the merge that broke the tag field's match list; its findings go to `notes/plans/vx-1233/inv-vx-1225.md` and a comment on VX-1225.
+- The stage: claim `vx-1233`, to be released when that walk ends (zero instances first).
+- The closeout still owed: this file's banner to CLOSED; the in-flight row retired and the latest-closeout paragraph on main; the AppSpecRecord entry; QUESTIONS addenda for #293 (R-1233-25, -26, -28 and the accept-as-built answer); the run-finals line; the PR for this branch (a merge commit); the board snapshot; memory.
+- The cleanup owed after the merge: the worktrees `~/dev/variorum-vx-1233-701pre`, `-701at982`, `-701at1168`, `-soak`, `-soak-pre982`, `-front`, any `-1225`, and `~/dev/variorum-vx-1151` with its branch (PR #60 is merged), each with its DerivedData; the probe copies under this worktree's ignored test scratchpad. The window's logs and the one red gate log are copied to the main checkout's ignored `App/Variorum/DerivedData/vx1233-evidence/` and stay until VX-701 closes.
 
 ## KICKOFF — her words (2026-12-05, verbatim)
 
