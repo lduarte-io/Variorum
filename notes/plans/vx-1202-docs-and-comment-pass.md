@@ -152,16 +152,16 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 | 7 | The ⌥⌘Z lines: OperationContracts "Structural undo and redo", AppSpec §9's line, OverallModel §3 — which buffer-writing acts also take a ⌥⌘Z entry; the two stacks still never mix | VX-1192 | DONE (1A, the VX-1192 + VX-1241 commit) |
 | 8 | OverallModel §3's insurance list gains the restore bracket | VX-1192 | DONE (1A, the VX-1192 + VX-1241 commit) |
 | 9 | Save a Version is one ⌥⌘Z entry; Restore and Promote register none (OperationContracts, AppSpec §9) (R-1236-6) | VX-1241 | DONE (1A, the VX-1192 + VX-1241 commit) |
-| 10 | A-05 AppSpec §4: an edit's rows | VX-1238 | TODO |
-| 11 | A-06 AppSpec §6: the uniqueness rule's scope | VX-1238 | TODO |
-| 12 | A-07 AppSpec §9: "every mutation" and the rows sync applies | VX-1238 | TODO |
-| 13 | A-08 AppSpec §12 and SurfaceContracts: the Library's Timeline | VX-1238 | TODO |
-| 14 | A-09 AppSpec §12 and SurfaceContracts: the colour pin's allow-list | VX-1238 | TODO |
-| 15 | A-11 SurfaceContracts, Takes: R-18l-13's other half | VX-1238 | TODO |
-| 16 | A-12 SurfaceContracts: the preset count (AS REPORTED — trace first) | VX-1238 | TODO |
-| 17 | A-13 AppSpec §6 and §9 (and OperationContracts): the thinning of old quiet commits gets its contract line | VX-1238 | TODO |
-| 18 | A-14 TEXTKIT2_NOTES: the opening and the dev context | VX-1238 | TODO |
-| 19 | A-34 OperationContracts' intake entry and AppSpec §9's intake line: a rule's "not" (R-1236-27) | VX-1238 | TODO |
+| 10 | A-05 AppSpec §4: an edit's rows | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 11 | A-06 AppSpec §6: the uniqueness rule's scope | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 12 | A-07 AppSpec §9: "every mutation" and the rows sync applies | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 13 | A-08 AppSpec §12 and SurfaceContracts: the Library's Timeline | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 14 | A-09 AppSpec §12 and SurfaceContracts: the colour pin's allow-list | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 15 | A-11 SurfaceContracts, Takes: R-18l-13's other half | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 16 | A-12 SurfaceContracts: the preset count (AS REPORTED — trace first) | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 17 | A-13 AppSpec §6 and §9 (and OperationContracts): the thinning of old quiet commits gets its contract line | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 18 | A-14 TEXTKIT2_NOTES: the opening and the dev context | VX-1238 | DONE (1A, the VX-1238 commit) |
+| 19 | A-34 OperationContracts' intake entry and AppSpec §9's intake line: a rule's "not" (R-1236-27) | VX-1238 | DONE (1A, the VX-1238 commit) |
 | 20 | OperationContracts "never `name`", the `poolDragCopy` entry and the presentation entry (S4-27e) | VX-1242 | TODO |
 | 21 | AppSpec §9 (and OperationContracts where it repeats it): a branch lands right after its source (R-1236-7) | VX-1243 | TODO |
 | 22 | OperationContracts: entries for `takeToBlockBelow` and `takesToBlocks`; AppSpec §9's one line | VX-1200 | TODO |
@@ -325,7 +325,7 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 |---|---|
 | 1–6 (VX-1237, her six sentences) | DONE (this commit) — each checked character for character against the intake's quotes by script |
 | 7–9 (VX-1192 + VX-1241, the ⌥⌘Z lines) | DONE (the VX-1192 + VX-1241 commit) — the registration sites read are under "Traces" below |
-| 10–19 (VX-1238) | NOT-STARTED |
+| 10–19 (VX-1238) | DONE (the VX-1238 commit) — A-12 traced first and holds (sixteen presets); traces below |
 | 20 (VX-1242) | NOT-STARTED |
 | 21 (VX-1243) | NOT-STARTED |
 | 22 (VX-1200) | NOT-STARTED |
@@ -337,3 +337,4 @@ Status words: TODO · DONE (commit) · LEFT (the trace disagreed; listed for her
 **Traces (what each piece rests on; the changed-sentence table at the end quotes every before and after).**
 
 - **7–9, the registration sites read.** Every `undoStack?.register(` call under `Sources/VariorumCore/Operations/` (87 sites by grep) and the app's `withCompound(` callers. The entries whose inverse restores a buffer (`registerStructuralEntry(… restoringTexts:)`) are the structural ops (divide, extract, Split at Newlines) plus exactly three buffer-writing acts: `editTakesAtomically` (`Operations+TakeEdits.swift`; her Delete in Every Take and Replace in Every Take in `EditorSurfaceController`, and a leg inside the cross-block compound and Make Block), the wire's `edit_take` (`editTakeUnderInsurance`, `Operations+MCPEdits.swift`) and the wire's `restore_commit` (`restoreCommitForClient`, `Operations+MCPNoteEdits.swift`). Her own `restoreCommit` and `autosave` register none. `saveNoteVersion` registers one entry, "Save a Version" (`registerMintedContainerEntry` — the inverse tombstones the copy, `revertMintedContainer`); `restoreNoteVersion` registers none and clears the redo future; `promoteNoteVersion` registers none. `UndoStack.register` is internal, so the app reaches the stack only through these operations and `withCompound`. The wire's other metadata writes (labels, locks, tags, comments …) also register one client-named entry each: batch 1B's sentence, not this one (see "Found beyond the brief").
+- **10–19, VX-1238.** A-05: `autosave` writes the `variant` row, then `registerTextChange` updates the placed note's `container` row (`last_touched_at`, churn) — two rows (`Operations+Variant.swift`). A-06: every `CREATE UNIQUE INDEX` on a synced table is partial on `deleted_at` (`Persistence/Migrations.swift`); the bare ones are local-only — `uq_search_doc_src` (`Persistence/SearchIndex.swift`) and the MCP grant family's (`Persistence/MCPGrantSchema.swift`). A-07: the pull applies rows directly (`Sync/SyncEngine.swift`), the repairs write raw `UPDATE`s (`Sync/Repairs.swift`), the purge raw `DELETE`s (`Sync/PurgeFamily.swift`). A-08: `LibraryCatalogModel.Mode` is `list`, `notes` (worded "Cards") and `timeline`, the last drawing `TimelineView`. A-09: `NoLiteralColourTests` allows five whole files (`EditorView`, `ReadPostView`, `PaneSurface` — the canary banners; `VoiceControls`; `DataSafetyPane`) and three forms in one file each (`Color(hue:` in `TakesShared` and `NoteTagChips`, the hashed identity hues; `srgbRed:` in `BlockDecor`, the callout washes' table); `Shared/` outside `Shared/Theme` has no allow-list. A-11: `TakesArticleScroll.resolveEntryLandingAgainstTheMemory` — a different block ⇒ the landing wins; the same block ⇒ the restore runs and the landing reveals her block only if the restored page does not hold it (R-18l-13). **A-12 (as reported — traced first):** `PalettePreset.all` holds sixteen presets (the fifteen seed builds and the sea-glass), and `.default` (Classic) is "no palette" — `PalettePreset.resolved(.default)` is nil, the voice's own colours byte-identical; the picker (`PaletteCopy.Group`) shows those sixteen, Classic and Your own. The trace agrees with the intake: "seventeen presets" counted Classic, which no preset backs and the derivation never touches, so the line reads "sixteen presets" and its own later clause keeps naming Classic. A-13: `Domain/SavepointPruning.prunable` (quiet rows only, the newest ten kept, older than 90 days pruned) consulted per take by `PurgeJanitor.prunableSavepoints` under `Queries.historyPruning == .standard`, minting through `requestPurge` (which refuses a manual savepoint, `deliberateSavepointNeverPruned`); `LocalPurge` prunes by the same brain; the Settings words are `HistoryPruningCopy`. A-14: CLAUDE.md, Environment (macOS 27.0.1 / Xcode 27.1; deployment target macOS 26); `EditorTextView` is the note's one TK2 text view. A-34: `intakeAfterTagging` consults a living book only for an applied tag under a tag its rule names; `removeTag` fires no intake (`Operations+Intake.swift`, `Operations+Tag.swift`); a gathering assembles at read.
