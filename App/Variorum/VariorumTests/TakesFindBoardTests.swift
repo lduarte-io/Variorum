@@ -558,12 +558,12 @@ struct TakesFindBoardTests {
     /// the page — decision 1's "her place kept" — pinned plain beside it.
     ///
     /// The state is staged through the N9 door: the mode round trip now
-    /// BUILDS the ring's pane (her R-18l-13, asserted plain below), and the
-    /// one natural road left into the state — her scrolling the ring's row
-    /// out of the column while the bar holds the keyboard — is not drivable
-    /// by this harness (TEXTKIT2_NOTES §3's harness fact: a programmatic clip
-    /// scroll is undone by the bound `ScrollPosition`, and a synthesized wheel
-    /// is not routed into SwiftUI's scroll view).
+    /// BUILDS the ring's pane (asserted plain below), and the one natural
+    /// road left into the state — her scrolling the ring's row out of the
+    /// column while the bar holds the keyboard — is not drivable by this
+    /// harness (measured: a programmatic clip scroll is undone by the bound
+    /// `ScrollPosition`, and a synthesized wheel is not routed into SwiftUI's
+    /// scroll view).
     ///
     /// ⌘F waits for the entry landing to END. Pressed inside it, ⌘F meets the
     /// landing's corrections on the wall clock, and the bar's focus can be

@@ -4,7 +4,7 @@
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX701BadSetupProbeTests.swift` (ignored path, never committed; its source is kept as text under `notes/plans/vx-1260/probes/` once it has produced evidence; deleted before the final build).
+**Runs I started that are still alive:** none. **Reverts in flight:** none. **Probes in the tree:** none — `ZZVX701BadSetupProbeTests.swift` was deleted after window 2; its source is kept as text, `notes/plans/vx-1260/probes/ZZVX701BadSetupProbeTests.swift.txt` (sha256 `140546eb…123e0f`, byte-identical to the built probe).
 
 ## LIVE STATUS
 
@@ -14,9 +14,9 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test cod
 | 2 | Piece 1 — the forced pin, written and built headless | DONE (`9348ee28b`) — `** TEST BUILD SUCCEEDED **` 05:09, `DerivedData/vx1260-u1`, no error and no warning in the file; the pin's strings are in the built `VariorumTests` binary |
 | 3 | Piece 1 — the red-first WINDOW PLAN | DONE (this commit) — below |
 | 4 | Piece 1 — the red-first window (≥3 fresh launches × ≥5 reps), the orchestrator's GO | DONE (this commit) — WINDOW 1, READ below: 15 of 15 reps record the known issue, every premise holding |
-| 5 | Piece 2 — the boundary pin's own waits (H-1) | IN-PROGRESS — written and built (`3fa5f6d70`, `** TEST BUILD SUCCEEDED **`, no warning); the suite's window PENDING (WINDOW PLAN 2) |
-| 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | IN-PROGRESS — the oracle, its helper and the probe built (`3fa5f6d70` + the ignored probe); window PENDING (WINDOW PLAN 2) |
-| 7 | The closing window (suite ×3, the bad setups, the helper's other readers) | PLANNED (this commit) — WINDOW PLAN 2; the helper has NO other reader (grep: only this file and the probe), so no other suite is owed |
+| 5 | Piece 2 — the boundary pin's own waits (H-1) | DONE (`3fa5f6d70`) — WINDOW 2 leg A: the suite GREEN in three fresh launches, both known issues recorded in each |
+| 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | DONE (`3fa5f6d70`) — WINDOW 2 leg B: all four cases as predicted (both bad setups fail BY NAME under the new oracle; the old one named neither) |
+| 7 | The closing window (suite ×3, the bad setups, the helper's other readers) | DONE — WINDOW 2, READ below; the helper has NO other reader (grep: only this file and the probe), so no other suite was owed |
 | 8 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u1`, its SHA here | NOT STARTED |
 
 ## PIECE 1 — THE FORCED PIN (`TakesFindBoardTests.commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)`)
@@ -122,3 +122,28 @@ Every wait in the one test, read against H-1 (one generous wall-clock bound, `ev
 5. **Other suites:** none owed — the changed helpers are `private` to the suite, and the one internal helper has no reader but the probe (grep of the test targets and `Tools/`).
 6. **Minutes, honestly:** W2-A ≈ 2 · W2-B ≈ 1 · checks ≈ 1 — **≈ 4–5 minutes.** **QUIET:** not needed (window 1 ran at load ≈ 4 with every rep inside the starved window, 23–59 ms).
 7. **After the window (no stage):** the probe's source kept as text (`notes/plans/vx-1260/probes/ZZVX701BadSetupProbeTests.swift.txt`), the probe deleted, one last `build-for-testing` into `DerivedData/vx1260-u1` at the final SHA (the products the orchestrator's whole-target run uses), its SHA here, `git status --porcelain` empty.
+
+## WINDOW 2, READ (claim `vx-1260`, 05:20:59 → 05:23:08 on 2026-12-06; the coordinator's GO for 8 minutes)
+
+**Machine (MEASURED):** the coordinator's pre-checks (05:20): Ambient off, zero instances, zero simulators, no Problem Reporter, load 2.4. Mine at 05:21: zero instances by path, `git status --porcelain` empty (the probe on the ignored path), the tip `3745a4a12` (the orchestrator's merge of main's notes-only move) with `git diff --stat 3fa5f6d70 HEAD -- ':!notes'` empty, zero `.ips`, no other build running, load 2.80 / 3.26 / 3.74. At the release: zero instances by path, zero new `.ips`, no Problem Reporter, the tree clean.
+
+**Leg W2-A — `TakesFindBoardTests` whole, three fresh launches, no knob:**
+
+| Launch | Start → end (load) | The run's own line | `assert-tests-ran` |
+|---|---|---|---|
+| A1 | 05:21:07 (2.67) → 05:21:34 (2.72) | "Test run with 8 tests in 1 suite passed after 9.155 seconds with 2 known issues." | GREEN — executed 8 (passed 6, failed 0, expected failures 2) |
+| A2 | 05:21:35 (2.72) → 05:22:00 (3.05) | "Test run with 8 tests in 1 suite passed after 9.118 seconds with 2 known issues." | GREEN — same counts |
+| A3 | 05:22:03 (3.05) → 05:22:29 (3.07) | "Test run with 8 tests in 1 suite passed after 9.175 seconds with 2 known issues." | GREEN — same counts |
+
+In each launch the two known issues are exactly the predicted ones: `escWithNoBuiltPaneForTheRingIsANamedBoundary` "Expectation failed: ringHoldsIt" (the narrowed boundary, reported at the pin's own call line through `sourceLocation`), and the forced pin's one rep "Expectation failed: held" — rep 1 read `HOP 2 at 702 / 698 / 699 ms (top was 1.5); ⌘F 30 / 41 / 43 ms after it was decided; the re-estimate ran before the poll saw the correction; the keyboard: block 30's READ pane; its moves since ⌘F: [block 30's READ pane]; fieldHoldsKeyboard=false; NSApp.isActive=false, window key=false, the app's key window: none`. No "precondition:", "premise:", "a third state", "settled nowhere", "Known issue was not recorded" or "after Esc the window" line. The suite ran in ≈ 9.1 s against window 1's ≈ 17 s (one forced rep instead of five).
+
+**Leg W2-B — the two forced bad setups, one launch** (05:22:35, load 2.99 → 05:23:01, 3.78): "Test run with 4 tests in 1 suite failed after 9.576 seconds with 6 issues (including 3 known issues)." — the predicted line exactly; `assert-tests-ran` RED (executed 4: passed 0, failed 3, expected failures 1), RED on purpose. Every setup held its staging (`ZZVX701BAD|… SETUP` lines: readPane `fr=PANE[0077 live=false] fhk=false bar=false` — block 40's read pane, the bar gone; fieldEditor `fr=the field editor fhk=true bar=true`).
+
+| Case | Predicted | Read |
+|---|---|---|
+| `oldOracleOnAReadPaneHoldingTheKeyboard` | red ONLY by "Known issue was not recorded" | **as predicted** — FAILED with 1 issue: "Known issue was not recorded" (the state never named) |
+| `newOracleOnAReadPaneHoldingTheKeyboard` | red BY NAME, its known issue recorded | **as predicted** — FAILED: "Expectation failed: holder == .window \|\| holder == .nothing ↳ after Esc the window (or nothing) holds the keyboard — never a pane, never the find field's editor; it is block 40's READ pane", plus the known issue `ringHoldsIt` recorded |
+| `oldOracleOnTheFieldEditorStillHoldingIt` | GREEN with its known issue (the state unseen) | **as predicted** — PASSED with 1 known issue ("window.firstResponder is PaneTextView") |
+| `newOracleOnTheFieldEditorStillHoldingIt` | red BY NAME, its known issue recorded | **as predicted** — FAILED: "… it is the find field's editor", plus the known issue recorded |
+
+**What window 2 shows (MEASURED):** the boundary pin, now waiting for its events, holds in three fresh hosts with its narrowed known issue recorded each time; the forced pin's single committed rep reds the race each time; and the narrowed oracle fails BY NAME on both forced bad setups where the old oracle reported one only as "Known issue was not recorded" and passed the other.

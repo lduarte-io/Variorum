@@ -1,0 +1,328 @@
+//
+//  ZZVX701BadSetupProbeTests.swift — a THROWAWAY probe (VX-1260 unit 1, piece 3),
+//  never committed: it lives under the ignored scratchpad path and in DerivedData only.
+//
+//  The Esc boundary pin's staging (`TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`),
+//  copied with its harness, driven into two BAD setups, each read by the OLD oracle (copied
+//  verbatim from the pre-change pin) and by the NEW one (the pin's own shared helper,
+//  `TakesFindBoardTests.expectTheWindowKeepsTheKeyboardAfterEsc`, so the probe runs the very lines
+//  the pin runs):
+//  - readPane: a READ pane holds the keyboard at Esc (the starved signature) — block 40's read
+//    pane made first responder after the ring moved, then Esc;
+//  - fieldEditor: the find field's editor still holds it — Esc's hand-back never ran (no close()).
+//  Predicted: old×readPane red ONLY by "Known issue was not recorded" (the state unnamed);
+//  new×readPane red BY NAME ("… it is block 40's READ pane"); old×fieldEditor GREEN with its known
+//  issue (the state unseen); new×fieldEditor red BY NAME ("… it is the find field's editor").
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+@MainActor
+@Suite("VX-701 throwaway — the Esc oracle on two forced bad setups", .serialized)
+struct ZZVX701BadSetupProbeTests {
+    enum Setup: String { case readPane, fieldEditor }
+    enum Oracle: String { case old, new }
+
+    @Test func oldOracleOnAReadPaneHoldingTheKeyboard() async throws {
+        try await run(.readPane, .old)
+    }
+
+    @Test func newOracleOnAReadPaneHoldingTheKeyboard() async throws {
+        try await run(.readPane, .new)
+    }
+
+    @Test func oldOracleOnTheFieldEditorStillHoldingIt() async throws {
+        try await run(.fieldEditor, .old)
+    }
+
+    @Test func newOracleOnTheFieldEditorStillHoldingIt() async throws {
+        try await run(.fieldEditor, .new)
+    }
+
+    // MARK: - The staging (the pin's, copied) and the two bad setups
+
+    private func say(_ text: String) {
+        print("ZZVX701BAD|\(text)")
+        fflush(stdout)
+    }
+
+    private func describe(_ r: NSResponder?, _ window: NSWindow) -> String {
+        guard let r else { return "nothing" }
+        if r === window { return "the window" }
+        if let pane = r as? PaneTextView {
+            return "PANE[\(pane.identifier?.rawValue.suffix(4) ?? "?") live=\(pane.isEditable)]"
+        }
+        if let text = r as? NSTextView, text.isFieldEditor { return "the field editor" }
+        return "\(type(of: r))"
+    }
+
+    private func run(_ setup: Setup, _ oracle: Oracle) async throws {
+        let label = "\(setup.rawValue)-\(oracle.rawValue)"
+        try await withSession(blocks: 60) { session, fixture, db, mount in
+            let router = session.commandRouter
+            let target = fixture.blocks[39]
+            let token = enterOn(target, router, fixture.postID)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: fixture.postID)
+            }
+            // Showing 1 (the pin's helper, copied).
+            let first = try await landingModel(session: session, fixture: fixture, db: db)
+            let (window1, hosting1) = await mount(first)
+            let article1 = try #require(articleScrollView(in: hosting1))
+            let revealed = await settle(window1, hosting1, within: 10) {
+                self.pane(target.variant, in: hosting1).map { self.isOnScreen($0, article1) } ?? false
+            }
+            try #require(revealed, "probe: showing 1 revealed block 40")
+            first.clearArticleLanding()
+            article1.contentView.scroll(to: .zero)
+            article1.reflectScrolledClipView(article1.contentView)
+            let atTheTop = await settle(window1, hosting1, within: 10) {
+                first.rememberedArticlePlace == TakesBoardLayout.ArticlePlace.top
+            }
+            try #require(atTheTop, "probe: showing 1 left the page at the TOP")
+            window1.contentView = nil
+            first.teardown()
+            window1.orderOut(nil)
+
+            // Showing 2 (the pin's staging, copied).
+            let model = try await landingModel(session: session, fixture: fixture, db: db)
+            let (window, hosting) = await mount(model)
+            let landingEnded = await settle(window, hosting, within: 10) { model.articleLanding == nil }
+            try #require(landingEnded, "probe: the entry landing ended")
+            model.find.open()
+            let fieldTook = await settle(window, hosting, within: 10) { model.find.fieldHoldsKeyboard }
+            try #require(fieldTook, "probe: the field took the keyboard")
+            let far = fixture.blocks[55]
+            model.landAuthorityFocus(TakesViewModel.PaneKey(
+                columnID: TakesViewModel.takesMainColumnID,
+                blockID: far.block, variantID: far.variant))
+            let leftBlock40 = await settle(window, hosting, within: 10) {
+                self.pane(target.variant, in: hosting).map { !$0.isEditable } ?? true
+            }
+            try #require(leftBlock40, "probe: block 40's pane went read")
+            try #require(model.focusedPane?.blockID == far.block, "probe: the ring is on block 56")
+            try #require(pane(far.variant, in: hosting) == nil, "probe: block 56's row is not built")
+
+            // The BAD setup.
+            switch setup {
+            case .readPane:
+                let p40 = try #require(pane(target.variant, in: hosting), "probe: block 40's pane exists")
+                try #require(!p40.isEditable, "probe: block 40's pane is READ")
+                window.makeFirstResponder(p40)
+                try #require(window.firstResponder === p40, "probe: the bad setup — a READ pane holds the keyboard")
+                model.find.close()   // Esc
+                let barClosed = await settle(window, hosting, within: 10) { self.findField(in: hosting) == nil }
+                try #require(barClosed, "probe: Esc closed the bar")
+            case .fieldEditor:
+                // Esc's hand-back never ran: no close().
+                let field = try #require(findField(in: hosting), "probe: the bar's field is on the board")
+                try #require(field.currentEditor() != nil && window.firstResponder === field.currentEditor(),
+                             "probe: the bad setup — the find field's editor holds the keyboard")
+            }
+            say("\(label) SETUP fr=\(describe(window.firstResponder, window)) fhk=\(model.find.fieldHoldsKeyboard) bar=\(findField(in: hosting) != nil)")
+
+            // The oracle.
+            switch oracle {
+            case .old:
+                // Byte-for-byte the pre-change pin's wait and known issue.
+                await settle(window, hosting,
+                             until: { window.firstResponder is PaneTextView }, maxTurns: 12)
+                withKnownIssue(
+                    "R1-M1 (b): Esc's hand-back has no built pane to reach — the window keeps the keyboard until a click or the row scrolls back (HONEST BOUNDARIES 8, QUESTIONS #157 (7))"
+                ) {
+                    #expect(window.firstResponder is PaneTextView,
+                            "the keyboard reached a pane — (b) was flipped or U8 landed: re-read the boundary")
+                }
+            case .new:
+                TakesFindBoardTests().expectTheWindowKeepsTheKeyboardAfterEsc(
+                    window: window, hosting: hosting, ringVariant: far.variant, blocks: fixture.blocks)
+            }
+            say("\(label) READ fr=\(describe(window.firstResponder, window))")
+        }
+    }
+
+    // MARK: - The pin's harness, copied (`TakesFindBoardTests`' private helpers)
+
+    private func pump(_ seconds: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        until predicate: () -> Bool, maxTurns: Int = 40
+    ) async {
+        for _ in 0..<maxTurns {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return }
+        }
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        within seconds: TimeInterval, until predicate: () -> Bool
+    ) async -> Bool {
+        let bound = Date().addingTimeInterval(seconds)
+        repeat {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return true }
+        } while Date() < bound
+        return false
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func pane(_ variantID: String, role: String = "article", in view: NSView) -> PaneTextView? {
+        panes(in: view).first { $0.identifier?.rawValue == "pane:\(role)|\(variantID)" }
+    }
+
+    private func articleScrollView(in root: NSView) -> NSScrollView? {
+        guard let pane = panes(in: root)
+            .first(where: { $0.identifier?.rawValue.hasPrefix("pane:article|") == true })
+        else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func isOnScreen(_ pane: PaneTextView, _ article: NSScrollView) -> Bool {
+        let frame = pane.convert(pane.bounds, to: article.contentView)
+        let visible = article.contentView.bounds
+        return frame.minY >= visible.minY - 2 && frame.maxY <= visible.maxY + 2
+    }
+
+    private func findField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable,
+           field.placeholderString == TakesFindCopy.fieldPrompt
+            || field.placeholderAttributedString?.string == TakesFindCopy.fieldPrompt {
+            return field
+        }
+        for sub in view.subviews {
+            if let field = findField(in: sub) { return field }
+        }
+        return nil
+    }
+
+    private struct Fixture: @unchecked Sendable {
+        let postID: String
+        let blocks: [(block: String, variant: String)]
+        let defaults: UserDefaults
+    }
+
+    nonisolated private static func proseText(_ i: Int) -> String {
+        "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+            + "once at the article's measure so the rows have real height."
+    }
+
+    private func withSession(
+        blocks: Int,
+        _ body: @MainActor (
+            _ session: AppSession, _ fixture: Fixture, _ db: AppDatabase,
+            _ mount: @MainActor (TakesViewModel) async -> (NSWindow, NSHostingView<TakesBoardView>)
+        ) async throws -> Void
+    ) async throws {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX701BadSetup-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "find fixture")
+            var made: [(block: String, variant: String)] = []
+            for i in 1...blocks {
+                let minted = try session.operations.newBlock(
+                    in: post.id, text: Self.proseText(i), registeringUndo: false)
+                made.append((minted.block.id, minted.variant.id))
+            }
+            let fixture = Fixture(postID: post.id, blocks: made, defaults: defaults)
+            var windows: [NSWindow] = []
+            defer {
+                for window in windows {
+                    window.orderOut(nil)
+                    window.close()
+                }
+            }
+            let mount: @MainActor (TakesViewModel) async -> (
+                NSWindow, NSHostingView<TakesBoardView>
+            ) = { model in
+                let window = NSWindow(
+                    contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                    styleMask: [.titled], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                let hosting = NSHostingView(
+                    rootView: TakesBoardView(session: session, postID: post.id, model: model))
+                hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+                window.contentView = hosting
+                window.makeKeyAndOrderFront(nil)
+                windows.append(window)
+                await self.settle(window, hosting, until: {
+                    self.panes(in: hosting).contains {
+                        $0.identifier?.rawValue.hasPrefix("pane:article|") == true
+                    }
+                })
+                await self.settle(window, hosting, until: { false }, maxTurns: 8)
+                return (window, hosting)
+            }
+            try await body(session, fixture, db, mount)
+        }
+    }
+
+    private func landingModel(
+        session: AppSession, fixture: Fixture, db: AppDatabase
+    ) async throws -> TakesViewModel {
+        let model = TakesViewModel(
+            session: session, postID: fixture.postID, defaults: fixture.defaults)
+        model.landingEnabled = true
+        model.adopt(try await db.read { try Queries.takesProjection($0, post: fixture.postID) })
+        return model
+    }
+
+    private func enterOn(
+        _ block: (block: String, variant: String), _ router: CommandRouter, _ postID: String
+    ) -> UUID {
+        router.forgetCurrentBlock(for: postID)
+        let token = router.registerDetail(postID: postID, mode: .write) { _ in }
+        router.noteFocusedBlock(block.block, variantID: block.variant, postID: postID, utf16Offset: 0)
+        return token
+    }
+}
