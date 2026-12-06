@@ -1,6 +1,6 @@
 # VX-1260 UNIT 1 — the Esc pin tells the truth (VX-701)
 
-**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** piece 1 written and built headless; its red-first window NOT RUN (waits for the GO); pieces 2 and 3 not started (they wait on that window); no hosted run of any kind (every window waits for the orchestrator's GO); no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE BY THIS IMPLEMENTER (first line, kept current):** piece 1 built and its red-first window RUN (15 of 15 reps misrouted, every premise holding); pieces 2 and 3 not started; no hosted run of any kind (every window waits for the orchestrator's GO); no product file, canon, skill, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
 
 The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test code only (A-1260-5). Evidence classes on every claim: **TRACED** (code, hop by hop) · **MEASURED** (a named run) · **READING** (not yet proven) · **PENDING** (a window owes it).
 
@@ -13,9 +13,9 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test cod
 | 1 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; `inv-vx-701.md` §9, §4, §6; the sitting record's THE WINDOW and INV-701-READ's return; TEXTKIT2 §0, §3's 27.0 findings, §4; the vx-984 record's UNIT 4 focus road, C1–C5, A-984-18, A-984-20; QUESTIONS #157 (7); the VX-1233 probe source; `TakesFindBoardTests.swift` whole; `TakesFindController`, `TakesFindBar`, `TakesArticleScroll`'s landing, `LandingAuthority`'s watch, `PaneSurface`'s keyboard claims, read only; `Tools/assert-tests-ran --help`; the architect skill's P-1…P-9) | DONE |
 | 2 | Piece 1 — the forced pin, written and built headless | DONE (`9348ee28b`) — `** TEST BUILD SUCCEEDED **` 05:09, `DerivedData/vx1260-u1`, no error and no warning in the file; the pin's strings are in the built `VariorumTests` binary |
 | 3 | Piece 1 — the red-first WINDOW PLAN | DONE (this commit) — below |
-| 4 | Piece 1 — the red-first window (≥3 fresh launches × ≥5 reps), the orchestrator's GO | NOT STARTED — waits for the GO |
-| 5 | Piece 2 — the boundary pin's own waits (H-1) | NOT STARTED — waits on row 4 |
-| 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | NOT STARTED — waits on row 4 |
+| 4 | Piece 1 — the red-first window (≥3 fresh launches × ≥5 reps), the orchestrator's GO | DONE (this commit) — WINDOW 1, READ below: 15 of 15 reps record the known issue, every premise holding |
+| 5 | Piece 2 — the boundary pin's own waits (H-1) | NOT STARTED — unblocked by row 4 |
+| 6 | Piece 3 — the boundary's oracle narrowed, the shared check helper; the two forced bad setups (probe) | NOT STARTED — unblocked by row 4 |
 | 7 | The closing window (suite ×3, the bad setups, the helper's other readers) | NOT STARTED |
 | 8 | The final tree: probes deleted, `git status --porcelain` empty, the last `build-for-testing` in `DerivedData/vx1260-u1`, its SHA here | NOT STARTED |
 
@@ -51,3 +51,39 @@ The brief is `notes/plans/vx-1260-what-the-gate-sees.md`, UNIT 1 BRIEF. Test cod
 5. **Minutes, honestly:** each launch ≈ 1–1.5 min (host launch ≈ 15–30 s; the seven other tests ≈ 8 s alone — VX-1151's re-run; each forced rep ≈ 3–4 s: showing 1 ≈ 1.5 s, showing 2 to HOP 2 ≈ 0.8 s, the settle after ⌘F ≈ 0.2–0.5 s) · checks ≈ 1 min · **≈ 5–6 minutes for the leg.**
 6. **QUIET:** preferred, not required — this is the first read of an untested construction, and a forced pass under heavy load lengthens ⌘F's distance from the correction toward the window's unmeasured far edge (66–118 ms, INV §9.3); without quiet the leg runs anyway and every timing carries `uptime`'s load and what else was running.
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter not up; `Tools/stage release --who vx-1260`; the result line quoting each launch's own line.
+
+## WINDOW 1, READ — the forced pin, red first (claim `vx-1260`, 05:11:59 → 05:14:08 on 2026-12-06; the coordinator's GO for 10 minutes, NOT quiet)
+
+**Machine (MEASURED):** at the GO the coordinator's pre-checks (05:11) read Ambient off, zero Variorum instances, zero booted simulators, no Problem Reporter, zero Variorum `.ips`; two other sessions were doing notes-only headless work. My own pre-check at 05:12: zero instances by path, `git status --porcelain` empty, the code unchanged since the build (`git diff --stat 9348ee28b HEAD -- ':!notes'` empty), zero `.ips`, no other `xcodebuild`/`swift-build`/`swift-frontend` running, load 2.46 / 6.31 / 4.65.
+
+| Launch | Start → end (load at each) | The run's own line | `assert-tests-ran` |
+|---|---|---|---|
+| L1 | 05:12:10 (2.16) → 05:12:44 (4.46) | "Test run with 8 tests in 1 suite passed after 16.933 seconds with 6 known issues." | GREEN — executed 8 (passed 6, failed 0, expected failures 2) |
+| L2 | 05:12:57 (4.16) → 05:13:25 (4.01) | "Test run with 8 tests in 1 suite passed after 17.019 seconds with 6 known issues." | GREEN — executed 8 (passed 6, failed 0, expected failures 2) |
+| L3 | 05:13:32 (3.77) → 05:14:00 (4.04) | "Test run with 8 tests in 1 suite passed after 17.091 seconds with 6 known issues." | GREEN — executed 8 (passed 6, failed 0, expected failures 2) |
+
+Each launch's six known issues are the forced pin's five (one per rep) and the unchanged Esc boundary's one (`escWithNoBuiltPaneForTheRingIsANamedBoundary` passed with its boundary recorded in all three). No line in any log reads "premise:", "a third state", "settled nowhere" or "Known issue was not recorded". At the release: zero instances by path, zero new `.ips`, no Problem Reporter, `git status --porcelain` empty.
+
+**The rep table (MEASURED, each rep's own `↳` line):** every rep's premises held (two corrections, the landing pending, the re-estimate seen after HOP 2, block 40's pane live and holding the keyboard at ⌘F); every rep reads `NSApp.isActive=false, window key=false, the app's key window: none`, `fieldHoldsKeyboard=false`, and the moves since ⌘F `[block 30's READ pane]` — one move, straight from block 40's live pane to block 30's read pane, no live pane and never the field's editor.
+
+| Launch · rep | HOP 2 (landing clock; top was) | ⌘F after the decision | The re-estimate | The keyboard | Known issue |
+|---|---|---|---|---|---|
+| L1·1 | 688 ms (1.5) | 55 ms | ran before the poll saw the correction | block 30's READ pane | recorded |
+| L1·2 | 694 ms (1.5) | 42 ms | before the poll | block 30's READ pane | recorded |
+| L1·3 | 704 ms (1.5) | 47 ms | before the poll | block 30's READ pane | recorded |
+| L1·4 | 700 ms (1.5) | 23 ms | before the poll | block 30's READ pane | recorded |
+| L1·5 | 711 ms (1.5) | 38 ms | before the poll | block 30's READ pane | recorded |
+| L2·1 | 703 ms (1.5) | 59 ms | before the poll | block 30's READ pane | recorded |
+| L2·2 | 702 ms (1.5) | 34 ms | before the poll | block 30's READ pane | recorded |
+| L2·3 | 701 ms (1.5) | 34 ms | before the poll | block 30's READ pane | recorded |
+| L2·4 | 703 ms (1.5) | 44 ms | before the poll | block 30's READ pane | recorded |
+| L2·5 | 698 ms (1.5) | 36 ms | before the poll | block 30's READ pane | recorded |
+| L3·1 | 703 ms (1.5) | 57 ms | before the poll | block 30's READ pane | recorded |
+| L3·2 | 695 ms (1.5) | 57 ms | before the poll | block 30's READ pane | recorded |
+| L3·3 | 701 ms (1.5) | 44 ms | before the poll | block 30's READ pane | recorded |
+| L3·4 | 680 ms (1.5) | 35 ms | after 1 forced pass, 0 ms of awaits | block 30's READ pane | recorded |
+| L3·5 | 701 ms (1.5) | 34 ms | after 1 forced pass, 0 ms of awaits | block 30's READ pane | recorded |
+
+**What it shows (MEASURED, 15 reps in 3 fresh hosts):** the construction reaches the starved order every time and the misroute follows every time — the same road INV-701-READ traced (block 30's read pane, one move, no claim), now in a committed pin. Two reps reached the re-estimate by ONE forced synchronous pass and starved exactly like the thirteen whose run loop had run it; so a forced pass stands in for the natural one (the probe's 2 held `hop2` cases were the ones where no pass had run at all). ⌘F fell 23–59 ms after the decision, inside the measured starved window (18–66 ms), on a machine at load ≈ 4. The landing's HOP 2 came at 680–711 ms (the probe's 724–747 ms; same "top was 1.5").
+
+**Not shown here:** the pin inside a whole-target run (A-1260-3: the orchestrator's run after unit 2); the pin in an ACTIVE host (unit 3).
