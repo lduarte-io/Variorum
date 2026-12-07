@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+# The comment pass's grep (VX-1261, A-1261-15): searches COMMENTS ONLY (// and /* */, never code
+# or string literals) of every Swift file under the given folders for the vocabulary this run's
+# findings touch, and prints each hit as its whole comment block (file, line range, the classes
+# it matched, the block's text).
+#
+# Usage: python3 -I comment-grep.py.txt <folder>... [--skip <repo-relative path>]...
+# Read-only: it reads the files and writes nothing.
+
+import os
+import re
+import sys
+
+CLASSES = {
+    # who holds a dropped window; autorelease pools and the test body
+    'holder': r"autorelease|runner'?s? (\w+[- ])*pool|main[- ]thread('s)? (\w+ )?pool|never[- ]popped|long[- ]lived pool|"
+              r"drain\w* (the |a |its |that )?pool|pool (holds|keeps|retains|drains)|held by the runner|"
+              r"test bod(y|ies)'?s? (\w+ )?(pool|autorelease)",
+    # leftover or left windows and views
+    'left': r"left[- ]?overs?|\bleft (window|view|mount|board|graph|panel|host|editor)s?|left behind|"
+            r"\bleaves? (a|its|the|their|no|nothing)( \w+)? (window|mount|view|board|panel|editor|host)|"
+            r"pil(e|es|ed|ing) up|accumulat|windows? (from|of) (an )?(earlier|previous|prior) test",
+    # "released" claims about a mount after its test
+    'released': r"\b(released?|releases|releasing|deinit|dealloc\w*|freed|frees|lets? go|let(ting)? go|"
+                r"torn down|tear(s|ing)? ?down|teardown|outliv\w+|surviv\w+|keeps? \w+ alive|stays? alive|"
+                r"still alive|retain\w*)\b",
+    # the Library rig's settles
+    'settle': r"settle|fixed (wait|sleep|time)|0\.35",
+}
+# a 'released' hit counts only in a block that speaks of a window, mount or view AND a test's
+# boundary (a claim about what outlives a test, not a key or a mouse button released)
+CONTEXT = r"window|mount|view|hosting|panel|graph|model|editor|board|sheet|popover|NSWindow|content"
+BOUNDARY = (r"next test|(after|outlives?|past|beyond) (the|its|each|a|this) test|test ends|test's end|"
+            r"between tests|across tests|(earlier|previous|prior|later|following) tests?|end of (the|each|a) test|"
+            r"the run ends|rest of the run|whole run|until the run|for the run|test host")
+# a 'settle' hit counts only in a block about the Library's catalog or its controls rig
+LIBRARY = r"Library|catalog|controls row|controls rig|the rig\b"
+
+
+def comment_lines(src):
+    """(line number, text) for every comment line; a block comment yields each of its lines."""
+    out = []
+    i, n, line = 0, len(src), 1
+    while i < n:
+        c = src[i]
+        if c == '\n':
+            line += 1
+            i += 1
+            continue
+        if src.startswith('//', i):
+            j = src.find('\n', i)
+            j = n if j < 0 else j
+            out.append((line, src[i:j]))
+            i = j
+            continue
+        if src.startswith('/*', i):
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if src.startswith('/*', j):
+                    depth += 1; j += 2
+                elif src.startswith('*/', j):
+                    depth -= 1; j += 2
+                else:
+                    j += 1
+            for k, text in enumerate(src[i:j].split('\n')):
+                out.append((line + k, text))
+            line += src[i:j].count('\n')
+            i = j
+            continue
+        if c == '"':
+            # skip a string literal (one line or triple-quoted), escapes honoured
+            if src.startswith('"""', i):
+                j = src.find('"""', i + 3)
+                j = n if j < 0 else j + 3
+            else:
+                j = i + 1
+                while j < n and src[j] not in '"\n':
+                    j += 2 if src[j] == '\\' else 1
+                j += 1
+            line += src[i:j].count('\n')
+            i = j
+            continue
+        i += 1
+    return out
+
+
+def blocks(lines):
+    """Consecutive comment lines grouped into blocks."""
+    group = []
+    for ln, text in lines:
+        if group and ln != group[-1][0] + 1:
+            yield group
+            group = []
+        group.append((ln, text))
+    if group:
+        yield group
+
+
+def main():
+    args = sys.argv[1:]
+    skip = set()
+    folders = []
+    while args:
+        a = args.pop(0)
+        if a == '--skip':
+            skip.add(args.pop(0))
+        else:
+            folders.append(a)
+    total = 0
+    for folder in folders:
+        for root, dirs, files in os.walk(folder):
+            dirs[:] = sorted(d for d in dirs if d != 'scratchpad')
+            for name in sorted(files):
+                if not name.endswith('.swift'):
+                    continue
+                path = os.path.join(root, name)
+                if path in skip:
+                    continue
+                src = open(path, encoding='utf-8').read()
+                for group in blocks(comment_lines(src)):
+                    text = ' '.join(t.strip().lstrip('/').lstrip('*').strip() for _, t in group)
+                    hit = [k for k, rx in CLASSES.items() if re.search(rx, text, re.I)]
+                    if 'released' in hit and not (re.search(CONTEXT, text, re.I) and re.search(BOUNDARY, text, re.I)):
+                        hit.remove('released')
+                    if 'settle' in hit and not re.search(LIBRARY, text):
+                        hit.remove('settle')
+                    if not hit:
+                        continue
+                    total += 1
+                    print(f"=== {path}:{group[0][0]}-{group[-1][0]} [{','.join(hit)}]")
+                    print('   ' + text)
+    print(f"--- {total} comment blocks")
+
+
+if __name__ == '__main__':
+    main()
