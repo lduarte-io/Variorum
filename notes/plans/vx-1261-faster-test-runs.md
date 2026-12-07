@@ -37,8 +37,9 @@ Two members, both Todo at the listing. The docs and comment pass (VX-1202) has m
 - **Five whole-Mac runs on record within a day agree to about one percent:** 3,281.6 s (VX-1151's gate, 6,939 tests), 3,260.6 s (VX-1233's leg E), 3,305.1 s and 3,265.5 s (VX-1260, normal host), and 3,409.8 s and 3,370.9 s with the test app in front.
 - **The phone:** "━ Test run with 1335 tests in 239 suites passed after 926.653 seconds with 6 known issues." (VX-1260's gate, a fresh iPhone 17 Pro iOS 26.2). Its log: `…/vx1260-evidence/gate/phone/phone.log`.
 - **The orchestrator's first reading of the before-run's log (a throwaway script, one run; unit 1 re-derives it — a READING until then):**
-  - The tests' own durations sum to about **2,407 s** over 6,743 duration lines. The run took 3,265 s. **About 860 s — a quarter of the run — is inside no test's reported duration.** Inside a suite the tests account for the suite's whole time (1,183 leaf suites, 1 s unaccounted between them all), so the missing time is at suite boundaries, at the run's start or at its end. Where it is has not been measured. xcodebuild's own wall time was 3,443 s, another 178 s outside the run line.
-  - By size: 89 tests of 5 s or more take 655 s; 547 tests of 1–5 s take 1,179 s; 1,784 tests of 0.05–1 s take 519 s; 4,323 tests under 0.05 s take 55 s.
+  - **CORRECTED by unit 1 (2026-12-06, MEASURED): there is no missing quarter.** The orchestrator's script read "about 2,407 s of test time, so about 860 s inside no test" — wrong: it missed the 174 parameterized tests (856.9 s), whose end lines say "with N test cases" and begin with a zero-width space. The tests' own durations sum to 3,264.0 s of the run's 3,265.5 s, and the wall clock never runs more than 1.72 s ahead of the running sum. What IS outside the run line: xcodebuild's own 178 s (3,443 s of wall time against the 3,265 s line) — about 144 s of it after the session's system log archive ends (a 331 MB archive in the result bundle; that the archive's collection is the cause is a READING until unit 1's leg L).
+  - The same script's size and suite sums below leave out those 174 tests, so they understate; unit 1's record (`notes/plans/vx-1261/unit-1-profile.md`, pieces 1 and 2) is the account to read.
+  - By size (understated): 89 tests of 5 s or more take 655 s; 547 tests of 1–5 s take 1,179 s; 1,784 tests of 0.05–1 s take 519 s; 4,323 tests under 0.05 s take 55 s.
   - By suite: the ten slowest suites take 545 s, the fifty slowest 1,313 s (55% of the tests' time), the two hundred slowest 2,080 s (86%). The slowest: the Welcome arrangement (85 s, 16 tests), the Outline's landing (68 s), the takes article's scroll memory (59 s), the sample library (58 s), the tour's start (51 s), the mode switch's comfort band (50 s), Write's take panel (47 s), Read ▸ Scroll's chapter landing (45 s). The slowest single test: `theEstimateIsWithinTheStatedBoundOfEverySherlockStory` (29 s).
   - By run order, the tests' time per quarter of the run: 438 s, 580 s, 693 s, 696 s. Whether that is the tests themselves or the run slowing as it goes is not known.
 - **From VX-1233 (THE WINDOW):** the host holds 21 windows at a solo leg's start, 146 after 35 suites and 1,150 by suite 992 of a whole run; a test's turns ran about 1.7 times slower in two whole runs than alone (the Esc pin's ⌘F at about 1,010 ms against 531–631 ms). That the windows are why is a READING.
@@ -146,7 +147,7 @@ dec5 holds the Pro's stage (announced and logged at the kickoff, 2026-12-06; thi
 | # | Item | State |
 |---|---|---|
 | 0 | Kickoff: preflight, the worktree and branch, the in-flight row (`fcaac2623` on main), the announce to dec5, the roster, the tickets In Progress | DONE 2026-12-06 |
-| 1 | Unit 1 — the profile (VX-1266) | NOT STARTED — brief below |
+| 1 | Unit 1 — the profile (VX-1266) | **HEADLESS PIECES DONE, THE WINDOW ASKED (19:30).** Piece 1: the run's time accounted whole — the tests sum to 3,264.0 of 3,265.5 s (the orchestrator's 860-s reading was a counting error, corrected above); xcodebuild's 178 s tail named. Piece 2: the fifty slowest suites and the hundred slowest tests classed (of the hundred's 1,158 s: fixed wall-clock settles 415, fixed turn counts 168, per-test sample-library seeds 166, product clocks the tests pin 149, sweeps 76, real services 58, real work 48, VX-229's never-arriving release wait 40, scans 22, mounts 16). Piece 3's kept-logs half: the same tests cost 1.27–1.85 times more inside a whole run than alone. Built at `4edc1938d` (code = the BEFORE run's), products `DerivedData/vx1261-u1`, the probe ignored and kept as text. Spot-checked by the orchestrator (commits, the clean tree, the empty code diff). Owed: the window (legs P1 · H · B · K · E · P2 · A1–A3 · L), the levers table, the cleanup |
 | 2 | Unit 2 — the run's own overhead (VX-1266) | NOT STARTED — its brief is written after A-1261-4's ruling |
 | 3 | Unit 3 — the slow classes (VX-1266) | NOT STARTED — its brief is written after A-1261-4's ruling |
 | 4 | Unit 4 — the phone's run (VX-1266) | NOT STARTED |
@@ -155,6 +156,10 @@ dec5 holds the Pro's stage (announced and logged at the kickoff, 2026-12-06; thi
 | 7 | The ladder (one, over the whole diff) | NOT STARTED |
 | 8 | The merge gate (A-1261-7) — its normal-host Mac leg is the AFTER line | NOT STARTED |
 | 9 | Closeout | NOT STARTED |
+
+## WHERE THE ORCHESTRATOR GOT THINGS WRONG (kept for the handoff)
+
+- The first reading of the BEFORE run's log said a quarter of the run (about 860 s) was inside no test's time, and that line went to her in the kickoff report. It was a counting error in a throwaway script (the parameterized tests' lines were missed); unit 1 corrected it within the hour. The tests account for the whole run.
 
 ## TICKETS FILED BY THIS RUN (triaged at the closeout; listed in the handoff)
 
