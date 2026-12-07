@@ -466,28 +466,6 @@ struct LibraryControlsGeometryTests {
             - ShellSplit<EmptyView, EmptyView>.dividerWidth
     }
 
-    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
-        MainActor.assumeIsolated {
-            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-        }
-    }
-
-    private func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval) async {
-        await Self.settle(window, hosting, seconds)
-    }
-
-    fileprivate static func settle(_ window: NSWindow, _ hosting: NSView, _ seconds: TimeInterval) async {
-        let deadline = Date().addingTimeInterval(seconds)
-        while Date() < deadline {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            Self.pumpRunLoop(0.03)
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-    }
-
     /// The field's own ideal — its prompt, in the voice's small face (the
     /// header's construction).
     fileprivate static func promptWidth(_ tokens: VoiceTokens) -> CGFloat {
@@ -520,6 +498,52 @@ struct LibraryControlsGeometryTests {
         }
     }
 
+    /// **The forcing that shows the rig's wait cannot read early** — off in
+    /// every ordinary run. `VARIORUM_LIBRARY_RIG_LISTING_HOLD` holds every
+    /// listing read the rig did not ask for itself (the mount's own read, the
+    /// search a typed field spawns) past its database answer, through the
+    /// model's own seam (`listingAnswerGate`): a number of milliseconds makes
+    /// the event late, and the suites still pass, later; `never` withholds it,
+    /// and the first wait on it fails by name at its bound.
+    @MainActor
+    fileprivate final class ListingHold {
+        enum Mode: Equatable {
+            case late(milliseconds: Int)
+            case never
+        }
+
+        let mode: Mode?
+        /// The generations of the reads the rig asks and awaits itself — never
+        /// held (a held read the rig awaits would stall the act, not the wait).
+        var rigsOwn: Set<Int> = []
+        /// Reads held so far, and the held reads that have landed.
+        var held = 0
+        var released = 0
+
+        init(_ value: String?) {
+            switch value {
+            case nil: mode = nil
+            case "never": mode = .never
+            case let value?: mode = Int(value).map { .late(milliseconds: $0) }
+            }
+        }
+
+        /// The seam's gate: a read the rig did not ask for waits here.
+        func gate(_ generation: Int) async {
+            guard let mode, !rigsOwn.contains(generation) else { return }
+            held += 1
+            switch mode {
+            case .late(let milliseconds):
+                try? await Task.sleep(for: .milliseconds(milliseconds))
+            case .never:
+                // Past every bound a wait has, so the read is never seen; the
+                // test's own teardown ends the sleep early or lets it lapse.
+                try? await Task.sleep(for: .seconds(60))
+            }
+            released += 1
+        }
+    }
+
     /// U3b: the mounted catalog, held open for a pin that changes its state
     /// (types, picks a sort, resizes) and reads the row after each change.
     @MainActor
@@ -527,17 +551,143 @@ struct LibraryControlsGeometryTests {
         let model: LibraryCatalogModel
         let window: NSWindow
         let hosting: NSView
-        let tokens: VoiceTokens
+        let theme: ThemeStore
+        /// What the theme store must hold before the row is read: the settings
+        /// the test wrote, as the store's first emission brings them.
+        let settings: Queries.ThemeSettings
+        let hold: ListingHold
+        /// Each wait's event and its seconds, for the test's one summary line.
+        private(set) var waits: [(event: String, seconds: TimeInterval, turns: Int)] = []
 
-        init(model: LibraryCatalogModel, window: NSWindow, hosting: NSView, tokens: VoiceTokens) {
+        init(
+            model: LibraryCatalogModel, window: NSWindow, hosting: NSView,
+            theme: ThemeStore, settings: Queries.ThemeSettings, hold: ListingHold
+        ) {
             self.model = model
             self.window = window
             self.hosting = hosting
-            self.tokens = tokens
+            self.theme = theme
+            self.settings = settings
+            self.hold = hold
         }
 
-        func settle(_ seconds: TimeInterval = 0.35) async {
-            await LibraryControlsGeometryTests.settle(window, hosting, seconds)
+        /// The voice's tokens, as the header resolves them (read after the
+        /// mount's wait, which waits for the theme store's emission).
+        var tokens: VoiceTokens { theme.tokens(for: .light) }
+
+        /// Everything a read takes, and every model fact an act moves: equal
+        /// across a turn means the row held still and nothing landed between.
+        fileprivate struct Still: Equatable {
+            let frames: [CGRect?]
+            let facts: String
+        }
+
+        func still() -> Still {
+            Still(
+                frames: [
+                    LibraryPanelOracle.rootFrame, LibraryPanelOracle.controlsFrame,
+                    LibraryPanelOracle.searchFieldFrame, LibraryPanelOracle.sortSlotFrame,
+                    LibraryPanelOracle.searchToggleFrame, LibraryPanelOracle.panelFrame,
+                    LibraryPanelOracle.dividerFrame,
+                ],
+                facts: "\(model.searchGeneration)/\(model.listedGeneration) \(model.askedQuestion)/\(model.listedQuestion)"
+                    + " \(model.query) \(model.sort) \(model.direction) \(model.searchState.order)"
+                    + " \(model.isSearching) \(model.searchFieldOpened) \(model.infoHit?.id ?? "-")"
+                    + " \(theme.settings == settings)")
+        }
+
+        /// The catalog's own reads have all landed (no read in flight, the
+        /// newest question listed) and the theme store holds the test's
+        /// settings.
+        var catalogLanded: Bool {
+            model.listedGeneration == model.searchGeneration
+                && model.listedQuestion == model.askedQuestion
+                && theme.settings == settings
+        }
+
+        /// **The audit that shows the wait reads what a fixed wait read** — off
+        /// in every ordinary run. With `VARIORUM_LIBRARY_RIG_AUDIT` set, after
+        /// every wait the rig keeps turning for half a second (the longest of
+        /// the fixed waits it replaced but the mount's, the panel's and the
+        /// typed field's, whose model events the listing forcing covers) and
+        /// says whether anything it reads moved after the wait returned.
+        let audit = ProcessInfo.processInfo.environment["VARIORUM_LIBRARY_RIG_AUDIT"] != nil
+        private(set) var audited = 0
+        private(set) var movedAfterTheWait: [String] = []
+
+        /// **The rig's one wait — for the act's EVENT, never a time**
+        /// (`HostedEventWait`'s rule). Turns (`HostedEventWait.turn`: the
+        /// forced draw, then the awaits where main-queue blocks, the listing's
+        /// read and the theme's emission land) until the act's own road has
+        /// landed — `landed`, and `catalogLanded` — and then until the row's
+        /// reported frames and the model's facts read the same across one more
+        /// turn, each read taken after a forced draw. A changed frame, a read
+        /// that lands, a second layout pass (the catalog's width feeds the
+        /// panel's) each earn another turn; the reads after it follow its last
+        /// draw with no await between. Nothing the row reports here runs on a
+        /// clock: the Library's clocks move rows and pages, never these frames
+        /// (Table 1 of `notes/plans/vx-1260/unit-4-waits.md`, C7–C9). One
+        /// wall-clock bound; returns nil when the event came and held, else
+        /// what it last saw, for the caller to fail by name.
+        func wait(_ event: String, until landed: () -> Bool) async -> String? {
+            let start = Date()
+            let deadline = start.addingTimeInterval(HostedEventWait.bound)
+            let heldBefore = hold.held
+            var previous: Still?
+            var turns = 0
+            repeat {
+                await HostedEventWait.turn(window, hosting)
+                HostedEventWait.draw(window, hosting)
+                turns += 1
+                let now = still()
+                if landed() && catalogLanded {
+                    if now == previous {
+                        let seconds = Date().timeIntervalSince(start)
+                        waits.append((event, seconds, turns))
+                        if hold.held > heldBefore {
+                            print("[library rig hold] \(event) · waited \(HostedEventWait.ms(since: start)) ms for \(hold.held - heldBefore) held read(s) · released \(hold.released) of \(hold.held)")
+                        }
+                        if audit { await auditAfter(event, returned: now) }
+                        return nil
+                    }
+                    previous = now
+                } else {
+                    previous = nil
+                }
+            } while Date() < deadline
+            return "\(event): not landed and held still within \(Int(HostedEventWait.bound)) s — the act's event \(landed() ? "landed" : "NOT landed"); reads asked/listed generation \(model.searchGeneration)/\(model.listedGeneration), question \(model.askedQuestion)/\(model.listedQuestion); the theme \(theme.settings == settings ? "landed" : "NOT landed"); held reads \(hold.held), released \(hold.released); last \(String(describing: previous ?? still()))"
+        }
+
+        private func auditAfter(_ event: String, returned: Still) async {
+            let end = Date().addingTimeInterval(0.5)
+            repeat {
+                await HostedEventWait.turn(window, hosting)
+                HostedEventWait.draw(window, hosting)
+            } while Date() < end
+            audited += 1
+            let after = still()
+            if after != returned {
+                movedAfterTheWait.append(event)
+                Issue.record("\(event): MOVED after the wait returned — \(returned) → \(after)")
+            }
+        }
+
+        /// `wait`, failing the test by name when the bound expires (and ending
+        /// it there: every later act would wait on the same missing event).
+        func settle(_ event: String, until landed: () -> Bool = { true }) async throws {
+            let failure = await wait(event, until: landed)
+            try #require(failure == nil, "\(failure ?? "")")
+        }
+
+        /// The test's one line: how many waits, their seconds, the slowest.
+        func summary(_ label: String) -> String {
+            let total = waits.reduce(0) { $0 + $1.seconds }
+            let turns = waits.map(\.turns).sorted()
+            let slowest = waits.max { $0.seconds < $1.seconds }
+            return "[library rig waits] \(label) · \(waits.count) waits · \(String(format: "%.2f", total)) s"
+                + " · turns median \(turns.isEmpty ? 0 : turns[turns.count / 2]) max \(turns.last ?? 0)"
+                + " · slowest \(slowest.map { "\($0.event) \(String(format: "%.3f", $0.seconds)) s" } ?? "—")"
+                + (audit ? " · audited \(audited), moved after the wait \(movedAfterTheWait.count)" : "")
         }
 
         func read() throws -> Read {
@@ -552,36 +702,46 @@ struct LibraryControlsGeometryTests {
         }
 
         /// The library column at `width` (the window and the host with it).
-        func resize(to width: CGFloat) async {
+        /// Its event: the catalog laid out at the new size, its frames held.
+        func resize(to width: CGFloat) async throws {
             window.setContentSize(NSSize(width: width, height: 700))
             hosting.frame = NSRect(x: 0, y: 0, width: width, height: 700)
-            await settle(0.5)
+            try await settle("the resize to \(width)")
+        }
+
+        /// The model's own search, asked and awaited by the rig — so the
+        /// listing forcing never holds it.
+        private func search() async {
+            hold.rigsOwn.insert(model.searchGeneration + 1)
+            await model.search()
         }
 
         /// The question, through the field's own binding road (the model the
         /// field's text is bound to), and the search the field's setter runs.
-        func ask(_ query: String) async {
+        /// Its event: that search landed (awaited here), the row re-laid out.
+        func ask(_ query: String) async throws {
             model.query = query
-            await model.search()
-            await settle()
+            await search()
+            try await settle("the question \"\(query)\"")
         }
 
         /// A sort pick, as the `sort ▾` door makes it (its natural direction,
-        /// then `direction` if given).
-        func pick(_ sort: Queries.LibrarySort, _ direction: SortDirection? = nil) async {
+        /// then `direction` if given). Its event: the row re-laid out with the
+        /// door's new words (the pick reads nothing).
+        func pick(_ sort: Queries.LibrarySort, _ direction: SortDirection? = nil) async throws {
             model.setSort(sort)
             if let direction { model.setDirection(direction) }
-            await settle()
+            try await settle("the sort pick \(sort) \(direction.map { "\($0)" } ?? "")")
         }
 
         /// VX-820: an order pick from the answer sheet's `order ▾` door (nil =
         /// relevance; a sort takes its natural direction, then `direction`
         /// if given), and the search the door's pick runs.
-        func order(_ sort: Queries.LibrarySort?, _ direction: SortDirection? = nil) async {
+        func order(_ sort: Queries.LibrarySort?, _ direction: SortDirection? = nil) async throws {
             model.pickSearchOrder(sort)
             if let direction { model.pickSearchOrderDirection(direction) }
-            await model.search()
-            await settle()
+            await search()
+            try await settle("the order pick \(sort.map { "\($0)" } ?? "relevance") \(direction.map { "\($0)" } ?? "")")
         }
 
         /// The mounted search field — the editable field showing the prompt.
@@ -599,14 +759,29 @@ struct LibraryControlsGeometryTests {
 
         /// TYPING, for real: the field first responder, `chunk` inserted
         /// through its field editor — the binding's own road. Returns false
-        /// if the keystrokes did not reach the model (the pin then says so).
-        func type(_ chunk: String, into field: NSTextField) async -> Bool {
+        /// if the keystrokes did not reach the model as typed (the pin then
+        /// says so). Its event: the field's binding set the query and the
+        /// search its setter spawned (`LibraryCatalogView.header`) landed.
+        /// When the query never moves, the keystrokes did not reach the
+        /// binding at all: the bound's end says so and the pin falls back.
+        func type(_ chunk: String, into field: NSTextField) async throws -> Bool {
             let before = model.query
+            let asked = model.askedQuestion
             window.makeKey()
             window.makeFirstResponder(field)
             guard let editor = field.currentEditor() as? NSTextView else { return false }
             editor.insertText(chunk, replacementRange: editor.selectedRange())
-            await settle(0.6)
+            let atTheInsert = model.query
+            let failure = await wait("typing \"\(chunk)\"") {
+                model.query != before && model.askedQuestion > asked
+            }
+            print("[library rig typed] \"\(chunk)\" · the query at the insert's return \"\(atTheInsert)\" · now \"\(model.query)\"")
+            if let failure {
+                // Only a query that never moved is the pin's fallback; a moved
+                // query whose search never landed fails here, by name.
+                try #require(model.query == before, "\(failure)")
+                return false
+            }
             return model.query == before + chunk
         }
     }
@@ -635,12 +810,17 @@ struct LibraryControlsGeometryTests {
                 _ = try session.operations.newBlock(in: note.id, text: "words of \(index)")
             }
             try session.operations.setThemeVoice(voice)
+            let settings = try await db.read { try Queries.themeSettings($0) }
             let theme = ThemeStore(session: session)
             let observing = Task { await theme.start() }
             defer { observing.cancel() }
             let model = LibraryCatalogModel(session: session, defaults: defaults)
             await model.search()
             LibraryPanelOracle.reset()
+            let hold = ListingHold(ProcessInfo.processInfo.environment["VARIORUM_LIBRARY_RIG_LISTING_HOLD"])
+            if hold.mode != nil {
+                model.listingAnswerGate = { generation in await hold.gate(generation) }
+            }
 
             let window = NSWindow(
                 contentRect: NSRect(x: 40, y: 40, width: width, height: 700),
@@ -659,14 +839,24 @@ struct LibraryControlsGeometryTests {
                 window.contentView = nil
                 window.close()
             }
-            await settle(window, hosting, 1.2)
+            let rig = Rig(
+                model: model, window: window, hosting: hosting, theme: theme, settings: settings, hold: hold)
+            // The mount's events: the catalog's first layout reported its
+            // frames, the mount's own read (`.task(id:)` → `listingAppeared`)
+            // landed, the theme store emitted the voice the test wrote.
+            try await rig.settle("the mount") {
+                LibraryPanelOracle.rootFrame != nil && LibraryPanelOracle.controlsFrame != nil
+                    && LibraryPanelOracle.searchFieldFrame != nil
+            }
             if panelOpen {
                 let first = try #require(model.listedNoteIDs.first, "the notes listed")
                 model.clickNoteRow(first, modifiers: .none)
-                await settle(window, hosting, 1.0)
+                try await rig.settle("the panel opening") {
+                    model.infoHit != nil && LibraryPanelOracle.panelFrame != nil
+                }
             }
-            let tokens = theme.tokens(for: .light)
-            try await body(Rig(model: model, window: window, hosting: hosting, tokens: tokens))
+            try await body(rig)
+            print(rig.summary("\(voice) · width \(width) · panel \(panelOpen)"))
         }
         #endif
     }
@@ -740,14 +930,14 @@ struct LibraryControlsGeometryTests {
             #expect(before.controls.height > 40, "\(voice): the panel open — two lines (\(before.controls.height) pt)")
             var typed = ""
             for chunk in ["pick", " from", " listing", " note pick note"] {
-                let reached = await rig.type(chunk, into: field)
+                let reached = try await rig.type(chunk, into: field)
                 if !reached {
                     // The field editor's road did not reach the binding in
                     // this host — the same text through the binding itself,
                     // said so in the log (the layout reads the field's text
                     // either way).
                     print("[VX-175 U3b] \(voice): typing fell back to the binding for \"\(chunk)\"")
-                    await rig.ask(typed + chunk)
+                    try await rig.ask(typed + chunk)
                 }
                 typed += chunk
                 let after = try rig.read()
@@ -771,18 +961,18 @@ struct LibraryControlsGeometryTests {
     /// binding road), the answer sheet's order door picked while searching
     /// (VX-820 — a home order each way, then back to relevance), then back
     /// to empty.
-    private static let states: [(name: String, act: (Rig) async -> Void)] = [
-        ("edited · newest", { await $0.pick(.lastTouched) }),
-        ("title · A–Z", { await $0.pick(.title) }),
-        ("created · newest", { await $0.pick(.createdAt) }),
-        ("created · oldest", { await $0.pick(.createdAt, .asc) }),
-        ("typed a word", { await $0.ask("pick") }),
-        ("typed past the prompt", { await $0.ask("note pick from listing note pick") }),
+    private static let states: [(name: String, act: (Rig) async throws -> Void)] = [
+        ("edited · newest", { try await $0.pick(.lastTouched) }),
+        ("title · A–Z", { try await $0.pick(.title) }),
+        ("created · newest", { try await $0.pick(.createdAt) }),
+        ("created · oldest", { try await $0.pick(.createdAt, .asc) }),
+        ("typed a word", { try await $0.ask("pick") }),
+        ("typed past the prompt", { try await $0.ask("note pick from listing note pick") }),
         // VX-820: the answer sheet's order door, picked while she searches.
-        ("ordered created · oldest", { await $0.order(.createdAt, .asc) }),
-        ("ordered title · Z–A", { await $0.order(.title, .desc) }),
-        ("ordered relevance", { await $0.order(nil) }),
-        ("empty again", { await $0.ask("") }),
+        ("ordered created · oldest", { try await $0.order(.createdAt, .asc) }),
+        ("ordered title · Z–A", { try await $0.order(.title, .desc) }),
+        ("ordered relevance", { try await $0.order(nil) }),
+        ("empty again", { try await $0.ask("") }),
     ]
 
     /// **RED ON OLD (R-S) — the walker's F-2: one answer per width.** The
@@ -797,10 +987,10 @@ struct LibraryControlsGeometryTests {
         try await withCatalog(voice: voice, width: Self.defaultLibraryWidth, panelOpen: false) { rig in
             var unstable: [String] = []
             for room in stride(from: CGFloat(760), through: 1000, by: 20) {
-                await rig.resize(to: room + 48)
+                try await rig.resize(to: room + 48)
                 var heights: [String: CGFloat] = [:]
                 for state in Self.states {
-                    await state.act(rig)
+                    try await state.act(rig)
                     let read = try rig.read()
                     // The premise: the column really is this wide (a window
                     // that refused the resize would test one width thirteen
@@ -831,13 +1021,13 @@ struct LibraryControlsGeometryTests {
             var acts = Self.states
             for sort in LibrarySortFace.offered {
                 for direction in [SortDirection.desc, .asc] {
-                    acts.append(("\(sort) \(direction)", { await $0.pick(sort, direction) }))
+                    acts.append(("\(sort) \(direction)", { try await $0.pick(sort, direction) }))
                 }
             }
             var heights: [String: CGFloat] = [:]
             var faults: [String] = []
             for state in acts {
-                await state.act(rig)
+                try await state.act(rig)
                 let read = try rig.read()
                 try #require(read.panel != nil, "\(voice): the panel stayed open through \(state.name)")
                 heights[state.name] = read.controls.height
@@ -883,16 +1073,16 @@ struct LibraryControlsGeometryTests {
     func aSearchNeverSqueezesTheSegmentedControlsOrFlipsTheRow(voice: ThemeVoice) async throws {
         let room: CGFloat = voice == .terminal ? 950 : 860
         try await withCatalog(voice: voice, width: Self.defaultLibraryWidth, panelOpen: false) { rig in
-            await rig.resize(to: room + 48)
-            let acts: [(name: String, act: (Rig) async -> Void)] = [
-                ("created · oldest", { await $0.pick(.createdAt, .asc) }),
-                ("typed a word", { await $0.ask("pick") }),
-                ("empty again", { await $0.ask("") }),
-                ("a sort pick", { await $0.pick(.lastTouched) }),
+            try await rig.resize(to: room + 48)
+            let acts: [(name: String, act: (Rig) async throws -> Void)] = [
+                ("created · oldest", { try await $0.pick(.createdAt, .asc) }),
+                ("typed a word", { try await $0.ask("pick") }),
+                ("empty again", { try await $0.ask("") }),
+                ("a sort pick", { try await $0.pick(.lastTouched) }),
             ]
             var first: (name: String, height: CGFloat)?
             for step in acts {
-                await step.act(rig)
+                try await step.act(rig)
                 let read = try rig.read()
                 // The premise: the column really is this wide.
                 #expect(abs(read.root.width - (room + 48)) <= 1,
@@ -969,17 +1159,17 @@ struct LibraryControlsGeometryTests {
 @MainActor
 @Suite("VX-350 — the Library's controls and panel at narrow widths", .serialized, .leftWindowsLetGo)
 struct VX350NarrowLibraryTests {
-    private static let states: [(name: String, act: (LibraryControlsGeometryTests.Rig) async -> Void)] = [
-        ("edited · newest", { await $0.pick(.lastTouched) }),
-        ("title · A–Z", { await $0.pick(.title) }),
-        ("created · oldest", { await $0.pick(.createdAt, .asc) }),
-        ("typed a word", { await $0.ask("pick") }),
-        ("typed past the prompt", { await $0.ask("note pick from listing note pick") }),
+    private static let states: [(name: String, act: (LibraryControlsGeometryTests.Rig) async throws -> Void)] = [
+        ("edited · newest", { try await $0.pick(.lastTouched) }),
+        ("title · A–Z", { try await $0.pick(.title) }),
+        ("created · oldest", { try await $0.pick(.createdAt, .asc) }),
+        ("typed a word", { try await $0.ask("pick") }),
+        ("typed past the prompt", { try await $0.ask("note pick from listing note pick") }),
         // VX-820: the answer sheet's order door, picked while she searches.
-        ("ordered created · oldest", { await $0.order(.createdAt, .asc) }),
-        ("ordered title · Z–A", { await $0.order(.title, .desc) }),
-        ("ordered relevance", { await $0.order(nil) }),
-        ("empty again", { await $0.ask("") }),
+        ("ordered created · oldest", { try await $0.order(.createdAt, .asc) }),
+        ("ordered title · Z–A", { try await $0.order(.title, .desc) }),
+        ("ordered relevance", { try await $0.order(nil) }),
+        ("empty again", { try await $0.ask("") }),
     ]
 
     /// **RED ON OLD — the empty pill.** The panel closed, the library column
@@ -993,10 +1183,10 @@ struct VX350NarrowLibraryTests {
         ) { rig in
             var faults: [String] = []
             for room in stride(from: CGFloat(300), through: 480, by: 20) {
-                await rig.resize(to: room + 48)
+                try await rig.resize(to: room + 48)
                 var heights: [String: CGFloat] = [:]
                 for state in Self.states {
-                    await state.act(rig)
+                    try await state.act(rig)
                     let read = try rig.read()
                     if abs(read.root.width - (room + 48)) > 1 {
                         faults.append("\(room) \(state.name): the catalog is \(read.root.width) wide, not \(room + 48)")
@@ -1035,7 +1225,7 @@ struct VX350NarrowLibraryTests {
         ) { rig in
             var faults: [String] = []
             for width: CGFloat in [1029, 900, 800, 700, 640, 600, 560] {
-                await rig.resize(to: width)
+                try await rig.resize(to: width)
                 let read = try rig.read()
                 guard let panel = read.panel else {
                     faults.append("\(width): the panel closed")
@@ -1102,19 +1292,19 @@ struct LibraryControlsU3cProbe {
     /// The sweep's seven states VERBATIM (`LibraryControlsGeometryTests.states`
     /// is private to its suite), then the ruling's sort pick after "empty
     /// again", then the relayout at the same width.
-    fileprivate static func states(room: CGFloat) -> [(name: String, act: (Rig) async -> Void)] {
+    fileprivate static func states(room: CGFloat) -> [(name: String, act: (Rig) async throws -> Void)] {
         [
-            ("edited · newest", { await $0.pick(.lastTouched) }),
-            ("title · A–Z", { await $0.pick(.title) }),
-            ("created · newest", { await $0.pick(.createdAt) }),
-            ("created · oldest", { await $0.pick(.createdAt, .asc) }),
-            ("typed a word", { await $0.ask("pick") }),
-            ("typed past the prompt", { await $0.ask("note pick from listing note pick") }),
-            ("empty again", { await $0.ask("") }),
-            ("sort pick after empty again (edited · newest)", { await $0.pick(.lastTouched) }),
+            ("edited · newest", { try await $0.pick(.lastTouched) }),
+            ("title · A–Z", { try await $0.pick(.title) }),
+            ("created · newest", { try await $0.pick(.createdAt) }),
+            ("created · oldest", { try await $0.pick(.createdAt, .asc) }),
+            ("typed a word", { try await $0.ask("pick") }),
+            ("typed past the prompt", { try await $0.ask("note pick from listing note pick") }),
+            ("empty again", { try await $0.ask("") }),
+            ("sort pick after empty again (edited · newest)", { try await $0.pick(.lastTouched) }),
             ("relayout at the same width (resize +20, back)", { rig in
-                await rig.resize(to: room + 48 + 20)
-                await rig.resize(to: room + 48)
+                try await rig.resize(to: room + 48 + 20)
+                try await rig.resize(to: room + 48)
             }),
         ]
     }
@@ -1159,22 +1349,22 @@ struct LibraryControlsU3cProbe {
                 // voices on the sweep's own log (Terminal 910 — between 900
                 // and 920; Study 820).
                 buffer.lines = []
-                await rig.resize(to: room - 40 + 48)
-                await rig.pick(.lastTouched)
-                let loops = await settleLanded(rig)
+                try await rig.resize(to: room - 40 + 48)
+                try await rig.pick(.lastTouched)
+                let loops = try await settleLanded(rig)
                 try report(rig, tag: tag, step: "pre-room \(room - 40) · edited · newest",
                            sweepRead: nil, loops: loops, buffer: buffer)
             }
             buffer.lines = []
-            await rig.resize(to: room + 48)
-            let loops = await settleLanded(rig)
+            try await rig.resize(to: room + 48)
+            let loops = try await settleLanded(rig)
             try report(rig, tag: tag, step: "resized to the room", sweepRead: nil, loops: loops, buffer: buffer)
             for (index, state) in Self.states(room: room).enumerated() {
                 buffer.lines = []
-                await state.act(rig)
+                try await state.act(rig)
                 // What the sweep read: the act's own settle, then the read.
                 let sweepRead = LibraryPanelOracle.controlsFrame
-                let loops = await settleLanded(rig)
+                let loops = try await settleLanded(rig)
                 try report(rig, tag: tag, step: "state \(index + 1) \"\(state.name)\"",
                            sweepRead: sweepRead, loops: loops, buffer: buffer)
             }
@@ -1183,17 +1373,17 @@ struct LibraryControlsU3cProbe {
     }
 
     /// **The settle that waits for the search to land:** at least two more
-    /// of the rig's own settles, until no read is in flight (the listed
-    /// answer is the newest question's) and the row's frame held still
-    /// across the last two — at most twelve.
-    private func settleLanded(_ rig: Rig) async -> Int {
+    /// of the rig's own waits (each until no read is in flight and the row
+    /// held still), until the row's frame held still across the last two —
+    /// at most twelve.
+    private func settleLanded(_ rig: Rig) async throws -> Int {
         var loops = 0
         var last: CGRect?
         while loops < 12 {
-            await rig.settle()
+            try await rig.settle("the probe's landed settle")
             loops += 1
             let now = LibraryPanelOracle.controlsFrame
-            if loops >= 2, now == last, rig.model.listedGeneration == rig.model.searchGeneration { break }
+            if loops >= 2, now == last { break }
             last = now
         }
         return loops
