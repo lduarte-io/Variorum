@@ -115,7 +115,7 @@ Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole
 
 **NOT DONE (kept current):** every finding below is still to land; no hosted run has been made; nothing was built. M1 and m3 are the orchestrator's (landed before this session); the plan file and the report are not touched here.
 
-**Pre-fix tree:** `286b9e8e2` (code = `960a8579b`, the reviewed `6a19ec93d`'s code). **Reverts in flight:** none. **Probes in the tree:** none. **Runs I started that are still alive:** none.
+**Pre-fix tree:** `286b9e8e2` (code = `960a8579b`, the reviewed `6a19ec93d`'s code). **AFTER products:** `App/Variorum/DerivedData/vx1261-final`, `build-for-testing` at `47eb7da89` — `** TEST BUILD SUCCEEDED **`, no warning in an edited file. **Reverts in flight: ONE, STARTING NOW (named before it starts)** — on the committed tree `47eb7da89`, two behavioural reverts in the working tree only: (R-m1) `LeftWindowsCoverage.scan`'s helper loop back to the old rule (a private window-maker skipped; every file parsed with the global helpers only); (R-n3) the four lines of `LeftWindows.enterScope` that refuse a second test removed. Built into `App/Variorum/DerivedData/vx1261-fixr`, then restored with `git restore --staged --worktree` on the two files and `git diff` checked empty; the state of the restore is flipped here when done. **Probes in the tree:** none. **Runs I started that are still alive:** none.
 
 ### LIVE STATUS
 
