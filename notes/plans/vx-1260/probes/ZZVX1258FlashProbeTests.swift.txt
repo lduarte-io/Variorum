@@ -1,0 +1,431 @@
+//
+//  ZZVX1258FlashProbeTests.swift — VX-1260 unit 5 (VX-1258, F-1260-1, P-1260-1).
+//  A THROWAWAY probe under the ignored test scratchpad; never committed (its source is kept as
+//  text under notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  `LanePlusFlashTests.aLanesPlusDrawsNoBlankFrame`'s staging and order, copied (its laned week,
+//  its rig, its settle, its sampler at the same run-loop order), instrumented to say WHERE the
+//  rows below the new note draw their placeholders and WHERE they turn real again:
+//   - a CHECKPOINT at every run-loop activity this probe observes (after waiting; before waiting
+//     at order 0, at the sampler's 2,000,001 and at 99,999,999; before sources), before and after
+//     every layout pass of the book's hosting view, and after each step of the settle (the forced
+//     layout, the window's layout, the display, the pump, the yield, the sleep);
+//   - at each checkpoint the model's entries count, focused note and expanded count, and each
+//     watched row's face (R real · P placeholder) and top — logged only when it changed since the
+//     last checkpoint, with the context (the last activity, inside the pump, inside a forced call)
+//     and, for the first few face flips, the caller's frames;
+//   - a main-queue marker enqueued at the first placeholder face, so the log says when the main
+//     queue next drained;
+//   - every sample with the test's own BLANK rule.
+//  One `SUMMARY` line per rep. Knobs (TEST_RUNNER_<NAME>): VX1258P_REPS (6) · VX1258P_LOADS ("0")
+//  — main-thread ms held in every VX1258P_PERIOD (16) ms, inside this process only (usleep, no
+//  CPU). Every line starts "VX1258P|".
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum VX1258P {
+    static let env = ProcessInfo.processInfo.environment
+    static func int(_ key: String, _ fallback: Int) -> Int { env[key].flatMap { Int($0) } ?? fallback }
+    static func ints(_ key: String, _ fallback: [Int]) -> [Int] {
+        env[key].map { $0.split(separator: ",").compactMap { Int($0) } } ?? fallback
+    }
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("VX1258P|" + text + "\n").utf8))
+    }
+    static func frames(_ stack: [String], skip: Int = 1, limit: Int = 16) -> String {
+        let plumbing: Set<String> = [
+            "libsystem_pthread.dylib", "libswift_Concurrency.dylib",
+            "libdyld.dylib", "dyld", "libswiftCore.dylib", "libobjc.A.dylib",
+        ]
+        return stack.dropFirst(skip).compactMap { line -> String? in
+            let cols = line.split(separator: " ", omittingEmptySubsequences: true)
+            guard cols.count >= 4 else { return nil }
+            let image = String(cols[1])
+            if plumbing.contains(image) { return nil }
+            let symbol = cols[3...].joined(separator: " ").components(separatedBy: " + ").first ?? ""
+            return "\(image):\(symbol.prefix(80))"
+        }.prefix(limit).joined(separator: " < ")
+    }
+}
+
+/// Holds the main thread `busyMs` in every `periodMs` (usleep — no CPU).
+@MainActor
+final class VX1258PContention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+final class VX1258PHosting<Content: View>: NSHostingView<Content> {
+    var onLayout: ((Bool) -> Void)?
+    override func layout() {
+        onLayout?(false)
+        super.layout()
+        onLayout?(true)
+    }
+}
+
+/// One rep's clock, its checkpoints and its samples.
+@MainActor
+final class VX1258PTrace {
+    let label: String
+    let model: BookViewModel
+    var watched: [(name: String, anchor: String)] = []
+    var shown: Set<String> = []
+    var viewport: CGFloat = 0
+    var pressAt: CFAbsoluteTime?
+    var phase = "-"
+    var inPump = false
+    var forced = ""
+    var last = ""
+    var lastLabel = "press"
+    var stackBudget = 6
+    var markerSent = false
+    var stopped = false
+    // L1's face story: (time, label, context, face)
+    var l1Story: [(at: CFAbsoluteTime, label: String, ctx: String, face: String)] = []
+    var deliveredAt: (CFAbsoluteTime, String)?
+    var focusedAt: (CFAbsoluteTime, String)?
+    var samples: [(at: CFAbsoluteTime, blank: [String])] = []
+    var before: Set<String> = []
+
+    init(_ label: String, model: BookViewModel) {
+        self.label = label
+        self.model = model
+    }
+
+    func ms(_ at: CFAbsoluteTime) -> Int { Int(((at - (pressAt ?? at)) * 1000).rounded()) }
+
+    func say(_ text: String, at: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) {
+        VX1258P.say("\(label)|t=\(ms(at))|\(text)")
+    }
+
+    var context: String {
+        phase + (inPump ? "/pump" : "") + (forced.isEmpty ? "" : "/forced:" + forced)
+    }
+
+    func face(_ anchor: String, _ faces: [String: Bool] = BookOutlineGeometry.runRowFaces) -> String {
+        faces[anchor].map { $0 ? "R" : "P" } ?? "-"
+    }
+
+    func snapshot() -> String {
+        let faces = BookOutlineGeometry.runRowFaces, tops = BookOutlineGeometry.anchorTops
+        let rows = watched.map { item in
+            "\(item.name)=\(face(item.anchor, faces))@\(tops[item.anchor].map { String(Int($0)) } ?? "-")"
+        }.joined(separator: " ")
+        let focus = model.focusedPostID.map { before.contains($0) ? "old" : "NEW" } ?? "nil"
+        return "entries=\(model.entries.count) focus=\(focus) expanded=\(model.expandedCount) | \(rows)"
+    }
+
+    func checkpoint(_ label: String) {
+        guard !stopped, pressAt != nil else { return }
+        let at = CFAbsoluteTimeGetCurrent()
+        let now = snapshot()
+        defer { lastLabel = label }
+        guard now != last else { return }
+        let ctx = context
+        if deliveredAt == nil, model.entries.contains(where: { !before.contains($0.postID) }) {
+            deliveredAt = (at, "[\(lastLabel) → \(label)] \(ctx)")
+        }
+        if focusedAt == nil, let focused = model.focusedPostID, !before.contains(focused) {
+            focusedAt = (at, "[\(lastLabel) → \(label)] \(ctx)")
+        }
+        var line = "CHANGE [\(lastLabel) → \(label)] \(ctx) :: \(last) ⇒ \(now)"
+        if let l1 = watched.first {
+            let f = face(l1.anchor)
+            if l1Story.last?.face != f {
+                l1Story.append((at, "[\(lastLabel) → \(label)]", ctx, f))
+                if stackBudget > 0, l1Story.count > 1 {
+                    stackBudget -= 1
+                    line += " || BY " + VX1258P.frames(Thread.callStackSymbols, skip: 2)
+                }
+                if f == "P", !markerSent {
+                    markerSent = true
+                    DispatchQueue.main.async { [weak self] in
+                        MainActor.assumeIsolated {
+                            guard let self, !self.stopped else { return }
+                            self.say("MAINQ marker ran (enqueued at the first placeholder face, t=\(self.ms(at))); \(self.snapshot())")
+                            self.checkpoint("MAINQ-marker")
+                        }
+                    }
+                }
+            }
+        }
+        last = now
+        say(line, at: at)
+    }
+
+    func sample(_ index: Int) {
+        guard !stopped, pressAt != nil else { return }
+        let at = CFAbsoluteTimeGetCurrent()
+        var blank: [String] = []
+        let faces = BookOutlineGeometry.runRowFaces, tops = BookOutlineGeometry.anchorTops,
+            heights = BookOutlineGeometry.rowHeights
+        for anchor in shown where faces[anchor] == false {
+            guard let top = tops[anchor], let height = heights[anchor], top + height > 0, top < viewport
+            else { continue }
+            blank.append("\(anchor.prefix(18)) at \(Int(top))")
+        }
+        samples.append((at, blank))
+        if !blank.isEmpty { say("SAMPLE #\(index) BLANK \(blank) ctx=\(context)", at: at) }
+        checkpoint("SAMPLE#\(index)")
+    }
+}
+
+/// The run-loop observers: the sampler at the test's order and the probe's checkpoints around it.
+@MainActor
+final class VX1258PObservers {
+    private var observers: [CFRunLoopObserver] = []
+    private var count = 0
+
+    init(_ trace: VX1258PTrace) {
+        func add(_ activity: CFRunLoopActivity, _ order: CFIndex, _ act: @escaping @MainActor () -> Void) {
+            let observer = CFRunLoopObserverCreateWithHandler(kCFAllocatorDefault, activity.rawValue, true, order) { _, _ in
+                MainActor.assumeIsolated { act() }
+            }!
+            CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+            observers.append(observer)
+        }
+        add(.afterWaiting, 0) { trace.phase = "AW"; trace.checkpoint("AW") }
+        add(.beforeSources, 0) { trace.phase = "BS"; trace.checkpoint("BS") }
+        add(.beforeWaiting, 0) { trace.phase = "BW0"; trace.checkpoint("BW0") }
+        add(.beforeWaiting, 2_000_001) { [unowned self] in
+            trace.phase = "SAMPLE"
+            trace.sample(self.count)
+            self.count += 1
+        }
+        add(.beforeWaiting, 99_999_999) { trace.phase = "BWend"; trace.checkpoint("BWend") }
+    }
+
+    var samples: Int { count }
+
+    func stop() {
+        for observer in observers {
+            CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+            CFRunLoopObserverInvalidate(observer)
+        }
+        observers = []
+    }
+}
+
+/// `LanePlusLandingTests`' laned week, copied.
+@MainActor
+private func vx1258pWeek<T>(
+    perLane: [Int] = [2, 3, 3, 3, 3],
+    _ body: @MainActor (AppSession, AppDatabase, _ gathering: String, _ byLane: [[String]]) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        $0.uuid = UUIDGenerator { UUID() }
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1148))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let ops = session.operations
+        let week = try ops.createTag(name: "week").id
+        let days = ["monday", "tuesday", "wednesday", "thursday", "friday"]
+        var dayTags: [String] = []
+        for day in days { dayTags.append(try ops.createTag(name: day).id) }
+        let gathering = try ops.createReading(
+            name: "this week", kind: .gathering, querySpec: try RuleGrammar.encode(.tag(week)))
+        try ops.setGatheringLanes(gathering.id, lanes: dayTags.map { .init(rule: .tag($0)) })
+        try ops.setReadingSort(gathering.id, field: .createdAt, direction: .asc)
+        var byLane: [[String]] = []
+        for (lane, count) in perLane.enumerated() {
+            var ids: [String] = []
+            for n in 0..<count {
+                let post = try ops.createPost(title: "\(days[lane]) \(n)")
+                _ = try ops.newBlock(
+                    in: post.id,
+                    text: "Prose of \(days[lane]) \(n). Two afternoons and it still comes back; fork it out "
+                        + "whole, because every broken root is another plant by June, and the bed by the "
+                        + "gate fills first after rain.")
+                try ops.applyTag(week, toPost: post.id)
+                try ops.applyTag(dayTags[lane], toPost: post.id)
+                ids.append(post.id)
+            }
+            byLane.append(ids)
+        }
+        return try await body(session, db, gathering.id, byLane)
+    }
+}
+
+@MainActor
+@Suite("VX1258P probe — where the rows below a lane's new note draw their placeholders (throwaway)", .serialized)
+struct ZZVX1258FlashProbeTests {
+    @Test func whereTheRowsBelowTheNewNoteDrawTheirPlaceholders() async throws {
+        let reps = VX1258P.int("VX1258P_REPS", 6)
+        let loads = VX1258P.ints("VX1258P_LOADS", [0])
+        let period = VX1258P.int("VX1258P_PERIOD", 16)
+        var tally: [String] = []
+        for load in loads {
+            var red = 0
+            for rep in 1...reps {
+                let verdict = try await Self.oneRep("L\(load)R\(rep)", load: load, period: period)
+                if verdict { red += 1 }
+            }
+            tally.append("load \(load): \(red) of \(reps) RED")
+        }
+        VX1258P.say("TALLY \(tally.joined(separator: " · "))")
+    }
+
+    /// One press, the test's own order; true when a sample was BLANK by the test's rule.
+    static func oneRep(_ label: String, load: Int, period: Int) async throws -> Bool {
+        try await vx1258pWeek { session, db, gathering, byLane in
+            let model = BookViewModel(session: session, readingID: gathering)
+            await model.adopt(try await db.read { try Queries.assembleReading($0, readingID: gathering) })
+            let structure = BookStructureModel(session: session, readingID: gathering)
+            let tasks = [Task { await model.start() }, Task { await structure.start() }]
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1100, height: 760),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = VX1258PHosting(
+                rootView: BookView(session: session, readingID: gathering, model: model, structure: structure)
+                    .environment(ThemeStore(session: session)))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 760)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            let trace = VX1258PTrace(label, model: model)
+            defer {
+                trace.stopped = true
+                for task in tasks { task.cancel() }
+                window.orderOut(nil)
+                window.contentView = nil
+                window.close()
+            }
+            hosting.onLayout = { after in
+                MainActor.assumeIsolated { trace.checkpoint(after ? "LAYOUT>" : "LAYOUT<") }
+            }
+            @MainActor func pump() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+            @MainActor func settle(until predicate: () -> Bool, turns: Int = 150) async {
+                for _ in 0..<turns {
+                    trace.forced = "subtree"
+                    hosting.layoutSubtreeIfNeeded()
+                    trace.checkpoint("after-forced-subtree")
+                    trace.forced = "window"
+                    window.layoutIfNeeded()
+                    trace.checkpoint("after-forced-window")
+                    trace.forced = "display"
+                    window.displayIfNeeded()
+                    trace.checkpoint("after-forced-display")
+                    trace.forced = ""
+                    trace.inPump = true
+                    pump()
+                    trace.inPump = false
+                    trace.checkpoint("after-pump")
+                    await Task.yield()
+                    trace.phase = "job"
+                    trace.checkpoint("after-yield")
+                    try? await Task.sleep(for: .milliseconds(10))
+                    trace.phase = "job"
+                    trace.checkpoint("after-sleep")
+                    if predicate() { return }
+                }
+            }
+            var viewport: CGFloat? { BookOutlineGeometry.outlineScrolls[gathering]?.viewport }
+            @MainActor func landed(_ anchor: String) -> Bool {
+                BookOutlineGeometry.trace.contains { $0.hasPrefix("\(anchor) DONE:") }
+            }
+
+            let tuesday = BookOutlineRows.Row.chapterAnchor(BookLanes.key(1))
+            await settle(until: {
+                structure.lanes.count == 5 && BookOutlineGeometry.runRowFaces[tuesday] == true && viewport != nil
+            })
+            let page = try #require(viewport, "the page reported its height")
+            let mine = Set(BookView.outlineRows(structure: structure, entries: model.entries).map(\.id))
+            let tops = BookOutlineGeometry.anchorTops, heights = BookOutlineGeometry.rowHeights
+            let shown = Set(BookOutlineGeometry.runRowFaces.filter { anchor, real in
+                guard real, mine.contains(anchor), let top = tops[anchor], let height = heights[anchor]
+                else { return false }
+                return top + height > 0 && top < page
+            }.keys)
+            try #require(shown.contains(tuesday), "the premise: tuesday's heading stands on the page")
+            try #require(shown.count >= 5, "the premise: the page is full of rows (\(shown.count))")
+
+            var watched: [(name: String, anchor: String)] = [(name: "L1", anchor: tuesday)]
+            for (n, id) in byLane[1].enumerated() {
+                watched.append((name: "t\(n)", anchor: BookOutlineRows.Row.noteAnchor(id)))
+            }
+            watched.append((name: "m1", anchor: BookOutlineRows.Row.noteAnchor(byLane[0][1])))
+            watched.append((name: "L2", anchor: BookOutlineRows.Row.chapterAnchor(BookLanes.key(2))))
+            trace.watched = watched
+            trace.shown = shown
+            trace.viewport = page
+            trace.before = Set(model.entries.map(\.postID))
+            let contention = VX1258PContention(busyMs: load, periodMs: period)
+            defer { contention.stop() }
+
+            let press = try #require(BookOutlineGeometry.laneMintDoors[gathering], "the lane \"+\"'s act")
+            let observers = VX1258PObservers(trace)
+            defer { observers.stop() }
+            trace.pressAt = CFAbsoluteTimeGetCurrent()
+            trace.last = trace.snapshot()
+            trace.say("PRESS shown=\(shown.count) viewport=\(Int(page)) :: \(trace.last)")
+            press(0)
+            trace.checkpoint("after-press")
+            await settle(until: {
+                guard let minted = model.focusedPostID, !trace.before.contains(minted) else { return false }
+                return landed(BookOutlineRows.Row.noteAnchor(minted))
+            }, turns: 400)
+            let minted = try #require(model.focusedPostID, "the press made and focused a note")
+            let landedAt = CFAbsoluteTimeGetCurrent()
+            let until = Date().addingTimeInterval(0.3)
+            await settle(until: { Date() >= until }, turns: 600)
+            trace.stopped = true
+            observers.stop()
+
+            let blankSamples = trace.samples.enumerated().filter { !$0.element.blank.isEmpty }
+            let story = trace.l1Story.map { "\($0.face)@\(trace.ms($0.at))ms \($0.label) \($0.ctx)" }
+            let split = trace.l1Story.first { $0.face == "P" }
+            let flip = trace.l1Story.last { $0.face == "R" }
+            let between = split.map { s in
+                trace.samples.filter { $0.at >= s.at && $0.at <= (flip?.at ?? .greatestFiniteMagnitude) }.count
+            } ?? 0
+            let delivered = trace.deliveredAt.map { "\(trace.ms($0.0))ms \($0.1)" } ?? "never"
+            let focused = trace.focusedAt.map { "\(trace.ms($0.0))ms \($0.1)" } ?? "never"
+            let order: String = {
+                guard let d = trace.deliveredAt?.0, let f = trace.focusedAt?.0 else { return "?" }
+                return d < f ? "delivery-first" : (f < d ? "focus-first" : "same-checkpoint")
+            }()
+            let row = BookView.outlineRows(structure: structure, entries: model.entries).map(\.id)
+            let newIndex = row.firstIndex(of: BookOutlineRows.Row.noteAnchor(minted)) ?? -1
+            trace.say(
+                "SUMMARY \(blankSamples.isEmpty ? "GREEN" : "RED") load=\(load) samples=\(trace.samples.count) "
+                    + "blank frames=\(blankSamples.map { "#\($0.offset) t=\(trace.ms($0.element.at)) \($0.element.blank)" }) "
+                    + "order=\(order) delivered=\(delivered) focused=\(focused) "
+                    + "L1 story=\(story) samplesBetweenSplitAndFlip=\(between) "
+                    + "landed=\(trace.ms(landedAt))ms newRowIndex=\(newIndex) split=\(split.map { "\(trace.ms($0.at))ms" } ?? "none") "
+                    + "flip=\(flip.map { "\(trace.ms($0.at))ms" } ?? "none")")
+            return !blankSamples.isEmpty
+        }
+    }
+}

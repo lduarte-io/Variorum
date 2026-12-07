@@ -1,0 +1,285 @@
+//
+//  ZZVX1260U4ProbeTests.swift — THROWAWAY (VX-1260 unit 4). Never committed
+//  as code; its source is kept as text under notes/plans/vx-1260/probes/.
+//
+//  VX-1227 — the Outline's teardown pin:
+//    measure    — the NEW pin's body, VX1227_REPS times (its own line prints
+//                 the timeline: LAND seen → switch → teardown, and how the
+//                 teardown was reached).
+//    newForced  — the NEW body with the forcing: three turns after the landing
+//                 is seen (its target reports), then the main thread held
+//                 VX1227_HOLD_MS (1100) so the hold runs out, then the switch.
+//    oldForced  — the OLD body, verbatim but for the same forcing between its
+//                 LAND wait and its switch.
+//  VX-1287 — the mint from the Index, live with the caret:
+//    mintLoads  — the suite's three tests in their order, VX1287_REPS per load
+//                 (VX1287_LOADS "0,8,12" ms held of every 16 — usleep, inside
+//                 this process only).
+//  Every issue is captured as an intermittent known issue and printed with the
+//  prefix "U4PROBE[" so a log grep finds them.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum U4Probe {
+    static let env = ProcessInfo.processInfo.environment
+    static func log(_ line: String) { print("U4PROBE[\(line)]") }
+    static func int(_ key: String, _ fallback: Int) -> Int {
+        env[key].flatMap { Int($0) } ?? fallback
+    }
+    static func ints(_ key: String, _ fallback: [Int]) -> [Int] {
+        env[key].map { $0.split(separator: ",").compactMap { Int($0) } } ?? fallback
+    }
+    /// Runs `body`, capturing every issue it records; returns their texts.
+    @MainActor
+    static func captured(_ body: () async throws -> Void) async -> [String] {
+        let captured = LockIsolated<[String]>([])
+        do {
+            try await withKnownIssue(isIntermittent: true) {
+                try await body()
+            } matching: { issue in
+                captured.withValue {
+                    $0.append(issue.comments.map(\.rawValue).joined(separator: " ")
+                        + " :: " + String(describing: issue))
+                }
+                return true
+            }
+        } catch {
+            captured.withValue { $0.append("THROWN \(error)") }
+        }
+        return captured.value
+    }
+}
+
+@MainActor
+final class U4Contention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+// MARK: - VX-1227
+
+@MainActor
+private func u4CardBook<T>(
+    posts: Int,
+    _ body: @MainActor (
+        AppSession, AppDatabase, _ readingID: String, _ postIDs: [String]
+    ) async throws -> T
+) async throws -> T {
+    let db = try AppDatabase.inMemory()
+    let start = Date(timeIntervalSince1970: 1_782_864_000)
+    let tick = LockIsolated(0)
+    return try await withDependencies {
+        $0.database = db
+        $0.uuid = .incrementing
+        $0.date = DateGenerator {
+            let seconds = tick.withValue { value -> Int in
+                defer { value += 1 }
+                return value
+            }
+            return start.addingTimeInterval(Double(seconds))
+        }
+        $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 52))
+    } operation: { @MainActor in
+        let session = AppSession(database: db)
+        let reading = try session.operations.createReading(name: "the teardown", kind: .book)
+        var postIDs: [String] = []
+        for p in 0..<posts {
+            let post = try session.operations.createPost(title: "note \(p)")
+            _ = try session.operations.newBlock(
+                in: post.id,
+                text: "Prose of note \(p). It was a cold morning of the early spring, and we "
+                    + "sat after breakfast on either side of a cheery fire in the old room at "
+                    + "Baker Street, with a thick fog rolling down between the lines of "
+                    + "dun-coloured houses opposite.")
+            try session.operations.addPostToReading(post.id, to: reading.id)
+            postIDs.append(post.id)
+        }
+        return try await body(session, db, reading.id, postIDs)
+    }
+}
+
+@MainActor
+@Suite("U4 probe — VX-1227's teardown pin, measured and forced", .serialized)
+struct ZZVX1227TeardownProbeTests {
+    nonisolated static var holdMs: Int { U4Probe.int("VX1227_HOLD_MS", 1100) }
+    /// Holds the main thread (no await: nothing queued behind it can run).
+    static func hold(ms: Int) { usleep(UInt32(ms * 1000)) }
+
+    /// The forcing: three turns after the landing is seen (its target reports
+    /// its place), then the main thread held past the one-second hold.
+    static let forcing: @MainActor (NSWindow, NSView) async -> Void = { window, hosting in
+        for _ in 0..<3 { await HostedEventWait.turn(window, hosting) }
+        hold(ms: holdMs)
+    }
+
+    @Test func measure() async {
+        let reps = U4Probe.int("VX1227_REPS", 5)
+        for rep in 0..<reps {
+            let issues = await U4Probe.captured {
+                try await OutlineLandingTeardownTests().switchModesMidLanding()
+            }
+            U4Probe.log("1227 measure rep=\(rep) \(issues.isEmpty ? "GREEN" : "RED")")
+            for issue in issues { U4Probe.log("1227 measure rep=\(rep) ISSUE \(issue)") }
+        }
+    }
+
+    @Test func newForced() async {
+        let issues = await U4Probe.captured {
+            try await OutlineLandingTeardownTests().switchModesMidLanding(beforeSwitch: Self.forcing)
+        }
+        U4Probe.log("1227 newForced hold=\(Self.holdMs)ms \(issues.isEmpty ? "GREEN" : "RED")")
+        for issue in issues { U4Probe.log("1227 newForced ISSUE \(issue)") }
+    }
+
+    @Test func oldForced() async {
+        let issues = await U4Probe.captured { try await Self.oldBody(forcing: Self.forcing) }
+        U4Probe.log("1227 oldForced hold=\(Self.holdMs)ms \(issues.isEmpty ? "GREEN" : "RED")")
+        for issue in issues { U4Probe.log("1227 oldForced ISSUE \(issue)") }
+    }
+
+    // The OLD pin, verbatim (its pump, its settle, its body), with the forcing
+    // put between its LAND wait and its switch.
+    private static func pump(_ seconds: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private static func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        timeout: TimeInterval, until predicate: () -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return }
+        }
+    }
+
+    private static func loadedStructure(
+        session: AppSession, db: AppDatabase, readingID: String
+    ) async throws -> BookStructureModel {
+        let structure = BookStructureModel(session: session, readingID: readingID)
+        structure.adopt(.init(
+            reading: try await db.read { [readingID] in try Queries.reading($0, id: readingID) },
+            sections: try await db.read { [readingID] in
+                try Queries.readingSections($0, readingID: readingID)
+            },
+            deletedSections: [],
+            assignments: try await db.read { [readingID] in
+                try Queries.sectionAssignments($0, readingID: readingID)
+            }))
+        return structure
+    }
+
+    /// The old pin's DONE filter, lifted into one function (the compiler
+    /// refused the closure twice in this body).
+    static func dones() -> [String] {
+        var found: [String] = []
+        for line in BookOutlineGeometry.trace where line.contains(" DONE: ") { found.append(line) }
+        return found
+    }
+
+    static func oldBody(forcing: @MainActor (NSWindow, NSView) async -> Void) async throws {
+        try await u4CardBook(posts: 40) { session, db, readingID, postIDs in
+            let model = BookViewModel(session: session, readingID: readingID)
+            await model.adopt(try await db.read { [readingID] in
+                try Queries.assembleReading($0, readingID: readingID)
+            })
+            let structure = try await loadedStructure(session: session, db: db, readingID: readingID)
+            #expect(structure.mode == .outline, "the premise: the book opens in Outline")
+            BookOutlineGeometry.forgetAnchorTops()
+            BookOutlineGeometry.trace = []
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1200, height: 760),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(
+                rootView: BookView(
+                    session: session, readingID: readingID, model: model, structure: structure))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 760)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            defer {
+                window.orderOut(nil)
+                window.close()
+            }
+            await settle(window, hosting, timeout: 10) {
+                BookOutlineGeometry.anchorTops[BookOutlineRows.Row.noteAnchor(postIDs[0])] != nil
+            }
+            model.requestReveal(postIDs[25])
+            await settle(window, hosting, timeout: 5) {
+                BookOutlineGeometry.trace.contains { $0.hasSuffix(" LAND") }
+            }
+            #expect(BookOutlineGeometry.trace.contains { $0.hasSuffix(" LAND") },
+                    "the Outline's landing began: \(BookOutlineGeometry.trace.suffix(6))")
+            await forcing(window, hosting)
+            structure.mode = .index
+            let doneBefore = Self.dones()
+            #expect(doneBefore.isEmpty,
+                    "nothing finished before the switch: \(BookOutlineGeometry.trace.suffix(6))")
+            await settle(window, hosting, timeout: BookView.landingTimeBudget + 1.5) { false }
+            #expect(structure.mode == .index, "the book is still in Index")
+            let doneAfter = Self.dones()
+            U4Probe.log("1227 oldForced story: \(BookOutlineGeometry.trace.suffix(12))")
+            #expect(doneAfter.isEmpty, Comment(rawValue:
+                "the Outline's landing ended WITH the Outline — no DONE written by a landing "
+                    + "whose surface was gone: \(doneAfter)"))
+        }
+    }
+}
+
+// MARK: - VX-1287
+
+@MainActor
+@Suite("U4 probe — VX-1287's mint from the Index, repeated under contention", .serialized)
+struct ZZVX1287MintProbeTests {
+    @Test func mintLoads() async {
+        let reps = U4Probe.int("VX1287_REPS", 5)
+        let loads = U4Probe.ints("VX1287_LOADS", [0, 8, 12])
+        let period = U4Probe.int("VX1287_PERIOD", 16)
+        for load in loads {
+            var reds = 0
+            for rep in 0..<reps {
+                let contention = U4Contention(busyMs: load, periodMs: period)
+                let tests = BookMintLandingTests()
+                let first = await U4Probe.captured { try await tests.theMintsLandingSurvivesEntriesArrivingAfterTheAct() }
+                let second = await U4Probe.captured {
+                    try await tests.theGeneralDoorMakesTheNoteAfterTheNoteSheIsOnAndItArrivesLive()
+                }
+                let began = Date()
+                let third = await U4Probe.captured { try await tests.aMintPressedInTheIndexTurnsToTheOutlineAndArrivesLive() }
+                contention.stop()
+                let ms = HostedEventWait.ms(since: began)
+                if !third.isEmpty { reds += 1 }
+                U4Probe.log("1287 load=\(load) rep=\(rep) index-mint \(third.isEmpty ? "GREEN" : "RED") \(ms)ms "
+                    + "(first \(first.isEmpty ? "green" : "RED"), general \(second.isEmpty ? "green" : "RED"))")
+                for issue in first + second + third { U4Probe.log("1287 load=\(load) rep=\(rep) ISSUE \(issue)") }
+            }
+            U4Probe.log("1287 load=\(load) SUMMARY reps=\(reps) index-mint-reds=\(reds)")
+        }
+    }
+}

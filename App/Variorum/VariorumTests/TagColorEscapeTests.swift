@@ -116,6 +116,10 @@ struct TagColorEscapeTests {
         window.isReleasedWhenClosed = false
         window.contentView = hosting
         window.orderFrontRegardless()
+        // Made key: in an active host that is the live app's state (Settings' window key, the
+        // popover its child); an inactive host makes no window key, and the parent stands in as
+        // the address (`liveAddress`).
+        window.makeKey()
         await Self.turns(20)
         let door = try #require(TagColorDoorProbe.doors[tagID], "the premise: the door stands")
         let before = Set(Self.visibleWells().map(ObjectIdentifier.init))
@@ -224,15 +228,16 @@ struct TagColorEscapeTests {
     }
 
     /// The delivery window a live keyboard would address: the key window when
-    /// it is the popover's or its parent's; with no key window (the test
-    /// host's own state — inactive, nothing key) the parent, as the live app
-    /// addresses it. Any other key window is the host app's own, so the test
-    /// stops there rather than send it a ⎋.
+    /// it is the popover's or its parent's; with no key window in an inactive
+    /// host (nothing is key there) the parent, as the live app addresses it.
+    /// Any other key window — or none in an active app — is not the door's,
+    /// so the test stops there by name rather than send it a ⎋.
     private static func liveAddress(_ shown: Shown) throws -> NSWindow {
-        guard let key = NSApp.keyWindow else { return shown.window }
+        let key = NSApp.keyWindow
+        if key == nil, !NSApp.isActive { return shown.window }
         try #require(key === shown.window || key === shown.popover,
-                     "the premise: the key window is the door's or its popover's — never the host app's own")
-        return key
+                     "the premise: the key window is the door's or its popover's — never the host app's own; it is \(describe(key)) and the app is \(NSApp.isActive ? "active" : "inactive")")
+        return try #require(key)
     }
 
     /// **⎋ in the popover abandons the draft** — the walk's plain case
@@ -314,10 +319,25 @@ struct TagColorEscapeTests {
     /// popover's: nothing written and the selector closed (the click-away's
     /// road would have written the draft). A guard, green before and after
     /// the live address was taught to the reader: the address is the whole
-    /// difference between the two roads.
-    @Test func escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() async throws {
+    /// difference between the two roads. It runs in the normal (background)
+    /// host only: in an active test app the harness cannot make the popover's
+    /// own window key (`notes/plans/vx-1260/unit-3-active-host.md`).
+    @Test(.disabled(
+        if: ActiveHostRoad.requested,
+        "in an active test app the harness cannot make the popover's own window key — makeKeyAndOrderFront with its field first responder and canBecomeKey true still leaves the door's window key — so this test runs in the normal-host pass"))
+    func escapeAddressedToThePopoversOwnWindowAbandonsTheDraft() async throws {
         let shown = try await present("t-escape-own-window")
         defer { shown.close() }
+        // The popover made key the way her click in its field makes it: the field first
+        // responder in the popover's window, then that window key. An inactive host makes
+        // nothing key, and the event's own window — the popover's — stands in.
+        if let field = Self.views(NSTextField.self, in: shown.popover).first(where: \.isEditable) {
+            shown.popover.makeFirstResponder(field)
+        }
+        shown.popover.makeKeyAndOrderFront(nil)
+        await Self.turns(3)
+        try #require(NSApp.keyWindow === shown.popover || (NSApp.keyWindow == nil && !NSApp.isActive),
+                     "the premise: the popover is key (or the inactive host has none); the key window is \(Self.describe(NSApp.keyWindow)) and the app is \(NSApp.isActive ? "active" : "inactive"); the popover's window canBecomeKey=\(shown.popover.canBecomeKey), its first responder \(shown.popover.firstResponder.map { "\(type(of: $0))" } ?? "none")")
         try await pressEscape(shown, to: shown.popover, label: "own-window")
         #expect(shown.writes.all.isEmpty && !shown.selector.isOpen,
                 "⎋ on the popover's own window abandoned the draft: writes \(shown.writes.all), open \(shown.selector.isOpen)")

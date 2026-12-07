@@ -203,6 +203,48 @@ struct TakesArticleScrollTests {
         scroll.contentView.bounds.origin.y
     }
 
+    /// A probe's forcing, run before the landing is looked for.
+    typealias Forcing = @MainActor (TakesViewModel, NSWindow, NSView) async -> Void
+
+    /// **Her act meets the entry landing IN FLIGHT — reached by construction.**
+    /// The landing is watched on the wall clock: it ARRIVES at the first quiet
+    /// look that finds its row home, and ENDS after the one-second hold. A
+    /// count of turns before her act can outrun that end in a slow host, and
+    /// then "her act ended the landing" holds before the act and the kept-alive
+    /// landing these pins exist for cannot show. So the fine poll waits until
+    /// the landing has ARRIVED (the row home, the page quiet) or ended, and the
+    /// premise that it is still pending is checked by name with no await
+    /// between it and the caller's act. Returns `before`: the page's offset at
+    /// that moment. `beforeReach` is a probe's seam (nil in every pin).
+    func landingInFlightAtHerAct(
+        _ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView, _ article: NSScrollView,
+        beforeReach: Forcing? = nil,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws -> CGFloat {
+        if let beforeReach { await beforeReach(model, window, hosting) }
+        let started = Date()
+        let seen = await HostedEventWait.poll(window, hosting) {
+            model.board.article.articleArrival != nil || model.articleLanding == nil
+        }
+        try #require(seen, """
+            premise: the entry landing neither arrived nor ended in \
+            \(Int(HostedEventWait.bound)) s
+            """, sourceLocation: sourceLocation)
+        try #require(model.articleLanding != nil, """
+            premise: the landing was still pending at her act — it had already ended \
+            \(HostedEventWait.ms(since: started)) ms into the wait \
+            (\(model.board.article.landingStory.lines.suffix(4).joined(separator: " | ")))
+            """, sourceLocation: sourceLocation)
+        return offset(article)
+    }
+
+    /// After her act: should the landing have survived it, it is let run to
+    /// its own end before the page is read, so a re-aim cannot hide behind a
+    /// short count of turns. When her act ended it, this returns at once.
+    private func noLandingLeft(_ model: TakesViewModel, _ window: NSWindow, _ hosting: NSView) async {
+        _ = await HostedEventWait.until(window, hosting) { model.articleLanding == nil }
+    }
+
     /// A real scroll, through the clip view the scroller drives — the room
     /// suite's rule that a pin must drive the surface, not a model of it.
     private func scroll(_ scroll: NSScrollView, to y: CGFloat) {
@@ -795,6 +837,11 @@ struct TakesArticleScrollTests {
     /// row ABOVE it. The page stays where it is — the landing does not re-aim
     /// after her own gesture and scroll the top rows off the screen.
     @Test func herBloomAboveTheLandedRowLeavesThePageWhereItIs() async throws {
+        try await bloomAboveTheLandedRow()
+    }
+
+    /// The bloom pin's body; `beforeReach` is a probe's seam (nil in the pin).
+    func bloomAboveTheLandedRow(beforeReach: Forcing? = nil) async throws {
         try await withSession(blocks: 12) { session, fixture, db, mount in
             let router = session.commandRouter
             router.forgetCurrentBlock(for: fixture.postID)
@@ -811,13 +858,15 @@ struct TakesArticleScrollTests {
                 Issue.record("no article scroll view")
                 return
             }
-            await settle(window, hosting, until: { false }, maxTurns: 12)
-            let before = offset(article)
+            let before = try await landingInFlightAtHerAct(
+                model, window, hosting, article, beforeReach: beforeReach)
             #expect(before > 0, "non-vacuity: the landing revealed the far block (\(before))")
             #expect(model.articleLandingAims > 0, "non-vacuity: the landing aimed")
 
             // A row on screen ABOVE the landed one blooms (its footer grows).
             model.toggleExpanded(fixture.blocks[1].block)
+            #expect(model.articleLanding == nil, "the bloom itself ended the landing")
+            await noLandingLeft(model, window, hosting)
             await settle(window, hosting, until: { false }, maxTurns: 14)
             let after = offset(article)
             #expect(model.articleLanding == nil, "the bloom ended the landing")
@@ -857,8 +906,7 @@ struct TakesArticleScrollTests {
                 Issue.record("no article scroll view")
                 return
             }
-            await settle(window, hosting, until: { false }, maxTurns: 12)
-            let before = offset(article)
+            let before = try await landingInFlightAtHerAct(model, window, hosting, article)
             #expect(before > 0, "non-vacuity: the landing revealed the far block (\(before))")
             #expect(model.articleLandingAims > 0, "non-vacuity: the landing aimed")
 
@@ -867,7 +915,9 @@ struct TakesArticleScrollTests {
             // the explicit adopt below makes the pin deterministic either way.
             await model.applyCallout(
                 .color(CalloutPalette.defaultName), blockID: fixture.blocks[1].block)
+            #expect(model.articleLanding == nil, "the callout itself ended the landing")
             model.adopt(try await db.read { try Queries.takesProjection($0, post: fixture.postID) })
+            await noLandingLeft(model, window, hosting)
             await settle(window, hosting, until: { false }, maxTurns: 16)
             let after = offset(article)
             #expect(model.articleLanding == nil, "the callout ended the landing")
@@ -915,13 +965,15 @@ struct TakesArticleScrollTests {
                 Issue.record("no article scroll view")
                 return
             }
-            await settle(window, hosting, until: { false }, maxTurns: 12)
-            #expect(offset(article) > 0, "non-vacuity: the landing revealed the far block")
+            let before = try await landingInFlightAtHerAct(model, window, hosting, article)
+            #expect(before > 0, "non-vacuity: the landing revealed the far block")
             let aimsBefore = model.articleLandingAims
             #expect(aimsBefore > 0, "non-vacuity: the landing aimed")
 
             await model.splitEveryNewlineIntoBlocks()
+            #expect(model.articleLanding == nil, "the split itself ended the landing")
             model.adopt(try await db.read { try Queries.takesProjection($0, post: fixture.postID) })
+            await noLandingLeft(model, window, hosting)
             await settle(window, hosting, until: { false }, maxTurns: 20)
             #expect(model.projection.slots.count > 12,
                     "non-vacuity: the split minted rows (\(model.projection.slots.count))")
@@ -968,14 +1020,15 @@ struct TakesArticleScrollTests {
                 Issue.record("no article scroll view")
                 return
             }
-            await settle(window, hosting, until: { false }, maxTurns: 12)
-            let before = offset(article)
+            let before = try await landingInFlightAtHerAct(model, window, hosting, article)
             let aimsBefore = model.articleLandingAims
             let viewportBefore = article.contentView.bounds.height
             #expect(before > 0, "non-vacuity: the landing revealed the far block (\(before))")
             #expect(aimsBefore > 0, "non-vacuity: the landing aimed")
 
             model.toggleMergeSelection(fixture.blocks[0].block)
+            #expect(model.articleLanding == nil, "the pick itself ended the landing")
+            await noLandingLeft(model, window, hosting)
             await settle(window, hosting, until: { false }, maxTurns: 20)
             let after = offset(article)
             let viewportAfter = article.contentView.bounds.height
@@ -1020,8 +1073,7 @@ struct TakesArticleScrollTests {
                 Issue.record("no article scroll view")
                 return
             }
-            await settle(window, hosting, until: { false }, maxTurns: 12)
-            let before = offset(article)
+            let before = try await landingInFlightAtHerAct(model, window, hosting, article)
             let aimsBefore = model.articleLandingAims
             #expect(before > 0, "non-vacuity: the landing revealed the far block (\(before))")
             #expect(aimsBefore > 0, "non-vacuity: the landing aimed")
@@ -1031,8 +1083,10 @@ struct TakesArticleScrollTests {
             // itself; the explicit adopt makes the pin deterministic.
             model.toggleMergeSelection(fixture.blocks[0].block)
             model.toggleMergeSelection(fixture.blocks[1].block)
+            #expect(model.articleLanding == nil, "the picks themselves ended the landing")
             await model.deleteSelectedBlocks()
             model.adopt(try await db.read { try Queries.takesProjection($0, post: fixture.postID) })
+            await noLandingLeft(model, window, hosting)
             await settle(window, hosting, until: { false }, maxTurns: 20)
             let after = offset(article)
             #expect(model.projection.slots.count == 10,

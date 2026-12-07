@@ -352,6 +352,13 @@ struct PairCatchUpOlderBuildTests {
         fixture.world.plan = try plan.sealed(under: fixture.key)
     }
 
+    /// The step the plan on disk resumes at — nil with no plan, or with every step done.
+    static func pendingStep(_ fixture: EX) throws -> String? {
+        guard let sealed = fixture.world.plan, let id = fixture.liveRecord?.libraryID else { return nil }
+        let plan = try sealed.open(purpose: .plan, libraryID: id, key: fixture.key)
+        return plan.firstUnfinishedStep.map { plan.steps[$0].name }
+    }
+
     @Test(arguments: pairPostures)
     func everyStepAnOlderBuildWouldResumeIsHarmless(_ mode: ProtectionMode, _ gate: GateStyle?) async throws {
         func press(_ air: EX, _ newPassphrase: String?) async throws {
@@ -392,7 +399,9 @@ struct PairCatchUpOlderBuildTests {
     /// descriptor) and its session is empty, so ITS OWN `pickUpKeys` cannot reach the account's keys: `secretsRequired`
     /// out of its settle, the act in flight at that open (the library open, every door refusing). Data-safe — the key never
     /// changed, every road opens the library — and it heals at the first open whose lobby takes the twelve words (or the
-    /// next upgrade): the same as that build's own follows resumed without a usable secret.
+    /// next upgrade): the same as that build's own follows resumed without a usable secret. The known issue admits that
+    /// one refusal out of the settle and nothing else; beside it, plainly, the crash's premise and the state the residual
+    /// leaves — so a lobby that opened nothing, or any other error, fails by name.
     @Test func theResidualCastleAlwaysAskWithOnlyAPassphraseAtTheLobbyHealsAtTheWords() async throws {
         let made = try await pairMovedElsewhere(.castle, gate: .alwaysAsk)
         let air = made.air, k0 = made.air.key
@@ -404,10 +413,23 @@ struct PairCatchUpOlderBuildTests {
                 &library, kind: .pairChanged(passphrase: true, words: false), typed: TypedSecrets(passphrase: made.newPassphrase))
             Issue.record("no crash")
         } catch is SimulatedCrash {}
+        let crashedAt = try Self.pendingStep(air)
+        try #require(crashedAt == "pickUpKeys", """
+            premise: the crash left the act in flight before its pickUpKeys finished — the plan resumes at \
+            \(crashedAt ?? "nothing")
+            """)
         try Self.readAsAnOlderBuildWould(air)
-        await withKnownIssue("an older build's settle needs a usable secret it can derive — the words") {
+        // `try` is the matching overload's: with no `when:` precondition the error thrown inside is recorded and matched.
+        try await withKnownIssue("an older build's settle needs a usable secret it can derive — the words") {
             _ = try await air.relaunchAndSettle(TypedSecrets(passphrase: air.passphrase))
+        } matching: { issue in
+            guard case .errorCaught(let error) = issue.kind else { return false }
+            return error as? ExecutorRefusal == .secretsRequired(.follow)
         }
+        let leftAt = try Self.pendingStep(air)
+        #expect(leftAt == "pickUpKeys",
+                "the refused settle moved the act on — the plan resumes at \(leftAt ?? "nothing"), not its pickUpKeys")
+        #expect(air.world.live?.fingerprint == PF.fp(k0), "the refused settle changed the library's key")
         let (_, settled, _) = try await air.relaunchAndSettle(TypedSecrets(words: air.words))
         expectSettled(air, settled, "healed at the words")
         #expect(settled.key == k0)

@@ -1,0 +1,105 @@
+//
+//  ZZVX1265PhoneBadSetupProbeTests.swift — VX-1260 unit 5 (VX-1265).
+//  A THROWAWAY probe under the ignored phone-test scratchpad; never committed (its source is kept
+//  as text under notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  The empty-tree pin's known issue (`MobileTrashTests.expectTheEmptyTreeReportedAsTheServer`, the
+//  NEW form, matched to the diagnostic's own words) beside the OLD form copied verbatim (any issue
+//  inside the hosting is the known issue), over three bodies: the real empty tree (the pinned
+//  state), a body that records the door-absent words the pin forbids ("labels were []"), and a
+//  surface that holds the very door the pin asks for. And the filter row's no-shrink check
+//  (`MobileFilterRowGeometryTests.expectNoDoorShrunk`, NEW) beside its OLD Terminal-320 arm copied
+//  verbatim, over door tables a broken setup leaves: a door missing at 320 pt, an ideal never
+//  measured at 402 pt, the traced shrink (every door present, one under its ideal), nothing shrunk.
+//  Every case prints "ZZVX1265PHONE|<form>|<case>".
+//
+
+import Foundation
+import SwiftUI
+import Testing
+import UIKit
+@testable import VariorumMobile
+
+enum ZZVX1265PhoneBody: String, CaseIterable, Sendable, CustomStringConvertible {
+    case emptyTree, doorAbsentWords, aDoorThere
+    var description: String { rawValue }
+
+    @MainActor
+    func run() async {
+        switch self {
+        case .emptyTree:
+            await withHostedSurface(EmptyView()) { surface in
+                #expect(surface.activate("A door that would exist on a real screen") == false)
+            }
+        case .doorAbsentWords:
+            Issue.record("the door does not render — labels were []")
+        case .aDoorThere:
+            await withHostedSurface(Button("A door that would exist on a real screen") {}) { surface in
+                #expect(surface.activate("A door that would exist on a real screen") == false)
+            }
+        }
+    }
+}
+
+@MainActor
+@Suite("ZZVX1265PHONE — the empty-tree known issue on bodies it must not admit (throwaway)", .serialized)
+struct ZZVX1265PhoneBadSetupProbeTests {
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("ZZVX1265PHONE|" + text + "\n").utf8))
+    }
+
+    @Test(arguments: ZZVX1265PhoneBody.allCases)
+    func newForm(_ body: ZZVX1265PhoneBody) async {
+        Self.say("new|\(body)")
+        await MobileTrashTests.expectTheEmptyTreeReportedAsTheServer { await body.run() }
+    }
+
+    /// The form before this unit, verbatim: every issue inside is the known issue.
+    @Test(arguments: ZZVX1265PhoneBody.allCases)
+    func oldForm(_ body: ZZVX1265PhoneBody) async {
+        Self.say("old|\(body)")
+        await withKnownIssue("the empty tree must be REPORTED as the server, not as a door") {
+            await body.run()
+        }
+    }
+}
+
+enum ZZVX1265RowCase: String, CaseIterable, Sendable, CustomStringConvertible {
+    case doorMissingAt320, idealNeverMeasured, tracedShrink, nothingShrunk
+    var description: String { rawValue }
+
+    var doors: [(word: String, narrow: CGFloat?, wide: CGFloat?)] {
+        switch self {
+        case .doorMissingAt320: [("Bookless", nil, 57), ("Scraps", 42.7, 42.7)]
+        case .idealNeverMeasured: [("Bookless", 57, nil), ("Scraps", 42.7, 42.7)]
+        case .tracedShrink: [("Bookless", 50, 57), ("Scraps", 42.7, 42.7)]
+        case .nothingShrunk: [("Bookless", 57, 57), ("Scraps", 42.7, 42.7)]
+        }
+    }
+}
+
+@MainActor
+@Suite("ZZVX1265PHONEROW — the filter row's known shrink on door tables it must not admit (throwaway)", .serialized)
+struct ZZVX1265PhoneRowBadSetupProbeTests {
+    @Test(arguments: ZZVX1265RowCase.allCases)
+    func newForm(_ table: ZZVX1265RowCase) {
+        ZZVX1265PhoneBadSetupProbeTests.say("row-new|\(table)")
+        MobileFilterRowGeometryTests.expectNoDoorShrunk(table.doors, place: "at 320 pt (terminal)", shrinkIsKnown: true)
+    }
+
+    /// The Terminal-320 arm before this unit, verbatim but for the hosting.
+    @Test(arguments: ZZVX1265RowCase.allCases)
+    func oldForm(_ table: ZZVX1265RowCase) {
+        ZZVX1265PhoneBadSetupProbeTests.say("row-old|\(table)")
+        withKnownIssue(
+            "Terminal at 320 pt: five 13 pt mono words cannot hold one row — VM-93 (the Library's rooms) owns it"
+        ) {
+            for door in table.doors {
+                let narrow = try? #require(door.narrow)
+                let wide = try? #require(door.wide)
+                guard let narrow, let wide else { continue }
+                #expect(abs(narrow - wide) <= 0.5, "\(door.word) renders \(narrow) pt against its \(wide) pt ideal")
+            }
+        }
+    }
+}

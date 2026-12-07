@@ -270,29 +270,47 @@ struct IndexTierMetricsTests {
         #expect(abs(pane.right - column.maxX) <= 0.5, Comment(rawValue:
             "\(label): the prose ENDS at \(pane.right) live, \(column.maxX) at rest — "
                 + "a different measure re-wraps her lines"))
-        let blockBelow = {
-            #expect(abs(shift - expectedShift) <= 0.5, Comment(rawValue:
+        expectTheBlockBelowStays(label, shape: shape, shift: shift - expectedShift, blankLine: blankLine)
+    }
+
+    /// The block below the clicked one does not move at all (#154 (b): the
+    /// index faces show stored blank lines at rest); `shift` is its move, down
+    /// positive.
+    ///
+    /// **The ONE residual, TextKit 2's own (measured on 27.0):** after an
+    /// EMPTY last paragraph, TK2 lays the extra line
+    /// fragment that follows the final newline as a short box overlapping the
+    /// line above (bare TK2, plain style: `A\n\n` stands 50 pt where three
+    /// 22-pt lines stand 66). So the LIVE editor draws a block's last stored
+    /// blank line short when another blank line precedes it, while the read
+    /// tier draws both whole — measured −10 pt (Terminal) / −20 pt (Study).
+    /// Not imitated: a read tier copying a layout anomaly would go wrong the
+    /// day TK2 fixes it. Known, not hidden — and the day this stops
+    /// reproducing, Swift Testing says so (a known issue that is not recorded
+    /// fails).
+    ///
+    /// The known issue admits that one state and no other: a short box can
+    /// only pull the block below UP, by no more than the stored blank line it
+    /// shortens (`blankLine`), so a move down — the folded blank line #154
+    /// retired — or a larger move fails by name in every shape.
+    static func expectTheBlockBelowStays(
+        _ label: String, shape: IndexTierShape, shift: CGFloat, blankLine: CGFloat,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let still = {
+            #expect(abs(shift) <= 0.5, Comment(rawValue:
                 "\(label): the block below moved \(shift) pt — it must not move at all "
-                    + "(#154 (b): the index faces show stored blank lines at rest)"))
+                    + "(#154 (b): the index faces show stored blank lines at rest)"),
+                sourceLocation: sourceLocation)
         }
-        if shape == .overTwoBlankLines {
-            // **The rider's ONE residual, TextKit 2's own (measured on 27.0 —
-            // the RIDER record):** after an EMPTY last paragraph, TK2 lays the
-            // extra line fragment that follows the final newline as a short
-            // box overlapping the line above (bare TK2, plain style: `A\n\n`
-            // stands 50 pt where three 22-pt lines stand 66). So the LIVE
-            // editor draws a block's last stored blank line short when another
-            // blank line precedes it, while the read tier draws both whole —
-            // measured −10 pt (Terminal) / −20 pt (Study). Not imitated: a read
-            // tier copying a layout anomaly would go wrong the day TK2 fixes
-            // it. Known, not hidden — and the day this stops reproducing,
-            // Swift Testing says so (a known issue that is not recorded fails).
-            withKnownIssue(
-                "TK2's extra line after an empty last paragraph stands short (27.0) — #154 (b)'s one residual",
-                isIntermittent: false, blockBelow)
-        } else {
-            blockBelow()
-        }
+        guard shape == .overTwoBlankLines else { return still() }
+        #expect(shift <= 0.5 && shift >= -(blankLine + 0.5), Comment(rawValue:
+            "\(label): the block below moved \(shift) pt — the short last blank line can only pull it "
+                + "up, by at most that blank line (\(blankLine) pt)"),
+            sourceLocation: sourceLocation)
+        withKnownIssue(
+            "TK2's extra line after an empty last paragraph stands short (27.0) — #154 (b)'s one residual",
+            isIntermittent: false, sourceLocation: sourceLocation, still)
     }
 
     /// The middle of a read-tier column's LAST line — the blank line under its

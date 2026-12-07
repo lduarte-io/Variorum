@@ -387,29 +387,48 @@ struct MobileFilterRowGeometryTests {
                 }
             }
             for width in [CGFloat(375), 320] {
-                let check: () async throws -> Void = {
-                    try await withHostedRow(libraryRow(voice: voice), width: width) { row in
-                        for door in MobileListingFilter.libraryDoors {
-                            let narrow = try? #require(row.frame(ofDoorLabelled: door.word)?.width)
-                            let wide = try? #require(ideal[door])
-                            guard let narrow, let wide else { continue }
-                            #expect(abs(narrow - wide) <= 0.5,
-                                    """
-                                    \(door.word) renders \(narrow) pt at \(Int(width)) against \
-                                    its \(wide) pt ideal (\(voice.voice)) — the row is \
-                                    spending its scale factor, so re-measure the spacing
-                                    """)
-                        }
-                    }
-                }
-                if voice.voice == .terminal && width == 320 {
-                    await withKnownIssue(
-                        "Terminal at 320 pt: five 13 pt mono words cannot hold one row — VM-93 (the Library's rooms) owns it"
-                    ) { try await check() }
-                } else {
-                    try await check()
+                await withHostedRow(libraryRow(voice: voice), width: width) { row in
+                    Self.expectNoDoorShrunk(
+                        MobileListingFilter.libraryDoors.map {
+                            ($0.word, row.frame(ofDoorLabelled: $0.word)?.width, ideal[$0])
+                        },
+                        place: "at \(Int(width)) pt (\(voice.voice))",
+                        shrinkIsKnown: voice.voice == .terminal && width == 320)
                 }
             }
+        }
+    }
+
+    /// Each door's width on a narrow surface against its ideal, its width at
+    /// 402 pt: nothing is shrunk. Every door renders on both surfaces — plain,
+    /// so a door missing at either width is never read as the known shrink —
+    /// and where the row is known to shrink (VM-93) only the widths are the
+    /// known issue.
+    static func expectNoDoorShrunk(
+        _ doors: [(word: String, narrow: CGFloat?, wide: CGFloat?)], place: String, shrinkIsKnown: Bool,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        for door in doors {
+            #expect(door.narrow != nil, "the \(door.word) door renders \(place)", sourceLocation: sourceLocation)
+            #expect(door.wide != nil, "the \(door.word) door rendered at 402 pt, its ideal", sourceLocation: sourceLocation)
+        }
+        let unshrunk = {
+            for door in doors {
+                guard let narrow = door.narrow, let wide = door.wide else { continue }
+                #expect(abs(narrow - wide) <= 0.5,
+                        """
+                        \(door.word) renders \(narrow) pt \(place) against its \(wide) pt ideal — \
+                        the row is spending its scale factor, so re-measure the spacing
+                        """,
+                        sourceLocation: sourceLocation)
+            }
+        }
+        if shrinkIsKnown {
+            withKnownIssue(
+                "Terminal at 320 pt: five 13 pt mono words cannot hold one row — VM-93 (the Library's rooms) owns it",
+                sourceLocation: sourceLocation, unshrunk)
+        } else {
+            unshrunk()
         }
     }
 
@@ -624,20 +643,9 @@ struct MobileFilterRowGeometryTests {
                 // 320 pt (see `noFilterDoorIsShrunkToFitEvenAtDisplayZoom`),
                 // so this half is a KNOWN ISSUE owned by VM-50's segmented
                 // choice — pinned, not dropped.
-                withKnownIssue(
-                    "Terminal at 320 pt: five 13 pt mono words cannot hold one row — VM-93 (the Library's rooms) owns it"
-                ) {
-                    for label in measured {
-                        let frame = try #require(surface.frame(ofDoorLabelled: label))
-                        let wideWidth = try #require(ideal[label])
-                        #expect(abs(frame.width - wideWidth) <= 0.5,
-                                """
-                                \(label) renders \(frame.width) pt on the real \
-                                Library at 320 against its \(wideWidth) pt ideal — \
-                                the shipped row is spending its scale factor
-                                """)
-                    }
-                }
+                Self.expectNoDoorShrunk(
+                    measured.map { ($0, surface.frame(ofDoorLabelled: $0)?.width, ideal[$0]) },
+                    place: "on the real Library at 320 pt", shrinkIsKnown: true)
 
                 let xs = MobileListingFilter.libraryDoors
                     .compactMap { surface.frame(ofDoorLabelled: $0.word)?.minX }

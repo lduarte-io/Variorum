@@ -187,7 +187,9 @@ struct NoteOpenLandingTests {
             guard let e = Self.views(EditorTextView.self, in: hosting).first else { return false }
             return e.string.count >= w.index.documentLength && w.router.focusedBlock != nil
         }, "Write mounts, fills and reports")
-        _ = await Self.settle(window, hosting, timeout: 1.5) { false }  // the settle hop's parks
+        // The settle hop's parks. A fixed wait stands: that hop is no clock
+        // (`HostedEventWait.swift`'s header).
+        _ = await Self.settle(window, hosting, timeout: 1.5) { false }
         return try #require(Self.views(EditorTextView.self, in: hosting).first)
     }
 
@@ -298,7 +300,10 @@ struct NoteOpenLandingTests {
             let hosting = open(w, in: window)
             #expect(await Self.settle(window, hosting) { Self.liveArticlePane(in: hosting) != nil },
                     "the board rings a pane")
-            _ = await Self.settle(window, hosting, timeout: 2) { false }  // the landing's steps
+            // The mount's steps. A fixed wait stands: a note's opening makes
+            // no entry landing (`TakesChoreographer`'s opening guard, R-18l-1),
+            // so no landing clock decides the page read below.
+            _ = await Self.settle(window, hosting, timeout: 2) { false }
             let live = try #require(Self.liveArticlePane(in: hosting))
             let article = try #require(Self.articleScrollView(of: live, in: hosting))
             let clip = Double(article.contentView.bounds.minY)
@@ -326,6 +331,9 @@ struct NoteOpenLandingTests {
             defer { window.orderOut(nil); window.close() }
             let hosting = open(w, in: window)
             #expect(await Self.settle(window, hosting) { Self.liveArticlePane(in: hosting) != nil })
+            // Standing: the opening makes no entry landing in Takes (above),
+            // and Takes carries no place into Write (it registers no place
+            // probe).
             _ = await Self.settle(window, hosting, timeout: 1.5) { false }
             #expect(w.router.requestMode(.write, postID: w.postID))
             let editor = try await writeArrived(w, window, hosting)
@@ -356,6 +364,9 @@ struct NoteOpenLandingTests {
             #if DEBUG
             #expect(await Self.settle(window, hosting) { ReadModeOracle.selectedBlockID != nil },
                     "Read seeds its current block")
+            // Standing: a note's opening scrolls neither face
+            // (`ReadModeView`'s opening seed, R-18l-1), so no landing clock
+            // decides the offsets read below.
             _ = await Self.settle(window, hosting, timeout: 1.5) { false }
             let offsets = Self.views(NSScrollView.self, in: hosting).map { Double($0.contentView.bounds.minY) }
             print("[U0c read first open] selected \(ReadModeOracle.selectedBlockID ?? "-") · scrolls \(offsets)")
@@ -519,6 +530,9 @@ struct NoteOpenLandingTests {
             _ = try await writeArrived(w, window, hosting)
             #expect(w.router.requestMode(.takes, postID: w.postID))
             #expect(await Self.settle(window, hosting) { w.router.activeMode == .takes })
+            // A pause in Takes, standing: Takes carries no place into Write
+            // (it registers no place probe), so its entry landing's clock
+            // decides nothing the claim reads.
             _ = await Self.settle(window, hosting, timeout: 1) { false }
             #expect(w.router.requestMode(.write, postID: w.postID))
             let back = try await writeArrived(w, window, hosting)
@@ -548,6 +562,8 @@ struct NoteOpenLandingTests {
             #expect(await Self.settle(window, hosting) {
                 Self.views(EditorTextView.self, in: hosting).first?.selectedRange().location == target
             }, "the jump's caret lands at block 41's start")
+            // The reveal is parked for the settle hop. A fixed wait stands:
+            // that hop is no clock (`HostedEventWait.swift`'s header).
             _ = await Self.settle(window, hosting, timeout: 1.5) { false }
             let editor = try #require(Self.views(EditorTextView.self, in: hosting).first)
             let span = try #require(JumpPrimitive.lineSpan(ofOffset: target, in: editor))

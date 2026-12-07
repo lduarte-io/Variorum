@@ -844,10 +844,22 @@ struct MobileTrashTests {
     /// rather than by a pin: delete the default, run, watch the phantoms;
     /// restore it, watch them pass.
     @Test func anEmptyAccessibilityTreeIsDiagnosedRatherThanReadAsAnAbsentDoor() async throws {
-        await withKnownIssue("the empty tree must be REPORTED as the server, not as a door") {
+        await Self.expectTheEmptyTreeReportedAsTheServer {
             await withHostedSurface(EmptyView()) { surface in
                 #expect(surface.activate("A door that would exist on a real screen") == false)
             }
+        }
+    }
+
+    /// The diagnosis as the one known issue: only an issue in the
+    /// diagnostic's own words ("the walk returned ZERO elements") is known,
+    /// so a door read as absent, a door the walk found, or anything else the
+    /// hosting records fails by name.
+    static func expectTheEmptyTreeReportedAsTheServer(_ body: () async -> Void) async {
+        await withKnownIssue("the empty tree must be REPORTED as the server, not as a door") {
+            await body()
+        } matching: { issue in
+            issue.comments.contains { $0.rawValue.contains("the walk returned ZERO elements") }
         }
     }
 

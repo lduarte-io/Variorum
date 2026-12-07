@@ -1,0 +1,89 @@
+//
+//  ZZVX1265BadSetupProbeTests.swift — VX-1260 unit 5 (VX-1265).
+//  A THROWAWAY probe under the ignored test scratchpad; never committed (its source is kept as
+//  text under notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  Each narrowed known issue on the Mac target, fed the state a broken setup leaves, through the
+//  pin's OWN shared check (the NEW form) beside the OLD form copied verbatim from the tree before
+//  this unit. The staging is the state, not a hosted run: the very lines the pin runs judge it.
+//   - IndexTierMetrics (`expectTheBlockBelowStays`): the block below moved DOWN by a stored blank
+//     line (the fold #154 retired), moved UP past a whole blank line, the traced residual (−10), and
+//     not at all (TK2 fixed).
+//   - CommentPanelHostLifecycle (`expectTheDismissedSheetLetGo`): a dismissal that never ran (the
+//     sheet still attached, its panel mounted and alive), the runner's retention (closed, alive),
+//     and a release (closed, none alive).
+//  Every case prints one "ZZVX1265BAD|<case>|…" line.
+//
+
+import AppKit
+import Foundation
+import SwiftUI
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("ZZVX1265BAD — the narrowed known issues on a broken setup (throwaway)", .serialized)
+struct ZZVX1265BadSetupProbeTests {
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("ZZVX1265BAD|" + text + "\n").utf8))
+    }
+
+    /// The real blank line's height in the Terminal voice the tests run first.
+    static var blankLine: CGFloat {
+        IndexProseColumn.lines.paragraphGap
+            + ReadTierClickPlace.height(of: "x", columnWidth: 400, font: EditorDocument.baseFont)
+    }
+
+    /// The OLD block-below arm, verbatim from the tree before this unit.
+    static func oldBlockBelow(_ label: String, shape: IndexTierShape, shift: CGFloat) {
+        let expectedShift: CGFloat = 0
+        let blockBelow = {
+            #expect(abs(shift - expectedShift) <= 0.5, Comment(rawValue:
+                "\(label): the block below moved \(shift) pt — it must not move at all "
+                    + "(#154 (b): the index faces show stored blank lines at rest)"))
+        }
+        if shape == .overTwoBlankLines {
+            withKnownIssue(
+                "TK2's extra line after an empty last paragraph stands short (27.0) — #154 (b)'s one residual",
+                isIntermittent: false, blockBelow)
+        } else {
+            blockBelow()
+        }
+    }
+
+    // MARK: - IndexTierMetrics
+
+    @Test(arguments: [CGFloat(25), -60, -10, 0])
+    func oldBlockBelowArm(_ shift: CGFloat) {
+        Self.say("index|old|shift=\(shift) blankLine=\(Self.blankLine)")
+        Self.oldBlockBelow("bad setup", shape: .overTwoBlankLines, shift: shift)
+    }
+
+    @Test(arguments: [CGFloat(25), -60, -10, 0])
+    func newBlockBelowArm(_ shift: CGFloat) {
+        Self.say("index|new|shift=\(shift) blankLine=\(Self.blankLine)")
+        IndexTierMetricsTests.expectTheBlockBelowStays(
+            "bad setup", shape: .overTwoBlankLines, shift: shift, blankLine: Self.blankLine)
+    }
+
+    // MARK: - CommentPanelHostLifecycle
+
+    /// The OLD sheet arm, verbatim: the known issue over the alive census alone.
+    @Test(arguments: [(false, 1), (true, 1), (true, 0)])
+    func oldSheetArm(_ closed: Bool, _ alive: Int) {
+        Self.say("sheet|old|closed=\(closed) alive=\(alive)")
+        let alive = Array(repeating: 0, count: alive)
+        withKnownIssue("the test runner keeps a dismissed sheet's panel alive for the test's lifetime; the running app releases it within ~2 s (VX-282 u5b heap: 0·0·0 after every close)", isIntermittent: false) {
+            #expect(alive.isEmpty, "opening 1: the dismissed sheet's panel is gone")
+        }
+    }
+
+    @Test(arguments: [(false, 1), (true, 1), (true, 0)])
+    func newSheetArm(_ closed: Bool, _ alive: Int) {
+        Self.say("sheet|new|closed=\(closed) alive=\(alive)")
+        CommentPanelHostSuites.CommentPanelReleaseTests.expectTheDismissedSheetLetGo(
+            closed: closed, alive: alive,
+            closing: "premise: opening 1's sheet closed",
+            gone: "opening 1: the dismissed sheet's panel is gone")
+    }
+}

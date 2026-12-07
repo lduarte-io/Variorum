@@ -1,0 +1,327 @@
+#!/bin/zsh
+# active-host — run a hosted Mac test command in an ACTIVE test app, brought forward FROM OUTSIDE
+# (notes/plans/vx-1260-what-the-gate-sees.md). It wraps the command, so a gate line changes by one word:
+#
+#   Tools/active-host [--app <…/Build/Products/Debug/Variorum.app>] [--] xcodebuild test|test-without-building …
+#
+#   from App/Variorum:  ../../Tools/active-host xcodebuild test-without-building -xctestrun "$X" \
+#                         -destination 'platform=macOS' -resultBundlePath "$R" "${only[@]}" 2>&1 | tee "$LOG"
+#                       print -r -- "active-host exit: ${pipestatus[1]}"
+#                       ../../Tools/assert-tests-ran "$R" "$LOG" --expect-at-least <N>
+#
+# THE ROAD. The command runs with TEST_RUNNER_VARIORUM_ACTIVE_HOST=1, the request. The target's first suite, the HOLD
+# (App/Variorum/VariorumTests/AAAActiveHostHoldTests.swift), then prints "ACTIVE-HOST|READY pid=<N>" and waits for the
+# app to be brought forward; its last, the CLOSE (zzzActiveHostCloseTests.swift), fails by name unless the app held
+# the front from the hold to the close — no real resign, no other app taking the front, active and frontmost at the
+# end (a resign notification a suite only posts is written down and never counted). Both are in every hosted run
+# (their file names sort first and last, and the run's own lines must show the hold first — 90); when the command names
+# suites with -only-testing, this script adds the two to the selection. On the READY line it checks the facts below,
+# then acts ONCE — the walk kit's own System Events line, on that one pid — and reads the frontmost pid back. Without
+# the request the two suites do nothing, so the normal host is untouched.
+#
+# BEFORE IT ACTS every one of these holds, or it REFUSES BY NAME with its own exit code and brings nothing forward (the
+# run goes on, and its hold fails by name — a refused run is never a pass):
+#   90  the hold was not the run's first: before its READY line another suite started (Swift Testing's
+#       "◇ Suite … started.") or an XCTest case did ("Test Case '…' started."), or no suite start line came at all, so
+#       the order cannot be read — what ran before the hold ran in an app nobody brought forward
+#   81  no process runs the hosted app's executable (the exact path, symlinks resolved)
+#   82  more than one does — also refused before the command starts, when one already runs
+#   88  the READY line's pid is not the process at that path
+#   84  that process is not a hosted test run: its environment carries no XCTestConfigurationFilePath (the fact the
+#       app's own test-host launch reads), so the dev-store Debug app at the same path is never touched
+#   85  the screen is locked, this session is not on the console, or the session's state cannot be read
+#   86  Tools/WalkKit/guard.sh --author did not exit 0 (her app running, or someone at the machine) — FINAL, never retried
+#   91  the command ended before the act (it ended while the checks ran)
+# Refused before the command starts: 80 usage (no xcodebuild test command; no --app, -xctestrun or -derivedDataPath to
+# find the app by; a path that is not …/Build/Products/Debug/Variorum.app or holds no executable; the road's own suites
+# skipped; an -only-testing or -skip-testing naming the whole VariorumTests target — beside the road's two suites
+# xcodebuild would run only those two, so drop it; parallel testing asked for — -parallel-testing-enabled with anything
+# but NO, -parallel-testing-worker-count, -maximum-parallel-testing-workers — since the hold must run first and alone)
+# · 83 the app's path, as given or with symlinks resolved, under /Applications or ~/Applications.
+# After the act: 87 the frontmost pid is not the host's within 5 s. And 89: the command ended and no READY line came.
+#
+# EXIT: the command's own status when the act was done and read back; otherwise the refusal's code (the command's own
+# status is printed beside it). The verdict on the run itself is the run's: read it with Tools/assert-tests-ran as ever.
+# It never quits, hides or signals any process, and it acts on no pid but the one it checked. Its last lines name the
+# processes left at the app's path and the frontmost app.
+#
+# Pins (headless; every fact through PATH shims and a stub guard): zsh Tools/active-host-pins.zsh
+emulate -L zsh
+setopt extended_glob
+
+ME=${0:A}
+GUARD=${ME:h}/WalkKit/guard.sh
+TARGET=VariorumTests
+HOLD=$TARGET/ActiveHostHoldTests
+CLOSE=$TARGET/ActiveHostCloseTests
+READY_TAG='ACTIVE-HOST|READY pid='
+
+say() { print -r -- "active-host: $*" }
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' $ME }
+refuse() {  # <code> <why…> — before the command starts: nothing ran and nothing was brought forward
+  local code=$1; shift
+  say "REFUSED ($code) — $*"
+  say "nothing was started and nothing was brought forward"
+  exit $code
+}
+
+# The pids whose executable is exactly $EXE (both sides with symlinks resolved), one per line.
+pids_at() {
+  local line pid exe
+  ps -axww -o pid=,comm= 2>/dev/null | while IFS= read -r line; do
+    read -r pid exe <<< "$line"
+    [[ $exe == */Variorum ]] || continue
+    [[ ${exe:A} == $EXE ]] && print -r -- $pid
+  done
+}
+
+# Whether <pid>'s environment carries XCTestConfigurationFilePath (ps reads it only for this user's processes; an
+# unreadable environment reads as not a test run).
+is_hosted_run() {
+  local out
+  out=$(ps -E -ww -o command= -p $1 2>/dev/null) || return 1
+  [[ " $out" == *" XCTestConfigurationFilePath="* ]]
+}
+
+# unlocked · locked · off-console · unreadable — this user's console session, from the IORegistry's IOConsoleUsers.
+screen_state() {
+  local plist=$STATE/console.plist i=0 n uid me=$(id -u)
+  ioreg -n Root -d1 -a > $plist 2>/dev/null || { print unreadable; return }
+  n=$(plutil -extract IOConsoleUsers raw -o - $plist 2>/dev/null) || { print unreadable; return }
+  [[ $n == <-> ]] || { print unreadable; return }
+  for (( i = 0; i < n; i++ )); do
+    uid=$(plutil -extract IOConsoleUsers.$i.kCGSSessionUserIDKey raw -o - $plist 2>/dev/null) || continue
+    [[ $uid == $me ]] || continue
+    [[ $(plutil -extract IOConsoleUsers.$i.kCGSSessionOnConsoleKey raw -o - $plist 2>/dev/null) == true ]] \
+      || { print off-console; return }
+    [[ $(plutil -extract IOConsoleUsers.$i.CGSSessionScreenIsLocked raw -o - $plist 2>/dev/null) == true ]] \
+      && { print locked; return }
+    print unlocked; return
+  done
+  print unreadable
+}
+
+# The start lines before the READY line that say what ran before the hold: Swift Testing's suite starts
+# ("◇ Suite … started.") and XCTest's case starts ("Test Case '…' started."), one per line, in their order.
+starts_before_ready() {
+  awk -v tag="$READY_TAG" '
+    { sub(/\r$/, "") }
+    index($0, tag) { exit }
+    (index($0, "◇ Suite ") == 1 || index($0, "Test Case ") == 1) && / started\.$/ { print }
+  ' $STATE/out
+}
+
+front_pid() {
+  osascript -e 'tell application "System Events" to get unix id of first application process whose frontmost is true' 2>/dev/null
+}
+
+front_line() {
+  osascript -e 'tell application "System Events" to tell (first application process whose frontmost is true) to return ((unix id as text) & " " & name)' 2>/dev/null
+}
+
+# The command is still running: the main shell has not marked its end, and the main shell is alive.
+running() { [[ ! -e $STATE/done ]] && ps -p $MAIN -o pid= >/dev/null 2>&1 }
+
+conclude() {  # <code> <message…> — the watcher's one verdict; the copy of the output is no longer read after it
+  local code=$1; shift
+  print -r -- "$code $*" > $STATE/verdict
+  rm -f -- $STATE/out
+  if (( code == 0 )); then
+    say "$*"
+  elif (( code == 87 )); then
+    say "REFUSED ($code) — $*"
+    say "the act was made once and is not repeated; the run goes on, and its hold or close says by name what the app was"
+  elif (( code == 89 || code == 91 )); then
+    say "REFUSED ($code) — $*"
+    say "nothing is brought forward; the command has ended"
+  else
+    say "REFUSED ($code) — $*"
+    say "nothing is brought forward; the run goes on, and its hold says by name that the app never became active"
+  fi
+}
+
+# The watcher: the READY line, the checks, the one act, the read-back. Runs beside the command, reading the copy of
+# its output that tee keeps in $STATE/out (unlinked at the verdict; tee's open copy is freed when the command ends).
+watch_and_act() {
+  local line= rest= ready= out code front t0 size seen=0 from live
+  local -a pids starts cases
+  # The READY line, scanning only what is new (with an overlap, so a line split across two scans is still seen). A
+  # line is taken only whole: its pid followed by a space — a read that met the line mid-write waits for the rest.
+  while :; do
+    live=0; running && live=1
+    size=$(stat -f %z $STATE/out 2>/dev/null) || size=0
+    if (( size > seen )); then
+      from=$(( seen > 4096 ? seen - 4096 : 0 ))
+      line=$(tail -c +$(( from + 1 )) $STATE/out | grep -a -m1 -F -- "$READY_TAG")
+      if [[ -n $line ]]; then
+        rest=${line#*$READY_TAG}
+        [[ $rest == <->' '* ]] && break
+        [[ $rest == (|<->) ]] || { conclude 88 "the READY line names no pid: $line"; return }
+      else
+        seen=$size
+      fi
+    fi
+    (( live )) || {
+      if [[ -n $line ]]; then conclude 88 "the command ended with the READY line incomplete: $line"
+      else conclude 89 "the command ended and no READY line came: the hold never ran, or never saw the request"; fi
+      return }
+    sleep 0.25
+  done
+  ready=${rest%% *}
+  say "the hold is READY in pid $ready"
+  # The hold first, read off the run: its own suite's start is the one start line before READY. The file names' sort
+  # makes that order today (the hold's and the close's order pins); a run in another order is never vouched for.
+  starts=(${(f)"$(starts_before_ready)"})
+  cases=(${(M)starts:#Test Case *})
+  starts=(${starts:#Test Case *})
+  (( $#cases )) && { conclude 90 "an XCTest case started before the hold's READY line, so the hold was not the run's first: ${(j:; :)cases}"; return }
+  (( $#starts )) || { conclude 90 "no suite start line came before the hold's READY line, so whether the hold ran first cannot be read"; return }
+  (( $#starts == 1 )) || {
+    conclude 90 "$#starts suites started before the hold's READY line — the hold was not the run's first, and what ran before it ran in an app nobody brought forward: ${(j:; :)starts}"; return }
+  t0=$SECONDS
+  while :; do
+    pids=(${(f)"$(pids_at)"})
+    (( $#pids )) && break
+    (( SECONDS - t0 >= 10 )) && break
+    running || break
+    sleep 0.25
+  done
+  (( $#pids == 0 )) && { conclude 81 "no process runs $EXE"; return }
+  (( $#pids > 1 )) && { conclude 82 "$#pids processes run $EXE (pids ${(j:, :)pids}): which one is the run's cannot be told"; return }
+  [[ $pids[1] == $ready ]] || { conclude 88 "the READY line's pid $ready is not the process at $EXE (pid $pids[1])"; return }
+  is_hosted_run $ready || {
+    conclude 84 "pid $ready at $EXE is not a hosted test run: no XCTestConfigurationFilePath in its environment"; return }
+  case $(screen_state) in
+    unlocked) ;;
+    locked) conclude 85 "the screen is locked"; return ;;
+    off-console) conclude 85 "this session is not on the console"; return ;;
+    *) conclude 85 "this session's screen state cannot be read"; return ;;
+  esac
+  out=$($GUARD --author 2>&1); code=$?
+  (( code == 0 )) || { conclude 86 "the author guard exited $code (${out//$'\n'/ | }) — final, never retried"; return }
+  running || { conclude 91 "the command ended before the act"; return }
+  osascript -e "tell application \"System Events\" to set frontmost of (first application process whose unix id is $ready) to true" >/dev/null 2>&1
+  t0=$SECONDS
+  while front=$(front_pid); [[ $front != $ready ]] && (( SECONDS - t0 < 5 )); do sleep 0.25; done
+  [[ $front == $ready ]] || { conclude 87 "after the act the frontmost pid is ${front:-unreadable}, not the host's $ready"; return }
+  conclude 0 "brought pid $ready forward ($EXE); the frontmost pid is now $ready (${out//$'\n'/ | })"
+}
+
+# ── The command and the app it hosts in ────────────────────────────────────────────────────────────────────────────
+app=
+while (( $# )); do
+  case $1 in
+    -h|--help) usage; exit 0 ;;
+    --app) (( $# >= 2 )) || refuse 80 "--app needs the hosted app's path"; app=$2; shift 2 ;;
+    --) shift; break ;;
+    --*) refuse 80 "unknown option $1 (see --help)" ;;
+    *) break ;;
+  esac
+done
+(( $# )) || refuse 80 "no command to wrap (see --help)"
+[[ ${1:t} == xcodebuild ]] || refuse 80 "the wrapped command must be xcodebuild, not $1"
+cmd=("$@")
+(( ${cmd[(I)test]} || ${cmd[(I)test-without-building]} )) \
+  || refuse 80 "the xcodebuild command runs no tests (no test or test-without-building action)"
+
+# Parallel testing would start suites beside the hold, before the app is brought forward: the road runs serial (the
+# scheme's own setting), so a flag that turns parallel runners on is refused.
+for (( i = 2; i <= $#cmd; i++ )); do
+  case $cmd[i] in
+    -parallel-testing-enabled)
+      [[ ${cmd[i+1]-} == NO ]] \
+        || refuse 80 "-parallel-testing-enabled ${cmd[i+1]-} would run suites beside the hold, before the app is brought forward — drop it: the road runs serial" ;;
+    -parallel-testing-worker-count|-maximum-parallel-testing-workers)
+      refuse 80 "$cmd[i] asks for parallel test runners, which would run suites beside the hold — drop it: the road runs serial" ;;
+  esac
+done
+
+selects=0 has_hold=0 has_close=0
+for (( i = 2; i <= $#cmd; i++ )); do
+  val=
+  case $cmd[i] in
+    -only-testing:*|-skip-testing:*) val=${cmd[i]#*:} ;;
+    -only-testing|-skip-testing) val=${cmd[i+1]-} ;;
+    *) continue ;;
+  esac
+  # A selector naming the whole target: beside the road's two suites xcodebuild runs only the narrower selection
+  # (measured: a whole-target run shrank to the road's own two suites), and skipping it skips the hold too.
+  if [[ ${val%%/#} == $TARGET ]]; then
+    shown=$cmd[i]; [[ $shown == *:* ]] || shown="$shown $val"
+    [[ $cmd[i] == -skip-testing* ]] \
+      && refuse 80 "$shown skips the whole $TARGET target, the road's own suites with it — drop it"
+    refuse 80 "$shown names the whole $TARGET target, which the road's two suites would shrink to themselves — drop it: with no -only-testing the whole target runs, the hold first and the close last"
+  fi
+  if [[ $cmd[i] == -skip-testing* ]]; then
+    [[ $val == $HOLD || $val == $HOLD/* || $val == $CLOSE || $val == $CLOSE/* ]] \
+      && refuse 80 "the road's own suites cannot be skipped ($cmd[i] $val)"
+  else
+    selects=1
+    [[ $val == $HOLD ]] && has_hold=1
+    [[ $val == $CLOSE ]] && has_close=1
+  fi
+done
+if (( selects )); then
+  (( has_hold )) || cmd+=(-only-testing:$HOLD)
+  (( has_close )) || cmd+=(-only-testing:$CLOSE)
+fi
+
+if [[ -z $app ]]; then
+  for (( i = 2; i < $#cmd; i++ )); do
+    [[ $cmd[i] == -xctestrun ]] && { app=${cmd[i+1]:h}/Debug/Variorum.app; break }
+  done
+fi
+if [[ -z $app ]]; then
+  for (( i = 2; i < $#cmd; i++ )); do
+    [[ $cmd[i] == -derivedDataPath ]] && { app=${cmd[i+1]}/Build/Products/Debug/Variorum.app; break }
+  done
+fi
+[[ -n $app ]] || refuse 80 "cannot tell where the hosted app lives: give --app, or a command with -xctestrun or -derivedDataPath"
+for form in ${app:a} ${app:A}; do
+  case $form in
+    /Applications|/Applications/*|$HOME/Applications|$HOME/Applications/*)
+      refuse 83 "the hosted app's path lies under an installed apps' folder: $form" ;;
+  esac
+done
+app=${app:A}
+[[ $app == */Build/Products/Debug/Variorum.app ]] \
+  || refuse 80 "not a Variorum.app under a DerivedData Build/Products/Debug folder: $app"
+EXE=$app/Contents/MacOS/Variorum
+[[ -f $EXE && -x $EXE ]] || refuse 80 "no executable at $EXE: build the products first"
+
+pre=(${(f)"$(pids_at)"})
+(( $#pre )) && refuse 82 "a process already runs $EXE (pid ${(j:, :)pre}): the run's host could not be told from it"
+
+# ── The run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+STATE=$(mktemp -d "${TMPDIR:-/tmp}/active-host.XXXXXX") || refuse 80 "cannot make a working folder"
+MAIN=$$
+: > $STATE/out
+say "the hosted app: $app"
+if (( selects )); then say "the selection gains $HOLD and $CLOSE"; else say "no -only-testing: the whole target runs, the hold first and the close last"; fi
+say "the request: TEST_RUNNER_VARIORUM_ACTIVE_HOST=1 — waiting for the hold's READY line"
+watch_and_act &
+WATCHER=$!
+# Stopped mid-run: the end is marked so the watcher concludes (its waits are bounded), then the working folder goes.
+stopped() {
+  touch $STATE/done 2>/dev/null
+  wait $WATCHER 2>/dev/null
+  [[ $STATE == */active-host.?????? && -d $STATE ]] && rm -rf -- $STATE
+  exit $1
+}
+trap 'stopped 130' INT
+trap 'stopped 143' TERM HUP
+TEST_RUNNER_VARIORUM_ACTIVE_HOST=1 "${cmd[@]}" 2>&1 | tee -a $STATE/out
+cmd_rc=${pipestatus[1]}
+touch $STATE/done
+wait $WATCHER
+if [[ -r $STATE/verdict ]]; then verdict=$(<$STATE/verdict); else verdict="89 the watcher left no verdict"; fi
+vcode=${verdict%% *}
+[[ $STATE == */active-host.?????? && -d $STATE ]] && rm -rf -- $STATE
+after=(${(f)"$(pids_at)"})
+say "after the run: $#after process(es) at $EXE${after:+ (pid ${(j:, :)after})}; frontmost: $(front_line || print unreadable)"
+if (( vcode == 0 )); then
+  say "exit $cmd_rc — the command's own status"
+  exit $cmd_rc
+fi
+say "exit $vcode — refused (${verdict#* }); the command's own status was $cmd_rc"
+exit $vcode

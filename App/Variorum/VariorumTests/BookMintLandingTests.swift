@@ -144,6 +144,39 @@ struct BookMintLandingTests {
         return window.firstResponder === textView
     }
 
+    /// The caret claim's state, for a failure's text: which editor the router
+    /// calls the one under the caret and where its text view is, what holds
+    /// the keyboard, and how many editors the window holds — enough to tell
+    /// a claim that never ran from one made by an editor the router no longer
+    /// names.
+    private func caretState(session: AppSession, window: NSWindow) -> String {
+        let editing = session.editorRouter.editing
+        let textView = editing?.textView
+        let place = textView.map { view -> String in
+            if view.window === window { return "in this window" }
+            return view.window == nil ? "in NO window" : "in another window"
+        } ?? "absent"
+        let responder = window.firstResponder
+        let holder: String
+        if let responder, responder === textView {
+            holder = "the editing editor's text view"
+        } else if responder === window {
+            holder = "the window"
+        } else if let other = responder as? EditorTextView {
+            holder = "ANOTHER editor's text view (\(other.window === window ? "in this window" : "elsewhere"))"
+        } else {
+            holder = responder.map { String(describing: type(of: $0)) } ?? "nothing"
+        }
+        @MainActor func editors(in view: NSView?) -> Int {
+            guard let view else { return 0 }
+            return (view is EditorTextView ? 1 : 0) + view.subviews.reduce(0) { $0 + editors(in: $1) }
+        }
+        return "editing: \(editing?.postID ?? "nothing"), its text view \(place); active: "
+            + "\(session.editorRouter.active?.postID ?? "nothing"); the keyboard: \(holder); "
+            + "editors in the window: \(editors(in: window.contentView)); window key=\(window.isKeyWindow), "
+            + "app active=\(NSApp.isActive)"
+    }
+
     /// **PIN B — THE CONFIRM (red on the pre-batch tree).** ⌥⌘N in a long book
     /// (the act that asked for its reveal even before this batch): the act runs
     /// and its turn passes with the book's entries as they were (the app's
@@ -329,20 +362,24 @@ struct BookMintLandingTests {
             await settle(window, hosting, until: { model.indexSelectedPostID != nil })
             #expect(structure.mode == .index, "the premise: the book stands in the Index")
 
-            // ⌥⌘N.
+            // ⌥⌘N. The arrival rides the book's observation and the Outline's
+            // landing (its one-second hold on the wall clock), so the wait is
+            // for the arrival itself, under one wall-clock bound.
             hosting.rootView = AnyView(view(UUID()))
-            await settle(window, hosting, until: {
+            let pressed = Date()
+            _ = await HostedEventWait.until(window, hosting) {
                 guard let minted = model.focusedPostID, !postIDs.contains(minted) else { return false }
                 return structure.mode == .outline
                     && onThePage(minted) && liveWithTheCaret(minted, session: session, window: window)
-            }, maxTurns: 240)
+            }
+            let waited = "\(HostedEventWait.ms(since: pressed)) ms after the press"
             let minted = try #require(model.focusedPostID, "the act minted and focused a note")
             #expect(!postIDs.contains(minted), "a new note was made")
             #expect(structure.mode == .outline,
                     "the press turned the book to the Outline (the Index has no block to make live)")
             #expect(onThePage(minted), "on the page: top \(anchorTop(minted) ?? -1)")
-            #expect(liveWithTheCaret(minted, session: session, window: window),
-                    "live, with the caret in it (editing: \(session.editorRouter.editing?.postID ?? "nothing"))")
+            #expect(liveWithTheCaret(minted, session: session, window: window), Comment(rawValue:
+                "live, with the caret in it — \(waited): \(caretState(session: session, window: window))"))
         }
     }
 }

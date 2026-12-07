@@ -19,9 +19,8 @@
 //    real width (the clipped-take class, soaked).
 //  - An empty chosen take still renders its article pane (R103's kept
 //    line).
-//  - The AD-2 invariant: a bloomed block's rail/pager cards never exceed
-//    the visible page capacity — every further take is behind an explicit
-//    door, never silently clipped.
+//  - A bloomed block's strip draws exactly its fan — nothing missing (the
+//    unreachable-take class), nothing duplicated.
 //
 //  Non-vacuity is enforced per seed: the sequence opens with one of each
 //  core action, and the counts are asserted at the end.
@@ -45,15 +44,88 @@ struct TakesBoardSoakTests {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    private func settle(_ window: NSWindow, _ hosting: NSView, turns: Int = 3) async {
-        for _ in 0..<turns {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pump()
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(15))
+    /// One generous wall-clock bound for every wait here: a whole-target run
+    /// stretches each turn, so a wait is bounded by the clock, and a bound
+    /// that expires fails by name.
+    nonisolated private static let eventBound: TimeInterval = 10
+
+    /// One turn: the draw (forced layout and display), then its awaits — a
+    /// run-loop pump, a yield, a short sleep. The awaits are where the board's
+    /// update after a model change runs, and where work paced by a clock or
+    /// another queue (an adoption behind the autosave debounce) lands on the
+    /// main actor.
+    private func turn(_ window: NSWindow, _ hosting: NSView) async {
+        hosting.layoutSubtreeIfNeeded()
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        pump()
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(15))
+    }
+
+    /// What a soak's check reads off its model and compares the board
+    /// against: the projection the board draws, and the authority whose text
+    /// the read panes mirror.
+    private struct ModelReading<Projection: Equatable>: Equatable {
+        let projection: Projection
+        let authority: PaneTextAuthority
+    }
+
+    private func reading(_ model: TakesViewModel) -> ModelReading<Queries.TakesProjection> {
+        ModelReading(projection: model.projection, authority: model.authority)
+    }
+
+    /// **The settle before every check: at least `minTurns` turns, ending only
+    /// on a QUIET turn** — one across which `reading` did not move from before
+    /// the turn's draw to after its awaits (A-1260-6). An adoption that lands
+    /// inside a turn's awaits, after that turn's draw, leaves the board drawn
+    /// from the value before it; it earns another turn, so the draw the check
+    /// reads followed it. The settle never waits for the autosave to be clean:
+    /// a door pressed while typing is pending is part of what the soaks press.
+    /// A reading still moving at the bound fails by name, apart from the
+    /// invariants. `endOfTurn` runs at the end of each turn's awaits, before
+    /// the reading is compared — the latest moment an adoption can land in a
+    /// turn; a pin puts one there.
+    private func settle<Reading: Equatable>(
+        _ window: NSWindow, _ hosting: NSView, tag: String,
+        minTurns: Int = 3,
+        endOfTurn: ((Int) -> Void)? = nil,
+        sourceLocation: SourceLocation = #_sourceLocation,
+        reading: () -> Reading
+    ) async {
+        let bound = Date().addingTimeInterval(Self.eventBound)
+        var turns = 0
+        while true {
+            let before = reading()
+            await turn(window, hosting)
+            endOfTurn?(turns)
+            let quiet = reading() == before
+            turns += 1
+            guard turns >= minTurns else { continue }
+            if quiet { return }
+            if Date() >= bound {
+                Issue.record("""
+                    [\(tag)] the projection was still moving after \
+                    \(Int(Self.eventBound)) s (\(turns) turns)
+                    """, sourceLocation: sourceLocation)
+                return
+            }
         }
+    }
+
+    /// A wait for an EVENT: turns until `predicate` holds, under a wall-clock
+    /// bound — never a count of turns. Returns whether it held; the caller
+    /// fails by name when it did not.
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        within seconds: TimeInterval, until predicate: () -> Bool
+    ) async -> Bool {
+        let bound = Date().addingTimeInterval(seconds)
+        while !predicate() {
+            guard Date() < bound else { return false }
+            await turn(window, hosting)
+        }
+        return true
     }
 
     private func panes(in view: NSView) -> [PaneTextView] {
@@ -152,12 +224,19 @@ struct TakesBoardSoakTests {
                     "[\(tag)] slot \(slot.blockID.suffix(4)) renders its article pane")
         }
 
-        // 5 — the AD-2 class under the S4-24 HYBRID (13b 4D — JUSTIFIED
-        // EDIT, her ruling): the strip carries EVERY take now (free scroll
-        // + the ◀ ▶ pager + the counter, one brain), so the invariant
-        // flips from "≤ the discrete page capacity" to "exactly the fan —
-        // nothing missing (the unreachable-take class), nothing
-        // duplicated". A realized bloom renders its whole strip.
+        // 5 — every realized strip draws exactly its fan.
+        expectStripsDrawTheirFans(identified, model, tag: tag)
+    }
+
+    /// Invariant 5 — the strip carries EVERY take (S4-24's hybrid: free scroll
+    /// + the ◀ ▶ pager + the counter, one brain), so a realized bloom draws
+    /// exactly its fan — nothing missing (the unreachable-take class), nothing
+    /// duplicated. The count is what the board last DREW; the fan is what the
+    /// model holds now — the two read one projection, so they part only when
+    /// an adoption has not been drawn yet.
+    private func expectStripsDrawTheirFans(
+        _ identified: [PaneIdentity], _ model: TakesViewModel, tag: String
+    ) {
         var miniPerBlock: [String: Int] = [:]
         for pane in identified where pane.role == "mini" {
             guard let block = blockID(of: pane.variantID, model) else { continue }
@@ -168,6 +247,13 @@ struct TakesBoardSoakTests {
             #expect(count == fanCount,
                     "[\(tag)] block \(block.suffix(4)) strips \(count) cards for a fan of \(fanCount)")
         }
+    }
+
+    /// The mini cards the board draws for one block.
+    private func minis(_ hosting: NSView, _ model: TakesViewModel, block: String) -> Int {
+        identifiedPanes(in: hosting).filter {
+            $0.role == "mini" && blockID(of: $0.variantID, model) == block
+        }.count
     }
 
     // MARK: - The soak
@@ -239,10 +325,13 @@ struct TakesBoardSoakTests {
             hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
             window.contentView = hosting
             window.makeKeyAndOrderFront(nil)
-            for _ in 0..<40 where model.projection.slots.isEmpty {
-                await settle(window, hosting, turns: 1)
+            let mounted = await settle(window, hosting, within: Self.eventBound) {
+                !model.projection.slots.isEmpty
             }
-            #expect(!model.projection.slots.isEmpty, "the board mounted")
+            try #require(mounted, """
+                the board mounted — its first projection had not arrived after \
+                \(Int(Self.eventBound)) s
+                """)
 
             var generator = SeededGenerator(seed: seed &+ 99)
             var counts: [String: Int] = [:]
@@ -325,6 +414,7 @@ struct TakesBoardSoakTests {
 
             for (i, action) in script.enumerated() {
                 step = i
+                let tag = "seed \(seed) step \(i) \(action)"
                 if i == remountAt {
                     // The mode-switch simulation: PostDetailView gives every
                     // mode an `.id(...)`, so a switch DESTROYS the surface +
@@ -341,13 +431,19 @@ struct TakesBoardSoakTests {
                         rootView: TakesBoardView(session: session, postID: postID, model: model))
                     hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
                     window.contentView = hosting
-                    for _ in 0..<40 where model.projection.slots.isEmpty {
-                        await settle(window, hosting, turns: 1)
+                    let remounted = await settle(window, hosting, within: Self.eventBound) {
+                        !model.projection.slots.isEmpty
                     }
+                    try #require(remounted, """
+                        [\(tag)] the remounted board's first projection had not arrived \
+                        after \(Int(Self.eventBound)) s
+                        """)
                 }
                 await perform(action)
-                await settle(window, hosting)
-                checkInvariants(hosting, model, tag: "seed \(seed) step \(i) \(action)")
+                await settle(window, hosting, tag: tag) { reading(model) }
+                // No await between the settle's quiet turn and the check: an
+                // adoption landing there would be read before it is drawn.
+                checkInvariants(hosting, model, tag: tag)
             }
 
             // Everything typed landed in the store by quiescence.
@@ -358,6 +454,274 @@ struct TakesBoardSoakTests {
                 #expect((counts[action] ?? 0) >= minimum,
                         "non-vacuity: \(action) ran (seed \(seed))")
             }
+        }
+    }
+
+    // MARK: - A mint behind pending typing (seed 21's steps 12 and 13, alone)
+
+    /// The autosave debounce's sleep, held until the test opens it: the
+    /// coordinator's own scheduled flush still runs, at the moment the test
+    /// chooses, never at one a delay decides.
+    @MainActor private final class DebounceGate {
+        private var isOpen = false
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+
+        func open() {
+            isOpen = true
+            let resuming = waiting
+            waiting.removeAll()
+            for continuation in resuming { continuation.resume() }
+        }
+
+        private func wait() async {
+            guard !isOpen else { return }
+            await withCheckedContinuation { waiting.append($0) }
+        }
+
+        nonisolated var sleep: @Sendable (Duration) async throws -> Void {
+            { [self] _ in await self.wait() }
+        }
+    }
+
+    /// What the two deferral pins stage, mounted.
+    private struct DeferredMint {
+        let db: AppDatabase
+        let postID: String
+        let m1: String
+        let typed: (variantID: String, text: String)
+        let model: TakesViewModel
+        let window: NSWindow
+        let hosting: NSView
+    }
+
+    /// m1 holds four takes, its fan open in the margin grid and drawn; m3's
+    /// first take holds the ring and has typing pending in the autosave; then a
+    /// blank take is minted on m1 with no flush — the order seed 21 reaches at
+    /// steps 12 and 13. The post's autosave coordinator is minted first with
+    /// `debounceSleep`, so each pin decides when the debounce's own flush may
+    /// run. Each premise fails by name.
+    private func withADeferredMint(
+        debounceSleep: @escaping @Sendable (Duration) async throws -> Void,
+        _ body: (DeferredMint) async throws -> Void
+    ) async throws {
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let defaults = UserDefaults.standard
+        let saved = ["takesGridRows", "takesGridCols", "takesBeneathCount"].map {
+            ($0, defaults.object(forKey: $0))
+        }
+        defaults.set(2, forKey: "takesGridRows")
+        defaults.set(1, forKey: "takesGridCols")
+        defaults.set(2, forKey: "takesBeneathCount")
+        defer {
+            for (key, value) in saved {
+                if let value { defaults.set(value, forKey: key) }
+                else { defaults.removeObject(forKey: key) }
+            }
+        }
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 21))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            // The soak's long texts, so the margin grid draws every take.
+            let base = String(repeating: "soaked prose that outgrows the strip rule. ", count: 6)
+            let (postID, m1, m3): (String, String, String) = try {
+                let post = try session.operations.createPost(title: "deferral post")
+                let m1 = try session.operations.newBlock(in: post.id, text: base + "One.")
+                _ = try session.operations.newBlock(in: post.id, text: base + "Two.")
+                let m3 = try session.operations.newBlock(in: post.id, text: base + "Three.")
+                for source in [m1, m1, m1, m3] {
+                    let take = try session.operations.branchVariant(
+                        source.block.id, from: source.variant.id)
+                    try session.operations.autosave(
+                        take.id, text: base + "take on \(source.block.id.suffix(4)).",
+                        charDelta: 6)
+                }
+                return (post.id, m1.block.id, m3.block.id)
+            }()
+            _ = session.autosave(forPost: postID, sleep: debounceSleep)
+
+            let model = TakesViewModel(session: session, postID: postID)
+            let observing = Task { await model.start() }
+            let window = NSWindow(
+                contentRect: NSRect(x: 80, y: 80, width: 1200, height: 900),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer {
+                observing.cancel()
+                model.teardown()
+                window.orderOut(nil)
+                window.close()
+            }
+            let hosting = NSHostingView(
+                rootView: TakesBoardView(session: session, postID: postID, model: model))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            let mounted = await settle(window, hosting, within: Self.eventBound) {
+                !model.projection.slots.isEmpty
+            }
+            try #require(mounted, """
+                premise: the board mounted — its first projection had not arrived after \
+                \(Int(Self.eventBound)) s
+                """)
+
+            // The style reaches the model through the observation: wait for it.
+            await model.setFanStyle(.marginGrid)
+            let gridded = await settle(window, hosting, within: Self.eventBound) {
+                model.projection.fanStyle == .marginGrid
+            }
+            try #require(gridded, """
+                premise: the margin grid took — the style was still \
+                \(model.projection.fanStyle) after \(Int(Self.eventBound)) s
+                """)
+            model.toggleExpanded(m1)
+            let drawnOpen = await settle(window, hosting, within: Self.eventBound) {
+                minis(hosting, model, block: m1) == 4
+            }
+            try #require(drawnOpen, """
+                premise: m1's open fan draws its four takes in the margin grid — it drew \
+                \(minis(hosting, model, block: m1)) after \(Int(Self.eventBound)) s
+                """)
+
+            let ringTake = try #require(model.projection.fans[m3]?.first?.id,
+                                        "premise: m3 has a fan to put the ring in")
+            model.focus(TakesViewModel.PaneKey(
+                columnID: TakesBoardView.fanColumnID, blockID: m3, variantID: ringTake))
+            await settle(window, hosting, tag: "staging: the ring on m3") { reading(model) }
+            try #require(model.focusedPane?.variantID == ringTake,
+                         "premise: the ring is on m3's first take")
+            let typedText = base + "typed while a door is pressed."
+            model.paneEdited(variantID: ringTake, newText: typedText)
+            try #require(model.autosave.isDirty, "premise: the typing is pending (the autosave is dirty)")
+
+            let minted = await model.newBlankTake(blockID: m1)
+            try #require(minted != nil, "premise: a blank take was minted on m1")
+
+            try await body(DeferredMint(
+                db: db, postID: postID, m1: m1, typed: (ringTake, typedText),
+                model: model, window: window, hosting: hosting))
+            await model.autosave.flushNow()
+        }
+    }
+
+    /// The store's projection, read synchronously — an await here would let
+    /// the deferred pipeline run first.
+    private func storedProjection(_ stage: DeferredMint) throws -> Queries.TakesProjection {
+        try stage.db.read { try Queries.takesProjection($0, post: stage.postID) }
+    }
+
+    private func storedText(_ stage: DeferredMint, of variantID: String) throws -> String? {
+        try stage.db.read { db in
+            try String.fetchOne(
+                db, sql: "SELECT working_text FROM variant WHERE id = ?", arguments: [variantID])
+        }
+    }
+
+    /// **An adoption that lands at the end of a settle turn's awaits, after
+    /// that turn's draw, is drawn before the check** (A-1260-6). Seed 21's
+    /// red, built by construction: the mint behind pending typing is DEFERRED
+    /// (the debounce never flushes on its own here, so nothing adopts it), and
+    /// the stored projection is adopted at the end of the third turn — where
+    /// a settle of three fixed turns would return straight into the check and
+    /// read "strips 4 cards for a fan of 5". The settle has to see the reading
+    /// move and draw again.
+    @Test func anAdoptionAtTheEndOfASettleTurnIsDrawnBeforeTheCheck() async throws {
+        try await withADeferredMint(debounceSleep: { _ in throw CancellationError() }) { stage in
+            let model = stage.model
+            let m1 = stage.m1
+            await settle(stage.window, stage.hosting, tag: "the deferral") { reading(model) }
+            let stored = try storedProjection(stage)
+            let storedCount = stored.fans[m1]?.count ?? 0
+            // The delivery, handed over while the typing is pending: deferred.
+            model.deliver(stored)
+            let held = model.projection.fans[m1]?.count ?? 0
+            let drawn = minis(stage.hosting, model, block: m1)
+            try #require(model.autosave.isDirty, "premise: the typing is still pending")
+            try #require(storedCount == 5 && held == storedCount - 1, """
+                premise: the delivery is deferred — the model holds \(held) takes for m1, \
+                one short of the store's \(storedCount)
+                """)
+            try #require(drawn == held, """
+                premise: the board draws the model's \(held) — it draws \(drawn)
+                """)
+
+            var heldAtTheMoment: Int?
+            await settle(stage.window, stage.hosting, tag: "a forced adoption", endOfTurn: { turn in
+                guard turn == 2 else { return }
+                heldAtTheMoment = model.projection.fans[m1]?.count
+                model.adopt(stored)
+            }) { reading(model) }
+            // No await between the settle's quiet turn and the checks.
+            let drawnAfter = minis(stage.hosting, model, block: m1)
+            #expect(heldAtTheMoment == storedCount - 1, """
+                premise: nothing adopted the mint before the forced moment (the model \
+                held \(String(describing: heldAtTheMoment)))
+                """)
+            #expect(drawnAfter == storedCount, """
+                the board draws the stored fan of \(storedCount) — it drew \(drawnAfter)
+                """)
+            expectStripsDrawTheirFans(
+                identifiedPanes(in: stage.hosting), model,
+                tag: "an adoption at the end of the third turn")
+        }
+    }
+
+    /// **A blank take minted while typing is pending is adopted when the typing
+    /// lands, and drawn.** The deferral's own road, left to run: while the
+    /// autosave is dirty the delivery waits and the board and the model agree
+    /// at the old count; the debounce's own flush settles the coordinator, the
+    /// model re-reads the store and adopts the mint, and the settle after it
+    /// draws it. The debounce is held shut until the deferral has been read, so
+    /// the order never rests on how long the staging took.
+    @Test func aMintBehindPendingTypingIsAdoptedWhenTheTypingLandsAndDrawn() async throws {
+        let gate = DebounceGate()
+        defer { gate.open() }
+        try await withADeferredMint(debounceSleep: gate.sleep) { stage in
+            let model = stage.model
+            let m1 = stage.m1
+            await settle(stage.window, stage.hosting, tag: "the deferral") { reading(model) }
+            let storedCount = try storedProjection(stage).fans[m1]?.count ?? 0
+            let held = model.projection.fans[m1]?.count ?? 0
+            let drawn = minis(stage.hosting, model, block: m1)
+            #expect(model.autosave.isDirty, "the typing is still pending")
+            #expect(storedCount == 5 && held == storedCount - 1, """
+                while the typing is pending the mint waits — the model holds \(held) \
+                takes for m1, the store \(storedCount)
+                """)
+            #expect(drawn == held, "the board draws the model's \(held) — it draws \(drawn)")
+
+            gate.open()
+            let adopted = await settle(stage.window, stage.hosting, within: Self.eventBound) {
+                model.projection.fans[m1]?.count == storedCount
+            }
+            try #require(adopted, """
+                the debounce's flush brought the mint in — after \(Int(Self.eventBound)) s \
+                the model held \(model.projection.fans[m1]?.count ?? 0) takes for m1 of the \
+                store's \(storedCount) (the autosave dirty: \(model.autosave.isDirty))
+                """)
+            let landed = try storedText(stage, of: stage.typed.variantID)
+            #expect(!model.autosave.isDirty && landed == stage.typed.text,
+                    "the typing landed with the flush")
+
+            await settle(stage.window, stage.hosting, tag: "the adoption") { reading(model) }
+            // No await between the settle's quiet turn and the checks.
+            let drawnAfter = minis(stage.hosting, model, block: m1)
+            #expect(drawnAfter == storedCount, """
+                the board draws the adopted fan of \(storedCount) — it drew \(drawnAfter)
+                """)
+            expectStripsDrawTheirFans(
+                identifiedPanes(in: stage.hosting), model, tag: "the adoption at the flush")
         }
     }
 
@@ -422,11 +786,13 @@ struct TakesBoardSoakTests {
             hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
             window.contentView = hosting
             window.makeKeyAndOrderFront(nil)
-            for _ in 0..<40 where model.projection.anchor.slots.isEmpty
-                || model.projection.peers[twinID] == nil {
-                await settle(window, hosting, turns: 1)
+            let mounted = await settle(window, hosting, within: Self.eventBound) {
+                !model.projection.anchor.slots.isEmpty && model.projection.peers[twinID] != nil
             }
-            #expect(!model.projection.anchor.slots.isEmpty, "the board mounted with both posts")
+            try #require(mounted, """
+                the board mounted with both posts — they had not both arrived after \
+                \(Int(Self.eventBound)) s
+                """)
 
             @MainActor func storedOrders() async throws -> (anchor: [String], twin: [String]) {
                 try await db.read { db in
@@ -544,6 +910,7 @@ struct TakesBoardSoakTests {
 
             for (i, action) in script.enumerated() {
                 step = i
+                let tag = "seed \(seed) step \(i) \(action)"
                 if i == remountAt {
                     counts["remount", default: 0] += 1
                     observing.cancel()
@@ -556,14 +923,22 @@ struct TakesBoardSoakTests {
                             session: session, postID: anchorID, model: model))
                     hosting.frame = NSRect(x: 0, y: 0, width: 1200, height: 900)
                     window.contentView = hosting
-                    for _ in 0..<40 where model.projection.anchor.slots.isEmpty
-                        || model.projection.peers[twinID] == nil {
-                        await settle(window, hosting, turns: 1)
+                    let remounted = await settle(window, hosting, within: Self.eventBound) {
+                        !model.projection.anchor.slots.isEmpty
+                            && model.projection.peers[twinID] != nil
                     }
+                    try #require(remounted, """
+                        [\(tag)] the remounted board's two posts had not both arrived \
+                        after \(Int(Self.eventBound)) s
+                        """)
                 }
                 try await perform(action)
-                await settle(window, hosting)
-                checkCompareInvariants(tag: "seed \(seed) step \(i) \(action)")
+                await settle(window, hosting, tag: tag) {
+                    ModelReading(projection: model.projection, authority: model.authority)
+                }
+                // No await between the settle's quiet turn and the check: an
+                // adoption landing there would be read before it is drawn.
+                checkCompareInvariants(tag: tag)
             }
 
             // Quiescence: both posts' pipelines drain.
@@ -652,9 +1027,13 @@ struct TakesBoardSoakTests {
             hosting.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
             window.contentView = hosting
             window.makeKeyAndOrderFront(nil)
-            for _ in 0..<60 where model.projection.cards.count < 100 {
-                await settle(window, hosting, turns: 1)
+            let mounted = await settle(window, hosting, within: Self.eventBound) {
+                model.projection.cards.count >= 100
             }
+            try #require(mounted, """
+                the canvas mounted — it held \(model.projection.cards.count) of 100 cards \
+                after \(Int(Self.eventBound)) s
+                """)
             #expect(model.projection.cards.count == 100, "the canvas mounted")
 
             var draggedBlocks: Set<String> = []
@@ -783,6 +1162,7 @@ struct TakesBoardSoakTests {
 
             for (i, action) in script.enumerated() {
                 step = i
+                let tag = "seed \(seed) step \(i) \(action)"
                 if i == remountAt {
                     counts["remount", default: 0] += 1
                     observing.cancel()
@@ -793,13 +1173,22 @@ struct TakesBoardSoakTests {
                         session: session, containerID: postID, model: model))
                     hosting.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
                     window.contentView = hosting
-                    for _ in 0..<60 where model.projection.cards.count < 100 {
-                        await settle(window, hosting, turns: 1)
+                    let remounted = await settle(window, hosting, within: Self.eventBound) {
+                        model.projection.cards.count >= 100
                     }
+                    try #require(remounted, """
+                        [\(tag)] the remounted canvas held \(model.projection.cards.count) \
+                        of 100 cards after \(Int(Self.eventBound)) s
+                        """)
                 }
                 try await perform(action)
-                await settle(window, hosting)
-                try await checkCanvasInvariants(tag: "seed \(seed) step \(i) \(action)")
+                await settle(window, hosting, tag: tag) {
+                    ModelReading(projection: model.projection, authority: model.authority)
+                }
+                // No await between the settle's quiet turn and the check (its
+                // board reads run before its first await): an adoption landing
+                // there would be read before it is drawn.
+                try await checkCanvasInvariants(tag: tag)
             }
 
             // Quiescence: the pipeline drains.

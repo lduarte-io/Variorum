@@ -1,0 +1,435 @@
+//
+//  ZZVX1263EscBoundaryProbeTests.swift — VX-1260 unit 3, second session (VX-1263, F-1260-5).
+//  A THROWAWAY probe under the ignored test scratchpad; never committed (its source is kept as
+//  text under notes/plans/vx-1260/probes/). Deleted before the final build.
+//
+//  The Esc boundary pin's showing 2 (`TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary`
+//  — its harness and its waits copied, the pin's own order kept: the settle until the entry
+//  landing ENDS, then ⌘F with no await between that check and `open()`, then the settle until the
+//  field holds the keyboard), instrumented to say WHAT RAN between the landing's end and ⌘F and
+//  between ⌘F and the keyboard's move:
+//   - every layout pass of the board's hosting view (forced by the harness's turn, or run by the
+//     run loop), each with the article's content height, its clip's top and the realized rows;
+//   - the landing's story lines as they appear; the moment the landing began, each correction,
+//     and the moment it ENDED (Observation, stamped inside the write);
+//   - every first-responder change of the window (KVO) and every makeFirstResponder through it,
+//     with the caller's frames;
+//   - the app's activity and key state at ⌘F.
+//  Knobs (TEST_RUNNER_<NAME>): VX1263E_REPS (5) · VX1263E_LOADS ("0") — main-thread ms held in every
+//  VX1263E_PERIOD (16) ms, inside this process only (usleep, no CPU; the VX-1233 probe's shape).
+//  Every line starts "VX1263E|".
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import Observation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum VX1263E {
+    static let env = ProcessInfo.processInfo.environment
+    static func int(_ key: String, _ fallback: Int) -> Int { env[key].flatMap { Int($0) } ?? fallback }
+    static func ints(_ key: String, _ fallback: [Int]) -> [Int] {
+        env[key].map { $0.split(separator: ",").compactMap { Int($0) } } ?? fallback
+    }
+    static func say(_ text: String) {
+        FileHandle.standardOutput.write(Data(("VX1263E|" + text + "\n").utf8))
+    }
+    static func frames(_ stack: [String], skip: Int = 1, limit: Int = 14) -> String {
+        let plumbing: Set<String> = [
+            "libdispatch.dylib", "libsystem_pthread.dylib", "libswift_Concurrency.dylib",
+            "libdyld.dylib", "dyld", "libswiftCore.dylib", "libobjc.A.dylib",
+        ]
+        return stack.dropFirst(skip).compactMap { line -> String? in
+            let cols = line.split(separator: " ", omittingEmptySubsequences: true)
+            guard cols.count >= 4 else { return nil }
+            let image = String(cols[1])
+            if plumbing.contains(image) { return nil }
+            let symbol = cols[3...].joined(separator: " ").components(separatedBy: " + ").first ?? ""
+            return "\(image):\(symbol.prefix(90))"
+        }.prefix(limit).joined(separator: " < ")
+    }
+}
+
+/// Holds the main thread `busyMs` in every `periodMs` (usleep — no CPU).
+@MainActor
+final class VX1263EContention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+/// The rep's clock and its log.
+@MainActor
+final class VX1263ETrace {
+    let label: String
+    let start = CFAbsoluteTimeGetCurrent()
+    var landedAt: CFAbsoluteTime?
+    var endedAt: CFAbsoluteTime?
+    var openedAt: CFAbsoluteTime?
+    var forcing = false
+    var stopped = false
+    var passes: [(at: CFAbsoluteTime, forced: Bool, line: String)] = []
+    var moves: [(at: CFAbsoluteTime, line: String)] = []
+    var names: [String: Int] = [:]
+
+    init(_ label: String) { self.label = label }
+
+    func ms(_ at: CFAbsoluteTime) -> String {
+        var parts = ["t=\(Int((at - start) * 1000))"]
+        if let landedAt { parts.append("L=\(Int((at - landedAt) * 1000))") }
+        if let endedAt { parts.append("E\(at >= endedAt ? "+" : "")\(Int((at - endedAt) * 1000))") }
+        if let openedAt { parts.append("F\(at >= openedAt ? "+" : "")\(Int((at - openedAt) * 1000))") }
+        return parts.joined(separator: " ")
+    }
+
+    func say(_ text: String, at: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()) {
+        VX1263E.say("\(label)|\(ms(at))|\(text)")
+    }
+
+    func describe(_ responder: NSResponder?, window: NSWindow?) -> String {
+        guard let responder else { return "nothing" }
+        if responder === window { return "the window" }
+        if let pane = responder as? PaneTextView {
+            let variant = pane.identifier?.rawValue.split(separator: "|").last.map(String.init) ?? "?"
+            let role = pane.identifier?.rawValue.split(separator: "|").first.map(String.init) ?? "?"
+            return "block \(names[variant] ?? -1)'s \(pane.isEditable ? "LIVE" : "READ") pane (\(role))"
+        }
+        if let text = responder as? NSTextView, text.isFieldEditor {
+            return "a field editor (for \(text.delegate.map { "\(type(of: $0))" } ?? "nil"))"
+        }
+        return "\(type(of: responder))"
+    }
+}
+
+final class VX1263EWindow: NSWindow {
+    var onMakeFirstResponder: ((NSResponder?, Bool, [String]) -> Void)?
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let ok = super.makeFirstResponder(responder)
+        onMakeFirstResponder?(responder, ok, Thread.callStackSymbols)
+        return ok
+    }
+}
+
+final class VX1263EHosting: NSHostingView<TakesBoardView> {
+    var onLayout: (() -> Void)?
+    override func layout() {
+        super.layout()
+        onLayout?()
+    }
+}
+
+/// Logs every change of one observable read, stamped inside the write; re-arms itself.
+@MainActor
+func vx1263eWatch(_ name: String, _ trace: VX1263ETrace, onChange act: (@MainActor @Sendable (CFAbsoluteTime) -> Void)? = nil,
+                  _ read: @escaping @MainActor @Sendable () -> String) {
+    guard !trace.stopped else { return }
+    _ = withObservationTracking {
+        read()
+    } onChange: {
+        let at = CFAbsoluteTimeGetCurrent()
+        let stack = Thread.callStackSymbols
+        MainActor.assumeIsolated {
+            act?(at)
+            Task { @MainActor in
+                guard !trace.stopped else { return }
+                trace.say("WATCH \(name) -> \(read()) by \(VX1263E.frames(stack, limit: 6))", at: at)
+                vx1263eWatch(name, trace, onChange: act, read)
+            }
+        }
+    }
+}
+
+@MainActor
+@Suite("VX1263E probe — the Esc boundary pin's ⌘F after the landing ends (throwaway)", .serialized)
+struct ZZVX1263EscBoundaryProbeTests {
+    private func pump(_ seconds: TimeInterval) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func pane(_ variantID: String, in view: NSView) -> PaneTextView? {
+        panes(in: view).first { $0.identifier?.rawValue == "pane:article|\(variantID)" }
+    }
+
+    private func articleScrollView(in root: NSView) -> NSScrollView? {
+        guard let pane = panes(in: root).first(where: { $0.identifier?.rawValue.hasPrefix("pane:article|") == true })
+        else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func isOnScreen(_ pane: PaneTextView, _ article: NSScrollView) -> Bool {
+        let frame = pane.convert(pane.bounds, to: article.contentView)
+        let visible = article.contentView.bounds
+        return frame.minY >= visible.minY - 2 && frame.maxY <= visible.maxY + 2
+    }
+
+    /// The article's realized rows, by block number, its content height and its clip's top.
+    private func geometry(_ hosting: NSView, _ trace: VX1263ETrace) -> String {
+        let rows = panes(in: hosting).compactMap { pane -> Int? in
+            guard let raw = pane.identifier?.rawValue, raw.hasPrefix("pane:article|") else { return nil }
+            return raw.split(separator: "|").last.flatMap { trace.names[String($0)] }
+        }.sorted()
+        let article = articleScrollView(in: hosting)
+        let height = article?.documentView?.frame.height ?? -1
+        let top = article?.contentView.bounds.minY ?? -1
+        return "content=\(Int(height)) top=\(Int(top)) rows=\(rows.first ?? 0)–\(rows.last ?? 0) (\(rows.count))"
+    }
+
+    private func settle(_ window: NSWindow, _ hosting: NSView, _ trace: VX1263ETrace, maxTurns: Int) async {
+        for _ in 0..<maxTurns {
+            trace.forcing = true
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            trace.forcing = false
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    /// The pin's event wait: its turn until `predicate`, under a wall-clock bound.
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView, _ trace: VX1263ETrace, within seconds: TimeInterval,
+        until predicate: () -> Bool
+    ) async -> (held: Bool, turns: Int) {
+        let bound = Date().addingTimeInterval(seconds)
+        var turns = 0
+        repeat {
+            turns += 1
+            trace.forcing = true
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            trace.forcing = false
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return (true, turns) }
+        } while Date() < bound
+        return (false, turns)
+    }
+
+    private func mount(
+        _ model: TakesViewModel, session: AppSession, postID: String, trace: VX1263ETrace,
+        windows: inout [NSWindow]
+    ) -> (VX1263EWindow, VX1263EHosting) {
+        let window = VX1263EWindow(
+            contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = VX1263EHosting(rootView: TakesBoardView(session: session, postID: postID, model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        windows.append(window)
+        return (window, hosting)
+    }
+
+    @Test func theBoundaryPinsCommandFAfterTheLandingEnds() async throws {
+        let reps = VX1263E.int("VX1263E_REPS", 5)
+        let loads = VX1263E.ints("VX1263E_LOADS", [0])
+        let period = VX1263E.int("VX1263E_PERIOD", 16)
+        VX1263E.say("BEGIN reps=\(reps) loads=\(loads) period=\(period)ms active=\(NSApp.isActive) windows=\(NSApp.windows.count)")
+        var tally: [Int: (held: Int, starved: Int, other: Int)] = [:]
+        for load in loads {
+            for rep in 1...reps {
+                let outcome = try await oneRep("load\(load)-rep\(rep)", load: load, period: period)
+                var row = tally[load] ?? (0, 0, 0)
+                switch outcome {
+                case "HELD": row.held += 1
+                case "STARVED": row.starved += 1
+                default: row.other += 1
+                }
+                tally[load] = row
+            }
+            let row = tally[load] ?? (0, 0, 0)
+            VX1263E.say("TALLY load=\(load) held=\(row.held) starved=\(row.starved) other=\(row.other) of \(reps) active=\(NSApp.isActive)")
+        }
+    }
+
+    private func oneRep(_ label: String, load: Int, period: Int) async throws -> String {
+        let trace = VX1263ETrace(label)
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "ZZVX1263E-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "find fixture")
+            var blocks: [(block: String, variant: String)] = []
+            for i in 1...60 {
+                let minted = try session.operations.newBlock(
+                    in: post.id,
+                    text: "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+                        + "once at the article's measure so the rows have real height.",
+                    registeringUndo: false)
+                blocks.append((minted.block.id, minted.variant.id))
+            }
+            for (index, pair) in blocks.enumerated() { trace.names[pair.variant] = index + 1 }
+            var windows: [NSWindow] = []
+            defer {
+                trace.stopped = true
+                for window in windows {
+                    (window as? VX1263EWindow)?.onMakeFirstResponder = nil
+                    window.orderOut(nil)
+                    window.close()
+                }
+            }
+            @MainActor func landingModel() async throws -> TakesViewModel {
+                let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+                model.landingEnabled = true
+                model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+                return model
+            }
+            let router = session.commandRouter
+            let target = blocks[39]
+            router.forgetCurrentBlock(for: post.id)
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            router.noteFocusedBlock(target.block, variantID: target.variant, postID: post.id, utf16Offset: 0)
+            defer {
+                router.unregisterDetail(token)
+                router.forgetCurrentBlock(for: post.id)
+            }
+
+            // Showing 1, as the pin's `showTheEntryThenLeaveAtTheTop`.
+            let first = try await landingModel()
+            let (window1, hosting1) = mount(first, session: session, postID: post.id, trace: trace, windows: &windows)
+            _ = await settle(window1, hosting1, trace, within: 10) {
+                self.panes(in: hosting1).contains { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+            }
+            await settle(window1, hosting1, trace, maxTurns: 8)
+            let article1 = try #require(articleScrollView(in: hosting1), "premise: showing 1's article")
+            let revealed = await settle(window1, hosting1, trace, within: 10) {
+                self.pane(target.variant, in: hosting1).map { self.isOnScreen($0, article1) } ?? false
+            }
+            try #require(revealed.held, "premise: showing 1 revealed block 40")
+            first.clearArticleLanding()
+            article1.contentView.scroll(to: .zero)
+            article1.reflectScrolledClipView(article1.contentView)
+            let atTop = await settle(window1, hosting1, trace, within: 10) {
+                first.rememberedArticlePlace == TakesBoardLayout.ArticlePlace.top
+            }
+            try #require(atTop.held, "premise: showing 1 remembered the TOP")
+            window1.contentView = nil
+            first.teardown()
+            window1.orderOut(nil)
+
+            // Showing 2 — instrumented.
+            let contention = VX1263EContention(busyMs: load, periodMs: period)
+            defer { contention.stop() }
+            let model = try await landingModel()
+            let story = model.board.article.landingStory
+            var storySeen = 0
+            @MainActor func storyNews() {
+                let lines = story.lines
+                if lines.count < storySeen { storySeen = 0 }
+                for line in lines[storySeen...] { trace.say("STORY \(line)") }
+                storySeen = lines.count
+            }
+            vx1263eWatch("landing", trace, onChange: { at in
+                if model.articleLanding == nil { trace.landedAt = trace.landedAt ?? at } else { trace.endedAt = at }
+            }) { model.articleLanding == nil ? "nil" : "pending" }
+            vx1263eWatch("corrections", trace) { "\(model.articleLandingCorrections)" }
+            vx1263eWatch("fieldHoldsKeyboard", trace) { "\(model.find.fieldHoldsKeyboard)" }
+            let (window, hosting) = mount(model, session: session, postID: post.id, trace: trace, windows: &windows)
+            hosting.onLayout = { [weak hosting] in
+                guard let hosting, !trace.stopped else { return }
+                let at = CFAbsoluteTimeGetCurrent()
+                let line = self.geometry(hosting, trace)
+                trace.passes.append((at, trace.forcing, line))
+                trace.say("PASS \(trace.forcing ? "forced" : "runloop") \(line)", at: at)
+            }
+            window.onMakeFirstResponder = { [weak window] responder, ok, stack in
+                let at = CFAbsoluteTimeGetCurrent()
+                let line = "makeFirstResponder(\(trace.describe(responder, window: window))) ok=\(ok) by \(VX1263E.frames(stack))"
+                trace.moves.append((at, line))
+                trace.say(line, at: at)
+            }
+            let kvo = window.observe(\.firstResponder, options: [.new]) { observed, _ in
+                MainActor.assumeIsolated {
+                    trace.say("KVO firstResponder=\(trace.describe(observed.firstResponder, window: observed))")
+                }
+            }
+            defer { kvo.invalidate() }
+            _ = await settle(window, hosting, trace, within: 10) {
+                self.panes(in: hosting).contains { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+            }
+            await settle(window, hosting, trace, maxTurns: 8)
+            storyNews()
+            // The pin's wait: until the entry landing ENDS.
+            let ended = await settle(window, hosting, trace, within: 10) { model.articleLanding == nil }
+            // ⌘F — the pin's order: no await between the check above and `open()`.
+            let ring = model.focusedPane
+            let ringLive = ring.map { model.isPaneLive($0) } ?? false
+            let p40 = pane(target.variant, in: hosting)
+            let fr = trace.describe(window.firstResponder, window: window)
+            let geometryAtOpen = geometry(hosting, trace)
+            let key = NSApp.keyWindow.map { $0 === window ? "this window" : "\(type(of: $0)) #\($0.windowNumber)" } ?? "none"
+            trace.openedAt = CFAbsoluteTimeGetCurrent()
+            model.find.open()
+            let passesSinceEnd = trace.passes.filter { pass in trace.endedAt.map { pass.at >= $0 } ?? false }
+            trace.say("OPEN ended=\(ended.held) after \(ended.turns) turn(s); ring=\(ring.map { "block \(trace.names[$0.variantID] ?? -1)" } ?? "nil") live=\(ringLive) p40=\(p40.map { $0.isEditable ? "LIVE" : "READ" } ?? "none") fr=\(fr) \(geometryAtOpen) active=\(NSApp.isActive) windowKey=\(window.isKeyWindow) appKey=\(key) passesBetweenEndAndOpen=\(passesSinceEnd.count) [\(passesSinceEnd.map { "\($0.forced ? "forced" : "runloop") \($0.line)" }.joined(separator: "; "))]")
+            storyNews()
+            let took = await settle(window, hosting, trace, within: 10) { model.find.fieldHoldsKeyboard }
+            storyNews()
+            let after = trace.describe(window.firstResponder, window: window)
+            let movesAfterOpen = trace.moves.filter { move in trace.openedAt.map { move.at >= $0 } ?? false }
+            let passesAfterOpen = trace.passes.filter { pass in trace.openedAt.map { pass.at >= $0 } ?? false }
+            let outcome = took.held ? "HELD" : (window.firstResponder is PaneTextView ? "STARVED" : "OTHER")
+            let hops = story.lines.filter { $0.hasPrefix("HOP ") }
+            let done = story.lines.last { $0.contains("DONE") } ?? "no DONE line"
+            trace.say("SUMMARY \(outcome) load=\(load) after=\(after) fhk=\(model.find.fieldHoldsKeyboard) turnsAfterOpen=\(took.turns) "
+                + "hops=\(hops) done=\(done) "
+                + "endToOpenMs=\(trace.endedAt.flatMap { e in trace.openedAt.map { Int(($0 - e) * 1000) } } ?? -1) "
+                + "passesEndToOpen=\(passesSinceEnd.count) passesOpenToSettle=\(passesAfterOpen.count) "
+                + "firstMoveAfterOpen=\(movesAfterOpen.first.map { "\(trace.ms($0.at)) \($0.line)" } ?? "none") "
+                + "active=\(NSApp.isActive) appKey=\(key)")
+            model.find.close()
+            await settle(window, hosting, trace, maxTurns: 3)
+            return outcome
+        }
+    }
+}

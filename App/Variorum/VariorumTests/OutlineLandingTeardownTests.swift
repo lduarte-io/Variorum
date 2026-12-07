@@ -20,8 +20,8 @@
 //  (`ReadingFlowLandingTests.aFlowTornDownMidLandingLeaksNoDoneIntoTheNextFlow`)
 //  is this claim for the flow, whose authority dies with the flow's own view;
 //  the Outline's road to the same leak is the mode switch, so this pin takes
-//  that road. Its harness is copied (not shared) so `BookOutlineLandingTests`
-//  rides byte-unmodified.
+//  that road. Its book is built here in `BookOutlineLandingTests`' shape (not
+//  shared), and its waits are the shared `HostedEventWait`.
 //
 //  RED ON OLD: the Outline's landing wrote a `DONE` after the switch.
 //
@@ -81,26 +81,6 @@ private func withCardBook<T>(
 @MainActor
 @Suite("18l-b U4 — the Outline's landing dies with the Outline (R2-12 parity)", .serialized)
 struct OutlineLandingTeardownTests {
-    private func pump(_ seconds: TimeInterval = 0.05) {
-        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
-    }
-
-    private func settle(
-        _ window: NSWindow, _ hosting: NSView,
-        timeout: TimeInterval, until predicate: () -> Bool
-    ) async {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            hosting.layoutSubtreeIfNeeded()
-            window.layoutIfNeeded()
-            window.displayIfNeeded()
-            pump(0.02)
-            await Task.yield()
-            try? await Task.sleep(for: .milliseconds(20))
-            if predicate() { return }
-        }
-    }
-
     private func loadedStructure(
         session: AppSession, db: AppDatabase, readingID: String
     ) async throws -> BookStructureModel {
@@ -118,13 +98,35 @@ struct OutlineLandingTeardownTests {
     }
 
     /// **THE PIN.** Land far down the Outline, switch modes inside the
-    /// landing's first second (before its one-second hold can let it finish),
-    /// and wait past its whole time budget: the Outline's landing must write
-    /// NO `DONE` — it ended, silently, with the Outline (`LandingAuthority.end`,
-    /// silent by the authority's own rule: nothing landed and the surface is
-    /// gone). RED ON OLD: `DONE: settled` after the hold, or `gave up` at the
-    /// watchdog, written by a landing whose surface was already gone.
+    /// landing's one-second hold, and wait past its whole time budget: the
+    /// Outline's landing must write NO `DONE` — it ended, silently, with the
+    /// Outline (`LandingAuthority.end`, silent by the authority's own rule:
+    /// nothing landed and the surface is gone). RED ON OLD: `DONE: settled`
+    /// after the hold, or `gave up` at the watchdog, written by a landing
+    /// whose surface was already gone.
     @Test func aModeSwitchMidLandingLeavesTheOutlinesLandingNoDoneToWrite() async throws {
+        try await switchModesMidLanding()
+    }
+
+    /// The pin's body. The landing is decided on the WALL clock (its quiet
+    /// interval and its one-second hold, `LandingPolicy.bookOutline`), only at
+    /// this body's awaits. VX-1227's red was the claim — a `DONE` written
+    /// after the switch — once, in a loaded whole run; the order behind it is
+    /// not reproduced (the main thread held past the hold between the
+    /// landing's begin and the switch, the teardown still ran inside the next
+    /// forced draw and its `end()` cancelled the due look). So the pin is
+    /// built by construction instead: the fine poll sees the landing begin
+    /// and the switch follows with no await between; the teardown is seen by
+    /// its own signal; and a `DONE` written before the teardown fails the
+    /// premise that the landing was still pending, by name — the shape
+    /// VX-1227's red would now take.
+    ///
+    /// `beforeSwitch` is a seam for a forcing (nil in the pin): whatever it
+    /// does to the window runs after the landing is seen to begin and before
+    /// the switch.
+    func switchModesMidLanding(
+        beforeSwitch: (@MainActor (NSWindow, NSView) async -> Void)? = nil
+    ) async throws {
         try await withCardBook(posts: 40) { session, db, readingID, postIDs in
             let model = BookViewModel(session: session, readingID: readingID)
             await model.adopt(try await db.read { [readingID] in
@@ -151,33 +153,84 @@ struct OutlineLandingTeardownTests {
                 window.close()
             }
             #if DEBUG
-            await settle(window, hosting, timeout: 10) {
+            @MainActor func story(_ n: Int = 8) -> [String] { Array(BookOutlineGeometry.trace.suffix(n)) }
+            @MainActor func dones() -> [String] { BookOutlineGeometry.trace.filter { $0.contains(" DONE: ") } }
+            let mounted = await HostedEventWait.until(window, hosting) {
                 BookOutlineGeometry.anchorTops[BookOutlineRows.Row.noteAnchor(postIDs[0])] != nil
             }
+            try #require(mounted, Comment(rawValue:
+                "premise: the Outline's first card reported its place within "
+                    + "\(Int(HostedEventWait.bound)) s"))
 
-            // The navigator's reveal of a card far below the fold.
+            // The navigator's reveal of a card far below the fold; the landing
+            // begins in the update that takes the request.
             model.requestReveal(postIDs[25])
-            await settle(window, hosting, timeout: 5) {
+            let landed = await HostedEventWait.poll(window, hosting) {
                 BookOutlineGeometry.trace.contains { $0.hasSuffix(" LAND") }
             }
-            #expect(BookOutlineGeometry.trace.contains { $0.hasSuffix(" LAND") },
-                    "the Outline's landing began: \(BookOutlineGeometry.trace.suffix(6))")
-
-            // Her mode switch — at once, well inside the one-second hold.
+            // No await from here to the switch: a landing's decision runs only
+            // at an await of this body.
+            try #require(landed, Comment(rawValue:
+                "premise: the Outline's landing began within \(Int(HostedEventWait.bound)) s: \(story())"))
+            let landSeen = Date()
+            if let beforeSwitch { await beforeSwitch(window, hosting) }
+            let travellingAtSwitch = model.travelingTo
+            let viewedAtSwitch = model.viewedOutlinePair
+            let doneAtSwitch = dones()
+            // Her mode switch.
             structure.mode = .index
-            let doneBefore = BookOutlineGeometry.trace.filter { $0.contains(" DONE: ") }
-            #expect(doneBefore.isEmpty,
-                    "nothing finished before the switch: \(BookOutlineGeometry.trace.suffix(6))")
+            let switched = Date()
 
-            // Past the Outline's whole time budget (4 s) and then some.
-            await settle(window, hosting, timeout: BookView.landingTimeBudget + 1.5) { false }
+            // The teardown: the Outline's `onDisappear` — the one writer that
+            // empties the page's viewed pair (`forgetViewedPair`), beside the
+            // `landing.end()` this pin holds. Forced draws first (nothing paced
+            // by a clock can run inside one), then the fine poll.
+            @MainActor func tornDown() -> Bool { model.viewedOutlinePair == .nothingViewed }
+            var forcedDraws = 0
+            while !tornDown(), forcedDraws < 3 {
+                HostedEventWait.draw(window, hosting)
+                forcedDraws += 1
+            }
+            let seenByDraws = tornDown()
+            let seen = seenByDraws ? true : await HostedEventWait.poll(window, hosting) { tornDown() }
+            let doneAtTeardown = dones()
+            let teardownAt = Date()
+            let how = seenByDraws
+                ? "after \(forcedDraws) forced draw(s)"
+                : "after \(forcedDraws) forced draws and \(HostedEventWait.ms(since: switched, teardownAt)) ms of awaits"
+            let timeline = "the landing seen to begin → the switch \(HostedEventWait.ms(since: landSeen, switched)) ms; "
+                + "the switch → the teardown \(HostedEventWait.ms(since: switched, teardownAt)) ms (\(how))"
+
+            try #require(travellingAtSwitch == postIDs[25], Comment(rawValue:
+                "premise: the reveal was travelling to card 25 at the switch "
+                    + "(travelling to \(travellingAtSwitch ?? "nothing")): \(story())"))
+            try #require(viewedAtSwitch != .nothingViewed, Comment(rawValue:
+                "premise: the Outline's page was showing its cards at the switch (its viewed pair is "
+                    + "the teardown's signal): \(story())"))
+            try #require(doneAtSwitch.isEmpty, Comment(rawValue:
+                "premise: nothing finished before the switch: \(doneAtSwitch); \(story())"))
+            try #require(seen, Comment(rawValue:
+                "premise: the Outline was torn down within \(Int(HostedEventWait.bound)) s of the switch "
+                    + "(its viewed pair never emptied): \(story())"))
+            try #require(doneAtTeardown.isEmpty, Comment(rawValue:
+                "premise: the landing was still pending when the Outline was torn down — it had "
+                    + "already finished, \(doneAtTeardown) (\(timeline)); a DONE before the teardown "
+                    + "is the order VX-1227's red took, not reproduced since"))
+
+            // Past the Outline's whole time budget (4 s) and then some. An
+            // absence has no event to wait for: the teardown's `end()` cancelled
+            // the landing's armed check (a cancelled work item never runs), and
+            // the red-on-old `DONE` comes at the one-second hold, well inside
+            // this wait on the same wall clock.
+            let quietUntil = Date().addingTimeInterval(BookView.landingTimeBudget + 1.5)
+            while Date() < quietUntil { await HostedEventWait.turn(window, hosting) }
             #expect(structure.mode == .index, "the book is still in Index")
-            let doneAfter = BookOutlineGeometry.trace.filter { $0.contains(" DONE: ") }
-            print("[18l-b U4 item 1] DONE lines after the switch: \(doneAfter); "
-                + "story tail: \(BookOutlineGeometry.trace.suffix(12))")
+            let doneAfter = dones()
+            print("[18l-b U4 item 1] \(timeline); DONE lines after the teardown: \(doneAfter); "
+                + "story tail: \(story(12))")
             #expect(doneAfter.isEmpty, Comment(rawValue:
                 "the Outline's landing ended WITH the Outline — no DONE written by a landing "
-                    + "whose surface was gone: \(doneAfter)"))
+                    + "whose surface was gone: \(doneAfter) (\(timeline))"))
             #endif
         }
     }

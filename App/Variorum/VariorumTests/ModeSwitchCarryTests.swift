@@ -69,6 +69,28 @@ struct ModeSwitchCarryTests {
         return found
     }
 
+    /// **Read's landing on `placementID` has ended**, waited for as the event
+    /// it is: the `edit` face's landing decides on the wall clock (a quiet
+    /// look after its one-second hold, re-armed by every row report), so a
+    /// fixed wait a slow host stretches can read it mid-landing. One bound
+    /// that fails by name — and no earlier than 1.5 s after the call, so a
+    /// page that moves after the landing's end is still seen.
+    private static func readLandingEnded(
+        _ placementID: String, _ window: NSWindow, _ hosting: NSView,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async {
+        let start = Date()
+        let ended = await HostedEventWait.until(window, hosting) {
+            HostedEventWait.readEditLandingEnded(placementID)
+        }
+        #expect(ended, """
+            Read's landing on the carried block ended within \(Int(HostedEventWait.bound)) s — \
+            its story: \(HostedEventWait.readEditLandingStory(placementID))
+            """, sourceLocation: sourceLocation)
+        let floor = 1.5 - Date().timeIntervalSince(start)
+        if floor > 0 { _ = await settle(window, hosting, timeout: floor) { false } }
+    }
+
     /// **Where a block sits in the WRITE editor's viewport, as a fraction** —
     /// in the one sense the carry means: the block's own f-point sits at the
     /// viewport's f-point (f = 0 flush at the top, 1 flush at the bottom, 0.5
@@ -206,11 +228,14 @@ struct ModeSwitchCarryTests {
             }, "Write reports the caret's block as the ONE carried fact")
 
             // 2. READ — the `edit` face lands the carried block CENTRED.
+            ReadLandingStory.trace = []
             #expect(router.requestMode(.read, postID: postID))
             #expect(await Self.settle(window, hosting) {
                 ReadModeOracle.selectedBlockID == targetBlockID
             }, "Read's edit face stands at the carried block")
-            _ = await Self.settle(window, hosting, timeout: 1.5) { false }  // its landing settles
+            // Its landing settles — waited for as its own end, because the
+            // switch below carries where Read has the block at that moment.
+            await Self.readLandingEnded(slots[target].placementID, window, hosting)
 
             // 3. WRITE again — where does the block sit now?
             #expect(router.requestMode(.write, postID: postID))
@@ -219,7 +244,9 @@ struct ModeSwitchCarryTests {
                       view.string.count >= index.documentLength else { return false }
                 return view.selectedRange().location == targetRange.location + 5
             }, "Write re-enters with the caret where it was")
-            _ = await Self.settle(window, hosting, timeout: 1.5) { false }  // the settle hop lands
+            // The settle hop lands. A fixed wait stands: that hop is no clock
+            // (`HostedEventWait.swift`'s header).
+            _ = await Self.settle(window, hosting, timeout: 1.5) { false }
             let f = try #require(
                 Self.writeFraction(in: hosting, block: targetRange), "the block is laid out")
             #expect(abs(f - 0.5) <= 0.08,
@@ -308,11 +335,12 @@ extension ModeSwitchCarryTests {
             #expect(wrote <= 0.02, "the block really is at the top of Write: \(wrote)")
 
             // READ — the carried height, not this pane's standing centre.
+            ReadLandingStory.trace = []
             #expect(router.requestMode(.read, postID: postID))
             #expect(await Self.settle(window, hosting) {
                 ReadModeOracle.selectedBlockID == targetBlockID
             }, "Read's edit face stands at the carried block")
-            _ = await Self.settle(window, hosting, timeout: 1.5) { false }
+            await Self.readLandingEnded(slots[target].placementID, window, hosting)
             let read = try #require(
                 Self.readFraction(postID: postID, block: targetBlockID),
                 "the carried row and the face both measured")
@@ -424,13 +452,18 @@ extension ModeSwitchCarryTests {
             // note-open's block while the editor's caret fact stays fresh.
             router.noteFocusedBlock(staleBlockID, variantID: nil, postID: postID)
 
+            ReadLandingStory.trace = []
             #expect(router.requestMode(.read, postID: postID))
             #expect(await Self.settle(window, hosting) {
                 ReadModeOracle.selectedBlockID != nil
             }, "Read's edit face seeded")
             #expect(ReadModeOracle.selectedBlockID == targetBlockID,
                     "the seed lands the switch's carried block, never the stale fact — red-on-old: the stale block, at the pane's standing centre")
-            _ = await Self.settle(window, hosting, timeout: 1.5) { false }
+            if ReadModeOracle.selectedBlockID == targetBlockID {
+                await Self.readLandingEnded(slots[target].placementID, window, hosting)
+            } else {
+                _ = await Self.settle(window, hosting, timeout: 1.5) { false }
+            }
             if let read = Self.readFraction(postID: postID, block: targetBlockID) {
                 #expect(abs(read - wrote) <= 0.06,
                         "…and at the height Write had it: \(read) against \(wrote)")

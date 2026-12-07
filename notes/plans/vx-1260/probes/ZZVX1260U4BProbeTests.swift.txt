@@ -1,0 +1,623 @@
+//
+//  ZZVX1260U4BProbeTests.swift — THROWAWAY (VX-1260 unit 4, second session).
+//  Never committed as code; its source is kept as text under
+//  notes/plans/vx-1260/probes/.
+//
+//  R1 — Read's landing against a fixed 1.5 s (ModeSwitchCarryTests PIN B):
+//    r1Loads   — the OLD body (verbatim but for one reading line: whether
+//                Read's landing had ended when it read) and the NEW pin, each
+//                U4B_REPS times per load (U4B_R1_LOADS "0,8,12,14" ms held of
+//                every 16 — usleep, inside this process only). A READING.
+//  R3 — the 1.2-s arrival state (TakesEntryBandTests' flash pin):
+//    r3OldForced   — the OLD wait (verbatim) with the forcing at the end of
+//                    the turn in which the arrival appeared: the main thread
+//                    held 1.3 s, then one await.
+//    r3NewSlowDraw — the NEW wait (`TakesEntryBandTests.arrival`) with the
+//                    hazard's natural form: the first draw after the arrival
+//                    held 1.3 s.
+//    r3OldSlowDraw — the OLD wait with that same slow draw (a READING: it
+//                    loses the arrival when the look lands in the first of the
+//                    old wait's two turns).
+//  R4 — her act meets the landing in flight (TakesArticleScrollTests' bloom):
+//    r4OldNatural   — the OLD bloom body verbatim (one reading line: was the
+//                     landing pending at the act).
+//    r4OldForcedLate — the OLD body with the slow host's order built: the
+//                     landing's own end waited for before the act.
+//    r4NewForcedLate — the NEW pin's body with the same order (its seam).
+//  Every issue is captured as an intermittent known issue and printed with
+//  the prefix "U4BPROBE[" so a log grep finds them.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import GRDB
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+enum U4BProbe {
+    static let env = ProcessInfo.processInfo.environment
+    static func log(_ line: String) { print("U4BPROBE[\(line)]") }
+    static func int(_ key: String, _ fallback: Int) -> Int {
+        env[key].flatMap { Int($0) } ?? fallback
+    }
+    static func ints(_ key: String, _ fallback: [Int]) -> [Int] {
+        env[key].map { $0.split(separator: ",").compactMap { Int($0) } } ?? fallback
+    }
+    static var reps: Int { int("U4B_REPS", 3) }
+    /// Runs `body`, capturing every issue it records; returns their texts.
+    @MainActor
+    static func captured(_ body: () async throws -> Void) async -> [String] {
+        let captured = LockIsolated<[String]>([])
+        do {
+            try await withKnownIssue(isIntermittent: true) {
+                try await body()
+            } matching: { issue in
+                captured.withValue {
+                    $0.append(issue.comments.map(\.rawValue).joined(separator: " ")
+                        + " :: " + String(describing: issue))
+                }
+                return true
+            }
+        } catch {
+            captured.withValue { $0.append("THROWN \(error)") }
+        }
+        return captured.value
+    }
+    static func short(_ issues: [String]) -> String {
+        issues.map { String($0.prefix(260)).replacingOccurrences(of: "\n", with: " ") }
+            .joined(separator: " || ")
+    }
+}
+
+@MainActor
+final class U4BContention {
+    private var task: Task<Void, Never>?
+    init(busyMs: Int, periodMs: Int = 16) {
+        guard busyMs > 0 else { return }
+        task = Task { @MainActor in
+            while !Task.isCancelled {
+                usleep(UInt32(busyMs * 1000))
+                try? await Task.sleep(for: .milliseconds(max(periodMs - busyMs, 1)))
+            }
+        }
+    }
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+// MARK: - R1
+
+@MainActor
+@Suite("U4B probe — R1, Read's landing against a fixed wait", .serialized)
+struct ZZR1ReadLandingProbeTests {
+    static var oldReadMidLanding: Bool?
+    static var oldStory = ""
+
+    @Test func r1Loads() async {
+        let loads = U4BProbe.ints("U4B_R1_LOADS", [0, 8, 12, 14])
+        for load in loads {
+            var oldReds = 0, oldMid = 0, newReds = 0
+            for rep in 0..<U4BProbe.reps {
+                Self.oldReadMidLanding = nil
+                let c1 = U4BContention(busyMs: load)
+                let old = await U4BProbe.captured { try await self.oldPinB() }
+                c1.stop()
+                let mid = Self.oldReadMidLanding == true
+                if !old.isEmpty { oldReds += 1 }
+                if mid { oldMid += 1 }
+                U4BProbe.log("R1 OLD load=\(load) rep=\(rep) red=\(!old.isEmpty) readMidLanding=\(mid) story=\(Self.oldStory) issues=\(U4BProbe.short(old))")
+                let c2 = U4BContention(busyMs: load)
+                let new = await U4BProbe.captured {
+                    try await ModeSwitchCarryTests().aBlockAtTheTopOfWriteArrivesAtTheTopOfRead()
+                }
+                c2.stop()
+                if !new.isEmpty { newReds += 1 }
+                let done = ReadLandingStory.trace.last { $0.contains(" DONE: ") } ?? "-"
+                U4BProbe.log("R1 NEW load=\(load) rep=\(rep) red=\(!new.isEmpty) done=\(done) issues=\(U4BProbe.short(new))")
+            }
+            U4BProbe.log("R1 SUMMARY load=\(load) reps=\(U4BProbe.reps) old-reds=\(oldReds) old-read-mid-landing=\(oldMid) new-reds=\(newReds)")
+        }
+    }
+
+    // The OLD PIN B's helpers, verbatim (`ModeSwitchCarryTests`' private ones).
+
+    private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
+        MainActor.assumeIsolated {
+            RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+        }
+    }
+
+    private static func settle(
+        _ window: NSWindow, _ hosting: NSView, timeout: TimeInterval = 6,
+        until predicate: () -> Bool
+    ) async -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if predicate() { return true }
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pumpRunLoop(0.03)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return predicate()
+    }
+
+    private static func views<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
+        var found: [V] = []
+        if let v = view as? V { found.append(v) }
+        for sub in view.subviews { found.append(contentsOf: views(type, in: sub)) }
+        return found
+    }
+
+    private static func writeFraction(in hosting: NSView, block range: NSRange) -> Double? {
+        guard let editor = views(EditorTextView.self, in: hosting).first,
+              let scrollView = editor.enclosingScrollView,
+              let first = JumpPrimitive.lineSpan(ofOffset: range.location, in: editor),
+              let last = JumpPrimitive.lineSpan(
+                ofOffset: range.location + max(0, range.length - 1), in: editor)
+        else { return nil }
+        let visible = scrollView.contentView.bounds
+        let height = max(1, last.bottom - first.top)
+        return (first.top - Double(visible.minY)) / (Double(visible.height) - height)
+    }
+
+    private static func putCaret(in hosting: NSView, at location: Int) -> Bool {
+        guard let editor = views(EditorTextView.self, in: hosting).first else { return false }
+        editor.setSelectedRange(NSRange(location: location, length: 0))
+        return true
+    }
+
+    private static func topWrite(in hosting: NSView, at location: Int) -> Bool {
+        guard let editor = views(EditorTextView.self, in: hosting).first,
+              let scrollView = editor.enclosingScrollView else { return false }
+        JumpPrimitive.jump(toOffset: location, textView: editor, scrollView: scrollView)
+        return true
+    }
+
+    private static func readFraction(postID: String, block blockID: String) -> Double? {
+        guard let row = ReadModeOracle.editBlockFrames[blockID],
+              let face = ReadModeOracle.faceFrames[postID]
+        else { return nil }
+        return ViewportCarry.fraction(
+            blockTop: Double(row.minY - face.minY),
+            blockHeight: Double(row.height),
+            viewportHeight: Double(face.height))
+    }
+
+    /// The OLD PIN B, verbatim but for the reading lines marked PROBE.
+    func oldPinB() async throws {
+        let db = try AppDatabase.inMemory()
+        try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 72))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "the long note")
+            let target = 60
+            var targetBlock = ""
+            for i in 1...120 {
+                let minted = try session.operations.newBlock(
+                    in: post.id,
+                    text: "Paragraph \(i): a sentence of the story, long enough to read as prose "
+                        + "and to take a line or two of the column at this width.")
+                if i == target + 1 { targetBlock = minted.block.id }
+            }
+            let targetBlockID = targetBlock
+            let postID = post.id
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: postID)
+            NoteMemoryDefaults.store.set(PostMode.write.rawValue, forKey: "postMode.\(postID)")
+            ReadModeOracle.reset()
+            defer {
+                NoteMemoryDefaults.store.removeObject(forKey: "postMode.\(postID)")
+                NoteMemoryDefaults.store.removeObject(forKey: ReadModeView.faceKey(postID))
+                router.forgetCurrentBlock(for: postID)
+            }
+            let slots = try await db.read { [id = postID] db in
+                try Queries.renderPost(db, containerID: id)
+            }
+            let index = BlockRangeIndex(slots: slots, tail: nil)
+            let targetRange = index.range(ofEntryAt: target)
+
+            let window = NSWindow(
+                contentRect: NSRect(x: 80, y: 80, width: 1100, height: 750),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(
+                rootView: PostDetailView(session: session, postID: postID)
+                    .environment(ThemeStore(session: session)))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 750)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+
+            #expect(await Self.settle(window, hosting) {
+                guard let view = Self.views(EditorTextView.self, in: hosting).first,
+                      view.window != nil else { return false }
+                return view.string.count >= index.documentLength && router.activeMode == .write
+            }, "Write mounts and fills")
+            #expect(Self.putCaret(in: hosting, at: targetRange.location + 5))
+            #expect(await Self.settle(window, hosting) {
+                router.focusedBlock?.blockID == targetBlockID
+            }, "Write reports the caret's block as the ONE carried fact")
+            #expect(Self.topWrite(in: hosting, at: targetRange.location))
+            _ = await Self.settle(window, hosting, timeout: 0.6) { false }
+            let wrote = try #require(
+                Self.writeFraction(in: hosting, block: targetRange), "the block is laid out")
+            #expect(wrote <= 0.02, "the block really is at the top of Write: \(wrote)")
+
+            ReadLandingStory.trace = []   // PROBE
+            #expect(router.requestMode(.read, postID: postID))
+            #expect(await Self.settle(window, hosting) {
+                ReadModeOracle.selectedBlockID == targetBlockID
+            }, "Read's edit face stands at the carried block")
+            _ = await Self.settle(window, hosting, timeout: 1.5) { false }
+            Self.oldReadMidLanding = !HostedEventWait.readEditLandingEnded(slots[target].placementID)   // PROBE
+            Self.oldStory = HostedEventWait.readEditLandingStory(slots[target].placementID)            // PROBE
+            let read = try #require(
+                Self.readFraction(postID: postID, block: targetBlockID),
+                "the carried row and the face both measured")
+            #expect(abs(read - wrote) <= 0.06,
+                    "Read keeps the height Write had — red-on-old: 0.5, its standing centre. \(read)")
+            window.orderOut(nil)
+            window.close()
+        }
+    }
+}
+
+// MARK: - R3
+
+/// The hazard's natural form: the first display pass after `stallWhen` holds
+/// keeps the main thread `stallMs` (once).
+final class U4BSlowDrawView: NSView {
+    var stallWhen: (@MainActor () -> Bool)?
+    var stallMs = 1300
+    private(set) var stalled = false
+    override func viewWillDraw() {
+        super.viewWillDraw()
+        if !stalled, let stallWhen, MainActor.assumeIsolated({ stallWhen() }) {
+            stalled = true
+            usleep(UInt32(stallMs * 1000))
+        }
+        needsDisplay = true
+    }
+    override func draw(_ dirtyRect: NSRect) {}
+}
+
+@MainActor
+@Suite("U4B probe — R3, the arrival's 1.2-s life", .serialized)
+struct ZZR3ArrivalProbeTests {
+    // `TakesEntryBandTests`' harness, verbatim but for the mount's container
+    // (the hosting view and the slow-draw view side by side) and the old
+    // settle's end-of-turn hook (PROBE).
+
+    private func pump(_ seconds: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        until predicate: () -> Bool, maxTurns: Int = 40,
+        endOfTurn: (@MainActor () async -> Void)? = nil   // PROBE
+    ) async {
+        for _ in 0..<maxTurns {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            await endOfTurn?()   // PROBE
+            if predicate() { return }
+        }
+    }
+
+    private func wait(
+        _ window: NSWindow, _ hosting: NSView, seconds: TimeInterval,
+        endOfTurn: (@MainActor () async -> Void)? = nil,   // PROBE
+        until predicate: () -> Bool
+    ) async {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !predicate(), Date() < deadline {
+            await settle(window, hosting, until: { false }, maxTurns: 2, endOfTurn: endOfTurn)
+        }
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func articlePanes(in view: NSView) -> [PaneTextView] {
+        panes(in: view).filter { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+    }
+
+    nonisolated private static func proseText(_ i: Int) -> String {
+        "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+            + "once at the article's measure so the rows have real height."
+    }
+
+    private func enterOn(
+        _ block: (block: String, variant: String), _ router: CommandRouter, _ postID: String
+    ) -> UUID {
+        router.forgetCurrentBlock(for: postID)
+        let token = router.registerDetail(postID: postID, mode: .write) { _ in }
+        router.noteFocusedBlock(block.block, variantID: block.variant, postID: postID, utf16Offset: 0)
+        return token
+    }
+
+    enum Leg { case oldForced, newSlowDraw, oldSlowDraw }
+
+    /// One rep of the flash pin's first half under `leg`; returns what it saw.
+    private func rep(_ leg: Leg) async throws -> String {
+        let db = try AppDatabase.inMemory()
+        let typography = EditorTypography.current
+        let adopted = EditorTypography.isAdopted
+        defer {
+            EditorTypography.current = typography
+            EditorTypography.isAdopted = adopted
+        }
+        EditorTypography.current = EditorTypography.resolve(voice: .terminal, inlineComments: false)
+        EditorTypography.isAdopted = false
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "U4BProbeR3-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            let post = try session.operations.createPost(title: "entry band fixture")
+            var made: [(block: String, variant: String)] = []
+            for i in 1...60 {
+                let minted = try session.operations.newBlock(in: post.id, text: Self.proseText(i))
+                made.append((minted.block.id, minted.variant.id))
+            }
+            try session.operations.setThemeVoice(.terminal)
+            let theme = ThemeStore(session: session)
+            let observing = Task { await theme.start() }
+            defer { observing.cancel() }
+            ArrivalFlashOracle.reset()
+            let router = session.commandRouter
+            let target = made[40]
+            let token = enterOn(target, router, post.id)
+            defer { router.unregisterDetail(token); router.forgetCurrentBlock(for: post.id) }
+            let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            model.landingEnabled = true
+            model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+            let row = try #require(model.projection.slots.first { $0.blockID == target.block }?.placementID)
+
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer { window.orderOut(nil); window.close() }
+            let hosting = NSHostingView(
+                rootView: TakesBoardView(session: session, postID: post.id, model: model)
+                    .environment(theme))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+            let container = NSView(frame: NSRect(x: 0, y: 0, width: 1100, height: 700))   // PROBE
+            let slow = U4BSlowDrawView(frame: NSRect(x: 0, y: 0, width: 4, height: 4))     // PROBE
+            container.addSubview(hosting)
+            container.addSubview(slow)
+            window.contentView = container
+            window.makeKeyAndOrderFront(nil)
+            await settle(window, hosting, until: {
+                !self.articlePanes(in: hosting).isEmpty && theme.settings.arrivalFlash
+                    && theme.settings.voice == .terminal && EditorTypography.isAdopted
+            })
+            await settle(window, hosting, until: { false }, maxTurns: 8)
+
+            let began = Date()
+            var forcedAt: Int?
+            switch leg {
+            case .oldForced:
+                // The forcing: at the end of the turn in which the arrival
+                // appeared, the main thread held 1.3 s, then one await.
+                await wait(window, hosting, seconds: 3, endOfTurn: {
+                    guard forcedAt == nil, model.board.article.articleArrival != nil else { return }
+                    forcedAt = HostedEventWait.ms(since: began)
+                    usleep(1_300_000)
+                    await Task.yield()
+                }) { model.board.article.articleArrival != nil }
+            case .newSlowDraw:
+                slow.stallWhen = { model.board.article.articleArrival != nil }
+                _ = await TakesEntryBandTests.arrival(model, window, hosting)
+            case .oldSlowDraw:
+                slow.stallWhen = { model.board.article.articleArrival != nil }
+                await wait(window, hosting, seconds: 3) { model.board.article.articleArrival != nil }
+            }
+            let named = model.board.article.articleArrival?.placementID == row
+            #expect(named, "the arrival names her row")
+            return "named=\(named) forcedAt=\(forcedAt.map(String.init) ?? "-") slowDrawStalled=\(slow.stalled) waited=\(HostedEventWait.ms(since: began))ms"
+        }
+    }
+
+    private func run(_ leg: Leg) async {
+        var reds = 0
+        for r in 0..<U4BProbe.reps {
+            var seen = ""
+            let issues = await U4BProbe.captured { seen = try await self.rep(leg) }
+            if !issues.isEmpty { reds += 1 }
+            U4BProbe.log("R3 \(leg) rep=\(r) red=\(!issues.isEmpty) \(seen) issues=\(U4BProbe.short(issues))")
+        }
+        U4BProbe.log("R3 SUMMARY \(leg) reps=\(U4BProbe.reps) reds=\(reds)")
+    }
+
+    @Test func r3OldForced() async { await run(.oldForced) }
+    @Test func r3NewSlowDraw() async { await run(.newSlowDraw) }
+    @Test func r3OldSlowDraw() async { await run(.oldSlowDraw) }
+}
+
+// MARK: - R4
+
+@MainActor
+@Suite("U4B probe — R4, her act against the landing in flight", .serialized)
+struct ZZR4InFlightProbeTests {
+    // `TakesArticleScrollTests`' harness, verbatim.
+
+    private func pump(_ seconds: TimeInterval = 0.05) {
+        RunLoop.main.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    private func settle(
+        _ window: NSWindow, _ hosting: NSView,
+        until predicate: () -> Bool, maxTurns: Int = 40
+    ) async {
+        for _ in 0..<maxTurns {
+            hosting.layoutSubtreeIfNeeded()
+            window.layoutIfNeeded()
+            window.displayIfNeeded()
+            pump(0.02)
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(20))
+            if predicate() { return }
+        }
+    }
+
+    private func panes(in view: NSView) -> [PaneTextView] {
+        var found: [PaneTextView] = []
+        if let pane = view as? PaneTextView { found.append(pane) }
+        for sub in view.subviews { found.append(contentsOf: panes(in: sub)) }
+        return found
+    }
+
+    private func articlePanes(in view: NSView) -> [PaneTextView] {
+        panes(in: view).filter { $0.identifier?.rawValue.hasPrefix("pane:article|") == true }
+    }
+
+    private func articleScrollView(in root: NSView) -> NSScrollView? {
+        guard let pane = articlePanes(in: root).first else { return nil }
+        var outermost: NSScrollView?
+        var current: NSView? = pane.superview
+        while let node = current, node != root {
+            if let scroll = node as? NSScrollView { outermost = scroll }
+            current = node.superview
+        }
+        return outermost
+    }
+
+    private func offset(_ scroll: NSScrollView) -> CGFloat {
+        scroll.contentView.bounds.origin.y
+    }
+
+    nonisolated private static func proseText(_ i: Int) -> String {
+        "Paragraph \(i). Honest prose on the measured line, long enough to wrap "
+            + "once at the article's measure so the rows have real height."
+    }
+
+    /// The OLD bloom pin, verbatim but for the PROBE lines: `late` builds the
+    /// slow host's order (the landing's own end before the act).
+    private func oldBloom(late: Bool) async throws -> String {
+        let pin = TerminalMetricsPin()
+        defer { pin.restore() }
+        let db = try AppDatabase.inMemory()
+        let start = Date(timeIntervalSince1970: 1_782_864_000)
+        let tick = LockIsolated(0)
+        let suiteName = "U4BProbeR4-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        return try await withDependencies {
+            $0.database = db
+            $0.uuid = .incrementing
+            $0.date = DateGenerator {
+                let seconds = tick.withValue { value -> Int in
+                    defer { value += 1 }
+                    return value
+                }
+                return start.addingTimeInterval(Double(seconds))
+            }
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 42))
+        } operation: { @MainActor in
+            let session = AppSession(database: db)
+            try session.operations.setThemeVoice(.terminal)
+            let post = try session.operations.createPost(title: "article scroll fixture")
+            var made: [(block: String, variant: String)] = []
+            for i in 1...12 {
+                let minted = try session.operations.newBlock(in: post.id, text: Self.proseText(i))
+                made.append((minted.block.id, minted.variant.id))
+            }
+            let router = session.commandRouter
+            router.forgetCurrentBlock(for: post.id)
+            defer { router.forgetCurrentBlock(for: post.id) }
+            let token = router.registerDetail(postID: post.id, mode: .write) { _ in }
+            defer { router.unregisterDetail(token) }
+            router.noteFocusedBlock(made[11].block, variantID: made[11].variant, postID: post.id, utf16Offset: 0)
+
+            let model = TakesViewModel(session: session, postID: post.id, defaults: defaults)
+            model.landingEnabled = true
+            model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+            let window = NSWindow(
+                contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            defer { window.orderOut(nil); window.close() }
+            let hosting = NSHostingView(rootView: TakesBoardView(session: session, postID: post.id, model: model))
+            hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+            window.contentView = hosting
+            window.makeKeyAndOrderFront(nil)
+            await settle(window, hosting, until: { !self.articlePanes(in: hosting).isEmpty })
+            await settle(window, hosting, until: { false }, maxTurns: 8)
+            let article = try #require(articleScrollView(in: hosting), "no article scroll view")
+
+            await settle(window, hosting, until: { false }, maxTurns: 12)
+            if late { _ = await HostedEventWait.until(window, hosting) { model.articleLanding == nil } }   // PROBE
+            let pendingAtAct = model.articleLanding != nil   // PROBE
+            let before = offset(article)
+            #expect(before > 0, "non-vacuity: the landing revealed the far block (\(before))")
+            #expect(model.articleLandingAims > 0, "non-vacuity: the landing aimed")
+
+            model.toggleExpanded(made[1].block)
+            await settle(window, hosting, until: { false }, maxTurns: 14)
+            let after = offset(article)
+            #expect(model.articleLanding == nil, "the bloom ended the landing")
+            #expect(abs(after - before) < 2,
+                    "the page stays where it was after her bloom (\(before) → \(after))")
+            return "pendingAtAct=\(pendingAtAct) before=\(before) after=\(after) story=\(model.board.article.landingStory.lines.suffix(3).joined(separator: " | "))"
+        }
+    }
+
+    private func run(_ tag: String, _ body: () async throws -> String) async {
+        var reds = 0
+        for r in 0..<U4BProbe.reps {
+            var seen = ""
+            let issues = await U4BProbe.captured { seen = try await body() }
+            if !issues.isEmpty { reds += 1 }
+            U4BProbe.log("R4 \(tag) rep=\(r) red=\(!issues.isEmpty) \(seen) issues=\(U4BProbe.short(issues))")
+        }
+        U4BProbe.log("R4 SUMMARY \(tag) reps=\(U4BProbe.reps) reds=\(reds)")
+    }
+
+    @Test func r4OldNatural() async { await run("oldNatural") { try await self.oldBloom(late: false) } }
+    @Test func r4OldForcedLate() async { await run("oldForcedLate") { try await self.oldBloom(late: true) } }
+    @Test func r4NewForcedLate() async {
+        await run("newForcedLate") {
+            try await TakesArticleScrollTests().bloomAboveTheLandedRow(beforeReach: { model, window, hosting in
+                _ = await HostedEventWait.until(window, hosting) { model.articleLanding == nil }
+            })
+            return "-"
+        }
+    }
+}
