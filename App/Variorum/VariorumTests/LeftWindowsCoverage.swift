@@ -8,9 +8,11 @@
 //  declaration opens, and compiles or runs nothing.
 //
 //  A file MAKES A WINDOW when its code calls `NSWindow(` or `NSPanel(`, or the initializer of a
-//  window class the target declares, or names a HELPER: a non-private top-level declaration
-//  (a type, an extension's type or a global function) whose body does one of those — followed
-//  to a fixed point, so a rig declared in one file reaches every file that uses it. Every test
+//  window class the target declares, or names a HELPER: a top-level declaration (a type, an
+//  extension's type or a global function) whose body does one of those — followed to a fixed
+//  point. A non-private helper reaches every file that names it, so a rig declared in one file
+//  reaches every file that uses it; a private one reaches only its own file, where a
+//  non-private declaration that calls it becomes a helper in its turn. Every test
 //  in such a file is COVERED when the test itself, or a suite around it, carries the trait;
 //  a suite named in the scan's opt-outs is let through.
 //
@@ -296,19 +298,26 @@ enum LeftWindowsCoverage {
         var report = Report()
         let codes = files.map { ($0.0, code($0.1)) }
         let classes = windowClasses(in: codes.map(\.1))
-        // The window files and the helpers, to a fixed point.
+        // The window files and the helpers, to a fixed point. A private window-maker is a
+        // helper of its own file only.
         var parsed: [String: Parsed] = [:]
+        var fileHelpers: [String: Set<String>] = [:]
         var grew: Bool
         repeat {
             grew = false
             for (name, bytes) in codes {
-                let p = parse(bytes, windowClasses: classes, helpers: report.helpers)
+                let p = parse(bytes, windowClasses: classes,
+                              helpers: report.helpers.union(fileHelpers[name, default: []]))
                 parsed[name] = p
                 if !p.windowMakers.isEmpty, report.windowFiles.insert(name).inserted { grew = true }
                 for top in p.windowMakers {
-                    guard let top, !top.isPrivate else { continue }
+                    guard let top else { continue }
                     let helper = top.kind == "extension" ? prefixes(of: top.name)[0] : top.name
-                    if report.helpers.insert(helper).inserted { grew = true }
+                    if top.isPrivate {
+                        if fileHelpers[name, default: []].insert(helper).inserted { grew = true }
+                    } else if report.helpers.insert(helper).inserted {
+                        grew = true
+                    }
                 }
             }
         } while grew

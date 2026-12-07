@@ -92,6 +92,19 @@ struct LeftWindowsCoverageTests {
         #expect(report.uncovered.map(\.test).sorted() == ["o", "s", "t", "u"])
     }
 
+    /// A rig whose window a private maker of its own file makes still reaches the files that
+    /// use it; the private maker's name reaches no other file.
+    @Test func aRigThatMakesItsWindowThroughAPrivateMakerReachesItsUsers() {
+        let report = Self.scan([
+            "Rig.swift": "private func make() { \(Self.makes) }\nenum SharedRig { static func mount() { make() } }",
+            "Uses.swift": "struct UsesTests { @Test func u() { SharedRig.mount() } }",
+            "Namesake.swift": "private func make() {}\nstruct NamesakeTests { @Test func n() { make() } }",
+        ])
+        #expect(report.windowFiles == ["Rig.swift", "Uses.swift"],
+                "the rig reaches its user through its own file's private maker, and the maker's name stays in that file")
+        #expect(report.uncovered.map(\.test) == ["u"])
+    }
+
     @Test func aSuiteAroundTheTestCoversItWhereverItIsDeclared() {
         let report = Self.scan([
             "Outer.swift": "@Suite(.leftWindowsLetGo) struct OuterTests { @Suite struct Inner { @Test func nested() { \(Self.makes) } } }",
