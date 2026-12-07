@@ -1,6 +1,6 @@
 # VX-1261 — the final comment pass (A-1261-15; the plan's LIVE STATUS row 6)
 
-**NOT DONE (first line, kept current):** no `build-for-testing` yet and the coverage scan's headless reading not taken (piece 3). The five files (piece 1) and the grep (piece 2) are done, each edited file proven comment-only.
+**NOT DONE (first line; the pass is CLOSED on its evidence):** no hosted run (none is owed for a comment-only change); `notes/TEXTKIT2_NOTES.md` §3 not edited (not this pass's; the docs ticket F-1261-6 names carries its refinement); the 313 files that gained only the trait's line not reduced (A-1261-15: the grep alone); in the grep's hit files nothing changed but the four falsified claims, so their other history markers stand (FOR THE ORCHESTRATOR 4); the pure stability pins' pre-VX-820 slot fixture not re-measured (a code question, FOR THE ORCHESTRATOR 1); `VariorumUITests/` and `VariorumMobileUITests/` not grepped (the brief names the two unit-test folders).
 
 The brief is `notes/plans/vx-1261-faster-test-runs.md`, COMMENT PASS BRIEF; A-1261-12 and A-1261-15, the FINDINGS (F-1261-6 and F-1261-7 above all) and the ENVIRONMENT TRAPS bind. Comments only: no code line, no string literal (a `@Suite`/`@Test` display name, an `#expect` message, a `print` tag), no identifier changes. `notes/TEXTKIT2_NOTES.md` is not this pass's to edit.
 
@@ -15,8 +15,8 @@ The brief is `notes/plans/vx-1261-faster-test-runs.md`, COMMENT PASS BRIEF; A-12
 | 0 | Required reading (CLAUDE.md and its canon; the plan's FINDINGS and ARCHITECT'S RULINGS; `unit-2-leftovers.md` whole; `unit-3-slow-classes.md` section L2; the five files whole) | DONE |
 | 1 | The five files: falsified claims corrected in place, comments reduced to what is necessary | DONE (this commit) — the table under PIECE 1; two files edited, three read true and left exactly as they were; both edited files SAME with comments stripped |
 | 2 | The grep of A-1261-15's vocabulary over `VariorumTests/` and `VariorumMobileTests/`: every hit with its verdict, falsified claims corrected in place | DONE (this commit) — 101 comment blocks, each with its verdict under PIECE 2; four claims in two files falsified by this run and corrected in place, both files SAME with comments stripped |
-| 3 | The proof: the comment-stripped comparison of every touched Swift file against `5c32e40a8`; the coverage scan's headless reading; `build-for-testing` into `DerivedData/vx1261-final`, with no probe in it | NOT STARTED |
-| 4 | The return; `git status --porcelain` empty | NOT STARTED |
+| 3 | The proof: the comment-stripped comparison of every touched Swift file against `5c32e40a8`; the coverage scan's headless reading; `build-for-testing` into `DerivedData/vx1261-final`, with no probe in it | DONE (this commit) — PIECE 3: four Swift files, all SAME; the scan 0 uncovered; `** TEST BUILD SUCCEEDED **` at `960a8579b`, no probe in the products |
+| 4 | The return; `git status --porcelain` empty | DONE (this commit) |
 
 ## PIECE 1 — the five files (A-1261-15's full pass)
 
@@ -171,6 +171,24 @@ The brief is `notes/plans/vx-1261-faster-test-runs.md`, COMMENT PASS BRIEF; A-12
 | 101 | `VariorumMobileTests/MobileUnarmedEditRoutingTests.swift:130-134` | left | out: product |
 
 Tally: **FALSIFIED — corrected** 3 · TRUE 7 · TRUE (phone) 10 · out: a remembered value 5 · out: another rig's settle 14 · out: churn or cost 8 · out: product 48 · out: the product's Pool 3 · out: the test host as the app 3
+
+## PIECE 3 — the proof that it is comments only (MEASURED)
+
+- **The comment-stripped comparison.** `probes/comment-strip.py.txt` (read-only; kept as text): each file's CODE — every comment removed, every string literal kept byte for byte (interpolations, raw and multi-line literals followed), the code's whitespace runs collapsed to one space — from `git show 5c32e40a8:<path>` against the working file. Its own check before use, on a constructed source: a comment edit and a comment removed whole read SAME; a code edit, a plain literal edit, an edit inside an interpolation's nested literal, a raw literal edit and a multi-line literal edit (including a `//` inside one) each read DIFFERS; the five untouched files read SAME. **The run, over every Swift file `git diff --name-only 5c32e40a8 HEAD -- '*.swift'` lists (four), exit 0:**
+  - `SAME App/Variorum/VariorumTests/CommentPanelHostLifecycleTests.swift` (comment lines 164 → 171; lines 659 → 666)
+  - `SAME App/Variorum/VariorumTests/LeftWindowsLetGo.swift` (46 → 46; 116 → 116)
+  - `SAME App/Variorum/VariorumTests/LibraryControlsFlowTests.swift` (400 → 399; 1,446 → 1,445)
+  - `SAME App/Variorum/VariorumTests/TakesEntryBandTests.swift` (152 → 153; 643 → 644)
+  The only other files changed since `5c32e40a8` are this record and its two kept scripts. No `@Suite`/`@Test` display name, `#expect` message, `print` tag or identifier changed (they are literals or code, which the comparison keeps).
+- **The coverage scan's headless reading.** `LeftWindowsCoverage.swift` compiled as it stands (`swiftc -Onone`, with a three-line driver in the session's scratch: `sources(in:skipping: ["scratchpad/"])`, then `scan(_:optOuts: [])`) over `App/Variorum/VariorumTests/`: **"left-windows coverage: 872 files, 316 make a window, 344 helpers, uncovered 0, unparsed 0"** — unit 2's reading exactly. (The scan blanks comments before it reads, so no comment can move it; this is the brief's check that it still holds.)
+- **The products.** `xcodebuild -scheme Variorum -destination 'platform=macOS' -configuration Debug -derivedDataPath DerivedData/vx1261-final build-for-testing` from `App/Variorum/`, a fresh products folder, at `960a8579b` (the comment pass's final code; every later commit is notes only): **`** TEST BUILD SUCCEEDED **`**, exit 0, 0 errors (224 warning lines in the log, not compared against an earlier build's). Run description `DerivedData/vx1261-final/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun`; 3.2 GB. **No probe in them:** before the build `App/Variorum/VariorumTests/scratchpad/` did not exist and `git status --porcelain --ignored App/Variorum/VariorumTests` was empty; in the built `VariorumTests.xctest/Contents/MacOS/VariorumTests`, `strings -a` finds 0 lines matching `U2CENSUS|U2BPROBE|U2PROBE|U1PROBE|ZZ VX-1261|VX1261_PROBE` and `nm -a` 0 symbols matching `ZZVX1261|U2Census|U2bAProbe|U2bBProbe|U1Probe`; the positive controls are present (1,224 `LeftWindowsLetGo` symbols; the rig's `VARIORUM_LIBRARY_RIG_AUDIT` string). The build log is `DerivedData/vx1261-final-build.log` (ignored).
+
+## THE RETURN
+
+- **Files and what changed:** PIECE 1's table (two of the five files edited; three read true and unchanged) and PIECE 2's correction table (two more files, four claims).
+- **The grep's hits and verdicts:** PIECE 2 — 101 blocks: 3 falsified and corrected (four claims, one found beside them in the same file), 17 true (7 on the Mac, 10 the phone's own), 81 out of the vocabulary; plus the 7-block release-claim sweep, all out.
+- **The proof:** PIECE 3.
+- **Final SHA:** the commit that carries this section (the code is `960a8579b`'s); **products:** `App/Variorum/DerivedData/vx1261-final`.
 
 ## FOR THE ORCHESTRATOR
 
