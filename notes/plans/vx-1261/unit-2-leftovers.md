@@ -1,10 +1,10 @@
 # VX-1261 UNIT 2 — what a test leaves behind, let go (VX-1266; lever L1, with VX-953's trace and the log-archive pair)
 
-**NOT DONE (first line, kept current):** the FIRST SESSION is at its WINDOW PLAN (READY sent) — nothing measured on the stage yet; the holder, the trigger, VX-953's trace and the log-archive pair are all PENDING. No committed test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched. The second session (pieces 5–6, the teardown built) has not started and waits on the architect's ruling.
+**NOT DONE (first line, kept current):** the FIRST SESSION's window has run and its result lines are written; the offline reading of the memgraphs, the sample and VX-953's code is IN PROGRESS; the holder, the trigger, VX-953's trace and the log-archive pair are all PENDING. No committed test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched. The second session (pieces 5–6, the teardown built) has not started and waits on the architect's ruling.
 
 The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 2 BRIEF, FIRST SESSION (pieces 1–4, then RETURN with the proposal). S-1…S-6, A-1261-9/-10/-11, F-1261-1/-2/-4, the ENVIRONMENT TRAPS and the WINDOW PLAN shape bind. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none (this session reverts nothing). **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1261U2ProbeTests.swift` (ignored; its text kept as `notes/plans/vx-1261/probes/ZZVX1261U2ProbeTests.swift.txt`, the runner as `probes/u2-leg.zsh.txt`). **Products:** `App/Variorum/DerivedData/vx1261-u2` at `1b20a7f94` + the probe.
+**Runs I started that are still alive:** none (the stage released 21:03:53). **Reverts in flight:** none (this session reverts nothing). **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1261U2ProbeTests.swift` (ignored; its text kept as `notes/plans/vx-1261/probes/ZZVX1261U2ProbeTests.swift.txt`, the runner as `probes/u2-leg.zsh.txt`). **Products:** `App/Variorum/DerivedData/vx1261-u2` at `1b20a7f94` + the probe.
 
 ## LIVE STATUS
 
@@ -15,8 +15,8 @@ The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 2 BRIEF, FIRST SESS
 | 2 | Piece 2 — the trigger, named (candidate shared changes against N leftovers; the like-for-like slice) | IN-PROGRESS — TRACED leads (the `@AppStorage` keys the tests write); legs T2, S1, L1a/L1b/L0; PENDING the window |
 | 3 | Piece 3 — VX-953's margin-grid red, traced (A-1261-11; bounded) | IN-PROGRESS — the kept logs read (below); legs V1a–c, S1–S3 PENDING |
 | 4 | Piece 4 — the log-archive pair (A-1261-10) | IN-PROGRESS — the lookup done, the kept bundles read (below); legs S2/S3 PENDING |
-| 5 | The WINDOW PLAN, then READY | DONE (this commit) — READY sent; waiting for the GO |
-| 6 | The window(s), read | NOT-STARTED |
+| 5 | The WINDOW PLAN, then READY | DONE (`ef7cb6c7b`) |
+| 6 | The window(s), read | DONE — window 1 (20:39:41 → 21:03:53), every leg ran; the result lines below (this commit). No second window is owed: VX-953 reds alone, so no bisect |
 | 7 | The proposal (the teardown's shape), FOR THE ORCHESTRATOR, cleanup | NOT-STARTED |
 
 ## WINDOW PLAN — window 1 (every leg RUNS prebuilt products, `test-without-building`; no build, no source or scheme edit inside the window)
