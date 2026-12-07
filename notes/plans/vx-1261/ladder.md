@@ -44,3 +44,53 @@ Opus cold reviewers (CLAUDE.md's standing cast), a fresh one per round, each run
 - Its premise, the sheet attached after three fixed turns, is an `#expect`, not a `#require`.
 - SPECULATIVE that it ever reds (green in every leg). Hygiene against the run's own binding principle, not a product bug.
 - **Fix:** `HostedEventWait.until(parent, parent.contentView!) { parent.attachedSheet == nil }`, failing by name apart from the claim, and `#require` the premise.
+
+### NIT
+
+**n1 · [NIT] · `LeftWindowsLetGoTests.swift:237–253` (`aSweepLeavesTheKeyWindowAndItsFirstResponderAlone`) · Hollow as a pin of constraint (e).**
+- `keyed` exists before the snapshot, so the ownership rule alone keeps the sweep off it, which `aWindowThatExistedBeforeIsNeverTouched` already pins.
+- In the normal (inactive) host `wasKey` is very likely false (SPECULATIVE; not run by me), so the key half compares false with false.
+- I can name no revert that turns it red. Constraint (e)'s real evidence is window 2's ACT-A leg.
+- **Fix:** `#require(keyed.isKeyWindow)` under an active-host-only enabling trait, or let its doc say that ACT-A carries (e) and this test pins only the ownership rule.
+
+**n2 · [NIT] · `notes/plans/vx-1261/unit-2-leftovers.md:3`, `:26`, `:30` · Unit 2's working record still describes the build as it was before it closed.**
+- The second session's NOT DONE line says the orchestrator's whole-Mac run "has not run" (it ran: row 2w).
+- "THE TEARDOWN AS BUILT (TRACED — the code; its hosted behaviour PENDING window 1)" still names a rule pin "a run-time-made subclass of `NSWindow` … left exactly as it was". That pin was rebuilt at `15d5074ff` into class names plus a real `NSPopover` window (`LeftWindowsLetGoTests.swift:171–218`), as the record's own window-1 section says.
+- **Fix:** correct those three lines in place (or say "superseded below"). The FOR A LATER READER section at closeout should not inherit them.
+
+**n3 · [NIT] · `LeftWindowsLetGo.swift:30–31` (the serial premise) · Nothing makes a violation of the serial premise loud.**
+- The trait is correct only while one test runs at a time per host. Its header says so, and so does the report's option 4.
+- Under in-process parallelism, one test's sweep empties a concurrently running test's window, and the red lands on the other test with nothing naming the sweep. Unit 5's leg C had three mounted reds that were not traced per red (`unit-5-processes.md:140`).
+- **Optional hardening:** a main-actor count of open scopes; if a scope opens while another is open, `Issue.record` naming the trait. That turns a silent cross-test emptying into a named failure if her answer ever leads to option 4.
+
+**n4 · [NIT] · `LibraryControlsFlowTests.swift:758–777` (`Rig.type`) · The fallback now waits silently for the full bound.**
+- When the keystrokes never move the query, the fallback waits the whole 10-s bound and discards the failure text (`if let failure { try #require(model.query == before, …); return false }`). It was 0.6 s before.
+- That road was never taken in any measured leg: the binding runs inside the insert (MEASURED, unit 3's `[library rig typed]` lines). So it costs nothing today.
+- If the field-editor road ever stops reaching the binding, each chunk silently costs 10 s (4 chunks × 2 voices).
+- **Fix:** print the failure on that road, so a stall shows in the log.
+
+### CLEAN BILL (each Review focus named; everything else checked and found solid)
+
+- **Focus 1 — waits:** every fixed settle in the Library rig (mount 1.2 s, panel 1.0 s, resize 0.5 s, acts 0.35 s, keystroke 0.6 s) is now `Rig.wait`. It waits for the act's own event, then for the catalog's reads to land and the theme store to hold the test's settings, then for the frames and model facts to read the same across one more forced draw. It runs under `HostedEventWait.bound` and fails by name through `#require`. No shorter sleep and no smaller turn count were introduced. The forcing evidence is in the kept logs: LATE "✔ … 8 tests in 1 suite passed after 81.752 seconds" with 24 `[library rig hold]` lines; NEVER "✘ … 2 tests in 1 suite failed after 40.599 seconds with 4 issues"; AUDIT 588 waits audited, 0 moved (summed from the per-test lines). The instruments are inert in an ordinary run (`hold.mode == nil` installs no gate; `audit` false). `listingAnswerGate` is a pre-existing DEBUG seam on main (`LibraryCatalogModel.swift:463`, `:807`), not a new product line.
+- **Focus 2 — nothing pins less:** the one restructured file keeps its expectations (the record's 90; the rig's waits are new `#require`s), and unit 3's case table covers all ten tests. The theme now must land before any read, which is stricter than the old fixed settle. In the other 312 files every hunk is the trait alone, except six: four comment corrections (`CommentPanelHostLifecycleTests.swift` ×3, `TakesEntryBandTests.swift`) and one `@Suite(.leftWindowsLetGo)` on `TakePaneMeasureTests`, previously an implicit suite with the same name.
+- **Focus 3 — leaks and protection:**
+  - The sweep runs after the test function, so every within-test release pin is untouched. The weak-reference pins I found (`PaneLifecycleTests:286`, `EditorUndoLifecycleTests:226`, `LanePlusLandingTests`) are within-test.
+  - The class rule excludes SwiftUI's sheet and popover windows, so VX-229's nine known issues are still recorded (16 known issues in row 2w).
+  - No suite keeps a window in a static across tests (grep).
+  - No product file constructs `NSWindow(`/`NSPanel(` or declares a window subclass (grep), so the class rule cannot reach an app-made window.
+  - Emptying a window newly runs the app's `onDisappear` for about 230 of 283 window-making files whose tests did not clear their content themselves (51 did). The app's DEBUG oracles release by owner (`LibraryPanelOracle.release(owner:)`, `InfoPanelOracle`, `PostDetailOracle`, `BoardCommentFaceOracle.forget(…mount…)`), so a late disappearance cannot clear a live test's record.
+  - `ArrivalFlashOracle` is keyed by the board's `ObjectIdentifier`, but `TakesEntryBandTests` resets it at each test's start (`:518`), so a freed board's reused address cannot collide. The corrected comment there reads true.
+- **Focus 4 — split and parallel untouched:** the project file, the schemes, `Package.swift` and `Tools/` are byte-identical to `origin/main`, and no test plan exists. `VariorumTests` is a `PBXFileSystemSynchronizedRootGroup`, so the four new files needed no project edit. `parallelizable = "NO"` is unchanged (`Variorum.xcscheme:34`). The run order changed only by adding the two new suites.
+- **Focus 5 — fence:** `git diff --name-only origin/main...HEAD` lists only `App/Variorum/VariorumTests/` (including `Protection/`) and `notes/plans/vx-1261*`. No product file, canon, skill, CLAUDE.md, QUESTIONS, TICKETS or AppSpecRecord changed.
+- **Focus 6 — numbers:** each matches its kept log.
+  - BEFORE: "━ Test run with 6952 tests in 1216 suites passed after 3265.475 seconds with 15 known issues."
+  - whole-u2: "━ Test run with 6967 tests in 1218 suites passed after 2932.726 seconds with 16 known issues."; `meta.txt` names tree `0096a9be8`, whose `App`, `Tools` and `Sources` equal `7eaeaed3c`'s.
+  - 41,008 "Invalid view geometry" lines.
+  - The tests' own durations sum to 3,264.0 s over 6,919 lines.
+  - Unit 3's alone launches: 71.145 · 71.149 · 71.033 against 279.812 · 279.761 · 280.194 s.
+  - Predictions are marked as predictions (about 2,720 s; 205–215 s). The exceptions are M1 and m2.
+- **Focus 7 — comments:** I re-ran the kept stripper on the four files the comment pass touched against `5c32e40a8`: SAME ×4. Oracle explanations and the measured AppKit/SwiftUI mechanism notes are kept. Ladder, unit and date ids are gone from comments; they remain only in string literals and identifiers (`LibraryControlsU3cProbe`, `[VX-175 U3c`), which the rule does not govern. Exception: m2.
+- **Focus 8 — `Tools/`:** no script was added. Nothing in the diff acts on the screen, an app, the stage or a store.
+- **Focus 9 — the report:** measured and reading are marked line by line; four options are offered without a choice; four questions can each be answered alone; the trait's serial assumption is stated (option 4). Exception: m3.
+- **The trait itself:** it sweeps on the throw path and rethrows the test's own error. The snapshot holds `ObjectIdentifier`s only and errs to the safe side on address reuse. Its own reads sit in a local pool, so nothing is added to the runner's. The class test reads `className`, which key-value observing leaves as the declared class. Sheets are ended innermost first. The PIN-R/PIN-A pair is a real red-on-old by behavioural revert ("✘ Test run with 9 tests in 1 suite failed after 2.110 seconds with 7 issues." against "✔ Test run with 15 tests in 2 suites passed after 4.127 seconds.", per the record).
+- **The scan itself:** it blanks comments and every string-literal form; follows braces; promotes non-private helpers to a fixed point; resolves extensions to the declaring file; and refuses unbalanced files. It reads 872 files, 316 making a window, 0 uncovered, 0 unparsed, both in my standalone build and in the hosted leg the record quotes.
