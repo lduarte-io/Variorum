@@ -48,7 +48,7 @@ private func markEntry(_ id: String, _ title: String) -> Queries.ReadingEntry {
 }
 
 @MainActor
-@Suite("VX-356 — the open note's collapsed chapter row says so in both voices", .serialized)
+@Suite("VX-356 — the open note's collapsed chapter row says so in both voices", .serialized, .leftWindowsLetGo)
 struct BookPanelOpenNoteMarkTests {
     // MARK: - The decision (pure)
 

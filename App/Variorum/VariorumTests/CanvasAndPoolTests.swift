@@ -42,7 +42,7 @@ private func withWorld<T>(
     }
 }
 
-@Suite("Canvas & full pool (Phase 11, A7 + A8)")
+@Suite("Canvas & full pool (Phase 11, A7 + A8)", .leftWindowsLetGo)
 @MainActor
 struct CanvasAndPoolTests {
     @Test func aDragEndEmitsExactlyOneLayoutOpAndResetTombstones() async throws {
@@ -201,7 +201,7 @@ struct CanvasAndPoolTests {
 // the card SHOWS; chosen moves ONLY through the explicit ✓ gesture
 // (chooseViewedTake). The canvas's picks are savable as a lens.
 
-@Suite("Canvas takes switcher (Phase 13, C3 — R88 view-local)")
+@Suite("Canvas takes switcher (Phase 13, C3 — R88 view-local)", .leftWindowsLetGo)
 @MainActor
 struct CanvasTakesSwitcherTests {
     @Test func theSwitcherMovesTheViewOnlyAndTheCheckIsTheOneChooser() async throws {
@@ -315,7 +315,7 @@ struct CanvasTakesSwitcherTests {
 
 /// The pure geometry brain: spread-grid defaults + the realized-set
 /// culling function (the P1 bound as arithmetic).
-@Suite("Canvas board geometry (13b 4E — spread grid + culling)")
+@Suite("Canvas board geometry (13b 4E — spread grid + culling)", .leftWindowsLetGo)
 struct CanvasBoardGeometryTests {
     /// The 4E realization pin, pure half: the realized set is bounded by
     /// the viewport and INDEPENDENT of post size.
@@ -440,7 +440,7 @@ struct CanvasBoardGeometryTests {
 
 /// The model half: spread defaults replace the pile; realization is
 /// bounded; the live pane's card survives derealization; sizes are local.
-@Suite("Canvas realization & cards (13b 4E)")
+@Suite("Canvas realization & cards (13b 4E)", .leftWindowsLetGo)
 @MainActor
 struct CanvasRealizationTests {
     /// RED-ON-OLD (behavioral revert procedure — restore the A7 default
@@ -724,7 +724,7 @@ struct CanvasRealizationTests {
 /// `ForEach(model.realizedCards…)` with `ForEach(model.visibleCards…)` —
 /// the pre-4E eager shape — and BOTH expectations fail (300 panes in the
 /// hierarchy; the counter ≥ 300 on the first render pass alone).
-@Suite("Canvas realization, hosted (13b 4E)", .serialized)
+@Suite("Canvas realization, hosted (13b 4E)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct CanvasHostedRealizationTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
@@ -804,7 +804,7 @@ struct CanvasHostedRealizationTests {
 
 /// S4-7f (click-in-order) + S4-7g (fit-all) — the ONE spatial→structural
 /// door and the read-only overview.
-@Suite("Click-in-order & fit-all (13b 4E — S4-7f/g)")
+@Suite("Click-in-order & fit-all (13b 4E — S4-7f/g)", .leftWindowsLetGo)
 @MainActor
 struct CanvasOrderAndOverviewTests {
     @Test func clickInOrderAppliesOneCompoundAndUndoRestores() async throws {
@@ -973,7 +973,7 @@ struct CanvasOrderAndOverviewTests {
 /// RED-ON-OLD (behavioural revert, recorded in the 18k C5 record): delete the
 /// report in `CanvasViewModel.focus(blockID:variantID:)` — every arm below
 /// reads the stale first block.
-@Suite("Canvas reports its card to the router (18k C5 — row 59)")
+@Suite("Canvas reports its card to the router (18k C5 — row 59)", .leftWindowsLetGo)
 @MainActor
 struct CanvasFocusedBlockFactTests {
     @Test func aCardClickIsTheBlockTheHistoryDoorOpens() async throws {

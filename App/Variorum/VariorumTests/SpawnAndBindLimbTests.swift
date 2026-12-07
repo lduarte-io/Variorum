@@ -72,7 +72,7 @@ private func mounted<V: View>(_ view: V, _ run: () async throws -> Void) async t
 }
 
 @MainActor
-@Suite("The spawn's outflow chooser and the bind's owned-notes limb (13i-c U3)", .serialized)
+@Suite("The spawn's outflow chooser and the bind's owned-notes limb (13i-c U3)", .serialized, .leftWindowsLetGo)
 struct SpawnAndBindLimbTests {
     // MARK: - The spawn
 

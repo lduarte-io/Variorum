@@ -104,7 +104,7 @@ private func mountOutline(
 }
 
 @MainActor
-@Suite("VX-1075 — the shared mark is its own door", .serialized)
+@Suite("VX-1075 — the shared mark is its own door", .serialized, .leftWindowsLetGo)
 struct SharedMarkDoorTests {
     /// Her ask, half one: its own symbol — never the sidebar's Snippets
     /// glyph (PROVISIONAL A-1082-1: `books.vertical`). The pure rule names an

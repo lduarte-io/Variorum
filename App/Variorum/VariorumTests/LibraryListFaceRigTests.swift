@@ -64,7 +64,7 @@ nonisolated enum LibraryListFaceRig {
     .serialized,
     .enabled(
         if: LibraryListFaceRig.requested,
-        "writes captures and runs a timed scroll — run deliberately with TEST_RUNNER_VARIORUM_LIBRARY_LIST_FACE=1"))
+        "writes captures and runs a timed scroll — run deliberately with TEST_RUNNER_VARIORUM_LIBRARY_LIST_FACE=1"), .leftWindowsLetGo)
 struct LibraryListFaceRigTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

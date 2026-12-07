@@ -43,7 +43,7 @@ private struct TitledFlowHost: View {
 }
 
 @MainActor
-@Suite("VX-881 — the title lines in Read ▸ Scroll (hosted)", .serialized)
+@Suite("VX-881 — the title lines in Read ▸ Scroll (hosted)", .serialized, .leftWindowsLetGo)
 struct ReadingFlowTitleLinesTests {
     /// ONE tolerance with the finisher's (the flow landing suite's own).
     static let landingTolerance: CGFloat = ReadingFlowView.landingTolerance

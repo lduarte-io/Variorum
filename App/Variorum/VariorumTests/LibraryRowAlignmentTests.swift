@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Library rows sit on one baseline (correction round, rows 10/11)", .serialized)
+@Suite("Library rows sit on one baseline (correction round, rows 10/11)", .serialized, .leftWindowsLetGo)
 struct LibraryRowAlignmentTests {
     private func tag(_ path: String) -> VariorumCore.Tag {
         let now = Date(timeIntervalSince1970: 1_782_864_000)

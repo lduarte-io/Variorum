@@ -50,7 +50,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-823 — the Library comes back where she left it, through the shell's road", .serialized)
+@Suite("VX-823 — the Library comes back where she left it, through the shell's road", .serialized, .leftWindowsLetGo)
 struct LibraryReturnRoadTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

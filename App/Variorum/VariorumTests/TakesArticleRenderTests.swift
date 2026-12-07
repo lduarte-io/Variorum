@@ -58,7 +58,7 @@ private func withTakesWorld<T>(
 }
 
 @MainActor
-@Suite("Takes article rendering (batch 14 pins)", .serialized)
+@Suite("Takes article rendering (batch 14 pins)", .serialized, .leftWindowsLetGo)
 struct TakesArticleRenderTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

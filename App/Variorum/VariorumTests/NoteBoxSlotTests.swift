@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The sidebar's rail slot never empties between a note and a book (VX-141)", .serialized)
+@Suite("The sidebar's rail slot never empties between a note and a book (VX-141)", .serialized, .leftWindowsLetGo)
 struct NoteBoxSlotTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

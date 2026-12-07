@@ -1,0 +1,50 @@
+import json, sys, re, datetime
+
+ZW = '\u200b'
+logpath = sys.argv[1]
+d = json.load(open(sys.argv[2]))
+tests = {t['line']: t for t in d['tests']}
+ts_re = re.compile(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)')
+start_re = re.compile(r"Test Suite 'All tests' started at (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)")
+lines = open(logpath, encoding='utf-8', errors='replace').read().split('\n')
+t0 = None
+stamps = []  # (line, datetime)
+for i, raw in enumerate(lines):
+    line = raw.lstrip(ZW)
+    m = start_re.search(line)
+    if m and t0 is None:
+        t0 = datetime.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M:%S.%f')
+    m = ts_re.match(line)
+    if m:
+        stamps.append((i, datetime.datetime.strptime(m.group(1), '%Y-%m-%d %H:%M:%S.%f')))
+print('t0', t0)
+# running sum at each test end line
+cum = 0.0
+cum_at = {}
+for ln in sorted(tests):
+    cum += tests[ln]['dur']
+    cum_at[ln] = cum
+# for each test end, previous stamp and next stamp
+import bisect
+sl = [s[0] for s in stamps]
+pairs = []
+for ln in sorted(tests):
+    k = bisect.bisect_left(sl, ln)
+    if k == 0 or k >= len(sl):
+        continue
+    prev_l, prev_t = stamps[k - 1]
+    next_l, next_t = stamps[k]
+    gap = (next_t - prev_t).total_seconds()
+    if gap < 0.5:
+        wall = (prev_t - t0).total_seconds()
+        pairs.append((tests[ln]['order'], wall, cum_at[ln], wall - cum_at[ln], gap))
+print('bracketed', len(pairs))
+diffs = [p[3] for p in pairs]
+print('wall-minus-sum min %.3f max %.3f' % (min(diffs), max(diffs)))
+for p in pairs[:: max(1, len(pairs) // 15)]:
+    print('order %d wall %.2f sum %.2f diff %.3f gap %.3f' % p)
+print('last', pairs[-1])
+# last stamp before the run line
+runl = [i for i, l in enumerate(lines) if l.startswith('━ Test run with')][0]
+k = bisect.bisect_left(sl, runl)
+print('stamp before run line', stamps[k - 1], 'after', stamps[k] if k < len(stamps) else None)

@@ -32,7 +32,7 @@ import VariorumCore
 
 // MARK: - The rule, as a table (VX-326 — the fix's own pins; GUARDS)
 
-@Suite("VX-326 — the capture box's opening ask: the rule")
+@Suite("VX-326 — the capture box's opening ask: the rule", .leftWindowsLetGo)
 struct CaptureOpeningFocusRuleTests {
     private typealias Rule = CaptureOpeningFocus
 
@@ -117,7 +117,7 @@ private struct MountedBox {
 
 @MainActor
 @Suite("VX-326 — the capture box's opening ask waits for its window, takes only a free keyboard, once",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct CaptureOpeningFocusBoxTests {
     /// The launch's order, driven at the box: the ask arrives while the box
     /// is OUT of its window; it waits, and the arrival decides (a free
@@ -237,7 +237,7 @@ private func mountBar(
 
 @MainActor
 @Suite("VX-332 — every Bookcase mount asks for the caret, never stealing, and stands down for a tour",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct QuickEntryOpeningScopeTests {
     /// **THE PIN — RED ON OLD.** The shell opens on the Bookcase (the caret in
     /// its quick entry); a navigation to the Library and back mounts a NEW

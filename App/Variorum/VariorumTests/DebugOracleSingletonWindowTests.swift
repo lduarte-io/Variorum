@@ -51,7 +51,7 @@ nonisolated enum OracleSingletonWindows {
     .serialized,
     .enabled(
         if: OracleSingletonWindows.requested,
-        "unkeyed slots are written by every parallel suite's surfaces — run deliberately and alone with TEST_RUNNER_VARIORUM_ORACLE_SINGLETON_WINDOWS=1"))
+        "unkeyed slots are written by every parallel suite's surfaces — run deliberately and alone with TEST_RUNNER_VARIORUM_ORACLE_SINGLETON_WINDOWS=1"), .leftWindowsLetGo)
 struct DebugOracleSingletonWindowTests: DebugOracleWindowRig {
     /// **`PostDetailOracle.inspectorPanel` / `.titleShown` /
     /// `.beginTitleEditing` / `.sideColumnDividerFrame`** — four bare

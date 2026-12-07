@@ -1,0 +1,49 @@
+#!/bin/zsh
+# VX-1261 unit 2's SECOND-session leg runner (throwaway; its text is kept under notes/plans/vx-1261/probes/).
+# usage: u2b-leg.zsh PRODUCTS WDIR LEG EXPECT "ENV=V ENV2=V" [extra xcodebuild args ...] -- TYPE [TYPE ...]
+#   PRODUCTS: a DerivedData folder under App/Variorum (its Build/Products/*.xctestrun is run)
+#   WDIR: the evidence folder (under PRODUCTS' parent, ignored); ACTIVE=1 in the env list runs the leg
+#   through Tools/active-host. Writes LEG.meta (uptime, other builds, instances by path, the .ips count,
+#   Problem Reporter, the run line, restarts), LEG.log, LEG.xcresult, LEG.assert, then LEG.done.
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+P=$1; W=$2; leg=$3; expect=$4; envs=$5; shift 5
+mkdir -p $W
+X=$(ls $P/Build/Products/*.xctestrun | head -1)
+extra=(); while (( $# )) && [[ $1 != -- ]]; do extra+=("$1"); shift; done; shift
+only=(); for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+ips() { ls ~/Library/Logs/DiagnosticReports/Variorum-*.ips 2>/dev/null | wc -l | tr -d ' ' }
+inst() { { pgrep -lx Variorum; pgrep -lf "MacOS/Variorum$"; } | sort -u | tr '\n' ';' }
+active=0; [[ " $envs " == *" ACTIVE=1 "* ]] && active=1
+envs=${envs//ACTIVE=1/}
+{
+  print -r -- "LEG $leg START $(date '+%F %T')"
+  uptime
+  print -r -- "tree: $(git -C ~/dev/variorum-vx-1261 rev-parse --short HEAD) · products: $P · active: $active"
+  print -r -- "types (${#only}): $*"
+  print -r -- "env: $envs · extra: ${extra[*]}"
+  print -r -- "other builds: $(pgrep -fl 'xcodebuild|swift-build|swift-frontend' | cut -c1-120 | tr '\n' ';')"
+  print -r -- "instances at start: $(inst)"
+  print -r -- "ips at start: $(ips)"
+} > $W/$leg.meta
+if (( active )); then
+  env ${=envs} ../../Tools/active-host xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+    -resultBundlePath $W/$leg.xcresult "${extra[@]}" "${only[@]}" > $W/$leg.log 2>&1
+else
+  env ${=envs} xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+    -resultBundlePath $W/$leg.xcresult "${extra[@]}" "${only[@]}" > $W/$leg.log 2>&1
+fi
+rc=$?
+{
+  print -r -- "exit: $rc"
+  print -r -- "LEG $leg END $(date '+%F %T')"
+  uptime
+  print -r -- "instances at end: $(inst)"
+  print -r -- "ips at end: $(ips)"
+  print -r -- "problem reporter: $(pgrep -fl 'Problem Reporter' | tr '\n' ';')"
+  print -r -- "run line: $(LC_ALL=C grep -a 'Test run with' $W/$leg.log | tail -1)"
+  print -r -- "completed: $(LC_ALL=C grep -a 'Testing started completed' $W/$leg.log | tail -1 | sed -E 's/.*: ([0-9.]+) elapsed.*/\1/')"
+  print -r -- "restarts: $(LC_ALL=C grep -ac 'Restarting after unexpected exit' $W/$leg.log)"
+} >> $W/$leg.meta
+../../Tools/assert-tests-ran $W/$leg.xcresult $W/$leg.log --expect-at-least $expect > $W/$leg.assert 2>&1
+print -r -- "assert exit: $?" >> $W/$leg.meta
+print -r -- DONE > $W/$leg.done

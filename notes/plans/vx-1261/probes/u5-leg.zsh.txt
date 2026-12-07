@@ -1,0 +1,43 @@
+#!/bin/zsh
+# VX-1261 unit 5 leg runner — unit 3's runner (`u3-leg.zsh.txt`) without its activated branch (unit 5 runs the
+# normal host only), with sub-second stamps and the run's seconds (throwaway; its text is kept under
+# notes/plans/vx-1261/probes/).
+# usage: u5-leg.zsh PRODUCTS WDIR LEG EXPECT [extra xcodebuild args ...] -- TYPE [TYPE ...]
+#   Writes LEG.meta (uptime, other builds, instances by path, the .ips count, Problem Reporter, the run line,
+#   xcodebuild's "Testing started completed" seconds, restarts), LEG.log, LEG.xcresult, LEG.assert, then LEG.done.
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+P=$1; W=$2; leg=$3; expect=$4; shift 4
+mkdir -p $W
+X=$(ls $P/Build/Products/*.xctestrun | head -1)
+extra=(); while (( $# )) && [[ $1 != -- ]]; do extra+=("$1"); shift; done; shift
+only=(); for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+ips() { ls ~/Library/Logs/DiagnosticReports/Variorum-*.ips 2>/dev/null | wc -l | tr -d ' ' }
+inst() { { pgrep -lx Variorum; pgrep -lf "MacOS/Variorum$"; } | sort -u | tr '\n' ';' }
+now() { perl -MTime::HiRes=time -MPOSIX=strftime -e '$t=time; printf "%s.%03d", strftime("%T",localtime($t)), ($t-int($t))*1000' }
+{
+  print -r -- "LEG $leg START $(date '+%F') $(now)"
+  uptime
+  print -r -- "tree: $(git -C ~/dev/variorum-vx-1261 rev-parse --short HEAD) · products: $P"
+  print -r -- "types (${#only}): $*"
+  print -r -- "extra: ${extra[*]}"
+  print -r -- "other builds: $(pgrep -fl 'xcodebuild|swift-build|swift-frontend' | cut -c1-120 | tr '\n' ';')"
+  print -r -- "instances at start: $(inst)"
+  print -r -- "ips at start: $(ips)"
+} > $W/$leg.meta
+xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+  -resultBundlePath $W/$leg.xcresult "${extra[@]}" "${only[@]}" > $W/$leg.log 2>&1
+rc=$?
+{
+  print -r -- "exit: $rc"
+  print -r -- "LEG $leg END $(date '+%F') $(now)"
+  uptime
+  print -r -- "instances at end: $(inst)"
+  print -r -- "ips at end: $(ips)"
+  print -r -- "problem reporter: $(pgrep -fl 'Problem Reporter' | tr '\n' ';')"
+  print -r -- "run line: $(LC_ALL=C grep -a 'Test run with' $W/$leg.log | tail -1)"
+  print -r -- "completed: $(LC_ALL=C grep -a 'Testing started completed' $W/$leg.log | tail -1 | sed -E 's/.*: ([0-9.]+) elapsed.*/\1/')"
+  print -r -- "restarts: $(LC_ALL=C grep -ac 'Restarting after unexpected exit' $W/$leg.log)"
+} >> $W/$leg.meta
+../../Tools/assert-tests-ran $W/$leg.xcresult $W/$leg.log --expect-at-least $expect > $W/$leg.assert 2>&1
+print -r -- "assert exit: $?" >> $W/$leg.meta
+print -r -- DONE > $W/$leg.done

@@ -35,7 +35,7 @@ import VariorumCore
 
 // MARK: - The pure decisions (tables)
 
-@Suite("The stacked comment card's pure decisions (VX-179 U2)")
+@Suite("The stacked comment card's pure decisions (VX-179 U2)", .leftWindowsLetGo)
 struct CommentCardLayoutTests {
     /// **THE STACK** — each entry its own frame, top-down in the order given;
     /// one hairline BETWEEN entries with the air on both sides; the document
@@ -225,7 +225,7 @@ struct CommentCardLayoutTests {
 // MARK: - The mounted card
 
 @MainActor
-@Suite("The stacked comment card, mounted (VX-179 U2)", .serialized)
+@Suite("The stacked comment card, mounted (VX-179 U2)", .serialized, .leftWindowsLetGo)
 struct CommentCardViewTests {
     private static let ink = NSColor(srgbRed: 0.48, green: 0.44, blue: 0.27, alpha: 1)
     private static let rule = NSColor(srgbRed: 0.96, green: 0.95, blue: 0.89, alpha: 1)
@@ -660,7 +660,7 @@ struct CommentCardViewTests {
 // MARK: - The controller's road
 
 @MainActor
-@Suite("The stacked comment card through the decoration controller (VX-179 U2)", .serialized)
+@Suite("The stacked comment card through the decoration controller (VX-179 U2)", .serialized, .leftWindowsLetGo)
 struct CommentCardControllerTests {
     private func surface() -> (NSTextView, NSWindow) {
         let window = NSWindow(

@@ -1,0 +1,53 @@
+# VX-1261 unit 5 — classes every hosted test type by what its declaring file names (read only).
+# usage: python3 -I u5-classify.py App/Variorum/VariorumTests types.tsv rows.json
+
+import os,re,sys,collections,json
+root=sys.argv[1]; types_tsv=sys.argv[2]
+files={}
+for dp,dn,fn in os.walk(root):
+    if "scratchpad" in dp: continue
+    for f in fn:
+        if f.endswith(".swift"):
+            p=os.path.join(dp,f); txt=open(p,encoding="utf-8",errors="replace").read()
+            code="\n".join(l.split("//")[0] if not l.strip().startswith("///") else "" for l in txt.split("\n"))
+            files[os.path.relpath(p,root)]=(txt,code)
+decl=re.compile(r'^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|private|fileprivate|internal|final|nonisolated)\s+)*(struct|class|enum|actor)\s+([A-Za-z_][A-Za-z0-9_]*)',re.M)
+where={}
+for p,(t,c) in files.items():
+    for m in decl.finditer(c):
+        where.setdefault(m.group(2),p)
+KEYFILES={"AAAActiveHostHoldTests.swift","ActiveHostRecorderTests.swift","BookMintLandingTests.swift","CommentTextAreaTests.swift","LanePlusLandingTests.swift","LeftWindowsLetGoTests.swift","LibraryControlsFlowTests.swift","LibraryWhenGridKeysTests.swift","QuickEntryLaunchFocusTests.swift","SidebarSearchFieldTests.swift","TagColorEscapeTests.swift","TakesFindBoardTests.swift","VX347CommitLeavesMountTests.swift","WindowsTests.swift","zzzActiveHostCloseTests.swift"}
+sig={
+ "WIN": r'\.leftWindowsLetGo',
+ "STD": r'UserDefaults\.standard',
+ "FIX": r'PassphraseReminderLedger\.testSuiteName|crossingTestExportSuiteName|hostedTestsSuiteName|"BookCardTagsTests\.road"|"TakesLifecycleFaces-(label|archlabel)"|scratchHostedName|AppBootstrap\(testStoreURL|ProtectionRoadTestHarness',
+ "PB": r'NSPasteboard',
+ "KC": r'SecItem|kSecClass',
+ "PTR": r'NSEvent\.mouseLocation',
+ "EVT": r'sendEvent\(|postEvent\(|keyDown\(with|mouseDown\(with|CGEvent\(',
+ "NMD": r'NoteMemoryDefaults\.store',
+}
+fs={}
+for p,(t,c) in files.items():
+    s=set(k for k,r in sig.items() if re.search(r,c))
+    if os.path.basename(p) in KEYFILES: s.add("KEY")
+    fs[p]=s
+rows=[]
+for line in open(types_tsv):
+    i,ty,n,secs,res=line.rstrip("\n").split("\t")
+    p=where.get(ty)
+    s=fs.get(p,set()) if p else {"?"}
+    if "KEY" in s or "PTR" in s: cls="iii"
+    elif s & {"WIN","STD","FIX","PB","KC","EVT","NMD","?"}: cls="ii"
+    else: cls="i"
+    rows.append((ty,int(n),float(secs),p or "?",sorted(s),cls))
+json.dump(rows,open(sys.argv[3],"w"))
+agg=collections.defaultdict(lambda:[0,0,0.0])
+for ty,n,secs,p,s,cls in rows:
+    a=agg[cls]; a[0]+=1;a[1]+=n;a[2]+=secs
+for k in sorted(agg): print(k,"types",agg[k][0],"tests",agg[k][1],"secs %.1f"%agg[k][2])
+print("unmapped",[r[0] for r in rows if r[3]=="?"][:20])
+sig_agg=collections.defaultdict(lambda:[0,0.0])
+for ty,n,secs,p,s,cls in rows:
+    for k in s: sig_agg[k][0]+=1; sig_agg[k][1]+=secs
+for k,v in sorted(sig_agg.items()): print("signal",k,"types",v[0],"secs %.1f"%v[1])

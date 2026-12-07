@@ -77,7 +77,7 @@ private func count<V: NSView>(_ type: V.Type, in view: NSView) -> Int {
 // MARK: - The estimated tier
 
 @MainActor
-@Suite("Read pagination — the estimated domain (13c 2C)")
+@Suite("Read pagination — the estimated domain (13c 2C)", .leftWindowsLetGo)
 struct PageDomainTests {
     private let metrics = PageMetrics(charsPerLine: 50, linesPerPage: 20)
 
@@ -291,7 +291,7 @@ struct PageDomainTests {
 // MARK: - The exact tier
 
 @MainActor
-@Suite("Read pagination — the measured tier (13c 2C)")
+@Suite("Read pagination — the measured tier (13c 2C)", .leftWindowsLetGo)
 struct PagePaginatorTests {
     private let typography = PageTypography.standard
     private let geometry = PageGeometry.standard
@@ -461,7 +461,7 @@ struct PagePaginatorTests {
 // MARK: - Realization (hosted)
 
 @MainActor
-@Suite("Read pagination — the surface (13c 2C)", .serialized)
+@Suite("Read pagination — the surface (13c 2C)", .serialized, .leftWindowsLetGo)
 struct PagedReadViewTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

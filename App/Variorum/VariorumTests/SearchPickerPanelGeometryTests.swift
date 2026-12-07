@@ -36,7 +36,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("The sectioned picker panel draws every row it is given (13n-c walk D-W1 · D-W2)", .serialized)
+@Suite("The sectioned picker panel draws every row it is given (13n-c walk D-W1 · D-W2)", .serialized, .leftWindowsLetGo)
 struct SearchPickerPanelGeometryTests {
 
     private func pump(_ seconds: TimeInterval = 0.02) {

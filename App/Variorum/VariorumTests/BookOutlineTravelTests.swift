@@ -29,7 +29,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-96 — the reveal's pre-mount arm holds while the Outline's landing travels", .serialized)
+@Suite("VX-96 — the reveal's pre-mount arm holds while the Outline's landing travels", .serialized, .leftWindowsLetGo)
 struct BookOutlineTravelTests {
     /// One run-loop beat (synchronous — `RunLoop.run` is unavailable from an
     /// async context; the suites' own `pump`).

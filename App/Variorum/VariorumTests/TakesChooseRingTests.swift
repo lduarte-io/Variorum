@@ -130,7 +130,7 @@ private func chosen(_ db: AppDatabase, _ blockID: String) async throws -> String
 }
 
 @MainActor
-@Suite("Takes choose — the article ring (VX-222)", .serialized)
+@Suite("Takes choose — the article ring (VX-222)", .serialized, .leftWindowsLetGo)
 struct TakesChooseRingTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

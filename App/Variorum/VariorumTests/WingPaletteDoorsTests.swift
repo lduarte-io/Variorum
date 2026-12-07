@@ -42,7 +42,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-377 — Move/Copy to Wing from ⌘K: the doors, their gates, the keyboard selector, the re-ask", .serialized)
+@Suite("VX-377 — Move/Copy to Wing from ⌘K: the doors, their gates, the keyboard selector, the re-ask", .serialized, .leftWindowsLetGo)
 struct WingPaletteDoorsTests {
     // MARK: - Harness
 

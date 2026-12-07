@@ -19,7 +19,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Markdown formatting acts (13g batch 3 — L8/L9)")
+@Suite("Markdown formatting acts (13g batch 3 — L8/L9)", .leftWindowsLetGo)
 struct MarkdownActsTests {
 
     /// In the DECLARED ORDER — the rendered-submenu pin compares its rows

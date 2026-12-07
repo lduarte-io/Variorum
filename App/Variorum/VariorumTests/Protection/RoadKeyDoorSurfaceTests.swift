@@ -16,7 +16,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-308 U3 — the key doors' and the banner door's Mac faces (hosted) and their composition", .serialized)
+@Suite("VX-308 U3 — the key doors' and the banner door's Mac faces (hosted) and their composition", .serialized, .leftWindowsLetGo)
 struct RoadKeyDoorSurfaceTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)
@@ -166,7 +166,7 @@ struct RoadKeyDoorSurfaceTests {
 /// look copied leave the clipboard when the library closes behind the lobby (`finish`'s non-ready arm). RED ON OLD: the
 /// pre-VX-448 bootstrap cleared nothing at the lock (the 60-second timer was the only clear).
 @MainActor
-@Suite("VX-308 U3 — VX-448: the words leave the clipboard when the library locks (through AppBootstrap)", .serialized)
+@Suite("VX-308 U3 — VX-448: the words leave the clipboard when the library locks (through AppBootstrap)", .serialized, .leftWindowsLetGo)
 struct WordsClipboardLockRouteTests {
     @Test func aLibraryClosingBehindTheLobbyEmptiesTheWordsALookCopied() async {
         await withRoadDependencies {

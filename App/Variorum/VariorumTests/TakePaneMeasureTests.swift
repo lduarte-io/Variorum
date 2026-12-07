@@ -25,6 +25,7 @@ private func pumpMain(_ seconds: TimeInterval = 0.03) {
     RunLoop.main.run(until: Date().addingTimeInterval(seconds))
 }
 
+@Suite(.leftWindowsLetGo)
 @MainActor
 struct TakePaneMeasureTests {
     private func pumpedPaneHeight(hosting rootView: some View) -> CGFloat {

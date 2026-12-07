@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("librarywalkpolish VR-113 — the List's face on the lazy engine (pitch · separators · the stamp's edge)", .serialized)
+@Suite("librarywalkpolish VR-113 — the List's face on the lazy engine (pitch · separators · the stamp's edge)", .serialized, .leftWindowsLetGo)
 struct LibraryListFaceTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

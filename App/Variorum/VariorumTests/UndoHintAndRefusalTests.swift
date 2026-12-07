@@ -21,7 +21,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("Undo hint + refusal truth (13j J7/J8)")
+@Suite("Undo hint + refusal truth (13j J7/J8)", .leftWindowsLetGo)
 @MainActor
 struct UndoHintAndRefusalTests {
 

@@ -89,7 +89,7 @@ fileprivate struct PaneIndicatorHost: View {
 }
 
 @MainActor
-@Suite("Pane surface (13b 1a)", .serialized)
+@Suite("Pane surface (13b 1a)", .serialized, .leftWindowsLetGo)
 struct PaneSurfaceTests {
     private func pump(_ turns: Int = 4) {
         for _ in 0..<turns {
@@ -570,7 +570,7 @@ struct PaneSurfaceTests {
 /// rather than provoke one, and the real-mount evidence stays the compare
 /// soak's height invariant.
 @MainActor
-@Suite("Pane publish door (13b 4, round-3 MINOR-D/E/F)")
+@Suite("Pane publish door (13b 4, round-3 MINOR-D/E/F)", .leftWindowsLetGo)
 struct PanePublishDoorTests {
     /// A hand-drained main queue.
     private final class ManualScheduler {

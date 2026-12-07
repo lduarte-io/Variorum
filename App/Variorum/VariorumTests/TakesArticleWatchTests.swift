@@ -37,7 +37,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The Takes article's landing is watched by the one authority (18l-b U2)", .serialized)
+@Suite("The Takes article's landing is watched by the one authority (18l-b U2)", .serialized, .leftWindowsLetGo)
 struct TakesArticleWatchTests {
 
     // MARK: - Harness (`TakesArticleScrollTests`' pattern)

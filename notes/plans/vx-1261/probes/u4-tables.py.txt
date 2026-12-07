@@ -1,0 +1,77 @@
+import json
+from collections import defaultdict, Counter
+rows = json.load(open('joined2.json'))
+d = json.load(open('parsed.json'))
+TURN = 0.0229
+C = {
+ # type: (class, also, ev, what)
+ 'MobileNoteTrayTests': ('TURN', '', 'T', 'the slowest test read: the mount\'s 20 turns, then `settle(40)`/`settle(60)` after every activation (the stack sheet, Lenses, the lens, Done, Blocks, Leaving, the disclosure, Put back) — 620 turns, its whole 13.9 s'),
+ 'MobileBlockSelectionTests': ('TURN', '', 'T', '`settle(40)` after the mount and after every pick and verb, `settle(80)` after the confirm\'s write-back, `settle(60)` after a refresh'),
+ 'MobileScreenEdgeGroundsTests': ('TURN', 'SWEEP', 'T', 'scene-hosted and drawn to pixels; `settle(40)` at the mount, `settle(50)`/`settle(60)` after each activation, push and tab, `settle(30)` after a scroll; each case light and dark'),
+ 'MobileNoteTopRowTests': ('TURN', 'SWEEP', 'G', 'Write mounted per case (voice or dark); fixed settles between acts, a predicate wait (`settleUntil`) at some'),
+ 'MobileTabBarTests': ('TURN', '', 'G', 'the shell mounted per test; fixed settles after each tab, push and message'),
+ 'MobileFilterTests': ('TURN', '', 'G', 'the Library mounted per test; fixed settles after each filter door'),
+ 'MobileTrashTests': ('TURN', '', 'G', 'the Trash room mounted per test; fixed settles after each door and confirm'),
+ 'MobileVersionsTests': ('TURN', '', 'G', 'the Versions room mounted per test; fixed settles after each door and confirm'),
+ 'MobileShelfRenderedLayoutTests': ('TURN', 'SWEEP', 'G', 'the shelf mounted at eight screen sizes (one case each); fixed settles per size'),
+ 'MobileWriteScrollAuthorityTests': ('TURN', '', 'G', 'Write mounted per test; fixed settles after each scroll, return and keystroke'),
+ 'MobileFilterRowGeometryTests': ('TURN', 'SWEEP', 'T', 'its own rig `withHostedRow` mounts with twenty 20-ms turns (a `Task.sleep` loop the script counts as sleeps); 3 widths × 5 text sizes (× 2 voices in some)'),
+ 'MobileFaintOnDoorsRenderedTests': ('TURN', 'SWEEP', 'G', 'scene-hosted, drawn to pixels and read for contrast; each case voice × dark'),
+ 'MobileSettingsGearTests': ('TURN', 'SWEEP', 'T', '3 roots × 2 voices, each mounted (20 turns) and settled 30 turns — a loop over a built array the script does not resolve'),
+ 'MobilePhoneControlsTests': ('TURN', '', 'G', 'controls mounted per test; fixed settles'),
+ 'MobileRootTopGivesWayTests': ('TURN', 'SWEEP', 'G', 'the Library mounted per voice; fixed settles after each scroll'),
+ 'MobileDeletionTests': ('TURN', '', 'G', 'rooms mounted per test; fixed settles after each door and confirm'),
+ 'MobileProtectionPassphraseTests': ('TURN', '', 'G', 'the protection screens mounted per test; fixed settles after each door'),
+ 'MobileNoRawErrorPinTests': ('SCAN', '', 'T', 'the phone app\'s 101 source files (1.94 MB) through a comment stripper that walks an `Array` of `Character`s and builds a `String` at every position (`has(_:)`), Debug-built'),
+ 'MobileErrorLogPrivacyPinTests': ('SCAN', '', 'T', 'the same stripper over `Shared/` and `VariorumMobile/`'),
+ 'MobileRefusalLeavesItsNoteTests': ('TURN', '', 'G', 'Write mounted per test; fixed settles after each refusal and leaving'),
+ 'MobileLibraryPagingTests': ('TURN', '', 'T', 'a scroll walk with `settle(6)` per step (an event-ended loop), then fixed `settle(40)` after each act'),
+ 'MobilePageLeavingTests': ('TURN', '', 'G', 'the shell mounted; fixed settles after each page change'),
+ 'MobilePhoneOwnLookTests': ('TURN', 'SWEEP', 'G', 'Write mounted per case (dark)'),
+ 'MobileHiddenPageKeyboardTests': ('TURN', '', 'G', 'the shell mounted; fixed settles after each tab'),
+ 'MobilePerfFixtureTests': ('WORK', '', 'T', 'the first test to ask builds the shared 100k-word world (`PerfWorlds.big.get()`, once per host) — its shape is the claim'),
+ 'MobileFieldPlaceholderRenderedTests': ('TURN', 'SWEEP', 'G', 'scene-hosted and drawn; each case voice × dark'),
+}
+def cls(t):
+    return C.get(t, ('?', '', '', ''))
+# suites
+agg = defaultdict(lambda: {'n': 0, 'dur': 0.0, 'first': None, 'turnsec': 0.0, 'sleepsec': 0.0, 'cases': 0})
+for x in rows:
+    a = agg[x['type']]
+    a['n'] += 1; a['dur'] += x['dur']; a['first'] = a['first'] or x['order']
+    a['turnsec'] += x['turnsec']; a['sleepsec'] += x['sleepsec']; a['cases'] += (x['cases'] or 0)
+sa = sorted(agg.items(), key=lambda kv: -kv[1]['dur'])
+disp = {}
+for x in rows: disp[x['type']] = x['suite']
+print('| # | Suite (TYPE) | Tests (cases) | Seconds | First order | Fixed waits counted (s) | Class | Also | Ev. | What the seconds are |')
+print('|---|---|---|---|---|---|---|---|---|---|')
+tot20 = 0; bycls = Counter(); bycls_n = Counter()
+for i, (k, a) in enumerate(sa[:20]):
+    c = cls(k)
+    if c[2] == 'G':
+        share = 100 * (a['turnsec'] + a['sleepsec']) / a['dur']
+        c = (c[0], c[1], 'C', 'fixed turns explain %.0f %% of its seconds (COUNTED); not read line by line — %s' % (share, c[3]))
+    tot20 += a['dur']; bycls[c[0]] += a['dur']; bycls_n[c[0]] += 1
+    print('| %d | `%s` | %d%s | %.1f | %d | %.1f | %s | %s | %s | %s |' % (
+        i + 1, k, a['n'], (' (%d cases)' % a['cases']) if a['cases'] else '', a['dur'], a['first'], a['turnsec'] + a['sleepsec'], c[0], c[1], c[2], c[3]))
+print()
+print('Twenty slowest suites %.1f s:' % tot20, ' · '.join('%s %d suites %.1f s' % (k, bycls_n[k], v) for k, v in bycls.most_common()))
+print()
+st = sorted(rows, key=lambda x: -x['dur'])
+print('| # | Seconds | Order | Test | Suite (TYPE) | Fixed turns counted | Class | Also |')
+print('|---|---|---|---|---|---|---|---|')
+b2 = Counter(); n2 = Counter()
+for i, x in enumerate(st[:50]):
+    c = cls(x['type'])
+    also = c[1]
+    if x['cases'] and 'SWEEP' not in also: also = (also + ' SWEEP').strip()
+    b2[c[0]] += x['dur']; n2[c[0]] += 1
+    if x['turns'] and x['turns'] * TURN > 1.15 * x['dur']:
+        tc = 'over-read (%d counted; capped at the test)' % x['turns']
+    else:
+        tc = '%d (%.1f s)' % (x['turns'], x['turnsec']) if x['turns'] else ('— (20-ms sleep loop %.1f s)' % x['sleepsec'] if x['sleepsec'] else '—')
+    name = x['name'] if len(x['name']) <= 72 else x['name'][:71] + '…'
+    print('| %d | %.2f | %d | `%s`%s | `%s` | %s | %s | %s |' % (
+        i + 1, x['dur'], x['order'], name, (' ×%d' % x['cases']) if x['cases'] else '', x['type'], tc, c[0], also))
+print()
+print('Fifty slowest tests %.1f s:' % sum(x['dur'] for x in st[:50]), ' · '.join('%s %d tests %.1f s' % (k, n2[k], v) for k, v in b2.most_common()))

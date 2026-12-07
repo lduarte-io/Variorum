@@ -27,7 +27,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-441 — Write's find readout follows you: 2 of 15", .serialized)
+@Suite("VX-441 — Write's find readout follows you: 2 of 15", .serialized, .leftWindowsLetGo)
 struct FindReadoutTests {
     private typealias Readout = FindReadout
 

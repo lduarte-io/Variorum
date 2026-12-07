@@ -30,7 +30,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Inline editor height report (18k C2)", .serialized)
+@Suite("Inline editor height report (18k C2)", .serialized, .leftWindowsLetGo)
 struct InlineHeightReportTests {
     @MainActor private final class ReportLog {
         var reports: [CGFloat] = []

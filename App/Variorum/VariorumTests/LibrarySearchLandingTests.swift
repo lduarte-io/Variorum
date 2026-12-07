@@ -35,7 +35,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("13o U2 — land-at-match (the find seed)", .serialized)
+@Suite("13o U2 — land-at-match (the find seed)", .serialized, .leftWindowsLetGo)
 struct LibrarySearchLandingTests {
     // MARK: - The seed (pure)
 

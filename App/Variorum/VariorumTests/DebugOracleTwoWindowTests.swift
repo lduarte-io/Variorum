@@ -221,7 +221,7 @@ extension DebugOracleWindowRig {
 }
 
 @MainActor
-@Suite("The keyed DEBUG oracles answer for the window still open (18k UNIT C4)", .serialized)
+@Suite("The keyed DEBUG oracles answer for the window still open (18k UNIT C4)", .serialized, .leftWindowsLetGo)
 struct DebugOracleTwoWindowTests: DebugOracleWindowRig {
     /// **`BookOutlineGeometry.focusDoors` — the review's clearest instance —
     /// and the navigator's frame beside it.** The same book in two windows:

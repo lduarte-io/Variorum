@@ -27,7 +27,7 @@ import WebKit
 @testable import Variorum
 
 @MainActor
-@Suite("VX-560 — ⌘← / ⌘→ are Back and Forward outside text", .serialized)
+@Suite("VX-560 — ⌘← / ⌘→ are Back and Forward outside text", .serialized, .leftWindowsLetGo)
 struct BrowserNavKeysTests {
     private typealias Keys = BrowserNavKeys
     private static let left = PageTurnKeys.leftArrowKeyCode

@@ -1,0 +1,18 @@
+#!/bin/zsh
+# VX-1261 unit 3 (L2), window 1's driver: the legs in order, each through u3-leg.zsh; W1.alldone at the end.
+# A = the AFTER products (the rig's event waits); B = the BEFORE products (unit 2's final, the fixed settles) —
+# the two differ in App/Variorum/VariorumTests/LibraryControlsFlowTests.swift only.
+R=<the session scratch>/u3-leg.zsh
+A=DerivedData/vx1261-u3; B=DerivedData/vx1261-u2; W=DerivedData/vx1261-u3/w1
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+mkdir -p $W
+rig=(LibraryControlsFlowRuleTests LibraryControlsStableWidthsTests LibraryControlsGeometryTests VX350NarrowLibraryTests)
+$R $A $W SCAN 6 "" -- LeftWindowsCoverageTests
+for n in 1 2 3; do
+  $R $A $W A$n 26 "" -- $rig
+  $R $B $W B$n 26 "" -- $rig
+done
+$R $A $W AUDIT 26 "TEST_RUNNER_VARIORUM_LIBRARY_RIG_AUDIT=1" -- $rig
+$R $A $W LATE 8 "TEST_RUNNER_VARIORUM_LIBRARY_RIG_LISTING_HOLD=1500" -- LibraryControlsGeometryTests
+$R $A $W NEVER 2 "TEST_RUNNER_VARIORUM_LIBRARY_RIG_LISTING_HOLD=never" -- VX350NarrowLibraryTests
+print -r -- "ALL DONE $(date '+%F %T')" > $W/W1.alldone

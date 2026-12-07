@@ -30,7 +30,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The confirmations setting — the doors (18i, R-Q5)", .serialized)
+@Suite("The confirmations setting — the doors (18i, R-Q5)", .serialized, .leftWindowsLetGo)
 struct ConfirmationsSettingTests {
     private static let joinReceipt = "Blocks joined — \u{2325}\u{2318}Z undoes it."
 

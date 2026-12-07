@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Phantom space & the A46 click (13c 1C)", .serialized)
+@Suite("Phantom space & the A46 click (13c 1C)", .serialized, .leftWindowsLetGo)
 struct PhantomSpaceTests {
     private func pump(_ turns: Int = 3) {
         for _ in 0..<turns {

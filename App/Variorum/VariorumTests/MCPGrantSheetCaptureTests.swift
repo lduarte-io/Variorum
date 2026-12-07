@@ -23,7 +23,7 @@ import VariorumCore
 @MainActor
 @Suite(
     "13n-c U1 — the grant sheet's confirm, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u1"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u1"), .leftWindowsLetGo)
 struct MCPGrantSheetCaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

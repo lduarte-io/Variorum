@@ -31,7 +31,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("VX-798 — Edit ▸ Spelling and Grammar, the one-shot pair", .serialized)
+@Suite("VX-798 — Edit ▸ Spelling and Grammar, the one-shot pair", .serialized, .leftWindowsLetGo)
 struct SpellingDoorTests {
     // MARK: - The declarations (P-1)
 

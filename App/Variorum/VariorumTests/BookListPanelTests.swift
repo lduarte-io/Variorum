@@ -44,7 +44,7 @@ private func panelEntry(_ id: String, _ title: String) -> Queries.ReadingEntry {
 
 // MARK: - The rule (pure)
 
-@Suite("VX-1105 — the List panel's rule (pure)")
+@Suite("VX-1105 — the List panel's rule (pure)", .leftWindowsLetGo)
 struct BookListPanelRuleTests {
     @Test func thePanelShowsTheSelectionOnlyWhileOpenAndListed() {
         let entries = [panelEntry("a", "alpha"), panelEntry("b", "beta")]
@@ -77,7 +77,7 @@ struct BookListPanelRuleTests {
 // MARK: - The List's model (state)
 
 @MainActor
-@Suite("VX-1105 — the List panel's state on the List's model", .serialized)
+@Suite("VX-1105 — the List panel's state on the List's model", .serialized, .leftWindowsLetGo)
 struct BookListPanelStateTests {
     @Test func aRowsActSelectsAndOpensAndCloseKeepsTheSelection() async throws {
         try await withMintLandingBook(posts: 3) { session, db, readingID, postIDs, _ in
@@ -108,7 +108,7 @@ private final class PanelLandings {
 }
 
 @MainActor
-@Suite("VX-1105 — the List panel, mounted", .serialized)
+@Suite("VX-1105 — the List panel, mounted", .serialized, .leftWindowsLetGo)
 struct BookListPanelMountedTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -356,7 +356,7 @@ struct BookListPanelMountedTests {
 // MARK: - The width (both voices)
 
 @MainActor
-@Suite("VX-1105 — the List panel's width: the Library's rule, whole on the window", .serialized)
+@Suite("VX-1105 — the List panel's width: the Library's rule, whole on the window", .serialized, .leftWindowsLetGo)
 struct BookListPanelWidthTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

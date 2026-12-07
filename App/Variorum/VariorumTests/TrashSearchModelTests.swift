@@ -93,7 +93,7 @@ private final class Held {
 }
 
 @MainActor
-@Suite("VX-93 — the Trash's search, the model", .serialized)
+@Suite("VX-93 — the Trash's search, the model", .serialized, .leftWindowsLetGo)
 struct TrashSearchModelTests {
 
     // MARK: - The field's words (R-980-12)
@@ -395,7 +395,7 @@ struct TrashSearchModelTests {
 // MARK: - The face, mounted
 
 @MainActor
-@Suite("VX-93 — the Trash's search field, mounted", .serialized)
+@Suite("VX-93 — the Trash's search field, mounted", .serialized, .leftWindowsLetGo)
 struct TrashSearchFieldTests {
 
     private func mount(

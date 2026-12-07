@@ -35,7 +35,7 @@ import VariorumCore
 
 // MARK: - The pure history (W16)
 
-@Suite("Navigation history (13f batch 3, W16)")
+@Suite("Navigation history (13f batch 3, W16)", .leftWindowsLetGo)
 struct NavigationHistoryTests {
     @Test func visitingBuildsTheTrailAndReVisitingTheCurrentIsANoOp() {
         var history = NavigationHistory()
@@ -102,7 +102,7 @@ struct NavigationHistoryTests {
 
 // MARK: - The pure Open list (W3/A27)
 
-@Suite("Open notes (13f batch 3, W3/A27; ordering flipped 13f batch 4, round 7.1)")
+@Suite("Open notes (13f batch 3, W3/A27; ordering flipped 13f batch 4, round 7.1)", .leftWindowsLetGo)
 struct OpenNotesTests {
     /// **A RULED FLIP** (her sitting round 7.1: *"insertion order"*).
     /// Batch 3's pin here read `["c","b","a"]` and "re-opening MOVES";
@@ -282,7 +282,7 @@ struct OpenNotesTests {
 
 // MARK: - The names (the chip's and the strip's words)
 
-@Suite("Workspace naming (13f batch 3)")
+@Suite("Workspace naming (13f batch 3)", .leftWindowsLetGo)
 struct WorkspaceNamingTests {
     @Test func everyDestinationKindNamesItself() {
         let titles = [
@@ -338,7 +338,7 @@ struct WorkspaceNamingTests {
 // MARK: - The model (recording + the free-tiling rider)
 
 @MainActor
-@Suite("Workspace model (13f batch 3)")
+@Suite("Workspace model (13f batch 3)", .leftWindowsLetGo)
 struct WorkspaceModelTests {
     @Test func arrivingRecordsBothTheTrailAndTheStrip() {
         let workspace = WorkspaceModel()
@@ -568,7 +568,7 @@ private func poll(
 // MARK: - The doors (registry + shell routing)
 
 @MainActor
-@Suite("The navigation doors (13f batch 3)")
+@Suite("The navigation doors (13f batch 3)", .leftWindowsLetGo)
 struct NavigationDoorsTests {
     /// THE COLLISION SWEEP, MADE PERMANENT (the 13d A14 precedent). The
     /// sweep found ⌘[ and ⌘] free across `keyEquivalent`, every

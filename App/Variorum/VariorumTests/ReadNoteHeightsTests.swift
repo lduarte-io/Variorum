@@ -17,7 +17,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("Note Read's landing arithmetic (18l U1)")
+@Suite("Note Read's landing arithmetic (18l U1)", .leftWindowsLetGo)
 struct ReadNoteLandingArithmeticTests {
     private func residual(
         top: CGFloat, height: CGFloat = 100, viewport: CGFloat = 700, anchor: CGFloat,
@@ -223,7 +223,7 @@ struct ReadNoteLandingArithmeticTests {
 // MARK: - The derived heights against what the rows DREW (the calibration)
 
 @MainActor
-@Suite("Note Read's derived heights match what its rows draw (18l U1)", .serialized)
+@Suite("Note Read's derived heights match what its rows draw (18l U1)", .serialized, .leftWindowsLetGo)
 struct ReadNoteHeightsCalibrationTests {
     /// Held within a FIFTH either way, as a ratio — F3's calibration rule: the
     /// estimate's error is proportional (a model of wrapping), and a derived

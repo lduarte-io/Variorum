@@ -29,7 +29,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-580 — the sidebar's untitled notes show their first words", .serialized)
+@Suite("VX-580 — the sidebar's untitled notes show their first words", .serialized, .leftWindowsLetGo)
 struct SidebarRowLeadsTests {
     // MARK: - The derivation
 

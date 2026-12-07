@@ -14,8 +14,13 @@
 //  table is in the run record § U5). THE TEST RUNNER DOES NOT: it keeps every
 //  dismissed host's panel alive and observing for the test's lifetime
 //  (W1, u5c: 1 → 2 → 3 per opening), even with every turn drained in its own
-//  `autoreleasepool` (u5c) — its cause is UNTRACED (not the pool this rig
-//  drains). So `CommentPanelReleaseTests` keeps running and printing its census,
+//  `autoreleasepool` (u5c): while a test awaits, AppKit's window work
+//  autoreleases every window — the dismissed hosts' sheet and popover windows,
+//  which hold the panels, among them — into the runner's never-popped
+//  main-thread pool, which no pool of this rig reaches (three awaited yields in
+//  the measured cases; fewer was not measured —
+//  `notes/plans/vx-1261/unit-2-leftovers.md`, PIECE 1). So
+//  `CommentPanelReleaseTests` keeps running and printing its census,
 //  and each alive/observing expectation sits inside a NON-INTERMITTENT
 //  `withKnownIssue` naming that runner fact: the suite stays green while the
 //  runner retains, and FAILS LOUDLY the day the runner starts releasing — the
@@ -122,12 +127,15 @@ private enum CommentHostRig {
     /// **One DRAINED turn** (VX-282 U5c — the coordinator's ruling): the queued
     /// app events dispatched and the run loop given a slice — the main queue,
     /// SwiftUI's updates and AppKit's presentation work all run inside it —
-    /// INSIDE its own `autoreleasepool`, so whatever that work autoreleases
-    /// (a dismissed popover's or sheet's window, its hosting controller) drains
-    /// at the turn's end, as the app's run loop drains a pool per event. No
-    /// `Task.sleep`: a sleep hands the slice to the runner's own loop, whose
+    /// INSIDE its own `autoreleasepool`, so what the slice itself autoreleases
+    /// drains at the turn's end, as the app's run loop drains a pool per event.
+    /// No `Task.sleep`: a sleep hands the slice to the runner's own loop, whose
     /// long-lived pool (TEXTKIT2_NOTES §3) is what kept dismissed panels alive
-    /// at W1. A `Task.yield` keeps the test task's own continuations fair.
+    /// at W1. The `Task.yield` that keeps the test task's own continuations
+    /// fair hands that loop passes too, and AppKit's window work there
+    /// autoreleases every window, the dismissed hosts' among them, into that
+    /// pool (a window outlived its test after three awaited yields, the fewest
+    /// measured) — so these turns do not free a dismissed panel either.
     static func turns(_ count: Int = 20) async {
         for _ in 0..<count {
             drainedSlice()
@@ -386,7 +394,7 @@ private final class CommentTakePanelRig {
 /// process — two hosts presenting at once would read each other's windows.
 /// (`-only-testing:VariorumTests/CommentPanelHostSuites` runs both.)
 @MainActor
-@Suite("VX-282 U5 — the comments panel's hosts", .serialized)
+@Suite("VX-282 U5 — the comments panel's hosts", .serialized, .leftWindowsLetGo)
 struct CommentPanelHostSuites {
 
 // MARK: - VX-229 — a dismissed host lets go of its panel
@@ -409,8 +417,9 @@ struct CommentPanelReleaseTests {
     /// dismissal NONE of the three panels' models is alive, none observes the
     /// store, and a comment written afterwards is re-read by nobody — exactly
     /// what the running app showed (0 · 0 · 0 after every set of cycles). The
-    /// drained-pool turns are what make the runner model the app here (W1's red
-    /// was the runner's own retention). Each step's census is printed to the
+    /// drained-pool turns model the app's pool per event for what each slice
+    /// autoreleases; they do not reach the runner's own retention (W1's red,
+    /// the file's header). Each step's census is printed to the
     /// log. The alive/observing expectations are a KNOWN ISSUE in this runner
     /// (the file's header) — non-intermittent, so the day the runner releases,
     /// this cell fails loudly and goes back to a plain guard.

@@ -60,7 +60,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-668 — a parked restore landing lands after a frame-constant rewrite (the VX-677 run)", .serialized)
+@Suite("VX-668 — a parked restore landing lands after a frame-constant rewrite (the VX-677 run)", .serialized, .leftWindowsLetGo)
 struct RestoreLandingRewriteHopTests {
     // MARK: - Harness (`RestoreLandingInspectorTests`' real-detail pattern)
 

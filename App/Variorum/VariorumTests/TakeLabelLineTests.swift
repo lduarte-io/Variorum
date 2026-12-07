@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-352 — the take card's header keeps the label's own words (placed widths)", .serialized)
+@Suite("VX-352 — the take card's header keeps the label's own words (placed widths)", .serialized, .leftWindowsLetGo)
 struct TakeLabelLineTests {
     private static let label = "claude-code \u{00B7} english"
 

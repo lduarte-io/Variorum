@@ -86,7 +86,7 @@ private func reading(_ db: AppDatabase, _ id: String) async throws -> Reading {
 }
 
 @MainActor
-@Suite("The Collecting pane's doors (13i-d U3)", .serialized)
+@Suite("The Collecting pane's doors (13i-d U3)", .serialized, .leftWindowsLetGo)
 struct BookCollectingDoorsTests {
     // MARK: - The doors into the sheet (§4)
 

@@ -13,7 +13,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Typed arrows in the editor (Act 10 item 12)", .serialized)
+@Suite("Typed arrows in the editor (Act 10 item 12)", .serialized, .leftWindowsLetGo)
 struct TypedArrowFaceTests {
     /// The substitution lands on its own event turn (the undo-separation
     /// mechanism) — one pump is that turn.

@@ -146,7 +146,7 @@ private func appSource(_ relative: String) throws -> String {
 // MARK: - The key and the declaration
 
 @MainActor
-@Suite("VX-911 — the band files without opening: the key and the declaration")
+@Suite("VX-911 — the band files without opening: the key and the declaration", .leftWindowsLetGo)
 struct QuickEntryFileWithoutOpeningDeclarationTests {
     /// ⌘⏎ is the key — Return and the keypad's Enter, caps lock and the keypad
     /// flags not meaning (13d F-2's mask); no other modifier set is it, and
@@ -250,7 +250,7 @@ struct QuickEntryFileWithoutOpeningDeclarationTests {
 // MARK: - The model's road
 
 @MainActor
-@Suite("VX-911 — the band files without opening: the model's road", .serialized)
+@Suite("VX-911 — the band files without opening: the model's road", .serialized, .leftWindowsLetGo)
 struct QuickEntryFileWithoutOpeningModelTests {
     /// THE CONTRACT: ⏎'s own road (the words filed exactly), nothing opens,
     /// the box clears, and the quiet receipt says the Pool — carrying Open ›,
@@ -368,7 +368,7 @@ struct QuickEntryFileWithoutOpeningModelTests {
 // MARK: - The key, mounted
 
 @MainActor
-@Suite("VX-911 — the band files without opening: ⌘⏎ in the mounted box", .serialized)
+@Suite("VX-911 — the band files without opening: ⌘⏎ in the mounted box", .serialized, .leftWindowsLetGo)
 struct QuickEntryFileWithoutOpeningKeyTests {
     private func mountBar(_ session: AppSession, opened: Opened) async throws -> (NSWindow, CaptureNSTextView) {
         let hosting = NSHostingView(rootView: QuickEntryBar(

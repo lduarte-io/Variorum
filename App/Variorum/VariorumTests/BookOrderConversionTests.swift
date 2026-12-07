@@ -71,7 +71,7 @@ private func withBooksWorld<T>(
 }
 
 @MainActor
-@Suite("Book order + smart conversion faces (13c 2D — A31, N38)", .serialized)
+@Suite("Book order + smart conversion faces (13c 2D — A31, N38)", .serialized, .leftWindowsLetGo)
 struct BookOrderConversionTests {
     // MARK: - The order vocabulary (pure)
 

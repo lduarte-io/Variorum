@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A restore says where it landed (VX-431)", .serialized)
+@Suite("A restore says where it landed (VX-431)", .serialized, .leftWindowsLetGo)
 struct RestoreLandingTests {
     // MARK: - Harness (`ModeSwitchFeelTests`' real-detail pattern)
 

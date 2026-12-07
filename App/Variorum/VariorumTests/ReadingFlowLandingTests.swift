@@ -86,7 +86,7 @@ private struct FlowHost: View {
 }
 
 @MainActor
-@Suite("Read ▸ Scroll's chapter landing (ladder R1-4, pin-first; batch H)", .serialized)
+@Suite("Read ▸ Scroll's chapter landing (ladder R1-4, pin-first; batch H)", .serialized, .leftWindowsLetGo)
 struct ReadingFlowLandingTests {
     /// ONE tolerance with the finisher's (ladder R2-7).
     static let landingTolerance: CGFloat = ReadingFlowView.landingTolerance

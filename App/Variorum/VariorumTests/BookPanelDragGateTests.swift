@@ -53,7 +53,7 @@ private func settle(
 
 @MainActor
 @Suite("17y (e) — the Book Panel's gates speak; a handle that cannot drag is not drawn",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct BookPanelDragGateTests {
     /// A book "Orbit" with chapters one (n1, n2) and two (n3), sorted by a
     /// STAMP order (entry date, newest first) unless `manual`.

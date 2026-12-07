@@ -89,7 +89,7 @@ func withMintLandingBook<T>(
 }
 
 @MainActor
-@Suite("VX-1039 — a note made inside a book ends on the page, live, the caret in it", .serialized)
+@Suite("VX-1039 — a note made inside a book ends on the page, live, the caret in it", .serialized, .leftWindowsLetGo)
 struct BookMintLandingTests {
     static let windowWidth: CGFloat = 1100
     static let windowHeight: CGFloat = 760

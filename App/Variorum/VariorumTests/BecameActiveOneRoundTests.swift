@@ -21,7 +21,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1110 B3 — one became-active round per click into the app", .serialized)
+@Suite("VX-1110 B3 — one became-active round per click into the app", .serialized, .leftWindowsLetGo)
 struct BecameActiveOneRoundTests {
     @MainActor
     private final class Asks {

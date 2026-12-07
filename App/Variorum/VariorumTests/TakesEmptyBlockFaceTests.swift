@@ -27,7 +27,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The empty block's face and the article door's edge (17p a, row 2)", .serialized)
+@Suite("The empty block's face and the article door's edge (17p a, row 2)", .serialized, .leftWindowsLetGo)
 struct TakesEmptyBlockFaceTests {
 
     // MARK: - Harness

@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("18l-c U7 — search in Takes, on a mounted board", .serialized)
+@Suite("18l-c U7 — search in Takes, on a mounted board", .serialized, .leftWindowsLetGo)
 struct TakesFindBoardTests {
 
     // MARK: - Harness (`TakesArticleWatchTests`' pattern)

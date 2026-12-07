@@ -32,7 +32,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The masthead's time stamp (18h batch 1, row 9 — her R-Q7)", .serialized)
+@Suite("The masthead's time stamp (18h batch 1, row 9 — her R-Q7)", .serialized, .leftWindowsLetGo)
 struct MastheadStampTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

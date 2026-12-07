@@ -45,7 +45,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The stamp oracles' ownership (13u4 UNIT S2 — row 51)", .serialized)
+@Suite("The stamp oracles' ownership (13u4 UNIT S2 — row 51)", .serialized, .leftWindowsLetGo)
 struct StampOracleOwnershipTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

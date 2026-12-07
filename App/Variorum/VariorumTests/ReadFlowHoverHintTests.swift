@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A book's Read flow keeps hints off the prose (VX-142)", .serialized)
+@Suite("A book's Read flow keeps hints off the prose (VX-142)", .serialized, .leftWindowsLetGo)
 struct ReadFlowHoverHintTests {
     /// ASCII on purpose: `dump` escapes non-ASCII, and a sentinel nothing
     /// else in the view could ever say.

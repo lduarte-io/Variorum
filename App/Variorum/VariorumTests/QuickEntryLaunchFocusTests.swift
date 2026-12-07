@@ -174,7 +174,7 @@ enum LaunchFocusRig {
 
 @MainActor
 @Suite("VX-326 — the shell opening on the Bookcase puts the caret in its quick entry, never stealing",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct QuickEntryLaunchFocusTests {
     /// **RED ON OLD** (the last cell): the launch — the opening face swapped
     /// for the shell, the window key afterwards — ends with the caret in the

@@ -53,7 +53,7 @@ private func anyFace(_ text: NSAttributedString, _ range: Range<Int>) -> Bool {
 }
 
 @MainActor
-@Suite("VX-296 — the caret-aware face in the Write editor")
+@Suite("VX-296 — the caret-aware face in the Write editor", .leftWindowsLetGo)
 struct MarkdownCaretFaceTests {
 
     /// **HER PIN — RED ON OLD.** ⌘I's pair (`**`, the caret between), then
@@ -347,7 +347,7 @@ fileprivate struct CaretPaneHost: View {
 }
 
 @MainActor
-@Suite("VX-296 — the caret-aware face in a live pane", .serialized)
+@Suite("VX-296 — the caret-aware face in a live pane", .serialized, .leftWindowsLetGo)
 struct PaneMarkdownCaretFaceTests {
     private func pump(_ turns: Int = 4) {
         for _ in 0..<turns {
@@ -443,7 +443,7 @@ struct PaneMarkdownCaretFaceTests {
 /// left the badge where the old layout put it until the next scroll, pointer
 /// or edit.
 @MainActor
-@Suite("VX-282 R1-2 — a caret settle that re-wraps moves the overlays", .serialized)
+@Suite("VX-282 R1-2 — a caret settle that re-wraps moves the overlays", .serialized, .leftWindowsLetGo)
 struct SettleRewrapOverlayTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

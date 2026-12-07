@@ -60,7 +60,7 @@ private func withRenameWorld<T>(
 }
 
 @MainActor
-@Suite("VX-804 — a rename in Book Settings repaints the open book", .serialized)
+@Suite("VX-804 — a rename in Book Settings repaints the open book", .serialized, .leftWindowsLetGo)
 struct BookRenameRepaintTests {
     private func pump(_ seconds: TimeInterval) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

@@ -20,7 +20,7 @@ import SwiftUI
 import Testing
 @testable import Variorum
 
-@Suite("The appearance choice (18j, her R-Q12)")
+@Suite("The appearance choice (18j, her R-Q12)", .leftWindowsLetGo)
 @MainActor
 struct AppearanceChoiceTests {
     /// A scrubbed defaults suite — never `.standard`, which the dev-store

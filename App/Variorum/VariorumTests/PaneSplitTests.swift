@@ -37,7 +37,7 @@ import VariorumCore
 
 // MARK: - The mount rule (gate (b); condition (c)'s pure half)
 
-@Suite("The pane mount rule (13f batch 4, W1/A25)")
+@Suite("The pane mount rule (13f batch 4, W1/A25)", .leftWindowsLetGo)
 struct PaneMountTests {
     /// **THE UNREPRESENTABILITY, as arithmetic.** P-3 across panes is this
     /// one property and nothing else: whatever the pane collection, exactly
@@ -82,7 +82,7 @@ struct PaneMountTests {
 
 // MARK: - The divider's arithmetic
 
-@Suite("Pane layout (13f batch 4)")
+@Suite("Pane layout (13f batch 4)", .leftWindowsLetGo)
 struct PaneLayoutTests {
     @Test func evenFractionsSplitTheRowAndTheWidthsAgree() {
         #expect(PaneLayout.evenFractions(paneCount: 1).isEmpty)
@@ -119,7 +119,7 @@ struct PaneLayoutTests {
 // MARK: - The split's acts
 
 @MainActor
-@Suite("The split (13f batch 4, W1/A25)")
+@Suite("The split (13f batch 4, W1/A25)", .leftWindowsLetGo)
 struct PaneSplitModelTests {
     @Test func openBesideMintsASecondPaneShowingTheOtherNote() {
         let workspace = WorkspaceModel()
@@ -315,7 +315,7 @@ struct PaneSplitModelTests {
 // MARK: - The book's half of the mount rule
 
 @MainActor
-@Suite("A book in an unfocused pane (13f batch 4)")
+@Suite("A book in an unfocused pane (13f batch 4)", .leftWindowsLetGo)
 struct PaneBookBlurTests {
     /// The mount rule reaches a BOOK through the book's OWN single focus
     /// authority (`BookViewModel.focusedPostID`, 13b 3E's fold) — a second
@@ -358,7 +358,7 @@ struct PaneBookBlurTests {
 // MARK: - The doors, and THE GATE'S CONDITION (c)(1)
 
 @MainActor
-@Suite("The split's doors (13f batch 4)")
+@Suite("The split's doors (13f batch 4)", .leftWindowsLetGo)
 struct PaneSplitDoorTests {
     @Test func theSplitDoorsAreDeclaredAndGreyWhereTheyCannotAct() {
         for id in [CapabilityID.openBeside, .closeSplit] {
@@ -484,7 +484,7 @@ struct PaneSplitDoorTests {
 // MARK: - THE GATE'S CONDITION (c)(2)
 
 @MainActor
-@Suite("A detail unmounting under the split's new trigger (13f batch 4)")
+@Suite("A detail unmounting under the split's new trigger (13f batch 4)", .leftWindowsLetGo)
 struct PaneUnmountTests {
     /// **THE GATE'S CONDITION (c)(2).** Clicking the other pane makes this
     /// one read-cheap, which unmounts its detail — a path that already
@@ -523,7 +523,7 @@ struct PaneUnmountTests {
 /// The decision is arithmetic over a rectangle — no "left", no "right" —
 /// because per-side reasoning is exactly what made the bug hard to see.
 @MainActor
-@Suite("Pane click-to-focus (13g L6, WT-6)")
+@Suite("Pane click-to-focus (13g L6, WT-6)", .leftWindowsLetGo)
 struct PaneFocusCatcherTests {
     @Test func aClickInsideAnActivePaneClaimsItAndOneOutsideDoesNot() {
         let pane = CGRect(x: 400, y: 0, width: 400, height: 600)
@@ -620,7 +620,7 @@ struct PaneFocusCatcherTests {
 
 // MARK: - 13g L5 (WT-5/F-4): the unfocused pane says what it is holding
 
-@Suite("The unfocused pane's line (13g L5, WT-5)")
+@Suite("The unfocused pane's line (13g L5, WT-5)", .leftWindowsLetGo)
 struct PaneHeldModeTests {
     /// Her report: *"it's a bit confusing to see it return to read ? or
     /// write ? mode when you click away from it, if you were just in

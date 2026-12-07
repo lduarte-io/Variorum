@@ -40,7 +40,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Write keeps the lines above a tail ⏎ still on a floating viewport (18l-b U-B5 — KnownIssues row 88)", .serialized)
+@Suite("Write keeps the lines above a tail ⏎ still on a floating viewport (18l-b U-B5 — KnownIssues row 88)", .serialized, .leftWindowsLetGo)
 struct WriteFloatingViewportTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -198,7 +198,7 @@ struct WriteFloatingViewportTests {
 // MARK: - The keeper's own contract (landed WITH the fix; the pin above is the red-first one)
 
 @MainActor
-@Suite("The differential road's keeper holds only untouched lines that moved (18l-b U-B5)", .serialized)
+@Suite("The differential road's keeper holds only untouched lines that moved (18l-b U-B5)", .serialized, .leftWindowsLetGo)
 struct UntouchedLineKeeperTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

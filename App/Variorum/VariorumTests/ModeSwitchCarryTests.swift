@@ -35,7 +35,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The mode switch keeps the carried block's height (13u2b UNIT 3)", .serialized)
+@Suite("The mode switch keeps the carried block's height (13u2b UNIT 3)", .serialized, .leftWindowsLetGo)
 struct ModeSwitchCarryTests {
     // MARK: - The rig (CurrentBlockContinuityTests' shape)
 

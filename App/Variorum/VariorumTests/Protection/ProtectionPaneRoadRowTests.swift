@@ -16,7 +16,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-306 ladder r1 NIT 4 — the Protection pane's Set a passphrase… row only while none exists", .serialized)
+@Suite("VX-306 ladder r1 NIT 4 — the Protection pane's Set a passphrase… row only while none exists", .serialized, .leftWindowsLetGo)
 struct ProtectionPaneRoadRowTests {
     private func standing(passphraseExists: Bool, defaults: UserDefaults) -> RoadStandingModel {
         let reminder = PassphraseReminderModel(

@@ -241,7 +241,7 @@ private func paneIdentifier(_ variantID: String) -> String {
 
 // MARK: - The book
 
-@Suite("18o U4 — a note left inside a book gets its leaving savepoint (R-18k-6)", .serialized)
+@Suite("18o U4 — a note left inside a book gets its leaving savepoint (R-18k-6)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookLeavingSavepointTests {
 
@@ -503,7 +503,7 @@ struct BookLeavingSavepointTests {
 
 // MARK: - Compare peers (PROVISIONAL — QUESTIONS #163)
 
-@Suite("18o U4 — a Compare peer follows the same rule, PROVISIONAL (QUESTIONS #163)", .serialized)
+@Suite("18o U4 — a Compare peer follows the same rule, PROVISIONAL (QUESTIONS #163)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct CompareLeavingSavepointTests {
 
@@ -594,7 +594,7 @@ struct CompareLeavingSavepointTests {
 /// kills it (`teardown()`, then the last reference). This is the Outline's and
 /// Book mode's editor; the mounted Index and Compare pins above carry the same
 /// claim through their own teardown.
-@Suite("18o U4 — a book note she left leaves the ⌘Q/lock walk (18k C1's count pins, extended)", .serialized)
+@Suite("18o U4 — a book note she left leaves the ⌘Q/lock walk (18k C1's count pins, extended)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookLeavingRegistryTests {
 

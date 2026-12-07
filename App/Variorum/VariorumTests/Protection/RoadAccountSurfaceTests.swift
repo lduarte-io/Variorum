@@ -15,7 +15,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-308 U1 — the account section's Mac faces (hosted) and the pane's composition", .serialized)
+@Suite("VX-308 U1 — the account section's Mac faces (hosted) and the pane's composition", .serialized, .leftWindowsLetGo)
 struct RoadAccountSurfaceTests {
     /// The section hosts in every situation `assess` names, with each door face it can carry.
     @Test func theSectionHostsInEverySituation() async {
@@ -105,7 +105,7 @@ struct RoadAccountSurfaceTests {
 /// The bootstrap's composition of the one presenter and the account roads (a new-road bootstrap over the PLANTED road —
 /// no keychain, the planted vault; Mac only: `AppBootstrap` is the app's).
 @MainActor
-@Suite("VX-308 U1 — the one presenter and the account roads through AppBootstrap (planted)", .serialized)
+@Suite("VX-308 U1 — the one presenter and the account roads through AppBootstrap (planted)", .serialized, .leftWindowsLetGo)
 struct ProtectionAccountRouteTests {
     /// A new-road bootstrap over the planted road (the keyed opener over its temp slot), signed in as `session`.
     private func bootstrap(_ road: PlantedRoad, session: SessionFact) -> AppBootstrap {

@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A22 — the room through REAL input paths (QoL L5)", .serialized)
+@Suite("A22 — the room through REAL input paths (QoL L5)", .serialized, .leftWindowsLetGo)
 struct TypewriterRoomReachabilityTests {
     private func pump(_ turns: Int = 4) {
         for _ in 0..<turns {

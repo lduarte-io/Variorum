@@ -221,7 +221,7 @@ private func withCaptureWorld<T>(
 
 @MainActor
 @Suite("VX-193's sibling — the capture box owns its undo history, and a programmatic clear ends it",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct CaptureUndoHistoryTests {
     /// **RED ON OLD** (the identity cell and the `#require` — which stops the
     /// old tree BEFORE its ⌘Z, the one that raised `NSRangeException` there):
@@ -309,7 +309,7 @@ private enum CaptureStore {
 
 @MainActor
 @Suite("VX-193's belt — on the programmatic-undo road the capture box's binding follows ⌘Z and ⇧⌘Z",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct CaptureUndoSyncTests {
     /// **A GUARD OF THE BELT, red on old ON THIS ROAD (each binding cell).**
     /// Undo and redo driven by `undo:`/`redo:` in this host move the box's
@@ -343,7 +343,7 @@ struct CaptureUndoSyncTests {
 
 @MainActor
 @Suite("VX-193's belt in both hosts — ⏎ files what the capture box shows after a programmatic ⌘Z",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct CaptureHostsUndoFilingTests {
     /// The two gestures: ⌘Z, and ⌘Z ⌘Z ⇧⌘Z. Either way the box shows the
     /// FIRST words, and that is what must file.
@@ -433,7 +433,7 @@ struct CaptureHostsUndoFilingTests {
 // MARK: - VX-112, the re-attach rule
 
 @MainActor
-@Suite("VX-112 — the capture box re-takes only the keyboard it held, never steals", .serialized)
+@Suite("VX-112 — the capture box re-takes only the keyboard it held, never steals", .serialized, .leftWindowsLetGo)
 struct CaptureFocusReattachTests {
     /// The two births: `bornAsking` is the pad's (a request at make — 1);
     /// otherwise the bar's (0 at make, raised once the box is up).
@@ -516,7 +516,7 @@ struct CaptureFocusReattachTests {
 // MARK: - VX-112, the tour's road (her walk's shape, in the real shell)
 
 @MainActor
-@Suite("VX-112 — the tour's steps 1–2 never put the caret back in the quick entry", .serialized)
+@Suite("VX-112 — the tour's steps 1–2 never put the caret back in the quick entry", .serialized, .leftWindowsLetGo)
 struct CaptureTourFocusTests {
     /// Her walk's road: the tour started ON the Bookcase (the offer line lives
     /// there), the caret released at the tour's arrival (W-U1a-1), and steps

@@ -62,7 +62,7 @@ private struct PaneTextHost: View {
 }
 
 @MainActor
-@Suite("TRACE 1a — the read pane's projection compare", .serialized)
+@Suite("TRACE 1a — the read pane's projection compare", .serialized, .leftWindowsLetGo)
 struct PaneTextCompareTests {
     private func mount(_ model: PaneTextModel) -> NSWindow {
         let host = NSHostingController(rootView: PaneTextHost(model: model))

@@ -45,7 +45,7 @@ private func withExportSession<T>(
 }
 
 @MainActor
-@Suite("VX-125 — Export Note… writes Copy full text's text as a .md file")
+@Suite("VX-125 — Export Note… writes Copy full text's text as a .md file", .leftWindowsLetGo)
 struct NoteExportTests {
     private func scratchFile(_ name: String) throws -> URL {
         let folder = FileManager.default.temporaryDirectory
@@ -264,7 +264,7 @@ private func pumpRunLoop() {
 @MainActor
 @Suite(
     "W-439-1 — Export Note… is available with a note open in Write", .serialized,
-    .disabled("never executed — the VX-604 host-crash class; re-enabled by the VX-603/604 work"))
+    .disabled("never executed — the VX-604 host-crash class; re-enabled by the VX-603/604 work"), .leftWindowsLetGo)
 struct NoteExportMenuGateTests {
     @Test func theMenusGateReadsTheOpenNoteInWrite() async throws {
         let db = try AppDatabase.inMemory()

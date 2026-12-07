@@ -25,7 +25,7 @@ import VariorumCore
 
 // MARK: - The rule
 
-@Suite("VX-347 — how the ⌘S field was left, and whether that files")
+@Suite("VX-347 — how the ⌘S field was left, and whether that files", .leftWindowsLetGo)
 struct VX347LeaveRuleTests {
     /// **THE WHOLE CONTRACT, AS ONE TABLE.** At the commit door every leave
     /// but ⎋ files; at the rename door ⏎ alone renames (its shipped "⎋
@@ -89,7 +89,7 @@ struct VX347LeaveRuleTests {
 // MARK: - The settle-once box
 
 @MainActor
-@Suite("VX-347 — one field, one leave, whichever road reports first")
+@Suite("VX-347 — one field, one leave, whichever road reports first", .leftWindowsLetGo)
 struct VX347LeavingBoxTests {
     /// A host's ask and every filing it got.
     @MainActor
@@ -296,7 +296,7 @@ private func manualCommits(_ db: AppDatabase, _ variantID: String) async throws 
 }
 
 @MainActor
-@Suite("VX-347 — a left field files the take ⌘S asked about, never the caret's now", .serialized)
+@Suite("VX-347 — a left field files the take ⌘S asked about, never the caret's now", .serialized, .leftWindowsLetGo)
 struct VX347AskedTakeFilingTests {
     /// **WRITE** — the click away moves the caret into another block before
     /// the filing runs; the commit is still the asked take's.
@@ -462,7 +462,7 @@ struct VX347AskedTakeFilingTests {
 /// commit — and a second ⌘S on the same take is still a second commit (her
 /// ⌘S never dedupes). RED on the first-pass fix (`1c3ae3c5a` — no ledger).
 @MainActor
-@Suite("VX-347 fix leg — one commit per field, whichever road files it", .serialized)
+@Suite("VX-347 fix leg — one commit per field, whichever road files it", .serialized, .leftWindowsLetGo)
 struct VX347OneCommitPerFieldTests {
     @Test func theLedgerNumbersEachPressAndFilesEachFieldOnce() {
         var ledger = SavepointAskLedger()

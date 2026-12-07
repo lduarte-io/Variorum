@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Takes/Lenses empty state (17o batch c, row 15)", .serialized)
+@Suite("Takes/Lenses empty state (17o batch c, row 15)", .serialized, .leftWindowsLetGo)
 struct TakesEmptyStateTests {
     private func pump(_ seconds: TimeInterval = 0.04) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

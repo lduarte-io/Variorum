@@ -44,7 +44,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1146 — an empty lane takes a drop", .serialized)
+@Suite("VX-1146 — an empty lane takes a drop", .serialized, .leftWindowsLetGo)
 struct EmptyLaneDropTests {
     /// The week: `#week`, lanes monday · tuesday · wednesday · thursday ·
     /// friday (one tag each); notes in monday and wednesday only, so tuesday

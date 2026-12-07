@@ -17,7 +17,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Inline editor in a window (Phase 10 round 1)", .serialized)
+@Suite("Inline editor in a window (Phase 10 round 1)", .serialized, .leftWindowsLetGo)
 struct InlineEditorWindowTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

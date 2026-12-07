@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Read's far-block landing (ladder R1-3, pin-first)", .serialized)
+@Suite("Read's far-block landing (ladder R1-3, pin-first)", .serialized, .leftWindowsLetGo)
 struct ReadLandingTests {
     /// A 215-block note: the Sherlock story's size (the landing class shows
     /// only where most rows are unrealized).

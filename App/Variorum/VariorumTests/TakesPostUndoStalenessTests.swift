@@ -210,7 +210,7 @@ private func withStalenessWorld(
 // MARK: - VX-732 — the comments leave the gutter (mounted)
 
 @MainActor
-@Suite("VX-732 — comments the store no longer holds leave the Takes gutter (mounted)", .serialized)
+@Suite("VX-732 — comments the store no longer holds leave the Takes gutter (mounted)", .serialized, .leftWindowsLetGo)
 struct TakesCommentFeedLivenessTests {
 
     /// **RED ON OLD — her repro, every fan style.** The AI's two comments on a
@@ -348,7 +348,7 @@ struct TakesCommentFeedLivenessTests {
 // MARK: - VX-733 — the wash leaves a collapsed fan (mounted)
 
 @MainActor
-@Suite("VX-733 — an undo that collapses an open fan takes its wash with it (mounted)", .serialized)
+@Suite("VX-733 — an undo that collapses an open fan takes its wash with it (mounted)", .serialized, .leftWindowsLetGo)
 struct TakesCollapsedFanWashTests {
 
     /// **RED ON OLD — her repro, every fan style; R-770-1 and R72 riding as
@@ -421,7 +421,7 @@ struct TakesCollapsedFanWashTests {
 // MARK: - VX-733 — every road, and the guards (no mount: the conductor's state transitions)
 
 @MainActor
-@Suite("VX-733 — an open fan that collapses closes, by every road; what stays open stays", .serialized)
+@Suite("VX-733 — an open fan that collapses closes, by every road; what stays open stays", .serialized, .leftWindowsLetGo)
 struct TakesCollapsedFanRoadsTests {
 
     /// **RED ON OLD — the collapse while the board is DOWN.** The open fans are
@@ -542,7 +542,7 @@ nonisolated private func ruleSlot(
         commentCount: 0, variantLocked: false)
 }
 
-@Suite("VX-733 — when an open fan has collapsed (TakesOpenFanRule, pure)")
+@Suite("VX-733 — when an open fan has collapsed (TakesOpenFanRule, pure)", .leftWindowsLetGo)
 struct TakesOpenFanRuleTests {
 
     /// What the board remembers having seen: open blocks holding MORE than one

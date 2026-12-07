@@ -54,7 +54,7 @@ import VariorumCore
 /// identically to a bare view, and the closest a test can stand to the real
 /// surface, whose `@State` model is unreachable from outside.
 @MainActor
-@Suite("The purge confirm's real button (13l Act 2)", .serialized)
+@Suite("The purge confirm's real button (13l Act 2)", .serialized, .leftWindowsLetGo)
 struct TrashConfirmEdgeTests {
     /// The shipping modifier, over a model the test owns, in production's own
     /// structural position (inside a `List` row).
@@ -244,7 +244,7 @@ struct TrashConfirmEdgeTests {
 }
 
 @MainActor
-@Suite("The purge doors: Delete Now & Empty Trash (13j 6b)")
+@Suite("The purge doors: Delete Now & Empty Trash (13j 6b)", .leftWindowsLetGo)
 struct TrashPurgeDoorsTests {
     // MARK: - Delete Now
 
@@ -610,7 +610,7 @@ struct TrashPurgeDoorsTests {
 /// changed. These pins carry the other half: the rules themselves, asserted
 /// where they now live, plus the sentences the review found missing.
 @MainActor
-@Suite("The shared purge decision layer (13l Act 2, item 4)")
+@Suite("The shared purge decision layer (13l Act 2, item 4)", .leftWindowsLetGo)
 struct TrashPurgeSharedLayerTests {
     /// Both models' `PurgeConfirm` is now literally the same type, which is
     /// the strongest statement of "one decision" available in the language.

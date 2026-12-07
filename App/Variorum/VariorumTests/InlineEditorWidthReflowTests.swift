@@ -44,7 +44,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("18l U0 — the Outline's live note keeps its height across a width change", .serialized)
+@Suite("18l U0 — the Outline's live note keeps its height across a width change", .serialized, .leftWindowsLetGo)
 struct InlineEditorWidthReflowTests {
     private func pump(_ seconds: TimeInterval) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

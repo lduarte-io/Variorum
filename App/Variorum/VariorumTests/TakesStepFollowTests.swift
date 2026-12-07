@@ -109,7 +109,7 @@ private func storeText(_ db: AppDatabase, _ variantID: String) async throws -> S
 }
 
 @MainActor
-@Suite("Takes stepping — the live editor follows the step (VX-227)", .serialized)
+@Suite("Takes stepping — the live editor follows the step (VX-227)", .serialized, .leftWindowsLetGo)
 struct TakesStepFollowTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -489,7 +489,7 @@ struct TakesStepFollowTests {
 // MARK: - The rules at the model (no mounted cell)
 
 @MainActor
-@Suite("Takes stepping — the follow's rules at the model (VX-227)", .serialized)
+@Suite("Takes stepping — the follow's rules at the model (VX-227)", .serialized, .leftWindowsLetGo)
 struct TakesStepFollowModelTests {
     private func fresh(_ db: AppDatabase, _ postID: String) async throws -> Queries.TakesProjection {
         try await db.read { try Queries.takesProjection($0, post: postID) }

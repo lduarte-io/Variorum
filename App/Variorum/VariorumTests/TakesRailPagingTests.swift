@@ -26,7 +26,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Margin-rail paging (AD-2, 13b 1a)", .serialized)
+@Suite("Margin-rail paging (AD-2, 13b 1a)", .serialized, .leftWindowsLetGo)
 struct TakesRailPagingTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

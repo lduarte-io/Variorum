@@ -30,7 +30,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The margin grid — the ruled default, aligned rows, doors in the rail (VX-136)", .serialized)
+@Suite("The margin grid — the ruled default, aligned rows, doors in the rail (VX-136)", .serialized, .leftWindowsLetGo)
 struct TakesMarginGridAlignmentTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

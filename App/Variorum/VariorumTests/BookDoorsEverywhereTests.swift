@@ -80,7 +80,7 @@ private func mounted<V: View>(_ view: V, _ run: () async throws -> Void) async t
 }
 
 @MainActor
-@Suite("VX-829 — a book's doors everywhere", .serialized)
+@Suite("VX-829 — a book's doors everywhere", .serialized, .leftWindowsLetGo)
 struct BookDoorsEverywhereTests {
     // MARK: - (1) Book Settings: the wing row
 

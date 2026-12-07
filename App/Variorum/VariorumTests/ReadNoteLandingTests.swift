@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Note Read's far landing arrives at its anchor and holds (18l U1)", .serialized)
+@Suite("Note Read's far landing arrives at its anchor and holds (18l U1)", .serialized, .leftWindowsLetGo)
 struct ReadNoteLandingTests {
     /// The story's shape: `shortOpening` lines of dialogue, then long
     /// narrative paragraphs of varied length (the Sherlock stories' own mix —

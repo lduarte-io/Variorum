@@ -55,7 +55,7 @@ private final class AnsweredAsks {
 }
 
 @MainActor
-@Suite("VX-330 — the Book Panel's collapsed one-note chapter row wears its note's MCP marks", .serialized)
+@Suite("VX-330 — the Book Panel's collapsed one-note chapter row wears its note's MCP marks", .serialized, .leftWindowsLetGo)
 struct BookPanelMCPMarksTests {
     // MARK: - The ONE decision (pure)
 

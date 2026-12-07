@@ -50,7 +50,7 @@ import Testing
 
 @MainActor
 @Suite("17y (m) — the capture box reports where the CARET is, not whether she edited",
-       .serialized)
+       .serialized, .leftWindowsLetGo)
 struct CaptureFocusReportTests {
     private final class Log {
         var reports: [Bool] = []

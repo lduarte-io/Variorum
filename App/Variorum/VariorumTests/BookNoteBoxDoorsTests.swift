@@ -274,7 +274,7 @@ private func makeBlockTwoLive(
 
 // MARK: - B — the box door, per mode
 
-@Suite("VX-304 — the note box's open ↗ lands like the book's own open door, in every book mode", .serialized)
+@Suite("VX-304 — the note box's open ↗ lands like the book's own open door, in every book mode", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookNoteBoxOpenDoorTests {
     enum Mode: String, CaseIterable, Sendable {
@@ -378,7 +378,7 @@ private struct DoorBoxHost: View {
     }
 }
 
-@Suite("VX-304 — the box draws open ↗ and the Index's Takes where the brief places them", .serialized)
+@Suite("VX-304 — the box draws open ↗ and the Index's Takes where the brief places them", .serialized, .leftWindowsLetGo)
 @MainActor
 struct SidebarNoteBoxDoorFacesTests {
     private enum Case: CaseIterable {
@@ -486,7 +486,7 @@ struct SidebarNoteBoxDoorFacesTests {
 
 // MARK: - The ladder's R1-7 — the Index-live box's Takes CELL takes the click
 
-@Suite("VX-382 ladder R1-7 — the box's Takes cell answers a press anywhere inside its border", .serialized)
+@Suite("VX-382 ladder R1-7 — the box's Takes cell answers a press anywhere inside its border", .serialized, .leftWindowsLetGo)
 @MainActor
 struct SidebarNoteBoxTakesCellClickTests {
     /// **The probe (walk finding W-1's idiom — a real click: down, a beat,
@@ -567,7 +567,7 @@ struct SidebarNoteBoxTakesCellClickTests {
 
 // MARK: - C — the Index's takes
 
-@Suite("VX-304 — the Index's takes: the ⑂ badge and the in-place sheet", .serialized)
+@Suite("VX-304 — the Index's takes: the ⑂ badge and the in-place sheet", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookIndexTakesTests {
     /// **The badge.** The block that keeps two takes wears "⑂2"; its
@@ -691,7 +691,7 @@ struct BookIndexTakesTests {
 
 // MARK: - D — Outline → Index carries the live block
 
-@Suite("VX-304 — the click-over from Outline to Index carries her block", .serialized)
+@Suite("VX-304 — the click-over from Outline to Index carries her block", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookCarryLiveBlockTests {
     /// The rule, pure: leaving OUTLINE with her caret live in the carried
@@ -833,7 +833,7 @@ struct BookCarryLiveBlockTests {
 ///
 /// RED ON OLD (behavioural revert: the `.index` arm back among the note-only
 /// arms): the pure arm, the model's focus-at-block, and both mounted roads.
-@Suite("VX-630 — the click-over from Index back to Outline keeps her block", .serialized)
+@Suite("VX-630 — the click-over from Index back to Outline keeps her block", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookIndexCarryBlockTests {
     /// The rule, pure: leaving INDEX with its live pane in the carried note
@@ -1048,7 +1048,7 @@ private func withLongNoteBook<T>(
 ///
 /// RED ON OLD (`rev680`: the park is never taken — the landing homes on the
 /// row's top): the model's park lines and the mounted far-block pin.
-@Suite("VX-680 — Index → Outline lands block-precise", .serialized)
+@Suite("VX-680 — Index → Outline lands block-precise", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookIndexToOutlineBlockLandingTests {
     /// The park, at the model: the carry INTO Outline with a block parks it
@@ -1222,7 +1222,7 @@ struct BookIndexToOutlineBlockLandingTests {
 /// PIN FIRST (the confirm): written and committed on the pre-fix tree.
 /// RED ON OLD: the carry out of Index names A (`standingAnchorPostID`), and
 /// the Outline's editor is not at B's block 2.
-@Suite("VX-662 — the Index's carry anchor is what the Index shows, never an old click", .serialized)
+@Suite("VX-662 — the Index's carry anchor is what the Index shows, never an old click", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookIndexCarryAnchorTests {
     /// **HER ROAD.** Index: she selects note A (the select road's write —
@@ -1354,7 +1354,7 @@ private func withLongBook<T>(
     }
 }
 
-@Suite("VX-382 ladder R1-1 — the departing Index never eats the reveal the arriving Outline lands on", .serialized)
+@Suite("VX-382 ladder R1-1 — the departing Index never eats the reveal the arriving Outline lands on", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookIndexToOutlineCarryTests {
     enum Road: String, CaseIterable, Sendable {

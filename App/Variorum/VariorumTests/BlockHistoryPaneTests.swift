@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The Block History pane (post-13l polish round, G2)", .serialized)
+@Suite("The Block History pane (post-13l polish round, G2)", .serialized, .leftWindowsLetGo)
 struct BlockHistoryPaneTests {
     // **RETIRED at VX-827 U3b — A JUSTIFIED EDIT** (the panel retired whole,
     // `notes/plans/fixes/vx-827-lineage.md` U3b RECORD): `everyRegionReadsAs

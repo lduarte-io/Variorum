@@ -39,7 +39,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Every door into Write lands where the caret was (17o batch b — rows 7 · 20 · 42)", .serialized)
+@Suite("Every door into Write lands where the caret was (17o batch b — rows 7 · 20 · 42)", .serialized, .leftWindowsLetGo)
 struct LandingOffsetTests {
 
     // MARK: - 1. The memory (pure)

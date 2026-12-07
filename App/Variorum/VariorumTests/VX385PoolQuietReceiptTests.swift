@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-385 + VX-355 — the Pool hosts the quiet receipt line", .serialized)
+@Suite("VX-385 + VX-355 — the Pool hosts the quiet receipt line", .serialized, .leftWindowsLetGo)
 struct VX385PoolQuietReceiptTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

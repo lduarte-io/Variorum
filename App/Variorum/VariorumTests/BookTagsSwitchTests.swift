@@ -23,7 +23,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1038 — the per-book tags switch's face")
+@Suite("VX-1038 — the per-book tags switch's face", .leftWindowsLetGo)
 struct BookTagsSwitchTests {
     /// VX-1103 (her ruling): the middle position is "non-rule tags" — the
     /// chip's short form "tags: non-rule" (PROVISIONAL P-1101-B1-1).
@@ -146,7 +146,7 @@ struct BookTagsSwitchTests {
 /// read runs (`BookView`'s `.task(id: cardTagsKey)` — the book's rule now in
 /// its key); nothing is adopted by hand.
 @MainActor
-@Suite("VX-1103 re-ruled — both hosts offer what the book's rule says (mounted)", .serialized)
+@Suite("VX-1103 re-ruled — both hosts offer what the book's rule says (mounted)", .serialized, .leftWindowsLetGo)
 struct BookTagsSwitchHostsTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

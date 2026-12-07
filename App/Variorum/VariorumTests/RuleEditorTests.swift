@@ -85,7 +85,7 @@ private func drawnRows(_ readingID: String) -> [RuleEditorProbe.DrawnRow] {
 }
 
 @MainActor
-@Suite("The rule editor's face (13i-b U3)", .serialized)
+@Suite("The rule editor's face (13i-b U3)", .serialized, .leftWindowsLetGo)
 struct RuleEditorTests {
     /// The tags `#work`, `#work/ideas` and `#life` in Home, and `#elsewhere`
     /// in ANOTHER wing (direct rows — no door mints a second wing's tag yet).

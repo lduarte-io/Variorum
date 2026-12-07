@@ -26,7 +26,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-569 — the title field offers the first line (or the date), and Tab takes it", .serialized)
+@Suite("VX-569 — the title field offers the first line (or the date), and Tab takes it", .serialized, .leftWindowsLetGo)
 struct TitleQuickfillTests {
     // MARK: - The rule
 

@@ -32,7 +32,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("17y (r) — the № census panel floats over the board", .serialized)
+@Suite("17y (r) — the № census panel floats over the board", .serialized, .leftWindowsLetGo)
 struct BookcaseCensusOverlayTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))

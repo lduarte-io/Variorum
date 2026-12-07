@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("librarywalkpolish VR-116 — a book drag shows its title; a header lights only where a drop acts")
+@Suite("librarywalkpolish VR-116 — a book drag shows its title; a header lights only where a drop acts", .leftWindowsLetGo)
 struct BookcaseDragFaceTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)

@@ -39,7 +39,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("R-683-4 — the pane's face right after a rescue", .serialized)
+@Suite("R-683-4 — the pane's face right after a rescue", .serialized, .leftWindowsLetGo)
 struct PostRescueFaceTests {
     // MARK: - The mounted rig (`OutsideWriteLivePaneTests`' shape)
 

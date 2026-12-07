@@ -103,7 +103,7 @@ private func withTaggedListBook(
 }
 
 @MainActor
-@Suite("VX-1111 — the List's tags switch, where a door can reach it", .serialized)
+@Suite("VX-1111 — the List's tags switch, where a door can reach it", .serialized, .leftWindowsLetGo)
 struct BookListTagsSwitchPlaceTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

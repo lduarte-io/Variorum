@@ -43,7 +43,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("17y (b) F-B2-5 — a book that moves shelves keeps a live row", .serialized)
+@Suite("17y (b) F-B2-5 — a book that moves shelves keeps a live row", .serialized, .leftWindowsLetGo)
 struct BookcaseRowFreezeTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))

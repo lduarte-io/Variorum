@@ -159,7 +159,7 @@ private func carriesText(_ line: NSTextLineFragment, base: Int, in text: NSStrin
 }
 
 @MainActor
-@Suite("18l-c U5 — the index tiers speak ONE metrics vocabulary", .serialized)
+@Suite("18l-c U5 — the index tiers speak ONE metrics vocabulary", .serialized, .leftWindowsLetGo)
 struct IndexTierMetricsTests {
     typealias Rig = IndexClickCaretTests.Rig
 
@@ -524,7 +524,7 @@ struct IndexTierMetricsTests {
 /// Write takes panel, Canvas, the Blocks workbench), and only the two index
 /// hosts hand it any.
 @MainActor
-@Suite("18l-c U5 — every other pane keeps the Write editor's base style")
+@Suite("18l-c U5 — every other pane keeps the Write editor's base style", .leftWindowsLetGo)
 struct PaneLineMetricsScopeTests {
     private static func mountedPane(_ view: PaneSurfaceView) async -> PaneTextView? {
         let hosting = NSHostingView(rootView: view.frame(width: 400))

@@ -28,7 +28,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("The sidebar's row pitch (correction round, row 3)")
+@Suite("The sidebar's row pitch (correction round, row 3)", .leftWindowsLetGo)
 struct SidebarLayoutTests {
     /// Twenty rows is the column at its fullest ordinary shape: one starred
     /// note, five areas, the SEVEN-mode rail (R-cor-5/7 — batch C; the
@@ -160,7 +160,7 @@ private func countSplitViews(in view: NSView) -> Int {
 /// **If a one-time-code field is ever added, it must carry
 /// `.textContentType(.oneTimeCode)` or AutoFill will not offer it.** That is
 /// the whole cost of this key, and this pin is where the next reader learns it.
-@Suite("One-time-code AutoFill is opted out of (17o batch d, row 10)")
+@Suite("One-time-code AutoFill is opted out of (17o batch d, row 10)", .leftWindowsLetGo)
 struct OneTimeCodeAutoFillTests {
     @Test func theBundleRequiresAnExplicitContentTypeForOneTimeCodes() throws {
         let key = "NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac"
@@ -192,7 +192,7 @@ struct OneTimeCodeAutoFillTests {
 }
 
 @MainActor
-@Suite("The flat shell (correction round, row 2) and the strip's pitch (row 3)")
+@Suite("The flat shell (correction round, row 2) and the strip's pitch (row 3)", .leftWindowsLetGo)
 struct ShellChromeTests {
     /// **Row 2 — the shell mounts FLAT.** The pre-round root was a
     /// `NavigationSplitView` (AppKit: an `NSSplitView` under the hosting

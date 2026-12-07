@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("⎋ in the colour popover abandons the draft, held or not", .serialized)
+@Suite("⎋ in the colour popover abandons the draft, held or not", .serialized, .leftWindowsLetGo)
 struct TagColorEscapeTests {
     /// What the door wrote, in order.
     @MainActor

@@ -50,7 +50,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1014 — the book masthead's open search field never widens its column", .serialized)
+@Suite("VX-1014 — the book masthead's open search field never widens its column", .serialized, .leftWindowsLetGo)
 struct BookMastheadFitsItsColumnTests {
     struct Mounted {
         let session: AppSession

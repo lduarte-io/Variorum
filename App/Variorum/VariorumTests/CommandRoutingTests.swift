@@ -67,7 +67,7 @@ private func poll(
 // MARK: - Router mechanics
 
 @MainActor
-@Suite("CommandRouter (13b 1b, P-1/P-4)")
+@Suite("CommandRouter (13b 1b, P-1/P-4)", .leftWindowsLetGo)
 struct CommandRouterTests {
     @Test func aModeRequestWithNoDetailSpeaksInsteadOfVanishing() async throws {
         try await withSessionWorld { session, _ in
@@ -185,7 +185,7 @@ struct CommandRouterTests {
 // MARK: - N4 + AD-14
 
 @MainActor
-@Suite("StatusCenter (13b 1b, AD-14 + N4)")
+@Suite("StatusCenter (13b 1b, AD-14 + N4)", .leftWindowsLetGo)
 struct StatusCenterTests {
     @Test func undoReportsThroughTheModeIndependentStatusSurface() async throws {
         try await withSessionWorld { session, _ in
@@ -372,7 +372,7 @@ struct StatusCenterTests {
 // MARK: - N9 / AD-17: the Takes landing
 
 @MainActor
-@Suite("Takes landing focus (13b 1b, N9/AD-17)")
+@Suite("Takes landing focus (13b 1b, N9/AD-17)", .leftWindowsLetGo)
 struct TakesLandingTests {
     @Test func theTakesBoardLandingFocusesTheFirstArticlePane() async throws {
         try await withSessionWorld { session, db in
@@ -502,7 +502,7 @@ struct TakesLandingTests {
 // MARK: - D3: fire-and-DO from Takes (the lecture is dead)
 
 @MainActor
-@Suite("Fire-and-DO move-and-execute (13b 1b, D3)")
+@Suite("Fire-and-DO move-and-execute (13b 1b, D3)", .leftWindowsLetGo)
 struct MoveAndExecuteTests {
     @Test func extractFromTakesParksTheIntentAndSwitchesToWrite() async throws {
         try await withSessionWorld { session, db in
@@ -797,7 +797,7 @@ struct MoveAndExecuteTests {
 // section of notes/plans/phase-13b-make-it-work.md)
 
 @MainActor
-@Suite("Stale WriteIntent (13b Stage 1 ladder, round-1 MAJOR)")
+@Suite("Stale WriteIntent (13b Stage 1 ladder, round-1 MAJOR)", .leftWindowsLetGo)
 struct StaleWriteIntentTests {
     /// Half (a), end to end — the finding's own pin: park an intent, make
     /// `requestMode` fail (postID mismatch — another post mounted during
@@ -1074,7 +1074,7 @@ struct StaleWriteIntentTests {
 }
 
 @MainActor
-@Suite("Seal door in handler-less modes (13b Stage 1 ladder, round-1 MINOR-1)")
+@Suite("Seal door in handler-less modes (13b Stage 1 ladder, round-1 MINOR-1)", .leftWindowsLetGo)
 struct SealDoorTests {
     /// Compare/Blocks register no command handler (Outline retired into
     /// Compare, 13b 4C; Canvas falls
@@ -1127,7 +1127,7 @@ struct SealDoorTests {
 }
 
 @MainActor
-@Suite("Block TOC status forward (13b Stage 1 ladder, round-1 MINOR-2)")
+@Suite("Block TOC status forward (13b Stage 1 ladder, round-1 MINOR-2)", .leftWindowsLetGo)
 struct BlockTOCStatusTests {
     /// Blocks is a full mode surface; its VM was the ONE surface VM not
     /// forwarding `statusMessage` to the StatusCenter — refusals rendered
@@ -1152,7 +1152,7 @@ struct BlockTOCStatusTests {
 }
 
 @MainActor
-@Suite("Takes word-count cache (13b Stage 1 ladder, round-1 MINOR-5)")
+@Suite("Takes word-count cache (13b Stage 1 ladder, round-1 MINOR-5)", .leftWindowsLetGo)
 struct TakesWordCountTests {
     /// The bar re-renders per keystroke (it reads the observed authority)
     /// and used to reduce `TextMetrics.wordCount` over EVERY slot's full
@@ -1198,7 +1198,7 @@ struct TakesWordCountTests {
 /// was plainly focused (row 39's memory holds it). RED ON OLD: nothing
 /// opened and the refusal spoke.
 @MainActor
-@Suite("The palette's Block History row where no surface handles it (correction round, row 86(d))")
+@Suite("The palette's Block History row where no surface handles it (correction round, row 86(d))", .leftWindowsLetGo)
 struct BlockHistoryPaletteDoorTests {
     @Test func thePaletteRowOpensTheFocusedBlocksHistoryWhereNoSurfaceHandlesIt() async throws {
         try await withSessionWorld { session, _ in

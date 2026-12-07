@@ -41,7 +41,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("F-FW-2 — the helper window draws in the open library's voice (the VX-677 run)", .serialized)
+@Suite("F-FW-2 — the helper window draws in the open library's voice (the VX-677 run)", .serialized, .leftWindowsLetGo)
 struct HelperWindowThemeTests {
     // MARK: - Harness
 

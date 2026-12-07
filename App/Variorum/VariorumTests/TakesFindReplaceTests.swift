@@ -37,7 +37,7 @@ import VariorumCore
 
 // MARK: - The rule, pure
 
-@Suite("13e E9 — the takes-aware replace rule (pure)")
+@Suite("13e E9 — the takes-aware replace rule (pure)", .leftWindowsLetGo)
 struct TakesReplaceRuleTests {
     private func match(_ location: Int, _ length: Int, _ needle: String, _ replacement: String)
         -> TakesReplacePlan.Match {
@@ -150,7 +150,7 @@ struct TakesReplaceRuleTests {
 // MARK: - The act, driven through the shipped find bar
 
 @MainActor
-@Suite("13e E9 — Replace All in Every Take", .serialized)
+@Suite("13e E9 — Replace All in Every Take", .serialized, .leftWindowsLetGo)
 struct TakesFindReplaceTests {
     private func pump(_ turns: Int = 6) {
         for _ in 0..<turns {

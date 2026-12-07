@@ -1,0 +1,626 @@
+//
+//  ZZVX1261U2ProbeTests.swift — VX-1261 unit 2's throwaway probe (never committed as code;
+//  its text is kept under notes/plans/vx-1261/probes/). Every type is gated by
+//  VX1261_PROBE=1 (TEST_RUNNER_VX1261_PROBE=1 in front of xcodebuild), so a run that
+//  names it without the knob skips it. It builds on unit 1's probe (its bench, census and
+//  left catalog).
+//
+//  - ZZVX1261U2HolderProbe: who keeps a left window alive. One window per VARIANT (class
+//    ZZU2LeftWindow; its hosting view and its model counted by their deinits — the probe
+//    keeps no reference), each made and closed a different way; counted right after, after
+//    ten turns, and in the next test; then a HOLD: the leg's runner reads the host's
+//    autorelease pools and writes a memgraph while the probe waits for its go-file.
+//  - ZZVX1261U2CureProbe: two cures MEASURED, not built — a left window's content cleared a
+//    test later, and the main run loop given an autorelease pool per iteration.
+//  - ZZVX1261U2TriggerProbe: which shared change makes leftovers react. N leftovers of three
+//    kinds (synthetic faces whose body evaluations are counted, Library catalogs, Takes
+//    boards), stepped up; at each step every candidate change made twice, the bench's turns
+//    timed after it, the faces' body evaluations counted; then a SAMPLE window under the
+//    chosen change and, if asked, a HOLD with the leftovers' addresses printed (for a launch
+//    whose real suites ran first).
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+nonisolated private let u2On = ProcessInfo.processInfo.environment["VX1261_PROBE"] == "1"
+nonisolated private func u2Env(_ key: String) -> String? { ProcessInfo.processInfo.environment[key] }
+
+// MARK: - Counters (never a reference)
+
+nonisolated private let u2Counts = LockIsolated<[String: Int]>([:])
+nonisolated func u2Bump(_ key: String, _ delta: Int = 1) { u2Counts.withValue { $0[key, default: 0] += delta } }
+nonisolated func u2Get(_ key: String) -> Int { u2Counts.withValue { $0[key] ?? 0 } }
+
+@objc(ZZU2LeftWindow)
+final class U2LeftWindow: NSWindow {
+    let tag: String
+    init(tag: String, rect: NSRect) {
+        self.tag = tag
+        super.init(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
+        isReleasedWhenClosed = false
+        u2Bump("window/\(tag)")
+    }
+    required init?(coder: NSCoder) { fatalError("not used") }
+    deinit { u2Bump("window/\(tag)", -1) }
+}
+
+final class U2Hosting<Content: View>: NSHostingView<Content> {
+    let probeTag: String
+    init(tag: String, rootView: Content) {
+        probeTag = tag
+        super.init(rootView: rootView)
+        u2Bump("hosting/\(tag)")
+    }
+    required init(rootView: Content) {
+        probeTag = "unused"
+        super.init(rootView: rootView)
+    }
+    required init?(coder: NSCoder) { fatalError("not used") }
+    deinit { u2Bump("hosting/\(probeTag)", -1) }
+}
+
+@Observable final class U2Model {
+    let tag: String
+    var n = 0
+    init(tag: String) {
+        self.tag = tag
+        u2Bump("model/\(tag)")
+    }
+    deinit { u2Bump("model/\(tag)", -1) }
+}
+
+/// A face that reads its model, and one standard-defaults key nothing else reads
+/// (`vx1261.u2.watched`), and counts its own body evaluations per tag.
+struct U2Face: View {
+    let tag: String
+    let model: U2Model
+    @AppStorage("vx1261.u2.watched") private var watched = 0
+    var body: some View {
+        let _ = u2Bump("body/\(tag)")
+        VStack(alignment: .leading, spacing: 4) {
+            Text("u2 \(tag) \(model.n) \(watched)")
+            ForEach(0..<6, id: \.self) { row in Text("row \(row)").font(.caption) }
+        }
+        .frame(width: 420, height: 260, alignment: .topLeading)
+    }
+}
+
+@Observable final class U2Tick { var n = 0 }
+
+struct U2BenchFace: View {
+    let tick: U2Tick
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("bench \(tick.n)")
+            ForEach(0..<8, id: \.self) { row in Text("row \(row) · \(tick.n % (row + 2))").font(.caption) }
+        }
+        .padding(12)
+        .frame(width: 400, height: 280, alignment: .topLeading)
+    }
+}
+
+@MainActor
+final class U2Bench {
+    let tick = U2Tick()
+    let window: NSWindow
+    let hosting: NSView
+    init() {
+        window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: 400, height: 280),
+                          styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        hosting = NSHostingView(rootView: U2BenchFace(tick: tick))
+        hosting.frame = NSRect(x: 0, y: 0, width: 400, height: 280)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+    }
+    func turn() async {
+        tick.n += 1
+        await HostedEventWait.turn(window, hosting)
+    }
+    func close() {
+        window.orderOut(nil)
+        window.contentView = nil
+        window.close()
+    }
+}
+
+final class U2WeakBox { weak var object: AnyObject?; init(_ o: AnyObject) { object = o } }
+
+// MARK: - The run loop's pools (the cure measured in ZZVX1261U2CureProbe)
+
+private typealias U2PoolPush = @convention(c) () -> UnsafeMutableRawPointer?
+private typealias U2PoolPop = @convention(c) (UnsafeMutableRawPointer?) -> Void
+nonisolated(unsafe) private let u2RTLDDefault = UnsafeMutableRawPointer(bitPattern: -2)
+nonisolated private let u2PoolPush = unsafeBitCast(dlsym(u2RTLDDefault, "objc_autoreleasePoolPush")!, to: U2PoolPush.self)
+nonisolated private let u2PoolPop = unsafeBitCast(dlsym(u2RTLDDefault, "objc_autoreleasePoolPop")!, to: U2PoolPop.self)
+nonisolated(unsafe) private var u2PoolStack: [UnsafeMutableRawPointer?] = []
+nonisolated(unsafe) private var u2PoolObservers: [CFRunLoopObserver] = []
+
+// MARK: - The probe's acts
+
+@MainActor
+enum U2 {
+    static func say(_ s: String) { print("U2PROBE \(s)") }
+    /// A marker that shares stderr (and its timestamps) with AppKit's own warnings.
+    static func mark(_ s: String) { NSLog("U2MARK %@", s) }
+
+    static func ms(_ start: ContinuousClock.Instant) -> Double {
+        let d = ContinuousClock.now - start
+        return Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15
+    }
+    static func f(_ x: Double) -> String { String(format: "%.1f", x) }
+    static func med(_ xs: [Double]) -> Double { xs.isEmpty ? -1 : xs.sorted()[xs.count / 2] }
+
+    static func footprintMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+    }
+
+    static func windowFacts() -> String {
+        autoreleasepool {
+            let all = NSApp.windows
+            return "windows=\(all.count) visible=\(all.filter(\.isVisible).count) emptyContent=\(all.filter { $0.contentView == nil }.count) footprintMB=\(f(footprintMB()))"
+        }
+    }
+
+    static func census(_ label: String) {
+        autoreleasepool {
+            var kinds: [String: Int] = [:]
+            for window in NSApp.windows {
+                let content = window.contentView.map { String(describing: type(of: $0)) } ?? "nil"
+                let short = content.count > 70 ? String(content.prefix(70)) + "…" : content
+                kinds["\(String(describing: type(of: window))) · \(short)", default: 0] += 1
+            }
+            say("CENSUS[\(label)] \(windowFacts()) kinds=\(kinds.count)")
+            for (kind, n) in kinds.sorted(by: { $0.value > $1.value }).prefix(12) {
+                say("CENSUS[\(label)]   \(n) × \(kind)")
+            }
+        }
+    }
+
+    static func addr(_ o: AnyObject) -> String { "\(Unmanaged.passUnretained(o).toOpaque())" }
+
+    static func counts(_ tags: [String]) -> String {
+        tags.map { "\($0)[w\(u2Get("window/\($0)")) h\(u2Get("hosting/\($0)")) m\(u2Get("model/\($0)"))]" }
+            .joined(separator: " ")
+    }
+
+    /// Waits (bounded) for the leg's runner to touch the go-file after its heap reads.
+    static func hold(_ tag: String, seconds: Double = 300) async {
+        let dir = (NSTemporaryDirectory() as NSString).appendingPathComponent("vx1261-u2-go")
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let go = (dir as NSString).appendingPathComponent(tag)
+        try? FileManager.default.removeItem(atPath: go)
+        say("HOLD-NOW pid=\(getpid()) tag=\(tag) go=\(go)")
+        let deadline = Date().addingTimeInterval(seconds)
+        while !FileManager.default.fileExists(atPath: go), Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        say(FileManager.default.fileExists(atPath: go) ? "HOLD-RELEASED tag=\(tag)" : "HOLD-TIMEOUT tag=\(tag)")
+        try? FileManager.default.removeItem(atPath: go)
+    }
+
+    // MARK: the holder's variants
+
+    static let variants = [
+        "V0-sync", "V1-turns3", "V2-pump3", "V3-sleep3", "V4-yield3",
+        "V5-hidden", "V6-bare", "V7-cleared", "V8-key", "V9-drained",
+    ]
+
+    /// One left window of the variant's shape. Every reference the probe makes is a local
+    /// that ends with this call.
+    static func makeVariant(_ tag: String) async {
+        let rect = NSRect(x: 80, y: 80, width: 420, height: 260)
+        let window = U2LeftWindow(tag: tag, rect: rect)
+        let model = U2Model(tag: tag)
+        if tag == "V6-bare" {
+            window.contentView = NSView(frame: NSRect(origin: .zero, size: rect.size))
+        } else {
+            let hosting = U2Hosting(tag: tag, rootView: U2Face(tag: tag, model: model))
+            hosting.frame = NSRect(origin: .zero, size: rect.size)
+            window.contentView = hosting
+        }
+        guard let content = window.contentView else { return }
+        say("VARIANT tag=\(tag) window=\(addr(window)) content=\(addr(content)) model=\(addr(model))")
+        switch tag {
+        case "V5-hidden": break
+        case "V8-key": window.makeKeyAndOrderFront(nil)
+        default: window.orderFrontRegardless()
+        }
+        switch tag {
+        case "V0-sync":
+            HostedEventWait.draw(window, content)
+        case "V2-pump3":
+            for _ in 0..<3 { model.n += 1; HostedEventWait.draw(window, content); HostedEventWait.pump(0.02) }
+        case "V3-sleep3":
+            for _ in 0..<3 { model.n += 1; HostedEventWait.draw(window, content); try? await Task.sleep(for: .milliseconds(20)) }
+        case "V4-yield3":
+            for _ in 0..<3 { model.n += 1; HostedEventWait.draw(window, content); await Task.yield() }
+        case "V9-drained":
+            for _ in 0..<3 {
+                model.n += 1
+                autoreleasepool { HostedEventWait.draw(window, content); HostedEventWait.pump(0.01) }
+                await Task.yield()
+            }
+        default:
+            for _ in 0..<3 { model.n += 1; await HostedEventWait.turn(window, content) }
+        }
+        window.orderOut(nil)
+        if tag == "V7-cleared" { window.contentView = nil }
+        window.close()
+    }
+
+    // MARK: the cure measured: a pool per run-loop iteration
+
+    static func installRunLoopPools() {
+        let entry = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.entry.rawValue, true, CFIndex(Int32.min)
+        ) { _, _ in u2PoolStack.append(u2PoolPush()) }
+        let rest = CFRunLoopObserverCreateWithHandler(
+            kCFAllocatorDefault, CFRunLoopActivity.beforeWaiting.rawValue | CFRunLoopActivity.exit.rawValue,
+            true, CFIndex(Int32.max)
+        ) { _, activity in
+            if let token = u2PoolStack.popLast() { u2PoolPop(token) }
+            if activity == .beforeWaiting { u2PoolStack.append(u2PoolPush()) }
+        }
+        guard let entry, let rest else { say("POOLS install FAILED"); return }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), entry, .commonModes)
+        CFRunLoopAddObserver(CFRunLoopGetMain(), rest, .commonModes)
+        u2PoolObservers = [entry, rest]
+        say("POOLS installed")
+    }
+
+    // MARK: leftovers of three kinds
+
+    nonisolated(unsafe) static var leftWindows: [U2WeakBox] = []
+    static var probeDefaults: UserDefaults?
+
+    static func leaveFace(_ i: Int) async {
+        let window = U2LeftWindow(tag: "face", rect: NSRect(x: 40, y: 40, width: 420, height: 260))
+        let model = U2Model(tag: "face")
+        let hosting = U2Hosting(tag: "face", rootView: U2Face(tag: "face", model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 420, height: 260)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        for _ in 0..<2 { model.n += 1; await HostedEventWait.turn(window, hosting) }
+        window.orderOut(nil)
+        window.close()
+        leftWindows.append(U2WeakBox(window))
+    }
+
+    /// The Library catalog on its own session and in-memory store, the common teardown
+    /// (content kept) — unit 1's `leaveCatalog`.
+    static func leaveCatalog() async throws {
+        let db = try AppDatabase.inMemory()
+        let session = AppSession(database: db)
+        let note = try session.operations.createPost(title: "A left note")
+        _ = try session.operations.newBlock(in: note.id, text: "words of a left note")
+        let theme = ThemeStore(session: session)
+        let observing = Task { await theme.start() }
+        let model = LibraryCatalogModel(session: session, defaults: probeDefaults ?? .standard)
+        await model.search()
+        let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 1029, height: 700),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: AnyView(
+            LibraryCatalogView(
+                session: session, model: model, library: LibraryViewModel(session: session),
+                tags: TagsViewModel(session: session), onOpen: { _ in })
+            .environment(theme)))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1029, height: 700)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        for _ in 0..<2 { await HostedEventWait.turn(window, hosting) }
+        window.orderOut(nil)
+        window.close()
+        observing.cancel()
+        leftWindows.append(U2WeakBox(window))
+    }
+
+    /// The Takes board on its own session and in-memory store, mounted and left the way
+    /// `TakesCardHeightTests.withBoard` leaves it (made key, the model torn down, the
+    /// window ordered out and closed with its content kept).
+    static func leaveTakesBoard(_ i: Int) async throws {
+        let db = try AppDatabase.inMemory()
+        let session = AppSession(database: db)
+        try session.operations.setThemeVoice(.terminal)
+        let post = try session.operations.createPost(title: "a left board \(i)")
+        for b in 0..<6 {
+            let minted = try session.operations.newBlock(
+                in: post.id,
+                text: "Paragraph \(b) of a left board, long enough to wrap once at the article's measure so its rows have height.")
+            if b % 2 == 0 {
+                let take = try session.operations.branchVariant(minted.block.id, from: minted.variant.id)
+                try session.operations.autosave(take.id, text: "The other take of paragraph \(b).", charDelta: 30)
+            }
+        }
+        let model = TakesViewModel(session: session, postID: post.id, defaults: probeDefaults ?? .standard)
+        model.adopt(try await db.read { try Queries.takesProjection($0, post: post.id) })
+        let window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: 1100, height: 700),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: TakesBoardView(session: session, postID: post.id, model: model))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1100, height: 700)
+        window.contentView = hosting
+        window.makeKeyAndOrderFront(nil)
+        for _ in 0..<4 { await HostedEventWait.turn(window, hosting) }
+        model.teardown()
+        window.orderOut(nil)
+        window.close()
+        leftWindows.append(U2WeakBox(window))
+    }
+
+    static var leftAlive: Int { leftWindows.filter { $0.object != nil }.count }
+
+    /// The whole body inside one dependency scope (unit 1's `scoped`).
+    static func scoped(_ body: @MainActor @escaping () async throws -> Void) async throws {
+        let scopeDB = try AppDatabase.inMemory()
+        let suite = "vx1261-u2-probe"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        probeDefaults = defaults
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try await withDependencies {
+            $0.database = scopeDB
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1261))
+        } operation: { @MainActor in
+            try await body()
+        }
+    }
+
+    // MARK: the candidate shared changes
+
+    enum Trigger: String, CaseIterable {
+        case none, defaultsUnread, defaultsWatched, gridRowsChange, gridRowsSame, paragraphGap
+        case keyWindow, sheet, event, appearance
+    }
+
+    static var triggers: [Trigger] {
+        guard let raw = u2Env("VX1261_TRIGGERS") else { return Trigger.allCases }
+        return raw.split(separator: ",").compactMap { Trigger(rawValue: String($0)) }
+    }
+
+    /// Makes the change; answers its revert (a change of its own, timed apart).
+    static func apply(_ c: Trigger, bench: U2Bench, rep: Int) -> () -> Void {
+        let d = UserDefaults.standard
+        func restoring(_ key: String, _ saved: Any?) -> () -> Void {
+            { if let saved { d.set(saved, forKey: key) } else { d.removeObject(forKey: key) } }
+        }
+        switch c {
+        case .none:
+            return {}
+        case .defaultsUnread:
+            d.set(1261 + rep, forKey: "vx1261.u2.unread")
+            return { d.removeObject(forKey: "vx1261.u2.unread") }
+        case .defaultsWatched:
+            d.set(1261 + rep, forKey: "vx1261.u2.watched")
+            return { d.removeObject(forKey: "vx1261.u2.watched") }
+        case .gridRowsChange:
+            let saved = d.object(forKey: "takesGridRows")
+            d.set(((saved as? Int) ?? 2) == 2 ? 3 : 2, forKey: "takesGridRows")
+            return restoring("takesGridRows", saved)
+        case .gridRowsSame:
+            let saved = d.object(forKey: "takesGridRows")
+            d.set((saved as? Int) ?? 2, forKey: "takesGridRows")
+            return restoring("takesGridRows", saved)
+        case .paragraphGap:
+            let key = ParagraphGap.settingKey
+            let saved = d.object(forKey: key)
+            let now = (saved as? String).flatMap(ParagraphGap.init(rawValue:)) ?? .standard
+            d.set((now == .standard ? ParagraphGap.paragraphTall : .standard).rawValue, forKey: key)
+            return restoring(key, saved)
+        case .keyWindow:
+            let w = NSWindow(contentRect: NSRect(x: 120, y: 120, width: 300, height: 200),
+                             styleMask: [.titled], backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false
+            w.contentView = NSHostingView(rootView: Text("key").frame(width: 300, height: 200))
+            w.makeKeyAndOrderFront(nil)
+            return { w.orderOut(nil); w.contentView = nil; w.close() }
+        case .sheet:
+            let s = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 260, height: 140),
+                             styleMask: [.titled], backing: .buffered, defer: false)
+            s.isReleasedWhenClosed = false
+            s.contentView = NSHostingView(rootView: Text("sheet").frame(width: 260, height: 140))
+            bench.window.beginSheet(s) { _ in }
+            return { bench.window.endSheet(s); s.orderOut(nil); s.contentView = nil; s.close() }
+        case .event:
+            if let e = NSEvent.otherEvent(
+                with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: 0, context: nil, subtype: 0, data1: 1261, data2: rep)
+            {
+                NSApp.postEvent(e, atStart: false)
+                while let got = NSApp.nextEvent(matching: .applicationDefined, until: nil, inMode: .default, dequeue: true) {
+                    NSApp.sendEvent(got)
+                }
+            }
+            return {}
+        case .appearance:
+            let saved = NSApp.appearance
+            let dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            NSApp.appearance = NSAppearance(named: dark ? .aqua : .darkAqua)
+            return { NSApp.appearance = saved }
+        }
+    }
+
+    static func measure(_ c: Trigger, rep: Int, step: String, bench: U2Bench) async {
+        var base: [Double] = []
+        for _ in 0..<4 { let t = ContinuousClock.now; await bench.turn(); base.append(ms(t)) }
+        let bodies0 = u2Get("body/face")
+        mark("TRIG BEGIN step=\(step) c=\(c.rawValue) rep=\(rep)")
+        let t0 = ContinuousClock.now
+        let revert = apply(c, bench: bench, rep: rep)
+        let applyMs = ms(t0)
+        var after: [Double] = []
+        for _ in 0..<8 { let t = ContinuousClock.now; await bench.turn(); after.append(ms(t)) }
+        let bodies1 = u2Get("body/face")
+        let t1 = ContinuousClock.now
+        revert()
+        let revertMs = ms(t1)
+        var post: [Double] = []
+        for _ in 0..<6 { let t = ContinuousClock.now; await bench.turn(); post.append(ms(t)) }
+        let bodies2 = u2Get("body/face")
+        mark("TRIG END step=\(step) c=\(c.rawValue) rep=\(rep)")
+        say("TRIG step=\(step) c=\(c.rawValue) rep=\(rep) applyMs=\(f(applyMs)) afterSum=\(f(after.reduce(0, +))) afterMax=\(f(after.max() ?? -1)) afterMed=\(f(med(after))) revertMs=\(f(revertMs)) postSum=\(f(post.reduce(0, +))) postMax=\(f(post.max() ?? -1)) baseMed=\(f(med(base))) bodiesApply=\(bodies1 - bodies0) bodiesRevert=\(bodies2 - bodies1) after=\(after.map { Int($0) }) post=\(post.map { Int($0) })")
+    }
+
+    /// Up to three of each kind of left window: its address and its content's, for the
+    /// memgraph's traces. Nothing is kept.
+    static func printLeftoverAddresses() {
+        autoreleasepool {
+            var shown: [String: Int] = [:]
+            for w in NSApp.windows where !w.isVisible {
+                let type = w.contentView.map { String(describing: Swift.type(of: $0)) } ?? "nil"
+                let kind = type.contains("TakesBoardView") ? "takes"
+                    : type.contains("LibraryCatalog") ? "catalog"
+                    : (w is U2LeftWindow) ? "u2" : "other"
+                guard shown[kind, default: 0] < 3 else { continue }
+                shown[kind, default: 0] += 1
+                say("ADDR kind=\(kind) window=\(addr(w)) content=\(w.contentView.map { addr($0) } ?? "nil") windowClass=\(Swift.type(of: w)) contentType=\(type.prefix(80))")
+            }
+        }
+    }
+}
+
+// MARK: - The suites
+
+@MainActor
+@Suite("ZZ VX-1261 U2 — who holds a left window", .serialized, .enabled(if: u2On))
+struct ZZVX1261U2HolderProbe {
+    @Test func a_everyVariantLeft() async throws {
+        let bench = U2Bench()
+        defer { bench.close() }
+        U2.census("holder-start")
+        for v in U2.variants { await U2.makeVariant(v) }
+        U2.say("HOLDER right-after \(U2.counts(U2.variants))")
+        for _ in 0..<10 { await bench.turn() }
+        U2.say("HOLDER after-10-turns \(U2.counts(U2.variants))")
+    }
+
+    @Test func b_theNextTestAndTheHold() async throws {
+        U2.say("HOLDER next-test \(U2.counts(U2.variants)) \(U2.windowFacts())")
+        U2.census("holder-hold")
+        await U2.hold("holder")
+        U2.say("HOLDER after-hold \(U2.counts(U2.variants))")
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U2 — two cures measured", .serialized, .enabled(if: u2On))
+struct ZZVX1261U2CureProbe {
+    @Test func a_aWindowLeftWithItsContent() async throws {
+        let bench = U2Bench()
+        defer { bench.close() }
+        await U2.makeVariant("C3-kept")
+        for _ in 0..<10 { await bench.turn() }
+        U2.say("CURE deferred-clear before \(U2.counts(["C3-kept"]))")
+    }
+
+    /// A test later: every closed probe window's content cleared, then counted.
+    @Test func b_aTestLaterItsContentIsCleared() async throws {
+        let bench = U2Bench()
+        defer { bench.close() }
+        U2.say("CURE deferred-clear next-test \(U2.counts(["C3-kept"]))")
+        autoreleasepool {
+            for case let w as U2LeftWindow in NSApp.windows where !w.isVisible && w.tag == "C3-kept" {
+                w.contentView = nil
+            }
+        }
+        U2.say("CURE deferred-clear cleared \(U2.counts(["C3-kept"]))")
+        for _ in 0..<10 { await bench.turn() }
+        U2.say("CURE deferred-clear after-10-turns \(U2.counts(["C3-kept"]))")
+    }
+
+    @Test func c_aTestAfterThat() async throws {
+        U2.say("CURE deferred-clear two-tests-later \(U2.counts(["C3-kept"]))")
+    }
+
+    /// The main run loop given a pool per iteration (pushed at entry, popped and pushed
+    /// again before it waits, popped at exit); then two windows of the common shape left.
+    @Test func d_runLoopPoolsThenAWindowLeft() async throws {
+        U2.installRunLoopPools()
+        let bench = U2Bench()
+        defer { bench.close() }
+        for _ in 0..<5 { await bench.turn() }
+        await U2.makeVariant("C1-pools")
+        await U2.makeVariant("V8-key")
+        U2.say("CURE pools right-after \(U2.counts(["C1-pools", "V8-key"]))")
+        for _ in 0..<10 { await bench.turn() }
+        U2.say("CURE pools after-10-turns \(U2.counts(["C1-pools", "V8-key"]))")
+    }
+
+    @Test func e_runLoopPoolsTheNextTestAndTheHold() async throws {
+        U2.say("CURE pools next-test \(U2.counts(["C1-pools", "V8-key"])) \(U2.windowFacts())")
+        await U2.hold("cure")
+        U2.say("CURE pools after-hold \(U2.counts(["C1-pools", "V8-key"]))")
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U2 — what makes leftovers react", .serialized, .enabled(if: u2On))
+struct ZZVX1261U2TriggerProbe {
+    /// VX1261_STEPS = "takes:faces:catalogs,…" — the leftovers present at each step
+    /// (cumulative targets); VX1261_TRIGGERS = the candidates (all by default);
+    /// VX1261_SAMPLE_TRIGGER = the change repeated during the SAMPLE window;
+    /// VX1261_HOLD_AT_END = 1 for a HOLD after the leftovers' addresses are printed.
+    @Test func leftoversAgainstEveryChange() async throws {
+        try await U2.scoped {
+            let bench = U2Bench()
+            defer { bench.close() }
+            for _ in 0..<5 { await bench.turn() }
+            U2.census("trigger-start")
+            let steps = (u2Env("VX1261_STEPS") ?? "0:0:0").split(separator: ",").map { step in
+                step.split(separator: ":").map { Int($0) ?? 0 }
+            }
+            var made = (takes: 0, faces: 0, catalogs: 0)
+            for step in steps where step.count == 3 {
+                let t0 = ContinuousClock.now
+                while made.takes < step[0] { try await U2.leaveTakesBoard(made.takes); made.takes += 1 }
+                while made.faces < step[1] { await U2.leaveFace(made.faces); made.faces += 1 }
+                while made.catalogs < step[2] { try await U2.leaveCatalog(); made.catalogs += 1 }
+                let label = "\(made.takes):\(made.faces):\(made.catalogs)"
+                for _ in 0..<5 { await bench.turn() }
+                U2.say("STEP \(label) built in \(Int(U2.ms(t0))) ms; probe-left alive \(U2.leftAlive) of \(U2.leftWindows.count); faces' bodies so far \(u2Get("body/face")) \(U2.windowFacts())")
+                U2.census("step-\(label)")
+                for c in U2.triggers {
+                    for rep in 1...2 { await U2.measure(c, rep: rep, step: label, bench: bench) }
+                }
+            }
+            if let raw = u2Env("VX1261_SAMPLE_TRIGGER"), let c = U2.Trigger(rawValue: raw) {
+                let dir = (NSTemporaryDirectory() as NSString).appendingPathComponent("vx1261-u2-go")
+                try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+                let go = (dir as NSString).appendingPathComponent("sample")
+                try? FileManager.default.removeItem(atPath: go)
+                U2.say("SAMPLE-NOW pid=\(getpid()) tag=sample go=\(go)")
+                let deadline = Date().addingTimeInterval(30)
+                var n = 0
+                while !FileManager.default.fileExists(atPath: go), Date() < deadline {
+                    let revert = U2.apply(c, bench: bench, rep: n)
+                    await bench.turn()
+                    revert()
+                    await bench.turn()
+                    n += 1
+                }
+                U2.say("SAMPLE-DONE c=\(c.rawValue) cycles=\(n)")
+                try? FileManager.default.removeItem(atPath: go)
+            }
+            if u2Env("VX1261_HOLD_AT_END") == "1" {
+                U2.census("trigger-hold")
+                U2.printLeftoverAddresses()
+                await U2.hold("trigger")
+            }
+        }
+    }
+}

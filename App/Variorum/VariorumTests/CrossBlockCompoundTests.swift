@@ -24,7 +24,7 @@ import VariorumCore
 
 @testable import Variorum
 
-@Suite("The cross-block compound (13u1 UNIT 2 — her item 5)")
+@Suite("The cross-block compound (13u1 UNIT 2 — her item 5)", .leftWindowsLetGo)
 struct CrossBlockCompoundTests {
 
     // MARK: - R-13u-2: where the ends join, and where they do not
@@ -526,7 +526,7 @@ struct CrossBlockCompoundTests {
 /// merge or ceremony launched from a MENU (which arms no compound handle,
 /// because there was no refused keystroke to arm one) was a flight every
 /// door replied "done" over, with its operation still in the writer queue.
-@Suite("The menu flight's door await (13u1 UNIT 2)")
+@Suite("The menu flight's door await (13u1 UNIT 2)", .leftWindowsLetGo)
 struct MenuFlightDoorAwaitTests {
 
     /// **RED ON OLD at the door's own call:** `finalizeWork()` returned nil
@@ -578,7 +578,7 @@ struct MenuFlightDoorAwaitTests {
 /// so ⌘Z did nothing and said nothing.** The sign at the junction (13j J7)
 /// needs a structural label to speak, and there was none.
 @MainActor
-@Suite("⌘Z across a paragraph break, after R-13u-3", .serialized)
+@Suite("⌘Z across a paragraph break, after R-13u-3", .serialized, .leftWindowsLetGo)
 struct ReturnKeyUndoSignTests {
 
     @Test func afterAReturnMintTheSignSpeaksAndTheStructuralUndoRemovesTheBlock() async throws {

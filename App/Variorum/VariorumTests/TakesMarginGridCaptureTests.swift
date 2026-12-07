@@ -35,7 +35,7 @@ import VariorumCore
 @MainActor
 @Suite(
     "Margin grid captures (VX-136)", .serialized,
-    .disabled("a capture harness — drop this trait to re-shoot VX-136's evidence"))
+    .disabled("a capture harness — drop this trait to re-shoot VX-136's evidence"), .leftWindowsLetGo)
 struct TakesMarginGridCaptureTests {
     static let outputDirectory = FileManager.default.temporaryDirectory
         .appendingPathComponent("variorum-vx136-screens")

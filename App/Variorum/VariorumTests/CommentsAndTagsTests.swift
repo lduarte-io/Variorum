@@ -62,7 +62,7 @@ private func withTagSession<T>(
 // MARK: - The margin's comment faces (13e E7's card/badge; 13l retired its ＋)
 
 @MainActor
-@Suite("The margin's comment faces (13e E7 · 13l 8c)", .serialized)
+@Suite("The margin's comment faces (13e E7 · 13l 8c)", .serialized, .leftWindowsLetGo)
 struct MarginHoverCommentTests {
     /// **THE REMOVAL, PINNED** (13l, her 8c rider: *"I need the comment +
     /// on the left removed … it's too crowded and I don't like the look of
@@ -173,7 +173,7 @@ struct MarginHoverCommentTests {
 // MARK: - E7: the calm page's hover geometry (the batch's bug fix)
 
 @MainActor
-@Suite("A calm page reveals its hover faces (13e E7)", .serialized)
+@Suite("A calm page reveals its hover faces (13e E7)", .serialized, .leftWindowsLetGo)
 struct CalmPageHoverTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -249,7 +249,7 @@ struct CalmPageHoverTests {
 // MARK: - E8: the high-level tags face
 
 @MainActor
-@Suite("The listing's tag doors (13e E8)", .serialized)
+@Suite("The listing's tag doors (13e E8)", .serialized, .leftWindowsLetGo)
 struct LibraryTagFaceTests {
     /// The half her round-11 ask named and the surface did not have: a row
     /// can take a tag OFF. (A FEATURE pin, not a bug pin — the door is new,
@@ -418,7 +418,7 @@ struct LibraryTagFaceTests {
 // MARK: - E8: the declaration (P-1)
 
 @MainActor
-@Suite("Note tagging is one declared act (13e E8)")
+@Suite("Note tagging is one declared act (13e E8)", .leftWindowsLetGo)
 struct NoteTagDeclarationTests {
     /// **The Act 10 correction round, row 15 (a JUSTIFIED PIN EDIT, line by
     /// line):** the act gained ⌘⇧I — the retired fold's chord, re-pointed at

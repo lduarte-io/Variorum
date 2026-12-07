@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("18l-c U8 — the Takes entry landing's comfort band and arrival flash", .serialized)
+@Suite("18l-c U8 — the Takes entry landing's comfort band and arrival flash", .serialized, .leftWindowsLetGo)
 struct TakesEntryBandTests {
 
     // MARK: - Harness (`TakesArticleWatchTests`' pattern)
@@ -532,8 +532,9 @@ struct TakesEntryBandTests {
             let seen = ArrivalFlashOracle.seen[key]
             #expect((seen?.peakFill ?? 0) > 0.9 && (seen?.peakStroke ?? 0) > 0.9,
                     "the cell drew the flash — fill and border — at full strength: \(String(describing: seen))")
-            // (Keyed by THIS board — a dropped board of an earlier test can
-            // outlive it in the runner's autorelease pool, TEXTKIT2 §3's C8 note.)
+            // (Keyed by THIS board — the oracle is process-wide, and only this
+            // board's records answer the claim; an earlier test's board is
+            // emptied when its test ends, `.leftWindowsLetGo`.)
             let mine = ArrivalFlashOracle.seen.keys.filter {
                 $0.hasPrefix("takes|\(ObjectIdentifier(model.board.article))|")
             }

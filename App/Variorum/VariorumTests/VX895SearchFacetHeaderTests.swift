@@ -45,7 +45,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-895 — the search sheet's group header follows the picked facet", .serialized)
+@Suite("VX-895 — the search sheet's group header follows the picked facet", .serialized, .leftWindowsLetGo)
 struct VX895SearchFacetHeaderTests {
     /// The question every test asks — a whole word (the trailing space).
     private static let word = "lighthouse "

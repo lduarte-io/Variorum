@@ -68,7 +68,7 @@ private func freshModel(
     return model
 }
 
-@Suite("Canvas bank — membership & the board it leaves alone (13e E7)")
+@Suite("Canvas bank — membership & the board it leaves alone (13e E7)", .leftWindowsLetGo)
 @MainActor
 struct CanvasBankMembershipTests {
     @Test func theBankHoldsExactlyTheCardsTheStoreHasNoPositionFor() async throws {
@@ -193,7 +193,7 @@ struct CanvasBankMembershipTests {
     }
 }
 
-@Suite("Canvas bank — the drop decision (13e E7)")
+@Suite("Canvas bank — the drop decision (13e E7)", .leftWindowsLetGo)
 @MainActor
 struct CanvasBankDropTests {
     private func model(_ session: AppSession, _ containerID: String) -> CanvasViewModel {
@@ -257,7 +257,7 @@ struct CanvasBankDropTests {
     }
 }
 
-@Suite("Canvas bank, hosted (13e E7)", .serialized)
+@Suite("Canvas bank, hosted (13e E7)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct CanvasBankHostedTests {
     /// The brief's bounded-realization rule, measured: with EVERY card

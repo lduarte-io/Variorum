@@ -22,7 +22,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The one current block across the modes (the Act 10 correction round, row 39)", .serialized)
+@Suite("The one current block across the modes (the Act 10 correction round, row 39)", .serialized, .leftWindowsLetGo)
 struct CurrentBlockContinuityTests {
     @Test func theMemoryKeepsANotesLastFactAcrossMountsAndPerNote() {
         let defaults = UserDefaults(suiteName: "current-block-\(UUID().uuidString)")!

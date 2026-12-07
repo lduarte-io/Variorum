@@ -224,7 +224,7 @@ private func closeTakes(_ window: NSWindow, _ model: TakesViewModel) {
 // MARK: - VX-730 / VX-731 — the Takes board
 
 @MainActor
-@Suite("VX-730/VX-731 — the Takes board's comments, whole, in Write's gutter", .serialized)
+@Suite("VX-730/VX-731 — the Takes board's comments, whole, in Write's gutter", .serialized, .leftWindowsLetGo)
 struct TakesCommentGutterTests {
     /// What every style must show for the commented block: Write's CARD in the
     /// gutter, every comment its own entry, whole and uncapped, held without an
@@ -522,7 +522,7 @@ private func mountCompare(
 }
 
 @MainActor
-@Suite("VX-728 — Compare shows block comments in its gutter (R-770-2, P-770-3)", .serialized)
+@Suite("VX-728 — Compare shows block comments in its gutter (R-770-2, P-770-3)", .serialized, .leftWindowsLetGo)
 struct CompareCommentGutterTests {
     /// **RED ON OLD — nothing on the Compare board read comments.** Two
     /// columns at a GENUINELY WIDE board: Write's card, every comment whole, in
@@ -859,7 +859,7 @@ struct CompareCommentGutterTests {
 
 // MARK: - The shared rules (pure — no mount)
 
-@Suite("VX-770 batch 2 — the one ladder, the width-only lane")
+@Suite("VX-770 batch 2 — the one ladder, the width-only lane", .leftWindowsLetGo)
 struct BoardCommentGutterRuleTests {
     /// The decision every host asks IS Write's: `commentGutterFaces` answers,
     /// per block, exactly what `commentFace` answers for the same inputs.

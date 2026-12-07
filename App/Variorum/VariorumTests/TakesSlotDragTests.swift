@@ -295,7 +295,7 @@ private func withSlotBoard<T>(
     }
 }
 
-@Suite("13e rider — the takes slot-height drag (the E12 class)", .serialized)
+@Suite("13e rider — the takes slot-height drag (the E12 class)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct TakesSlotDragTests {
     /// **RED ON THE PRE-FIX CODE**: a 200 pt shorten-drag moved the strip

@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1077 — one note goes with an Undo toast; several still ask", .serialized)
+@Suite("VX-1077 — one note goes with an Undo toast; several still ask", .serialized, .leftWindowsLetGo)
 struct NoteDeleteUndoTests {
     /// The shipping modifier over state the test owns, in a `List` row —
     /// where `LibraryCatalogView` applies it (the `NoteDeleteConfirmEdgeTests`

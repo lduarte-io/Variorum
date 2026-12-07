@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Write's take panel — ⌘⏎ chooses the take you're in (VX-135)", .serialized)
+@Suite("Write's take panel — ⌘⏎ chooses the take you're in (VX-135)", .serialized, .leftWindowsLetGo)
 struct WriteTakesPanelChooseTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

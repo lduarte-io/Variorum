@@ -39,7 +39,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Scroll anchor over tall blocks (13c 1A — A4)", .serialized)
+@Suite("Scroll anchor over tall blocks (13c 1A — A4)", .serialized, .leftWindowsLetGo)
 struct ScrollAnchorTests {
     private func pump(_ turns: Int = 4) {
         for _ in 0..<turns {

@@ -82,7 +82,7 @@ enum TagColorMeasure {
 }
 
 @MainActor
-@Suite("VX-1109 — tag colours: the token layer and the one pill", .serialized)
+@Suite("VX-1109 — tag colours: the token layer and the one pill", .serialized, .leftWindowsLetGo)
 struct TagColorFacesTests {
     private static let dates = Date(timeIntervalSince1970: 1_782_864_000)
 
@@ -408,7 +408,7 @@ struct TagColorFacesTests {
 }
 
 @MainActor
-@Suite("VX-1109 — Settings ▸ Tags' colour door", .serialized)
+@Suite("VX-1109 — Settings ▸ Tags' colour door", .serialized, .leftWindowsLetGo)
 struct TagColorDoorTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))

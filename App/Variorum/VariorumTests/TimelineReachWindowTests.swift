@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-281 R1-1 — the Timeline's reach hold is the window on screen, never every loaded page", .serialized)
+@Suite("VX-281 R1-1 — the Timeline's reach hold is the window on screen, never every loaded page", .serialized, .leftWindowsLetGo)
 struct TimelineReachWindowTests {
     private func withWorld<T>(_ body: @MainActor (AppSession) async throws -> T) async throws -> T {
         let db = try AppDatabase.inMemory()

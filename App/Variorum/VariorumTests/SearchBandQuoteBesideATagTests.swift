@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1069 — words that fold to nothing drop out of the band's quote beside a tag", .serialized)
+@Suite("VX-1069 — words that fold to nothing drop out of the band's quote beside a tag", .serialized, .leftWindowsLetGo)
 struct SearchBandQuoteBesideATagTests {
     /// VX-888's six shapes (the VX-980 run's batch 1) — every one IS `#flora`.
     static let foldedBesideATag = ["— #flora", "#flora —", "\"—\" #flora", "… #flora", "- #flora", "+ #flora"]

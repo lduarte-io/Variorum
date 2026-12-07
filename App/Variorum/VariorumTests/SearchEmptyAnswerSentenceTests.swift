@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("R-980-5 — a field of only punctuation says why its answer is empty", .serialized)
+@Suite("R-980-5 — a field of only punctuation says why its answer is empty", .serialized, .leftWindowsLetGo)
 struct SearchEmptyAnswerSentenceTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

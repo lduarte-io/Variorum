@@ -26,7 +26,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("pre-13x 5b — the iCloud Drive offer (decision 24, copy §6)", .serialized)
+@Suite("pre-13x 5b — the iCloud Drive offer (decision 24, copy §6)", .serialized, .leftWindowsLetGo)
 struct ICloudDriveOfferTests {
     /// What the scripted leaves saw.
     @MainActor

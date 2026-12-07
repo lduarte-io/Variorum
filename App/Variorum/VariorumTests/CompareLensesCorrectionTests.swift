@@ -135,7 +135,7 @@ private func occurrences(of label: String, in composition: String) -> Int {
 // MARK: - Row 17: the anchor renders whole
 
 @MainActor
-@Suite("Compare's anchor renders whole (correction round, row 17)", .serialized)
+@Suite("Compare's anchor renders whole (correction round, row 17)", .serialized, .leftWindowsLetGo)
 struct CompareAnchorWholeTests {
     /// RED ON OLD: with no peer the offer cards stood in the rows' place
     /// (zero anchor rows); beside an unrelated peer the filter collapsed the
@@ -212,7 +212,7 @@ struct CompareAnchorWholeTests {
 // MARK: - Row 46: one placement per act
 
 @MainActor
-@Suite("Compare offers each act ONCE (correction round, row 46)", .serialized)
+@Suite("Compare offers each act ONCE (correction round, row 46)", .serialized, .leftWindowsLetGo)
 struct CompareOnePlacementTests {
     /// RED ON OLD: "make outline note" composed TWICE with no peer (the
     /// toolbar button AND the offer card) and "+ note" stood in the toolbar
@@ -264,7 +264,7 @@ struct CompareOnePlacementTests {
 // MARK: - Row 16: the alignment, as geometry
 
 @MainActor
-@Suite("Compare + Lenses alignment (correction round, row 16)", .serialized)
+@Suite("Compare + Lenses alignment (correction round, row 16)", .serialized, .leftWindowsLetGo)
 struct CompareLensesAlignmentTests {
     private func window(_ size: NSSize) -> NSWindow {
         let window = NSWindow(

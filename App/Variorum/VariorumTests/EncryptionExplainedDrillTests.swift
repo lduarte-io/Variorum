@@ -32,7 +32,7 @@ private final class DrillMark {
 }
 
 @MainActor
-@Suite("The 5a drill — the tutorial's chapter + both seeded books + Chapter 1 on the projection tier", .serialized)
+@Suite("The 5a drill — the tutorial's chapter + both seeded books + Chapter 1 on the projection tier", .serialized, .leftWindowsLetGo)
 struct EncryptionExplainedDrillTests {
     private func withDrillWorld<T>(
         _ body: @MainActor (AppSession, AppDatabase) async throws -> T

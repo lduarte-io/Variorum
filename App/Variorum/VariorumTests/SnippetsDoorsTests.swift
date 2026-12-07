@@ -39,7 +39,7 @@ import VariorumCore
 
 // MARK: - The door's decision (pure)
 
-@Suite("Snippets — where a door goes (17o batch e, row 38)")
+@Suite("Snippets — where a door goes (17o batch e, row 38)", .leftWindowsLetGo)
 @MainActor
 struct SnippetOpenTargetTests {
     private static let day = Date(timeIntervalSince1970: 1_782_864_000)
@@ -140,7 +140,7 @@ struct SnippetOpenTargetTests {
 
 // MARK: - The landing, end to end through the real editor
 
-@Suite("Snippets — the editor lands on the snippet the door named (17o batch e, row 38)", .serialized)
+@Suite("Snippets — the editor lands on the snippet the door named (17o batch e, row 38)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct SnippetsLandingTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
@@ -247,7 +247,7 @@ struct SnippetsLandingTests {
 
 // MARK: - The tag door's face (row 39)
 
-@Suite("Snippets — the tag door, where the tag shows (17o batch e, row 39)")
+@Suite("Snippets — the tag door, where the tag shows (17o batch e, row 39)", .leftWindowsLetGo)
 @MainActor
 struct SnippetTagDoorTests {
     /// The act is DECLARED by this surface (P-1's registry walk asserts the

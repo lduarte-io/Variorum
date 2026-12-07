@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The masthead's one tag door (correction round, row 15)", .serialized)
+@Suite("The masthead's one tag door (correction round, row 15)", .serialized, .leftWindowsLetGo)
 struct MastheadTagDoorTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

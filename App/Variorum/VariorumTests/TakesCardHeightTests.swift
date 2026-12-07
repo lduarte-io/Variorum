@@ -38,7 +38,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Take card heights on long blocks (QoL batch 2 — L3 · L4)", .serialized)
+@Suite("Take card heights on long blocks (QoL batch 2 — L3 · L4)", .serialized, .leftWindowsLetGo)
 struct TakesCardHeightTests {
 
     // MARK: - Harness (the TakesRailPagingTests board-hosting pattern)

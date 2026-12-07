@@ -136,7 +136,7 @@ enum WordDeleteRig {
 // MARK: - Write — the probe's cases, through the real key path
 
 @MainActor
-@Suite("VX-1076 — ⌥⌫ in Write never takes a word from another line", .serialized)
+@Suite("VX-1076 — ⌥⌫ in Write never takes a word from another line", .serialized, .leftWindowsLetGo)
 struct WordDeleteInEditorTests {
     private typealias F = WordDeleteFixture
     private typealias Rig = WordDeleteRig
@@ -289,7 +289,7 @@ struct WordDeleteInEditorTests {
 // MARK: - Write — the block seam (P-1076-1) and the forward twin
 
 @MainActor
-@Suite("VX-1076 — the word delete at a block seam, and ⌥⌦", .serialized)
+@Suite("VX-1076 — the word delete at a block seam, and ⌥⌦", .serialized, .leftWindowsLetGo)
 struct WordDeleteSeamAndForwardTests {
     private typealias F = WordDeleteFixture
     private typealias Rig = WordDeleteRig
@@ -470,7 +470,7 @@ fileprivate struct WordDeletePaneRig {
 }
 
 @MainActor
-@Suite("VX-1076 — the pane twin", .serialized)
+@Suite("VX-1076 — the pane twin", .serialized, .leftWindowsLetGo)
 struct WordDeleteInPaneTests {
     private typealias F = WordDeleteFixture
 

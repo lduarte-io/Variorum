@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-384 — the Library's List follows a mint from any door", .serialized)
+@Suite("VX-384 — the Library's List follows a mint from any door", .serialized, .leftWindowsLetGo)
 struct VX384LibraryFollowsMintsTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

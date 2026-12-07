@@ -26,7 +26,7 @@ import VariorumMCP
 @MainActor
 @Suite(
     "13n-c U4 — asks wait + the keyboard, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u4"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u4"), .leftWindowsLetGo)
 struct MCPAsksWaitCaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

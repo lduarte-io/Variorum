@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1074 — a chapter found by its name shows as its own row", .serialized)
+@Suite("VX-1074 — a chapter found by its name shows as its own row", .serialized, .leftWindowsLetGo)
 struct SearchChapterRowsTests {
     struct Shelf {
         let db: AppDatabase

@@ -32,7 +32,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-572 — the shortcuts tab's face", .serialized)
+@Suite("VX-572 — the shortcuts tab's face", .serialized, .leftWindowsLetGo)
 struct ShortcutsTabFaceTests {
     private static let voices: [VoiceTokens] = [.studyLight, .terminalLight, .studyDark, .terminalDark]
 

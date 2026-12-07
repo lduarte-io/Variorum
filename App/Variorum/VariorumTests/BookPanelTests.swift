@@ -40,7 +40,7 @@ private func entry(_ id: String, _ title: String) -> Queries.ReadingEntry {
 
 // MARK: - The pure brain
 
-@Suite("Book Panel — the pure brain (13i-d U2)")
+@Suite("Book Panel — the pure brain (13i-d U2)", .leftWindowsLetGo)
 struct BookPanelBrainTests {
     /// WHICH book shows: her switcher choice while it is still one of the
     /// note's books; else the chooser's first (the session's most recent
@@ -169,7 +169,7 @@ struct BookPanelBrainTests {
 // MARK: - The door and the declarations (P-1)
 
 @MainActor
-@Suite("Book Panel — the door and its declarations (13i-d U2)")
+@Suite("Book Panel — the door and its declarations (13i-d U2)", .leftWindowsLetGo)
 struct BookPanelDeclarationTests {
     /// The book door is drawn only while the note has a book, and FIRST —
     /// the cluster trails right, so the three standing doors never move.
@@ -221,7 +221,7 @@ struct BookPanelDeclarationTests {
 // MARK: - The acts, against a real store
 
 @MainActor
-@Suite("Book Panel — the acts over the existing ops (13i-d U2)", .serialized)
+@Suite("Book Panel — the acts over the existing ops (13i-d U2)", .serialized, .leftWindowsLetGo)
 struct BookPanelActingTests {
     /// A world: a book with two chapters — n1, n2 in "one", n3 in "two" —
     /// and a held panel model on n1's side.

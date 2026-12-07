@@ -22,7 +22,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("The visual walk's oracle endpoint — the env gate and its TK2 arithmetic (18l U-VIS)")
+@Suite("The visual walk's oracle endpoint — the env gate and its TK2 arithmetic (18l U-VIS)", .leftWindowsLetGo)
 struct VisualWalkProbeTests {
     @Test func theObserverRegistersOnlyWhenTheHarnessLaunchedTheProcess() {
         // Read BEFORE anything is uninstalled (round 2, NIT-R2-4(a)): the claim is about the test

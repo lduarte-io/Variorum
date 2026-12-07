@@ -40,7 +40,7 @@ enum ChromeMenuProbe {
     static var menuSize: CGFloat { NSFont.systemFontSize(for: .regular) }
 }
 
-@Suite("VX-223 — chrome menus pop at menu size (the class)")
+@Suite("VX-223 — chrome menus pop at menu size (the class)", .leftWindowsLetGo)
 struct ChromeMenuRowSizeTests {
     /// **THE CLASS LINT — RED ON OLD.** Every borderless pull-down in the Mac
     /// app is the chrome vocabulary's one component, which pins its own

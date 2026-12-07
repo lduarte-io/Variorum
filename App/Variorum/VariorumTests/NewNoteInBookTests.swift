@@ -67,7 +67,7 @@ private func settle(
 }
 
 @MainActor
-@Suite("VX-570 — ⌥⌘N mints inside the book in focus, through the book's own foot act", .serialized)
+@Suite("VX-570 — ⌥⌘N mints inside the book in focus, through the book's own foot act", .serialized, .leftWindowsLetGo)
 struct NewNoteInBookTests {
     // MARK: - The door (P-1 / P-2)
 

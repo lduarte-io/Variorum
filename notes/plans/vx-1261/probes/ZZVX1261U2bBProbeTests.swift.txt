@@ -1,0 +1,35 @@
+//
+//  ZZVX1261U2bBProbeTests.swift — VX-1261 unit 2's second-session throwaway probe (its text
+//  is kept under notes/plans/vx-1261/probes/). Runs after the A file's suite (file order).
+//
+
+import AppKit
+import Foundation
+import Testing
+@testable import Variorum
+
+@MainActor
+@Suite("ZZ VX-1261 U2b B — after the scoped suite", .serialized, .enabled(if: u2bOn))
+struct ZZVX1261U2bBProbe {
+    @Test func whatTheScopedSuiteLeftIsReleased() throws {
+        try #require(U2b.hostings["nested"] != nil, "premise: the nested test ran first")
+        try #require(U2b.hostings["failed"] != nil, "premise: the failing test ran first")
+        #expect(U2b.hostings["nested"]?.object == nil, "a nested suite's test is let go (the trait is inherited)")
+        #expect(U2b.hostings["failed"]?.object == nil, "a test with a failed expectation is let go")
+        U2b.say("NESTED released=\(U2b.hostings["nested"]?.object == nil) FAILED released=\(U2b.hostings["failed"]?.object == nil)")
+    }
+
+    @Test(arguments: 0..<30) func trivialWithoutTheTrait(_ n: Int) { U2b.stamp("C") }
+
+    @Test func theHopsCost() {
+        U2b.say("GAPS with-trait \(U2b.gaps("A"))")
+        U2b.say("GAPS without-trait \(U2b.gaps("C"))")
+        var kinds: [String: Int] = [:]
+        autoreleasepool {
+            for w in NSApp.windows {
+                kinds["\(w.className) content=\(w.contentView == nil ? "nil" : "kept") visible=\(w.isVisible)", default: 0] += 1
+            }
+        }
+        for (k, n) in kinds.sorted(by: { $0.key < $1.key }) { U2b.say("CENSUS \(n) × \(k)") }
+    }
+}

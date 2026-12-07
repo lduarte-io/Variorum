@@ -72,7 +72,7 @@ private func settle(until condition: () -> Bool) async {
 }
 
 @MainActor
-@Suite("The bind + spawn doors (13i-b U3)", .serialized)
+@Suite("The bind + spawn doors (13i-b U3)", .serialized, .leftWindowsLetGo)
 struct BindDoorTests {
     /// **F-U2-3 — the shelf's bind sheet promised "Its current 0 notes" for
     /// a gathering showing 2** (U2's walk, observed live; the conversion then

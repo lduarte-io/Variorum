@@ -24,7 +24,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("Settings ▸ Diagnostics (13r U3-B, the ruled tenth pane)", .serialized)
+@Suite("Settings ▸ Diagnostics (13r U3-B, the ruled tenth pane)", .serialized, .leftWindowsLetGo)
 struct DiagnosticsPaneTests {
     private func owner(_ name: String, on: Bool, reports: [Data] = []) -> CrashReporting {
         let suite = "13r.u3b.pane.\(name)"

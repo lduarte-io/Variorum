@@ -17,7 +17,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("pre-13x 5b — the travelling-dots indicator (ledger 32)")
+@Suite("pre-13x 5b — the travelling-dots indicator (ledger 32)", .leftWindowsLetGo)
 struct TravellingDotsIndicatorTests {
     /// The brain: in motion the lead dot goes out (phase 0 → ½ maps to
     /// 0 → 1) and comes BACK (phase ½ → 1 maps 1 → 0) — there and back, the

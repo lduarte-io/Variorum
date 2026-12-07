@@ -32,7 +32,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("L6 — in-post find & replace (QoL batch 3)", .serialized)
+@Suite("L6 — in-post find & replace (QoL batch 3)", .serialized, .leftWindowsLetGo)
 struct FindAndReplaceTests {
     // MARK: - Harness
 

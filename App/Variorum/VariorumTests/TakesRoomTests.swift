@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The takes board's typewriter room (13f W7)", .serialized)
+@Suite("The takes board's typewriter room (13f W7)", .serialized, .leftWindowsLetGo)
 struct TakesRoomTests {
 
     // MARK: - Harness (the TakesCardHeightTests board-hosting pattern)

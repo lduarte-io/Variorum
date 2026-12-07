@@ -26,7 +26,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-350 — the 🔍 door opens the field below the controls", .serialized)
+@Suite("VX-350 — the 🔍 door opens the field below the controls", .serialized, .leftWindowsLetGo)
 struct VX350SearchToggleMountTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
         MainActor.assumeIsolated {

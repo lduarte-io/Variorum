@@ -21,7 +21,7 @@ import VariorumCore
 private typealias Tag = VariorumCore.Tag
 
 @MainActor
-@Suite("VX-1038 — tags in a book's card headers", .serialized)
+@Suite("VX-1038 — tags in a book's card headers", .serialized, .leftWindowsLetGo)
 struct BookCardTagsTests {
     // MARK: - The switch's memory (per book, this Mac)
 

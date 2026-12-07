@@ -26,7 +26,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("Empty-block deletion, the delete door, and structural redo (13c 1B)")
+@Suite("Empty-block deletion, the delete door, and structural redo (13c 1B)", .leftWindowsLetGo)
 @MainActor
 struct BlockDeletionAndRedoTests {
     // MARK: - A7, the pure carve (BlockRangeIndex)
@@ -723,7 +723,7 @@ struct BlockDeletionAndRedoTests {
 /// (the carve landing by `caretLandingAfterRemoving` again) in the stage
 /// window; the record names the run.
 @MainActor
-@Suite("VX-290 — the carve's caret lands where the deleted line break was", .serialized)
+@Suite("VX-290 — the carve's caret lands where the deleted line break was", .serialized, .leftWindowsLetGo)
 struct CarveCaretLandingTests {
     private func hosted(_ h: EditorHarness) throws -> (window: NSWindow, teardown: () -> Void) {
         let hosted = ReturnKeyTraceTests.host(try #require(h.textView.enclosingScrollView))

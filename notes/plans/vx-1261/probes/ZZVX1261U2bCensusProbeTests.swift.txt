@@ -1,0 +1,62 @@
+//
+//  ZZVX1261U2bCensusProbeTests.swift — VX-1261 unit 2's second-session throwaway probe (never
+//  committed as code; its text is kept under notes/plans/vx-1261/probes/). Gated by
+//  VX1261_PROBE=1 (TEST_RUNNER_VX1261_PROBE=1 in front of xcodebuild). Its file sorts last, so
+//  a leg that names it runs it after the slice: what the host holds once the slice has run.
+//
+
+import AppKit
+import Foundation
+import Testing
+@testable import Variorum
+
+nonisolated private let u2cOn = ProcessInfo.processInfo.environment["VX1261_PROBE"] == "1"
+
+@MainActor
+@Suite("ZZ VX-1261 U2b — the census after a slice", .enabled(if: u2cOn))
+struct ZZVX1261U2bCensusProbe {
+    static func footprintMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+    }
+
+    @Test func census() {
+        autoreleasepool {
+            let all = NSApp.windows
+            var rows: [String: (all: Int, kept: Int, visible: Int)] = [:]
+            var excludedContent: [String: Int] = [:]
+            var testKept = 0, excludedKept = 0, testAll = 0, excludedAll = 0
+            for w in all {
+                let mine = LeftWindows.isTestMade(w)
+                let kept = w.contentView != nil
+                let key = "\(mine ? "TEST" : "EXCLUDED") \(w.className)"
+                var row = rows[key] ?? (0, 0, 0)
+                row.all += 1
+                row.kept += kept ? 1 : 0
+                row.visible += w.isVisible ? 1 : 0
+                rows[key] = row
+                if mine { testAll += 1; testKept += kept ? 1 : 0 } else {
+                    excludedAll += 1
+                    excludedKept += kept ? 1 : 0
+                    if kept, let content = w.contentView {
+                        let name = String(describing: type(of: content))
+                        excludedContent[name.count > 90 ? String(name.prefix(90)) + "…" : name, default: 0] += 1
+                    }
+                }
+            }
+            print("U2CENSUS windows=\(all.count) visible=\(all.filter(\.isVisible).count) footprintMB=\(String(format: "%.0f", Self.footprintMB())) test-class=\(testAll) test-class-content-kept=\(testKept) excluded=\(excludedAll) excluded-content-kept=\(excludedKept)")
+            for (k, r) in rows.sorted(by: { $0.value.all > $1.value.all }) {
+                print("U2CENSUS   \(r.all) × \(k) (content kept \(r.kept), visible \(r.visible))")
+            }
+            for (k, n) in excludedContent.sorted(by: { $0.value > $1.value }).prefix(12) {
+                print("U2CENSUS   excluded, holding: \(n) × \(k)")
+            }
+        }
+    }
+}

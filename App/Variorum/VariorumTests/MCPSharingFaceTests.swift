@@ -53,7 +53,7 @@ private func withFaceWorld<T>(
 }
 
 @MainActor
-@Suite("VX-590 — Settings ▸ MCP's sharing face waits for the library's first client", .serialized)
+@Suite("VX-590 — Settings ▸ MCP's sharing face waits for the library's first client", .serialized, .leftWindowsLetGo)
 struct MCPSharingFaceTests {
     // MARK: - The gate (pure)
 

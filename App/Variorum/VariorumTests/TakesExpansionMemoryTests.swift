@@ -183,7 +183,7 @@ private func withExpansionWorld(
 // MARK: - The memory's own state transitions (no mount)
 
 @MainActor
-@Suite("VX-428 — the board's open fans, remembered per note for the session", .serialized)
+@Suite("VX-428 — the board's open fans, remembered per note for the session", .serialized, .leftWindowsLetGo)
 struct TakesExpansionMemoryTests {
 
     /// **RED ON OLD (the memory never written).** Every change THE takes
@@ -321,7 +321,7 @@ struct TakesExpansionMemoryTests {
 // MARK: - The mounted board (her "getting to the right location")
 
 @MainActor
-@Suite("VX-428 — a seeded board still lands where it should (mounted)", .serialized)
+@Suite("VX-428 — a seeded board still lands where it should (mounted)", .serialized, .leftWindowsLetGo)
 struct TakesExpansionRemountTests {
 
     private func pump(_ seconds: TimeInterval = 0.02) {
@@ -630,7 +630,7 @@ private func movesAfterARest(_ samples: [LandingSample], quietMillis: Int = 250)
 /// VX-428's own landing pin (stack / margin grid: one hop at ~0.55–0.6 s, the
 /// column's height 5190 → 2121 → 5190 inside the landing).
 @MainActor
-@Suite("VX-756 — open takes, another block in Write, back to Takes: one settled landing (mounted)", .serialized)
+@Suite("VX-756 — open takes, another block in Write, back to Takes: one settled landing (mounted)", .serialized, .leftWindowsLetGo)
 struct TakesSeededEntryLandingTests {
 
     private func pump(_ seconds: TimeInterval = 0.02) {
@@ -1044,7 +1044,7 @@ struct TakesSeededEntryLandingTests {
 /// no column report at all) — and on the merged head neither report aims: the
 /// row rests off home until the watch's quiet look corrects it, one hop later.
 @MainActor
-@Suite("VX-770 W2 — the entry landing hears its row's own late re-measure (pure board)", .serialized)
+@Suite("VX-770 W2 — the entry landing hears its row's own late re-measure (pure board)", .serialized, .leftWindowsLetGo)
 struct TakesLateRemeasureReaimTests {
     private let order = ["a", "b", "far"]
 
@@ -1133,7 +1133,7 @@ struct TakesLateRemeasureReaimTests {
 // MARK: - VX-577 — expand all in slot split
 
 @MainActor
-@Suite("VX-577 — expand all / close all in slot split", .serialized)
+@Suite("VX-577 — expand all / close all in slot split", .serialized, .leftWindowsLetGo)
 struct TakesSlotSplitExpandAllTests {
 
     private func pump(_ seconds: TimeInterval = 0.02) {
@@ -1277,7 +1277,7 @@ struct TakesSlotSplitExpandAllTests {
 // MARK: - The measurement (her "performance or rendering calculations")
 
 @MainActor
-@Suite("VX-428 — what a seeded remount costs (measured; P3-bounded)", .serialized)
+@Suite("VX-428 — what a seeded remount costs (measured; P3-bounded)", .serialized, .leftWindowsLetGo)
 struct TakesExpansionCostTests {
 
     private func pump(_ seconds: TimeInterval = 0.02) {

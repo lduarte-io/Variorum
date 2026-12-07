@@ -26,7 +26,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The masthead title LEADS in every mode (17o batch d, row 11 — her U-8)", .serialized)
+@Suite("The masthead title LEADS in every mode (17o batch d, row 11 — her U-8)", .serialized, .leftWindowsLetGo)
 struct MastheadLayoutTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

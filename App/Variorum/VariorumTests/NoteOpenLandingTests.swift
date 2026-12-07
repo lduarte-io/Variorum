@@ -38,7 +38,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Opening a note: the start on the run's first open, where she was on a re-open (18l U0c — R-18l-1)", .serialized)
+@Suite("Opening a note: the start on the run's first open, where she was on a re-open (18l U0c — R-18l-1)", .serialized, .leftWindowsLetGo)
 struct NoteOpenLandingTests {
 
     // MARK: - Harness (`CurrentBlockContinuityTests`' real-detail pattern)

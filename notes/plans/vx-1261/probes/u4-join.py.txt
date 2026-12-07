@@ -1,0 +1,50 @@
+import json, sys
+from collections import defaultdict
+d = json.load(open('parsed.json'))
+m = json.load(open('suitemap.json'))
+r = json.load(open('floor.json'))
+idx = defaultdict(list)
+for k, v in r.items():
+    f, n, p = k.split('::')
+    idx[n].append((f, v))
+rows = []
+unmatched = []
+for t in d['tests']:
+    base = t['name'].split('(')[0]
+    f = m[t['suite']]['file']
+    c = [v for (ff, v) in idx.get(base, []) if ff == f] or [v for (ff, v) in idx.get(base, [])]
+    if not c:
+        unmatched.append((t['name'], f)); continue
+    v = c[0]
+    k = t['cases'] or 1
+    rows.append(dict(t, file=f, type=m[t['suite']]['type'], turns=v[0] * k, sleeps=v[1] * k, unk=v[2], ambiguous=len(c) > 1))
+print('matched', len(rows), 'unmatched', len(unmatched), unmatched[:5])
+json.dump(rows, open('joined.json', 'w'))
+tt = [x for x in rows if x['turns'] > 0]
+print('tests with fixed turns', len(tt), 'their seconds', round(sum(x['dur'] for x in tt), 1), 'turns', sum(x['turns'] for x in tt))
+ts = [x for x in rows if x['sleeps'] > 0]
+print('tests with fixed sleeps', len(ts), 'their seconds', round(sum(x['dur'] for x in ts), 1), 'sleep floor', round(sum(x['sleeps'] for x in ts), 1))
+# per-turn cost: for tests whose sleeps are 0 and turns >= 100 and no unknown loops
+cand = [x for x in tt if x['sleeps'] == 0 and x['unk'] == 0 and x['turns'] >= 100]
+ratios = sorted(x['dur'] / x['turns'] for x in cand)
+print('per-turn (dur/turns) over', len(cand), 'tests: min %.4f q1 %.4f med %.4f q3 %.4f max %.4f' % (ratios[0], ratios[len(ratios)//4], ratios[len(ratios)//2], ratios[3*len(ratios)//4], ratios[-1]))
+# least squares through tests with sleeps 0 and unk 0
+import statistics
+xs = [x['turns'] for x in rows if x['sleeps'] == 0 and x['unk'] == 0 and x['turns'] > 0]
+ys = [x['dur'] for x in rows if x['sleeps'] == 0 and x['unk'] == 0 and x['turns'] > 0]
+mx, my = statistics.mean(xs), statistics.mean(ys)
+b = sum((a - mx) * (c - my) for a, c in zip(xs, ys)) / sum((a - mx) ** 2 for a in xs)
+a = my - b * mx
+print('fit dur = %.3f + %.4f * turns over %d tests' % (a, b, len(xs)))
+# per tenth: turns per tenth and per-turn ratio per tenth (rough stretch check)
+N = len(d['tests'])
+byorder = {x['order']: x for x in rows}
+for q in range(10):
+    lo, hi = q * N // 10 + 1, (q + 1) * N // 10
+    sel = [byorder[o] for o in range(lo, hi + 1) if o in byorder]
+    c2 = [x for x in sel if x['sleeps'] == 0 and x['unk'] == 0 and x['turns'] >= 100]
+    rr = sorted(x['dur'] / x['turns'] for x in c2)
+    med = rr[len(rr)//2] if rr else float('nan')
+    print('tenth', q + 1, 'orders', lo, hi, 'sec %.1f' % sum(x['dur'] for x in sel), 'turns', sum(x['turns'] for x in sel),
+          'turn-floor@22.5ms %.1f' % (0.0225 * sum(x['turns'] for x in sel)), 'sleeps %.1f' % sum(x['sleeps'] for x in sel),
+          'n(turn-tests>=100) %d med sec/turn %.4f' % (len(c2), med))

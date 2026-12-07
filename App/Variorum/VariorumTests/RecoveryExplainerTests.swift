@@ -31,7 +31,7 @@ private final class HeightBox: @unchecked Sendable {
 }
 
 @MainActor
-@Suite("The recovery family's explainers wrap whole (correction round, row 89)", .serialized)
+@Suite("The recovery family's explainers wrap whole (correction round, row 89)", .serialized, .leftWindowsLetGo)
 struct RecoveryExplainerTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

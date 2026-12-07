@@ -32,7 +32,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1081 — the tag pill's × is centred on its text", .serialized)
+@Suite("VX-1081 — the tag pill's × is centred on its text", .serialized, .leftWindowsLetGo)
 struct TagChipCrossCentredTests {
     /// Under a third of a point — measured at 8× (a pixel is an eighth of a
     /// point, so the measure itself is good to a sixteenth): the pre-fix card

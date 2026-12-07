@@ -48,7 +48,7 @@ import VariorumCore
 
 // MARK: - The rule, pure
 
-@Suite("VX-303 — the book's open door: the rule")
+@Suite("VX-303 — the book's open door: the rule", .leftWindowsLetGo)
 @MainActor
 struct BookOpenDoorRuleTests {
     private typealias Place = BookOpenDoor.Place
@@ -162,7 +162,7 @@ struct BookOpenDoorRuleTests {
 
 // MARK: - The memory — the guards (R-U1a-1)
 
-@Suite("VX-303 — another note's caret feeds its memory, never the mounted detail's fact (R-U1a-1)")
+@Suite("VX-303 — another note's caret feeds its memory, never the mounted detail's fact (R-U1a-1)", .leftWindowsLetGo)
 @MainActor
 struct BookPlaceMemoryTests {
     /// Ids no other suite mints: the memory PERSISTS per note in the shared
@@ -409,7 +409,7 @@ private func loadedBook(
 
 // MARK: - The door, per mode (a mounted book, the road captured)
 
-@Suite("VX-303 — a book's open door carries her place and Write, in every editing mode", .serialized)
+@Suite("VX-303 — a book's open door carries her place and Write, in every editing mode", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookOpenDoorMountTests {
     enum Mode: String, CaseIterable, Sendable {
@@ -546,7 +546,7 @@ struct BookOpenDoorMountTests {
 
 // MARK: - The whole road (the real shell)
 
-@Suite("VX-303 — a book's open door lands in Write, through the shell", .serialized)
+@Suite("VX-303 — a book's open door lands in Write, through the shell", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookOpenDoorShellTests {
     /// Mount the real shell on the book and wait for its two published doors.
@@ -700,7 +700,7 @@ private final class DoorBox {
     var door: NoteBoxDoor?
 }
 
-@Suite("VX-303 — the note box's \"edit here\" lands where she was in the book (R-U1a-1)", .serialized)
+@Suite("VX-303 — the note box's \"edit here\" lands where she was in the book (R-U1a-1)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookEditHereRiderTests {
     /// **THE RIDER.** The note's OWN editor last left her in block 1, two

@@ -38,7 +38,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The note rows' two time facts (17q — her R-Q17, and R3-2)", .serialized)
+@Suite("The note rows' two time facts (17q — her R-Q17, and R3-2)", .serialized, .leftWindowsLetGo)
 struct LibraryCardStampsTests {
 
     // MARK: - Harness

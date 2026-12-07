@@ -43,7 +43,7 @@ private let threeWings: [Row] = [
 ]
 
 @MainActor
-@Suite("VX-824 — ⌘1–⌘9: wings from the keyboard, the mode row inside a note", .serialized)
+@Suite("VX-824 — ⌘1–⌘9: wings from the keyboard, the mode row inside a note", .serialized, .leftWindowsLetGo)
 struct WingNumberKeysTests {
     // MARK: - The key
 

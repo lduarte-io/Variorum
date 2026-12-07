@@ -18,7 +18,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("10k-word window smoke (Step 8)", .serialized)
+@Suite("10k-word window smoke (Step 8)", .serialized, .leftWindowsLetGo)
 struct EditorWindowSmokeTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

@@ -76,7 +76,7 @@ private func withArchiveBook<T>(
 }
 
 @MainActor
-@Suite("13i-d U4 — a book's archived line, its counts, its archived waiters", .serialized)
+@Suite("13i-d U4 — a book's archived line, its counts, its archived waiters", .serialized, .leftWindowsLetGo)
 struct BookArchivedLineTests {
     // MARK: - Hosting (the `BookArrivalsTests` shape)
 

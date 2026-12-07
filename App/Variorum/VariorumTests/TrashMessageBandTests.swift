@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-636 — the Trash's message band never draws over its rows", .serialized)
+@Suite("VX-636 — the Trash's message band never draws over its rows", .serialized, .leftWindowsLetGo)
 struct TrashMessageBandTests {
 
     private func pump(_ seconds: TimeInterval = 0.2) {

@@ -18,7 +18,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A22 — typewriter room (13d batch 5)", .serialized)
+@Suite("A22 — typewriter room (13d batch 5)", .serialized, .leftWindowsLetGo)
 struct TypewriterRoomTests {
     private func pump(_ turns: Int = 4) {
         for _ in 0..<turns {
