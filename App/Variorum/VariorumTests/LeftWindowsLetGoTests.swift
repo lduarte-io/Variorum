@@ -218,19 +218,26 @@ struct LeftWindowsLetGoTests {
     }
 
     /// A sheet still attached to a left window is ended before the window is emptied.
-    @Test func aSheetStillAttachedIsEnded() async {
+    @Test func aSheetStillAttachedIsEnded() async throws {
         let before = LeftWindows.snapshot()
         let parent = LeftMount.plain()
+        // Kept for the turns after the sweep, which empties the parent.
+        let content = try #require(parent.contentView, "premise: the parent has content")
         let sheet = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 160, height: 80),
                              styleMask: [.titled], backing: .buffered, defer: false)
         sheet.isReleasedWhenClosed = false
         parent.beginSheet(sheet) { _ in }
-        for _ in 0..<3 { await HostedEventWait.turn(parent, parent.contentView!) }
-        #expect(parent.attachedSheet === sheet, "premise: the sheet is attached")
+        // Turns for the sheet's presentation to run; the premise is read after them, by name.
+        for _ in 0..<3 { await HostedEventWait.turn(parent, content) }
+        try #require(parent.attachedSheet === sheet, "premise: the sheet is attached")
         LeftWindows.letGo(bornAfter: before)
-        for _ in 0..<50 where parent.attachedSheet != nil { try? await Task.sleep(for: .milliseconds(20)) }
-        #expect(parent.attachedSheet == nil, "the sheet was ended (waited at most 1 s)")
         #expect(parent.contentView == nil && sheet.contentView == nil, "both windows were emptied")
+        // AppKit takes the ended sheet off on its own passes: the wait is for that, by name.
+        let detached = await HostedEventWait.until(parent, content) { parent.attachedSheet == nil }
+        try #require(detached, """
+            the wait for the sheet to come off its parent expired: still attached \
+            \(Int(HostedEventWait.bound)) s after the sweep
+            """)
     }
 
     /// Letting a leftover go moves neither the key window's state nor its first responder.
