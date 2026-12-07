@@ -8,13 +8,22 @@
 //  declaration opens, and compiles or runs nothing.
 //
 //  A file MAKES A WINDOW when its code calls `NSWindow(` or `NSPanel(`, or the initializer of a
-//  window class the target declares, or names a HELPER: a top-level declaration (a type, an
-//  extension's type or a global function) whose body does one of those — followed to a fixed
-//  point. A non-private helper reaches every file that names it, so a rig declared in one file
-//  reaches every file that uses it; a private one reaches only its own file, where a
-//  non-private declaration that calls it becomes a helper in its turn. Every test
-//  in such a file is COVERED when the test itself, or a suite around it, carries the trait;
+//  window class the target declares (the generic ones aside, below), or names a HELPER: a
+//  top-level declaration (a type, an extension's type or a global function) whose body does one
+//  of those — followed to a fixed point. A non-private helper reaches every file that names it,
+//  so a rig declared in one file reaches every file that uses it; a private one reaches only its
+//  own file, where a non-private declaration that calls it becomes a helper in its turn. Every
+//  test in such a file is COVERED when the test itself, or a suite around it, carries the trait;
 //  a suite named in the scan's opt-outs is let through.
+//
+//  Three shapes make a window the scan does not see, and none is in this target. A generic
+//  window class, and every class below one: a class is read as a window class only when `:`
+//  follows its name, and `W<Int>(` is no name followed by `(`. A top-level closure stored in a
+//  `let` or `var` that makes a window: the file that declares it is counted, but a stored
+//  closure is no declaration, so it never becomes a helper and the files that call it are not
+//  counted. An initializer called on an inferred type, `let w: NSWindow = .init(…)`: `.init(` is
+//  a member access and the type stands before `=`, so a file whose only window is made this way
+//  is not counted.
 //
 
 import Foundation

@@ -33,8 +33,10 @@
 //  enters the scope while another test's is open is stopped by name before its body runs
 //  (`LeftWindowsLetGo.AnotherTestInside`).
 //
-//  Its coverage is pinned: `LeftWindowsCoverageTests` fails by name for any test in a file that
-//  makes a window when no suite around it carries the trait.
+//  Its coverage is pinned: `LeftWindowsCoverageTests` fails by name for any test in a file the
+//  scan reads as making a window when no suite around it carries the trait. The scan does not see
+//  a generic window class, a top-level closure that makes a window or an initializer called on an
+//  inferred type, and none is in this target (`LeftWindowsCoverage`'s header says why).
 //
 
 import AppKit
