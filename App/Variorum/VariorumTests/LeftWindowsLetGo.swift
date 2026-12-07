@@ -87,7 +87,10 @@ enum LeftWindows {
     /// Exactly `NSWindow` or `NSPanel`, or a class this test bundle defines. Read through
     /// `className`, which key-value observing's class swap leaves as the declared class.
     static func isTestMade(_ window: NSWindow) -> Bool {
-        let name = window.className
+        isTestMade(className: window.className)
+    }
+
+    static func isTestMade(className name: String) -> Bool {
         if name == "NSWindow" || name == "NSPanel" { return true }
         guard let declared = NSClassFromString(name) else { return false }
         return Bundle(for: declared) == testBundle

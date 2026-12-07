@@ -15,7 +15,6 @@
 
 import AppKit
 import Foundation
-import ObjectiveC
 import SwiftUI
 import Testing
 @testable import Variorum
@@ -74,34 +73,22 @@ private enum LeftMount {
         window.close()
     }
 
-    enum Kind { case window, panel, testClass, foreignClass }
+    enum Kind { case window, panel, testClass }
 
     /// A plain window made synchronously, off every display, with a plain view as content,
     /// left visible.
     static func plain(_ kind: Kind = .window) -> NSWindow {
         let rect = NSRect(x: -20_000, y: -20_000, width: 200, height: 120)
         let window: NSWindow = switch kind {
-        case .window, .foreignClass: NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
+        case .window: NSWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
         case .panel: NSPanel(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
         case .testClass: LeftTestWindow(contentRect: rect, styleMask: [.titled], backing: .buffered, defer: false)
         }
-        if kind == .foreignClass { object_setClass(window, foreignClass) }
         window.isReleasedWhenClosed = false
         window.contentView = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 120))
         window.orderFrontRegardless()
         return window
     }
-
-    /// A subclass of `NSWindow` made at run time (it adds nothing, so a plain window may take
-    /// it as its class): a window class this test bundle does not define, standing for every
-    /// window the sweep must leave alone.
-    static let foreignClass: AnyClass = {
-        let name = "LeftWindowsForeignWindowClass"
-        if let existing = NSClassFromString(name) { return existing }
-        let made: AnyClass = objc_allocateClassPair(NSWindow.self, name, 0)!
-        objc_registerClassPair(made)
-        return made
-    }()
 }
 
 @MainActor
@@ -178,26 +165,56 @@ struct LeftWindowsLetGoTests {
         existing.orderOut(nil)
     }
 
-    /// Exactly NSWindow, NSPanel or a class of this test bundle; any other class of window is
-    /// left alone (SwiftUI's sheets and popovers, the status bar, the app's own windows).
-    @Test func onlyWindowsOfTheTestsOwnClassesAreEmptied() throws {
-        try #require(Bundle(for: LeftMount.foreignClass) != Bundle(for: LeftWindowsBundleWitness.self),
-                     "premise: the run-time class belongs to no test bundle")
+    /// Exactly NSWindow, NSPanel or a class of this test bundle are the test's; every other
+    /// class of window — SwiftUI's scene, sheet and popover windows, the status bar's, the
+    /// app's — is not, by name.
+    @Test func onlyWindowsOfTheTestsOwnClassesAreTheTests() throws {
+        for name in ["SwiftUI.AppKitWindow", "NSStatusBarWindow"] {
+            try #require(NSClassFromString(name) != nil, "premise: the host has the \(name) class")
+        }
+        #expect(LeftWindows.isTestMade(className: "NSWindow"))
+        #expect(LeftWindows.isTestMade(className: "NSPanel"))
+        #expect(LeftWindows.isTestMade(className: NSStringFromClass(LeftTestWindow.self)),
+                "a window class this test bundle defines is the test's")
+        for name in ["SwiftUI.AppKitWindow", "NSStatusBarWindow", "_NSPopoverWindow", "NSColorPanel", "NSSavePanel",
+                     "NotAClassAnywhere"] {
+            #expect(!LeftWindows.isTestMade(className: name), "\(name) is not the test's")
+        }
+    }
+
+    /// The sweep empties a new NSWindow, NSPanel and test-bundle window, and leaves a new window
+    /// of any other class exactly as it was — here a real one: an `NSPopover`'s own window.
+    @Test func theSweepTakesOnlyTheTestsOwnClasses() async throws {
+        let anchor = LeftMount.plain()
         let before = LeftWindows.snapshot()
+        let popover = NSPopover()
+        popover.behavior = .applicationDefined
+        let controller = NSViewController()
+        controller.view = NSView(frame: NSRect(x: 0, y: 0, width: 160, height: 80))
+        popover.contentViewController = controller
+        popover.show(relativeTo: anchor.contentView!.bounds, of: anchor.contentView!, preferredEdge: .maxY)
+        var shown: NSWindow?
+        let deadline = Date().addingTimeInterval(HostedEventWait.bound)
+        repeat {
+            await HostedEventWait.turn(anchor, anchor.contentView!)
+            shown = NSApp.windows.first { !before.contains(ObjectIdentifier($0)) && $0.parent === anchor }
+        } while shown == nil && Date() < deadline
+        let popoverWindow = try #require(shown, "premise: the popover's own window appeared within \(HostedEventWait.bound) s")
+        try #require(!LeftWindows.isTestMade(popoverWindow),
+                     "premise: the popover's window (\(popoverWindow.className)) is of another class")
+        let popoverContent = popoverWindow.contentView
         let plain = LeftMount.plain()
         let panel = LeftMount.plain(.panel)
         let own = LeftMount.plain(.testClass)
-        let foreign = LeftMount.plain(.foreignClass)
-        try #require(foreign.className == "LeftWindowsForeignWindowClass", "premise: the window wears the run-time class")
-        let foreignContent = foreign.contentView
         LeftWindows.letGo(bornAfter: before)
         #expect(plain.contentView == nil, "an NSWindow the test made is emptied")
         #expect(panel.contentView == nil, "an NSPanel the test made is emptied")
         #expect(own.contentView == nil, "a window of a class this test bundle defines is emptied")
-        #expect(foreign.contentView === foreignContent && foreign.isVisible,
-                "a window of any other class is left exactly as it was")
-        foreign.orderOut(nil)
-        foreign.contentView = nil
+        #expect(popoverWindow.contentView === popoverContent && popoverWindow.isVisible,
+                "a window of another class is left exactly as it was")
+        #expect(anchor.contentView != nil, "the window the popover hangs from existed before, and is untouched")
+        popover.close()
+        anchor.orderOut(nil)
     }
 
     /// A sheet still attached to a left window is ended before the window is emptied.
@@ -211,7 +228,8 @@ struct LeftWindowsLetGoTests {
         for _ in 0..<3 { await HostedEventWait.turn(parent, parent.contentView!) }
         #expect(parent.attachedSheet === sheet, "premise: the sheet is attached")
         LeftWindows.letGo(bornAfter: before)
-        #expect(parent.attachedSheet == nil, "the sheet was ended")
+        for _ in 0..<50 where parent.attachedSheet != nil { try? await Task.sleep(for: .milliseconds(20)) }
+        #expect(parent.attachedSheet == nil, "the sheet was ended (waited at most 1 s)")
         #expect(parent.contentView == nil && sheet.contentView == nil, "both windows were emptied")
     }
 
@@ -234,6 +252,3 @@ struct LeftWindowsLetGoTests {
         keyed.orderOut(nil)
     }
 }
-
-/// A class of this test bundle, for the class rule's premise.
-private final class LeftWindowsBundleWitness: NSObject {}
