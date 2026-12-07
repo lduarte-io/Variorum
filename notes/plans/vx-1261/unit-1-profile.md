@@ -1,10 +1,10 @@
 # VX-1261 UNIT 1 — the profile: where the hour goes, measured (VX-1266)
 
-**NOT DONE (first line, kept current):** pieces 1 and 2 are done (the 860 s were the parameterized tests; the slow hundred classed); piece 3's kept-log half is done and its hosted half waits on the window (the probe is built, the WINDOW PLAN written); piece 4 (the levers) is open. No test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched.
+**NOT DONE (first line — CLOSED, this unit's part is done):** the holder of a window that lived through awaited turns and the shared change that makes left views react are NOT named (piece 3's reading, the next measurement — FOR THE ORCHESTRATOR 1); the 144-s tail's cause is NOT shown (leg L could not run: xcodebuild takes no defaults on its command line); leg E could not show what releasing a left window's content saves (its design limit, below); every saving in the levers table but the measured stretch is an estimate with its arithmetic; the G rows of piece 2 are READINGS. No test, product file, scheme, canon, plan file, QUESTIONS, TICKETS, AppSpecRecord or Linear touched; nothing added to `Tools/`.
 
 The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 1 BRIEF; S-1…S-6, A-1261-1…8, the ENVIRONMENT TRAPS and the WINDOW PLAN shape bind. This unit measures and reads; it changes no test. Evidence classes on every claim: **MEASURED** (a named run or log) · **TRACED** (code, read by me) · **READING** (not yet shown) · **PENDING** (a window owes it).
 
-**Runs I started that are still alive:** none. **Reverts in flight:** none (this unit reverts nothing). **Probes in the tree:** `App/Variorum/VariorumTests/scratchpad/ZZVX1261U1ProbeTests.swift` (ignored; its text kept as `notes/plans/vx-1261/probes/ZZVX1261U1ProbeTests.swift.txt`, sha256 `fb3aced8…e655e`, identical).
+**Runs I started that are still alive:** none. **Reverts in flight:** none (this unit reverts nothing). **Probes in the tree:** none — `ZZVX1261U1ProbeTests.swift` was deleted after the window (`cmp`-identical to its kept text first), with the ignored scratchpad folder; its text is `notes/plans/vx-1261/probes/ZZVX1261U1ProbeTests.swift.txt` (sha256 `fb3aced8…e655e`), the leg runner's `probes/u1-leg.zsh.txt`.
 
 ## LIVE STATUS
 
@@ -13,11 +13,11 @@ The brief is `notes/plans/vx-1261-faster-test-runs.md`, UNIT 1 BRIEF; S-1…S-6,
 | 0 | Required reading (CLAUDE.md and its canon; the plan whole; `SessionResiliencyProtocol`; VX-1266's text under THE ROSTER; `vx-1233-dec-5-sitting.md` THE TEST HARNESS and THE WINDOW's 701-D/701-E rows, "What the whole-target leg adds", INV-701-READ's "Why the real pin passes alone…"; `vx-1260/unit-4-waits.md` Tables 1 and 3 and the second session's settle-hop trace; `HostedEventWait.swift`; `Tools/assert-tests-ran`) | DONE |
 | 1 | Piece 1 — the run's time accounted whole (the BEFORE log and bundle) | DONE (this commit) — below; one READING left for the window (the 144-s tail is the log archive's collection) |
 | 2 | Piece 2 — what the slowest hundred tests and fifty slowest suites wait on | DONE (this commit) — every one classed; the T rows traced, the G rows READINGS from the wait vocabulary |
-| 3 | Piece 3 — alone against in-run; what piles up (the probe) | IN-PROGRESS — the kept logs' half written below (MEASURED); the probe built (`DerivedData/vx1261-u1`, `** TEST BUILD SUCCEEDED **` at `4edc1938d`); the hosted half PENDING the window |
-| 4 | The WINDOW PLAN, then READY | DONE (this commit) — the plan below; READY sent |
-| 5 | The window, read | NOT STARTED |
-| 6 | Piece 4 — the levers table, the recommended order and cut | NOT STARTED |
-| 7 | Cleanup: probe deleted (source kept as text), `git status --porcelain` empty | NOT STARTED |
+| 3 | Piece 3 — alone against in-run; what piles up (the probe) | DONE — the kept logs' half, the window's legs and the answer below ("PIECE 3 — the answer") |
+| 4 | The WINDOW PLAN, then READY | DONE (`3c413ca94`) — the plan below; READY sent |
+| 5 | The window, read | DONE (this commit) — claim 19:32:01 → 20:03:40; every leg ran but L (USAGE — no defaults on xcodebuild's command line) and L2 (dropped for the same reason); P2 one red, VX-953's second sighting |
+| 6 | Piece 4 — the levers table, the recommended order and cut | DONE (this commit) |
+| 7 | Cleanup: probe deleted (source kept as text), `git status --porcelain` empty | DONE — probe `cmp`-identical to its text, then deleted; `build-for-testing` into `DerivedData/vx1261-u1` at `dd674a950` (code = `4edc1938d`): `** TEST BUILD SUCCEEDED **`, 0 probe strings and 0 probe symbols in the built `VariorumTests` (`strings`, `nm`); `git status --porcelain` empty after this commit |
 
 ## THE BEFORE RUN (the evidence read; READ ONLY, nothing copied but numbers and short lines)
 
@@ -285,6 +285,102 @@ Across `VariorumTests` (868 files): `NSWindow(` 433 sites in 271 files; `isRelea
 7. **At the end:** zero instances by path; `git status --porcelain` empty; the new `.ips` count; Problem Reporter not up; `Tools/stage release --who vx-1261`; the result lines in the ENVIRONMENT TRAPS' form, every failing test named.
 8. **After the window (no stage):** the probe `cmp`-checked against its kept text and deleted (with the ignored scratchpad folder); one last `build-for-testing` into `DerivedData/vx1261-u1` with no probe, its SHA here; `strings`/`nm` show no probe symbol; `git status --porcelain` empty.
 
+## THE WINDOW, READ (claim `vx-1261`, 19:32:01 → 20:03:40 on 2026-12-06, dec5's GO for 45 minutes, QUIET, normal host, one host at a time)
+
+**Machine (MEASURED):** at the claim zero Variorum instances by path, `git status --porcelain` empty, the code unchanged since the build, 0 `Variorum-*.ips`, no Problem Reporter, no other build (the runner's own shell only), load 2.01 6.19 5.41 (the five- and fifteen-minute figures from this unit's build before the window); 1,389 keys in the Debug defaults domain (`defaults read io.lduarte.Variorum.debug | grep -c ' = '`). Physical memory 18 GiB. At the release: zero instances by both forms, 0 `.ips`, no Problem Reporter, 1,389 keys, `git status --porcelain` empty, load 2.02 2.75 3.24. No restart in any leg.
+
+| Leg | Start → end (1-min load) | The run's own line | `assert-tests-ran` |
+|---|---|---|---|
+| P1 | 19:32:11 (1.93) → 19:32:39 (2.36) | "✔ Test run with 1 test in 1 suite passed after 3.189 seconds." | GREEN — executed 1 of 1 |
+| H | 19:32 (2.49) → 19:32 (2.61) | "✔ Test run with 2 tests in 1 suite passed after 0.603 seconds." | GREEN — executed 2 of 2 |
+| B | 19:33 (2.62) → 19:34 (4.02) | "✔ Test run with 1 test in 1 suite passed after 72.483 seconds." | GREEN — executed 1 of 1 |
+| K | 19:34 (4.20) → 19:39:46 (3.86) | "✔ Test run with 1 test in 1 suite passed after 269.778 seconds." | GREEN — executed 1 of 1; the host quit cleanly, 0 instances by both forms at 19:39:52, before E |
+| E | 19:40 (4.05) → 19:42 (4.36) | "✔ Test run with 1 test in 1 suite passed after 123.608 seconds." | GREEN — executed 1 of 1 |
+| P2 | 19:42 (3.97) → 19:46 (3.27) | "✘ Test run with 244 tests in 36 suites failed after 216.208 seconds with 3 issues (including 2 known issues)." | RED — executed 244 of 244 (passed 241, failed 1, expected failures 2). **The failing test:** `TakesExpansionMemoryTests.theWalksNoteLandsOnceAndStays(_:)`, case `w2MarginGridP25toP35`, `TakesExpansionMemoryTests.swift:1009` "Expectation failed: second.articleLandingCorrections" — **VX-953's second sighting** (its margin-grid arm; VX-1233's leg 701-D was the first). **Known issues as known:** `TakesFindBoardTests.escWithNoBuiltPaneForTheRingIsANamedBoundary` (`:685`, `ringHoldsIt`) and `commandFRightAfterTheLandingsSecondCorrectionMisroutesTheFieldsFocus(_:)` (`:868`, `held`) |
+| A1 · A2 · A3 | 19:46:57 (2.60) → 20:03:16 (2.34) | 36 launches, each "✔ Test run with N tests in 1 suite passed …" (the table below) | GREEN every launch — executed 143 of 143 a round, each suite its exact count |
+| L | 20:03:23 → at once | none — "xcodebuild: error: invalid option '-IDETestingCollectLogArchives'" | USAGE (4): nothing ran. xcodebuild takes no defaults on its command line; L2 (the other key) would fail the same way and was dropped. The only other road writes Xcode's own defaults domain on her machine — not mine (FOR THE ORCHESTRATOR) |
+
+**Dropped:** L2 (above). Nothing else; the renew was not needed.
+
+### P1, H, B, K, E, P2 — what piles up, by construction (MEASURED, one launch each)
+
+| Leg | N left | Windows · footprint | Settle turn (median · p90) | Forced draw | 20-ms pump / sleep overrun | A standard mount (fresh catalog, 5 turns, torn down) | Building the pile |
+|---|---|---|---|---|---|---|---|
+| P1 — fresh host | 0 | 9 · 353 MB | 46.1 · 47.4 ms | 2.1 ms | 2.0 / 2.3 ms | 296 ms | — |
+| B — bare windows | 0 → 300 → 1,150 | 13 → 316 → 1,169 · 96 MB → 458 MB → 624 MB | 48.4 → 49.2 → 50.9 ms (p90 50.7 → 51.4 → **1,737** ms at 1,150 — at least two turns of twenty stalled ≈ 1.7 s right after the pile was built; the 6-s loop after: 48.3 · 50.4) | 2.0 → 1.7 ms | flat | 326 → 325 → 341 ms | 300 in 2.6 s (8.7 ms each), the next 850 in 26.2 s (30.8 ms each) |
+| K — catalog windows, content kept | 0 → 100 → 300 → 600 → 1,150 | 13 → 116 → 319 → 622 → 1,175 · 97 MB → 618 MB → 1.62 GB → 3.29 GB → **6.28 GB** (≈ 5.4 MB a window; the machine's free pages fell to ≈ 116 MB) | 49.8 → 49.0 → 50.0 → 51.6 → **48.9** ms (p90 52.2 → 52.0) | 2.0 → 1.7 ms | flat | 327 → 340 → 323 → 345 → **397** ms (+21 %) | 100 in 16.3 s (163 ms each), 200 in 33.0 s (165), 300 in 53.2 s (177), 550 in 123.0 s (224, +37 %) |
+| K, the probe's own references dropped | 1,150 | 1,178 · 6.30 GB; **alive 1,168 of 1,168** — nothing was freed | 48.8 ms | 1.4 ms | flat | 419 ms | — |
+| E — catalog windows, content emptied | 0 → 300 → 600 | 13 → 316 → 619 · 96 MB → 1.60 GB → 3.17 GB | 48.7 → 49.5 → 50.5 ms | 2.0 → 1.9 ms | flat | 327 → 325 → 337 ms | 300 in 49.4 s, 300 in 52.5 s |
+| P2 — after the 35 real Takes suites | 157 real leftovers | 160 · 1.65 GB | 48.8 · 52.9 ms | 1.9 ms | flat | 353 ms (+19 % on P1) | — |
+
+- **E's design limit, said plainly:** the probe kept each left catalog's session, models and hosting view in its own array, so E's emptied windows still had their content alive; E shows only that a window emptied of its view costs no more per turn than one that keeps it — not what releasing the content saves.
+- **P2's census — what real tests leave (157 windows after 35 suites, 9 visible):** 99 `NSHostingView<TakesBoardView>`, 9 more Takes boards wrapped in environment modifiers, 22 with `contentView` nil, 7 status-bar windows, 7 plain `NSView`, 5 `TypewriterScrollView`, 2 `CompareBoardView`, 2 `CanvasView`, 1 `WriteTakesPanel`, the app's own window, a text-input window, the bench.
+- **The samples (K, `sample` 8 s at N=0 and N=1,150):** on the main thread, `CA::Context::commit_transaction` 69 → 253 samples of ≈ 3,500–4,000 and `-[_NSGestureEnvironmentBase enumerateActiveGestureRecognizers:]` 0 → 45; the main thread is otherwise idle in its run loop (`mach_msg2_trap` ≈ 1,600–1,800). `CABackingStoreCollect` (477 samples) and `x_hash_table_remove_ptr` (213) appear at N=1,150 off the main thread. Per-window cost exists — a few percent of the main thread's wall at 1,150 — and does not reach the 48-ms turn, most of which is the turn's own pump and sleep.
+
+### H — who holds a dropped window (MEASURED, one launch; against prediction)
+
+"HOLDER right-after unpooled=false pooled=false testShaped=true" · "after-10-turns unpooled=false pooled=false testShaped=true" · "next-test unpooled=false pooled=false testShaped=true". A window made, drawn, ordered out and closed SYNCHRONOUSLY is gone at once, with or without an autorelease pool around it; a window that lived through three awaited turns on screen and was then closed the same way is alive ten turns later and in the next test. So the long-lived pool over the test body's synchronous code is NOT what holds it (the reading TEXTKIT2_NOTES §3's line suggested for this case); what does is NOT named — something the awaited turns attach the window to. Leg K agrees at scale: dropping the probe's own references freed none of 1,168 catalog windows.
+
+### A1–A3 — twelve suites alone, three fresh launches each, against the BEFORE run (MEASURED)
+
+| TYPE | Order in the run | Tests | Alone ×3 (s) | Median | In the BEFORE run | In-run ÷ alone |
+|---|---|---|---|---|---|---|
+| BookIndexColumnHeightsTests | 496 | 5 | 18.48 · 18.70 · 18.40 | 18.48 | 18.5 | 1.00× |
+| BookMastheadModeRowMountedTests | 596 | 5 | 19.43 · 19.81 · 19.41 | 19.43 | 19.7 | 1.01× |
+| CalmButtonDisabledFaceTests | 1,131 | 3 | 19.01 · 18.85 · 18.91 | 18.91 | 19.0 | 1.00× |
+| LibraryReturnPlaceMountTests | 2,617 | 5 | 27.62 · 27.39 · 27.52 | 27.52 | 28.1 | 1.02× |
+| MastheadLayoutTests | 3,259 | 14 | 20.00 · 19.97 · 19.92 | 19.97 | 22.6 | 1.13× |
+| MembershipChoiceTests | 3,290 | 20 | 19.38 · 19.37 · 19.41 | 19.38 | 24.6 | 1.27× |
+| OutlineRoomTests | 3,714 | 9 | 5.91 · 5.87 · 5.90 | 5.90 | 24.8 | **4.20×** |
+| PrinceFreshStoreTests | 4,089 | 11 | 22.20 · 21.98 · 21.75 | 21.98 | 23.4 | 1.06× |
+| TakesCardHeightTests | 5,671 | 17 | 11.64 · 11.63 · 11.61 | 11.63 | 24.2 | **2.08×** |
+| VX347CommitLeavesMountTests | 6,437 | 13 | 13.37 · 13.66 · 13.46 | 13.46 | 28.7 | **2.13×** |
+| VX895SearchFacetHeaderTests | 6,520 | 3 | 23.08 · 23.20 · 23.12 | 23.12 | 24.0 | 1.04× |
+| WriteTakesPanelRoutedCommandTests | 6,871 | 38 | 25.94 · 25.84 · 25.87 | 25.87 | 47.0 | **1.82×** |
+
+Sum of medians 225.7 s alone against 304.6 s in the BEFORE run (1.35×). The three launches agree within ≈ 2 %. **P2's 35 Takes suites on this code:** 212.8 s in a fresh host (P2) against 270.9 s for the same 243 tests in the BEFORE run — 1.27×, per-test median 1.31× (quartiles 1.16 · 1.31 · 1.42) — VX-1233's 701-D/701-E ratio exactly, on newer code.
+
+**Where the in-run seconds go in the most stretched suite (MEASURED in the BEFORE log):** `OutlineRoomTests`' three slow tests take 1.31 / 0.98 / 1.16 s alone and 8.01 / 7.69 / 5.82 s in the run. Inside `theNavigatorIsTheWidthSheLeftItAtAcrossARemount` the log shows six bursts of AppKit's geometry warnings (408 · 84 · 732 · 80 · 412 · 732 lines — earlier tests' leftover views laid out again), each followed by 0.47–2.10 s with no log line at all. That test writes `UserDefaults.standard` (the file: 21 sites) and makes its window key; the take panel suite presents sheets (45 sites); VX-347 dispatches queued events in its drained turns; the Prince (no such act) barely stretches.
+
+## PIECE 3 — the answer
+
+1. **Yes: a test costs more late in a whole run than alone, and only some do.** Early suites run at their solo pace inside the run (orders 496–1,131: 1.00–1.01×). From the Library block on, turn-paced suites run 1.13–4.20× slower in the run (MastheadLayout 1.13, Membership 1.27, the 35 Takes suites 1.27, the take panel 1.82, card heights 2.08, VX-347 2.13, the Outline's room 4.20), while suites whose seconds are fixed waits, product clocks or CPU work in the test body barely move (VX-823's mounted return 1.02, VX-895 1.04, the Prince's seeding 1.06, the pixel comparison 1.00). MEASURED.
+2. **Idle left windows are not the cost.** Piled to 1,150 by construction — the catalog with its content kept (6.3 GB), emptied, or bare — and 157 real leftovers, the settle turn stays at 48–52 ms and a forced draw at ≈ 2 ms; a standard mount grows ≈ 20 % at 1,150 catalogs (327 → 397 ms) and building a window slows 37 % (bare: 3.5×). MEASURED. So VX-1233's "1,150 windows make every turn slower" is not what this probe shows for windows that sit idle.
+3. **What does cost (READING, strongly supported):** leftover views REACTING. In the run, the slow tests' seconds sit in bursts where earlier tests' views are laid out again, each followed by a long main-thread silence; the bursts begin with the Library suites (order ≈ 2,500), where the stretch begins. The trigger is a shared change some tests make and others don't — writes to the standard defaults, key-window changes, sheets, dispatched events are the candidates; which of them is NOT shown, and my probe never made any of them (its windows were ordered front without becoming key, and it wrote no standard default).
+4. **Who holds them (MEASURED in part):** windows survive their tests once they have lived through awaited turns (H), and dropping every test-side reference frees none (K); the holder is not named.
+5. **The size (READING, arithmetic shown):** the measured late tests carry 113.7 s of excess over 494.3 s in-run (P2 58.1 of 270.9; the eight A suites from order 2,617 on 55.6 of 223.4) — 23 %. The BEFORE run's tests after order 2,500 hold 2,380.6 s; 21–25 % of that is **≈ 500–600 s of the hour**.
+6. **Not shown:** the trigger; the holder; whether memory pressure in a real whole run (whose host footprint was never recorded; 18 GiB machine, K reached 6.3 GB with ≈ 116 MB free) adds to it; the 144-s tail's cause (leg L did not run).
+
+## PIECE 4 — THE LEVERS, ranked by the seconds of a whole run each would remove
+
+Kinds: **test-side** (this run may build it) · **seam** (needs a line in the app — a proposal for her, S-3) · **split** (how the target is split or run — unit 5's report, S-4) · **invocation** (the gate's command or her machine's settings — a proposal, S-4) · **app finding** (a ticket, S-6).
+
+| # | Lever | Seconds removed (MEASURED, or estimated with its arithmetic) | Risk to what the tests hold (S-1) and to what the gate sees | Kind |
+|---|---|---|---|---|
+| L1 | **Let what each test mounts go when it ends**, so leftover views cannot react to later tests' shared changes: find the holder (H, K) and the trigger, then one shared teardown that empties and releases every hosted mount | **≈ 500–600** (READING: 21–25 % of the 2,380.6 s after order 2,500, from 113.7 s of excess measured on 494.3 s); it also shrinks every other lever's in-run seconds, the turn-paced classes most (they stretch 1.3–4.2×) | Low for the tests if the teardown only lets go: no expectation changes. S-6: the running app releases its hosts (VX-229's heap record, 0 · 0 · 0); a teardown must not hide an app hold — VX-229's cells must keep failing loudly the day the runner releases. The gate sees what it sees today, minus cross-test interference — which is also a flake source (VX-1233's slow-turn reading of the Esc pin) | **test-side** if the holder is test-reachable; otherwise **split** (fresh hosts so leftovers never pile — unit 5) |
+| L2 | The Library controls rig (VX-175, VX-350): each `settle(0.35)` / `settle(0.5)` becomes a wait for the event — the model's listing landed and the row's own frame reports unchanged across a forced draw — under the shared bound | **≈ 120–180** (floor ≈ 226 s: VX-175's sweep 2 × (13 × 0.5 + 130 × 0.35) = 104 s, VX-350's 2 × (10 × 0.5 + 90 × 0.35) = 73 s, the other eight tests ≈ 49 s; ≈ 490 settles at ≈ 0.1–0.15 s instead) | The read must follow the async search and the layout's own report, never a shorter clock (H-1); the premise "the column really is this wide" stays. One rig, one mechanism | test-side |
+| L3 | **A seeded-store template:** where the sample library is a test's premise rather than its claim, seed once per host under the same dependencies and give each test a copy (the SQLite backup API) | **≈ 120–160** of the ≥ 322 s the 75 seeding tests hold (the Welcome arrangement ≈ 75 s, Note Read's Sherlock tests ≈ 20 s, the tutorial's lessons and rituals and the 5a drill ≈ 20 s, the flow's estimate ≈ 4 s; the seeder's own pins — `SampleLibraryTests`, the launch furniture's and the Prince's seed rules — keep seeding) | S-1's "provably equivalent state": a copy is byte-identical to a fresh seed only where no claim reads ids or stamps the test's own dependencies would have minted differently — the record must show it per suite | test-side |
+| L4 | xcodebuild's session log archive not collected | **≈ 144** a whole run (READING: the tail after the archive's end; 130–175 s in five kept runs) | The session's system log leaves the result bundle — VX-1233's harness lesson 5 (evidence leaving before its question: the window server's focus log lasts about a day) | **invocation** — xcodebuild refuses it as an option (leg L); only her Xcode defaults (`com.apple.dt.Xcode`) can carry it — hers |
+| L5 | The other fixed turn counts (TURN: the Takes article's 54 settles, the tour's 30–40-turn steps, the reflow's 25-turn widths, the masthead sweeps …) each made a wait for its own event | **≈ 100–170** (READING: 30–50 % of the TURN suites' 346 s among the fifty slowest) — and these are the suites L1's stretch hits hardest | Each site's event must be named; a site that waits for a draw nothing signals keeps its turns (H-1's exception, written beside it) | test-side (many sites) |
+| L6 | Write's settle-hop fixed waits (1.5 / 0.5 s in note opening, the mode switch's feel and carry, the doors into Write) become event waits | **≈ 40–60** (READING: the fixed floors in NoteOpenLanding 49.9 s, ModeSwitchFeel 49.8 s, LandingOffset 20.9 s) | The editor has no readable end signal for its hop (VX-1260 unit 4); a test-side guess would be a shorter wait against nothing | **seam** (a readable "hop delivered" generation) |
+| L7 | The real-services rig with C28's settle debounce shortened where the drill's claim is the round, not its pace | **≈ 50–70** (READING: ≈ 6.1 s of each drill arm is two ≈ 3.07-s silences; three suites 96.6 s) | The standing first-run drill composes the app exactly; whether the debounce's real pace is part of what it holds is its owner's call | **seam** (`AppServices` builds `SyncSession` at its defaults) |
+| L8 | VX-229's release waits (150 drained turns every time) | **≈ 35–40** | The cells exist to fail loudly when the runner starts releasing; a shorter bound alone is a smaller count against the same clock (S-1 forbids). Falls out of L1's holder if it is the same | test-side, after L1 |
+| L9 | Debug-built pixel loops and source scans compared in bulk (bitmap bytes with `memcmp`; one compiled pattern per file) | **≈ 20–30** (CalmButton 19.0 s, NoLiteralColour 13.9, DeadVocabulary 8.3, VX-869 2.1) | None if the comparison is byte-for-byte the same verdict | test-side (a rider) |
+| L10 | The 1.38 million geometry warnings | **≈ 13** of xcodebuild's flush, plus their in-test cost (not measured) | Likely vanish with L1 (they are leftover views laid out again). Whether the real app logs "width is infinity" for a view of its own is NOT checked | READING; an **app finding** only if the real app shows it |
+| L11 | More than one host process (VX-1267) | unit 5's to measure | — | **split** |
+
+**Recommended order and cut (the architect rules, A-1261-4):**
+- **Unit 2 — L1, measurement first.** One short probe session (no change to any test): drive each candidate shared change — a standard-defaults write, a key-window change, a sheet, a dispatched event — against N left catalogs and N real leftovers, and name what holds a window that lived through awaited turns (`heap`/`leaks` reference trees on the probe's host). Then the shared teardown, built test-side if the holder is test-reachable, measured like for like on a late block (the 35 Takes suites after a preceding block that leaves views) and on the whole AFTER run. If the holder is the runner itself and not reachable, L1 goes to unit 5's report as the split lever, with this record's numbers. L8 rides with L1 if the holder is the same.
+- **Unit 3 — L2, then L3.** One shared mechanism each, ≈ 240–340 s together, low coupling to L1. L5 is many sites: ticket it, or take only the suites L1 leaves slowest.
+- **For her bundle, not built:** L4 (her Xcode defaults; the evidence trade), L6 and L7 (seams). L9 as a rider if a unit has room. L10 waits on L1.
+- **Predicted, all three built (READING):** ≈ 500–600 + 120–180 + 120–160 ≈ 750–950 s of 3,265 — an hour's run near 40 minutes, before any split.
+
 ## FOR THE ORCHESTRATOR
 
-*(None yet.)*
+1. **The holder and the trigger are the next measurement, and they need a window and a build** (a new probe). H refutes, for synchronous code, the reading that the test body's long-lived pool holds a dropped window; the holder after awaited turns is unnamed. TEXTKIT2_NOTES §3's line is canon I did not touch — yours to note if this reading should reach it.
+2. **Leg L could not run as planned:** xcodebuild accepts no defaults on its command line. The remaining roads are her machine's Xcode defaults (`defaults write com.apple.dt.Xcode IDETestingCollectLogArchives …`, persistent and global — hers) or a separate xcodebuild option `-collect-test-diagnostics never`, whose reach over this archive is not shown and which was not in dec5's GO. The 144-s tail stays a READING.
+3. **P2's red is VX-953's second sighting** (`TakesExpansionMemoryTests.theWalksNoteLandsOnceAndStays(_:)` `w2MarginGridP25toP35`, `:1009`). By the gate rule it is yours to ticket or attach.
+4. **The Debug defaults key count:** 1,389 at the window's start and at its end, by `defaults read io.lduarte.Variorum.debug | grep -c ' = '` (the 1,377 in the GO was an earlier count; nothing in the window changed it).
+5. **A short-run tail I did not study:** P1's 3.2-s run had a 21.5-s tail; the other legs' tails were 1.5–17 s.
+6. **Memory:** this Mac has 18 GiB; K's host alone reached 6.3 GB with the machine's free pages near zero. A whole run's host footprint has never been recorded — one `footprint`/`vmmap --summary` poll every few minutes during the AFTER run would answer whether pressure adds to L1.
+
