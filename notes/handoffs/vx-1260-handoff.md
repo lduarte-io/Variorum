@@ -13,7 +13,7 @@ All four calls are QUESTIONS #295.
 
 ## What changed
 
-Test code and one new script only — no app code, no canon. FILL: the gate's lines.
+Test code and one new script only — no app code, no canon. The merge gate passed everything, exactly as predicted: the whole Mac target with the test app in front "━ Test run with 6952 tests in 1216 suites passed after 3370.909 seconds with 16 known issues." — it held the front the whole hour; the same in the background "━ Test run with 6952 tests in 1216 suites passed after 3265.475 seconds with 15 known issues."; the core package "━ Test run with 4567 tests in 633 suites passed after 134.109 seconds with 15 known issues."; the phone "━ Test run with 1335 tests in 239 suites passed after 926.653 seconds with 6 known issues.". The phone run's result file is incomplete: Xcode's runner hung after printing that verdict and was stopped (VX-1313); the verdict line itself is whole. The known issues this run added: the find-bar test (VX-1293), the lane flash (VX-1258, only on presses where it flashes), and the Esc test's misroute branch (VX-1293, when it happens with the app in front).
 
 - **The Esc test tells the truth** (VX-701): it waits for the thing, its check names what holds the keyboard, and a second test hits the race on purpose.
 - **The Takes soak waits for the thing** (VX-1262): its "4 cards for a fan of 5" red came from reading between an update and the next draw; reproduced alone for the first time, then fixed.
@@ -23,7 +23,7 @@ Test code and one new script only — no app code, no canon. FILL: the gate's li
 
 The record: `notes/plans/vx-1260-what-the-gate-sees.md` (FOR A LATER READER at its top). The night's evidence (the whole runs' logs) is kept on the Pro in the ignored `App/Variorum/DerivedData/vx1260-evidence/` until VX-1258 and VX-1293 close.
 
-`Tools/canon-size`: FILL / 150,000. MOBILE PARITY: nothing mobile-visible.
+`Tools/canon-size`: 129,366 / 150,000 (no canon line changed). MOBILE PARITY: nothing mobile-visible.
 
 ## Where I got things wrong
 
@@ -40,3 +40,4 @@ Tickets filed:
 - [ ] VX-1298 (Low, Debt, Todo): fourteen phone "nothing more arrived" checks sleep instead of waiting for the store to go quiet.
 - [ ] VX-1299 (Low, Debt, Todo): two Trash search "nothing new was asked" checks run after a fixed wait.
 - [ ] VX-1312 (Low, Debt, Todo): two 1.2-second "it just arrived" states are spent inside the test's own setup.
+- [ ] VX-1313 (Low, Bug, Todo): on the phone, xcodebuild can hang after the suite's verdict, leaving the result file incomplete.
