@@ -131,9 +131,10 @@ private enum CommentHostRig {
     /// No `Task.sleep`: a sleep hands the slice to the runner's own loop, whose
     /// long-lived pool (TEXTKIT2_NOTES §3) is what kept dismissed panels alive
     /// at W1. The `Task.yield` that keeps the test task's own continuations
-    /// fair hands that loop a pass too, and one pass is enough: AppKit's window
-    /// work there autoreleases every window, the dismissed hosts' among them,
-    /// into that pool — so these turns do not free a dismissed panel either.
+    /// fair hands that loop passes too, and AppKit's window work there
+    /// autoreleases every window, the dismissed hosts' among them, into that
+    /// pool (a window outlived its test after three awaited yields, the fewest
+    /// measured) — so these turns do not free a dismissed panel either.
     static func turns(_ count: Int = 20) async {
         for _ in 0..<count {
             drainedSlice()

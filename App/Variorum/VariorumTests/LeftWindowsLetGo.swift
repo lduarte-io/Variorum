@@ -6,10 +6,11 @@
 //
 //  Why it exists (measured; the record is `notes/plans/vx-1261/unit-2-leftovers.md`): a hosted
 //  run happens inside one pass of the app's event loop, and the main thread's innermost
-//  autorelease pool is not popped while it runs. Each time a test awaits, AppKit's per-pass
-//  window work autoreleases every window of the app into that pool, so a window that lived
-//  through one await outlives its test — closed or not, every reference the test held dropped
-//  or not — and keeps its content view, and with it the SwiftUI graph, its models and their
+//  autorelease pool is not popped while it runs. While a test awaits, AppKit's per-pass window
+//  work autoreleases every window of the app into that pool, so a window that existed while its
+//  test awaited outlives the test (three awaited yields in the measured cases; fewer was not
+//  measured) — closed or not, every reference the test held dropped or not — and keeps its
+//  content view, and with it the SwiftUI graph, its models and their
 //  `@AppStorage` subscriptions. Those left graphs answer every later change they subscribe to:
 //  a standard-defaults write that changes a key they hold, an appearance change. With a few
 //  dozen suites' leftovers standing, one such write takes most of a second. A test cannot drain

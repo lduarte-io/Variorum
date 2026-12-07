@@ -121,7 +121,7 @@ Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole
 
 | Finding | What lands | State |
 |---|---|---|
-| m2 | the two code comments (`LeftWindowsLetGo.swift`'s header, `CommentHostRig.turns(_:)`'s doc) and the two records (unit 2's PIECE 1, the comment pass's table) say what the probe ran: three awaited yields; fewer not measured | NOT STARTED |
+| m2 | the two code comments (`LeftWindowsLetGo.swift`'s header, `CommentHostRig.turns(_:)`'s doc) and the two records (unit 2's PIECE 1, the comment pass's table) say what the probe ran: three awaited yields; fewer not measured | DONE (the commit after `867472453`; its hash in the next row's flip) — comments only, SAME by the kept stripper |
 | n2 | unit 2's record: the second session's NOT DONE line and "THE TEARDOWN AS BUILT" corrected in place | NOT STARTED |
 | m1 | the scan treats a file's own private window-makers as helpers of that file; the reviewer's two-file fixture as its own fixture test, red on the old scan by behavioural revert | NOT STARTED |
 | m4 | `aSheetStillAttachedIsEnded`: its premise a `#require`; AppKit's end of the sheet waited for under the shared bound, failing by name apart from the claim | NOT STARTED |
@@ -129,3 +129,12 @@ Read: CLAUDE.md and its canon · `notes/plans/vx-1261-faster-test-runs.md` whole
 | n3 | the trait refuses by name a test that enters its scope while another test's scope is open; a pin that enters twice by construction, red without the guard by behavioural revert | NOT STARTED |
 | n4 | `Rig.type`'s wait fails by name when its bound expires | NOT STARTED |
 | W | the WINDOW PLAN, READY, the window, the cleanup, the final `build-for-testing` into `DerivedData/vx1261-final` | NOT STARTED |
+
+### Per finding
+
+**m2 — reworded, not re-measured (as disposed).** Words only; no pin applies (no behaviour changed).
+- `LeftWindowsLetGo.swift`'s header: "Each time a test awaits … so a window that lived through one await outlives its test" → "While a test awaits, AppKit's per-pass window work autoreleases every window of the app into that pool, so a window that existed while its test awaited outlives the test (three awaited yields in the measured cases; fewer was not measured)".
+- `CommentPanelHostLifecycleTests.swift`, `CommentHostRig.turns(_:)`'s doc: "hands that loop a pass too, and one pass is enough: AppKit's window work there autoreleases every window …" → "hands that loop passes too, and AppKit's window work there autoreleases every window, the dismissed hosts' among them, into that pool (a window outlived its test after three awaited yields, the fewest measured)".
+- Unit 2's record, PIECE 1 (its V-table's reading and "The mechanism"): "one `Task.yield()` is enough (V4)" and "a window that has lived through one await" now say three awaited yields, fewer not measured. The comment pass's record: its table row for `turns(_:)` keeps the text that pass wrote and says the clause was reworded here; its evidence cell says three yields (V4) and three for V9 (the probe text, `probes/ZZVX1261U2ProbeTests.swift.txt`, yields three times in both).
+- **Proof it is comments only:** the kept stripper (`probes/comment-strip.py.txt`) against `867472453` — "SAME     App/Variorum/VariorumTests/LeftWindowsLetGo.swift (comment lines 46 -> 47; lines 116 -> 117)" and "SAME     App/Variorum/VariorumTests/CommentPanelHostLifecycleTests.swift (comment lines 171 -> 172; lines 666 -> 667)", exit 0.
+- The plan's F-1261-6 is the orchestrator's (already reworded); not touched here.
