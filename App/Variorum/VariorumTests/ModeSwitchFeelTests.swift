@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("18l-c U8 — the mode switch's comfort band and flash on Write and note Read", .serialized)
+@Suite("18l-c U8 — the mode switch's comfort band and flash on Write and note Read", .serialized, .leftWindowsLetGo)
 struct ModeSwitchFeelTests {
 
     // MARK: - Harness (`NoteOpenLandingTests`' real-detail pattern)

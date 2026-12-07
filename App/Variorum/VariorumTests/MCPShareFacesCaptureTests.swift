@@ -28,7 +28,7 @@ import VariorumMCP
 @MainActor
 @Suite(
     "13n-c U3 — the share faces, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u3"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u3"), .leftWindowsLetGo)
 struct MCPShareFacesCaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

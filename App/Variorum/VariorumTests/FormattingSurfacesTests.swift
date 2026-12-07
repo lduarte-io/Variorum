@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Formatting surfaces — toolbar, take frames, code chip (13k batch 2)")
+@Suite("Formatting surfaces — toolbar, take frames, code chip (13k batch 2)", .leftWindowsLetGo)
 struct FormattingSurfacesTests {
 
     private static let allFormatting: [CapabilityID] = [

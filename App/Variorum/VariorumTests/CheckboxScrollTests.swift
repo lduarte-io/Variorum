@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Checkbox toggle keeps the scroll (Act 10 item 11)", .serialized)
+@Suite("Checkbox toggle keeps the scroll (Act 10 item 11)", .serialized, .leftWindowsLetGo)
 struct CheckboxScrollTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

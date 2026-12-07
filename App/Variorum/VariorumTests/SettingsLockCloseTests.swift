@@ -39,7 +39,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("Settings — the window closes when the library locks (VX-224)", .serialized)
+@Suite("Settings — the window closes when the library locks (VX-224)", .serialized, .leftWindowsLetGo)
 struct SettingsLockCloseTests {
     /// The reopen's opener, holdable: armed, the next open waits on the gate (the crossing's reopen caught in its
     /// `.opening` middle); never armed, it opens at once.

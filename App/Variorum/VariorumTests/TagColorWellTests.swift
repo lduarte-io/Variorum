@@ -30,7 +30,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("R-1151-4 — the colour popover holds while the panel edits its well; ⎋ abandons", .serialized)
+@Suite("R-1151-4 — the colour popover holds while the panel edits its well; ⎋ abandons", .serialized, .leftWindowsLetGo)
 struct TagColorWellTests {
     /// The well mounted the way the popover mounts it, over a live selector.
     @MainActor

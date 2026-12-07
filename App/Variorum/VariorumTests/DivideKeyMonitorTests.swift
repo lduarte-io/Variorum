@@ -35,7 +35,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The divide sheet's placement keys belong to its window (18f ladder R1-1)", .serialized)
+@Suite("The divide sheet's placement keys belong to its window (18f ladder R1-1)", .serialized, .leftWindowsLetGo)
 struct DivideKeyMonitorTests {
     /// ASYNC-POLL, never sync RunLoop pumping (the environment traps' rule).
     private func settle(_ window: NSWindow, _ hosting: NSView, turns: Int = 6) async {

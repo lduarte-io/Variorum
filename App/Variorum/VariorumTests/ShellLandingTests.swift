@@ -41,7 +41,7 @@ import VariorumCore
 
 // MARK: - The rule, as arithmetic
 
-@Suite("The shell's parked block landing (17o c/d/e round 1, MAJOR-2)")
+@Suite("The shell's parked block landing (17o c/d/e round 1, MAJOR-2)", .leftWindowsLetGo)
 @MainActor
 struct ShellLandingRuleTests {
     @Test func aParkAnswersOnlyForItsOwnContainerAndOnlyUntilTheNextNavigation() {
@@ -115,7 +115,7 @@ struct ShellLandingRuleTests {
 
 // MARK: - The reviewer's scenario, through the real shell
 
-@Suite("A navigation expires the park (17o c/d/e round 1, MAJOR-2)", .serialized)
+@Suite("A navigation expires the park (17o c/d/e round 1, MAJOR-2)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct ShellLandingMountTests {
     nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
@@ -370,7 +370,7 @@ struct ShellLandingMountTests {
 
 // MARK: - The block-naming door, through the real road (round 2, MINOR-1)
 
-@Suite("The shell's block-naming door navigates AND parks (17o c/d/e round 2, MINOR-1)", .serialized)
+@Suite("The shell's block-naming door navigates AND parks (17o c/d/e round 2, MINOR-1)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct ShellLandingDoorTests {
     /// **The order, held where it lives.** Round 1 shipped the rule as two

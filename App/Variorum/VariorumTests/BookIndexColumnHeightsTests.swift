@@ -89,7 +89,7 @@ private func withSlowIndexBook<T>(
 }
 
 @MainActor
-@Suite("The book Index's column knows its own heights (13u4 UNIT F3)", .serialized)
+@Suite("The book Index's column knows its own heights (13u4 UNIT F3)", .serialized, .leftWindowsLetGo)
 struct BookIndexColumnHeightsTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

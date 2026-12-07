@@ -96,7 +96,7 @@ private func dropping(_ dragged: String, onto hover: Drop.Hover, in ids: [String
     return open.ids
 }
 
-@Suite("VX-288 — the Open list's drop lands where it looks (the pure rule)")
+@Suite("VX-288 — the Open list's drop lands where it looks (the pure rule)", .leftWindowsLetGo)
 struct OpenListDropRuleTests {
     private let rows = ["a", "b", "c", "d"]
 
@@ -440,7 +440,7 @@ struct OpenListDropRuleTests {
 // MARK: - The door: the drag state, the release, the landing (no mount)
 
 @MainActor
-@Suite("VX-288 — the Open list's drop lands where its line was drawn (the door)")
+@Suite("VX-288 — the Open list's drop lands where its line was drawn (the door)", .leftWindowsLetGo)
 struct OpenListDropDoorTests {
     private func workspace(_ ids: [String]) -> WorkspaceModel {
         let workspace = WorkspaceModel()
@@ -804,7 +804,7 @@ struct OpenListDropDoorTests {
 // MARK: - The chip and the doors, read
 
 @MainActor
-@Suite("VX-288 — the Open row drags its title chip at the grab point; the list is the one drop")
+@Suite("VX-288 — the Open row drags its title chip at the grab point; the list is the one drop", .leftWindowsLetGo)
 struct OpenListDragFaceTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)
@@ -1128,7 +1128,7 @@ private final class DragColumn {
 }
 
 @MainActor
-@Suite("VX-288 — the Open list's drag, as drawn", .serialized)
+@Suite("VX-288 — the Open list's drag, as drawn", .serialized, .leftWindowsLetGo)
 struct OpenListDragMountTests {
     private static let footerHeight: CGFloat = 64
 

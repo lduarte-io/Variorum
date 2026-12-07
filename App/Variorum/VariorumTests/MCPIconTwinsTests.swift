@@ -93,7 +93,7 @@ private func road(serverOn: Bool, canShare: Bool = true, aiMarksOn: Bool = true)
 private let offSentence = "The MCP server is off."
 
 @MainActor
-@Suite("VX-900 — the icon twins: one rule, a dimmed face while the server is off", .serialized)
+@Suite("VX-900 — the icon twins: one rule, a dimmed face while the server is off", .serialized, .leftWindowsLetGo)
 struct MCPIconTwinsTests {
     // MARK: - The rule, pure
 

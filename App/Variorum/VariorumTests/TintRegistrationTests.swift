@@ -18,7 +18,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("Decor registration — the pure mapping (Phase 10 Step 8 / Phase 13 C1)")
+@Suite("Decor registration — the pure mapping (Phase 10 Step 8 / Phase 13 C1)", .leftWindowsLetGo)
 struct DecorRegistrationMappingTests {
     @Test func theContainerToViewMappingAppliesTheOrigin() {
         let rect = BlockTint.viewRect(
@@ -100,7 +100,7 @@ struct DecorRegistrationMappingTests {
 }
 
 @MainActor
-@Suite("Decor registration in a real window (Phase 13 C1)", .serialized)
+@Suite("Decor registration in a real window (Phase 13 C1)", .serialized, .leftWindowsLetGo)
 struct DecorRegistrationWindowTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

@@ -37,7 +37,7 @@ import VariorumCore
 // MARK: - The words
 
 @MainActor
-@Suite("13s-b U2 — the tour's words")
+@Suite("13s-b U2 — the tour's words", .leftWindowsLetGo)
 struct TourScriptTests {
     /// The approved fifth draft, VERBATIM from mockup v5's frames
     /// (`notes/plans/13s-mockups/onboarding-tour.html`) — title and body,
@@ -522,7 +522,7 @@ struct TourScriptTests {
 // MARK: - The ring
 
 @MainActor
-@Suite("13s-b U2 — the tour's ring", .serialized)
+@Suite("13s-b U2 — the tour's ring", .serialized, .leftWindowsLetGo)
 struct TourSpotlightTests {
     @Test func theFirstCandidateOnScreenLightsAndDoorsCountTheirCopies() {
         let spotlight = TourSpotlight()
@@ -773,7 +773,7 @@ private struct AnchorRig: View {
 // MARK: - The engine
 
 @MainActor
-@Suite("13s-b U2 — the tour engine's doors", .serialized)
+@Suite("13s-b U2 — the tour engine's doors", .serialized, .leftWindowsLetGo)
 struct TourEngineTests {
     @MainActor
     final class DoorLog {
@@ -1345,7 +1345,7 @@ struct TourEngineTests {
 // MARK: - The Pool's tucked run, opened for the tour (F-U2-W-2)
 
 @MainActor
-@Suite("13s-b U2 — the Pool opens its tucked run for leg 3 (F-U2-W-2)", .serialized)
+@Suite("13s-b U2 — the Pool opens its tucked run for leg 3 (F-U2-W-2)", .serialized, .leftWindowsLetGo)
 struct TourPoolTuckTests {
     /// The tour's door onto the Pool's "show" only ever OPENS (the masthead's
     /// toggle would close the run on a second ask), and leaving the page
@@ -1373,7 +1373,7 @@ struct TourPoolTuckTests {
 // MARK: - The entry, in the real shell
 
 @MainActor
-@Suite("13s-b U2 — the tour starts in the real shell", .serialized)
+@Suite("13s-b U2 — the tour starts in the real shell", .serialized, .leftWindowsLetGo)
 struct TourEntryTests {
     /// The offer's "yes" and Help ▸ Take the Tour both arrive as the router's
     /// request (U1a piece 5). In the REAL shell: the tour starts at step 1
@@ -2201,7 +2201,7 @@ struct TourEntryTests {
 // MARK: - The end card's doors (F-U2-W-1, the U2 walk)
 
 @MainActor
-@Suite("13s-b U2 — the end card's doors never truncate (F-U2-W-1)", .serialized)
+@Suite("13s-b U2 — the end card's doors never truncate (F-U2-W-1)", .serialized, .leftWindowsLetGo)
 struct TourEndCardTests {
     /// The walk's find: in the Terminal voice's monospace the two long doors
     /// were cut to an ellipsis ("keep going: two more minutes on stars,
@@ -2319,7 +2319,7 @@ struct TourEndCardTests {
 
 // MARK: - VX-735 — the closing cards, laid out whole through the live overlay
 
-@Suite("VX-735 — the closing cards lay out whole (the geometry oracle)", .serialized)
+@Suite("VX-735 — the closing cards lay out whole (the geometry oracle)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct TourClosingCardTests {
     /// **Her overflow, gone** (VX-735's screenshot: the end card stacked the
@@ -2625,7 +2625,7 @@ private func settle(
 /// readme the store does not hold. Red-on-old by construction (the choice
 /// function does not exist before the gate), and the two texts are pinned
 /// to the approved aside and its journal-alone derivation.
-@Suite("13s-b extra pass — the end card's readme honesty gate")
+@Suite("13s-b extra pass — the end card's readme honesty gate", .leftWindowsLetGo)
 @MainActor
 struct TourEndCardAsideGateTests {
     @Test func theAsideNeverPromisesAReadmeTheStoreDoesNotHold() {

@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The board soak (13b 1a, P-7)", .serialized)
+@Suite("The board soak (13b 1a, P-7)", .serialized, .leftWindowsLetGo)
 struct TakesBoardSoakTests {
     // MARK: - Harness
 

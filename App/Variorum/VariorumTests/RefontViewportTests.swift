@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A re-font keeps her reading position (13u4 UNIT F2 — row 53)", .serialized)
+@Suite("A re-font keeps her reading position (13u4 UNIT F2 — row 53)", .serialized, .leftWindowsLetGo)
 struct RefontViewportTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

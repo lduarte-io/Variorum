@@ -23,7 +23,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Read's two faces (the Act 10 correction round, batch C)", .serialized)
+@Suite("Read's two faces (the Act 10 correction round, batch C)", .serialized, .leftWindowsLetGo)
 struct ReadModeTests {
     /// Every `PaneTextView` in the tree that is LIVE (editable) — the
     /// authority's invariant, read from the pixels' side.

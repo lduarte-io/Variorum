@@ -33,7 +33,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("The bottom bar's arrangement by width (Act 10 item 6 · correction round row 81)")
+@Suite("The bottom bar's arrangement by width (Act 10 item 6 · correction round row 81)", .leftWindowsLetGo)
 struct CommitBarLayoutTests {
     @Test func ordinaryWidthsKeepTheFullRow() {
         // RED ON OLD (item 6): 900 < the shipped 1080 collapsed an ordinary pane.

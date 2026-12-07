@@ -246,7 +246,7 @@ private let pressText = "alpha bravo charlie delta echo foxtrot golf hotel"
 // MARK: - VX-429 — the pane (every Takes/Lenses/Compare/… pane is this one view)
 
 @MainActor
-@Suite("VX-429 — a press on the caret starts a selection in a pane", .serialized)
+@Suite("VX-429 — a press on the caret starts a selection in a pane", .serialized, .leftWindowsLetGo)
 struct PaneCaretPressTests {
     /// Mount a LIVE pane, put the caret at `caret` with a real click, let it
     /// settle. Returns nil (with an issue) if the rig did not stand up.
@@ -401,7 +401,7 @@ struct PaneCaretPressTests {
 // MARK: - VX-592 — the Write editor (the other surface on the classic road)
 
 @MainActor
-@Suite("VX-592 — a press on the caret starts a selection in Write", .serialized)
+@Suite("VX-592 — a press on the caret starts a selection in Write", .serialized, .leftWindowsLetGo)
 struct EditorCaretPressTests {
     /// The editor in an offscreen window never ordered in, the caret put at
     /// `caret` by a real click and settled.
@@ -520,7 +520,7 @@ struct EditorCaretPressTests {
 
 // MARK: - The rule, pure
 
-@Suite("VX-429/VX-592 — CaretPress's rule")
+@Suite("VX-429/VX-592 — CaretPress's rule", .leftWindowsLetGo)
 struct CaretPressRuleTests {
     private let text = pressText as NSString
 

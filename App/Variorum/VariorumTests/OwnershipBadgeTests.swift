@@ -90,7 +90,7 @@ private func mountBook(
 }
 
 @MainActor
-@Suite("The badge family (13i-c U4)", .serialized)
+@Suite("The badge family (13i-c U4)", .serialized, .leftWindowsLetGo)
 struct OwnershipBadgeTests {
     @Test func theRuleMarksSharedInsideAndOwnedOutsideAndSilencesTheCommonCase() {
         let a = Queries.BookRef(id: "a", name: "A")

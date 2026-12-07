@@ -55,7 +55,7 @@ private func withTagsWorld<T>(
 }
 
 @MainActor
-@Suite("VX-838 — Settings ▸ Tags names its wing and follows the app's wing", .serialized)
+@Suite("VX-838 — Settings ▸ Tags names its wing and follows the app's wing", .serialized, .leftWindowsLetGo)
 struct SettingsTagsWingFollowTests {
     // MARK: - Mounting (the MCP pane pins' road)
 

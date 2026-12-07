@@ -27,7 +27,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-425 — the sidebar's note rows: Rename · Move/Copy to Wing · Export · Close · Delete", .serialized)
+@Suite("VX-425 — the sidebar's note rows: Rename · Move/Copy to Wing · Export · Close · Delete", .serialized, .leftWindowsLetGo)
 struct SidebarNoteRowMenuTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)

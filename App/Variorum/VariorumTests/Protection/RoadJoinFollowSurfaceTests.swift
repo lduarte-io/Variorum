@@ -19,7 +19,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-308 U2 — the join's and the follow's Mac faces (hosted) and the reopening seam (planted)", .serialized)
+@Suite("VX-308 U2 — the join's and the follow's Mac faces (hosted) and the reopening seam (planted)", .serialized, .leftWindowsLetGo)
 struct RoadJoinFollowSurfaceTests {
     static let words = (try? RecoveryPhrase.generate()) ?? []
 

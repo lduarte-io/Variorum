@@ -114,7 +114,7 @@ private func withArrivalsBook<T>(
 }
 
 @MainActor
-@Suite("13i-b U2 — the Arrivals face (the line, its doors, its words)", .serialized)
+@Suite("13i-b U2 — the Arrivals face (the line, its doors, its words)", .serialized, .leftWindowsLetGo)
 struct BookArrivalsTests {
     // MARK: - Hosting
 

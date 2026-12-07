@@ -88,7 +88,7 @@ private final class Stamp {
 }
 
 @MainActor
-@Suite("A note's remembered length outlives the launch (18d batch 4 — row 25 · U-12)", .serialized)
+@Suite("A note's remembered length outlives the launch (18d batch 4 — row 25 · U-12)", .serialized, .leftWindowsLetGo)
 struct SurfaceSizeMemoryTests {
 
     // MARK: - 1. The round trip, and the typography refusal

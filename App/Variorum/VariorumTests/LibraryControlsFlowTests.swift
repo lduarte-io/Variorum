@@ -74,7 +74,7 @@ import VariorumCore
 
 // MARK: - The rule, pure
 
-@Suite("VX-175 — the controls row's flow rule (pure)")
+@Suite("VX-175 — the controls row's flow rule (pure)", .leftWindowsLetGo)
 struct LibraryControlsFlowRuleTests {
     typealias Rule = LibraryControlsFlowRule
 
@@ -327,7 +327,7 @@ struct LibraryControlsFlowRuleTests {
 // MARK: - The stable widths (P-U3-5), against SwiftUI's own measures
 
 @MainActor
-@Suite("VX-175 — the controls row's stable widths (P-U3-5)")
+@Suite("VX-175 — the controls row's stable widths (P-U3-5)", .leftWindowsLetGo)
 struct LibraryControlsStableWidthsTests {
     private static func ideal<V: View>(_ view: V) -> CGFloat {
         NSHostingController(rootView: view.fixedSize())
@@ -452,7 +452,7 @@ struct LibraryControlsStableWidthsTests {
 // MARK: - The catalog, mounted (the geometry oracle)
 
 @MainActor
-@Suite("VX-175 — the Library's controls row fits the default window with the panel open", .serialized)
+@Suite("VX-175 — the Library's controls row fits the default window with the panel open", .serialized, .leftWindowsLetGo)
 struct LibraryControlsGeometryTests {
     /// The library's width at the app's default window: the window − the
     /// sidebar's ideal − its seam (`LibraryBulkRowGeometryTests.room`'s
@@ -967,7 +967,7 @@ struct LibraryControlsGeometryTests {
 /// panel open — the catalog fits the window, the panel stays whole inside it
 /// at no less than its floor, the controls stay left of its divider.
 @MainActor
-@Suite("VX-350 — the Library's controls and panel at narrow widths", .serialized)
+@Suite("VX-350 — the Library's controls and panel at narrow widths", .serialized, .leftWindowsLetGo)
 struct VX350NarrowLibraryTests {
     private static let states: [(name: String, act: (LibraryControlsGeometryTests.Rig) async -> Void)] = [
         ("edited · newest", { await $0.pick(.lastTouched) }),
@@ -1091,7 +1091,7 @@ struct VX350NarrowLibraryTests {
 /// `[VX-175 U3c`. Asserts nothing: a trace leg's instrument.
 @MainActor
 @Suite("VX-175 U3c — the closed-panel band, probed (env-gated; asserts nothing)", .serialized,
-       .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_U3C_PROBE"] != nil))
+       .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_U3C_PROBE"] != nil), .leftWindowsLetGo)
 struct LibraryControlsU3cProbe {
     fileprivate typealias Rig = LibraryControlsGeometryTests.Rig
 

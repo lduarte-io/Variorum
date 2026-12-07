@@ -21,7 +21,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("PostDetail mode memory (13b 1a)")
+@Suite("PostDetail mode memory (13b 1a)", .leftWindowsLetGo)
 struct PostDetailModeMemoryTests {
     private func freshDefaults(_ name: String) -> UserDefaults {
         let defaults = UserDefaults(suiteName: "PostDetailTests-\(name)")!
@@ -80,7 +80,7 @@ struct PostDetailModeMemoryTests {
 }
 
 @MainActor
-@Suite("PostDetail mode routing (13b 1b, P-4)", .serialized)
+@Suite("PostDetail mode routing (13b 1b, P-4)", .serialized, .leftWindowsLetGo)
 struct PostDetailRoutingTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -174,7 +174,7 @@ struct PostDetailRoutingTests {
 }
 
 @MainActor
-@Suite("Sidebar smoke (13b 1b — zero-test-view obligation)", .serialized)
+@Suite("Sidebar smoke (13b 1b — zero-test-view obligation)", .serialized, .leftWindowsLetGo)
 struct SidebarSmokeTests {
     /// The sidebar mounts with the post-mode rail (its ThemeStore
     /// environment requirement and the rail's router-fed marker input —
@@ -219,7 +219,7 @@ struct SidebarSmokeTests {
 }
 
 @MainActor
-@Suite("WriteTakesPanel (13b 1a)", .serialized)
+@Suite("WriteTakesPanel (13b 1a)", .serialized, .leftWindowsLetGo)
 struct WriteTakesPanelTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

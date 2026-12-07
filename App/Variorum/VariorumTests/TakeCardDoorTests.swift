@@ -49,7 +49,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The take card's act menu, and the words that name it (13u3 UNIT H)", .serialized)
+@Suite("The take card's act menu, and the words that name it (13u3 UNIT H)", .serialized, .leftWindowsLetGo)
 struct TakeCardDoorTests {
     // MARK: - Harness
 

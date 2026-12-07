@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Read arrives painted (ladder R1-9)", .serialized)
+@Suite("Read arrives painted (ladder R1-9)", .serialized, .leftWindowsLetGo)
 struct ReadArrivalMeasureTests {
     static let ceiling: TimeInterval = 1.5
 

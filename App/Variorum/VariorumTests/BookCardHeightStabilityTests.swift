@@ -46,7 +46,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A book card's height does not depend on when its preview lands (13u2 UNIT A2 — item 18)", .serialized)
+@Suite("A book card's height does not depend on when its preview lands (13u2 UNIT A2 — item 18)", .serialized, .leftWindowsLetGo)
 struct BookCardHeightStabilityTests {
 
     private func pump(_ seconds: TimeInterval = 0.05) {

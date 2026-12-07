@@ -14,7 +14,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-307 U2a — the crossings' Mac faces (hosted) and the pane's road sections", .serialized)
+@Suite("VX-307 U2a — the crossings' Mac faces (hosted) and the pane's road sections", .serialized, .leftWindowsLetGo)
 struct RoadCrossingSurfaceTests {
     private func standing(defaults: UserDefaults, crossings: RoadCrossingsModel?) -> RoadStandingModel {
         let reminder = PassphraseReminderModel(

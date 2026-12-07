@@ -23,7 +23,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The Blocks workbench's face (the Act 10 correction round, batch C)", .serialized)
+@Suite("The Blocks workbench's face (the Act 10 correction round, batch C)", .serialized, .leftWindowsLetGo)
 struct BlocksWorkbenchFaceTests {
     /// Row 25's budget: a click is SELECTED within this. The old shell held
     /// every single click for the double-click interval (0.5 s on her Mac),

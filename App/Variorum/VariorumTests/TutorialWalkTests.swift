@@ -137,7 +137,7 @@ private func utf16Offset(of needle: String, in text: String) throws -> Int {
 // MARK: - The book itself (seed shape + the plan contract)
 
 @MainActor
-@Suite("Tutorial book shape (13b Stage 2, R113)")
+@Suite("Tutorial book shape (13b Stage 2, R113)", .leftWindowsLetGo)
 struct TutorialBookShapeTests {
     @Test func theSeededBookMatchesTheLessonPlanExactly() async throws {
         try await withTutorialWorld { _, db, bookID in
@@ -462,7 +462,7 @@ struct TutorialBookShapeTests {
 // MARK: - The doors (seeding is a product door)
 
 @MainActor
-@Suite("Tutorial doors (13b Stage 2 — restore/open, registry-declared)")
+@Suite("Tutorial doors (13b Stage 2 — restore/open, registry-declared)", .leftWindowsLetGo)
 struct TutorialDoorTests {
     @Test func restoreTutorialIsDeclaredAndAvailableEverywhere() {
         let capability = CapabilityRegistry.capability(.restoreTutorial)
@@ -729,7 +729,7 @@ struct TutorialDoorTests {
 // MARK: - writing (chapter acts)
 
 @MainActor
-@Suite("Tutorial acts — writing")
+@Suite("Tutorial acts — writing", .leftWindowsLetGo)
 struct TutorialWritingActsTests {
     @Test func makeBlockFreesTheLonelyMiddleSentence() async throws {
         try await withTutorialWorld { session, db, bookID in
@@ -1039,7 +1039,7 @@ struct TutorialWritingActsTests {
 // MARK: - takes (chapter acts)
 
 @MainActor
-@Suite("Tutorial acts — takes")
+@Suite("Tutorial acts — takes", .leftWindowsLetGo)
 struct TutorialTakesActsTests {
     @Test func branchAndBlankTakesGrowTheLighthouseFan() async throws {
         try await withTutorialWorld { session, db, bookID in
@@ -1216,7 +1216,7 @@ struct TutorialTakesActsTests {
 // MARK: - structure (chapter acts)
 
 @MainActor
-@Suite("Tutorial acts — structure")
+@Suite("Tutorial acts — structure", .leftWindowsLetGo)
 struct TutorialStructureActsTests {
     @Test func divideCutsTheTwoThoughtBlockAndUndoRestoresIt() async throws {
         try await withTutorialWorld { session, db, bookID in
@@ -1630,7 +1630,7 @@ struct TutorialStructureActsTests {
 // MARK: - ways of looking (chapter acts)
 
 @MainActor
-@Suite("Tutorial acts — ways of looking")
+@Suite("Tutorial acts — ways of looking", .leftWindowsLetGo)
 struct TutorialLookingActsTests {
     @Test func adoptingTheOtherReadingSwapsAndNeverDestroys() async throws {
         try await withTutorialWorld { session, db, bookID in
@@ -1842,7 +1842,7 @@ struct TutorialLookingActsTests {
 // MARK: - the library of things (chapter acts)
 
 @MainActor
-@Suite("Tutorial acts — the library of things")
+@Suite("Tutorial acts — the library of things", .leftWindowsLetGo)
 struct TutorialLibraryActsTests {
     @Test func theCommentSurvivesEditDeleteAndRestore() async throws {
         try await withTutorialWorld { session, db, bookID in
@@ -2309,7 +2309,7 @@ private func tripleClickSelection(
 }
 
 @MainActor
-@Suite("Tutorial acts — deleting & getting it back")
+@Suite("Tutorial acts — deleting & getting it back", .leftWindowsLetGo)
 struct TutorialDeletionActsTests {
 
     // MARK: - The chapter names only doors the app actually has (the J8 bar)
@@ -3076,7 +3076,7 @@ private let placesChapter = "where things go"
 /// content, and asserts the store outcomes the prose promises. A place the
 /// lesson names that the app does not have is a red test.
 @MainActor
-@Suite("Tutorial acts — where things go")
+@Suite("Tutorial acts — where things go", .leftWindowsLetGo)
 struct TutorialWherePlacesActsTests {
 
     /// **Every place and door the chapter names, read from its OWN home.** The
@@ -3582,7 +3582,7 @@ private let privacyChapter = "keeping it private"
 /// which no test may drive (the standing prompt rule). The behaviour those
 /// sentences describe is pinned where it lives — the protection road's suites.
 @MainActor
-@Suite("Tutorial contract — keeping it private")
+@Suite("Tutorial contract — keeping it private", .leftWindowsLetGo)
 struct TutorialPrivacyChapterTests {
     /// The two-register rule (copy §7b's head; design §1.22): the everyday
     /// surfaces and the tutorial name no key-family internals. ONE list,
@@ -3662,7 +3662,7 @@ struct TutorialPrivacyChapterTests {
 /// method for this chapter), so this walk does exactly what the EXIT THREE
 /// cards say and asks the store where each block went.
 @MainActor
-@Suite("Tutorial acts — the fanned cross-block matrix (13u1 UNIT 2)")
+@Suite("Tutorial acts — the fanned cross-block matrix (13u1 UNIT 2)", .leftWindowsLetGo)
 struct TutorialFannedMatrixTests {
 
     @Test func theMatrixLessonTeachesTheThreeAnswersTheGestureHas() async throws {

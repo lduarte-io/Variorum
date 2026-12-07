@@ -30,7 +30,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The tray's archived window marker (18o U1 — 17e P37)")
+@Suite("The tray's archived window marker (18o U1 — 17e P37)", .leftWindowsLetGo)
 struct TrayArchivedTruncationTests {
     private static func items(_ count: Int) -> [Queries.TrayItem] {
         (0..<count).map {

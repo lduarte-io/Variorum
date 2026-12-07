@@ -23,7 +23,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-440 batch 1 — the doors onto a saved moment", .serialized)
+@Suite("VX-440 batch 1 — the doors onto a saved moment", .serialized, .leftWindowsLetGo)
 struct VersionDoorsTests {
     // MARK: - B1-4: "Compare with Latest Version", declared (P-1) and gated (P-2)
 

@@ -42,7 +42,7 @@ import VariorumCore
 @MainActor
 @Suite(
     "Commits page captures (VX-144)", .serialized,
-    .disabled("a capture harness — drop this trait to re-shoot VX-144's evidence"))
+    .disabled("a capture harness — drop this trait to re-shoot VX-144's evidence"), .leftWindowsLetGo)
 struct BlockHistoryCommitsCaptureTests {
     static let outputDirectory = FileManager.default.temporaryDirectory
         .appendingPathComponent("variorum-vx144-screens")

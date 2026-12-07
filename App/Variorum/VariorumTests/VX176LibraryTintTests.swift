@@ -29,7 +29,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-176 — the Library's segmented controls wear the voice's accent", .serialized)
+@Suite("VX-176 — the Library's segmented controls wear the voice's accent", .serialized, .leftWindowsLetGo)
 struct VX176LibraryTintTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
         MainActor.assumeIsolated {

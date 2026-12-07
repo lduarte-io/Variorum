@@ -57,7 +57,7 @@ private struct CardStandIn: View {
 #endif
 
 @MainActor
-@Suite("VX-1070 — a toast over the Bookcase sits above the cards band", .serialized)
+@Suite("VX-1070 — a toast over the Bookcase sits above the cards band", .serialized, .leftWindowsLetGo)
 struct StatusToastCardsBandTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))
@@ -210,7 +210,7 @@ struct StatusToastCardsBandTests {
 
 // MARK: - The empty band, pure
 
-@Suite("VX-1070 — a band laid out at zero height asks for no clearance")
+@Suite("VX-1070 — a band laid out at zero height asks for no clearance", .leftWindowsLetGo)
 struct StatusToastEmptyBandRuleTests {
     /// The cards band keeps its container while no card has anything to say
     /// (the offer card's persistent stack — its arrival and leaving animate),

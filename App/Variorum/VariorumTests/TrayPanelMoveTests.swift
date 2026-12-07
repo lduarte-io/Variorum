@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The tray moves to the side panel (post-13l polish round, C1/G5)", .serialized)
+@Suite("The tray moves to the side panel (post-13l polish round, C1/G5)", .serialized, .leftWindowsLetGo)
 struct TrayPanelMoveTests {
     // MARK: - Row 9: the door, declared and rendered
 

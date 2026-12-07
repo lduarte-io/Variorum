@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Take pane durability (13c 1G)", .serialized)
+@Suite("Take pane durability (13c 1G)", .serialized, .leftWindowsLetGo)
 struct TakePaneDurabilityTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

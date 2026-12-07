@@ -27,7 +27,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The takes article's scroll memory and its reveal rule (17p a, row 1)", .serialized)
+@Suite("The takes article's scroll memory and its reveal rule (17p a, row 1)", .serialized, .leftWindowsLetGo)
 struct TakesArticleScrollTests {
 
     // MARK: - Harness (TakesRoomTests' board-hosting pattern)

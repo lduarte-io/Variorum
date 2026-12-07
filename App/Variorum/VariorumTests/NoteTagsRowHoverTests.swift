@@ -24,7 +24,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("17y B1 (k) — the quiet tag row's hover region is one rectangle", .serialized)
+@Suite("17y B1 (k) — the quiet tag row's hover region is one rectangle", .serialized, .leftWindowsLetGo)
 struct NoteTagsRowHoverTests {
     private func region(revealed: Bool) async throws -> CGRect {
         #if DEBUG

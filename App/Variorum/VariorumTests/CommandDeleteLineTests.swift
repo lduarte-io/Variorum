@@ -52,7 +52,7 @@ enum CheckboxSeamFixture {
 }
 
 @MainActor
-@Suite("⌘⌫ — what the key proposes (13u4 E2 trace)", .serialized)
+@Suite("⌘⌫ — what the key proposes (13u4 E2 trace)", .serialized, .leftWindowsLetGo)
 struct CommandDeleteLineTraceTests {
     /// Records the command selectors AND the ranges the view proposes.
     @MainActor
@@ -233,7 +233,7 @@ struct CommandDeleteLineTraceTests {
 // MARK: - The app's own road
 
 @MainActor
-@Suite("⌘⌫ in the real editor (13u4 E2)", .serialized)
+@Suite("⌘⌫ in the real editor (13u4 E2)", .serialized, .leftWindowsLetGo)
 struct CommandDeleteInEditorTests {
     private func hosted(_ h: EditorHarness) throws -> (window: NSWindow, teardown: () -> Void) {
         let hosted = ReturnKeyTraceTests.host(try #require(h.textView.enclosingScrollView))

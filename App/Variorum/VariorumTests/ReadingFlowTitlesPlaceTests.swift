@@ -75,7 +75,7 @@ private let placeWindowWidth: CGFloat = 1000
 private let placeWindowHeight: CGFloat = 760
 
 @MainActor
-@Suite("VX-1098 — Read's note-titles switch keeps the reading place (hosted)", .serialized)
+@Suite("VX-1098 — Read's note-titles switch keeps the reading place (hosted)", .serialized, .leftWindowsLetGo)
 struct ReadingFlowTitlesPlaceTests {
     /// ONE tolerance with the flow's landing (`LandingPolicy.readingFlow`).
     static let tolerance: CGFloat = ReadingFlowView.landingTolerance

@@ -31,7 +31,7 @@ import VariorumCore
 
 // MARK: - The landing arithmetic (pure)
 
-@Suite("VX-287 — where a pane lands when its note's row closes")
+@Suite("VX-287 — where a pane lands when its note's row closes", .leftWindowsLetGo)
 struct OpenListLandingTests {
     private func notes(_ ids: [String]) -> OpenNotes {
         var notes = OpenNotes()
@@ -106,7 +106,7 @@ struct OpenListLandingTests {
 // MARK: - The workspace's two acts
 
 @MainActor
-@Suite("VX-287 / VX-289 — the workspace's close acts")
+@Suite("VX-287 / VX-289 — the workspace's close acts", .leftWindowsLetGo)
 struct WorkspaceCloseActTests {
     private func makeWorkspace(open ids: [String], showing: String) -> WorkspaceModel {
         let workspace = WorkspaceModel()
@@ -261,7 +261,7 @@ struct WorkspaceCloseActTests {
 // MARK: - The registry: declared, keyed, rendered, gated
 
 @MainActor
-@Suite("VX-287 / VX-289 — the close doors in the registry")
+@Suite("VX-287 / VX-289 — the close doors in the registry", .leftWindowsLetGo)
 struct OpenListCloseDoorTests {
     @Test func closeNoteIsDeclaredOnTheMenuWithHerChord() throws {
         let close = CapabilityRegistry.capability(.closeNote)
@@ -354,7 +354,7 @@ struct OpenListCloseDoorTests {
 /// record): the door's old act was `workspace.closeNote(noteID)`, the row
 /// alone — the pane went on showing the closed note.
 @MainActor
-@Suite("VX-287 — the ✕ on the note you're looking at moves the pane on")
+@Suite("VX-287 — the ✕ on the note you're looking at moves the pane on", .leftWindowsLetGo)
 struct OpenListRowCloseDoorTests {
     /// The shell's own selection binding, as `RootView` builds it.
     private func shellBinding(_ router: ShellRouter) -> Binding<SidebarSelection?> {
@@ -426,7 +426,7 @@ struct OpenListRowCloseDoorTests {
 // MARK: - The whole road, through a mounted shell
 
 @MainActor
-@Suite("VX-287 / VX-289 — ⌘⇧W and Close All through the shell", .serialized)
+@Suite("VX-287 / VX-289 — ⌘⇧W and Close All through the shell", .serialized, .leftWindowsLetGo)
 struct OpenListCloseShellTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))

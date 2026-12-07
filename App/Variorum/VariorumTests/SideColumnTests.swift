@@ -29,7 +29,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The side column of our own (correction round, row 74)", .serialized)
+@Suite("The side column of our own (correction round, row 74)", .serialized, .leftWindowsLetGo)
 struct SideColumnTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

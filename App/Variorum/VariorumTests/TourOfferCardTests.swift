@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-292 U4 — the first-open tour offer, a card in the band", .serialized)
+@Suite("VX-292 U4 — the first-open tour offer, a card in the band", .serialized, .leftWindowsLetGo)
 struct TourOfferCardTests {
     private func withDefaults<T>(_ body: (UserDefaults) async throws -> T) async throws -> T {
         let suite = "tour-offer-\(UUID().uuidString)"

@@ -44,7 +44,7 @@ private final class TrayHeightBox: @unchecked Sendable {
 }
 
 @MainActor
-@Suite("This Note's Tray — the two views and the filter (18d batch 2, U-9)", .serialized)
+@Suite("This Note's Tray — the two views and the filter (18d batch 2, U-9)", .serialized, .leftWindowsLetGo)
 struct TrayFilterTests {
     // MARK: - Fixtures
 

@@ -42,7 +42,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("EditorRouter.active names the editor on screen (13u2 UNIT B — KnownIssues row 49)")
+@Suite("EditorRouter.active names the editor on screen (13u2 UNIT B — KnownIssues row 49)", .leftWindowsLetGo)
 struct EditorRouterActiveTests {
     /// One in-memory world with a single note holding one block.
     private func withNote<T>(

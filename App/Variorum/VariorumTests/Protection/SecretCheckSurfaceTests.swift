@@ -16,7 +16,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-510 D-B7 — the read-only check's Mac faces (hosted)", .serialized)
+@Suite("VX-510 D-B7 — the read-only check's Mac faces (hosted)", .serialized, .leftWindowsLetGo)
 struct SecretCheckSurfaceTests {
     private static func keyDoors(stands: Bool, answer: SecretCheckOutcome) async -> RoadKeyDoorsModel {
         var faces = RoadKeyDoorsModelTests.faces()

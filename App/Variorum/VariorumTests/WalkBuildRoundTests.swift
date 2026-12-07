@@ -50,7 +50,7 @@ private func withStore<T>(
 /// QUESTIONS #52(e) recorded, now taken. The colour is deliberately NOT
 /// narrowed with the label.
 @MainActor
-@Suite("K3 — tag chips show the leaf (13k)")
+@Suite("K3 — tag chips show the leaf (13k)", .leftWindowsLetGo)
 struct TagChipLeafTests {
     @Test func aChipsLabelIsTheLastSegmentOfItsPath() {
         #expect(TagChipLabel.leaf(of: "life/goals/2024") == "2024")
@@ -89,7 +89,7 @@ struct TagChipLeafTests {
 /// (`SmartBookMembershipTests`); this is the CARD — that the two halves reach
 /// the row, in the ruled order, with the curated half byte-unchanged.
 @MainActor
-@Suite("K4 — note cards name smart books (13k)")
+@Suite("K4 — note cards name smart books (13k)", .leftWindowsLetGo)
 struct NoteCardSmartBooksTests {
     /// `nonisolated` because it runs inside the ops runner's own closure.
     /// `Tag` is also a Swift Testing type — qualify it, as the house does.
@@ -188,7 +188,7 @@ struct NoteCardSmartBooksTests {
 /// and they were not there. The act is unchanged (13c R2-2's routed
 /// transform); what this adds is a door and a declaration.
 @MainActor
-@Suite("K6 — the right-click callout door (13k)", .serialized)
+@Suite("K6 — the right-click callout door (13k)", .serialized, .leftWindowsLetGo)
 struct CalloutContextMenuTests {
     /// P-1: the door is DECLARED, so the registry walk covers it — and the
     /// menu-bar door it joins is untouched.
@@ -281,7 +281,7 @@ struct CalloutContextMenuTests {
 /// question is what the KEY does), because the continuation's safety claim
 /// is precisely that `super.insertNewline` runs unchanged underneath it.
 @MainActor
-@Suite("K5 — ⏎ continues a list (13k)", .serialized)
+@Suite("K5 — ⏎ continues a list (13k)", .serialized, .leftWindowsLetGo)
 struct ListContinuationTests {
     private static func returnEvent(shift: Bool, windowNumber: Int) -> NSEvent {
         NSEvent.keyEvent(
@@ -594,7 +594,7 @@ struct ListContinuationTests {
 /// pipeline carrying the edit into the store, and the registry declarations
 /// (keyless, and NOT on the toolbar).
 @MainActor
-@Suite("K8 — Tab indents a list (13k)", .serialized)
+@Suite("K8 — Tab indents a list (13k)", .serialized, .leftWindowsLetGo)
 struct NestedListDoorTests {
 
     private static func returnEvent(windowNumber: Int) -> NSEvent {

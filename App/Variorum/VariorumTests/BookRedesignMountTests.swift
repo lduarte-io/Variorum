@@ -85,7 +85,7 @@ private func countLiveEditorViews(in view: NSView) -> Int {
 }
 
 @MainActor
-@Suite("The book redesign mounts (pre-13u Act 10 wave 2c, item 18)", .serialized)
+@Suite("The book redesign mounts (pre-13u Act 10 wave 2c, item 18)", .serialized, .leftWindowsLetGo)
 struct BookRedesignMountTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

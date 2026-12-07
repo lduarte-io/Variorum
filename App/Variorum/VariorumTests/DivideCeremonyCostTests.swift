@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The divide ceremony's cost on a long block (QoL L1)", .serialized)
+@Suite("The divide ceremony's cost on a long block (QoL L1)", .serialized, .leftWindowsLetGo)
 struct DivideCeremonyCostTests {
     /// ASYNC-POLL, never sync RunLoop pumping (the environment traps' rule —
     /// and the first cut of this suite hung indefinitely on `RunLoop.main.run`
@@ -446,7 +446,7 @@ struct DivideCeremonyCostTests {
 /// The copy now says both halves on the surface; this pins the one BEHAVIOUR
 /// her ruling changed.
 @MainActor
-@Suite("The divide ceremony's row click (QoL L2)", .serialized)
+@Suite("The divide ceremony's row click (QoL L2)", .serialized, .leftWindowsLetGo)
 struct DivideCeremonyRowTapTests {
     private func openCeremony(_ h: EditorHarness) async throws -> DivideWCeremony {
         let slots = try h.storeSlots()

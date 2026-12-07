@@ -82,7 +82,7 @@ private func editablePanes(in view: NSView) -> [PaneTextView] {
 }
 
 @MainActor
-@Suite("The book Index edits in place (Act 10 correction round, rows 22 + 38)", .serialized)
+@Suite("The book Index edits in place (Act 10 correction round, rows 22 + 38)", .serialized, .leftWindowsLetGo)
 struct BookIndexEditingTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

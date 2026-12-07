@@ -27,7 +27,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-664 — a live pane shows an outside write to its own take, read", .serialized)
+@Suite("VX-664 — a live pane shows an outside write to its own take, read", .serialized, .leftWindowsLetGo)
 struct OutsideWriteLivePaneTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
         MainActor.assumeIsolated { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }

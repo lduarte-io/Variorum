@@ -22,7 +22,7 @@ import VariorumCore
 // MARK: - The rule, as a value
 
 @MainActor
-@Suite("The capture keys (13u3 UNIT C — R-13u-4)")
+@Suite("The capture keys (13u3 UNIT C — R-13u-4)", .leftWindowsLetGo)
 struct CaptureKeysTests {
     static func returnEvent(
         _ modifiers: NSEvent.ModifierFlags = [], keypad: Bool = false, windowNumber: Int = 0
@@ -110,7 +110,7 @@ struct CaptureKeysTests {
 // MARK: - The surface, driven by real keys in a real window
 
 @MainActor
-@Suite("The capture surface's keys (13u3 UNIT C)")
+@Suite("The capture surface's keys (13u3 UNIT C)", .leftWindowsLetGo)
 struct CaptureTextViewKeyTests {
     /// Three paragraphs, as she would have typed them.
     static let threeParagraphs = "First paragraph.\nSecond paragraph.\nThird paragraph."
@@ -265,7 +265,7 @@ struct CaptureTextViewKeyTests {
 // MARK: - The hand-off, through the real operation
 
 @MainActor
-@Suite("The capture doors keep her words (13u3 UNIT C)")
+@Suite("The capture doors keep her words (13u3 UNIT C)", .leftWindowsLetGo)
 struct CaptureHandOffTests {
     /// Three paragraphs as she would type them with ⇧⏎.
     static let threeParagraphs = "First paragraph.\nSecond paragraph.\nThird paragraph."

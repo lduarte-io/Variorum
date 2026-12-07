@@ -23,7 +23,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("Read ▸ Scroll's segments and honest estimate (batch H, row 95)")
+@Suite("Read ▸ Scroll's segments and honest estimate (batch H, row 95)", .leftWindowsLetGo)
 struct ReadingFlowEstimateTests {
     private func entry(_ id: String) -> Queries.ReadingEntry {
         Queries.ReadingEntry(postID: id, title: nil, entryDate: nil, sectionPath: nil)
@@ -234,7 +234,7 @@ private struct MeasureHost: View {
 }
 
 @MainActor
-@Suite("The flow's estimate measured against Sherlock (batch H)", .serialized)
+@Suite("The flow's estimate measured against Sherlock (batch H)", .serialized, .leftWindowsLetGo)
 struct ReadingFlowEstimateMeasureTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
         MainActor.assumeIsolated {

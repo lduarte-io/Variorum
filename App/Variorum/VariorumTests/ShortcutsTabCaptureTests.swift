@@ -29,7 +29,7 @@ import Testing
 @Suite(
     "VX-572 — shortcuts tab captures", .serialized,
     .enabled(if: ProcessInfo.processInfo.environment["VX677_SHOTS"] != nil,
-             "a capture harness — set TEST_RUNNER_VX677_SHOTS=1 to shoot"))
+             "a capture harness — set TEST_RUNNER_VX677_SHOTS=1 to shoot"), .leftWindowsLetGo)
 struct ShortcutsTabCaptureTests {
     static let outputDirectory = FileManager.default.temporaryDirectory
         .appendingPathComponent("variorum-vx572-screens")

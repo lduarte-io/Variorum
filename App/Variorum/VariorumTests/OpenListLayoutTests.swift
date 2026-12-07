@@ -34,7 +34,7 @@ import VariorumCore
 
 // MARK: - The pure height (VX-285)
 
-@Suite("VX-285 — the Open list's height is the room down to the footer")
+@Suite("VX-285 — the Open list's height is the room down to the footer", .leftWindowsLetGo)
 struct OpenListHeightTests {
     @Test func theListTakesTheRoomBetweenItsTopAndTheFooter() {
         // A 735-pt visible column, the list starting 213 pt down, 12 of air.
@@ -96,7 +96,7 @@ private struct OpenListOracleHost: View {
 }
 
 @MainActor
-@Suite("VX-285 / VX-286 — the Open list and Starred as drawn", .serialized)
+@Suite("VX-285 / VX-286 — the Open list and Starred as drawn", .serialized, .leftWindowsLetGo)
 struct OpenListLayoutMountTests {
     private static let footerHeight: CGFloat = 64
 

@@ -151,7 +151,7 @@ private struct SharedIconBoxHost: View {
 }
 
 @MainActor
-@Suite("VX-281 ladder R1 — the shared icon clicked on every host (R1-5), its own state (R1-9), ⌘L's Esc (R1-2)", .serialized)
+@Suite("VX-281 ladder R1 — the shared icon clicked on every host (R1-5), its own state (R1-9), ⌘L's Esc (R1-2)", .serialized, .leftWindowsLetGo)
 struct MCPSharedIconClickTests {
     private func withWorld<T>(_ body: @MainActor (AppSession, AppDatabase) async throws -> T) async throws -> T {
         let db = try AppDatabase.inMemory()

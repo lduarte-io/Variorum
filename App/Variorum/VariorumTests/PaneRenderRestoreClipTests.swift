@@ -50,7 +50,7 @@ private func riderDefaults() -> UserDefaults {
 }
 
 @MainActor
-@Suite("The render restore never moves a pane's clip (18l-b U3 — the TK2 §3 rider, macOS 27)", .serialized)
+@Suite("The render restore never moves a pane's clip (18l-b U3 — the TK2 §3 rider, macOS 27)", .serialized, .leftWindowsLetGo)
 struct PaneRenderRestoreClipTests {
     private func turns(_ n: Int) async {
         for _ in 0..<n {

@@ -29,7 +29,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Note ▸ Versions (post-13l polish round, rows 16/23)", .serialized)
+@Suite("Note ▸ Versions (post-13l polish round, rows 16/23)", .serialized, .leftWindowsLetGo)
 struct NoteVersionsPaneTests {
     // MARK: - The doors, declared and rendered (P-1)
 

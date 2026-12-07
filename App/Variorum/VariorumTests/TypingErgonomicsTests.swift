@@ -20,7 +20,7 @@ import VariorumCore
 // MARK: - A14: ⌘⇧⏎ = new block
 
 @MainActor
-@Suite("A14 — ⌘⇧⏎ mints a new block (13d batch 4)")
+@Suite("A14 — ⌘⇧⏎ mints a new block (13d batch 4)", .leftWindowsLetGo)
 struct NewBlockShortcutTests {
     /// Her row, verbatim: *"⌘⇧Enter = new block"*. The act is 13b 4D's
     /// `insertBlockBelow` (native in Write, Takes and Lenses); this is its
@@ -68,7 +68,7 @@ struct NewBlockShortcutTests {
 // MARK: - A16: the global one_block face's honesty half
 
 @MainActor
-@Suite("A16 — the global one_block face (13d batch 4)")
+@Suite("A16 — the global one_block face (13d batch 4)", .leftWindowsLetGo)
 struct GlobalSegmentationFaceTests {
     /// The per-post chip's note describes what the post NOW DOES, not what
     /// was asked for. Only reachable because this batch made the global
@@ -109,7 +109,7 @@ struct GlobalSegmentationFaceTests {
 // MARK: - A23: the paragraph gap
 
 @MainActor
-@Suite("A23 — the paragraph-gap setting (13d batch 4)", .serialized)
+@Suite("A23 — the paragraph-gap setting (13d batch 4)", .serialized, .leftWindowsLetGo)
 struct ParagraphGapTests {
     /// Runs `body` with the gap setting forced, restoring it after.
     private func withGap<T>(_ gap: ParagraphGap, _ body: () throws -> T) rethrows -> T {
@@ -217,7 +217,7 @@ private final class CountingTextView: NSTextView {
 }
 
 @MainActor
-@Suite("A24 — spellcheck levels (13d batch 4)", .serialized)
+@Suite("A24 — spellcheck levels (13d batch 4)", .serialized, .leftWindowsLetGo)
 struct SpellcheckLevelTests {
     private func withLevel<T>(_ level: SpellcheckLevel, _ body: () throws -> T) rethrows -> T {
         let saved = UserDefaults.standard.string(forKey: SpellcheckLevel.settingKey)

@@ -73,7 +73,7 @@ final class StorageEditRecorder: NSObject, NSTextStorageDelegate {
 }
 
 @MainActor
-@Suite("M1–M4 — find & replace, measured on 26.5.2 (QoL batch 3 step 1)", .serialized)
+@Suite("M1–M4 — find & replace, measured on 26.5.2 (QoL batch 3 step 1)", .serialized, .leftWindowsLetGo)
 struct FindReplaceMeasurementTests {
     // MARK: - Harness
 

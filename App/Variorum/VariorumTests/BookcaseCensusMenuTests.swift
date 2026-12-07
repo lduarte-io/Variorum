@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("17y B-WALK W-3 — opening a masthead menu or popover dismisses the № float", .serialized)
+@Suite("17y B-WALK W-3 — opening a masthead menu or popover dismisses the № float", .serialized, .leftWindowsLetGo)
 struct BookcaseCensusMenuTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)

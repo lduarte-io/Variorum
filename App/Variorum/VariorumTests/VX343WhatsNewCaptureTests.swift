@@ -28,7 +28,7 @@ import VariorumCore
 @MainActor
 @Suite(
     "VX-343 — What's New with 0.9.5's notes, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "vx343"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "vx343"), .leftWindowsLetGo)
 struct VX343WhatsNewCaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

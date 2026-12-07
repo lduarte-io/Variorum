@@ -27,7 +27,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Return / Shift-Return trace (13d A15)", .serialized)
+@Suite("Return / Shift-Return trace (13d A15)", .serialized, .leftWindowsLetGo)
 struct ReturnKeyTraceTests {
     /// A real Return key event (keyCode 36), optionally with shift held.
     static func returnEvent(shift: Bool, windowNumber: Int) -> NSEvent {
@@ -280,7 +280,7 @@ struct ReturnKeyTraceTests {
 /// never become a segmentation boundary (I4 is absolute; crystallization
 /// never touches existing blocks).
 @MainActor
-@Suite("A15 — shift-Return stays in the block (13d batch 4)", .serialized)
+@Suite("A15 — shift-Return stays in the block (13d batch 4)", .serialized, .leftWindowsLetGo)
 struct SoftNewlineTests {
     private func softReturn(_ h: EditorHarness, window: NSWindow) {
         h.textView.keyDown(
@@ -569,7 +569,7 @@ struct SoftNewlineTests {
 /// question is what the KEY does. Every one of them fails on the pre-batch
 /// tree (the red-on-old runs are recorded in the batch record, R-2).
 @MainActor
-@Suite("U-1 — the Return key makes a block (18c batch 2)", .serialized)
+@Suite("U-1 — the Return key makes a block (18c batch 2)", .serialized, .leftWindowsLetGo)
 struct TypedReturnKeyTests {
     private func hosted(_ h: EditorHarness) throws -> (window: NSWindow, teardown: () -> Void) {
         let hosted = ReturnKeyTraceTests.host(try #require(h.textView.enclosingScrollView))

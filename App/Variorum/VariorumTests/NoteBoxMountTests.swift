@@ -83,7 +83,7 @@ private func makeBox(
 }
 
 @MainActor
-@Suite("The note box's geometry (18d batch 1 — U-10's 'the same amount of room')", .serialized)
+@Suite("The note box's geometry (18d batch 1 — U-10's 'the same amount of room')", .serialized, .leftWindowsLetGo)
 struct NoteBoxGeometryTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -318,7 +318,7 @@ private func withOutlineBook<T>(
 }
 
 @MainActor
-@Suite("The note box's composition and the gutter's retirement (18d batch 1)", .serialized)
+@Suite("The note box's composition and the gutter's retirement (18d batch 1)", .serialized, .leftWindowsLetGo)
 struct NoteBoxCompositionTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

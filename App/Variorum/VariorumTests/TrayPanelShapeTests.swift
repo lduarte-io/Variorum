@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("This Note's Tray — shape (Act 10 item 1)", .serialized)
+@Suite("This Note's Tray — shape (Act 10 item 1)", .serialized, .leftWindowsLetGo)
 struct TrayPanelShapeTests {
     /// The whole composition, at the inspector's own narrow width — and the
     /// List's absence (red on old).

@@ -40,7 +40,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("librarywalkpolish VR-115/VR-118 — one masthead popover for № and order ▾; my order steps back", .serialized)
+@Suite("librarywalkpolish VR-115/VR-118 — one masthead popover for № and order ▾; my order steps back", .serialized, .leftWindowsLetGo)
 struct BookcaseMastheadPopoverTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)

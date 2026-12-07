@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-291 — the book's fold control (22-pt, grown outward)", .serialized)
+@Suite("VX-291 — the book's fold control (22-pt, grown outward)", .serialized, .leftWindowsLetGo)
 struct BookFoldDisclosureTests {
 
     private struct Book {

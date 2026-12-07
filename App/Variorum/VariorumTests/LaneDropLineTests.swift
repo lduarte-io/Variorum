@@ -39,7 +39,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("R-1151-12 — a lit lane line stands under the name of the lane it moves into", .serialized)
+@Suite("R-1151-12 — a lit lane line stands under the name of the lane it moves into", .serialized, .leftWindowsLetGo)
 struct LaneDropLineTests {
     /// The week: `#week`, lanes monday · tuesday · wednesday · thursday (one
     /// tag each); notes in monday, tuesday and thursday, wednesday EMPTY, and

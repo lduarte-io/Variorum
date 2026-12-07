@@ -86,7 +86,7 @@ private func storedOutflow(_ db: AppDatabase, _ id: String) async throws -> [Str
 }
 
 @MainActor
-@Suite("The outflow chooser (13i-c U3)", .serialized)
+@Suite("The outflow chooser (13i-c U3)", .serialized, .leftWindowsLetGo)
 struct OutflowChooserTests {
     @Test func theDraftKeepsHerOrderDedupesAndDropsTheDeadAtTheWrite() {
         var draft = OutflowDraft(["b", "a", "b"])

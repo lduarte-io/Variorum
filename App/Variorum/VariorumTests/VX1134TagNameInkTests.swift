@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1134 — a tag's name wears its chosen colour where it is named in words", .serialized)
+@Suite("VX-1134 — a tag's name wears its chosen colour where it is named in words", .serialized, .leftWindowsLetGo)
 struct VX1134TagNameInkTests {
     private static let dates = Date(timeIntervalSince1970: 1_782_864_000)
 

@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The margin rail's engagement glides the article column (R-982-8)", .serialized)
+@Suite("The margin rail's engagement glides the article column (R-982-8)", .serialized, .leftWindowsLetGo)
 struct TakesRailGlideTests {
     // MARK: - The rules, pure
 

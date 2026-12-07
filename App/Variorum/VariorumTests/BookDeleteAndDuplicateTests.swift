@@ -63,7 +63,7 @@ private func isLive(_ db: AppDatabase, _ postID: String) async throws -> Bool {
 }
 
 @MainActor
-@Suite("Delete (three arms) and Duplicate Book… (13i-c U4)", .serialized)
+@Suite("Delete (three arms) and Duplicate Book… (13i-c U4)", .serialized, .leftWindowsLetGo)
 struct BookDeleteAndDuplicateTests {
     // MARK: - The words
 

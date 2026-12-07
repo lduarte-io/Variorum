@@ -36,7 +36,7 @@ extension SidebarLayout.EdgeFade {
 
 // MARK: - The pure rules
 
-@Suite("U1b — a scrolling section's window: the edge fades (F-2) and the reveal (F-1)")
+@Suite("U1b — a scrolling section's window: the edge fades (F-2) and the reveal (F-1)", .leftWindowsLetGo)
 struct SidebarSectionWindowRuleTests {
     private typealias Window = SidebarLayout.ScrollWindow
     private typealias Fades = SidebarLayout.EdgeFades
@@ -366,7 +366,7 @@ struct SidebarSectionWindowRuleTests {
 /// every viewport or content change re-asked the reveal, whoever had moved the
 /// list. The pure follow model decides; these pins play its inputs.
 @MainActor
-@Suite("U1d — a scrolling section follows on her acts, never after her own scroll")
+@Suite("U1d — a scrolling section follows on her acts, never after her own scroll", .leftWindowsLetGo)
 struct SidebarSectionFollowTests {
     private typealias Window = SidebarLayout.ScrollWindow
     private let pitch: CGFloat = 30
@@ -472,7 +472,7 @@ struct SidebarSectionFollowTests {
 /// rail's own duration, named once — never a free-standing number that drifts
 /// silently the day the motion changes.
 @MainActor
-@Suite("U1b — the column's one transition beat (P-U1b-5, ruled)")
+@Suite("U1b — the column's one transition beat (P-U1b-5, ruled)", .leftWindowsLetGo)
 struct SidebarTransitionBeatTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)
@@ -678,7 +678,7 @@ private final class SectionRig {
 }
 
 @MainActor
-@Suite("U1b — the scrolling sections' windows, as drawn", .serialized)
+@Suite("U1b — the scrolling sections' windows, as drawn", .serialized, .leftWindowsLetGo)
 struct SidebarSectionWindowMountTests {
     private static let footerHeight: CGFloat = 64
 

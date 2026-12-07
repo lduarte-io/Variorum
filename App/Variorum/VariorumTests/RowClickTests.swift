@@ -31,7 +31,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("The row-click brain's timing (ladder R1-2)")
+@Suite("The row-click brain's timing (ladder R1-2)", .leftWindowsLetGo)
 struct RowClickTimingTests {
     @Test func aSecondClickInsideTheIntervalIsTheDoubleAndOutsideItIsNot() {
         let clock = ContinuousClock()
@@ -52,7 +52,7 @@ struct RowClickTimingTests {
 }
 
 @MainActor
-@Suite("The Library rows act at once (ladder R1-2)", .serialized)
+@Suite("The Library rows act at once (ladder R1-2)", .serialized, .leftWindowsLetGo)
 struct LibraryRowClickTests {
     /// Batch C's row-25 budget, reused: a body click stands the panel's
     /// subject up within this. The old rows delivered it only after the

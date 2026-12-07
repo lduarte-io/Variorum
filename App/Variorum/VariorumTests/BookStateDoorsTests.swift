@@ -86,7 +86,7 @@ private func reading(_ db: AppDatabase, _ id: String) async throws -> Reading {
 }
 
 @MainActor
-@Suite("The book's state doors (13i-c U3)", .serialized)
+@Suite("The book's state doors (13i-c U3)", .serialized, .leftWindowsLetGo)
 struct BookStateDoorsTests {
     // MARK: - The table (P-1: which door renders is data)
 
@@ -389,7 +389,7 @@ struct BookStateDoorsTests {
 // MARK: - The settings sheet
 
 @MainActor
-@Suite("The Book Settings sheet (13i-c U3)", .serialized)
+@Suite("The Book Settings sheet (13i-c U3)", .serialized, .leftWindowsLetGo)
 struct BookSettingsSheetTests {
     @Test func theRuleIsReadAloudAsASentence() {
         let paths = ["a": "work", "b": "work/ideas", "c": "life"]

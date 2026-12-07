@@ -96,7 +96,7 @@ private func members(_ db: AppDatabase, _ readingID: String) async throws -> [St
 }
 
 @MainActor
-@Suite("The Arrivals line's ownership arms (13i-c U4)", .serialized)
+@Suite("The Arrivals line's ownership arms (13i-c U4)", .serialized, .leftWindowsLetGo)
 struct ArrivalArmsTests {
     @Test func theArmsAreTheOwnershipVerdictPerRow() {
         let x = Queries.BookRef(id: "x", name: "X")

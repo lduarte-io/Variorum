@@ -299,7 +299,7 @@ struct CanvasDragRig {
     }
 }
 
-@Suite("Canvas drag tracking (13e E12)", .serialized)
+@Suite("Canvas drag tracking (13e E12)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct CanvasDragTrackingTests {
     /// RED ON THE PRE-FIX CODE with the traced numbers: mid-drag (60,30)

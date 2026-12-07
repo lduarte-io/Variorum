@@ -29,7 +29,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Item 10 — Starred is a bounded, scrolling section")
+@Suite("Item 10 — Starred is a bounded, scrolling section", .leftWindowsLetGo)
 struct StarredScrollLayoutTests {
     /// **EDITED IN PLACE BY HER ASK — VX-285** (the VX-283 run, U1). This pin
     /// held ONE window constant for both scrolling sections; her VX-285 ask
@@ -92,7 +92,7 @@ private struct StarredOracleHost: View {
 }
 
 @MainActor
-@Suite("Item 10 — the Starred section's drawn height", .serialized)
+@Suite("Item 10 — the Starred section's drawn height", .serialized, .leftWindowsLetGo)
 struct StarredScrollMountTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

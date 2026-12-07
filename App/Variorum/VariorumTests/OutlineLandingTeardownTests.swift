@@ -79,7 +79,7 @@ private func withCardBook<T>(
 }
 
 @MainActor
-@Suite("18l-b U4 — the Outline's landing dies with the Outline (R2-12 parity)", .serialized)
+@Suite("18l-b U4 — the Outline's landing dies with the Outline (R2-12 parity)", .serialized, .leftWindowsLetGo)
 struct OutlineLandingTeardownTests {
     private func loadedStructure(
         session: AppSession, db: AppDatabase, readingID: String

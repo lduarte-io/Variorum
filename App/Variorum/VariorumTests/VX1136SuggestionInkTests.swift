@@ -22,7 +22,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1136 — the suggestion lists' rows wear their own appearance", .serialized)
+@Suite("VX-1136 — the suggestion lists' rows wear their own appearance", .serialized, .leftWindowsLetGo)
 struct VX1136SuggestionInkTests {
     private static let dates = Date(timeIntervalSince1970: 1_782_864_000)
 

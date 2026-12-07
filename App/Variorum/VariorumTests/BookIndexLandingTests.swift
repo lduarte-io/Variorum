@@ -81,7 +81,7 @@ private func withLongIndexBook<T>(
 }
 
 @MainActor
-@Suite("The book Index lands where it aimed (13u4 UNIT F1, her item 10)", .serialized)
+@Suite("The book Index lands where it aimed (13u4 UNIT F1, her item 10)", .serialized, .leftWindowsLetGo)
 struct BookIndexLandingTests {
     /// Within this much of the page's top, a landing arrived. The Outline's
     /// own number (`LandingPolicy.bookOutline.tolerance`), read from the

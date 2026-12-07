@@ -37,7 +37,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-268 — the shared icon on every row the ask glyph marks (the Library, the Pool, the Book Panel, the Timeline, the wings)", .serialized)
+@Suite("VX-268 — the shared icon on every row the ask glyph marks (the Library, the Pool, the Book Panel, the Timeline, the wings)", .serialized, .leftWindowsLetGo)
 struct MCPSharedRowsTests {
     private func withSession<T>(_ body: @MainActor (AppSession, AppDatabase) async throws -> T) async throws -> T {
         let db = try AppDatabase.inMemory()

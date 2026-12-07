@@ -24,7 +24,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("A savepoint's name (13u3 UNIT D — item 14)")
+@Suite("A savepoint's name (13u3 UNIT D — item 14)", .leftWindowsLetGo)
 struct SavepointNameFaceTests {
     private let when = Date(timeIntervalSince1970: 1_782_864_000)
 
@@ -91,7 +91,7 @@ struct SavepointNameFaceTests {
     }
 }
 
-@Suite("The name field's value (13u3 UNIT D)")
+@Suite("The name field's value (13u3 UNIT D)", .leftWindowsLetGo)
 struct SavepointNameAskTests {
     /// **THE COMMIT DOOR OPENS EMPTY; THE RENAME DOOR OPENS ON WHAT IS
     /// THERE.** The seeding IS the difference between the two gestures: one
@@ -148,7 +148,7 @@ struct SavepointNameAskTests {
 }
 
 @MainActor
-@Suite("The commit door asks for a name (13u3 UNIT D)")
+@Suite("The commit door asks for a name (13u3 UNIT D)", .leftWindowsLetGo)
 struct SavepointCommitDoorTests {
     private func savepoints(_ h: EditorHarness) throws -> [CommitPoint] {
         let variantID = try #require(try h.storeSlots().first?.variantID)
@@ -306,7 +306,7 @@ private func withSavepointTakesWorld<T>(
 }
 
 @MainActor
-@Suite("The takes board's commit door asks too (13u3 UNIT D)")
+@Suite("The takes board's commit door asks too (13u3 UNIT D)", .leftWindowsLetGo)
 struct SavepointTakesDoorTests {
     /// The takes surfaces' ⌘S is the SAME gesture — one door, one field, one
     /// rule. Takes and Lenses share this model, so this pin covers both.
@@ -354,7 +354,7 @@ struct SavepointTakesDoorTests {
 /// the pre-D road refused at the keypress. Each cell drives the real door
 /// under a real seal: no field, and the seal's own sentence.
 @MainActor
-@Suite("The ask doors refuse under a seal (13u3 ladder R1-3)")
+@Suite("The ask doors refuse under a seal (13u3 ladder R1-3)", .leftWindowsLetGo)
 struct SavepointSealedDoorTests {
     private var sealedSentence: String {
         OpsRefusalCopy.message(for: OperationError.lockedPost(id: "x"))
@@ -564,7 +564,7 @@ struct SavepointSealedDoorTests {
 }
 
 @MainActor
-@Suite("Block History's rename door (13u3 UNIT D — R-13u3-1)", .serialized)
+@Suite("Block History's rename door (13u3 UNIT D — R-13u3-1)", .serialized, .leftWindowsLetGo)
 struct SavepointRenameDoorTests {
     /// Builds a note with one block, one take and one savepoint, and returns
     /// the pane's model already holding the block's history.
@@ -713,7 +713,7 @@ struct SavepointRenameDoorTests {
 // decisions and its act are pinned above as values and through the model.
 
 @MainActor
-@Suite("The copy that teaches the name (13u3 UNIT D)")
+@Suite("The copy that teaches the name (13u3 UNIT D)", .leftWindowsLetGo)
 struct SavepointNameCopyTests {
     /// **THE HELPER TEACHES THE TWO KEYS AND THE EDITABILITY.** ⌘S opens a
     /// field now; a dictionary entry and a shortcut row that stopped at

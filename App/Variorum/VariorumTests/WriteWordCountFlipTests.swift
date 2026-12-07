@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Write's word count stays true across take flips (VX-739)", .serialized)
+@Suite("Write's word count stays true across take flips (VX-739)", .serialized, .leftWindowsLetGo)
 struct WriteWordCountFlipTests {
     /// Her sighting's note (TakeChoiceBadgeTests' fixture — the same J3 walk).
     static let note = ["You, I hope :)", "A second short block of prose.", "A third."]

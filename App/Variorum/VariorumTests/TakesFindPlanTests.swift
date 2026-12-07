@@ -14,7 +14,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("18l-c U7 — the Takes find brain (TakesFindPlan)", .serialized)
+@Suite("18l-c U7 — the Takes find brain (TakesFindPlan)", .serialized, .leftWindowsLetGo)
 struct TakesFindPlanTests {
     // MARK: - The measurement: the two bars agree on what a match is
 

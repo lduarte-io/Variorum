@@ -100,7 +100,7 @@ private func prose(_ pane: PaneTextView) -> (left: CGFloat, right: CGFloat, widt
 }
 
 @MainActor
-@Suite("VX-782 — a callout frame never moves the Takes prose (the one law, pinned on the board)", .serialized)
+@Suite("VX-782 — a callout frame never moves the Takes prose (the one law, pinned on the board)", .serialized, .leftWindowsLetGo)
 struct TakesCalloutOneLawTests {
     /// The arms: the frame wraps the row in every style, so the closed row,
     /// an open stack fan (its cards below the article cell) and an open margin

@@ -40,7 +40,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Write keeps the page's top air and its lines still (18l U0b — KnownIssues row 87)", .serialized)
+@Suite("Write keeps the page's top air and its lines still (18l U0b — KnownIssues row 87)", .serialized, .leftWindowsLetGo)
 struct WriteTopAirTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

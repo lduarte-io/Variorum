@@ -44,7 +44,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1132 — the wing label's ticker costs nothing per frame", .serialized)
+@Suite("VX-1132 — the wing label's ticker costs nothing per frame", .serialized, .leftWindowsLetGo)
 struct WingMarqueeIdleCostTests {
     /// Far wider than any column can give it (the column clamps at 360 pt),
     /// so the plan ticks in every placement this suite mounts — and unique,

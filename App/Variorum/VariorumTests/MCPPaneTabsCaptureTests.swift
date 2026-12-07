@@ -27,7 +27,7 @@ import VariorumMCP
 @MainActor
 @Suite(
     "VX-281 U1 — Settings ▸ MCP in tabs, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "vx281-u1"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "vx281-u1"), .leftWindowsLetGo)
 struct MCPPaneTabsCaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

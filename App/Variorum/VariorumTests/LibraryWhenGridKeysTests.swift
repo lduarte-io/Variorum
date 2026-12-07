@@ -53,7 +53,7 @@ private struct WhenPopoverAnchor: View {
     }
 }
 
-@Suite("VX-98 — the when grid's keys: the rule")
+@Suite("VX-98 — the when grid's keys: the rule", .leftWindowsLetGo)
 struct LibraryWhenGridKeysRuleTests {
     private typealias Keys = LibraryWhenGridKeys
 
@@ -149,7 +149,7 @@ struct LibraryWhenGridKeysRuleTests {
 }
 
 @MainActor
-@Suite("VX-98 — the when grid's keys: the popover's own road", .serialized)
+@Suite("VX-98 — the when grid's keys: the popover's own road", .serialized, .leftWindowsLetGo)
 struct LibraryWhenGridKeysPopoverTests {
     final class Box<Value> {
         var value: Value

@@ -126,7 +126,7 @@ private func caretIsOnTheEmptyTail(_ pane: NSTextView) -> Bool {
 }
 
 @MainActor
-@Suite("18l-b U4 — a book-Index LANDING puts the caret at the block's start, never the blank line (#153)", .serialized)
+@Suite("18l-b U4 — a book-Index LANDING puts the caret at the block's start, never the blank line (#153)", .serialized, .leftWindowsLetGo)
 struct IndexLandingCaretTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

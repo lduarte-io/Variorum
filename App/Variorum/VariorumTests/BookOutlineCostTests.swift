@@ -40,7 +40,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("The Outline's cost at the window cap (13u2b UNIT 1, rider 2)", .serialized)
+@Suite("The Outline's cost at the window cap (13u2b UNIT 1, rider 2)", .serialized, .leftWindowsLetGo)
 @MainActor
 struct BookOutlineCostTests {
     /// A book at the observation window's cap: 300 notes, each with the kind

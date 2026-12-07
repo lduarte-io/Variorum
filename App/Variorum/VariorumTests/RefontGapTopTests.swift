@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A re-font at a paragraph-gap top keeps HER line at the top (18k C6b — W-4)", .serialized)
+@Suite("A re-font at a paragraph-gap top keeps HER line at the top (18k C6b — W-4)", .serialized, .leftWindowsLetGo)
 struct RefontGapTopTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

@@ -57,7 +57,7 @@ private func withLibrary<T>(
 // MARK: - The brain
 
 @MainActor
-@Suite("The Library panel's preview brain (the Act 10 correction round, batch E)")
+@Suite("The Library panel's preview brain (the Act 10 correction round, batch E)", .leftWindowsLetGo)
 struct LibraryPreviewBrainTests {
     /// Row 1: a NOTE's preview is its rendered blocks in order and ONE calm
     /// facts line — words · blocks · edited — nothing more.
@@ -186,7 +186,7 @@ struct LibraryPreviewBrainTests {
 // MARK: - The host, mounted
 
 @MainActor
-@Suite("The Library panel's host, mounted (the Act 10 correction round, batch E)", .serialized)
+@Suite("The Library panel's host, mounted (the Act 10 correction round, batch E)", .serialized, .leftWindowsLetGo)
 struct LibraryPanelHostTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
         MainActor.assumeIsolated {

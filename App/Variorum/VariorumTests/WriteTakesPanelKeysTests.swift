@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Write's take panel — the take keys act on the panel's block (VX-150)", .serialized)
+@Suite("Write's take panel — the take keys act on the panel's block (VX-150)", .serialized, .leftWindowsLetGo)
 struct WriteTakesPanelKeysTests {
     // MARK: - The harness
 

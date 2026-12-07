@@ -122,7 +122,7 @@ func withEditorWorld<T>(
     }
 }
 
-@Suite("Focus handoff (Phase 10 Step 3)")
+@Suite("Focus handoff (Phase 10 Step 3)", .leftWindowsLetGo)
 struct FocusHandoffTests {
     @Test func switchingFocusMidDirtyBufferLandsTheKeystrokes() async throws {
         try await withEditorWorld(posts: [["alpha"], ["bravo"]]) { w in
@@ -246,7 +246,7 @@ struct FocusHandoffTests {
 /// Red-on-old: the claim branch is new — reverting it restores the
 /// no-first-responder arrival and the first pin fails.
 @MainActor
-@Suite("Write's bare-arrival caret claim (13b 3E — N12)", .serialized)
+@Suite("Write's bare-arrival caret claim (13b 3E — N12)", .serialized, .leftWindowsLetGo)
 struct BareArrivalFocusTests {
     @Test func aBareModeSwitchIntoWriteClaimsTheCaret() async throws {
         try await withEditor(seedBlocks: ["Alpha.", "Beta."]) { h in

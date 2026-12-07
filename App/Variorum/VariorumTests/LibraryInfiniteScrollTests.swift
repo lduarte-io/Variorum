@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("17y B1 (k) — the Library scrolls through every note; the books leave room", .serialized)
+@Suite("17y B1 (k) — the Library scrolls through every note; the books leave room", .serialized, .leftWindowsLetGo)
 struct LibraryInfiniteScrollTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

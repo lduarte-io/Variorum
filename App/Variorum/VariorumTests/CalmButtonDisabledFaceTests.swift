@@ -26,7 +26,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("Calm buttons are honest when disabled (VX-194)")
+@Suite("Calm buttons are honest when disabled (VX-194)", .leftWindowsLetGo)
 struct CalmButtonDisabledFaceTests {
     static let size = NSSize(width: 260, height: 64)
 

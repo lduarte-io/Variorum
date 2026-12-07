@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("A jump lands its line where it converged (18k C6 — macOS 27)", .serialized)
+@Suite("A jump lands its line where it converged (18k C6 — macOS 27)", .serialized, .leftWindowsLetGo)
 struct JumpViewportLayoutTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

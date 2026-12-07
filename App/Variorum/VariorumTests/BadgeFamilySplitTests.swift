@@ -81,7 +81,7 @@ private let owner = Queries.BookRef(id: "vx934-b-owner", name: "the owner")
 private let other = Queries.BookRef(id: "vx934-b-other", name: "another book")
 
 @MainActor
-@Suite("VX-934 — the badge family split: the book marks' switch and the AI pair's own", .serialized)
+@Suite("VX-934 — the badge family split: the book marks' switch and the AI pair's own", .serialized, .leftWindowsLetGo)
 struct BadgeFamilySplitTests {
     /// The subject ids one rig draws — FRESH per rig (`tag`), so a closed
     /// rig's late `onDisappear` (the probes clear an entry equal to their own)

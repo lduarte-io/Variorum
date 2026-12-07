@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-1149 — Settings ▸ Tags' row swatch shows the colour the tag wears", .serialized)
+@Suite("VX-1149 — Settings ▸ Tags' row swatch shows the colour the tag wears", .serialized, .leftWindowsLetGo)
 struct VX1149RowSwatchTests {
     private static let dates = Date(timeIntervalSince1970: 1_782_864_000)
 
@@ -67,7 +67,7 @@ struct VX1149RowSwatchTests {
 }
 
 @MainActor
-@Suite("VX-1150 — the colour selector's brain: one write per settled pick")
+@Suite("VX-1150 — the colour selector's brain: one write per settled pick", .leftWindowsLetGo)
 struct TagColorSelectorTests {
     /// A selector over `stored`, recording every write it makes.
     private func make(_ stored: TagColorChoice?) -> (TagColorSelector, () -> [TagColorChoice?]) {

@@ -31,7 +31,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("13s-b U1a — the quick-entry box sits at the Bookcase's foot", .serialized)
+@Suite("13s-b U1a — the quick-entry box sits at the Bookcase's foot", .serialized, .leftWindowsLetGo)
 struct BookcaseQuickEntryPlacementTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))

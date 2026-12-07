@@ -121,7 +121,7 @@ private func bare(
 // MARK: - The registry and the table
 
 @MainActor
-@Suite("13i-e U2 — the archive acts are declared, and which renders is data")
+@Suite("13i-e U2 — the archive acts are declared, and which renders is data", .leftWindowsLetGo)
 struct BookArchiveDeclarationTests {
     @Test func theTwoActsAreDeclaredAndRendered() {
         let archive = CapabilityRegistry.capability(.archiveBook)
@@ -179,7 +179,7 @@ struct BookArchiveDeclarationTests {
 // MARK: - The doors' acts
 
 @MainActor
-@Suite("13i-e U2 — the archive doors act through the one brain", .serialized)
+@Suite("13i-e U2 — the archive doors act through the one brain", .serialized, .leftWindowsLetGo)
 struct BookArchiveDoorActTests {
     /// A PLAIN book archives AT ONCE, alone (R-13ie-2); its receipt names the
     /// road back and says its notes stay.
@@ -322,7 +322,7 @@ struct BookArchiveDoorActTests {
 // MARK: - The Book Settings sheet: the Archived row and THE VISIBLE PAUSE
 
 @MainActor
-@Suite("13i-e U2 — the sheet's Archived row and the visible pause", .serialized)
+@Suite("13i-e U2 — the sheet's Archived row and the visible pause", .serialized, .leftWindowsLetGo)
 struct BookSettingsArchiveRowTests {
     /// The pure rules: the pause is said only where something auto-ingests
     /// (a book whose rule reads; a gathering), and only while archived.
@@ -388,7 +388,7 @@ struct BookSettingsArchiveRowTests {
 // MARK: - The Archived surface's BOOKS group
 
 @MainActor
-@Suite("13i-e U2 — the Archived surface's books group", .serialized)
+@Suite("13i-e U2 — the Archived surface's books group", .serialized, .leftWindowsLetGo)
 struct ArchivedBooksGroupTests {
     @Test func theGroupListsNewestFirstWithHonestFacts() async throws {
         try await withArchiveWorld { session, db in
@@ -436,7 +436,7 @@ struct ArchivedBooksGroupTests {
 // MARK: - The "(archived)" marks
 
 @MainActor
-@Suite("13i-e U2 — the (archived) marks name an archived book everywhere it appears")
+@Suite("13i-e U2 — the (archived) marks name an archived book everywhere it appears", .leftWindowsLetGo)
 struct ArchivedMarkTests {
     @Test func theOneMark() async throws {
         #expect(BookArchiveCopy.name(bare("Old", archived: true)) == "Old (archived)")
@@ -465,7 +465,7 @@ struct ArchivedMarkTests {
 // MARK: - The comes-back RECEIPT (F-U1-6's ruling)
 
 @MainActor
-@Suite("13i-e U2 — the ⌘J road says when the Journal came back", .serialized)
+@Suite("13i-e U2 — the ⌘J road says when the Journal came back", .serialized, .leftWindowsLetGo)
 struct ComesBackReceiptTests {
     @Test func theReceiptSpeaksOnlyWhenTheJournalCameBack() async throws {
         try await withArchiveWorld { session, db in
@@ -496,7 +496,7 @@ struct ComesBackReceiptTests {
 // MARK: - The wing refusal's "(N archived)" (F-U1-8's copy rider)
 
 @MainActor
-@Suite("13i-e U2 — a wing's contents say where archived books are", .serialized)
+@Suite("13i-e U2 — a wing's contents say where archived books are", .serialized, .leftWindowsLetGo)
 struct WingContentsArchivedWordsTests {
     @Test func aWingHoldingArchivedBooksSaysSo() async throws {
         try await withArchiveWorld { session, db in

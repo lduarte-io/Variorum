@@ -17,7 +17,7 @@ import Testing
 import VariorumCore
 
 @MainActor
-@Suite("VX-307 U2b — the twelve words' Mac faces (hosted) and their composition", .serialized)
+@Suite("VX-307 U2b — the twelve words' Mac faces (hosted) and their composition", .serialized, .leftWindowsLetGo)
 struct WordsBandSurfaceTests {
     private static var appRoot: URL {
         URL(fileURLWithPath: #filePath)

@@ -90,7 +90,7 @@ private func badgeButtons(in textView: NSTextView) -> [NSButton] {
 }
 
 @MainActor
-@Suite("Fan badge placement (VX-230)", .serialized)
+@Suite("Fan badge placement (VX-230)", .serialized, .leftWindowsLetGo)
 struct FanBadgePlacementTests {
     /// The proven N14-pin wait: async polling drains the settle hops'
     /// main-queue turns; the display call gives each pass its chance.

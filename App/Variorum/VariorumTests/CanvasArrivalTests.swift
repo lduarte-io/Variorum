@@ -20,7 +20,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Canvas arrives fitted and its strip is calm (correction round, row 88)", .serialized)
+@Suite("Canvas arrives fitted and its strip is calm (correction round, row 88)", .serialized, .leftWindowsLetGo)
 struct CanvasArrivalTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

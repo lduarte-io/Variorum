@@ -86,7 +86,7 @@ private func editor(_ session: AppSession, _ readingID: String) async -> RuleEdi
 }
 
 @MainActor
-@Suite("R-13ic-4's faces — the gathering gate and the mint (13i-c U3)", .serialized)
+@Suite("R-13ic-4's faces — the gathering gate and the mint (13i-c U3)", .serialized, .leftWindowsLetGo)
 struct GatheringRuleGateTests {
     @Test func theEmptyStateSaysARuleLessGatheringShowsNothing() {
         // F-U1-3: the "shows every note" letter died at U1 (R-13ic-4).

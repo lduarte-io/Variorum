@@ -40,7 +40,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-349 — the List's first header draws one line at rest", .serialized)
+@Suite("VX-349 — the List's first header draws one line at rest", .serialized, .leftWindowsLetGo)
 struct VX349ListHeaderRestTests {
     private nonisolated static func pumpRunLoop(_ seconds: TimeInterval) {
         MainActor.assumeIsolated {

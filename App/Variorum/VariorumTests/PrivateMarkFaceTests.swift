@@ -52,7 +52,7 @@ private let vault = Queries.BookRef(id: "b-vault", name: "the vault")
 private let diary = Queries.BookRef(id: "b-diary", name: "diary")
 
 @MainActor
-@Suite("VX-831 — the Private mark: three states, the switch, the words, the door's two arms", .serialized)
+@Suite("VX-831 — the Private mark: three states, the switch, the words, the door's two arms", .serialized, .leftWindowsLetGo)
 struct PrivateMarkFaceTests {
     // MARK: - The rule
 

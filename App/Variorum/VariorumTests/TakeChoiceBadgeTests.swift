@@ -66,7 +66,7 @@ private func entryFragment(
 }
 
 @MainActor
-@Suite("A chosen take keeps its fan's badge (VX-729)", .serialized)
+@Suite("A chosen take keeps its fan's badge (VX-729)", .serialized, .leftWindowsLetGo)
 struct TakeChoiceBadgeTests {
     /// The short note of her sighting: three one-line blocks, block 1 the
     /// title. Every take text below is ONE line at the harness width, so a

@@ -54,7 +54,7 @@ private func withStore<T>(
 /// wording. Door-level by her explicit word — no schema, no operation-level
 /// invariant, no SyncSpec §7 repair.
 @MainActor
-@Suite("E13 — duplicate book names refuse at the door (13e)")
+@Suite("E13 — duplicate book names refuse at the door (13e)", .leftWindowsLetGo)
 struct DuplicateBookNameDoorTests {
     private func names(_ db: AppDatabase) async throws -> [String] {
         try await db.read { try Queries.readings($0) }.map(\.name)
@@ -182,7 +182,7 @@ struct DuplicateBookNameDoorTests {
 /// never a colour), built once in `CalloutMenu` and drawn by all three
 /// callout doors.
 @MainActor
-@Suite("E1 — callout colour swatches (13e)")
+@Suite("E1 — callout colour swatches (13e)", .leftWindowsLetGo)
 struct CalloutSwatchTests {
     /// The one vocabulary carries the token name; only the five colour rows
     /// do. Remove Callout deliberately has none — it takes a frame away
@@ -313,7 +313,7 @@ struct CalloutSwatchTests {
 /// button would end the modal session and dismiss the prompt the picked glyph
 /// is meant to land in.
 @MainActor
-@Suite("E1 — the callout emoji picker (13e)")
+@Suite("E1 — the callout emoji picker (13e)", .leftWindowsLetGo)
 struct CalloutEmojiPickerTests {
     /// **RED on the pre-13e code** by compilation (the prompt built a bare
     /// `NSTextField` inline and had no picker door at all).
@@ -422,7 +422,7 @@ struct CalloutEmojiPickerTests {
 /// the change. That is the deliverable's own claim (#55(i)'s "declaring must
 /// not change shipped behaviour"), and a pin that went red would be the bug.
 @MainActor
-@Suite("E11 — the book ascent is declared (13e)")
+@Suite("E11 — the book ascent is declared (13e)", .leftWindowsLetGo)
 struct BookAscentDeclarationTests {
     private func book(_ name: String) -> Reading {
         let now = Date(timeIntervalSince1970: 1_782_864_000)

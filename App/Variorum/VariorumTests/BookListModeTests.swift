@@ -27,7 +27,7 @@ import VariorumCore
 
 // MARK: - The groups (pure)
 
-@Suite("VX-1084 — the List's groups (pure)")
+@Suite("VX-1084 — the List's groups (pure)", .leftWindowsLetGo)
 struct BookListRowsTests {
     private static let day = Date(timeIntervalSince1970: 1_782_864_000)
 
@@ -89,7 +89,7 @@ struct BookListRowsTests {
 // MARK: - The fifth mode at every mode rule (pure)
 
 @MainActor
-@Suite("VX-1084 — the fifth mode, List, at every mode rule")
+@Suite("VX-1084 — the fifth mode, List, at every mode rule", .leftWindowsLetGo)
 struct BookListModeRulesTests {
     /// R-1036-29: outline · list · index · book · read — List second.
     @Test func theRowReadsOutlineListIndexBookRead() {
@@ -203,7 +203,7 @@ struct BookListModeRulesTests {
 // MARK: - The List's selection and place (state)
 
 @MainActor
-@Suite("VX-1084 — the List's selection and place on the book's model", .serialized)
+@Suite("VX-1084 — the List's selection and place on the book's model", .serialized, .leftWindowsLetGo)
 struct BookListSelectionTests {
     /// A List selection is the box's selected note, the List's place for the
     /// click-over and the navigator's marked pair; switching away carries it.
@@ -243,7 +243,7 @@ struct BookListSelectionTests {
 // MARK: - The List, mounted
 
 @MainActor
-@Suite("VX-1084 — the List, mounted", .serialized)
+@Suite("VX-1084 — the List, mounted", .serialized, .leftWindowsLetGo)
 struct BookListMountedTests {
     static let windowHeight: CGFloat = 700
 
@@ -380,7 +380,7 @@ struct BookListMountedTests {
 /// RED ON OLD: the single click on the title OPENED the note (the landing into
 /// Write was asked) instead of selecting it.
 @MainActor
-@Suite("VX-1036 ladder R1-4 — a List row's title click selects", .serialized)
+@Suite("VX-1036 ladder R1-4 — a List row's title click selects", .serialized, .leftWindowsLetGo)
 struct BookListTitleClickTests {
     @MainActor
     final class Opened {

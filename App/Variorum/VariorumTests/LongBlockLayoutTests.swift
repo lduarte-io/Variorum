@@ -66,7 +66,7 @@ import VariorumCore
 
 // MARK: - The pure planner (no window, no TK2)
 
-@Suite("LongBlockLayout — the pure planner (13c 1E)")
+@Suite("LongBlockLayout — the pure planner (13c 1E)", .leftWindowsLetGo)
 struct LongBlockLayoutPlannerTests {
     private func candidate(
         _ index: Int, length: Int, laidOut: Bool = false
@@ -199,7 +199,7 @@ struct LongBlockLayoutPlannerTests {
 // MARK: - The driver, in a real window against real TK2 geometry
 
 @MainActor
-@Suite("LongBlockLayout — the phantom fix in a real window (13c 1E)", .serialized)
+@Suite("LongBlockLayout — the phantom fix in a real window (13c 1E)", .serialized, .leftWindowsLetGo)
 struct LongBlockLayoutHostedTests {
     private func pump(_ turns: Int = 3) {
         for _ in 0..<turns {

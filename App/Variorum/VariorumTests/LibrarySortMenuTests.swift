@@ -36,7 +36,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The Library's sort door and its memory (18h batch 1, row 10)", .serialized)
+@Suite("The Library's sort door and its memory (18h batch 1, row 10)", .serialized, .leftWindowsLetGo)
 struct LibrarySortMenuTests {
     private func scrubbed(_ name: String) throws -> UserDefaults {
         let suite = "18h-1-sort-\(name)-\(UUID().uuidString)"

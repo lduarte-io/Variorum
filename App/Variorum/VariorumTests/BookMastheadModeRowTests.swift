@@ -64,7 +64,7 @@ private func pump(_ seconds: TimeInterval) {
 
 // MARK: - The rule, pure
 
-@Suite("VX-887 — the masthead mode row's rule (pure)")
+@Suite("VX-887 — the masthead mode row's rule (pure)", .leftWindowsLetGo)
 struct BookMastheadModeRowRuleTests {
     typealias Rule = BookMastheadModeRowRule
 
@@ -338,7 +338,7 @@ struct BookMastheadModeRowRuleTests {
 // MARK: - The dial's names (pure)
 
 @MainActor
-@Suite("VX-887 — the order dial's names")
+@Suite("VX-887 — the order dial's names", .leftWindowsLetGo)
 struct BookOrderDialNamesTests {
     /// Every field a stored order can name is the schema's: `sort_field`'s
     /// CHECK values (AppSpec §7) — so the dial's widest form is counted over
@@ -395,7 +395,7 @@ struct BookOrderDialNamesTests {
 // MARK: - The stable widths, against SwiftUI's own measures
 
 @MainActor
-@Suite("VX-887 — the mode row's stable widths (the controls-row law)")
+@Suite("VX-887 — the mode row's stable widths (the controls-row law)", .leftWindowsLetGo)
 struct BookMastheadStableWidthsTests {
     private static func ideal<V: View>(_ view: V) -> CGFloat {
         NSHostingController(rootView: view.fixedSize())
@@ -539,7 +539,7 @@ private struct RowHarness: View {
 }
 
 @MainActor
-@Suite("VX-887 — the mode row, mounted with its real faces", .serialized)
+@Suite("VX-887 — the mode row, mounted with its real faces", .serialized, .leftWindowsLetGo)
 struct BookMastheadModeRowMountedTests {
     typealias Rule = BookMastheadModeRowRule
 
@@ -828,7 +828,7 @@ private func withMastheadBook(
 }
 
 @MainActor
-@Suite("VX-887 — the book's masthead, mounted", .serialized)
+@Suite("VX-887 — the book's masthead, mounted", .serialized, .leftWindowsLetGo)
 struct BookMastheadMountedTests {
     typealias Rule = BookMastheadModeRowRule
 
@@ -1080,7 +1080,7 @@ struct BookMastheadMountedTests {
 
 // MARK: - The source legs
 
-@Suite("VX-887 — the masthead's source legs")
+@Suite("VX-887 — the masthead's source legs", .leftWindowsLetGo)
 struct BookMastheadSourceTests {
     private static func code(_ relative: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)

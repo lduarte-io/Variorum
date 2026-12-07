@@ -103,7 +103,7 @@ private func withTaggedBook<T>(
 }
 
 @MainActor
-@Suite("VX-1036 ladder R2-2 — a tags switch move keeps her place in the Outline", .serialized)
+@Suite("VX-1036 ladder R2-2 — a tags switch move keeps her place in the Outline", .serialized, .leftWindowsLetGo)
 struct BookTagsSwitchPlaceTests {
     /// The landing suite's pump (a synchronous hop: `run(until:)` is
     /// unavailable from an async context).

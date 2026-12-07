@@ -40,7 +40,7 @@ import VariorumCore
 
 // MARK: - The rule, pure
 
-@Suite("VX-121 — the toast's placement rule")
+@Suite("VX-121 — the toast's placement rule", .leftWindowsLetGo)
 struct StatusToastPlacementRuleTests {
     @Test func withNoBandTheToastRestsAtTheShellsInset() {
         #expect(StatusToastPlacement.bottomInset(hostHeight: 800, keepClearTops: [])
@@ -73,7 +73,7 @@ struct StatusToastPlacementRuleTests {
 // MARK: - The shell, mounted
 
 @MainActor
-@Suite("VX-121 — a toast over the Bookcase or the Library sits above its quick-entry band", .serialized)
+@Suite("VX-121 — a toast over the Bookcase or the Library sits above its quick-entry band", .serialized, .leftWindowsLetGo)
 struct StatusToastPlacementShellTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.01))

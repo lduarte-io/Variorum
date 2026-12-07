@@ -133,7 +133,7 @@ enum IndexClickedLine: String, CaseIterable, CustomStringConvertible, Sendable {
 }
 
 @MainActor
-@Suite("18l U0 — a click on an Index line lands the caret ON that line", .serialized)
+@Suite("18l U0 — a click on an Index line lands the caret ON that line", .serialized, .leftWindowsLetGo)
 struct IndexClickCaretTests {
     // MARK: - The rig
 

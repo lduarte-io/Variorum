@@ -145,7 +145,7 @@ private func untilInFlight(_ mints: Mints) async {
 }
 
 @MainActor
-@Suite("VX-928 — one filing per flight, on both of the band's roads", .serialized)
+@Suite("VX-928 — one filing per flight, on both of the band's roads", .serialized, .leftWindowsLetGo)
 struct QuickEntryReturnFlightModelTests {
     /// THE BUG: two ⏎ presses inside one mint file ONCE — the second lands on
     /// the first's filing. RED ON OLD: `submit()` had no guard, so the second
@@ -232,7 +232,7 @@ struct QuickEntryReturnFlightModelTests {
 // MARK: - The band, mounted
 
 @MainActor
-@Suite("VX-928 — two ⏎ presses in the mounted band", .serialized)
+@Suite("VX-928 — two ⏎ presses in the mounted band", .serialized, .leftWindowsLetGo)
 struct QuickEntryReturnFlightKeyTests {
     /// THE USER-FACING CLASS: two ⏎ key-downs delivered into the band's box
     /// inside one mint (the real store road — its write suspends off the main

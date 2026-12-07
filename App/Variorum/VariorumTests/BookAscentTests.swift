@@ -36,7 +36,7 @@ import VariorumCore
 
 // MARK: - W21: which post is a mode AT (the pure rule)
 
-@Suite("The book's place (13f W21)")
+@Suite("The book's place (13f W21)", .leftWindowsLetGo)
 struct BookAnchorTests {
     private func place(
         focused: String? = nil, spread: [String] = [], paged: String? = nil,
@@ -127,7 +127,7 @@ struct BookAnchorTests {
 // MARK: - W21: the carry, at the model
 
 @MainActor
-@Suite("The mode click-over carries your place (13f W21)")
+@Suite("The mode click-over carries your place (13f W21)", .leftWindowsLetGo)
 struct BookCarryTests {
     private func model(entries: [String]) async -> BookViewModel {
         let db = try! AppDatabase.inMemory()
@@ -290,7 +290,7 @@ struct BookCarryTests {
 // MARK: - W21: the paginated reader's report
 
 @MainActor
-@Suite("Read ▸ Pages reports its address (13f W21)")
+@Suite("Read ▸ Pages reports its address (13f W21)", .leftWindowsLetGo)
 struct PagedAnchorReportTests {
     @Test func theReaderNamesThePostItsAddressPointsAt() async throws {
         let db = try AppDatabase.inMemory()
@@ -322,7 +322,7 @@ struct PagedAnchorReportTests {
 
 // MARK: - W20: the chooser's order and the bar's line
 
-@Suite("The books chooser (13f W20 c)")
+@Suite("The books chooser (13f W20 c)", .leftWindowsLetGo)
 struct BookChooserOrderTests {
     private func book(_ id: String, _ name: String, _ kind: ReadingKind) -> Reading {
         let now = Date(timeIntervalSince1970: 1_782_864_000)
@@ -382,7 +382,7 @@ struct BookChooserOrderTests {
 // MARK: - W20: ONE bar, folding as one thing
 
 @MainActor
-@Suite("The context bar (13f W20 b)")
+@Suite("The context bar (13f W20 b)", .leftWindowsLetGo)
 struct ContextBarTests {
     private func book(_ name: String) -> Reading {
         let now = Date(timeIntervalSince1970: 1_782_864_000)
@@ -447,7 +447,7 @@ struct ContextBarTests {
 // MARK: - W20: the door, the broadcast, and the shell's decision
 
 @MainActor
-@Suite("The ascent door (13f W20 a)")
+@Suite("The ascent door (13f W20 a)", .leftWindowsLetGo)
 struct AscentDoorTests {
     /// **THE TRACE, PINNED.** The chip's book link has rendered since Phase
     /// 13 and done NOTHING: it called an optional closure its one mount
@@ -545,7 +545,7 @@ struct AscentDoorTests {
 // MARK: - W20: the shell turns the broadcast into a navigation
 
 @MainActor
-@Suite("The shell routes the ascent (13f W20 a)", .serialized)
+@Suite("The shell routes the ascent (13f W20 a)", .serialized, .leftWindowsLetGo)
 struct AscentRoutingTests {
     /// The shell's whole decision, pinned where it lives: the pane navigates
     /// to the BOOK, through the ONE adoption door — so the pane's history is
@@ -595,7 +595,7 @@ struct AscentRoutingTests {
 
 // MARK: - W22: the first-edit note
 
-@Suite("The first-edit note's conditions (13f W22)")
+@Suite("The first-edit note's conditions (13f W22)", .leftWindowsLetGo)
 struct MultiBookEditNoteRuleTests {
     /// Both halves of the ruled trigger, in the one place the trigger site
     /// reads them from.
@@ -634,7 +634,7 @@ struct MultiBookEditNoteRuleTests {
 }
 
 @MainActor
-@Suite("The first-edit note fires and writes nothing (13f W22)", .serialized)
+@Suite("The first-edit note fires and writes nothing (13f W22)", .serialized, .leftWindowsLetGo)
 struct MultiBookEditNoteTriggerTests {
     /// The coordinator's hook: ONCE per post, at the first edit, whichever
     /// surface made it (they share one coordinator — the N3 boundary).
@@ -850,7 +850,7 @@ struct MultiBookEditNoteTriggerTests {
 // MARK: - W23: the diverge doors (13f batch 5's continuation)
 
 @MainActor
-@Suite("Diverge for this book — the doors (13f W23)")
+@Suite("Diverge for this book — the doors (13f W23)", .leftWindowsLetGo)
 struct DivergeDoorTests {
     private func book(_ id: String, _ name: String, _ kind: ReadingKind) -> Reading {
         let now = Date(timeIntervalSince1970: 1_782_864_000)

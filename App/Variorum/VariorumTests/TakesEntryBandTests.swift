@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("18l-c U8 — the Takes entry landing's comfort band and arrival flash", .serialized)
+@Suite("18l-c U8 — the Takes entry landing's comfort band and arrival flash", .serialized, .leftWindowsLetGo)
 struct TakesEntryBandTests {
 
     // MARK: - Harness (`TakesArticleWatchTests`' pattern)

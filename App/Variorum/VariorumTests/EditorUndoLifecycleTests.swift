@@ -156,7 +156,7 @@ fileprivate struct EditorUndoRig<Host: View> {
 }
 
 @MainActor
-@Suite("VX-656 — Write's editor owns its undo history, and it goes with the editor", .serialized)
+@Suite("VX-656 — Write's editor owns its undo history, and it goes with the editor", .serialized, .leftWindowsLetGo)
 struct EditorUndoLifecycleTests {
     private static let block = "Write's own words, before her keystrokes."
     private static let typed = " And then she typed."

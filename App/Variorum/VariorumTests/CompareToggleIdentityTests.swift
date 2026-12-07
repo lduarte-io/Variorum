@@ -256,7 +256,7 @@ private func isAligned(_ row: CompareRow) -> Bool {
 // MARK: - The pins
 
 @MainActor
-@Suite("VX-757 — a Compare toggle re-makes no pane that stays put", .serialized)
+@Suite("VX-757 — a Compare toggle re-makes no pane that stays put", .serialized, .leftWindowsLetGo)
 struct CompareToggleIdentityTests {
     /// **RED ON OLD — her toggle, her likely pair.** "follow this note's order"
     /// on a same-order twin: OFF moves every row from the aligned arm to the

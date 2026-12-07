@@ -33,7 +33,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-823 — the Library comes back where she left it (mounted)", .serialized)
+@Suite("VX-823 — the Library comes back where she left it (mounted)", .serialized, .leftWindowsLetGo)
 struct LibraryReturnPlaceMountTests {
     private final class Clock: @unchecked Sendable {
         private let state: LockIsolated<Date>

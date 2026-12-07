@@ -38,7 +38,7 @@ import VariorumCore
 // MARK: - The pure rules
 
 @MainActor
-@Suite("The comments panel's text geometry and focus rule (VX-179 U3)")
+@Suite("The comments panel's text geometry and focus rule (VX-179 U3)", .leftWindowsLetGo)
 struct CommentPanelGeometryRuleTests {
     @Test func theAreasGeometryIsOwnedAndItsFirstLineIsTheInset() {
         #expect(CommentsPanelMetrics.textInset == NSSize(width: 0, height: 2))
@@ -108,7 +108,7 @@ private struct UndoPinHost: View {
 }
 
 @MainActor
-@Suite("The comment writing area, mounted offscreen (VX-179 U3)", .serialized)
+@Suite("The comment writing area, mounted offscreen (VX-179 U3)", .serialized, .leftWindowsLetGo)
 struct CommentTextAreaMountedTests {
     private struct Host: View {
         @State var text: String
@@ -494,7 +494,7 @@ struct CommentTextAreaMountedTests {
 // MARK: - The panel's words and refusals
 
 @MainActor
-@Suite("The comments panel's words and refusals (VX-179 U3)", .serialized)
+@Suite("The comments panel's words and refusals (VX-179 U3)", .serialized, .leftWindowsLetGo)
 struct CommentPanelWordsTests {
     /// Her no-shouty-caps rule, read both ways: every word the panel shows
     /// starts as a sentence does and never shouts.
@@ -611,7 +611,7 @@ struct CommentPanelWordsTests {
 /// job — the first fix leg's lesson): the control defers its reveal and its
 /// reports by one turn.
 @MainActor
-@Suite("The comments panel's fix leg 2 — F-W-3, F-W-4, R1-2 (VX-179)", .serialized)
+@Suite("The comments panel's fix leg 2 — F-W-3, F-W-4, R1-2 (VX-179)", .serialized, .leftWindowsLetGo)
 struct CommentPanelFixLeg2Tests {
     private static let longComments = [
         "First note on the short block.",

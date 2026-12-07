@@ -22,7 +22,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Block History's host — scoped to its mode, one right region (the Act 10 correction round)", .serialized)
+@Suite("Block History's host — scoped to its mode, one right region (the Act 10 correction round)", .serialized, .leftWindowsLetGo)
 struct BlockHistoryHostTests {
     private nonisolated static func pump(_ seconds: TimeInterval = 0.03) {
         MainActor.assumeIsolated {

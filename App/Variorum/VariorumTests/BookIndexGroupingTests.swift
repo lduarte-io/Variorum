@@ -84,7 +84,7 @@ private func settle(within seconds: Double = 3, _ condition: () -> Bool) async t
 }
 
 @MainActor
-@Suite("The Index's grouped-by control (13i-d U3)", .serialized)
+@Suite("The Index's grouped-by control (13i-d U3)", .serialized, .leftWindowsLetGo)
 struct BookIndexGroupingTests {
     // MARK: - Remembered, view-local
 

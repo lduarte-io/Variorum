@@ -174,7 +174,7 @@ private final class MainThreadWatchdog: @unchecked Sendable {
 
 /// The flat row list (pure): one lazy item per heading and note, in the
 /// grouping brain's order, each carrying its landing anchor.
-@Suite("Outline's flat rows (Act 10 correction round, batch B)")
+@Suite("Outline's flat rows (Act 10 correction round, batch B)", .leftWindowsLetGo)
 struct BookOutlineRowsTests {
     private func entry(_ id: String, path: String? = nil) -> Queries.ReadingEntry {
         Queries.ReadingEntry(postID: id, title: nil, entryDate: nil, sectionPath: path)
@@ -255,7 +255,7 @@ struct BookOutlineRowsTests {
 }
 
 @MainActor
-@Suite("Outline's landing (Act 10 correction round, batch B)", .serialized)
+@Suite("Outline's landing (Act 10 correction round, batch B)", .serialized, .leftWindowsLetGo)
 struct BookOutlineLandingTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

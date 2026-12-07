@@ -26,7 +26,7 @@ import VariorumMCP
 @MainActor
 @Suite(
     "13n-c U2 — the rebuilt grant road, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u2"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u2"), .leftWindowsLetGo)
 struct MCPGrantSheetU2CaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

@@ -52,7 +52,7 @@ private func withPaneWorld<T>(
 }
 
 @MainActor
-@Suite("VX-281 U1 — Settings ▸ MCP in tabs (R-VX184-6) and the setup menu's memory (VX-232)", .serialized)
+@Suite("VX-281 U1 — Settings ▸ MCP in tabs (R-VX184-6) and the setup menu's memory (VX-232)", .serialized, .leftWindowsLetGo)
 struct MCPPaneTabsTests {
     /// Her ruling's four tabs, in her order (R-VX184-6).
     static let tabLabels = ["Connect", "Clients", "Shared with AI", "Activity"]

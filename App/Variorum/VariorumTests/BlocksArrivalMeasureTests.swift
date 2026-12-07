@@ -25,7 +25,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("Blocks arrives painted (correction round, row 83)", .serialized)
+@Suite("Blocks arrives painted (correction round, row 83)", .serialized, .leftWindowsLetGo)
 struct BlocksArrivalMeasureTests {
     /// The sanity ceiling — two orders above a primed arrival on the
     /// in-memory store, well under the ~0.25–0.5 s she saw on the dev store.

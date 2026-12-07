@@ -28,7 +28,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The recovery doors — J3's peek, J5's lens notice, deleted takes (13j)")
+@Suite("The recovery doors — J3's peek, J5's lens notice, deleted takes (13j)", .leftWindowsLetGo)
 struct RecoveryDoorsTests {
     // MARK: - The words
 

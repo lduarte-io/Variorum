@@ -44,7 +44,7 @@ private func withPoolWorld<T>(
 }
 
 @MainActor
-@Suite("13i-b U4 — the Pool tuck's face (lesson 10)", .serialized)
+@Suite("13i-b U4 — the Pool tuck's face (lesson 10)", .serialized, .leftWindowsLetGo)
 struct PoolTuckFaceTests {
     // MARK: - The words (pure)
 

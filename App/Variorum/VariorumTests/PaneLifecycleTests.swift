@@ -235,7 +235,7 @@ fileprivate struct LifecycleRig {
 // MARK: - VX-421 — each pane owns its undo history (R-601-1)
 
 @MainActor
-@Suite("VX-421 — a pane's undo history is its own (R-601-1)", .serialized)
+@Suite("VX-421 — a pane's undo history is its own (R-601-1)", .serialized, .leftWindowsLetGo)
 struct PaneUndoLifecycleTests {
     private static let take = "A take she is working in, before the paste."
     private static let pasted = " And a long pasted paragraph after it."
@@ -445,7 +445,7 @@ struct PaneUndoLifecycleTests {
 // MARK: - VX-248 — a re-bound pane adopts its new take (her P-3 bend)
 
 @MainActor
-@Suite("VX-248 — a pane re-bound to another take adopts it", .serialized)
+@Suite("VX-248 — a pane re-bound to another take adopts it", .serialized, .leftWindowsLetGo)
 struct PaneRebindTests {
     private static let takeA = "Take A, the words she was typing into."
     private static let takeB = "Take B says something else entirely, and at greater length than A does."
@@ -625,7 +625,7 @@ private func withCanvasRebindWorld<T>(
 /// "!"` up as take B. (Canvas is a Debug-build mode — Release has six; the
 /// road is real wherever the mode is.)
 @MainActor
-@Suite("VX-248 — Canvas's switcher under a live card re-binds its pane", .serialized)
+@Suite("VX-248 — Canvas's switcher under a live card re-binds its pane", .serialized, .leftWindowsLetGo)
 struct CanvasSwitcherRebindTests {
     private func pump() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.03))
@@ -754,7 +754,7 @@ struct CanvasSwitcherRebindTests {
 /// clobbering risk."* The guard beside it holds the line her ruling keeps: a
 /// pane ALREADY live never adopts (P-3; no clean-buffer adoption).
 @MainActor
-@Suite("VX-664 — a pane turning live completes its read adoption first (A-677-2)", .serialized)
+@Suite("VX-664 — a pane turning live completes its read adoption first (A-677-2)", .serialized, .leftWindowsLetGo)
 struct PaneGoLiveAdoptionTests {
     /// **RED ON OLD (`rev664`).** One render: the delivery's new words AND her
     /// click's liveness. The pane shows the new words, live, and her first key

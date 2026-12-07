@@ -35,7 +35,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("The prose gutter — the one law (13u3 UNIT A1)", .serialized)
+@Suite("The prose gutter — the one law (13u3 UNIT A1)", .serialized, .leftWindowsLetGo)
 struct ProseGutterTests {
     // MARK: - The rule itself
 

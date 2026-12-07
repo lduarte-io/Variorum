@@ -37,7 +37,7 @@ import VariorumCore
 
 // MARK: - The rule
 
-@Suite("VX-822 — the sidebar search field's rule")
+@Suite("VX-822 — the sidebar search field's rule", .leftWindowsLetGo)
 struct SidebarSearchFieldRuleTests {
     @Test func typingAsksAndEmptyingTheWordsEndsTheSearch() {
         var rule = SidebarSearchFieldRule()
@@ -85,7 +85,7 @@ private final class KeyedTestWindow: NSWindow {
 }
 
 @MainActor
-@Suite("VX-822 — the sidebar field drives the Library's one search, through the shell", .serialized)
+@Suite("VX-822 — the sidebar field drives the Library's one search, through the shell", .serialized, .leftWindowsLetGo)
 struct SidebarSearchFieldShellTests {
     private func withShell(
         _ body: @MainActor (AppSession, ShellRouter, LibraryCatalogModel, NSWindow, NSView) async throws -> Void
@@ -518,7 +518,7 @@ private struct SidebarFieldHost: View {
 }
 
 @MainActor
-@Suite("VX-822 — the field takes the column's empty band and moves nothing", .serialized)
+@Suite("VX-822 — the field takes the column's empty band and moves nothing", .serialized, .leftWindowsLetGo)
 struct SidebarSearchFieldPlaceTests {
     /// The AppKit field draws the voice's SMALL face: its words measure what
     /// SwiftUI's `tokens.small` measures (within a point), in both voices.

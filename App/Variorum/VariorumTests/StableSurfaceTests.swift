@@ -28,7 +28,7 @@ import Testing
 @testable import Variorum
 
 @MainActor
-@Suite("StableSurface's reservation is honest in both directions (ladder R1-1)", .serialized)
+@Suite("StableSurface's reservation is honest in both directions (ladder R1-1)", .serialized, .leftWindowsLetGo)
 struct StableSurfaceTests {
     @MainActor
     final class Frames {

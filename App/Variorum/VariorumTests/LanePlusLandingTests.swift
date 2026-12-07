@@ -236,7 +236,7 @@ private struct LaneRig {
 }
 
 @MainActor
-@Suite("VX-1148 — a lane's \"+\" lands its note without a flash", .serialized)
+@Suite("VX-1148 — a lane's \"+\" lands its note without a flash", .serialized, .leftWindowsLetGo)
 struct LanePlusFlashTests {
     /// The flash guard's repetition knob: one press by default; a window asks
     /// for more with `TEST_RUNNER_VARIORUM_LANE_FLASH_REPS=N` in front of
@@ -463,7 +463,7 @@ struct LanePlusFlashTests {
 /// move IS the top — until the arrival's row mounted from its first frame
 /// (`BookViewModel.outlineRowPreMounts`).
 @MainActor
-@Suite("VX-1147 — a mint's landing moves the page only as far as it must", .serialized)
+@Suite("VX-1147 — a mint's landing moves the page only as far as it must", .serialized, .leftWindowsLetGo)
 struct MintArrivalScrollTests {
     /// The landing place is on the page: the page never moves — in no frame
     /// from the press to the arrival's end — and the new note stands wholly

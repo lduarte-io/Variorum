@@ -30,7 +30,7 @@ import VariorumCore
 
 // MARK: - The pure rule
 
-@Suite("The block selection rule (13e E2)")
+@Suite("The block selection rule (13e E2)", .leftWindowsLetGo)
 struct BlockSelectionRuleTests {
     private let order = ["a", "b", "c", "d", "e"]
 
@@ -136,7 +136,7 @@ struct BlockSelectionRuleTests {
 // MARK: - Write's door
 
 @MainActor
-@Suite("Block multi-select and multi-delete in Write (13e E2, her A17)")
+@Suite("Block multi-select and multi-delete in Write (13e E2, her A17)", .leftWindowsLetGo)
 struct WriteBlockSelectionTests {
     /// Picks blocks by their position in the post's order.
     private func pick(_ harness: EditorHarness, entries: [Int], extendingLast: Bool = false) {
@@ -450,7 +450,7 @@ struct WriteBlockSelectionTests {
 // MARK: - The highlight (a real window: the decoration pass needs TK2 geometry)
 
 @MainActor
-@Suite("The block highlight draws on the calm page (13e E2)", .serialized)
+@Suite("The block highlight draws on the calm page (13e E2)", .serialized, .leftWindowsLetGo)
 struct BlockHighlightTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -634,7 +634,7 @@ private struct TakesBoardWorld {
 }
 
 @MainActor
-@Suite("The Takes board deletes the same picked blocks (13e E2)")
+@Suite("The Takes board deletes the same picked blocks (13e E2)", .leftWindowsLetGo)
 struct BoardBlockSelectionTests {
     @Test func theBoardsDeleteDoorRemovesEveryPickedBlockUnderOneEntry() async throws {
         try await withBoard(seedBlocks: ["one", "two", "three", "four"]) { world in
@@ -691,7 +691,7 @@ struct BoardBlockSelectionTests {
 // MARK: - The declaration
 
 @MainActor
-@Suite("The delete-selected act is declared on both post surfaces (13e E2)")
+@Suite("The delete-selected act is declared on both post surfaces (13e E2)", .leftWindowsLetGo)
 struct BlockSelectionRegistryTests {
     @Test func theActIsDeclaredWithBothDoorFamiliesAndNoChord() {
         let capability = CapabilityRegistry.capability(.deleteSelectedBlocks)

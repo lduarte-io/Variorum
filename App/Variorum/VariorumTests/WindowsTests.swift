@@ -47,7 +47,7 @@ import VariorumCore
 // MARK: - The registry's arithmetic
 
 @MainActor
-@Suite("The window registry (13f batch 5b)")
+@Suite("The window registry (13f batch 5b)", .leftWindowsLetGo)
 struct WindowRegistryTests {
     /// **THE STICKY KEY, as arithmetic** (the ruling's condition 3): the key
     /// moves only when another window becomes key, or when the key window
@@ -128,7 +128,7 @@ struct WindowRegistryTests {
 
 // MARK: - The mount rule at window scale
 
-@Suite("The key-window mount gate (13f batch 5b)")
+@Suite("The key-window mount gate (13f batch 5b)", .leftWindowsLetGo)
 struct PaneMountWindowTests {
     /// **THE APP-SCALE INVARIANT, as arithmetic.** Whatever the windows and
     /// whatever their panes: exactly ONE pane in ONE window mounts a live
@@ -174,7 +174,7 @@ struct PaneMountWindowTests {
 // MARK: - The note-only window's honest greys
 
 @MainActor
-@Suite("The note-only window (13f batch 5b, ruling (d))")
+@Suite("The note-only window (13f batch 5b, ruling (d))", .leftWindowsLetGo)
 struct NoteOnlyWindowTests {
     /// `showOnly` shows the note and records NOTHING — and that silence is
     /// the whole mechanism behind the ruling's promise that every app-scope
@@ -239,7 +239,7 @@ struct NoteOnlyWindowTests {
 // MARK: - Independent workspaces (what batch 3 promised, now true)
 
 @MainActor
-@Suite("Two windows, two workspaces (13f batch 5b)")
+@Suite("Two windows, two workspaces (13f batch 5b)", .leftWindowsLetGo)
 struct IndependentWorkspaceTests {
     /// Batch 3 said the workspace hangs off `ShellRouter` "so the state is
     /// per-window by construction the moment batch 4 mints a second window".
@@ -284,7 +284,7 @@ struct IndependentWorkspaceTests {
 // MARK: - THE RULING'S CONDITIONS (1) and (3), in two real windows
 
 @MainActor
-@Suite("Two hosted windows (13f batch 5b — the gate's conditions)")
+@Suite("Two hosted windows (13f batch 5b — the gate's conditions)", .leftWindowsLetGo)
 struct TwoWindowMountTests {
     /// **CONDITION (1) — the unrepresentability at WINDOW scale**, the R4-A
     /// shape one level up. Two windows, each showing a different note: the
@@ -500,7 +500,7 @@ struct TwoWindowMountTests {
 // MARK: - THE RULING'S CONDITION (2)
 
 @MainActor
-@Suite("A detail unmounting when its window stops being key (13f batch 5b)")
+@Suite("A detail unmounting when its window stops being key (13f batch 5b)", .leftWindowsLetGo)
 struct WindowUnmountTests {
     /// **CONDITION (2).** Clicking into the OTHER WINDOW makes this one
     /// read-cheap, which unmounts its detail — the same pre-existing path
@@ -532,7 +532,7 @@ struct WindowUnmountTests {
 // MARK: - THE COLD REVIEW'S R1-3 PIN
 
 @MainActor
-@Suite("Creation acts land where they can be shown (13f cold review R1-3)")
+@Suite("Creation acts land where they can be shown (13f cold review R1-3)", .leftWindowsLetGo)
 struct CreationTargetTests {
     /// The pure rule: the creation router is the navigation TARGET's — the
     /// key full window, else the most recent full one — and nil (with the

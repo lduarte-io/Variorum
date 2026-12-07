@@ -34,7 +34,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("VX-409 — the Bookcase bar's ⌘J · ⌘N hint yields while a message line shows", .serialized)
+@Suite("VX-409 — the Bookcase bar's ⌘J · ⌘N hint yields while a message line shows", .serialized, .leftWindowsLetGo)
 struct BookcaseHintYieldsTests {
     /// Her VX-306 walk's receipt (W-7): 450 pt whole at the bar's font.
     static let longReceipt =

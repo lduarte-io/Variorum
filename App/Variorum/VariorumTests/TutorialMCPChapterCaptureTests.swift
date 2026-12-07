@@ -29,7 +29,7 @@ import VariorumCore
 @MainActor
 @Suite(
     "13n-c U5 — the MCP chapter + the setup menu, captured (a harness)", .serialized,
-    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u5"))
+    .enabled(if: ProcessInfo.processInfo.environment["VARIORUM_CAPTURE"] == "13nc-u5"), .leftWindowsLetGo)
 struct TutorialMCPChapterCaptureTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

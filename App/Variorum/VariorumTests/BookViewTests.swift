@@ -71,7 +71,7 @@ private func countReadSurfaces(in view: NSView) -> Int {
 }
 
 @MainActor
-@Suite("Book view (Phase 10 Step 4)", .serialized)
+@Suite("Book view (Phase 10 Step 4)", .serialized, .leftWindowsLetGo)
 struct BookViewTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -378,7 +378,7 @@ private func countLiveEditors(in view: NSView) -> Int {
 /// focus (the old semantics translated into the new model) leaves the
 /// editor mounted and both pins fail.
 @MainActor
-@Suite("Book focus — one model (13b 3E, D1)", .serialized)
+@Suite("Book focus — one model (13b 3E, D1)", .serialized, .leftWindowsLetGo)
 struct BookFocusFoldTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -532,7 +532,7 @@ struct BookFocusFoldTests {
 /// - Stage 4 lesson 2: the surface joins `commitTake`'s availability AND
 ///   a mounted Outline consumes `.commit` (the N5 class, per surface).
 @MainActor
-@Suite("Outline — the book's writing surface (13c 2A)", .serialized)
+@Suite("Outline — the book's writing surface (13c 2A)", .serialized, .leftWindowsLetGo)
 struct OutlineWritingSurfaceTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -882,7 +882,7 @@ struct OutlineWritingSurfaceTests {
 /// whole posts, editable in Write or the takes stack, with ONE live editor
 /// in the app throughout.
 @MainActor
-@Suite("Book — the two-up spread (13c 2B)", .serialized)
+@Suite("Book — the two-up spread (13c 2B)", .serialized, .leftWindowsLetGo)
 struct SpreadBookViewTests {
     private func pump(_ seconds: TimeInterval = 0.05) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

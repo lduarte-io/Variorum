@@ -63,7 +63,7 @@ private func tokens(_ voice: ThemeVoice) -> VoiceTokens {
 }
 
 @MainActor
-@Suite("VX-351 — the two gaps speak the one stamp rule, and hover the whole fact", .serialized)
+@Suite("VX-351 — the two gaps speak the one stamp rule, and hover the whole fact", .serialized, .leftWindowsLetGo)
 struct VX351StampGapsTests {
     private final class Clock: @unchecked Sendable {
         let now = LockIsolated(Date(timeIntervalSince1970: 1_740_909_600))  // 2025-03-02 10:00 UTC
@@ -150,7 +150,7 @@ struct VX351StampGapsTests {
 }
 
 @MainActor
-@Suite("VX-351 W2-1 — the BOOK's note box hovers its stamps in every state that draws them", .serialized)
+@Suite("VX-351 W2-1 — the BOOK's note box hovers its stamps in every state that draws them", .serialized, .leftWindowsLetGo)
 struct VX351BookBoxStampsTests {
     /// **The walk's W2-1, as a pin.** The sidebar note box is the BOOK's box
     /// (`RootView.noteBoxView` builds `SidebarNoteBox` for every book mode —
@@ -188,7 +188,7 @@ struct VX351BookBoxStampsTests {
 }
 
 @MainActor
-@Suite("VX-351 — the named speakers composed with their hover", .serialized)
+@Suite("VX-351 — the named speakers composed with their hover", .serialized, .leftWindowsLetGo)
 struct VX351SpeakerHoverCompositionTests {
     private final class Clock: @unchecked Sendable {
         private let state = LockIsolated(Date(timeIntervalSince1970: 1_782_864_000))

@@ -77,7 +77,7 @@ private func withRowBook(
 }
 
 @MainActor
-@Suite("VX-1106 — the book's mode row sits at one height in every mode", .serialized)
+@Suite("VX-1106 — the book's mode row sits at one height in every mode", .serialized, .leftWindowsLetGo)
 struct BookMastheadRowHeightTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

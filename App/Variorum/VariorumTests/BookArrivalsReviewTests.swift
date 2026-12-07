@@ -78,7 +78,7 @@ private func withReviewBook<T>(
 }
 
 @MainActor
-@Suite("VX-821 — the Arrivals review area (the pick, the keys, the bulk doors, why it waits)", .serialized)
+@Suite("VX-821 — the Arrivals review area (the pick, the keys, the bulk doors, why it waits)", .serialized, .leftWindowsLetGo)
 struct BookArrivalsReviewTests {
     // MARK: - Helpers
 

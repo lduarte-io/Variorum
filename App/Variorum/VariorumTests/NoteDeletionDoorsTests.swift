@@ -41,7 +41,7 @@ import VariorumCore
 // MARK: - The declarations (P-1's walk, at this act's own doors)
 
 @MainActor
-@Suite("The note-deletion doors are declared where they are rendered (13l item 3)")
+@Suite("The note-deletion doors are declared where they are rendered (13l item 3)", .leftWindowsLetGo)
 struct NoteDeletionDeclarationTests {
     /// The door she went looking for, in both bars — R118's letter (Write is
     /// never the privileged surface) and R6-2's one `note ▾` grammar.
@@ -154,7 +154,7 @@ struct NoteDeletionDeclarationTests {
 // MARK: - The act
 
 @MainActor
-@Suite("Deleting a note: the act, the receipt, the flush (13l item 3)")
+@Suite("Deleting a note: the act, the receipt, the flush (13l item 3)", .leftWindowsLetGo)
 struct NoteDeletionActTests {
     @Test func deletingANoteTombstonesItAndSaysWhereItWent() async throws {
         try await withEditor(seedBlocks: ["Alpha one."]) { editor in
@@ -370,7 +370,7 @@ struct NoteDeletionActTests {
 // MARK: - The navigate-away
 
 @MainActor
-@Suite("A deleted note leaves every pane and the Open strip (13l item 3)")
+@Suite("A deleted note leaves every pane and the Open strip (13l item 3)", .leftWindowsLetGo)
 struct NoteDeletionNavigateAwayTests {
     /// **Her ruling's letter:** *"navigate-away covers EVERY pane/window
     /// showing the note."*
@@ -494,7 +494,7 @@ struct NoteDeletionNavigateAwayTests {
 /// perfectly good act was never reached because the dialog's dismissal beat
 /// its action's continuation.
 @MainActor
-@Suite("The note-delete confirm's real button (13l item 3)", .serialized)
+@Suite("The note-delete confirm's real button (13l item 3)", .serialized, .leftWindowsLetGo)
 struct NoteDeleteConfirmEdgeTests {
     /// The shipping modifier over state the test owns, in a `List` row —
     /// where `LibraryCatalogView` applies it.

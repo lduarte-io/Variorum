@@ -22,7 +22,7 @@ import Testing
 import VariorumCore
 @testable import Variorum
 
-@Suite("The pages face's arrow keys (ladder R1-5)")
+@Suite("The pages face's arrow keys (ladder R1-5)", .leftWindowsLetGo)
 struct PageTurnKeysRuleTests {
     @Test func anUnmodifiedArrowTurnsOnlyWhileNoTextFieldIsInCharge() {
         #expect(PageTurnKeys.turn(keyCode: 123, modifiers: [], textIsFirstResponder: false) == .back)
@@ -38,7 +38,7 @@ struct PageTurnKeysRuleTests {
 }
 
 @MainActor
-@Suite("The pages face yields the arrows to a text field (ladder R1-5)", .serialized)
+@Suite("The pages face yields the arrows to a text field (ladder R1-5)", .serialized, .leftWindowsLetGo)
 struct PagesArrowKeysHostTests {
     private static func views<V: NSView>(_ type: V.Type, in view: NSView) -> [V] {
         var found: [V] = []

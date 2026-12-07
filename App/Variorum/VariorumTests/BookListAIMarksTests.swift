@@ -100,7 +100,7 @@ private var openBookReach: [MCPPlaceReach] {
 // MARK: - The holds (the List's model, a real session)
 
 @MainActor
-@Suite("VX-1108 — the List's rows hold their AI marks (the gated reads, the window's notes)", .serialized)
+@Suite("VX-1108 — the List's rows hold their AI marks (the gated reads, the window's notes)", .serialized, .leftWindowsLetGo)
 struct BookListAIMarksHoldTests {
     @Test func anApprovedClientsGrantReachesTheRowsNoteAndARevokeTakesItOff() async throws {
         try await withMintLandingBook(posts: 3) { session, _, readingID, postIDs, _ in
@@ -179,7 +179,7 @@ struct BookListAIMarksHoldTests {
 
 // MARK: - The host's reads and doors (source and registry)
 
-@Suite("VX-1108 — the List holds the gated reads over its rows and declares the marks' doors")
+@Suite("VX-1108 — the List holds the gated reads over its rows and declares the marks' doors", .leftWindowsLetGo)
 struct BookListAIMarksHostTests {
     @Test func theListHoldsTheGatedReadsOverExactlyItsRows() throws {
         let app = URL(fileURLWithPath: #filePath)
@@ -207,7 +207,7 @@ struct BookListAIMarksHostTests {
 // MARK: - The face (one row, mounted)
 
 @MainActor
-@Suite("VX-1108 — a List row's AI marks, drawn", .serialized)
+@Suite("VX-1108 — a List row's AI marks, drawn", .serialized, .leftWindowsLetGo)
 struct BookListAIMarksFaceTests {
     private func pump(_ seconds: TimeInterval = 0.03) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
@@ -438,7 +438,7 @@ struct BookListAIMarksFaceTests {
 // MARK: - The whole book: the List draws them, the Outline does not
 
 @MainActor
-@Suite("VX-1108 — the List's rows wear the marks and the Outline's cards do not", .serialized)
+@Suite("VX-1108 — the List's rows wear the marks and the Outline's cards do not", .serialized, .leftWindowsLetGo)
 struct BookListAIMarksMountedTests {
     private func pump(_ seconds: TimeInterval = 0.02) {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))

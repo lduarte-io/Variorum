@@ -44,7 +44,7 @@ private struct PaneRigView: View {
 }
 
 @MainActor
-@Suite("18l-c U7 — the pane's find face", .serialized)
+@Suite("18l-c U7 — the pane's find face", .serialized, .leftWindowsLetGo)
 struct PaneFindFaceTests {
     private static let matchTint = NSColor.systemGreen.withAlphaComponent(0.2)
     private static let currentTint = NSColor.systemGreen.withAlphaComponent(0.45)

@@ -37,7 +37,7 @@ import VariorumCore
 @testable import Variorum
 
 @MainActor
-@Suite("17y B1 (j) — the note index column's per-row scroll cost", .serialized)
+@Suite("17y B1 (j) — the note index column's per-row scroll cost", .serialized, .leftWindowsLetGo)
 struct NoteIndexColumnScrollCostTests {
     /// A note long enough that the column must realize rows as it scrolls.
     nonisolated static let blockCount = 320
