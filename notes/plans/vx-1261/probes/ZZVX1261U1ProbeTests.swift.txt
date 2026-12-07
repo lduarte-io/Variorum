@@ -1,0 +1,429 @@
+//
+//  ZZVX1261U1ProbeTests.swift — VX-1261 unit 1's throwaway probe (never committed as code;
+//  its text is kept under notes/plans/vx-1261/probes/). Every type is gated by
+//  VX1261_PROBE=1 (TEST_RUNNER_VX1261_PROBE=1 in front of xcodebuild), so a run that
+//  names it without the knob skips it.
+//
+//  What it measures (unit 1, piece 3 — "what piles up, by construction"):
+//  - U1Holder: who keeps a dropped window alive — a window made and closed the
+//    common test way, with and without an autorelease pool around it; checked
+//    after ten turns, and again in the next test.
+//  - U1PileKept / U1PileEmptied / U1PileBare: N windows left behind (N stepped,
+//    VX1261_STEPS), the kinds the tests leave — the Library catalog mounted on its
+//    own session and in-memory store and closed with its content kept (the common
+//    teardown), the same closed with its content emptied, and a bare hosting
+//    window — and at each step: one settle turn (a state change, then
+//    HostedEventWait.turn), a forced draw, the 20-ms pump's and sleep's
+//    overruns, and one standard mounted test (a fresh catalog, five turns,
+//    torn down). At the last step it prints SAMPLE-NOW and loops turns for
+//    VX1261_SAMPLE_SECONDS so the host can be sampled from outside; U1PileKept
+//    then drops its own references and measures again.
+//  - U1Census: the same measures with nothing piled, and a census of
+//    NSApp.windows by content kind — run alone, and after real suites.
+//
+
+import AppKit
+import Dependencies
+import Foundation
+import SwiftUI
+import Testing
+import VariorumCore
+@testable import Variorum
+
+private let u1ProbeOn = ProcessInfo.processInfo.environment["VX1261_PROBE"] == "1"
+
+@Observable final class U1Tick {
+    var n = 0
+}
+
+struct U1ProbeFace: View {
+    let tick: U1Tick
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("probe tick \(tick.n)").font(.body)
+            ForEach(0..<8, id: \.self) { row in
+                Text("row \(row) · \(tick.n % (row + 2))").font(.caption)
+            }
+        }
+        .padding(12)
+        .frame(width: 400, height: 280, alignment: .topLeading)
+    }
+}
+
+@MainActor
+enum U1Probe {
+    static func say(_ s: String) { print("U1PROBE \(s)") }
+
+    static var steps: [Int] {
+        let raw = ProcessInfo.processInfo.environment["VX1261_STEPS"] ?? "0,100,300,600,1150"
+        return raw.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+    }
+
+    static var sampleSeconds: Double {
+        Double(ProcessInfo.processInfo.environment["VX1261_SAMPLE_SECONDS"] ?? "12") ?? 12
+    }
+
+    // MARK: process facts
+
+    static func footprintMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+    }
+
+    static func threadCount() -> Int {
+        var list: thread_act_array_t?
+        var count: mach_msg_type_number_t = 0
+        guard task_threads(mach_task_self_, &list, &count) == KERN_SUCCESS, let list else { return -1 }
+        for i in 0..<Int(count) { mach_port_deallocate(mach_task_self_, list[i]) }
+        vm_deallocate(mach_task_self_, vm_address_t(bitPattern: list),
+                      vm_size_t(Int(count) * MemoryLayout<thread_t>.stride))
+        return Int(count)
+    }
+
+    static func thermal() -> String {
+        switch ProcessInfo.processInfo.thermalState {
+        case .nominal: "nominal"
+        case .fair: "fair"
+        case .serious: "serious"
+        case .critical: "critical"
+        @unknown default: "unknown"
+        }
+    }
+
+    static func windowFacts() -> String {
+        let all = NSApp.windows
+        let visible = all.filter(\.isVisible).count
+        let empty = all.filter { $0.contentView == nil }.count
+        return "windows=\(all.count) visible=\(visible) emptyContent=\(empty)"
+    }
+
+    static func census(_ label: String) {
+        var kinds: [String: Int] = [:]
+        for window in NSApp.windows {
+            let content = window.contentView.map { String(describing: type(of: $0)) } ?? "nil"
+            let short = content.count > 70 ? String(content.prefix(70)) + "…" : content
+            kinds["\(String(describing: type(of: window))) · \(short)", default: 0] += 1
+        }
+        say("CENSUS[\(label)] \(windowFacts()) kinds=\(kinds.count)")
+        for (kind, n) in kinds.sorted(by: { $0.value > $1.value }).prefix(15) {
+            say("CENSUS[\(label)]   \(n) × \(kind)")
+        }
+    }
+
+    // MARK: timing helpers
+
+    nonisolated static func ms(_ start: ContinuousClock.Instant) -> Double {
+        let d = ContinuousClock.now - start
+        return Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15
+    }
+
+    nonisolated static func med(_ xs: [Double]) -> Double {
+        guard !xs.isEmpty else { return -1 }
+        let s = xs.sorted()
+        return s[s.count / 2]
+    }
+
+    nonisolated static func p90(_ xs: [Double]) -> Double {
+        guard !xs.isEmpty else { return -1 }
+        let s = xs.sorted()
+        return s[min(s.count - 1, Int(Double(s.count) * 0.9))]
+    }
+
+    nonisolated static func f(_ x: Double) -> String { String(format: "%.1f", x) }
+
+    // MARK: the probe window (one settle turn = a state change, then the shared turn)
+
+    @MainActor final class Bench {
+        let tick = U1Tick()
+        let window: NSWindow
+        let hosting: NSView
+        init() {
+            window = NSWindow(contentRect: NSRect(x: 60, y: 60, width: 400, height: 280),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            hosting = NSHostingView(rootView: U1ProbeFace(tick: tick))
+            hosting.frame = NSRect(x: 0, y: 0, width: 400, height: 280)
+            window.contentView = hosting
+            window.orderFrontRegardless()
+        }
+        func close() {
+            window.orderOut(nil)
+            window.contentView = nil
+            window.close()
+        }
+    }
+
+    struct Measure {
+        var turnMed = 0.0, turnP90 = 0.0, drawMed = 0.0, pumpOver = 0.0, sleepOver = 0.0, mountMed = 0.0
+        var line: String {
+            "turnMed=\(U1Probe.f(turnMed))ms turnP90=\(U1Probe.f(turnP90))ms drawMed=\(U1Probe.f(drawMed))ms pumpOver=\(U1Probe.f(pumpOver))ms sleepOver=\(U1Probe.f(sleepOver))ms mountMed=\(U1Probe.f(mountMed))ms"
+        }
+    }
+
+    static func measure(_ bench: Bench, defaults: UserDefaults, mounts: Int = 3) async throws -> Measure {
+        var m = Measure()
+        // warm one turn so the first sample is not the bench's own first layout
+        bench.tick.n += 1
+        await HostedEventWait.turn(bench.window, bench.hosting)
+        var turns: [Double] = []
+        for _ in 0..<20 {
+            bench.tick.n += 1
+            let t0 = ContinuousClock.now
+            await HostedEventWait.turn(bench.window, bench.hosting)
+            turns.append(ms(t0))
+        }
+        var draws: [Double] = []
+        for _ in 0..<20 {
+            bench.tick.n += 1
+            let t0 = ContinuousClock.now
+            HostedEventWait.draw(bench.window, bench.hosting)
+            draws.append(ms(t0))
+        }
+        var pumps: [Double] = []
+        for _ in 0..<20 {
+            let t0 = ContinuousClock.now
+            HostedEventWait.pump(0.02)
+            pumps.append(ms(t0) - 20)
+        }
+        var sleeps: [Double] = []
+        for _ in 0..<20 {
+            let t0 = ContinuousClock.now
+            try? await Task.sleep(for: .milliseconds(20))
+            sleeps.append(ms(t0) - 20)
+        }
+        var mountsMs: [Double] = []
+        for _ in 0..<mounts {
+            let t0 = ContinuousClock.now
+            let left = try await leaveCatalog(content: .emptied, renderTurns: 5)
+            mountsMs.append(ms(t0))
+            measuredMounts.append(left)
+        }
+        m.turnMed = med(turns); m.turnP90 = p90(turns); m.drawMed = med(draws)
+        m.pumpOver = med(pumps); m.sleepOver = med(sleeps); m.mountMed = med(mountsMs)
+        return m
+    }
+
+    // MARK: what the tests leave
+
+    enum Teardown { case kept, emptied }
+
+    /// Everything a left window holds, kept so the probe — not the runner — decides
+    /// when it is dropped (the holder experiment says what the runner does on its own).
+    struct Left {
+        let window: NSWindow
+        let observing: Task<Void, Never>?
+        let objects: [AnyObject]
+    }
+
+    static var held: [Left] = []
+    static var measuredMounts: [Left] = []
+    static var weakWindows: [WeakBox] = []
+    static var probeDefaults: UserDefaults?
+
+    final class WeakBox { weak var object: AnyObject?; init(_ o: AnyObject) { object = o } }
+
+    /// The Library catalog on its own session and in-memory store, mounted as
+    /// `LibraryControlsGeometryTests.withCatalog` mounts it, rendered `renderTurns`
+    /// turns, then torn down the common way (`teardown`).
+    static func leaveCatalog(content: Teardown, renderTurns: Int = 2) async throws -> Left {
+        let db = try AppDatabase.inMemory()
+        let session = AppSession(database: db)
+        let note = try session.operations.createPost(title: "A left note")
+        _ = try session.operations.newBlock(in: note.id, text: "words of a left note")
+        let theme = ThemeStore(session: session)
+        let observing = Task { await theme.start() }
+        let model = LibraryCatalogModel(session: session, defaults: probeDefaults ?? .standard)
+        await model.search()
+        let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 1029, height: 700),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: AnyView(
+            LibraryCatalogView(
+                session: session, model: model, library: LibraryViewModel(session: session),
+                tags: TagsViewModel(session: session), onOpen: { _ in })
+            .environment(theme)))
+        hosting.frame = NSRect(x: 0, y: 0, width: 1029, height: 700)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        for _ in 0..<renderTurns { await HostedEventWait.turn(window, hosting) }
+        window.orderOut(nil)
+        if content == .emptied { window.contentView = nil }
+        window.close()
+        observing.cancel()
+        weakWindows.append(WeakBox(window))
+        return Left(window: window, observing: observing, objects: [session, model, theme, hosting])
+    }
+
+    static func leaveBare() -> Left {
+        let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 600, height: 400),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: Text("a left window").frame(width: 600, height: 400))
+        hosting.frame = NSRect(x: 0, y: 0, width: 600, height: 400)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        HostedEventWait.draw(window, hosting)
+        window.orderOut(nil)
+        window.close()
+        weakWindows.append(WeakBox(window))
+        return Left(window: window, observing: nil, objects: [hosting])
+    }
+
+    static func aliveCount() -> Int { weakWindows.filter { $0.object != nil }.count }
+
+    /// The whole body inside one dependency scope, so nothing a left window holds can
+    /// reach a live store.
+    static func scoped(_ body: @MainActor @escaping () async throws -> Void) async throws {
+        let scopeDB = try AppDatabase.inMemory()
+        let suite = "vx1261-u1-probe"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        probeDefaults = defaults
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try await withDependencies {
+            $0.database = scopeDB
+            $0.uuid = UUIDGenerator { UUID() }
+            $0.date = .constant(Date(timeIntervalSince1970: 1_782_864_000))
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(SeededGenerator(seed: 1261))
+        } operation: { @MainActor in
+            try await body()
+        }
+    }
+
+    static func pile(kind: String, content: Teardown?, steps: [Int]) async throws {
+        try await scoped {
+            let bench = Bench()
+            defer { bench.close() }
+            say("BEGIN kind=\(kind) steps=\(steps) pid=\(getpid()) \(windowFacts()) footprintMB=\(f(footprintMB())) threads=\(threadCount()) thermal=\(thermal())")
+            census("\(kind)-start")
+            var left = 0
+            for (index, n) in steps.enumerated() {
+                let t0 = ContinuousClock.now
+                while left < n {
+                    if let content {
+                        held.append(try await leaveCatalog(content: content))
+                    } else {
+                        held.append(leaveBare())
+                    }
+                    left += 1
+                }
+                let buildMs = ms(t0)
+                for _ in 0..<5 { await HostedEventWait.turn(bench.window, bench.hosting) }
+                let m = try await measure(bench, defaults: probeDefaults!)
+                say("STEP kind=\(kind) N=\(n) \(windowFacts()) alive=\(aliveCount()) footprintMB=\(f(footprintMB())) threads=\(threadCount()) thermal=\(thermal()) buildMs=\(Int(buildMs)) \(m.line)")
+                if index == 0 || index == steps.count - 1 {
+                    say("SAMPLE-NOW pid=\(getpid()) kind=\(kind) N=\(n) seconds=\(sampleSeconds)")
+                    let until = ContinuousClock.now + .milliseconds(Int(sampleSeconds * 1000))
+                    var turns: [Double] = []
+                    while ContinuousClock.now < until {
+                        bench.tick.n += 1
+                        let t = ContinuousClock.now
+                        await HostedEventWait.turn(bench.window, bench.hosting)
+                        turns.append(ms(t))
+                    }
+                    say("SAMPLE-DONE kind=\(kind) N=\(n) turns=\(turns.count) turnMed=\(f(med(turns)))ms turnP90=\(f(p90(turns)))ms")
+                }
+            }
+            census("\(kind)-end")
+            if kind == "kept" {
+                // Drop the probe's own references and see whether anything else holds them.
+                autoreleasepool { held.removeAll(); measuredMounts.removeAll() }
+                for _ in 0..<20 { await HostedEventWait.turn(bench.window, bench.hosting) }
+                let m = try await measure(bench, defaults: probeDefaults!)
+                say("RELEASED kind=\(kind) \(windowFacts()) alive=\(aliveCount()) of \(weakWindows.count) footprintMB=\(f(footprintMB())) \(m.line)")
+            }
+            say("END kind=\(kind)")
+        }
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U1 — who holds a dropped window", .serialized, .enabled(if: u1ProbeOn))
+struct ZZVX1261U1HolderProbe {
+    static var pooled: U1Probe.WeakBox?
+    static var unpooled: U1Probe.WeakBox?
+    static var testShaped: U1Probe.WeakBox?
+
+    /// The synchronous part of the common mount and teardown: made, drawn, ordered
+    /// out and closed, `isReleasedWhenClosed = false`, every local dropped.
+    static func makeAndDrop() -> U1Probe.WeakBox {
+        let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 500, height: 300),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(rootView: Text("dropped").frame(width: 500, height: 300))
+        hosting.frame = NSRect(x: 0, y: 0, width: 500, height: 300)
+        window.contentView = hosting
+        window.orderFrontRegardless()
+        HostedEventWait.draw(window, hosting)
+        window.orderOut(nil)
+        window.close()
+        return U1Probe.WeakBox(window)
+    }
+
+    @Test func aDroppedWindowWithAndWithoutAPool() async throws {
+        let bench = U1Probe.Bench()
+        defer { bench.close() }
+        let before = NSApp.windows.count
+        Self.unpooled = Self.makeAndDrop()
+        Self.pooled = autoreleasepool { Self.makeAndDrop() }
+        // The test-shaped one: made, three awaited turns, closed, dropped.
+        do {
+            let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 500, height: 300),
+                                  styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            let hosting = NSHostingView(rootView: Text("test-shaped").frame(width: 500, height: 300))
+            hosting.frame = NSRect(x: 0, y: 0, width: 500, height: 300)
+            window.contentView = hosting
+            window.orderFrontRegardless()
+            for _ in 0..<3 { await HostedEventWait.turn(window, hosting) }
+            window.orderOut(nil)
+            window.close()
+            Self.testShaped = U1Probe.WeakBox(window)
+        }
+        U1Probe.say("HOLDER right-after unpooled=\(Self.unpooled?.object != nil) pooled=\(Self.pooled?.object != nil) testShaped=\(Self.testShaped?.object != nil) windowsDelta=\(NSApp.windows.count - before)")
+        for _ in 0..<10 { await HostedEventWait.turn(bench.window, bench.hosting) }
+        U1Probe.say("HOLDER after-10-turns unpooled=\(Self.unpooled?.object != nil) pooled=\(Self.pooled?.object != nil) testShaped=\(Self.testShaped?.object != nil) windowsDelta=\(NSApp.windows.count - before)")
+    }
+
+    @Test func theNextTestStillSeesThem() async throws {
+        U1Probe.say("HOLDER next-test unpooled=\(Self.unpooled?.object != nil) pooled=\(Self.pooled?.object != nil) testShaped=\(Self.testShaped?.object != nil) windows=\(NSApp.windows.count)")
+    }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U1 — catalog windows left, content kept", .serialized, .enabled(if: u1ProbeOn))
+struct ZZVX1261U1PileKeptProbe {
+    @Test func pileUp() async throws { try await U1Probe.pile(kind: "kept", content: .kept, steps: U1Probe.steps) }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U1 — catalog windows left, content emptied", .serialized, .enabled(if: u1ProbeOn))
+struct ZZVX1261U1PileEmptiedProbe {
+    @Test func pileUp() async throws { try await U1Probe.pile(kind: "emptied", content: .emptied, steps: U1Probe.steps) }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U1 — bare windows left", .serialized, .enabled(if: u1ProbeOn))
+struct ZZVX1261U1PileBareProbe {
+    @Test func pileUp() async throws { try await U1Probe.pile(kind: "bare", content: nil, steps: U1Probe.steps) }
+}
+
+@MainActor
+@Suite("ZZ VX-1261 U1 — the census and the measures, nothing piled", .serialized, .enabled(if: u1ProbeOn))
+struct ZZVX1261U1CensusProbe {
+    @Test func measureAndCount() async throws {
+        try await U1Probe.scoped {
+            let bench = U1Probe.Bench()
+            defer { bench.close() }
+            U1Probe.census("census")
+            for _ in 0..<5 { await HostedEventWait.turn(bench.window, bench.hosting) }
+            let m = try await U1Probe.measure(bench, defaults: U1Probe.probeDefaults!)
+            U1Probe.say("CENSUS-MEASURE pid=\(getpid()) \(U1Probe.windowFacts()) footprintMB=\(U1Probe.f(U1Probe.footprintMB())) threads=\(U1Probe.threadCount()) thermal=\(U1Probe.thermal()) \(m.line)")
+        }
+    }
+}
