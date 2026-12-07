@@ -1,0 +1,74 @@
+#!/bin/zsh
+# VX-1261 unit 2's leg runner (throwaway; its text is kept under notes/plans/vx-1261/probes/).
+# usage: u2-leg.zsh LEG EXPECT "ENV=V ENV2=V" [extra xcodebuild args ...] -- TYPE [TYPE ...]
+# Runs one hosted leg on the prebuilt products and writes LEG.meta (uptime, other builds,
+# instances by path, the .ips count at start and end), LEG.log, LEG.xcresult, LEG.assert,
+# then LEG.done. While the leg runs it answers the probe: on a "U2PROBE HOLD-NOW pid=… tag=…
+# go=…" line it reads the host (vmmap --summary, leaks -autoreleasePools, a content-free
+# memgraph) and touches the go-file; on "U2PROBE SAMPLE-NOW …" it samples the host 6 s and
+# touches the go-file. It reads only a pid whose executable lies under this unit's products.
+cd ~/dev/variorum-vx-1261/App/Variorum || exit 9
+P=DerivedData/vx1261-u2
+W=$P/window; mkdir -p $W
+X=$P/Build/Products/Variorum_Variorum_macosx27.0-arm64.xctestrun
+leg=$1; expect=$2; envs=$3; shift 3
+extra=(); while (( $# )) && [[ $1 != -- ]]; do extra+=("$1"); shift; done; shift
+only=(); for t in "$@"; do only+=(-only-testing:VariorumTests/$t); done
+ips() { ls ~/Library/Logs/DiagnosticReports/Variorum-*.ips 2>/dev/null | wc -l | tr -d ' ' }
+inst() { pgrep -lf "MacOS/Variorum$" | tr '\n' ';' }
+{
+  print -r -- "LEG $leg START $(date '+%F %T')"
+  uptime
+  print -r -- "types (${#only}): $*"
+  print -r -- "env: $envs · extra: ${extra[*]}"
+  print -r -- "other builds: $(pgrep -fl 'xcodebuild|swift-build|swift-frontend' | cut -c1-120 | tr '\n' ';')"
+  print -r -- "instances at start: $(inst)"
+  print -r -- "ips at start: $(ips)"
+} > $W/$leg.meta
+env ${=envs} xcodebuild test-without-building -xctestrun $X -destination 'platform=macOS' \
+  -resultBundlePath $W/$leg.xcresult "${extra[@]}" "${only[@]}" > $W/$leg.log 2>&1 &
+xpid=$!
+print -r -- "xcodebuild pid: $xpid" >> $W/$leg.meta
+typeset -A answered
+while kill -0 $xpid 2>/dev/null; do
+  for line in "${(@f)$(LC_ALL=C grep -a '^U2PROBE \(HOLD\|SAMPLE\)-NOW ' $W/$leg.log 2>/dev/null)}"; do
+    [[ -z $line ]] && continue
+    kind=${${line#U2PROBE }%%-NOW*}
+    pid=${${line##*pid=}%% *}; tag=${${line##*tag=}%% *}; go=${line##*go=}
+    [[ -n ${answered[$tag]} ]] && continue
+    answered[$tag]=1
+    exe=$(ps -p $pid -o comm= 2>/dev/null)
+    if [[ $exe != *"/vx1261-u2/Build/Products/Debug/Variorum.app/Contents/MacOS/Variorum" ]]; then
+      print -r -- "REFUSED $kind $tag: pid $pid is '$exe', not this unit's test host" >> $W/$leg.meta
+      touch "$go"; continue
+    fi
+    t0=$SECONDS
+    if [[ $kind == HOLD ]]; then
+      vmmap --summary $pid > $W/$leg-$tag-vmmap.txt 2>&1
+      leaks $pid -autoreleasePools > $W/$leg-$tag-pools.txt 2>&1
+      t1=$SECONDS
+      leaks $pid -outputGraph=$W/$leg-$tag.memgraph -noContent -quiet > $W/$leg-$tag-graph.txt 2>&1
+      print -r -- "hold $tag pid=$pid $(date '+%T') pools $((t1 - t0)) s, memgraph $((SECONDS - t1)) s" >> $W/$leg.meta
+    else
+      sample $pid 6 -file $W/$leg-$tag-sample.txt > /dev/null 2>&1
+      print -r -- "sample $tag pid=$pid $(date '+%T') $((SECONDS - t0)) s" >> $W/$leg.meta
+    fi
+    touch "$go"
+  done
+  sleep 1
+done
+wait $xpid; rc=$?
+{
+  print -r -- "xcodebuild exit: $rc"
+  print -r -- "LEG $leg END $(date '+%F %T')"
+  uptime
+  print -r -- "instances at end: $(inst)"
+  print -r -- "ips at end: $(ips)"
+  print -r -- "problem reporter: $(pgrep -fl 'Problem Reporter' | tr '\n' ';')"
+  print -r -- "run line: $(LC_ALL=C grep -a 'Test run with' $W/$leg.log | tail -1)"
+  print -r -- "completed: $(LC_ALL=C grep -a 'Testing started completed' $W/$leg.log | tail -1 | sed -E 's/.*: ([0-9.]+) elapsed.*/\1/')"
+  print -r -- "restarts: $(LC_ALL=C grep -ac 'Restarting after unexpected exit' $W/$leg.log)"
+} >> $W/$leg.meta
+../../Tools/assert-tests-ran $W/$leg.xcresult $W/$leg.log --expect-at-least $expect > $W/$leg.assert 2>&1
+print -r -- "assert exit: $?" >> $W/$leg.meta
+print -r -- DONE > $W/$leg.done
